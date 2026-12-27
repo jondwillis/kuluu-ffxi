@@ -933,6 +933,9 @@ pub mod theme {
     /// The pale-blue item usage line, sampled from the reference Erudite
     /// reward card frame.
     pub const TIMER: Color = Color::srgb_u8(166, 255, 255);
+    /// The item usage line with no charge left:
+    /// docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json.
+    pub const TIMER_EMPTY: Color = Color::srgb_u8(255, 166, 143);
     /// The extdata summary of an item whose rank is at its cap
     /// (docs/extdata-rain-venture-paired-implement-084c-w673-20261226.json).
     pub const RANK_CAP: Color = Color::srgb_u8(175, 255, 255);

@@ -1,0 +1,36 @@
+{
+ "title": "Selbina ferry departure (24:00) deck fly-over: ship pose against camera eye",
+ "bead": "kuluu-next-yxn4.11.8",
+ "identity": {
+  "kuluu": "kuluu-stage27c (sha256 bf99124562e9, code on kuluu-main at 6886df0da), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing, build /Volumes/Kuluu/src/xi-ref-fog (7dc1469: draw-log patches, read-only)",
+  "server": "local slot 0, --why transport --from trial",
+  "characters": "Surveyfour (reference) and Surveyfoun (Kuluu), private copies, ferry ticket",
+  "host": "Mac mini, other pairs and builds running; 1-minute load 37.8 at the boarding step, 7.9 after the run",
+  "pacing": "window capture 11.9 fps reference (max gap 256 ms), 11.8 fps Kuluu (max gap 420 ms); reference game frame median 34.35 ms (29.1 fps), mean 34.45 ms, over several 100 s windows",
+  "actor": "implement-d433-w166",
+  "date": "2026-12-26"
+ },
+ "method": "One departure, both clients boarded by !pos 10 -2.4 -68 248 at about 23:11. Reference: FFXI_DRAWLOG frame every 0.8 s gives the camera view matrix and the ship hull world matrix (the 36734-primitive group); frame time is the log file mtime. Kuluu: key-drive world_input and transport_pose polled at 10 Hz. Times are seconds from each client's receipt of s2c 0x032. Ship displacement in the frame is the projection of one ship-local point (0,-6,0) at both poses with the reference view and projection matrices, 1280x720, at matched camera eye (eye gap 0.01 to 0.14 yalm).",
+ "times_s_after_the_boarding_command": {
+  "zone_in_s2c_00a": {"reference": 3.372, "kuluu": 3.177},
+  "c2s_00c": {"reference": 5.018, "kuluu": 3.681},
+  "ship_first_seen": {"reference": "10.42 (first s2c 00e for the ship)", "kuluu": "7.17 (transport_pose appears)"},
+  "event_start_s2c_032": {"reference": 112.113, "kuluu": 111.787},
+  "zone_in_to_event_start": {"reference": 108.741, "kuluu": 108.610}
+ },
+ "ship_at_equal_camera_eye": [
+  {"window_s": "1 to 10.5 (side shots, depth 74 to 86)", "ship_yalm": "0.03 to 0.45", "frame_px": "0.2 to 2.8"},
+  {"window_s": "15.7 to 17.7 (depth 60 to 124)", "ship_yalm": "2.9 to 23", "frame_px": "0.4 to 2.0"},
+  {"window_s": "18.8 (deck fly-over, depth 22)", "ship_yalm": 4.3, "frame_px": 52},
+  {"window_s": "22 to 34 (ship receding, depth 380 to 1340)", "ship_yalm": "7 to 40", "frame_px": "0.1 to 2.1"}
+ ],
+ "static_shot": "11.5 to 14.6 s: the camera stands still, so no eye match exists; at equal event time the ship differs by 0.01 to 1.1 yalm.",
+ "ship_clock": "Time at which the Kuluu ship reaches the reference ship position, minus the reference time: +0.29 s at 1.2 s, 0.00 at 13.6 s, -0.30 at 23 s, -0.80 at 40 s (positive: Kuluu behind). The slope is -2.8 percent. The camera route drifts less (+0.1 s to -0.23 s over 32 s).",
+ "answer": "The difference does not come from the event start time: zone-in to event start agrees within 0.13 s. It comes from the ship pose clock. Kuluu's ship follows real time; the reference ship runs about 2.8 percent slower than real time, and its frame rate on this host is 29.1 fps against a nominal 30. The link between the frame rate and the slope is an inference. Under it, the closest deck moment (19.25 s) shows the Kuluu cabin larger and about 110 px lower on screen than the reference at the same event time, a phase of about 0.27 s.",
+ "fly_over": "Agrees. Both cameras rise over the bow and deck, pass above the cabin and through masts, yards and sails; no cut through geometry and no near-black frame in 452 frames of each client (1.9 to 40 s).",
+ "result": "Matched, from this 24:00 departure and the 16:00 departure of docs/ferry-departure-flyover-paired-implement-d433-w73-20261225.json. The w64 cabin cut did not recur.",
+ "not_checked": "A departure with the reference at a full 30 fps. Why the camera drift is smaller than the ship drift.",
+ "golden": "none: drawn shots are not state paths",
+ "evidence": "artifacts/implement-d433-w166/dep1/ (cmp.py, cmp2.json, proj.py, draws/, kpoll.jsonl, hook*.json, motion.log, sheetA-C.png, full1925.png, cap/)"
+}

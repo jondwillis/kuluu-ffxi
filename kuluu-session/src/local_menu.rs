@@ -1182,10 +1182,17 @@ impl LocalMenuSession {
             Action::LeaveLayout => Advance::LayoutLeft {
                 frame: self.leave_layout(),
             },
-            Action::OpenLayoutList { container } => Advance::Frame(self.push(layout_list_menu(
-                container,
-                &self.furniture.rows(container, self.layout_floor),
-            ))),
+            Action::OpenLayoutList { container } => {
+                // The reference opened the storage list on its first row each
+                // time, also after a carry from a later row was cancelled
+                // (docs/mog-house-layout-check-implement-d433-w161-20261226.json).
+                let mut list = self.push(layout_list_menu(
+                    container,
+                    &self.furniture.rows(container, self.layout_floor),
+                ));
+                list.default_choice = Some(0);
+                Advance::Frame(list)
+            }
             Action::StartPlacing(mut edit) => {
                 edit.mannequin = self.furniture.mannequin(edit.container, edit.slot);
                 Advance::Frame(self.push(placing_menu(edit)))
@@ -2061,6 +2068,11 @@ mod tests {
         };
         assert_eq!(layout_level(&list), Some(MogHouseMenuLevel::LayoutList));
         assert_eq!(list.nums, [1, 1, 2], "the safe, then each row's slot");
+        assert_eq!(
+            list.default_choice,
+            Some(0),
+            "the list opens on its first row"
+        );
         assert_eq!(list.item_rows, [Some(2), Some(23)], "no Herb Seeds");
         assert_eq!(list.choices.len(), 2);
         assert!(matches!(

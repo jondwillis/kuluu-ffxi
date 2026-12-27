@@ -79,15 +79,20 @@ impl ShownViewPose {
     }
 }
 
-/// Forgets the pose once no view draws, and then seats the chase camera at the
-/// reference's resting eye, 4.0 behind and 1.5 over the anchor, not the nearer
-/// eye of a room login
-/// (docs/mog-house-layout-live-check-implement-d433-w148-20261226.json). A
-/// seat that is already pending, such as a zone-in's, stands.
+/// Forgets the pose once no view draws. While one draws, keeps the chase
+/// camera seated at the reference's resting eye, 4.0 behind and 1.5 over the
+/// anchor, not the nearer eye of a room login
+/// (docs/mog-house-layout-live-check-implement-d433-w148-20261226.json). The
+/// chase camera writes its pose before the views do, so a seat made on the
+/// first frame without a view would draw one frame of the old eye. A seat that
+/// is already pending, such as a zone-in's, stands.
 fn hand_over_view_pose(mut shown: ResMut<ShownViewPose>, chase: Option<ResMut<ChaseCamera>>) {
-    let left = !shown.written && shown.pose.take().is_some();
-    shown.written = false;
-    let Some(mut chase) = chase.filter(|chase| left && !chase.snap_to_anchor) else {
+    let drawing = std::mem::take(&mut shown.written);
+    if !drawing {
+        shown.pose = None;
+        return;
+    }
+    let Some(mut chase) = chase.filter(|chase| !chase.snap_to_anchor) else {
         return;
     };
     let yaw = chase.yaw;
@@ -132,34 +137,42 @@ mod tests {
         assert!(alone.target.distance(ahead) < 1e-5, "{alone:?}");
     }
 
+    /// The chase camera writes before the views, so its first frame after a
+    /// close view must already find the resting seat.
     #[test]
-    fn leaving_the_views_seats_the_chase_camera_at_the_resting_eye() {
+    fn the_first_frame_after_a_view_has_the_resting_eye() {
+        #[derive(Resource, Default)]
+        struct Drawn(Option<(f32, f32, f32)>);
+        fn chase_frame(mut chase: ResMut<ChaseCamera>, mut drawn: ResMut<Drawn>) {
+            chase.snap_to_anchor = false;
+            drawn.0 = Some((chase.distance, chase.pitch, chase.yaw));
+        }
         let (room_distance, room_pitch) = ChaseCamera::zone_in_seat(true);
         let mut app = App::new();
         add_view_pose(&mut app);
-        app.insert_resource(ChaseCamera {
-            distance: room_distance,
-            pitch: room_pitch,
-            yaw: 1.0,
-            ..Default::default()
-        });
-        let drawn = ViewPose {
-            eye: Vec3::ONE,
-            target: Vec3::ZERO,
-        };
-        app.world_mut().resource_mut::<ShownViewPose>().show(drawn);
+        app.init_resource::<Drawn>()
+            .add_systems(Update, chase_frame.before(MogLayoutCameraSet))
+            .insert_resource(ChaseCamera {
+                distance: room_distance,
+                pitch: room_pitch,
+                yaw: 1.0,
+                ..Default::default()
+            });
+        app.world_mut()
+            .resource_mut::<ShownViewPose>()
+            .show(ViewPose {
+                eye: Vec3::ONE,
+                target: Vec3::ZERO,
+            });
         app.update();
-        assert!(!app.world().resource::<ChaseCamera>().snap_to_anchor);
         app.update();
-        let chase = app.world().resource::<ChaseCamera>();
         assert_eq!(
-            (chase.distance, chase.pitch, chase.yaw, chase.snap_to_anchor),
-            (
+            app.world().resource::<Drawn>().0,
+            Some((
                 ChaseCamera::RESTING_STANDOFF,
                 ChaseCamera::resting_pitch(),
-                1.0,
-                true
-            )
+                1.0
+            ))
         );
     }
 

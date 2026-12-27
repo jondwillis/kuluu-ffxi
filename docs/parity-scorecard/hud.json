@@ -640,10 +640,10 @@
    "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu cursor spans about x 122-150 and covers the last digit (digits about 100-137). Reference cursor about x 135-150, digits uncovered.",
+   "reason": "Pointer matches in size, place and translucency; its tail dot overlaps the last digit by 1-2 px because Kuluu draws the countdown digits about 10 px right of the reference (right edge 137 vs 127)",
    "bead": "kuluu-next-cv60c",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png",
-   "identity": "d433-w159-021ad327d"
+   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-70a5f969c"
   }
  ]
 }

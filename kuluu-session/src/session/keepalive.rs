@@ -1277,6 +1277,21 @@ impl<'a> Keepalive<'a> {
         player_driven && self.zone_in_hold.awaits_king_npcs(expected, seen)
     }
 
+    /// Whether an event holds the player, so that no c2s 0x015 leaves. The position sender tests
+    /// the byte that locks the player's movement (FFXiMain.dll 30261102_0 VA 0x100983F0, byte
+    /// 0x104840C8), which the start of a server event sets.
+    fn position_held(&self) -> bool {
+        self.ctx.mog.zone_in_event_queued()
+            || match &self.event_actor_load {
+                Some(load) => load.zone_in.is_some(),
+                None => {
+                    self.dialog_session.holds_player()
+                        || (self.dialog_session.active_end().is_none()
+                            && !self.ctx.pending_event_end.is_empty())
+                }
+            }
+    }
+
     /// Adds the player actor request that follows an event end to a
     /// periodic datagram. A participant request walk replaces those
     /// datagrams, so the request waits for the walk to end.
@@ -1522,7 +1537,7 @@ impl<'a> Keepalive<'a> {
             !self.event_load_requesting() && self.send_cadence.due(std::time::Instant::now());
         let include_pos = self.enterzone_seen
             && self.ctx.self_pos_seeded
-            && !self.zone_in_event_held()
+            && !self.position_held()
             && (self.last_move_emission.is_none() || keepalive_due);
         if include_pos {
             if let Some(pos) = build_subpacket_pos(
@@ -1586,14 +1601,14 @@ impl<'a> Keepalive<'a> {
 
     /// A periodic datagram with nothing new, or whose new packets did not
     /// leave, still carries every unacknowledged one, under a number of its
-    /// own. While a held zone-in event withholds the position, the datagram
-    /// leaves even with nothing to repeat: the server answers only a datagram,
-    /// and marks a player that sends none for 5 s as link-dead
+    /// own. While an event holds the position, the datagram leaves even with
+    /// nothing to repeat: the server answers only a datagram, and marks a
+    /// player that sends none for 5 s as link-dead
     /// (vendor/server/src/map/map_session_container.cpp cleanupSessions).
     async fn repeat_retained_packets(&mut self) {
         if self.event_load_requesting()
             || !self.send_cadence.due(std::time::Instant::now())
-            || (self.map.retained_packets() == 0 && !self.zone_in_event_held())
+            || (self.map.retained_packets() == 0 && !self.position_held())
         {
             return;
         }

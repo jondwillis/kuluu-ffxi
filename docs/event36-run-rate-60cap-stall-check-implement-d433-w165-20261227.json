@@ -1,0 +1,21 @@
+{
+ "id": "event36-run-rate-60cap-stall-check-implement-d433-w165-20261227",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w165",
+ "beads": ["kuluu-next-f6s0.67.85"],
+ "identity": {
+  "kuluu": "kuluu-stage27c, sha256 bf99124562e9 (code on kuluu-main 6886df0da), baseline menu profile, --fps-cap 60",
+  "reference": "not launched; stored value 3.75 frames per yalm (pin 4cb22de1)",
+  "server": "shared xi-trial; sv3nat1114 (Surveythrn)"
+ },
+ "method": "Zone 261, !cs 36, golden event-36-ceizak-keys.json keys to 420 s then Enter every 6 s; motion_trace kuluu of actor 17846786 read in parts. Its two run0 walks come near 400 and 437 s. Rate: run0 frame advance over drawn xz distance (artifacts/.../rate.py). Placement jumps over 6 yalm are left out; a clip restart that steps back under 5 frames counts as negative. Run stall: a key-drive screenshot every 0.7 s from 385 s on a host at load 19 to 34.",
+ "results": {
+  "columns": "walk, client fps, max frame gap ms, ground yalm/s, frames per yalm, ratio to 3.75",
+  "cap60_no_injection": [[1, 30.5, 52, 6.71, 3.698, 0.99], [2, 28.9, 49, 8.59, 3.599, 0.96]],
+  "stalls": [[1, 6.0, 496, 6.82, 3.689, 0.98], [2, 7.2, 419, 8.94, 3.534, 0.94]]
+ },
+ "frame_rate_reached": "The 60 FPS cap was not reached: the client drew 29 to 32 FPS at host load 8 to 30 (another client pair and builds). A 60 FPS value is not measured.",
+ "answer": "Under injected stalls (frame gaps to 496 ms, mean 6 to 7 FPS) both walks stay inside 3.375 to 4.125. At a 60 cap with 29 to 31 FPS drawn they are also inside. The 3.0 to 3.2 of the w128 loaded run did not reproduce.",
+ "observation": "Each cap60 walk had one run0 frame step backwards (13.55 to 10.11, 5.45 to 3.56). Not compared with the reference.",
+ "evidence": "artifacts/implement-d433-w165/fps/ (w1-p9, w1-p10, stall-p9, stall-p10, k-quiet60, logs, walk.py), artifacts/implement-d433-w165/rate.py, rates.txt"
+}
