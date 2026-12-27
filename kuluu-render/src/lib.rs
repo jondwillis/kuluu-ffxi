@@ -60,6 +60,7 @@ pub use kuluu_render_actors::cutscene_actor_state;
 pub use kuluu_render_actors::dat_vos2;
 pub use kuluu_render_actors::defeat_latch;
 pub use kuluu_render_actors::despawn_sequence;
+pub use kuluu_render_actors::drawn_targets;
 pub use kuluu_render_actors::event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::ffxi_actor_render;
@@ -111,6 +112,7 @@ pub use kuluu_render_core::cutscene_mode;
 pub use kuluu_render_core::damage_display;
 pub use kuluu_render_core::dat_root;
 pub use kuluu_render_core::debug_panels;
+pub use kuluu_render_core::drawn_view;
 pub use kuluu_render_core::effect_filter;
 pub use kuluu_render_core::element_sort;
 pub use kuluu_render_core::entity_table;

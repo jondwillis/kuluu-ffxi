@@ -82,8 +82,8 @@ enum Command {
         nation: u8,
         size: u8,
         face: u8,
-        /// Skip the opening new-character cutscene (matches the GUI default).
-        #[arg(long, default_value_t = true)]
+        /// Skip the opening new-character cutscene. Sent only to a server that advertises it.
+        #[arg(long, default_value_t = false)]
         skip_intro_cs: bool,
     },
 

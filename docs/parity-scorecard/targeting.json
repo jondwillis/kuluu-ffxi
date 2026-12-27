@@ -989,12 +989,11 @@
   {
    "family": "targeting",
    "scenario": "Tab target cycle: an NPC straight behind the player's figure, with a second PC on the player's spot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26: the reference takes the moogle on the first press and steps moogle then the second PC, both in every lap (2 runs). Kuluu 5434f66d7 takes the PC on the first press (3 runs) and holds only one of the two per lap (equal keys). Without the PC both match. Reference heading for byte 192 is 0.000185 rad off exact.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: two runs give the reference ring, moogle first then the second PC; without the PC the ring also matches.",
    "bead": "kuluu-next-sa5jc",
-   "evidence": "docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json",
-   "identity": "084c-w701-5434f66d7"
+   "evidence": "docs/tab-target-collinear-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "targeting",
@@ -1040,6 +1039,16 @@
    "bead": "kuluu-next-dwfc.9.3",
    "evidence": "docs/nameplate-rules-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/dwfc/d1_ref.png, d1_kuluu.png, icons.png",
    "identity": "084c-w710-d601a0203"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter on an NPC within 6 yalms that the last frame did not draw prints Target out of range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference, Greubaque in Northern San d'Oria: Enter talks at 5.0 yalms ahead and at 5.0 beside the eye. It is refused at 5.0 off screen to the side and at 5.9 behind the eye. Kuluu tested only the distance. The fix is committed but not compiled or checked live.",
+   "bead": "kuluu-next-f6s0.31.17",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; artifacts/implement-084c-w732/live/; artifacts/implement-084c-w732/npc/",
+   "identity": "november"
   }
  ]
 }

@@ -236,15 +236,19 @@ pub fn results_open(mode: &InputMode) -> bool {
 
 /// True while the results window waits for its answer and owns the help line.
 pub fn results_pending(mode: &InputMode) -> bool {
-    search_stack(mode).is_some_and(|stack| {
-        stack
-            .search_results
-            .is_some_and(|focus| focus.awaiting.is_some())
-            && stack.search_area.is_none()
-            && stack.search_pick.is_none()
-            && stack.search_criteria.is_none()
-            && stack.search_refine.is_none()
-    })
+    results_focus(mode).is_some_and(|focus| focus.awaiting.is_some())
+}
+
+/// The results window's state while it owns the help line.
+pub fn results_focus(mode: &InputMode) -> Option<SearchResultsFocus> {
+    search_stack(mode)
+        .filter(|stack| {
+            stack.search_area.is_none()
+                && stack.search_pick.is_none()
+                && stack.search_criteria.is_none()
+                && stack.search_refine.is_none()
+        })
+        .and_then(|stack| stack.search_results)
 }
 
 /// The help line while the results window is open: the title row's line, and
@@ -729,7 +733,7 @@ fn update_area_list(
 }
 
 #[derive(Component)]
-struct ResultsWindow;
+pub(super) struct ResultsWindow;
 
 /// Slot 0 is the title row; slot `n` draws player row `n - 1`.
 #[derive(Component, Clone, Copy)]

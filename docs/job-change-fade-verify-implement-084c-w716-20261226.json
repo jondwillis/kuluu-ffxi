@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-smjg.14",
+ "actor": "implement-084c-w716",
+ "date": "2026-12-26",
+ "identity": "084c-w716-f901c428c",
+ "reference": "stored times of docs/melee-swing-block-and-held-look-live-implement-084c-w683-20261226.json and docs/job-change-fade-in-trigger-paired-implement-084c-w697-20261226.json",
+ "setup": "Local slot, Surveysevn in its own Mog House, --timing, Moogle job change. One burst per case at 16 FPS, frame gaps up to 0.38 s. Times are seconds from Enter.",
+ "look_change_war_to_blm_butterfly_axe": {
+  "old_look_and_axe_until_fade_out": true,
+  "body_gone": {"kuluu": 3.75, "reference": 3.73},
+  "name_gone": {"kuluu": 4.53, "reference": 4.45},
+  "name_back": {"kuluu": 5.46, "reference": 5.31},
+  "first_visible": {"kuluu": 5.42, "reference": 5.37},
+  "solid": {"kuluu": 5.95, "reference": 5.81},
+  "fade_ins": 1
+ },
+ "same_look_blm_to_rdm": "Body gone 3.71, first visible 4.96, solid 5.34. The interval from gone to first visible, 1.25 s, matches the stored routine fade-in (frame 210 to 286, 1.27 s). The name stays.",
+ "gear_change_during_swing": "Body change sent during a swing: old look to the swing end (about 1.15 s), new look fading in at 1.66 s and solid at 2.15 s. No added hold.",
+ "verdict": "matched",
+ "evidence": "artifacts/implement-084c-w716/smjg.14/"
+}

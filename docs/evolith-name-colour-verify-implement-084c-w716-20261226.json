@@ -1,0 +1,11 @@
+{
+ "bead": "kuluu-next-zdd.140",
+ "actor": "implement-084c-w716",
+ "date": "2026-12-26",
+ "identity": "084c-w716-f901c428c",
+ "reference": "stored observation of the bead (white names, artifacts/implement-084c-w694/evolith_name_colour.png) and docs/items-window-observations.md",
+ "setup": "Local slot, Surveysevn, inventory rows inserted by SQL: item 2783 with extdata zeros, 010C0400 and C80C0400; linkpearl 515 with extdata 01000000; warp ring 28540 with extdata 01000000 (no charges); equipped linkshell.",
+ "kuluu": "All three Evolith names and the linkpearl are white on and off the cursor. The spent warp ring stays grey. The equipped linkshell stays dim on and off the cursor.",
+ "verdict": "matched",
+ "evidence": "artifacts/implement-084c-w716/zdd.140/"
+}

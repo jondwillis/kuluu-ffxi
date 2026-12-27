@@ -13,6 +13,7 @@ pub use kuluu_render_core::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
     SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
 };
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 pub use kuluu_render_gfx::graphics::operator_camera::build_operator_camera;
 
@@ -642,13 +643,14 @@ impl WheelZoom {
 /// and restores `settings.fov_deg` on release, so a zoom write would fight it mid-cutscene.
 ///
 /// An event without that lock keeps the focal of its last route shot
-/// ([`CutsceneCameraTasks::route_focal`]); the zoom stays stored for the event's end.
+/// ([`CutsceneCameraTasks::route_focal`]); the zoom stays stored for the event's end. The web
+/// viewer plays no camera routes.
 pub fn apply_view_fov_system(
     mut view_fov: ResMut<ViewFov>,
     settings: Res<GraphicsSettings>,
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
-    routes: Option<Res<CutsceneCameraTasks>>,
+    #[cfg(not(target_arch = "wasm32"))] routes: Option<Res<CutsceneCameraTasks>>,
     mut last_base: Local<Option<f32>>,
     mut cam_q: Query<&mut Projection, With<OperatorCamera>>,
 ) {
@@ -663,9 +665,12 @@ pub fn apply_view_fov_system(
     let Ok(mut proj) = cam_q.single_mut() else {
         return;
     };
+    #[cfg(not(target_arch = "wasm32"))]
     let event_focal = routes
         .and_then(|routes| routes.route_focal())
         .filter(|_| cutscene.active);
+    #[cfg(target_arch = "wasm32")]
+    let event_focal = None;
     let focal = event_focal.unwrap_or(match *mode {
         CameraMode::FirstPerson => ViewFov::FIRST_PERSON_FOCAL,
         CameraMode::Chase => view_fov.focal_length,

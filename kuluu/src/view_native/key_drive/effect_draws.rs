@@ -6,7 +6,7 @@
 //! elements come from the simulator census and carry no rect, because no projection is kept for
 //! them. Kuluu draws no mesh-class distortion copies, so that class never appears.
 
-use kuluu_render::distortion_pass::DistortionDrawLog;
+use kuluu_render::distortion_pass::{DistortionDrawLog, DistortionDrawRecord};
 use kuluu_render::distortion_ring::{RingDrawLog, RingElementKind};
 use kuluu_render::particle_sim::ParticleSimulator;
 
@@ -14,11 +14,8 @@ fn text(id: [u8; 4]) -> String {
     String::from_utf8_lossy(&id).into_owned()
 }
 
-fn screen_copy_elements(log: &DistortionDrawLog) -> (Option<u64>, Vec<serde_json::Value>) {
-    let Some(record) = log.snapshot() else {
-        return (None, Vec::new());
-    };
-    let elements = record
+fn screen_copy_elements(record: &DistortionDrawRecord) -> Vec<serde_json::Value> {
+    record
         .fields
         .iter()
         .map(|field| {
@@ -44,8 +41,7 @@ fn screen_copy_elements(log: &DistortionDrawLog) -> (Option<u64>, Vec<serde_json
                 "drawn": field.drawn,
             })
         })
-        .collect();
-    (Some(record.draw_seq), elements)
+        .collect()
 }
 
 fn particle_elements(sim: &ParticleSimulator) -> Vec<serde_json::Value> {
@@ -69,18 +65,26 @@ fn particle_elements(sim: &ParticleSimulator) -> Vec<serde_json::Value> {
 
 /// `status` is `resources_unavailable` when neither source exists. The screen-copy list holds the
 /// last frame that drew any haze, so `screen_copy_draw_seq` shows whether it advanced.
+///
+/// `view_seq` counts the drawn frames of the operator view, and `screen_copy_view_seq` is the one
+/// the list belongs to. An occluded window draws no frame except for a capture. The list is then
+/// one captured frame: `view_seq` stands still between two reads. The particle elements still
+/// follow the simulator, haze elements included.
 pub(super) fn response(
     haze: Option<&DistortionDrawLog>,
     sim: Option<&ParticleSimulator>,
 ) -> serde_json::Value {
-    let (draw_seq, mut elements) = haze.map_or((None, Vec::new()), screen_copy_elements);
+    let record = haze.and_then(DistortionDrawLog::snapshot);
+    let mut elements = record.as_ref().map_or_else(Vec::new, screen_copy_elements);
     if let Some(sim) = sim {
         elements.extend(particle_elements(sim));
     }
     serde_json::json!({
         "query": "effect_draws",
         "status": if haze.is_some() || sim.is_some() { "ok" } else { "resources_unavailable" },
-        "screen_copy_draw_seq": draw_seq,
+        "screen_copy_draw_seq": record.as_ref().map(|r| r.draw_seq),
+        "screen_copy_view_seq": record.as_ref().map(|r| r.fields_view_seq),
+        "view_seq": record.as_ref().map(|r| r.view_seq),
         "elements": elements,
     })
 }
@@ -171,6 +175,8 @@ mod tests {
         let log = DistortionDrawLog::default();
         let idle = response(Some(&log), None);
         assert_eq!(idle["status"], "ok");
+        assert_eq!(idle["view_seq"], 0);
+        assert!(none["view_seq"].is_null());
         assert!(idle["elements"].as_array().unwrap().is_empty());
     }
 

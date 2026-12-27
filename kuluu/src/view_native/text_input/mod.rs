@@ -361,6 +361,8 @@ pub struct SlashWriters<'w, 's> {
     /// The view `/targetnpc` tests actors against, as F8 does.
     pub operator_camera:
         Query<'w, 's, (&'static Camera, &'static Transform), With<kuluu_render::OperatorCamera>>,
+    /// What the last frame drew, for the confirm key on a door or an NPC.
+    pub drawn_targets: kuluu_render::drawn_targets::DrawnTargets<'w, 's>,
 }
 
 /// Real keyboard events plus the pad-synthesized ones
@@ -604,6 +606,7 @@ pub(crate) fn text_input_system(
                     target_changed,
                     engaged,
                     can_fish,
+                    &|entity| slash_writers.drawn_targets.draws(entity),
                     &cmd_tx.0,
                     &scene_state,
                     &mut effects,

@@ -74,5 +74,6 @@
   "fail": "Any refusal at 6.0 yalms or less with byte 0, or any accept with a nonzero byte."
  },
  "evidence": "artifacts/implement-084c-w732/ (pred.py, scan.py, pred.txt, scan.txt)",
- "kuluu_change": "None. DOOR_INTERACT_YALMS stays 4.0 until the deciding reading."
+ "kuluu_change": "See the live reading.",
+ "superseded_by": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json holds the deciding reading and explains the two misses at 139 degrees."
 }
