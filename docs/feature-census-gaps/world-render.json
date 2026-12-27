@@ -4036,7 +4036,7 @@
    "state": "scored 2026-12-05",
    "basis": "docs/config-model-draws-paired-observations-20261205-p60.json; docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json",
    "scorecard_rows": [
-    "world-render: Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
+    "world-render: Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
     "world-render: Lower Jeuno actor draw set: reference model call list versus Kuluu visible list beside the view axis (Naruru 21, Panta-Putta 22, Odasel 47)",
     "world-render: Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
     "world-render: Lower Jeuno actor draw set: doors, streetlamps and Tales' Beginning entities are drawn on neither client"
@@ -4546,12 +4546,21 @@
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
    },
-   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json"
+   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json",
+   "chart": "docs/charts/world-render-motion-variants.md#motion-file-rewrite-pose",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "layer at which routines request dbm1 and dfm1",
+    "how the skeleton composes the -5.5 scale, and its on-screen size and facing",
+    "which clip holds layer 0 during a hit reaction",
+    "that the loader file id is always the clip file (one loader followed)"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4631,12 +4640,20 @@
    "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/particle-scheduler-paired-w102-20261203.json"
+   "evidence": "docs/particle-scheduler-paired-w102-20261203.json",
+   "chart": "docs/charts/effects-position-proxy.md#command-0x23-position-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame or latches it at spawn",
+    "Whether the proxy updates before or after its actor in a frame",
+    "Whether every routine start that Kuluu treats as self-targeted fills the second slot; with an empty slot the reference makes no proxy"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -4905,11 +4922,21 @@
    "owner_bead": "kuluu-next-n3hr",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/world-render-weather-change.md#drawn-weather-from-s2c-0x057-and-0x00a",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether particle density or opacity follows the fade weight",
+    "when the second weather name table is selected",
+    "whether an event opcode overrides the weather",
+    "whether the directory lookup searches outside weat",
+    "the cause of the w-pair-4 2026-12-11 Rain against none sighting"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4919,11 +4946,25 @@
    "owner_bead": "kuluu-next-uv3r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-behind-a-running-character",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "config id 63 as the Footstep Effects row and its on value",
+    "element update calls per client update, also out of view",
+    "fade, colour, size and rotation over life",
+    "whether actor scale reaches the drawn size",
+    "element pool limit",
+    "actor models with their own fmrk generator",
+    "run clip steps per second and the frame time that advances the clip",
+    "step suppression by actor word +0xB2 and flags +0x840",
+    "actor kinds that reach the handler"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4962,10 +5003,10 @@
    "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
    "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
    "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
-   "owner_bead": "kuluu-next-16kj",
+   "owner_bead": "kuluu-next-16kj.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: idle (dft) paired and matched 2026-12-26 (implement-d433-w170). Open branches: second idle (df1), walk (ark) and run (shr); no variant 2 actor moves in event 10188, so they need a witness that moves",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
@@ -4973,7 +5014,18 @@
    "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
    "scorecard_rows": [
     "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
-   ]
+   ],
+   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what shows while running, or for a variant name the model lacks",
+    "whether a packet-only variant change re-selects names without a model reload",
+    "one register gate in the 0x00E handler before the status block",
+    "witness actor model and what starts event 10188",
+    "that the 0x95 actor field is the block actor",
+    "effects of variants 1 and 3"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -5157,6 +5209,27 @@
     "which actors the straight-overhead test matches"
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.5.63",
+   "confidence": "exists",
+   "chart": "docs/charts/effects-position-proxy.md#commands-0x9c-and-0x9d-fixed-height-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame",
+    "Which shipped routines use 0x9C"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "Static chart, survey-b64a-c18; difference read from Kuluu code, not run.",
+   "reachability": "Play a routine that holds 0x9D on an actor that turns, in both clients.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

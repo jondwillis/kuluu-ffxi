@@ -564,12 +564,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle stack purchase (rows 2-4): confirm 16778 Yes returns the list at the new balance; a num[7] reply ends the event (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",

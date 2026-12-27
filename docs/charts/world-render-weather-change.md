@@ -1,0 +1,73 @@
+# Weather change charts
+
+Read from game 30261102_0 (`build/reference-november/generated`, image base 0x10000000).
+No client ran for this chart.
+
+## Drawn weather from s2c 0x057 and 0x00A
+
+Scenario: `La Theine drawn weather against the s2c 0x057 weather id on one server tick`.
+
+### Question
+
+What does the client do with s2c 0x057 (start time, weather id, offset)?
+Which weather draws after zone-in, before any 0x057? What draws when the zone lacks the id?
+
+### Rule
+
+s2c 0x057 (payload after the 4-byte header: u32 start time, u16 weather id, u16 offset):
+
+- The client applies it on the next zone update. It does not wait for the start time, and the start time changes nothing drawn.
+- While an event is active, the client holds the packet. The last one held applies after the event ends.
+- The offset is the fade length in Vana'diel minutes: offset x 2.4 s. Offset 0 switches at once.
+- LSB sends a random offset of 4 to 27, so its fades last 9.6 s to 64.8 s.
+- A packet whose directory name equals the recorded name of the newest weather changes nothing. Its offset does not shorten or restart a running fade.
+- The recorded name is the directory that was found, which can be `suny` (below).
+
+The fade:
+
+- The weight of the new weather rises linearly from 0 to 1 over the fade length.
+- The zone lighting records of the old and new weather are blended by that weight.
+- At the switch, the client stops the routines under the zone's `weat` directory. It then starts the new weather's auto-start routines. These do not fade.
+- At the switch, the new weather's auto-run particle generators start. The old weather's generators stay until the fade ends, then stop.
+- A second change during a fade starts from the running blend: the earlier fade continues under the new one.
+- A change with offset 0 ends a running fade and removes the older weathers at once.
+
+Zone-in (s2c 0x00A):
+
+- The packet holds two sets: weather, previous weather, start time, previous start time, offset, previous offset.
+- The client requests the previous weather with its offset, then the current weather with length 0.
+- So the current weather of 0x00A draws at once, with no fade. The times and offsets have no visible effect.
+
+Weather directory:
+
+- The id indexes this list of directory names, from 0: `fine suny clod mist dryw heat rain squl dust sand wind stom snow bliz thdr bolt aura ligt fogd dark`.
+- The client looks for the name under the zone area's `weat` directory.
+- When the name is missing, it draws `suny` and records `suny` as the name of the new weather.
+- So a later `suny` request changes nothing, and a repeat of the missing id starts a new `suny` weather.
+- When `suny` is also missing, no new weather starts, and the drawn weather stays.
+- The client repeats the lookup for each child area of the zone, each against its own directory.
+
+### Inputs
+
+- The s2c 0x057 and 0x00A weather fields.
+- The event-active flag.
+- The zone's `weat` directory.
+- The frame time in units of 1/60 s ([Held direction repeat](input-menu-repeat.md#held-direction-repeat)).
+
+### Where read
+
+- Handler of 0x057 `f_1009f3c0` (registered at `0x100946df`). It stores the three fields and sets a pending flag.
+- Apply step `f_1009f2f0`, called from the zone update `f_10096640` at `0x10096bbe`. It is gated by the event-active byte `0x10488ff8`.
+- The event packets 0x032, 0x033 and 0x034 set that byte (`f_100a0200`, `f_100a03c0`, `f_100a02d0`).
+- Zone-in: `f_10094190`, `0x10095100` to `0x10095235`.
+- Request `f_10188ac0`. Transition object `f_1018bd70`, destructor `f_1018c1c0`, update `f_1018c3b0`, countdown `f_1018d860` (25 units per frame-time unit).
+- Lighting blend `f_1018aa60`. Generator binding callback `0x1018c020`.
+- Name table `0x10378c80`, through the pointer pair `0x10378d20` and the setter `f_1018d0b0`.
+
+### Unknowns
+
+- Whether particle density or opacity follows the fade weight. No reader of the weight in the particle code was found.
+- What the player sees of each blended part, and how long each particle lives after its generator stops.
+- When the second name table (`fin1`, `sun1`, and so on) is selected. The zone set-up selects the first one.
+- Whether an event opcode overrides the weather, and how `f_100940f0` restores it (it reapplies the current id with length 0).
+- Whether the resource lookup also searches outside the `weat` directory.

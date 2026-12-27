@@ -12171,6 +12171,16 @@
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Far NPC bodies and the Starlight tree at about 46 yalms, Southern San d'Oria at night",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4cb22de1 keeps an actor for every NPC the server holds (50 yalms) while fewer than 50 actors exist, so it draws Authere, Blendare and the Starlight tree at 42 to 46 yalms. Kuluu fec83f0f7 gives an NPC no body past NPC_ACTOR_RADIUS 35 yalms and shows nameplates only.",
+   "bead": "kuluu-next-f6s0.128",
+   "evidence": "docs/far-bodies-delivery-moghouse-paired-observations-survey-b64a-w86-20261227.json",
+   "identity": "november"
   }
  ]
 }

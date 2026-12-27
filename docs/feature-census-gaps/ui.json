@@ -187,13 +187,23 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: hold-to-confirm bar (Records of Eminence cancel) open when a lock starts or ends",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": "3",
-   "owner_bead": "kuluu-next-f6s0.72.34",
+   "owner_bead": "kuluu-next-f6s0.130",
    "confidence": "exists",
    "basis": "2026-12-27 (survey-b64a-w75): not run; static read says holdtime closes at lock end",
    "reachability": "Case E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: accept a RoE record with a goal above 1 (record 12), set partial progress, open its cancel confirm, delayed freeze during the held Enter; injection only",
-   "evidence": "docs/census/interaction-pairs.json"
+   "evidence": "docs/census/interaction-pairs.json",
+   "chart": "docs/charts/hud-hold-confirm-lock.md#lock-while-the-bar-is-open",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The order of the gauge update and the lock change when the gauge fills in the same frame",
+    "Whether a dialog with a bar can be opened while a lock is already active",
+    "The sound, if any, of the generic window close",
+    "Whether a held Enter repeats to the next focus after the close",
+    "The other masks and callers of the close-by-mask function"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

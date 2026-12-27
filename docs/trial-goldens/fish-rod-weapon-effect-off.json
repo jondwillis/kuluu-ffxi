@@ -1,0 +1,16 @@
+{
+ "name": "fish-rod-weapon-effect-off",
+ "specs": [
+  "config.weapon_effect",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798410091,
+ "ref": {
+  "config.weapon_effect": 0,
+  "player.status": 0
+ },
+ "ref_missing": []
+}
