@@ -531,6 +531,23 @@ const LINE_EDIT_EFFECT: PadEffect = PadEffect {
     key: Some(Action::SelectActiveWindow),
 };
 
+/// On either page of the root menu the reference's Main Menu button turns the page and keeps the
+/// row, as the main menu key does. In the Party submenu it does nothing; other submenus are
+/// unobserved (docs/paired-readings-implement-d433-w241-20261227.json).
+const ROOT_PAGE_EFFECT: PadEffect = PadEffect {
+    presses: &[],
+    key: Some(Action::OpenMenu),
+};
+
+fn root_menu_on_top(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack
+        .current()
+        .is_some_and(|level| level.kind == MenuKind::Root)
+}
+
 fn line_edit_opens(mode: &InputMode) -> bool {
     let InputMode::Menu(stack) = mode else {
         return false;
@@ -738,6 +755,8 @@ pub(super) fn gamepad_action_system(
         }
         let effect = if pad_action == PadAction::ActiveWindow && line_edit_opens(&mode) {
             LINE_EDIT_EFFECT
+        } else if pad_action == PadAction::MainMenu && root_menu_on_top(&mode) {
+            ROOT_PAGE_EFFECT
         } else {
             // A focused window at rest takes the same window key.
             let cycles_windows = pad_action == PadAction::ActiveWindow
@@ -1061,6 +1080,24 @@ mod tests {
             slot: 0,
         });
         assert!(line_edit_opens(&InputMode::Menu(stack)));
+    }
+
+    #[test]
+    fn the_main_menu_button_turns_the_page_only_on_the_root_menu() {
+        let mut stack = kuluu_render::MenuStack::root();
+        assert!(!root_menu_on_top(&InputMode::World));
+        assert!(root_menu_on_top(&InputMode::Menu(stack.clone())));
+        stack.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot: 0,
+        });
+        assert!(!root_menu_on_top(&InputMode::Menu(stack)));
+        assert_eq!(ROOT_PAGE_EFFECT.key, Some(Action::OpenMenu));
+        assert_eq!(
+            pad_action_effect(PadAction::MainMenu, false),
+            PadEffect::default()
+        );
     }
 
     #[test]

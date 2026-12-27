@@ -1374,7 +1374,13 @@ pub fn handle_input_system(
         // A cast rod swallows the menu key from the wait through the fight
         // (docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json).
         if !super::text_input::self_is_fishing(&state.snapshot) {
-            *mode = InputMode::Menu(MenuStack::root());
+            let mut root = MenuStack::root();
+            // Only the key itself reaches the menu again in this frame. After a pad or mouse
+            // press nothing is left to absorb, and the next press must turn the page.
+            if !bindings.just_pressed(Action::OpenMenu, keys) {
+                root.take_absorb_open_minus();
+            }
+            *mode = InputMode::Menu(root);
         }
         return;
     }
