@@ -1,0 +1,32 @@
+{
+ "actor": "survey-b64a-w61",
+ "date": "2026-12-27",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref (9), Kuluu Surveynat (10)",
+  "host": "loaded (load average about 70 to 100)"
+ },
+ "cases": {
+  "weapon_effect": {
+   "bead": "kuluu-next-vxne.6.12",
+   "fixture": "East Ronfaure (101), zone lease. Both NIN99/BLM37, Bronze Sword 16535 main, Fermion Sword 20694 sub, 6 yalms apart facing each other; Wild Rabbits 17190919/920/921 held (NO_MOVE, unkillable). Both bags set to 80 for the two weapons.",
+   "observer_off": {
+    "steps": "Observer opens Config > Misc. 3 (stays open). Partner engages with Weapon Effect ON; observer sets OFF while the partner is drawn; partner /attackoff, /attack. Run with each client as observer; the drawer keeps ON and is the control.",
+    "reference": "Glow on the partner blade at ON; the drawn loop stays after OFF; after the sheathe the redraw shows no glow on the partner. The drawer's own view keeps its glow.",
+    "kuluu": "Same in all four states.",
+    "verdict": "same"
+   },
+   "rearm": {
+    "steps": "Weapon Effect ON. While sheathed: (a) OFF then ON; (b) !pos to zone 230 and back; (c) !exec player:unequipItem(1) then /equip sub \"Fermion Sword\". Then draw. Frames: capture_windows bursts, and capture_keydrive for Kuluu after its window capture froze on the zone change.",
+    "reference": "Draw flash, then the looping blade glow, in (a), (b) and (c).",
+    "kuluu": "Draw flash, then the looping blade glow, in (a), (b) and (c).",
+    "verdict": "same"
+   },
+   "not_covered": "Sound of the flash; flash duration (host loaded); fishing rod (needs a local fishing server).",
+   "golden": "docs/trial-goldens/weapon-effect-observer.json (config value only)",
+   "evidence": "artifacts/survey-b64a-w61/weapon-effect/"
+  }
+ }
+}
