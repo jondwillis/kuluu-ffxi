@@ -1,0 +1,106 @@
+{
+  "bead": "kuluu-next-un5mp",
+  "actor": "implement-d433-w204",
+  "date": "2026-12-27",
+  "question": "When an s2c 0x028 has several targets, which parts of the action's effect routine run once and which run for each target?",
+  "method": "Static reading of the unpacked FFXiMain.dll 30261102_0 (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, image base 0x10000000), a stage scan of every routine in the shipped files, and the stored reference samples of artifacts/implement-d433-w202 (curaga-still.json, curaga-run.json, protectra-run.json). No client run. No generated code is copied here.",
+  "answer": "The action starts the file's `main` once. Stages 0x31 and 0x32 in `main` enclose a target block, which in nearly every file is one 0x03 link to `tgt0`. The block runs once per target of the packet, in packet order. Everything outside the block runs once.",
+  "rule": [
+    {
+      "step": "One start per action",
+      "text": "The 0x028 handler parses the packet into one action context and starts the effect file's `main` once with it, the caster, and the first target. Every routine that `main` starts shares that context.",
+      "addresses": ["0x1009E400 (handler)", "0x1018E010 (parser)", "0x100A8FB0 (start of `main`)", "0x10056CE0 (child slots)"],
+      "confidence": "high"
+    },
+    {
+      "step": "The target block",
+      "text": "Stage 0x31 is a label and does nothing. Stage 0x32 steps the context's target cursor. When the next target is present, it becomes the routine's target, and the routine continues after the label. When none is left, the routine continues after 0x32.",
+      "addresses": ["0x1005D8DD (0x32)", "0x1018E3E0 (cursor step)", "0x1018DFF0 (target at the cursor)", "0x10062880 (target slot)"],
+      "confidence": "high"
+    },
+    {
+      "step": "Stagger",
+      "text": "Two passes are one block length apart: the label's delay plus the delays of the stages inside. The delay of 0x32 counts once, after the last pass. Curaga: 1 + 7 = 8 routine frames. Protectra: 1 + 89 = 90. The passes do not start on one frame.",
+      "addresses": ["0x1005D95B to 0x1005D986"],
+      "confidence": "high"
+    },
+    {
+      "step": "Slots",
+      "text": "A child keeps the caster and the target that its caller had at the link, so each `tgt0` has its own target for its whole life. Links before the block (Curaga and Protectra `sub0`, the central part) use the first target. Stages after the block use the last target reached.",
+      "addresses": ["0x1005946D (0x03)", "0x100627D0"],
+      "confidence": "high"
+    },
+    {
+      "step": "Results and reactions",
+      "text": "`tgt0` calls `mdam`, whose 0x2B releases the first result that is not released yet. So damage numbers, log lines, sounds, flinches and body colour of a target belong to its own child and have the stagger of the block. Condition fields (0x6B) and the flinch level read the result at the shared cursor, not the child's own. After the block the cursor reads the last target's result.",
+      "addresses": ["0x1018DDE0 (0x2B release)", "0x1018E490 (result at the cursor)", "0x10062BF7, 0x10062C1F (condition fields)", "0x1005E350 (flinch level)"],
+      "confidence": "high for the release order, medium for the cursor result (no live sample with mixed results)"
+    },
+    {
+      "step": "Order and cap",
+      "text": "Packet order. The context holds at most 64 entries and the packet's count field has 6 bits, so there is no lower cap. With several targets only the first result of each target is kept.",
+      "addresses": ["0x1018E0B4", "0x1018E284"],
+      "confidence": "high"
+    },
+    {
+      "step": "Missed, resisted and no-effect results",
+      "text": "The block never reads a result. Each target in the packet gets its pass.",
+      "addresses": ["0x1005D8DD"],
+      "confidence": "high"
+    },
+    {
+      "step": "A target that is not loaded",
+      "text": "0x32 leaves the block when the next target is not present, so the targets after it get no pass. When the caster or the first target is not present, the handler releases all results and starts no routine. The finish task of categories 3, 14 and 15 also asks every target for a ready state before it starts `main`.",
+      "addresses": ["0x1005D908", "0x1018DF50 (presence test)", "0x1009E464 to 0x1009E552", "0x100A9500"],
+      "confidence": "medium: the presence bit (entity +0x120 bit 9) and the ready state are not named"
+    },
+    {
+      "step": "Shorter clock",
+      "text": "With more than one result entry, every delay and duration of `main` and its children is 0.7 of the authored value. Categories 14 and 15 keep the authored clock. Several hits on one target count as entries too, as the traced multi-swing rounds show.",
+      "addresses": ["0x10056CAA to 0x10056CBF", "0x10056C53 (children)", "0x1005E550, 0x1005E590 (scaled delay and duration)"],
+      "confidence": "high"
+    },
+    {
+      "step": "Categories",
+      "text": "Categories 3, 4, 5, 6, 11, 13, 14 and 15 go through one action method, so weapon skills, spells, items, abilities, mob skills, pet skills, dances and runes share the rule. The effect file decides whether it has a target block.",
+      "addresses": ["0x1009E6E4 (category table)", "0x1009E6C6"],
+      "confidence": "high"
+    }
+  ],
+  "other_per_target_stages": {
+    "0x30": "Starts the named child once per target in one frame and skips a missing target (0x100595A3). No shipped routine has it.",
+    "0x56": "Holds every target busy (0x1005A3B4)."
+  },
+  "file_scan": {
+    "files_with_main": 7227,
+    "files_with_a_target_block_in_main": 2117,
+    "blocks_in_main_with_only_0x03_links": 2109,
+    "files_with_a_target_block_in_another_routine": 816,
+    "files_with_a_block_in_both": 39,
+    "routines_with_two_blocks": 0,
+    "routines_with_a_block_and_control_flow": 0,
+    "block_without_a_label": 0,
+    "block_length_frames": "2 to 150, most often 4 to 6"
+  },
+  "stored_samples": {
+    "curaga": "The per-target generators of the first target appear at 7.45 s and those of the second in the next sample, 7.57 s. The rule gives 8 x 0.7 / 60 = 0.09 s.",
+    "protectra": "`pik1` appears on the first target at 4.08 s and on the second at 5.33 s: 1.25 s. The rule gives 90 x 0.7 / 60 = 1.05 s at full speed. The authored clock would give 1.50 s.",
+    "reference_speed": "The reference ran about 1.2 times slow under the census in the unscaled cast routine: `gn23` to `ge40` took 1.56 s against 1.30 s in Kuluu. 1.05 s x 1.2 = 1.26 s.",
+    "limit": "About 10 samples per second."
+  },
+  "kuluu": {
+    "event": "`ViewerEvent::ActionTargets` holds every target with its first result. It precedes the `ActionStarted` of the same packet and is sent only for two or more targets.",
+    "runtime": "kuluu-render-actors routine_timeline/action_targets.rs. The flatten repeats the block's stages; the task graph steps back to the label. Each stage event names the target of its pass. Each child has its own routine call number, so each has its own position proxies.",
+    "cost": "Only the stages of the target block and its children repeat. Curaga on 18 targets starts 18 x 7 = 126 generators in place of 7, 17 x 5.6 = 95 frames apart from first to last. `main` and its central part still run once. An action on one target sends no new event and compiles the same timeline.",
+    "not_done": [
+      "Several results on one target (a multi-hit weapon skill) also step the cursor and shorten the clock in the reference. Kuluu still plays the block once at the authored clock.",
+      "The presence of each target is read when the routine starts, not at each pass.",
+      "Kuluu plays the finish of categories 3, 14 and 15 when a further target is missing.",
+      "A dampen or stop stage reaches the generators of every target by name.",
+      "The additional effect of an area weapon skill (stage 0x80) plays on the first target only.",
+      "The knockback stage of each pass uses the level of its own target; the source of the level in the reference was not read.",
+      "The session walks for log lines, popups and knockbacks still read 15 targets at most."
+    ]
+  },
+  "row_status": "Not scored. A paired check is required."
+}

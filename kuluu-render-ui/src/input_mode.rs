@@ -86,6 +86,14 @@ pub enum SubTargetAction {
     HeldLine,
 }
 
+impl SubTargetAction {
+    /// Whether confirming the cursor asks the server to move the battle target: the Switch Target
+    /// row and a typed `/attack <st>`.
+    pub fn switches_battle_target(self) -> bool {
+        matches!(self, Self::PickSub | Self::TypedAttack)
+    }
+}
+
 /// A provided catalogue suspends its page while the existing target picker owns input.
 #[derive(Debug, Clone)]
 pub struct ProviderTargetOrigin {
@@ -1033,6 +1041,8 @@ pub struct MenuStack {
     pub equipment_cursor: usize,
     /// Logical viewport shared by Equipment input, preview, and filtered lists.
     pub equipment_viewport: crate::list_cursor::ListViewport,
+    /// Window of the open Currencies list, shared by its input and rows.
+    pub currency_viewport: crate::list_cursor::ListViewport,
     pub equipment_pending_item: Option<EquipmentItemChoice>,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
@@ -1152,6 +1162,7 @@ impl MenuStack {
             equipment_container: 0,
             equipment_cursor: 0,
             equipment_viewport: Default::default(),
+            currency_viewport: Default::default(),
             equipment_pending_item: None,
             absorb_open_minus: true,
             log_focus: None,
@@ -1287,7 +1298,36 @@ impl MenuStack {
         self.set_equipment_item_cursor(cursor);
     }
 
+    /// One Up or Down on a Currencies list, wrapping at both ends.
+    pub fn step_currency_list(&mut self, total: usize, rows: usize, down: bool) {
+        let Some(level) = self.levels.last_mut() else {
+            return;
+        };
+        let last = total.saturating_sub(1);
+        level.cursor = match (down, level.cursor) {
+            (true, cursor) if cursor >= last => 0,
+            (true, cursor) => cursor + 1,
+            (false, 0) => last,
+            (false, cursor) => cursor - 1,
+        };
+        self.currency_viewport
+            .follow_rows(level.cursor, total, rows);
+    }
+
+    /// One Left or Right on a Currencies list.
+    pub fn page_currency_list(&mut self, total: usize, rows: usize, forward: bool) {
+        let Some(level) = self.levels.last_mut() else {
+            return;
+        };
+        level.cursor = self
+            .currency_viewport
+            .page_currencies(level.cursor, total, rows, forward);
+    }
+
     pub fn push(&mut self, kind: MenuKind) {
+        if matches!(kind, MenuKind::Currencies { .. }) {
+            self.currency_viewport = Default::default();
+        }
         let cursor = if kind.is_equipment_items() {
             self.equipment_cursor
         } else {

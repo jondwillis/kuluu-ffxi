@@ -1456,6 +1456,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/currencies_ref.png; artifacts/implement-084c-w113/currencies-scrolled_ref.png (reference); artifacts/implement-084c-w179/currencies_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

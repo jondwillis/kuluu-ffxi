@@ -187,12 +187,15 @@ pub(super) fn handle(
                 // "not set" for NPCs.
                 // vendor/server/src/map/packets/char_update.cpp
                 let char_flags = (send_flag & UPDATE_HP != 0).then(|| {
-                    decode::CharFlags::from_pos_head(
+                    let mut flags = decode::CharFlags::from_pos_head(
                         &head,
                         (op == s2c::CHAR_PC)
                             .then(|| decode::PosHead::flags4_job_master(sub.data))
                             .flatten(),
-                    )
+                    );
+                    flags.noble_chocobo = op == s2c::CHAR_PC
+                        && decode::PosHead::noble_chocobo(sub.data) == Some(true);
+                    flags
                 });
 
                 let status = match op {

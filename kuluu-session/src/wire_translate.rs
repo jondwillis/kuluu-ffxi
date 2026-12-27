@@ -208,7 +208,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_hide_flag: s.self_hide_flag,
         control_lock: s.control_lock,
 
-        self_mount: mount_to_wire(s.presented_server_status(), s.self_mount_id),
+        self_mount: with_noble_parts(
+            mount_to_wire(s.presented_server_status(), s.self_mount_id),
+            s.self_noble_chocobo
+                && ffxi_proto::decode::chocobo_index_takes_properties(s.self_chocobo_index),
+        ),
 
         event_ko_deferred: s.event_ko_deferred(),
 
@@ -762,6 +766,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             target_id,
             swings,
         }),
+        AgentEvent::ActionTargets { actor_id, targets } => {
+            Some(wire::ViewerEvent::ActionTargets { actor_id, targets })
+        }
         AgentEvent::ResultReactions { actor_id, swings } => {
             Some(wire::ViewerEvent::ResultReactions { actor_id, swings })
         }
@@ -1036,6 +1043,20 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
+/// The Noble Chocobo is the yellow chocobo with its own head, body, hands, legs and feet models
+/// (FFXiMain.dll 30261102_0, VA 0x1009AB8F..0x1009ABEE).
+fn with_noble_parts(mount: Option<wire::Mount>, noble: bool) -> Option<wire::Mount> {
+    const YELLOW_RACE: u8 = 32;
+    const NOBLE_MODELS: [u16; 5] = [3, 3, 3, 1, 3];
+    match mount {
+        Some(wire::Mount::Chocobo { .. }) if noble => Some(wire::Mount::EventChocobo {
+            race: YELLOW_RACE,
+            models: NOBLE_MODELS,
+        }),
+        mount => mount,
+    }
+}
+
 /// The mount an event status write puts an NPC on. A status 5 write without
 /// part words gives the yellow chocobo with its default parts.
 pub(crate) fn event_mount_to_wire(status: u8, mount_id: Option<u16>) -> Option<wire::Mount> {
@@ -1130,9 +1151,12 @@ pub fn entity_to_wire(e: &Entity) -> wire::Entity {
         look: e.look.map(look_to_wire),
         animation: e.npc_state.map(|s| s.animation).unwrap_or_default(),
         animationsub: e.npc_state.map(|s| s.animationsub).unwrap_or_default(),
-        mount: mount_to_wire(
-            e.npc_state.map(|s| s.animation).unwrap_or_default(),
-            e.mount_id.unwrap_or_default(),
+        mount: with_noble_parts(
+            mount_to_wire(
+                e.npc_state.map(|s| s.animation).unwrap_or_default(),
+                e.mount_id.unwrap_or_default(),
+            ),
+            e.char_flags.is_some_and(|flags| flags.noble_chocobo),
         ),
         status: e.status,
         char_flags: e.char_flags.map(char_flags_to_wire).unwrap_or_default(),
@@ -1705,6 +1729,18 @@ mod tests {
 
     #[test]
     fn mount_is_read_from_the_animation_byte_not_the_stale_mount_index() {
+        let chocobo = mount_to_wire(ffxi_proto::decode::animation::CHOCOBO, 0);
+        assert_eq!(with_noble_parts(chocobo, false), chocobo);
+        assert_eq!(
+            with_noble_parts(chocobo, true),
+            Some(wire::Mount::EventChocobo {
+                race: 32,
+                models: [3, 3, 3, 1, 3]
+            })
+        );
+        let other = mount_to_wire(ffxi_proto::decode::animation::MOUNT, 2);
+        assert_eq!(with_noble_parts(other, true), other);
+
         use ffxi_proto::decode::animation;
 
         // The index stays set after a dismount, so it alone would keep a

@@ -954,6 +954,10 @@ pub struct SessionState {
     #[serde(default)]
     pub self_chocobo_index: u8,
 
+    /// The Noble Chocobo mark of the own 0x067 record, read with `self_chocobo_index`.
+    #[serde(default)]
+    pub self_noble_chocobo: bool,
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -3099,6 +3103,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ActionTargets { .. }
             | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(..)
             | AgentEvent::CombatPopups { .. }
@@ -3215,6 +3220,7 @@ impl SessionState {
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfChocoboIndex { .. }
+            | AgentEvent::SelfNobleChocobo { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
@@ -4382,6 +4388,12 @@ pub enum AgentEvent {
         swings: Vec<kuluu_snapshot::FollowUpSwing>,
     },
 
+    /// Every target of one s2c 0x028 with its first result, for an action with more than one.
+    ActionTargets {
+        actor_id: u32,
+        targets: Vec<kuluu_snapshot::ActionTargetResult>,
+    },
+
     /// The add-effect and spikes kinds of every result on the primary target of one
     /// basic-attack s2c 0x028 in which a result has one.
     ResultReactions {
@@ -4464,6 +4476,9 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags0.HideFlag`.
     SelfHideFlagUpdated {
         hide: bool,
+    },
+    SelfNobleChocobo {
+        noble: bool,
     },
     /// The chocobo index of the own s2c 0x037, which the `/dig` rule reads.
     SelfChocoboIndex {

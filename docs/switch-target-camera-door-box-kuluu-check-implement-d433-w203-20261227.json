@@ -1,0 +1,30 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w203",
+ "beads": ["kuluu-next-t50db", "kuluu-next-j5ca5", "kuluu-next-f6s0.30.19", "kuluu-next-f6s0.30.20"],
+ "identity": {"kuluu_commit": "b9ace6dae", "kuluu_sha256_prefix": "598f69810213", "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "conditions": "Kuluu only, shared xi-trial, Lobbykone, baseline profile, --timing, Standard keys, Mac mini. Load 15 to 34; frame rate about 6 fps. No reference client: reference halves are stored records.",
+ "switch_target": {
+  "same_mob_enter_at_once": "Pass. One category 15 sequence; the engaged list stays on Switch Target at 1 s and 6 s; lock kept.",
+  "escape_in_cursor": "Pass. The list returns on Switch Target and the lock stays. The window held one category 15 sequence to the current mob, sent before the Escape case (from the preceding engage or confirm), so Escape silence is inferred from the typed-attack reference rule, not isolated.",
+  "other_mob_tab_enter": "Fail. 1 s after Enter the list shows with the old target; the s2c 0x058 arrived 5.3 s after the send; then the lock moves, the list closes and a second category 15 sequence (377 after 367) goes out.",
+  "typed_attack_stnpc_other_mob": "Fail the same way: two category 15 sequences (527, 532) and the list closes. Reference (engaged-attack-subtarget-observations-20261202) sends one and keeps Commands.",
+  "distant_mob": "Mouse Bat at 29 yalms: one sequence, disengage and the list closes, as the reference.",
+  "despawn_after_pick": "Pass. After DespawnMob of the picked mob no menu stays on it; at 9 s mode is world and the target moved to the next mob with one category 15 (auto-target).",
+  "assist_party_member": "Pass for the send: category 12 to the partner, then one category 15 to its battle target; lock follows. Sent with the agent action command: the headless partner was in the party list but not in the client entity list, so typed /assist <p1> sent nothing.",
+  "cause": "SWITCH_ANSWER_TIMEOUT (500 ms, kuluu/src/view_native/text_input/mod.rs) closes the picker before the server answers, and dispatch_target_change_system keeps submitted_switch for one frame only (input.rs). A later 0x058 is then an ordinary retarget: it closes the list and echoes ChangeTarget. The unit test sets Target in the same frame."
+ },
+ "camera_placement": {
+  "berth": "Pass. Fresh login, !pos 20 2 152 50: eye minus player (-3.0, 0.17 up, 0), pitch -0.313 (look 1.14 over the feet); reference (-3.0, 0.17, 0), target (0, 1.14, 0).",
+  "north_gustaberg_11_5": "Not as w196 predicted: from zone 118 at pitch 0.359, !pos -212.9 11.5 459.4 106 gives pitch -0.313, eye (-3.0, 0.17 up, 0), 3 of 3 (one run from 118 pitch 0.718). The scored u4uws frame had 0.359. Character and waterfall are visible; reference pose at this seed is not stored.",
+  "north_gustaberg_9": "pitch -0.313, eye (+3.0, 0.17 up, 0): not -1.57."
+ },
+ "door_boxes": {
+  "manaclipper_pier": "Pass. setPos(489.76,-3,708.85,192,4), 148 samples from 07:18 to 17:48 Vana: player and eye never moved; eye 4.0 behind (489.759, z 704.85). Walk south stopped at z 708.897, the reference contact phase 708.90.",
+  "selbina_gate": "_6ww (18.0,-2.39,-59.55), RID field 0x0100. From both sides the eye passes the box, 4.0 behind (z -62.5 and -56.6), and the walker stops at z -58.784 and -60.354, 0.67 from the face. No Selbina reference pose is stored; the rule is the w200 reading.",
+  "cargo_ship_1b0": "Pass. Zone 47 poses: rest eye (0.317,-8.303,-0.394) and (0.779,-8.303,-0.411); reference (0.305,-8.3035,-0.4025) and (0.780,-8.3035,-0.4183). Still collides."
+ },
+ "not_run": "kuluu-next-f6s0.20.35: frame rate under 28.",
+ "evidence": "artifacts/implement-d433-w203/"
+}

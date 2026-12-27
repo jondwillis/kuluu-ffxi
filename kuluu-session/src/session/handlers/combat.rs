@@ -86,6 +86,9 @@ pub(super) fn handle(
             if let Some((actor_id, swings)) = decode_battle2_result_reactions(sub.data) {
                 let _ = event_tx.send(AgentEvent::ResultReactions { actor_id, swings });
             }
+            if let Some((actor_id, targets)) = decode_battle2_targets(sub.data) {
+                let _ = event_tx.send(AgentEvent::ActionTargets { actor_id, targets });
+            }
             if let Some(h) = decode_battle2_header(sub.data) {
                 tracing::debug!(target: "combat", header = ?h, "BATTLE2");
                 let _ = event_tx.send(AgentEvent::ActionStarted {

@@ -1,0 +1,119 @@
+{
+ "title": "First-person eye while moving, paired after the two-stage trail",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w217",
+ "bead": "kuluu-next-wws.36",
+ "identities": {
+  "server": "shared xi-trial, West Ronfaure (zone 100)",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --timing, Surveyref (caster)",
+  "kuluu": "kuluu-stage35 sha256 e5534d28773c, commit 61316ac48, run-client.py --timing, Surveynat",
+  "host": "Mac mini, host_capacity quiet hold, no cargo or rustc running, Time Machine idle"
+ },
+ "frame_rate": {
+  "reference": "29.3 to 29.4 rows per second (FFXI_MOTIONLOG, one row a frame)",
+  "kuluu": "28.0 to 28.7 fps (client perf log); world_input answered 28.5 times a second"
+ },
+ "method": "Both clients hold numpad8 for 3 s on flat ground at once. Offset is the horizontal eye-to-player distance. Reference: eye and player position from the same FFXI_MOTIONLOG row. Kuluu: camera eye and published_self_pose from the same world_input reply.",
+ "results": {
+  "run_5": {
+   "standing": [
+    0.507,
+    0.508
+   ],
+   "steady_mean": [
+    1.618,
+    1.515
+   ],
+   "kuluu_min_max": [
+    1.437,
+    1.638
+   ],
+   "after_release_0.1_0.2_0.3_0.5_1.2": [
+    [
+     1.179,
+     0.884,
+     0.708,
+     0.556,
+     0.509
+    ],
+    [
+     1.049,
+     0.803,
+     0.691,
+     0.546,
+     0.509
+    ]
+   ]
+  },
+  "walk_2.5_speed_25": {
+   "standing": [
+    0.5,
+    0.5
+   ],
+   "steady_mean": [
+    1.061,
+    1.012
+   ],
+   "after_release_0.1_0.2_0.3_0.5_1.2": [
+    [
+     0.839,
+     0.692,
+     0.604,
+     0.528,
+     0.509
+    ],
+    [
+     0.811,
+     0.664,
+     0.588,
+     0.526,
+     0.508
+    ]
+   ]
+  },
+  "enter_while_running": {
+   "note": "Peak 7.54 in both. Kuluu starts to ease about 0.1 s later, equal to the length of the synthetic key press (down, 0.1 s, up). With that shift 4.10/2.58/2.08 against 4.28/2.81/2.15. Steady after 0.5 s 1.70 and 1.70. Third-person distance before the toggle was 3.0 (reference) and 4.0 (Kuluu) and peaked at 7.5 in both."
+  },
+  "mount_1": {
+   "speed": 8.0,
+   "standing": [
+    0.5,
+    0.5
+   ],
+   "steady_mean": [
+    2.29,
+    2.166
+   ],
+   "kuluu_min_max": [
+    1.991,
+    2.297
+   ],
+   "after_release_0.1_0.2_0.3_0.5_1.2": [
+    [
+     1.599,
+     1.122,
+     0.837,
+     0.591,
+     0.509
+    ],
+    [
+     1.476,
+     1.052,
+     0.847,
+     0.591,
+     0.509
+    ]
+   ],
+   "note": "A rider trails as on foot in both."
+  }
+ },
+ "order": "Each pair is [reference, Kuluu].",
+ "limit": "Kuluu's spread of 0.2 to 0.3 yalm, about one frame of travel, comes from published_self_pose and the camera not stepping together; the reference spread is 0.01. The largest Kuluu values equal the reference.",
+ "not_done": [
+  "Sidestep view yaw",
+  "Ships, lifts, teleport"
+ ],
+ "result": "matched within 0.2 yalm",
+ "evidence": "artifacts/implement-d433-w217"
+}

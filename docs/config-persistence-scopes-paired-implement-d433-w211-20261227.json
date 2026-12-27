@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w211",
+ "beads": ["kuluu-next-7m8.16", "kuluu-next-x74nm"],
+ "identity": {
+  "kuluu": "code bbbea5c5b, kuluu-stage34 sha256 fcaa305775f3, baseline, saved graphics profile under a private HOME with Minimum settings, 15 FPS",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 15 FPS, private --user-dir kept over the restart",
+  "server": "shared xi-trial; Lobbyrtwo/Lobbyktwo (A) and Lobbymithr/Lobbymithk (B), one account per side"
+ },
+ "evidence_dir": "artifacts/implement-d433-w211",
+ "method": "set through the Config menus on both clients; read with scripts/reference_readback.py and the pair_state config section (cfg-<step>.json), font colour from the Say editor frame",
+ "settings_on_a": {
+  "sound_effects_volume": {"set": 92, "default": 100},
+  "gamma_red": {"set": 44, "default": 50},
+  "window_type": {"set": 3, "default": 1},
+  "chat_filter_say": {"set": "ON", "default": "OFF"},
+  "font_color_say": {"set": "red (Kuluu levels 49,10,10)", "default": "grey"},
+  "damage_display": {"set": "Screen", "default": "Both"},
+  "clipping_plane": {"set": 20, "default": 25},
+  "weapon_effect": {"set": "OFF", "default": "ON"},
+  "macro_palette_size": {"set": "Compact", "default": "Full"},
+  "camera_view": {"set": "Chase Cam", "default": "Normal"}
+ },
+ "steps": ["A-set", "A-reopen (Config closed and reopened)", "A-relog (/logout, lobby, same character)", "A-restart (client stopped and started on the same USER folder / HOME)", "B (other character, same account)", "A-return"],
+ "results": {
+  "reference_scope": "all ten are per character: each survives reopen, logout, restart and the return from B; B shows the default for each",
+  "kuluu": "nine match. Sound Effects Volume survives the four steps on A but B also shows 92: it is in the client-wide audio.json (kuluu-next-x74nm)"
+ },
+ "not_checked": "Music Volume (same audio.json by code reading), Title Config settings (client scope by design), read-only files"
+}

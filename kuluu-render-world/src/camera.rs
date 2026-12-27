@@ -18,7 +18,7 @@ use kuluu_render_effects::cutscene_camera::CutsceneCameraTasks;
 pub use kuluu_render_gfx::graphics::operator_camera::build_operator_camera;
 
 /// Vertical offset that the camera systems and the client's collision clamp subtract from the
-/// anchor Y. Nothing sets it, so it stays 0. First-person eye height eases through
+/// anchor Y. Nothing sets it, so it stays 0. The first-person eye eases through
 /// [`FirstPersonEyeFollow`] instead.
 #[derive(Resource, Default)]
 pub struct CameraStepSmoothing {
@@ -61,59 +61,131 @@ pub fn first_person_default_pitch() -> f32 {
 /// How far ahead of the first-person eye its look point sits along the view.
 pub const FIRST_PERSON_LOOK_AHEAD: f32 = 5.0;
 
-/// The share of the gap to the first-person eye and look point that an entry keeps each tick.
-const FIRST_PERSON_ENTRY_KEEP: f32 = 0.875;
-/// An entering eye this close to the first-person eye lands on it. Fit to the reference's entry,
-/// which lands 0.78 seconds after the switch.
-const FIRST_PERSON_ENTRY_DONE: f32 = 0.01;
+/// The share of its gap that each first-person follow stage keeps per 60 Hz tick
+/// (docs/first-person-eye-trail-rule-implement-d433-w206-20261227.json).
+const FIRST_PERSON_FOLLOW_KEEP: f32 = 0.875;
 const FIRST_PERSON_TICKS_PER_SEC: f32 = 60.0;
+/// The eye and the look point hold while this close to their targets.
+const FIRST_PERSON_HOLD: f32 = 0.01;
+/// The longest step the follow takes as one. A longer frame is split, so a slow client trails the
+/// same path as one at this rate.
+const FIRST_PERSON_STEPS_PER_SEC: f32 = 30.0;
+/// How far a frame may run past one step before it is split, in steps.
+const FIRST_PERSON_STEP_SLACK: f32 = 0.1;
+const FIRST_PERSON_MAX_FRAME: f32 = 0.25;
+/// A player this far from the drawn body was placed there, and the view lands at once.
+const FIRST_PERSON_PLACEMENT_JUMP: f32 = 4.0;
 
-/// The share of its gap that each first-person eye-height stage keeps per reference frame.
-/// Two equal stages fit both reference traces within 0.03: a 0.5 curb rise, and a flight of 0.5
-/// risers walked at run speed. A 0.5 rise in 2 frames lags the eye by about 0.47, with 5 percent
-/// left after about 0.4 s. A single stage cannot hold the eye still on the first frame after a
-/// riser and errs by 0.1 on the flight.
-const FIRST_PERSON_EYE_KEEP: f32 = 0.79;
-const FIRST_PERSON_EYE_FRAMES_PER_SEC: f32 = 30.0;
-/// A body height jump larger than this is a placement, not a step, and the eye lands at once.
-const FIRST_PERSON_EYE_SNAP: f32 = 4.0;
+/// Where the first-person look point is headed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FirstPersonLookGoal {
+    /// This offset from where the eye is headed.
+    Toward(Vec3),
+    /// A world point.
+    At(Vec3),
+    /// The view turns by this much about the eye on this frame and follows nothing.
+    Turn(Quat),
+}
 
-/// Eased body height that places the first-person eye. Both stages hold world Y.
-#[derive(Default, Debug, Clone, Copy)]
+/// One ease step of a first-person follow point.
+pub(crate) fn ease_first_person_point(point: Vec3, goal: Vec3, keep: f32) -> Vec3 {
+    if point.distance(goal) > FIRST_PERSON_HOLD {
+        goal + (point - goal) * keep
+    } else {
+        point
+    }
+}
+
+/// The reference's two follow stages in first person: the drawn body trails the player, and the eye
+/// and the look point each trail their targets on that body.
+#[derive(Resource, Default, Debug, Clone)]
 pub struct FirstPersonEyeFollow {
-    stages: Option<(f32, f32)>,
+    /// The self actor, zone and zone generation the state belongs to.
+    owner: Option<(Entity, Option<u16>, u64)>,
+    /// [`ChaseCamera::snap_to_anchor`] on the last frame. First person leaves it set, so only its
+    /// rise is a placement.
+    snapped: bool,
+    /// The player position on the last frame.
+    player: Vec3,
+    /// The first stage. It runs in third person too, as the reference's drawn body does.
+    body: Option<Vec3>,
+    /// The second stage's eye and look point, while first person owns the view.
+    view: Option<(Vec3, Vec3)>,
+    /// The first-person aim's goal for this frame. `None` looks along the chase angles.
+    pub aim: Option<FirstPersonLookGoal>,
 }
 
 impl FirstPersonEyeFollow {
-    /// Moves toward `target` over `dt` seconds and returns the eased height.
-    pub fn advance(&mut self, target: f32, dt: f32) -> f32 {
-        let (first, second) = match self.stages {
-            Some((first, second)) if (target - second).abs() <= FIRST_PERSON_EYE_SNAP => {
-                let keep = FIRST_PERSON_EYE_KEEP.powf(dt * FIRST_PERSON_EYE_FRAMES_PER_SEC);
-                let first = target + (first - target) * keep;
-                (first, first + (second - first) * keep)
-            }
-            _ => (target, target),
-        };
-        self.stages = Some((first, second));
-        second
+    /// The eye and the point it looks at, while first person owns the view.
+    pub fn view(&self) -> Option<(Vec3, Vec3)> {
+        self.view
     }
 
-    pub fn reset(&mut self) {
-        self.stages = None;
+    fn place(&mut self) {
+        self.body = None;
+        self.view = None;
+    }
+
+    /// Steps both stages over `dt` seconds. `eye_offset` is the eye's place on the body. `riding`
+    /// turns the first stage off, as the reference's ride flag does.
+    fn advance(
+        &mut self,
+        player: Vec3,
+        riding: bool,
+        eye_offset: Vec3,
+        goal: FirstPersonLookGoal,
+        dt: f32,
+    ) {
+        let from = std::mem::replace(&mut self.player, player);
+        let mut body = match self.body {
+            Some(body) if player.distance(body) <= FIRST_PERSON_PLACEMENT_JUMP => body,
+            _ => {
+                self.body = Some(player);
+                self.view = None;
+                return;
+            }
+        };
+        let dt = dt.min(FIRST_PERSON_MAX_FRAME);
+        let steps = (dt * FIRST_PERSON_STEPS_PER_SEC - FIRST_PERSON_STEP_SLACK)
+            .ceil()
+            .max(1.0) as u32;
+        let keep = FIRST_PERSON_FOLLOW_KEEP.powf(dt / steps as f32 * FIRST_PERSON_TICKS_PER_SEC);
+        for step in 1..=steps {
+            let sample = from.lerp(player, step as f32 / steps as f32);
+            body = if riding {
+                sample
+            } else {
+                sample + (body - sample) * keep
+            };
+            if let Some((eye, look)) = &mut self.view {
+                let target = body + eye_offset;
+                let next = ease_first_person_point(*eye, target, keep);
+                *look = match goal {
+                    FirstPersonLookGoal::Toward(offset) => {
+                        ease_first_person_point(*look, target + offset, keep)
+                    }
+                    FirstPersonLookGoal::At(point) => ease_first_person_point(*look, point, keep),
+                    FirstPersonLookGoal::Turn(_) => next + (*look - *eye),
+                };
+                *eye = next;
+            }
+        }
+        if let (Some((eye, look)), FirstPersonLookGoal::Turn(turn)) = (&mut self.view, goal) {
+            *look = *eye + turn * (*look - *eye);
+        }
+        self.body = Some(body);
     }
 }
 
-/// A first-person entry still easing in from the previous view. The eye and its look point each
-/// close [`FIRST_PERSON_ENTRY_KEEP`] of their gap per tick, starting the frame after the switch.
+/// Whether the first-person view is still arriving from the view the switch inherited.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
 pub enum FirstPersonEntry {
     /// First person has not rendered since the switch.
     #[default]
     Pending,
-    /// The eye and the point it looks at, on their way to the first-person view.
-    Easing { eye: Vec3, look: Vec3, gap: f32 },
-    /// The camera sits on the first-person view.
+    /// The eye has not yet reached its target.
+    Easing,
+    /// The eye has arrived once.
     Done,
 }
 
@@ -766,7 +838,7 @@ pub struct CameraPresentationPlugin;
 
 impl Plugin for CameraPresentationPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.init_resource::<FirstPersonEyeFollow>().add_systems(
             Update,
             (chase_camera_system, firstperson_camera_system)
                 .chain()
@@ -876,18 +948,22 @@ pub fn snapshot_chase_camera_system(
 #[cfg(target_arch = "wasm32")]
 pub use snapshot_chase_camera_system as chase_camera_system;
 
-/// Places the first-person camera. An entry eases in from the view the switch inherited
-/// ([`FirstPersonEntry`]): the first first-person frame keeps that view, and later frames close
-/// in on the first-person eye and the point [`FIRST_PERSON_LOOK_AHEAD`] ahead of it.
+/// Places the first-person camera on [`FirstPersonEyeFollow`], the one owner of its eye and look
+/// point. A switch seeds them from the inherited view, which the first first-person frame keeps.
+/// With an aim goal it writes the eased view's angles back to [`ChaseCamera`].
 pub fn firstperson_camera_system(
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
-    chase: Res<ChaseCamera>,
+    mut chase: ResMut<ChaseCamera>,
     step: Res<CameraStepSmoothing>,
     time: Res<Time>,
     mut entry: ResMut<FirstPersonEntry>,
+    mut follow: ResMut<FirstPersonEyeFollow>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    #[cfg(not(target_arch = "wasm32"))] lifts: Option<Res<crate::elevators::ZoneElevators>>,
     q_self: Query<
         (
+            Entity,
             &Transform,
             Option<&StandingCameraLocator>,
             Option<&BakedActor>,
@@ -895,70 +971,105 @@ pub fn firstperson_camera_system(
         (With<IsSelf>, Without<OperatorCamera>),
     >,
     mut q_cam: Query<&mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
-    mut eye_follow: Local<FirstPersonEyeFollow>,
 ) {
-    if !matches!(*mode, CameraMode::FirstPerson) {
-        *entry = FirstPersonEntry::Pending;
-        eye_follow.reset();
-        return;
-    }
+    let first_person = matches!(*mode, CameraMode::FirstPerson);
     // An event camera owns the view, and first person resumes on its own pose afterwards.
-    if cutscene.camera_locked {
+    let owns = first_person && !cutscene.camera_locked;
+    if !first_person {
+        *entry = FirstPersonEntry::Pending;
+    } else if !owns {
         *entry = FirstPersonEntry::Done;
-        return;
     }
-    let Ok((self_t, locator, baked)) = q_self.single() else {
+    if !owns {
+        follow.view = None;
+    }
+    let Ok((entity, self_t, locator, baked)) = q_self.single() else {
         return;
     };
+    let owner = (
+        entity,
+        scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
+        scene
+            .as_ref()
+            .map_or(0, |scene| scene.snapshot.zone_generation),
+    );
+    let placed = chase.snap_to_anchor && !follow.snapped;
+    follow.snapped = chase.snap_to_anchor;
+    if placed || follow.owner != Some(owner) {
+        follow.owner = Some(owner);
+        follow.place();
+    }
+    let player = self_t.translation;
+    // The lift lookup takes wire coordinates, where z grows down.
+    // The web viewer draws no lifts.
+    #[cfg(target_arch = "wasm32")]
+    let riding = false;
+    #[cfg(not(target_arch = "wasm32"))]
+    let riding = lifts
+        .as_ref()
+        .is_some_and(|lifts| lifts.in_shaft([player.x, -player.z, -player.y]));
+    let on_body = Transform {
+        translation: Vec3::ZERO,
+        ..*self_t
+    };
+    let eye_offset = first_person_eye(&on_body, locator, step.offset);
+    let along = first_person_pose(&on_body, locator, step.offset, chase.yaw, chase.pitch);
+    let ahead = along.forward() * FIRST_PERSON_LOOK_AHEAD;
+    let aim = follow.aim.filter(|_| owns);
+    let goal = aim.unwrap_or(FirstPersonLookGoal::Toward(ahead));
+    follow.advance(player, riding, eye_offset, goal, time.delta_secs());
+    if !owns {
+        return;
+    }
     let Ok(mut cam_t) = q_cam.single_mut() else {
         return;
     };
-
-    if chase.snap_to_anchor {
-        eye_follow.reset();
-    }
-    let mut body = *self_t;
-    body.translation.y = eye_follow.advance(self_t.translation.y, time.delta_secs());
-    let pose = first_person_pose(&body, locator, step.offset, chase.yaw, chase.pitch);
-    let target_look = pose.translation + pose.forward() * FIRST_PERSON_LOOK_AHEAD;
-    match *entry {
-        FirstPersonEntry::Pending if !chase.snap_to_anchor => {
+    let target = follow.body.unwrap_or(player) + eye_offset;
+    let (eye, look) = match follow.view {
+        Some(view) => view,
+        None if *entry == FirstPersonEntry::Pending && !chase.snap_to_anchor => {
             // The inherited view looked at the chase focus, which sits on the player's anchor at
             // rest: its look point is where the view ray passes the anchor.
             let eye = cam_t.translation;
             let forward = cam_t.forward();
-            let anchor =
-                self_t.translation + Vec3::Y * (third_person_anchor_y(baked) - step.offset);
+            let anchor = player + Vec3::Y * (third_person_anchor_y(baked) - step.offset);
             let reach = (anchor - eye).dot(*forward);
             let reach = if reach > 0.0 {
                 reach
             } else {
                 FIRST_PERSON_LOOK_AHEAD
             };
-            *entry = FirstPersonEntry::Easing {
-                eye,
-                look: eye + forward * reach,
-                gap: eye.distance(pose.translation),
-            };
+            follow.view = Some((eye, eye + forward * reach));
+            *entry = FirstPersonEntry::Easing;
             return;
         }
-        FirstPersonEntry::Easing { eye, look, .. } => {
-            let keep = FIRST_PERSON_ENTRY_KEEP.powf(time.delta_secs() * FIRST_PERSON_TICKS_PER_SEC);
-            let eye = pose.translation + (eye - pose.translation) * keep;
-            let look = target_look + (look - target_look) * keep;
-            let gap = eye.distance(pose.translation);
-            if gap >= FIRST_PERSON_ENTRY_DONE {
-                *entry = FirstPersonEntry::Easing { eye, look, gap };
-                cam_t.translation = eye;
-                cam_t.look_at(look, Vec3::Y);
-                return;
-            }
+        None => {
+            let look = match goal {
+                FirstPersonLookGoal::Toward(offset) => target + offset,
+                FirstPersonLookGoal::At(point) => point,
+                FirstPersonLookGoal::Turn(turn) => target + turn * ahead,
+            };
+            follow.view = Some((target, look));
             *entry = FirstPersonEntry::Done;
+            (target, look)
         }
-        _ => *entry = FirstPersonEntry::Done,
+    };
+    if *entry != FirstPersonEntry::Done && eye.distance(target) <= FIRST_PERSON_HOLD {
+        *entry = FirstPersonEntry::Done;
     }
-    cam_t.translation = pose.translation;
-    cam_t.rotation = pose.rotation;
+    cam_t.translation = eye;
+    if aim.is_some() {
+        let direction = (look - eye).normalize_or_zero();
+        if direction != Vec3::ZERO {
+            chase.yaw = (-direction.x).atan2(-direction.z);
+            chase.pitch = direction.y.clamp(-1.0, 1.0).asin();
+            cam_t.look_to(direction, Vec3::Y);
+        }
+    } else if *entry == FirstPersonEntry::Done {
+        cam_t.rotation = along.rotation;
+    } else {
+        cam_t.look_at(look, Vec3::Y);
+    }
 }
 
 /// Hides the self body once its fade reaches zero, or while a running event's
@@ -1046,58 +1157,203 @@ mod tests {
         7.9980, 7.9980, 7.9980, 7.9980,
     ];
 
-    fn replay(follow: &mut FirstPersonEyeFollow, body: &[f32]) -> Vec<f32> {
-        let frame = 1.0 / 30.0;
-        body.iter()
-            .map(|rise| follow.advance(*rise, frame))
+    /// The eye heights over `feet`, which reach the follow one 30 Hz frame after the trace
+    /// recorded them.
+    fn replay(feet: &[f32]) -> Vec<f32> {
+        let at = |rise: f32| Vec3::Y * rise;
+        let goal = FirstPersonLookGoal::Toward(Vec3::X);
+        let mut follow = FirstPersonEyeFollow::default();
+        follow.advance(at(feet[0]), false, Vec3::ZERO, goal, 0.0);
+        follow.view = Some((at(feet[0]), at(feet[0]) + Vec3::X));
+        (0..feet.len())
+            .map(|frame| {
+                let fed = at(feet[frame.saturating_sub(1)]);
+                follow.advance(fed, false, Vec3::ZERO, goal, 1.0 / 30.0);
+                follow.view.unwrap().0.y
+            })
             .collect()
+    }
+
+    fn assert_replays(feet: &[f32], reference: &[f32]) {
+        for (n, (got, want)) in replay(feet).iter().zip(reference).enumerate() {
+            assert!(
+                (got - want).abs() < 0.02,
+                "frame {n}: eye {got} reference {want}"
+            );
+        }
     }
 
     #[test]
     fn first_person_eye_eases_a_curb_rise_like_the_reference() {
-        let mut body = vec![0.0, 0.4183];
-        body.resize(CURB_EYE_REFERENCE.len(), 0.5);
-        let eye = replay(&mut FirstPersonEyeFollow::default(), &body);
-        for (n, (got, want)) in eye.iter().zip(CURB_EYE_REFERENCE).enumerate() {
-            assert!(
-                (got - want).abs() < 0.05,
-                "frame {n}: eye {got} reference {want}"
-            );
-        }
-        let peak = body
-            .iter()
-            .zip(&eye)
-            .map(|(b, e)| b - e)
-            .fold(0.0, f32::max);
-        assert!((peak - 0.47).abs() < 0.1, "peak lag {peak}");
-        let mut follow = FirstPersonEyeFollow::default();
-        follow.advance(0.0, 1.0 / 30.0);
-        assert_eq!(
-            follow.advance(20.0, 1.0 / 30.0),
-            20.0,
-            "a placement lands at once"
-        );
+        let mut feet = vec![0.0, 0.4183];
+        feet.resize(CURB_EYE_REFERENCE.len(), 0.5);
+        assert_replays(&feet, &CURB_EYE_REFERENCE);
     }
 
     #[test]
     fn first_person_eye_climbs_a_stair_flight_like_the_reference() {
-        let eye = replay(&mut FirstPersonEyeFollow::default(), &STAIR_FEET_REFERENCE);
-        for (n, (got, want)) in eye.iter().zip(STAIR_EYE_REFERENCE).enumerate() {
-            assert!(
-                (got - want).abs() < 0.1,
-                "frame {n}: eye {got} reference {want}"
+        assert_replays(&STAIR_FEET_REFERENCE, &STAIR_EYE_REFERENCE);
+    }
+
+    /// A settled first-person view over the body of [`entry_app`], facing +X.
+    fn settled_app() -> (App, Entity, Entity) {
+        let (mut app, body, cam) = entry_app(1.14, 1.65, Transform::default());
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        app.insert_resource(FirstPersonEntry::Done);
+        step_frame(&mut app, 0.0);
+        (app, body, cam)
+    }
+
+    /// Moves the body `speed` along its facing for one frame and returns how far the eye trails.
+    fn run_frame(app: &mut App, body: Entity, cam: Entity, speed: f32, fps: f32) -> f32 {
+        app.world_mut()
+            .get_mut::<Transform>(body)
+            .unwrap()
+            .translation
+            .x += speed / fps;
+        step_frame(app, 1.0 / fps);
+        trail(app, body, cam)
+    }
+
+    fn trail(app: &App, body: Entity, cam: Entity) -> f32 {
+        app.world().get::<Transform>(body).unwrap().translation.x
+            - app.world().get::<Transform>(cam).unwrap().translation.x
+    }
+
+    #[test]
+    fn first_person_eye_trails_a_run_and_closes_on_release() {
+        let (mut app, body, cam) = settled_app();
+        assert!((trail(&app, body, cam) - 0.5).abs() < 0.01);
+        let run: Vec<f32> = (0..90)
+            .map(|_| run_frame(&mut app, body, cam, 5.0, 30.0))
+            .collect();
+        for (frame, want) in [
+            (3, 0.928),
+            (6, 1.215),
+            (9, 1.387),
+            (15, 1.534),
+            (30, 1.587),
+            (90, 1.589),
+        ] {
+            let got = run[frame - 1];
+            assert!((got - want).abs() < 0.005, "frame {frame}: {got}");
+        }
+        let release: Vec<f32> = (0..36)
+            .map(|_| run_frame(&mut app, body, cam, 0.0, 30.0))
+            .collect();
+        for (frame, want) in [(3, 1.160), (6, 0.874), (9, 0.702), (15, 0.555), (24, 0.509)] {
+            let got = release[frame - 1];
+            assert!((got - want).abs() < 0.005, "release {frame}: {got}");
+        }
+        assert!((0.5..=0.51).contains(&release[35]), "{}", release[35]);
+
+        let walk = (0..90)
+            .map(|_| run_frame(&mut app, body, cam, 2.5, 30.0))
+            .last()
+            .unwrap();
+        assert!((walk - 1.044).abs() < 0.005, "{walk}");
+    }
+
+    #[test]
+    fn first_person_trail_does_not_depend_on_the_frame_rate() {
+        let path = |fps: f32| {
+            let (mut app, body, cam) = settled_app();
+            (1..=(fps * 2.0) as usize)
+                .filter_map(|frame| {
+                    let trail = run_frame(&mut app, body, cam, 5.0, fps);
+                    (frame % (fps / 15.0) as usize == 0).then_some(trail)
+                })
+                .collect::<Vec<f32>>()
+        };
+        let base = path(30.0);
+        for (slow, fast, want) in path(15.0)
+            .into_iter()
+            .zip(path(60.0))
+            .zip(&base)
+            .map(|((slow, fast), want)| (slow, fast, *want))
+        {
+            assert!((slow - want).abs() < 0.02, "15 FPS {slow} against {want}");
+            assert!((fast - want).abs() < 0.085, "60 FPS {fast} against {want}");
+        }
+    }
+
+    #[test]
+    fn first_person_entry_on_the_run_joins_the_settled_trail() {
+        let camera = Transform::from_xyz(-3.0, 2.2, 0.0).looking_at(Vec3::Y * 1.14, Vec3::Y);
+        let (mut app, body, cam) = entry_app(1.14, 1.65, camera);
+        for _ in 0..30 {
+            run_frame(&mut app, body, cam, 5.0, 30.0);
+        }
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        let mut last = 0.0;
+        for _ in 0..60 {
+            last = run_frame(&mut app, body, cam, 5.0, 30.0);
+        }
+        assert!((last - 1.589).abs() < 0.005, "{last}");
+    }
+
+    #[test]
+    fn an_event_camera_gives_way_to_the_first_person_pose() {
+        let (mut app, body, cam) = settled_app();
+        app.world_mut()
+            .resource_mut::<crate::cutscene::CutsceneMode>()
+            .camera_locked = true;
+        let shot = Transform::from_xyz(40.0, 9.0, 3.0);
+        *app.world_mut().get_mut::<Transform>(cam).unwrap() = shot;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert_eq!(*app.world().get::<Transform>(cam).unwrap(), shot);
+        app.world_mut()
+            .resource_mut::<crate::cutscene::CutsceneMode>()
+            .camera_locked = false;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert!((trail(&app, body, cam) - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_placement_lands_the_first_person_eye_at_once() {
+        let (mut app, body, cam) = settled_app();
+        for _ in 0..30 {
+            run_frame(&mut app, body, cam, 5.0, 30.0);
+        }
+        app.world_mut()
+            .get_mut::<Transform>(body)
+            .unwrap()
+            .translation
+            .x += 20.0;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert!((trail(&app, body, cam) - 0.5).abs() < 0.01);
+
+        for _ in 0..30 {
+            run_frame(&mut app, body, cam, 5.0, 30.0);
+        }
+        app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert!((trail(&app, body, cam) - 0.5).abs() < 0.01);
+        // First person leaves the flag set, and the trail still forms under it.
+        let run = (0..60)
+            .map(|_| run_frame(&mut app, body, cam, 5.0, 30.0))
+            .last()
+            .unwrap();
+        assert!((run - 1.589).abs() < 0.005, "{run}");
+    }
+
+    #[test]
+    fn a_ride_turns_off_the_first_person_body_stage() {
+        let mut follow = FirstPersonEyeFollow::default();
+        let goal = FirstPersonLookGoal::Toward(Vec3::X);
+        follow.advance(Vec3::ZERO, true, Vec3::ZERO, goal, 0.0);
+        follow.view = Some((Vec3::ZERO, Vec3::X));
+        for frame in 1..=60 {
+            follow.advance(
+                Vec3::Y * frame as f32 / 6.0,
+                true,
+                Vec3::ZERO,
+                goal,
+                1.0 / 30.0,
             );
         }
-        let lag = |eye: &[f32]| {
-            STAIR_FEET_REFERENCE
-                .iter()
-                .zip(eye)
-                .map(|(b, e)| b - e)
-                .sum::<f32>()
-                / 136.0
-        };
-        let (got, want) = (lag(&eye), lag(&STAIR_EYE_REFERENCE));
-        assert!((got - want).abs() < 0.05, "mean lag {got} reference {want}");
+        let lag = 10.0 - follow.view.unwrap().0.y;
+        assert!((lag - 0.544).abs() < 0.005, "{lag}");
     }
 
     #[test]
@@ -1151,6 +1407,7 @@ mod tests {
             .init_resource::<CameraStepSmoothing>()
             .init_resource::<Time>()
             .init_resource::<FirstPersonEntry>()
+            .init_resource::<FirstPersonEyeFollow>()
             .insert_resource(crate::cutscene::CutsceneMode::active_locked())
             .add_systems(Update, firstperson_camera_system);
         app.world_mut().spawn((IsSelf, Transform::default()));
@@ -1239,6 +1496,7 @@ mod tests {
             .init_resource::<CameraStepSmoothing>()
             .init_resource::<Time>()
             .init_resource::<FirstPersonEntry>()
+            .init_resource::<FirstPersonEyeFollow>()
             .init_resource::<SelfBodyFade>()
             .init_resource::<crate::cutscene::CutsceneMode>()
             .add_systems(

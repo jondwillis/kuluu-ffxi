@@ -1,0 +1,77 @@
+{
+ "beads": [
+  "kuluu-next-t50db",
+  "kuluu-next-j5ca5"
+ ],
+ "actor": "implement-d433-w214",
+ "date": "2026-12-27",
+ "identity": {
+  "kuluu": "kuluu-stage34c (ecec31e65)",
+  "server": "shared xi-trial, zone 100",
+  "character": "Lobbykone",
+  "reference": "not run; recorded half docs/engaged-attack-subtarget-observations-20261202.json"
+ },
+ "staging": "Forest Hare 17186879 and Scarab Beetle 17186885 pinned 2 yalms away (hold-mob), Kuluu --timing, host loaded; states only.",
+ "repeats": [
+  {
+   "run": "r11",
+   "from": 17186885,
+   "cursor_start": 17186885,
+   "picked": 17186879,
+   "category15_sequences": [
+    "1265"
+   ],
+   "delay_0x01A_to_0x058_s": 1.76
+  },
+  {
+   "run": "r12",
+   "from": 17186879,
+   "cursor_start": 17186879,
+   "picked": 17186885,
+   "category15_sequences": [
+    "1308"
+   ],
+   "delay_0x01A_to_0x058_s": 2.744
+  },
+  {
+   "run": "r13",
+   "from": 17186885,
+   "cursor_start": 17186885,
+   "picked": 17186879,
+   "category15_sequences": [
+    "1339"
+   ],
+   "delay_0x01A_to_0x058_s": 4.103
+  },
+  {
+   "run": "r14",
+   "from": 17186879,
+   "cursor_start": 17186879,
+   "picked": 17186885,
+   "category15_sequences": [
+    "1365"
+   ],
+   "delay_0x01A_to_0x058_s": 2.34
+  },
+  {
+   "run": "r15",
+   "from": 17186885,
+   "cursor_start": 17186885,
+   "picked": 17186879,
+   "category15_sequences": [
+    "1398"
+   ],
+   "delay_0x01A_to_0x058_s": 0.996
+  }
+ ],
+ "result": {
+  "one_category15_per_confirm": "pass 5 of 5 (repeated datagrams carry the same sequence)",
+  "list_stays_on_new_enemy_after_late_0x058": "pass 5 of 5; all delays over 0.5 s",
+  "next_switch_starts_from_new_enemy": "pass",
+  "escape_in_picker": "pass: nothing sent in 8 s, list returns on Switch Target",
+  "engaged_enemy_death": "pass: list closes, target moves to the other enemy with one category 15",
+  "distant_mob_27_yalms": "one category 15, disengage, list closes"
+ },
+ "not_run": "typed /attack <stnpc> with a late answer",
+ "artifacts": "artifacts/implement-d433-w214/switch_repeats3.json, switch_death.json"
+}

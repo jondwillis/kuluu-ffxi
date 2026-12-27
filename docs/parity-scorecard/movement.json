@@ -984,11 +984,11 @@
   {
    "family": "movement",
    "scenario": "Position send (c2s 0x015) interval growth under heavy host load",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "At host load about 129 the reference stretched its idle send gap to about 2.8 s while Kuluu stayed at 0.4 to 0.9 s (w-impl-j, 2026-12-13).",
+   "reason": "The interval grows only while the server's acknowledgements lag, not with load or movement. Paired with a slowed server, Kuluu 2c3750874: idle 414 ms reference, 400 Kuluu; 3 s delay 1167 and 1184; one answer each 3 s 1224 and 1235. The 2026-12-13 reading came before kuluu-next-56z7y.",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.7",
-   "evidence": "docs/event-send-cadence-paired-w-impl-j-20261213.json",
+   "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json; docs/slow-server-send-gap-paired-implement-d433-w100-20261226.json",
    "identity": "november"
   },
   {
@@ -1264,12 +1264,11 @@
   {
    "family": "movement",
    "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference eye 3.0 back and 0.17 up, looking up; Kuluu eye 3.4 back and 2.4 up, looking down 0.359. Both runs; open ground agrees.",
+   "status": "matched",
+   "reason": "Kuluu eye (-3.0,0.17,0) and look 1.14 up equal the reference.",
    "bead": "kuluu-next-f6s0.30.19",
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
-   "identity": "d433-w190-shared"
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w190/motion-b1.log; artifacts/implement-d433-w203/berth_kuluu_kuluu.png",
+   "identity": "d433-w203-b9ace6dae"
   },
   {
    "family": "movement",
@@ -1279,6 +1278,35 @@
    "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
    "bead": "kuluu-next-dwfc.5.61",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)",
+   "status": "matched",
+   "reason": "Eye stays 4.0 behind across the 17:30 close; the walker is still blocked.",
+   "bead": "kuluu-next-f6s0.30.20",
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; docs/camera-pier-door-box-reference-observation-implement-d433-w196-20261227.json; artifacts/implement-d433-w203/pier.json",
+   "identity": "d433-w203-b9ace6dae"
+  },
+  {
+   "family": "movement",
+   "scenario": "First periodic sends after zone-in: gaps of 1.6, 1.2, 0.8 and 0.4 s",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu sends each 0.4 s from the start. Reading of the reference code and of stored logs.",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
+   "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "0x015 beside the event participant request 0x016 while an event loads its actors",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu's 0x016 datagrams carry no 0x015; the reference's do.",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
+   "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",
    "identity": "november"
   }
  ]

@@ -186,6 +186,21 @@ impl PosHead {
     const MOUNT_INDEX_SHIFT: u32 = 4;
     const MOUNT_INDEX_MASK: u32 = 0xFF;
 
+    /// `GP_SERV_CHAR_PC.CustomProperties[1]`, body 0x34.
+    const CHOCOBO_NOBLE_OFFSET: usize = 0x34;
+    const FLAGS1_BODY_OFFSET: usize = 28;
+
+    /// Whether a 0x0D `CHAR_PC` draws its chocobo as the Noble Chocobo: `Flags1.ChocoboIndex`
+    /// is 2, 3 or 4 and bit 0 of `CustomProperties[1]` is set (FFXiMain.dll 30261102_0,
+    /// VA 0x1009AB40 and 0x1009AB82). `None` when the packet stops short of the word.
+    pub fn noble_chocobo(body: &[u8]) -> Option<bool> {
+        let properties = *body.get(Self::CHOCOBO_NOBLE_OFFSET)?;
+        let flags1 = body.get(Self::FLAGS1_BODY_OFFSET..Self::FLAGS1_BODY_OFFSET + 4)?;
+        let flags1 = u32::from_le_bytes(flags1.try_into().ok()?);
+        let index = field(flags1, flags1::CHOCOBO_INDEX, flags1::CHOCOBO_INDEX_BITS) as u8;
+        Some(chocobo_index_takes_properties(index) && properties & 1 != 0)
+    }
+
     /// The `MOUNTTYPE` in a 0x0D `CHAR_PC`, or `None` when the packet stops short
     /// of `Flags6`. `MOUNT_CHOCOBO` is 0, which is also the not-mounted value.
     pub fn mount_index(body: &[u8]) -> Option<u8> {
@@ -525,6 +540,10 @@ pub struct CharFlags {
     /// hardcodes to 0 — see [`PosHead::flags4_job_master`]).
     pub job_master_display: bool,
 
+    /// The Noble Chocobo of a CHAR_PC: [`PosHead::noble_chocobo`]. It selects the parts of the
+    /// ridden chocobo. Outside the flag words, so the session folds it in.
+    pub noble_chocobo: bool,
+
     /// `Flags1.InvisFlag` (bit 29): the server's player-invisibility bit — set
     /// for PCs only, when a GM hides themselves or an EFFECTFLAG_INVISIBLE
     /// status effect is active. Retail keeps such players targetable but draws
@@ -595,6 +614,7 @@ impl CharFlags {
             team_word: 0,
             level_sync: false,
             job_master_display: flags4_job_master.unwrap_or(false),
+            noble_chocobo: false,
             invis: bit(f1, flags1::INVIS),
             untargetable: bit(f1, flags1::TARGET_OFF),
             special_spawn: bit(f3, flags3::SPECIAL_SPAWN),
@@ -602,6 +622,12 @@ impl CharFlags {
             npc_away_sub: field(f3, flags3::NPC_AWAY_SUB, flags3::NPC_AWAY_SUB_BITS) as u8,
         }
     }
+}
+
+/// The reference reads a chocobo's custom properties only for these `ChocoboIndex` values
+/// (FFXiMain.dll 30261102_0, VA 0x1009AAF0).
+pub fn chocobo_index_takes_properties(index: u8) -> bool {
+    matches!(index, 2..=4)
 }
 
 fn bit(word: u32, shift: u32) -> bool {
@@ -615,6 +641,8 @@ fn field(word: u32, shift: u32, width: u32) -> u32 {
 // vendor/server/src/map/packets/char_update.cpp `flags1_t`
 mod flags1 {
     pub const MONSTER: u32 = 0;
+    pub const CHOCOBO_INDEX: u32 = 5;
+    pub const CHOCOBO_INDEX_BITS: u32 = 3;
     pub const LFG: u32 = 11;
     pub const ANONYMOUS: u32 = 12;
     pub const YELL: u32 = 13;
@@ -1086,6 +1114,22 @@ pin_s2c_offset!(
 #[cfg(test)]
 mod despawn_tests {
     use super::*;
+
+    #[test]
+    fn the_noble_chocobo_needs_the_index_and_the_property_bit() {
+        let body = |index: u32, properties: u8| {
+            let mut body = [0u8; 0x38];
+            body[28..32].copy_from_slice(&(index << 5).to_le_bytes());
+            body[0x34] = properties;
+            body
+        };
+        for index in 2..=4 {
+            assert_eq!(PosHead::noble_chocobo(&body(index, 1)), Some(true));
+        }
+        assert_eq!(PosHead::noble_chocobo(&body(1, 1)), Some(false));
+        assert_eq!(PosHead::noble_chocobo(&body(4, 0)), Some(false));
+        assert_eq!(PosHead::noble_chocobo(&body(4, 1)[..0x34]), None);
+    }
     use crate::map::s2c;
 
     fn body_with_updatemask(mask: u8) -> Vec<u8> {
@@ -1198,6 +1242,9 @@ pub struct CharSync {
     /// The Level Sync icon bit of body 0x0C (vendor/server/src/map/packets/char_sync.cpp
     /// CCharSyncPacket::CCharSyncPacket). `None` when the record stops short of it.
     pub level_sync: Option<bool>,
+    /// Bit 0 of `CustomProperties[1]` (body 0x18), the Noble Chocobo mark of the own character.
+    /// The server writes it only while mounted. `None` when the record stops short of it.
+    pub noble_chocobo: Option<bool>,
 }
 
 impl CharSync {
@@ -1208,6 +1255,7 @@ impl CharSync {
     pub(crate) const MOG_HOUSE_GUEST_OFFSET: usize = 0x1C;
     const TEAM_WORD_OFFSET: usize = 0x10;
     const STATUS_BITS_OFFSET: usize = 0x0C;
+    const CHOCOBO_NOBLE_OFFSET: usize = 0x18;
     const LEVEL_SYNC_BIT: u8 = 0x04;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -1225,6 +1273,7 @@ impl CharSync {
             level_sync: body
                 .get(Self::STATUS_BITS_OFFSET)
                 .map(|&b| b & Self::LEVEL_SYNC_BIT != 0),
+            noble_chocobo: body.get(Self::CHOCOBO_NOBLE_OFFSET).map(|&b| b & 1 != 0),
         })
     }
 }

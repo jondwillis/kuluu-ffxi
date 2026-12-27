@@ -19,12 +19,45 @@ impl ListViewport {
 
     /// Pull the page just far enough to keep `cursor` drawn.
     pub fn follow(&mut self, cursor: usize, total: usize) {
+        self.follow_rows(cursor, total, LIST_ROWS);
+    }
+
+    /// [`Self::follow`] for a page of `rows`.
+    pub fn follow_rows(&mut self, cursor: usize, total: usize, rows: usize) {
         if cursor < self.start {
             self.start = cursor;
-        } else if cursor >= self.start + LIST_ROWS {
-            self.start = cursor + 1 - LIST_ROWS;
+        } else if cursor >= self.start + rows {
+            self.start = cursor + 1 - rows;
         }
-        self.start = self.start.min(Self::max_start(total));
+        self.start = self.start.min(total.saturating_sub(rows));
+    }
+
+    /// The Currencies lists' Left/Right, which differ from the Items window
+    /// only going forward: Right moves cursor and page by `rows`, each stopping
+    /// at its own end. Left keeps the cursor's row on the page, and goes to the
+    /// first row when the page cannot move. Returns the new cursor
+    /// (docs/currencies-list-paging-implement-d433-w199-20261227.json).
+    pub fn page_currencies(
+        &mut self,
+        cursor: usize,
+        total: usize,
+        rows: usize,
+        forward: bool,
+    ) -> usize {
+        self.follow_rows(cursor, total, rows);
+        let row = cursor - self.start.min(cursor);
+        let max_start = total.saturating_sub(rows);
+        if forward {
+            let next = (cursor + rows).min(total.saturating_sub(1));
+            self.start = (self.start + rows).min(max_start);
+            self.follow_rows(next, total, rows);
+            next
+        } else if self.start > 0 {
+            self.start = self.start.saturating_sub(rows);
+            self.start + row
+        } else {
+            0
+        }
     }
 
     /// The first drawn row of a list that reopens on `cursor`: the reference

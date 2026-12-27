@@ -4,6 +4,7 @@ use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES}
 mod distortion_mesh;
 mod emit_gate;
 mod mesh_parts;
+pub mod position_proxy;
 pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
@@ -41,7 +42,7 @@ use crate::scheduler_runtime::{
     assets_holding, ActionAssets, ActiveSchedulers, GlobalEffectDir, MmbSpriteMesh,
     SchedulerStageEvent, ROUTINE_FPS,
 };
-use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
+use ffxi_dat::scheduler::{ProxySide, StageKind, NO_LOCAL_DIR};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::env_flags::env_flag;
@@ -51,6 +52,7 @@ use kuluu_render_core::view_camera::ZoneViewCamera;
 pub use kuluu_render_gfx::action_assets::ActorAutoRunEffects;
 use kuluu_render_gfx::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
 use kuluu_render_gfx::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
+use position_proxy::{PositionProxies, RoutineScope};
 
 // The per-particle TEXTUREFACTOR (F) rides the TANGENT slot: Bevy's material pipeline only
 // exposes standard attributes at fixed shader locations (bevy_pbr render/mesh.rs
@@ -986,6 +988,11 @@ struct LiveGenerator {
     // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
     vel_basis: Vec3,
     origin_routine: Option<RoutineOrigin>,
+    /// The routine call that started this generator, whose position proxies place it.
+    scope: Option<RoutineScope>,
+    /// The target of the stage that started the generator, for an action on several targets.
+    /// `None` follows the owner's [`crate::scheduler_runtime::ActionTarget`].
+    area_target: Option<Entity>,
     /// The fixed height of the target that the generator follows; see [`AttachTarget`].
     target_height: Option<f32>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
@@ -1421,6 +1428,8 @@ impl LiveGenerator {
             // the attach matrix carries them to world at draw time.
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
+            scope: None,
+            area_target: None,
             target_height: None,
             expiry_origin: None,
             auto_owner: None,
@@ -1753,6 +1762,7 @@ pub struct AttachQueries<'w, 's> {
     >,
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
     draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
+    proxies: Option<Res<'w, PositionProxies>>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -2149,21 +2159,20 @@ struct AttachTarget {
     entity: Option<Entity>,
     /// The fixed height of [`ffxi_dat::scheduler::SchedulerStage::target_height`].
     height: Option<f32>,
+    /// The routine call whose position proxies stand in for the caster and the target.
+    scope: Option<RoutineScope>,
 }
 
 fn attach_frame(
     def: &ParticleGeneratorDef,
     owner: Entity,
-    AttachTarget {
-        entity: target,
-        height: target_height,
-    }: AttachTarget,
+    target: AttachTarget,
     q: &AttachQueries<'_, '_>,
 ) -> Option<AttachFrame> {
     use ffxi_dat::particle_gen::attach_mode as mode;
     let camera_eye = q.camera_eye();
     if def.attach_mode == mode::SOURCE_REFERENCE_MATRIX {
-        let caster = attach_actor(owner, q);
+        let caster = q.attach_caster(owner, target.scope);
         let (translation, rotation) = reference_matrix_frame(caster.as_ref(), def.attach_eid);
         // A missing actor fits as an unscaled one.
         let caster = caster.unwrap_or(AttachActor {
@@ -2172,10 +2181,7 @@ fn attach_frame(
             host_bounds: None,
             pose: None,
         });
-        let target = target
-            .filter(|t| *t != owner)
-            .and_then(|t| attach_actor(t, q))
-            .unwrap_or(caster);
+        let target = q.attach_target(target, owner, caster);
         return Some(AttachFrame {
             translation,
             rotation,
@@ -2189,11 +2195,9 @@ fn attach_frame(
             ),
         });
     }
-    let caster = attach_actor(owner, q)?;
-    let mut target = target
-        .filter(|t| *t != owner)
-        .and_then(|t| attach_actor(t, q))
-        .unwrap_or(caster);
+    let caster = q.attach_caster(owner, target.scope)?;
+    let target_height = target.height;
+    let mut target = q.attach_target(target, owner, caster);
     if let Some(height) = target_height {
         // FFXI heights grow downward.
         target.world.y = -height;
@@ -2414,9 +2418,15 @@ fn generator_sound_origin(
             return Some(frame.point(Vec3::from_array(sound.base_position)));
         }
     }
-    q.xf.get(target.entity.unwrap_or(owner))
-        .ok()
-        .map(|xf| xf.translation)
+    let side = target
+        .entity
+        .map_or(ProxySide::Caster, |_| ProxySide::Target);
+    q.proxied(target.scope, side)
+        .map(|actor| actor.world)
+        .or_else(|| {
+            let actor = q.xf.get(target.entity.unwrap_or(owner)).ok()?;
+            Some(actor.translation)
+        })
 }
 
 fn play_generator_sound(
@@ -2552,9 +2562,15 @@ pub fn spawn_particle_generators(
         {
             sim.event_stages.insert(message.id);
         }
+        let area_target = ev.target.filter(|_| {
+            q_scheds
+                .get(ev.actor)
+                .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance))
+        });
         let target = AttachTarget {
-            entity: q_action_target.get(ev.actor).ok().and_then(|t| t.0),
+            entity: area_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
             height: ev.stage.stage.target_height,
+            scope: Some(RoutineScope::of(ev)),
         };
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
             continue;
@@ -2674,6 +2690,8 @@ pub fn spawn_particle_generators(
                                     gen_id,
                                     routine: ev.scheduler,
                                 },
+                                scope: RoutineScope::of(ev),
+                                area_target,
                                 target_height: ev.stage.stage.target_height,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
@@ -2717,6 +2735,8 @@ pub fn spawn_particle_generators(
                                 gen_id,
                                 routine: ev.scheduler,
                             },
+                            scope: RoutineScope::of(ev),
+                            area_target,
                             target_height: ev.stage.stage.target_height,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
@@ -2943,6 +2963,8 @@ pub fn spawn_particle_generators(
                 gen_id,
                 routine: ev.scheduler,
             }),
+            scope: Some(RoutineScope::of(ev)),
+            area_target,
             target_height: ev.stage.stage.target_height,
             def_directory: def_dir,
             child_factories,
@@ -4056,11 +4078,11 @@ pub fn track_attached_origins(
             _ => {}
         }
         let target = AttachTarget {
-            entity: q_action_target
-                .get(origin_routine.owner)
-                .ok()
-                .and_then(|t| t.0),
+            entity: g
+                .area_target
+                .or_else(|| q_action_target.get(origin_routine.owner).ok()?.0),
             height: g.target_height,
+            scope: g.scope,
         };
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
             continue;
@@ -7850,6 +7872,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod point_spawn;
     #[cfg(not(target_arch = "wasm32"))]
+    mod position_proxy;
+    #[cfg(not(target_arch = "wasm32"))]
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod projected_ground;
@@ -8216,6 +8240,8 @@ mod tests {
             actor_local: false,
             vel_basis: Vec3::ONE,
             origin_routine: None,
+            scope: None,
+            area_target: None,
             target_height: None,
             expiry_origin: None,
             auto_owner: None,
@@ -15916,6 +15942,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
                 raw_type: 0,

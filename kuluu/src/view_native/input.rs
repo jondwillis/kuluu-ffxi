@@ -1106,6 +1106,8 @@ struct DialogWalk {
     since_step: f32,
     /// The goal that a sample last reached.
     reached: Option<Vec2>,
+    /// The height correction last reported to the session, which publishes it back as the target.
+    reported: Option<Vec3>,
 }
 
 impl DialogWalk {
@@ -1118,6 +1120,7 @@ impl DialogWalk {
             last_sample: std::cmp::Ordering::Equal,
             since_step: f32::INFINITY,
             reached: None,
+            reported: None,
         }
     }
 
@@ -1149,8 +1152,18 @@ impl DialogWalk {
     /// [`SESSION_TICK_PERIOD`](kuluu_session::session::SESSION_TICK_PERIOD), and a resolved walk
     /// position comes back as a sample of no length. The gait holds through those gaps, for the
     /// same tail as every other actor an event walks, until a sample reaches the walk's goal.
+    ///
+    /// The echo of a reported height correction is an earlier frame's place, not a sample: a lerp
+    /// back to it would lengthen the next sample and pick the run gait
+    /// (docs/event-walk-gait-correction-echo-implement-d433-w198-20261227.json).
     // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
     fn advance(&mut self, current: Vec3, target: Vec3, spots: EventSpots, dt: f32) -> (Vec3, f32) {
+        let target = if self.reported == Some(target) {
+            self.target.z = target.z;
+            self.target
+        } else {
+            target
+        };
         // The reference starts no gait when an event places the player, however short the move:
         // at 402 s of zone 261 event 36 it is 1.3 yalms
         // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json).
@@ -1551,26 +1564,68 @@ pub fn publish_cursor_target_system(
     }
 }
 
+/// How long a confirmed switch waits for the server's 0x058. The answer has taken 5.3 s on a
+/// loaded host (docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json).
+const SWITCH_ANSWER_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The Switch Target or attack pick the player confirmed. Its ChangeTarget is already sent, so
+/// the target change that answers it is not sent again and does not close the engaged list.
+#[derive(Resource, Default)]
+pub struct SubmittedSwitch(Option<SubmittedPick>);
+
+#[derive(Clone, Copy)]
+struct SubmittedPick {
+    zone_generation: u64,
+    from: Option<u32>,
+    to: u32,
+    since: bevy::platform::time::Instant,
+    landed: bool,
+}
+
+impl SubmittedSwitch {
+    /// The enemy the switch goes to, until the player selects another one or the wait lapses.
+    pub(super) fn target(&self) -> Option<u32> {
+        self.0.map(|pick| pick.to)
+    }
+
+    fn track(&mut self, mode: &InputMode, state: &SceneState, target: Option<u32>) {
+        if let InputMode::SubTarget(pick) = mode {
+            if let Some((to, since)) = pick
+                .pending_switch
+                .zip(pick.pending_since)
+                .filter(|_| pick.action.switches_battle_target())
+            {
+                self.0 = Some(SubmittedPick {
+                    zone_generation: state.snapshot.zone_generation,
+                    from: target,
+                    to,
+                    since,
+                    landed: false,
+                });
+            }
+        }
+        self.0 = self.0.and_then(|pick| {
+            let landed = target == Some(pick.to);
+            let live = (landed || (!pick.landed && target == pick.from))
+                && pick.zone_generation == state.snapshot.zone_generation
+                && pick.since.elapsed() < SWITCH_ANSWER_LIMIT
+                && state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+            live.then_some(SubmittedPick { landed, ..pick })
+        });
+    }
+}
+
 pub fn dispatch_target_change_system(
     target: Res<Target>,
     state: Res<SceneState>,
     cmd_tx: Res<CommandTx>,
     mode: Res<InputMode>,
     mut last_sent: Local<Option<u32>>,
-    mut submitted_switch: Local<Option<(u64, u32)>>,
+    mut submitted: ResMut<SubmittedSwitch>,
 ) {
-    let submitted = submitted_switch.take();
-    if let InputMode::SubTarget(pick) = &*mode {
-        if pick.action == kuluu_render::input_mode::SubTargetAction::TypedAttack {
-            *submitted_switch = pick
-                .pending_switch
-                .map(|id| (state.snapshot.zone_generation, id));
-        }
-    }
-    // A confirmed attack pick already sent ChangeTarget. Other server retargets still use the ordinary dispatch.
-    if submitted
-        .is_some_and(|(zone, id)| zone == state.snapshot.zone_generation && target.id == Some(id))
-    {
+    submitted.track(&mode, &state, target.id);
+    // Other server retargets still use the ordinary dispatch.
+    if target.id.is_some() && submitted.target() == target.id {
         *last_sent = target.id;
         return;
     }
@@ -1927,12 +1982,14 @@ pub fn dispatch_movement_system(
                     (event_walk_ground(&env.collision, position, target.z), false)
                 };
                 let off_height = (resolved.z - position.z).abs() > EVENT_WALK_HEIGHT_YALMS;
+                let mut height_report = None;
                 if let Some(walk) = prediction.event_walk.as_mut() {
                     if (blocked || off_height)
                         && walk.since_report
                             >= kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32()
                     {
                         walk.since_report = 0.0;
+                        height_report = (!blocked).then_some(resolved);
                         let _ = cmd_tx.0.try_send(AgentCommand::EventWalkResolved {
                             x: resolved.x,
                             y: resolved.y,
@@ -1940,6 +1997,9 @@ pub fn dispatch_movement_system(
                             blocked,
                         });
                     }
+                }
+                if let Some((walk, report)) = prediction.dialog_walk.as_mut().zip(height_report) {
+                    walk.reported = Some(report);
                 }
                 resolved
             } else if zone_ready && !locals.floorless_hold {
@@ -4044,6 +4104,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 kind,
                 raw_type,
                 stage_words,
@@ -6101,6 +6162,40 @@ mod tests {
         assert_eq!(speed, 0.0, "the walk ends after its tail");
     }
 
+    // Zone 233 event 61: the player ran for 2 s on the stairs, where its walk reports floor heights.
+    #[test]
+    fn an_event_walk_does_not_measure_the_echo_of_its_height_report() {
+        const TICK: f32 = 1.0 / 60.0;
+        const PACE: f32 = 1.3;
+        const SAMPLE_TICKS: usize = 7;
+        const REPORT_TICK: usize = 3;
+        const ECHO_TICK: usize = 4;
+        const FLOOR_Z: f32 = -0.5;
+        let step = Vec3::new(PACE * 0.102, 0.0, 0.0);
+        let mut walk = DialogWalk::new(Vec3::ZERO);
+        let mut current = Vec3::ZERO;
+        let mut sample = Vec3::ZERO;
+        let mut target = Vec3::ZERO;
+        for tick in 0..SAMPLE_TICKS * 12 {
+            match tick % SAMPLE_TICKS {
+                0 => {
+                    sample += step;
+                    target = sample;
+                }
+                REPORT_TICK => walk.reported = Some(current.with_z(FLOOR_Z)),
+                ECHO_TICK => target = walk.reported.unwrap(),
+                _ => {}
+            }
+            let (position, speed) = walk.advance(current, target, EventSpots::default(), TICK);
+            current = position;
+            assert!(
+                speed <= PACE * 1.2,
+                "tick {tick}: the echo lengthened a sample, speed {speed}"
+            );
+        }
+        assert_eq!(current.z, FLOOR_Z, "the echo keeps its corrected height");
+    }
+
     #[test]
     fn a_planar_event_walk_keeps_its_own_place_on_the_ground() {
         const FLOOR_BEVY_Y: f32 = 10.0;
@@ -6749,6 +6844,7 @@ mod tests {
             .init_resource::<Target>()
             .init_resource::<LockOn>()
             .init_resource::<InputMode>()
+            .init_resource::<SubmittedSwitch>()
             .insert_resource(CommandTx(tx))
             .add_systems(
                 Update,

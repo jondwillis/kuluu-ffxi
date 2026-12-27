@@ -1,0 +1,53 @@
+{
+  "bead": "kuluu-next-dwfc.5.11",
+  "date": "2026-12-26",
+  "method": "Static reading of the generated C of FFXiMain 30261102_0 (image sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869, base 0x10000000). No client run.",
+  "stages": {
+    "0x15": {"side": "caster", "follows_position": false, "handler": "0x10058ACD"},
+    "0x16": {"side": "target", "follows_position": false, "handler": "0x10058ACD"},
+    "0x17": {"side": "caster", "ends_proxy": true, "handler": "0x10058B9E"},
+    "0x18": {"side": "target", "ends_proxy": true, "handler": "0x10058C08"},
+    "0x22": {"side": "caster", "follows_position": true, "handler": "0x1005892B"},
+    "0x23": {"side": "target", "follows_position": true, "handler": "0x1005892B"}
+  },
+  "rule": {
+    "create": "The stage makes a proxy actor (ctor 0x100ABEA0, vtable 0x10330938, class 0x10330910) from the real actor. It copies position (+0x404), rotation (+0x414), three size floats (+0x434..+0x43C) and 48 attach points (+0x104, stride 0x10). It puts the proxy in the routine instance's caster (0x10062830) or target (0x10062880) slot.",
+    "existing_generators": "0x10062D50 moves the particle generators (CMoGeneratorClone, class 0x1032C108) that this routine instance already started on that actor to the proxy.",
+    "per_frame_follow": "Update 0x100AC0F0 (vtable slot +0x20). The bytes +0x424, +0x425 and +0x426 are the X, Y and Z follow switches. All three equal the handler's flag. For each set axis, the proxy position takes the source position, and the same delta moves the 48 attach points. Rotation and the attach points' offsets from the position stay as copied. Only a flag-1 proxy is in the task list (0x100749F0).",
+    "per_frame_frozen": "A flag-0 proxy never changes.",
+    "end_of_proxy": "The proxy is reference counted (+0x84, 0x10083390 and 0x100833A0; 0x100AC010 deletes it when the count and the reference lists at +0x68 and +0x6C are empty). So effects that still run keep it as their anchor. The destruction of the source actor deletes it (0x100ABD50, 0x100ABD70).",
+    "end_stages": "0x17 and 0x18 move the generators back to the real actor and put it in the routine's slot.",
+    "child_routines": "Every link starts a child with its own scheduler instance and its own caster and target slots (0x10056CE0 fills them through 0x10062830 and 0x10062880). A proxy stage writes the slots of its own instance and 0x10062D50 moves only the generators whose +0xF0 is that instance, so a child's proxy never reaches its caller or a sibling. What the child starts with depends on the link: 0x03 and 0x73 pass the real actors (0x10062770, 0x100627D0), so the child has no proxy. 0x3B, 0x3C and 0x57 pass the raw slots, and 0x09 passes them with caster and target swapped, so the child starts on the caller's proxy.",
+    "blocking_link_0x3C": "The handler 0x1005D9C5 looks the routine name up on the real caster (0x10062770) and passes the raw caster slot, then the raw target slot, to the child (0x1005DAE8 to 0x1005DB01). The two are not swapped.",
+    "source_destroyed": "The actor destructor (0x10082B40, 0x10082B10) tells every reference on its two lists. The proxy's own reference (vtable 0x1033091C, +0x10 and +0x14) deletes the proxy, whose destructor does the same for its lists. A generator reference (vtable 0x1032C680, same slots, 0x100543A0) ends that generator with its elements, and a routine reference (vtable 0x1032C844) deletes the routine. So the effects on the proxy go with the source at once, as effects on the actor itself do.",
+    "stages_that_use_the_proxy": "Handlers that read the raw instance slot (0x10057BE0, 0x10057BF0): 0x02, 0x04, 0x81, 0x09, 0x0A, 0x0B, 0x1E, 0x2D, 0x3B, 0x3C (its operands; see blocking_link_0x3C), 0x3F, 0x4A, 0x53, 0x57, 0x85, 0x78.",
+    "stages_that_keep_the_real_actor": "Handlers that read through 0x10062770 and 0x100627D0, which return the proxy's source: among others 0x03, 0x05 (motion), 0x20, 0x25, 0x28, 0x29, 0x2A, 0x3C (its name lookup), 0x41 to 0x47, 0x5E, 0x73, 0xBF. 0x02 also uses them for its own/others effect filter."
+  },
+  "limits": [
+    "The handler list comes from a count of calls per jump-table block. Each listed handler was not read in full.",
+    "The camera stages were not identified."
+  ],
+  "dat_scan": {
+    "install": "30261102_0",
+    "dat_files": 53718,
+    "routines_with_a_proxy_stage": 7546,
+    "stage_counts": {"0x15": 3503, "0x16": 1132, "0x22": 849, "0x23": 2668},
+    "routines_with_a_generator_after_a_frozen_proxy": 4314,
+    "routines_with_a_generator_after_a_following_proxy_only": 3162,
+    "links_run_while_a_proxy_is_live": {"0x03": 2847, "0x09": 25, "0x57": 4, "0x3B": 0, "0x3C": 0},
+    "reading": "A frozen proxy differs when the actor moves. A following proxy differs only when the actor turns or changes pose. These are upper bounds: a generator that never follows its actor looks the same either way."
+  },
+  "paired_check_candidates": [
+    "Curaga (spell 7, file 2807, routine carl/sub0, 0x16) on a party member who runs.",
+    "Protectra (spell 125, animation 127, routine prot, frozen target proxy) on a party member who runs."
+  ],
+  "kuluu": {
+    "timeline": "kuluu-render-actors routine_timeline numbers each stage with the routine call it came from (SchedulerStage::routine_call). A child on 0x3B, 0x3C or 0x57 under a live proxy shares its caller's number.",
+    "runtime": "kuluu-render-effects particle_sim/position_proxy.rs keeps one copy per routine instance, call and side. attach_frame and dispatch_sound_stages read it in place of the live actor.",
+    "not_done": [
+      "A child on 0x09 starts on the live actors. The shipped children under a live proxy are the 25 mdam damage routines, which start no generator.",
+      "A stop or dampen stage (0x1E, 0x2D, 0x3F) still reaches generators by owner and name. In the reference it searches the raw slot, so under a proxy it misses the generators of other routines on the real actor.",
+      "A timeline split at a clock gate (0x52) does not carry a proxy across the gate."
+    ]
+  }
+}

@@ -1609,12 +1609,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: mannequin reload after a gear change in the Equip view",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The 15-step 0.5 s fade matches. Kuluu drops to the chase camera for about 0.1 s while the new mannequin loads (4 of 5 changes); the reference camera stays.",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: camera unmoved through four rebuilds, as the recorded reference; the 0.5 s fade matched before.",
    "bead": "kuluu-next-u1u8e",
-   "evidence": "docs/mog-house-mannequin-fade-check-implement-d433-w187-20261226.json; artifacts/implement-d433-w187/",
-   "identity": "d433-w187-local"
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/mog/",
+   "identity": "d433-w192-67d49150a"
   },
   {
    "family": "mog-house",
@@ -1730,6 +1729,16 @@
    "bead": "kuluu-next-f6s0.24.20",
    "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c2",
    "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference marks only the change the server accepted; Kuluu marks the dropped second item as worn, also after a reopen.",
+   "bead": "kuluu-next-17wcy",
+   "evidence": "docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json, artifacts/implement-d433-w211/ (m12, m13, mm-ref-*)",
+   "identity": "november"
   }
  ]
 }

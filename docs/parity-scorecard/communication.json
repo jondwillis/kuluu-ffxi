@@ -1953,6 +1953,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_list_ref.png; artifacts/worktree-archive-implement-084c-w154/build/implement-084c-w154/ov/friend_messages_ref.png (reference); artifacts/implement-084c-w154/friendlist_kuluu.png; artifacts/implement-084c-w228/flist_msg_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

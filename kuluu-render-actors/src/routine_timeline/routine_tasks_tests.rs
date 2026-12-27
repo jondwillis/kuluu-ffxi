@@ -8,6 +8,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
             clock_window: None,
             hand_off_to: None,
             target_height: None,
+            routine_call: 0,
             kind,
             raw_type: match kind {
                 StageKind::BlockingSubRoutine => 0x3c,
@@ -80,8 +81,11 @@ fn graph(routines: &[([u8; 4], Vec<TimedStage>)]) -> RoutineTasks {
     RoutineTasks::from_main(&RoutineLookup::new().with_dat(&schedulers)).expect("graph")
 }
 
-fn ids(stages: Vec<TimedStage>) -> Vec<[u8; 4]> {
-    stages.into_iter().map(|stage| stage.stage.id).collect()
+fn ids(stages: Vec<(TimedStage, u8)>) -> Vec<[u8; 4]> {
+    stages
+        .into_iter()
+        .map(|(stage, _)| stage.stage.id)
+        .collect()
 }
 
 fn holds(tasks: &RoutineTasks, name: &[u8; 4]) -> usize {

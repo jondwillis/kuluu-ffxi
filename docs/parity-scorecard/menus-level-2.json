@@ -898,6 +898,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/implement-084c-w115/equipset_edit_ref.png (reference); artifacts/implement-084c-w186/equipset_edit_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Region Info > Conquest map: context panel stays top right with the cursor in the right half",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.142",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

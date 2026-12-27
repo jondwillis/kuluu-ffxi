@@ -119,7 +119,7 @@ pub fn busy_counts<'a>(
             if holds_actor {
                 *counts.entry(entity).or_insert(0) += 1;
             }
-            if let Some(target) = routine.target {
+            for target in routine.all_targets() {
                 if routine.holds_busy(BusyHold::Target) && !(holds_actor && target == entity) {
                     *counts.entry(target).or_insert(0) += 1;
                 }
@@ -272,6 +272,7 @@ pub(crate) mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 kind,
                 raw_type,
                 stage_words: 4,

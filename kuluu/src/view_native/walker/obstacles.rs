@@ -441,7 +441,19 @@ pub(crate) mod tests {
     pub(crate) const DOCK_POSITION: [f32; 3] = [18.000645, -2.385981, -59.55436];
     pub(crate) const DOCK_SIZE: [f32; 3] = [5.350002, 8.300005, 0.20000018];
 
+    /// The terrain flags of the dock gate: the camera passes its box.
+    pub(crate) const CAMERA_PASSES: u16 = 0x100;
+
     pub(crate) fn dock_dat(yaw: f32, rect_class: u32, size_sign: f32) -> Vec<u8> {
+        dock_dat_with_flags(yaw, rect_class, size_sign, CAMERA_PASSES)
+    }
+
+    pub(crate) fn dock_dat_with_flags(
+        yaw: f32,
+        rect_class: u32,
+        size_sign: f32,
+        terrain_flags: u16,
+    ) -> Vec<u8> {
         const CHUNK_HEADER: usize = 16;
         const RID_TABLE: usize = 0x30;
         const TABLE_HEADER: usize = 16;
@@ -452,7 +464,6 @@ pub(crate) mod tests {
         const SIZE: usize = 0x18;
         const SOURCE: usize = 0x24;
         const TERRAIN: usize = 0x30;
-        const CAMERA_SKIP: u16 = 0x100;
         let mut body = vec![0u8; RID_TABLE + TABLE_HEADER + ENTRY_SIZE];
         body[..4].copy_from_slice(b"RID\0");
         body[0x10..0x14].copy_from_slice(&(RID_TABLE as u32).to_le_bytes());
@@ -469,7 +480,7 @@ pub(crate) mod tests {
         entry[CLASS..CLASS + 4].copy_from_slice(&rect_class.to_le_bytes());
         entry[YAW..YAW + 4].copy_from_slice(&yaw.to_le_bytes());
         entry[SOURCE..SOURCE + 4].copy_from_slice(&GATE);
-        entry[TERRAIN..TERRAIN + 2].copy_from_slice(&CAMERA_SKIP.to_le_bytes());
+        entry[TERRAIN..TERRAIN + 2].copy_from_slice(&terrain_flags.to_le_bytes());
         let mut dat = vec![0u8; CHUNK_HEADER];
         dat[..4].copy_from_slice(b"test");
         let units = ((CHUNK_HEADER + body.len()) / CHUNK_HEADER) as u32;

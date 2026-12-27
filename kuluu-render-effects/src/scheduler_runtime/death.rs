@@ -315,6 +315,7 @@ mod tests {
                         target_id: None,
                         executor,
                         action_result: ActionResultFields::default(),
+                        area: super::super::AreaRequest::default(),
                         blocks_swings: false,
                     },
                 ));
@@ -337,6 +338,7 @@ mod tests {
                     target_id: None,
                     executor: CompletionExecutor::ItemTasks,
                     action_result: ActionResultFields::default(),
+                    area: super::super::AreaRequest::default(),
                     blocks_swings: false,
                 },
             ));
@@ -432,6 +434,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,

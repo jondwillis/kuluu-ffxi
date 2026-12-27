@@ -191,9 +191,7 @@ impl SearchCriteriaNav {
         if self.name_editing {
             return match key {
                 CriteriaKey::Text(letter) => {
-                    if (letter.is_ascii_alphanumeric() || letter == ' ')
-                        && self.name_text.len() < NAME_MAX_LEN
-                    {
+                    if letter.is_ascii_alphabetic() && self.name_text.len() < NAME_MAX_LEN {
                         self.name_text.push(letter);
                     }
                     CriteriaOutcome::None
@@ -207,8 +205,7 @@ impl SearchCriteriaNav {
                     self.name_focus = NameFocus::Field;
                     CriteriaOutcome::None
                 }
-                // Escape leaves the text field without closing the window; the
-                // reference's Escape during text editing was not observed.
+                // Escape leaves the text field without closing the window.
                 CriteriaKey::Cancel => {
                     self.name_editing = false;
                     CriteriaOutcome::None
@@ -243,6 +240,7 @@ impl SearchCriteriaNav {
             }
             CriteriaKey::Confirm => match self.name_focus {
                 NameFocus::Field => {
+                    self.name_text.clear();
                     self.name_editing = true;
                     CriteriaOutcome::None
                 }

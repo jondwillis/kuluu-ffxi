@@ -62,6 +62,73 @@
    "bead": "kuluu-next-b3hg",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/b-junction-side-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
+   "status": "matched",
+   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
+  },
+  {
+   "family": "effects",
+   "scenario": "Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static reading: the reference shortens the finish routine for several result entries; Kuluu shortens it only for several targets. Not observed on screen.",
+   "bead": "kuluu-next-lzfe9",
+   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area weapon skill with an additional effect: the effect plays on each target it hits",
+   "needs": [
+    "paired area weapon skill with an additional effect on two mobs"
+   ],
+   "status": "unverified",
+   "reason": "Kuluu plays it on the first target only (code reading); the reference was not observed.",
+   "bead": "kuluu-next-lzfe9",
+   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area offensive spell on several mobs: effects, damage numbers and chat lines per target (Firaga, Sleepga)",
+   "status": "matched",
+   "reason": "Three mobs: same generators per mob within 0.15 s, same numbers and line order. The resist popup has its own row.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area spell completely resisted by one target: popup over that target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a light-green popup (damv mis0/mis1) over the immune mob; Kuluu draws none.",
+   "bead": "kuluu-next-umu25",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area mob skill on two players: effects, flinch and damage lines on each target (Grim Halo)",
+   "status": "matched",
+   "reason": "Both targets: effects and flinch at the same offsets within 0.1 s, two lines in target order.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
   }
  ]
 }

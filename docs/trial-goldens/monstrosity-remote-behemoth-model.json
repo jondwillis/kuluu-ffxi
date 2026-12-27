@@ -1,0 +1,25 @@
+{
+ "name": "monstrosity-remote-behemoth-model",
+ "specs": [
+  {
+   "path": "entities[id=9].model",
+   "ref": "entities[id=9].model.look[0]",
+   "kuluu": "entities[id=9].model"
+  }
+ ],
+ "loose": false,
+ "tol": 0,
+ "note": "Observer in West Ronfaure; charid 9 in monster form as Behemoth (species 2), Gestation removed.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "entities[id=9].model.look[0]": 404
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}

@@ -119,6 +119,17 @@ impl ResourceDir {
         merged_cib(&self.tree())
     }
 
+    /// The rider fields of a mount DAT ([`crate::cib::Moun`]); `None` for any other model.
+    pub fn moun(&self) -> Option<crate::cib::Moun> {
+        let mut found = None;
+        collect(&self.tree(), ChunkKind::Cib as u8, &mut |node| {
+            if node.chunk.name == crate::cib::MOUNT_CHUNK_NAME {
+                found = found.or_else(|| crate::cib::Moun::parse(node.chunk.data));
+            }
+        });
+        found
+    }
+
     /// Whether the model carries a kind 0x5E chunk, also one that holds no outline or light rule.
     pub fn has_blur_chunk(&self) -> bool {
         let mut found = false;
@@ -394,10 +405,11 @@ mod tests {
     }
 
     // Retail-byte guard (skips without an install) over game 30261102_0, the baseline that
-    // `scripts/cargo.py` selects: 261 of its 2733 NPC models with an Info chunk set a scale
-    // byte in a later chunk. A model with one chunk reads exactly that chunk.
+    // `scripts/cargo.py` selects: 264 of its 2733 NPC models with an Info chunk take a scale
+    // byte from a later chunk. Three of them are mounts 12, 24 and 36, whose first chunk is
+    // `moun`, which the merge skips. A model with one chunk reads exactly that chunk.
     #[test]
-    fn real_dat_261_npc_models_set_their_scale_in_a_later_info_chunk() {
+    fn real_dat_264_npc_models_set_their_scale_in_a_later_info_chunk() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
@@ -422,7 +434,7 @@ mod tests {
                 later_scale += 1;
             }
         }
-        assert_eq!((models, one_chunk, later_scale), (2733, 2390, 261));
+        assert_eq!((models, one_chunk, later_scale), (2733, 2390, 264));
     }
 
     /// A scheduler chunk whose parse fails must not vanish silently: the clean set keeps only

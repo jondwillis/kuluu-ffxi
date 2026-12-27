@@ -59,10 +59,15 @@ const BEARING_SWING_OPCODE: u8 = 0x5D;
 const ANIMATION_LOCK_OPCODE: u8 = 0x07;
 const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
-// ActorPositionSnapshotEffect, MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
+// the position proxy (0x15), MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
 // (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
 const START_ROUTINE_MARKER_OPCODE: u8 = 0x01;
-const ACTOR_POSITION_SNAPSHOT_OPCODE: u8 = 0x15;
+// The position proxy stages replace the routine's caster or target with a copy of that actor
+// (docs/scheduler-position-proxy-stages-implement-d433-w189-20261226.json).
+const CASTER_FROZEN_PROXY_OPCODE: u8 = 0x15;
+const TARGET_FROZEN_PROXY_OPCODE: u8 = 0x16;
+const CASTER_PROXY_END_OPCODE: u8 = 0x17;
+const TARGET_PROXY_END_OPCODE: u8 = 0x18;
 const MOVEMENT_LOCK_OPCODE: u8 = 0x2E;
 pub const FACING_LOCK_OPCODE: u8 = 0x2F;
 pub const TARGET_LOOP_LABEL_OPCODE: u8 = 0x31;
@@ -141,10 +146,8 @@ const SET_MODEL_VISIBILITY_PAYLOAD_LEN: usize = 16;
 // Handler 0x1005BEF4 (pin 4cb22de): the stage reads a u32 at +8 and an s16 slot at +0xC and
 // sets a hide flag on every mesh of that slot; it carries no engaged gate and no duration.
 const SET_MODEL_SLOT_HIDE_OPCODE: u8 = 0xA3;
-// research/xim EffectRoutineParser.kt parseSection2 0x22 JointSnapshotEffect: the u32 after
-// delay/duration is consumed and unused; the handler only sets the context's joint-snapshot
-// flag (EffectRoutineInstance.kt handleJointSnapshotEffect applyJointSnapshot(true)).
-const JOINT_SNAPSHOT_OPCODE: u8 = 0x22;
+const CASTER_FOLLOWING_PROXY_OPCODE: u8 = 0x22;
+const TARGET_FOLLOWING_PROXY_OPCODE: u8 = 0x23;
 // research/xim EffectRoutineParser.kt parseSection2 0x1E ParticleDampenRoutine: genRef
 // (DatId) + zero32 after delay/duration - a 4-dword stage.
 pub const PARTICLE_DAMPEN_OPCODE: u8 = 0x1E;
@@ -1046,6 +1049,10 @@ pub struct SchedulerStage {
     /// and stands at this height. `None` leaves the target at its actor.
     pub target_height: Option<f32>,
 
+    /// The routine call a flattened timeline took the stage from, unique within that timeline. A
+    /// [`StageKind::PositionProxy`] covers only the stages of its own call. The parser writes 0.
+    pub routine_call: u32,
+
     // `Some` for CONTROL_FLOW_CONDITION stages (ROM/0/0.DAT dam0/daml/crtl switch tests); payload, not a DatId.
     pub control_flow: Option<ControlFlowArg>,
 
@@ -1118,6 +1125,13 @@ pub const CF_FIELD_SELECTOR_OP: u32 = 0x0003_001C;
 pub const CF_COMPARE_VALUE_OP: u32 = 0x0001_001C;
 // .agents/skills/retail-observe/references/2026-10-04-crtl-condition-grammar.md Authored rule
 pub const CF_MASK_TEST_OP: u32 = 0x11;
+
+/// Which of a routine's two actors a position proxy stands in for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ProxySide {
+    Caster,
+    Target,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ControlFlowArg {
@@ -1353,18 +1367,18 @@ pub enum StageKind {
     /// 0xB9 with a zero dword - ends [`Self::ActorCamera`].
     ActorCameraRelease,
 
-    /// 0x15 - ActorPositionSnapshot: argument-less. From this stage on, the routine's effect
-    /// context freezes the actor's position and joints at their current values, so effects
-    /// spawned later anchor where the routine fired even if the actor moves (research/xim
-    /// EffectRoutineInstance.kt handleActorPositionSnapshot: applyPositionSnapshot plus
-    /// applyJointSnapshot(true)).
-    ActorPositionSnapshot,
-
-    /// 0x22 - JointSnapshot: the u32 after delay/duration is consumed and unused in retail
-    /// (research/xim EffectRoutineParser.kt parseSection2); the handler only sets the
-    /// context's joint-snapshot flag (research/xim EffectRoutineInstance.kt
-    /// handleJointSnapshotEffect: applyJointSnapshot(true)).
-    JointSnapshot,
+    /// 0x15, 0x16, 0x22 and 0x23: from here on the routine's effects take `side` from a copy of
+    /// that actor. The copy keeps the facing and pose of this frame. With `follows_position`
+    /// (0x22, 0x23) it moves with the actor; without it, it stays where it was made. Motion
+    /// stages keep the real actor. The +8 dword of the 0x22 and 0x23 stages is unused.
+    PositionProxy {
+        side: ProxySide,
+        follows_position: bool,
+    },
+    /// 0x17 and 0x18: the routine takes `side` from the real actor again.
+    PositionProxyEnd {
+        side: ProxySide,
+    },
 
     /// 0x19 - SpellEffect: `spell_effect` is the spell animation index; the handler loads
     /// the effect DAT at the spell file-table offset plus the index and runs its `main`
@@ -1404,8 +1418,8 @@ pub enum StageKind {
     /// [`StageKind::TargetLoopLabel`] before it, rewinding the routine clock by the skipped
     /// delays. When every target is done, the routine continues past the stage. With one
     /// target the block runs once, so the stage changes nothing. Effect DAT 3431 `main`
-    /// wraps its `tgt0` call this way. Kuluu's action dispatch carries one target, so it
-    /// plays the block once; replaying it per target of an area action is not modelled.
+    /// wraps its `tgt0` call this way.
+    /// Evidence: docs/action-target-loop-implement-d433-w204-20261227.json.
     TargetLoopNext,
 
     /// 0x5F - StopRoutine: stop the running routine named by `id` (research/xim
@@ -1537,7 +1551,8 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
     matches!(
         raw_type,
         START_ROUTINE_MARKER_OPCODE
-            | ACTOR_POSITION_SNAPSHOT_OPCODE
+            | CASTER_FROZEN_PROXY_OPCODE
+            | TARGET_FROZEN_PROXY_OPCODE
             | MOVEMENT_LOCK_OPCODE
             | FACING_LOCK_OPCODE
             | TARGET_LOOP_LABEL_OPCODE
@@ -1561,7 +1576,11 @@ pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_
 pub const TARGET_FIXED_HEIGHT_OPCODE: u8 = 0x9D;
 /// The commands that replace the target after [`TARGET_FIXED_HEIGHT_OPCODE`] and so end its
 /// height: a frozen copy, the plain actor, and a copy that follows every axis.
-const TARGET_REPLACING_OPCODES: [u8; 3] = [0x16, 0x18, 0x23];
+const TARGET_REPLACING_OPCODES: [u8; 3] = [
+    TARGET_FROZEN_PROXY_OPCODE,
+    TARGET_PROXY_END_OPCODE,
+    TARGET_FOLLOWING_PROXY_OPCODE,
+];
 
 /// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
 pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
@@ -1638,12 +1657,28 @@ impl StageKind {
             SET_MODEL_SLOT_HIDE_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
                 Self::SetModelSlotHide
             }
-            // research/xim EffectRoutineParser.kt parseSection2 - ActorPositionSnapshotEffect,
-            // argument-less.
-            ACTOR_POSITION_SNAPSHOT_OPCODE => Self::ActorPositionSnapshot,
-            // research/xim EffectRoutineParser.kt parseSection2 - JointSnapshotEffect: the +8
-            // u32 is consumed and unused, so it is not a DatId.
-            JOINT_SNAPSHOT_OPCODE => Self::JointSnapshot,
+            CASTER_FROZEN_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Caster,
+                follows_position: false,
+            },
+            TARGET_FROZEN_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Target,
+                follows_position: false,
+            },
+            CASTER_FOLLOWING_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Caster,
+                follows_position: true,
+            },
+            TARGET_FOLLOWING_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Target,
+                follows_position: true,
+            },
+            CASTER_PROXY_END_OPCODE => Self::PositionProxyEnd {
+                side: ProxySide::Caster,
+            },
+            TARGET_PROXY_END_OPCODE => Self::PositionProxyEnd {
+                side: ProxySide::Target,
+            },
             // research/xim EffectRoutineParser.kt parseSection2 - SpellEffect: the +8 u32 is
             // the spell animation index, not a DatId.
             SPELL_EFFECT_OPCODE => Self::SpellEffect,
@@ -2039,7 +2074,7 @@ fn parse_stage_fields(
                 | StageKind::DefendPoseOnCaster
                 | StageKind::DefendPoseOnTarget
                 | StageKind::Knockback
-                | StageKind::JointSnapshot
+                | StageKind::PositionProxy { .. }
                 | StageKind::SpellEffect
                 | StageKind::WeaponHoldFor
                 | StageKind::WeaponHold
@@ -2107,6 +2142,7 @@ fn parse_stage_fields(
             clock_window,
             hand_off_to,
             target_height: None,
+            routine_call: 0,
             sound_range,
             control_flow,
             random_group: member_of_group,
@@ -2454,6 +2490,26 @@ pub fn zone_camera_route_name(zone_id: u16, index: u8) -> [u8; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn position_proxy_stages_name_their_side_and_whether_they_follow() {
+        let proxy = |side, follows_position| StageKind::PositionProxy {
+            side,
+            follows_position,
+        };
+        let end = |side| StageKind::PositionProxyEnd { side };
+        let cases = [
+            (0x15, 2, proxy(ProxySide::Caster, false)),
+            (0x16, 2, proxy(ProxySide::Target, false)),
+            (0x17, 2, end(ProxySide::Caster)),
+            (0x18, 2, end(ProxySide::Target)),
+            (0x22, 3, proxy(ProxySide::Caster, true)),
+            (0x23, 3, proxy(ProxySide::Target, true)),
+        ];
+        for (opcode, words, kind) in cases {
+            assert_eq!(StageKind::from_stage(opcode, words), kind, "{opcode:#04x}");
+        }
+    }
 
     #[test]
     fn motion_payload_recovers_loop_and_transition() {
@@ -3823,12 +3879,6 @@ mod tests {
                 4,
                 StageKind::SetModelVisibility,
             ),
-            (
-                ACTOR_POSITION_SNAPSHOT_OPCODE,
-                2,
-                StageKind::ActorPositionSnapshot,
-            ),
-            (JOINT_SNAPSHOT_OPCODE, 3, StageKind::JointSnapshot),
             (SPELL_EFFECT_OPCODE, 3, StageKind::SpellEffect),
             (
                 START_ROUTINE_MARKER_OPCODE,
