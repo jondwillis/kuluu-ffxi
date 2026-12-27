@@ -12134,6 +12134,26 @@
    "bead": "kuluu-next-djvk",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws flame and halo on both lamps; the reference draws them unlit. Five paired frames.",
+   "bead": "kuluu-next-fk50.223",
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a stone pillar with timbers through the door; Kuluu shows open sky. Five paired frames.",
+   "bead": "kuluu-next-fk50.224",
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "identity": "november"
   }
  ]
 }

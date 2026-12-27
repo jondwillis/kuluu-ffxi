@@ -105,12 +105,19 @@
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w65): freeze flag, charm and statuses 6, 38, 50 paired; bugs kuluu-next-f6s0.126 and .127",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "synthetic"
    },
-   "evidence": "docs/census/interaction-pairs.json"
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "scorecard_rows": [
+    "ui: Interaction pair: freeze flag (chest-opening lock) starts with a menu open: menus close, the menu key does nothing, nothing reopens at lock end",
+    "ui: Interaction pair: compass and clock during a freeze-flag, charm or old-fishing-status lock",
+    "ui: Interaction pair: charm starts with the main menu open (menu closure)",
+    "ui: Interaction pair: GM old fishing status 6 starts with the main menu open (menu closure)",
+    "ui: Interaction pair: main menu cursor after a lock closed an open submenu"
+   ]
   },
   {
    "family": "ui",
