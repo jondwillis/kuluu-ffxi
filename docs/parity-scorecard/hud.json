@@ -812,6 +812,16 @@
    "bead": "kuluu-next-rvly.37",
    "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dot as NIN: fade with distance",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "survey-b64a-w68 2026-12-27: reference fades to nothing at 36 yalm (about 0.45 at 30, 0.15 at 34); Kuluu fec83f0f7 keeps more than half opacity.",
+   "bead": "kuluu-next-wsj6g",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
   }
  ]
 }

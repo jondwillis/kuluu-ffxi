@@ -333,6 +333,12 @@
   {
    "family": "hud",
    "scenario": "Compass dot of the pet, and the mob dot range as NIN",
+   "scorecard_rows": [
+    "hud: Compass dot of the player's own pet and of another player's pet at the same height",
+    "hud: Compass monster dot as NIN: drawn up to 36 yalms",
+    "hud: Compass monster dots after a job change to NIN: shown only after the Map closes",
+    "hud: Compass monster dot as NIN: fade with distance"
+   ],
    "state": "scored 2026-12-27 (survey-b64a-w68, docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json): pet dots and NIN range matched, fade different, needs-fix kuluu-next-wsj6g",
    "priority": "3",
    "owner_bead": "kuluu-next-rvly.37",
