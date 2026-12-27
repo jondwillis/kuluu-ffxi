@@ -28,6 +28,7 @@ What are the formula, thresholds and limits, and do pan or priority depend on di
   An index of 0 starts no sound.
 - The index is computed once, when the footstep starts. A later camera move does not change that sound.
 - The footstep is always centred (pan 64 of 0..127). Camera direction changes only the 0.65 factor.
+  The one exception is `d < 0.1`: the base index is used and the pan value stays 0.
 - Distance gives no priority. A new effect is refused when the count of playing effects is at the limit (12, or 20 under a flag).
   The client also allows at most 20 different sound resources to start in one frame.
 - The device volume at centre pan is `((T[index] * 3974 >> 12) * 10000 >> 12) - 10000` hundredths of a dB.
