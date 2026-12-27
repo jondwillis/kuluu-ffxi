@@ -86,6 +86,8 @@ pub enum WorldCommandsHelp {
     AttackMounted,
     SwitchTarget,
     Disengage,
+    /// The row Right puts in the place of Disengage.
+    CallForHelp,
     Trade,
     /// Check on a player.
     CheckEquipment,
@@ -98,7 +100,7 @@ pub enum WorldCommandsHelp {
     Treasure,
 }
 impl WorldCommandsHelp {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::Chat,
         Self::ChatTell,
         Self::Magic,
@@ -109,6 +111,7 @@ impl WorldCommandsHelp {
         Self::AttackMounted,
         Self::SwitchTarget,
         Self::Disengage,
+        Self::CallForHelp,
         Self::Trade,
         Self::CheckEquipment,
         Self::CheckStrength,
@@ -131,6 +134,7 @@ impl WorldCommandsHelp {
             Self::AttackMounted => 39,
             Self::SwitchTarget => 37,
             Self::Disengage => 32,
+            Self::CallForHelp => 33,
             Self::Trade => 38,
             Self::CheckEquipment => 29,
             Self::CheckStrength => 30,

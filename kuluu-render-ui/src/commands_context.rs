@@ -46,6 +46,9 @@ pub struct CommandsContext {
     pub dig_refused: bool,
     /// The player is a monipulator, which shortens the self action list.
     pub monipulator: bool,
+    /// Right turned the Disengage row into Call for Help. The Commands route
+    /// owner writes it; `observe` leaves it false.
+    pub call_for_help: bool,
     /// Set while the engaged-menu owner keeps the list open through a fight.
     pub engaged_menu: Option<EngagedActionMenuToken>,
 }
@@ -105,6 +108,7 @@ impl CommandsContext {
             chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
             dig_refused: false,
             monipulator: snapshot.is_monipulator(),
+            call_for_help: false,
             engaged_menu: None,
         })
     }

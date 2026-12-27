@@ -4308,6 +4308,77 @@ fn fitted_clip_rate(
         .and_then(|a| fitted_loop_rate(a, stage_duration))
 }
 
+/// The later swing stages, the countdown and the play rate of an action routine whose first
+/// Motion stage is `stage`. A swing routine that plays several clips fits each to its stage; one
+/// clip keeps its natural pace, and so does an item preparation. Every other stage is fitted
+/// ([`stage_pacing`]).
+fn action_pacing(
+    actor: &FfxiRenderActor,
+    action_kind: u8,
+    routine: DatId,
+    stage: &StageMotion,
+    looping: bool,
+) -> ([Option<ChainedClip>; 2], f32, Option<f32>) {
+    let clip_id = stage.clip;
+    let len = rest_clip_len_frames(&actor.battle_clips, clip_id)
+        .max(rest_clip_len_frames(&actor.animations, clip_id));
+    let remaining = if looping {
+        CAST_TIMEOUT_FRAMES
+    } else {
+        len.max(1.0)
+    };
+    match action_kind {
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK if !looping => {
+            let (first_duration, chain) = routine_motion_chain(&actor.routines, routine, clip_id);
+            let fitted = chain[0].and_then(|_| {
+                fitted_clip_rate(
+                    &actor.battle_clips,
+                    &actor.animations,
+                    clip_id,
+                    first_duration,
+                )
+            });
+            match fitted {
+                Some(rate) => (chain, first_duration * 0.5, Some(rate)),
+                None => ([None; 2], remaining, None),
+            }
+        }
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK | ffxi_proto::melee::CATEGORY_ITEM_START => {
+            ([None; 2], remaining, None)
+        }
+        _ => {
+            let (remaining, rate) = stage_pacing(
+                &actor.battle_clips,
+                &actor.animations,
+                stage,
+                looping,
+                remaining,
+            );
+            ([None; 2], remaining, rate)
+        }
+    }
+}
+
+/// The countdown and play rate of an action routine's Motion stage: one loop of its clip fits the
+/// stage duration, as the reference plays it
+/// (docs/ranged-attack-motion-observations.json `stage_rate`). A stage with no duration, or a
+/// model without the clip, keeps the natural pace and `natural_remaining`. A looping pose keeps
+/// `natural_remaining` too: it is a timeout.
+fn stage_pacing(
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+    stage: &StageMotion,
+    looping: bool,
+    natural_remaining: f32,
+) -> (f32, Option<f32>) {
+    let rate = fitted_clip_rate(battle_clips, animations, stage.clip, stage.duration);
+    let remaining = match rate {
+        Some(_) if !looping => (stage.duration * 0.5).max(1.0),
+        _ => natural_remaining,
+    };
+    (remaining, rate)
+}
+
 impl ActionPlayback {
     /// Hands the pose to a later stage of the routine, which blends over its own times.
     fn take_stage(&mut self, stage: StageMotion) {
@@ -10527,34 +10598,8 @@ pub fn dispatch_action_overlay(
                 };
                 let clip_id = stage.clip;
 
-                let len = rest_clip_len_frames(&actor.battle_clips, clip_id)
-                    .max(rest_clip_len_frames(&actor.animations, clip_id));
-                let remaining = if looping {
-                    CAST_TIMEOUT_FRAMES
-                } else {
-                    len.max(1.0)
-                };
-                // A swing routine that plays several clips fits each to its stage; one clip keeps
-                // its natural pace.
                 let (chain, remaining, authored_rate) =
-                    if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK && !looping {
-                        let (first_duration, chain) =
-                            routine_motion_chain(&actor.routines, routine, clip_id);
-                        let fitted = chain[0].and_then(|_| {
-                            fitted_clip_rate(
-                                &actor.battle_clips,
-                                &actor.animations,
-                                clip_id,
-                                first_duration,
-                            )
-                        });
-                        match fitted {
-                            Some(rate) => (chain, first_duration * 0.5, Some(rate)),
-                            None => ([None; 2], remaining, None),
-                        }
-                    } else {
-                        ([None; 2], remaining, None)
-                    };
+                    action_pacing(&actor, action_kind, routine, &stage, looping);
                 // Only a start (vendor/server/src/map/enums/four_cc.h) holds a pose past its
                 // wind-up; a swing or a completion motion is over when its clip is.
                 let settle = (is_start && !looping)
@@ -20416,6 +20461,111 @@ mod pose_resolution_tests {
         let loops = loops_at(&mut natural, 121);
         assert_eq!(loops[40], Some(0), "natural loop lasts 60 frames");
         assert_eq!(loops[120], Some(2));
+    }
+
+    fn keyed_span_clip(id: &str, num_frames: usize, key_frame_duration: f32) -> SkeletonAnimation {
+        SkeletonAnimation {
+            id: DatId::from_str(id),
+            num_joints: 0,
+            num_frames,
+            key_frame_duration,
+            key_frame_sets: HashMap::new(),
+            channel_markers: HashMap::new(),
+        }
+    }
+
+    /// Ranged charge and shot stages of the Elvaan female and cast stages of the Hume male: the
+    /// clip's frame count and key-frame duration, the stage duration, and the rate the reference
+    /// trace reports (docs/ranged-attack-motion-observations.json `stage_rate`).
+    #[test]
+    fn fitted_loop_rate_matches_the_recorded_ranged_and_cast_rates() {
+        for (stage, num_frames, key_frame_duration, duration, rate) in [
+            ("lc03 gu00", 16, 0.5, 56.0, 1.0714),
+            ("lc03 gu10", 16, 0.25, 85.0, 1.4118),
+            ("ls03 gu20", 42, 1.0, 84.0, 0.9762),
+            ("lc06 yu00", 28, 0.5, 116.0, 0.931),
+            ("lc06 yu10", 16, 0.25, 85.0, 1.4118),
+            ("ls06 yu20", 44, 1.0, 86.0, 1.0),
+            ("lc04 na00", 16, 0.5, 56.0, 1.0714),
+            ("lc04 na10", 16, 0.25, 85.0, 1.4118),
+            ("ls04 na20", 81, 1.0, 160.0, 1.0),
+            ("cawh mw0?", 15, 0.3, 93.0, 1.0036),
+            ("cabk mb0?", 15, 1.0, 33.0, 0.8485),
+        ] {
+            let clip = keyed_span_clip("tmp0", num_frames, key_frame_duration);
+            let fitted = fitted_loop_rate(&clip, duration)
+                .unwrap_or_else(|| panic!("{stage}: a positive stage has a rate"));
+            assert!(
+                (fitted - rate).abs() < 5e-4,
+                "{stage}: fitted {fitted}, reference {rate}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_stage_is_paced_by_its_duration_unless_it_has_none() {
+        let clips = [keyed_span_clip("gu10", 16, 0.25)];
+        let stage = |duration| StageMotion {
+            clip: DatId::from_str("gu1?"),
+            duration,
+            blend: stage_motion::StageBlend {
+                incoming: HalfFrames::ZERO,
+                outgoing: HalfFrames::ZERO,
+            },
+        };
+        let rate = Some(60.0 / 42.5);
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(85.0), false, 60.0),
+            (42.5, rate)
+        );
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(85.0), true, 900.0),
+            (900.0, rate)
+        );
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(0.0), false, 60.0),
+            (60.0, None)
+        );
+    }
+
+    /// The aim's wind-up and the pose it holds each play at their own stage's rate.
+    #[test]
+    fn the_ranged_aim_fits_its_wind_up_and_its_hold_to_their_stages() {
+        let skeleton = Skeleton {
+            id: DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
+        actor.world_id = 7;
+        actor.ranged_info = Some(6);
+        actor.animations = Arc::new(vec![
+            keyed_span_clip("yu00", 28, 0.5),
+            keyed_span_clip("yu10", 16, 0.25),
+        ]);
+        let mut routines = retail_shaped_ranged_routines();
+        let aim = routines.get_mut(&DatId::from_str("lc06")).unwrap();
+        aim.stages[0].stage.duration_frames = 116;
+        aim.stages[1].stage.duration_frames = 85;
+        actor.routines = Arc::new(routines);
+        let (mut world, ent) = ranged_overlay_world(actor);
+
+        push_and_dispatch(
+            &mut world,
+            7,
+            ffxi_proto::melee::CATEGORY_RANGED_START,
+            None,
+        );
+        let action = |world: &World| world.get::<FfxiRenderActor>(ent).unwrap().action.unwrap();
+        assert_eq!(action(&world).authored_rate, Some(54.0 / 58.0));
+        for _ in 0..90 {
+            let mut actor = world.get_mut::<FfxiRenderActor>(ent).unwrap();
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(action(&world).clip_id, DatId::from_str("yu1?"));
+        assert_eq!(action(&world).authored_rate, Some(60.0 / 42.5));
     }
 
     /// The fitted rate reproduces the reference emote rates from the Hume male emote stages

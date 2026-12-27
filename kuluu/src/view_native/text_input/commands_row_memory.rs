@@ -402,7 +402,11 @@ fn remember_engaged_command(
     if bare {
         watch.last_root = rows
             .get(stack.levels[0].cursor)
-            .map(|row| (row.command, zone));
+            .map(|row| match row.command {
+                // The next list opens with the row unswapped.
+                WorldCommand::CallForHelp => (WorldCommand::Disengage, zone),
+                command => (command, zone),
+            });
     }
 }
 
@@ -536,6 +540,7 @@ mod tests {
             chocobo: false,
             dig_refused: false,
             monipulator: false,
+            call_for_help: false,
             engaged_menu: None,
         }
     }

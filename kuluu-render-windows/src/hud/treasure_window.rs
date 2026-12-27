@@ -323,6 +323,7 @@ mod tests {
             chocobo: false,
             dig_refused: false,
             monipulator: false,
+            call_for_help: false,
             engaged_menu: None,
         };
         let mut stack = MenuStack::commands(context);

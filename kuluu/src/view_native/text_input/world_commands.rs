@@ -7,6 +7,7 @@ use super::provider_menu::ProviderMenuAction;
 use super::unity::UnityNames;
 use super::*;
 use crate::recent_tell_store::RecentTells;
+use crate::view_native::client_options::ClientOptions;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
@@ -21,6 +22,7 @@ use kuluu_render::input_mode::{
     WorldCommandsEntry,
 };
 
+mod call_for_help;
 mod tell_row;
 use tell_row::tell_recipient;
 
@@ -519,6 +521,7 @@ fn session(
     presenter: Option<Res<WorldCommandsPresentationAvailable>>,
     capabilities: RequiredCapabilities,
     dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
+    options: Option<Res<ClientOptions>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -590,6 +593,7 @@ fn session(
             }
         }
     }
+    call_for_help::reset_when_refused(&mut mode, options.as_deref());
     let Some(stack) = owned_stack(&mode) else {
         state.session = None;
         return;
@@ -635,6 +639,7 @@ struct CommandEffects<'w> {
     trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
     engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
+    options: Option<Res<'w, ClientOptions>>,
     bag: Option<ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>>,
     default_chat: Option<ResMut<'w, DefaultChatMode>>,
     availability: Option<Res<'w, SelfChatAvailability>>,
@@ -732,6 +737,11 @@ fn run_context_command(
         }
         WorldCommand::Disengage => {
             send(&writers.cmd_tx, scene, "Disengage", AgentCommand::Cancel);
+            Some(InputMode::World)
+        }
+        WorldCommand::CallForHelp => {
+            // The request `/help` sends.
+            send_self_action(&writers.cmd_tx, scene, "Call for Help", ActionKind::Help);
             Some(InputMode::World)
         }
         WorldCommand::Check => {
@@ -989,6 +999,10 @@ fn effects(
         let Some(command) = WorldCommand::from_id(row.id) else {
             continue;
         };
+        if sideways && command == WorldCommand::Disengage {
+            call_for_help::swap(stack, writers.options.as_deref());
+            continue;
+        }
         if sideways && !command.opens_sideways() {
             continue;
         }
