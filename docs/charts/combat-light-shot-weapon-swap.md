@@ -51,7 +51,11 @@ Unknowns:
 - The tick at which the melee weapons return. After tick 184 the update returns early while the wanted idle name and speed
   match the stored ones. No writer that resets the stored name at the end of this routine was found. So the empty-hands
   time, and whether it follows the end of `gu2` for each race, is not established.
+- A recorded trial (`docs/combat-weapon-hide-paired-observations-20261203.json`) saw the swords return about 3.5 s after
+  they disappeared, so near tick 212. This chart did not derive that time.
 - Lengths of the `gu0`, `gu1` and `gu2` clips for Hume male and Mithra, and what a clip end does to the pose.
-- What draws a visible shrink of the gun. The file also holds effect generators and meshes, which were not decoded.
+- What draws a visible shrink of the gun. The Bead `kuluu-next-dwfc.4.40` records scale keys on a joint of the Hume male
+  `gu2` clip. This chart did not read the clips. If the clip does it, the visible shrink time can differ by race,
+  while the two part switches above do not.
 - That slots 0, 1 and 2 are main, sub and ranged. The default engaged set supports it.
 - The routine time scale is taken as 1. The timed hide ends on the first frame below zero, so near tick 16.
