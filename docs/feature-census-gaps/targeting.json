@@ -488,6 +488,15 @@
    "scorecard_rows": [
     "targeting: Self target after a typed /ja or /ma <me> with no target"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a target was cleared: repeat pick against a nearer or more central actor, with and without an earlier talk",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.37.16",
+   "basis": "User report 2026-12-27; the talk row covers only the Enter right after the talk.",
+   "reachability": "Six cases in the acceptance of kuluu-next-f6s0.37.16; shared server, two NPCs in one town zone."
   }
  ]
 }
