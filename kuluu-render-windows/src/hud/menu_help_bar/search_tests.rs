@@ -68,7 +68,30 @@ fn a_waiting_results_window_shows_downloading_data() {
         direct: true,
         ..Default::default()
     });
+    let window = app
+        .world_mut()
+        .spawn((
+            crate::hud::player_search::ResultsWindow,
+            crate::hud::window_effect::WindowHeldBack,
+        ))
+        .id();
     app.insert_resource(InputMode::Menu(stack));
     app.update();
+    assert_eq!(
+        shown(&mut app),
+        Display::Flex,
+        "the answer waits for the window"
+    );
+
+    app.world_mut()
+        .entity_mut(window)
+        .remove::<crate::hud::window_effect::WindowHeldBack>();
+    app.update();
     assert_eq!(shown(&mut app), Display::None);
+
+    app.world_mut()
+        .entity_mut(window)
+        .insert(crate::hud::window_effect::WindowHeldBack);
+    app.update();
+    assert_eq!(shown(&mut app), Display::None, "nothing was downloading");
 }

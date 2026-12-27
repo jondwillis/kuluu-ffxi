@@ -5996,6 +5996,15 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(kuluu_render_actors::combat_stance::predict_entities_system)
                     .after(kuluu_render_actors::combat_stance::ground_remote_movers_system),
             );
+            app.add_systems(
+                Update,
+                (
+                    crate::particle_sim::release_effects_of_released_event_actors
+                        .after(release_cutscene_actors),
+                    crate::particle_sim::clear_routine_effects_on_zone_change
+                        .before(tick_active_schedulers),
+                ),
+            );
             app.add_systems(Last, trace_actor_yaw);
         }
     }

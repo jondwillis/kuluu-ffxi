@@ -11775,22 +11775,22 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists no gds0 copy in plays without a screenshot; it appears at the first key-drive screenshot. The reference draws it without one.",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The earlier reading was a stale draw log: an occluded window draws no view. The haze runs without a screenshot; a visible window is not checked.",
    "bead": "kuluu-next-f6s0.18.115",
-   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
-   "identity": "084c-w716-f901c428c"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json",
+   "identity": "084c-w736-bc9a25b94"
   },
   {
    "family": "world-render",
    "scenario": "Event haze generator after the event is released or the zone changes (zone 31 !cs 15 gds0)",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu keeps drawing the copies after !release and zone changes; the reference is not observed for a release.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference drops the haze within 0.5 s of !release; Kuluu bc9a25b94 kept 10 elements. Fixed on the branch, not compiled.",
    "bead": "kuluu-next-f6s0.18.116",
-   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
-   "identity": "084c-w716-f901c428c"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json",
+   "identity": "084c-w736-bc9a25b94"
   },
   {
    "family": "world-render",
