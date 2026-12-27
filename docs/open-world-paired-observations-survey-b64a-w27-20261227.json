@@ -40,5 +40,15 @@
    "artifacts/survey-b64a-w27/magic-autosort-confirm.png",
    "artifacts/survey-b64a-w27/w2z.png"
   ]
+ },
+ "imginfo_0x81": {
+  "setup": "!costume 1 and !costume 417 in Southern San d'Oria, fixed default camera from behind; costume 0 after",
+  "result": "same model, colour, alpha edges and two-tail animation on both; no installed Img chunk has flag 0x80 (docs/imginfo-flag-scan-survey-b64a-w9-20261227.json)",
+  "limits": "rear view only; models 2,3,5,6,7 not drawn",
+  "evidence": [
+   "artifacts/survey-b64a-w27/cos.png",
+   "artifacts/survey-b64a-w27/cosz.png",
+   "artifacts/survey-b64a-w27/m417.png"
+  ]
  }
 }
