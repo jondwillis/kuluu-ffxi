@@ -943,6 +943,18 @@ pub fn update_menu_help_bar(
         InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
             (None, false)
         }
+        // The reference hides the help bar behind the Dismount question.
+        InputMode::Menu(stack)
+            if stack.active_level().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
+                        page: crate::hud::world_commands::DISMOUNT_CONFIRM,
+                    }
+            }) =>
+        {
+            (None, false)
+        }
         // A Remove All prompt hides the help bar while it is open.
         InputMode::Menu(stack) if remove_all::open(stack, &sources) => (None, false),
         // The reference hides the help bar while a spend question shows.
@@ -2967,6 +2979,25 @@ mod tests {
             .iter(world)
             .map(|text| text.0.clone())
             .collect()
+    }
+
+    #[test]
+    fn the_dismount_question_hides_the_bar() {
+        let mut app = ordinary_help_fixture();
+        app.update();
+        app.insert_resource(InputMode::Menu(
+            kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Provided {
+                route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
+                page: crate::hud::world_commands::DISMOUNT_CONFIRM,
+            }),
+        ));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::None);
     }
 
     /// A provider page writes its title and help into the bar's own text

@@ -156,13 +156,29 @@ fn list_of(view: &PaneView) -> MenuList {
                 enabled: row.enabled,
                 sideways: row.sideways,
                 pill: row.pill,
-                indent: row.pill.then_some(COMMAND_BAR_INDENT),
+                // A question's answers stand as the shared Yes | No pills.
+                indent: (row.pill && view.question.is_none()).then_some(COMMAND_BAR_INDENT),
                 ..MenuListRow::new(row.label.as_str())
             })
             .collect(),
         cursor: Some(view.cursor),
         focused: view.focused,
     }
+}
+
+/// A pane that asks a question takes the shared question box, and a list
+/// takes its own shape back.
+fn shape_pane(node: &mut Mut<Node>, question: bool) {
+    let mut want = node.clone();
+    if question {
+        menu_list::shape_question_box(&mut want);
+    } else {
+        let list = Node::default();
+        want.width = list.width;
+        want.min_height = list.min_height;
+        want.align_content = list.align_content;
+    }
+    node.set_if_neq(want);
 }
 
 #[allow(clippy::type_complexity)]
@@ -196,7 +212,14 @@ fn present(
     }
     for (pane, mut node, mut list) in &mut pane_nodes {
         let want = views[pane.0].as_ref().map(list_of);
-        menu_list::present(&mut node, &mut list, want);
+        let question = want.as_ref().is_some_and(|list| list.question.is_some());
+        let width = if question {
+            menu_list::QUESTION_BOX_WIDTH
+        } else {
+            style::space::PANEL_WIDTH
+        };
+        menu_list::present_with_min_width(&mut node, &mut list, want, width.val());
+        shape_pane(&mut node, question);
     }
     // Each drawn row answers the pointer with its provider row.
     for (entity, at, hit) in &rows {
@@ -360,6 +383,15 @@ mod tests {
             .count()
     }
 
+    fn pane_box(app: &mut App, pane: usize) -> Node {
+        app.world_mut()
+            .query::<(&QuickPane, &Node)>()
+            .iter(app.world())
+            .find(|(at, _)| at.0 == pane)
+            .map(|(_, node)| node.clone())
+            .unwrap()
+    }
+
     fn root_display(app: &mut App) -> Display {
         app.world_mut()
             .query_filtered::<&Node, With<QuickCommandsRoot>>()
@@ -475,8 +507,9 @@ mod tests {
         assert_eq!(list[1].color, FOCUS_TINT);
         let answers = shown(&mut app, 1);
         assert_eq!(labels(&mut app, 1), ["Yes", "No"]);
-        // The answers are plain rows, which keep their ink on the cursor band.
-        assert_eq!(answers[1].color, theme::TEXT);
+        // The answers are the shared pills, and the cursor one takes the focus colour.
+        assert_eq!(answers[0].color, theme::PILL_TEXT);
+        assert_eq!(answers[1].color, FOCUS_TINT);
         assert_eq!(pointers(&mut app), 1);
         let panes: Vec<(usize, Entity)> = app
             .world_mut()
@@ -499,6 +532,9 @@ mod tests {
             .collect();
         assert!(directions.contains(&(0, FlexDirection::Column)));
         assert!(directions.contains(&(1, FlexDirection::Row)));
+        let boxed = pane_box(&mut app, 1);
+        assert_eq!(boxed.width, menu_list::QUESTION_BOX_WIDTH.val());
+        assert_eq!(boxed.min_height, menu_list::QUESTION_BOX_HEIGHT.val());
         // The second pane is a list again for the next child.
         app.insert_resource(InputMode::Menu(MenuStack::commands(mounted)));
         app.update();
@@ -509,5 +545,8 @@ mod tests {
             .find(|(pane, _)| pane.0 == 1)
             .map(|(_, node)| (node.flex_direction, node.display));
         assert_eq!(pane, Some((FlexDirection::Column, Display::None)));
+        let closed = pane_box(&mut app, 1);
+        assert_eq!(closed.width, Node::default().width);
+        assert_eq!(closed.min_height, Node::default().min_height);
     }
 }
