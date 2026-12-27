@@ -438,11 +438,12 @@ fn sync_macro_editor(
     mut was_open: Local<bool>,
 ) {
     let Some((book, set, cursor)) = editor_on_top(mode.bypass_change_detection()) else {
-        *was_open = false;
         if focus.button.is_some() {
             focus.button = None;
         }
+        // The grid stays open under its edit window, which moves its cursor.
         if edit_window_on_top(&mode).is_none() {
+            *was_open = false;
             // The Options box of a reopened editor starts on Copy.
             if focus.button_last != OPTION_COPY {
                 focus.button_last = OPTION_COPY;
@@ -1387,6 +1388,34 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(app.world().resource::<MacroEditorHelp>().0, None);
+    }
+
+    #[test]
+    fn the_grid_keeps_the_cursor_the_edit_window_left_it_on() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.update();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot: 0,
+            });
+        }
+        app.update();
+        // A Next step in the window moves the grid level under it.
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            let below = stack.levels.len() - 2;
+            stack.levels[below].cursor = 2;
+        }
+        app.update();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.pop();
+        }
+        app.update();
+
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 0, set: 0 }, 2));
+        assert_eq!(app.world().resource::<MacroEditorMemory>().slot, 2);
     }
 
     #[test]
