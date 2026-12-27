@@ -2645,16 +2645,20 @@
    "family": "content",
    "scenario": "Monstrosity: party-list name of another party member in monster form (species name)",
    "basis": "2026-12-02: unobserved, Party greyed in monster form and no invite obtained.",
-   "reachability": "xi-trial leased pair; form the party before one character enters monster form with !monstrosity, then capture the party list on the other client in both clients.",
+   "reachability": "retail-only",
    "owner_bead": "kuluu-next-f6s0.27.23.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "retail-only",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json",
+   "reason": "LSB refuses a monipulator in any party (monstrosity::CanParty), so no server path sends another member's 0x0DD/0x0DF in monster form. Unknown input: the retail 0x0DD/0x0DF fields for a monipulator member, if retail ever parties one (LSB cites the JP wiki rule that it cannot).",
+   "scorecard_rows": [
+    "content: Monstrosity: party membership and invites while a monipulator"
+   ]
   },
   {
    "family": "content",
@@ -2664,12 +2668,16 @@
    "owner_bead": "kuluu-next-f6s0.27.23.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (implement-d433-w205): matched for Rabbit and Behemoth idle, plate and scale; walking motion kept as the unverified row.",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json",
+   "scorecard_rows": [
+    "content: Monstrosity: model drawn for another player in monster form",
+    "content: Monstrosity: walking motion of another player's monipulator"
+   ]
   },
   {
    "family": "content",
