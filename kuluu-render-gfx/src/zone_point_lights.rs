@@ -3,7 +3,7 @@
 use bevy::{app::PluginGroupBuilder, prelude::*};
 use ffxi_dat::{
     chunk::{walk_tree, Chunk, ChunkNode},
-    generator::Generator,
+    generator::{Generator, PointLightFade},
     kind::ChunkKind,
     mzb,
 };
@@ -12,6 +12,7 @@ use kuluu_snapshot::Vec3 as WireVec3;
 use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::coords::mzb_to_bevy;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_core::view_camera::ZoneViewCamera;
 
 const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
 
@@ -101,6 +102,7 @@ pub struct ZonePointLight {
     pub theta_multiplier: f32,
     /// Time-of-day red, green and blue tracks; each replaces its channel of `color`.
     pub color_tracks: [Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>; 3],
+    pub fade: PointLightFade,
 }
 
 #[derive(Resource, Default)]
@@ -131,8 +133,10 @@ pub fn build_active_scene_lights(
     driven: Option<Res<RoutineDrivenLights>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
     settings: Res<kuluu_render_core::graphics_settings::GraphicsSettings>,
+    cameras: Query<&GlobalTransform, With<ZoneViewCamera>>,
     mut active: ResMut<ActiveSceneLights>,
 ) {
+    let eye = cameras.iter().next().map(GlobalTransform::translation);
     let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
     let enabled = settings.dynamic_lights.faithful_enabled();
     let source = if enabled {
@@ -162,7 +166,7 @@ pub fn build_active_scene_lights(
         let target = &mut active.bypass_change_detection().lights;
         let mut count = 0;
         for (index, light) in merged.enumerate() {
-            let evaluated = light.at_time(day);
+            let evaluated = light.at_time(day).seen_from(eye);
             if let Some(old) = target.get_mut(index) {
                 changed |= old.light_id != evaluated.light_id
                     || old.world_pos != evaluated.world_pos
@@ -202,6 +206,22 @@ impl ZonePointLight {
             }
         }
         light
+    }
+
+    /// The light as its camera-distance fade leaves it. The fade scales theta, so the colour and
+    /// the range stay until theta is 0.
+    fn seen_from(mut self, eye: Option<Vec3>) -> Self {
+        let Some(eye) = eye.filter(|_| self.color != Vec3::ZERO) else {
+            return self;
+        };
+        let factor = self.fade.factor(eye.distance(self.world_pos));
+        if factor > 0.0 {
+            self.attenuation /= factor;
+        } else {
+            self.color = Vec3::ZERO;
+            self.attenuation = 1.0;
+        }
+        self
     }
 }
 
@@ -439,6 +459,7 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
             theta_track: track(pl.theta_track),
             theta_multiplier: pl.theta_multiplier,
             color_tracks: pl.color_tracks.map(track),
+            fade: pl.fade,
         });
     });
     lights
@@ -901,6 +922,7 @@ mod tests {
             theta_track: None,
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
+            fade: PointLightFade::default(),
         };
         let lights = [make(FAR), make(NEAR)];
         let (positions, colors, attenuation) =
@@ -1092,7 +1114,59 @@ mod tests {
             theta_track: None,
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
+            fade: PointLightFade::default(),
         }
+    }
+
+    #[test]
+    fn a_light_fades_with_the_camera_distance_and_goes_dark() {
+        let lamp = ZonePointLight {
+            fade: PointLightFade {
+                near_far: Some([30.0, 50.0]),
+                band: None,
+            },
+            ..light(Vec3::ZERO, 6.0)
+        };
+        let from = |distance: f32| lamp.clone().seen_from(Some(Vec3::X * distance));
+        assert_eq!(from(20.0).attenuation, lamp.attenuation);
+        let half = from(40.0);
+        assert_eq!(
+            (half.color, half.range, half.attenuation),
+            (lamp.color, lamp.range, lamp.attenuation * 2.0)
+        );
+        let dark = from(50.0);
+        assert_eq!((dark.color, dark.attenuation), (Vec3::ZERO, 1.0));
+        assert_eq!(lamp.clone().seen_from(None).color, lamp.color);
+    }
+
+    /// The lamp under the house, from the paired pose of
+    /// docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
+    /// `point_light_fade`.
+    #[test]
+    fn the_selbina_house_lamp_is_dark_from_the_far_stair() {
+        const SELBINA_DAT: u32 = 348;
+        const EVENING_DAY: f32 = 0.846;
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(SELBINA_DAT) else {
+            return;
+        };
+        let lights = point_lights_from_dat(&bytes);
+        let lamp = lights
+            .iter()
+            .find(|l| l.light_id == u32::from_le_bytes(*b"pl03"))
+            .unwrap()
+            .at_time(EVENING_DAY);
+        assert!(lamp.color.max_element() > 0.0);
+        let player = mzb_to_bevy(WireVec3 {
+            x: 17.752,
+            y: -14.5586,
+            z: 59.993,
+        });
+        assert_eq!(lamp.clone().seen_from(Some(player)).color, Vec3::ZERO);
+        let near = lamp.world_pos + Vec3::X * 10.0;
+        assert_eq!(
+            lamp.clone().seen_from(Some(near)).attenuation,
+            lamp.attenuation
+        );
     }
 
     /// The two lamps in range of a mob on the flat Cirdas floor

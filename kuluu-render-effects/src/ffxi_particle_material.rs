@@ -22,7 +22,7 @@ use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
 use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator};
 use kuluu_render_core::element_sort::{
-    constant_key_distance, constant_order_key, transparent_sort_bias,
+    chunk_order_key, constant_key_distance, transparent_sort_bias,
 };
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 
@@ -240,7 +240,7 @@ pub struct FfxiParticleMaterial {
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
     // The constant key of an element that sorts at a fixed distance
-    // (element_sort::constant_order_key); it replaces `sort_bias` in the phase item.
+    // (element_sort::chunk_order_key); it replaces `sort_bias` in the phase item.
     constant_key: Option<f32>,
     pub depth_write: bool,
     lamp_glow: bool,
@@ -364,7 +364,7 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
         } else {
-            material.constant_key = constant_order_key(def);
+            material.constant_key = chunk_order_key(def, dat_offset);
         }
         material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -999,6 +999,29 @@ mod tests {
         let nearest_rank = once - 1000.0;
         assert!(nearest_rank > SKY_SORT_DEPTH_CLOUDS);
         assert!(nearest_rank > SKY_SORT_DEPTH_FOGGED_CLOUDS);
+    }
+
+    /// Yahse's `1enq` crest, its canopy, and the `1kwg` and `1tah` sheets of the same sea.
+    #[test]
+    fn a_wave_crest_sorts_before_the_canopy_and_the_lasting_sea_sheets_after_it() {
+        use kuluu_render_gfx::skybox::{SKY_SORT_DEPTH_CLOUDS, SKY_SORT_DEPTH_UNDER_CANOPY};
+        let distance = |sort_offset, max_life_frames, continuous| {
+            let def = ParticleGeneratorDef {
+                draw_priority: ffxi_dat::particle_gen::DrawPriority::Pinned,
+                sort_offset,
+                max_life_frames,
+                continuous,
+                ..Default::default()
+            };
+            let key = FfxiParticleMaterial::for_def(&def, None, 4096, D3mDrawPath::Mmb)
+                .constant_key()
+                .unwrap();
+            constant_key_distance(key, 0)
+        };
+        // A sun behind the camera, the lowest sky layer, adds up to 1000 either way.
+        assert!(distance(8210.0, 1200.0, false) < SKY_SORT_DEPTH_UNDER_CANOPY - 1000.0);
+        assert!(distance(8400.0, 0.0, false) > SKY_SORT_DEPTH_CLOUDS);
+        assert!(distance(8400.0, 260.0, true) > SKY_SORT_DEPTH_CLOUDS);
     }
 
     #[test]

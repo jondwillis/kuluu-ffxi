@@ -140,8 +140,9 @@ fn pill_label_spacing(row: &MenuListRow) -> f32 {
     let indent = row.indent.unwrap_or(PILL_ROW_INDENT);
     // The frame's border is 1 point on each side.
     let room = style::space::PANEL_WIDTH.pt() - 2.0 - indent.pt() - PILL_ROW_END.pt() - inset.pt();
-    let width = kuluu_render_ui::ui_font::menu_text_width_px(&row.label, LABEL_SIZE.pt());
-    let spacing = (room - width) / row.label.chars().count() as f32;
+    let label = drawable_text(&row.label);
+    let width = kuluu_render_ui::ui_font::menu_text_width_px(&label, LABEL_SIZE.pt());
+    let spacing = (room - width) / label.chars().count() as f32;
     spacing.clamp(PILL_SQUEEZE_LIMIT_PX, 0.0)
 }
 
@@ -1065,9 +1066,11 @@ fn set_display(node: &mut Mut<Node>, want: Display) {
     }
 }
 
+/// Folds before it compares, so a row of table text is written once.
 fn set_text(text: &mut Mut<Text>, want: &str) {
-    if text.0 != want {
-        text.0 = want.into();
+    let want = drawable_text(want);
+    if text.0 != *want {
+        text.0 = want.into_owned();
     }
 }
 

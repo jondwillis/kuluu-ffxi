@@ -1,0 +1,58 @@
+{
+  "schema": "kuluu.static-research.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w723",
+  "bead": "kuluu-next-f6s0.67.127",
+  "label": "Static research on stored readings. No client was launched and no code was compiled for this record.",
+  "identities": {
+    "reference": "pin 4cb22de1, game 30261102_0, generated C read as evidence only",
+    "stored_readings": "artifacts/implement-084c-w719/e367/w127/dump.json and dump4.json (event 367 after 0x34 at 0xb7f, two runs, two frames each)",
+    "event_scan": "artifacts/implement-084c-w723/scan34.py and scan34.txt"
+  },
+  "question": "Which test decides whether an actor is drawn over the scene map that opcode 0x34 loads?",
+  "rule": {
+    "text": "The map load decides nothing. An actor draws over a scene map by the same test as over the zone map.",
+    "participant": "While the event runs, an actor that takes part is hidden only by its event hide bit. The server hide bits and the event mode word do not count. The event hide bit starts, at admission to the event, as a copy of the server hide bit. Opcodes 0x22, 0x4E and 0x90 write it after that.",
+    "other_actor": "Hidden by the server hide bits, or by mode bit 0x10 (bit 0x02 for a player character)."
+  },
+  "read": {
+    "opcode_0x34": "Handler 0x100b5a90, opcode 0x35 handler 0x100b5b70. Both release the model of every entity (0x10092900) on the first pass and load the map on the third. On +0x120 the release clears bit 9 (model present) only. The next actor pass (0x10095900) builds the models again. Neither handler writes a hide bit.",
+    "draw_test": "0x1008e4d0, once per entity update. With a model present, +0x120 bit 7 set and an event running (byte 0x104807f5), bit 17 alone selects hide (0x10085a50) or show (0x10085a10). Bit 7 also skips the later server and mode tests.",
+    "admission": "0x100bd1a0 sets bit 17 from bits 14 and 15, and sets bit 7 when the actor's block lists the event or the wildcard 0xFFFE.",
+    "bits_that_differ": [
+      {"bit": 14, "jack": 0, "nanaa": 1, "writer": "s2c 0x00E byte 0x20 (status) bit 1. Set by DISAPPEAR 2, INVISIBLE 3 and CUTSCENE_ONLY 6."},
+      {"bit": 16, "jack": 0, "nanaa": 1, "writer": "The draw test itself: set after a hide, cleared after a show."},
+      {"bit": 17, "jack": 0, "nanaa": 1, "writer": "The event hide bit: admission 0x100bd1a0, and the setter 0x1008e4b0 from opcodes 0x22 (0x100b3500), 0x90 (0x100b3540) and 0x4E (0x100b3580). This is the deciding bit."},
+      {"bit": 18, "jack": 0, "nanaa": 1, "writer": "s2c 0x00E byte 0x20 (status) bit 2. Set by CUTSCENE_ONLY 6."},
+      {"bit": 20, "jack": 1, "nanaa": 0, "writer": "s2c 0x00E word 0x18 bit 15. The draw test does not read it."}
+    ]
+  },
+  "observed_agreement": {
+    "columns": ["index", "name", "LSB status", "script hide cue", "bit 17", "drawn"],
+    "rows": [
+      [171, "Jack of Spades", "normal", false, 0, true],
+      [15, "Nanaa Mihgo", "cutscene_only", false, 1, false],
+      [129, "Dhahih", "normal", true, 1, false],
+      [178, "Abby Jalunshi", "normal", false, 0, "not in the frame check"]
+    ],
+    "note": "Every participant in the dumps has the bit 17 that its status and cues predict. Non-participants such as index 158 have the hide bit 23 and no model."
+  },
+  "earlier_case": {
+    "record": "docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json (Kuluu commit f6b62b875)",
+    "claim": "Kuluu took the empty meadow as a property of the scene map and hid every spawn without a show cue.",
+    "explained_by": "The event script (docs/ancestry-moogle-research-20261202.md, section 4 step 6) runs 0x38 with 19 (0x13) before the map load, which withholds players and NPCs that take no part. It then hides the event entity, the Moogle, with 0x4E. The Moogle's zone position is also behind every camera of that scene."
+  },
+  "scan": {
+    "result": "Of 797 zone and event id pairs that reach 0x34, 740 use mode bit 0x10 in every 0x38 they reach. Of the other 57, 12 have the unused id 0xFFFF.",
+    "limit": "The walk reads each block's event entries. It does not evaluate branches, follow requests to other tags, or see the server's mode word."
+  },
+  "kuluu": {
+    "change": "EntityTable::set_event_scene hides only doors and other zone objects. The 35-yalm body radius now stays in force over a scene map for NPCs that take no part.",
+    "data": "Status, 0x4E cues, both mode words and the participant list already reach the render."
+  },
+  "not_established": [
+    "Doors, lifts and ships over a scene map. The reference sets their hide bit and keeps the model (index 207, 208), and no frame was checked for one. Kuluu keeps them out.",
+    "An NPC that takes no part, over a scene map without mode bit 0x10. The rule says the reference draws it within its radius. No frame shows one.",
+    "The Kuluu frame of event 367 after this change."
+  ]
+}

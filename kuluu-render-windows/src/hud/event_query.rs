@@ -464,8 +464,12 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
         });
 }
 
-/// Names the held message for the chat log's prompt marker. A frame that
-/// advances on its own clock, a selection and a closed dialog name none.
+/// Names the event message segment the chat log marks. The reference marks a
+/// timed segment as well as one that waits for a confirm, and after an append
+/// marks the appended segment alone, which is the line the log holds
+/// (docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json).
+/// A selection and a closed dialog name none. Narration hides the HUD, so no
+/// line of it is named.
 fn publish_prompt_line(
     state: Res<SceneState>,
     hud_hidden: Option<Res<HudHidden>>,
@@ -473,11 +477,12 @@ fn publish_prompt_line(
     mut line: ResMut<ChatPromptLine>,
 ) {
     let held = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
-        .filter(|dialog| dialog.choices.is_empty() && dialog.auto_advance.is_none())
+        .filter(|dialog| dialog.choices.is_empty())
         .and_then(|dialog| {
             Some(HeldChatLine {
                 sender: dialog.npc_name.clone().unwrap_or_default(),
                 text: dialog.prompt.clone()?,
+                timed: dialog.auto_advance.is_some(),
             })
         });
     if line.0 != held {
@@ -1118,6 +1123,7 @@ mod tests {
             Some(HeldChatLine {
                 sender: String::new(),
                 text: "You have registered a new home point!".into(),
+                timed: false,
             })
         );
     }
@@ -1682,9 +1688,10 @@ mod tests {
             }),
             0,
         );
-        assert!(
-            marked_lines(&mut app).is_empty(),
-            "a line that advances on its own clock shows no marker"
+        assert_eq!(
+            marked_lines(&mut app),
+            [HELD],
+            "a line that advances on its own clock keeps the marker"
         );
 
         show(&mut app, Some(message(HELD)), 0);
@@ -1701,6 +1708,32 @@ mod tests {
             marked_lines(&mut app).is_empty(),
             "the marker leaves with the dialog"
         );
+    }
+
+    /// A timed segment is marked and keeps its whole row; an appended segment
+    /// is marked on its own log line.
+    #[test]
+    fn timed_and_appended_segments_are_marked_on_their_own_lines() {
+        let mut app = chat_app();
+        const FIRST: &str = "What's be dis?";
+        const SECOND: &str = "Take it home wit ya.";
+        log(&mut app, FIRST);
+        let timed = DialogState {
+            auto_advance: Some(2),
+            ..message(FIRST)
+        };
+        show(&mut app, Some(timed), 0);
+        assert_eq!(marked_lines(&mut app), [FIRST]);
+        let world = app.world_mut();
+        let cut = world
+            .query_filtered::<&Node, With<chat_panel::ChatRow>>()
+            .iter(world)
+            .filter(|node| node.max_height != Val::Auto)
+            .count();
+        assert_eq!(cut, 0, "a timed row is not paged");
+        log(&mut app, SECOND);
+        show(&mut app, Some(message(&format!("{FIRST}\n{SECOND}"))), 0);
+        assert_eq!(marked_lines(&mut app), [SECOND]);
     }
 
     /// The held row stops after its first page; the confirm that ends the hold shows it whole.

@@ -65,11 +65,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
-   "status": "different",
-   "evidence": "artifacts/implement-c399-w15/race_montage.png, race_montage2.png against artifacts/survey-c8a2/wv/ref/race4.png, race18.png, race23.png; Kuluu f1cd9d174, shared xi-trial, 2026-12-23, implement-c399-w15",
-   "reason": "Kuluu runs event 210 to its end. Jockeys now ride chocobos (5434f66d7, implement-084c-w696). Sakura's kana line still draws as boxes where the reference draws kana. The flat-background track part was not re-checked.",
-   "reason_class": "needs-fix",
-   "identity": "november",
+   "status": "matched",
+   "evidence": "docs/chocobo-grandstand-paired-implement-084c-w734-20261226.json; artifacts/implement-084c-w734/",
+   "reason": "Paired run on the stock broadcast: same 56 lines and order with racer names, track drawn in every race shot, same seat behind the player after the event, control returned. Kana boxes are the CJK glyph row in chat.",
+   "identity": "084c-w734-bc9a25b94",
    "bead": "kuluu-next-f6s0.27.5.1"
   },
   {
@@ -890,6 +889,15 @@
    "bead": "kuluu-next-f6s0.27.5.5",
    "evidence": "docs/event-checks-paired-implement-084c-w696-20261226.json; artifacts/implement-084c-w696/race_lineup_ref_vs_kuluu.png",
    "identity": "084c-w696-5434f66d7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
+   "status": "matched",
+   "reason": "Title, 3, 2, 1, START and emblem upright at the reference heights.",
+   "bead": "kuluu-next-f6s0.27.5.6",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/race/g2.png",
+   "identity": "084c-w729-bc9a25b94"
   }
  ]
 }

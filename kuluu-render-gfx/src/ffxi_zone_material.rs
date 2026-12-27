@@ -199,7 +199,7 @@ pub struct FfxiZoneMaterial {
 
     // research/xim ParticleUpdaters.kt TextureCoordinateUpdater: animated UV scroll
     // (xy) that drifts the cloud canopy texture for wind. Zero (the default for every
-    // other zone mesh) is a no-op.
+    // other zone mesh) is a no-op. A sky sheet's `w` scales its view depth for fog.
     pub uv_offset: Vec4,
 
     pub alpha_mode: AlphaMode,
@@ -959,6 +959,7 @@ mod tests {
             theta_track: None,
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
+            fade: Default::default(),
         };
         let ids = [Some(light.light_id), None, None, None];
         let packed = ZonePointLighting::from_authored(std::slice::from_ref(&light), &ids);
@@ -1186,6 +1187,24 @@ mod tests {
         );
     }
 
+    // Only a sky sheet writes `uv_offset.w`; terrain leaves it at zero, so a scale that
+    // reached the terrain build would remove its fog.
+    #[test]
+    fn only_a_sky_sheet_scales_its_fog_distance() {
+        let lines: Vec<&str> = include_str!("zone_ffxi.wesl")
+            .lines()
+            .map(str::trim)
+            .collect();
+        let scaled: Vec<usize> = (1..lines.len())
+            .filter(|&i| !lines[i].starts_with("//") && lines[i].contains("uv_offset.w"))
+            .collect();
+        assert_eq!(scaled.len(), 1);
+        assert_eq!(
+            lines[scaled[0] - 1],
+            "@if(DISTANCE_FOG && FFXI_SKY_CANOPY_CHAIN)"
+        );
+    }
+
     // The reference's table fog mixes stored bytes. Bevy's fog functions mix whatever
     // they are given, so each shader that fogs must hand them encoded colours and decode
     // the result; one raw call puts that material back on a linear mix, which lifts dark
@@ -1213,6 +1232,12 @@ mod tests {
                 src.contains("stored_fog_params(view_bindings::fog)"),
                 "{name} reads the linear view fog colour"
             );
+            assert!(
+                src.contains(
+                    "let dist = fog_view_depth(view_bindings::view.view_from_world, world_pos);"
+                ),
+                "{name} does not measure fog in view depth"
+            );
             let calls: Vec<&str> = src
                 .lines()
                 .map(str::trim)
@@ -1232,6 +1257,22 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The `fog_view_depth` expression of `stored_fog.wesl` on the CPU.
+    #[test]
+    fn fog_depth_ignores_the_offset_across_the_screen_and_the_radial_distance() {
+        assert!(include_str!("stored_fog.wesl")
+            .contains("return abs((view_from_world * vec4<f32>(world_pos, 1.0)).z);"));
+        let camera =
+            Transform::from_xyz(480.0, -69.0, 235.0).looking_to(Vec3::new(1.0, -0.2, 0.4), Vec3::Y);
+        let view_from_world = camera.to_matrix().inverse();
+        let depth = |p: Vec3| (view_from_world * p.extend(1.0)).z.abs();
+        let centre = camera.translation + camera.forward() * 200.0;
+        let edge = centre + camera.right() * 200.0;
+        assert!((depth(centre) - 200.0).abs() < 1e-2);
+        assert!((depth(edge) - 200.0).abs() < 1e-2);
+        assert!(edge.distance(camera.translation) > 280.0);
     }
 
     // WGSL cannot import a Rust const, so the two sides are pinned by reading the

@@ -137,17 +137,25 @@ fn starts_in_phase(clip: DatId) -> bool {
 /// The blend a base pick of `clip` comes in over, and where it starts. Once a slot has played its
 /// clip out, the pick starts on its first key over the larger transition-out of the slots, where 0
 /// is a cut. Over playing clips it takes [`BASE_PICK_BLEND`] and the phase of the clip it replaces.
-fn base_pick_blend(queue: &MotionQueue, clip: DatId, one_pass_ended: bool) -> (f32, MotionStart) {
+/// `window_ended_from` is the first slot whose one-pass window ran out this frame.
+fn base_pick_blend(
+    queue: &MotionQueue,
+    clip: DatId,
+    window_ended_from: Option<usize>,
+) -> (f32, MotionStart) {
     let newest: Vec<_> = (0..PLAYED_OUT_SLOTS)
         .filter_map(|slot| {
-            queue
-                .nodes(MotionRole::try_from(slot).expect("body role"))
-                .last()
+            let role = MotionRole::try_from(slot).expect("body role");
+            Some((slot, queue.nodes(role).last()?))
         })
         .collect();
     let first_key = MotionStart::KeyClock(0.0);
-    if newest.iter().any(|node| played_out(node, one_pass_ended)) {
-        let outgoing = newest.iter().map(|node| node.outgoing_duration);
+    let window_ended = |slot: usize| window_ended_from.is_some_and(|first| slot >= first);
+    if newest
+        .iter()
+        .any(|(slot, node)| played_out(node, window_ended(*slot)))
+    {
+        let outgoing = newest.iter().map(|(_, node)| node.outgoing_duration);
         (outgoing.fold(0.0, f32::max), first_key)
     } else if starts_in_phase(clip) {
         (BASE_PICK_BLEND, MotionStart::Aligned)
@@ -208,9 +216,11 @@ pub(super) fn waist_gated_selection(
 
 /// Whether the actor's own set supplies only the body role. An actor on a weapon's battle set
 /// plays its idle on the body alone: the battle sets ship no `idl?`, and the reference leaves the
-/// upper body on its last clip (docs/base-pick-replay-implement-1462-w91-20261223.json).
+/// upper body on its last clip (docs/base-pick-replay-implement-1462-w91-20261223.json). A turn at
+/// rest plays its idle on both slots
+/// (docs/engage-turn-slot-1-rule-implement-084c-w721-20261226.json).
 fn plays_body_only(selection: &MotionSelection, has_battle_set: bool) -> bool {
-    selection.use_battle && has_battle_set && selection.id == DatId::from_str("idl?")
+    selection.in_battle && has_battle_set && selection.id == DatId::from_str("idl?")
 }
 
 /// Empties the upper-body and waist slots of a one-shot that has played out over a held gait or
@@ -290,8 +300,11 @@ pub(super) fn request_baseline_motion(
     }
     let mut request = selection_request(&selection, action, speed);
     if action.is_none() && matches!(selection.tier, PoseTier::Locomotion) {
+        let window_ended_from = selection
+            .one_pass_ended
+            .then_some(usize::from(selection.shared_draw_ended));
         (request.incoming_duration, request.start) =
-            base_pick_blend(&prepared.queue, selection.id, selection.one_pass_ended);
+            base_pick_blend(&prepared.queue, selection.id, window_ended_from);
     }
     // The queue counts in the routine units that stage 0x28 authors.
     if let Some(blend) = actor

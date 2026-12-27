@@ -1,3 +1,4 @@
+pub(crate) mod creation_movie;
 pub(crate) mod nation;
 pub(super) mod roster;
 mod title;
@@ -73,6 +74,8 @@ impl Plugin for LauncherBackdropPlugin {
         app.add_plugins(LauncherFilterPlugin)
             .insert_resource(LauncherBackdropZone(DEFAULT_BACKDROP_ZONE))
             .init_resource::<nation::NationBackdrop>()
+            .init_resource::<creation_movie::CreationRace>()
+            .init_resource::<creation_movie::CreationView>()
             .insert_resource(ClearColor(Color::NONE))
             .add_systems(OnEnter(AppPhase::Launcher), spawn_backdrop_camera)
             .add_systems(
@@ -81,6 +84,7 @@ impl Plugin for LauncherBackdropPlugin {
                     title_environment::clear,
                     despawn_backdrop_camera,
                     nation::release,
+                    creation_movie::release,
                 ),
             )
             .add_systems(
@@ -92,12 +96,16 @@ impl Plugin for LauncherBackdropPlugin {
                 (
                     roster::drive_roster
                         .run_if(resource_exists::<CharCursor>)
-                        .run_if(not(nation::requested)),
+                        .run_if(not(nation::requested))
+                        .run_if(not(creation_movie::requested)),
                     title::drive_title
                         .before(kuluu_render::weather_transition::WeatherTransitionSet)
                         .run_if(not(resource_exists::<CharCursor>))
-                        .run_if(not(nation::requested)),
+                        .run_if(not(nation::requested))
+                        .run_if(not(creation_movie::requested)),
                     nation::drive_nation
+                        .before(kuluu_render::weather_transition::WeatherTransitionSet),
+                    creation_movie::drive
                         .before(kuluu_render::weather_transition::WeatherTransitionSet),
                     sync_filter,
                     mirror_backdrop_to_scene_state,
@@ -173,6 +181,7 @@ pub(crate) fn spawn_backdrop_core(
     commands.insert_resource(BackdropFadeMaterial(mat));
     commands.insert_resource(title::TitleFlight::default());
     commands.insert_resource(nation::NationFlight::default());
+    commands.insert_resource(creation_movie::MovieFlight::default());
 }
 
 fn despawn_backdrop_camera(mut commands: Commands, q: Query<Entity, With<BackdropScoped>>) {
@@ -209,6 +218,7 @@ pub(crate) fn despawn_backdrop_core(
     commands.remove_resource::<BackdropFadeMaterial>();
     commands.remove_resource::<title::TitleFlight>();
     commands.remove_resource::<nation::NationFlight>();
+    commands.remove_resource::<creation_movie::MovieFlight>();
 }
 
 #[cfg(test)]

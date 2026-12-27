@@ -322,6 +322,84 @@ fn a_popped_actor_releases_its_routine_effects_each_time() {
     }
 }
 
+// Zone 31 event 15 starts the haze `gds0` on an actor that only the event shows. When the event is
+// released, the reference drops the generator and its ten elements together
+// (docs/event-generator-release-paired-implement-084c-w736-20261226.json).
+#[test]
+fn a_released_event_actor_loses_its_routines_and_their_effects() {
+    use kuluu_render_actors::cutscene_actor_state::EventActorReleased;
+    let mut app = auto_run_app();
+    app.add_systems(Update, release_effects_of_released_event_actors);
+    let actor = glow_actor(&mut app, true);
+    let other = glow_actor(&mut app, true);
+    for owner in [actor, other] {
+        write_stages(&mut app, owner, &[StageKind::Particle]);
+    }
+    advance_all(&mut app, 2 * GLOW_PERIOD as u32);
+    app.world_mut().entity_mut(actor).insert(EventActorReleased);
+    app.update();
+    for glow in glows(&app) {
+        let released = glow.origin_routine.is_some_and(|o| o.owner == actor);
+        assert_eq!(glow.stopped, released);
+        assert_eq!(glow.particles.is_empty(), released);
+    }
+    let actor = app.world().entity(actor);
+    assert!(!actor.contains::<EventActorReleased>());
+    assert!(!actor.contains::<ActionAssets>());
+}
+
+#[test]
+fn a_zone_change_clears_the_old_zones_effects_and_keeps_the_players_own() {
+    use kuluu_render_core::snapshot::EventLog;
+    const PLAYER_ID: u32 = 7;
+    let mut app = auto_run_app();
+    app.init_resource::<EventLog>()
+        .add_systems(Update, clear_routine_effects_on_zone_change);
+    let mut table = kuluu_render_core::entity_table::EntityTable::default();
+    table.set_self_id(Some(PLAYER_ID));
+    app.insert_resource(table);
+    let player = glow_actor(&mut app, true);
+    app.world_mut()
+        .entity_mut(player)
+        .insert(kuluu_render_core::components::WorldEntity {
+            id: PLAYER_ID,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+        });
+    let npc = glow_actor(&mut app, true);
+    for owner in [player, npc] {
+        write_stages(&mut app, owner, &[StageKind::Particle]);
+    }
+    advance_all(&mut app, 2 * GLOW_PERIOD as u32);
+    let leave_zone = |app: &mut App| {
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: Some(31),
+                to: 230,
+            });
+        app.update();
+    };
+    leave_zone(&mut app);
+    for glow in glows(&app) {
+        let old_zone = glow.origin_routine.is_some_and(|o| o.owner == npc);
+        assert_eq!(glow.stopped && glow.particles.is_empty(), old_zone);
+    }
+
+    let stages: Vec<usize> = glows(&app).iter().filter_map(|g| g.start_stage).collect();
+    app.world_mut()
+        .resource_mut::<ParticleSimulator>()
+        .event_stages
+        .extend(stages);
+    leave_zone(&mut app);
+    assert!(
+        glows(&app)
+            .iter()
+            .all(|g| g.stopped && g.particles.is_empty()),
+        "an event's effect on the player goes too"
+    );
+}
+
 // The Strange Apparatus screen `yaz1` (routine `mntr`): a continuous template of life 450 on a
 // stage of duration 50 (docs/routine-particle-window-census-implement-084c-w525-20261225.json).
 #[test]

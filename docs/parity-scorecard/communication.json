@@ -1776,8 +1776,7 @@
    "family": "communication",
    "scenario": "Search: Level window numeric mode, size of one Up or Down step",
    "status": "matched",
-   "reason_class": "undecided",
-   "reason": "Kuluu steps by 1. The w484 record says the reference steps by 5 on Down; the w46 reading (97/98) implies 1. Re-read the reference.",
+   "reason": "One press changes the value by 1 in both clients; the earlier record of 5 was a held key (implement-084c-w540).",
    "bead": "kuluu-next-zdd.137",
    "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json",
    "identity": "084c-w527-b6f58ce1c"
@@ -1822,12 +1821,32 @@
   {
    "family": "communication",
    "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu shows 'Add condition to search.' over the empty panel before the rows; the reference is not observed for a reply inside the transition.",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
    "bead": "kuluu-next-zdd.7.15",
-   "evidence": "docs/search-results-open-verify-implement-084c-w716-20261226.json",
-   "identity": "084c-w716-f901c428c"
+   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands list on the player's own pet: no Chat row",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu bbd6f612c on a local server, 2026-12-26: the list on the player's own Carbuncle is Magic, Abilities, Trust, Items, as the stored reference 4cb22de1 list. The player's own list keeps Chat with and without a pet.",
+   "bead": "kuluu-next-44xxs",
+   "evidence": "artifacts/implement-084c-w742/save/p33_kuluu.png, p34_kuluu.png, p32_kuluu.png vs artifacts/implement-084c-w728/44xxs/pet_menus.png",
+   "identity": "084c-w742-bbd6f612c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "!addkeyitem 3072 prints 'Obtained key item: ♪Chocobo companion.' with the music note glyph drawn.",
+   "bead": "kuluu-next-07gbp",
+   "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
   }
  ]
 }

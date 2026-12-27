@@ -14,6 +14,25 @@ pub(super) struct TitleEnvironment<'w, 's> {
 }
 
 impl TitleEnvironment<'_, '_> {
+    /// The field of the race movies, at eleven in the morning.
+    pub fn enter_creation(&mut self) {
+        if let Some(clock) = self.clock.as_mut() {
+            clock.set_title_time(11.0 * 60.0 * 3600.0);
+        }
+        self.enter_field();
+    }
+
+    /// Clear weather over the field that the roster and the race movies share.
+    fn enter_field(&mut self) {
+        self.commands.insert_resource(SceneWeather {
+            scene: *b"f_ch",
+            target: Some(*b"suny"),
+            duration_ticks: 0,
+            lighting: None,
+        });
+        self.commands.remove_resource::<SceneCameraDissolve>();
+    }
+
     pub fn apply(&mut self, camera: Entity, scene: [u8; 4], frame: f32, cue: &TitleFrame) {
         let weather = SceneWeather {
             scene,
@@ -59,15 +78,7 @@ pub(super) fn enter_roster(mut environment: TitleEnvironment) {
         let subminute_ticks = (now * 1500.0).rem_euclid(3600.0);
         clock.set_title_time((15.0 * 60.0 + 30.0) * 3600.0 + subminute_ticks);
     }
-    environment.commands.insert_resource(SceneWeather {
-        scene: *b"f_ch",
-        target: Some(*b"suny"),
-        duration_ticks: 0,
-        lighting: None,
-    });
-    environment
-        .commands
-        .remove_resource::<SceneCameraDissolve>();
+    environment.enter_field();
 }
 
 pub(super) fn clear(mut environment: TitleEnvironment) {

@@ -1,0 +1,21 @@
+{
+ "title": "Search Results window: help box while the open transition runs",
+ "actor": "implement-084c-w736",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-zdd.7.15",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, --timing; stored bursts of implement-084c-w697",
+  "kuluu": "no new Kuluu run"
+ },
+ "source": "artifacts/implement-084c-w697/zdd.7.9, reference bursts sr1, sr2, sr3, sr5, sr6",
+ "reading": [
+  "The help box shows Downloading data in every transition frame.",
+  "'Add condition to search.' appears in the frame that shows the title and the rows.",
+  "In sr2, sr3 and sr5 the rows follow the last oversized frame directly. In sr1 and sr6 a final-size empty window still shows Downloading data."
+ ],
+ "inference": "In sr2, sr3 and sr5 the reply had arrived before the transition ended. The bursts do not log the reply time.",
+ "rule": "Downloading data stays until the later of the reply and the end of the open transition.",
+ "evidence": [
+  "artifacts/implement-084c-w736/sr_sheet.jpg"
+ ]
+}

@@ -11,6 +11,12 @@ use kuluu_render_core::components::{CutsceneHidden, WorldEntity};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_gfx::action_assets::ActionAssets;
 
+/// Marks a wire entity whose model an event end, zone change or disconnect released because only
+/// the event had shown it. The effects layer ends what its routines started, then removes the
+/// marker.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct EventActorReleased;
+
 /// Tracks actors changed by the event VM. At event end, the session snapshot
 /// supplies each actor's retained event pose or its server pose.
 #[derive(Resource, Debug, Default)]
@@ -331,6 +337,7 @@ pub fn release_cutscene_actors(
                 }
                 commands.entity(model.0).try_despawn();
             }
+            commands.entity(entity).try_insert(EventActorReleased);
             commands.entity(entity).try_remove::<(
                 crate::ffxi_actor_render::FfxiRenderRoot,
                 crate::ffxi_actor_render::LookChangeGap,
@@ -633,6 +640,8 @@ mod tests {
             .world()
             .get::<crate::ffxi_actor_render::ModelReadyKept>(gone)
             .is_some());
+        assert!(app.world().get::<EventActorReleased>(gone).is_some());
+        assert!(app.world().get::<EventActorReleased>(kept).is_none());
         assert!(app.world().get_entity(kept_root).is_ok());
         assert!(app.world().get::<FfxiRenderRoot>(kept).is_some());
 

@@ -4,190 +4,6 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
-   "scenario": "Monster family san (model 767) (group 221): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same red banner and garland with a small weight at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family san (model 767) (group 221): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family win (model 769) (group 223): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same dense hanging garlands, jewelled strands and cream banners at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family win (model 769) (group 223): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-corpse-dissolve-retrial-implement-e757-w34-20261220.json (model 769) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py | Kuluu build/implement-e757/kuluu-2010a7054/kuluu sha256 88e77175819dd105 (main 2010a7054), local slot 1 lazy (synthetic provider via synmob, not LSB-produced behaviour), character Surveynat, 2026-12-20",
-   "reason": "Re-trial 2026-12-20 (Kuluu-only, implement-e757-w34, model 769): the body fades about 1 s and is removed at 16.83 s after setHP 0 (fade from 15.82 s). Actor-bound particles fall from the live count to the ambient floor within the removal frame and stay there to the end of the 22 s window, so no sparkle, flame or orb outlives the corpse (effect kept after death no longer reproduces). Reference half: removal about 17 to 18 s with a fade, effects gone with the corpse.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family win (model 770) (group 224): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same green and red striped column hung with green bead strands under a garland ring at the spot; both play btl0 then idl0. Class from the runsheet: npc, not a monster.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family win (model 770) (group 224): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The prop is gone by death3 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-fk50.166",
-   "identity": "november",
-   "scenario": "Monster family flag (model 814) (group 237): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build implement-3471-w161 baseline; model_draws + frames in both mob states; live reference pin 4cb22de1 paired for 814",
-   "reason": "An engaged synmob (spawns attacking) with no btl0 clip draws no body in either client (Kuluu visible_meshes 0; reference frame empty at the target arrow): the reference motionless-body rule. After GetMobByID(id):disengage() both draw the flag or banner (Kuluu visible_meshes 8, submitted true). The w157 'draws nothing' reading compared an engaged Kuluu mob with the stored w312 unengaged reference. Not caused by cloth admission.",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 814) (group 237): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The flag is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-fk50.166",
-   "identity": "november",
-   "scenario": "Monster family flag (model 815) (group 238): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build baseline; model_draws + frame; stored w312 reference docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json",
-   "reason": "Engaged synmob with no btl0 clip draws no body (the reference motionless-body rule, same as 814 live reference). After disengage Kuluu draws the banner (visible_meshes 6, submitted true) and the frame matches the stored w312 flag. Not caused by cloth admission.",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 815) (group 238): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The flag is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-fk50.166",
-   "identity": "november",
-   "scenario": "Monster family flag (model 816) (group 239): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build baseline; model_draws + frame; stored w312 reference docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json",
-   "reason": "Engaged synmob with no btl0 clip draws no body (the reference motionless-body rule, same as 814 live reference). After disengage Kuluu draws the banner (visible_meshes 12, submitted true) and the frame matches the stored w312 flag. Not caused by cloth admission.",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 816) (group 239): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The flag is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-fk50.166",
-   "identity": "november",
-   "scenario": "Monster family flag (model 817) (group 240): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-motionless-body-observations-20261220.json | fk50.166 w161 2026-12-21: local slot 0 synmob zone 270, Kuluu worktree build implement-3471-w161 baseline; model_draws + frames in both mob states",
-   "reason": "An engaged synmob (spawns attacking) with no btl0 clip draws no body in either client (Kuluu visible_meshes 0; reference frame empty at the target arrow): the reference motionless-body rule. After GetMobByID(id):disengage() both draw the flag or banner (Kuluu visible_meshes 11, submitted true). The w157 'draws nothing' reading compared an engaged Kuluu mob with the stored w312 unengaged reference. Not caused by cloth admission.",
-   "reason_class": "needs-fix"
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family flag (model 817) (group 240): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The disc is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 822) (group 243): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 12.7 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (12.7, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 822) (group 243): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 822, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 823) (group 244): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
-   "reason": "Re-trial 2026-12-21 (w167, Kuluu-only against the stored reference half): with fix 41041c884 and 2c71602ce the engaged, stopped actor holds wlk0 through the idle phase, as the stored reference trace plays wlk0 as its held base clip; model, idle and held-gait clip agree; after the scripted kill it moves to idl0 at 21.0 s. Earlier difference (Kuluu idl0 only, kuluu-next-w7r7.44) no longer reproduces. Kuluu clips: [(0.0, 'wlk0'), (21.0, 'idl0')].",
-   "needs": [
-    "kuluu-next-w7r7.44"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family kids (model 823) (group 244): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/synmob-death-batch-implement-e757-w21-20261219.json (zone 270 model 823, Kuluu-only re-trial against the recorded reference half) | reference half: docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w312 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Re-trial with the w7r7.18 fix (Kuluu-only, implement-e757-w21 2026-12-19): body removed 16.81 s, plate gone 18.83 s, server end 18.83 s after setHP 0; the plate now ends with the entity, as the reference drops it with the corpse. Body fall and removal matched in the paired run (docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json).",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
    "scenario": "Monster family mit (model 824) (group 245): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-engaged-gait-retrial-20261221-implement-3471-w167.json | local slot 0 lazy (synthetic provider via synmob, not LSB-produced behaviour), Cirdas Caverns, Kuluu target/debug/kuluu sha256 92f704b4ec6afaa3 (main 974253dfe) baseline profile, character Surveynat, w167 2026-12-21, per-actor clip trace scripts/motion_trace.py, artifact fk50-167-retrial; reference half: the stored row record plus artifacts/fk50-165-retrial/refcap for models 66, 68, 70, 71, 73, 78 (pin 4cb22de1, game 30261102_0)",
@@ -10333,12 +10149,11 @@
   {
    "family": "world-render",
    "scenario": "East Ronfaure [S] night brazier fire glow halo (zone 81 f_ro/effe lig2 and fire DXT3 sprite-sheet generators hh20/hi20, hh21/hi21) at matched camera, Vana about 2:00",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.155",
-   "evidence": "docs/brazier-glow-paired-remeasure-implement-084c-w32-20261224.json; frames artifacts/implement-084c-w32/",
+   "evidence": "docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json; artifacts/implement-084c-w733/brazier/",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 600 frames per client (implement-084c-w32, 2026-12-24). Frames before Vana 4:00 (360 per client, post hoc cut): near brazier p95 luma ratio 0.895 (se 0.012), area above luma 100 0.854 (se 0.014), mean 0.967. The registered full-sample figures (p95 0.914 se 0.070, area 0.938 se 0.40) are not used: the capture ran to Vana 5:47 and dawn light on the wall filled the area count. The far pole torch matched on 2026-12-24 (implement-8d80-w21)."
+   "reason": "Within tolerance 2026-12-26 (Kuluu bc9a25b94). Paired live, 120 frames per client, both zoned in together, Vana 0.15-0.52: near brazier p95 luma ratio 0.973 (se 0.017), area above luma 100 0.963 (se 0.027); first 8 pairs 0.952 and 0.949. The halo lights the grate's left post in both clients. The far pole torch matched on 2026-12-24 (implement-8d80-w21)."
   },
   {
    "family": "world-render",
@@ -11157,20 +10972,21 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
-   "status": "matched",
-   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, matched camera (landmarks 0 to 1 px), 10 night pairs: far box luma Kuluu/reference mean 1.017, range 0.996 to 1.034; 3 noon pairs 1.03 to 1.06.",
-   "bead": "kuluu-next-fk50.194",
-   "evidence": "docs/valkurm-night-far-water-paired-check-implement-084c-w503-20261225.json; artifacts/implement-084c-w503",
-   "identity": "november"
+   "status": "different",
+   "reason": "Kuluu 0e76686ff: far box 0.897, mid water 1.34, near water 1.15; the shallows turn grey once in each wave. Matched on 9b08a54a8; stage 36 shows the same fault",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-25, Kuluu 839504a3c, local server, camera eye identical (358.00,3.83,-211.00) and pitch 0.313, weather 0, 36 frames by day (Vana 11-16) and by night (22h). Both clients show the same animated wavy crest band above the sea horizon (row 573), top rows about 560-564; the reference does not show plain sea. By day Kuluu's band is darker: band minus sky in green median -5 (p10 -12) against 0 (p10 -4). Night band contrast is close. Cause of the day difference not established.",
+   "reason": "Kuluu bc9a25b94, 2026-12-26: the 1enq crest darkens green equally at its own draw (reference -6.2, Kuluu -6.6 with the canopy hidden). The reference then draws the cloud canopy over it and Kuluu draws it over the canopy, so the final frame differs (w733: reference -1.67, Kuluu -7.38). Fix 91ff8da48 is uncompiled and not checked live.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "artifacts/implement-084c-w561/yah/ and yahn/ (series.json, paired frames)",
+   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/yahse/; docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json",
    "identity": "november"
   },
   {
@@ -11757,11 +11573,12 @@
    "family": "world-render",
    "scenario": "Server setPos inside terrain: drawn height, position packet and movement",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference keeps the placed height and does not move; Kuluu lifts to the surface and walks.",
+   "reason_class": "intentional",
+   "reason": "After a server placement inside terrain the reference keeps the placed height and cannot move; Kuluu lifts the player to the surface and walks. Only a GM or script placement reaches this pose, and the reference result is a stuck character, so Kuluu keeps the lift (decided by survey-b64a 2026-12-26).",
    "bead": "kuluu-next-0cy.47",
    "evidence": "docs/paired-measurements-implement-084c-w652-20261226.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
@@ -11775,11 +11592,10 @@
   {
    "family": "world-render",
    "scenario": "Particle newborn elements: first presented age and position",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 102dc2e83 2026-12-26: first presented age matches (24 of 24 hos2 elements age 2 in two gap-free casts, no age 0; Shell yur0 births at yur1 ages 0, 4, 8). First presented position was not compared with the stored reference frames.",
+   "status": "matched",
+   "reason": "hos2, 2026-12-26: first presented age 2 in both, except one cast with a short Kuluu step (1.42). First radius mean 0.707 yalm (reference, 7 casts, 84 elements) and 0.692 (Kuluu bc9a25b94, 6 casts, 72 elements), difference -0.015, se 0.021; same 12-slot ring and radial motion. The spawn is random, so the comparison is of distributions.",
    "bead": "kuluu-next-fk50.200",
-   "evidence": "artifacts/implement-084c-w681/newborn",
+   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/hos2/; artifacts/implement-084c-w681/newborn",
    "identity": "november"
   },
   {
@@ -11921,12 +11737,12 @@
   {
    "family": "world-render",
    "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Same shape and direction. At (-340,-154), Vana 4:10, feet to head end is 172 px in the reference and 194 px in Kuluu (13 percent); 17:52 about 10 percent. A second pose at 5:36 is equal.",
+   "reason": "Paired at Vana 4:10, 5:56 and 18:11: length and head width within 1 percent after the silhouette camera fix (Kuluu d6955c7a0, pin 4cb22de1).",
    "bead": "kuluu-next-2abi",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/zz.png, n1.png, d17.png",
-   "identity": "084c-w711-d601a0203"
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11957,22 +11773,22 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists no gds0 copy in plays without a screenshot; it appears at the first key-drive screenshot. The reference draws it without one.",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
    "bead": "kuluu-next-f6s0.18.115",
-   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
-   "identity": "084c-w716-f901c428c"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d"
   },
   {
    "family": "world-render",
    "scenario": "Event haze generator after the event is released or the zone changes (zone 31 !cs 15 gds0)",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu keeps drawing the copies after !release and zone changes; the reference is not observed for a release.",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "gds0 census is 0 after !release with a clean frame, and 0 within 1.3 s of !zone 230.",
    "bead": "kuluu-next-f6s0.18.116",
-   "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
-   "identity": "084c-w716-f901c428c"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d"
   },
   {
    "family": "world-render",
@@ -12019,6 +11835,63 @@
    "bead": "kuluu-next-cvscq",
    "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
    "identity": "d433-w186-fc2c0a82d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): vertical side of each element about the screen centre",
+   "status": "matched",
+   "reason": "Field centres mean view y -0.0105 against reference DAT y +0.0109.",
+   "bead": "kuluu-next-f6s0.27.5.6",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "identity": "084c-w729-bc9a25b94"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina at night: a house lamp's light pool fades in with camera distance (50 yalms none, 40 and 20 yalms lit)",
+   "status": "matched",
+   "reason": "Paired (Kuluu d6955c7a0, pin 4cb22de1): none at 50 yalms in both; pool brightness within 2 percent at 40 and 20 yalms.",
+   "bead": "kuluu-next-fk50.208",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lever reach: Elevator Lever pulls within 6 yalms in 3D while it is drawn, and prints Target out of range otherwise",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.16",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/lev3.log, up2.log",
+   "identity": "084c-w755-2f425ea6d",
+   "reason_class": "needs-fix",
+   "reason": "Lower lever seven cases and upper lever 5.87 pull, 6.02 refuse: each result equals the reference reading."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At a matched camera on the baseline profile (bbd6f612c, 18:30) the reference draws a mottled cloud sea (136,106,82, stddev 6,5,4) and Kuluu the flat sky ring 0 (196,166,123, stddev 0). Kuluu dropped the X half turn of weat cld1. Fix committed, not built; needs a paired re-trial.",
+   "bead": "kuluu-next-sj1qx",
+   "evidence": "docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json",
+   "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine (zone 102) in fog weather: distance fog on the same surface at the screen centre and at the screen edge",
+   "status": "matched",
+   "reason": "Kuluu 0e76686ff: view-depth weight 1.04 against 0.99; edge fog fraction 0.672 against 0.609 at view depth 94",
+   "bead": "kuluu-next-hzulm",
+   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the haze from about 9.6 s after !cs 15, before the first page. The reference starts it 5.6 s after the Enter on page 5; Kuluu matches that second start but also has the early span.",
+   "bead": "kuluu-next-f6s0.18.117",
+   "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
+   "identity": "november"
   }
  ]
 }

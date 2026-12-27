@@ -1745,7 +1745,9 @@
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "scorecard_rows": "[\"npc: Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws\"]"
+   "scorecard_rows": [
+    "npc: Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws"
+   ]
   },
   {
    "family": "npc",
@@ -1755,11 +1757,15 @@
    "owner_bead": "kuluu-next-zdd.34",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w750)",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
-   }
+   },
+   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json",
+   "scorecard_rows": [
+    "npc: Event choice menu with more rows than the window: scrollbar presence, extents, thumb movement and end caps"
+   ]
   },
   {
    "family": "npc",

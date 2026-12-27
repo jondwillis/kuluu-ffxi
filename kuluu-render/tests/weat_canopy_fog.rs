@@ -82,13 +82,9 @@ fn cld1_never_fogs_and_the_overcast_cld2_always_does() {
     assert!(checked_cld1 > 0 && checked_cld2 > 0, "no canopies examined");
 }
 
-/// The WHY behind the lane: at the draw distance the client ships with, the canopy rim sits
-/// past every fog distance the zone's own 0x2F records author, so fog can only ever replace
-/// its colour with the horizon tint rather than blend toward it.
-///
-/// The rim is fixed at every draw distance, so this holds at every preset the menu
-/// offers — but it is still only a supporting argument: the per-generator fog bit,
-/// not the rim, is what keeps cld1 unfogged.
+/// The drawn canopy rim sits past every fog distance the zone's own 0x2F records author, so
+/// fogging a sheet at its drawn distance replaces its colour outright. `zone_clouds` hands the
+/// shader a scale that gives the authored view depth back.
 #[test]
 fn every_authored_fog_distance_is_far_inside_the_canopy_rim() {
     let rim = CLOUD_MIN_RIM;

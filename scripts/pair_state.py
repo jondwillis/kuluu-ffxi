@@ -629,7 +629,8 @@ def kuluu_effect_draws(query):
         raise SceneUnavailable(f"Kuluu effect_draws query status {reply.get('status')!r}")
     elements = sorted(reply.get("elements") or [],
                       key=lambda e: (e.get("class") or "", e.get("effect_id") or "", e.get("age_secs") or 0))
-    return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "elements": elements}
+    return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "screen_copy_view_seq": reply.get("screen_copy_view_seq"),
+            "view_seq": reply.get("view_seq"), "elements": elements}
 
 
 def kuluu_unity_info(query):

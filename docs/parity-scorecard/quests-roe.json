@@ -648,6 +648,65 @@
    "bead": "kuluu-next-npuq8",
    "evidence": "artifacts/implement-084c-w709/npuq8/quests/f000000.png, artifacts/implement-084c-w667/q7_ref.png",
    "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: detail and list after Yes to Receive rewards",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Detail and prompt close together and the list shows; completion lines print; no window opens. The delay before the row leaves is its own row.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: detail and list after Yes to Remove objective",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Detail and prompt close together; the list shows without the removed row within about 0.5 s of closing, cursor on the row above.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: first Enter on a completable record asks Receive rewards",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "The first Enter in Current opens the detail and Receive rewards? with the cursor on Yes.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests root: cursor stops and vertical wrap",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Up and Down wrap between the first Current row and Objective List; the dim Vana'Bout row never keeps the cursor.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: long objective name against the progress gauge",
+   "status": "matched",
+   "reason": "No pixel overlap in either client; the gauge is below the name.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: delay before a claimed row leaves the Current list",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference keeps the claimed row, cursor on it, about 3.9 s after Yes; in Kuluu the row is gone when the list shows, about 0.5 s after Yes.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
+   "identity": "084c-w755-2f425ea6d"
   }
  ]
 }

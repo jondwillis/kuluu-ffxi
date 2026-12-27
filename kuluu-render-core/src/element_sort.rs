@@ -26,24 +26,32 @@ const CONSTANT_KEY_ORDER_STEP: f32 = 1.0e-4;
 // sort thousands of units ahead of the depth-sorted elements, where it would draw before the
 // sky's sun and moon sheets and its depth write would hide them (kuluu-next-fk50.159).
 const PINNED_OFFSET_MAX: f32 = 512.0;
+/// The key of an element that draws after the zone tiles, actors and ground shadows and before
+/// every sky layer (`kuluu_render_gfx::skybox`, whose lowest layer reaches -8500).
+pub const UNDER_SKY_KEY: f32 = 9000.0;
+// Above the f32 resolution at `UNDER_SKY_KEY` (about 1e-3).
+const UNDER_SKY_ORDER_STEP: f32 = 1.0e-2;
 
 /// Sort bias of a blended zone tile. The reference draws all zone geometry, blended tiles
 /// included, then the actors with their ground shadows (a fading actor first, see
 /// [`ACTOR_COMPOSITE_SORT_BIAS`]), then the generator elements
 /// (`docs/water-shadow-observations-implement-084c-w25-20261224.json`). A tile adds the view depth
 /// of its mesh centre to this, so tiles keep their order among themselves. The gap to
-/// [`GROUND_SHADOW_SORT_BIAS`] holds a tile whose centre is far behind the camera, and the
-/// celestial layers of the sky stay below the band.
-pub const ZONE_TILE_SORT_BIAS: f32 = -1200.0;
+/// [`GROUND_SHADOW_SORT_BIAS`] holds a tile whose centre is far behind the camera.
+///
+/// The band lies below every sky layer. The reference draws the stars, the celestial elements and
+/// the cloud canopy after the tiles, and no tile writes depth
+/// (`docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json`).
+pub const ZONE_TILE_SORT_BIAS: f32 = -10_200.0;
 /// Sort bias of a fading actor's depth and colour draws: after every blended zone tile and before
 /// every ground shadow. Its depth write then hides the shadow behind the actor, as in the
 /// reference. The actors add their anchor's view depth, so they keep their order among
 /// themselves.
-pub const ACTOR_COMPOSITE_SORT_BIAS: f32 = -900.0;
+pub const ACTOR_COMPOSITE_SORT_BIAS: f32 = -9_900.0;
 /// Sort bias of a character ground shadow: after every blended zone tile and before every
-/// constant-key element, whose distance is never below `-PINNED_OFFSET_MAX`. A water sheet writes
+/// constant-key element, the [`UNDER_SKY_KEY`] ones included. A water sheet writes
 /// depth above the floor that carries the shadow, so a shadow drawn later fails its depth test.
-pub const GROUND_SHADOW_SORT_BIAS: f32 = -600.0;
+pub const GROUND_SHADOW_SORT_BIAS: f32 = -9_600.0;
 
 /// `dat_offset` is the generator chunk's byte offset in its DAT; pass 0 when there is no
 /// chunk order to keep (effect DATs resolve their elements one routine at a time).
@@ -78,11 +86,34 @@ pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
         .then_some(offset.min(PINNED_OFFSET_MAX))
 }
 
-/// The sort distance of a [`constant_order_key`] element. `birth_rank` is the age rank of its
+/// The [`constant_order_key`] of a zone generator chunk's element, or [`UNDER_SKY_KEY`] for a wave
+/// crest that the cloud canopy covers.
+///
+/// The canopy sheets share the table's top key. The reference drew Yahse's `1enq` crest (offset
+/// 8210, life 1200) before the canopy, and the permanent and continuous sheets of the same sea
+/// after it. Inference: equal keys draw the newest element first, so a sheet with a finite life
+/// normally draws before the permanent canopy. A crest that is older than a weather change draws
+/// over the new canopy in the reference; this key does not follow that case.
+/// `dat_offset` is 0 for an effect DAT element, which keeps its plain key.
+/// Reference observation:
+/// `docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json`.
+pub fn chunk_order_key(def: &ParticleGeneratorDef, dat_offset: usize) -> Option<f32> {
+    let key = constant_order_key(def)?;
+    let finite_life = def.max_life_frames > 0.0 && !def.continuous;
+    let under_sky = dat_offset != 0 && finite_life && key >= PINNED_OFFSET_MAX;
+    Some(if under_sky { UNDER_SKY_KEY } else { key })
+}
+
+/// The sort distance of a [`chunk_order_key`] element. `birth_rank` is the age rank of its
 /// generator's newest element among the live constant-key draws. Equal keys draw the newest
 /// element first, as the reference does: the higher rank draws first.
 pub fn constant_key_distance(key: f32, birth_rank: usize) -> f32 {
-    -key - birth_rank as f32 * CONSTANT_KEY_ORDER_STEP
+    let step = if key > PINNED_OFFSET_MAX {
+        UNDER_SKY_ORDER_STEP
+    } else {
+        CONSTANT_KEY_ORDER_STEP
+    };
+    -key - birth_rank as f32 * step
 }
 
 // The view depth from which an element's offset no longer moves its near plane.
@@ -163,8 +194,41 @@ mod tests {
 
     #[test]
     fn equal_constant_keys_draw_the_higher_rank_first_up_to_the_table_ceiling() {
-        for key in [1.0, 511.0, PINNED_OFFSET_MAX] {
-            assert!(constant_key_distance(key, 3) < constant_key_distance(key, 2));
+        for key in [1.0, 511.0, PINNED_OFFSET_MAX, UNDER_SKY_KEY] {
+            for rank in [0, 2, 400] {
+                assert!(constant_key_distance(key, rank + 1) < constant_key_distance(key, rank));
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_finite_life_zone_sheet_at_the_table_ceiling_takes_the_under_sky_key() {
+        let sheet = |sort_offset, max_life_frames, continuous| ParticleGeneratorDef {
+            max_life_frames,
+            continuous,
+            ..def(DrawPriority::Pinned, sort_offset)
+        };
+        let crest = sheet(8210.0, 1200.0, false);
+        assert_eq!(chunk_order_key(&crest, 16), Some(UNDER_SKY_KEY));
+        assert_eq!(chunk_order_key(&crest, 0), Some(PINNED_OFFSET_MAX));
+        for (other, key) in [
+            (sheet(8400.0, 0.0, false), Some(PINNED_OFFSET_MAX)),
+            (sheet(8400.0, 260.0, true), Some(PINNED_OFFSET_MAX)),
+            (sheet(300.0, 1200.0, false), Some(300.0)),
+            (sheet(0.0, 1200.0, false), None),
+        ] {
+            assert_eq!(chunk_order_key(&other, 16), key);
+        }
+    }
+
+    #[test]
+    fn an_under_sky_sheet_draws_after_the_zone_tiles_and_the_ground_shadows() {
+        let crest = constant_key_distance(UNDER_SKY_KEY, 400);
+        for view_depth in [-400.0, 4.0, 700.0] {
+            assert!(ZONE_TILE_SORT_BIAS - view_depth < crest);
+        }
+        for view_depth in [-300.0, 4.0, 50.0] {
+            assert!(GROUND_SHADOW_SORT_BIAS - view_depth < crest);
         }
     }
 

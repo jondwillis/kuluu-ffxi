@@ -5,7 +5,7 @@ import bevy_pbr::render::mesh_view_types::Fog;
 // (docs/port-water-draw-observations-20261129.json measured_composition). Bevy's
 // fog functions mix whatever values they receive, so the fragment and fog colour go
 // in encoded and the result comes back decoded for the linear view target. The fog
-// factor and its distance input are unchanged.
+// factor is unchanged; its distance input is `fog_view_depth`.
 
 fn linear_to_stored(l: vec3<f32>) -> vec3<f32> {
     let c = max(l, vec3<f32>(0.0));
@@ -35,6 +35,14 @@ fn stored_rgba(color: vec4<f32>) -> vec4<f32> {
 
 fn linear_rgba(stored: vec4<f32>) -> vec4<f32> {
     return vec4<f32>(stored_to_linear(stored.rgb), stored.a);
+}
+
+// The distance a fog range is measured in: depth along the camera's forward axis, not distance
+// from the eye. A surface at one distance from the eye is therefore less fogged at the screen edge.
+// The reference sets linear table fog with range fog off on every fogged draw
+// (docs/fog-view-depth-implement-084c-w735-20261226.json).
+fn fog_view_depth(view_from_world: mat4x4<f32>, world_pos: vec3<f32>) -> f32 {
+    return abs((view_from_world * vec4<f32>(world_pos, 1.0)).z);
 }
 
 // The view's linear fog range replaced by a draw's own class and area range

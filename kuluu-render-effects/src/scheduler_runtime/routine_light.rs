@@ -95,6 +95,7 @@ impl RoutineLight {
             theta_track: self.theta_track.clone(),
             theta_multiplier,
             color_tracks: Default::default(),
+            fade: self.def.fade,
         }
     }
 }
@@ -199,6 +200,7 @@ mod tests {
             base_theta: 20.0,
             range_multiplier: 0.0,
             color_tracks: [None; 3],
+            fade: Default::default(),
         }
     }
 

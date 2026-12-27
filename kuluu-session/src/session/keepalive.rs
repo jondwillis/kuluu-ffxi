@@ -797,9 +797,15 @@ impl<'a> Keepalive<'a> {
         // session tick.
         let mut began_this_tick = false;
         if let Some(mut load) = self.event_actor_load.take() {
+            // The reference does not begin the zone-in event, its walk or its own-actor
+            // admission until both holds end.
+            let held = load.zone_in.is_some() && self.zone_in_walk_held();
+            self.zone_in_hold.walk_held = held;
             let step =
                 if load.zone_in.unwrap_or(load.trigger.event_zone) != self.ctx.current_zone_id {
                     EventLoadStep::Dropped
+                } else if held {
+                    EventLoadStep::Waiting
                 } else if let Some(own) = self.ctx.self_act_index {
                     load.set_step_period(self.send_cadence.interval());
                     load.step(std::time::Instant::now(), own, |index| {
@@ -808,10 +814,11 @@ impl<'a> Keepalive<'a> {
                 } else {
                     EventLoadStep::Waiting
                 };
-            let own_present = self
-                .ctx
-                .self_act_index
-                .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
+            let own_present = !held
+                && self
+                    .ctx
+                    .self_act_index
+                    .is_some_and(|own| entity_present(&self.ctx.kind_cache, own));
             if load.take_own_admission(own_present, step == EventLoadStep::Ready) {
                 tracing::debug!(own_present, "own actor admitted to the event");
                 self.ctx.cutscene.push(
@@ -1208,7 +1215,11 @@ impl<'a> Keepalive<'a> {
         // map/packets/c2s/0x01a_action.cpp std::clamp) — the 0x015 pos path
         // that spawns city NPCs early-returns when inMogHouse. Outside the
         // MH the same action pre-warms NPC/MOB/TRUST spawn lists.
-        if self.zone_transition_sent && self.ctx.self_pos_seeded && !self.resrdy_sent {
+        if self.zone_transition_sent
+            && self.ctx.self_pos_seeded
+            && !self.resrdy_sent
+            && !self.zone_in_event_held()
+        {
             if let Ok(action) = build_subpacket_action(
                 self.sub_seq,
                 self.self_char_id,
@@ -1225,9 +1236,24 @@ impl<'a> Keepalive<'a> {
         }
     }
 
+    /// Whether the zone-in event has not begun its participant walk. The reference sends no
+    /// SendResRdy and no position until that walk, so no NPC spawns before it: at Port Windurst
+    /// event 305 its SendResRdy leaves with the first participant request, 11.1 s after the 0x00A
+    /// (docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json).
+    fn zone_in_event_held(&self) -> bool {
+        let zone_in_load = self
+            .event_actor_load
+            .as_ref()
+            .is_some_and(|load| load.zone_in.is_some());
+        self.zone_in_hold.withholds_spawn_requests(zone_in_load)
+    }
+
     /// Whether a participant load is in its request walk this tick. Its
     /// requests take the place of the periodic datagram.
     fn event_load_requesting(&self) -> bool {
+        if self.zone_in_event_held() {
+            return false;
+        }
         self.event_actor_load.as_ref().is_some_and(|load| {
             load.requests_replace_periodic_datagram(
                 self.ctx.current_zone_id,
@@ -1235,6 +1261,20 @@ impl<'a> Keepalive<'a> {
                 |index| entity_present(&self.ctx.kind_cache, index),
             )
         })
+    }
+
+    /// Whether the zone-in load still waits for the viewer's arrival or for the King NPCs.
+    fn zone_in_walk_held(&mut self) -> bool {
+        let player_driven = self.event_end.player_driven();
+        if self
+            .zone_in_hold
+            .holds(true, player_driven, is_unplaced(self.ctx.self_pos.pos))
+        {
+            return true;
+        }
+        let expected = self.ctx.mog.zone_in_event.map_or(0, |ev| ev.send_count);
+        let seen = self.ctx.mog.zone_in_king_npcs.len();
+        player_driven && self.zone_in_hold.awaits_king_npcs(expected, seen)
     }
 
     /// Whether an event holds the player, so that no c2s 0x015 leaves. The position sender tests
@@ -1561,8 +1601,10 @@ impl<'a> Keepalive<'a> {
 
     /// A periodic datagram with nothing new, or whose new packets did not
     /// leave, still carries every unacknowledged one, under a number of its
-    /// own. While an event holds the position, an empty one leaves too: the server answers
-    /// datagrams and sends none unasked.
+    /// own. While an event holds the position, the datagram leaves even with
+    /// nothing to repeat: the server answers only a datagram, and marks a
+    /// player that sends none for 5 s as link-dead
+    /// (vendor/server/src/map/map_session_container.cpp cleanupSessions).
     async fn repeat_retained_packets(&mut self) {
         if self.event_load_requesting()
             || !self.send_cadence.due(std::time::Instant::now())
@@ -2244,6 +2286,7 @@ impl<'a> Keepalive<'a> {
             return;
         }
         self.zone_in_hold.arrival_event = true;
+        self.zone_in_hold.walk_held = self.event_end.player_driven();
         let trigger =
             zone_in_event_trigger(ev, self.self_char_id, self.ctx.self_act_index.unwrap_or(0));
         if self.queue_event_actor_load(trigger).is_none() {

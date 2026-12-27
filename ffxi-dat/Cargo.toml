@@ -17,6 +17,8 @@ sha2.workspace = true
 ffxi-proto = { path = "../ffxi-proto" }
 ffxi-vocab = { path = "../ffxi-vocab" }
 dirs = "7"
+glam.workspace = true
+
 [build-dependencies]
 anyhow.workspace = true
 lsb-scrape = { path = "../lsb-scrape" }

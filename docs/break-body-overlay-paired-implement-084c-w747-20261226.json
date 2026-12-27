@@ -1,0 +1,22 @@
+{
+  "schema": "observation",
+  "date": "2026-12-26",
+  "observer": "implement-084c-w747",
+  "bead": "kuluu-next-dwfc.4.45",
+  "kuluu": "bbd6f612c (build/implement-084c-stage35/bin/kuluu-bbd6f612c), baseline profile, --timing",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, baseline profile, --timing, 1280x720",
+  "server": "local lazy slot, zone 100, discarded after the run",
+  "fixture": "Forest Funguar 17187262 at (-24.8,-1.19,-472.2), NO_MOVE, unkillable, respawned unpetrified before each cast. Pair at (-19.8,-1.19,-469.8), rotation 92, so the monster stands to the right of the character. Caster: the Kuluu character (BLM99, spell 255). Both clients watch the same three casts.",
+  "capture": "Reference: capture_windows.py, about 16 fps. Kuluu: key-drive capture_burst, 13 to 15 fps on a loaded host (below the 29.5 fps floor; frames not blank).",
+  "method": "Median RGB of body pixels (not grass, not rock) in one belly box per client. The window is 0.27 to 0.73 s before the stone ring fades, which places it on routine frames 181 to 209. Rest is the same box before the cast and after the ring.",
+  "belly_median_rgb": {
+    "cast_1": {"reference_rest": [200, 181, 168], "kuluu_rest": [204, 176, 162], "reference_window": [229, 225, 210], "kuluu_window": [228, 210, 189], "reference_frames": 8, "kuluu_frames": 10},
+    "cast_2": {"reference_rest": [138, 113, 111], "kuluu_rest": [144, 112, 109], "reference_window": [178, 157, 144], "kuluu_window": [192, 168, 151], "reference_frames": 2, "kuluu_frames": 7},
+    "cast_3": {"reference_rest": [144, 123, 134], "kuluu_rest": [148, 120, 135], "reference_window": [193, 176, 171], "kuluu_window": [177, 156, 152], "reference_frames": 1, "kuluu_frames": 5}
+  },
+  "result": "The body shows between the stones in both clients and brightens to a pale tone in both. Window colour, Kuluu over reference, is 0.89 to 1.08 per channel across the three casts.",
+  "limits": "The quarter-strength stone overlay is not separated from the light of the stone particles; no overlay-free control exists. Three casts do not fix the sign of the small difference. The reference had one or two window frames in casts 2 and 3. The cap is more saturated in Kuluu by a similar factor at rest and in the window in cast 3.",
+  "rows": {"Target body overlay: Break on a monster": "matched"},
+  "evidence": "artifacts/implement-084c-w747/break/",
+  "goldens": "None; the deciding values are pixel colours."
+}

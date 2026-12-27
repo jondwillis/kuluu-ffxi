@@ -1281,9 +1281,9 @@ fn restore_login_error_on_reentry(
 }
 
 /// After a clean `/logout` or a lost connection, bounce through `AuthInFlight`
-/// with the stored credentials so the user lands past the sign-in form (same
-/// pattern as the post-char-create/-delete re-auth bounce). The old lobby handle
-/// is gone by this point, so a fresh auth + lobby open is required regardless.
+/// so the user lands past the sign-in form. It takes the sign-in the lobby
+/// client kept; the stored credentials are for when the server no longer
+/// honours it. Any other way back to the launcher with an error drops it.
 fn resume_sign_in(
     mut commands: Commands,
     resume: Option<Res<super::logout_flow::ResumeSignIn>>,
@@ -1292,8 +1292,17 @@ fn resume_sign_in(
     mut form: ResMut<LoginForm>,
     mut next: ResMut<NextState<LauncherState>>,
     title_settings: Option<Res<lobby::TitleSettings>>,
+    clients: Option<Res<LauncherClients>>,
 ) {
+    let forget_login = || {
+        if let Some(clients) = &clients {
+            clients.lobby.forget_login();
+        }
+    };
     let Some(resume) = resume else {
+        if !err.0.is_empty() {
+            forget_login();
+        }
         return;
     };
     commands.remove_resource::<super::logout_flow::ResumeSignIn>();
@@ -1308,8 +1317,10 @@ fn resume_sign_in(
         _ => commands.remove_resource::<LogoutLanding>(),
     }
     if !err.0.is_empty() || creds.user.is_empty() || creds.pass.is_empty() {
+        forget_login();
         return;
     }
+    commands.insert_resource(lobby_reopen::ResumeKeptSignIn);
     form.user = creds.user.clone();
     form.pass = creds.pass.clone();
     next.set(LauncherState::AuthInFlight);
@@ -1462,6 +1473,10 @@ mod tests {
         let mut app = resume_app(ResumeSignIn::AfterConnectionLost, true);
         assert!(app.world().get_resource::<LogoutLanding>().is_none());
         assert!(app.world().get_resource::<ResumeSignIn>().is_none());
+        assert!(app
+            .world()
+            .get_resource::<lobby_reopen::ResumeKeptSignIn>()
+            .is_some());
         app.update();
         assert_eq!(
             *app.world().resource::<State<LauncherState>>().get(),

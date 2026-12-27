@@ -1,0 +1,180 @@
+{
+ "title": "Zone '_' cutout foliage: West Ronfaure young tree, paired re-trial",
+ "actor": "implement-084c-w744",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-dwfc.8.2"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, window 2560x1440 (equal to the Kuluu render size)",
+  "kuluu": "build/implement-084c-stage35/bin/kuluu-bbd6f612c, minimal-ui Reference Minimum, baseline menu, --timing, 2560x1440",
+  "server": "local slot 3"
+ },
+ "setup": "`!addtime 2408` (Vana 12.33), `!setweather 1` (sunshine), zone 100, `!exec player:setPos(x,0,-480.1,0)` for x -80, -90, -135. Preflight: zone, focal 350, Vana hour and Clipping Plane 25 match.",
+ "measurements": {
+  "method": "PIL on the same box of both frames. covered_share is the share of pixels with luma under the threshold. intermediate_share is luma 60 to 110. mean_abs_laplacian measures edge hardness. A frame cannot show the intermediate alpha pixels themselves. Script: artifacts/implement-084c-w744/canopy_stats.py.",
+  "boxes": {
+   "canopy_young_tree": {
+    "frame": "p1",
+    "box": [
+     1180,
+     0,
+     1740,
+     230
+    ],
+    "ref": {
+     "mean_rgb": [
+      46.0,
+      49.6,
+      34.3
+     ],
+     "covered_share_luma_lt60": 0.766,
+     "covered_share_lt80": 0.893,
+     "intermediate_share_60_110": 0.214,
+     "mean_abs_laplacian": 57.0
+    },
+    "kuluu": {
+     "mean_rgb": [
+      47.1,
+      50.7,
+      35.5
+     ],
+     "covered_share_luma_lt60": 0.752,
+     "covered_share_lt80": 0.884,
+     "intermediate_share_60_110": 0.228,
+     "mean_abs_laplacian": 60.0
+    },
+    "mean_abs_rgb_diff": [
+     9.7,
+     10.5,
+     7.8
+    ]
+   },
+   "sapling_leaves": {
+    "frame": "p2",
+    "box": [
+     0,
+     330,
+     590,
+     700
+    ],
+    "ref": {
+     "mean_rgb": [
+      92.7,
+      110.7,
+      65.0
+     ],
+     "covered_share_luma_lt60": 0.119,
+     "covered_share_lt80": 0.165,
+     "intermediate_share_60_110": 0.441,
+     "mean_abs_laplacian": 53.5
+    },
+    "kuluu": {
+     "mean_rgb": [
+      94.9,
+      112.2,
+      66.1
+     ],
+     "covered_share_luma_lt60": 0.093,
+     "covered_share_lt80": 0.137,
+     "intermediate_share_60_110": 0.46,
+     "mean_abs_laplacian": 53.5
+    },
+    "mean_abs_rgb_diff": [
+     18.1,
+     19.4,
+     10.7
+    ]
+   },
+   "distant_canopy_55y": {
+    "frame": "p3",
+    "box": [
+     1260,
+     112,
+     1400,
+     212
+    ],
+    "ref": {
+     "mean_rgb": [
+      57.9,
+      61.4,
+      44.6
+     ],
+     "covered_share_luma_lt60": 0.63,
+     "covered_share_lt80": 0.816,
+     "intermediate_share_60_110": 0.328,
+     "mean_abs_laplacian": 84.0
+    },
+    "kuluu": {
+     "mean_rgb": [
+      58.7,
+      62.1,
+      45.9
+     ],
+     "covered_share_luma_lt60": 0.613,
+     "covered_share_lt80": 0.813,
+     "intermediate_share_60_110": 0.347,
+     "mean_abs_laplacian": 82.8
+    },
+    "mean_abs_rgb_diff": [
+     22.4,
+     23.5,
+     15.8
+    ]
+   },
+   "distant_band": {
+    "frame": "p3",
+    "box": [
+     500,
+     0,
+     1400,
+     150
+    ],
+    "ref": {
+     "mean_rgb": [
+      53.6,
+      56.4,
+      46.0
+     ],
+     "covered_share_luma_lt60": 0.71,
+     "covered_share_lt80": 0.83,
+     "intermediate_share_60_110": 0.23,
+     "mean_abs_laplacian": 73.4
+    },
+    "kuluu": {
+     "mean_rgb": [
+      54.5,
+      57.4,
+      47.5
+     ],
+     "covered_share_luma_lt60": 0.698,
+     "covered_share_lt80": 0.824,
+     "intermediate_share_60_110": 0.244,
+     "mean_abs_laplacian": 72.2
+    },
+    "mean_abs_rgb_diff": [
+     19.5,
+     20.0,
+     16.7
+    ]
+   }
+  }
+ },
+ "by_eye": "Canopy density, hard cutout edges, colour and the rock behind the canopy are alike at 10 yalms. The front sapling has the same stair-stepped cutout edges. The canopy at 55 yalms is alike. The sapling box holds a roaming hare and a different shadow, so its shares differ by about 0.03.",
+ "result": "matched",
+ "ac3_draw_log": {
+  "frame": "artifacts/implement-084c-w744/draws-wronfaure-noon-clear.txt, reference host64 with FFXI_DRAWLOG, pose -80,0,-480.1, noon, sunshine",
+  "field": "The draw line prints `fog a/b`. runtime/portable/d3d8.c sets both to nonzero whenever D3DRS_FOGENABLE (28) is set, so 0/0 is FOGENABLE 0.",
+  "reading": "673 draws: 289 with 0/0, 384 with 3/0. Zone placement draws (stack 1017f36b) read 3/0. The sky dome draw #0 and the element draws #468 and #470 (stack 10040dc9 10046327, blend 5/6, z write off) read 0/0.",
+  "limit": "The element draws are not mapped to a generator id."
+ },
+ "evidence": [
+  "artifacts/implement-084c-w744/p1/",
+  "artifacts/implement-084c-w744/p2/",
+  "artifacts/implement-084c-w744/p3/",
+  "artifacts/implement-084c-w744/canopy_young_tree.png",
+  "artifacts/implement-084c-w744/sapling_leaves.png",
+  "artifacts/implement-084c-w744/distant_canopy_55y.png",
+  "artifacts/implement-084c-w744/draws-wronfaure-noon-clear.txt"
+ ]
+}

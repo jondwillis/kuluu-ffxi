@@ -4031,16 +4031,18 @@ impl ActiveZoneVisibility {
     }
 }
 
-/// Sets [`ActiveZoneVisibility`] from the collision object under the camera eye.
+/// Sets [`ActiveZoneVisibility`] from the collision object under the camera eye, or under the
+/// [`SceneLoadEye`](kuluu_render_core::view_camera::SceneLoadEye) while an event holds one.
 pub fn update_active_zone_visibility(
     collision: Res<MzbCollisionGeometry>,
     view_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
+    scene_load: Option<Res<kuluu_render_core::view_camera::SceneLoadEye>>,
     mut active: ResMut<ActiveZoneVisibility>,
 ) {
-    let found = view_q
-        .single()
-        .ok()
-        .and_then(|eye| collision.visibility_list_at(eye.translation()));
+    let eye = scene_load
+        .and_then(|scene| scene.0)
+        .or_else(|| view_q.single().ok().map(GlobalTransform::translation));
+    let found = eye.and_then(|eye| collision.visibility_list_at(eye));
     let unchanged = match (&active.0, &found) {
         (Some(old), Some(new)) => old.same_list(new),
         (None, None) => true,
@@ -4455,6 +4457,62 @@ pub mod ground_tests {
         let floors = Arc::make_mut(&mut unlisted.slots[0]);
         Arc::make_mut(&mut floors.visibility).object_list = vec![None, None];
         assert!(unlisted.visibility_list_at(Vec3::ZERO).is_none());
+    }
+
+    #[test]
+    fn a_scene_load_eye_takes_the_list_from_the_view() {
+        use kuluu_render_core::view_camera::{SceneLoadEye, ZoneViewCamera};
+        let mut app = App::new();
+        app.insert_resource(listed_floors())
+            .init_resource::<ActiveZoneVisibility>()
+            .init_resource::<SceneLoadEye>()
+            .add_systems(Update, update_active_zone_visibility);
+        app.world_mut().spawn((
+            ZoneViewCamera,
+            GlobalTransform::from_translation(Vec3::ZERO),
+        ));
+        let list = |app: &App| {
+            let active = app.world().resource::<ActiveZoneVisibility>();
+            active.0.as_ref().map(|active| active.list)
+        };
+        app.update();
+        assert_eq!(list(&app), Some(0));
+
+        app.insert_resource(SceneLoadEye(Some(Vec3::Y * 4.0)));
+        app.update();
+        assert_eq!(list(&app), Some(1));
+        app.insert_resource(SceneLoadEye(Some(Vec3::X * 20.0)));
+        app.update();
+        assert_eq!(list(&app), None);
+
+        app.insert_resource(SceneLoadEye(None));
+        app.update();
+        assert_eq!(list(&app), Some(0));
+    }
+
+    /// Event 367 of zone 241 loads map 239 and keeps the chase view at z 40.0007, 0.0007 yalms past
+    /// the edge of the terrain piece whose list leaves out the bridge `wi_bri02`
+    /// (docs/windurst-opening-367-visibility-list-implement-084c-w741-20261226.json).
+    #[test]
+    fn the_windurst_opening_water_shot_draws_its_far_bridge() {
+        const BRIDGE: [u32; 2] = [218, 1378];
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(239), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let mut block = build_collision_geometry(&meshes, &instances, Some(file));
+        block.visibility = build_zone_mmb_spawns(&root, file, None, None)
+            .unwrap()
+            .visibility;
+        let geom = MzbCollisionGeometry::from_block(block);
+        let admits = |eye: Vec3| {
+            let active = ActiveZoneVisibility(geom.visibility_list_at(eye));
+            BRIDGE.map(|placement| active.admits(ZONE_SLOT_MAIN, placement))
+        };
+        assert_eq!(admits(Vec3::new(34.0, 0.64, 40.000_744)), [false; 2]);
+        assert_eq!(admits(Vec3::new(0.0, 1.7, 0.0)), [true; 2]);
     }
 
     #[test]

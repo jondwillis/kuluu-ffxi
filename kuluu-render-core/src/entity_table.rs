@@ -24,8 +24,8 @@ pub struct EntityRecord {
     /// It replaces the status rule until the event ends: events show `CUTSCENE_ONLY`
     /// actors and hide normal ones without a status change.
     cutscene_shown: Option<bool>,
-    /// Whether a running event draws its own scene map, which leaves this
-    /// spawn out unless the event shows it; see [`EntityTable::set_event_scene`].
+    /// Whether a running event draws its own scene map, which leaves a door or
+    /// other zone object out; see [`EntityTable::set_event_scene`].
     event_scene: bool,
     /// Set at an event end; see [`EntityRecord::actor_released`].
     released: bool,
@@ -86,7 +86,9 @@ impl EntityRecord {
     /// (kuluu-next-w7r7.119).
     pub fn is_revealed(&self) -> bool {
         self.cutscene_shown.unwrap_or(
-            !self.event_scene && self.revealed && !self.is_disappeared_npc_or_living_mob(),
+            !self.left_out_by_scene_map()
+                && self.revealed
+                && !self.is_disappeared_npc_or_living_mob(),
         )
     }
 
@@ -108,7 +110,11 @@ impl EntityRecord {
     /// Whether the running event keeps this spawn out: by a hide cue, or because
     /// the event's scene map leaves it out without a show cue.
     pub fn event_hidden(&self) -> bool {
-        !self.cutscene_shown.unwrap_or(!self.event_scene)
+        !self.cutscene_shown.unwrap_or(!self.left_out_by_scene_map())
+    }
+
+    fn left_out_by_scene_map(&self) -> bool {
+        self.event_scene && self.entity.kind == kuluu_snapshot::EntityKind::Other
     }
 
     /// Whether the reference holds no actor for this `DISAPPEAR` record, so
@@ -227,10 +233,17 @@ impl EntityTable {
     }
 
     /// Records whether a running event draws its own scene map (opcode 0x34).
-    /// While it does, only the local player and the spawns the event shows are
-    /// drawn. The reference draws no Port Bastok entity, the Moogle included,
-    /// over the Ancestry Moogle meadow
-    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    ///
+    /// The map load hides no character. The reference draws Jack of Spades, a
+    /// participant with status `NORMAL` and no show cue, over the scene map of
+    /// Windurst Woods event 367. Nanaa Mihgo stays out there because she spawns
+    /// `CUTSCENE_ONLY`. An event that empties its scene map does so with a hide
+    /// cue or with the mode bit that withholds non-participants
+    /// (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
+    ///
+    /// Doors, lifts and ships belong to the zone map that the scene map
+    /// replaces, so they stay out unless the event shows them. That part is
+    /// Kuluu's choice: no trial has observed one over a scene map.
     pub fn set_event_scene(&mut self, active: bool) {
         self.event_scene = active;
         let self_id = self.self_id;
@@ -707,13 +720,64 @@ mod tests {
         assert!(t.get(1).is_none(), "a zone change leaves none");
     }
 
-    /// The Ancestry Moogle scene map draws no Port Bastok spawn; the local
-    /// player and the spawns the event shows stay drawn.
+    fn of_kind(id: u32, kind: EntityKind, status: u8) -> Entity {
+        Entity {
+            kind,
+            status,
+            ..ent(id, 0.0)
+        }
+    }
+
+    /// Windurst Woods event 367 loads scene map 239. The reference draws Jack of
+    /// Spades over it, but not Nanaa Mihgo or the four walkers its script hides.
     #[test]
-    fn an_event_scene_map_hides_zone_spawns_but_not_self_or_shown_actors() {
+    fn an_event_scene_map_keeps_each_character_as_its_status_and_cue_say() {
+        const JACK_OF_SPADES: u32 = 0x010F_10AB;
+        const NANAA_MIHGO: u32 = 0x010F_100F;
+        const DHAHIH: u32 = 0x010F_1081;
+        let mut t = EntityTable::default();
+        for (id, status) in [
+            (JACK_OF_SPADES, status_type::NORMAL),
+            (NANAA_MIHGO, status_type::CUTSCENE_ONLY),
+            (DHAHIH, status_type::NORMAL),
+        ] {
+            t.upsert(&of_kind(id, EntityKind::Npc, status));
+        }
+        t.set_cutscene_shown(DHAHIH, false);
+
+        for scene in [false, true] {
+            t.set_event_scene(scene);
+            let hidden = |id| t.get(id).unwrap().is_invisible();
+            assert!(!hidden(JACK_OF_SPADES), "scene map {scene}");
+            assert!(hidden(NANAA_MIHGO), "scene map {scene}");
+            assert!(hidden(DHAHIH), "scene map {scene}");
+        }
+        assert!(!t.get(JACK_OF_SPADES).unwrap().event_hidden());
+
+        t.set_cutscene_shown(NANAA_MIHGO, true);
+        assert!(!t.get(NANAA_MIHGO).unwrap().is_invisible());
+    }
+
+    /// The Ancestry Moogle script hides the Moogle itself after it loads the meadow.
+    #[test]
+    fn an_event_scene_map_leaves_out_the_moogle_by_its_hide_cue() {
+        let mut t = EntityTable::default();
+        t.upsert(&of_kind(2, EntityKind::Npc, status_type::NORMAL));
+        t.set_event_scene(true);
+        t.set_cutscene_shown(2, false);
+        assert!(t.get(2).unwrap().is_invisible());
+
+        t.clear_cutscene_shown();
+        t.set_event_scene(false);
+        assert!(!t.get(2).unwrap().is_invisible());
+    }
+
+    #[test]
+    fn an_event_scene_map_hides_zone_objects_but_not_self_or_shown_ones() {
+        let object = |id| of_kind(id, EntityKind::Other, status_type::NORMAL);
         let mut t = EntityTable::default();
         t.upsert(&ent(1, 0.0));
-        t.upsert(&ent(2, 0.0));
+        t.upsert(&object(2));
         t.set_self_id(Some(1));
         t.changed_ids();
 
@@ -722,13 +786,13 @@ mod tests {
         assert!(t.get(2).unwrap().is_invisible());
         assert_eq!(t.changed_ids(), vec![2], "consumers must see the change");
 
-        t.upsert(&ent(3, 0.0));
+        t.upsert(&object(3));
         assert!(
             t.get(3).unwrap().is_invisible(),
             "a new spawn joins the hide"
         );
         t.apply_snapshot(&SceneSnapshot {
-            entities: vec![ent(1, 0.0), ent(2, 0.0), ent(3, 0.0)],
+            entities: vec![ent(1, 0.0), object(2), object(3)],
             ..Default::default()
         });
         assert!(

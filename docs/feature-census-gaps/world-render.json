@@ -4469,10 +4469,13 @@
   {
    "family": "world-render",
    "scenario": "Weather Effects OFF: whether persistent sky elements such as clouds are drawn",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w710)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.207",
-   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed"
+   "basis": "Reference census keeps cld2 and _4cl live with the option OFF; drawing is not observed",
+   "scorecard_rows": [
+    "config: Config > Misc.: Weather Effects OFF removes the zone's cloud sheets"
+   ]
   },
   {
    "family": "world-render",
@@ -4495,7 +4498,9 @@
     "fixture_group": "vana-time-gm",
     "provider": "xi-trial"
    },
-   "scorecard_rows": "[\"world-render: Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12\"]"
+   "scorecard_rows": [
+    "world-render: Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12"
+   ]
   },
   {
    "family": "world-render",
@@ -4849,7 +4854,9 @@
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "scorecard_rows": "[\"world-render: Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge\"]"
+   "scorecard_rows": [
+    "world-render: Character shadow on Selbina stone ground and a stair lip: light/dark split, missing parts and silhouette while crossing the edge"
+   ]
   },
   {
    "family": "world-render",
@@ -4913,14 +4920,18 @@
    "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
    "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
    "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
-   "owner_bead": "kuluu-next-wxysh",
+   "owner_bead": "kuluu-next-16kj",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: idle (dft) paired and matched 2026-12-26 (implement-d433-w170). Open branches: second idle (df1), walk (ark) and run (shr); no variant 2 actor moves in event 10188, so they need a witness that moves",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
+   "scorecard_rows": [
+    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
+   ]
   },
   {
    "family": "world-render",
@@ -4969,10 +4980,14 @@
   {
    "family": "world-render",
    "scenario": "Selbina at night, ground light under the house beyond the stair (17.752 -14.5586 59.993)",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w725)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.208",
-   "basis": "w711 2026-12-26: Kuluu d601a0203 draws an orange pool about Vana 20:20, the reference none"
+   "basis": "w711 2026-12-26: Kuluu d601a0203 draws an orange pool about Vana 20:20, the reference none",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json",
+   "scorecard_rows": [
+    "world-render: Selbina at night: a house lamp's light pool fades in with camera distance (50 yalms none, 40 and 20 yalms lit)"
+   ]
   }
  ]
 }

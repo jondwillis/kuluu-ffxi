@@ -1,6 +1,7 @@
 use crate::particle_gen::{
-    selects_specular_element_class, GENERATOR_HEADER_LEN, LINKED_DATA_SOUND, OPCODE_END,
-    OPCODE_STANDARD_SETUP, SIZE_WORDS_MASK,
+    selects_specular_element_class, DrawDistanceBand, GENERATOR_HEADER_LEN, LINKED_DATA_SOUND,
+    OPCODE_END, OPCODE_STANDARD_SETUP, SEC3_OPCODE_DRAW_DISTANCE, SEC3_OPCODE_DRAW_DISTANCE_BAND,
+    SIZE_WORDS_MASK,
 };
 use crate::{DatError, Result};
 
@@ -75,6 +76,33 @@ impl Generator {
     }
 }
 
+/// The section 3 updaters 0x2E and 0x48 of a point light. Their fade by camera distance scales
+/// the light's theta
+/// (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
+/// `point_light_fade`).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct PointLightFade {
+    /// Full up to the first distance, none from the second on.
+    pub near_far: Option<[f32; 2]>,
+    pub band: Option<DrawDistanceBand>,
+}
+
+impl PointLightFade {
+    /// The theta factor at `distance` from the camera.
+    pub fn factor(&self, distance: f32) -> f32 {
+        let near_far = self.near_far.map_or(1.0, |[near, far]| {
+            if distance < near {
+                1.0
+            } else if distance >= far {
+                0.0
+            } else {
+                (far - distance) / (far - near)
+            }
+        });
+        near_far * self.band.map_or(1.0, |band| band.alpha(distance))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PointLightDef {
     pub range: f32,
@@ -93,6 +121,7 @@ pub struct PointLightDef {
     pub base_range: f32,
     pub base_theta: f32,
     pub range_multiplier: f32,
+    pub fade: PointLightFade,
 }
 
 // research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition — the StandardParticleSetup
@@ -676,6 +705,7 @@ impl Generator {
             return Ok(None);
         };
         let mut clock_driven = false;
+        let mut fade = PointLightFade::default();
         let tick_offset = u32_le(body, 0x78) as usize;
         if tick_offset >= 16 {
             let mut cursor = tick_offset - 16;
@@ -686,6 +716,14 @@ impl Generator {
                     break;
                 }
                 clock_driven |= opcode == POINT_LIGHT_THETA_CLOCK_UPDATE;
+                let payload = cursor + 4;
+                let payload_len = len - 4;
+                if opcode == SEC3_OPCODE_DRAW_DISTANCE && payload_len >= 8 {
+                    fade.near_far = Some([f32_le(body, payload), f32_le(body, payload + 4)]);
+                }
+                if opcode == SEC3_OPCODE_DRAW_DISTANCE_BAND && payload_len >= 16 {
+                    fade.band = Some(DrawDistanceBand::read(body, payload));
+                }
                 if (POINT_LIGHT_RED_CLOCK_UPDATE..=POINT_LIGHT_BLUE_CLOCK_UPDATE).contains(&opcode)
                 {
                     color_driven[(opcode - POINT_LIGHT_RED_CLOCK_UPDATE) as usize] = true;
@@ -712,6 +750,7 @@ impl Generator {
             base_range: range,
             base_theta: theta,
             range_multiplier: range_mult,
+            fade,
         }))
     }
 }
@@ -988,6 +1027,48 @@ mod tests {
         assert_eq!(light.range, 12.0);
         assert_eq!(light.attenuation, 1.0 / 6.0);
         assert_eq!(light.color[..3], [1.0, 0.5, 0.25]);
+    }
+
+    #[test]
+    fn point_light_reads_its_camera_distance_fade() {
+        let mut body = make_body();
+        let mut setup = vec![0u8; 32];
+        setup[29] = Generator::LINKED_DATA_POINT_LIGHT;
+        push_block(&mut body, 0x01, 9, &setup);
+        let params: Vec<_> = [6.0f32, 8.0, 0.0, 0.0]
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        push_block(&mut body, 0x58, 5, &params);
+        body.extend([0; 4]);
+        let plain = Generator::parse_point_light(&body).unwrap().unwrap();
+        assert_eq!(plain.fade, PointLightFade::default());
+        assert_eq!(plain.fade.factor(1000.0), 1.0);
+
+        let tick_offset = body.len() as u32 + 16;
+        body[0x78..0x7C].copy_from_slice(&tick_offset.to_le_bytes());
+        let near_far: Vec<_> = [30.0f32, 50.0, 0.0]
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        push_block(&mut body, SEC3_OPCODE_DRAW_DISTANCE, 4, &near_far);
+        let band: Vec<_> = [10.0f32, 20.0, 60.0, 70.0]
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        push_block(&mut body, SEC3_OPCODE_DRAW_DISTANCE_BAND, 6, &band);
+        body.extend([0; 4]);
+        let fade = Generator::parse_point_light(&body).unwrap().unwrap().fade;
+        assert_eq!(fade.near_far, Some([30.0, 50.0]));
+        for (distance, want) in [
+            (5.0, 0.0),
+            (15.0, 0.5),
+            (25.0, 1.0),
+            (40.0, 0.5),
+            (50.0, 0.0),
+        ] {
+            assert_eq!(fade.factor(distance), want, "at {distance}");
+        }
     }
 
     #[test]

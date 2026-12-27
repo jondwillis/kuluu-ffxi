@@ -74,6 +74,8 @@
   "despawn_sequence": "actors",
   "distortion_pass": "gfx",
   "distortion_ring": "gfx",
+  "drawn_targets": "actors",
+  "drawn_view": "core",
   "effect_filter": "core",
   "element_sort": "core",
   "elevators": "world",

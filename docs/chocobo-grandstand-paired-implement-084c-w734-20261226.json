@@ -1,0 +1,58 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w734",
+ "bead": "kuluu-next-f6s0.27.5.1",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing (30 FPS), 1280x720"
+ },
+ "kuluu": {
+  "source": "bc9a25b94",
+  "executable": "build/implement-084c-stage34/bin/kuluu-bc9a25b94",
+  "sha256": "ec18d8153a364b0af1f71fc91bfada0ffcf923d14f40f1f79e654474489f5acc",
+  "profile": "run-client.py baseline, --timing (30 FPS)"
+ },
+ "server": "shared xi-trial, stock scripts/globals/hobbies/chocobo_racing/broadcast.lua, no overlay or injected packet",
+ "characters": {
+  "reference": "Surveythrr",
+  "kuluu": "Surveythrn"
+ },
+ "setup": "Zone 70. !pos -60 -15 -120 70 (Kuluu -62), then !exec player:setPos with rotation 64, both inside the server grandstand box. Before the race each camera was turned off the behind-the-player view (reference eye 2.1 yalms east and 2.1 south of the player; Kuluu chase yaw -1.629, pitch 0.1). Both clients saw race No. 149857 at slot second 359 of the 900 s slot. Times below are slot seconds.",
+ "artifacts": "artifacts/implement-084c-w734/",
+ "commentary": {
+  "verdict": "pass",
+  "result": "56 announcer and system lines in the same order with the same text in both, from the entry notice (360) through both team-standings messages (632). Racer names #1 to #8, the finishing order, the 50000 gil winnings line and the sign-off are identical. Line times differ by 2 s at most.",
+  "reader_artifacts": "The reference control chat_log returns curly quotes as replacement characters, adds a trailing prompt digit to two standings lines and repeats a line per log window. The drawn reference log shows each line once.",
+  "excluded": "Sakura's kana draws as boxes in Kuluu. The CJK glyph row in the chat family owns that difference.",
+  "evidence": "artifacts/implement-084c-w734/chat_compare.txt, rec/ref.jsonl, rec/kuluu.jsonl"
+ },
+ "track": {
+  "verdict": "pass",
+  "result": "Kuluu draws the track in every race shot of 142 frames from 376 to 607 (largest sample gap 1.9 s). The black frames are fades; the reference fades to black too. The Chocobo Races, START and GOAL banners draw in both.",
+  "shot_choice": "Some cut-aways show a different subject at the same time (crowd, announcers or runners at 470, 521, 526 and 557). Static reading of ROM4/0/75.DAT: the announcer actor's block draws opcode 0x13 and branches to camera routines, so a shot can be random in each client. One run does not show that every mismatch comes from that draw.",
+  "evidence": "artifacts/implement-084c-w734/kuluu_all_1.png to kuluu_all_3.png, sheet1.png to sheet3.png, sheet_final.png"
+ },
+ "end_camera": {
+  "verdict": "pass",
+  "reference": {
+   "eye": [-60.0, -16.449, -116.0],
+   "look": [-60.0, -14.949, -120.0],
+   "distance": 4.0,
+   "pitch_rad": 0.359,
+   "position": "directly behind the player"
+  },
+  "kuluu": {
+   "eye": [-62.0, -16.45, -116.0],
+   "chase_yaw_rad": -3.1416,
+   "pitch_rad": 0.359,
+   "distance": 4.0,
+   "position": "directly behind the player"
+  },
+  "note": "Game coordinates, y down. Both leave the turned pre-race view and seat behind the player, matching relative to each character's position."
+ },
+ "control_return": {
+  "verdict": "pass",
+  "result": "The event status ends at 609.0 (reference) and 608.4 (Kuluu), 10 s after the sign-off. The status returns to 0, no menu or dialog stays open, and a 1 s numpad8 hold moves each character about 5 yalms."
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "observation",
+  "bead": "kuluu-next-7m8.27.18",
+  "date": "2026-12-26",
+  "observer": "implement-084c-w747",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, build/reference-november, baseline profile, --timing, --fps-divisor 2, 1280x720",
+  "method": "A loopback proxy held each server-to-client chunk for 4 to 10 s, so each lobby wait lasted seconds. FFXI_DRAWLOG was triggered once a second (one frame per 30 presents) and the fill quad width was read from the vertices. Window frames at 8 to 18 fps gave the fill edge between the samples.",
+  "bar_px": {"track": {"x": 511.5, "y": 359.5, "width": 256, "height": 16}, "end_caps_width": 8, "fill": "additive quad from x 511.5; width = 256 * p"},
+  "name_check": {
+    "line": "Checking name and Gold World Pass. (lobby text 23)",
+    "runs": "two refused checks of two existing names (FFXI-3313); no character created",
+    "while_waiting": {"fill_px": 198.19, "p": "24/31", "constant_for_s": [10.1, 6.0], "frames_with_open_box": [60, 102]},
+    "after_reply": "Run 2 window frames: fill edge at x 742 then 750, one frame each, then the box closes. Run 1 draw log 0.13 s after the reply: 239.5 px (29/31).",
+    "not_refetched": "A repeated check of a name the client already saw refused shows FFXI-3313 at once, with no progress box and no lobby traffic."
+  },
+  "login_character_list": {
+    "trigger": "automatic sign-in at launch, every reply held 4 s",
+    "steps": [
+      {"line": "Setting up connection.", "fill_px": 170.67, "p": "2/3 (14/21)"},
+      {"line": "Acquiring player data.", "fill_px": 195.05, "p": "16/21"},
+      {"line": "Acquiring FINAL FANTASY XI server data.", "fill_px": 219.43, "p": "18/21"},
+      {"line": "Acquiring FINAL FANTASY XI server data.", "fill_edge_x": [755, 767], "p": "20/21 then 1.0, one or two frames each, then the box closes"}
+    ],
+    "within_a_step": "The width did not change in any sample while a reply was held."
+  },
+  "static_reading_as_lead": "In the November image the progress window holds one float p. Its draw scales a 128 px sprite by 2p. The lobby request loop sets p = (finished step weights + current step counter) / total, and sets 1.0 at the end. No timer writes p. This agrees with the observation.",
+  "limits": "The counter inside one step was not seen to move, because each reply arrived in one chunk. The 85% frame a07b1 of 2026-12-21 lies between these values; it fits a frame after the reply (27/31) but that is not shown. 'Acquiring character list.' after Register Yes was not reached; no character was created.",
+  "kuluu_change": "The name-check bar fill is 24/31 (was 0.85). 'Acquiring character list.' stays full. The sign-in step lines and fills above are a separate comparison.",
+  "evidence": "artifacts/implement-084c-w747/lobbybar/"
+}

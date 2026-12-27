@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-w7r7.166",
+ "actor": "implement-084c-w721",
+ "date": "2026-12-26",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "kuluu_traces": "commit b74c69bff"
+ },
+ "method": "Static reading of the pinned reference's motion player and base pick (evidence only), then a check against stored per-frame traces: artifacts/implement-084c-w422/mob and artifacts/implement-084c-w295. No client was started.",
+ "rule": [
+  "A motion request notes, before it starts anything, which of slots 0 to 2 hold a clip that has played its last loop. Every clip in the slot counts, also one that is blending out.",
+  "If the request starts a clip on slot 0, it empties each noted slot that it did not cover itself. All clips of the slot go, also a new one that still blends in.",
+  "On an engage with a turn, the turn's idle covers slot 0 only, because the actor is on its battle set. It arrives 0.14 s after the draw. If the idle of an earlier turn has just ended on slot 1, the draw on slot 1 goes with it.",
+  "The stance then finds slot 0 playing and slot 1 empty, so it takes the usual 16 units in phase."
+ ],
+ "trace_check": {
+  "w422_turning_engages": "runs 5 and 7 emptied slot 1; the outgoing idl1 had ended by the request frame in both, and in none of runs 1, 2, 3 and 6",
+  "w295_turning_engages": "5 of 5 emptied runs had idl1 on frame 13.9 of 14 on the frame before; none of the 4 kept runs had an ended clip left in slot 1"
+ },
+ "kuluu_cause": [
+  "The queue already empties a slot by this rule (ffxi-actor/src/named_motion.rs route_named_motion).",
+  "The earlier turn, made at rest, played its idle on slot 0 only, because any action opened the battle set and that set was read as the actor's stance. Slot 1 went back to an endless idle, so no clip there could end.",
+  "In the reference that turn plays idl0 and idl1, one pass of 4 s each (w422 runs 5 and 7)."
+ ],
+ "visible_size": {
+  "window": "The second turn must start about 4.1 to 4.35 s after the first (4.10 s in w422 run 5, 4.34 s in run 7), so most engages do not show it.",
+  "effect": "When it happens the upper body loses the draw for 1.1 s and the stance blends in over 0.27 s instead of 0.5 s. That is far more than two frames, so it is a fix and not a frame race to accept.",
+  "idle_after_a_turn_at_rest": "Every turn at rest differs: the reference upper body plays one slow 4 s idle; Kuluu returned both slots to the endless idle when the walk clip ended, about 0.3 s after the turn's idle started."
+ },
+ "kuluu_change": [
+  "A turn's idle takes both slots unless the actor is engaged, drawing or sheathing.",
+  "The end of a draw whose slot 0 a turn has taken counts as an ended clip on slot 1 only. An empty slot 1 then leaves the stance at 16 units in phase."
+ ],
+ "open": [
+  "No live check yet.",
+  "The traced monster uses a player-race model. Other models with a battle set are inferred."
+ ]
+}

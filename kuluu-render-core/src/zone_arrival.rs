@@ -35,7 +35,12 @@ pub struct ZoneArrivalState {
     /// Time spent in [`ZoneArrivalPhase::Streaming`] by this arrival. The publisher advances it
     /// with [`Self::advance_streaming`]; it is zero in the other phases.
     pub streamed: Duration,
-    /// A zone-in event is queued or running and keeps the own character undrawn until it ends.
+    /// The event that this arrival opened in is queued, running, or ended less than
+    /// [`SELF_ARRIVAL_DELAY`] ago. It keeps the black overlay.
+    arrival_event: bool,
+    /// Time since that event ended; `None` while it runs.
+    arrival_event_ended: Option<Duration>,
+    /// The arrival's event has hidden the own character, which stays undrawn until the event ends.
     event_hold: bool,
     /// Time since the zone-in event released the own character; `None` while held or when the
     /// arrival had no event.
@@ -43,8 +48,6 @@ pub struct ZoneArrivalState {
     /// The running zone-in event showed the own character, so nothing withholds it again until
     /// the next event or arrival.
     shown_by_event: bool,
-    /// That show ended a withholding: the event started before the own character was drawn.
-    show_ended_a_withholding: bool,
 }
 
 impl ZoneArrivalState {
@@ -60,32 +63,53 @@ impl ZoneArrivalState {
         self.phase = phase;
         self.streamed = Duration::ZERO;
         if phase == ZoneArrivalPhase::Loading {
+            self.arrival_event = false;
+            self.arrival_event_ended = None;
             self.event_hold = false;
             self.event_released = None;
             self.shown_by_event = false;
-            self.show_ended_a_withholding = false;
         }
     }
 
-    /// Keeps the own character undrawn until the zone-in event ends. The reference draws the
-    /// own model only after the Selbina ferry arrival cutscene, as a fade-in about one second
-    /// after the cut to the beach
+    /// An event is queued or running. It is the arrival's own event when the own character is
+    /// still withheld. An event that starts later in Streaming, or in a Ready zone, is not
+    /// (docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json). This
+    /// alone withholds nothing: the reference draws the own character while a loaded zone-in
+    /// event waits for its King NPCs
+    /// (docs/windurst-opening-367-start-gate-implement-084c-w719-20261226.json).
+    pub fn note_running_event(&mut self) {
+        if self.phase != ZoneArrivalPhase::Ready && self.withholds_self() {
+            self.arrival_event = true;
+        }
+        if self.arrival_event {
+            self.arrival_event_ended = None;
+        }
+    }
+
+    /// The event hide withholds the own character. In the arrival's own event the character then
+    /// stays undrawn to the event end and fades in after it, as after the Selbina ferry arrival
     /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json).
-    /// Ignored once the arrival is Ready, after the event showed the own character, and once
-    /// the own character is drawn: an event that starts later in Streaming must not take it away
-    /// (docs/event-self-visibility-and-door-reading-implement-084c-w57-20261224.json).
+    /// Ignored in any other event, and after the event showed the own character.
     pub fn hold_self_for_event(&mut self) {
-        if self.phase != ZoneArrivalPhase::Ready && !self.shown_by_event && self.withholds_self() {
+        if self.arrival_event && !self.shown_by_event {
             self.event_hold = true;
             self.event_released = None;
         }
+    }
+
+    /// Whether the event withholds the own character, or ended so recently that it still waits.
+    pub fn event_withholds_self(&self) -> bool {
+        !self.shown_by_event
+            && (self.event_hold
+                || self
+                    .event_released
+                    .is_some_and(|waited| waited < SELF_ARRIVAL_DELAY))
     }
 
     /// The running event showed the own character by name, so it draws at once, with no
     /// [`SELF_ARRIVAL_DELAY`]. The Mog House 2F unlock shows the player before its first shot
     /// (zone 230 event 3535); the Selbina ferry arrival never does (zone 248 event 202).
     pub fn show_self_for_event(&mut self) {
-        self.show_ended_a_withholding |= self.withholds_self();
         self.event_hold = false;
         self.event_released = None;
         self.shown_by_event = true;
@@ -94,27 +118,38 @@ impl ZoneArrivalState {
     /// Forgets an earlier [`Self::show_self_for_event`]: a new event decides again.
     pub fn begin_event(&mut self) {
         self.shown_by_event = false;
-        self.show_ended_a_withholding = false;
     }
 
-    /// Whether a running zone-in event may keep the black overlay: it started while the own
-    /// character was still withheld.
+    /// Whether a running event may keep the black overlay: it is the arrival's own event, or it
+    /// follows that event within [`SELF_ARRIVAL_DELAY`]. Whether the own character draws under
+    /// the black has no part in it.
     pub fn event_keeps_black(&self) -> bool {
-        self.withholds_self() || self.show_ended_a_withholding
+        self.withholds_self() || self.arrival_event
     }
 
-    /// Ends the event hold. The own character then waits [`SELF_ARRIVAL_DELAY`] and fades in.
+    /// No event is queued or running. A character that the event held then waits
+    /// [`SELF_ARRIVAL_DELAY`] and fades in.
     pub fn release_self_event(&mut self) {
         if self.event_hold {
             self.event_hold = false;
             self.event_released = Some(Duration::ZERO);
         }
+        if self.arrival_event && self.arrival_event_ended.is_none() {
+            self.arrival_event_ended = Some(Duration::ZERO);
+        }
     }
 
-    /// Adds `delta` to the time since the event released the own character.
+    /// Adds `delta` to the times since the event ended.
     pub fn advance_event_release(&mut self, delta: Duration) {
         if let Some(waited) = self.event_released.as_mut() {
             *waited += delta;
+        }
+        if let Some(ended) = self.arrival_event_ended.as_mut() {
+            *ended += delta;
+            if *ended >= SELF_ARRIVAL_DELAY {
+                self.arrival_event = false;
+                self.arrival_event_ended = None;
+            }
         }
     }
 
@@ -134,20 +169,14 @@ impl ZoneArrivalState {
     }
 
     /// Whether the own character must stay undrawn: during Loading, during the first
-    /// [`SELF_ARRIVAL_DELAY`] of Streaming, while a zone-in event holds it, and for
+    /// [`SELF_ARRIVAL_DELAY`] of Streaming, while the arrival's event holds it, and for
     /// [`SELF_ARRIVAL_DELAY`] after that event. An event that showed the own character ends
     /// all of these.
     pub fn withholds_self(&self) -> bool {
         if self.shown_by_event {
             return false;
         }
-        if self.event_hold {
-            return true;
-        }
-        if self
-            .event_released
-            .is_some_and(|waited| waited < SELF_ARRIVAL_DELAY)
-        {
+        if self.event_withholds_self() {
             return true;
         }
         match self.phase {
@@ -235,6 +264,7 @@ mod tests {
     fn a_zone_in_event_holds_the_self_until_it_ends_and_then_the_delay() {
         let mut state = ZoneArrivalState::default();
         state.publish(ZoneArrivalPhase::Loading);
+        state.note_running_event();
         state.publish(ZoneArrivalPhase::Streaming);
         state.hold_self_for_event();
         state.advance_streaming(Duration::from_secs(10));
@@ -251,14 +281,61 @@ mod tests {
         assert!(!state.withholds_self());
     }
 
+    /// Windurst event 367: drawn after the ordinary delay while the event waits for its King
+    /// NPCs, hidden from its own admission, shown by the script.
+    #[test]
+    fn a_waiting_zone_in_event_draws_the_self_until_the_event_hides_it() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Loading);
+        state.note_running_event();
+        assert!(state.withholds_self());
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.advance_streaming(SELF_ARRIVAL_DELAY);
+        state.note_running_event();
+        assert!(!state.withholds_self(), "the wait does not hide it");
+        assert!(state.event_keeps_black(), "nor does it lift the black");
+        state.publish(ZoneArrivalPhase::Ready);
+        state.note_running_event();
+        assert!(!state.withholds_self());
+        state.hold_self_for_event();
+        assert!(state.event_withholds_self(), "admitted in a Ready zone");
+        state.show_self_for_event();
+        assert!(!state.withholds_self());
+        state.release_self_event();
+        assert!(!state.withholds_self(), "no delay after the event");
+    }
+
+    /// The Manaclipper arrival: a second event follows the first by about half a second.
+    #[test]
+    fn an_event_that_follows_the_arrival_event_keeps_the_black() {
+        let mut state = ZoneArrivalState::default();
+        state.publish(ZoneArrivalPhase::Loading);
+        state.note_running_event();
+        state.publish(ZoneArrivalPhase::Streaming);
+        state.advance_streaming(SELF_ARRIVAL_DELAY);
+        state.release_self_event();
+        state.advance_event_release(Duration::from_millis(520));
+        state.begin_event();
+        state.note_running_event();
+        state.release_self_event();
+        state.advance_event_release(SELF_ARRIVAL_DELAY - Duration::from_millis(10));
+        assert!(state.event_keeps_black(), "the wait restarts with it");
+        state.advance_event_release(Duration::from_millis(10));
+        assert!(!state.event_keeps_black());
+        state.note_running_event();
+        assert!(!state.event_keeps_black(), "a later event");
+    }
+
     #[test]
     fn an_event_after_the_self_is_drawn_does_not_withhold_it() {
         let mut state = ZoneArrivalState::default();
         state.publish(ZoneArrivalPhase::Loading);
         state.publish(ZoneArrivalPhase::Streaming);
         state.advance_streaming(SELF_ARRIVAL_DELAY);
+        state.note_running_event();
         state.hold_self_for_event();
         assert!(!state.withholds_self());
+        assert!(!state.event_keeps_black(), "the world stays on screen");
         state.release_self_event();
         assert!(!state.withholds_self(), "no event release delay either");
     }
@@ -268,6 +345,7 @@ mod tests {
         let mut state = ZoneArrivalState::default();
         state.publish(ZoneArrivalPhase::Loading);
         state.publish(ZoneArrivalPhase::Streaming);
+        state.note_running_event();
         state.hold_self_for_event();
         state.show_self_for_event();
         assert!(
@@ -292,12 +370,14 @@ mod tests {
     #[test]
     fn an_event_hold_does_not_survive_a_new_arrival_or_a_ready_zone() {
         let mut state = ZoneArrivalState::default();
+        state.note_running_event();
         state.hold_self_for_event();
         assert!(
             !state.withholds_self(),
             "a Ready zone has no arrival to hold"
         );
         state.publish(ZoneArrivalPhase::Loading);
+        state.note_running_event();
         state.hold_self_for_event();
         state.publish(ZoneArrivalPhase::Ready);
         state.publish(ZoneArrivalPhase::Loading);

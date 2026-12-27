@@ -20,6 +20,7 @@ use super::{
     empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
     start_routine_auto_run, ActorAttach, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks,
     LiveGenerator, ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
+    WORLD_PARTICLE_VEL_BASIS,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -90,14 +91,11 @@ fn haze_generator(
     }
 }
 
-/// Maps the DAT frame of a camera-space element to Bevy view space. The reference census puts
-/// `gds0` elements at +z 0.12 ahead of the eye with +y above the centre (`docs/camera-space-distortion-observations-20261220.json`), and Bevy's
-/// view looks down -z with +y up.
-const CAMERA_SPACE_BASIS: Vec3 = Vec3::new(1.0, 1.0, -1.0);
-
 /// The live generator for a scheduler-started 0x22 generator whose elements live in camera
 /// space (`ParticleGeneratorDef::element_projection`). It emits on its authored period, and
-/// each element keeps its base and 0x1F ring offset in view space while the camera moves.
+/// each element keeps its base and 0x1F ring offset in view space while the camera moves. DAT +y
+/// draws below the centre, as for a camera-space mesh
+/// (`docs/camera-space-haze-basis-observations-implement-084c-w712-20261226.json`).
 pub(super) fn camera_space_haze_generator(
     dist: &DistortionGeneratorDef,
     tracks: GeneratorTracks,
@@ -107,7 +105,7 @@ pub(super) fn camera_space_haze_generator(
     let def = dist.generator_view;
     LiveGenerator {
         camera_space: true,
-        vel_basis: CAMERA_SPACE_BASIS,
+        vel_basis: WORLD_PARTICLE_VEL_BASIS,
         setup_position: Vec3::from_array(def.base_position),
         haze_offset: Some(dist.haze_offset),
         ..LiveGenerator::new(
@@ -130,9 +128,11 @@ const CAMERA_SPACE_DRAW_DEPTH: f32 = 0.20;
 
 /// Makes `g` a camera-space mesh generator: its elements keep their base and ring offset in view
 /// space (`ParticleGeneratorDef::element_projection`), and the attach frame places nothing.
+/// The mesh and its position draw with DAT +y below the centre, so a glyph quad reads upright
+/// (`docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json`).
 pub(super) fn place_in_camera_space(g: &mut LiveGenerator) {
     g.camera_space = true;
-    g.vel_basis = CAMERA_SPACE_BASIS;
+    g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
     g.origin = Vec3::ZERO;
     g.actor_local = false;
 }
@@ -851,7 +851,8 @@ mod tests {
         }
         let fields = sim.haze_fields(Instant::now());
         assert_eq!(fields.len(), 10);
-        let centre = Vec2::new(0.0, 0.02);
+        // The base is DAT +y, so the ring sits below the centre of the view.
+        let centre = Vec2::new(0.0, -0.02);
         let mut seen = Vec::new();
         for f in &fields {
             assert!((f.center.z + 0.12).abs() < 1e-5, "depth {:?}", f.center);
@@ -874,7 +875,7 @@ mod tests {
     }
 
     /// Reference census (`docs/camera-space-distortion-observations-20261220.json`): 9-10 live elements, all at camera depth 0.12,
-    /// x -0.111..0.118, y -0.053..0.061, scale 0.036 + 0.0004 per frame of age.
+    /// x -0.111..0.118, DAT y -0.053..0.061, scale 0.036 + 0.0004 per frame of age.
     #[test]
     fn real_dat_gds0_matches_the_reference_census() {
         let Some((dist, assets)) = gds0() else {
@@ -898,7 +899,7 @@ mod tests {
             let at = particle_world(g, p);
             assert!((at.z + 0.12).abs() < 1e-4, "depth {at:?}");
             assert!(at.x.abs() <= 0.13, "{at:?}");
-            assert!((-0.06..=0.07).contains(&at.y), "{at:?}");
+            assert!((-0.07..=0.06).contains(&at.y), "{at:?}");
             let scale = particle_draw(g, p, &clock).scale.x;
             let expected = 0.036 + 0.0004 * p.age_frames;
             assert!(

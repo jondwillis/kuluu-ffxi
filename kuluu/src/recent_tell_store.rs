@@ -136,7 +136,8 @@ fn load(dir: &Path) -> Vec<String> {
     }
 }
 
-/// Writes a changed list for the character who owns it.
+/// Writes a changed list for the character who owns it. A failed write runs again at the
+/// next save.
 fn save(tells: &mut RecentTells, dir_of: impl Fn(u32) -> Option<PathBuf>) {
     if !std::mem::take(&mut tells.dirty) {
         return;
@@ -147,6 +148,7 @@ fn save(tells: &mut RecentTells, dir_of: impl Fn(u32) -> Option<PathBuf>) {
     let path = dir.join(FILE_NAME);
     if let Err(e) = crate::atomic_file::write_atomically(&path, &encode(&tells.names)) {
         tracing::warn!(path = %path.display(), error = %e, "recent tells: save failed");
+        tells.dirty = true;
     }
 }
 
@@ -230,7 +232,12 @@ impl Plugin for RecentTellStorePlugin {
                     .run_if(|scene: Option<Res<SceneState>>| scene.is_some()),
             )
             .add_systems(OnExit(AppPhase::InGame), save_on_leave)
-            .add_systems(Last, save_on_app_exit.run_if(in_state(AppPhase::InGame)));
+            .add_systems(
+                Last,
+                save_on_app_exit
+                    .in_set(bevy::app::OnAppExitSystems)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
 }
 
@@ -333,6 +340,22 @@ mod tests {
         let mut relogged = RecentTells::default();
         follow(&mut relogged, 17, 1, dir_of(root.path()));
         assert_eq!(relogged.names(), ["Cid", "Bo"]);
+    }
+
+    #[test]
+    fn a_failed_write_is_tried_again_at_the_next_zone_load() {
+        let root = tempfile::tempdir().unwrap();
+        let mut tells = RecentTells::default();
+        follow(&mut tells, 17, 1, dir_of(root.path()));
+        tells.record("Bo");
+        // A folder at the file's path fails the write.
+        let path = path(root.path(), 17);
+        std::fs::create_dir_all(&path).unwrap();
+        follow(&mut tells, 17, 2, dir_of(root.path()));
+        assert_eq!(tells.names(), ["Bo"]);
+        std::fs::remove_dir(&path).unwrap();
+        follow(&mut tells, 17, 3, dir_of(root.path()));
+        assert_eq!(load(path.parent().unwrap()), ["Bo"]);
     }
 
     #[test]

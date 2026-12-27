@@ -20,6 +20,7 @@ pub mod cutscene_mode;
 pub mod damage_display;
 pub mod dat_root;
 pub mod debug_panels;
+pub mod drawn_view;
 pub mod effect_filter;
 pub mod element_sort;
 pub mod entity_table;

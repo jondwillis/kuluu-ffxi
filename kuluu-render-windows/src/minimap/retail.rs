@@ -573,6 +573,41 @@ mod tests {
         }
     }
 
+    /// Points on both sides of a cell edge, in the quarters where the reference's rounding moves
+    /// the edge (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
+    /// `map_cell`). The first Selbina point is a paired reading; the rest follow the rule.
+    #[test]
+    fn a_cell_edge_lies_where_the_reference_rounds_it() {
+        let selbina = (248, 640, -256, -288);
+        let southern_sandoria = (230, 640, -288, -272);
+        let beaucedine = (111, 2560, -256, -256);
+        let cases = [
+            (selbina, (17.752, 59.993), "(H-8)"),
+            (selbina, (17.752, 60.6), "(H-8)"),
+            (selbina, (17.752, 60.65), "(H-7)"),
+            (selbina, (19.3, 0.0), "(H-9)"),
+            (selbina, (19.4, 0.0), "(I-9)"),
+            (southern_sandoria, (-61.8, 40.6), "(H-8)"),
+            (southern_sandoria, (-61.9, 40.7), "(G-7)"),
+            (beaucedine, (-87.4, 82.4), "(H-8)"),
+            (beaucedine, (-87.6, 82.6), "(G-7)"),
+        ];
+        for ((zone_id, size, x_offset, y_offset), (x, north), want) in cases {
+            let rows = [ZoneMapRecord {
+                zone_id,
+                sub_zone_id: 0,
+                file_id: 0,
+                key_item: Some(1),
+                size,
+                x_offset,
+                y_offset,
+            }];
+            let feet = server_to_bevy(x, 0.0, north);
+            let got = CurrentMapCell::select(zone_id, 0, &rows, feet).label();
+            assert_eq!(got.as_deref(), Some(want), "zone {zone_id} at {x}, {north}");
+        }
+    }
+
     /// Two rows shaped like Garlaige Citadel's sub 1 and sub 2. Their
     /// boxes overlap, so containment cannot tell them apart.
     fn garlaige_rows() -> [ZoneMapRecord; 2] {

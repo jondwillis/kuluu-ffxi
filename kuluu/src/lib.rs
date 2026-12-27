@@ -5,7 +5,6 @@ pub mod ffxi_client;
 pub mod launcher;
 pub mod launcher_store;
 pub mod platform;
-pub mod recent_tell_store;
 pub mod secret_store;
 pub mod steam_shortcut;
 
@@ -17,12 +16,15 @@ pub mod auction_sort_store;
 pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
+#[cfg(feature = "native-window")]
 pub mod emote_order_store;
 #[cfg(feature = "native-window")]
 pub mod equip_set_store;
 #[cfg(feature = "native-window")]
 pub mod graphics_store;
+#[cfg(feature = "native-window")]
 pub mod item_order_store;
+#[cfg(feature = "native-window")]
 pub mod keybinds_store;
 #[cfg(feature = "native-window")]
 pub mod macro_store;
@@ -34,6 +36,8 @@ pub mod option_store;
 pub mod overlay_store;
 #[cfg(feature = "native-window")]
 pub mod padbinds_store;
+#[cfg(feature = "native-window")]
+pub mod recent_tell_store;
 #[cfg(feature = "native-window")]
 pub mod settings_backup;
 #[cfg(feature = "native-window")]

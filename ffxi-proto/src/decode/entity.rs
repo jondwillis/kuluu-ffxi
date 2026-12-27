@@ -57,6 +57,17 @@ impl PosHead {
     /// Our `flags0..flags3` are the header's `flags1..flags4`: the names are
     /// off by one, the offsets are not.
     const FLAGS0_OFFSET: usize = 20;
+    /// `flags0_t.KingFlag`, bit 16 of the word
+    /// (vendor/server/src/map/packets/entity_update.cpp flags0_t).
+    const KING_FLAG_BYTE: usize = Self::FLAGS0_OFFSET + 2;
+    const KING_FLAG_MASK: u8 = 0x01;
+
+    /// Whether a `CHAR_NPC` body marks a King NPC, one of those a zone-in
+    /// event waits for.
+    pub fn char_npc_king_flag(body: &[u8]) -> bool {
+        body.get(Self::KING_FLAG_BYTE)
+            .is_some_and(|byte| byte & Self::KING_FLAG_MASK != 0)
+    }
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
