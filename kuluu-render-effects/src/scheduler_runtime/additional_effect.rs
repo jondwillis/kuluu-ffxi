@@ -8,7 +8,7 @@ use ffxi_dat::scheduler::StageKind;
 use std::collections::HashMap;
 
 use super::{
-    tick_active_schedulers, ActionDatCache, ActionResultFields, CompletionExecutor,
+    tick_active_schedulers, ActionDatCache, ActionResultFields, AreaRequest, CompletionExecutor,
     PendingActionDispatch, SchedulerStageEvent,
 };
 
@@ -152,6 +152,7 @@ pub fn dispatch_additional_effect_stages(
                 target_id: Some(effect.target_id),
                 executor: CompletionExecutor::Flatten,
                 action_result: ActionResultFields::default(),
+                area: AreaRequest::default(),
                 blocks_swings: false,
             },
         );

@@ -11,10 +11,15 @@ use kuluu_render_core::vana_time::{VanaClock, EARTH_EPOCH_UNIX, EARTH_SECS_PER_V
 use super::control_flow::{Branches, Guard};
 use super::{ActiveScheduler, RoutineCall};
 
+/// A stage with the guards that admit it and the index of the action target it acts on.
+pub(super) type CompiledStage = (TimedStage, Vec<Guard>, u8);
+
 /// A compiled timeline: the parts of an [`ActiveScheduler`] that come from its routine.
 #[derive(Debug, Clone, Default)]
 pub(super) struct RoutineBody {
     pub(super) stages: Vec<TimedStage>,
+    /// The action target index of each stage.
+    pub(super) stage_targets: Vec<u8>,
     pub(super) branches: Branches,
     pub(super) calls: Vec<RoutineCall>,
     pub(super) gates: Vec<HeldPass>,
@@ -22,9 +27,13 @@ pub(super) struct RoutineBody {
 
 impl RoutineBody {
     /// Puts the compiled stages in timeline order, each with the guards that admit it.
-    pub(super) fn with_stages(mut self, mut compiled: Vec<(TimedStage, Vec<Guard>)>) -> Self {
-        compiled.sort_by_key(|(stage, _)| stage.frame);
-        (self.stages, self.branches.stage_guards) = compiled.into_iter().unzip();
+    pub(super) fn with_stages(mut self, mut compiled: Vec<CompiledStage>) -> Self {
+        compiled.sort_by_key(|(stage, ..)| stage.frame);
+        for (stage, guards, target) in compiled {
+            self.stages.push(stage);
+            self.branches.stage_guards.push(guards);
+            self.stage_targets.push(target);
+        }
         self
     }
 }
@@ -81,6 +90,7 @@ impl ActiveScheduler {
             branches,
             calls,
             gates,
+            ..
         } = body;
         Self {
             stages,

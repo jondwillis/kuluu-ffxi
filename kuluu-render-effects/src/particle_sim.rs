@@ -990,6 +990,9 @@ struct LiveGenerator {
     origin_routine: Option<RoutineOrigin>,
     /// The routine call that started this generator, whose position proxies place it.
     scope: Option<RoutineScope>,
+    /// The target of the stage that started the generator, for an action on several targets.
+    /// `None` follows the owner's [`crate::scheduler_runtime::ActionTarget`].
+    area_target: Option<Entity>,
     /// The fixed height of the target that the generator follows; see [`AttachTarget`].
     target_height: Option<f32>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
@@ -1426,6 +1429,7 @@ impl LiveGenerator {
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
             scope: None,
+            area_target: None,
             target_height: None,
             expiry_origin: None,
             auto_owner: None,
@@ -2558,8 +2562,13 @@ pub fn spawn_particle_generators(
         {
             sim.event_stages.insert(message.id);
         }
+        let area_target = ev.target.filter(|_| {
+            q_scheds
+                .get(ev.actor)
+                .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance))
+        });
         let target = AttachTarget {
-            entity: q_action_target.get(ev.actor).ok().and_then(|t| t.0),
+            entity: area_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
             height: ev.stage.stage.target_height,
             scope: Some(RoutineScope::of(ev)),
         };
@@ -2682,6 +2691,7 @@ pub fn spawn_particle_generators(
                                     routine: ev.scheduler,
                                 },
                                 scope: RoutineScope::of(ev),
+                                area_target,
                                 target_height: ev.stage.stage.target_height,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
@@ -2726,6 +2736,7 @@ pub fn spawn_particle_generators(
                                 routine: ev.scheduler,
                             },
                             scope: RoutineScope::of(ev),
+                            area_target,
                             target_height: ev.stage.stage.target_height,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
@@ -2953,6 +2964,7 @@ pub fn spawn_particle_generators(
                 routine: ev.scheduler,
             }),
             scope: Some(RoutineScope::of(ev)),
+            area_target,
             target_height: ev.stage.stage.target_height,
             def_directory: def_dir,
             child_factories,
@@ -4066,10 +4078,9 @@ pub fn track_attached_origins(
             _ => {}
         }
         let target = AttachTarget {
-            entity: q_action_target
-                .get(origin_routine.owner)
-                .ok()
-                .and_then(|t| t.0),
+            entity: g
+                .area_target
+                .or_else(|| q_action_target.get(origin_routine.owner).ok()?.0),
             height: g.target_height,
             scope: g.scope,
         };
@@ -8230,6 +8241,7 @@ mod tests {
             vel_basis: Vec3::ONE,
             origin_routine: None,
             scope: None,
+            area_target: None,
             target_height: None,
             expiry_origin: None,
             auto_owner: None,
