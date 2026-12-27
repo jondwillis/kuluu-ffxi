@@ -71,6 +71,13 @@ struct Pull {
 pub struct ModelMaterial {
     pub name: String,
     pub tint: [f32; 3],
+    /// How much of the tint the lights reach.
+    pub diffuse: f32,
+    /// How much of the tint shows with no light.
+    pub emissive: f32,
+    /// The skin kind, which the reference draws with no light at full
+    /// strength.
+    pub unlit: bool,
     texture: Option<usize>,
 }
 
@@ -460,10 +467,14 @@ impl ModelFile {
 fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
     const PART: &str = "materials";
     const TINT: usize = 0x28;
+    const EMISSIVE: usize = 0x34;
+    const DIFFUSE: usize = 0x38;
+    const SKIN_KIND: u32 = 0x000f_0002;
     // Each kind of material keeps its base texture in its own place.
-    let (size, texture) = match read_u32(file.bytes, file.at, PART)? {
+    let kind = read_u32(file.bytes, file.at, PART)?;
+    let (size, texture) = match kind {
         0x000f_0001 => (0x180, 0x4c),
-        0x000f_0002 => (0x16c, 0x50),
+        SKIN_KIND => (0x16c, 0x50),
         0x000f_0005 => (0x6c, 0x60),
         _ => return Err(CreationMovieError::Model("material kind")),
     };
@@ -472,6 +483,9 @@ fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
     Ok(ModelMaterial {
         name: String::new(),
         tint: Reader::at(block, TINT).vec3(PART)?.to_array(),
+        diffuse: f32::from_bits(read_u32(block, DIFFUSE, PART)?),
+        emissive: f32::from_bits(read_u32(block, EMISSIVE, PART)?),
+        unlit: kind == SKIN_KIND,
         texture: (texture != FILLER).then_some(texture as usize),
     })
 }
@@ -745,6 +759,8 @@ mod tests {
             material[0x28 / 4] = f32::to_bits(red);
             material[0x2c / 4] = f32::to_bits(0.25);
             material[0x30 / 4] = f32::to_bits(0.125);
+            material[0x34 / 4] = f32::to_bits(0.2);
+            material[0x38 / 4] = f32::to_bits(0.75);
             material[0x60 / 4] = texture;
             words(&mut bytes, &material);
         }
@@ -845,6 +861,10 @@ mod tests {
 
         let first = model.material(mesh, 1);
         assert_eq!(first.tint, [1.0, 0.25, 0.125]);
+        assert_eq!(
+            (first.emissive, first.diffuse, first.unlit),
+            (0.2, 0.75, false)
+        );
         let image = model.texture(first).unwrap();
         assert_eq!((image.width, image.height), (2, 1));
         assert_eq!(image.pixels, [10, 20, 30, 255, 40, 50, 60, 255]);

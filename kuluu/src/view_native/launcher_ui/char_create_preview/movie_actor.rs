@@ -15,6 +15,7 @@ use ffxi_dat::creation_actor::{ActorPart, CreationActor};
 use ffxi_dat::creation_model::ModelTexture;
 use ffxi_dat::creation_movie::CreationMovieError;
 
+use super::studio::CreationActorMaterial;
 use super::{CharCreatePreviewParent, CharCreatePreviewRoot, PreviewStyle};
 use crate::view_native::launcher_backdrop::creation_movie::{CreationView, MovieFlight};
 use crate::view_native::launcher_backdrop::PREVIEW_RENDER_LAYER;
@@ -71,7 +72,7 @@ pub(super) fn load(
     mut load: ResMut<ActorLoad>,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut materials: ResMut<Assets<CreationActorMaterial>>,
     mut images: ResMut<Assets<Image>>,
 ) {
     let look = Look {
@@ -214,19 +215,12 @@ fn mesh(part: &ActorPart) -> Mesh {
     .with_inserted_indices(Indices::U32(part.mesh.triangles.concat()))
 }
 
-fn surface(part: &ActorPart, images: &mut Assets<Image>) -> StandardMaterial {
-    StandardMaterial {
-        base_color: Color::srgb_from_array(part.material.tint),
-        base_color_texture: part.texture.map(|texture| images.add(image(texture))),
-        perceptual_roughness: 1.0,
-        reflectance: 0.0,
-        alpha_mode: if part.mesh.blended {
-            AlphaMode::Mask(HAIR_CUT)
-        } else {
-            AlphaMode::Opaque
-        },
-        ..default()
-    }
+fn surface(part: &ActorPart, images: &mut Assets<Image>) -> CreationActorMaterial {
+    CreationActorMaterial::new(
+        part.material,
+        part.texture.map(|texture| images.add(image(texture))),
+        part.mesh.blended.then_some(HAIR_CUT),
+    )
 }
 
 fn image(texture: &ModelTexture) -> Image {
@@ -238,7 +232,7 @@ fn image(texture: &ModelTexture) -> Image {
         },
         TextureDimension::D2,
         texture.pixels.clone(),
-        TextureFormat::Rgba8UnormSrgb,
+        TextureFormat::Rgba8Unorm,
         RenderAssetUsages::default(),
     );
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
