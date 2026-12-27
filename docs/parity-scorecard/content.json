@@ -3558,6 +3558,24 @@
    "bead": "kuluu-next-f6s0.27.18.3",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies (Zi'Tah event 9708): monster, notorious, Azi Dahaka and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same header, rows, order, counts and cursor.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest zone messages 7620, 7621 and 7625 text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same text; 7620 and 7621 colour read in frames.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
   }
  ]
 }
