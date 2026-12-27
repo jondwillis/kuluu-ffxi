@@ -538,7 +538,19 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
         let mut actor = baseline_actor(&["idl0", "dfi6", "dbi0", "gdi6"], &[]);
         step(&mut actor, 1);
         let idle = body(&actor)[0].id;
-        assert!(actor.request_reaction(rear, guard, loops, duration));
+        let motion = if guard {
+            ReactionMotion::guard(
+                loops,
+                ffxi_dat::scheduler::DefendPose {
+                    motion: ffxi_dat::scheduler::DefendMotion::Guard,
+                    blend_in: 1.0,
+                    animation_duration: duration,
+                },
+            )
+        } else {
+            ReactionMotion::flinch(3, None, loops, duration)
+        };
+        assert!(actor.request_reaction(rear, motion));
         let overlay = actor
             .prepared_motions()
             .unwrap()
@@ -557,6 +569,37 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
         step(&mut actor, retirement);
         assert_eq!(body(&actor)[0].id, idle);
         assert_eq!(actor.prepared_motions().unwrap().nodes(role(slot)).len(), 0);
+    }
+}
+
+/// The influence the reference trace reports for `dfi6` at each reaction level, and the blend-in
+/// of an authored stage (docs/melee-reaction-motion-20261217.json `strength`).
+#[test]
+fn a_flinch_moves_the_body_by_the_share_of_its_reaction_level() {
+    for (level, authored, influence) in [
+        (1, 1.0, 0.25),
+        (2, 1.0, 0.5),
+        (3, 1.0, 1.0),
+        (7, 1.0, 1.0),
+        (3, 0.5, 0.5),
+    ] {
+        let mut actor = baseline_actor(&["idl0", "dfi6"], &[]);
+        step(&mut actor, 1);
+        let blend = ffxi_dat::scheduler::FlinchBlend {
+            strength: authored,
+            blend_in: 1.0,
+        };
+        let motion = ReactionMotion::flinch(level, Some(blend), 2, 24.0);
+        assert!(actor.request_reaction(false, motion));
+        let node = actor
+            .prepared_motions()
+            .unwrap()
+            .nodes(role(5))
+            .next()
+            .unwrap();
+        assert_eq!(node.influence, influence, "level {level}");
+        assert_eq!(node.ramp_remaining, 1.0);
+        assert_eq!(node.outgoing_duration, 24.0);
     }
 }
 

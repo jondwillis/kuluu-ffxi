@@ -16371,6 +16371,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -16454,6 +16455,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -21917,6 +21919,8 @@ mod base_replay;
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
+#[cfg(not(target_arch = "wasm32"))]
+pub use baseline_motion::ReactionMotion;
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]

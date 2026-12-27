@@ -7,9 +7,27 @@
     "trace": "build/implement-3e9d-w5/ref/attack.json, MacBookPro, motion_trace.py",
     "scenario": "WAR 10, West Ronfaure. Engage Forest Funguar 17187262 in melee.",
     "observations": [
-      {"actor": 13, "clip": "dfi6", "slot": 5, "loops": 2, "seconds_approx": 0.48},
-      {"actor": 13, "clip": "gdi6", "slot": 6, "loops": 4, "seconds_approx": 0.41},
-      {"actor": 17187262, "clip": "dbi0", "slot": 5, "loops": 2, "seconds_approx": 0.48}
+      {
+        "actor": 13,
+        "clip": "dfi6",
+        "slot": 5,
+        "loops": 2,
+        "seconds_approx": 0.48
+      },
+      {
+        "actor": 13,
+        "clip": "gdi6",
+        "slot": 6,
+        "loops": 4,
+        "seconds_approx": 0.41
+      },
+      {
+        "actor": 17187262,
+        "clip": "dbi0",
+        "slot": 5,
+        "loops": 2,
+        "seconds_approx": 0.48
+      }
     ],
     "scope": "The trace distinguishes clips and roles. It does not identify which packet result triggered gdi6."
   },
@@ -34,5 +52,51 @@
     "guard.json": "Trigger gurd then gur1 via player:entityAnimationPacket. Both yielded gdi6 on slot 6 with four loops, lasting 0.375 and 0.373 s.",
     "native.json": "Native produced dfm1 slot 1 and dfi0 slot 0, one loop each. Direct guard routines still produced gdm1 slot 1, one loop in nativeguard.json.",
     "limits": "The baseline overlay lasted about one frame less than the reference. Guard dispatch was tested separately because the melee rounds did not exercise it."
+  },
+  "strength": {
+    "bead": "kuluu-next-2sv12",
+    "rule": "A flinch on slot 5 moves the body pose by the level's strength times the factor at stage +8. Levels 0, 1, 2 and 3 have strength 0, 0.25, 0.5 and 1. A level above 3 counts as 3. The level is the hit distortion of the action result; a routine with no action request has level 1.",
+    "stage": "Damage stage: factor at +8, speed at +12, loops at +16, blend-in at +20, blend-out at +24. Guard stage: strength is always 1, speed at +8, loops at +12, blend-in at +16, blend-out at +20.",
+    "handler": "Read the November damage handler VA 0x1005A734 and flinch player VA 0x100CDD60 (level table VA 0x1035E738), and the guard player VA 0x100CDE70, as evidence.",
+    "observed": {
+      "scenario": "Pin 4cb22de1, 2026-12-27, --timing, local server, West Ronfaure. Trialer (Elvaan F, 1719 HP) stands idle; synmob 17188864 hits her with setDamage. Trace: motion_trace.py --joints, artifacts/implement-084c-w790/flinch_{30,480,900}.json.",
+      "no_flinch": "11 to 14 points (below 1 percent of HP)",
+      "level_1": {
+        "points": 153,
+        "influence": 0.25,
+        "peak_degrees": {
+          "5": 7.8,
+          "11": 5.7,
+          "12": 8.2,
+          "14": 5.9
+        }
+      },
+      "level_2": {
+        "points": [
+          184,
+          325
+        ],
+        "influence": 0.5,
+        "peak_degrees": {
+          "5": 17.6,
+          "11": 11.7,
+          "12": 16.1,
+          "14": 11.9
+        }
+      },
+      "level_3": {
+        "points": "427 and more",
+        "influence": 1.0,
+        "peak_degrees": {
+          "5": 33.5,
+          "11": 23.3,
+          "12": 32.9,
+          "14": 23.8
+        }
+      },
+      "blend": "The first clip of the slot has full weight at once. After its 2 loops the weight falls by 1/12 for each 30 FPS frame.",
+      "note": "The level 1 flinch began before the trace. Its peak is the second frame or later, at weight 0.92, measured from the pose after the flinch."
+    },
+    "kuluu_before": "Every flinch played at influence 1, so a level 1 hit moved the body 4 times as far as in the reference. This comes from the source (the request kept the default influence), not from a Kuluu joint trace."
   }
 }

@@ -392,16 +392,67 @@ pub(super) fn request_baseline_motion(
     }
 }
 
+/// The share of a flinch clip that reaches the pose at reaction levels 0 to 3
+/// (docs/melee-reaction-motion-20261217.json `strength`).
+#[cfg(not(target_arch = "wasm32"))]
+const FLINCH_LEVEL_STRENGTH: [f32; 4] = [0.0, 0.25, 0.5, 1.0];
+
+/// The clip family of a hit reaction and how it blends over the body.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ReactionMotion {
+    guard: bool,
+    loops: u16,
+    /// How far the clip moves the body pose, 0 to 1.
+    strength: f32,
+    /// Blend times in routine units.
+    blend_in: f32,
+    blend_out: f32,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl ReactionMotion {
+    /// A flinch at reaction level `level`. A stage too short to author a blend takes the
+    /// level's own strength.
+    pub fn flinch(
+        level: u8,
+        blend: Option<ffxi_dat::scheduler::FlinchBlend>,
+        loops: u16,
+        duration: f32,
+    ) -> Self {
+        let authored = blend.map_or(1.0, |blend| blend.strength);
+        let level = usize::from(level).min(FLINCH_LEVEL_STRENGTH.len() - 1);
+        Self {
+            guard: false,
+            loops,
+            strength: (FLINCH_LEVEL_STRENGTH[level] * authored).clamp(0.0, 1.0),
+            blend_in: blend.map_or(0.0, |blend| blend.blend_in.max(0.0)),
+            blend_out: duration.max(0.0),
+        }
+    }
+
+    /// A guard pose. It does not read the reaction level.
+    pub fn guard(loops: u16, pose: ffxi_dat::scheduler::DefendPose) -> Self {
+        Self {
+            guard: true,
+            loops,
+            strength: 1.0,
+            blend_in: pose.blend_in.max(0.0),
+            blend_out: pose.animation_duration.max(0.0),
+        }
+    }
+}
+
 impl FfxiRenderActor {
     /// Reaction nodes retire on their own roles while the body selection continues.
     /// See docs/melee-reaction-motion-20261217.json.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn request_reaction(&mut self, rear: bool, guard: bool, loops: u16, duration: f32) -> bool {
+    pub fn request_reaction(&mut self, rear: bool, motion: ReactionMotion) -> bool {
         let battle_open = !(self.server_search.npc_default_motion && !self.weapons_drawn());
         let Some(prepared) = self.prepared_motion.as_mut() else {
             return false;
         };
-        let family = if guard {
+        let family = if motion.guard {
             "gdi?"
         } else if rear {
             "dbi?"
@@ -409,12 +460,12 @@ impl FfxiRenderActor {
             "dfi?"
         };
         let mut request = NamedMotionRequest::new(DatId::from_str(family));
-        request.role = if guard { 6 } else { 5 };
-        request.loops = i32::from(loops.max(1));
+        request.role = if motion.guard { 6 } else { 5 };
+        request.loops = i32::from(motion.loops.max(1));
+        request.influence = motion.strength;
         // The prepared queue advances in half frames, the same units as the stage duration.
-        let blend = duration.max(0.0);
-        request.incoming_duration = blend;
-        request.outgoing_duration = blend;
+        request.incoming_duration = motion.blend_in;
+        request.outgoing_duration = motion.blend_out;
         let state = &mut self.baseline_motion;
         ResourceSet::refresh(&mut state.own, &self.animations);
         ResourceSet::refresh(&mut state.battle, &self.battle_clips);

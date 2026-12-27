@@ -28,6 +28,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
             actor_fade: None,
             idle_transition_time: None,
             flinch_duration: None,
+            flinch_blend: None,
             knockback: None,
             defend_pose: None,
             model_visibility: None,
