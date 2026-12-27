@@ -3603,6 +3603,15 @@
    "bead": "kuluu-next-f6s0.27.18.2",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same prices, lines, default row and colour.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -87,6 +87,29 @@
    "goldens": [
     "geas-fete-reisenjima-accept-lines-b64a-w32"
    ]
+  },
+  {
+   "id": "G9-G12",
+   "what": "zone 289 Dremi 17961711, vsScen 3, vsXTrib 4/5/6: key item list, tribulens pick, price line, Pay silt? decline; zone message 7740",
+   "result": "same list row price, line 7637 with 1400/1800/2600, default 'Maybe not.' and blessing line 7740 with the same colour",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G9-list.png",
+    "artifacts/survey-b64a-w32/frames/G9-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G10-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G11-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G12.png"
+   ],
+   "goldens": [
+    "escha-dremi-tribulens-price-3to5-blessing-b64a-w32"
+   ]
+  },
+  {
+   "id": "G0",
+   "what": "Dremi first Talk (event 9700 then menu) on both",
+   "result": "same intro lines. Not scored: the first ref Talk and the first Kuluu Talk were staged differently (the vsScen line of the first attempt was refused during zoning); on the second staged Talk both showed the same 9701 menu",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G-main2.png"
+   ]
   }
  ],
  "not_run": []

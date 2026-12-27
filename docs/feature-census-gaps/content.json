@@ -2547,12 +2547,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay + packet-injection)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
