@@ -1,0 +1,30 @@
+{
+ "name": "chocobo-race-desk-official-70-427",
+ "specs": [
+  {
+   "name": "objective",
+   "path": "chat",
+   "contains": "Objective: Place 1st"
+  },
+  {
+   "name": "confirm",
+   "path": "chat",
+   "contains": "entries are confirmed with CRA headquarters"
+  },
+  {
+   "name": "win",
+   "path": "chat",
+   "contains": "Congratulations on your victory"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798402966,
+ "ref": {
+  "objective": false,
+  "confirm": false,
+  "win": true
+ },
+ "ref_missing": []
+}
