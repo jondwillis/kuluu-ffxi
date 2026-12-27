@@ -17,6 +17,10 @@ const REFERENCE_NEAR: f32 = 0.1;
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DrawnView {
     clip_from_world: Mat4,
+    /// The least view depth at which a corner of an actor's box is projected.
+    /// The reference takes the vertical scale of its projection for it, about
+    /// 1.8 yalms at the usual field of view.
+    body_near: f32,
 }
 
 impl DrawnView {
@@ -32,6 +36,7 @@ impl DrawnView {
         let perspective = clip_from_view.z_axis.w != 0.0 && clip_from_view.w_axis.w == 0.0;
         perspective.then(|| Self {
             clip_from_world: clip_from_view * eye.to_matrix().inverse(),
+            body_near: clip_from_view.y_axis.y,
         })
     }
 
@@ -43,35 +48,48 @@ impl DrawnView {
     /// near plane, but keeps it when corners lie only behind the eye and
     /// beyond the near plane. A corner behind the eye then projects mirrored,
     /// which widens the screen rectangle.
-    ///
-    /// The reference also drops an entity that other geometry hides. This test
-    /// does not cover that case.
     pub fn draws_door(&self, at: WireVec3) -> bool {
         let centre = ffxi_to_bevy(at);
-        let mut low = Vec2::INFINITY;
-        let mut high = Vec2::NEG_INFINITY;
-        let mut ahead = false;
-        for corner in 0..8_u8 {
-            let side = |bit: u8| {
+        let corners = std::array::from_fn(|corner| {
+            let side = |bit: usize| {
                 if corner & bit == 0 {
                     -DOOR_HALF_EXTENT
                 } else {
                     DOOR_HALF_EXTENT
                 }
             };
-            let point = centre + Vec3::new(side(1), side(2), side(4));
-            let clip = self.clip_from_world * point.extend(1.0);
-            let depth = clip.w;
-            if (0.0..=REFERENCE_NEAR).contains(&depth) {
-                return false;
-            }
-            ahead |= depth > 0.0;
-            let screen = Vec2::new(clip.x, clip.y) / depth;
-            low = low.min(screen);
-            high = high.max(screen);
-        }
-        ahead && high.x > -1.0 && high.y > -1.0 && low.x < 1.0 && low.y < 1.0
+            centre + Vec3::new(side(1), side(2), side(4))
+        });
+        let clips = self.clips(corners);
+        let near = clips
+            .iter()
+            .any(|clip| (0.0..=REFERENCE_NEAR).contains(&clip.w));
+        !near
+            && clips.iter().any(|clip| clip.w > 0.0)
+            && on_screen(clips.map(|clip| Vec2::new(clip.x, clip.y) / clip.w))
     }
+
+    /// Whether the reference would draw an actor whose model box has these
+    /// world corners
+    /// (`docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json`,
+    /// `npc_rule`). It drops the actor when the whole box is behind the eye, or
+    /// when the box's screen rectangle misses the screen.
+    pub fn draws_body(&self, corners: [Vec3; 8]) -> bool {
+        let clips = self.clips(corners);
+        clips.iter().any(|clip| clip.w >= 0.0)
+            && on_screen(clips.map(|clip| Vec2::new(clip.x, clip.y) / clip.w.max(self.body_near)))
+    }
+
+    fn clips(&self, corners: [Vec3; 8]) -> [Vec4; 8] {
+        corners.map(|corner| self.clip_from_world * corner.extend(1.0))
+    }
+}
+
+/// Whether the rectangle around `points` overlaps the screen.
+fn on_screen(points: [Vec2; 8]) -> bool {
+    let low = points.into_iter().fold(Vec2::INFINITY, Vec2::min);
+    let high = points.into_iter().fold(Vec2::NEG_INFINITY, Vec2::max);
+    high.x > -1.0 && high.y > -1.0 && low.x < 1.0 && low.y < 1.0
 }
 
 #[cfg(test)]
@@ -141,6 +159,52 @@ mod tests {
         assert!(ahead.draws_door(door));
         let beside = view(wire(-183.696, 152.738, 9.36), wire(-180.0, 151.207, 10.86));
         assert!(!beside.draws_door(door));
+    }
+
+    /// The seats around the smith Greubaque, with the hide byte of the live
+    /// reading. His model box is 1.6 yalms wide and deep and 2.26 high.
+    #[test]
+    fn an_npc_is_drawn_where_the_reference_drew_it() {
+        let feet = Transform::from_translation(ffxi_to_bevy(wire(-179.4, 150.0, 12.0)))
+            .with_rotation(Quat::from_rotation_y(0.049));
+        let corners = std::array::from_fn(|corner| {
+            let side = |bit: usize, low: f32, high: f32| if corner & bit == 0 { low } else { high };
+            feet.transform_point(Vec3::new(
+                side(1, -0.8, 0.8),
+                side(2, 0.0, 2.26),
+                side(4, -0.8, 0.8),
+            ))
+        });
+        let ahead = wire(-179.4, 145.0, 10.86);
+        for (case, eye, look, drawn) in [
+            ("ahead at 5.0", wire(-179.401, 141.475, 9.694), ahead, true),
+            (
+                "to the side at 5.0",
+                wire(-183.096, 146.531, 9.36),
+                ahead,
+                false,
+            ),
+            (
+                "beside the eye at 5.0",
+                wire(-179.4, 149.0, 9.36),
+                ahead,
+                true,
+            ),
+            (
+                "behind the eye at 5.8",
+                wire(-179.4, 148.2, 9.36),
+                wire(-179.4, 144.2, 10.86),
+                true,
+            ),
+            (
+                "behind the eye at 5.9",
+                wire(-179.4, 148.1, 9.36),
+                wire(-179.4, 144.1, 10.86),
+                false,
+            ),
+        ] {
+            assert_eq!(view(eye, look).draws_body(corners), drawn, "{case}");
+        }
     }
 
     #[test]

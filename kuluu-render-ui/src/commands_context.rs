@@ -1,7 +1,5 @@
 //! What the quick Commands list is opened on.
 
-use kuluu_render_core::drawn_view::DrawnView;
-
 use crate::input_mode::{EngagedActionMenuToken, WorldCommandsEntry};
 
 /// The 3D reach of the actions on a nearby target. The reference opened a
@@ -111,25 +109,29 @@ impl CommandsContext {
         })
     }
 
-    /// Takes a door or a lever that `view` does not draw out of reach. The
-    /// reference refused Enter on a door 5.0 yalms away beside the view with
-    /// the same line as a distant one
+    /// Takes a door, a lever or an NPC out of reach when `drawn` says that the
+    /// last frame did not show it. The reference refuses Enter on an undrawn
+    /// target inside [`NPC_INTERACT_YALMS`] with the same line as on a distant
+    /// one
     /// (`docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json`).
     ///
     /// The Mog House exit door is left alone: Enter on it off screen is not
-    /// observed. The reference refuses an undrawn NPC too, but by the bounds of
-    /// its model, which this test does not have.
+    /// observed.
     pub fn seen_from(
         mut self,
         snapshot: &kuluu_snapshot::SceneSnapshot,
-        view: Option<&DrawnView>,
+        drawn: impl FnOnce(&kuluu_snapshot::Entity) -> bool,
     ) -> Self {
-        let door = self.target.filter(|id| {
-            self.target_kind == CommandsTargetKind::Door && *id != kuluu_snapshot::MH_DOOR_NPC_ID
-        });
-        let at = door.and_then(|id| snapshot.entities.iter().find(|e| e.id == id));
-        if let (Some(view), Some(door)) = (view, at) {
-            self.in_range &= view.draws_door(door.pos);
+        let tested = matches!(
+            self.target_kind,
+            CommandsTargetKind::Door | CommandsTargetKind::Npc
+        );
+        let entity = self
+            .target
+            .filter(|id| tested && *id != kuluu_snapshot::MH_DOOR_NPC_ID)
+            .and_then(|id| snapshot.entities.iter().find(|e| e.id == id));
+        if let Some(entity) = entity {
+            self.in_range &= drawn(entity);
         }
         self
     }
@@ -258,33 +260,28 @@ mod tests {
     }
 
     #[test]
-    fn only_a_door_must_be_in_the_drawn_view() {
-        use bevy::camera::CameraProjection;
-        use bevy::prelude::{GlobalTransform, PerspectiveProjection, Transform, Vec3};
+    fn an_undrawn_door_or_npc_is_out_of_reach() {
+        use kuluu_snapshot::EntityKind;
         let mut scene = snapshot();
         scene.entities = vec![
             door(12, 5.0),
-            entity(13, kuluu_snapshot::EntityKind::Npc, 5.0),
-            door(kuluu_snapshot::MH_DOOR_NPC_ID, 5.0),
+            entity(13, EntityKind::Npc, 5.0),
             door(14, 6.2),
+            door(kuluu_snapshot::MH_DOOR_NPC_ID, 5.0),
+            entity(15, EntityKind::Mob, 5.0),
         ];
-        let clip = PerspectiveProjection::default().get_clip_from_view();
-        let looking = |to: Vec3| {
-            let eye = Transform::IDENTITY.looking_to(to, Vec3::Y);
-            DrawnView::new(&GlobalTransform::from(eye), clip).unwrap()
-        };
-        let (toward, away) = (looking(Vec3::X), looking(Vec3::NEG_X));
-        let reach = |id, view| {
+        let reach = |id, drawn| {
             CommandsContext::observe(&scene, Some(id), false, false)
                 .unwrap()
-                .seen_from(&scene, view)
+                .seen_from(&scene, |_| drawn)
                 .in_range
         };
-        assert!(reach(12, Some(&toward)) && reach(12, None));
-        assert!(!reach(12, Some(&away)));
-        assert!(!reach(14, Some(&toward)), "a drawn door keeps its reach");
-        for id in [13, kuluu_snapshot::MH_DOOR_NPC_ID] {
-            assert!(reach(id, Some(&away)), "{id}");
+        for id in [12, 13] {
+            assert!(reach(id, true) && !reach(id, false), "{id}");
+        }
+        assert!(!reach(14, true), "a drawn door keeps its reach");
+        for id in [kuluu_snapshot::MH_DOOR_NPC_ID, 15] {
+            assert!(reach(id, false), "{id}");
         }
     }
 }
