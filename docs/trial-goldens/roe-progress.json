@@ -1,0 +1,21 @@
+{
+ "name": "roe-progress",
+ "specs": [
+  "chat[text=Progress: 3/200.].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "A3 third kill with record 12",
+ "recorded_at": 1798329600,
+ "ref": {
+  "chat[text=Progress: 3/200.].text": "Progress: 3/200."
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}

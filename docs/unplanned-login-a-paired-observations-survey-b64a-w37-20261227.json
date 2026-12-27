@@ -1,0 +1,67 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w37",
+ "runsheet": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md, Login A (A1 to A5)",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing, 1280x720", "character": "Surveyfour"},
+ "kuluu": {"commit": "fec83f0f7", "menu_profile": "baseline", "flags": "--timing", "character": "Surveyfoun"},
+ "host": "MacBook, load 12 to 58. Shared xi-trial, zone:100 lease.",
+ "evidence": "artifacts/survey-b64a-w37/",
+ "cases": [
+  {
+   "id": "A1-engaged-lock-pose",
+   "bead": "kuluu-next-rlxx8",
+   "setup": "Player (-202, 195) height -50.3 facing north; Wild Rabbit 17186864 held at (-202.5, 201.5). Both at chase focal 350. Start pose after setPos: eye 4.0 behind, pitch -20.55 in both.",
+   "method": "Reference eye from FFXI_MOTIONLOG, Kuluu from key-drive world_input. Achieved 25.6 to 29.8 FPS. Eye height below is absolute (up positive); Kuluu's published own height is the setPos value, so compare absolute height.",
+   "fresh_engage_then_lock": {"runs": 3, "reference": {"eye_offset_east_north": [-0.034, -3.043], "eye_height_abs": [52.791, 52.792, 52.79], "pitch_deg": [-16.38, -16.37, -16.42], "yaw_deg": 91.97}, "kuluu": {"eye_offset_east_north": [-0.034, -3.043], "eye_height_abs": [52.792, 52.792, 52.792], "pitch_deg": [-16.39, -16.37, -16.37], "yaw_deg": 91.97}, "status": "matched"},
+   "server_position_while_locked": {"step": "!exec player:setPos to the same spot and heading while engaged and locked; read 9 s later", "runs": 3, "reference": {"eye_offset_east_north": [-0.022, -3.186], "eye_height_abs": 52.206, "pitch_deg": -11.1, "yaw_deg": 92.03}, "kuluu": {"eye_offset_east_north": [-0.033, -3.052], "eye_height_abs": [52.756, 52.755, 52.754], "pitch_deg": [-16.11, -16.09, -16.02], "yaw_deg": 91.97}, "status": "different", "reason_class": "needs-fix"},
+   "note": "The w193 readings (reference 1.77 and -11.1, Kuluu 2.33 and -16) are the second state: the face command ran while the lock was held."
+  },
+  {
+   "id": "A2-level-up-line-order",
+   "bead": "kuluu-next-ptu4.33",
+   "setup": "MNK6 pair in one party, exp 20 short (char_exp 1730 after !changejob MNK 6 and !takexp 19). Mob HP set to 1. The auto-attack made each kill, not Combo.",
+   "fights": [
+    {"n": 1, "mob": "Tunnel Worm", "party_leader": "Surveyfour", "both_clients_order": ["Surveyfour", "Surveyfoun"], "reference_packet_gap_s": 0.44},
+    {"n": 2, "mob": "Tunnel Worm", "party_leader": "Surveyfour", "both_clients_order": ["Surveyfour", "Surveyfoun"], "reference_packet_gap_s": 0.41},
+    {"n": 3, "mob": "Wild Rabbit", "party_leader": "Surveyfoun (party re-formed to swap the order)", "both_clients_order": ["Surveyfoun", "Surveyfour"], "reference_packet_gap_s": 0.0, "kuluu_log_insert_gap_s": 0.58}
+   ],
+   "rule": "Both clients print in award order, which is party order. Neither puts its own line first.",
+   "spacing": "Not scored. The reference reveals log lines one at a time (frames of fight 3: about 0.3 s between the two lines). Kuluu window frames were frozen, so only its log insert times exist. Load 34 to 56.",
+   "status": "matched (order)"
+  },
+  {
+   "id": "A3-roe-current-after-kill",
+   "bead": "kuluu-next-5syp",
+   "setup": "Record 12 Vanquish Multiple Enemies I accepted on both through Quests > Records of Eminence > Objective List > Combat (Wide Area) > Combat (General).",
+   "readings": [
+    {"when": "after kill 1", "reference": "Current 2/30; row 1/200; detail 1/200", "kuluu": "the same"},
+    {"when": "after kills 2 and 3", "both": "chat 'Progress: 3/200.'"},
+    {"when": "after relaunch of both clients", "reference": "row 3/200; detail 3/200", "kuluu": "the same"}
+   ],
+   "status": "matched",
+   "remove_with_progress": {"step": "Detail 'Remove objective?', Left, Enter", "reference": "second prompt 'Your progress will be reset if you cancel this objective. Are you sure?', Yes/No, cursor on No", "kuluu": "removes at once and returns to the Current list", "frames": ["artifacts/survey-b64a-w37/a3/remove_confirm_ref.png", "artifacts/survey-b64a-w37/a3/remove_confirm_kuluu.png"], "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-f6s0.122"}
+  },
+  {
+   "id": "A4-shadow-on-actor",
+   "bead": "kuluu-next-fk50.39",
+   "setup": "Both face north at height -51.7, 1 yalm and then 0.55 yalm apart, Vana hour about 17.6, Config Shadows High on both (config.shadows 1).",
+   "result": "At 0.55 yalm the west character's ground shadow runs under the east character. Neither client darkens the east character's legs or body.",
+   "status": "matched",
+   "limits": "Camera behind the pair, so the receiver's west side is mostly unseen. No reference draw log. Evening sun only.",
+   "frames": ["artifacts/survey-b64a-w37/a4/pos2_ref.png", "artifacts/survey-b64a-w37/a4/pos2_kuluu.png"]
+  },
+  {
+   "id": "A5-mounted-respawn",
+   "bead": "kuluu-next-fk50.214",
+   "setup": "!addallmounts on both, main jobs at 99, riders used /mount Raptor, 6 yalms apart.",
+   "case1": "Not re-run: kuluu-next-qefrj settled /mount seen by Kuluu (docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json).",
+   "case2": [
+    {"observer": "reference", "rider": "Surveyfoun", "mount_index": 2, "status_byte": 85, "kind": 3, "rezone": "!zone 101, then back; the new 0x00D has mask 0x1f", "result": "rider, mount and nameplate at 5 s and 15 s"},
+    {"observer": "kuluu", "rider": "Surveyfour", "mount_index": "not read; /mount sets it (server m_mountId)", "rezone": "!zone 101, then back", "result": "rider, mount and nameplate in the first frame after the load ended. At 5 s and 14 s the client still showed Downloading data (load 58), so no time is scored."}
+   ],
+   "status": "matched",
+   "frames": ["artifacts/survey-b64a-w37/a5/ref_rz5_ref.png", "artifacts/survey-b64a-w37/a5/ref_rz15_ref.png", "artifacts/survey-b64a-w37/a5/ku2_rz35_kuluu.png"]
+  }
+ ]
+}

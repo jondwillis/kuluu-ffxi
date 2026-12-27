@@ -2666,6 +2666,15 @@
    "bead": "kuluu-next-oloio",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Order of the own and another player's 'attains level' lines from one experience award, both party orders",
+   "status": "matched",
+   "reason": "Three fights: both clients print in party order, not own first.",
+   "bead": "kuluu-next-ptu4.33",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a2_fight3.tap.json | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
   }
  ]
 }
