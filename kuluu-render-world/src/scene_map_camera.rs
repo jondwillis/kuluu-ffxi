@@ -185,6 +185,7 @@ impl Plugin for SceneMapCameraPlugin {
         app.init_resource::<SceneMapCamera>().add_systems(
             Update,
             frame_scene_map_camera
+                .in_set(crate::camera::CameraSet::FinalView)
                 .after(kuluu_render_effects::cutscene_self_placement::hold_cutscene_self_placement)
                 .after(kuluu_render_effects::cutscene_camera::advance_cutscene_camera_task)
                 .before(kuluu_render_actors::near_camera_fade::NearCameraFadeSet)

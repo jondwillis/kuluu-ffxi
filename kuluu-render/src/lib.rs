@@ -429,6 +429,7 @@ pub struct WorldPresentationPlugins;
 impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(camera::CameraViewPlugin)
             .add(camera::CameraPresentationPlugin)
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
@@ -814,8 +815,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins(debug_chat::DebugChatPlugin);
         app.init_resource::<SceneState>()
-            .init_resource::<camera::CameraStepSmoothing>()
-            .init_resource::<camera::AnchorFollow>()
             // Read by sun_moon_system on every platform; only celestial_particles (native)
             // ever sets it true.
             .init_resource::<sun_moon::DatCelestials>()
@@ -985,18 +984,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<combat_stance::WalkMode>();
         app.add_plugins(combat_stance::SelfMotionStatePlugin);
         app.init_resource::<camera::CameraTransition>();
-        app.init_resource::<camera::FirstPersonEntry>();
-        app.init_resource::<camera::SelfBodyFade>();
-        app.init_resource::<camera::ViewFov>();
-        // After the view switch, so the projection and the fade change on the switch frame itself.
-        app.add_systems(
-            Update,
-            (
-                camera::apply_view_fov_system,
-                camera::self_body_fade_system.before(self_visibility_for_camera_mode_system),
-            )
-                .after(camera_transition_system),
-        );
 
         app.add_plugins(scene::SelfFacingPlugin);
         add_rider_transform_systems(app);
@@ -1046,11 +1033,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             )
                 .chain()
                 .before(sync_entities_system),
-        );
-
-        app.add_systems(
-            Update,
-            self_visibility_for_camera_mode_system.after(sync_entities_system),
         );
 
         app.add_systems(
@@ -1307,6 +1289,39 @@ mod world_presentation_tests {
             assert!(!without.enabled::<weather_particles::WeatherParticlesPlugin>());
             assert!(without.enabled::<character_shadow::CharacterShadowPlugin>());
         }
+    }
+
+    /// The view state and the fade and lens systems come only from their plugin.
+    #[test]
+    fn the_camera_view_state_comes_only_from_its_plugin() {
+        const VIEW_SYSTEMS: [&str; 3] = [
+            "apply_view_fov_system",
+            "self_body_fade_system",
+            "self_visibility_for_camera_mode_system",
+        ];
+        let compose = |group: bevy::app::PluginGroupBuilder| {
+            let mut app = App::new();
+            app.add_plugins(bevy::asset::AssetPlugin::default());
+            app.add_plugins(group);
+            app
+        };
+        let mut app = compose(WorldPresentationPlugins.build());
+        for name in VIEW_SYSTEMS {
+            assert_eq!(count(&mut app, name), 1, "{name}");
+        }
+        assert!(app.world().contains_resource::<camera::ViewFov>());
+        assert!(app.world().contains_resource::<camera::AnchorFollow>());
+
+        let mut app = compose(
+            WorldPresentationPlugins
+                .build()
+                .disable::<camera::CameraViewPlugin>(),
+        );
+        for name in VIEW_SYSTEMS {
+            assert_eq!(count(&mut app, name), 0, "{name}");
+        }
+        assert!(!app.world().contains_resource::<camera::ViewFov>());
+        assert!(!app.world().contains_resource::<camera::AnchorFollow>());
     }
 
     /// The plates still have their icon source when the icon loader is
