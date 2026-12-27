@@ -44,6 +44,28 @@
    "bead": "kuluu-next-f6s0.67.121",
    "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static reading: the reference shortens the finish routine for several result entries; Kuluu shortens it only for several targets. Not observed on screen.",
+   "bead": "kuluu-next-lzfe9",
+   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area weapon skill with an additional effect: the effect plays on each target it hits",
+   "needs": [
+    "paired area weapon skill with an additional effect on two mobs"
+   ],
+   "status": "unverified",
+   "reason": "Kuluu plays it on the first target only (code reading); the reference was not observed.",
+   "bead": "kuluu-next-lzfe9",
+   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "identity": "november"
   }
  ]
 }
