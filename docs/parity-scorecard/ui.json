@@ -1060,6 +1060,26 @@
    "bead": "kuluu-next-zqlo.31.173",
    "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/search-area_kuluu.png vs artifacts/implement-084c-w749/rsearcharea_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key Items and Emote List: icon at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a small icon; Kuluu draws a dot.",
+   "bead": "kuluu-next-zqlo.31.176",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w749/rkeyitems_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Auction Bid item list: scroll bar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a scroll bar beside a long list; Kuluu draws none.",
+   "bead": "kuluu-next-zqlo.31.177",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w575/h13_ref.png",
+   "identity": "november"
   }
  ]
 }
