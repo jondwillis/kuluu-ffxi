@@ -833,7 +833,7 @@ pub fn update_nameplate_billboards_system(
     for (ui_entity, mut np, mut aspect, mut transform, mut vis, mat) in &mut billboards {
         total += 1;
         if !names_shown {
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         }
         let is_self = is_self_billboard(np.entity_id, self_char_id);
@@ -848,7 +848,7 @@ pub fn update_nameplate_billboards_system(
         if self_plate_hidden(is_self, *camera_mode) || (is_self && layout_view) || arrival_withheld
         {
             hide_self += 1;
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         }
 
@@ -865,7 +865,7 @@ pub fn update_nameplate_billboards_system(
         }) || sequence_ended.contains(&np.entity_id)
         {
             hidden_status += 1;
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         }
 
@@ -876,13 +876,13 @@ pub fn update_nameplate_billboards_system(
         };
 
         let Some(head_pos) = anchor else {
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         };
         let scene_eye = raster.scene_load.as_deref().and_then(|eye| eye.0);
         if behind_scene_load_camera(scene_eye, head_pos) {
             hidden_depth += 1;
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
             continue;
         }
         let view_depth = (head_pos - cam_pos).dot(cam_forward);
@@ -891,7 +891,7 @@ pub fn update_nameplate_billboards_system(
         match legible {
             None => {
                 hidden_depth += 1;
-                *vis = Visibility::Hidden;
+                vis.set_if_neq(Visibility::Hidden);
             }
             Some(legible_scale) => {
                 let (scale, across) = if aspect.window_shaped {
@@ -917,10 +917,12 @@ pub fn update_nameplate_billboards_system(
                     aspect.text_center_y_px,
                     aspect.line_lift_px,
                 );
-                transform.translation = head_pos + Vec3::from(cam_t.up()) * rise;
-                transform.rotation = cam_t.rotation;
-                transform.scale = Vec3::new(world_width, world_height, 1.0);
-                *vis = Visibility::Visible;
+                transform.set_if_neq(Transform {
+                    translation: head_pos + Vec3::from(cam_t.up()) * rise,
+                    rotation: cam_t.rotation,
+                    scale: Vec3::new(world_width, world_height, 1.0),
+                });
+                vis.set_if_neq(Visibility::Visible);
                 visible_n += 1;
 
                 on_screen = frustum.intersects_sphere(
@@ -1007,7 +1009,7 @@ pub fn update_nameplate_billboards_system(
         key.icon_revision = raster.icons.revision();
         let font = if *raster.lettering == NameplateLettering::Owned {
             let Some(font) = raster.owned_font.as_deref() else {
-                *vis = Visibility::Hidden;
+                vis.set_if_neq(Visibility::Hidden);
                 np.rastered = None;
                 continue;
             };
@@ -1084,7 +1086,7 @@ pub fn update_nameplate_billboards_system(
         aspect.window_shaped = new_img.window_shaped;
         mat_data.base_color_texture = Some(images.add(new_img.image));
         if np.rastered.is_none() {
-            *vis = Visibility::Hidden;
+            vis.set_if_neq(Visibility::Hidden);
         }
         np.rastered = Some(want);
     }
@@ -2511,6 +2513,16 @@ mod tests {
         );
         let position = app.world().get::<Transform>(plate).unwrap().translation;
         assert!((position.y - 3.5).abs() < 1e-5);
+        let ticks = |app: &App| {
+            let plate = app.world().entity(plate);
+            (
+                plate.get_ref::<Transform>().unwrap().last_changed(),
+                plate.get_ref::<Visibility>().unwrap().last_changed(),
+            )
+        };
+        let settled = ticks(&app);
+        app.update();
+        assert_eq!(ticks(&app), settled, "a still plate is not rewritten");
         app.world_mut()
             .entity_mut(actor)
             .remove::<NameplateLocator>();
