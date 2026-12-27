@@ -3,9 +3,10 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use kuluu_snapshot::EntityKind;
 
-use crate::camera::{nameplate_anchor, OperatorCamera};
+use crate::camera::OperatorCamera;
 use kuluu_render_actors::scene::NameplateLocator;
 use kuluu_render_core::components::{Nameplate, WorldEntity};
+use kuluu_render_core::nameplate_locator::name_anchor;
 pub use kuluu_render_core::nameplate_locator::{
     model_suppresses_name, model_withholds_overhead_name,
 };
@@ -129,7 +130,7 @@ pub fn update_nameplates_system(
 
     let mut pos_by_id: HashMap<u32, (Vec3, Option<Vec3>)> = HashMap::new();
     for (t, w, locator, mounted) in &world_q {
-        pos_by_id.insert(w.id, (t.translation, nameplate_anchor(t, locator, mounted)));
+        pos_by_id.insert(w.id, (t.translation, name_anchor(t, locator, mounted)));
     }
 
     let model_withholds = |e: &kuluu_snapshot::Entity| {

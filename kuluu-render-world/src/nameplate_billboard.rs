@@ -2503,6 +2503,7 @@ mod tests {
             plate_reference: None,
             model_scale: 1.0,
             seat_shift: Vec3::ZERO,
+            name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
         });
         app.update();
         assert_eq!(
@@ -2526,6 +2527,7 @@ mod tests {
             plate_reference: None,
             model_scale: 1.0,
             seat_shift: Vec3::ZERO,
+            name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
         });
         app.update();
         assert_eq!(
@@ -2628,6 +2630,7 @@ mod tests {
                 plate_reference: None,
                 model_scale: 1.0,
                 seat_shift: Vec3::ZERO,
+                name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
             },
         ));
         let material = app
@@ -3752,6 +3755,7 @@ mod tests {
                     plate_reference: None,
                     model_scale: 1.0,
                     seat_shift: Vec3::ZERO,
+                    name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
                 },
             ));
             app.world_mut()

@@ -2353,8 +2353,8 @@ pub struct FfxiRenderActor {
     /// How each race sits on this model, when it is a mount.
     mount_seats: Option<ffxi_dat::cib::MountSeats>,
 
-    /// Whether a mount other than a chocobo holds this rider at its seat.
-    on_mount_seat: bool,
+    /// The name rise of a rider that a mount other than a chocobo holds at its seat.
+    seat_name_rise: Option<f32>,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -4858,7 +4858,7 @@ pub fn make_render_actor(
         model_dat: loaded.model_dat.clone(),
         chocobo_race: loaded.chocobo_race,
         mount_seats: loaded.mount_seats,
-        on_mount_seat: false,
+        seat_name_rise: None,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -5157,12 +5157,18 @@ pub fn track_joint_nameplate_offsets(
         let seat_shift = actor
             .world_pose()
             .first()
-            .filter(|_| actor.on_mount_seat)
+            .filter(|_| actor.seat_name_rise.is_some())
             .map_or(Vec3::ZERO, |root| {
                 Vec3::new(root.w_axis.x, -root.w_axis.y, -root.w_axis.z)
             });
         if seat_shift.is_finite() && locator.seat_shift != seat_shift {
             locator.seat_shift = seat_shift;
+        }
+        let name_rise = actor
+            .seat_name_rise
+            .unwrap_or(kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE);
+        if locator.name_rise != name_rise {
+            locator.name_rise = name_rise;
         }
         if let Some(mut reference) = locator.plate_reference {
             if let Some(pose) = actor.world_pose().get(reference.joint) {
@@ -8774,6 +8780,7 @@ struct RiderSeat {
     attach: MountAttach,
     /// The digit on the rider's clip names.
     pose: u8,
+    name_rise: f32,
 }
 
 /// Where the rider's seat point rests on the mount it is riding, in the
@@ -8841,6 +8848,8 @@ pub struct SnapshotActorState {
     /// Set on a mount actor's entry when it is a ridden chocobo, whose rider is
     /// seated by their animation rather than pinned to a saddle joint.
     mount_is_chocobo: bool,
+    /// Set on a mount actor's entry for a mount other than a chocobo.
+    mount_id: Option<u8>,
     /// Special-pose wire state (raw animationsub, hidden flag, last-triggered routine),
     /// advanced from the entity's status/animationsub transitions by
     /// [`ffxi_actor::actor_state::next_special_pose`]. Drives the named-routine clip override in
@@ -8879,6 +8888,7 @@ impl SnapshotActorState {
             motion_from: None,
             rider_race: 0,
             mount_is_chocobo: false,
+            mount_id: None,
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
             pc_speed_base: None,
@@ -9401,6 +9411,7 @@ pub fn tick_live_ffxi_actors(
                     motion_from: None,
                     rider_race: 0,
                     mount_is_chocobo: false,
+                    mount_id: None,
                     special: step.pose,
                     // LSB sends a PC speed 50 over base 50 whether it walks or runs (the walk
                     // toggle rides the 0x00D RunMode bit), so only server-paced kinds read their
@@ -9447,6 +9458,10 @@ pub fn tick_live_ffxi_actors(
                             _ => 0,
                         },
                         mount_is_chocobo: presented_mount.is_chocobo(),
+                        mount_id: match presented_mount {
+                            kuluu_snapshot::Mount::Other { mount_id } => Some(mount_id),
+                            _ => None,
+                        },
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         pc_speed_base: None,
@@ -9788,6 +9803,9 @@ pub fn tick_live_ffxi_actors(
             mount_state.rider_race,
             mount_state.mount_is_chocobo,
         ) {
+            let pose = a
+                .mount_seats
+                .map_or(0, |seats| seats.pose(mount_state.rider_race));
             mount_attach_scratch.insert(
                 rider_id,
                 RiderSeat {
@@ -9797,9 +9815,12 @@ pub fn tick_live_ffxi_actors(
                             .mount_seats
                             .map_or(0.0, |seats| seats.turn(mount_state.rider_race)),
                     },
-                    pose: a
-                        .mount_seats
-                        .map_or(0, |seats| seats.pose(mount_state.rider_race)),
+                    pose,
+                    name_rise: crate::mount_scale::name_rise(
+                        mount_state.mount_id,
+                        mount_state.rider_race,
+                        pose,
+                    ),
                 },
             );
         }
@@ -10350,7 +10371,9 @@ pub fn tick_live_ffxi_actors(
             let mount_attach = mount_attach_by_rider
                 .get(&world_id)
                 .map(|seat| seat.attach);
-            actor.on_mount_seat = mount_attach.is_some();
+            actor.seat_name_rise = mount_attach_by_rider
+                .get(&world_id)
+                .map(|seat| seat.name_rise);
 
             // Owned pose time comes only from published gameplay frames, including every catchup step.
             // An empty owned buffer holds pose; unrelated actors retain the host clock.

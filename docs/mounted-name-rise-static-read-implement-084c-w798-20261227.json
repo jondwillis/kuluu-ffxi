@@ -1,0 +1,33 @@
+{
+ "bead": ["kuluu-next-f6s0.115"],
+ "date": "2026-12-27",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the unpacked FFXiMain image. No live run.",
+ "rule": "A rider's name hangs at its head reference, moved by the seat move, then raised by rise x rider scale. The rise depends on the rider's status, its mount's rider pose and the mount id.",
+ "rise": {
+  "chocobo": 1.3,
+  "mount_pose_0_or_6": 1.3,
+  "mount_other_pose": 0.5,
+  "chair_status": 0.5,
+  "mount_other_pose_by_rider_race": {
+   "race_order": ["Hume M", "Hume F", "Elvaan M", "Elvaan F", "Tarutaru M", "Tarutaru F", "Mithra", "Galka"],
+   "mount_29": [-0.5, -0.5, -0.5, -1.1, 0.7, 0.7, -0.5, -0.05],
+   "mount_37": [-0.4, -0.4, -0.4, -0.4, 0.8, 0.8, -0.4, -0.4]
+  }
+ },
+ "units": "yalms at rider scale 1; positive raises the name, negative lowers it",
+ "order": "The pose test comes before the mount id test, so mounts 29 and 37 use 1.3 on poses 0 and 6.",
+ "mount_id": "The id is the mount id of the server's status packet.",
+ "static_location": "Actor vtable slot 0x1c4, function at RVA 0xd4560. The height is stored downward-positive.",
+ "dat_rider_poses_by_race": {
+  "source": "moun chunk of the installed mount model DATs, game 30261102_0, same race order",
+  "mount_1": [6, 6, 6, 6, 6, 6, 6, 6],
+  "mount_3": [6, 3, 6, 3, 3, 3, 3, 6],
+  "mount_29": [2, 2, 3, 2, 3, 3, 2, 7],
+  "mount_37": [2, 2, 2, 2, 3, 3, 2, 2]
+ },
+ "not_observed": [
+  "No live name height on mount 29, mount 37 or another non-upright pose.",
+  "A sibling function at actor vtable slot 0x1c8 raises every mounted rider by 1.3. Its callers are not identified, so which of the arrow and popups use it is open.",
+  "Kuluu does not raise the name of a chair sitter by this rule."
+ ]
+}
