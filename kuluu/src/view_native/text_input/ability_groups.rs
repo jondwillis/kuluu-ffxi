@@ -81,11 +81,15 @@ pub(super) fn unavailable_secs(snapshot: &SceneSnapshot, ability_id: u16, now: u
     }
 }
 
-/// Charge state of a charge ability on the current main job.
+/// Charge state of a charge ability on the current jobs.
 pub(super) fn charges(snapshot: &SceneSnapshot, ability_id: u16, now: u32) -> Option<ChargeState> {
     let jobs = snapshot.received_clistatus_jobs?;
     let group = ffxi_vocab::recast::ability_recast_id(ability_id)?;
-    let profile = charge_profile(group, jobs.main_job, jobs.main_level)?;
+    let profile = charge_profile(
+        group,
+        (jobs.main_job, jobs.main_level),
+        (jobs.sub_job, jobs.sub_level),
+    )?;
     let remaining = snapshot
         .ability_recasts
         .iter()
@@ -223,6 +227,33 @@ mod tests {
         assert!(build_rows(&[16, 17], JOB_ABILITY_KIND, |id| (id != 17)
             .then_some((1, None)))
         .is_none());
+    }
+
+    fn scholar(level: u8) -> SceneSnapshot {
+        SceneSnapshot {
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 20,
+                main_level: level,
+                sub_job: 3,
+                sub_level: level / 2,
+            }),
+            ..Default::default()
+        }
+    }
+
+    /// Penury and Celerity share the stratagem group.
+    #[test]
+    fn a_stratagem_stays_usable_while_a_charge_remains() {
+        let now = 1000;
+        let mut snapshot = scholar(40);
+        snapshot.ability_recasts = vec![(231, now + 43)];
+        assert_eq!(unavailable_secs(&snapshot, 216, now), None);
+        assert_eq!(
+            charges(&snapshot, 216, now).map(|state| state.charges),
+            Some(1)
+        );
+        snapshot.ability_recasts = vec![(231, now + 163)];
+        assert_eq!(unavailable_secs(&snapshot, 216, now), Some(43));
     }
 
     #[test]
