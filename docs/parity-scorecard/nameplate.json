@@ -507,12 +507,11 @@
   {
    "family": "nameplate",
    "scenario": "Opening event 367 flat-fill shot: name label of Jack of Spades at 43 yalms",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 0e76686ff draws the name; the reference places it behind the loaded map's default camera and draws none. Fix uncompiled, needs a live Kuluu check.",
+   "status": "matched",
+   "reason": "Kuluu draws Jack of Spades with no name in 6 of 6 flat-fill frames, as the reference does.",
    "bead": "kuluu-next-5wrru",
-   "evidence": "docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json; artifacts/implement-084c-w767/e367b/",
-   "identity": "november"
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/e367",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "nameplate",
