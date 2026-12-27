@@ -275,10 +275,10 @@ fn seat_chase_camera_on_leaving(
 ) {
     let generation = state.snapshot.zone_generation;
     if view.active {
+        // Seated while open too: the chase camera draws its first frame after
+        // the view before this system sees that the view closed.
         *opened_in = Some(generation);
-        return;
-    }
-    if opened_in.take() != Some(generation) {
+    } else if opened_in.take() != Some(generation) {
         return;
     }
     if mode.is_some_and(|mode| *mode == CameraMode::FirstPerson) {
