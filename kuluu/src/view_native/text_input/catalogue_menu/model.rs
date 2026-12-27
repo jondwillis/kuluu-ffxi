@@ -815,6 +815,32 @@ pub(super) const KIND_PET_COMMAND: u8 = 2;
 pub(super) const JOB_ORDINAL_BASE: u16 = 512;
 pub(super) const PET_ORDINAL_BASE: u16 = 1024;
 
+/// Whether a job ability's command record is a pet command, such as Fight,
+/// Assault, Deploy or Dismiss. Pet Command owns those.
+fn is_pet_command(job_id: u16, kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>) -> bool {
+    job_id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE
+        && matches!(
+            kinds(JOB_ORDINAL_BASE + job_id),
+            Some((KIND_PET_COMMAND, _))
+        )
+}
+
+/// The job abilities Job Abil. lists: all but the pet commands. The reference
+/// listed none of BST75's in Job Abil.
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json).
+/// The same record kind decides it for the other pet jobs, which were not
+/// observed. A record without metadata stays, so the list build reports it.
+pub(super) fn job_list_ids(
+    job_known: &[u16],
+    kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>,
+) -> Vec<u16> {
+    job_known
+        .iter()
+        .copied()
+        .filter(|&id| !is_pet_command(id, &kinds))
+        .collect()
+}
+
 /// The ordinals the retained Pet Command list holds, pet out or not: the job
 /// abilities the player has whose command kind is a pet command, then the
 /// pet's own abilities. The reference reconciles the whole known set before its
@@ -829,9 +855,8 @@ pub(super) fn pet_command_ordinals(
     let mut commands: Vec<u16> = job_known
         .iter()
         .copied()
-        .filter(|&id| id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE)
+        .filter(|&id| is_pet_command(id, &kinds))
         .map(|id| JOB_ORDINAL_BASE + id)
-        .filter(|&ordinal| matches!(kinds(ordinal), Some((KIND_PET_COMMAND, _))))
         .collect();
     commands.sort_unstable();
     commands.dedup();
@@ -1084,4 +1109,29 @@ pub(super) struct AbilitySortContext<'w, 's> {
     pub(super) catalogue_text: Option<Res<'w, OriginalCatalogueText>>,
     pub(super) mode: Option<Res<'w, InputMode>>,
     pub(super) art: CatalogueArtAccess<'w, 's>,
+}
+
+#[cfg(test)]
+mod pet_command_tests {
+    use super::*;
+
+    // Kind 2 as the November install records it: Fight 69, Release 90, Dismiss 87,
+    // Deploy 138 and Ready 251. Full Circle 345 and Call Wyvern 61 are kind 1.
+    fn kinds(ordinal: u16) -> Option<(u8, Option<u8>)> {
+        Some(match ordinal - JOB_ORDINAL_BASE {
+            69 | 87 | 90 | 138 => (KIND_PET_COMMAND, None),
+            251 => (KIND_PET_COMMAND, Some(18)),
+            _ => (1, None),
+        })
+    }
+
+    #[test]
+    fn job_abil_and_pet_command_split_the_job_abilities_by_record_kind() {
+        let known = [61, 69, 87, 90, 138, 251, 345];
+        assert_eq!(job_list_ids(&known, kinds), [61, 345]);
+        assert_eq!(
+            pet_command_ordinals(&known, &[], kinds),
+            [69, 87, 90, 138, 251].map(|id| JOB_ORDINAL_BASE + id)
+        );
+    }
 }

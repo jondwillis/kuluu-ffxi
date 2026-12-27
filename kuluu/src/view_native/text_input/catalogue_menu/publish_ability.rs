@@ -78,7 +78,9 @@ pub(super) fn category_ids(
 ) -> Vec<u16> {
     match category {
         AbilityCategory::Traits => snapshot.job_traits_known.clone().expect("received traits"),
-        AbilityCategory::Job => snapshot.job_abilities_known.clone(),
+        AbilityCategory::Job => job_list_ids(&snapshot.job_abilities_known, |ordinal| {
+            art.command_kinds(CatalogueCommandMetadataId(ordinal))
+        }),
         AbilityCategory::Weapon => snapshot.weaponskills_known.clone(),
         AbilityCategory::Pet => pet_command_ordinals(
             &snapshot.job_abilities_known,
