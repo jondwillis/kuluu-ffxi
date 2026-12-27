@@ -2866,12 +2866,15 @@
    "owner_bead": "kuluu-next-f6s0.27.69.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/einherjar-entry-research-20261202.md"
+   "evidence": "docs/einherjar-entry-research-20261202.md",
+   "scorecard_rows": [
+    "content: Einherjar Smoldering Lamp chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
