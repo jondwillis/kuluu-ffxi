@@ -32,6 +32,27 @@
    ],
    "staging": "setStatus NORMAL then setUntargetable(false) on actor 17113845; despawn zone mobs and do not use !hide (the reference refuses Talk while invisible)",
    "frames": "G1-*, G2-*, G3-*"
+  },
+  "C-243": {
+   "matched": [
+    "event 10069 sub-menus: combat styles list, style acknowledgement, headwear list and keep, fashion list and not sure, return to the top menu, bye line",
+    "ten c2s 0x05B option values in the same order"
+   ],
+   "not_new": [
+    "Kuluu keeps older event lines in the log (kuluu-next-f6s0.27.102)"
+   ],
+   "frames": "z243-*"
+  },
+  "C-50": {
+   "matched": [
+    "event 966 sub-menus: combat styles list, style acknowledgement, headwear list and keep, fashion list and not sure, return to the top menu, bye line",
+    "ten c2s 0x05B option values in the same order"
+   ],
+   "not_new": [
+    "Kuluu keeps older event lines in the log (kuluu-next-f6s0.27.102)"
+   ],
+   "frames": "z50-*",
+   "note": "cases 243 and 50 ran compare steps and frames, no golden step"
   }
  }
 }

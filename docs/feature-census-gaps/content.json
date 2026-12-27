@@ -2894,11 +2894,15 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point combat-style, headwear and fashion sub-menus in Windurst Woods (10069) and Aht Urhgan Whitegate (966)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.15.2",
    "basis": "Zones 236 and 238 walked the sub-menus 2026-12-27; 243 and 50 compared to the top menu only.",
-   "reachability": "Runsheet npc-event-overlays section C, rpScen 1, full script in zones 243 and 50."
+   "reachability": "Runsheet npc-event-overlays section C, rpScen 1, full script in zones 243 and 50.",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
+   "scorecard_rows": [
+    "content: Rendezvous Point zones 243 and 50: combat-style, headwear and fashion sub-menus, return to the top menu, bye line and option order (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
