@@ -2955,6 +2955,16 @@
    "basis": "Only the Zi'Tah 7685 window is paired.",
    "reachability": "Local overlay hold, zones 289 and 291: event 9708 on the Register of Deeds with staged rdP values.",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: answer No at Commence battle? (Proffer list reopens or the event ends) and the packet order of an accepted offer",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.18.2",
+   "residual_of": "content: Geas Fete: ??? refusal lines for not party leader and the other server refusals (7689-7696, 7718), colour and return to the menu",
+   "basis": "survey-b64a-w32 2026-12-27: a refusal reply 0xFFFFFFFF ends the event on both clients (docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json, E2-E10). The older row 'refusal reopens the list' (kuluu-next-yxn4.82) is not re-run, and the c2s and s2c order after Yes is not recorded.",
+   "reachability": "Local overlay server, zone 288 ??? 17957437: choose a row, answer No, compare the menu; then answer Yes with a packet tap on both."
   }
  ]
 }
