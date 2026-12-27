@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "actor": "implement-d433-w168",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-pe82u", "kuluu-next-dpc04", "kuluu-next-l6svy", "kuluu-next-6dcx6"],
+ "identity": {
+  "kuluu": "code 70a5f969c, stage28 binary sha256 eae364b97879, baseline, --timing, 1280x720",
+  "server": "local slot 1 (--why db), artifacts/implement-d433-w148/stage.sql, Surveyfivn (charid 18)"
+ },
+ "evidence_dir": "artifacts/implement-d433-w168",
+ "list_row_after_cancel": {
+  "bead": "kuluu-next-pe82u",
+  "steps": "Layout, Mog Safe list, row 1 (Maple Table), Enter, Escape the carry, reopen the Mog Safe list",
+  "kuluu_row": 0,
+  "reference_row": 0,
+  "reference_source": "implement-d433-w161 list5_ref.png",
+  "result": "matched",
+  "frames": ["pe-row1_kuluu.png", "pe-carry_kuluu.png", "pe-after-esc_kuluu.png", "pe-reopen_kuluu.png"]
+ },
+ "layout_exit": {
+  "bead": "kuluu-next-dpc04",
+  "method": "chase camera turned about 107 degrees, Layout entered, Escape during capture_keydrive --burst; 180 of 180 frames written",
+  "rate": "5.1 fps achieved, not 30 (host load 32); client frame numbers are consecutive (3124..3134 around the exit), so no rendered frame was skipped",
+  "exit_frames": {"last_layout": "dpburst/f000010.png", "first_chase": "dpburst/f000011.png"},
+  "old_view_after_exit": false,
+  "first_chase_frame_note": "same camera distance as the settled frames, about 5 px higher, with no compass and no player shadow yet; one frame",
+  "eye_after_exit": [0.0, 2.65, 4.0],
+  "result": "matched",
+  "not_observed": "whether the reference keeps a turned camera yaw across Layout; Kuluu comes out facing north"
+ }
+}
