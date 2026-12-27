@@ -48,12 +48,11 @@
   {
    "family": "effects",
    "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the effect on the primary target only",
+   "status": "matched",
+   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
    "bead": "kuluu-next-un5mp",
-   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
-   "identity": "d433-w202-b9ace6dae"
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
   },
   {
    "family": "effects",
@@ -102,6 +101,34 @@
    "bead": "kuluu-next-lzfe9",
    "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area offensive spell on several mobs: effects, damage numbers and chat lines per target (Firaga, Sleepga)",
+   "status": "matched",
+   "reason": "Three mobs: same generators per mob within 0.15 s, same numbers and line order. The resist popup has its own row.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area spell completely resisted by one target: popup over that target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a light-green popup (damv mis0/mis1) over the immune mob; Kuluu draws none.",
+   "bead": "kuluu-next-umu25",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Area mob skill on two players: effects, flinch and damage lines on each target (Grim Halo)",
+   "status": "matched",
+   "reason": "Both targets: effects and flinch at the same offsets within 0.1 s, two lines in target order.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
   }
  ]
 }
