@@ -1,0 +1,96 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-1yjl.81",
+ "actor": "survey-b64a-w17",
+ "date": "2026-12-27",
+ "scope": "What prints Assist Mute notices 335 to 338 of ROM/165/72.DAT in the reference. Static reading only. No client, server or build was run, so nothing here is confirmed by a frame.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "generated_source": "build/reference-november/generated (2026-11-02)",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "notice_dat": "ROM/165/72.DAT, file id 55648, 348 entries, sha256 4ef9975f8707f3737a2cb4802394e10915460025287b25a597c980cada747822"
+ },
+ "answer": "No code on this build prints notices 335 to 338 as log lines. No packet, command or Mute step selects them. One window title takes its text id from a server event parameter without a range check, so a crafted parameter should draw them as a title. The shipped server script never sends such a value.",
+ "notices": [
+  {
+   "text_id": 335,
+   "text": "Target added to Mute list.",
+   "intended_trigger": null,
+   "log_line_reader": null,
+   "crafted_only": "s2c 0x034 starts event 6100 with num[0] = 54; the player then opens the linkshell listing. The list title draws table 9 entry 281 + 54 = 335. Inferred, not observed.",
+   "nearest_working_counterpart": "blacklist add, result 0: notice 116"
+  },
+  {
+   "text_id": 336,
+   "text": "Failed to add target to Mute list.",
+   "intended_trigger": null,
+   "log_line_reader": null,
+   "crafted_only": "s2c 0x034 starts event 6100 with num[0] = 55; the player then opens the linkshell listing. The list title draws table 9 entry 281 + 55 = 336. Inferred, not observed.",
+   "nearest_working_counterpart": "blacklist add, failure: notice 117"
+  },
+  {
+   "text_id": 337,
+   "text": "Target removed from Mute list.",
+   "intended_trigger": null,
+   "log_line_reader": null,
+   "crafted_only": "s2c 0x034 starts event 6100 with num[0] = 56; the player then opens the linkshell listing. The list title draws table 9 entry 281 + 56 = 337. Inferred, not observed.",
+   "nearest_working_counterpart": "blacklist removal, result 1: notice 118"
+  },
+  {
+   "text_id": 338,
+   "text": "Failed to remove target from Mute list.",
+   "intended_trigger": null,
+   "log_line_reader": null,
+   "crafted_only": "s2c 0x034 starts event 6100 with num[0] = 57; the player then opens the linkshell listing. The list title draws table 9 entry 281 + 57 = 338. Inferred, not observed.",
+   "nearest_working_counterpart": "blacklist removal, failure: notice 119"
+  }
+ ],
+ "read_directly": [
+  "Client text table 9 is this DAT. The table accessor is f_101544c0 (table, id). The log printer for table 9 is f_1012b270 (id); it writes mode 121 and accepts ids 0 to 347.",
+  "No call site passes 335, 336, 337 or 338 to the accessor or to the log printer.",
+  "Mute, Warn and Thumbs Up (f_1013a370, f_1013a350, f_1013a390) and Mute List removal (f_1020e370) only send c2s 0x0B7 through f_100e3650. They pass no completion callback. After a sent removal, f_1020e370 also calls a method of the list window; that call was not resolved, but no call site it could reach holds these ids. These four are the only callers of f_100e3650.",
+  "The blacklist does have that callback. f_1007c7c0 and f_1007c920 register f_1007c8e0, and f_100e0770 calls it with the server result byte. It prints 116, 118, or the registered failure id 117 or 119.",
+  "The title of the Linkshell Concierge listing is table 9 entry 281 + kind, drawn by the block at 0x101e7050 inside f_101e70f0. Kind comes from the operand of event opcode 0x71 case 0x40 (f_100b7e10, f_101e5a40, f_101e7120). There is no range check on that path.",
+  "In zones 231, 234 and 239, event 6100 passes work word 0 as the operand. The event copies work word 0 from event parameter 0.",
+  "LSB scripts/globals/linkshell_concierge.lua starts event 6100 with parameter 0 = 0, so the title is entry 281, 'Linkshells Seeking Members'. docs/linkshell-concierge-listing-paired-observations-20261206-w275.json observed that title."
+ ],
+ "inferred": [
+  "The four texts look like the result lines of a completion handler that this client does not contain. The server reports the result with s2c 0x009 and system messages 306 to 318 instead.",
+  "The crafted title follows from the read arithmetic. It has not been run in a client.",
+  "Entries 281 to 288 are the eight title texts, so parameter 0 values above 7 are outside the intended range."
+ ],
+ "method_check": {
+  "notices_339_to_342": "The same search finds the /assistjsw and /assistesw printers: 339 and 340 in f_1007f1a0, 341 and 342 in f_1007f260.",
+  "notices_343_and_344": "The same search finds the linkshell discard and disband prompts: f_101f4610, f_101f4650, f_101e74c0 and f_101e7420.",
+  "correction": "A first text search missed 'push' operands because of a pattern error. The check on 339 to 342 failed, which exposed it. All counts here come from the corrected search."
+ },
+ "coverage": {
+  "accessor_calls": "1148 direct call sites of f_101544c0. A raw byte scan of .text for calls and jumps gives the same set as the generated C.",
+  "table_9_accessor_calls": "233: 228 with a fixed id, 5 with a computed id.",
+  "log_printer_calls": "91: 73 with a fixed id, 18 with a register id. Each register id was traced to fixed values or to a callback id fixed at registration.",
+  "computed_ids": {
+   "f_1012b270": "the log printer itself",
+   "f_100fb840": "two-bit index into a table that starts 294, 295",
+   "f_101a3920": "static id lists, 135 to 182",
+   "f_101d7880": "70 or 241",
+   "f_101e70f0": "281 + kind, the unchecked title above"
+  },
+  "variable_table_calls": {
+   "f_10017d90": "static list of 74 entries; none uses table 9",
+   "f_10133a70": "static list; the 36 entries printed use tables 23 and 24 only",
+   "f_10155010": "formatted text; its 31 outer callers use tables 10 and 8 only",
+   "f_101548e0": "reached from f_10155010 and from its own nested case, which passes table 0",
+   "f_101ed930": "no direct call and no pointer to it in the image"
+  },
+  "raw_immediates": "Every 32-bit 335 to 338 behind an immediate opcode in .text was listed. The sites checked are structure offsets, allocation sizes, source line numbers or a text width. 337 has none.",
+  "file_id": "55648 occurs once in FFXiMain.dll, in the table loader list, and not in FFXi.dll.",
+  "event_dats": "299 zones scanned for the bytes of opcode 0x71 case 0x40: 64 raw matches, not decoded for alignment. Only event 6100 in zones 231, 234 and 239 was followed. No constant operand found is 54 to 57."
+ },
+ "limits": [
+  "Static only. No live memory readback was taken.",
+  "A file id computed at run time, or a call through a computed pointer, would not appear in this search. No sign of either was found.",
+  "This covers game 30261102_0 only."
+ ],
+ "recommendation": "Close the gap as unreachable text on this build, with this record as the proof. Do not add these lines to Kuluu. The coordinator decides."
+}
