@@ -2813,6 +2813,24 @@
    "bead": "kuluu-next-5431e",
    "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/trust.jpg, party-flags.jpg",
    "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Layout view typed commands: words the reference answers with the here or usage lines Kuluu also prints (/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints You cannot use that command at this time for each; the reference runs them, prints the layout, here or command-error line, or stays silent.",
+   "bead": "kuluu-next-1yjl.133",
+   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "identity": "survey-b64a-w28-176b6a6db"
   }
  ]
 }

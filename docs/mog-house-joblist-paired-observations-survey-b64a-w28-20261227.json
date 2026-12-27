@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.24.35",
+  "beads": ["kuluu-next-f6s0.24.35", "kuluu-next-f6s0.107", "kuluu-next-1yjl.15", "kuluu-next-f6s0.24.17"],
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w28",
+  "identity": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+    "kuluu": "176b6a6db, --menu-profile baseline, --timing",
+    "server": "xi-trial shared",
+    "host": "MacBook",
+    "characters": "Surveyfour 15 (reference), Surveyfoun 16 (Kuluu)"
+  },
+  "fixture": "chars.moghouse set to own id, zone 230. Own 1F house held a bed (2) and a planted Brass Flowerpot (217). Signed and unsigned Lauan Shield added and deleted, not used. Position, support job, furnishing exdata, moghancement, settings and hp/mp restored by UPDATE; end rows equal start rows.",
+  "cases": [
+    {"case": "Remodel list: No changes", "result": "matched"},
+    {"case": "Remodel: No at Make changes?", "result": "matched"},
+    {"case": "Remodel and Layout rows while the house is open", "result": "matched"},
+    {"case": "Remodel list cursor on reopen", "result": "different", "reference": "No changes", "kuluu": "last chosen style", "bead": "kuluu-next-f6s0.24.44"},
+    {"case": "c2s 0x0CB remodel payload", "result": "different", "reference": "05 01 68 02", "kuluu": "Param1 0 from build_subpacket_house_remodel (source read, not tapped)", "bead": "kuluu-next-f6s0.24.45"},
+    {"case": "Help window during Make changes?", "result": "different", "bead": "kuluu-next-f6s0.24.46"},
+    {"case": "Up on the first row of the Moogle and Nomad Moogle menus", "result": "different", "bead": "kuluu-next-f6s0.24.43"},
+    {"case": "Layout: Escape in the Rearrange/Remove/Layout/Remove All menu", "result": "matched"},
+    {"case": "Layout: Clear away all furniture? question", "result": "matched"},
+    {"case": "Remove All with a growing plant", "result": "different", "reference": "asks Dispose of what is currently growing?; No removes nothing", "kuluu": "removes bed and pot without asking; plant data lost", "bead": "kuluu-next-f6s0.24.47", "not_observed": "reference Yes branch"},
+    {"case": "Typed commands in Layout view", "result": "different", "matched_words": "/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map", "log": "artifacts/survey-b64a-w28/layout-sweep.jsonl", "bead": "kuluu-next-1yjl.133"},
+    {"case": "Nomad Moogle Change Jobs: Main/Support, job list, support change to WHM, return", "result": "matched"},
+    {"case": "Nomad Moogle Delivery Box: Receive/Send, receive window, Escape", "result": "matched"}
+  ],
+  "harness": "pair_drive slash closes menus before it types, which leaves the Kuluu Layout view; Layout typing used the chat route.",
+  "not_observed": ["Layout wall rotation chords (no wall furnishing staged)", "event 3535 pompom", "A3 signed item card", "B1 charge rows", "B2 child list sort", "C1 held target during a shop", "F fishing unknown bait and Weapon Effect"],
+  "evidence": "artifacts/survey-b64a-w28/"
+}
