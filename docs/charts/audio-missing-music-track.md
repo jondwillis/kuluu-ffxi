@@ -38,11 +38,12 @@ Orchestrion and Spinet:
 - The client hears the choice only when the server sends s2c 0x05F for slot 6. The rule above then applies.
 - So a preview or a commit of an absent track is sent and accepted as usual, and the Mog House music stops.
 
-A second entry, which does not stop the old track first:
+The immediate change also ends in silence:
 
-- Proximity music objects, event opcode 0x5C sub 0xB1, and one other caller use an immediate change.
-- It sets the music volume to zero, tries the open, then restores the volume.
-- With the file absent, the **previous track continues**. The client still records the absent song as current.
+- Proximity music objects, event opcode 0x5C sub 0xB1, and one other caller use it. It has no timed fade.
+- It queues a zero-length fade-out (command 9), tries the open, then queues a volume ramp (command 8).
+- Command 9 marks the stream to stop when its ramp ends. Command 8 does not clear that mark.
+- So the previous track stops at the next mixer tick, although no new file opens.
 
 ### Inputs
 
@@ -57,6 +58,7 @@ A second entry, which does not stop the old track first:
 - Folder setup `f_100355f0` (table 0x103527ac), entry setter `f_102479b0`, table of 16 entries at 0x1066a2c0.
   Caller `f_10016150` passes the result of `GetCurrentDirectoryA`.
 - Stream open `f_1024c5f0` returns silently on an unreadable file and leaves the old stream in place.
+- Mixer commands 8 (`f_1024ca70`) and 9 (`f_1024cb10`), stop mark at offset 0x54, ramp tick `f_1024a110`.
 - Immediate change `f_100378b0`, callers `f_10251660`, `f_100b6e30` (event opcode 0x5C) and `f_1024ee80`.
 - Event 30034: town event DAT file 6056 (zone 236), block 80, 2130 bytes; the block has the same size in zones 230, 231, 234, 238 and 239.
 - LSB `scripts/globals/symphonic_curator.lua` (what the server sends) and `zone_entities.cpp` (the furniture entity).
@@ -66,7 +68,7 @@ A second entry, which does not stop the old track first:
 - Nothing was run. The silence and the absence of any on-screen message are static readings.
 - The host layer's own log may record the failed open. The original game code logs nothing.
 - The value at 0x103d4db8+0x20 must be 1 to 3 for the paths above. Other values use `c:\image\...` developer paths.
-- Who calls the second path search `f_10247ad0` (music named by a `BGM` record). It does not stop the old track.
+- Who calls the second path search `f_10247ad0` (music named by a `BGM` record), so whether that entry stops the old track.
 - Which player action reaches `f_1024ee80`, and the second change-request caller `f_1023ad30`.
 - Whether retail servers answer the furniture event the way LSB does.
 - A present but damaged file: the open checks the header only after the old track has stopped.
