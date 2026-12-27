@@ -21,6 +21,7 @@ use kuluu_render_core::components::InGameEntity;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
+use crate::hud::event_map_preview::{BEGINNER_CATEGORY, TICK_YELLOW_GREEN};
 use crate::hud::map_screen::{map_open, MapScreenOverlayLayer, MapScreenState, MapView};
 use crate::hud::style::pt;
 use crate::minimap::retail::{CurrentMapCell, MapCalibration, MapOwnership, MinimapDatRoot};
@@ -43,6 +44,8 @@ const GREY: Color = Color::srgb_u8(176, 176, 172);
 const DARK: Color = Color::srgb_u8(28, 30, 40);
 const PAGE: Color = Color::srgb_u8(232, 222, 196);
 const CLEAR: Color = Color::NONE;
+/// The upper half of a Beginner leaf, as the reference draws it near (226, 214, 15).
+const LEAF_YELLOW: Color = Color::srgb_u8(226, 214, 15);
 
 const HOME_POINT: u16 = 0;
 const TELEPOINT: u16 = 1;
@@ -138,6 +141,14 @@ const ETHEREAL_ICON: [Part; 2] = [
     part(4.0, 4.0, 4.0, 4.0, BLUE).round(50.0),
 ];
 
+/// A leaf, tip up: yellow above, the shared tick green below, on a short stem.
+const BEGINNER_ICON: [Part; 4] = [
+    part(4.0, 1.0, 4.0, 4.0, LEAF_YELLOW).turned(std::f32::consts::FRAC_PI_4),
+    part(3.0, 2.5, 6.0, 8.0, LEAF_YELLOW).round(50.0),
+    part(3.5, 6.5, 5.0, 4.0, TICK_YELLOW_GREEN).round(50.0),
+    part(5.5, 9.5, 1.0, 2.5, TICK_YELLOW_GREEN),
+];
+
 /// The icon of a category; `None` for a category the reference was not seen to
 /// draw on the Full Map.
 fn icon(category: u16) -> Option<&'static [Part]> {
@@ -146,6 +157,7 @@ fn icon(category: u16) -> Option<&'static [Part]> {
         TELEPOINT => Some(&TELEPOINT_ICON),
         SURVIVAL_GUIDE => Some(&SURVIVAL_GUIDE_ICON),
         WAYPOINT => Some(&WAYPOINT_ICON),
+        BEGINNER_CATEGORY => Some(&BEGINNER_ICON),
         ATMOS | ATMOS_S => Some(&ATMOS_ICON),
         ESCHAN_PORTAL => Some(&ESCHAN_ICON),
         ETHEREAL_INGRESS => Some(&ETHEREAL_ICON),
@@ -521,12 +533,18 @@ mod tests {
 
     #[test]
     fn observed_categories_have_icons_and_the_rest_do_not() {
-        for category in [0, 1, 2, 3, 6, 9, 10, 11] {
+        for category in [0, 1, 2, 3, 4, 6, 9, 10, 11] {
             assert!(icon(category).is_some(), "{category}");
         }
-        for category in [4, 5, 7, 8] {
+        for category in [5, 7, 8] {
             assert!(icon(category).is_none(), "{category}");
         }
+    }
+
+    #[test]
+    fn a_beginner_marker_has_an_icon_and_needs_no_registration_mask() {
+        assert!(icon(BEGINNER_CATEGORY).is_some());
+        assert!(is_registered(&marker(BEGINNER_CATEGORY, 0), None));
     }
 
     #[test]
