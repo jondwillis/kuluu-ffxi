@@ -1,0 +1,16 @@
+{
+ "name": "npcev-F1-greet",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367541,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Cordell, C.A. : Greetings. I am Cordell, C.A., Campaign Arbiter for the Allied Forces."
+ },
+ "ref_missing": []
+}

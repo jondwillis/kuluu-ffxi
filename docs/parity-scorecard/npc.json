@@ -5189,6 +5189,16 @@
    "bead": "kuluu-next-rk6au",
    "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
    "identity": "d433-w197-67d49150a"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a nearby player model translucent during the query; Kuluu draws it opaque.",
+   "bead": "kuluu-next-f6s0.27.101",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "identity": "november"
   }
  ]
 }

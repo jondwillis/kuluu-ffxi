@@ -1,0 +1,76 @@
+{
+ "record": "Paired observations of the NPC event overlay runsheet (docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md), sections C, D, E and part of F",
+ "actor": "survey-b64a-w15",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit 176b6a6db, --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server, image 3177d4f6, lazy, --why overlay",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), private accounts"
+ },
+ "method": "pair_drive scripts with compare and golden steps over menu_stack.open, top.row, top.length and the last chat line; c2s 0x05B payloads from the reference packet tap and the Kuluu map_packet trace compared after the two-byte sequence. Frames in artifacts/survey-b64a-w15/. A golden 'chat[-1].text' difference that is a Kuluu [dbg] line or a GM echo is not a finding.",
+ "sections": {
+  "E-phantom-gems-231": {
+   "matched": [
+    "gem list, '(N left)' count, rows, default cursor",
+    "confirmation 'Receive the ...?' default No; No returns to the list",
+    "c2s options 65536 (row 0 Yes), 65537 (row 1 Yes), 0x40000000 (Escape)",
+    "held Shadow Lord gem row absent with '(2 left)' and 'Never mind.'"
+   ],
+   "differs": [
+    "key item name colour in the confirmation title (frames E1-confirm)",
+    "a nearby player model is translucent in the reference during the query, opaque in Kuluu; opaque on both after the event (E1-confirm, E3-list, E1-after)"
+   ],
+   "not_run": [
+    "retail award lines and daily refusal: event 3002 prints none"
+   ]
+  },
+  "C-236-238": {
+   "matched": [
+    "events 347 and 903 at rpScen 1: call prompt, greeting, top rows, styles, headwear, fashion and c2s option order (10 updates each, equal)"
+   ],
+   "differs": [
+    "zone 236 only: after the log window had hidden, the reference reopened it with the new message alone and Kuluu with all earlier event lines (z236-styles, -headwear, -fashion). Zone 238 kept the same lines on both."
+   ],
+   "note": "The event camera looked the same on both sides in the zone 236 frames, unlike zone 231 (kuluu-next-f6s0.27.15.5); not rescored."
+  },
+  "C-243-50": {
+   "matched": [
+    "events 10069 and 966 at rpScen 1: call prompt, greeting pages, top-menu rows and options"
+   ],
+   "not_run": [
+    "sub-menus"
+   ]
+  },
+  "D-abyssea-chest-246": {
+   "matched": [
+    "intro lines, 'Receive the gifts?' default 'Of course!'",
+    "p0 5: gifts 2 and 4; p0 15: none; 'No thanks.'",
+    "c2s options equal in the three runs"
+   ],
+   "not_compared": [
+    "chest open and close animation: the two follow cameras differed before the event (D-idle) and the chest was out of the Kuluu view"
+   ],
+   "not_run": [
+    "p0 0 full list (paired earlier with other parameters)"
+   ],
+   "staging": "Stand west of the chest (x -56.9, z -10.5) so /targetnpc picks it and not Horst; the reference needs reference_target.py before each Talk."
+  },
+  "F-arbiter-87": {
+   "matched": [
+    "greeting, 'What can I help you with?' menu rows visible in row sets synP1 29 and 13",
+    "information submenu opens (top row and length) and first page of the first topic",
+    "union registration: 'Register for a union?' default No, server update 111, union list 'None.', 'Adder Union (29 members).', 'Bison Union (0 members).'",
+    "c2s options equal (111 and cancel 0x40000000)"
+   ],
+   "not_run": [
+    "information pages of the other topics",
+    "union registration pick, transfer and resign (F3 pick, F4, F5)",
+    "rows below the third of each menu were not framed",
+    "section G (union officer)"
+   ],
+   "note": "The first full F script lost step sync because Escape does not end information pages; its later steps are not evidence. Segments F1r, F2r and F3r replaced them."
+  }
+ }
+}
