@@ -1,0 +1,112 @@
+{
+ "actor": "survey-b64a-w61",
+ "date": "2026-12-27",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "characters": "reference Surveyref (9), Kuluu Surveynat (10)",
+  "host": "loaded (load average about 70 to 100)"
+ },
+ "cases": {
+  "weapon_effect": {
+   "bead": "kuluu-next-vxne.6.12",
+   "fixture": "East Ronfaure (101), zone lease. Both NIN99/BLM37, Bronze Sword 16535 main, Fermion Sword 20694 sub, 6 yalms apart facing each other; Wild Rabbits 17190919/920/921 held (NO_MOVE, unkillable). Both bags set to 80 for the two weapons.",
+   "observer_off": {
+    "steps": "Observer opens Config > Misc. 3 (stays open). Partner engages with Weapon Effect ON; observer sets OFF while the partner is drawn; partner /attackoff, /attack. Run with each client as observer; the drawer keeps ON and is the control.",
+    "reference": "Glow on the partner blade at ON; the drawn loop stays after OFF; after the sheathe the redraw shows no glow on the partner. The drawer's own view keeps its glow.",
+    "kuluu": "Same in all four states.",
+    "verdict": "same"
+   },
+   "rearm": {
+    "steps": "Weapon Effect ON. While sheathed: (a) OFF then ON; (b) !pos to zone 230 and back; (c) !exec player:unequipItem(1) then /equip sub \"Fermion Sword\". Then draw. Frames: capture_windows bursts, and capture_keydrive for Kuluu after its window capture froze on the zone change.",
+    "reference": "Draw flash, then the looping blade glow, in (a), (b) and (c).",
+    "kuluu": "Draw flash, then the looping blade glow, in (a), (b) and (c).",
+    "verdict": "same"
+   },
+   "not_covered": "Sound of the flash; flash duration (host loaded); fishing rod (needs a local fishing server).",
+   "golden": "docs/trial-goldens/weapon-effect-observer.json (config value only)",
+   "evidence": "artifacts/survey-b64a-w61/weapon-effect/"
+  },
+  "festive_moogle": {
+   "bead": "kuluu-next-f6s0.27.28",
+   "fixture": "Port San d'Oria (232). !additem 8714 and [GUILD]currentGuild=2 on both; both target Festive Moogle 17727622 and trade one red Pell (reference: reference_trade.py; Kuluu: Commands > Trade).",
+   "steps": "Enter to the category query; Items; all rows of page 1; Next page; all rows of page 2; pick Duskslit stone +1; No; None; Nothing.",
+   "reference": "Category query Nothing/Equipment/Items. Page 1: None, five seal and crest rows (40), five IV rows Rala visage to Yorcia visage (1), Next page. Page 2: None, Ra'Kaznar visage IV, five Eudaemon rows, four slit stone +1 rows (12), Previous page. Item card, confirm line, Well, are you? with No as default; No returns to the same page and row; None returns to the category; Nothing prints the Pell-returned line.",
+   "kuluu": "Same rows, counts, order, lines, default and return. The item card wraps the description onto one more line (owned font); within tolerance.",
+   "verdict": "same",
+   "inventory_after": "one red Pell each",
+   "not_covered": "No current guild and a second guild value; a granted item (would consume the Pell)."
+  },
+  "slash_arguments": {
+   "bead": "kuluu-next-1yjl.15",
+   "fixture": "Southern San d'Oria (230), no party, characters 6 yalms apart, NIN99/BLM37. One command per send on each client (pair_drive.py slash).",
+   "same": {
+    "emotes": [
+     "/bow motion",
+     "/bow abc",
+     "/cheer <t>",
+     "/clap <me>",
+     "/joy Nobody"
+    ],
+    "windows": [
+     "/map abc",
+     "/keyitem abc",
+     "/quest abc",
+     "/mission abc (same window, rows and cursor)",
+     "/inventory abc (no window)"
+    ],
+    "command_errors": [
+     "/equip abc",
+     "/magic abc",
+     "/jobability abc",
+     "/ja \"abc\" <me>",
+     "/ma \"abc\" <me>",
+     "/item \"abc\" <me>",
+     "/pet \"abc\" <me>",
+     "/nin \"abc\" <me>",
+     "/range abc",
+     "/ws \"abc\" <t> (battle-only line)",
+     "/ja \"Yonin\" <me> (no line)"
+    ],
+    "target": [
+     "/target <partner>",
+     "/targetnpc abc (selects a nearby NPC)",
+     "/target Nobody (keeps the target)",
+     "/target <me>"
+    ],
+    "target_method": "/echo <t> after each target command; positions differ, so the NPC picked differs."
+   },
+   "different": [
+    {
+     "command": "/checkparam abc",
+     "reference": "own parameter lines",
+     "kuluu": ">> /checkparam abc and command error",
+     "bead": "kuluu-next-1yjl.138"
+    }
+   ],
+   "map_beginner_markers": "The reference map (Southern San d'Oria, windows-pair.png, top left) draws three yellow-green leaf marks that Kuluu does not. They are the three category 4 (Beginner) entries of the marker table, ids 563, 569 and 577 at (-85.3, -50.7), (-92.6, -57.6) and (-10.3, -0.4): their offsets in the frame are 15 by 12.6 px and 150 by 100 px, which is 2 px for each world unit. Bead kuluu-next-rvly.50.",
+   "not_covered": "Three-member party commands; valid action commands in battle.",
+   "note": "The first /cheer <t> and /checkparam <me> sends printed nothing within 4 s; /cheer <t> matched with a 12 s wait.",
+   "evidence": "artifacts/survey-b64a-w61/commands/sweep.jsonl, windows-pair.png"
+  }
+ },
+ "not_run": {
+  "mog_house_layout_words": {
+   "bead": "kuluu-next-1yjl.15",
+   "next_check": "Set chars.moghouse offline for both, open the Layout view, type the emote and toggle words after /kneel of docs/command-sweep-20261111.json by the chat route."
+  },
+  "water_spirit_pose": {
+   "bead": "kuluu-next-16kj",
+   "next_check": "Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame at idle against Earth Spirit (model 11)."
+  },
+  "zone_243_event_10188": {
+   "bead": "kuluu-next-16kj",
+   "next_check": "Idle is already matched (implement-d433-w170). Second idle, walk and run need an actor of model variant 2 that moves."
+  },
+  "fishing_rod_weapon_effect": {
+   "bead": "kuluu-next-vxne.6.12",
+   "next_check": "Local server with fishing; !f01 cast with Weapon Effect ON and OFF."
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "record": "Paired observations: race desk steps A12 to A18, veteran desk Chualulu, Chocobet undecided ticket, Brenner subjects and Pursuivant return",
+ "actor": "survey-b64a-w66",
+ "date": "2026-12-27",
+ "label": "synthetic provider, not LSB-produced behaviour (event overlays); the Pursuivant return runs the stock LSB script",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7, --menu-profile baseline, 15 FPS",
+  "server": "local server slot 1, lazy, --why overlay",
+  "characters": "Surveyfivr (reference), Surveyfivn (Kuluu), private slot accounts"
+ },
+ "method": "A Python driver on pair_drive sent the same keys to both clients and compared new chat lines per step (player name and the reference repeat marker aside). Menus were compared on paired frames. c2s 0x05B EndPara words came from the reference packet tap and the Kuluu map_packet trace (RUST_LOG map_packet=trace). Golden files were recorded with both clients attached. Timing was not scored (host load 35 to 50).",
+ "evidence": "artifacts/survey-b64a-w66/ (frames named NAME-ref.png and NAME-kuluu.png; kuluu-c2s-05b.log)",
+ "sections": {
+  "A-race-desk-70-427": {
+   "a12_a13_official": {
+    "result": "matched",
+    "detail": "Row 4 opens preparations for Challenge Race I; overview lines, paddock with 2 entries, Quit and Return equal. Start race plays the commentator sequence with equal lines and order, no skip prompt, then the victory line. Reference 0x05B words for this run: 514 with race 4, 5, 265, 521, 15, 11, 11; the Kuluu trace was not on yet, so these words were not compared. Camera shots during the running race were not compared.",
+    "frames": [
+     "a12-prep",
+     "a12-ov1",
+     "a12-paddock",
+     "a13-start",
+     "a13-s2",
+     "a13-done"
+    ],
+    "golden": "docs/trial-goldens/chocobo-race-desk-official-70-427.json"
+   },
+   "a14_rerun": {
+    "result": "matched",
+    "detail": "Two intro lines, query 'Re-run which race?' with Novice Race I to III, Quit, Return; Return goes back to the desk menu. 0x05B 246 equal.",
+    "frames": [
+     "a14-rerun",
+     "a14-query",
+     "a14-query-bottom",
+     "a14-return"
+    ],
+    "golden": "docs/trial-goldens/chocobo-race-desk-rerun-70-427.json"
+   },
+   "a15_a16_errors": {
+    "result": "matched",
+    "detail": "synErr 2, 3, 4, 8 print the busy, not-enough-gil, resting and not-enough-chocobucks lines and return to preparations; synPoll 2 prints the entry confirmation then the busy line. 0x05B words equal.",
+    "frames": [
+     "a15-err2",
+     "a15-err3",
+     "a15-err4",
+     "a15-err8",
+     "a16-start"
+    ],
+    "golden": "docs/trial-goldens/chocobo-race-desk-errors-70-427.json"
+   },
+   "a17_a18_results": {
+    "result": "matched",
+    "detail": "Skip prompt 'Skip the racing scene?' rows and default equal. synStage 8 with synResult 2 prints third place and the two Classic lines (0x05B 11, 12, 12); synResult 3 prints third place and the consolation line. 0x05B words equal.",
+    "frames": [
+     "a17-start",
+     "a17-y0",
+     "a17-y1",
+     "a18-y1"
+    ],
+    "golden": [
+     "docs/trial-goldens/chocobo-race-desk-classic-70-427.json",
+     "docs/trial-goldens/chocobo-race-desk-noprize-70-427.json"
+    ]
+   },
+   "not_run": [
+    "camera shots while the race runs",
+    "synPoll 3 (keep polling, -4)"
+   ]
+  },
+  "B-veteran-desk-Chualulu-70": {
+   "result": "matched",
+   "detail": "Events 491 to 499: refusal lines, topic menu rows, all seven topic pages (rationale, register, prepare, chocobucks, race types, racing teams, opponents), Quit, team change, items, registration, prize and card lines; the synE 497 service menu (500 chocobucks, Chocobo confirmation, Item confirmation, Official race, Rule confirmation, Nothing). 0x05B words equal.",
+   "frames": [
+    "b491-q",
+    "b491-opponents",
+    "b497-desk",
+    "b497-desk-bottom"
+   ],
+   "golden": [
+    "docs/trial-goldens/chocobo-veteran-desk-491-topics-70.json",
+    "docs/trial-goldens/chocobo-veteran-desk-491-499-70.json"
+   ]
+  },
+  "C-chocobet-undecided-ticket-70": {
+   "result": "matched",
+   "detail": "Local overlay: the clerk starts event 221 with status 4 on trade and replies status 4 (LSB never sends it). Both print the inquiry line, 'The results for that race are in. The top two chocobos were No. 1 and No. 1.' (the overlay sends p7 0) and 'The outcome of that race is not yet decided...'. No query. 0x05B update 1, end 2 on both; ticket 2479 stays on both.",
+   "frames": [
+    "t-trade",
+    "t-status4-k0"
+   ],
+   "golden": "docs/trial-goldens/chocobet-undecided-ticket-9488.json"
+  },
+  "E-brenner-244-event-178": {
+   "result": "matched",
+   "detail": "Main menu rows, subject query rows (8 subjects and Return), the lines of subjects 2 to 8, Return to the main menu and Quit equal. The runsheet said rows 2 to 9; row 9 is Return.",
+   "frames": [
+    "e1-q",
+    "e2-q",
+    "e2-q-bottom",
+    "e-row2",
+    "e5",
+    "e6"
+   ],
+   "golden": "docs/trial-goldens/brenner-faq-244-178-subjects.json"
+  },
+  "F-brenner-pursuivant-44-event-3": {
+   "result": "matched",
+   "detail": "Query 'Teleport to Upper Jeuno?' with Yes. and No. (default No.). No keeps both on the island (0x05B 0). Yes moves both to Upper Jeuno at (-0.135, 22.88) with the same heading (0x05B 1, 1).",
+   "frames": [
+    "p-talk",
+    "p-yes",
+    "p-arrive"
+   ],
+   "golden": "docs/trial-goldens/brenner-pursuivant-44-event-3-arrival.json"
+  }
+ },
+ "known_differences_seen_again": [
+  "Kuluu keeps older dialogue lines in the message window (kuluu-next-f6s0.27.102)",
+  "Card scene without the chocobo on card pages (kuluu-next-f6s0.27.8.8), not re-scored"
+ ]
+}

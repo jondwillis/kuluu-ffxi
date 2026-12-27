@@ -1073,6 +1073,23 @@
    "bead": "kuluu-next-f6s0.127",
    "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Casting bar open when a lock ends during the cast (freeze flag)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the bar at lock end and the cast completes; Kuluu keeps drawing it.",
+   "bead": "kuluu-next-f6s0.72.40",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Casting bar open when a lock begins (freeze flag): the bar stays",
+   "status": "matched",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "identity": "november"
   }
  ]
 }

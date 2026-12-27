@@ -2942,6 +2942,25 @@
    "bead": "kuluu-next-1yjl.140",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Emote, window, action and target commands with an unmatched or extra argument (bow, cheer, clap, joy, map, keyitem, quest, mission, inventory, equip, magic, jobability, ja, ma, item, pet, nin, range, ws, target, targetnpc): lines, window and selection",
+   "status": "matched",
+   "reason": "Paired: same lines, windows and selection for each form.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkparam with an unmatched argument: own parameter lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the parameter lines; Kuluu prints a command error.",
+   "bead": "kuluu-next-1yjl.138",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
   }
  ]
 }
