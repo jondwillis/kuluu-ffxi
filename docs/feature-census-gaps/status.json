@@ -571,7 +571,7 @@
    "family": "status",
    "scenario": "Alter Ego Points: Enter on a category before any s2c 0x08E has arrived",
    "basis": "Kuluu does nothing (commit dbbb5b05e); reference not observed.",
-   "reachability": "Fresh session with no 0x08E received, key items staged, open Status > Trust Ascension > Alter Ego Points in both clients and press Enter on a category.",
+   "reachability": "Needs a shim image: no rebuild-free way exists (the push is C++, the fault proxy drops whole datagrams, inject cannot withhold). Uncompiled shim module synthetic_omit_alter_ego.cpp (OnPushPacket renames 0x08E) and ordered inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold S. Fresh login in the Mog House, stage key items 3361 and 3375, open Status > Trust Ascension > Alter Ego Points in both clients, Enter on a category. Unvalidated.",
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "priority": 3,
    "confidence": "exists",

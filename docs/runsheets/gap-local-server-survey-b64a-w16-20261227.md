@@ -18,6 +18,7 @@ Server data: `vendor/server` HEAD `73e01519`. Every "Expect" line is a predictio
 | 1 | overlay | Fellow ×3, Adoulin ×2, Einherjar ×2, Harvest Festival, Vana'Bout hold |
 | 2 | db | network proxy ×4 and Blue Magic no-reply (rewrites `zone_settings`; run last or alone) |
 | 3 | db | fishing ×2 |
+| S | inject, shim image | Alter Ego Points before 0x08E |
 | P | none | lobby ×4 (`lobby_provider.py`, no LSB hold) |
 
 ## Hold 1. Overlays (`--why overlay`)
@@ -123,6 +124,65 @@ Golden steps do not fit timing; record the proxy log and frames as evidence.
   `/fish`, give up; `burst_capture.py` at 30 FPS from the status change to prop removal; also cast and fight once. Compare rod model and the prop's last frame.
 - Pointer click in bite wait (`kuluu-next-dwfc.2.17`): needs a real pointer; see "Needs more than the two clients" in the shared sheet.
 - Restore: `fishing-stage revert`, or release the hold.
+
+## Hold S. Alter Ego Points before any 0x08E (`kuluu-next-f6s0.27.70.8`, needs a shim image)
+
+Author: survey-b64a-w19, from code. Nothing here was compiled or run.
+
+No way without a server rebuild works:
+
+- LSB pushes 0x08E from C++ in `GP_CLI_COMMAND_GAMEOK::process` (`src/map/packets/c2s/0x00c_gameok.cpp`, `73e01519`).
+  `CCharEntity::pushPacket` filters only synthesis results (`isPacketFiltered`), and its module hook `OnPushPacket` is C++ only.
+  A Lua module has no hook on that path.
+- `scripts/fault_proxy.py` drops or delays whole datagrams. It cannot read the encrypted map stream, so it cannot drop one packet.
+- `!inject` adds packets. It cannot withhold one. Kuluu has no option that drops an inbound id.
+
+Shim recipe. Add `scripts/synthetic-provider/lsb/synthetic_omit_alter_ego.cpp`, list it in `LSB_MODULES`, then run `build-image`.
+The hook gets a const pointer to a mutable packet, as `synthetic_fish_result.cpp` uses it. It renames 0x08E to an id with no handler.
+
+```cpp
+#include "map/entities/char_entity.h"
+#include "map/packets/basic.h"
+#include "map/utils/moduleutils.h"
+
+#include <fstream>
+
+namespace
+{
+constexpr uint16 ALTER_EGO_OPCODE = 0x08E;
+constexpr uint16 UNUSED_OPCODE    = 0x1FF; // inferred: neither client handles it
+} // namespace
+
+class SyntheticOmitAlterEgoModule : public CPPModule
+{
+    void OnInit() override
+    {
+    }
+
+    void OnPushPacket(CCharEntity* PChar, const std::unique_ptr<CBasicPacket>& packet) override
+    {
+        if (packet->getType() == ALTER_EGO_OPCODE && std::ifstream("synthetic/alter-ego-omit.cfg"))
+        {
+            packet->setType(UNUSED_OPCODE);
+        }
+    }
+};
+
+REGISTER_CPP_MODULE(SyntheticOmitAlterEgoModule);
+```
+
+Ordered inputs:
+
+1. `python3 scripts/synthetic_provider.py build-image --tag <tag>` on an admitted host. Acquire with `XI_SURVEY_SHIM_IMAGE=<tag>`, `--why inject`.
+2. Before either login, create `packets/alter-ego-omit.cfg` in the slot's stage directory (`$XI_SURVEY_ROOT/packets`).
+3. Log in both characters in a Mog House. Tap c2s `0x0C1`, `0x0C2` and s2c `0x08E`. Record that no `0x08E` arrives.
+4. `!addkeyitem 3361`, `!addkeyitem 3375`, `!changejob WAR 99`. Do not zone.
+5. Status > Trust Ascension > Alter Ego Points > first group. Then second group. Enter on Max HP.
+6. Delete the cfg file, zone once, and repeat step 5 as the control: the table now arrives.
+
+Expect: the reference sends `0x0C2`, rows are dim with no NEXT, and Enter does nothing
+(reference-only record A3 in `docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json`).
+Kuluu asks no question and dims the columns (`alter_ego_points/tests.rs`).
 
 ## P. Lobby provider (`kuluu-next-f6s0.32.*`, `7m8.27.18`)
 
