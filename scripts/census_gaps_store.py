@@ -389,13 +389,13 @@ def add_gap(gap_key, assignments, docs=None, root=None):
 
 
 def resolve_merge(root=None, take=None):
-    """Resolve an in-progress Git merge of the shards by gap. Return (changed files, conflicts).
+    """Resolve an in-progress Git merge or cherry-pick of the shards by gap. Return (changed files, conflicts).
 
     A gap that both sides changed differently stops the merge unless `take` is 'ours' or 'theirs'.
     History files are append-only and stay with Git's own merge.
     """
-    base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
-    base, ours, theirs = (load_at(rev, root) for rev in (base_rev, 'HEAD', 'MERGE_HEAD'))
+    base_rev, their_rev = store.merge_sides(root)
+    base, ours, theirs = (load_at(rev, root) for rev in (base_rev, 'HEAD', their_rev))
     gaps, conflicts = store.merge_rows(base['gaps'], ours['gaps'], theirs['gaps'])
     metas = [{k: v for k, v in doc.items() if k != 'gaps'} for doc in (base, ours, theirs)]
     meta, meta_conflicts = store.merge_meta(*metas, take == 'theirs')
