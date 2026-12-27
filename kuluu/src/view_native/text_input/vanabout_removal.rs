@@ -32,7 +32,7 @@ use std::time::Duration;
 
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::window::PrimaryWindow;
+use bevy::window::WindowFocused;
 use kuluu_render::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPresentation, MenuProviderRow,
@@ -140,6 +140,7 @@ impl Plugin for VanaboutRemovalPlugin {
             .add_message::<ProviderMenuAction>()
             .add_message::<RemoveObjectiveRequested>()
             .add_message::<SfxEvent>()
+            .add_message::<WindowFocused>()
             .init_resource::<MenuCueClaimed>()
             .add_systems(
                 Update,
@@ -278,7 +279,7 @@ struct HoldInput<'w, 's> {
     keys: Option<Res<'w, ButtonInput<KeyCode>>>,
     mouse: Option<Res<'w, ButtonInput<MouseButton>>>,
     yes: Query<'w, 's, &'static Hovered, With<VanaboutYesAnswer>>,
-    window: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
+    focus: MessageReader<'w, 's, WindowFocused>,
 }
 
 impl HoldInput<'_, '_> {
@@ -305,8 +306,12 @@ impl HoldInput<'_, '_> {
         self.yes.iter().any(|hovered| hovered.0)
     }
 
-    fn window_unfocused(&self) -> bool {
-        self.window.iter().any(|window| !window.focused)
+    /// Whether the window lost the focus since the last tick. A window that never had it, as
+    /// in a remote-driven client, still takes a hold.
+    fn focus_lost(&mut self) -> bool {
+        self.focus
+            .read()
+            .fold(false, |lost, event| lost | !event.focused)
     }
 }
 
@@ -315,12 +320,13 @@ impl HoldInput<'_, '_> {
 /// and sends nothing; a full hold requests the removal and closes the detail.
 fn tick_hold(
     time: Res<Time>,
-    input: HoldInput,
+    mut input: HoldInput,
     mut mode: ResMut<InputMode>,
     mut removal: ResMut<Removal>,
     mut requests: MessageWriter<RemoveObjectiveRequested>,
     mut cues: Cues,
 ) {
+    let focus_lost = input.focus_lost();
     if removal.stage != Stage::Hold {
         removal.mouse_lead = None;
     } else if removal.held.is_none() && input.pressed_on_yes() {
@@ -344,8 +350,7 @@ fn tick_hold(
     }
     let cursor_left = matches!(&*mode, InputMode::Menu(stack)
         if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
-    let lost =
-        (by_mouse && removal.off_yes >= OFF_YES_FRAMES) || input.window_unfocused() || cursor_left;
+    let lost = (by_mouse && removal.off_yes >= OFF_YES_FRAMES) || focus_lost || cursor_left;
     if let Some(lead) = removal.mouse_lead {
         if !input.mouse_held() || lost {
             removal.mouse_lead = None;
@@ -780,10 +785,12 @@ mod tests {
         hold_enter(&mut app, 0);
         answer(&mut app, YES);
         let frames = (HOLD_TO_REMOVE.as_millis() / FRAME.as_millis()) as usize + 2;
+        let mut heard = Vec::new();
         for _ in 0..frames {
             app.update();
+            heard.extend(cues(&mut app));
         }
-        assert_eq!(cues(&mut app), [2]);
+        assert_eq!(heard, [2]);
         assert!(app.world().resource::<MenuCueClaimed>().0);
     }
 
@@ -829,6 +836,31 @@ mod tests {
         assert_eq!(gauge(&app), 0.0);
         assert_eq!(cues(&mut app), [3]);
         assert_eq!(top(&app).0, DETAIL_LEVEL);
+        assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_hold_cancels_when_the_window_loses_the_focus() {
+        let mut app = hold_prompt();
+        let window = app
+            .world_mut()
+            .spawn(Window {
+                focused: false,
+                ..default()
+            })
+            .id();
+        hold_enter(&mut app, 0);
+        answer(&mut app, YES);
+        app.update();
+        assert!(gauge(&app) > 0.0, "a window without the focus takes a hold");
+        app.world_mut().write_message(WindowFocused {
+            window,
+            focused: false,
+        });
+        app.update();
+        app.update();
+        assert_eq!(gauge(&app), 0.0);
+        assert_eq!(cues(&mut app), [3]);
         assert!(requests(&mut app).is_empty());
     }
 
