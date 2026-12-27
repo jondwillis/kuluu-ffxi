@@ -4593,12 +4593,12 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8 against stored reference w240: no idle span between two gestures on 780-787, and gesture blends within one reference frame. Residue inside the tolerance: 786 lacks a 0.14 s wlk0 at 407.5 s, 780 plays abf0 while hidden, and 785 idles 0.069 s inside a run at 168.6 s. All are on kuluu-next-f6s0.67.120.",
-   "bead": "kuluu-next-f6s0.67.92",
-   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json; docs/event36-motion-stage-check-implement-084c-w390-20261225.json; artifacts/implement-084c-w430/ev36; Kuluu 0675659b8, stored reference w240 and w182",
-   "identity": "november"
+   "reason": "20 FPS pair: 17846783 gets a turn step at script 0x14B1 (opcode 0x4A) and idles 9.5 s where the reference keeps dft0. Small residue: 785 idles 0.25 s inside a run, 786 runs 0.2 s before its walk, one 0.1 s aa70 absent on 781, 780 abf0 while hidden; 781 abw0 is a reference 20 FPS walk floor effect.",
+   "bead": "kuluu-next-f6s0.67.86.9",
+   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
+   "identity": "084c-w759-2f425ea6d"
   },
   {
    "family": "npc",
@@ -5158,12 +5158,12 @@
   {
    "family": "npc",
    "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "undecided",
-   "reason": "The earlier 60 s lead came from the trial method: keys at fixed times from the send, event start delayed 4.7 to 47 s by participant load. Kuluu timing does not change with frame rate. No 20 FPS pair at an equal start delay yet.",
+   "reason": "Paired at 20 FPS with keys timed from each side's first message: one-shot clip starts differ by 0.044 s median and 0.17 s at p95 (108 clips), against a 0.5 s limit.",
    "bead": "kuluu-next-f6s0.67.86.8",
-   "evidence": "docs/event36-pacing-against-frame-rate-implement-084c-w752-20261226.json",
-   "identity": "084c-w752-bbd6f612c"
+   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
+   "identity": "084c-w759-2f425ea6d"
   }
  ]
 }

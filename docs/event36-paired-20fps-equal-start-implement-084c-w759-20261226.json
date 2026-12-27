@@ -1,0 +1,32 @@
+{
+  "id": "event36-paired-20fps-equal-start-implement-084c-w759-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w759",
+  "beads": ["kuluu-next-f6s0.67.86.8", "kuluu-next-f6s0.67.86"],
+  "identity": {
+    "kuluu": "commit 2f425ea6d (build/implement-084c-stage36), --fps-cap 20; 19.69 samples a second",
+    "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, --fps-divisor 3; 19.82 samples a second",
+    "server": "shared xi-trial; laptop host, load about 15 on 10 cores (not a quiet host)",
+    "driver": "pair_drive.py replay-keys --anchor mark (keys timed from the first message of each side), one run"
+  },
+  "start": {
+    "message_after_cs_send_s": {"kuluu": 30.09, "reference": 33.49},
+    "clip_start_difference_s": {"one_shot_clips": {"n": 108, "median": 0.044, "p95": 0.169, "max": 0.389},
+      "all_matched_segments": {"n": 215, "median": 0.067, "p95": 0.373, "over_0.5": 6}},
+    "result": "Pass: p95 0.17 s against the 0.5 s limit."
+  },
+  "clip_sequences": {
+    "actors": "17846780 to 17846787 and 17846796; times in seconds after the reference trace start",
+    "equal": "782, 784, 787 and 17846796 have no missing clip (784 has one extra final idle). 782 plays adt0, which w752 listed as missing.",
+    "idl0_restarts": "No Kuluu-only restart. Kuluu 787 at 19.07, 785 at 240.53 and 484.36, and 786 at 240.47 each have the same idl0 end and restart in the reference, 0.0 to 0.53 s apart. The reference samples carry no layer or two idle nodes there.",
+    "783_turn_step": "Differs, visible. Kuluu plays wlk0 (custom end, one loop) at 301.4 and then idl0 for 9.5 s; the reference keeps dft0 until its walk at 311.5. The cause is the turn step of opcode 0x4A at script 0x14B1 (pc 5297) of block 17846829, which names 17846783 as the talker and 17846782 as the listener. No other 0x4A of the event produced a step. The reference plays no step there.",
+    "781_abw0": "Reference frame-rate effect, not a Kuluu fault. 781 moves at 0.2 yalm/s. At 20 FPS the reference draws 0.0099 to 0.0101 yalm a frame, which is its walk floor of 0.01, so it walks for 0.45 s at 411.13 and drops abw0. Kuluu applies the floor to a 1/30 s frame (event_move_walks), 0.0067 yalm, and keeps abw0 as the 30 FPS reference does (w182).",
+    "780_abf0": "Remains: 187.5 to 240.5. The actor is hidden, so no pixel differs.",
+    "785_idle_in_run": "Remains: run0 idl0(0.25 s) run0 at 183.0, at a 29 yalm placement. The reference keeps run0.",
+    "786_walk_start": "Remains: run0 0.2 s before wlk0 at 407.98; the reference starts with wlk0.",
+    "781_aa70": "One 0.1 s aa70 between aa60 and aa80 at 386.3 is absent; Kuluu's aa60 lasts 0.16 s longer. The other two that w752 listed match."
+  },
+  "not_done": "No source change for the 783 turn step: one witness does not tell 0x4A apart from an actor that runs a gesture, and the reference yaw was not traced.",
+  "next_check": "Reference trace at script 0x14B1 (about 300 s) of 17846783: actor yaw per frame and the turn routine start (scripts/reference_routine_trace.py). It decides between no turn for 0x4A, an eased turn with no step, and no step while a gesture runs.",
+  "artifacts": "artifacts/implement-084c-w759/ (q-ref-*.json, q-kuluu-*.json, an.py, an.txt, start-diff.txt, idl0-restarts.txt, replay.log)"
+}
