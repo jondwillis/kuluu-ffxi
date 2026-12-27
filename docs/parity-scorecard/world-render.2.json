@@ -11775,7 +11775,7 @@
    "status": "unverified",
    "reason_class": "undecided",
    "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
-   "bead": "kuluu-next-f6s0.18.115",
+   "bead": "kuluu-next-f6s0.18.117",
    "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
    "identity": "084c-w755-2f425ea6d"
   },
