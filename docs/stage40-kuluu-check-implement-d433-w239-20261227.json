@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w239",
+ "title": "Kuluu-only checks of stage 38, 39 and 40 against stored reference observations",
+ "identity": {
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "note": "not run; stored observations only"},
+  "kuluu": {
+   "stage38": "e8acf8492, sha256 72157308c041",
+   "stage39": "561262f8c, sha256 392d0636bb87",
+   "stage40": "1507a25b5, sha256 739e68fea1c7"
+  },
+  "profile": "run-client.py --menu-profile baseline, minimal-ui, UI Scale 1, 1280x720; --timing for the Ramua launch only",
+  "host": "JonathaMini8044, 8 cores, load 5 to 50 with other workers' builds and clients"
+ },
+ "evidence": "artifacts/implement-d433-w239/",
+ "cases": [
+  {
+   "bead": "kuluu-next-yxn4.145",
+   "server": "local slot 0 --why overlay --full; Surveythrn (charid 14); 9 s busy wait added at the top of Battlefield:onEntryEventUpdate in the slot's container, then removed",
+   "inputs": "Balga's Dais 146, /item \"Cloudy Orb\" <t> on the Burning Circle, choose Charming Trio",
+   "delayed_reply": {
+    "stage38": "2 of 2 print 'Cutscene error: event 32000 in zone 146 stalled at 0x00 (offset 1, animation never finished); cancelled.' Run 2: c2s 0x05C 18:50:00.74, cancel 18:50:05.48 (+4.7 s), s2c 0x065 reply 18:50:09.21 (+8.5 s). The client still moves to the arena when the reply lands.",
+    "stage39": "No error. c2s 0x05C 18:44:31.22, s2c 0x065 reply 18:44:42.19 (+11.0 s), arena position applied, event ends ScriptEnded 18:44:50.89 (8.7 s after the reply)."
+   },
+   "also_seen": "stage38, zone-in event 32002 with no added wait: 'stalled at 0x47 (offset 2566, animation never finished); cancelled' with a 0x065 reply that took 4.6 s. The same zone-in event on stage39 had a 1.6 s reply and ended normally, so it is not a paired comparison.",
+   "plain_entries_stage39": "3 of 3: no error line, battlefield entry lines printed, character at the arena.",
+   "reference_stored": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json: entry menu, choice, warp, no error",
+   "result": "matched",
+   "not_checked": "the survey's first attempt that did not enter did not reproduce"
+  },
+  {
+   "bead": "kuluu-next-8d5kj",
+   "server": "shared xi-trial; Surveyfoun (charid 16) beside Ramua, zone 231",
+   "inputs": "scripts/motion_trace.py kuluu --ids 17723430,17723429, 80.5 s, stage40 --timing (about 28 samples per second)",
+   "kuluu": {
+    "ramua_g000_plays_per_cycle": [3, 3, 5, 3, 4],
+    "ramua_g000_first_cycle_note": "the first cycle was also partly under way when the trace started",
+    "ramua_g000_period_s": {"mean": 3.21, "min": 3.18, "max": 3.25, "plays": 15},
+    "ramua_g010_period_s": {"mean": 2.41, "plays": 5},
+    "props": "hammer drawn in Ramua's hand (r3_kuluu.png); saw dust at Amarefice (r2_kuluu.png)",
+    "amarefice": "g100 plays 1.12 s; after g110 (4.33 s of play) the pose holds about 2 s before g100"
+   },
+   "reference_stored": "artifacts/implement-d433-w225/r_motion.json: Ramua g000 3 to 5 plays at 3.53 s mean, g010 2.58 s; Amarefice g100 1.24 s, g110 4.57 s with no hold",
+   "result": "Ramua matched: same clips and counts, period ratio 0.91 (g000) and 0.93 (g010). Amarefice differs: the 2 s hold after g110.",
+   "not_checked": "Ulycille feather and Drangord on this build; routine sound"
+  },
+  {
+   "bead": "kuluu-next-zqlo.31.181",
+   "server": "local slot 0 --why overlay, synthetic provider (not LSB-produced behaviour); Surveythrn",
+   "inputs": "Zone 289 Dremi, vsScen 3, vsNotes 1052677; notes page 2, Vir'ava's stalk, Cehuetzi pelt, confirm",
+   "kuluu": "Line breaks still differ. Dialog card line 1 ends 'within this' (d_after_kuluu.png); the reopened card's line 1 ends 'within' (d_reopen_kuluu.png), and lines 2, 3, 6 and 7 differ after it. Both have 7 body lines. Read by eye at 1280x720: the dialog card spans about x 16 to 382, the reopened card about x 17 to 381, and its text and icon sit 1 to 2 px further right.",
+   "inferred_cause": "the help card is an absolute child with width 100% of the query window's padding box, so the window's 1 px border makes it about 2 px narrower than the item card",
+   "reference_stored": "artifacts/survey-b64a-w43/frames/G1-after_ref.png is not on this host or in the shared index, so no pixel comparison with it was made. The comparison is with Kuluu's own dialog card, which the w43 record and the Bead record as matching the reference.",
+   "result": "different: line breaks"
+  }
+ ],
+ "restored": "Shared server: charid 16 position restored by UPDATE. Local slot 0: released twice; its database and container edits are discarded."
+}
