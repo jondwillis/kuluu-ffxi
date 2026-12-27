@@ -10,6 +10,8 @@ use kuluu_render_core::snapshot::SceneState;
 const BOX_WIDTH: Length = Length::points(128.0);
 const BOX_HEIGHT: Length = Length::points(24.0);
 const INSET: Length = Length::points(4.0);
+/// The free space right of the time. The macro palette's pointer lies there.
+const TIME_INSET: Length = Length::points(14.0);
 
 /// Whether the time-limit box is up, for HUD parts that make room beside it.
 /// Only [`super::ObjectiveCountdownPlugin`] publishes it, so it is absent when
@@ -78,7 +80,11 @@ fn spawn_box(commands: &mut Commands, text: &str, color: Color) -> Entity {
     node.flex_direction = FlexDirection::Row;
     node.align_items = AlignItems::Center;
     node.justify_content = JustifyContent::SpaceBetween;
-    node.padding = UiRect::axes(INSET.val(), Val::ZERO);
+    node.padding = UiRect {
+        left: INSET.val(),
+        right: TIME_INSET.val(),
+        ..default()
+    };
     node.row_gap = Val::ZERO;
     commands
         .spawn((CountdownBox, node, background, border, Pickable::IGNORE))
