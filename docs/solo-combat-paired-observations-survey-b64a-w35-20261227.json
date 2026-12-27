@@ -1,0 +1,241 @@
+{
+ "schema_version": 1,
+ "bead": [
+  "kuluu-next-wws.1",
+  "kuluu-next-wws.35"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_commit": "30935b64b",
+  "kuluu_binary_sha256_prefix": "456a3ce48efaf83b",
+  "profile": "baseline, --timing, 1280x720",
+  "host": "MacBook, load about 38",
+  "server": "shared xi-trial",
+  "zone": "East Ronfaure (101)"
+ },
+ "binary_note": "The brief named build 176b6a6db. It lacks the merged fixes wws.35 (9ab032e99) and 28kl7 (498952f0e), so its Switch Target behavior is stale. The runs below use the existing 30935b64b build.",
+ "camera_switch": {
+  "setup": {
+   "player": "!pos 86 -62 274 101 facing west (setPos rotation 128), Trialar and Trialak",
+   "mob_a": "Forest Hare 17190995 held at (79.5,-62,271)",
+   "mob_b": "Forest Hare 17190996 held at (79.5,-62,277)",
+   "engage": "Tab, then /attack <t>; both lock"
+  },
+  "locked_on_a": {
+   "reference": {
+    "eye": [
+     89.295,
+     274.014,
+     -64.3
+    ],
+    "yaw": -166.97
+   },
+   "kuluu": {
+    "eye": [
+     89.297,
+     274.014,
+     -64.303
+    ],
+    "yaw": -166.98
+   }
+  },
+  "method": "Enter opens the Switch Target cursor, Tab moves it to the second hare, 2 s wait, then the confirm Enter is sampled. Eye is east, north, minus height. Reference samples at 13 per second, Kuluu at 16 to 25.",
+  "runs": [
+   {
+    "trace": "artifacts/survey-b64a-w35/confirmA_B.json",
+    "reference": {
+     "start": {
+      "eye": [
+       89.296,
+       274.015,
+       -64.303
+      ],
+      "yaw": -179.75,
+      "pitch": 19.44
+     },
+     "end": {
+      "eye": [
+       89.178,
+       273.259,
+       -63.861
+      ],
+      "yaw": 160.78,
+      "pitch": 9.52
+     },
+     "enter_to_first_move_s": 1.37,
+     "first_move_to_99pct_s": 0.34
+    },
+    "kuluu": {
+     "start": {
+      "eye": [
+       89.297,
+       274.014,
+       -64.303
+      ],
+      "yaw": -179.76,
+      "pitch": 19.43
+     },
+     "end": {
+      "eye": [
+       89.179,
+       273.259,
+       -63.861
+      ],
+      "yaw": 160.78,
+      "pitch": 9.47
+     },
+     "enter_to_first_move_s": 0.74,
+     "first_move_to_99pct_s": 0.35
+    }
+   },
+   {
+    "trace": "artifacts/survey-b64a-w35/confirm2.json",
+    "reference": {
+     "start": {
+      "eye": [
+       89.178,
+       273.259,
+       -63.864
+      ],
+      "yaw": 166.87,
+      "pitch": 12.5
+     },
+     "end": {
+      "eye": [
+       89.27,
+       274.632,
+       -63.484
+      ],
+      "yaw": -161.89,
+      "pitch": 6.32
+     },
+     "enter_to_first_move_s": 0.96,
+     "first_move_to_99pct_s": 0.27
+    },
+    "kuluu": {
+     "start": {
+      "eye": [
+       89.179,
+       273.259,
+       -63.861
+      ],
+      "yaw": 166.88,
+      "pitch": 12.45
+     },
+     "end": {
+      "eye": [
+       89.272,
+       274.629,
+       -63.482
+      ],
+      "yaw": -161.92,
+      "pitch": 6.33
+     },
+     "enter_to_first_move_s": 0.59,
+     "first_move_to_99pct_s": 0.18
+    }
+   },
+   {
+    "trace": "artifacts/survey-b64a-w35/confirm3.json",
+    "reference": {
+     "start": {
+      "eye": [
+       89.27,
+       274.632,
+       -63.486
+      ],
+      "yaw": -169.06,
+      "pitch": 5.93
+     },
+     "end": {
+      "eye": [
+       89.313,
+       273.427,
+       -63.251
+      ],
+      "yaw": 162.47,
+      "pitch": 4.4
+     },
+     "enter_to_first_move_s": 0.75,
+     "first_move_to_99pct_s": 0.2
+    },
+    "kuluu": {
+     "start": {
+      "eye": [
+       89.272,
+       274.629,
+       -63.482
+      ],
+      "yaw": -169.12,
+      "pitch": 5.86
+     },
+     "end": {
+      "eye": [
+       89.313,
+       273.427,
+       -63.247
+      ],
+      "yaw": 162.47,
+      "pitch": 4.34
+     },
+     "enter_to_first_move_s": 0.77,
+     "first_move_to_99pct_s": 0.25
+    }
+   },
+   {
+    "trace": "artifacts/survey-b64a-w35/confirm4.json",
+    "reference": {
+     "start": {
+      "eye": [
+       89.313,
+       273.427,
+       -63.253
+      ],
+      "yaw": 170.19,
+      "pitch": 1.92
+     },
+     "end": {
+      "eye": [
+       89.332,
+       274.546,
+       -63.092
+      ],
+      "yaw": -162.73,
+      "pitch": 3.1
+     },
+     "enter_to_first_move_s": 0.75,
+     "first_move_to_99pct_s": 0.28
+    },
+    "kuluu": {
+     "start": {
+      "eye": [
+       89.313,
+       273.427,
+       -63.247
+      ],
+      "yaw": 170.19,
+      "pitch": 1.83
+     },
+     "end": {
+      "eye": [
+       89.333,
+       274.545,
+       -63.088
+      ],
+      "yaw": -162.74,
+      "pitch": 3.06
+     },
+     "enter_to_first_move_s": 0.69,
+     "first_move_to_99pct_s": 0.23
+    }
+   }
+  ],
+  "result": "matched: start and end poses agree within 0.004 yalm and 0.1 degree; the move takes 0.18 to 0.35 s from the first moved sample on both, within 0.1 s in each run. The wait from Enter to the first move (server answer) is 0.6 to 1.4 s on both and overlaps.",
+  "golden": "none: pair_drive has no reference camera path, and the reference target index readback is not usable."
+ },
+ "observed_in_passing": [
+  "Kuluu hides the engaged Commands list and its help bar while the Switch Target cursor is open; the reference keeps both. Frames artifacts/survey-b64a-w35/frames/cursor_B_{ref,kuluu}.png.",
+  "One first engage by typed /attack <t> on build 176b6a6db engaged without lock and opened the unengaged Commands list. A repeat on the same build and on 30935b64b locked and opened the engaged list. Not reproduced."
+ ]
+}

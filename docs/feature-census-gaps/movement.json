@@ -533,16 +533,19 @@
   {
    "family": "movement",
    "scenario": "Camera settle when the lock moves from one locked mob to a second, from matched start poses",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-wws.1",
    "confidence": "exists",
-   "basis": "2026-12-27: not run; the 2026-12-26 runs had unmatched start poses (yaw within 1.0 deg, eye 0.12 to 0.16 yalm).",
+   "basis": "2026-12-27: four paired runs from matched start poses on 30935b64b, matched (docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).",
    "reachability": "West Ronfaure, two held mobs that stay targetable; engage one, Switch Target to the second, sample both cameras.",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "camera: Target switch from one locked mob to a second: settled camera and settle time"
+   ]
   }
  ]
 }
