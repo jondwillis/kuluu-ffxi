@@ -1034,12 +1034,12 @@
   {
    "family": "input",
    "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu does not lock; its bind toggles rest only",
+   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
    "bead": "kuluu-next-tjklq",
-   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
-   "identity": "d433-w202-b9ace6dae"
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
+   "identity": "d433-w208-bbbea5c5b"
   }
  ]
 }
