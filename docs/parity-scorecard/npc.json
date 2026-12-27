@@ -4796,11 +4796,12 @@
    "family": "npc",
    "scenario": "Unanswered event talk or update: c2s 0x01A and 0x05B resend cadence",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "implement-d433-w19 2026-12-25: Kuluu 8a56966e2 now repeats each unacknowledged c2s packet unchanged until the server acknowledges it. Remaining: a command request leaves at once, so its first repeat can follow 0 to 470 ms later; the reference sends it on its periodic datagram and repeats one interval later. The interval ladder under a delayed reply was not exercised.",
+   "reason_class": "intentional",
+   "reason": "Both clients repeat an unacknowledged packet unchanged until the server acknowledges it. Kuluu sends a command request at once, so its first repeat follows 0 to 470 ms later; the reference sends it on its periodic datagram and repeats one interval later. Kuluu keeps the immediate send because the player's action reaches the server sooner (decided by survey-b64a 2026-12-26 on the implement-d433 recommendation). The slow-server interval rule was fixed under kuluu-next-56z7y.",
    "bead": "kuluu-next-yxn4.136",
    "evidence": "docs/map-transport-resend-kuluu-check-yxn4-125-20261225.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "port-addition"
   },
   {
    "family": "npc",
