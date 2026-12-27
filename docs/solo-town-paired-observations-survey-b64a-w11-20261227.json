@@ -40,6 +40,21 @@
    },
    "bug": "kuluu-next-wt9zl",
    "frames": "artifacts/survey-b64a-w11/magic/{quick,sub,submenu}_{ref,kuluu}.png, submenu-crops.png"
+  },
+  "namonutice_fame2": {
+   "bead": "kuluu-next-f6s0.52",
+   "inputs": [
+    "!setfamelevel 0 2 (server reply: fame 50, level 2)",
+    "!gotoid 17719499 (!pos 87 0 105 230 put the reference on the floor above)",
+    "talk: Enter on the reference, agent action talk (index 203) on Kuluu"
+   ],
+   "observed": "Both show 'Namonutice : <name>...? Hmm... I might have heard that name before. Then again, maybe not.' then 'Namonutice : You are not famous yet. Keep your nose to the grindstone and work for the people. Soon, they will know you better!'.",
+   "other_differences": [
+    "At the second line the reference message window shows only that line; Kuluu 176b6a6db also keeps the first line above it (one sample each, not scored; see residual gap).",
+    "Reference NPC nameplates have wider letter spacing and are wider than Kuluu's (not measured)."
+   ],
+   "frames": "artifacts/survey-b64a-w11/fame/{talk1,line2}_{ref,kuluu}.png",
+   "golden": "docs/trial-goldens/namonutice-fame2.json"
   }
  }
 }
