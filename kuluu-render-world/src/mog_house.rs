@@ -81,6 +81,7 @@ impl Plugin for PlacedFurnitureViewPlugin {
 
 /// One drawn furnishing. The model's meshes or prop actor are its children.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(crate::mog_mannequin_view::TurntableHeading)]
 pub struct PlacedFurniture(pub FurnishingPlacement);
 
 /// The plant in a drawn flowerpot. Its MMB meshes are its children.

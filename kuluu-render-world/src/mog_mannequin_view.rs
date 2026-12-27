@@ -3,10 +3,9 @@
 //!
 //! While an Equip level of the Mog House menu is the snapshot's frame, this
 //! module owns the operator camera's transform and field of view and raises and
-//! turns the mannequin. The reference turned it at a steady rate, clockwise
-//! seen from above, and started again from the same facing when the gear
-//! changed. Leaving the levels puts the mannequin back; the Layout view or the
-//! chase camera takes the camera back on its next frame.
+//! turns the mannequin clockwise seen from above. Leaving the levels puts the
+//! mannequin back; the Layout view or the chase camera takes the camera back on
+//! its next frame.
 
 use bevy::prelude::*;
 
@@ -19,12 +18,15 @@ use crate::mog_close_view::{ease_close_view, set_fov, CloseEase, CloseView};
 use crate::mog_house::{PlacedFurniture, PlacedFurnitureSet};
 use crate::mog_view_pose::{add_view_pose, PlayerBody, ShownViewPose};
 
-/// Seconds for one turn: the best phase fit over 40 reference frames.
-const TURN_SECONDS: f32 = 8.16;
+/// Radians a second: the reference turns 3 degrees in each drawn frame (VA 0x101CFC70, constant
+/// 0x10338F74), whatever its frame rate, so this is its speed at the baseline 30 frames a second.
+const TURN_SPEED: f32 = std::f32::consts::FRAC_PI_2;
 
-/// The turn the mannequin has already made when the view opens: 225 degrees,
-/// from reference captures at known delays after the Equip key.
-const OPENING_TURN: f32 = 0.625;
+/// The heading the view gives a mannequin. It starts at 0, not at the placed facing, and keeps
+/// its value while the view is closed. New gear draws the mannequin anew, which starts it at 0
+/// again.
+#[derive(Component, Debug, Default, Clone, Copy)]
+pub(crate) struct TurntableHeading(f32);
 
 // The dress view of `FFXiMain.dll` 30261102_0 VA 0x101D5D30. It looks half way
 // up the mannequin, whose height is its skeleton's standing camera point (body
@@ -49,7 +51,6 @@ struct DressedMannequin(Option<Turning>);
 struct Turning {
     entity: Entity,
     placed: Transform,
-    started: f32,
 }
 
 pub struct MogMannequinViewPlugin;
@@ -87,12 +88,11 @@ fn raised(placed: Vec3) -> Vec3 {
     placed.with_y(placed.y.max(DRESSED_HEIGHT))
 }
 
-/// `placed`, raised and turned by `seconds` of the reference's turntable.
-fn turned(placed: Transform, seconds: f32) -> Transform {
-    let angle = -std::f32::consts::TAU * (seconds / TURN_SECONDS + OPENING_TURN).fract();
+/// `placed`, raised and turned to `heading`.
+fn turned(placed: Transform, heading: f32) -> Transform {
     Transform {
         translation: raised(placed.translation),
-        rotation: Quat::from_rotation_y(angle) * placed.rotation,
+        rotation: crate::transport::native_model_transform(Vec3::ZERO, heading).rotation,
         ..placed
     }
 }
@@ -101,7 +101,12 @@ fn turn_mannequin(
     state: Res<SceneState>,
     time: Res<Time>,
     mut dressed: ResMut<DressedMannequin>,
-    mut drawn: Query<(Entity, &PlacedFurniture, &mut Transform)>,
+    mut drawn: Query<(
+        Entity,
+        &PlacedFurniture,
+        &mut Transform,
+        &mut TurntableHeading,
+    )>,
 ) {
     let target = state
         .snapshot
@@ -111,14 +116,13 @@ fn turn_mannequin(
         .and_then(|frame| {
             drawn
                 .iter()
-                .find(|(_, placed, _)| {
+                .find(|(_, placed, ..)| {
                     (placed.0.container, placed.0.slot) == (frame.container, frame.slot)
                 })
                 .map(|(entity, ..)| entity)
         });
-    let now = time.elapsed_secs();
     if let Some(old) = dressed.0.filter(|old| Some(old.entity) != target) {
-        if let Ok((_, _, mut transform)) = drawn.get_mut(old.entity) {
+        if let Ok((_, _, mut transform, _)) = drawn.get_mut(old.entity) {
             *transform = old.placed;
         }
         dressed.0 = None;
@@ -126,15 +130,15 @@ fn turn_mannequin(
     let Some(entity) = target else {
         return;
     };
-    let Ok((_, _, mut transform)) = drawn.get_mut(entity) else {
+    let Ok((_, _, mut transform, mut heading)) = drawn.get_mut(entity) else {
         return;
     };
     let turning = *dressed.0.get_or_insert(Turning {
         entity,
         placed: *transform,
-        started: now,
     });
-    *transform = turned(turning.placed, now - turning.started);
+    *transform = turned(turning.placed, heading.0);
+    heading.0 = (heading.0 + TURN_SPEED * time.delta_secs()) % std::f32::consts::TAU;
 }
 
 /// The open view, once the mannequin's model has given its height.
@@ -340,12 +344,15 @@ mod tests {
     }
 
     #[test]
-    fn the_view_turns_the_mannequin_and_puts_it_back() {
+    fn the_view_turns_the_mannequin_from_heading_0_and_puts_it_back() {
+        const FRAME: f32 = 1.0 / 30.0;
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<Time>()
             .add_plugins(MogMannequinViewPlugin);
-        let placed = crate::transport::native_model_transform(Vec3::ZERO, 0.0);
+        // Placed a quarter turn away from the heading that the view starts at.
+        let placed =
+            crate::transport::native_model_transform(Vec3::ZERO, std::f32::consts::FRAC_PI_2);
         let entity = app
             .world_mut()
             .spawn((PlacedFurniture(mannequin()), placed))
@@ -358,27 +365,37 @@ mod tests {
             worn: [None; 8],
             rows: Vec::new(),
         };
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+        let open = Some(DialogState {
             npc_id: MOG_MENU_NPC_ID,
             prompt: Some(MogHouseMenuLevel::MannequinEquip.prompt().into()),
             nums: frame.to_nums(),
             ..Default::default()
         });
-        app.update();
-        app.world_mut()
-            .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(TURN_SECONDS / 4.0));
-        app.update();
-        let turned = *app.world().get::<Transform>(entity).unwrap();
-        assert_eq!(turned.translation.y, DRESSED_HEIGHT);
-        let facing = |t: &Transform| t.transform_point(Vec3::X) - t.translation;
-        // A quarter turn past the opening one, clockwise seen from above.
-        let angle = (225.0_f32 + 90.0).to_radians();
-        let expected = Quat::from_rotation_y(-angle) * Vec3::X;
-        assert!(facing(&turned).distance(expected) < 1e-4, "{turned:?}");
+        let mut step = |dialog: &Option<DialogState>| {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = dialog.clone();
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(FRAME));
+            app.update();
+            *app.world().get::<Transform>(entity).unwrap()
+        };
+        // Clockwise seen from above.
+        let faces = |shown: Transform, degrees: f32| {
+            let expected = Quat::from_rotation_y(-degrees.to_radians()) * Vec3::X;
+            let facing = shown.transform_point(Vec3::X) - shown.translation;
+            assert!(facing.distance(expected) < 1e-3, "{degrees}: {facing:?}");
+        };
 
-        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
-        app.update();
-        assert_eq!(*app.world().get::<Transform>(entity).unwrap(), placed);
+        let first = step(&open);
+        assert_eq!(first.translation.y, DRESSED_HEIGHT);
+        faces(first, 0.0);
+        faces(step(&open), 3.0);
+        for _ in 0..28 {
+            step(&open);
+        }
+        faces(step(&open), 90.0);
+
+        assert_eq!(step(&None), placed);
+        faces(step(&open), 93.0);
     }
 }
