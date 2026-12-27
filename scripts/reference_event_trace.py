@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Per-frame trace of the event VM script offset and named fields on an owned reference (kuluu-next-2jj0.28).
+"""Trace of the event VM script offset on an owned reference or an owned Kuluu, and their comparison (kuluu-next-2jj0.28).
 
   reference_event_trace.py --port P install [--ids 0,17719554] [--field NAME=BASE.OFFSET:TYPE ...]
                                             [--code-bytes 8] [--max 2048]
   reference_event_trace.py --port P read [--clear] [--out trace.json]
   reference_event_trace.py --port P remove
+  reference_event_trace.py --socket PATH start|read|stop [--out kuluu.json]
+  reference_event_trace.py compare --kuluu kuluu.json --reference ref.json [--id SID]
 
 `install` checks the recorded code bytes of the pinned build, then adds a read-only `frame` listener.
 Every frame it samples the actors in `--ids` (server ids; 0 is the player), or every record that
@@ -20,8 +22,17 @@ hex reads reversed against script bytes; use `hex4` for script data.
 The output has the shape of scripts/motion_trace.py: `samples` with `t_mono` on the time.monotonic()
 clock of scripts/burst_capture.py frame stamps, and `transitions` (start, pc and end per actor).
 Guest addresses and layouts stay in the reference_readback.py `event_tasks` pin.
+
+`--socket` is Kuluu's agent socket (`event_trace` command). Kuluu writes no per-frame samples: its
+`transitions` hold one `pc` event for each instruction a task moves to, with the same field names.
+`thread` there is the task's queue slot.
+
+`compare` pairs one actor's `start` and `pc` events by `pc`, in order. The reference shows only the
+instructions a frame ends on, so each paired row lasts from its `pc` to the next paired `pc`. It
+prints both durations and their difference for each row and each opcode.
 """
 import argparse
+import difflib
 import json
 import re
 import sys
@@ -29,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import client_pacing  # noqa: E402
+import motion_trace  # noqa: E402
 import reference_readback as rb  # noqa: E402
 from reference_actor_flags_trace import check_task_signature, fill  # noqa: E402
 from reference_packet_tap import Control, clock_offset  # noqa: E402
@@ -213,6 +225,87 @@ def transitions(samples):
     return events
 
 
+def normalize_kuluu(reply, offset):
+    """Transitions from one Kuluu reply. `offset` is host_s - time.monotonic()."""
+    return [{"t_mono": row["host_s"] - offset,
+             **{key: row[key] for key in ("event", "index", "id", "pc", "thread", "op")}}
+            for row in reply.get("transitions") or []]
+
+
+def actor_steps(doc, actor):
+    """(t_mono, pc, op) of each instruction `actor` moved to."""
+    return [(e["t_mono"], e["pc"], e["op"]) for e in doc["transitions"]
+            if e["id"] == actor and e["event"] in ("start", "pc")]
+
+
+def pair_steps(kuluu, reference):
+    """Rows for the steps both traces took, paired in order by `pc`.
+
+    A row lasts until the next paired step, so it includes the instructions only Kuluu lists.
+    The last paired step has no end and gives no row. Returns the rows and the reference offsets
+    with no partner.
+    """
+    match = difflib.SequenceMatcher(a=[s[1] for s in reference], b=[s[1] for s in kuluu], autojunk=False)
+    pairs = [(block.a + i, block.b + i) for block in match.get_matching_blocks() for i in range(block.size)]
+    rows = []
+    for (r, k), (next_r, next_k) in zip(pairs, pairs[1:]):
+        ref_s = reference[next_r][0] - reference[r][0]
+        kuluu_s = kuluu[next_k][0] - kuluu[k][0]
+        rows.append({"pc": reference[r][1], "op": reference[r][2], "reference_s": ref_s,
+                     "kuluu_s": kuluu_s, "diff_s": kuluu_s - ref_s})
+    paired = {r for r, _ in pairs}
+    return rows, [s[1] for i, s in enumerate(reference) if i not in paired]
+
+
+def by_opcode(rows):
+    """{op: (count, summed difference)} in opcode order."""
+    totals = {}
+    for row in rows:
+        count, diff = totals.get(row["op"], (0, 0.0))
+        totals[row["op"]] = (count + 1, diff + row["diff_s"])
+    return dict(sorted(totals.items()))
+
+
+def compare(kuluu, reference, actor=None):
+    """The printed comparison for `actor`, or for every actor both traces list."""
+    ids = [actor] if actor is not None else sorted(
+        {e["id"] for e in kuluu["transitions"]} & {e["id"] for e in reference["transitions"]})
+    lines = []
+    for one in ids:
+        rows, missing = pair_steps(actor_steps(kuluu, one), actor_steps(reference, one))
+        if not rows:
+            continue
+        lines.append(f"actor {one}: {len(rows)} paired rows, reference offsets with no Kuluu partner: {missing}")
+        lines.append("    pc   op  reference_s  kuluu_s  kuluu-reference")
+        lines.extend(f"{r['pc']:6} 0x{r['op']:02X} {r['reference_s']:11.3f} {r['kuluu_s']:8.3f} {r['diff_s']:+8.3f}"
+                     for r in rows)
+        lines.append("per opcode: rows, summed kuluu-reference")
+        lines.extend(f"  0x{op:02X} {count:4} {diff:+8.3f}" for op, (count, diff) in by_opcode(rows).items())
+    if not lines:
+        raise rb.ReadbackError("the traces share no actor with two paired offsets")
+    return "\n".join(lines)
+
+
+def run_kuluu(args):
+    sock = motion_trace.KuluuSocket(args.socket, command="event_trace")
+    if args.verb == "start":
+        reply = sock.call(op="start", capacity=args.max)
+        print(json.dumps(reply))
+    elif args.verb == "stop":
+        print(json.dumps(sock.call(op="stop")))
+    else:
+        offset, error = motion_trace.kuluu_clock_offset(sock)
+        reply = sock.call(op="read", keep=not args.clear)
+        doc = {"type": "event_trace", "client": "kuluu",
+               "clock_offset": {"client_minus_monotonic_s": offset, "error_s": error},
+               "dropped": reply.get("dropped"), "transitions": normalize_kuluu(reply, offset)}
+        if args.out:
+            Path(args.out).write_text(json.dumps(doc) + "\n")
+            print(f"{len(doc['transitions'])} transitions, {doc['dropped']} dropped -> {args.out}")
+        else:
+            print(json.dumps(doc))
+
+
 def parse_ids(text):
     """None for `tasks`, else the server ids."""
     if text == "tasks":
@@ -222,11 +315,15 @@ def parse_ids(text):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
+    ap.add_argument("--port", type=int, help="control port of a reference you own")
+    ap.add_argument("--socket", help="Kuluu FFXI_AGENT_LISTEN Unix socket path you own")
     ap.add_argument("--reference-root", default=None,
                     help="default: tree of the reference listening on --port, else reference/baseline.json")
     ap.add_argument("--game-build", default=rb.DEFAULT_GAME)
-    ap.add_argument("verb", choices=("install", "read", "remove"))
+    ap.add_argument("verb", choices=("install", "start", "read", "stop", "remove", "compare"))
+    ap.add_argument("--kuluu", help="compare: a Kuluu trace file from `read --out`")
+    ap.add_argument("--reference", help="compare: a reference trace file from `read --out`")
+    ap.add_argument("--id", type=int, help="compare: one server id; default: every actor in both traces")
     ap.add_argument("--ids", default="tasks", help="`tasks`, or a comma list of server ids; 0 is the player")
     ap.add_argument("--field", action="append", default=[], help="NAME=BASE.OFFSET:TYPE, repeatable")
     ap.add_argument("--code-bytes", type=int, default=8, help="script bytes to record from the offset")
@@ -234,9 +331,24 @@ def main(argv=None):
     ap.add_argument("--clear", action="store_true")
     ap.add_argument("--out")
     args = ap.parse_args(argv)
-    if args.verb == "install":
-        client_pacing.require([args.port], client_pacing.TIMING_FPS, "reference_event_trace")
+    if args.verb == "compare":
+        if not args.kuluu or not args.reference:
+            ap.error("compare needs --kuluu and --reference")
+    elif args.socket:
+        if args.verb not in ("start", "read", "stop"):
+            ap.error("--socket takes start, read or stop")
+    elif args.port is None or args.verb not in ("install", "read", "remove"):
+        ap.error("--port takes install, read or remove")
+    if args.verb in ("install", "start"):
+        client_pacing.require([args.socket or args.port], client_pacing.TIMING_FPS, "reference_event_trace")
     try:
+        if args.verb == "compare":
+            print(compare(json.loads(Path(args.kuluu).read_text()), json.loads(Path(args.reference).read_text()),
+                          args.id))
+            return 0
+        if args.socket:
+            run_kuluu(args)
+            return 0
         commit = rb.read_stamp_commit(args.reference_root, args.port)
         pin = rb.lookup_pin(commit, args.game_build)
         identity = {"reference": commit, "game": args.game_build}

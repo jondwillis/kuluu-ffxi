@@ -411,9 +411,6 @@ impl<'a> Keepalive<'a> {
         }
 
         for (opcode, body) in &flood_zone_messages {
-            if zone_line_speaker_absent(*opcode, body, &ctx.kind_cache) {
-                continue;
-            }
             emit_zone_message_chat(
                 *opcode,
                 body,
@@ -786,7 +783,8 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::DebugHeights
             | AgentCommand::Screenshot { .. }
             | AgentCommand::ParticleCensus { .. }
-            | AgentCommand::MotionTrace { .. } => self.zone_command(cmd).await,
+            | AgentCommand::MotionTrace { .. }
+            | AgentCommand::EventTrace { .. } => self.zone_command(cmd).await,
         }
     }
 
@@ -1670,9 +1668,10 @@ impl<'a> Keepalive<'a> {
                 return Ok(Flow::Continue);
             }
             let buf = self.inbound_injection.splice_into(buf);
-            let subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
+            let mut subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
                 .flatten()
                 .collect();
+            drop_lines_before_their_speaker(&mut subs, &self.ctx.kind_cache);
             for sub in super::battle_log_mode::log_order(subs) {
                 let Some(body) = self
                     .ctx

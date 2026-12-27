@@ -42,6 +42,27 @@ class EventTraceTest(unittest.TestCase):
         self.assertEqual([(e["event"], e["frame"], e.get("pc")) for e in trace.transitions(samples)],
                          [("start", 1, 5), ("pc", 3, 8), ("end", 4, None)])
 
+    def test_compare_pairs_the_traces_by_offset(self):
+        def doc(*steps, actor=7):
+            return {"transitions": [{"t_mono": t, "event": "pc", "id": actor, "index": 1, "pc": pc,
+                                     "thread": 0, "op": op} for t, pc, op in steps]}
+
+        # Kuluu also lists offset 3, which no reference frame ends on; it falls inside offset 0.
+        kuluu = doc((10.0, 0, 0x1C), (10.2, 3, 0x01), (10.5, 8, 0x80), (11.5, 12, 0x00))
+        reference = doc((50.0, 0, 0x1C), (50.4, 8, 0x80), (51.6, 12, 0x00), (51.7, 99, 0x00))
+        rows, missing = trace.pair_steps(trace.actor_steps(kuluu, 7), trace.actor_steps(reference, 7))
+        self.assertEqual([(r["pc"], round(r["diff_s"], 3)) for r in rows], [(0, 0.1), (8, -0.2)])
+        self.assertEqual(missing, [99])
+        self.assertIn("0x80    1   -0.200", trace.compare(kuluu, reference))
+        with self.assertRaises(rb.ReadbackError):
+            trace.compare(kuluu, doc((0.0, 0, 1), actor=8))
+
+    def test_kuluu_rows_use_the_reference_field_names(self):
+        reply = {"transitions": [{"host_s": 12.5, "event": "pc", "index": 3, "id": 7, "pc": 5,
+                                  "thread": 15, "op": 28}]}
+        self.assertEqual(trace.normalize_kuluu(reply, 2.0),
+                         [{"t_mono": 10.5, "event": "pc", "index": 3, "id": 7, "pc": 5, "thread": 15, "op": 28}])
+
 
 if __name__ == "__main__":
     unittest.main()

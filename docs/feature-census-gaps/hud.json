@@ -203,12 +203,15 @@
    "owner_bead": "kuluu-next-ucg3.4.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "lsb"
    },
-   "evidence": "docs/battlefield-time-limit-box-20261202.md"
+   "evidence": "docs/battlefield-time-limit-box-20261202.md",
+   "scorecard_rows": [
+    "hud: Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged"
+   ]
   },
   {
    "family": "hud",

@@ -1,0 +1,26 @@
+{
+  "id": "event-window-zone-line-order-trial-implement-d433-w160-20261226",
+  "beads": ["kuluu-next-yxn4.131"],
+  "build": "Kuluu kuluu-stage27c (sha256 bf99124562e9): branch implement-d433-w63 build with the uncommitted drop_lines_before_their_speaker (kuluu-session/src/session/mod.rs)",
+  "pin": "reference 4cb22de1, game 30261102_0, --timing",
+  "server": "local slot 0, --why inject (lazy). Zone 248, both characters at (17.98, 99.83, -16.8), 158 yalms from Humilitie (17793084, ActIndex 60). Released.",
+  "method": "After zone-in (c2s 0x00C), each client typed one GM line: !exec with two player:injectPacket calls (one Lua run), or !inject. Payloads: artifacts/implement-d433-w160/yxn4-named-7031.bin (0x02A 7031) and yxn4-00e.bin (her 0x00E). !zone 248 between cases cleared her (Kuluu entity list and reference slot 60 empty). Order and shared datagram: Kuluu map_packet trace datagram_sequence; reference packet_in order, frame, and the subpacket sync word, which LSB sets per datagram. Printed rows: chat log readback in both, one paired frame.",
+  "cases": {
+    "a_line_then_entity": {
+      "reference": {"order": ["02a", "00e"], "sync": "0x007d", "frame": 188, "named_line": "not printed"},
+      "kuluu": {"order": ["02a", "00e"], "datagram_sequence": 32, "named_line": "not printed", "entity_after": "Humilitie loaded"}
+    },
+    "b_entity_then_line": {
+      "reference": {"order": ["00e", "02a"], "sync": "0x004d", "frame": 3337, "named_line": "printed"},
+      "kuluu": {"order": ["00e", "02a"], "datagram_sequence": 88, "named_line": "printed"}
+    },
+    "c_control_entity_loaded_earlier": {
+      "reference": {"named_line": "printed", "speaker_slot": "id 0x010f803c at receipt"},
+      "kuluu": {"named_line": "printed", "datagram_sequence": 126}
+    }
+  },
+  "result": "All three cases match, and match the expected result. The reference judges a named 0x02A at its place in the datagram, so the Kuluu change is correct for both orders.",
+  "not_checked": "The Selbina ferry arrival itself. The pre-0x00C window in Kuluu (unreachable with LSB, see the w156 record).",
+  "incidental": "The reference chat_log readback ends the line with a '1' that the drawn line (zoneline_ref.png) does not show.",
+  "evidence": "artifacts/implement-d433-w160/ (a_ref.json, b_ref.json, c_ref.json, *_slash.txt, kuluu_packets.txt, zoneline_ref.png, zoneline_kuluu.png)"
+}

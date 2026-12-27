@@ -1,0 +1,283 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-9a3lw",
+  "kuluu-next-nqipi",
+  "kuluu-next-f6s0.67.43"
+ ],
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w152",
+ "identity": {
+  "kuluu_commit": "53862cee0",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "settings": "Both clients --timing, launcher default profiles, Mac mini. Another worker's clients ran on the host.",
+  "server": "Shared trial server.",
+  "characters": "Surveyfour (reference), Surveyfivn (Kuluu), Trialmk (headless mover)"
+ },
+ "relayed_trail": {
+  "method": "The w144 mover and pair.py (both sides replayed with lag 1). 8 foot stops at 5 y/s, 6 mounted at 8 y/s, West Ronfaure, quiet host.",
+  "results": {
+   "foot": {
+    "summary": {
+     "ref": {
+      "stops": 8,
+      "fps": 29.1,
+      "trail": 0.657,
+      "ramp_trail": 0.636,
+      "trail_next_sample": 0.503,
+      "vmin": 0.01,
+      "p5": 0.18,
+      "p95": 2.14,
+      "vmax": 4.08,
+      "clip": "1607/1608",
+      "err": 0.0,
+      "run": [
+       0.37,
+       0.0,
+       0.42
+      ],
+      "walk": [
+       0.54,
+       0.27,
+       0.58
+      ],
+      "model_run": [
+       0.37,
+       0.0,
+       0.42
+      ],
+      "model_walk": [
+       0.54,
+       0.27,
+       0.58
+      ]
+     },
+     "kuluu": {
+      "stops": 8,
+      "fps": 28.3,
+      "trail": 0.609,
+      "ramp_trail": 0.593,
+      "trail_next_sample": 0.455,
+      "vmin": 0.0,
+      "p5": 0.19,
+      "p95": 2.05,
+      "vmax": 4.22,
+      "clip": "1528/1560",
+      "err": 0.0513,
+      "run": [
+       0.39,
+       0.0,
+       0.43
+      ],
+      "walk": [
+       0.53,
+       0.24,
+       0.59
+      ],
+      "model_run": [
+       0.37,
+       0.0,
+       0.43
+      ],
+      "model_walk": [
+       0.55,
+       0.28,
+       0.59
+      ]
+     }
+    },
+    "paired_difference": {
+     "last_report": {
+      "median_abs": 0.04,
+      "largest": 0.17,
+      "median": 0.04
+     },
+     "run": {
+      "median_abs": 0.01,
+      "largest": 0.25,
+      "median": 0.01
+     },
+     "walk": {
+      "median_abs": 0.01,
+      "largest": -0.03,
+      "median": 0.01
+     }
+    }
+   },
+   "mount": {
+    "summary": {
+     "ref": {
+      "stops": 6,
+      "fps": 29.1,
+      "trail": 1.057,
+      "ramp_trail": 1.024,
+      "trail_next_sample": 0.809,
+      "vmin": 0.09,
+      "p5": 0.2,
+      "p95": 2.01,
+      "vmax": 2.76,
+      "clip": "1134/1135",
+      "err": 0.0,
+      "run": [
+       0.4,
+       0.27,
+       0.55
+      ],
+      "walk": [
+       0.6,
+       0.52,
+       0.72
+      ],
+      "model_run": [
+       0.4,
+       0.27,
+       0.55
+      ],
+      "model_walk": [
+       0.6,
+       0.52,
+       0.72
+      ]
+     },
+     "kuluu": {
+      "stops": 6,
+      "fps": 28.3,
+      "trail": 0.975,
+      "ramp_trail": 0.961,
+      "trail_next_sample": 0.742,
+      "vmin": 0.0,
+      "p5": 0.21,
+      "p95": 1.97,
+      "vmax": 2.43,
+      "clip": "1081/1103",
+      "err": 0.0821,
+      "run": [
+       0.4,
+       0.24,
+       0.54
+      ],
+      "walk": [
+       0.61,
+       0.49,
+       0.68
+      ],
+      "model_run": [
+       0.4,
+       0.28,
+       0.54
+      ],
+      "model_walk": [
+       0.62,
+       0.53,
+       0.75
+      ]
+     }
+    },
+    "paired_difference": {
+     "last_report": {
+      "median_abs": 0.08,
+      "largest": 0.27,
+      "median": 0.02
+     },
+     "run": {
+      "median_abs": 0.03,
+      "largest": 0.13,
+      "median": -0.01
+     },
+     "walk": {
+      "median_abs": 0.03,
+      "largest": -0.09,
+      "median": -0.01
+     }
+    }
+   }
+  },
+  "trail_ratio": {
+   "foot": 0.93,
+   "mounted": 0.92
+  },
+  "tails": "Median run and walk difference 0.01 s. Largest single stop: run 0.25 s foot (stop 7), where the two clients received a different report timeline; the rule replay on each client's own timeline agrees with that client.",
+  "visual": "Burst of the mounted mover with the Kuluu target selected: nameplate and target cursor follow the model on the slope with no jump. No foot burst (the mover stayed mounted); foot traces show a largest vertical step of 0.059 y (reference 0.072). Mounted largest vertical step 0.137 y at a 1.09 y horizontal step (reference 0.067 at 0.56), the same slope.",
+  "verdict": "matched"
+ },
+ "event_trace_zone_252_cs_189": {
+  "method": "!zone 252, !cs 189 sent to both within one pair_drive call; Enter every 8 s on both. reference_event_trace.py and --socket, then compare. The Kuluu file was cut to this run (read without --clear keeps entries); the local player id 2147483632 was mapped to 15.",
+  "pc_base": "Same base on both sides for the event actor 17809466 and the player thread; no offset needed.",
+  "pc_sequence": "Every reference pc of actor 17809466 appears in the same order in the Kuluu trace (12 paired rows, none without a partner). Kuluu lists more: it records every instruction, the reference only frame ends.",
+  "table": [
+   "actor 15: 1 paired rows, reference offsets with no Kuluu partner: [1]",
+   "    pc   op  reference_s  kuluu_s  kuluu-reference",
+   "     1 0x00       1.097    1.055   -0.041",
+   "per opcode: rows, summed kuluu-reference",
+   "  0x00    1   -0.041",
+   "actor 17809466: 12 paired rows, reference offsets with no Kuluu partner: []",
+   "    pc   op  reference_s  kuluu_s  kuluu-reference",
+   "  2194 0x1A       0.032    0.001   -0.032",
+   "  2557 0x55       1.065    1.055   -0.009",
+   "  2371 0x29       0.058    0.102   +0.043",
+   "  2386 0x6C       0.036    0.000   -0.036",
+   "  3109 0x6F       0.269    0.305   +0.036",
+   "  3110 0x70       0.310    0.000   -0.310",
+   "  2401 0x80       0.486    0.511   +0.025",
+   "  2204 0x99       0.067    0.069   +0.002",
+   "  2212 0x23      26.721   26.790   +0.069",
+   "  2557 0x55       1.065    1.054   -0.010",
+   "  2339 0x1C       0.512    0.543   +0.031",
+   "  2342 0x46       0.038    0.000   -0.037",
+   "per opcode: rows, summed kuluu-reference",
+   "  0x1A    1   -0.032",
+   "  0x1C    1   +0.031",
+   "  0x23    1   +0.069",
+   "  0x29    1   +0.043",
+   "  0x46    1   -0.037",
+   "  0x55    2   -0.019",
+   "  0x6C    1   -0.036",
+   "  0x6F    1   +0.036",
+   "  0x70    1   -0.310",
+   "  0x80    1   +0.025",
+   "  0x99    1   +0.002"
+  ],
+  "largest_difference": "0x70 at pc 3110: reference 0.310 s, Kuluu 0.000 s. Span pc 3109 to 2401: reference 0.579 s, Kuluu 0.305 s. A first run gave 0.317 s. 0x23 (dialog wait) depends on the key time: +0.069 s.",
+  "verdict": "acceptance 2 met"
+ },
+ "actor_128_zone_143_cs_132": {
+  "method": "Kuluu only: !zone 143, !cs 132, key_drive event_state during and after; Enter every 7 s.",
+  "actor": 17363397,
+  "words": {
+   "during1": {
+    "0x128": "0xa0020011",
+    "0x12c": "0x000b0000"
+   },
+   "during4": {
+    "0x128": "0xa0020011",
+    "0x12c": "0x000b0100"
+   },
+   "after0": {
+    "0x128": "0xa0020011",
+    "0x12c": "0x001a0000"
+   },
+   "after5": {
+    "0x128": "0xa0020011",
+    "0x12c": "0x001a0000"
+   },
+   "after35": {
+    "0x128": "0xa0020011",
+    "0x12c": "0x001a0000"
+   }
+  },
+  "expected_0x128": "0xa0020011 (reference, recorded by w111/w121)",
+  "samples": "after0 is within 7 s of the end; after5 about 5 s later; after35 about 37 s after after0.",
+  "verdict": "0x128 matches in all five samples; no bit differs"
+ },
+ "evidence": [
+  "artifacts/implement-d433-w152/foot_ref.json",
+  "artifacts/implement-d433-w152/mount_ref.json",
+  "artifacts/implement-d433-w152/pair_table.json",
+  "artifacts/implement-d433-w152/burst_mount/",
+  "artifacts/implement-d433-w152/e189_ref.json",
+  "artifacts/implement-d433-w152/e189_kuluu_run2.json",
+  "artifacts/implement-d433-w152/cmp189.txt",
+  "artifacts/implement-d433-w152/es_after35.json"
+ ]
+}

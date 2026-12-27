@@ -5114,6 +5114,18 @@ pub enum AgentCommand {
         keep: bool,
     },
 
+    /// Record or read the event VM's instruction trace, as one
+    /// `{"type":"event_trace",...}` line. `start` clears the buffer and records each instruction
+    /// a task moves to; `read` drains the buffer unless `keep`. Read-only harness query,
+    /// intercepted by the socket decoder (`crate::event_trace::EventTraceReply`).
+    EventTrace {
+        op: crate::motion_trace::MotionTraceOp,
+        #[serde(default)]
+        capacity: Option<usize>,
+        #[serde(default)]
+        keep: bool,
+    },
+
     /// Queue hex-encoded server-to-client map subpackets, headers included,
     /// for the next received datagram. Verification only: the session rejects
     /// it unless `KULUU_INBOUND_INJECTION=1` (see [`crate::inbound_injection`]).
