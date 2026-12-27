@@ -2298,7 +2298,7 @@ pub fn dispatch_flinch_stages(
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} clip={} pc={pc} dur={anim_dur}",
                     host.index(),
                     clip.as_str());
-            actor.begin_completion_motion(
+            actor.begin_natural_motion(
                 clip,
                 kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips: &[],
