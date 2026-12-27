@@ -1112,7 +1112,7 @@ fn despawn_ingame_entities(
     *engagement_chat_cursor = kuluu_render::debug_chat::EngagementChatCursor::default();
     *speed_suppression_latch = kuluu_render::debug_chat::SpeedSuppressionLatch::default();
 
-    *scene = SceneState::default();
+    scene.end_session();
     events.clear();
 
     entity_motion.by_id.clear();
@@ -1455,6 +1455,19 @@ mod zone_teardown_tests {
         world.run_system_once(despawn_ingame_entities).unwrap();
 
         assert!(world.resource::<SelfAuthoredHeading>().0.is_none());
+    }
+
+    #[test]
+    fn teardown_keeps_the_gardening_menu_for_the_next_login() {
+        let mut world = world_with_teardown_resources();
+        let mut scene = world.resource_mut::<super::SceneState>();
+        scene.gardening_menu = true;
+        scene.sub_target_open = true;
+        world.run_system_once(despawn_ingame_entities).unwrap();
+
+        let scene = world.resource::<super::SceneState>();
+        assert!(scene.gardening_menu);
+        assert!(!scene.sub_target_open);
     }
 
     #[test]

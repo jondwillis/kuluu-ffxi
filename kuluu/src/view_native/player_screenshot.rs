@@ -161,7 +161,8 @@ fn commit_frame(
     })
 }
 
-/// Publishes each outcome after its file is complete.
+/// Publishes each outcome after its file is complete. It runs outside a session
+/// too, so a file finished after a logout prints no line at the next login.
 fn collect_album_results(
     outbox: Res<AlbumResults>,
     mut results: MessageWriter<PlayerScreenshotResult>,
@@ -212,10 +213,10 @@ impl Plugin for PlayerScreenshotPlugin {
             .add_message::<ScreenshotRequest>()
             .add_message::<CommandFeedbackEmitted>()
             .init_resource::<AlbumResults>()
+            .add_systems(Update, collect_album_results.before(present_result))
             .add_systems(
                 Update,
                 (
-                    collect_album_results.before(present_result),
                     configure_album.run_if(resource_exists::<DatRootRes>),
                     admit_player_screenshot
                         .after(super::input::handle_input_system)

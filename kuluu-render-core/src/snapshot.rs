@@ -336,6 +336,14 @@ pub fn debug_chat_line(text: String) -> ChatLine {
 }
 
 impl SceneState {
+    /// Drops everything of the ended session. What a plugin set at startup stays.
+    pub fn end_session(&mut self) {
+        *self = Self {
+            gardening_menu: self.gardening_menu,
+            ..Self::default()
+        };
+    }
+
     pub fn push_local_toast(&mut self, mut line: ChatLine) {
         if is_local_stub_line(&line) {
             tracing::debug!(text = %line.text, "local stub line kept out of the chat log");

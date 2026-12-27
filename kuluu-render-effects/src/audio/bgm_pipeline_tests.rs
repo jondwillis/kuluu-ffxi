@@ -131,6 +131,7 @@ fn a_decoded_track_keeps_its_loop_frame() {
     let install = root.root();
     let path = find_audio(install, AudioKind::Bgm, u32::from(ZONE_DAY_TRACK)).expect("track");
     let file = decode_file(&path).expect("decode");
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
     let task = bgm_switch::decode_bgm_task(install.to_path_buf(), ZONE_DAY_TRACK);
     let decoded = future::block_on(task).expect("decoded");
     assert_eq!(decoded.loop_frame, file.loop_start_sample);
