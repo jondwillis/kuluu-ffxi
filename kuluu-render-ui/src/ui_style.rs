@@ -491,6 +491,16 @@ struct OutlineSpacing {
     continuation_indent: f32,
 }
 
+/// Outlined text has hard edges. An underscore at these sizes is about half a
+/// pixel thick and would vanish, so text that holds one is smoothed.
+fn outlined_smoothing(text: &str) -> bevy::text::FontSmoothing {
+    if text.contains('_') {
+        bevy::text::FontSmoothing::AntiAliased
+    } else {
+        bevy::text::FontSmoothing::None
+    }
+}
+
 fn spawn_outline_layers(
     outlined: &mut ChildSpawnerCommands,
     main: impl Bundle,
@@ -502,6 +512,7 @@ fn spawn_outline_layers(
 ) {
     let letter_spacing = spacing.letter_spacing;
     let indent = spacing.continuation_indent;
+    let smoothing = outlined_smoothing(text);
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
@@ -515,7 +526,7 @@ fn spawn_outline_layers(
             line_height,
             letter_spacing,
             Text::new(text),
-            text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
+            text_font(size).with_font_smoothing(smoothing),
             TextColor(OUTLINE_STROKE),
             layout,
             Node {
@@ -536,7 +547,7 @@ fn spawn_outline_layers(
         line_height,
         letter_spacing,
         Text::new(text),
-        text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
+        text_font(size).with_font_smoothing(smoothing),
         TextColor(color),
         layout,
     ));
@@ -1167,6 +1178,16 @@ mod tests {
             .iter()
             .all(|(text, height)| text.as_str() == "Veridical Conflux"
                 && **height == LineHeight::Px(12.0)));
+    }
+
+    #[test]
+    fn only_outlined_text_with_an_underscore_is_smoothed() {
+        use bevy::text::FontSmoothing;
+        assert_eq!(
+            outlined_smoothing("(ThroneRm_S)"),
+            FontSmoothing::AntiAliased
+        );
+        assert_eq!(outlined_smoothing("(S.SandOria)"), FontSmoothing::None);
     }
 
     #[test]
