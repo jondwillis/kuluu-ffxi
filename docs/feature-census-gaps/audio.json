@@ -652,30 +652,46 @@
    "scenario": "Event music opcodes 0xB0/0xB1 (zone 232 event 832) and the music level after an event ends",
    "basis": "Reference and Kuluu not observed for this case.",
    "reachability": "Run the research doc case 232 ev 832 and the cs17 repeat with silent sound logs on both clients.",
-   "owner_bead": "kuluu-next-zm81.27",
+   "owner_bead": "kuluu-next-zm81.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/event-music-research-20261202.md"
+   "evidence": "docs/event-music-research-20261202.md",
+   "chart": "docs/charts/audio-event-and-zone-in-music.md#event-music-opcodes-and-the-level-after-an-event",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether a non-looping song at its end reads as not playing",
+    "the loudness curve and real duration of the volume ramp",
+    "whether a scene routine stage also changes music"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
    "scenario": "Zone-in music override to track 70 and the zone 724 track selector",
    "basis": "Static reading only; neither client observed.",
    "reachability": "Zone-in cases of the research doc, if reachable; compare requested track ids.",
-   "owner_bead": "kuluu-next-zm81.27",
+   "owner_bead": "kuluu-next-zm81.27.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/event-music-research-20261202.md"
+   "evidence": "docs/event-music-research-20261202.md",
+   "chart": "docs/charts/audio-event-and-zone-in-music.md#zone-in-music-override",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether the job byte is current at the first zone entry after login",
+    "which Mog House uses model 724",
+    "whether a job change without a zone change reapplies track 70"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
