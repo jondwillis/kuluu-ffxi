@@ -642,11 +642,15 @@
    "owner_bead": "kuluu-next-f6s0.49",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "reachable"
-   }
+   },
+   "scorecard_rows": [
+    "status: Status icon label change instants: 2m to 1m and minutes to seconds at 60 s"
+   ],
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json"
   },
   {
    "family": "status",
