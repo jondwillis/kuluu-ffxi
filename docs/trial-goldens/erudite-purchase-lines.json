@@ -1,0 +1,30 @@
+{
+ "name": "erudite-purchase-lines",
+ "specs": [
+  {
+   "name": "graduate",
+   "path": "chat",
+   "contains": "graduate moogle"
+  },
+  {
+   "name": "needrod",
+   "path": "chat",
+   "contains": "put on a shaded moogle rod"
+  },
+  {
+   "name": "lostrod",
+   "path": "chat",
+   "contains": "Did you lose your"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798395438,
+ "ref": {
+  "graduate": true,
+  "needrod": true,
+  "lostrod": true
+ },
+ "ref_missing": []
+}

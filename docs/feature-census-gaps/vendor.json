@@ -474,12 +474,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/erudite-moogle-research-20261202.md"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E1",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle purchase: Yes deducts the balance and stars the row; second pick and 4 pt refusals (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",
@@ -489,12 +492,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/erudite-moogle-research-20261202.md"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E2",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle Rod event 3637 lines, registration-desk graduate-moogle lines and no-rod Participate refusal (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",
@@ -542,6 +548,21 @@
     "vendor: Held mob target while an NPC shop window is open and after it closes"
    ],
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle stack purchase Yes on menu 16778 and the num[7] event-ending reply",
+   "basis": "survey-b64a-w57 2026-12-27 paired the single-item purchase only.",
+   "reachability": "Lock server, fixture erudite-moogle-talk-3637-3638, zone 230, actor 17719720: synS 7, row 2, Yes; then synEEnd 1 and buy row 1 with Yes.",
+   "owner_bead": "kuluu-next-f6s0.28.17.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
   }
  ]
 }

@@ -1,0 +1,69 @@
+{
+ "actor": "survey-b64a-w57",
+ "date": "2026-12-27",
+ "label": "cases 1-2 synthetic provider (not LSB-produced behaviour); case 3-4 LSB handlers on a local server",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "character": "Trialxr",
+  "fps": 15
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "binary": "build/implement-084c-stage38/bin/kuluu-fec83f0f7",
+  "menu_profile": "baseline",
+  "character": "Trialxk",
+  "talk": "agent talk action; menus by key drive"
+ },
+ "server": "local slot 1, lazy zones 230,237,246, --from trial, settings harvest-festival-2005-settings",
+ "host_load_1m": "about 50",
+ "cases": [
+  {
+   "id": "E1",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "what": "Erudite Moogle purchase outcome, event 3638 on actor 17719720 index 424",
+   "inputs": "synS 7: Talk, 'view/purchase prizes', row 1 Trust magic tome, confirm default No, Up, Enter (Yes); Enter on the starred row; Escape. synS 8: Talk, prizes, Enter on row 0, then row 1; Escape.",
+   "result": "matched: both lists, hover panes, 16775 line, confirm menu with default No., returned list '(95 pt.)' with a star on the tome and the cursor kept on it, refusal 'You may only purchase one Trust magic tome.' on the second pick, '4 pt.' list, 'You do not have enough points.' on rows 0 and 1. One Escape closes the event on both.",
+   "frames": [
+    "artifacts/survey-b64a-w57/erudite-m1_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-m1_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-b1-list_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-b1-list_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-b2-confirm_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-b2-confirm_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-b3-after-yes_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-b3-after-yes_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-b4-again_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-b4-again_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-p1-list_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-p1-list_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-p2-rod_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-p2-rod_kuluu.jpg",
+    "artifacts/survey-b64a-w57/erudite-p3-tome_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-p3-tome_kuluu.jpg"
+   ]
+  },
+  {
+   "id": "E2",
+   "bead": "kuluu-next-f6s0.28.17.1",
+   "what": "Moogle Rod event 3637 (synS 1-4), registration desk synS 5, no-rod refusal synS 10, on actor 17719720",
+   "result": "matched: synS 1 the eleven lines 16732-16742 with 11 Enter presses each; synS 2 16742; synS 3 16743; synS 4 16745; synS 5 16746 and 16747 with speaker Erudite Moogle; synS 10 'I want to participate.' gives 16767 with the rod name highlighted and the event ends.",
+   "note": "On synS 10 the reference window showed only the current line while Kuluu also kept the question line: the recorded kuluu-next-f6s0.27.102 behaviour. The reference chat_log repeats dialogue rows (modes 150 and 152); compared after removing the repeats.",
+   "lines": [
+    "artifacts/survey-b64a-w57/synlines-1.json",
+    "artifacts/survey-b64a-w57/synlines-2.json",
+    "artifacts/survey-b64a-w57/synlines-10.json"
+   ],
+   "golden": "docs/trial-goldens/erudite-purchase-lines.json",
+   "frames": [
+    "artifacts/survey-b64a-w57/erudite-n10_ref.jpg",
+    "artifacts/survey-b64a-w57/erudite-n10_kuluu.jpg"
+   ]
+  }
+ ],
+ "not_reached": [
+  "The Erudite reply with num[7] != 0 (synEEnd 1, event ends after Yes)",
+  "Yes on the stack confirm 16778 (rows 2-4)"
+ ]
+}
