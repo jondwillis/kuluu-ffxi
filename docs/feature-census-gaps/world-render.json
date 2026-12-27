@@ -5062,6 +5062,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
    "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.217",
+   "basis": "survey-b64a-w48 saw no clear on the reference along the walk to (2.8,30) from the Bastokan Consulate.",
+   "reachability": "Zone 231, enter 357, walk farther or through another trigger, read chars.boundary."
   }
  ]
 }
