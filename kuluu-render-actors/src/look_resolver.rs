@@ -138,7 +138,7 @@ pub fn equipment_dat_id(dll: &MainDll, slot_index: u8, model_id: u16, race: u8) 
         .or_else(|| dll.equipment_model_index(row, slot_index, 0))
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
+// Offhand appearance classification is build-scoped.
 pub fn offhand_model_id(dll: &MainDll, slot_id: u16, race: u8) -> Option<u16> {
     if !PC_LOOK_RACES.contains(&race) {
         return None;
