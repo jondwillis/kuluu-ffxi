@@ -1,0 +1,52 @@
+{
+ "actor": "survey-b64a-w32",
+ "date": "2026-12-27",
+ "host": "MacBook (laptop)",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md",
+ "reference": {
+  "profile": "baseline",
+  "character": "Surveythrr",
+  "fps": 15
+ },
+ "kuluu": {
+  "binary": "build/implement-084c-stage37b/bin/kuluu-176b6a6db",
+  "commit": "176b6a6db",
+  "menu_profile": "baseline",
+  "character": "Surveythrn",
+  "talk": "agent action command; menus driven by key drive"
+ },
+ "server": "local slot 2, lazy zones",
+ "host_load_1m": "24-40",
+ "cases": [
+  {
+   "id": "D1-D4",
+   "what": "event 9708 Register of Deeds, Victory tallies, rdP0 458752, rdP2 123, rdP3 1053699, rdP5 2, rdP4 0/1/2, then Go back",
+   "result": "same header, rows and order: 123 monsters, 7 notorious, Azi Dahaka 3/5/1 time(s), Mireu 2; Go back returns to 'What will you verify?' with the cursor on Victory tallies. Zone 288 boss names only",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/D1-menu.png",
+    "artifacts/survey-b64a-w32/frames/D1-tallies.png",
+    "artifacts/survey-b64a-w32/frames/D1-tallies2.png",
+    "artifacts/survey-b64a-w32/frames/D2.png",
+    "artifacts/survey-b64a-w32/frames/D3.png",
+    "artifacts/survey-b64a-w32/frames/D4-goback.png"
+   ],
+   "goldens": [
+    "escha-register-tallies-window-b64a-w32"
+   ],
+   "note": "state cursor.row is window-relative on the reference and absolute on Kuluu, so the golden holds title and length; row text was read in the frames"
+  },
+  {
+   "id": "C2",
+   "what": "zone messages 7620, 7621, 7625 in zone 288 (messageSpecial with probe parameters)",
+   "result": "same text on both; 7620 pink and 7621 pale in both frames; 7625 text compared from state only. The reference chat_log carries a leading glyph on 7620/7621 and a trailing 1 on 7625 that its window does not draw",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/C7620b.png"
+   ],
+   "goldens": [
+    "escha-chest-lines-7620-7625-b64a-w32"
+   ]
+  }
+ ],
+ "not_run": []
+}
