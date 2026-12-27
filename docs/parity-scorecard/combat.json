@@ -2566,6 +2566,16 @@
    "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/mob2",
    "identity": "november",
    "bead": "kuluu-next-w7r7.166"
+  },
+  {
+   "family": "combat",
+   "scenario": "Delay from a command to the own character's engage and cast clip",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu draws 0.0 to 0.05 s after input; the reference 0.73 to 1.03 s. Send timing not measured from packets.",
+   "bead": "kuluu-next-f6s0.67.86.7",
+   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
+   "identity": "084c-w746-bbd6f612c"
   }
  ]
 }

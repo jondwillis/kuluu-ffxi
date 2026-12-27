@@ -1,0 +1,40 @@
+{
+  "id": "play-sequence-animation-paired-implement-084c-w746-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w746",
+  "beads": ["kuluu-next-f6s0.67.86", "kuluu-next-f6s0.67.86.6", "kuluu-next-f6s0.67.86.7"],
+  "identity": {
+    "kuluu": "commit bbd6f612c (build/implement-084c-stage35/bin/kuluu-bbd6f612c), --timing, about 29 FPS, baseline profile",
+    "reference": "pin 4cb22de1, game 30261102_0, --timing"
+  },
+  "setup": "Local server slot 4 (lazy, baseline database), West Ronfaure (100). Surveyref (reference) and Surveynat (Kuluu), both Hume M WAR75/WHM37 with a Bronze Sword, 7 yalm apart, each with one held Forest Hare (17186911, 17186910) 2 yalm ahead with auto-attack off. Both clients took the same inputs at the same times and recorded both characters with motion_trace.py. Host load 26 to 29.",
+  "own_character": {
+    "run, stop, turn": "Equal. run0 starts 0.03 to 0.13 s after the key in both; run lasts 1.06 to 1.07 s for a 1.0 s hold in both; idl0 after it in both.",
+    "engage": "Same sequence inb0 then btl0. inb0 lasts 1.26 to 1.27 s (reference) and 1.21 to 1.22 s (Kuluu). Start after input differs: see engage_latency.",
+    "auto_attack": "Same clips (at00, at10, at20 with btl0 between) and the same swing spacing.",
+    "job_ability": "Berserk: cm00 then cm10, about 1.0 s and 2.1 s in both.",
+    "cure": "mw00, mw10, mw20 in both; mw00 to mw10 2.5 to 2.6 s, mw10 to mw20 1.0 s.",
+    "disengage": "otb0 then idl0, 1.23 s in both. Four disengages: otb0 starts 0.67 to 1.31 s after input (reference) and 0.71 to 0.83 s (Kuluu).",
+    "sit_stand": "si00, si10 after 2.0 s, si20, idl0 in both.",
+    "walk": "Not tested: the Kuluu keyboard preset has no walk toggle."
+  },
+  "relayed_player": {
+    "method": "Kuluu's view of Surveyref against the reference's view of Surveynat. The senders differ, so small gaps between position reports are not comparable.",
+    "actions": "Engage, swings, cast, disengage and sit show the same clips.",
+    "running": "Both show wlk0, run0 flips of 0.03 to 0.4 s at run start and during turns, and short idl0 frames inside a run (Kuluu 0.07 to 0.29 s, reference 0.03 to 0.04 s). Not decided: needs one sender seen by both clients.",
+    "tracer_note": "The Kuluu trace flags 'restart' on every frame while two run0 layers blend. The layer dump shows both layers advancing; it is not a clip restart."
+  },
+  "height_only_report": {
+    "observed": "Surveyref set to height -50.3 or -50 with the same x and z. Kuluu played wlk0 for 0.1 to 0.27 s on the standing actor at 8 of 8 changes (run5, run4). The reference observer of Surveynat showed no clip start and no change of arrival height.",
+    "cause": "EntityPrediction::observe_moved_by (kuluu-render-actors/src/combat_stance.rs) started a segment on any 3D change; moving with speed 0 picks the walk.",
+    "fix": "A height-only report now moves the height and starts no segment. Uncompiled."
+  },
+  "engage_latency": {
+    "observed": "Kuluu's own inb0 starts 0.0 to 0.05 s after the command is entered, the reference's 0.73 to 1.03 s (3 engages). mw00 0.02 s against 0.18 s (one cast).",
+    "note": "The Kuluu input time is the end of the key-drive send, so it has about 0.3 s uncertainty."
+  },
+  "disengage_at10_btl0_otb0": "Not reproduced in 4 Kuluu disengages: the last swing start was 1.4 s or more before otb0.",
+  "doubled_body": "Contact sheets of Kuluu 30 FPS bursts around engage and disengage (run3) show no ghost or second body.",
+  "event_36_near_20_fps": "Not run: host load 26 to 29 with no idle core, and the worker's context budget.",
+  "artifacts": "artifacts/implement-084c-w746/ (run1 to run5)"
+}

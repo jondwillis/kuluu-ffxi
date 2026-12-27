@@ -1547,7 +1547,14 @@ impl EntityPrediction {
             Some(e) => {
                 e.npc_arrival = None;
                 let moved_sq = e.server_pos.distance_squared(server_pos);
-                if moved_sq > Self::SAMPLE_EPSILON_SQ {
+                let travelled_sq = e.server_pos.xz().distance_squared(server_pos.xz());
+                if moved_sq > Self::SAMPLE_EPSILON_SQ && travelled_sq <= Self::SAMPLE_EPSILON_SQ {
+                    // A report that only changes height starts no segment, so a standing actor
+                    // does not walk for it (docs/play-sequence-animation-paired-implement-084c-w746-20261226.json).
+                    e.server_pos.y = server_pos.y;
+                    e.relay_from.y = server_pos.y;
+                    e.rendered_pos.y = server_pos.y;
+                } else if moved_sq > Self::SAMPLE_EPSILON_SQ {
                     if e.sample_age > 0.0 {
                         e.span_intervals.rotate_left(1);
                         e.span_intervals[Self::JITTER_HISTORY_SAMPLES - 1] =
@@ -3331,6 +3338,23 @@ mod tests {
             "stays put: {:?}",
             s.rendered_pos
         );
+    }
+
+    #[test]
+    fn a_height_only_report_moves_the_actor_without_a_walk() {
+        for mover in [Mover::Server, Mover::Client { mounted: false }] {
+            let mut p = EntityPrediction::default();
+            p.observe_moved_by(7, Vec3::new(1.0, 0.0, 2.0), 10, 40, 40, mover);
+            p.observe_moved_by(7, Vec3::new(1.0, 0.2, 2.0), 10, 40, 40, mover);
+            let s = p.by_id[&7];
+            assert!(!s.is_chasing(), "{mover:?} starts no walk");
+            assert!(!s.sample_dirty, "{mover:?} leaves the cadence alone");
+            assert_eq!(s.server_pos, Vec3::new(1.0, 0.2, 2.0));
+            assert_eq!(s.rendered_pos, Vec3::new(1.0, 0.2, 2.0));
+
+            p.observe_moved_by(7, Vec3::new(3.0, 0.4, 2.0), 10, 40, 40, mover);
+            assert!(p.by_id[&7].is_chasing(), "{mover:?} still walks to a move");
+        }
     }
 
     #[test]
