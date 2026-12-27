@@ -7,7 +7,6 @@
 
 use bevy::prelude::*;
 use ffxi_dat::KeyItemTextTable;
-use kuluu_render_ui::ui_font::drawable_text;
 
 /// Retail key-item names and descriptions keyed by global key-item id. Empty
 /// until the owner loads the install's table; rendering then falls back to the
@@ -16,12 +15,11 @@ use kuluu_render_ui::ui_font::drawable_text;
 pub struct KeyItemDescriptions(pub KeyItemTextTable);
 
 /// The in-text name the confirm prompt uses ("job gesture: warrior"); the
-/// scraped LSB name when the install table lacks the id. Full-width forms are folded, because the
-/// list faces do not draw them.
+/// scraped LSB name when the install table lacks the id.
 pub fn key_item_in_text_name(id: u16, texts: Option<&KeyItemDescriptions>) -> String {
     texts
         .and_then(|t| t.0.get(id))
-        .map(|t| drawable_text(&t.name).into_owned())
+        .map(|t| t.name.clone())
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| super::menu::key_item_row_label(id))
 }
@@ -38,7 +36,7 @@ pub fn key_item_examine_prompt(id: u16, texts: Option<&KeyItemDescriptions>) -> 
 }
 
 /// Frame 42: the capitalised name behind a bullet, one blank line, then the
-/// description lines, folded as the name is. A leading empty description line (older story
+/// description lines. A leading empty description line (older story
 /// items) is kept. An id without a description yields only the name line.
 pub fn key_item_detail_lines(id: u16, texts: Option<&KeyItemDescriptions>) -> Vec<String> {
     let name = key_item_display_name(id, texts);
@@ -49,11 +47,7 @@ pub fn key_item_detail_lines(id: u16, texts: Option<&KeyItemDescriptions>) -> Ve
         .unwrap_or_default();
     if !description.is_empty() {
         lines.push(String::new());
-        lines.extend(
-            description
-                .iter()
-                .map(|line| drawable_text(line).into_owned()),
-        );
+        lines.extend(description.iter().cloned());
     }
     lines
 }
@@ -104,35 +98,6 @@ mod tests {
                 "",
                 "Strike a pose befitting a mighty",
                 "warrior.",
-            ]
-        );
-    }
-
-    #[test]
-    fn full_width_forms_fold_in_the_name_and_the_description() {
-        let mut entries = BTreeMap::new();
-        entries.insert(
-            297,
-            KeyItemText {
-                category: 2,
-                section: Some(1),
-                name: "ve\u{FF5E}ry".into(),
-                plural: String::new(),
-                description: vec![
-                    "\u{203B}Match level restrictions may".into(),
-                    "\u{3000}prevent the exchange.".into(),
-                ],
-            },
-        );
-        let texts = KeyItemDescriptions(KeyItemTextTable::from_entries(entries));
-        assert_eq!(key_item_examine_prompt(297, Some(&texts)), "Examine ve~ry?");
-        assert_eq!(
-            key_item_detail_lines(297, Some(&texts)),
-            [
-                "\u{2022} Ve~ry",
-                "",
-                "\u{203B}Match level restrictions may",
-                "  prevent the exchange.",
             ]
         );
     }

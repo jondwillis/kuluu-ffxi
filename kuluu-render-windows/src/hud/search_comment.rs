@@ -309,6 +309,7 @@ fn update_list(
 struct SearchCommentEditor;
 
 #[derive(Component)]
+#[require(kuluu_render_ui::ui_font::TypedText)]
 struct SearchCommentLine(usize);
 
 fn spawn_editor(mut commands: Commands) {

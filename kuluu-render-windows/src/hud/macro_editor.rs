@@ -661,6 +661,7 @@ struct EditWindowOptions;
 pub(crate) struct EditField(pub(crate) usize);
 
 #[derive(Component, Clone, Copy)]
+#[require(kuluu_render_ui::ui_font::TypedText)]
 struct EditFieldText(usize);
 
 #[derive(Component)]

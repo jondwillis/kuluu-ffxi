@@ -246,6 +246,18 @@ fn viewer_group_exposes_the_entity_name_face_as_a_member() {
     assert!(group.enabled::<crate::ViewerCorePlugin<EmptySource>>());
 }
 
+/// Table text reaches many windows unfolded; this member folds it for all of them.
+#[test]
+fn both_viewer_compositions_fold_game_text() {
+    use crate::ui_font::GameTextFoldPlugin;
+    assert!(crate::ViewerPlugins::<EmptySource>::default()
+        .build()
+        .enabled::<GameTextFoldPlugin>());
+    assert!(crate::ViewerPlugins::<EmptySource>::reference()
+        .build()
+        .enabled::<GameTextFoldPlugin>());
+}
+
 #[test]
 fn viewer_group_exposes_optional_mount_view_owner() {
     let group = crate::ViewerPlugins::<EmptySource>::default().build();

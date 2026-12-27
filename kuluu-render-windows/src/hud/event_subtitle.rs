@@ -105,9 +105,7 @@ fn update_event_subtitle(
         .dialog
         .as_ref()
         .filter(|dialog| snap.delivery_box.is_none() && subtitle_frame(dialog, hidden));
-    let line = dialog
-        .and_then(|dialog| dialog.prompt.as_deref())
-        .map(kuluu_render_ui::ui_font::drawable_text);
+    let line = dialog.and_then(|dialog| dialog.prompt.as_deref());
     let placement = dialog
         .and_then(|dialog| dialog.placement)
         .unwrap_or(DEFAULT_PLACEMENT);
@@ -130,8 +128,8 @@ fn update_event_subtitle(
         node.display = want;
     }
     let line = line.unwrap_or_default();
-    if **text != *line {
-        **text = line.into_owned();
+    if **text != line {
+        **text = line.to_owned();
     }
 }
 

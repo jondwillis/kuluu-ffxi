@@ -261,6 +261,7 @@ struct PricesScrollThumb;
 struct CommentSurface;
 
 #[derive(Component)]
+#[require(kuluu_render_ui::ui_font::TypedText)]
 struct CommentLine(usize);
 
 /// Body lines of the item card.

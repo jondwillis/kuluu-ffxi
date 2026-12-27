@@ -31,6 +31,7 @@ pub struct TextField {
 pub struct TextEntryActive;
 
 #[derive(Component, Debug, Clone, Copy)]
+#[require(kuluu_render::ui_font::TypedText)]
 pub struct TextFieldDisplay {
     pub owner: Entity,
 }
