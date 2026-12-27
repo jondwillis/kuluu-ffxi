@@ -723,6 +723,16 @@
    "bead": "kuluu-next-zdd.148",
    "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
    "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: beastmen crest colour and uncontrolled region marker",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: red beastmen emblem on grey, and a small white orb for a region without a controller. Kuluu: black ring on near-white, and a larger grey-blue disc.",
+   "bead": "kuluu-next-zdd.149",
+   "evidence": "artifacts/survey-b64a-w45/rmap-before_ref.png, artifacts/survey-b64a-w45/rmap-before_kuluu.png; docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json",
+   "identity": "survey-b64a-w45-fec83f0f7"
   }
  ]
 }

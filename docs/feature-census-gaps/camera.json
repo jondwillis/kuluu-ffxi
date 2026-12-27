@@ -3,13 +3,17 @@
   {
    "family": "camera",
    "scenario": "Settled engaged-lock eye height and pitch with the target straight ahead, from a matched start pose at 30 FPS",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-rlxx8",
    "confidence": "likely",
    "basis": "implement-d433-w193 2026-12-27: settled eye height 1.77 and pitch -11 in the reference, 2.33 and -16 in Kuluu, but Kuluu ran at 7 to 12 FPS and the start poses were not matched",
-   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
-   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A1."
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A1.",
+   "scorecard_rows": [
+    "camera: Engaged lock with the target straight ahead, engage then lock from the reset view: settled eye and pitch",
+    "camera: Server position set while engaged and locked: settled locked-camera eye and pitch"
+   ]
   },
   {
    "family": "camera",
