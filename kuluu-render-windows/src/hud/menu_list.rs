@@ -191,13 +191,27 @@ pub(super) enum RowText {
     /// The item lists' face and tracking, each row picture on the item slot plate, and a header
     /// row as the Equipment list's "Storage Options" heading.
     Item,
+    /// The command face at the item list size, each row at the picture row pitch, and the note
+    /// as a second name column, as Linkshell rows draw.
+    Named,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
             Self::Menu => LABEL_SIZE,
-            Self::List | Self::Item => style::text_size::LIST,
+            Self::List | Self::Item | Self::Named => style::text_size::LIST,
+        }
+    }
+
+    fn menu_face(self) -> bool {
+        matches!(self, Self::Menu | Self::Named)
+    }
+
+    fn row_height(self) -> Length {
+        match self {
+            Self::Named => ICON_ROW_HEIGHT,
+            Self::Menu | Self::List | Self::Item => ROW_HEIGHT,
         }
     }
 
@@ -207,6 +221,7 @@ impl RowText {
         match self {
             Self::Menu => NOTE_SIZE,
             Self::List | Self::Item => style::text_size::VALUE,
+            Self::Named => style::text_size::LIST,
         }
     }
 }
@@ -512,7 +527,7 @@ fn restyle_row_faces(
     mut fonts: Query<&mut TextFont>,
 ) {
     for (list, role) in &lists {
-        let menu = *role == RowText::Menu;
+        let menu = role.menu_face();
         let size = bevy::text::FontSize::from(role.label_size());
         for label in children.iter_descendants(list) {
             let Ok((RowPart::Label, menu_face)) = labels.get(label) else {
@@ -765,8 +780,16 @@ fn spawn_slot_rows(
                 display: Display::None,
                 align_items: AlignItems::Center,
                 column_gap: ROW_END.val(),
-                height: if wrap { Val::Auto } else { ROW_HEIGHT.val() },
-                min_height: if wrap { ROW_HEIGHT.val() } else { Val::Auto },
+                height: if wrap {
+                    Val::Auto
+                } else {
+                    role.row_height().val()
+                },
+                min_height: if wrap {
+                    role.row_height().val()
+                } else {
+                    Val::Auto
+                },
                 padding: UiRect::new(POINTER_ROOM.val(), ROW_END.val(), Val::ZERO, Val::ZERO),
                 ..default()
             },
@@ -838,8 +861,14 @@ fn spawn_slot_rows(
                 TextColor(theme::FAINT),
                 TextLayout::no_wrap(),
             ));
-            if role != RowText::Menu {
-                note.insert(list_view::slanted_value_style());
+            match role {
+                RowText::Named => {
+                    note.insert(MenuLabelFace);
+                }
+                RowText::List | RowText::Item => {
+                    note.insert(list_view::slanted_value_style());
+                }
+                RowText::Menu => {}
             }
             row.spawn((
                 RowPart::Mark,
@@ -909,7 +938,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
         return;
     }
     match role {
-        RowText::Menu => style::spawn_outlined(
+        RowText::Menu | RowText::Named => style::spawn_outlined(
             cell,
             Node::default(),
             (main, MenuLabelFace),
@@ -2859,6 +2888,28 @@ mod tests {
         assert_eq!(node.min_width, QUESTION_BOX_WIDTH.val());
         assert_eq!(node.min_height, QUESTION_BOX_HEIGHT.val());
         assert_eq!(node.align_content, AlignContent::SpaceBetween);
+    }
+
+    #[test]
+    fn a_named_list_takes_the_item_size_and_picture_pitch_in_the_command_face() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn((Node::default(), RowText::Named))
+                .with_children(|list| spawn_slots_in(list, RowText::Named, 1, |_, _| {}));
+        });
+        app.update();
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<&Node, With<MenuListSlot>>();
+        assert_eq!(
+            rows.single(world).expect("row").height,
+            ICON_ROW_HEIGHT.val()
+        );
+        let mut labels = world.query_filtered::<&TextFont, With<MenuLabelFace>>();
+        let size = bevy::text::FontSize::from(style::text_size::LIST);
+        let sizes: Vec<_> = labels.iter(world).map(|font| font.font_size).collect();
+        assert!(!sizes.is_empty());
+        assert!(sizes.iter().all(|have| *have == size), "{sizes:?}");
     }
 
     #[test]

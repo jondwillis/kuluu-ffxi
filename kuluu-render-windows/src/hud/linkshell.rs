@@ -10,10 +10,10 @@ use super::menu_cell_art::{
     MenuCellFocus, FOCUS_TINT,
 };
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, RowText};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuProviders, MenuRoute};
 use super::style::{self, space, text_size};
-use super::typography::CatalogueItalic;
+use super::typography::{CatalogueItalic, MenuLabelFace};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "Set up and equip linkshell items.";
@@ -46,6 +46,12 @@ const SLIDER_TRACK_ALPHA: f32 = 0.3;
 const SLIDER_TRACK_FOCUS_ALPHA: f32 = 0.45;
 const OK_INSET: style::Length = style::Length::points(1.0);
 const CANCEL_INSET: style::Length = style::Length::points(4.0);
+/// The label cell of an item row, which sets the column of the group names.
+const ITEM_KIND_WIDTH: style::Length = style::Length::points(153.0);
+/// Room before a row's label for its icon.
+const ROW_LABEL_INSET: style::Length = space::MARGIN;
+/// The room left of a row's icon.
+const ROW_ICON_LEFT: style::Length = space::GUTTER;
 
 #[derive(Resource)]
 pub struct LinkshellPresentationReady;
@@ -552,7 +558,7 @@ fn spawn_shell_icon(
                     PositionType::Relative
                 },
                 left: if overlay {
-                    space::MARGIN.val()
+                    ROW_ICON_LEFT.val()
                 } else {
                     Val::Auto
                 },
@@ -621,7 +627,7 @@ fn spawn_round_icon(
                 PositionType::Relative
             },
             left: if overlay {
-                space::MARGIN.val()
+                ROW_ICON_LEFT.val()
             } else {
                 Val::Auto
             },
@@ -655,7 +661,7 @@ fn spawn_empty_member_cell(parent: &mut ChildSpawnerCommands, slot: usize) {
             Node {
                 display: Display::None,
                 position_type: PositionType::Absolute,
-                left: space::MARGIN.val(),
+                left: ROW_ICON_LEFT.val(),
                 width: space::TOP_ROW.times(0.5).val(),
                 height: space::TOP_ROW.times(0.5).val(),
                 border: UiRect::all(space::GUTTER.times(0.5).val()),
@@ -1016,12 +1022,13 @@ fn update_held_surface(
                             style::text_font(text_size::BODY),
                             style::text_outline(),
                             TextColor(style::theme::TEXT),
+                            MenuLabelFace,
                         ));
                         spawn_naming_form(row);
                     });
-                root.spawn((HeldLinkshellList, list, body, fill, border))
+                root.spawn((HeldLinkshellList, RowText::Named, list, body, fill, border))
                     .with_children(|list| {
-                        menu_list::spawn_slots(list, 15, |row, slot| {
+                        menu_list::spawn_slots_in(list, RowText::Named, 15, |row, slot| {
                             row.with_children(|children| {
                                 spawn_shell_icon(
                                     children,
@@ -1053,11 +1060,13 @@ fn update_held_surface(
                 .iter()
                 .map(|member| MenuListRow {
                     leading_icon: true,
+                    label_inset: Some(ROW_LABEL_INSET),
                     label_width: Some(JOBS_WIDTH),
                     ..MenuListRow::new(&member.jobs)
                 })
                 .chain((screen.members.len()..MEMBER_CELLS).map(|_| MenuListRow {
                     leading_icon: true,
+                    label_inset: Some(ROW_LABEL_INSET),
                     ..MenuListRow::new("")
                 }))
                 .collect(),
@@ -1076,6 +1085,8 @@ fn update_held_surface(
                     note: item.name.clone(),
                     enabled: entry.enabled,
                     leading_icon: true,
+                    label_inset: Some(ROW_LABEL_INSET),
+                    label_width: Some(ITEM_KIND_WIDTH),
                     label_tint: item.equipped.map(|_| EQUIPPED_TEXT),
                     detail_column: item.name.is_some(),
                     ..MenuListRow::new(&entry.label)
