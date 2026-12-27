@@ -195,12 +195,21 @@
    "owner_bead": "kuluu-next-sfv4.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/menu-help-toolbar.md"
+   "evidence": "docs/menu-help-toolbar.md",
+   "chart": "docs/charts/hud-help-caption-scroll.md#first-long-hint-and-pointer-hover",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which menus raise a busy animation on a row change, and whether it is the Downloading data display",
+    "text area width on screen, and whether the window layout runs before the first hint of a process",
+    "that menu helpwind is the top bar",
+    "measured on-screen times, including frame time after a zone load"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "hud",

@@ -1,0 +1,16 @@
+{
+ "name": "erudite-stack-end-reply",
+ "specs": [
+  "chat[-1].text",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798408314,
+ "ref": {
+  "chat[-1].text": "Erudite Moogle : Purchase 12 pinches of pungent powder II for 10 points?",
+  "menu_stack.open": false
+ },
+ "ref_missing": []
+}

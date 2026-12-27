@@ -2574,11 +2574,20 @@
    "owner_bead": "kuluu-next-agai.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "crowd-fixture",
     "provider": "synthetic-provider"
-   }
+   },
+   "chart": "docs/charts/config-hidden-body-shadow.md#shadow-of-a-body-over-the-model-limit",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "config 60 to the Character Models Displayed row and config 58 to the shadow setting not followed",
+    "depth +0x8c and distance +0xbc sources not followed",
+    "distance hide or fade in the actor update not followed",
+    "exemption flags and setting 2 shadow form not resolved"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "config",

@@ -700,26 +700,47 @@
    "owner_bead": "kuluu-next-zm81.57",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "lsb"
    },
-   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json"
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json",
+   "chart": "docs/charts/audio-missing-music-track.md#missing-track-file",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Nothing was run; silence and no on-screen message are static readings",
+    "The value at 0x103d4db8+0x20 that selects the install paths",
+    "Who calls the second path search f_10247ad0 and whether that entry stops the old track",
+    "Which player action reaches f_1024ee80 and f_1023ad30",
+    "Whether retail servers answer the furniture event the way LSB does",
+    "A present but damaged file"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
    "scenario": "Footsteps of a Large movement-type model, and Orc step cadence",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0.111",
+   "owner_bead": "kuluu-next-f6s0.129",
    "confidence": "exists",
    "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
    "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/audio-large-model-footsteps.md#footsteps-by-model-movement-type-and-orc-step-cadence",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Orc walk and run clip frames at which the reference points cross, so the steps per second",
+    "Which skeleton bones reference points 8 to 11 are",
+    "Why a moving actor behind the camera made no step in the w62 reference trial",
+    "Which actor kinds reach the footstep handler",
+    "Actor byte +0x17C, zone flag +0x1CF and actor word +0xB2 meanings"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
