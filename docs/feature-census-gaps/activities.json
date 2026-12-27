@@ -1007,14 +1007,17 @@
   {
    "family": "activities",
    "scenario": "Mog Garden grove and vein depleted-node model after a harvest",
-   "state": "open",
+   "state": "scored 2026-12-27 implement-d433-w246 (synthetic provider, one camera pose per node)",
    "priority": 4,
    "residual_of": "activities: Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta",
    "owner_bead": "kuluu-next-f6s0.24.15",
    "confidence": "exists",
    "basis": "Residual of the harvest gap: lines, awards and options were paired; the node model after the result event was not compared.",
    "reachability": "Zone 280 overlay synS 1; harvest a grove and a vein, then capture both clients with the node in view; runsheet section D.",
-   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json"
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json",
+   "scorecard_rows": [
+    "activities: Mog Garden grove and vein node scenery after a harvest, from the harvest position (synthetic provider)"
+   ]
   },
   {
    "family": "activities",

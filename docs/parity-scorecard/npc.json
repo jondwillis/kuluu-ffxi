@@ -5271,6 +5271,16 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Talk event: height of the local player when the server height is above the floor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the floor height; Kuluu draws the server height until the event ends.",
+   "bead": "kuluu-next-f6s0.124",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
   }
  ]
 }

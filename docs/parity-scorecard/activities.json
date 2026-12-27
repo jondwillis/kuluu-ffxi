@@ -954,6 +954,33 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow and grove first menu: Escape (furrow menu stays open, grove menu closes)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Both clients keep the furrow query and close the grove query on Escape.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein result events 1033 and 1057: no text or event camera, HUD and control return (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Static end state only; motion not scored (Kuluu about 5 fps).",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein node scenery after a harvest, from the harvest position (synthetic provider)",
+   "status": "matched",
+   "reason": "Neither client shows a change in one camera pose per node. Other angles and a zone reload not checked.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
   }
  ]
 }
