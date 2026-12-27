@@ -102,6 +102,46 @@ Shipped draw classes (census49 `draw_class`, one generator per class shown):
 - Type 2 movement: 20 (`ROM9/0/13.DAT f_ma/effe/sakn/lg11`). Type 2 streak: 29 (`ROM/272/92.DAT snd_/eki1`).
 - Identity basis 0x08: 2 (`ROM/267/96.DAT jk2_/sit1`). Dword 0x20000: 4 (`ROM/16/1.DAT sizi/g010`).
 
+## Orientation by setup word
+
+Static read of the 2026-11-02 build (`30261102_0`), checked against recorded draw-log matrices, 2026-12-26.
+"Type" is the BillBoardType field (0x01C0). The first row that applies decides. The element's own scale and rotation apply first.
+
+| Word | Orientation | Shipped (all link kinds) |
+| --- | --- | --- |
+| 0x0004 and 0x0008 both set | camera-space: the element's axes are the screen's | see "Shipped draw classes" |
+| 0x0001 without a type, any 0x2000/0x4000/0x0008 | turned to the camera in full | 0x4001: 20 batched sheets, 905 single sheets, 416 static meshes |
+| dword 0x20000 without 0x0004 | the element's axes are the screen's; no generator frame | see "Shipped draw classes" |
+| 0x0008 | the element's axes are the screen's, after the generator frame | 2 static meshes |
+| 0x4000 | X on camera right, Z on camera forward, Y stays world vertical: turned about the vertical only, sheared under pitch | 0x4000: 1 batched sheet, 4623 single sheets, 7092 static meshes |
+| 0x2000 | world X and Z as the camera heading sees them, Y on screen vertical | 36 static meshes, 5 sheets |
+| 0x6000 | the 0x2000 rule for X and Z, world vertical for Y | none in the scan |
+| none of these | fixed in the world, turned by the generator frame | most static meshes |
+
+A type of 1, 2 or 3 adds its own basis before the row's basis, and 0x0001 then no longer selects the screen.
+
+Batching (generator flag 0x20000000) does not change the rule. The common draw step sets the element's draw matrix as the world transform for every class.
+The batched draw reads that transform back and turns each sub-quad's corners by its 3x3 part. Only the translation comes from the sub-particle.
+It then draws the finished vertices with an identity world transform. `docs/weather-flake-drift-observations-20261129.json` traced the same steps live.
+
+Recorded matrices in view space (x right, y up, z forward; DAT Y points down):
+
+| Generator | Word | Camera pitch | Rows X, Y, Z of the draw matrix |
+| --- | --- | --- | --- |
+| Xarcabard [S] `fir1`, single | 0x4001 | 17.9 degrees | (0.287, 0, 0), (0, -0.546, 0), (0, 0, -0.404) |
+| Xarcabard [S] `fir1`, single | 0x4001 | level | (0.133, 0, 0), (0, -0.331, 0), (0, 0, -0.24) |
+| Western Altepa `in10`, single | 0x4000 | 17.9 degrees | (0.924, 0, 0), (0, -1.142, 0.369), (0, 0, 0.4) |
+
+`fir1` has no tilt at either pitch. The `in10` Y row is 1.2 times the view image of world Y (0, -0.951, 0.308), and X and Z stay on the view axes.
+A West Ronfaure Planar Rift log has the same upright form at -20.6 degrees, for an element whose word was not read.
+
+Corrections to earlier readings of the same logs:
+
+- `fir1` to `fir9` in zone 137 are not batched (generator flags 0x00001000).
+- The unrotated matrix once given for `in10` belongs to actor ground shadows: another position, scale, colour and draw path.
+
+No draw log holds a batched 0x4001 element. All 20 are the Torch Stand glows of Castle Oztroja (`hi`, `hi2`), which run only from a door routine.
+
 ## Creation 0x1F camera ring (handler 0x10052081)
 
 Record: 12 dwords in all 66760 shipped records. Payload layout:
@@ -199,7 +239,8 @@ Examples:
 | Billboard field: u16 at op 0x01 payload +0 | `ParticleBillboard::from_flags` | matches |
 | Type 3 aim: local +X onto eye - position, applied after own Euler | `axial_camera_rotation` (numerically equal basis) | matches; frame-local eye uses the entity frame, not the attach frame; undecided |
 | Basis 0x4000 (+0xD50), no frame rotation | `xz_billboard_basis` | matches (kuluu-next-fk50.22) |
-| 0x4001 draws as screen | read as Xz | needs-fix, already filed as kuluu-next-fk50.149 |
+| 0x4001 draws as screen, batched or not | `ParticleBillboard::from_flags` tests 0x0001 before 0x4000 | code follows the rule; no paired check of a batched one yet |
+| Batched sheet with neither 0x0001 nor a type nor a basis bit: world-fixed quads | `particle_orientation` gives every batched sheet the screen basis | differs by reading; not observed |
 | Screen: local matrix x Rx(pi) in view space | `rebuild_mesh` screen branch | matches in the paired hit1 g010 row; sign of x and z angles under the basis flip not pinned; undecided |
 | Euler order bit 0x200 | not read; always XYZ | needs-fix, kuluu-next-dwfc.4.32 |
 | Scale order bit 0x02 | not read; always S then R | needs-fix, kuluu-next-dwfc.4.32 |
