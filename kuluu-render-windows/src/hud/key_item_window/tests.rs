@@ -94,7 +94,7 @@ fn labels(rows: &[probe::Shown]) -> Vec<String> {
 /// The cursor row's label and whether the pointer is on it.
 fn cursor(rows: &[probe::Shown]) -> Option<(String, bool)> {
     rows.iter()
-        .find(|row| row.color == FOCUS_TINT)
+        .find(|row| [FOCUS_TINT, style::theme::CURSOR_ROW_TEXT].contains(&row.color))
         .map(|row| (row.label.clone(), row.pointer))
 }
 

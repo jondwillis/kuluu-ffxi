@@ -1782,7 +1782,7 @@ mod tests {
                 );
                 for row in &shown {
                     assert_eq!(row.pointer, row.slot == cursor);
-                    assert_eq!(row.color != theme::TEXT, row.slot == cursor);
+                    assert_eq!(row.color != theme::PILL_TEXT, row.slot == cursor);
                 }
             }
         }

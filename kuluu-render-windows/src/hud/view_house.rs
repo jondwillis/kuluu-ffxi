@@ -11,8 +11,8 @@ use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
-    detail_card_frame, detail_card_text, spawn_detail_icon, CONFIRM_ROWS, CONFIRM_TITLE,
-    DETAIL_FONT_PX, DETAIL_ICON_GAP_PX, PICKED,
+    detail_card_text, detail_columns_frame, spawn_detail_columns, CONFIRM_ROWS, CONFIRM_TITLE,
+    DETAIL_FONT_PX, PICKED,
 };
 use super::item_ui::{self, theme};
 use super::layout::{HudPlace, HudRegion};
@@ -589,9 +589,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             Pickable::IGNORE,
         ))
         .with_children(|boxed| stack_count::spawn(boxed, StorageCount));
-    let (mut detail, bg, border) = detail_card_frame();
-    detail.flex_direction = FlexDirection::Row;
-    detail.column_gap = pt(DETAIL_ICON_GAP_PX);
+    let (detail, bg, border) = detail_columns_frame();
     commands
         .spawn((
             ChildOf(strip),
@@ -607,15 +605,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
         ))
         .with_children(|card| {
             card.spawn((ViewHouseBadges, DetailBadges::node()));
-            spawn_detail_icon(card, (DetailIcon, ImageNode::new(placeholder)));
-            card.spawn(Node {
-                flex_direction: FlexDirection::Column,
-                flex_grow: 1.0,
-                flex_basis: pt(0.0),
-                min_width: pt(0.0),
-                ..default()
-            })
-            .with_children(|text| {
+            spawn_detail_columns(card, (DetailIcon, ImageNode::new(placeholder)), |text| {
                 for line in 0..DETAIL_LINES {
                     text.spawn((
                         detail_card_text(DetailText(line)),

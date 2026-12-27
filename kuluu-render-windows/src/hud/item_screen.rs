@@ -943,6 +943,33 @@ pub(crate) fn spawn_detail_icon(parent: &mut ChildSpawnerCommands, icon: impl Bu
         });
 }
 
+/// Lays `card` out as an icon plate with a text column beside it, as the
+/// reference card under an item list does. `lines` fills the column.
+pub(crate) fn spawn_detail_columns(
+    card: &mut ChildSpawnerCommands,
+    icon: impl Bundle,
+    lines: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    spawn_detail_icon(card, icon);
+    card.spawn(Node {
+        flex_direction: FlexDirection::Column,
+        flex_grow: 1.0,
+        flex_basis: pt(0.0),
+        min_width: pt(0.0),
+        ..default()
+    })
+    .with_children(lines);
+}
+
+/// The hidden frame of a card that [`spawn_detail_columns`] fills.
+pub(crate) fn detail_columns_frame() -> (Node, BackgroundColor, (BorderColor, chrome::PanelChrome))
+{
+    let (mut node, fill, border) = detail_card_frame();
+    node.flex_direction = FlexDirection::Row;
+    node.column_gap = pt(DETAIL_ICON_GAP_PX);
+    (node, fill, border)
+}
+
 /// Spawned inside the bottom-left stack's compass column so the card sits
 /// where the reference docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
@@ -1027,11 +1054,8 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
 /// or scrollbar: the bin list owns the cursor and the window moves items
 /// from bin to inventory.
 fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut n, bg, bd) = menu_frame();
+    let (mut n, bg, bd) = list_view::list_box_frame();
     n.width = pt(LIST_WIDTH_PX);
-    n.padding = UiRect::axes(pt(2.0), pt(3.0));
-    n.flex_direction = FlexDirection::Column;
-    n.row_gap = pt(0.0);
     n.display = Display::None;
     pair.spawn((ItemCompanionBox, Pickable::IGNORE, n, bg, bd))
         .with_children(|list| {

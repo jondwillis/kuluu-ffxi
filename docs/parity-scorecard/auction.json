@@ -569,7 +569,7 @@
    "scenario": "Auction item detail card: size, text and icon layout",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Card height 1.40 and text width 0.84 of the reference; own builder",
+   "reason": "Now the shared item card at the list width; committed on implement-084c-w749, not compiled or checked live",
    "bead": "kuluu-next-zqlo.31.164",
    "evidence": "artifacts/implement-084c-w749/ah-item.png vs artifacts/implement-084c-w575/h13_ref.png",
    "identity": "november"
@@ -579,7 +579,7 @@
    "scenario": "Auction Bid item list: row pitch and panel size",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Row pitch 1.11, width 0.93, height 1.14 of the reference",
+   "reason": "Now the shared list box, 18 pt rows, 366 pt wide; not compiled or checked live",
    "bead": "kuluu-next-zqlo.31.165",
    "evidence": "artifacts/implement-084c-w749/ah-list.png",
    "identity": "november"

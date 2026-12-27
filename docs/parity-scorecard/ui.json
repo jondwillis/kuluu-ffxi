@@ -1002,7 +1002,7 @@
    "scenario": "Menu list cursor bar colour in Wide Scan, Search area and Linkshell lists",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Orange pill where the reference draws a dim red-brown band",
+   "reason": "Now the dim red-brown band with plain text; not compiled or checked live",
    "bead": "kuluu-next-zqlo.31.166",
    "evidence": "artifacts/implement-084c-w749/map-markers.png vs artifacts/implement-084c-w749/rwidescan_ref.png",
    "identity": "november"
@@ -1022,7 +1022,7 @@
    "scenario": "Linkshell list: row pitch, text size and name face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Row pitch 0.89 of the reference, smaller text",
+   "reason": "Now 18 pt rows at item size in the menu face; not compiled or checked live",
    "bead": "kuluu-next-zqlo.31.168",
    "evidence": "artifacts/implement-084c-w749/w-linkshell.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
    "identity": "november"
