@@ -34,6 +34,21 @@
     "First-person view was not charted."
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera framing while riding a large mount (adamantoise, mount id 25) at default distance",
+   "basis": "survey-b64a-w72 2026-12-27: Kuluu drew large mounts bigger and the adamantoise rider out of view; camera distance was not matched.",
+   "reachability": "!mount 25 on both, set both cameras to one distance with camera_view.py, compare rider and mount framing.",
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "priority": 3,
+   "confidence": "inferred",
+   "state": "open",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
   }
  ]
 }
