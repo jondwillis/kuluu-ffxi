@@ -607,6 +607,25 @@
    "bead": "kuluu-next-305qm",
    "evidence": "artifacts/implement-084c-w669/synth/box.png",
    "identity": "w669-1aa804447"
+  },
+  {
+   "family": "hud",
+   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "status": "matched",
+   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
+   "bead": "kuluu-next-ucg3.4.1",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "hud",
+   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cursor spans about x 122-150 and covers the last digit (digits about 100-137). Reference cursor about x 135-150, digits uncovered.",
+   "bead": "kuluu-next-cv60c",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png",
+   "identity": "d433-w159-021ad327d"
   }
  ]
 }
