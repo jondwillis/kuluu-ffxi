@@ -156,6 +156,17 @@ class StoragePolicy(unittest.TestCase):
         self.assertTrue(callable(phases[1]))
         self.assertIsNone(phases[2])
 
+    def test_only_the_background_job_prunes_worktrees(self):
+        for flags, calls in (([], 0), (['--background'], 1)):
+            with patch.object(storage, 'run', return_value={}), patch('builtins.print'), \
+                 patch.object(storage, 'tidy_worktrees') as tidy, patch('sys.argv', ['storage_hygiene.py', *flags]):
+                storage.main()
+            self.assertEqual(tidy.call_count, calls)
+
+    def test_a_failed_worktree_prune_does_not_stop_the_sweep(self):
+        with patch.object(storage.subprocess, 'run', side_effect=OSError('no python')):
+            storage.tidy_worktrees()
+
     def test_invalid_artifact_settings_are_refused(self):
         with self.assertRaises(ValueError):
             storage.configuration(self.state, {'artifact_minutes': -1})

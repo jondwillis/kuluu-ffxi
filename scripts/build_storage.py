@@ -775,6 +775,15 @@ def launchagent(action, state=STATE):
     return {'installed': str(path), 'status': status.stdout}
 
 
+def tidy_worktrees():
+    """Prune finished worktrees from the hourly job, so it needs no agent session. A failure never stops the sweep."""
+    try:
+        claim_reap = [sys.executable, str(PRIMARY / 'scripts/claim_reap.py'), 'tidy']
+        subprocess.run(claim_reap, cwd=PRIMARY, capture_output=True, timeout=1800)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
@@ -793,6 +802,8 @@ def main():
             result = launchagent('install' if args.install_launchagent else 'remove')
         else:
             overrides = {k: v for k, v in vars(args).items() if k.endswith('_gib') and v is not None}
+            if args.background:
+                tidy_worktrees()
             result = run(apply=args.apply, overrides=overrides, artifacts=not args.no_artifacts)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         if args.background:
