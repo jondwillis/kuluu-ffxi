@@ -234,8 +234,7 @@ pub fn resting_level(footprint: Footprint, others: &[Standing], stackable: bool)
         .flat_map(|column| footprint.rows().map(move |row| (column, row)))
         .filter_map(|(column, row)| surface_at(others, column, row))
         .map(|(_, record)| record.surface_level())
-        .filter(|&level| level > 0)
-        .next_back()
+        .rfind(|&level| level > 0)
         .unwrap_or(0)
 }
 
