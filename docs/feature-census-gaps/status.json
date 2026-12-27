@@ -676,6 +676,16 @@
     "provider": "xi-trial"
    },
    "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points as a monipulator outside the Mog House",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.70.8",
+   "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
+   "basis": "inside paired 2026-12-26; outside not run",
+   "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
   }
  ]
 }

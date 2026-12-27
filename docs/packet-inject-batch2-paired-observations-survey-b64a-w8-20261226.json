@@ -102,6 +102,27 @@
     "artifacts/survey-b64a-w8/M/M4-open-flags1_ref.png",
     "artifacts/survey-b64a-w8/M/reference-0x01b-base.hex"
    ]
+  },
+  {
+   "id": "B",
+   "bead": "kuluu-next-f6s0.27.2.15",
+   "follow_up": "kuluu-next-f6s0.27.2.40",
+   "verdict": "different, needs-fix",
+   "setup": "Zone 104 at !pos -594 -7.76 -442, party of the two characters, !setallegiance 3, ballista-0x0e6-mode2-petra3 then petra0; control !setallegiance 0. /target <me>, Enter.",
+   "observed": "Commands menu with no target: two pages, same rows in both clients, no Sprint or Scout. Self action menu: reference Chat, Magic, Abilities, Trust, Items, Quarry, Scout, Check at PetraCount 3; Sprint in Scout's place at PetraCount 0; Chat, Magic, Abilities, Trust, Items, Trade, Check at allegiance 0. Kuluu shows the last list in all three states. Reference help: Quarry 'Search the area at your feet for a Petra.', Sprint 'Temporarily increases movement speed.'. Enter on Sprint sent c2s 0x01A 1a0ea10d0d0000000104160000000000000000000000000000000000, Enter on Scout 1a0e530e0d0000000104170000000000000000000000000000000000. Scoreboard 'x 3' and 'x 0' in both (existing matched row); party and target windows show no Petra column.",
+   "frames": [
+    "artifacts/survey-b64a-w8/B/B3-self_ref.png",
+    "artifacts/survey-b64a-w8/B/B3-self_kuluu.png",
+    "artifacts/survey-b64a-w8/B/B0-self_ref.png",
+    "artifacts/survey-b64a-w8/B/B0-self_kuluu.png",
+    "artifacts/survey-b64a-w8/B/B0-quarry_ref.png",
+    "artifacts/survey-b64a-w8/B/B0-sprint_ref.png",
+    "artifacts/survey-b64a-w8/B/Bctl2_ref.png",
+    "artifacts/survey-b64a-w8/B/Bctl-self_kuluu.png"
+   ],
+   "not_run": [
+    "Scout help line, Enter on Quarry, /sea all and /blist columns"
+   ]
   }
  ],
  "harness_notes": [
@@ -109,6 +130,7 @@
   "Synthetic-only: after the job-23 0x061 Kuluu swaps its own nameplate for the monster icon and shows 0x061 stats in the status panel; the reference keeps its nameplate. A real monstrosity session also gets 0x00A/0x00D updates, so this is not scored."
  ],
  "not_run": [
-  "S (0x038 sounds): no reference root with silent-sound-diagnostics.patch on this host"
+  "S (0x038 sounds): no reference root with silent-sound-diagnostics.patch on this host",
+  "A2c (monipulator outside the Mog House)"
  ]
 }
