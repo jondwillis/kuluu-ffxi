@@ -1561,12 +1561,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed; Kuluu code written uncompiled for cells, colours, height, packet level, moving a surface and dim Remove. No live Kuluu check yet.",
+   "status": "matched",
    "bead": "kuluu-next-8lzur",
-   "evidence": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json; artifacts/implement-084c-w764/",
-   "identity": "084c-w764-6de35a055"
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
+   "identity": "november"
   },
   {
    "family": "mog-house",

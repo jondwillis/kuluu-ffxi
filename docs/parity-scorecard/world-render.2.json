@@ -11969,11 +11969,9 @@
   {
    "family": "world-render",
    "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Reference half recorded: curtain quads upright along world X, splash quads flat, with the camera level, 60 degrees down and 44 degrees up. Kuluu's fix is uncompiled and not compared.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.209",
-   "evidence": "artifacts/implement-084c-w766/jugner-rain-edges.txt; artifacts/implement-084c-w766/jugner-rain-{r0,A,C,E}.log.gz",
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
    "identity": "november"
   },
   {
