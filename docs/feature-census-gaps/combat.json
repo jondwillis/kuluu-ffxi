@@ -1248,7 +1248,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse start for a kill by weapon skill",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-gyh8.4",
    "confidence": "exists",
@@ -1257,7 +1257,11 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json (case A2)",
+   "scorecard_rows": [
+    "combat: Death collapse start for a kill by weapon skill"
+   ]
   },
   {
    "family": "combat",

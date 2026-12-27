@@ -28,6 +28,30 @@
     "artifacts/survey-b64a-w58/a3/petr-kul_ref.json",
     "artifacts/survey-b64a-w58/a3/petr-kul_kuluu.json"
    ]
+  },
+  "A2": {
+   "bead": "kuluu-next-gyh8.4",
+   "fixture": "Trialwr WAR99/BLM49 with Bronze Sword, !capallskills; Forest Hare 17186880 pinned (NO_MOVE, HP mod 20000, auto-attack off), Trialwk watching 4 yalms away",
+   "method": "player:setTP(3000), then setUnkillable(false) setHP(90) on the hare and /ws \"Fast Blade\" 1.2 s later. motion_trace of the hare on both clients, reference s2c tap 0x028 and 0x00E.",
+   "observed": {
+    "kill": "Weapon skill kill confirmed: 'uses Fast Blade', 608 damage, 'defeats the Forest Hare'.",
+    "timing_s_from_reference_ded0": {
+     "ws_finish_0x028": -3.74,
+     "death_status_0x00E": -0.009,
+     "reference_ded0": 0.0,
+     "kuluu_ded0": 0.035
+    },
+    "reference": "one ded0, then cor0 1.67 s later",
+    "kuluu": "one ded0, then cor0; an idl0 start for 0.04 s before ded0"
+   },
+   "result": "matched",
+   "golden": "docs/trial-goldens/death-collapse-ws.json (chat lines; the times are in the traces)",
+   "limits": "One kill; the server sent the death status 3.7 s after the weapon skill result. Late loading and revival not covered.",
+   "evidence": [
+    "artifacts/survey-b64a-w58/a2/k2_ref.json",
+    "artifacts/survey-b64a-w58/a2/k2_kuluu.json",
+    "artifacts/survey-b64a-w58/a2/k2_tap.json"
+   ]
   }
  }
 }
