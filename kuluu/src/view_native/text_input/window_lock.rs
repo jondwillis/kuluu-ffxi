@@ -6,6 +6,7 @@
 //! it. Nothing reopens at the end of a lock. An event start keeps its own
 //! close in `dialog.rs` because the event may open a map itself.
 
+use super::commands_row_memory::CommandsRowMemory;
 use super::provider_menu::NativeProviderMenuSet;
 use super::*;
 use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
@@ -40,12 +41,14 @@ struct LockWatch {
     locked: bool,
 }
 
-/// A zone change or the start of a server lock closes every general window.
+/// A zone change or the start of a server lock closes every general window. A
+/// lock stores the Commands root row as a player close does; a zone does not.
 fn close_windows_at_lock_system(
     scene: Res<SceneState>,
     map_state: Res<kuluu_render::hud::map_screen::MapScreenState>,
     mut watch: Local<LockWatch>,
     mut mode: ResMut<InputMode>,
+    memory: Option<ResMut<CommandsRowMemory>>,
 ) {
     let snapshot = &scene.snapshot;
     let zone = (snapshot.self_char_id, snapshot.zone_generation);
@@ -56,6 +59,9 @@ fn close_windows_at_lock_system(
     let lock_started = locked && !watch.locked;
     watch.locked = locked;
     if (zoned || lock_started) && general_window_open(&mode) && !map_state.event_view {
+        if let Some(mut memory) = memory.filter(|_| !zoned) {
+            memory.store_forced_close(&mode);
+        }
         *mode = InputMode::World;
     }
 }
@@ -94,7 +100,7 @@ fn close_prompt_on_target_loss_system(scene: Res<SceneState>, mut mode: ResMut<I
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::input_mode::MenuStack;
+    use kuluu_render::input_mode::{MenuKind, MenuStack};
 
     fn app() -> App {
         let mut app = App::new();
@@ -138,8 +144,16 @@ mod tests {
         ));
     }
 
+    fn party_submenu(app: &mut App) {
+        let mut stack = MenuStack::root();
+        stack.levels[0].cursor = 6;
+        stack.push(MenuKind::Items);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+    }
+
     #[test]
-    fn every_server_lock_closes_the_menu() {
+    fn every_server_lock_closes_the_menu_and_stores_the_root_row() {
         let locks: [fn(&mut kuluu_snapshot::SceneSnapshot); 4] = [
             |s| s.self_frozen = true,
             |s| s.self_charmed = true,
@@ -148,12 +162,31 @@ mod tests {
         ];
         for lock in locks {
             let mut app = app();
+            app.init_resource::<CommandsRowMemory>();
             app.update();
-            open_menu(&mut app);
+            party_submenu(&mut app);
             lock(&mut app.world_mut().resource_mut::<SceneState>().snapshot);
             app.update();
-            assert!(!is_menu(&app));
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert_eq!(app.world().resource::<CommandsRowMemory>().row, 6);
         }
+    }
+
+    #[test]
+    fn a_zone_change_stores_no_root_row() {
+        let mut app = app();
+        app.init_resource::<CommandsRowMemory>();
+        app.update();
+        party_submenu(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert_eq!(app.world().resource::<CommandsRowMemory>().row, 0);
     }
 
     #[test]

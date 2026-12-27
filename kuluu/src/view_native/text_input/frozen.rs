@@ -3,6 +3,7 @@ use kuluu_render::SceneState;
 
 use crate::view_native::AppPhase;
 
+use super::commands_row_memory::CommandsRowMemory;
 use super::{text_input_system, InputMode};
 
 /// Owns the menu side of the server lock.
@@ -21,8 +22,15 @@ impl Plugin for FrozenMenusPlugin {
 
 /// While the server locks the player the reference closes open menus and its
 /// menu key opens none, as observed around a treasure chest trade.
-pub(crate) fn close_menus_while_locked(scene: Res<SceneState>, mut mode: ResMut<InputMode>) {
+pub(crate) fn close_menus_while_locked(
+    scene: Res<SceneState>,
+    mut mode: ResMut<InputMode>,
+    memory: Option<ResMut<CommandsRowMemory>>,
+) {
     if scene.snapshot.self_server_locked() && matches!(*mode, InputMode::Menu(_)) {
+        if let Some(mut memory) = memory {
+            memory.store_forced_close(&mode);
+        }
         *mode = InputMode::World;
     }
 }
