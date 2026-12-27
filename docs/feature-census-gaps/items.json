@@ -452,12 +452,16 @@
    "owner_bead": "kuluu-next-f6s0.38.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w41)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "reachable"
    },
-   "evidence": "docs/handheld-firework-audio-and-lifecycle-paired-observations-implement-0e8f-w50-20261224.json"
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "scorecard_rows": [
+    "items: Using a Little Comet: caster item motion on self, its start and length against the burst",
+    "targeting: Self target after a typed /item \"<name>\" <me> use with no target"
+   ]
   },
   {
    "family": "items",
@@ -476,6 +480,17 @@
     "items: Item detail card of a signed item: signature line below the job list, right-aligned in brackets"
    ],
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
+  },
+  {
+   "family": "items",
+   "scenario": "A Little Comet used by another player: the observer's view of the motion and burst",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.38.4",
+   "basis": "survey-b64a-w41 2026-12-27: self view paired; the partner was at the frame edge and was not measured",
+   "reachability": "Stand the pair 4 yalms apart, both in view; one client uses a Little Comet; burst on the other; compare motion and sparks",
+   "residual_of": "items: Using a Little Comet: caster item motion on self, its start and length against the log line and the burst",
+   "confidence": "exists"
   }
  ]
 }

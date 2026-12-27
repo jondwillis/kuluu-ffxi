@@ -1051,6 +1051,15 @@
    "bead": "kuluu-next-zy7y",
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/a5.jpg, a9.jpg",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Using a Little Comet: caster item motion on self, its start and length against the burst",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same motion order, start about 1.9 s after confirm in both, length about 3.3 s. Host under load; frame-level offsets not scored.",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "identity": "november"
   }
  ]
 }

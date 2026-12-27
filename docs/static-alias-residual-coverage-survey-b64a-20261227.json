@@ -1,0 +1,790 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "recorded": "2026-12-27",
+ "actor": "survey-b64a",
+ "host": "macbook",
+ "method": "Desk step. Static aliases that no static-alias re-audit report lists, plus raid1, raid2 and inspect. Each has a reference witness (docs/feature-census-layout-witnesses-*.json, gate layouts reports 0 unwitnessed) and at least one scorecard row from a paired trial of its window. No client ran for this record.",
+ "limits": "mp_mncst, mp_kncst, mp_invnt and mp_mntp2 are assigned to the Customization and Faculties rows by function; their witnesses opened the layout by name, not by its menu route.",
+ "aliases": [
+  {
+   "alias": "chmktown",
+   "rows": [
+    {
+     "row": "lobby: Create Character: nation stage and final confirm",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race8",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race7",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race6",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race5",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race4",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race3",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race2",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "race1",
+   "rows": [
+    {
+     "row": "lobby: Create Character: first stage race and gender",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "chmkserv",
+   "rows": [
+    {
+     "row": "access: Create Character: world and world-password stages",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "ptc8lice",
+   "rows": [
+    {
+     "row": "access: Agreement screen with Accept and Decline (Decline exits)",
+     "status": "different",
+     "reason_class": "intentional"
+    }
+   ]
+  },
+  {
+   "alias": "ptc9dele",
+   "rows": [
+    {
+     "row": "lobby: Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "lobby: Delete Character: list with warning help",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "nation1",
+   "rows": [
+    {
+     "row": "lobby: Create Character: nation stage and final confirm",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "nation2",
+   "rows": [
+    {
+     "row": "lobby: Create Character: nation stage and final confirm",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "nation3",
+   "rows": [
+    {
+     "row": "lobby: Create Character: nation stage and final confirm",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "ptcbgwin",
+   "rows": [
+    {
+     "row": "lobby: Create Character: after Yes, 'Acquiring character list.' progress, 'Player data registered.' OK, then direct world entry in the chosen nation",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "loby1win",
+   "rows": [
+    {
+     "row": "lobby: Title menu: Select / Create / Delete Character, Config, Back with help bar",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "lobby: Character list: 16-slot grid and character count lines",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "lobyhelp",
+   "rows": [
+    {
+     "row": "lobby: Title menu: Select / Create / Delete Character, Config, Back with help bar",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "lobby: Character list: 16-slot grid and character count lines",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "chswin",
+   "rows": [
+    {
+     "row": "lobby: Title menu: Select / Create / Delete Character, Config, Back with help bar",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "lobby: Character list: 16-slot grid and character count lines",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "chatctrl",
+   "rows": [
+    {
+     "row": "chat: Auto-translate: Tab in the chat line opens the phrase picker (category list, phrase list) and inserts the phrase",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "logwindo",
+   "rows": [
+    {
+     "row": "chat: F opens Log Window mode with title and help line",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "chat: Enter in Log Window mode opens the full-screen log with a tab strip",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "fulllog",
+   "rows": [
+    {
+     "row": "chat: F opens Log Window mode with title and help line",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "chat: Enter in Log Window mode opens the full-screen log with a tab strip",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "raid2",
+   "rows": [
+    {
+     "row": "party: Alliance party list window: untitled six-row window, same rows as the party window",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "raid1",
+   "rows": [
+    {
+     "row": "party: Alliance party list window: untitled six-row window, same rows as the party window",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "itemctrl",
+   "rows": [
+    {
+     "row": "menus-level-2: Items: list, detail card and help text",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "root-menu: Root menu row Items: first-level window",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "handover",
+   "rows": [
+    {
+     "row": "trade: Trade window layout: panes, slots, buttons, item list, gil",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "trade: Trade: gil placement",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "shopmain",
+   "rows": [
+    {
+     "row": "vendor: Vendor Buy list: item names and prices",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "vendor: Vendor: Enter on the NPC opens the Buy/Sell menu with a greeting",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link2",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link1",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link7",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link8",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link11",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "magselec",
+   "rows": [
+    {
+     "row": "menus-level-2: Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "menus-level-2: Untargeted Commands pointer: Items hover, inventory and Chat return routes",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "conquer1",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Conquest map and points box",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "inspect",
+   "rows": [
+    {
+     "row": "bazaar: Check window: rows and View Wares",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "targeting: /check <t> on a player",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link12",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "dead",
+   "rows": [
+    {
+     "row": "combat: Defeat: fall pose, K.O. title, help text, timer and Back to Home Point",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "combat: Defeat: Revival prompt rows and default",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "conq3pts",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Conquest map and points box",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "conq6sta",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Conquest map and points box",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "abiselec",
+   "rows": [
+    {
+     "row": "menus-level-2: Self target (F1) then Enter opens the Commands menu: Chat, Magic, Abilities, Trust, Items, Trade, Check in that order",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "menus-level-2: Untargeted Commands pointer: Items hover, inventory and Chat return routes",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "link13",
+   "rows": [
+    {
+     "row": "communication: Linkshell row enabled and window listing a held shell",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "communication: Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "auc1",
+   "rows": [
+    {
+     "row": "auction: Auction root menu: Bid, Sell, Sales Status and help text",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "auction: Auction Bid: nine categories and Weapons type list",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "abisortw",
+   "rows": [
+    {
+     "row": "menus-level-2: Abilities: six rows and the Job Traits list with help",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "menus-level-2: Abilities > Job Abil. list and recast box",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "beseige2",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Besieged map and status panel",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "beseige1",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Besieged map and status panel",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "imperial",
+   "rows": [
+    {
+     "row": "menus-level-2: Region Info > Besieged map and status panel",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "camparea",
+   "rows": [
+    {
+     "row": "menus: Region Info > Campaign map view",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "allied",
+   "rows": [
+    {
+     "row": "menus: Region Info > Campaign map view",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "campresu",
+   "rows": [
+    {
+     "row": "menus: Region Info > Campaign map view",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "campsan",
+   "rows": [
+    {
+     "row": "menus: Region Info > Campaign map view",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_pmode",
+   "rows": [
+    {
+     "row": "content: Monstrosity: self action menu (mp_pmode)",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_dead",
+   "rows": [
+    {
+     "row": "content: Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
+     "status": "different",
+     "reason_class": "needs-fix"
+    }
+   ]
+  },
+  {
+   "alias": "mp_mncst",
+   "rows": [
+    {
+     "row": "content: Monstrosity: species change and instinct equip in the Customization menu",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_invnt",
+   "rows": [
+    {
+     "row": "content: Monstrosity: species change and instinct equip in the Customization menu",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_mnnm",
+   "rows": [
+    {
+     "row": "content: Monstrosity: Naming descriptor lists and name change",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_cstm",
+   "rows": [
+    {
+     "row": "content: Monstrosity: species change and instinct equip in the Customization menu",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_mntp2",
+   "rows": [
+    {
+     "row": "content: Monstrosity: Faculties Type and Refine by cost filters",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_stat",
+   "rows": [
+    {
+     "row": "content: Monstrosity: MON status panel from the Status row",
+     "status": "different",
+     "reason_class": "needs-fix"
+    }
+   ]
+  },
+  {
+   "alias": "colopoin",
+   "rows": [
+    {
+     "row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "colorank",
+   "rows": [
+    {
+     "row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "coloresu",
+   "rows": [
+    {
+     "row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_mnabi",
+   "rows": [
+    {
+     "row": "content: Monstrosity: Abilities menu and monster skill lists",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_abisc",
+   "rows": [
+    {
+     "row": "content: Monstrosity: Abilities menu and monster skill lists",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "mp_kncst",
+   "rows": [
+    {
+     "row": "content: Monstrosity: species change and instinct equip in the Customization menu",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "storage",
+   "rows": [
+    {
+     "row": "mog-house: Storage: container list of 15 rows with dim states",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "mog-house: Mog Safe: two-pane view, Options rows and Moogle line",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  },
+  {
+   "alias": "storage2",
+   "rows": [
+    {
+     "row": "mog-house: Storage: container list of 15 rows with dim states",
+     "status": "matched",
+     "reason_class": null
+    },
+    {
+     "row": "mog-house: Mog Safe: two-pane view, Options rows and Moogle line",
+     "status": "matched",
+     "reason_class": null
+    }
+   ]
+  }
+ ]
+}

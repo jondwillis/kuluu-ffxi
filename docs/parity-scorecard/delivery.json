@@ -431,6 +431,44 @@
    "status": "matched",
    "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d2/",
    "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box request order on open, re-list after a failed Get, receiving two parcels, and 0.4 s request pacing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sends Check after the Work reply, not with Work; sends Check after every Recv and after the re-list; sends each follow-up on the reply, 0.07 to 0.2 s, not on a 0.4 s tick.",
+   "bead": "kuluu-next-bls",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box receive and Take: grid, sender, item card, current gil, take and full-inventory chat lines",
+   "status": "matched",
+   "bead": "kuluu-next-bls",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box grid icon: stack count on a stackable item of quantity 1",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows 1 on the A Egg icon; Kuluu shows no count.",
+   "bead": "kuluu-next-f6s0.28.31",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box selected slot highlight while Take, Drop and Return are open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the slot lit; Kuluu does not.",
+   "bead": "kuluu-next-f6s0.28.32",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
   }
  ]
 }

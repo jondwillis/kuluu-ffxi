@@ -2517,12 +2517,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w43 (docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json): matched; item help body size under the reopened list differs (kuluu-next-zqlo.31.181)",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-vorseal-research-20261202.md",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi grisly trinket notes: note rows over two pages, required-item line, item list and item line with card (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2661,12 +2664,17 @@
    "owner_bead": "kuluu-next-f6s0.27.23.11",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "content: Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
+    "content: Monstrosity: Cancel on the defeat prompt leaves monster form",
+    "content: Monstrosity: own defeat line names the species"
+   ]
   },
   {
    "family": "content",
@@ -2785,12 +2793,16 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w31): T1-T10 matched; no star row is drawn because the event zeroes the star parameters",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adoulin-assignments-research-20261202.md"
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json",
+   "scorecard_rows": [
+    "content: Adoulin Task Delegator registered menu: imprimatur header, assignment types and nine-area lists, use-count query, accept lines and end option (synthetic provider, not LSB-produced behaviour)",
+    "content: Adoulin Task Delegator cancel branch, distribution time line and first-visit explanation (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2923,11 +2935,16 @@
   {
    "family": "content",
    "scenario": "Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w31): X1-X8 and D1-D7 matched; unrun pages split to a residual",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added. Static walk (w26): 7600 and 7599 are the no-key-item refusals; the exchanges are 7548 and 7547, and start parameter p3 holds the balance.",
-   "reachability": "Overlays delve-forri-porri-7600 with synForriEvent 7548 and skirmish-ornery-dhole-7599 with synDholeEvent 7547; steps X1-X8 and D1-D7 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b."
+   "reachability": "Overlays delve-forri-porri-7600 with synForriEvent 7548 and skirmish-ornery-dhole-7599 with synDholeEvent 7547; steps X1-X8 and D1-D7 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b.",
+   "scorecard_rows": [
+    "content: Adoulin Forri-Porri exchange at start parameters 7548: balance header, material and equipment pages, prices, short balance, confirm and end option (synthetic provider, not LSB-produced behaviour)",
+    "content: Adoulin Ornery Dhole exchange at start parameters 7547: balance header, three stones, price tables, confirm and end option (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json"
   },
   {
    "family": "content",
@@ -2958,13 +2975,16 @@
   {
    "family": "content",
    "scenario": "Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w43 (docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json): Ru'Aun matched; Reisenjima in the residual gap",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "confidence": "exists",
    "basis": "Only the Zi'Tah 7685 window is paired.",
    "reachability": "Local overlay hold, zones 289 and 291: event 9708 on the Register of Deeds with staged rdP values.",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Register of Deeds Victory tallies (Ru'Aun event 9708): monster, notorious, Naga Raja and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2975,6 +2995,37 @@
    "residual_of": "content: Geas Fete: ??? refusal lines for not party leader and the other server refusals (7689-7696, 7718), colour and return to the menu",
    "basis": "survey-b64a-w32 2026-12-27: a refusal reply 0xFFFFFFFF ends the event on both clients (docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json, E2-E10). The older row 'refusal reopens the list' (kuluu-next-yxn4.82) is not re-run, and the c2s and s2c order after Yes is not recorded.",
    "reachability": "Local overlay server, zone 288 ??? 17957437: choose a row, answer No, compare the menu; then answer Yes with a packet tap on both."
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator report row for a finished coalition assignment",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "confidence": "exists",
+   "basis": "2026-12-27 (survey-b64a-w31): the Report row stayed hidden with every tried start parameter",
+   "reachability": "Static walk of event 2007 for the Report row parameter, then overlay coalition-task-delegator-2007",
+   "residual_of": "content: Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "confidence": "exists",
+   "basis": "2026-12-27 (survey-b64a-w31): X3 and X7 did not select Next page or a second area; synDholeP4 1 was not walked",
+   "reachability": "Same overlays on a local server (synForriEvent 7548, synDholeEvent 7547, synDholeP4 1)",
+   "residual_of": "content: Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss name and counts",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "residual_of": "content: Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
+   "next_check": "local overlay hold, !pos -502 -19.4 -484 291, Register 17969978, rdP0 458752 rdP2 123 rdP3 1053699 rdP5 2 rdP4 0, Talk, row Victory tallies, compare"
   }
  ]
 }

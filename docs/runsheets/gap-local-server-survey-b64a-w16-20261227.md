@@ -137,6 +137,13 @@ Ornery Dhole: `synDholeEvent` 7547, `synDholeP3` 3456, `synDholeP2` 255.
 - `synDholeP2` 0 shows only None.
 - `synDholeP4` 1 starts the menu with augmentation rows (12277). It was not walked.
 
+Live notes, survey-b64a-w31, 2026-12-27 (1b paired in full, 1f and 1a not run):
+
+- Stand at (-84.6, 3.324, 16) for the Task Delegator, (59.3, -0.75, -71) for Forri-Porri, (72.5, -0.75, -85.6) for Ornery Dhole (`pair_drive.py face`).
+- At (-84, 18), beside the east wall, Kuluu looks out through the wall (`kuluu-next-dwfc.27`).
+- Kuluu targets the NPC with `/targetnpc` from those spots; Tab can cycle past it.
+- After each dialog line wait about 8 s on a loaded host, or one client lags one press behind the other.
+
 Live note, survey-b64a-w24: `!addkeyitem PIONEERS_BADGE` came before the Forri-Porri exchange. The overlay alternated events per Talk.
 
 ### 1c. Einherjar, two gaps
