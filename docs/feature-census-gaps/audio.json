@@ -587,7 +587,7 @@
    "family": "audio",
    "scenario": "Ferry and airship scheduled crossing: track at dock, boarding, voyage and arrival, and the transitions between them",
    "basis": "The matched cabin row states dock, boarding and arrival of a real crossing are not covered.",
-   "reachability": "Selbina to Mhaura ferry and a Port Jeuno airship route on the natural schedule with Ferry Ticket and Airship Pass; silent sound logs on both clients.",
+   "reachability": "Selbina to Mhaura ferry and a Port Jeuno airship route on the natural schedule with Ferry Ticket and Airship Pass; silent sound logs on both clients. Next check (survey-b64a-w46 2026-12-27): run on the mini with /Volumes/Kuluu/src/xi-ref-audio; the laptop had no sound-log build.",
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",

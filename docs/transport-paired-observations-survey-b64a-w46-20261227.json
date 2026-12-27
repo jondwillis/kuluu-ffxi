@@ -1,0 +1,86 @@
+{
+ "record": "transport-paired-observations-survey-b64a-w46-20261227",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w46",
+ "beads": ["kuluu-next-f6s0.30", "kuluu-next-f6s0.30.21", "kuluu-next-f6s0.30.22", "kuluu-next-0cy.48", "kuluu-next-f6s0.15", "kuluu-next-zm81.12"],
+ "identity": {
+  "host": "laptop (Apple M1 Max, 10 cores), load 39 to 66 for the whole hold",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline --timing (30 FPS), build/reference-november",
+  "kuluu": "build/implement-084c-stage38/bin/kuluu-fec83f0f7, --menu-profile baseline --timing",
+  "server": "ephemeral local server slot 2, --why transport, all zones; !addtime used to reach ship times; released",
+  "accounts": "sv5nat1114 (Kuluu, Surveyfivn) and sv5ref1114 (reference, Surveyfivr), local database copy"
+ },
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "lift_map_refusal": "You cannot view maps while riding on elevators.",
+  "fare_line": "Lucia : The ship to Mhaura is 100 gil per person.",
+  "accept_line": "Lucia : Thank you. Please proceed to the pier.",
+  "next_trip_reply": "Humilitie : The ship bound for Mhaura will arrive in about 4 hours (11 minutes in Earth time)."
+ },
+ "cases": [
+  {
+   "id": "T3 lift map refusal",
+   "place": "Metalworks (237) west lift, !pos -56 -1.2 -12; both characters ride the deck",
+   "inputs": "command menu > Map while the deck moves and at rest; '/map' at rest; control: the same off the lift at !pos -40 0 -12",
+   "reference": "On the deck (moving 2 of 2, rest 2 of 2): no map window, chat mode 123 'You cannot view maps while riding on elevators.'. '/map' the same. Off the lift: map opens with 'You do not possess a map of Metalworks.'.",
+   "kuluu": "At rest: the map window opens (NO MAP) with 'You do not possess a map of Metalworks.' (menu and /map). While the deck moves: nothing opens and no line prints, the command menu stays (2 of 2). Off the lift: map opens.",
+   "result": "different, needs-fix, kuluu-next-f6s0.30.28",
+   "not_tested": "map hotkey; other lifts; ships",
+   "frames": ["artifacts/survey-b64a-w46/t3-ride-ref.png", "artifacts/survey-b64a-w46/t3-ride-kuluu-after.png", "artifacts/survey-b64a-w46/t3-rest-ref.png", "artifacts/survey-b64a-w46/t3-rest-kuluu.png", "artifacts/survey-b64a-w46/t3-off-lift-ref.png", "artifacts/survey-b64a-w46/t3-off-lift-kuluu.png"]
+  },
+  {
+   "id": "T5 lift leg speed",
+   "method": "Both on the deck. Reference Lua frame observer (player height, lift status of entities 67 to 69) and Kuluu key-drive drawn_self_pose polling on one host clock (build script, offset from xi.clock round trip 0.07 s).",
+   "run_1": "13 legs, no late status: Kuluu 1.47 to 1.50 yalm/s (7.99 to 8.12 s); reference 1.41 to 1.57 in 12 legs and 1.94 in one.",
+   "run_2": "8 legs. The departure status to arrival status interval on the reference was 3.94, 4.71, 5.32 and 6.35 s in four legs and 7.4 to 8.3 s in four. Legs 1 to 8, reference then Kuluu yalm/s: 3.89/2.94, 2.31/1.95, 3.03/4.02, 1.44/1.48, 2.91/2.97, 1.59/1.70, 3.89/3.97, 1.60/1.48. Kuluu minus reference departure 0.38 to 1.08 s.",
+   "stall_note": "Run 2 also sent SIGSTOP to both clients three times (3, 3 and 4 s). Two stalls ended before the next departure status arrived and short legs occurred before the first stall, so the short legs are not caused by the stalls alone. The third stall ended as the status arrived.",
+   "finding": "Both clients finish a late leg on the server schedule and draw it faster by about the same amount. The w514 rates (2.6 to 5.3 yalm/s) are reference behaviour too.",
+   "not_measured": "server stamp of each status change against its send time",
+   "result": "matched",
+   "traces": ["artifacts/survey-b64a-w46/t5-legs.json", "artifacts/survey-b64a-w46/t5-stall.json"]
+  },
+  {
+   "id": "T2 late zone-in at the docked ferry",
+   "inputs": "!addtime to Vana 06:30, from zone 4 at about 07:03 !exec player:setPos(46,1.04,-47.5,121,248) on both; ship docked since 06:40",
+   "reference": "One frame a second for 50 s after zone-in: no white wake foam under the pier or over the hull.",
+   "kuluu": "One key-drive frame a second for 45 s after zone-in: no white wake foam. Framing and ship pose match the reference.",
+   "result": "matched",
+   "frames": ["artifacts/survey-b64a-w46/t2-ref-sheet.jpg", "artifacts/survey-b64a-w46/t2-kuluu-sheet.jpg", "artifacts/survey-b64a-w46/t2-foam-crops.jpg"]
+  },
+  {
+   "id": "T6 missed boarding at Selbina",
+   "inputs": "Ferry Ticket held, !pos 17.98 -2.39 -57.0 248 (outside boarding cuboid 485) before the 08:00 departure; after it target Humilitie and confirm",
+   "reference": "Player stays in Selbina at the same position; the ship leaves; no announcement reaches this spot at departure; Humilitie gives the next-trip reply with an inline advance indicator.",
+   "kuluu": "Same position, ship gone, same reply text and indicator.",
+   "result": "matched",
+   "frames": ["artifacts/survey-b64a-w46/t6-pre-ref.png", "artifacts/survey-b64a-w46/t6-pre-kuluu.png", "artifacts/survey-b64a-w46/t6-reply-ref.png", "artifacts/survey-b64a-w46/t6-reply-kuluu.png"]
+  },
+  {
+   "id": "T4 Selbina ticket counter",
+   "inputs": "No Ferry Ticket, 1000 gil, !exec player:setPos(30.55,-2.56,-28.0,64); target Lucia, Enter, Enter, Down Enter (decline); target Lucia, Enter, Enter, Enter (Yes), close. One client at a time at the same spot.",
+   "reference": "Fare line, question 'Do you seek passage to Mhaura?' with 'Yes, please.' and 'Not right now.'; decline ends the event; accept prints the thank-you line, the event walks the character to (33.762, -31.432); gil 1000 to 900, Ferry Ticket key item held; no key-item line.",
+   "kuluu": "Same lines, question, rows and order, same end position, gil 1000 to 900, key item held, no key-item line.",
+   "result": "matched",
+   "not_measured": "duration of the walk",
+   "frames": ["artifacts/survey-b64a-w46/t4-prompt-ref.png", "artifacts/survey-b64a-w46/t4-prompt-kuluu.png", "artifacts/survey-b64a-w46/t4-thanks-ref.png", "artifacts/survey-b64a-w46/t4-after-ref.png"]
+  },
+  {
+   "id": "T1 Dhalmel Rock arrival black load",
+   "inputs": "one boarding per client, tour ridden to Sunset Docks",
+   "server_log": "Manaclipper zone-out 17:36:59.86 (Kuluu character) and 17:37:00.24 (reference); Bibiki Bay insert 17:37:03.74 and 17:37:04.49",
+   "kuluu": "0x00a received 17:37:03.85; first ship shot frame 17:37:23.3: 19.5 s after its zone-in packet",
+   "reference": "first ship shot frame 17:37:20.9: 16.4 s after its server zone insert",
+   "result": "not scored: one boarding each, host load 45 to 57, and the reference exit has no client-side packet time",
+   "frames": ["artifacts/survey-b64a-w46/t1-arrival-ref-sheet.jpg", "artifacts/survey-b64a-w46/t1-arrival-kuluu-sheet.jpg"],
+   "logs": ["artifacts/survey-b64a-w46/t1-server-zone-log.txt", "artifacts/survey-b64a-w46/t1-kuluu-packets.txt"]
+  },
+  {
+   "id": "T6 and T8 crossing music",
+   "result": "not run: the silent sound-log reference build is on /Volumes/Kuluu, which was not mounted on the laptop"
+  }
+ ],
+ "goldens": ["docs/trial-goldens/lift-map-refusal.json"]
+}

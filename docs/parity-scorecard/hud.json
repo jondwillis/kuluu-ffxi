@@ -729,6 +729,34 @@
    "bead": "kuluu-next-zdd.149",
    "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/rmap/markers_sheet.png; artifacts/implement-d433-w229/rmap/out_ref.png",
    "identity": "d433-w237-561262f8c"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of an NPC 3 yalm above or below the player",
+   "status": "matched",
+   "reason": "Both draw the dot at the same place, above and below.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the targeted NPC keeps the NPC tint",
+   "status": "matched",
+   "reason": "Targeting an NPC changes no dot colour in either client.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass draws no NPC dot for an Auction Counter",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no dot for Auction Counter entities; Kuluu draws one each (6 dots against 3).",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
   }
  ]
 }

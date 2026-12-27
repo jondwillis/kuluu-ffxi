@@ -1,0 +1,14 @@
+{
+ "name": "mount-idle-rider",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798393676,
+ "ref": {
+  "player.status": 85
+ },
+ "ref_missing": []
+}

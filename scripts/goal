@@ -192,7 +192,8 @@ refresh_flow() {
 reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients >/dev/null 2>&1 || true; }
 # Hygiene that no one should run by hand. A slot reservation with no client of its actor for 15 min is released and
 # logged to the flow log. Worktrees whose work main already holds are removed about hourly, only when clean,
-# unlocked, unused, and not named by a live lease; claim_reap.py never forces, keeps every branch, and keeps a worktree with activity in the last 2 h.
+# unlocked, unused, and not named by a live lease; claim_reap.py never forces, keeps every branch, and keeps a worktree with activity in the last 1-2 h.
+# The hourly storage LaunchAgent calls the same pass, so it also runs with no session open.
 # It moves ignored files to build/worktree-archive first. A clean worktree with unmerged commits and 7 days idle is
 # retired the same way; its branch stays.
 # scripts/test_goal_hygiene.py checks that this loop still calls both.
@@ -200,9 +201,7 @@ tidy_host() {
   nice -n 10 python3 scripts/host_capacity.py reap >/dev/null 2>&1 || true
   # A local server stack with no logged-in client for 20 min is released, whoever holds it; the stop is logged.
   nice -n 10 python3 scripts/synthetic_provider.py local lock idle-reap >>"$root/build/flow/idle-reap.log" 2>&1 || true
-  local stamp="$root/build/flow/.worktree-prune"
-  python3 scripts/stamp_due.py "$stamp" 60 || return 0
-  nice -n 10 python3 scripts/claim_reap.py worktrees --prune-merged --include-equivalent --retire-unmerged-after 7d >"$root/build/flow/worktree-prune.log" 2>&1 || true
+  nice -n 10 python3 scripts/claim_reap.py tidy >/dev/null 2>&1 || true
 }
 # The loop ends only with this shell. A `sleep` that cannot start (process table full) must not end it.
 ( set +e; refresh_flow; tidy_host; while kill -0 $$ 2>/dev/null; do sleep 900 || { sleep 60; continue; }; hold_session 2>/dev/null; reap_workers; tidy_host; refresh_flow; done ) &

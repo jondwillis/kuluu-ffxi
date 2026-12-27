@@ -151,8 +151,7 @@ class WorktreesTest(unittest.TestCase):
             out = {"equiv": "- x\n", "evid": "- x\n", "merged": ""}.get(command[-1], "+ x\n- y\n")
         elif command[:2] == ["git", "log"]:
             out = "2026-11-20T10:00:00+00:00\tFix kuluu-next-abc.1 thing"
-        elif command[:2] == ["git", "status"]:
-            self.assertEqual(command, claim_reap.STATUS_COMMAND)
+        elif command == claim_reap.STATUS_COMMAND:
             out = " M f\0" if cwd == self.paths["dirty"] else ""
             out += "!! __pycache__/\0!! target/\0"
             if cwd == self.paths["evid"]:
@@ -338,6 +337,45 @@ class WorktreesTest(unittest.TestCase):
         self.assertEqual(claim_reap.last_activity(str(repo)), old)
         (repo / ".git" / "index").write_text("x")
         self.assertGreater(claim_reap.last_activity(str(repo)), old)
+
+    def test_a_rewritten_reflog_is_not_activity_but_its_last_entry_is(self):
+        import subprocess
+        repo = Path(self.tmp.name) / "repo"
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        old = 1_000_000_000
+        log = repo / ".git" / "logs" / "HEAD"
+        log.parent.mkdir(exist_ok=True)
+        log.write_text(f"0 1 a <a@b> {old + 50} -0800\tcommit: x\n1 1 a <a@b> {old + 90} -0800\treset: moving to HEAD\n")
+        for item in (repo, repo / ".git" / "HEAD"):
+            os.utime(item, (old, old))
+        self.assertEqual(claim_reap.last_activity(str(repo)), old + 90)
+        self.assertTrue(claim_reap.made_commits(str(repo)))
+        log.write_text(f"0 1 a <a@b> {old} -0800\treset: moving to HEAD\n")
+        self.assertFalse(claim_reap.made_commits(str(repo)))
+
+    def test_a_merged_worktree_with_its_own_commits_waits_one_hour(self):
+        now = 1_000_000.0
+        for idle, removed in ((50 * 60, []), (70 * 60, [self.paths["merged"]])):
+            self.calls.clear()
+            opts = Namespace(prune_merged=True, include_equivalent=True, verbose=False, min_age=2 * 3600)
+            claim_reap.worktrees_command(opts, runner=self.runner, root=self.root, busy=set(), out=lambda line: None,
+                                         owners=set(), activity=lambda path: now - idle, clock=lambda: now,
+                                         worked=lambda path: True, archive=lambda row, root: None)
+            self.assertEqual(self.removed(), removed)
+
+    def test_tidy_runs_once_an_hour_and_logs(self):
+        seen = []
+
+        def command(args, root, out):
+            seen.append(args)
+            out("Worktrees: 0")
+            return 0
+        self.assertEqual(claim_reap.tidy(self.root, command=command), 0)
+        self.assertEqual(claim_reap.tidy(self.root, command=command), 0)
+        self.assertEqual(len(seen), 1)
+        self.assertTrue(seen[0].prune_merged and seen[0].include_equivalent)
+        self.assertEqual(seen[0].retire_unmerged_after, 7 * 86400)
+        self.assertEqual((self.root / "build/flow/worktree-prune.log").read_text(), "Worktrees: 0\n")
 
     def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
         status = " D target/.metadata_never_index\0!! .beads.gate.lock\0!! .beads/.local_version\0!! target/\0"

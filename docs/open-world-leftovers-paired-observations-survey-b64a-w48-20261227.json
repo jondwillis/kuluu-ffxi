@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w48",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "character": "Surveyref"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "menu_profile": "baseline",
+  "character": "Surveynat"
+ },
+ "server": "shared xi-trial",
+ "evidence": "artifacts/survey-b64a-w48/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.20.3",
+   "case": "runic-portal-refusals",
+   "setup": "Zone 50. Reference at (122.5, 62.5), Kuluu at (127.5, 62.5), height -4.213; Runic Portal actor 16982076 at (125, 64.4). No Runic Portal permit, no Assault orders, char_unlocks.runic_portal 0 on both.",
+   "inputs": "1) target the portal, Enter, then Enter twice to page. 2) !addkeyitem LEBROS_ASSAULT_ORDERS, target, Enter.",
+   "readings": {
+    "no_permit": "Both print 'You must use the runic portal at each staging point in order to open the route to the Chamber of Passage.' with a continue marker. One advance ends the event. Neither opens a menu. Both stay in zone 50.",
+    "wrong_orders": "Both print 'Confirming Lebros Assault orders...' and then 'You have not opened a path between the Chamber of Passage and the Halvung staging point (Lebros Caverns).' / 'Unable to use runic portal.', key item name in the same colour. No event, no menu."
+   },
+   "frames": [
+    "rp_nopermit_1_ref.png",
+    "rp_nopermit_1_kuluu.png",
+    "rp_nopermit_p1_ref.png",
+    "rp_nopermit_p1_kuluu.png",
+    "rp_nopermit_p2_ref.png",
+    "rp_nopermit_p2_kuluu.png",
+    "rp_orders_1_ref.png",
+    "rp_orders_1_kuluu.png"
+   ],
+   "result": "matched",
+   "golden": "docs/trial-goldens/runic-wrong-orders.json (matched; also covers the no-permit line)"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "subarea-walk-out",
+   "setup": "Zone 231, sub-area trigger 357 at (27.24, 6.76). Both at (21,13) by !pos, walked with scripts/waypoint_walk.py along the diagonal to the door (31,3) and back out. Characters walked one at a time.",
+   "method": "chars.boundary and position in the server database after each waypoint (both clients send c2s 0x0F2 on a swap and the server saves at once). The waypoint values bound the swap; they are not the exact swap frame. Door opened with GetNPCByID(17723545):openDoor(60) under lease zone:231 for the visual read.",
+   "readings": {
+    "enter": "Both change 0 to 357 between (23.4,11.1) and (24.5,9.9).",
+    "leave_kuluu": "357 at (19.6,14.0), 0 at (18.2,15.9); log 'sub-area: left the interior'.",
+    "leave_reference": "357 at (18.4,15.8), (15,19), (8.9,25.3), (2.8,30.0). No clear observed.",
+    "visual": "Door open, both at (21,13): reference shows the lit interior, Kuluu the dark shell."
+   },
+   "frames": [
+    "sa_back21b_ref.png",
+    "sa_back21b_kuluu.png",
+    "sa_open21_ref.png",
+    "sa_open21_kuluu.png"
+   ],
+   "result": "different",
+   "bug": "kuluu-next-fk50.217",
+   "golden": "none: the deciding path is server chars.boundary, not a pair_drive state path"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "consulate-door",
+   "setup": "Zone 231, actor 17723545 Door:Bastokan Consul, server animation 9.",
+   "readings": {
+    "reference": "Closed wooden double door drawn from (21,13), from the doorway, and after zone-in.",
+    "kuluu": "No leaf in any of those views; collision stops the walker at (30.9,3.45)."
+   },
+   "frames": [
+    "sa_back21b_ref.png",
+    "sa_back21b_kuluu.png",
+    "sa_door_ref.png",
+    "sa_door_kuluu.png"
+   ],
+   "result": "different",
+   "bug": "kuluu-next-fk50.216"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "undeclared-shell-236",
+   "setup": "Port Bastok 236, link 315 (desk scan survey-b64a-w13). !pos -40 9 -77.3, walk east to x -14 on z -77.3 with scripts/waypoint_walk.py; also !pos -20 7.2 -77.3.",
+   "readings": {
+    "both": "Neither client draws the placeholder shell. Both walk the line with no contact, floor height 9.129, sub-area boundary stays 0. !pos -20 7.2 shows the same open harbour in both.",
+    "side_observation": "From (-40,-77.3) at Vana 1:10, Kuluu drew a halo on the two door-side lamps and the reference frame did not. One frame each; not repeated."
+   },
+   "frames": [
+    "ph_out_ref.png",
+    "ph_out_kuluu.png",
+    "ph_in_ref.png",
+    "ph_in_kuluu.png",
+    "ph_walk_ref.png",
+    "ph_walk_kuluu.png"
+   ],
+   "result": "matched",
+   "golden": "none: the reads are frames and walker positions"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "name": "menu-list-open-stationary-pointer",
+ "specs": [
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu vocabulary: Magic opened by keyboard with a resting pointer over the list area keeps row 0, as the reference does.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "menu_stack.top.row": 0
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}
