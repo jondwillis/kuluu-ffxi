@@ -24,7 +24,17 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
-  "084c-w743-bbd6f612c": {"reference_commit": "4cb22de", "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "reference_profile": "baseline, 15 FPS", "kuluu_commit": "bbd6f612c", "kuluu_profile": "run-client.py baseline", "server": "local lazy LSB slot", "host": "laptop", "date": "2026-12-26"},
+  "084c-w743-bbd6f612c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "bbd6f612c",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "local lazy LSB slot",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w692-tell-names": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1835,6 +1845,28 @@
    "kuluu_profile": "run-client.py baseline, minimal-ui, 15 FPS; kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 turn wait and zone-line hold",
    "server": "shared xi-trial",
    "host": "mac mini",
+   "date": "2026-12-26"
+  },
+  "084c-w741-bbd6f612c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "bbd6f612c",
+   "kuluu_profile": "run-client.py baseline --timing; stage 35 build",
+   "server": "local synthetic provider slot 1",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
+  "084c-w741-a32ee3516": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "a32ee3516",
+   "kuluu_profile": "run-client.py baseline --timing; stage 32 build",
+   "server": "local synthetic provider slot 1",
+   "host": "laptop",
    "date": "2026-12-26"
   }
  },

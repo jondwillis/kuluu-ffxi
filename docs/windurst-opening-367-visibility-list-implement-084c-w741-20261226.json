@@ -1,0 +1,135 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w741",
+ "bead": "kuluu-next-y3pry",
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, Surveythrr (char 13)",
+  "kuluu": "f901c428c (stage 31, Surveythrn) and a32ee3516 (stage 32, Surveynat), run-client.py baseline --timing",
+  "server": "local lazy slot 1"
+ },
+ "evidence": "artifacts/implement-084c-w741/e367/",
+ "bisect": {
+  "counting": "Sampled frames of the flat-fill shot, one each 0.5 to 0.8 s, that show the far pier or trees",
+  "stage_32": [
+   "1 of 9",
+   "1 of 8"
+  ],
+  "stage_31": [
+   "1 of 10"
+  ],
+  "note": "Only the first frames show them. The second stage 31 run did not start."
+ },
+ "reference": {
+  "how": "Read-only Lua on the control port, once each frame: the list pointer the world pass draws from, and the eye of the camera object that the list probe uses.",
+  "timeline": [
+   {
+    "span": "zone 241 before the load",
+    "eye": [
+     34,
+     -0.64,
+     -40.001
+    ],
+    "list_entries": 597
+   },
+   {
+    "span": "load of map 239 to the first route, frames 724 to 871, 5.0 s, the flat-fill shot",
+    "eye": [
+     0,
+     -1.7,
+     0
+    ],
+    "list_entries": null
+   },
+   {
+    "span": "route 1",
+    "eye_start": [
+     -64.92,
+     -20.41,
+     43.64
+    ],
+    "list_entries": null
+   },
+   {
+    "span": "route 2",
+    "eye_start": [
+     84.55,
+     -5.6,
+     -101.26
+    ],
+    "list_entries": 543
+   },
+   {
+    "span": "route 3",
+    "eye_start": [
+     -71.4,
+     -16.49,
+     130.09
+    ],
+    "list_entries": "none, then 767 from z 160.09"
+   }
+  ],
+  "rule": "The list always comes from the eye of the camera object. A scene-map load gives that object its default eye. While the event locks the camera, the view matrix stays at the pose before the load until a route draws. So picture and probe differ during that time."
+ },
+ "dat": {
+  "map": 239,
+  "bridge_placements": {
+   "wi_bri02h": 218,
+   "wi_bri02a": 1378
+  },
+  "probes": [
+   {
+    "eye_bevy": [
+     34,
+     0.64,
+     40.0
+    ],
+    "objects": [
+     67,
+     26
+    ],
+    "list": "object 67 has 543 entries without the bridge; object 26 has none; both hit at height 6.602"
+   },
+   {
+    "eye_bevy": [
+     34,
+     0.64,
+     40.0007
+    ],
+    "objects": [
+     67
+    ],
+    "list": "543 entries without the bridge"
+   },
+   {
+    "eye_bevy": [
+     0,
+     1.7,
+     0
+    ],
+    "objects": [
+     25,
+     26,
+     27,
+     28
+    ],
+    "list": "none"
+   }
+  ]
+ },
+ "cause": {
+  "defect": "Kuluu probes the drawn eye (1c2a5355f, f2d40afd3)",
+  "trigger": "040e22bfc moved the drawn eye from z 40.0000 to 40.0007, which is where the reference also has it",
+  "confidence": "Defect: measured. Trigger: from the recorded eyes and the DAT; no build of that commit alone was run."
+ },
+ "scope": {
+  "changed": "A locked event between a scene-map load and its next camera route, restore or unlock.",
+  "not_changed": "Ordinary play, event routes and unlocked events. A player who walks over a tile edge gets the list of the tile under the camera eye, as the reference does."
+ },
+ "rows_at_risk": [
+  "Ancestry Moogle scene map 744 rows before their first route",
+  "Windurst opening 367 flat-fill rows",
+  "other locked events that load a scene map"
+ ],
+ "next_check": "See the Bead note."
+}

@@ -27,6 +27,15 @@ pub enum CameraMode {
     FirstPerson,
 }
 
+/// The camera eye of a scene map that an event loaded under its camera lock, until the event moves
+/// the camera. The drawn view stays where it was; only the zone visibility list is taken here.
+///
+/// Reference observation (docs/windurst-opening-367-visibility-list-implement-084c-w741-20261226.json):
+/// for the five seconds between the load of map 239 and the first camera route, the camera eye reads
+/// (0, -1.7, 0) while the view matrix keeps the chase eye of the zone before it.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
+pub struct SceneLoadEye(pub Option<Vec3>);
+
 /// The farthest horizontal standoff of the chase camera from its anchor.
 pub const CHASE_DIST_MAX: f32 = 6.0;
 
