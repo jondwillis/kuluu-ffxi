@@ -164,7 +164,9 @@ fn collect_frames(
             continue;
         };
         // A relayed player's filter follows the report position, not the drawn point, which has
-        // already closed on it once.
+        // already closed on it once. The filter reads ground travel only, so a report that only
+        // changes height gives no gait
+        // (docs/play-sequence-animation-paired-implement-084c-w746-20261226.json).
         let host_position = if relayed {
             let Some(report) = prediction
                 .by_id
@@ -173,7 +175,7 @@ fn collect_frames(
             else {
                 continue;
             };
-            report
+            report.with_y(0.0)
         } else {
             transform.translation
         };
@@ -579,6 +581,62 @@ mod tests {
             last_walk_frame: 17,
         },
     ];
+
+    #[test]
+    fn a_relayed_player_whose_report_changes_only_height_keeps_the_idle_gait() {
+        const ID: u32 = 3;
+        const FRAMES: usize = 30;
+        const RAISED_AT: usize = 10;
+        const RAISE_YALMS: f32 = 0.3;
+        const FRAME: Duration = Duration::from_nanos(33_333_334);
+        let (mut app, _, _) = setup(false);
+        app.add_systems(Update, predict_entities_system);
+        let mut player = npc();
+        player.id = ID;
+        player.act_index = ID as u16;
+        player.kind = EntityKind::Pc;
+        player.speed = 50;
+        player.speed_base = 50;
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&player);
+        let root = app.world_mut().spawn(Transform::default()).id();
+        app.world_mut().spawn((
+            WorldEntity {
+                id: ID,
+                act_index: ID as u16,
+                kind: EntityKind::Pc,
+            },
+            Transform::default(),
+            FfxiRenderRoot(root),
+        ));
+        for frame in 0..FRAMES {
+            let height = if frame < RAISED_AT { 0.0 } else { RAISE_YALMS };
+            app.world_mut()
+                .resource_mut::<EntityPrediction>()
+                .observe_moved_by(
+                    ID,
+                    Vec3::new(0.0, height, 0.0),
+                    0,
+                    50,
+                    50,
+                    Mover::Client { mounted: false },
+                );
+            app.world_mut().resource_mut::<Time>().advance_by(FRAME);
+            app.update();
+            let gait = app
+                .world()
+                .resource::<EntityMotion>()
+                .presentations
+                .gait(ActorMotionIdentity {
+                    world_id: ID,
+                    incarnation: root.to_bits(),
+                })
+                .map(|presentation| presentation.gait);
+            assert_ne!(gait, Some(LocomotionGait::Walk), "frame {frame}");
+            assert_ne!(gait, Some(LocomotionGait::Run), "frame {frame}");
+        }
+    }
 
     #[test]
     fn a_relayed_player_ends_a_run_with_a_walk_tail_like_the_reference() {

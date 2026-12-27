@@ -5032,22 +5032,20 @@
   {
    "family": "npc",
    "scenario": "Opening event 367: far pier and trees at the right of the flat-fill shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drops them within 1 s; the reference keeps them. Fix 02c3e0c17 is uncompiled and not checked live.",
+   "status": "matched",
+   "reason": "Pier and trees stay for the whole flat-fill shot, as in the reference frames of implement-084c-w741.",
    "bead": "kuluu-next-y3pry",
-   "evidence": "docs/windurst-opening-367-visibility-list-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e367/",
-   "identity": "084c-w741-a32ee3516"
+   "evidence": "artifacts/implement-084c-w758/flat.png, artifacts/implement-084c-w741/e367/r367.png",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
    "scenario": "Opening event 305 first shot: NPC Tujaja",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu asks for NPC spawns about 10 s before the event starts; the reference asks at the start. The fix is uncompiled and not checked live.",
+   "status": "matched",
+   "reason": "Tujaja is absent from the first shot and drawn after the first 0x016, which follows SendResRdy 13.6 s after the 0x00A.",
    "bead": "kuluu-next-y3pry",
-   "evidence": "docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e305/",
-   "identity": "084c-w741-bbd6f612c"
+   "evidence": "artifacts/implement-084c-w758/e305-a.jpg, docs/port-windurst-opening-305-npc-spawn-implement-084c-w741-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
@@ -5119,32 +5117,29 @@
   {
    "family": "npc",
    "scenario": "Opening events 305 and 531 first shot: own nameplate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c draws the own nameplate under the server own-hide flag; the reference draws none while that flag is set, model drawn or not. Fix committed uncompiled; needs a build and check.",
+   "status": "matched",
+   "reason": "No own name in either first shot; it shows where the script shows the player and after the event.",
    "bead": "kuluu-next-f6s0.67.128",
-   "evidence": "docs/own-name-server-hide-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/c240/; artifacts/implement-084c-w750/c238/",
-   "identity": "084c-w750-bbd6f612c"
+   "evidence": "artifacts/implement-084c-w758/e305-a.jpg, artifacts/implement-084c-w758/e531-narration.jpg, docs/own-name-server-hide-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: own name label in the first ground shot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c draws the own nameplate under the server own-hide flag; the reference draws none while that flag is set, model drawn or not. Fix committed uncompiled; needs a build and check.",
+   "status": "matched",
+   "reason": "No own name in the first ground shot; it shows in the Nanaa Mihgo shot and after the event.",
    "bead": "kuluu-next-f6s0.67.129",
-   "evidence": "docs/own-name-server-hide-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/c241/",
-   "identity": "084c-w750-bbd6f612c"
+   "evidence": "artifacts/implement-084c-w758/e367.jpg, artifacts/implement-084c-w758/e367d.jpg, docs/own-name-server-hide-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
    "scenario": "Event message timed segment (7F 36 NN): the chat log prompt marker shows while the line waits",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c marks neither the timed segment nor the appended one in event 6013; the reference marks each in turn. Fix committed uncompiled; needs a build and check.",
+   "status": "matched",
+   "reason": "Zone 234 !cs 6013: marker on the timed line, then only on the added line.",
    "bead": "kuluu-next-zdd.34",
-   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/seg6013d/",
-   "identity": "084c-w750-bbd6f612c"
+   "evidence": "artifacts/implement-084c-w758/marker-6013.png, artifacts/implement-084c-w758/marker-6013-b.png, docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
