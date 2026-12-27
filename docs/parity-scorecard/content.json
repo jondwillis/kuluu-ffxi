@@ -3582,6 +3582,14 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-forri-porri-X1-X8; artifacts/survey-b64a-w31/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Ornery Dhole exchange at start parameters 7547: balance header, three stones, price tables, confirm and end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-ornery-dhole-D1-D7; artifacts/survey-b64a-w31/",
+   "identity": "november"
   }
  ]
 }

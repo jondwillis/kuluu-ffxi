@@ -19,6 +19,10 @@
   "1b-forri-porri-X1-X8": {
    "result": "equal",
    "detail": "synForriEvent 7548. X1 line and menu '(Corpuscles: 4567)' Nothing / Proceed / Ask. X2 two mweya plasm lines, menu keeps cursor on Ask, Nothing ends 0x40000000. X3 Materials page None / Airlixir 500 / +1 2500 / +2 100000 / Next page. X4 quantity 1., 500-corpuscle line with item card (same icon; the reference draws a slot box behind it), Yes/No default No, Yes ends 0x0100000A. X5 balance 100: 'You do not have enough mweya plasm corpuscles!', item page again, Escape 0x40000000. X6 price table 1500 / 7500 (third row not scrolled into view). X7 area list, Ceizak items Mikinaak helm 17500 and Manibozho boots 15000, default No, Yes prints the arcane glyptic line, end 0x0100000B (16 items and Next page not scrolled). X8 (synForriP1 0) None and Next page only. Every c2s payload equal."
+  },
+  "1b-ornery-dhole-D1-D7": {
+   "result": "equal",
+   "detail": "synDholeEvent 7547. D1 '(Obs. Frag.: 3456)' Nothing / Proceed / Ask. D2 two obsidian fragment lines, Nothing ends 0x40000000. D3 Proceed goes straight to the item page None / Ghastly stone 50 / +1 100 / +2. D4 price line, No, None, Nothing: 0x40000000. D5 +1 stone, Yes: end 0x105. D6 (synDholeP2 65280) prices 150 / 300, Escape 0x40000000. D7 (balance 10) no short-balance line, Yes ends 0x5. Every c2s payload equal."
   }
  },
  "side_observations": [
