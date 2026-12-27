@@ -1727,11 +1727,15 @@
    "owner_bead": "kuluu-next-f6s0.67.87",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a)",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "event: Al Zahbi cs 5: black hold between the first shots, fade-out end to fade-in start in event ticks"
+   ],
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json"
   },
   {
    "family": "npc",
