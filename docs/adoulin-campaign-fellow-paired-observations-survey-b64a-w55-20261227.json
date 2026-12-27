@@ -1,0 +1,37 @@
+{
+ "record": "Paired trials on one ephemeral local server: Adoulin Task Delegator report state and exchange pages, Campaign, Rendezvous Point, Promyvion",
+ "actor": "survey-b64a-w55",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 3, lazy, --why overlay",
+  "characters": "Surveysixr (reference), Surveysixn (Kuluu), private slot accounts",
+  "host_load": "49-104 on 10 cores; no timing claims"
+ },
+ "method": "Keys sent to both clients; menu cursor compared per step; rows and lines read from paired frames (Kuluu left in stacked sheets); c2s 0x05B payload from the reference packet tap and the Kuluu map_packet trace, compared after the 4-byte header. Frames in artifacts/survey-b64a-w55/.",
+ "sections": {
+  "adoulin-task-delegator-report": {
+   "result": "equal",
+   "frames": "r1-r10",
+   "golden": "docs/trial-goldens/adoulin-task-delegator-report.json",
+   "detail": "Event 2007, synTdP0 122. Greeting 'Welcome back.' and the completed-task question; menu '(7 imprimaturs)' with 'Report on a completed assignment.' first and default, then Check distribution time, Explanation, End. Report opens 'Select assignment type.' with only 'None of the above.' for synTdP1 257, 1, 65535 and 0. None of the above reprints the greeting; End prints the farewell. End c2s 0x05B payload equal (option 0x40000000). The type rows of the Report submenu were not produced."
+  },
+  "adoulin-forri-pages": {
+   "result": "equal",
+   "frames": "f1-f6, g5, g6, h1-h6, i1-i3, j3-j5, k1-k6",
+   "detail": "Event 7548 with synForriP1 0xFFFFFFFF, P2 4, P3 4567. Materials page 1: 17 rows and Next page; page 2: None, Pristine yggrete crystal (2500000), Previous page. Equipment area list Nowhere / Ceizak / Hennetiel / Morimar / Yorcia / Marjami / Kamihr. Kamihr Drifts item pages 1 and 2 (sampled top, middle and bottom rows; Next page and Previous page). Rows, prices, colours equal. Escape end option 0x40000000 equal."
+  },
+  "adoulin-dhole-augmentation": {
+   "result": "equal",
+   "frames": "d1-d5, e1-e12",
+   "detail": "Event 7547 with synDholeP4 1, P2 255, P3 3456. The item page holds None, three ghastly and three verdigris stones. The main menu has a fourth row 'Learn about stone exchange services.' below the view. It prints the exchange explanation lines and both fragment rate tables, then the closing line. Lines, item-name colours and end c2s equal."
+  }
+ },
+ "side_observations": [
+  "Kuluu keeps earlier event lines in the log window where the reference shows the newest (kuluu-next-f6s0.27.102).",
+  "Item rows that reach the frame width overrun or lose a glyph in Kuluu ('Slice of gabbrath meat.', '(2500000 cor.)'): the mono face of kuluu-next-4x80e, whose fix is not in fec83f0f7.",
+  "At the Ornery Dhole stand point (72.5, -0.75, -85.6) beside the wall the two clients place the chase camera differently: Kuluu shows both characters at arm's length, the reference shows one very close (frames d1-d5). Not scored."
+ ]
+}

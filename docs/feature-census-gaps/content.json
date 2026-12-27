@@ -3003,24 +3003,30 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report row for a finished coalition assignment",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w55): docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "confidence": "exists",
    "basis": "Static walk of event 2007 block 81 (ROM9/5/53.DAT): p0 bits 0-2 = 2 opens the main menu with Report shown and Undertake and Cancel hidden; state 1 always hides Report; neither client observed for state 2",
    "reachability": "Local server, overlay coalition-task-delegator-2007: set synTdP0 122 (state 2) and synTdP1 257, talk to Task_Delegator, choose Report on both clients",
-   "residual_of": "content: Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows"
+   "residual_of": "content: Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
+   "scorecard_rows": [
+    "content: Adoulin Task Delegator (event 2007) report state: greeting, Report row first and default, header count, type menu with None of the above, end option (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
    "scenario": "Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w55): docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "confidence": "exists",
    "basis": "2026-12-27 (survey-b64a-w31): X3 and X7 did not select Next page or a second area; synDholeP4 1 was not walked",
    "reachability": "Same overlays on a local server (synForriEvent 7548, synDholeEvent 7547, synDholeP4 1)",
-   "residual_of": "content: Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu"
+   "residual_of": "content: Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu",
+   "scorecard_rows": [
+    "content: Adoulin exchange further pages: Forri-Porri second material page, equipment area list and Kamihr item pages; Ornery Dhole stone exchange information row and rates (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -3045,6 +3051,28 @@
     "fixture_group": "solo-combat-gm",
     "provider": "LSB battlefield"
    }
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.59.4",
+   "confidence": "exists",
+   "basis": "2026-12-27: only 'None of the above.' with synTdP1 257, 1, 65535 and 0",
+   "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122; walk event 2007 block 81 for the row mask first.",
+   "residual_of": "content: Adoulin Task Delegator report row for a finished coalition assignment"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.59.5",
+   "confidence": "exists",
+   "basis": "2026-12-27: only the Kamihr Drifts pages were walked in full",
+   "reachability": "Local server overlay, synForriEvent 7548, synForriP1 4294967295, synForriP2 4, synForriP3 4567.",
+   "residual_of": "content: Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)"
   }
  ]
 }
