@@ -320,7 +320,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "The reference hides the compass and clock while the wares list is open; Kuluu draws both.",
-   "bead": "kuluu-next-mwmc.3.10",
+   "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/survey-b64a-w30/d3/wares_aegg_ref.png, wares_aegg_kuluu.png",
    "identity": "november"
   }
