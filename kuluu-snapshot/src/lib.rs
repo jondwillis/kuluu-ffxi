@@ -2841,7 +2841,9 @@ pub struct CheckMessage {
     pub message: String,
 }
 
-/// The reference sentence for a play time in seconds, with singular units.
+/// The reference sentence for a play time in seconds, with singular units. Under one day the
+/// reference leaves the day count out, and it prints a zero hour count after a day count
+/// (docs/stage41-check-implement-d433-w250-20261227.json). Not observed: zero hours without days.
 pub fn play_time_sentence(total_s: u64) -> String {
     fn unit(n: u64, one: &str, many: &str) -> String {
         format!("{n} {}", if n == 1 { one } else { many })
@@ -2850,9 +2852,12 @@ pub fn play_time_sentence(total_s: u64) -> String {
     let hours = total_s % 86_400 / 3_600;
     let minutes = total_s % 3_600 / 60;
     let seconds = total_s % 60;
+    let days = match days {
+        0 => String::new(),
+        days => unit(days, "day", "days") + ", ",
+    };
     format!(
-        "Total time played is: {}, {}, {} and {}.",
-        unit(days, "day", "days"),
+        "Total time played is: {days}{}, {} and {}.",
         unit(hours, "hour", "hours"),
         unit(minutes, "minute", "minutes"),
         unit(seconds, "second", "seconds")
@@ -7485,7 +7490,11 @@ mod tests {
         );
         assert_eq!(
             play_time_sentence(1),
-            "Total time played is: 0 days, 0 hours, 0 minutes and 1 second."
+            "Total time played is: 0 hours, 0 minutes and 1 second."
+        );
+        assert_eq!(
+            play_time_sentence(3 * 3_600 + 23 * 60 + 10),
+            "Total time played is: 3 hours, 23 minutes and 10 seconds."
         );
         assert_eq!(
             play_time_sentence(86_400 + 60 + 2),
@@ -7493,7 +7502,7 @@ mod tests {
         );
         assert_eq!(
             play_time_sentence(0),
-            "Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."
+            "Total time played is: 0 hours, 0 minutes and 0 seconds."
         );
     }
 
