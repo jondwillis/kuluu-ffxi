@@ -41,7 +41,9 @@ SEPTEMBER = re.compile(r'September')
 WINDOWS_FIELD = re.compile(rb'"windows"\s*:\s*\[(.*?)\]', re.S)
 WINDOW_NAME = re.compile(rb'"name"\s*:\s*"([A-Za-z0-9_]{1,12})"')
 MENU_FIELD = re.compile(rb'"(?:menu|menu_before|menu_after|before_menu|after_menu)"\s*:\s*"([A-Za-z0-9_]{1,12})"')
-RESOLVED = ('scored', 'alias', 'excluded', 'retail-only')
+# These states need no paired work now. PARKED ones keep an unpaired branch.
+PARKED = ('retail-only', 'charted')
+RESOLVED = ('scored', 'alias', 'excluded', *PARKED)
 REREAD = 'gap candidates whose linked gaps are all resolved (re-read queue)'
 
 
@@ -121,8 +123,8 @@ def gate6(reg, audit):
             states = tuple(sorted({state_word(g) if g else 'missing' for g in linked}))
             by_states[states] += 1
             if linked and all(g and state_word(g) in RESOLVED for g in linked):
-                # A link to a retail-only gap records the branch that stays open, so the gap disposition holds.
-                if not any(state_word(g) == 'retail-only' for g in linked):
+                # A link to a parked gap records the branch that stays unpaired, so the gap disposition holds.
+                if not any(state_word(g) in PARKED for g in linked):
                     all_resolved.append(f"{name}: {cand['id']}")
     return {'gap candidates': sum(by_states.values()),
             'by linked gap states': {' + '.join(k): v for k, v in by_states.most_common()},

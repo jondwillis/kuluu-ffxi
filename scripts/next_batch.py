@@ -389,6 +389,13 @@ def scoped_gaps(gaps, scope=''):
     return [gap for gap in scorecard.open_gaps(gaps) if within({'id': str(gap.get('owner_bead') or '')}, scope)]
 
 
+def charted_riders(gaps, scope=''):
+    """Count the charted gaps per fixture group, most first. They justify no launch, but a running one can pair them."""
+    counts = collections.Counter(scorecard.fixture_group(gap) for gap in scorecard.charted_gaps(gaps)
+                                 if within({'id': str(gap.get('owner_bead') or '')}, scope))
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+
+
 def split_gaps(gaps, scope='', records=None, actor='', live=None):
     """Split open gaps in scope into (reachable, waiting, held).
 
@@ -714,6 +721,10 @@ def main(argv=None):
                 print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {gap_tag(gap)}{bundle_tag(gap)}{label[:80]}")
             if len(members) > args.limit:
                 print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
+        riders = charted_riders(gaps, args.parent)
+        if riders:
+            print('Charted gaps to pair when a launch already has the fixture: '
+                  + ', '.join(f'{name} {count}' for name, count in riders))
         if len(grouped) > args.batches:
             print(f'... {len(grouped) - args.batches} more gap groups: next_batch.py --mode survey --batches {len(grouped)}')
     return 0

@@ -34,7 +34,8 @@ New gaps then count as reachable. Trial them in priority order, as "Closing gaps
 
 ## Closing gaps
 
-A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
+A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not score a gap.
+A gap that a client binary answers in full can be [charted](#charting-a-gap) instead, which takes it off the survey list.
 `python3 scripts/next_batch.py --mode survey` lists what gaps wait for, then the reachable open gaps by fixture group, residual gaps first.
 A gap is reachable when no open Bead in its `needs` blocks it and no other session holds its owning Bead.
 
@@ -55,9 +56,50 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 - When gaps wait for a Kuluu defect, make the defect Bead meet the handoff contract and raise its priority. Survey cannot close those gaps itself.
 - Edit shared JSON registers by scenario text, not by position, and stage only your own hunks. Concurrent splits and closures shift positions.
 - Pace GM commands. A burst can be dropped or applied twice; [Pacing and limits](environment.md#pacing-and-limits) gives the interval.
-- [The census completion audit](../../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
+- [The census completion audit](../../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` and `charted` states.
+
+## Charting a gap
+
+Charting lets implementation start before a trial slot is free. One case costs a non-client worker about a tenth of a paired case.
+A blind test on 2026-12-27 got 14 of 16 verdicts right but often missed details. So a chart settles a rule, never a match.
+
+Chart a gap when client code and data alone decide the answer:
+
+- which message, menu row, order, default row, or refusal applies, and under what condition
+- packet fields, and the client's reaction to a known packet
+- which clip, routine, model, sound, or icon the client selects
+- a formula or a threshold
+
+Leave a gap open for a trial when static reading cannot settle it:
+
+- on-screen timing, rates, loudness, colour, placement, or how something looks
+- a server reply with unknown content, or the order in which two systems run
+- a symptom that a user reported, a gap at priority 0 or 1, or a reading that contradicts a recorded observation
+- a gap whose fixture group runs in this session; the trial is worth more there
+
+Split a gap that mixes both kinds. Chart the decidable part, and keep the rest open as one residual gap.
+
+Work in this order. Code comments in Kuluu repeat earlier conclusions, so reading them first makes the chart confirm them:
+
+1. Read the reference: the generated C, the unpacked binary, and the DAT files. Check each address against the pinned game. Do not open Kuluu source or the Bead's notes yet.
+2. Write the chart in `docs/charts/<family>-<topic>.md`, one `##` section for each gap. Commit it before the next step.
+   Give the question, the rule in observable terms, its inputs, where you read it, and the unknowns.
+   Name function addresses, file ids and offsets. Never paste generated C or disassembly.
+   State a rule only when you followed it from the input to the visible result. A step that you inferred is an unknown.
+3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
+4. Set the state:
+   `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
+5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation.
+   Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
+   When the fix lands, set `chart_kuluu=same`. The gap stays `charted` until a trial scores it.
+
+A charted gap never justifies its own launch. `next_batch.py --mode survey` lists charted gaps by fixture group.
+Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held`.
+
+## Totals
 
 Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
 Its `open by wait` line splits open gaps into reachable, lock bundle, survey resource, implementation, unknown blocker, and other.
+The `charted` line counts rules read without a trial. Report it apart, never as matched or scored.
 The `census` line gives scored and split counts since a date or revision (`--since`). Report both with the open count.
 An implement session starts from `next_batch.py --mode implement`: it ranks the Beads that block the most gaps.

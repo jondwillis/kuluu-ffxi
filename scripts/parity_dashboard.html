@@ -11,7 +11,7 @@
   --text: #0b0b0b; --text-2: #52514e; --text-3: #7d7c77;
   --matched: #0ca30c; --intentional: #2a78d6; --different: #fab219; --missing: #d03b3b; --unverified: #8a8984; --excluded: #c9c7c0;
   --series-1: #2a78d6; --series-2: #eb6834; --accent: #2a78d6;
-  --g-open: #eb6834; --g-partial: #fab219; --g-scored: #0ca30c; --g-alias: #7fc77f; --g-excluded: #c9c7c0; --g-retail-only: #8a8984; --g-unrecognized: #c2389a;
+  --g-open: #eb6834; --g-partial: #fab219; --g-scored: #0ca30c; --g-alias: #7fc77f; --g-excluded: #c9c7c0; --g-retail-only: #8a8984; --g-charted: #2a78d6; --g-unrecognized: #c2389a;
   --w-reachable: #0ca30c; --w-lock-bundle: #2a78d6; --w-survey-resource: #8c5bd6; --w-implementation: #fab219; --w-unknown-blocker: #d03b3b; --w-other: #8a8984;
   --b-closed: var(--series-1); --b-open: var(--series-2); --b-ready: var(--series-2); --b-in_progress: #8c5bd6; --b-blocked: #d03b3b; --b-deferred: var(--unverified);
 }
@@ -769,7 +769,7 @@ function renderRows() {
 }
 
 const NEEDS_SURVEY = 'needs survey';
-const GAP_KINDS = ['open', 'partial', 'unrecognized', 'retail-only', 'excluded', 'alias', 'scored'];
+const GAP_KINDS = ['open', 'partial', 'unrecognized', 'retail-only', 'charted', 'excluded', 'alias', 'scored'];
 const OPEN_KINDS = ['open', 'partial', 'unrecognized'];
 const WAITS = Object.keys(DATA.wait_classes);
 const cssKey = (s) => s.replace(/\s+/g, '-');
