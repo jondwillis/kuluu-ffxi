@@ -9,6 +9,7 @@ use bevy::window::PrimaryWindow;
 
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::death_prompt::is_dead;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
 use kuluu_render::hud::software_keyboard::{
@@ -16,7 +17,7 @@ use kuluu_render::hud::software_keyboard::{
 };
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
-use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
 
 /// Owns gamepad device selection, stick and button reading, launcher
 /// navigation from the pad, and release of held pad state when play ends.
@@ -676,6 +677,7 @@ pub(super) fn gamepad_action_system(
     pad_bindings: Res<PadBindings>,
     mode: Res<InputMode>,
     trade_state: Option<Res<kuluu_render::hud::trade::TradeState>>,
+    scene: Option<Res<SceneState>>,
     macro_bar: Option<Res<MacroBarState>>,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
@@ -714,6 +716,9 @@ pub(super) fn gamepad_action_system(
     // treated as World and D-pad/Confirm/Cancel go to combat/target actions
     // instead of navigating trade slots.
     let in_world = matches!(*mode, InputMode::World) && !trade_state.is_some_and(|t| t.open);
+    // The K.O. prompts keep `InputMode::World` too. Their cursor takes the d-pad, Confirm and
+    // Cancel; the other functions keep their field roles.
+    let ko_prompt = in_world && scene.is_some_and(|scene| is_dead(&scene));
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
@@ -761,7 +766,9 @@ pub(super) fn gamepad_action_system(
             // A focused window at rest takes the same window key.
             let cycles_windows = pad_action == PadAction::ActiveWindow
                 && matches!(*mode, InputMode::PassiveCursor(_));
-            pad_action_effect(pad_action, in_world || cycles_windows)
+            let drives_prompt =
+                ko_prompt && matches!(pad_action, PadAction::Confirm | PadAction::Cancel);
+            pad_action_effect(pad_action, (in_world && !drives_prompt) || cycles_windows)
         };
         pad_pressed.fired.extend(effect.presses.iter().copied());
         if let Some(action) = effect.key {
@@ -769,7 +776,7 @@ pub(super) fn gamepad_action_system(
         }
     }
 
-    if in_world {
+    if in_world && !ko_prompt {
         menu_repeat.0 = LauncherNavRepeat::default();
         menu_repeat.1 = true;
         for (button, action, step) in [
@@ -1171,6 +1178,111 @@ mod tests {
             *without.world().resource::<PadStickIntent>(),
             PadStickIntent::default()
         );
+    }
+
+    fn ko_app(hp_pct: u8) -> (App, Entity) {
+        const SELF_ID: u32 = 7;
+        let mut app = App::new();
+        app.init_resource::<PrimaryGamepad>()
+            .init_resource::<PadBindings>()
+            .init_resource::<PadPressed>()
+            .insert_resource(Bindings::default())
+            .insert_resource(InputMode::World)
+            .init_resource::<Time<Real>>()
+            .init_resource::<SceneState>()
+            .add_message::<PadKeyEvent>()
+            .add_message::<OpenSoftwareKeyboard>()
+            .add_systems(Update, gamepad_action_system);
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.self_char_id = Some(SELF_ID);
+        snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: SELF_ID,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            is_level_sync: false,
+            in_mog_house: false,
+        }];
+        app.world_mut().spawn((Window::default(), PrimaryWindow));
+        let pad = app.world_mut().spawn(Gamepad::default()).id();
+        app.world_mut().resource_mut::<PrimaryGamepad>().primary = Some(pad);
+        app.update();
+        (app, pad)
+    }
+
+    fn tap(app: &mut App, pad: Entity, button: GamepadButton) -> Vec<KeyCode> {
+        let mut cursor = app
+            .world()
+            .resource::<Messages<PadKeyEvent>>()
+            .get_cursor_current();
+        app.world_mut()
+            .get_mut::<Gamepad>(pad)
+            .unwrap()
+            .digital_mut()
+            .press(button);
+        app.update();
+        let keys = cursor
+            .read(app.world().resource::<Messages<PadKeyEvent>>())
+            .map(|event| event.0.key_code)
+            .collect();
+        let mut gamepad = app.world_mut().get_mut::<Gamepad>(pad).unwrap();
+        gamepad.digital_mut().release(button);
+        gamepad.digital_mut().clear();
+        keys
+    }
+
+    /// On the Steam Deck the d-pad changed the target under "Return to Home Point?" and could
+    /// not reach Yes.
+    #[test]
+    fn the_ko_prompts_take_the_dpad_confirm_and_cancel() {
+        let button = |app: &App, action| {
+            app.world()
+                .resource::<PadBindings>()
+                .iter()
+                .find(|(bound, _)| *bound == action)
+                .unwrap()
+                .1
+        };
+        let key = |app: &App, action| {
+            bound_key(app.world().resource::<Bindings>(), action).expect("a plain key")
+        };
+        let (mut app, pad) = ko_app(0);
+        app.update();
+        for (dpad, action) in [
+            (GamepadButton::DPadUp, Action::NavUp),
+            (GamepadButton::DPadDown, Action::NavDown),
+            (GamepadButton::DPadLeft, Action::NavLeft),
+            (GamepadButton::DPadRight, Action::NavRight),
+        ] {
+            let expected = key(&app, action);
+            assert_eq!(tap(&mut app, pad, dpad), [expected], "{dpad:?}");
+            assert!(app.world().resource::<PadPressed>().target_step.is_none());
+            app.update();
+        }
+        for (role, action) in [
+            (PadAction::Confirm, Action::NavConfirm),
+            (PadAction::Cancel, Action::NavCancel),
+        ] {
+            let (press, expected) = (button(&app, role), key(&app, action));
+            assert_eq!(tap(&mut app, pad, press), [expected], "{role:?}");
+            assert!(app.world().resource::<PadPressed>().fired.is_empty());
+        }
+
+        let (mut app, pad) = ko_app(100);
+        assert!(tap(&mut app, pad, GamepadButton::DPadRight).is_empty());
+        assert!(app.world().resource::<PadPressed>().target_step.is_some());
     }
 
     fn connection_app() -> App {
