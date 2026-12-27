@@ -471,16 +471,74 @@ fn radar_removes_stale_out_of_range_hidden_and_missing_self_dots() {
     assert!(dot(&mut world, NPC_ID).is_none());
 }
 
+fn keeping_server_height(id: u32, kind: EntityKind, keeps: bool) -> kuluu_snapshot::Entity {
+    let mut entity = wire_entity(id, kind);
+    entity.position_update = Some(kuluu_snapshot::PositionUpdate {
+        counter: 0,
+        previous_counter: None,
+        revision: 0,
+        keeps_server_height: keeps,
+    });
+    entity
+}
+
 #[test]
-fn a_scenery_object_npc_has_no_dot_and_other_models_keep_theirs() {
+fn an_npc_that_keeps_the_server_height_has_no_dot() {
     let (mut world, _) = fixture();
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
-    for (modelid, drawn) in [(0x32, false), (0x34, true), (0x32, false)] {
-        let mut npc = wire_entity(NPC_ID, EntityKind::Npc);
-        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs(&mut world, "THF", false);
+    for (keeps, drawn) in [(true, false), (false, true), (true, false)] {
+        let mut npc = keeping_server_height(NPC_ID, EntityKind::Npc, keeps);
+        // The model of an auction counter does not decide the dot.
+        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 0x32 });
+        let mob = keeping_server_height(MOB_ID, EntityKind::Mob, keeps);
         world.resource_mut::<EntityTable>().upsert(&npc);
+        world.resource_mut::<EntityTable>().upsert(&mob);
         world.run_system_once(update_compass_dots).unwrap();
-        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "model {modelid}");
+        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "flag {keeps}");
+        assert!(
+            dot(&mut world, MOB_ID).is_some(),
+            "the flag omits NPCs only"
+        );
+    }
+}
+
+#[test]
+fn every_dot_fades_with_height_and_is_gone_four_yalms_above_or_below() {
+    let (mut world, _) = fixture();
+    let actors = [
+        (NPC_ID, EntityKind::Npc, NPC_DOT_COLOR),
+        (MOB_ID, EntityKind::Mob, MOB_DOT_COLOR),
+        (PC_ID, EntityKind::Pc, PC_DOT_COLOR),
+        (PARTY_ID, EntityKind::Pc, PARTY_DOT_COLOR),
+        (PET_ID, EntityKind::Pet, PET_DOT_COLOR),
+    ]
+    .map(|(id, kind, color)| (add_actor(&mut world, id, kind, Vec3::X), id, color));
+    set_jobs(&mut world, "THF", false);
+    for (height, opacity) in [
+        (0.0, Some(1.0)),
+        (-2.0, Some(1.0)),
+        (2.5, Some(0.75)),
+        (-3.5, Some(0.25)),
+        (3.5, Some(0.25)),
+        (4.0, None),
+        (-8.0, None),
+        (1.0, Some(1.0)),
+    ] {
+        for (actor, id, color) in actors {
+            world.get_mut::<Transform>(actor).unwrap().translation = Vec3::new(1.0, height, 0.0);
+            world.run_system_once(update_compass_dots).unwrap();
+            let alpha = dot(&mut world, id).map(|(_, _, color)| color.alpha());
+            match opacity {
+                Some(opacity) => {
+                    let expected = color.alpha() * opacity;
+                    let alpha = alpha.expect("a dot near the player's height");
+                    assert!((alpha - expected).abs() < EPSILON, "{height}: {alpha}");
+                }
+                None => assert_eq!(alpha, None, "{height} yalm"),
+            }
+        }
     }
 }
 

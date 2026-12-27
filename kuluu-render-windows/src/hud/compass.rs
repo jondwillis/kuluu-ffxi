@@ -10,7 +10,7 @@ use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot, UiElementQuad};
-use kuluu_snapshot::{EntityKind, EntityLook, PartyMember};
+use kuluu_snapshot::{EntityKind, PartyMember};
 
 #[derive(Component)]
 pub struct CompassPanel;
@@ -56,6 +56,9 @@ const RADAR_RANGE_YALMS: f32 = 22.0;
 const RADAR_FADE_START_YALMS: f32 = 16.0;
 /// Opacity of a dot at the cutoff, measured as about half at 21.5 yalm.
 const RADAR_EDGE_OPACITY: f32 = 0.5;
+/// Height difference where a dot starts to dim, and where it is gone.
+const RADAR_HEIGHT_FADE_START_YALMS: f32 = 2.0;
+const RADAR_HEIGHT_LIMIT_YALMS: f32 = 4.0;
 const ROSE_FALLBACK_COLOR: Color = Color::srgba(0.65, 0.70, 0.80, 0.25);
 const NORTH_FALLBACK_COLOR: Color = Color::srgb(0.95, 0.30, 0.30);
 const ROSE_SPIKE_COLOR: Color = Color::Srgba(Srgba {
@@ -514,20 +517,31 @@ impl CompassMobLatch {
     }
 }
 
-/// The object model of an NPC that is part of the scenery, such as an auction
-/// counter. It can be targeted, but the reference Compass draws no dot for it.
-const RADAR_OMITTED_NPC_MODEL: u16 = 0x32;
-
-fn omitted_from_radar(kind: EntityKind, look: Option<&EntityLook>) -> bool {
+/// An NPC whose position word keeps the server height (bit 0x8000), such as a
+/// door or an auction counter, can be targeted but has no Compass dot
+/// (docs/paired-questions-implement-d433-w259-20261227.json).
+fn omitted_from_radar(
+    kind: EntityKind,
+    record: &kuluu_render_core::entity_table::EntityRecord,
+) -> bool {
     kind == EntityKind::Npc
-        && matches!(
-            look,
-            Some(
-                EntityLook::Standard { modelid }
-                    | EntityLook::Appearance { modelid }
-                    | EntityLook::InitializedAppearance { modelid }
-            ) if *modelid == RADAR_OMITTED_NPC_MODEL
-        )
+        && record
+            .entity
+            .position_update
+            .is_some_and(|update| update.keeps_server_height)
+}
+
+/// Dot opacity for a height difference from the player, or `None` for no dot.
+/// The reference compass draw (0x102219c0) applies this to every kind of dot:
+/// full to 2 yalms above or below, then linear to nothing at 4.
+fn radar_height_opacity(height: f32) -> Option<f32> {
+    let height = height.abs();
+    if height.is_nan() || height >= RADAR_HEIGHT_LIMIT_YALMS {
+        return None;
+    }
+    let span = RADAR_HEIGHT_LIMIT_YALMS - RADAR_HEIGHT_FADE_START_YALMS;
+    let past = ((height - RADAR_HEIGHT_FADE_START_YALMS) / span).max(0.0);
+    Some(1.0 - past)
 }
 
 /// A dead monster stays on the Compass, dimmed, though it is no longer targetable.
@@ -612,14 +626,18 @@ pub(super) fn update_compass_dots(
                 || record.invis_flag()
                 || record.name_hidden()
                 || !(record.entity.is_targetable() || dead_monster(entity.kind, record))
-                || omitted_from_radar(entity.kind, record.entity.look.as_ref())
+                || omitted_from_radar(entity.kind, record)
             {
                 continue;
             }
-            let delta = (transform.translation - self_transform.translation).xz();
+            let separation = transform.translation - self_transform.translation;
+            let delta = separation.xz();
             if !delta.is_finite() {
                 continue;
             }
+            let Some(height_opacity) = radar_height_opacity(separation.y) else {
+                continue;
+            };
             let range = match (entity.kind, latch.gate) {
                 (EntityKind::Mob, Some(gate)) => gate.range,
                 _ => RADAR_RANGE_YALMS,
@@ -639,7 +657,10 @@ pub(super) fn update_compass_dots(
             };
             pending.insert(
                 entity.id,
-                (offset, color.with_alpha(color.alpha() * opacity)),
+                (
+                    offset,
+                    color.with_alpha(color.alpha() * opacity * height_opacity),
+                ),
             );
         }
     }
