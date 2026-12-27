@@ -702,9 +702,9 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence: delay before a claimed row leaves the Current list",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Reference keeps the claimed row, cursor on it, about 3.9 s after Yes; in Kuluu the row is gone when the list shows, about 0.5 s after Yes.",
-   "bead": "kuluu-next-f6s0.21.10",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the claimed row, cursor on it, about 3.9 s after Yes; in Kuluu the row is gone when the list shows, about 0.5 s after Yes. The two claims used different servers. A static read shows both clients drop the row only on s2c 0x111 (docs/roe-data-sources-20261215.md, List refresh); packet times on one server are unmeasured.",
+   "bead": "kuluu-next-0v95g",
    "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
   }
