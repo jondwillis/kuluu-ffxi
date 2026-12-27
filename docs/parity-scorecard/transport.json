@@ -1543,9 +1543,9 @@
    "scenario": "Selbina ferry arrival: chat log rows at the start of the docking shots",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-26 (w160) local injection, zone 248, after 0x00C: with a named 0x02A and its speaker's 0x00E in one datagram, both clients drop the line when 0x02A is first and print it when 0x00E is first; a speaker loaded earlier prints in both. Kuluu build with the uncommitted drop_lines_before_their_speaker. Before 0x00C the reference prints no line (w156); Kuluu could not be put in that window. The ferry arrival itself was not re-run.",
+   "reason": "2026-12-26 (w163) two paired ferry voyages: Kuluu prints Humilitie's ship-ready line, the reference does not. Cause: Kuluu sends c2s 0x015 during arrival event 202 and the reference sends none until it ends, so LSB spawns Humilitie to Kuluu before the 0x02A arrives (both after c2s 0x00C). Other rows match.",
    "bead": "kuluu-next-yxn4.131",
-   "evidence": "docs/event-window-zone-line-order-trial-implement-d433-w160-20261226.json",
+   "evidence": "docs/selbina-ferry-arrival-paired-implement-d433-w163-20261226.json",
    "identity": "november"
   },
   {

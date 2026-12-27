@@ -10381,10 +10381,10 @@
    "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
    "status": "different",
    "bead": "kuluu-next-c739.1",
-   "evidence": "docs/banner-twist-measure-implement-d433-w158-20261226.json; artifacts/implement-d433-w158/; artifacts/implement-d433-w153/banner/",
-   "identity": "d433-w153-22fb8b4d0",
+   "evidence": "docs/banner-near-camera-paired-implement-d433-w163-20261226.json",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 22fb8b4d0 against the stored reference half: horizontal SD 0.92x to 0.99x, period 2.35 s in both, twist visible in both. Not shown inside 0.9: vertical SD 0.89x in flag widths (95% interval about 0.8 to 1.0, signal about 0.5 px); twist amount cannot be measured at this camera (three measures change with window size)."
+   "reason": "2026-12-26 (w163) near camera, three paired 62 s windows: vertical flag motion 0.81 of the reference (0.78 to 0.84; reference SD 1.2 px, stable), horizontal 1.05. Twist amount and period are unstable on the reference and do not decide."
   },
   {
    "family": "world-render",
