@@ -1566,6 +1566,17 @@
    "host": "Mac mini",
    "date": "2026-12-26"
   },
+  "d433-w161-7c76f0c14": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "7c76f0c14",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "synthetic_provider.py local slot 1, --why db",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
   "d433-w153-22fb8b4d0": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

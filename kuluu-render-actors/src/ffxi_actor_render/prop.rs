@@ -213,6 +213,12 @@ pub fn spawn_prop_actors(
         if let Some(caster) = prop_shadow(kind, &loaded.skeleton, scale) {
             commands.entity(owner).insert(caster);
         }
+        if kind == PropKind::Mannequin {
+            commands.entity(owner).insert((
+                super::FfxiRenderRoot(actor),
+                crate::near_camera_fade::NearCameraFadedProp,
+            ));
+        }
         // The owner's transform already turns DAT space into world space.
         commands
             .entity(actor)

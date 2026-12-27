@@ -1456,12 +1456,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: arrow over a carried furnishing",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Colour and width agree; the reference arrow is see-through (background weight 0.66), Kuluu is opaque (0.03).",
    "bead": "kuluu-next-m6132",
-   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
-   "identity": "d433-w155-021ad327d"
+   "evidence": "docs/mog-house-layout-check-implement-d433-w161-20261226.json",
+   "identity": "d433-w161-7c76f0c14"
   },
   {
    "family": "mog-house",
@@ -1586,20 +1586,20 @@
    "scenario": "Mog House Layout: selection and list row after cancelling a placement from storage",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference selects the armor box and lists from row 0; Kuluu keeps the bed and row 1.",
+   "reason": "Selection and camera match (the armor box, one carry from storage). The reference reopened the storage list on row 0; 7c76f0c14 kept row 1. The list-row fix is not re-run live.",
    "bead": "kuluu-next-pe82u",
-   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
-   "identity": "d433-w155-021ad327d"
+   "evidence": "docs/mog-house-layout-check-implement-d433-w161-20261226.json",
+   "identity": "d433-w161-7c76f0c14"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House gardening view: placed furnishings do not cover the pot",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "With a placed Tarutaru mannequin, a large Kuluu model part covers the pot.",
    "bead": "kuluu-next-vypxj",
-   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
-   "identity": "d433-w155-021ad327d"
+   "evidence": "docs/mog-house-layout-check-implement-d433-w161-20261226.json",
+   "identity": "d433-w161-7c76f0c14"
   },
   {
    "family": "mog-house",
