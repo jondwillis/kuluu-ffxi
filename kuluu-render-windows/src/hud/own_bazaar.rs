@@ -11,6 +11,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     add_detail_icon_plates, detail_card_frame, detail_card_text, detail_columns_frame,
@@ -248,6 +249,9 @@ struct PricesDetailIcon;
 #[derive(Component)]
 struct PricesCard;
 
+#[derive(Component)]
+struct PricesBadges;
+
 /// The Current Gil box, which the Sell and Cancel answers hide.
 #[derive(Component)]
 struct PricesGilBox;
@@ -381,6 +385,7 @@ fn spawn_price_boxes(under: &mut ChildSpawnerCommands, placeholder: Handle<Image
     under
         .spawn((PricesCard, card, fill, border))
         .with_children(|card| {
+            card.spawn((PricesBadges, DetailBadges::node()));
             spawn_detail_columns(
                 card,
                 (PricesDetailIcon, ImageNode::new(placeholder)),
@@ -624,6 +629,7 @@ fn update_prices_texts(
     viewport: Res<PricesViewport>,
     mut art: ItemArt,
     mut texts: TextQuery,
+    mut badge_rows: Query<&mut DetailBadges, With<PricesBadges>>,
 ) {
     let Some(cursor) = prices_cursor(mode.as_deref()) else {
         return;
@@ -656,6 +662,20 @@ fn update_prices_texts(
         ),
         _ => (String::new(), Vec::new()),
     };
+    if let (Some(cache), Some(root)) = (art.icon_cache.as_deref_mut(), art.dat_root.as_deref()) {
+        let input = item_ui::badge_input(focused.map(|row| row.item_no), root, cache);
+        let input = match (snapshot, focused) {
+            (Some(snapshot), Some(row)) => {
+                item_ui::with_slot(input, Some((0, row.index)), snapshot)
+            }
+            _ => input,
+        };
+        for mut badges in &mut badge_rows {
+            if badges.input != input {
+                badges.input = input;
+            }
+        }
+    }
     for (role, mut text, mut ti, mut color, mut background, mut node) in &mut texts {
         let (want, tint, fill) = match *role {
             PricesText::RowName(slot) => match rows.get(start + slot) {
@@ -1080,6 +1100,19 @@ mod tests {
             count(&mut app, |w, e| w.get::<PricesAnswers>(e).is_some()),
             0
         );
+    }
+
+    #[test]
+    fn the_item_card_carries_one_badge_row() {
+        let mut app = app_on(OwnBazaarPage::Prices);
+        app.update();
+        let world = app.world_mut();
+        let card = world
+            .query_filtered::<&ChildOf, With<PricesBadges>>()
+            .single(world)
+            .expect("one badge row")
+            .0;
+        assert!(world.get::<PricesCard>(card).is_some());
     }
 
     #[test]
