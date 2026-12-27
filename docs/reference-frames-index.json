@@ -22,6 +22,9 @@
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
   ],
+  "camera/corridor": [
+   {"path": "artifacts/implement-d433-w259/rala/rala_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Rala Waterways settled chase camera under a ceiling"}
+  ],
   "character/ground-shadow": [
    {"path": "artifacts/implement-084c-w468/ctw2/bare56b_normal.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Shadows Normal: partner blob 49x12 under status 56 with no rod equipped, 29x7 standing"}
   ],
@@ -200,6 +203,10 @@
    {"path": "artifacts/implement-d433-w88/chat/r144_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x144, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "log top off screen, 8 of 10 rows visible"},
    {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"},
    {"path": "artifacts/implement-084c-w647/e2rd/ref-append-hidden.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json", "note": "A new line slides into the idle-hidden log after a wrapped line: one row only"}
+  ],
+  "hud/compass": [
+   {"path": "artifacts/implement-d433-w259/compass/p1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Bastok Mines 4,-1,-20: NPC dots, height and server-height omission"},
+   {"path": "artifacts/implement-d433-w259/compass/d3.5_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "NPC dot faint at 3.5 yalm height difference"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
@@ -703,6 +710,9 @@
   "windows/window2": [
    {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
   ],
+  "world/hidden-character": [
+   {"path": "artifacts/implement-d433-w259/hide236/h1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "GM-hidden own character over Port Bastok water at night"}
+  ],
   "world/lower-jeuno-tower-window": [
    {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
   ],
@@ -730,6 +740,9 @@
   "world/selbina-water": [
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"},
    {"path": "artifacts/implement-d433-w179/selbina/s01_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch 0.39, focal 350, Vana 18.3"}
+  ],
+  "world/shadow": [
+   {"path": "artifacts/implement-d433-w259/shadow238/n4_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Windurst Waters own shadow at night"}
   ],
   "world/size4-furniture": [
    {"path": "artifacts/implement-084c-w582/yk0b-inj_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, zone 230, !exec setPos(-4.5,1.7,-26,194), nine injected 0x00E status-0 reveals", "date": "2026-12-25", "record": "none", "note": "kuluu-next-yk0b: hex tables and chest of entities 17719847..55"}

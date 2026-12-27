@@ -12091,10 +12091,10 @@
    "scenario": "Own GM-hidden character: translucent colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Both translucent; Kuluu draws the legs light olive where the reference keeps them dark.",
+   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
+   "identity": "d433-w259-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12171,6 +12171,16 @@
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
+   "identity": "d433-w259-e5344e35b"
   }
  ]
 }
