@@ -5201,14 +5201,13 @@
    "chart": "docs/charts/world-render-actor-shadow-direction.md#actor-shadow-direction",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "which light the reference gives the own character at this pose; the floor lists LT24 to LT27 and only LT24 is in range",
     "that the shadow falls on the side away from the light (draw functions not followed)",
     "the lamps live strength factor at 22:00 and by day",
     "clock origin and compass direction of +x",
     "whether zone 238 replaces the computed sun and moon direction",
     "which actors the straight-overhead test matches"
    ],
-   "chart_kuluu": "unknown"
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
