@@ -458,14 +458,20 @@ pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     )
 }
 
-/// [`row_bar`] in the dark red of the name lists.
-pub fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
-    let (bar, node, _, visibility) = row_bar();
-    let fill = BackgroundGradient::from(LinearGradient::to_right(vec![
+/// The dim red-brown band the reference draws behind the cursor row of its
+/// name and text lists.
+pub(crate) fn cursor_band() -> BackgroundGradient {
+    BackgroundGradient::from(LinearGradient::to_right(vec![
         ColorStop::percent(NAME_BAR_EDGE, 0.0),
         ColorStop::percent(NAME_BAR_BODY, 8.0),
         ColorStop::percent(NAME_BAR_TAIL, 100.0),
-    ]));
+    ]))
+}
+
+/// [`row_bar`] in the dark red of the name lists.
+pub fn name_row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
+    let (bar, node, _, visibility) = row_bar();
+    let fill = cursor_band();
     (bar, node, fill, visibility)
 }
 

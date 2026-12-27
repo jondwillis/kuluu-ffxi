@@ -215,7 +215,8 @@ impl RowText {
 /// lit pill under every variant. A list node without one marks with the bar.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
 pub(super) enum CursorRow {
-    /// A focus bar, and the label in the focus colour.
+    /// The cursor band. A plain label keeps its colour, and a pill label takes
+    /// the focus colour.
     #[default]
     Bar,
     /// No bar, and the label keeps its colour, as the reference event choice
@@ -991,7 +992,9 @@ fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow)
             CursorRow::Tinted(_) => cursor_tint(list, mark, slot).unwrap_or(tint),
             CursorRow::Bar | CursorRow::Plain => tint,
         }
-    } else if let Some(tint) = cursor_tint(list, mark, slot).filter(|_| !row.header) {
+    } else if let Some(tint) = cursor_tint(list, mark, slot)
+        .filter(|_| !row.header && (mark != CursorRow::Bar || row.draws_pill()))
+    {
         tint
     } else if row.draws_pill() {
         theme::PILL_TEXT
@@ -1044,18 +1047,13 @@ fn wrapping_label_cell() -> Node {
     }
 }
 
-/// The cursor row's bar: the focus colour, strongest under the label start
-/// and gone at the row end. Rows that the reference draws as pills ask for
-/// them with `MenuListRow::pill`, and other rows stay plain outlined text.
+/// The cursor row's bar. Rows that the reference draws as pills ask for them
+/// with `MenuListRow::pill`, and other rows stay plain outlined text.
 fn focus_fill(focused: bool) -> BackgroundGradient {
     if !focused {
         return BackgroundGradient::default();
     }
-    BackgroundGradient::from(LinearGradient::to_right(vec![
-        ColorStop::percent(FOCUS_TINT.with_alpha(0.42), 0.0),
-        ColorStop::percent(FOCUS_TINT.with_alpha(0.14), 65.0),
-        ColorStop::percent(FOCUS_TINT.with_alpha(0.0), 100.0),
-    ]))
+    list_view::cursor_band()
 }
 
 /// Reads through `Deref` and writes only a differing value, so an unchanged
@@ -2218,6 +2216,13 @@ mod tests {
         );
     }
 
+    fn pills(labels: &[&str]) -> Vec<MenuListRow> {
+        labels
+            .iter()
+            .map(|label| MenuListRow::pill(*label))
+            .collect()
+    }
+
     fn rows(labels: &[&str]) -> Vec<MenuListRow> {
         labels
             .iter()
@@ -2637,7 +2642,7 @@ mod tests {
     #[test]
     fn a_list_shows_its_rows_and_hides_the_spare_slots() {
         let (app, list) = app(MenuList {
-            rows: rows(&["Status", "Equipment"]),
+            rows: pills(&["Status", "Equipment"]),
             cursor: Some(1),
             focused: true,
             ..default()
@@ -2650,7 +2655,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["Status", "Equipment"]
         );
-        assert_eq!(shown[0].color, theme::TEXT);
+        assert_eq!(shown[0].color, theme::PILL_TEXT);
         assert_eq!(shown[1].color, FOCUS_TINT);
         assert_eq!(
             shown.iter().map(|row| row.pointer).collect::<Vec<_>>(),
@@ -2661,7 +2666,7 @@ mod tests {
     #[test]
     fn a_list_without_input_keeps_the_cursor_colour_and_drops_the_pointer() {
         let (app, list) = app(MenuList {
-            rows: rows(&["Chat", "Magic"]),
+            rows: pills(&["Chat", "Magic"]),
             cursor: Some(0),
             focused: false,
             ..default()
@@ -2857,6 +2862,20 @@ mod tests {
     }
 
     #[test]
+    fn a_plain_cursor_row_keeps_its_ink_on_the_reference_band() {
+        let (app, list) = app(MenuList {
+            rows: rows(&["Current Area", "All Areas"]),
+            cursor: Some(0),
+            focused: true,
+            ..default()
+        });
+        let shown = shown(app.world(), list);
+        assert_eq!(shown[0].color, theme::TEXT);
+        assert_eq!(bars(&app, list), [true, false]);
+        assert_eq!(focus_fill(true), list_view::cursor_band());
+    }
+
+    #[test]
     fn a_plain_or_tinted_cursor_row_draws_no_bar() {
         let (mut app, list) = app(MenuList {
             rows: rows(&["Yes", "No"]),
@@ -2955,7 +2974,7 @@ mod tests {
             [
                 ("Red".to_string(), red),
                 (icon.cell(), theme::element_icon(icon)),
-                (" plain".to_string(), FOCUS_TINT),
+                (" plain".to_string(), theme::TEXT),
             ]
         );
         assert_eq!(
