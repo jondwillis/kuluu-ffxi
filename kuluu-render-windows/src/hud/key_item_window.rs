@@ -261,6 +261,7 @@ fn spawn_key_item_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             KeyItemWindow,
+            crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,

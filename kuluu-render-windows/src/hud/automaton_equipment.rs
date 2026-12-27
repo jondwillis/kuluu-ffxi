@@ -168,6 +168,7 @@ fn spawn_root(mut commands: Commands) {
     commands.spawn((
         kuluu_render_core::components::InGameEntity,
         AutomatonRoot,
+        crate::hud::item_screen::CoversCompassClock,
         GlobalZIndex(crate::hud::style::WINDOW_Z),
         crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
         Node {
@@ -812,6 +813,13 @@ mod tests {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Automaton);
         InputMode::Menu(stack)
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::AutomatonRoot, _>(
+            super::spawn_root,
+        );
     }
 
     #[test]

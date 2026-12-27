@@ -2763,6 +2763,24 @@ pub(crate) mod card_checks {
 #[path = "item_screen/pointer_tests.rs"]
 mod pointer_tests;
 
+/// Runs a window's `spawn` system and requires that its root `M` starts hidden and carries the
+/// [`CoversCompassClock`] mark.
+#[cfg(test)]
+pub(crate) fn assert_covers_compass_clock<M: Component, Marker>(
+    spawn: impl IntoSystem<(), (), Marker> + 'static,
+) {
+    use bevy::ecs::system::RunSystemOnce;
+
+    let mut world = World::new();
+    world.init_resource::<Assets<Image>>();
+    world.run_system_once(spawn).unwrap();
+    let node = world
+        .query_filtered::<&Node, (With<M>, With<CoversCompassClock>)>()
+        .single(&world)
+        .expect("one marked root");
+    assert_eq!(node.display, Display::None);
+}
+
 #[cfg(test)]
 mod cover_tests {
     use super::*;

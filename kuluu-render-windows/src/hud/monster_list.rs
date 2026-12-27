@@ -147,6 +147,7 @@ fn spawn_monster_list(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             ListColumn,
+            crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
                 flex_direction: FlexDirection::Column,
@@ -466,6 +467,13 @@ mod tests {
             detail: None,
             submenu: None,
         }
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::ListColumn, _>(
+            super::spawn_monster_list,
+        );
     }
 
     #[test]
