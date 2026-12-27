@@ -3755,12 +3755,12 @@
   {
    "family": "content",
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1507a25b5: face and size match, but the reopened card is about 2 px narrower than the item card, so line 1 ends 'within' instead of 'within this'.",
+   "reason": "Dremi 9701, vsNotes 1052677, Cehuetzi pelt: the reopened card and the dialog card both end line 1 with 'within this' and break all 7 body lines alike. The stored reference frame is not on this host; the w43 record states the reference card does not change after confirm and matches the dialog card.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
-   "identity": "d433-w239-1507a25b5"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/d_after_kuluu.png; artifacts/implement-d433-w254/d_reopen_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
@@ -3878,12 +3878,12 @@
   {
    "family": "content",
    "scenario": "Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints ' : ' before the warning; Kuluu prints the text alone.",
+   "reason": "Event 460 synP0 65, resign warning: first line ' : Your steadfast efforts ...', continuation lines headerless. Golden event-empty-speaker-prefix-f6s0-67-130 passes. The transfer branch was not reached.",
    "bead": "kuluu-next-f6s0.67.130",
-   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; G3-transfer-warning, G3-resign-warning in artifacts/survey-b64a-w62/",
-   "identity": "survey-b64a-w62-fec83f0f7"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/j_warn_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
