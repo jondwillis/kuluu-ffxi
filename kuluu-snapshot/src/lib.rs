@@ -1802,6 +1802,12 @@ pub struct SceneSnapshot {
     /// Above 0 when s2c 0x01B lets a non-mentor rate Assist lines.
     #[serde(default)]
     pub can_thumbs_up_mentor: u8,
+    /// Bit N set = the Master Levels window lists JOBTYPE N, from s2c 0x01B.
+    #[serde(default)]
+    pub job_mastery_flags: u32,
+    /// Master level per job id from s2c 0x01B. Empty until then.
+    #[serde(default)]
+    pub job_mastery_levels: Vec<u8>,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -6285,6 +6291,8 @@ mod tests {
             mastery_rank: None,
             mentor_rank: 0,
             can_thumbs_up_mentor: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: Vec::new(),
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -7240,6 +7248,8 @@ mod tests {
             "mastery_rank",
             "mentor_rank",
             "can_thumbs_up_mentor",
+            "job_mastery_flags",
+            "job_mastery_levels",
             "party_status_effects",
             "maze_unlocks",
             "maze_tabulae",

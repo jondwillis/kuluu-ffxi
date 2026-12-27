@@ -2379,6 +2379,8 @@ mod tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         }
     }
 

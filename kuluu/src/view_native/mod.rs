@@ -36,6 +36,7 @@ pub mod dpad_target;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod equipment_status;
+mod event_aspect;
 mod event_ground;
 pub mod exit_watchdog;
 pub mod fishing;
@@ -639,6 +640,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     app.add_plugins((
         session_bridge::SessionBridgePlugin,
         chocobo_race_data::ChocoboRaceDataPlugin,
+        event_aspect::EventAspectPlugin,
         cutscene_session::CutsceneSessionPlugin,
         text_input::frozen::FrozenMenusPlugin,
     ));

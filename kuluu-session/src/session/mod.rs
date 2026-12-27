@@ -512,6 +512,10 @@ pub struct Config {
     /// from its saved state; a host without one keeps it empty, which is on.
     pub job_mastery: crate::job_mastery_record::JobMasteryRecord,
 
+    /// The Background Aspect Ratio step that event scripts read (0xDA). The
+    /// host publishes into it; a host without a window keeps it empty.
+    pub background_aspect: crate::background_aspect_record::BackgroundAspectRecord,
+
     /// The race data that s2c 0x069 fills and event scripts read (0xBF). `None`
     /// drops the packet, and every script read writes 0.
     pub chocobo_race_data: Option<ffxi_event::ChocoboRaceData>,
@@ -903,6 +907,7 @@ async fn run_map_session(
         event_ground: cfg.event_ground.clone(),
         style_lock: cfg.style_lock.clone(),
         job_mastery: cfg.job_mastery.clone(),
+        background_aspect: cfg.background_aspect.clone(),
         event_work,
         emote_files,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),

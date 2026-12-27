@@ -554,7 +554,16 @@ impl SessionState {
                 self.self_server_status = *status;
                 self.self_mount_id = *mount_id;
                 self.cs_mount_armed = ffxi_proto::decode::animation::is_mounted(*status);
-                changed
+                // A new write replaces the parts of the one before it.
+                let parted = self.cs_chocobo_parts.take().is_some();
+                changed || parted
+            }
+            AgentEvent::CsChocoboParts { race, models } => {
+                let parts = Some(kuluu_snapshot::Mount::EventChocobo {
+                    race: *race,
+                    models: *models,
+                });
+                std::mem::replace(&mut self.cs_chocobo_parts, parts) != parts
             }
             AgentEvent::SelfCastStarted { name, total_ms } => {
                 self.self_casting = Some(SelfCasting {

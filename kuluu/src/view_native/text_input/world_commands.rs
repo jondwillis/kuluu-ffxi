@@ -23,6 +23,7 @@ use kuluu_render::input_mode::{
 };
 
 mod call_for_help;
+pub(crate) mod conflict_rows;
 mod tell_row;
 use tell_row::tell_recipient;
 
@@ -522,6 +523,7 @@ fn session(
     capabilities: RequiredCapabilities,
     dig_spot: Option<Res<kuluu_render::fishing_spot::DigSpot>>,
     options: Option<Res<ClientOptions>>,
+    conflict: Option<Res<conflict_rows::ConflictSelfRows>>,
 ) {
     let valid = |entry: WorldCommandsEntry| {
         scene.snapshot.stage == kuluu_snapshot::Stage::InZone
@@ -594,6 +596,10 @@ fn session(
         }
     }
     call_for_help::reset_when_refused(&mut mode, options.as_deref());
+    conflict_rows::refresh(
+        &mut mode,
+        conflict.and_then(|_| conflict_rows::pick(&scene.snapshot)),
+    );
     let Some(stack) = owned_stack(&mode) else {
         state.session = None;
         return;
@@ -658,7 +664,8 @@ fn send(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, command: AgentC
     }
 }
 
-/// Mount actions act on the sender; the server ignores the target fields.
+/// Mount actions act on the sender; the server ignores the target fields. The
+/// Conflict rows target the player, as the reference sends them.
 fn send_self_action(cmd_tx: &CommandTx, scene: &mut SceneState, label: &str, kind: ActionKind) {
     let self_id = scene.snapshot.self_char_id.unwrap_or(0);
     let self_index = scene
@@ -828,6 +835,18 @@ fn run_context_command(
             // The confirmation opens on No.
             stack.current_mut()?.cursor = DismountAnswer::No as usize;
             None
+        }
+        WorldCommand::Quarry => {
+            send_self_action(&writers.cmd_tx, scene, "Quarry", ActionKind::Quarry);
+            Some(InputMode::World)
+        }
+        WorldCommand::Scout => {
+            send_self_action(&writers.cmd_tx, scene, "Scout", ActionKind::Scout);
+            Some(InputMode::World)
+        }
+        WorldCommand::Sprint => {
+            send_self_action(&writers.cmd_tx, scene, "Sprint", ActionKind::Sprint);
+            Some(InputMode::World)
         }
         WorldCommand::Chat
         | WorldCommand::Magic
