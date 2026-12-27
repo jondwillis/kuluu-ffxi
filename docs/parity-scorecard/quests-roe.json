@@ -742,12 +742,11 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: Remove objective with nonzero progress asks a second confirmation",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference asks 'Your progress will be reset ... Are you sure?' with No focused. Kuluu removes at once.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.122",
-   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a3/remove_confirm_ref.png | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   }
  ]
 }

@@ -1971,12 +1971,11 @@
   {
    "family": "communication",
    "scenario": "Search > Area list: menu pointer stays on the list row after Up and Down",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu often draws the pointer on the Search level's Area row after a cursor move.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-zdd.146",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "communication",
@@ -2001,12 +2000,11 @@
   {
    "family": "communication",
    "scenario": "Search Results zone column for a player in another [S] zone (137, 156)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference names ThroneRm_S; Kuluu's column is blank.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-zdd.7.18",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "communication",
@@ -2040,38 +2038,29 @@
   {
    "family": "communication",
    "scenario": "Link List job column for a member with no support job, and level padding",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference [WAR01/      ]; Kuluu [WAR1/---0].",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.121",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/list_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "communication",
    "scenario": "Linkshell message date line month abbreviation (January to October)",
-   "needs": [
-    "kuluu-next-1yjl.134"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Nine months match; Kuluu prints 'May.' where the reference prints 'May'.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-1yjl.134",
-   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
-   "identity": "survey-b64a-w45-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "communication",
    "scenario": "Linkshell message date line hour for a date on the other side of a daylight-saving change",
-   "needs": [
-    "kuluu-next-1yjl.134"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "In December, March to October dates print 4:00 on the reference (current UTC offset) and 5:00 on Kuluu (offset of the date).",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-1yjl.134",
-   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
-   "identity": "survey-b64a-w45-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   }
  ]
 }
