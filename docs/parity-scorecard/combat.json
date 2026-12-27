@@ -1563,9 +1563,9 @@
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
    "status": "different",
    "bead": "kuluu-next-t50db",
-   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w203/switch_target2.json",
-   "identity": "d433-w203-b9ace6dae",
-   "reason": "Same-mob confirm keeps the list; another mob: the list closes when the 0x058 lands after the 500 ms picker wait.",
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json",
+   "identity": "d433-w208-96f185f63",
+   "reason": "A late 0x058 still closes the list (unit test; fix due in stage34c). Live stage34b runs answered within 0.5 s and kept it.",
    "reason_class": "needs-fix"
   },
   {
@@ -2592,10 +2592,10 @@
    "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Two sequences when the 0x058 arrives after the picker closed (500 ms).",
+   "reason": "Kuluu 96f185f63 sends one sequence (3 of 3, fast answers). The late-answer list fix in stage34c is not yet checked.",
    "bead": "kuluu-next-j5ca5",
-   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w203/c2s_01a.log",
-   "identity": "d433-w203-b9ace6dae"
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/c2s_01a.log",
+   "identity": "d433-w208-96f185f63"
   }
  ]
 }
