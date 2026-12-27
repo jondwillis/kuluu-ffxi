@@ -45,9 +45,31 @@ fn close_windows_on_ko(scene_state: Res<SceneState>, mut mode: ResMut<InputMode>
     }
 }
 
-/// While the player is KO'd in world input, answers the offer on screen, or
-/// walks "Back to Home Point" through its Yes/No confirmation, and claims each
-/// key it uses, so the shared world handler does not also act on it. The
+/// The answer of the monipulator's K.O. window: c2s 0x01A category 0x0B with
+/// LSB's MonstrosityCancel (1) or MonstrosityRetry (2)
+/// (vendor/server/src/map/packets/c2s/0x01a_action.h), the values the pinned
+/// reference sends
+/// (docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json,
+/// docs/monstrosity-paired-observations-20261202.json).
+fn monster_ko_command(snapshot: &kuluu_snapshot::SceneSnapshot, retry: bool) -> AgentCommand {
+    let self_id = snapshot.self_char_id.unwrap_or(0);
+    let act_index = snapshot
+        .party
+        .iter()
+        .find(|member| member.id == self_id)
+        .map_or(0, |member| member.act_index);
+    AgentCommand::Action {
+        target_id: self_id,
+        target_index: act_index,
+        kind: ActionKind::HomepointMenu {
+            status_id: if retry { 2 } else { 1 },
+        },
+    }
+}
+
+/// While the player is KO'd in world input, answers the offer on screen, the
+/// monipulator's Retry/Cancel rows, or walks "Back to Home Point" through its
+/// Yes/No confirmation, and claims each key it uses, so the shared world handler does not also act on it. The
 /// cutscene input lock keeps priority.
 fn death_input_system(
     mut events: KeyEventStreams,
@@ -83,6 +105,27 @@ fn death_input_system(
         .into_iter()
         .any(|a| bindings.matches_logical(a, key));
         let Some(offer) = offer else {
+            if scene_state.snapshot.is_monipulator() {
+                if bindings.matches_logical(Action::NavUp, key) {
+                    selection.choose_retry(true);
+                    claims.claim(key);
+                } else if bindings.matches_logical(Action::NavDown, key) {
+                    selection.choose_retry(false);
+                    claims.claim(key);
+                } else if bindings.matches_logical(Action::NavConfirm, key) {
+                    let command = monster_ko_command(&scene_state.snapshot, selection.retries());
+                    if let Err(e) = cmd_tx.0.try_send(command) {
+                        push_system_chat_line(
+                            &mut scene_state,
+                            format!("death-menu response dropped (channel issue): {e}"),
+                        );
+                    }
+                    claims.claim(key);
+                } else if toggles || bindings.matches_logical(Action::NavCancel, key) {
+                    claims.claim(key);
+                }
+                continue;
+            }
             // The reference opens "Return to Home Point?" on No; Escape on the
             // K.O. window itself does nothing (kuluu-next-ehv).
             if !selection.confirming() {
@@ -315,6 +358,33 @@ mod plugin_tests {
         press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
+    fn monster_answer(status_id: u32) -> AgentCommand {
+        AgentCommand::Action {
+            target_id: SELF_ID,
+            target_index: 0,
+            kind: ActionKind::HomepointMenu { status_id },
+        }
+    }
+
+    /// Enter answers Retry at once; Down moves to Cancel; Escape sends nothing
+    /// and no key asks "Return to Home Point?".
+    #[test]
+    fn a_monipulator_answers_retry_or_cancel() {
+        let (mut app, mut rx) = app(true);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .main_job = kuluu_snapshot::MONSTROSITY_JOB;
+        press(&mut app, Key::Escape);
+        assert!(sent(&mut rx).is_empty());
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [monster_answer(2)]);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [monster_answer(1)]);
+        assert!(!app.world().resource::<DeathPromptSelection>().confirming());
     }
 
     /// Up and Down leave the horizontal Yes/No on No (kuluu-next-ewrr.1).

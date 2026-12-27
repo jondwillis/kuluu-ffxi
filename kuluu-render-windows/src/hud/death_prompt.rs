@@ -45,6 +45,8 @@ pub struct DeathPromptSelection {
     observed_offer: Option<kuluu_snapshot::DeathMenuOffer>,
     accept: bool,
     confirming: bool,
+    /// The cursor of the monipulator's K.O. window is on Cancel, not Retry.
+    monster_cancel: bool,
 }
 
 impl DeathPromptSelection {
@@ -55,6 +57,7 @@ impl DeathPromptSelection {
             self.observed_offer = offer;
             self.accept = offer == Some(kuluu_snapshot::DeathMenuOffer::Raise);
             self.confirming = false;
+            self.monster_cancel = false;
         }
     }
 
@@ -90,6 +93,20 @@ impl DeathPromptSelection {
     pub fn confirming(&self) -> bool {
         self.confirming
     }
+
+    /// Moves the monipulator's cursor to Retry or Cancel; it does not wrap.
+    pub fn choose_retry(&mut self, retry: bool) {
+        self.monster_cancel = !retry;
+    }
+
+    pub fn retries(&self) -> bool {
+        !self.monster_cancel
+    }
+
+    /// The row of the monipulator's K.O. window under the cursor.
+    pub fn monster_row(&self) -> usize {
+        usize::from(self.monster_cancel)
+    }
 }
 
 /// The top bar's title and help while KO; `menu_help_bar` shows it ahead of
@@ -120,7 +137,7 @@ impl DeathPromptHelp {
     }
 }
 
-const KO_TITLE: &str = "K.O.";
+pub const KO_TITLE: &str = "K.O.";
 const KO_HELP: &str = "Wait for someone to revive you within the time limit, or give up and return to your current home point.";
 const HOME_POINT_ITEM: &str = "Back to Home Point";
 const HOME_POINT_CONFIRM: &str = "Return to Home Point?";
@@ -129,6 +146,15 @@ const RAISE_QUESTION: &str = "Allow yourself\n to be revived?";
 const RAISE_ACCEPT_HELP: &str = "Accept revival.";
 const RAISE_DECLINE_HELP: &str = "Decline revival.";
 const TRACTOR_QUESTION: &str = "Accept Tractor?";
+/// The monipulator's K.O. window
+/// (docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json).
+const MONSTER_KO_HELP: &str = "Retry in the same area?";
+const MONSTER_RETRY_ITEM: &str = "Retry";
+const MONSTER_CANCEL_ITEM: &str = "Cancel";
+const CLOCK_LABEL: &str = "Time Left";
+const MONSTER_CLOCK_LABEL: &str = "Time Limit";
+/// The rows of the longer of the two K.O. windows.
+const KO_ROWS: usize = 2;
 const SECS_PER_MIN: u32 = 60;
 
 fn spawn_death_prompt(mut commands: Commands) {
@@ -163,7 +189,7 @@ fn spawn_death_prompt(mut commands: Commands) {
             node.min_width = Val::ZERO;
             node.padding = UiRect::ZERO;
             p.spawn((HomePointList, list, node))
-                .with_children(|list| menu_list::spawn_slots(list, 1, |_, _| {}));
+                .with_children(|list| menu_list::spawn_slots(list, KO_ROWS, |_, _| {}));
         });
     let (list, mut node, bg, chrome) = menu_list::frame();
     shape_confirm(&mut node, false);
@@ -246,6 +272,10 @@ fn update_death_prompt_system(
     if !dead && selection.confirming() {
         selection.close_confirm();
     }
+    if !dead {
+        selection.choose_retry(true);
+    }
+    let monster = dead && offer.is_none() && snap.is_monipulator();
     let boxed = dead && (offer.is_some() || selection.confirming());
     if let Ok(mut panel) = panels.single_mut() {
         let display = if dead { Display::Flex } else { Display::None };
@@ -257,11 +287,24 @@ fn update_death_prompt_system(
         menu_list::present(
             &mut node,
             &mut list,
-            dead.then(|| MenuList {
-                rows: vec![MenuListRow::new(HOME_POINT_ITEM)],
-                cursor: Some(0),
-                focused: !boxed,
-                ..default()
+            dead.then(|| {
+                let (rows, cursor) = if monster {
+                    (
+                        vec![
+                            MenuListRow::pill(MONSTER_RETRY_ITEM),
+                            MenuListRow::pill(MONSTER_CANCEL_ITEM),
+                        ],
+                        selection.monster_row(),
+                    )
+                } else {
+                    (vec![MenuListRow::new(HOME_POINT_ITEM)], 0)
+                };
+                MenuList {
+                    rows,
+                    cursor: Some(cursor),
+                    focused: !boxed,
+                    ..default()
+                }
             }),
         );
     }
@@ -309,13 +352,21 @@ fn update_death_prompt_system(
             .to_string(),
         ),
         (true, true, _) => DeathPromptHelp::Shown(String::new(), String::new()),
-        (true, false, _) => DeathPromptHelp::Shown(KO_TITLE.to_string(), KO_HELP.to_string()),
+        (true, false, _) => DeathPromptHelp::Shown(
+            KO_TITLE.to_string(),
+            if monster { MONSTER_KO_HELP } else { KO_HELP }.to_string(),
+        ),
     };
     if *help != want_help {
         *help = want_help;
     }
+    let clock_label = if monster {
+        MONSTER_CLOCK_LABEL
+    } else {
+        CLOCK_LABEL
+    };
     let clock = remaining
-        .map(|secs| format!("Time Left: {}", format_mmss(secs)))
+        .map(|secs| format!("{clock_label}: {}", format_mmss(secs)))
         .unwrap_or_default();
     if let Ok(mut text) = clocks.single_mut() {
         if text.0 != clock {
@@ -478,6 +529,74 @@ mod tests {
             .unwrap()
             .rows
             .is_empty());
+    }
+
+    fn knocked_out_world(main_job: u8) -> World {
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<DeathPromptSelection>();
+        world.init_resource::<DeathPromptHelp>();
+        let mut state = SceneState::default();
+        state.snapshot.self_char_id = Some(7);
+        state.snapshot.party = vec![dead_member()];
+        state.snapshot.death_homepoint_secs = Some(3595);
+        state.snapshot.main_job = main_job;
+        world.insert_resource(state);
+        world.run_system_once(spawn_death_prompt).unwrap();
+        world.run_system_once(update_death_prompt_system).unwrap();
+        world
+    }
+
+    fn ko_window(world: &mut World) -> (Vec<String>, Option<usize>, String) {
+        let list = world
+            .query_filtered::<&MenuList, With<HomePointList>>()
+            .single(world)
+            .unwrap();
+        let rows = list.rows.iter().map(|row| row.label.to_string()).collect();
+        let cursor = list.cursor;
+        let clock = world
+            .query_filtered::<&Text, With<DeathPromptClockText>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone();
+        (rows, cursor, clock)
+    }
+
+    #[test]
+    fn a_monipulators_ko_window_offers_retry_and_cancel() {
+        let mut world = knocked_out_world(kuluu_snapshot::MONSTROSITY_JOB);
+        let (rows, cursor, clock) = ko_window(&mut world);
+        assert_eq!(rows, [MONSTER_RETRY_ITEM, MONSTER_CANCEL_ITEM]);
+        assert_eq!(cursor, Some(0));
+        assert_eq!(clock, "Time Limit: 59:55");
+        assert_eq!(
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Shown(KO_TITLE.to_string(), MONSTER_KO_HELP.to_string())
+        );
+
+        world
+            .resource_mut::<DeathPromptSelection>()
+            .choose_retry(false);
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert_eq!(ko_window(&mut world).1, Some(1));
+
+        world.resource_mut::<SceneState>().snapshot.party[0].hp_pct = 100;
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert!(world.resource::<DeathPromptSelection>().retries());
+    }
+
+    #[test]
+    fn a_job_form_ko_window_is_the_home_point_one() {
+        let mut world = knocked_out_world(1);
+        let (rows, cursor, clock) = ko_window(&mut world);
+        assert_eq!(rows, [HOME_POINT_ITEM]);
+        assert_eq!(cursor, Some(0));
+        assert_eq!(clock, "Time Left: 59:55");
+        assert_eq!(
+            *world.resource::<DeathPromptHelp>(),
+            DeathPromptHelp::Shown(KO_TITLE.to_string(), KO_HELP.to_string())
+        );
     }
 
     /// The reference draws this question in its in-game question box, with

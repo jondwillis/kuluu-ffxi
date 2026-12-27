@@ -4006,6 +4006,29 @@ async fn send_pbx(
     true
 }
 
+/// Adds the delivery box's next queued datagram to the periodic send once it is
+/// due: one request datagram per send, as the pinned reference paces them
+/// (docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json).
+fn write_delivery_datagram(
+    dbox: &mut crate::delivery_box::DeliveryBoxSession,
+    cadence: &send_cadence::SendCadence,
+    now: std::time::Instant,
+    sub_seq: &mut u16,
+    payload: &mut Vec<u8>,
+) {
+    if !cadence.due(now) {
+        return;
+    }
+    let Some(ops) = dbox.next_datagram() else {
+        return;
+    };
+    for op in &ops {
+        tracing::info!(?op, "sending 0x04D PBX");
+        payload.extend(build_subpacket_pbx(*sub_seq, op));
+        *sub_seq = sub_seq.wrapping_add(1);
+    }
+}
+
 /// Send the lookup's in-flight Query. A failed send moves on to any waiting
 /// name; with none left, the check fails instead of pending forever.
 async fn send_recipient_query(
