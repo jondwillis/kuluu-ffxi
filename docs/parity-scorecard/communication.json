@@ -2019,6 +2019,35 @@
    "bead": "kuluu-next-zdd.7.19",
    "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list for a Pearlsack holder seen by the shell holder: dim To Pearl and Kick",
+   "status": "unverified",
+   "reason": "Reference observed; the Kuluu shell-holder side was not run.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/m1_ref.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List job column for a member with no support job, and level padding",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference [WAR01/      ]; Kuluu [WAR1/---0].",
+   "bead": "kuluu-next-f6s0.121",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/list_ref.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
   }
  ]
 }

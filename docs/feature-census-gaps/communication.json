@@ -957,20 +957,29 @@
   {
    "family": "communication",
    "scenario": "Linkshell No.2 Link List rows for a Pearlsack holder (To Pearl, Kick) and seen by a Pearlsack holder",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "survey-b64a-w29 2026-12-27 observed a Linkpearl member and owner only",
-   "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients"
+   "reachability": "Disposable shell in No.2, a Pearlsack member online; open the member menus on both clients",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "communication: Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row",
+    "communication: Link List member menu on a No.2 list for a Pearlsack holder seen by the shell holder: dim To Pearl and Kick"
+   ]
   },
   {
    "family": "communication",
    "scenario": "Linkshell Link List row of a member with no support job: job, level and race text",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "priority": 3,
    "owner_bead": "kuluu-next-mwmc.3.8",
    "basis": "2026-12-27 (survey-b64a-w29 frames k-no2-member-no2b and member-views-owner): the same member Lobbykone reads [WAR99/ ] with no race in the reference and [RNG3/1]Hum in Kuluu. The member belonged to another session, and its job on the server at that time is not recorded.",
-   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none."
+   "reachability": "Shared server, linkshell pair plus one leased member. Read the member's jobs, levels and race from the database, open the Link List in both clients within a few seconds, and compare the row with a support job set and with none.",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "communication: Link List job column for a member with no support job, and level padding"
+   ]
   },
   {
    "family": "communication",
@@ -995,6 +1004,16 @@
    "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
    "confidence": "exists",
    "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member name colours by member state (cyan, yellow, white)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0",
+   "residual_of": "communication: Linkshell Link List row of a member with no support job: job, level and race text",
+   "basis": "2026-12-27 ls/list_ref.png: Surveyfoun cyan and Surveyfour yellow on the reference, white on Kuluu; their state was not read",
+   "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists"
   }
  ]
 }

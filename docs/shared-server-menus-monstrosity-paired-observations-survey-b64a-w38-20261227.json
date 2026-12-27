@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w38",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "launcher baseline, 1280x720, 30 FPS"
+ },
+ "kuluu": "commit fec83f0f7 executable (build/implement-084c-stage38), --menu-profile baseline, --timing",
+ "server": "xi-trial (shared)",
+ "host": "MacBook",
+ "pair": "Surveyfivr (reference, charid 17) and Surveyfivn (Kuluu, charid 18); headless third Launchone (charid 4)",
+ "evidence_root": "artifacts/survey-b64a-w38/",
+ "notes": "Host load was 13 to 40. ScreenCaptureKit froze the Kuluu window after a zone change, so Kuluu timing uses key-drive frames.",
+ "cases": {
+  "status_hour_label": {
+   "inputs": "!addeffect with durations that cross 7200, 5400 and 3600 s; expiry read from the reference 0x063 kind 9 (status/../tap_063.json).",
+   "reference": "Hours are floored: 5400 to 7199 s reads 1h. 2h to 1h seen once, about 4 s after 7200 s left. 1h to 59m at 3600 s left.",
+   "kuluu": "Rounds to the nearest hour: 2h to 1h at 5400 s left (frame between 916.64 and 917.64 of sheet_5400_3600). 1h to 59m between 918.64 and 919.64; reference between 917.22 and 918.22.",
+   "frames": [
+    "status/sheet_hours_start.png",
+    "status/sheet_7200.png",
+    "status/sheet_5400_3600.png"
+   ],
+   "result": "2h/1h different; 1h/59m matched"
+  },
+  "door_commands": {
+   "inputs": "!pos -292.3 -10.5 103 230, Tab to Door:Count's Manor; numpad minus, walk the rows; Escape; Enter.",
+   "observed": "Same 12 rows in both (door/minus_rows.txt). Enter out of range prints the same text in both, reference mode 121 pale yellow, Kuluu mode 123 pink. NPC Ullasa out of range: the same.",
+   "frames": [
+    "door/minus_ref.png",
+    "door/minus_kuluu.png",
+    "door/enter_ref.png",
+    "door/enter_kuluu.png",
+    "door/npc_enter_ref.png",
+    "door/npc_enter_kuluu.png"
+   ]
+  },
+  "mounted_commands": {
+   "inputs": "Zone 100, both /mount Raptor (reference changed to WAR30 to mount). Numpad minus with no target and with another target; F1 Enter; Tab to the partner, Enter.",
+   "observed": "Numpad minus: same 12 rows. Self: Chat, Dismount in both. Partner: reference Chat, Dismount, Check; Kuluu Chat, Magic, Abilities, Trust, Items, Trade, Check.",
+   "frames": [
+    "mount/minus_ref.png",
+    "mount/minus_kuluu.png",
+    "mount/self_ref.png",
+    "mount/self_kuluu.png",
+    "mount/player_ref.png",
+    "mount/player_kuluu.png",
+    "mount/npc_minus_ref.png",
+    "mount/npc_minus_kuluu.png"
+   ]
+  },
+  "link_list_no2": {
+   "inputs": "Linkshell 5 in No.2: owner item 513, Pearlsack 514, Linkpearl 515 (headless Launchone). Extdata flag byte staged offline.",
+   "owner_views_pearlsack_holder": "Reference: Tell, To Pearl (dim), Kick (dim). Enter on dim To Pearl sends no 0x071/0x077. ls/m1_ref.png, ls/m1_topearl_ref.png. Kuluu owner side not run.",
+   "pearlsack_viewer": "Reference: Tell and dim Kick on a pearl holder, on another Pearlsack holder and on self (ls/r_ps_on_pearl_ref.png, r_ps_row3_ref.png, r_ps_self_ref.png). Kuluu: Tell only on the owner, pearl holder and self rows (ls/m1_kuluu.png, k_pearlsack_on_pearl_kuluu.png, k_pearlsack_self_kuluu.png).",
+   "job_column": "Member with no support job: reference [WAR01/      ]Hum and [RNG03/      ]; Kuluu [WAR1/---0]Hum. Levels below 10 are zero-padded on the reference. ls/list_ref.png, list_kuluu.png.",
+   "name_colours": "Surveyfoun and Surveyfour drew cyan and yellow on the reference and white on Kuluu. The state of those characters (another session's) was not read."
+  },
+  "monstrosity_defeat": {
+   "inputs": "Zone 100, !addallmonstrosity, !monstrosity, !hp 0 on both (Rabbit).",
+   "reference": "mp_dead window: 'Retry in the same area?', 'Time Limit: 59:51', Retry, Cancel. Cancel sends c2s 0x01A category 0x0B param 1 (mon/tap_01a_before.json) and reloads West Ronfaure as a job character with full HP. Own defeat line 'Rabbit falls to the ground.'",
+   "kuluu": "Ordinary K.O. window: 'Wait for someone to revive you...', 'Time Left', Back to Home Point. Yes on 'Return to Home Point?' left the character K.O. in place. Own defeat line uses the character name.",
+   "not_run": "Retry this run; its packet (0x01A category 0x0B param 2) is recorded in docs/monstrosity-paired-observations-20261202.json.",
+   "frames": [
+    "mon/ko_ref.png",
+    "mon/ko_kuluu.png",
+    "mon/now_ref.png",
+    "mon/k_home_kuluu.png"
+   ]
+  },
+  "compass_vertical": {
+   "inputs": "Port Bastok, !pos -159 -7.48 14 and -159 -10.535 14 / -150 -10.535 16 236.",
+   "observed": "Both clients snap the lower poses to -7.48, and the two NPCs 3.05 apart are 0.7 apart across, so their dots overlap. No verdict.",
+   "frames": [
+    "compass/sheet_high.png",
+    "compass/high_ref.png",
+    "compass/high_kuluu.png"
+   ]
+  }
+ }
+}

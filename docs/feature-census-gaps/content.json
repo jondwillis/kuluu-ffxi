@@ -2661,12 +2661,17 @@
    "owner_bead": "kuluu-next-f6s0.27.23.11",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-paired-observations-20261202.json"
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "content: Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
+    "content: Monstrosity: Cancel on the defeat prompt leaves monster form",
+    "content: Monstrosity: own defeat line names the species"
+   ]
   },
   {
    "family": "content",

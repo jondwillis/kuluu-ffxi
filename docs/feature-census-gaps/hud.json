@@ -156,7 +156,7 @@
    "family": "hud",
    "scenario": "Compass dot vertical gate for other players and NPCs 2 to 4 yalms above or below",
    "basis": "implement-6da8-w5 2026-12-11: not observed on either client",
-   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section B3",
+   "reachability": "The runsheet B3 poses do not isolate it (survey-b64a-w38 2026-12-27: lower poses snap to y -7.48 and the Sawyer/Hilda dots overlap). Use an NPC pair at least 3 yalm apart across and 2 to 4 apart in height, or read per-dot state on both clients.",
    "owner_bead": "kuluu-next-rvly.37",
    "priority": 3,
    "confidence": "exists",

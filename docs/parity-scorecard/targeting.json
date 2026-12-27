@@ -1079,6 +1079,16 @@
    "bead": "kuluu-next-f6s0.117",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
    "identity": "survey-b64a-w35-30935b64b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter out of range: refusal line colour and chat mode for a door and a town NPC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference mode 121 pale yellow; Kuluu mode 123 pink.",
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/door/",
+   "identity": "survey-b64a-w38-fec83f0f7"
   }
  ]
 }
