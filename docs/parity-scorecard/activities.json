@@ -899,6 +899,34 @@
    "bead": "kuluu-next-f6s0.27.5.6",
    "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/race/g2.png",
    "identity": "084c-w729-bc9a25b94"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk event 427: card lines, item list and help, free run preparations, paddock list, jockey orders, equipment, skip prompt, result line and 0x05B options (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/A4, A6, A8c, A9d, A10",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk card scene: chocobo and event camera on the card pages (confirmation and paddock entry) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The first card page shows bare ground in Kuluu; the reference draws the chocobo. Later framing differs.",
+   "bead": "kuluu-next-f6s0.27.8.8",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/A2, A7, A2d",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk item confirmation list: 'Return.' row after 'Quit.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu omits the 'Return.' row that the reference lists last.",
+   "bead": "kuluu-next-f6s0.27.8.9",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/R4",
+   "identity": "november"
   }
  ]
 }

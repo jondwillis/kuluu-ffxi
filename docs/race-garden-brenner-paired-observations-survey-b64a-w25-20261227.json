@@ -1,0 +1,59 @@
+{
+ "record": "Paired observations of docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md, part of sections A and E",
+ "actor": "survey-b64a-w25",
+ "date": "2026-12-27",
+ "label": "synthetic provider, not LSB-produced behaviour",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit 176b6a6db, --menu-profile baseline, 15 FPS",
+  "server": "local server, lazy, --why overlay",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), private accounts"
+ },
+ "method": "Keys on both sides through pair_drive script steps; menu title and row from state, row text read from paired frames; c2s 0x05B payloads from the reference packet tap and the Kuluu map_packet trace. No golden files were recorded.",
+ "staging": "Set the reference local vars from the Kuluu client with GetPlayerByName; a two-statement !exec typed by the reference did not apply and it ran the stock event. Kuluu targets Alangriche with Tab; the two characters overlap.",
+ "sections": {
+  "A-race-desk-70-event-427": {
+   "matched": [
+    "chocobucks line and seven main rows, default cursor",
+    "card lines for Synstar and entry 2 (Synrival)",
+    "item confirmation items and Quit",
+    "free run preparations rows, race overview lines",
+    "paddock list of 8 entries with Quit and Return",
+    "jockey orders list, description, 'Is this what you want?' default 'Not at all.'",
+    "equipment list, item help window, 'Start race' row",
+    "skip prompt and result line 'Congratulations on your victory'",
+    "c2s options 246, 6, 7, 4, 3, 258, 5, 11 equal"
+   ],
+   "differs": [
+    "first card page (confirmation and paddock entry): the reference draws the chocobo, Kuluu shows bare ground; still so after about 30 s; a later page draws it with a different framing (A2, A2d, A7)",
+    "item confirmation list: reference ends Quit., Return.; Kuluu ends Quit. (A3q, R4)",
+    "event log keeps earlier lines (kuluu-next-f6s0.27.102)"
+   ],
+   "predictions_contradicted": [
+    "A11 result line is the victory line, not 'You have placed third!'"
+   ],
+   "not_run": [
+    "A12 to A14 official race and re-run",
+    "A15 to A18 error, wait, place and result stages",
+    "sections B (veteran desks), C (event 232), D (garden)"
+   ]
+  },
+  "E-brenner-244-event-178": {
+   "matched": [
+    "Afdeen event 178 starts with synBrenner 1: intro line and speaker label",
+    "query 10964 rows in view and default 'Quit.'",
+    "'What is Brenner?' lines",
+    "subject query 8607: default 'Basic rules.', last rows Sprint., KO., Return.",
+    "subject 1 (Basic rules): last line and return to the subject menu"
+   ],
+   "not_compared": [
+    "all seven lines of subject 1 (only the last is in the reference frame)",
+    "rows of 10964 below the third"
+   ],
+   "not_run": [
+    "subjects 2 to 9",
+    "E5, E6"
+   ]
+  }
+ }
+}

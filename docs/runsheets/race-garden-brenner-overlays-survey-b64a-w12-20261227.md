@@ -142,3 +142,12 @@ Do not choose "Reserve the Isle (now)" or "Reservation status". Their updates ge
 
 As section 6 of the NPC event overlays runsheet. The release removes the database.
 On a hold that stays up, set `synE`, `synBrenner`, `synCash`, `synS` and every `syn` selector back to 0, or zone the character.
+
+## 7. Run notes (survey-b64a-w25, 2026-12-27)
+
+Record: [paired observations](../race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json).
+
+- Run: section A steps A1 to A11, section E steps E1 to E4 for subject 1. Sections B, C and D are not run.
+- A reference `!exec` with two `setLocalVar` calls did not apply. Set its variables from Kuluu with `GetPlayerByName`, one per line.
+- The two characters overlap at the desk. In Kuluu, Tab to Alangriche. In the reference, use `reference_target.py` before each Talk.
+- A11 printed the victory line, not the third place line.
