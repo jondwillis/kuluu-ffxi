@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w725",
+ "beads": ["kuluu-next-2abi", "kuluu-next-fk50.208", "kuluu-next-w7r7.166"],
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing",
+  "kuluu": "d6955c7a0 (build/implement-084c-stage33); frame-time comparison a32ee3516 (stage32); baseline, --timing",
+  "server": "local synthetic provider slot 0, --why time",
+  "characters": "Surveysixr and Surveysixn, same look (race 1, face 0, size 1), GM hidden",
+  "host": "MacBook, 10 CPUs, load 10 to 22"
+ },
+ "evidence": "artifacts/implement-084c-w725/ (shadow/, mob2/, perf/)",
+ "silhouette": {
+  "bastok_4_10": "pose (-340,-10,-154): heel to head end reference 194 px, Kuluu 193 px (ratio 0.995), head width equal. Pass.",
+  "bastok_5_36": "pose (-326,-10,-144), Vana 5:56: 462 px and 461 px at 3.3x, head width 130 and 132. Pass.",
+  "bastok_17_52": "Vana 18:11: outline and length equal within 1 percent. Pass.",
+  "selbina_stair_lip_20_18": "poses (17.752,-14.5586,59.993) and (16.65,-14.284,54.0): equal. Pass.",
+  "guild_floor_overhead": "zone 230 (-185.4,-1,16.5), Vana 10:49: feet silhouette reach equal, width 248 against 275 px at 5x (ratio 0.90, about 2 px at 1280x720); no wall band. Pass at the tolerance edge.",
+  "selbina_shallows": "Vana 15:30: own shadow, claymore sheathed, own /sitchair chair: equal. Pass.",
+  "mounted_chocobo": "zone 100 gate, Vana 22:27: one silhouette, same place and length. Pass.",
+  "fishing_rod": "Selbina shallows, Shadows Normal and High (Vana 8:19): rod shadow present, not cut, outline equal. Pass.",
+  "config_shadows": "Off: no shadow on both. High and Normal: equal.",
+  "not_run": "Survival Guide fade, ferry event 202, Empyreal Paradox arena, character selection slot 0, Ancestry Moogle preview, drawn main weapon (GM setAnimation(1) does not draw it in Kuluu). These rows keep their status; the change moves Kuluu to the reference projection."
+ },
+ "point_light_fade": {
+  "pose": "zone 248, Vana 20:34 to 21:16, both clients",
+  "50_yalms": "no orange pool under the house in either client",
+  "40_and_20_yalms": "pool in both; median RGB at 40 yalms ref (137,119,158) Kuluu (134,118,155); at 20 yalms ref (194,154,177) Kuluu (194,153,175). Within 2 percent. Pass.",
+  "frame_time": {
+   "scenario": "Southern San d'Oria (0,2,-20), Vana 22:00 to 01:00, camera turns and walk loop, about 80 to 100 s per run, per-frame stamps from motion_trace, 30 FPS cap",
+   "columns": ["stage", "mean_ms", "p99_ms", "cpu_cores", "load1"],
+   "runs_in_order": [["33", 33.92, 42.16, 1.12, 12.5], ["32", 33.88, 38.05, 1.11, 11.0], ["32", 33.89, 38.39, 1.11, 10.6], ["33", 34.15, 50.5, 1.15, 18.8], ["32", 34.19, 52.35, 1.16, 20.4], ["33", 34.4, 54.23, 1.13, 21.3]],
+   "reading": "mean equal at the cap; p99 follows the host load. No regression measured. A difference under about 4 ms in p99 is not excluded."
+  }
+ },
+ "turn_at_rest": {
+  "rest": "Hume male race mob: idl0 and idl1 loop limit 1 finish 4.04 to 4.10 s after the start, 4 runs",
+  "engage_12_runs": "slot 1 emptied in 1 run: btl0 first key 1.95, idl0 gone after 7 frames. Kept in 8 runs: key 0.35, 14 frames. 3 runs had no turn idle (180 degree order): key 0.35.",
+  "other": "turn then walk: run/walk replaces the turn idle on both slots; Arpetion talk turn: ta00-02, tlk0-2 and wee on the same slots, back to idl; own player numpad4: idle and run on both slots"
+ }
+}

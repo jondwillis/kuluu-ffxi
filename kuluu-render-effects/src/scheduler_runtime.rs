@@ -1875,12 +1875,22 @@ fn assets_with_animations_of(a: &ActionAssets, b: &ActionAssets) -> Arc<ActionAs
 /// Removes the stages of a routine that would take the camera.
 #[cfg(not(target_arch = "wasm32"))]
 fn drop_camera_stages(active: &mut ActiveScheduler) {
+    // A routine's stage guards line up with its stages by index, so drop a camera stage's
+    // guards with it.
+    let mut guards = std::mem::take(&mut active.branches.stage_guards).into_iter();
+    let mut kept_guards = Vec::new();
     active.stages.retain(|t| {
-        !matches!(
+        let guard = guards.next();
+        let keep = !matches!(
             t.stage.kind,
             StageKind::CameraRoute | StageKind::ActorCamera
-        )
+        );
+        if keep {
+            kept_guards.extend(guard);
+        }
+        keep
     });
+    active.branches.stage_guards = kept_guards;
 }
 
 /// Whether the Dream Bell's note is heard (`/bellsw`). The client options own the value.
@@ -5985,6 +5995,15 @@ impl Plugin for SchedulerRuntimePlugin {
                     .after(poll_action_dat_tasks)
                     .after(kuluu_render_actors::combat_stance::predict_entities_system)
                     .after(kuluu_render_actors::combat_stance::ground_remote_movers_system),
+            );
+            app.add_systems(
+                Update,
+                (
+                    crate::particle_sim::release_effects_of_released_event_actors
+                        .after(release_cutscene_actors),
+                    crate::particle_sim::clear_routine_effects_on_zone_change
+                        .before(tick_active_schedulers),
+                ),
             );
             app.add_systems(Last, trace_actor_yaw);
         }

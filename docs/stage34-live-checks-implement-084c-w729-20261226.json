@@ -1,0 +1,23 @@
+{
+ "actor": "implement-084c-w729",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-f6s0.27.5.6", "kuluu-next-f6s0.67.127", "kuluu-next-d2lh7"],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 15 FPS (no timing claim), Surveyref (char 9)",
+  "kuluu": "bc9a25b94 (build/implement-084c-stage34/bin), run-client.py baseline --timing, Surveynat (char 10); comparison runs on d6955c7a0 (stage 33)",
+  "server": "local lazy slot 3 (--why overlay)"
+ },
+ "evidence": "artifacts/implement-084c-w729/",
+ "results": [
+  {"check": "event 367 flat-fill shot", "result": "pass", "detail": "Jack of Spades (17764523) 27 meshes visible, at (291,158) of 1280x720, reference (290,156). 17764367 and 17764481-4: 0 visible meshes. Abby Jalunshi (178) is also drawn, behind the pier in the reference. Stage 33 does not draw Jack of Spades."},
+  {"check": "Ancestry Moogle event 479 (synS 4)", "result": "pass", "detail": "Entry, race, face, hair, size, camera, display settings, exit prompt: only the player, plus the Previous Race ghost when Display old is selected. Moogle and NPCs return after exit. Kuluu only; reference behaviour from the stored matched rows. Event 832 not run."},
+  {"check": "Port Windurst 305 first shot", "result": "difference, not from stage 34", "detail": "Kuluu draws Tujaja from the first frame, the reference from about 18 s. Stage 33 does the same."},
+  {"check": "Windurst Waters 531", "result": "pass for actors", "detail": "No actor the reference lacks. The first shot is darker in Kuluu."},
+  {"check": "zone 31 !cs 15", "result": "pass", "detail": "528 gds0 haze field samples: mean centre y -0.0105 in view space (z -0.12) against reference census DAT y +0.0109, so FFXI-frame y agrees. Hall median luma 119-159 against reference 114-160, door tracery white. Actors per scene as before. The paired reference rerun captured only black frames and is not used. Full-white frames between hall shots were not compared."},
+  {"check": "zone 70 event 210 with the six cr069 packets", "result": "pass", "detail": "Kuluu only against the stored reference sheet. Chocobo Races, 3, 2, 1, START and the emblem upright. Glyph-colour median height: title 0.44-0.46, 3 0.42, 2 0.34, 1 0.40, START 0.36; reference 0.44, 0.42, 0.28-0.39, 0.40, 0.28-0.42. ita0 and lin0 were not identified."},
+  {"check": "bare /autogroup twice, on, on, off, no target", "result": "pass", "detail": "Both server flags follow 0x8000 (8008000/8000000); no chat line in either."},
+  {"check": "bare /autogroup with a mob targeted", "result": "fail", "detail": "Reference solo toggles the flag with no error line (Wild Rabbit and Tunnel Worm; /invite too). Kuluu prints the command error. Not caused by stage 34."}
+ ],
+ "also_seen": ["Event 367 flat shot: Kuluu draws a nameplate over Jack of Spades; the reference frame has none there.", "Event 367 flat shot: the pier at the right vanishes after the first frame in Kuluu (stage 33 and 34)."],
+ "follow_ups": ["kuluu-next-5431e", "kuluu-next-y3pry"]
+}

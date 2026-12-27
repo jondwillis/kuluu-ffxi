@@ -151,7 +151,8 @@
    {"path": "artifacts/implement-084c-w641/ev36-401-416.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
   ],
   "event/csid758-high-angle": [
-   {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"}
+   {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"},
+   {"path": "artifacts/implement-084c-w716/f6s0.18.98/r138.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json", "note": "csid 758 high-angle shot, local slot"}
   ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}

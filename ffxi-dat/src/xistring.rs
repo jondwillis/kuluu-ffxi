@@ -7,6 +7,8 @@
 //! Offsets count from the start of the string data and lengths include the
 //! zero byte that ends each string.
 
+use ffxi_proto::text::decode;
+
 use crate::le_read::{read_u16_le, read_u32_le};
 
 const MAGIC: &[u8; 8] = b"XISTRING";
@@ -198,10 +200,10 @@ impl XiStringTable {
         self.entries.get(index).map(Vec::as_slice)
     }
 
-    /// The entry with each byte read as one character. Entries that carry
-    /// substitution codes or two-byte characters need [`Self::raw`].
+    /// The entry decoded as the game's Shift-JIS text. Entries that carry
+    /// substitution codes need [`Self::raw`].
     pub fn text(&self, index: usize) -> Option<String> {
-        Some(self.raw(index)?.iter().map(|&b| b as char).collect())
+        Some(decode(self.raw(index)?))
     }
 
     /// Every entry as [`Self::text`] reads it, in entry order.
@@ -262,17 +264,16 @@ pub fn count_text(raw: &[u8], count: u32) -> Option<String> {
     }
     let one_end = many_end + usize::from(*raw.get(one + 3)?);
     let tail = raw.get(one_end..)?;
-    let latin = |bytes: &[u8]| bytes.iter().map(|&b| b as char).collect::<String>();
-    let mut out = latin(&raw[..test]);
+    let mut out = decode(&raw[..test]);
     if count == 1 {
-        out.push_str(&latin(raw.get(many_end..one_end)?));
+        out.push_str(&decode(raw.get(many_end..one_end)?));
     } else {
         let number = at(many_start, CODE_NUMBER).filter(|&n| n < one)?;
-        out.push_str(&latin(&raw[many_start..number]));
+        out.push_str(&decode(&raw[many_start..number]));
         out.push_str(&count.to_string());
-        out.push_str(&latin(raw.get(number + 5..one)?));
+        out.push_str(&decode(raw.get(number + 5..one)?));
     }
-    out.push_str(&latin(tail));
+    out.push_str(&decode(tail));
     Some(out)
 }
 
@@ -309,6 +310,15 @@ mod tests {
         assert_eq!(table.texts(), ["first", "", "third one"]);
         assert_eq!(table.raw(2), Some(&b"third one"[..]));
         assert_eq!(table.text(3), None);
+    }
+
+    #[test]
+    fn a_symbol_pair_decodes_as_one_character() {
+        let mut bytes = test_table(&["1 ?? 2"]);
+        let at = bytes.windows(2).position(|w| w == b"??").unwrap();
+        bytes[at..at + 2].copy_from_slice(&[0x81, 0xA8]);
+        let table = XiStringTable::parse(&bytes).unwrap();
+        assert_eq!(table.text(0).as_deref(), Some("1 \u{2192} 2"));
     }
 
     #[test]

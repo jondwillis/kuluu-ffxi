@@ -310,6 +310,10 @@ pub struct FieldDrawRecord {
 pub struct DistortionDrawRecord {
     /// Counts frames that drew at least one field.
     pub draw_seq: u64,
+    /// Counts frames of the operator view, with or without a field. An occluded window draws none.
+    pub view_seq: u64,
+    /// The [`Self::view_seq`] of the frame that `fields` belongs to.
+    pub fields_view_seq: u64,
     pub viewport_px: Vec2,
     pub fields: Vec<FieldDrawRecord>,
 }
@@ -324,9 +328,17 @@ impl DistortionDrawLog {
         self.0.lock().ok().map(|record| record.clone())
     }
 
+    /// Counts one frame of the operator view.
+    fn record_view(&self) {
+        if let Ok(mut record) = self.0.lock() {
+            record.view_seq += 1;
+        }
+    }
+
     fn record_frame(&self, viewport_px: Vec2, fields: Vec<FieldDrawRecord>) {
         if let Ok(mut record) = self.0.lock() {
             record.draw_seq += 1;
+            record.fields_view_seq = record.view_seq;
             record.viewport_px = viewport_px;
             record.fields = fields;
         }
@@ -947,6 +959,7 @@ fn prepare_distortion_fans(
     }) else {
         return;
     };
+    log.record_view();
     // The pipelines queue before the empty check, so the first effect does not compile them.
     let format = target.main_texture_format();
     let samples = msaa.map_or(1, Msaa::samples);
@@ -1198,6 +1211,21 @@ mod tests {
         log.record_frame(Vec2::ONE, vec![rec.clone(), rec]);
         let snap = log.snapshot().unwrap();
         assert_eq!((snap.draw_seq, snap.fields.len()), (2, 2));
+    }
+
+    /// The fields stay from the last frame that drew any, so the view count tells their age.
+    #[test]
+    fn draw_log_counts_view_frames_without_fields() {
+        let log = DistortionDrawLog::default();
+        let rec = field_draw_record(&field(Vec2::ONE, 0.0), Instant::now(), None, Vec2::ONE);
+        log.record_view();
+        log.record_frame(Vec2::ONE, vec![rec]);
+        log.record_view();
+        let snap = log.snapshot().unwrap();
+        assert_eq!(
+            (snap.draw_seq, snap.view_seq, snap.fields_view_seq),
+            (1, 2, 1)
+        );
     }
 
     fn field(half: Vec2, haze: f32) -> LiveField {

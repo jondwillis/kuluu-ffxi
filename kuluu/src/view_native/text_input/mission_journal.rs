@@ -32,9 +32,8 @@ use crate::view_native::AppPhase;
 
 pub(super) const OWNER: MenuProviderId = MenuProviderId("missions");
 
-/// Shift-JIS 0x8140 as the table decoder leaves it, one char per byte. Some
-/// card texts start their lines with it.
-const IDEOGRAPHIC_SPACE: &str = "\u{81}@";
+/// Some card texts start their lines with it.
+const IDEOGRAPHIC_SPACE: char = '\u{3000}';
 
 const TITLE: &str = "Missions";
 const LIST_TITLE: &str = "Search by Allegiance";

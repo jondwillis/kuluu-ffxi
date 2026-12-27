@@ -762,7 +762,7 @@ fn show_roster_options(mut boxes: Query<&mut Visibility, With<RosterOptions>>) {
 /// slot.
 fn slot_line(dat: Option<&DatRootRes>, slot: Slot, saved: Option<(&str, i64)>) -> String {
     let format = lobby_text(dat, entry::SLOT_LINE, "Slot %c (%s: %s)");
-    let format = format.trim_start_matches(['\u{81}', '@', ' ', '\u{3000}']);
+    let format = format.trim_start_matches([' ', '\u{3000}']);
     let (name, when) = match saved {
         Some((name, at)) => (name.to_owned(), saved_time(at)),
         None => ("---".to_owned(), "---- --- --. --:--:--".to_owned()),

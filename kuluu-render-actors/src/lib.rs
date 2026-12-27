@@ -32,6 +32,7 @@ pub mod cutscene_actor_state;
 pub mod dat_vos2;
 pub mod defeat_latch;
 pub mod despawn_sequence;
+pub mod drawn_targets;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;

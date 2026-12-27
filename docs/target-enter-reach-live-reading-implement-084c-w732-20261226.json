@@ -1,0 +1,751 @@
+{
+ "schema": "kuluu.target-enter-reach-live-reading/1",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w732",
+ "beads": [
+  "kuluu-next-f6s0.31.16",
+  "kuluu-next-f6s0.31.14",
+  "kuluu-next-f6s0.31.17"
+ ],
+ "method": "Reference only, pin 4cb22de, game 30261102_0, 30 FPS, own local server, character Shadecheck. Each sample reads the player, the target, the main camera eye and look points, the view and projection matrices and the model hide byte, then presses Enter. The result is the sent 0x01A or the line 'Target out of range.'.",
+ "coordinates": "[x, y, z] in server order: z is the height and grows downward.",
+ "rule": [
+  "Enter talks to a target when the 3D distance is 6.0 yalms or less and the target was drawn. Otherwise the client prints 'Target out of range.' and sends nothing.",
+  "NPCs, doors and levers share the 6.0 limit.",
+  "A door or a lever counts as drawn by a world-aligned cube of half extent 0.6 on its position. It is dropped when a corner has a view depth from 0 to 0.1, when the whole cube is behind the eye, or when its screen rectangle misses the screen. The divide is signed, so a corner behind the eye projects mirrored. npc_rule gives the rule for an NPC."
+ ],
+ "result": "The hide byte and the distance predicted Enter in all 36 samples. The cube, computed from the recorded matrices, predicted the hide byte in all 28 lever and door samples.",
+ "projection": {
+  "x_scale": 1.0815,
+  "y_scale": 1.8229,
+  "near": 0.1
+ },
+ "rows": [
+  {
+   "case": "lever, setPos seat, heading 0",
+   "distance_3d": 4.51,
+   "samples": 3,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: off screen",
+   "eye": [
+    -1.312,
+    97.581,
+    -30.646
+   ],
+   "look": [
+    2.688,
+    97.581,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, setPos seat, heading 0",
+   "distance_3d": 5.097,
+   "samples": 3,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    -0.857,
+    97.19,
+    -30.646
+   ],
+   "look": [
+    3.143,
+    97.19,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, setPos seat, facing away",
+   "distance_3d": 4.315,
+   "samples": 3,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    0.012,
+    99.888,
+    -30.191
+   ],
+   "look": [
+    2.536,
+    97.711,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, setPos seat, facing away",
+   "distance_3d": 4.51,
+   "samples": 3,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: a corner between the eye and the near plane",
+   "eye": [
+    0.048,
+    100.071,
+    -30.506
+   ],
+   "look": [
+    2.688,
+    97.581,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, setPos seat, facing away",
+   "distance_3d": 5.097,
+   "samples": 3,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    0.114,
+    99.803,
+    -30.646
+   ],
+   "look": [
+    3.143,
+    97.19,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, !pos seat, heading 0",
+   "distance_3d": 5.097,
+   "samples": 2,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: behind the eye",
+   "eye": [
+    0.143,
+    97.19,
+    -29.512
+   ],
+   "look": [
+    3.143,
+    97.19,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "lever, !pos seat, heading 0",
+   "distance_3d": 4.51,
+   "samples": 2,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    -0.312,
+    97.581,
+    -29.408
+   ],
+   "look": [
+    2.688,
+    97.581,
+    -29.147
+   ],
+   "target": [
+    -0.652,
+    100.445,
+    -28.996
+   ]
+  },
+  {
+   "case": "guild door straight ahead",
+   "distance_3d": 5.8,
+   "samples": 3,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    -180.001,
+    146.376,
+    9.36
+   ],
+   "look": [
+    -180.0,
+    150.376,
+    10.86
+   ],
+   "target": [
+    -180.0,
+    155.992,
+    10.552
+   ]
+  },
+  {
+   "case": "guild door straight ahead",
+   "distance_3d": 6.199,
+   "samples": 3,
+   "hide_byte": 0,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "drawn",
+   "eye": [
+    -180.001,
+    145.964,
+    9.36
+   ],
+   "look": [
+    -180.0,
+    149.964,
+    10.86
+   ],
+   "target": [
+    -180.0,
+    155.992,
+    10.552
+   ]
+  },
+  {
+   "case": "guild door off screen",
+   "distance_3d": 4.999,
+   "samples": 3,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: off screen",
+   "eye": [
+    -183.696,
+    152.738,
+    9.36
+   ],
+   "look": [
+    -180.0,
+    151.207,
+    10.86
+   ],
+   "target": [
+    -180.0,
+    155.992,
+    10.552
+   ]
+  },
+  {
+   "case": "NPC straight ahead",
+   "distance_3d": 5.0,
+   "samples": 2,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    -179.401,
+    141.475,
+    9.694
+   ],
+   "look": [
+    -179.4,
+    145.0,
+    10.86
+   ],
+   "target": [
+    -179.4,
+    150.0,
+    12.0
+   ]
+  },
+  {
+   "case": "NPC off screen to the side",
+   "distance_3d": 5.0,
+   "samples": 2,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: off screen",
+   "eye": [
+    -183.096,
+    146.531,
+    9.36
+   ],
+   "look": [
+    -179.4,
+    145.0,
+    10.86
+   ],
+   "target": [
+    -179.4,
+    150.0,
+    12.0
+   ]
+  },
+  {
+   "case": "NPC beside the eye, behind the player",
+   "distance_3d": 5.0,
+   "samples": 2,
+   "hide_byte": 0,
+   "enter": "talk sent",
+   "predicted": "talk sent",
+   "cube": "drawn",
+   "eye": [
+    -179.4,
+    149.0,
+    9.36
+   ],
+   "look": [
+    -179.4,
+    145.0,
+    10.86
+   ],
+   "target": [
+    -179.4,
+    150.0,
+    12.0
+   ]
+  },
+  {
+   "case": "NPC behind the eye",
+   "distance_3d": 5.9,
+   "samples": 2,
+   "hide_byte": 1,
+   "enter": "refused",
+   "predicted": "refused",
+   "cube": "dropped: behind the eye",
+   "eye": [
+    -179.4,
+    148.1,
+    9.36
+   ],
+   "look": [
+    -179.4,
+    144.1,
+    10.86
+   ],
+   "target": [
+    -179.4,
+    150.0,
+    12.0
+   ]
+  }
+ ],
+ "supersedes": "The two misses at 139 degrees in docs/target-enter-reach-static-read-implement-084c-w732-20261226.json came from an assumed camera seat. The !pos seat puts the eye 3.0 yalms behind the look point there, and player:setPos puts it 4.0 behind. With the recorded eye the rule gives both results. The third group of misses there (2026-12-15) stays excluded, because the player was on the moving lift.",
+ "not_covered": [
+  "Enter on the Mog House exit door while it is off screen.",
+  "Any limit between 5.80 and 6.20 yalms for the door. The static read gives 6.0, and the levers bracket it at 5.87 and 6.02."
+ ],
+ "kuluu_change": "Doors, levers and NPCs share the 6.0 limit. Enter, and the click that opens Commands, also refuse one that the last drawn frame did not show. An NPC is tested with the skeleton box that already sizes its ground shadow, at its drawn place, heading and model scale. An NPC without a box counts as drawn. Not compiled or checked in a running Kuluu yet.",
+ "evidence": "artifacts/implement-084c-w732/live/ (live.jsonl, live.py, s1.py to s3.py with logs, predm.py); artifacts/implement-084c-w732/npc/ (live4.jsonl, s4.log, check_npc.txt, npcbox.py, wall_ref.png)",
+ "npc_rule": {
+  "bounds": "The model's own box, from the box table of its skeleton file. The server status picks one of three: idle, engaged (also riding and fishing) or dead. The box turns with the actor's heading and takes its scale.",
+  "steps": [
+   "The actor is dropped when the whole box is behind the eye: its farthest corner has a view depth below 0.",
+   "Each corner nearer than the vertical scale of the projection (1.8229 at the usual field of view) is projected as if it were at that depth.",
+   "The actor is dropped when the screen rectangle around the eight corners misses the screen.",
+   "The game then draws that rectangle with a depth test and drops the actor when no pixel passes. The pinned reference answers this probe with 'fully visible', because its occlusion check is off in the baseline."
+  ],
+  "model": "Greubaque: box 1.6 wide, 1.6 deep, 2.26 high, the idle box of the Elvaan skeletons (files 13424 and 16600). His look bytes were not read. The corners read from the live actor equal that box at a heading 2.8 degrees off the axis.",
+  "result": "The rule gives the hide byte in all 8 first samples and in every seat below. At 'side rot 40' the recorded rectangle ends 2 pixels inside the left edge, so that seat is on the limit.",
+  "seats": [
+   {
+    "seat": "behind 5.9",
+    "hide_byte": 1,
+    "farthest_corner_depth": -0.067,
+    "screen_rectangle_px": [
+     321.8,
+     622.2,
+     958.2,
+     1595.9
+    ],
+    "eye": [
+     -179.4,
+     148.1,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.1,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.0",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.775,
+    "screen_rectangle_px": [
+     321.8,
+     508.5,
+     958.2,
+     1482.2
+    ],
+    "eye": [
+     -179.4,
+     149.0,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.3",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.494,
+    "screen_rectangle_px": [
+     321.8,
+     546.4,
+     958.2,
+     1520.1
+    ],
+    "eye": [
+     -179.4,
+     148.7,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.7,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.5",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.307,
+    "screen_rectangle_px": [
+     321.8,
+     571.7,
+     958.2,
+     1545.3
+    ],
+    "eye": [
+     -179.4,
+     148.5,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.5,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.6",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.213,
+    "screen_rectangle_px": [
+     321.8,
+     584.3,
+     958.2,
+     1558.0
+    ],
+    "eye": [
+     -179.4,
+     148.4,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.4,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.7",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.12,
+    "screen_rectangle_px": [
+     321.8,
+     597.0,
+     958.2,
+     1570.6
+    ],
+    "eye": [
+     -179.4,
+     148.3,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.3,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 5.8",
+    "hide_byte": 0,
+    "farthest_corner_depth": 0.026,
+    "screen_rectangle_px": [
+     321.8,
+     609.6,
+     958.2,
+     1583.3
+    ],
+    "eye": [
+     -179.4,
+     148.2,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.2,
+     10.86
+    ]
+   },
+   {
+    "seat": "behind 6.0",
+    "hide_byte": 1,
+    "farthest_corner_depth": -0.946,
+    "screen_rectangle_px": [
+     321.8,
+     634.9,
+     958.2,
+     1608.5
+    ],
+    "eye": [
+     -179.4,
+     148.0,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     144.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 16",
+    "hide_byte": 1,
+    "farthest_corner_depth": 3.878,
+    "screen_rectangle_px": [
+     -1258.7,
+     200.2,
+     -116.4,
+     1096.4
+    ],
+    "eye": [
+     -183.096,
+     146.531,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 40",
+    "hide_byte": 0,
+    "farthest_corner_depth": 1.807,
+    "screen_rectangle_px": [
+     -831.4,
+     369.2,
+     2.0,
+     1408.4
+    ],
+    "eye": [
+     -181.622,
+     148.326,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 24",
+    "hide_byte": 1,
+    "farthest_corner_depth": 3.119,
+    "screen_rectangle_px": [
+     -1363.4,
+     228.4,
+     -245.6,
+     1236.8
+    ],
+    "eye": [
+     -182.726,
+     147.222,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 32",
+    "hide_byte": 1,
+    "farthest_corner_depth": 2.42,
+    "screen_rectangle_px": [
+     -1131.4,
+     286.5,
+     -273.3,
+     1333.9
+    ],
+    "eye": [
+     -182.228,
+     147.828,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 216",
+    "hide_byte": 0,
+    "farthest_corner_depth": 9.612,
+    "screen_rectangle_px": [
+     299.6,
+     144.1,
+     503.4,
+     360.1
+    ],
+    "eye": [
+     -181.623,
+     141.675,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 208",
+    "hide_byte": 0,
+    "farthest_corner_depth": 9.995,
+    "screen_rectangle_px": [
+     399.1,
+     142.9,
+     572.0,
+     345.2
+    ],
+    "eye": [
+     -180.931,
+     141.305,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "side rot 200",
+    "hide_byte": 0,
+    "farthest_corner_depth": 10.172,
+    "screen_rectangle_px": [
+     490.5,
+     142.3,
+     639.5,
+     335.4
+    ],
+    "eye": [
+     -180.181,
+     141.077,
+     9.36
+    ],
+    "look": [
+     -179.4,
+     145.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "npc behind door, outside y160",
+    "hide_byte": 0,
+    "farthest_corner_depth": 14.785,
+    "screen_rectangle_px": [
+     562.4,
+     133.0,
+     651.1,
+     253.3
+    ],
+    "eye": [
+     -180.0,
+     164.0,
+     9.36
+    ],
+    "look": [
+     -180.0,
+     160.0,
+     10.86
+    ]
+   },
+   {
+    "seat": "npc behind door, outside y163",
+    "hide_byte": 0,
+    "farthest_corner_depth": 17.594,
+    "screen_rectangle_px": [
+     702.9,
+     129.8,
+     784.7,
+     229.0
+    ],
+    "eye": [
+     -177.0,
+     167.0,
+     9.36
+    ],
+    "look": [
+     -177.0,
+     163.0,
+     10.86
+    ]
+   }
+  ],
+  "occlusion": "In both 'npc behind door' seats Greubaque stands inside the smithy and the player outside its wall. The frame shows no NPC, but the hide byte is 0. So in the baseline Enter is not refused for a door or an NPC behind geometry. The original game would refuse it.",
+  "other_commands": "The gate that runs this test is the talk gate only. Enter, a command menu handler and two slash command handlers call it. Trade and /check do not call it, and their own tests were not read. A shop opens from a talk.",
+  "not_read": [
+   "Two actor flags that make the game skip the screen test. Greubaque has neither.",
+   "The game mirrors four corners of a box that is not symmetrical left to right. The player race boxes are symmetrical."
+  ],
+  "handlers": {
+   "box choice": "0x100cfb40, table 0x100cfbd0",
+   "corners, depth clamp and rectangle": "0x100c7926 to 0x100c7bce",
+   "whole box behind the eye": "0x10082d70 (compares the farthest depth with 0)",
+   "screen and depth probe": "0x100cc5da, 0x1006c280",
+   "probe answer in the reference port": "runtime/portable/d3d8.c, d3d8_set_occlusion mode 0"
+  }
+ }
+}

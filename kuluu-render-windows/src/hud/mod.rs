@@ -42,10 +42,10 @@ pub mod diagnostics;
 pub mod dialog;
 pub mod digit_spinner;
 pub mod downloading_indicator;
+mod element_art;
 pub mod entity_hover_card;
 pub mod equipment_screen;
 // Its rows come from `map_change`, which is itself gated off wasm.
-mod element_art;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod event_area_picker;
 pub mod event_input_bar;
