@@ -465,11 +465,12 @@
   {
    "family": "targeting",
    "scenario": "/ignorepet on: Tab cycle past another player's pet",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Own pet stays selectable in the reference with the option on; the second character's GM-spawned pet despawns within seconds, so exclusion is unobserved",
-   "reachability": "Needs a second character on a pet job with a persistent pet"
+   "reachability": "Needs a second character on a pet job with a persistent pet",
+   "evidence": "artifacts/implement-084c-w762/p-on.png"
   }
  ]
 }

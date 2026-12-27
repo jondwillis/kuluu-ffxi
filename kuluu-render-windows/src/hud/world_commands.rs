@@ -250,8 +250,8 @@ impl WorldCommand {
         matches!(self, Self::Chat | Self::Magic)
     }
     /// The row carries the side arrow. Disengage carries it in the
-    /// reference although Enter acts at once; what Right does there is
-    /// unobserved.
+    /// reference, where Right swaps the row for Call for Help unless
+    /// `/blockhelp` is on. Right does nothing on it here.
     pub fn shows_side_arrow(self) -> bool {
         self.opens_sideways() || self == Self::Disengage
     }
