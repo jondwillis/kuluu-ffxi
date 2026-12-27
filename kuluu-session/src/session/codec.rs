@@ -1531,7 +1531,7 @@ pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
 pub(crate) const COMBINE_SLOTS: usize = 8;
 
 /// HashNo of c2s 0x096, over the materials in wire order. Read statically from
-/// the reference request builder (0x100e4240) and equal to the two requests
+/// the reference request builder and equal to the two requests
 /// in docs/synthesis-order-impl-syn-w25-20261205.json. The two crystal id
 /// runs are folded onto the eight elemental ids before the product.
 fn combine_hash(crystal: u16, materials: &[(u16, u8)]) -> u8 {

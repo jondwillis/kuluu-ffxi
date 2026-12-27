@@ -13,7 +13,7 @@ var sprite_sampler: sampler;
 @group(1) @binding(3)
 var<uniform> body: vec4<f32>;
 @group(1) @binding(4)
-var<uniform> replace: u32;
+var<uniform> replace: vec4<u32>;
 
 fn encode(l: vec3<f32>) -> vec3<f32> {
     return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
@@ -31,7 +31,7 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
         discard;
     }
     let source = encode(texel.rgb) * encode(color.rgb) * alpha;
-    if replace != 0u {
+    if replace.x != 0u {
         return vec4<f32>(decode(source), 0.0);
     }
     let lit = decode(max(body.rgb - source, vec3<f32>(0.0)));

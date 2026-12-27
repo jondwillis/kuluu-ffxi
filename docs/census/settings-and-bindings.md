@@ -45,7 +45,7 @@ They cover labels, order and choices. They do not cover what a setting does.
 | Footstep Effects | puffs on snow (different) |
 | Animation Frame Rate | Max (matched); Level 2/1/Min and four positions (different) |
 | Keyboard Size | Keyboard Size and Key Assignment row (different); compact previews (matched) |
-| Background Aspect Ratio | levels 0..5 change the 3D projection (different) |
+| Background Aspect Ratio | intentionally omitted (different, kuluu-next-vxne.91) |
 | Key Assignment | see Part 2 |
 | Macro Palette Size, Position | fields row (matched); macro rows in `macros.json` |
 | Weapon Effect | ON and OFF rows (mixed; needs-fix vxne.6.9) |

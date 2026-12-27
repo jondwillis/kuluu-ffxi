@@ -50,6 +50,10 @@ pub const SORT_LEVEL_DESC: u32 = 2;
 pub const SORT_DAMAGE_DESC: u32 = 5;
 pub const SORT_DELAY_DESC: u32 = 6;
 pub const SORT_NAME: u32 = 9;
+/// The defense and resistance sort ids the server lists but ignores; the client still keeps them
+/// in its per-category sort file (docs/auction-sort-and-tell-name-files-implement-084c-w680-20261226.md).
+pub const SORT_DEFENSE_DESC: u32 = 7;
+pub const SORT_RESISTANCE_DESC: u32 = 8;
 
 // vendor/server/src/search/search_handler.cpp SearchHandler::HandleAuctionHouseHistory ItemID
 pub const AH_HISTORY_ITEM_ID_OFFSET: usize = 0x12;
