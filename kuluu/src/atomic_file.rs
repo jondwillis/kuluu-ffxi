@@ -3,6 +3,7 @@
 //! Several Kuluu processes share one settings directory. Each save writes a
 //! temp file whose name is unique per process and per call, then renames it
 //! over the target, so concurrent saves never rename each other's temp file.
+//! A target marked read-only is left as it is.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -19,7 +20,8 @@ fn temp_path(path: &Path) -> PathBuf {
 }
 
 /// Replaces `path` with `bytes`. Creates the parent directory, writes and
-/// syncs a unique temp file, then renames it over `path`.
+/// syncs a unique temp file, then renames it over `path`. A read-only `path`
+/// is [`std::io::ErrorKind::PermissionDenied`].
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     write_atomically_with_mode(path, bytes, None)
 }
@@ -31,6 +33,13 @@ pub fn write_atomically_with_mode(
     bytes: &[u8],
     mode: Option<u32>,
 ) -> std::io::Result<()> {
+    // A Unix rename replaces a read-only file, which its owner marked to keep.
+    if std::fs::metadata(path).is_ok_and(|file| file.permissions().readonly()) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "the file is read-only",
+        ));
+    }
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
     }
@@ -144,6 +153,22 @@ mod tests {
         assert!(write_atomically(&path, b"x").is_err());
         let names: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
         assert_eq!(names.len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_read_only_file_is_refused_and_kept() {
+        let dir = scratch("readonly");
+        let path = dir.join("s.json");
+        write_atomically(&path, b"kept").unwrap();
+        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&path, permissions).unwrap();
+
+        let error = write_atomically(&path, b"new").unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+        assert_eq!(std::fs::read(&path).unwrap(), b"kept");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

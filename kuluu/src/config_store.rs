@@ -1,7 +1,7 @@
-//! Config field values that no consuming plugin owns yet, kept per character
-//! in `client-config.json` beside the other client settings, as the option
-//! store keeps the option commands. Whether the reference keeps these fields
-//! per character is unobserved.
+//! Config field values that this file owns, kept per character in
+//! `client-config.json` beside the other client settings, as the option store
+//! keeps the option commands. The reference keeps the Config fields per
+//! character (docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json).
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};

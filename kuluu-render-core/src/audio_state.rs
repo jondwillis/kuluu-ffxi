@@ -187,12 +187,14 @@ pub struct AudioMuteState {
 
     /// Config > Gameplay Music Volume, 0.0..=1.0, applied under `master`.
     /// The level-to-gain curve is unobserved; the gain is linear in the level.
-    #[serde(default = "default_master_volume")]
+    /// It belongs to the character in play, so it is not saved with this resource.
+    #[serde(skip, default = "default_master_volume")]
     pub music: f32,
 
     /// Config > Gameplay Sound Effects Volume, 0.0..=1.0, applied under
-    /// `master` to sound effects and the zone's sounds.
-    #[serde(default = "default_master_volume")]
+    /// `master` to sound effects and the zone's sounds. It belongs to the
+    /// character in play, so it is not saved with this resource.
+    #[serde(skip, default = "default_master_volume")]
     pub effects: f32,
 
     /// The title Config volume while the lobby is up. It replaces `music` and
@@ -225,7 +227,8 @@ impl Default for AudioMuteState {
     }
 }
 
-/// Full volume. New installs and pre-volume `audio.json` files both start here.
+/// Full volume. New installs, pre-volume `audio.json` files and a character
+/// with no stored volume start here.
 fn default_master_volume() -> f32 {
     1.0
 }
