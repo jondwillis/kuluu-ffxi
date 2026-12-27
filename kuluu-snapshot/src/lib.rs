@@ -2226,6 +2226,11 @@ pub struct SceneSnapshot {
     /// 0x037 `Flags1.CharmFlag`: the server has charmed the player.
     #[serde(default)]
     pub self_charmed: bool,
+
+    /// The zone-in s2c 0x00A asks for the Mog House song. Unlike [`Self::myroom`] it includes
+    /// the Feretory and excludes the one model that keeps the server's songs.
+    #[serde(default)]
+    pub mog_house_music: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -4853,8 +4858,9 @@ pub struct SceneDelta {
 /// zone is 0, so it cannot collide with an arrival.
 pub const ZONE_UNKNOWN: u16 = 0;
 
-/// [`ViewerEvent::MusicVolumeChanged::slot`] for s2c 0x060, which names no music slot: it
-/// changes the level of the stream that plays now, until another track replaces it.
+/// [`ViewerEvent::MusicVolumeChanged::slot`] for s2c 0x060 and event scripts' 0x5D and 0x5C
+/// 0xA0, which name no music slot: they change the level of the stream that plays now, until
+/// another track replaces it.
 pub const MUSIC_LIVE_STREAM_SLOT: u8 = u8::MAX;
 
 /// A four-character scheduler/action key in file byte order. The tag values
@@ -6360,6 +6366,7 @@ mod tests {
             self_fishing: None,
             self_server_status: 0,
             self_charmed: false,
+            mog_house_music: false,
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7293,6 +7300,7 @@ mod tests {
             "monster_roster",
             "room_login",
             "ballista_gauges",
+            "mog_house_music",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7447,7 +7455,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

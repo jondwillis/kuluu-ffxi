@@ -20,7 +20,12 @@ fn bgm_app(install: PathBuf) -> App {
     .add_message::<kuluu_render_core::snapshot::ToastEvent>()
     .add_systems(
         Update,
-        (drain_music_events_system, apply_bgm_system).chain(),
+        (
+            drain_music_events_system,
+            apply_bgm_system,
+            drive_slot_gain_system,
+        )
+            .chain(),
     );
     app
 }
@@ -29,6 +34,25 @@ fn change_music(app: &mut App, track_id: u16) {
     app.world_mut()
         .resource_mut::<EventLog>()
         .push(ViewerEvent::MusicChanged { slot: 0, track_id });
+}
+
+fn set_music_volume(app: &mut App, slot: u8, volume: u8) {
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::MusicVolumeChanged {
+            slot,
+            volume,
+            fade_frames: 0,
+        });
+}
+
+/// The volume the stream on `entity` started at.
+fn start_volume(app: &App, entity: Entity) -> f32 {
+    app.world()
+        .get::<PlaybackSettings>(entity)
+        .expect("playback settings")
+        .volume
+        .to_linear()
 }
 
 /// Updates until the music's entity is up; the decode runs on a task.
@@ -157,6 +181,149 @@ fn the_next_title_track_waits_for_the_fade_it_names() {
 }
 
 #[test]
+fn an_event_volume_ducks_the_playing_stream_and_not_the_next_track() {
+    const EVENT_TRACK: u16 = 102;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-duck-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    write_pcm_track(&install, EVENT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let zone_stream = await_bgm_entity(&mut app);
+
+    set_music_volume(&mut app, kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT, 0);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::CutsceneEnded);
+    app.update();
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.live_gain, 0.0, "the level outlasts the event");
+    assert_eq!(slots.slot_gain, [UNITY_SLOT_GAIN; SLOT_COUNT]);
+    assert_eq!(slots.active_entity, Some(zone_stream));
+
+    change_music(&mut app, EVENT_TRACK);
+    app.update();
+    let fade = app.world().get::<AudioFade>(zone_stream).expect("fade-out");
+    assert_eq!(fade.from, 0.0, "the old stream fades from its own level");
+    let next = await_bgm_entity(&mut app);
+    assert_eq!(
+        app.world().resource::<BgmSlots>().live_gain,
+        UNITY_SLOT_GAIN
+    );
+    let mute = *app.world().resource::<AudioMuteState>();
+    assert_eq!(start_volume(&app, next), mute.bgm_gain());
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_slot_volume_waits_for_the_slots_next_stream() {
+    const EVENT_TRACK: u16 = 102;
+    const VOLUME: u8 = 64;
+    let level = f32::from(VOLUME) / 127.0;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-slot-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    write_pcm_track(&install, EVENT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let zone_stream = await_bgm_entity(&mut app);
+
+    change_music(&mut app, ZONE_DAY_TRACK);
+    set_music_volume(&mut app, 0, VOLUME);
+    app.update();
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.active_entity, Some(zone_stream));
+    assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+
+    change_music(&mut app, EVENT_TRACK);
+    set_music_volume(&mut app, 0, VOLUME);
+    app.update();
+    let next = await_bgm_entity(&mut app);
+    assert_eq!(app.world().resource::<BgmSlots>().live_gain, level);
+    let mute = *app.world().resource::<AudioMuteState>();
+    assert_eq!(start_volume(&app, next), mute.bgm_gain() * level);
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn an_event_restart_ignores_the_slot_volume_and_the_ramp() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-restart-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let stopped = await_bgm_entity(&mut app);
+
+    set_music_volume(&mut app, 0, 32);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::MusicVolumeChanged {
+            slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+            volume: 0,
+            fade_frames: 600,
+        });
+    app.update();
+    app.world_mut().despawn(stopped);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::EventMusicRestart);
+
+    let restarted = await_bgm_entity(&mut app);
+    assert_ne!(restarted, stopped);
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+    assert_eq!(slots.live_ramp, None);
+    let mute = *app.world().resource::<AudioMuteState>();
+    assert_eq!(start_volume(&app, restarted), mute.bgm_gain());
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_volume_for_a_requested_song_does_not_reach_its_stream() {
+    const EVENT_TRACK: u16 = 102;
+    const VOLUME: u8 = 64;
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-request-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    write_pcm_track(&install, EVENT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    await_bgm_entity(&mut app);
+
+    change_music(&mut app, EVENT_TRACK);
+    set_music_volume(&mut app, 0, VOLUME);
+    app.update();
+    change_music(&mut app, EVENT_TRACK);
+    set_music_volume(&mut app, 0, 32);
+    app.update();
+    await_bgm_entity(&mut app);
+    assert_eq!(
+        app.world().resource::<BgmSlots>().live_gain,
+        f32::from(VOLUME) / 127.0
+    );
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn a_music_volume_setting_change_ends_an_event_level() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-setting-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let stream = await_bgm_entity(&mut app);
+    set_music_volume(&mut app, kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT, 0);
+    app.update();
+    assert_eq!(app.world().resource::<BgmSlots>().live_gain, 0.0);
+
+    app.world_mut().resource_mut::<AudioMuteState>().sfx = true;
+    app.update();
+    assert_eq!(app.world().resource::<BgmSlots>().live_gain, 0.0);
+
+    app.world_mut().resource_mut::<AudioMuteState>().music = 0.5;
+    app.update();
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+    assert_eq!(slots.active_entity, Some(stream));
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
 fn bgm_pipeline_end_to_end_with_real_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
@@ -172,4 +339,49 @@ fn bgm_pipeline_end_to_end_with_real_install() {
         app.world().get::<AudioPlayer<PcmAudio>>(entity).is_some(),
         "the spawned entity should carry an AudioPlayer<PcmAudio> component"
     );
+}
+
+/// The zone-in flag, not the Mog House area, picks the Mog House song.
+#[test]
+fn the_mog_house_song_follows_the_zone_in_flag() {
+    let room = kuluu_snapshot::MyRoom {
+        model: 724,
+        sub_map: 0,
+    };
+    for (myroom, flag, expected) in [
+        (None, true, (MOG_HOUSE_SLOT, MOG_HOUSE_BGM)),
+        (Some(room), false, (ZONE_DAY_SLOT, ZONE_DAY_TRACK)),
+    ] {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<BgmSlots>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(
+                Update,
+                (drain_music_events_system, derive_bgm_playback_state).chain(),
+            );
+        {
+            let mut scene = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+            scene.snapshot.myroom = myroom;
+            scene.snapshot.mog_house_music = flag;
+        }
+        change_music(&mut app, ZONE_DAY_TRACK);
+        app.update();
+        let world = app.world();
+        assert_eq!(
+            resolve_audible_slot(
+                world.resource::<BgmSlots>(),
+                world.resource::<BgmPlaybackState>()
+            ),
+            Some(expected),
+            "flag {flag}"
+        );
+    }
 }

@@ -31,6 +31,12 @@ pub struct ServerLoginMyroom {
 impl ServerLoginMyroom {
     pub const LOGIN_STATE_MYROOM: u32 = 1;
     pub const LOGIN_STATE_GAME: u32 = 2;
+    pub const LOGIN_STATE_JOBEXIT: u32 = 4;
+    pub const LOGIN_STATE_POLEXIT_MYROOM: u32 = 5;
+
+    /// The Mog House model whose music is the normal selection of the server's songs
+    /// (docs/charts/audio-event-and-zone-in-music.md). It is not a zone id.
+    pub const MYROOM_OWN_MUSIC: u16 = 724;
 
     /// MyroomMapNumber sentinel "not in a Mog House" (0x00a_login.cpp non-MH branch).
     pub(crate) const MYROOM_NONE: u16 = 0x01FF;
@@ -69,6 +75,16 @@ impl ServerLoginMyroom {
             exit_bit: body[Self::EXIT_BIT_OFFSET],
             mog_zone_flag: body[Self::MOG_ZONE_FLAG_OFFSET],
         })
+    }
+
+    /// Whether this zone-in plays the Mog House song over the zone's songs. Unlike
+    /// [`Self::myroom_model`], the Feretory alias counts
+    /// (docs/charts/audio-event-and-zone-in-music.md).
+    pub fn plays_mog_house_music(&self) -> bool {
+        matches!(
+            self.login_state,
+            Self::LOGIN_STATE_MYROOM | Self::LOGIN_STATE_JOBEXIT | Self::LOGIN_STATE_POLEXIT_MYROOM
+        ) && self.map_number != Self::MYROOM_OWN_MUSIC
     }
 
     /// The MH interior model id, only when the server actually placed the player
