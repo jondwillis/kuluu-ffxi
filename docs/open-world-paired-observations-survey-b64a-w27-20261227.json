@@ -50,5 +50,10 @@
    "artifacts/survey-b64a-w27/cosz.png",
    "artifacts/survey-b64a-w27/m417.png"
   ]
+ },
+ "event_4001_attempt": {
+  "status": "not observed: the talk at the runsheet position ran intro event 4000 (s2c 0x032, event id 4000); 4001 was not started before hand-back",
+  "start": "!pos 107.2 4 56 230 (about 1.2 yalms from Mystrix; 3 yalms answers 'Target out of range' on both)",
+  "next": "talk again after the completed intro, confirm event id 4001 from s2c 0x032, answer default rows, sample entities[name=Treasure Coffer].anim every second for 15 s"
  }
 }
