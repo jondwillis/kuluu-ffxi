@@ -129,6 +129,24 @@
    "bead": "kuluu-next-un5mp",
    "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
    "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Survival Guide departure: the departing character keeps its body colour and fades out by alpha",
+   "status": "matched",
+   "reason": "Paired 2026-12-27, one departure each: no tint change in either client; both bodies gone by 5.8 s, before effect frames 199-260, then dim and black at about 7 and 8 s.",
+   "bead": "kuluu-next-f6s0.20.39",
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Survival Guide departure seen by a nearby player: no effect or colour change on the departing character",
+   "status": "matched",
+   "reason": "Paired 2026-12-27, both directions: the observer sees no departure effect; the player just vanishes at the departing client's zone request.",
+   "bead": "kuluu-next-f6s0.20.39",
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "identity": "november"
   }
  ]
 }
