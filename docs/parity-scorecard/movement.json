@@ -1244,6 +1244,14 @@
    "bead": "kuluu-next-f6s0.67.86",
    "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
    "identity": "084c-w752-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own character facing and camera yaw after walk back, back plus left, left and forward plus left held 0.5, 1.5 and 3 s from a camera-behind start",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.18",
+   "evidence": "docs/movement-key-turn-yaw-paired-implement-084c-w757-20261226.json",
+   "identity": "084c-w757-2f425ea6d"
   }
  ]
 }
