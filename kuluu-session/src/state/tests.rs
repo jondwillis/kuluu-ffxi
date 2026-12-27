@@ -5069,6 +5069,16 @@ fn a_held_preview_ends_at_the_next_own_model_update() {
     assert_eq!(s.held_self_preview_until, None);
 }
 
+/// An equipment change reaches the own character as an appearance record.
+#[test]
+fn a_held_preview_ends_at_the_own_appearance_record() {
+    let mut s = state_holding_a_self_preview();
+    let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
+    assert!(s.apply_event(&AgentEvent::SelfLookUpdated { look: worn }));
+    assert!(!holds_preview(&s));
+    assert_eq!(s.held_self_preview_until, None);
+}
+
 #[test]
 fn a_held_preview_ends_at_a_zone_change() {
     let mut s = state_holding_a_self_preview();
