@@ -47,6 +47,22 @@
     "mount/sheet_fenrir.jpg"
    ],
    "result": "matched"
+  },
+  "little_comet_observer": {
+   "inputs": "--timing clients. Characters 4 yalms apart, facing each other, both in view (Trialar at -440,-50.06,405 heading 0; Trialak at -436 heading 128). !additem 4169 2 each. /item \"Little Comet\" <me> typed by one client, burst_capture.py 8 fps on both windows. Two uses by each character.",
+   "reference": "As observer of the Kuluu user: the user bends, raises the right arm, the burst opens at the hand, sparks fall and linger, arm lowers. Burst 1.11 and 1.12 s after the motion starts. Log 'Trialak uses a Little Comet.'",
+   "kuluu": "As observer of the reference user: the same phases in the same order, burst 2.83 and 3.45 s after the motion starts. Log 'Trialar uses a Little Comet.'",
+   "compare": "The length difference follows the user, not the observer: in the same capture each user's own view and the other client's observer view start the motion and burst together (kuse3 own/observer bend 5.8 and burst 6.8; ruse3 bend 5.4 and burst 8.9). item_usable activation is 1 s; why the reference user's use takes about 3 s is not established and is not scored.",
+   "golden": "docs/trial-goldens/comet-observer-line.json (the observer log line, matched).",
+   "frames": [
+    "comet/kuse2/",
+    "comet/kuse3/",
+    "comet/ruse/",
+    "comet/ruse3/",
+    "comet/sheet_kuluu_uses_ref_view.jpg",
+    "comet/sheet_ref_uses_kuluu_view.jpg"
+   ],
+   "result": "matched"
   }
  },
  "side_observations": [

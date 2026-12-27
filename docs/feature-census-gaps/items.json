@@ -484,13 +484,17 @@
   {
    "family": "items",
    "scenario": "A Little Comet used by another player: the observer's view of the motion and burst",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w52)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.38.4",
    "basis": "survey-b64a-w41 2026-12-27: self view paired; the partner was at the frame edge and was not measured",
    "reachability": "Stand the pair 4 yalms apart, both in view; one client uses a Little Comet; burst on the other; compare motion and sparks",
    "residual_of": "items: Using a Little Comet: caster item motion on self, its start and length against the log line and the burst",
-   "confidence": "exists"
+   "confidence": "exists",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json",
+   "scorecard_rows": [
+    "items: A Little Comet used by another player: the observer's view of the motion and burst"
+   ]
   }
  ]
 }

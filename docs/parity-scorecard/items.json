@@ -1060,6 +1060,15 @@
    "bead": "kuluu-next-f6s0.38.4",
    "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "A Little Comet used by another player: the observer's view of the motion and burst",
+   "status": "matched",
+   "reason": "2026-12-27 paired, --timing: each observer shows the user's bend, arm raise, burst at the hand and falling sparks in step with the user's own view, and the same log line.",
+   "bead": "kuluu-next-f6s0.38.4",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/comet/",
+   "identity": "november"
   }
  ]
 }
