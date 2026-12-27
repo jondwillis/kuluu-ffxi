@@ -45,14 +45,17 @@ const FOOTER_LINK_HOVER_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.10);
 
 const VERSION_SEP: &str = " | ";
 
-// `[profile.dist]` inherits release, so dist and release both stamp "release".
-// Intended: cargo's `PROFILE` is unreliable for custom profiles, and the useful
-// distinction here is optimized-vs-not.
+// Dist and release builds both read "optimized": cargo's `PROFILE` is unreliable
+// for custom profiles, and this is the distinction a bug report needs.
 const BUILD_PROFILE: &str = if cfg!(debug_assertions) {
     "debug"
 } else {
-    "release"
+    "optimized"
 };
+/// The short commit, with `-modified` for uncommitted changes, [`RELEASE_COMMIT`]
+/// for a tagged release, or empty when the build did not say.
+const BUILD_COMMIT: &str = env!("KULUU_BUILD_COMMIT");
+const RELEASE_COMMIT: &str = "release";
 const TARGET_TRIPLE: &str = env!("KULUU_TARGET_TRIPLE");
 
 struct BrandLink {
@@ -131,12 +134,24 @@ fn link_label(text: &'static str, tint: Color) -> impl Bundle {
     )
 }
 
-fn version_line(version: &str, profile: &str, target: &str) -> String {
-    format!("v{version}{VERSION_SEP}{profile}{VERSION_SEP}{target}")
+/// Only a tagged release shows its version alone; any other build is `-dev` and
+/// names its commit.
+fn version_line(version: &str, commit: &str, profile: &str, target: &str) -> String {
+    let build = match commit {
+        RELEASE_COMMIT => format!("v{version}"),
+        "" => format!("v{version}-dev"),
+        commit => format!("v{version}-dev{VERSION_SEP}{commit}"),
+    };
+    format!("{build}{VERSION_SEP}{profile}{VERSION_SEP}{target}")
 }
 
 fn footer_version_text() -> String {
-    version_line(env!("CARGO_PKG_VERSION"), BUILD_PROFILE, TARGET_TRIPLE)
+    version_line(
+        env!("CARGO_PKG_VERSION"),
+        BUILD_COMMIT,
+        BUILD_PROFILE,
+        TARGET_TRIPLE,
+    )
 }
 
 fn decode_brand_icon(png: &[u8]) -> Result<Image, TextureError> {
@@ -328,10 +343,13 @@ mod tests {
     const BRAND_ICON_SOURCE_PX: u32 = 48;
 
     #[test]
-    fn version_line_formats_all_three_fields() {
+    fn only_a_tagged_release_shows_its_version_alone() {
+        let line = |commit| version_line("0.4.0", commit, "optimized", "x86_64-linux");
+        assert_eq!(line("release"), "v0.4.0 | optimized | x86_64-linux");
+        assert_eq!(line(""), "v0.4.0-dev | optimized | x86_64-linux");
         assert_eq!(
-            version_line("0.4.0", "debug", "aarch64-apple-darwin"),
-            "v0.4.0 | debug | aarch64-apple-darwin",
+            line("52aaaa536-modified"),
+            "v0.4.0-dev | 52aaaa536-modified | optimized | x86_64-linux"
         );
     }
 
@@ -367,7 +385,7 @@ mod tests {
             TARGET_TRIPLE.matches('-').count() >= 2,
             "not a target triple: {TARGET_TRIPLE:?}",
         );
-        assert!(matches!(BUILD_PROFILE, "debug" | "release"));
+        assert!(matches!(BUILD_PROFILE, "debug" | "optimized"));
     }
 
     #[test]

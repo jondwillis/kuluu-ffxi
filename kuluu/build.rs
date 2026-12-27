@@ -13,4 +13,9 @@ fn main() {
     // cross-builds x86_64-unknown-linux-gnu from an Apple Silicon host.
     let target = std::env::var("TARGET").expect("cargo sets TARGET for build scripts");
     println!("cargo:rustc-env=KULUU_TARGET_TRIPLE={target}");
+
+    // scripts/build_commit.py gives the value. Unset is a debug build or a bare `cargo build`.
+    println!("cargo:rerun-if-env-changed=KULUU_BUILD_COMMIT");
+    let commit = std::env::var("KULUU_BUILD_COMMIT").unwrap_or_default();
+    println!("cargo:rustc-env=KULUU_BUILD_COMMIT={commit}");
 }

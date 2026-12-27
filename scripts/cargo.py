@@ -7,6 +7,7 @@ import sys
 
 from build_cache import (apply_daemon_size, build_statistics, environment as cache_environment, events_mark, low_hit_notice,
                          measurement, target_is_fresh)
+import build_commit
 import build_storage
 import checkout_root
 from build_slots import light_slot_count, needs_slot, other_slots_idle, slot_count, target_directory
@@ -88,6 +89,7 @@ def main():
                 slot_session(options if enabled else [], extras=extras) as environment:
             environment = cache_environment(environment)
             absolute_game_path(environment)
+            build_commit.stamp(environment, options)
             if enabled:
                 baseline_test_game(environment, options)
             measured = enabled and needs_slot(options)

@@ -54,6 +54,9 @@ RUST_TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$REPO/rust-toolchain.to
 
 docker info >/dev/null 2>&1 || { echo "!! docker context $DOCKER_CONTEXT is unreachable. Start OrbStack." >&2; exit 1; }
 
+# The stage has no .git, so the launcher footer's commit comes from here.
+BUILD_COMMIT="${KULUU_BUILD_COMMIT:-$(python3 "$REPO/scripts/build_commit.py")}"
+
 echo ">> [1/4] staging build source into $STAGE..."
 mkdir -p "$STAGE"
 # Cargo reads the crates, vendored patches, vendor/server (build.rs inputs),
@@ -81,6 +84,7 @@ docker run --rm -t --platform "$PLATFORM" \
     -v "$TARGET_VOL":/target \
     -e CARGO_TARGET_DIR=/target \
     -e CXXFLAGS= \
+    -e KULUU_BUILD_COMMIT="$BUILD_COMMIT" \
     -e CXX=g++ \
     -w /src \
     "$IMAGE" \
