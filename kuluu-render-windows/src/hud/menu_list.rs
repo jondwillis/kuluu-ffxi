@@ -13,6 +13,7 @@
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
 
+mod row_art;
 mod row_badge;
 mod slot_pill;
 #[cfg(test)]
@@ -35,6 +36,7 @@ use super::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
 #[cfg(test)]
+pub(super) use row_art::LeadingArt;
 pub(super) use row_badge::BADGE_SIZE;
 
 /// Row pitch of every menu list.
@@ -294,6 +296,8 @@ pub(super) struct MenuListRow {
     pub indent: Option<Length>,
     /// Draws a coloured round dot at the left end of the row.
     pub leading_dot: Option<Color>,
+    /// Draws a picture at the left end of the row and starts the label past it.
+    pub leading_art: Option<LeadingArt>,
     /// Draws a rule under the row, as Mode Switch marks the active mode.
     pub underlined: bool,
     /// Centres the label in the row.
@@ -331,6 +335,7 @@ impl MenuListRow {
             pill: false,
             indent: None,
             leading_dot: None,
+            leading_art: None,
             underlined: false,
             centered: false,
             header: false,
@@ -482,6 +487,7 @@ impl Plugin for MenuListPlugin {
                     .chain(),
                 draw_row_icons,
                 draw_row_counts,
+                row_art::draw,
                 row_badge::draw,
                 wrap_questions,
             )
@@ -837,6 +843,7 @@ fn spawn_slot_rows(
                     menu_cell_art::spawn_list_pointer_anchor(cell);
                     slot_pill::spawn_icon(cell);
                     slot_pill::spawn_leading_dot(cell);
+                    row_art::spawn(cell);
                     spawn_row_icon(cell, role);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
@@ -1152,6 +1159,8 @@ fn place_label_cell(row: &MenuListRow, cell_node: &mut Mut<Node>) {
         Val::ZERO
     } else if let Some(inset) = row.label_inset {
         inset.val()
+    } else if let Some(art) = row.leading_art {
+        art.left().val()
     } else if row.slot_pill.is_some() || row.leading_dot.is_some() {
         slot_pill::PILL_LABEL_INSET.val()
     } else if row.leading_icon {
@@ -1968,6 +1977,7 @@ pub(super) mod probe {
                 draw_menu_lists,
                 draw_label_strokes,
                 draw_label_spans,
+                row_art::draw,
                 row_badge::draw,
             )
                 .chain()

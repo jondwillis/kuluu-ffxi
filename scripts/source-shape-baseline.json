@@ -308,7 +308,7 @@
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 250
+    "kuluu-render-windows": 249
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -359,7 +359,6 @@
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": 2,
     "kuluu-render-windows/src/hud/item_screen.rs": 1,
-    "kuluu-render-windows/src/hud/key_item_window.rs": 1,
     "kuluu-render-windows/src/hud/link_menu.rs": 1,
     "kuluu-render-windows/src/hud/linkshell.rs": 6,
     "kuluu-render-windows/src/hud/linkshell_concierge.rs": 2,
@@ -442,7 +441,6 @@
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
-    "kuluu-render-windows/src/hud/key_item_window.rs": "unseen orb drawn in the row's label inset",
     "kuluu-render-windows/src/hud/list_view.rs": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
     "kuluu-render-windows/src/hud/list_view/plates.rs": "item art and stack count drawn over the slot plate",
     "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
