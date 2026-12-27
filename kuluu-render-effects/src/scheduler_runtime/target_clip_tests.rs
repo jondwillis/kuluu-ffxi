@@ -251,13 +251,13 @@ fn a_knockback_stage_without_a_request_knocks_the_target_back_at_level_one() {
 
 /// Skill 485 (Blood Saber) flinches its target from `sub1`, a routine `main` calls.
 #[test]
-fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
+fn a_finish_flinches_at_the_level_of_its_hit_distortion() {
     const BLOOD_SABER_FILE: u32 = 4129;
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
     };
     let parsed = load_action_dat(Some(Arc::new(root)), BLOOD_SABER_FILE);
-    for (hit_distortion, suppressed) in [(Some(0), true), (Some(1), false), (None, false)] {
+    for (hit_distortion, level) in [(Some(0), 0), (Some(3), 3), (None, 1)] {
         let mut world = World::new();
         let caster = world.spawn_empty().id();
         let target = world.spawn_empty().id();
@@ -282,8 +282,8 @@ fn a_finish_with_hit_distortion_zero_plays_no_flinch() {
         let routine = &running.routines[0];
         stage_of(routine, StageKind::FlinchOnTarget);
         assert_eq!(
-            running.routine_flinch_suppressed(routine.instance),
-            suppressed,
+            running.routine_flinch_level(routine.instance),
+            level,
             "hit distortion {hit_distortion:?}"
         );
     }
@@ -318,14 +318,4 @@ fn a_despawned_victim_releases_the_knockback_lock() {
         .add_systems(Update, tick_knockbacks);
     app.update();
     assert!(!app.world().resource::<SelfKnockback>().active);
-}
-
-#[test]
-fn only_a_landed_hit_of_reaction_level_zero_loses_its_flinch() {
-    use ffxi_proto::melee::ActionResolution;
-    let wire = |resolution: ActionResolution| u32::from(resolution.to_wire());
-    assert!(!victim_flinches(wire(ActionResolution::Hit), 0));
-    assert!(victim_flinches(wire(ActionResolution::Hit), 1));
-    assert!(victim_flinches(wire(ActionResolution::Guard), 0));
-    assert!(victim_flinches(wire(ActionResolution::Parry), 0));
 }

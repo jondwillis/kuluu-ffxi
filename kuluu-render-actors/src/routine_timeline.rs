@@ -87,6 +87,9 @@ pub const ACTION_FIELD_RESOLUTION: u32 = 0x28;
 pub const ACTION_FIELD_UNIDENTIFIED: u32 = 0x33;
 pub const ACTION_UNRESOLVED_FIELD_VALUE: u32 = 0;
 
+/// The reaction level of a routine that runs with no action request.
+pub const DEFAULT_FLINCH_LEVEL: u8 = 1;
+
 /// The action-result fields a routine started by an s2c 0x028 action reads. `None` marks a
 /// field the packet did not carry.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -455,11 +458,11 @@ pub struct ActiveScheduler {
     /// You -> you ON, and removed `hov1` under the same row.
     relation_exempt: bool,
 
-    /// True when the routine runs under an action request whose reaction level is 0: s2c 0x03A
-    /// types 6 and 9 build one with no result. Its flinch stages then play no clip.
-    /// FFXiMain.dll 30261102_0 reads the level from the request in the 0x21 and 0x25 handlers
-    /// (VA 0x1005A6B6, 0x1005A706), and its pose player (VA 0x100CDD60) returns for level 0.
-    flinch_suppressed: bool,
+    /// The reaction level of the action request the routine runs under. It sets how strongly the
+    /// flinch stages move the body, and level 0 plays no clip: s2c 0x03A types 6 and 9 build a
+    /// request with no result. A routine with no request has level 1
+    /// (docs/melee-reaction-motion-20261217.json `strength`).
+    flinch_level: u8,
 
     /// True when the routine runs with no action request: s2c 0x038 starts it with a null one.
     /// Condition fields other than the caster's own then read 0 (see [`ConditionReader`]).
@@ -552,7 +555,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
-            flinch_suppressed: false,
+            flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result: ActionResultFields::default(),
             motion_suppressed: false,
@@ -667,7 +670,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
-            flinch_suppressed: false,
+            flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result: ActionResultFields::default(),
             motion_suppressed: true,
@@ -747,7 +750,7 @@ impl ActiveScheduler {
             speed: 1.0,
             ends_on_held_look: false,
             relation_exempt: false,
-            flinch_suppressed: false,
+            flinch_level: DEFAULT_FLINCH_LEVEL,
             no_action_request: false,
             action_result,
             motion_suppressed: motion == MotionStages::Suppress,
@@ -913,10 +916,15 @@ impl ActiveScheduler {
             .max()
     }
 
-    /// Marks the routine as one whose flinch stages play no clip (see `flinch_suppressed`).
-    pub fn without_flinch(mut self) -> Self {
-        self.flinch_suppressed = true;
+    /// Sets the reaction level the routine's flinch stages play at (see `flinch_level`).
+    pub fn with_flinch_level(mut self, level: u8) -> Self {
+        self.flinch_level = level;
         self
+    }
+
+    /// Marks the routine as one whose flinch stages play no clip.
+    pub fn without_flinch(self) -> Self {
+        self.with_flinch_level(0)
     }
 
     /// Marks a routine that was compiled as usual as one with no action request, as s2c 0x03A
@@ -1455,11 +1463,12 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.motion_suppressed)
     }
 
-    /// Whether routine instance `instance` plays no flinch clip.
-    pub fn routine_flinch_suppressed(&self, instance: u64) -> bool {
+    /// The reaction level the flinch stages of routine instance `instance` play at.
+    pub fn routine_flinch_level(&self, instance: u64) -> u8 {
         self.routines
             .iter()
-            .any(|r| r.instance == instance && r.flinch_suppressed)
+            .find(|r| r.instance == instance)
+            .map_or(DEFAULT_FLINCH_LEVEL, |r| r.flinch_level)
     }
 
     /// Whether routine instance `instance` is exempt from the Effects relation rows.

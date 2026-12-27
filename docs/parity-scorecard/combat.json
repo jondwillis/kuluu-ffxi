@@ -2650,6 +2650,26 @@
    "bead": "kuluu-next-ou4k",
    "evidence": "artifacts/implement-084c-w775/front_ref.json, artifacts/implement-084c-w775/front_kul.json, artifacts/implement-084c-w775/fight.jpg",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch strength on a player by hit size: how far a light, medium and heavy hit moves the body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 2026-12-27: influence 0.25, 0.5 and 1 at reaction levels 1, 2 and 3; joint 5 turns 7.8, 17.6 and 33.5 degrees. Kuluu 176b6a6db to stage 39 played every level at 1. Fixed in ebe45617a, not compiled; no Kuluu check yet.",
+   "bead": "kuluu-next-2sv12",
+   "evidence": "artifacts/implement-084c-w790/flinch_480.json, artifacts/implement-084c-w790/flinch_900.json, artifacts/implement-084c-w775/cmp_body.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Playback rate of event, death and swing clips whose stage duration differs from the clip length",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: ae20 1.25, ae30 1.8095, blu0 1.0526, dd00 1.3043, at00 0.8182. Kuluu source played these at rate 1. Fixed in ff8e75424, not compiled; no Kuluu check yet.",
+   "bead": "kuluu-next-iu3jg",
+   "evidence": "artifacts/implement-084c-w182/event30/r104.json, artifacts/implement-084c-w182/event30/r124.json, artifacts/implement-e757-r79/riz1600_motion.json",
+   "identity": "november"
   }
  ]
 }

@@ -121,7 +121,7 @@ pub use kuluu_render_actors::routine_timeline::{
     ActionResultFields, ActionTarget, ActiveScheduler, ActiveSchedulers,
     BaselineRoutineClockPlugin, CutsceneMotionDone, ExpansionEntitlement, MotionStages,
     PacedRoutineClock, RoutineClock, RoutineLookup, RoutineSource, RoutineStageIdentity,
-    SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER,
+    SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER, DEFAULT_FLINCH_LEVEL,
 };
 use kuluu_render_actors::routine_timeline::{next_random_pick, sync_expansion_entitlement};
 #[cfg(test)]
@@ -918,10 +918,10 @@ fn apply_action_dispatch(
             .map(ActiveScheduler::from_scheduler)
     });
     let Some(mut active) = active else { return };
-    // Reaction level 0 plays no flinch
+    // The hit distortion is the reaction level
     // (docs/server-routine-door-reaction-specs-implement-8d80-w7-20261223.json).
-    if action_result.hit_distortion == Some(0) {
-        active = active.without_flinch();
+    if let Some(level) = action_result.hit_distortion {
+        active = active.with_flinch_level(level);
     }
     let active = active
         .with_action_result(action_result)
@@ -2184,6 +2184,7 @@ pub fn dispatch_flinch_stages(
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_target: Query<&ActionTarget>,
 ) {
+    use kuluu_render_actors::ffxi_actor_render::ReactionMotion;
     for ev in events.read() {
         let stage = &ev.stage.stage;
         let host = match stage.kind {
@@ -2198,12 +2199,14 @@ pub fn dispatch_flinch_stages(
         let Some(host) = host else { continue };
         // The flinch level comes from the routine's action request. A request with level 0
         // plays nothing; the defend poses do not read the level.
-        if matches!(
-            stage.kind,
-            StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
-        ) && q_scheds
-            .get(ev.actor)
-            .is_ok_and(|s| s.routine_flinch_suppressed(ev.identity.routine_instance))
+        let flinch_level = q_scheds.get(ev.actor).map_or(DEFAULT_FLINCH_LEVEL, |s| {
+            s.routine_flinch_level(ev.identity.routine_instance)
+        });
+        if flinch_level == 0
+            && matches!(
+                stage.kind,
+                StageKind::FlinchOnCaster | StageKind::FlinchOnTarget
+            )
         {
             continue;
         }
@@ -2257,17 +2260,22 @@ pub fn dispatch_flinch_stages(
                     // idle player-race NPC has no battle files, so it plays nothing
                     // (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
                     None => {
-                        let duration = stage.flinch_duration.unwrap_or(0.0);
-                        actor.request_reaction(rear, false, stage.max_loops, duration);
+                        actor.request_reaction(
+                            rear,
+                            ReactionMotion::flinch(
+                                flinch_level,
+                                stage.flinch_blend,
+                                stage.max_loops,
+                                stage.flinch_duration.unwrap_or(0.0),
+                            ),
+                        );
                         continue;
                     }
                     Some(pose)
                         if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard
                             && actor.request_reaction(
                                 rear,
-                                true,
-                                stage.max_loops,
-                                pose.animation_duration,
+                                ReactionMotion::guard(stage.max_loops, pose),
                             ) =>
                     {
                         continue;
@@ -2290,7 +2298,7 @@ pub fn dispatch_flinch_stages(
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} clip={} pc={pc} dur={anim_dur}",
                     host.index(),
                     clip.as_str());
-            actor.begin_completion_motion(
+            actor.begin_natural_motion(
                 clip,
                 kuluu_render_actors::ffxi_actor_render::CompletionMotion {
                     local_clips: &[],
@@ -5021,14 +5029,6 @@ fn latch_dead_from_action(
     }
 }
 
-/// Reaction level 0 on a landed hit plays no flinch
-/// (docs/knockback-self-heading-paired-observations-20261226.json). The defend poses of a
-/// guard or parry do not read the level.
-fn victim_flinches(resolution: u32, hit_distortion: u8) -> bool {
-    hit_distortion != 0
-        || resolution != u32::from(ffxi_proto::melee::ActionResolution::Hit.to_wire())
-}
-
 /// The spark routines a killing blow keeps once the flinch is dropped: `damg` links `chit`.
 fn killing_blow_spark_routines(selected: &[[u8; 4]]) -> Vec<[u8; 4]> {
     selected
@@ -5090,7 +5090,6 @@ fn fire_hit_reaction(
             );
         }
     } else {
-        let flinch = victim_flinches(ctx.resolution, hit_distortion);
         for routine in &evaluate_switch(&lookup, b"dam0", ctx, UnknownFieldPolicy::Random) {
             tracing::debug!(target: "combat", "COMBAT_RX victim={} res={} info=0x{:X} routine={} found={}",
                     victim.index(),
@@ -5102,7 +5101,7 @@ fn fire_hit_reaction(
                 victim,
                 routine,
                 MotionStages::Play,
-                flinch,
+                hit_distortion,
                 Some(attacker),
                 q_children,
                 q_render,
@@ -5311,7 +5310,7 @@ fn run_routine_on(
         entity,
         routine,
         MotionStages::Play,
-        true,
+        DEFAULT_FLINCH_LEVEL,
         flipped_target,
         q_children,
         q_render,
@@ -5323,13 +5322,13 @@ fn run_routine_on(
 }
 
 /// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says, and its
-/// flinch stages played only with `flinch`.
+/// flinch stages played at reaction level `flinch_level`.
 #[cfg(not(target_arch = "wasm32"))]
 fn run_routine_with_motion_on(
     entity: Entity,
     routine: &[u8; 4],
     motion: MotionStages,
-    flinch: bool,
+    flinch_level: u8,
     flipped_target: Option<Entity>,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5347,11 +5346,7 @@ fn run_routine_with_motion_on(
         MotionStages::Play => ActiveScheduler::from_routine(&lookup, routine)?,
         MotionStages::Suppress => ActiveScheduler::effects_only(&lookup, routine)?,
     };
-    let active = if flinch {
-        active
-    } else {
-        active.without_flinch()
-    };
+    let active = active.with_flinch_level(flinch_level);
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {
         Ok(mut scheds) => scheds.push(active.with_target(flipped_target)),
@@ -7473,6 +7468,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                flinch_blend: None,
                 knockback: None,
                 defend_pose: None,
                 model_visibility: None,

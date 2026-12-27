@@ -3122,7 +3122,7 @@ impl FfxiRenderActor {
         };
         self.shove = Some(shove);
         self.knockback = Some(kb);
-        self.begin_completion_motion(
+        self.begin_natural_motion(
             DatId::from_str(if rear {
                 KNOCKBACK_BACK_DOWN_CLIP
             } else {
@@ -3163,7 +3163,7 @@ impl FfxiRenderActor {
             kb.run_time += elapsed_frames;
             if !kb.stand_up_started && kb.run_time > kb.animation_frames {
                 kb.stand_up_started = true;
-                self.begin_completion_motion(
+                self.begin_natural_motion(
                     DatId::from_str(if kb.rear {
                         KNOCKBACK_BACK_STAND_UP_CLIP
                     } else {
@@ -3266,13 +3266,21 @@ impl FfxiRenderActor {
             .map(|prefix| DatId::from_str(&format!("{prefix}?")))
     }
 
-    /// Starts a Motion stage of a routine no event cue started. A loop count of 0 repeats the
+    /// Starts a Motion stage of a routine no event cue started. One loop of the clip fits the stage
+    /// duration, as in every routine kind
+    /// (docs/ranged-attack-motion-observations.json `stage_rate`). A loop count of 0 repeats the
     /// clip without limit in every routine kind; the hold ends when another motion replaces it
     /// (docs/motion-loop-zero-observations-20261221.json).
     pub fn begin_completion_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, false);
+    }
+
+    /// Plays a clip that no Motion stage paces: a knockback or a flinch, whose duration is a hold
+    /// or a blend time. The clip keeps its natural length.
+    pub fn begin_natural_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
     }
 
     fn hold_unlimited(&mut self, unlimited: bool, from_event: bool) {
@@ -3319,7 +3327,7 @@ impl FfxiRenderActor {
     /// ([`actor_state::corpse_idle`]).
     pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, false);
         self.corpse_hold = Some(clip_id);
         self.routine_corpse = true;
@@ -3340,7 +3348,7 @@ impl FfxiRenderActor {
     /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
     pub fn begin_event_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, true);
         self.event_motion = Some(EventMotion::default());
         if let Some(action) = self.action.as_mut() {
@@ -4260,16 +4268,11 @@ fn routine_motion_chain(
     routines: &HashMap<DatId, Scheduler>,
     routine: DatId,
     clip_id: DatId,
-) -> (f32, [Option<ChainedClip>; 2]) {
+) -> [Option<ChainedClip>; 2] {
     let mut chain = [None; 2];
     let Some(sched) = routines.get(&routine) else {
-        return (0.0, chain);
+        return chain;
     };
-    let first_duration = sched
-        .stages
-        .iter()
-        .find(|t| t.stage.kind == StageKind::Motion)
-        .map_or(0.0, |t| t.stage.duration_u32() as f32);
     let mut previous = clip_id;
     let mut slots = chain.iter_mut();
     for t in sched
@@ -4290,7 +4293,7 @@ fn routine_motion_chain(
         });
         previous = stage.clip;
     }
-    (first_duration, chain)
+    chain
 }
 
 /// The rate that fits one pass of `clip` into a `stage_duration` routine-frame stage, or `None`
@@ -4309,9 +4312,8 @@ fn fitted_clip_rate(
 }
 
 /// The later swing stages, the countdown and the play rate of an action routine whose first
-/// Motion stage is `stage`. A swing routine that plays several clips fits each to its stage; one
-/// clip keeps its natural pace, and so does an item preparation. Every other stage is fitted
-/// ([`stage_pacing`]).
+/// Motion stage is `stage`. Each stage of a swing is fitted to its duration, as every other stage
+/// is ([`stage_pacing`]). An item preparation keeps its natural pace.
 fn action_pacing(
     actor: &FfxiRenderActor,
     action_kind: u8,
@@ -4329,19 +4331,18 @@ fn action_pacing(
     };
     match action_kind {
         ffxi_proto::melee::CATEGORY_BASIC_ATTACK if !looping => {
-            let (first_duration, chain) = routine_motion_chain(&actor.routines, routine, clip_id);
-            let fitted = chain[0].and_then(|_| {
-                fitted_clip_rate(
-                    &actor.battle_clips,
-                    &actor.animations,
-                    clip_id,
-                    first_duration,
-                )
-            });
-            match fitted {
-                Some(rate) => (chain, first_duration * 0.5, Some(rate)),
-                None => ([None; 2], remaining, None),
-            }
+            let (remaining, rate) = stage_pacing(
+                &actor.battle_clips,
+                &actor.animations,
+                stage,
+                false,
+                remaining,
+            );
+            let chain = match rate {
+                Some(_) => routine_motion_chain(&actor.routines, routine, clip_id),
+                None => [None; 2],
+            };
+            (chain, remaining, rate)
         }
         ffxi_proto::melee::CATEGORY_BASIC_ATTACK | ffxi_proto::melee::CATEGORY_ITEM_START => {
             ([None; 2], remaining, None)
@@ -16371,6 +16372,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -16454,6 +16456,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -17333,7 +17336,7 @@ mod pose_resolution_tests {
             stage.stage.id = *clip;
             sched.stages.push(stage);
         }
-        let (_, chain) = routine_motion_chain(&routines, routine, DatId::from_name(b"atf?"));
+        let chain = routine_motion_chain(&routines, routine, DatId::from_name(b"atf?"));
         assert_eq!(
             chain,
             [
@@ -17356,8 +17359,7 @@ mod pose_resolution_tests {
                 &single,
                 DatId::from_name(b"ati0"),
                 DatId::from_name(b"at0?")
-            )
-            .1,
+            ),
             [None; 2]
         );
     }
@@ -20217,7 +20219,7 @@ mod pose_resolution_tests {
         );
 
         let mut generic = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
-        generic.begin_completion_motion(clip_id, stage());
+        generic.begin_natural_motion(clip_id, stage());
         let mut generic_released = None;
         for frame in 1..=200 {
             advance_actor_pose_standalone(&mut generic, 1.0, None);
@@ -20228,7 +20230,7 @@ mod pose_resolution_tests {
         assert_eq!(
             generic_released,
             Some(natural.ceil() as u32),
-            "generic motion keeps its natural length"
+            "an unpaced motion keeps its natural length"
         );
     }
 
@@ -20457,7 +20459,7 @@ mod pose_resolution_tests {
         assert_eq!(loops[120], Some(3), "three loops by frame 121");
 
         let mut natural = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
-        natural.begin_completion_motion(clip_id, stage());
+        natural.begin_natural_motion(clip_id, stage());
         let loops = loops_at(&mut natural, 121);
         assert_eq!(loops[40], Some(0), "natural loop lasts 60 frames");
         assert_eq!(loops[120], Some(2));
@@ -20474,11 +20476,11 @@ mod pose_resolution_tests {
         }
     }
 
-    /// Ranged charge and shot stages of the Elvaan female and cast stages of the Hume male: the
-    /// clip's frame count and key-frame duration, the stage duration, and the rate the reference
-    /// trace reports (docs/ranged-attack-motion-observations.json `stage_rate`).
+    /// Every routine kind paces a clip by its stage: ranged, cast, event, death, swing and ability
+    /// stages. Each row holds the clip's frame count and key-frame duration, the stage duration,
+    /// and the rate the reference trace reports (docs/ranged-attack-motion-observations.json `stage_rate`).
     #[test]
-    fn fitted_loop_rate_matches_the_recorded_ranged_and_cast_rates() {
+    fn fitted_loop_rate_matches_the_recorded_routine_rates() {
         for (stage, num_frames, key_frame_duration, duration, rate) in [
             ("lc03 gu00", 16, 0.5, 56.0, 1.0714),
             ("lc03 gu10", 16, 0.25, 85.0, 1.4118),
@@ -20491,6 +20493,14 @@ mod pose_resolution_tests {
             ("ls04 na20", 81, 1.0, 160.0, 1.0),
             ("cawh mw0?", 15, 0.3, 93.0, 1.0036),
             ("cabk mb0?", 15, 1.0, 33.0, 0.8485),
+            ("event sor1 ae20", 25, 0.4, 96.0, 1.25),
+            ("event sor2 ae30", 39, 0.5, 84.0, 1.8095),
+            ("event em02 blu0", 41, 0.5, 152.0, 1.0526),
+            ("death dd00", 61, 0.5, 184.0, 1.3043),
+            ("swing ati0 at00", 46, 1.0, 110.0, 0.8182),
+            ("swing ati1 at10", 46, 1.0, 100.0, 0.9),
+            ("ability main b000", 11, 1.0, 35.0, 0.5714),
+            ("ability main b020", 46, 1.0, 70.0, 1.2857),
         ] {
             let clip = keyed_span_clip("tmp0", num_frames, key_frame_duration);
             let fitted = fitted_loop_rate(&clip, duration)
@@ -20499,6 +20509,34 @@ mod pose_resolution_tests {
                 (fitted - rate).abs() < 5e-4,
                 "{stage}: fitted {fitted}, reference {rate}"
             );
+        }
+    }
+
+    #[test]
+    fn a_routine_stage_is_fitted_and_an_unpaced_motion_is_not() {
+        let motion = |duration_frames| CompletionMotion {
+            local_clips: &[],
+            duration_frames,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+        type Begin = fn(&mut FfxiRenderActor, DatId, CompletionMotion<'_>);
+        let fitted = Some(76.0 / 42.0);
+        let cases: [(Begin, f32, Option<f32>); 6] = [
+            (FfxiRenderActor::begin_event_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_corpse_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_swing_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_completion_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_completion_motion, 0.0, None),
+            (FfxiRenderActor::begin_natural_motion, 84.0, None),
+        ];
+        for (begin, duration, rate) in cases {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![keyed_span_clip("ae30", 39, 0.5)]);
+            begin(&mut actor, DatId::from_str("ae3?"), motion(duration));
+            assert_eq!(actor.action.unwrap().authored_rate, rate);
         }
     }
 
@@ -21917,6 +21955,8 @@ mod base_replay;
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
+#[cfg(not(target_arch = "wasm32"))]
+pub use baseline_motion::ReactionMotion;
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]
