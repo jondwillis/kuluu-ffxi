@@ -3712,7 +3712,12 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
 
 // The element's angles in the order its billboard word selects.
 fn element_euler(def: &ParticleGeneratorDef, x: f32, y: f32, z: f32) -> Quat {
-    if def.euler_zyx {
+    euler_in_order(def.euler_zyx, x, y, z)
+}
+
+/// Element angles as a rotation: X first with `zyx` set, Z first without it.
+pub(crate) fn euler_in_order(zyx: bool, x: f32, y: f32, z: f32) -> Quat {
+    if zyx {
         Quat::from_euler(EulerRot::ZYX, z, y, x)
     } else {
         Quat::from_euler(EulerRot::XYZ, x, y, z)

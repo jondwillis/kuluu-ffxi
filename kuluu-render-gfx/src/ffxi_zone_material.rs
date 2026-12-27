@@ -199,7 +199,7 @@ pub struct FfxiZoneMaterial {
 
     // research/xim ParticleUpdaters.kt TextureCoordinateUpdater: animated UV scroll
     // (xy) that drifts the cloud canopy texture for wind. Zero (the default for every
-    // other zone mesh) is a no-op.
+    // other zone mesh) is a no-op. A sky sheet's `w` scales its camera distance for fog.
     pub uv_offset: Vec4,
 
     pub alpha_mode: AlphaMode,
@@ -1184,6 +1184,24 @@ mod tests {
         assert!(
             guard.contains("material_flags.flags.z"),
             "distance fog is not gated on the fog lane; the statement before it is `{guard}`"
+        );
+    }
+
+    // Only a sky sheet writes `uv_offset.w`; terrain leaves it at zero, so a scale that
+    // reached the terrain build would remove its fog.
+    #[test]
+    fn only_a_sky_sheet_scales_its_fog_distance() {
+        let lines: Vec<&str> = include_str!("zone_ffxi.wesl")
+            .lines()
+            .map(str::trim)
+            .collect();
+        let scaled: Vec<usize> = (1..lines.len())
+            .filter(|&i| !lines[i].starts_with("//") && lines[i].contains("uv_offset.w"))
+            .collect();
+        assert_eq!(scaled.len(), 1);
+        assert_eq!(
+            lines[scaled[0] - 1],
+            "@if(DISTANCE_FOG && FFXI_SKY_CANOPY_CHAIN)"
         );
     }
 
