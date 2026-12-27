@@ -500,6 +500,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map_or("", |row| row.help)
             .to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Communication => {
+            communication_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+        }
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
         }
@@ -590,6 +593,15 @@ fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize
     match text {
         Some(text) => text.help(entry.kind),
         None => crate::hud::status_text::default_help(entry.kind),
+    }
+}
+
+/// The Communication rows' help: entries 330 and 928 of the menu help table.
+fn communication_entry_help(label: &str) -> &'static str {
+    match label {
+        menu::COMM_FRIEND_LIST => "Use the PlayOnline viewer's Friend List functions.",
+        menu::COMM_EMOTE_LIST => "Display the Emote List.",
+        _ => "",
     }
 }
 
@@ -1101,6 +1113,10 @@ pub fn update_menu_help_bar(
                                         crate::hud::blue_spell_editor::title_text(view)
                                     })
                                     .to_string()
+                            } else if l.kind == MenuKind::Communication {
+                                // The reference titles this side menu's bar
+                                // with the row under the cursor.
+                                menu::entry_label(l.kind, l.cursor, &dynamic).to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -2998,6 +3014,22 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(bar.display, Display::None);
+    }
+
+    #[test]
+    fn the_communication_bar_follows_the_highlighted_row() {
+        let mut app = ordinary_help_fixture();
+        app.insert_resource(InputMode::Menu(
+            kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Communication),
+        ));
+        app.update();
+        app.update();
+        let texts = help_texts(app.world_mut());
+        assert!(texts.iter().any(|t| t == "Emote List"), "{texts:?}");
+        assert!(
+            texts.iter().any(|t| t == "Display the Emote List."),
+            "{texts:?}"
+        );
     }
 
     /// A provider page writes its title and help into the bar's own text
