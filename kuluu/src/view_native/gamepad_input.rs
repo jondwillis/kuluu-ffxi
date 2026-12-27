@@ -9,14 +9,16 @@ use bevy::window::PrimaryWindow;
 
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::death_prompt::{is_dead, DeathPromptSelection};
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
 use kuluu_render::hud::software_keyboard::{
     KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
 };
+use kuluu_render::hud::trade::TradeState;
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
-use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
 
 /// Owns gamepad device selection, stick and button reading, launcher
 /// navigation from the pad, and release of held pad state when play ends.
@@ -310,8 +312,9 @@ impl LauncherNavRepeat {
     }
 
     /// Advances the held direction and returns a step on the repeat timer.
-    /// The timer resets rather than subtracts: a frame spike longer than
-    /// several intervals is still one step, not a burst of banked ones.
+    /// Time past the threshold counts toward the next step, so the mean rate
+    /// does not depend on the frame rate. Whole missed intervals are dropped:
+    /// a long frame is one step, not a burst.
     pub(super) fn update(&mut self, dir: Option<NavDir>, dt: f32) -> Option<NavDir> {
         let Some(dir) = dir else {
             self.held = None;
@@ -334,7 +337,7 @@ impl LauncherNavRepeat {
         if self.elapsed < threshold {
             return None;
         }
-        self.elapsed = 0.0;
+        self.elapsed = (self.elapsed - threshold) % NAV_REPEAT_INTERVAL_SECS;
         self.repeating = true;
         Some(dir)
     }
@@ -592,6 +595,32 @@ impl KeyboardSeam<'_> {
     }
 }
 
+/// Windows that open without leaving [`InputMode::World`]. Each part is absent
+/// without its owner.
+#[derive(SystemParam)]
+pub(super) struct WorldPrompts<'w> {
+    trade: Option<Res<'w, TradeState>>,
+    death: Option<Res<'w, DeathPromptSelection>>,
+    scene: Option<Res<'w, SceneState>>,
+}
+
+impl WorldPrompts<'_> {
+    /// One of them is up, so the pad moves its cursor instead of acting on the
+    /// world. The K.O. window alone asks nothing: Confirm there still opens
+    /// "Return to Home Point?" as a world press. A monipulator's K.O. window
+    /// holds Retry and Cancel, so it does ask.
+    fn take_pad(&self) -> bool {
+        let trading = self.trade.as_ref().is_some_and(|t| t.open);
+        let asked_while_ko = self.scene.as_ref().is_some_and(|scene| {
+            is_dead(scene)
+                && (scene.snapshot.death_menu_offer.is_some()
+                    || scene.snapshot.is_monipulator()
+                    || self.death.as_ref().is_some_and(|d| d.confirming()))
+        });
+        trading || asked_while_ko
+    }
+}
+
 /// A held d-pad repeats on the shared timer. Leaving the field under a held
 /// button re-arms the delay rather than stepping at once.
 fn cursor_step(
@@ -658,7 +687,7 @@ pub(super) fn gamepad_action_system(
     bindings: Res<Bindings>,
     pad_bindings: Res<PadBindings>,
     mode: Res<InputMode>,
-    trade_state: Option<Res<kuluu_render::hud::trade::TradeState>>,
+    world_prompts: WorldPrompts,
     macro_bar: Option<Res<MacroBarState>>,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
@@ -692,11 +721,7 @@ pub(super) fn gamepad_action_system(
         );
         return;
     }
-    // A trade window doesn't change InputMode (text_input.rs checks
-    // trade_state.open ahead of the InputMode match), so without this it's
-    // treated as World and D-pad/Confirm/Cancel go to combat/target actions
-    // instead of navigating trade slots.
-    let in_world = matches!(*mode, InputMode::World) && !trade_state.is_some_and(|t| t.open);
+    let in_world = matches!(*mode, InputMode::World) && !world_prompts.take_pad();
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
@@ -796,6 +821,7 @@ pub(super) fn drain_pad_state(mut intent: ResMut<PadStickIntent>, mut pressed: R
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::input::keyboard::Key;
     use kuluu_render::keybinds::pad::STICK_DEADZONE_DEFAULT;
 
     const TEST_FRAME_DT: f32 = 1.0 / 60.0;
@@ -828,6 +854,19 @@ mod tests {
         repeat.rearm(Some(NavDir::Down));
         assert_eq!(repeat.update(Some(NavDir::Down), 0.2), None);
         assert_eq!(repeat.update(Some(NavDir::Down), 0.11), Some(NavDir::Down));
+    }
+
+    #[test]
+    fn nav_repeat_keeps_the_reference_rate_at_any_frame_rate() {
+        for fps in [25.0, 30.0, 37.0, 60.0] {
+            let mut repeat = LauncherNavRepeat::default();
+            repeat.update(Some(NavDir::Down), 0.0);
+            let steps = (0..(3.0 * fps) as usize)
+                .filter(|_| repeat.update(Some(NavDir::Down), 1.0 / fps).is_some())
+                .count() as f32;
+            let expected = (3.0 - NAV_REPEAT_DELAY_SECS) / NAV_REPEAT_INTERVAL_SECS;
+            assert!((steps - expected).abs() <= 1.5, "{fps} fps: {steps} steps");
+        }
     }
 
     #[test]
@@ -1294,6 +1333,106 @@ mod tests {
         );
         assert!(app.world().resource::<Messages<PadKeyEvent>>().is_empty());
         assert!(app.world().resource::<PadPressed>().fired.is_empty());
+    }
+
+    fn knock_out(app: &mut App, offer: Option<kuluu_snapshot::DeathMenuOffer>, confirming: bool) {
+        use crate::test_support::SELF_ID;
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(SELF_ID);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: SELF_ID,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            is_level_sync: false,
+            in_mog_house: false,
+        }];
+        scene.snapshot.death_menu_offer = offer;
+        let mut selection = DeathPromptSelection::default();
+        if confirming {
+            selection.open_confirm();
+        }
+        app.insert_resource(scene).insert_resource(selection);
+    }
+
+    /// Taps `button` and returns the keys it sent and whether it stepped the target.
+    fn tap(app: &mut App, pad: Entity, button: GamepadButton) -> (Vec<Key>, bool) {
+        virtual_button(app, pad, button, 1.0);
+        app.update();
+        let keys = app
+            .world_mut()
+            .resource_mut::<Messages<PadKeyEvent>>()
+            .drain()
+            .map(|e| e.0.logical_key)
+            .collect();
+        let stepped = app.world().resource::<PadPressed>().target_step().is_some();
+        virtual_button(app, pad, button, 0.0);
+        app.update();
+        (keys, stepped)
+    }
+
+    /// Every K.O. question takes the d-pad, Confirm and Cancel as a menu does.
+    #[test]
+    fn a_ko_question_takes_the_pad_from_the_world() {
+        use kuluu_snapshot::DeathMenuOffer::{Raise, Tractor};
+        for (offer, confirming, monipulator) in [
+            (None, true, false),
+            (Some(Raise), false, false),
+            (Some(Tractor), false, false),
+            (None, false, true),
+        ] {
+            let mut app = virtual_input_app();
+            let pad = app.world_mut().spawn_empty().id();
+            connect(&mut app, pad);
+            knock_out(&mut app, offer, confirming);
+            if monipulator {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.main_job = kuluu_snapshot::MONSTROSITY_JOB;
+            }
+            app.update();
+            let bound = |app: &App, action| {
+                pad_button(app.world().resource::<PadBindings>(), action).unwrap()
+            };
+            let (confirm, cancel) = (
+                bound(&app, PadAction::Confirm),
+                bound(&app, PadAction::Cancel),
+            );
+            for (button, key) in [
+                (GamepadButton::DPadLeft, Key::ArrowLeft),
+                (GamepadButton::DPadRight, Key::ArrowRight),
+                (GamepadButton::DPadUp, Key::ArrowUp),
+                (GamepadButton::DPadDown, Key::ArrowDown),
+                (confirm, Key::Enter),
+                (cancel, Key::Escape),
+            ] {
+                assert_eq!(tap(&mut app, pad, button), (vec![key], false), "{offer:?}");
+            }
+        }
+    }
+
+    /// The K.O. window alone still opens its question with a world Confirm.
+    #[test]
+    fn the_ko_window_alone_leaves_the_pad_in_the_world() {
+        let mut app = virtual_input_app();
+        let pad = app.world_mut().spawn_empty().id();
+        connect(&mut app, pad);
+        knock_out(&mut app, None, false);
+        let confirm =
+            pad_button(app.world().resource::<PadBindings>(), PadAction::Confirm).unwrap();
+        assert_eq!(tap(&mut app, pad, confirm).0, [Key::Enter]);
+        assert_eq!(tap(&mut app, pad, GamepadButton::DPadLeft), (vec![], true));
     }
 
     #[test]
