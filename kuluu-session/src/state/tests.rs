@@ -415,6 +415,8 @@ fn job_info_and_2f_unlock_fold() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -451,6 +453,8 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -517,6 +521,8 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     };
     let marked = |s: &SessionState, id| {
@@ -3657,6 +3663,34 @@ fn cutscene_mount_latch_releases_on_terminal_lifecycle() {
     }
 }
 
+/// The parts of a 0x7E case 3 or 6 cue dress the local player's chocobo until
+/// the next mount write.
+#[test]
+fn a_cutscene_chocobo_takes_its_cue_parts() {
+    use ffxi_proto::decode::animation::CHOCOBO;
+    let armed = AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 0,
+    };
+    let mount = |state: &SessionState| crate::wire_translate::state_to_snapshot(state).self_mount;
+    let mut state = SessionState::default();
+    state.apply_event(&armed);
+    let plain = mount(&state);
+    state.apply_event(&AgentEvent::CsChocoboParts {
+        race: 36,
+        models: [1, 2, 3, 4, 5],
+    });
+    assert_eq!(
+        mount(&state),
+        Some(kuluu_snapshot::Mount::EventChocobo {
+            race: 36,
+            models: [1, 2, 3, 4, 5]
+        })
+    );
+    state.apply_event(&armed);
+    assert_eq!(mount(&state), plain);
+}
+
 #[test]
 fn cs_mount_cue_holds_against_stale_on_foot_char_status() {
     use ffxi_proto::decode::animation::{CHOCOBO, NONE};
@@ -4372,6 +4406,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfAbilityRecastsReceived { .. } => (),
         AgentEvent::SelfJobSupplementReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
+        AgentEvent::CsChocoboParts { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
         AgentEvent::FishingEnded { .. } => (),
@@ -6835,6 +6870,8 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     });
     assert_eq!(
@@ -7444,6 +7481,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     mastery_rank: 0,
                     can_thumbs_up_mentor: 0,
                     mentor_rank: 0,
+                    job_mastery_flags: 0,
+                    job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -8193,6 +8232,8 @@ mod automaton_tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);

@@ -1473,6 +1473,7 @@ mod tests {
             dig_refused: false,
             monipulator: false,
             call_for_help: false,
+            conflict: None,
             engaged_menu: Some(token),
         };
         app.insert_resource(InputMode::Menu(MenuStack::commands(kept)));

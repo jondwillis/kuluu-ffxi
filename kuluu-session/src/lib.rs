@@ -9,6 +9,7 @@ mod area_line;
 pub mod auction;
 pub mod auth_binary;
 pub mod auth_client;
+pub mod background_aspect_record;
 pub mod blue_magic_sources;
 pub mod chat_sources;
 mod chocobet_refresh;

@@ -93,6 +93,11 @@ pub struct StatusText {
 }
 
 impl StatusText {
+    /// An entry of the menu help table, or `None` without the table.
+    pub fn menu_help(&self, index: u16) -> Option<&str> {
+        self.help.get(index)
+    }
+
     /// The game's name for a job id. The build-time list fills in when the
     /// table is unavailable, and also bounds the ids: the table continues
     /// past the last job with placeholder entries.

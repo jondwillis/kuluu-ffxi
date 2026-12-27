@@ -665,6 +665,22 @@ pub fn job_level_entries(
     job_level_rows(overlay, &levels)
 }
 
+/// The jobs s2c 0x01B flags for the Master Levels window, in job-id order. A
+/// flagged job at level 0 is listed and an unflagged job with a level is not.
+pub fn master_level_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    overlay: &ActiveOverlay,
+) -> Vec<JobLevelRow> {
+    let levels: Vec<(u8, u8)> = (1..u32::BITS as u8)
+        .filter(|&job| snap.job_mastery_flags & (1 << job) != 0)
+        .map(|job| {
+            let level = snap.job_mastery_levels.get(usize::from(job)).copied();
+            (job, level.unwrap_or(0))
+        })
+        .collect();
+    job_level_rows(overlay, &levels)
+}
+
 /// Combat skill ids in the order the reference lists them (skill id order).
 const COMBAT_SKILL_IDS: [u8; 19] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29, 30, 31,
@@ -985,13 +1001,28 @@ pub fn status_page_grid(
                     .collect(),
             ),
         }),
-        // The reference draws a title bar over an empty body: the per-job
-        // master levels need s2c 0x01B data that no capture has supplied.
+        // Observed: docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json
+        // case M. Only the main job name takes the cursor colour.
         StatusPageOpen::MasterLevels => Some(StatusPageGrid {
             title: "Master Levels",
             columns: PageColumns::Pairs,
             profile: None,
-            rows: Default::default(),
+            rows: pair_rows(
+                master_level_entries(snap, overlay)
+                    .into_iter()
+                    .map(|r| {
+                        let name = text.job_name(r.job_id).unwrap_or(r.name);
+                        let main = kuluu_render_core::snapshot::self_jobs(snap)
+                            .is_some_and(|jobs| jobs.main == r.job_id);
+                        let emphasis = if main {
+                            RowEmphasis::Main
+                        } else {
+                            RowEmphasis::Normal
+                        };
+                        (name.to_string(), r.level.to_string(), emphasis)
+                    })
+                    .collect(),
+            ),
         }),
         StatusPageOpen::CombatSkills => {
             Some(skill_grid("Combat Skills", combat_skill_entries(snap)))
@@ -1597,9 +1628,52 @@ mod tests {
             &Default::default(),
         )
         .unwrap();
-        assert!(grid.rows.is_empty(), "the reference body is empty");
+        assert!(grid.rows.is_empty(), "no job is flagged");
         snap.stats.as_mut().unwrap().mastery_flags = 0;
         assert!(status_entry_dimmed(row, &snap));
+    }
+
+    /// Flags choose the rows, not levels, and only the main job name is gold.
+    #[test]
+    fn master_levels_lists_the_flagged_jobs_in_two_columns() {
+        let mut job_mastery_levels = vec![0u8; 24];
+        for (job, level) in [(1, 10), (2, 20), (4, 50), (5, 7), (22, 1)] {
+            job_mastery_levels[job] = level;
+        }
+        let snap = kuluu_snapshot::SceneSnapshot {
+            job_mastery_flags: 0x0040_001e,
+            job_mastery_levels,
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 1,
+                main_level: 99,
+                sub_job: 2,
+                sub_level: 49,
+            }),
+            ..Default::default()
+        };
+        let grid = status_page_grid(
+            StatusPageOpen::MasterLevels,
+            &snap,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
+        let cells: Vec<[&str; 4]> = grid
+            .rows
+            .iter()
+            .map(|r| std::array::from_fn(|i| r[i].0.as_str()))
+            .collect();
+        assert_eq!(
+            cells,
+            [
+                ["Warrior", "10", "Monk", "20"],
+                ["White Mage", "0", "Black Mage", "50"],
+                ["Rune Fencer", "1", "", ""],
+            ]
+        );
+        assert_eq!(grid.rows[0][0].1, RowEmphasis::Main);
+        assert_eq!(grid.rows[0][1].1, RowEmphasis::Normal);
+        assert_eq!(grid.rows[0][2].1, RowEmphasis::Normal);
     }
 
     #[test]
