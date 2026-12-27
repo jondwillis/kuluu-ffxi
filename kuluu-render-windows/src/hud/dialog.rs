@@ -753,6 +753,7 @@ mod tests {
             item_card: None,
             choice_item_tags: Vec::new(),
             prompt_item_tag: None,
+            prompt_colors: Vec::new(),
             choice_colors: Vec::new(),
             query_serial: 0,
         }
