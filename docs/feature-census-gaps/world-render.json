@@ -4741,7 +4741,7 @@
    "family": "world-render",
    "scenario": "Projected shadows falling onto an actor's model",
    "basis": "kuluu-next-fk50.36 lists shadow receive (faithful_shadow_receive) as unknown; reference not observed",
-   "reachability": "Stand one character so that another actor's projected shadow crosses it, daytime outdoors, same pose on both clients",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A4.",
    "owner_bead": "kuluu-next-fk50.39",
    "priority": 3,
    "confidence": "exists",
@@ -4956,7 +4956,7 @@
    "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
    "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
-   "reachability": "Capture the zone 130 title scene on both clients at 30 fps with the saved graphics profile for 5 s, low-sun scene.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section T1.",
    "owner_bead": "kuluu-next-zf1e",
    "priority": 2,
    "confidence": "exists",
@@ -5045,7 +5045,7 @@
    "confidence": "exists",
    "residual_of": "world-render: Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
    "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
-   "reachability": "Two characters in West Ronfaure; rider level 20 or higher for /mount",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A5.",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   }
  ]

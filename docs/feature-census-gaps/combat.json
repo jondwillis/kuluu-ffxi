@@ -1196,7 +1196,7 @@
    "family": "combat",
    "scenario": "Order and spacing of the own and another player's 'attains level' lines from one experience award",
    "basis": "Earlier !givexp run: reference printed the peer line about 0.4 s before the own line, Kuluu own then peer 0.26 s apart; one paired Combo kill (w36, 2026-12-20) matched",
-   "reachability": "MNK pair in one party on Tunnel Worm in West Ronfaure; three Combo kills with a 250 ms capture on both clients",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A2.",
    "owner_bead": "kuluu-next-ptu4.33",
    "priority": 3,
    "confidence": "exists",

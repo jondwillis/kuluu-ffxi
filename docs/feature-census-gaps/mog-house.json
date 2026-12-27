@@ -327,7 +327,7 @@
    "family": "mog-house",
    "scenario": "Mature flowerpot glow generator count per zone-in at two Vana hours, over repeated zone-ins",
    "basis": "implement-1462-w68/w74: reference ran 7, 0 or only fl00 of 7; Kuluu runs all 7. Not sampled under matched repeats.",
-   "reachability": "Ten zone-ins at one Vana hour and ten at another in the room with a mature plant; generator census 10 s after each; record camera distance and model load order.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section C1.",
    "owner_bead": "kuluu-next-f6s0.24.31",
    "priority": 4,
    "confidence": "exists",
