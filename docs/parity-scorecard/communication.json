@@ -1728,12 +1728,11 @@
   {
    "family": "communication",
    "scenario": "Search Results window open transition: rows and title 0.3 s after the result line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The transition matches. The reference opens the window when the search is sent, before the reply, with Downloading data; Kuluu opens it when the reply arrives, after the result line. Window open against result line: reference -445 ms, Kuluu +98 ms (medians, five runs).",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: the window opens at the send with Downloading data and draws title and rows together 0.46 to 0.62 s later (reference 0.49 to 0.60 s).",
    "bead": "kuluu-next-zdd.7.9",
-   "evidence": "docs/search-results-open-burst-paired-implement-084c-w697-20261226.json",
-   "identity": "november"
+   "evidence": "docs/search-results-open-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "communication",
@@ -1829,6 +1828,16 @@
    "bead": "kuluu-next-44xxs",
    "evidence": "artifacts/implement-084c-w728/44xxs/pet_menus.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu shows 'Add condition to search.' over the empty panel before the rows; the reference is not observed for a reply inside the transition.",
+   "bead": "kuluu-next-zdd.7.15",
+   "evidence": "docs/search-results-open-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   }
  ]
 }

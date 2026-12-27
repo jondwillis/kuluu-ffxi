@@ -989,12 +989,11 @@
   {
    "family": "targeting",
    "scenario": "Tab target cycle: an NPC straight behind the player's figure, with a second PC on the player's spot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26: the reference takes the moogle on the first press and steps moogle then the second PC, both in every lap (2 runs). Kuluu 5434f66d7 takes the PC on the first press (3 runs) and holds only one of the two per lap (equal keys). Without the PC both match. Reference heading for byte 192 is 0.000185 rad off exact.",
+   "status": "matched",
+   "reason": "Kuluu f901c428c: two runs give the reference ring, moogle first then the second PC; without the PC the ring also matches.",
    "bead": "kuluu-next-sa5jc",
-   "evidence": "docs/tab-target-collinear-tie-paired-implement-084c-w701-20261226.json",
-   "identity": "084c-w701-5434f66d7"
+   "evidence": "docs/tab-target-collinear-verify-implement-084c-w716-20261226.json",
+   "identity": "084c-w716-f901c428c"
   },
   {
    "family": "targeting",
