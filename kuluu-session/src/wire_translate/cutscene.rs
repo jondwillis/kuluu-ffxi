@@ -213,14 +213,21 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
 }
 
 /// The local player's mount. A live cutscene mount write names its chocobo's
-/// parts ahead of the server's words.
+/// parts ahead of the server's words. Those words outlast a dismount, so a
+/// cutscene chocobo reads them only while the server has the player on one.
 pub(super) fn self_mount_to_wire(s: &crate::state::SessionState) -> Option<wire::Mount> {
-    let parts = s.cs_chocobo_parts.filter(|_| s.cs_mount_armed).or_else(|| {
+    let personal = || {
         super::personal_chocobo_mount(ffxi_proto::decode::ChocoboWords {
             index: s.self_ridden_chocobo_index,
             properties: s.self_chocobo_properties,
         })
-    });
+    };
+    let parts = if s.cs_mount_armed {
+        s.cs_chocobo_parts
+            .or_else(|| personal().filter(|_| s.self_chocobo_index != 0))
+    } else {
+        personal()
+    };
     super::with_personal_parts(
         super::mount_to_wire(s.presented_server_status(), s.self_mount_id),
         parts,

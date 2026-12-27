@@ -37,7 +37,8 @@ pub(super) fn pick(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<ConflictP
     )
 }
 
-/// Keeps the open list's Conflict rows in step with the match.
+/// Keeps the open list's Conflict rows in step with the match. The cursor
+/// stays on its command, so Enter does not send another one.
 pub(super) fn refresh(mode: &mut InputMode, pick: Option<ConflictPick>) {
     let outdated = owned_stack(mode)
         .and_then(|stack| stack.commands)
@@ -46,10 +47,15 @@ pub(super) fn refresh(mode: &mut InputMode, pick: Option<ConflictPick>) {
         return;
     };
     if let Some(context) = stack.commands.as_mut() {
+        let before = command_rows(context);
         context.conflict = pick;
-        let last = command_rows(context).len().saturating_sub(1);
+        let after = command_rows(context);
         if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
-            root.cursor = root.cursor.min(last);
+            root.cursor = before
+                .get(root.cursor)
+                .and_then(|old| after.iter().position(|row| row.command == old.command))
+                .unwrap_or(root.cursor)
+                .min(after.len().saturating_sub(1));
         }
     }
 }
@@ -92,6 +98,27 @@ mod tests {
             listed(&app),
             [C::UNTARGETED.as_slice(), &[C::Trade, C::Check]].concat()
         );
+    }
+
+    #[test]
+    fn the_cursor_stays_on_check_when_the_match_starts_or_ends() {
+        let (mut app, _rx) = commands_app();
+        app.add_plugins(ConflictSelfCommandsPlugin);
+        open_on(&mut app, Some(SELF));
+        let at = listed(&app).iter().position(|row| *row == C::Check);
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("the list is open");
+        };
+        stack.current_mut().unwrap().cursor = at.unwrap();
+        for allegiance in [3, 0] {
+            set_match(&mut app, allegiance, 3);
+            let cursor = stack_cursor(&app);
+            assert_eq!(listed(&app)[cursor], C::Check);
+        }
+    }
+
+    fn stack_cursor(app: &App) -> usize {
+        stack(app).unwrap().current().unwrap().cursor
     }
 
     #[test]
