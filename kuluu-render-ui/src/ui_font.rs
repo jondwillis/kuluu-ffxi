@@ -802,7 +802,7 @@ mod tests {
         \u{FF1A}\u{FF1B}\u{FF1C}\u{FF1D}\u{FF1E}\u{FF1F}\u{FF20}\u{FF25}\u{FF3B}\u{FF3D}\u{FF3F}\
         \u{FF40}\u{FF53}\u{FF5E}";
 
-    fn symbols_without_a_glyph(face: &[u8]) -> String {
+    fn symbols_without_a_glyph(face: &'static [u8]) -> String {
         let font = FontArc::try_from_slice(face).expect("valid ttf");
         GAME_TEXT_SYMBOLS
             .chars()
