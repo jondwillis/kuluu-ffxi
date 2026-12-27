@@ -936,6 +936,7 @@ impl Plugin for OptionCommandsPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
 
     fn request(command: OptionCommand, line: &str) -> OptionRequest {
         OptionRequest {
@@ -1226,55 +1227,98 @@ mod tests {
         }
     }
 
+    /// The field of the consumer resource that holds `switch`, installing the
+    /// resource at its default when the world has none. `None` for a switch
+    /// only [`ClientOptions`] holds. No wildcard arm: a new switch does not
+    /// compile until it has a case here.
+    fn consumer_field(world: &mut World, switch: Switch) -> Option<&mut bool> {
+        fn held<R: Resource<Mutability = bevy::ecs::component::Mutable> + Default>(
+            world: &mut World,
+        ) -> &mut R {
+            world.get_resource_or_init::<R>().into_inner()
+        }
+        Some(match switch {
+            Switch::MuteBgm => &mut held::<AudioMuteState>(world).bgm,
+            Switch::MuteSfx => &mut held::<AudioMuteState>(world).sfx,
+            Switch::StatusTimers => &mut held::<StatusTimerDisplay>(world).0,
+            Switch::PartyStatusIcons => &mut held::<PartyIconDisplay>(world).0,
+            Switch::AutoTarget => &mut held::<AutoAttack>(world).enabled,
+            Switch::Names => &mut held::<OverheadNames>(world).shown,
+            Switch::PartyTp => &mut held::<PartyFrameSettings>(world).show_tp,
+            Switch::AreaEffect => &mut held::<AreaEffectDisplay>(world).0,
+            Switch::TargetEffects => &mut held::<TargetExpressions>(world).0,
+            Switch::BellSounds => &mut held::<BellSounds>(world).0,
+            Switch::BattleMusicSelfOnly => &mut held::<BattleMusicSelfOnly>(world).0,
+            Switch::IgnorePets => &mut held::<SceneState>(world).cursor_ignores.other_pets,
+            Switch::IgnoreAlterEgos => {
+                &mut held::<SceneState>(world).cursor_ignores.other_alter_egos
+            }
+            Switch::HideAlterEgos => {
+                &mut held::<SceneState>(world).cursor_ignores.hidden_alter_egos
+            }
+            Switch::AlterEgoEmotes
+            | Switch::FurnishingCameraCollision
+            | Switch::YellFilter
+            | Switch::AssistJFilter
+            | Switch::AssistEFilter
+            | Switch::BlockHelp
+            | Switch::JobMasteryDisplay => return None,
+        })
+    }
+
+    /// The state the commands report for `switch`.
+    fn reported(app: &mut App, switch: Switch) -> bool {
+        app.world_mut()
+            .run_system_once(
+                move |options: Res<ClientOptions>, mut consumers: OptionConsumers| {
+                    consumers.switch(&options, switch)
+                },
+            )
+            .expect("the option state is readable")
+    }
+
+    fn set_by_command(app: &mut App, switch: Switch, on: bool) {
+        let line = if on { "/switch on" } else { "/switch off" };
+        send(app, OptionCommand::Switch(switch), line);
+    }
+
     #[test]
     fn a_consumer_resource_holds_its_switch_and_its_absence_keeps_the_command_working() {
-        let mut app = app();
-        // No consumer: the command still toggles and reports.
-        assert_eq!(
-            send(
-                &mut app,
-                OptionCommand::Switch(Switch::StatusTimers),
-                "/statustimer"
-            ),
-            notice(317)
-        );
-        assert!(!app
-            .world()
-            .resource::<ClientOptions>()
-            .get(Switch::StatusTimers));
+        for switch in Switch::ALL {
+            let mut app = app();
+            // No consumer: the command still sets the option.
+            let other = !switch.initial();
+            set_by_command(&mut app, switch, other);
+            assert_eq!(
+                app.world().resource::<ClientOptions>().get(switch),
+                other,
+                "{switch:?}"
+            );
 
-        // A consumer that arrives with its own value is the state.
-        app.insert_resource(StatusTimerDisplay(true));
-        app.insert_resource(AudioMuteState::default());
-        app.insert_resource(AutoAttack::default());
-        assert_eq!(
-            send(
-                &mut app,
-                OptionCommand::Switch(Switch::StatusTimers),
-                "/statustimer"
-            ),
-            notice(317)
-        );
-        assert!(!app.world().resource::<StatusTimerDisplay>().0);
-        app.insert_resource(PartyIconDisplay::default());
-        send(
-            &mut app,
-            OptionCommand::Switch(Switch::PartyStatusIcons),
-            "/statusparty off",
-        );
-        assert!(!app.world().resource::<PartyIconDisplay>().0);
-        send(
-            &mut app,
-            OptionCommand::Switch(Switch::MuteSfx),
-            "/mutese on",
-        );
-        assert!(app.world().resource::<AudioMuteState>().sfx);
-        send(
-            &mut app,
-            OptionCommand::Switch(Switch::AutoTarget),
-            "/autotarget off",
-        );
-        assert!(!app.world().resource::<AutoAttack>().enabled);
+            let Some(field) = consumer_field(app.world_mut(), switch) else {
+                for each in Switch::ALL {
+                    consumer_field(app.world_mut(), each);
+                }
+                let bound = app
+                    .world_mut()
+                    .run_system_once(move |mut consumers: OptionConsumers| {
+                        consumers.slot(switch).is_some()
+                    })
+                    .expect("the consumers are readable");
+                assert!(!bound, "{switch:?} has a consumer and no case");
+                continue;
+            };
+            // A consumer that arrives with its own value is the state.
+            *field = switch.initial();
+            assert_eq!(reported(&mut app, switch), switch.initial(), "{switch:?}");
+            set_by_command(&mut app, switch, other);
+            assert_eq!(
+                consumer_field(app.world_mut(), switch).copied(),
+                Some(other),
+                "{switch:?}"
+            );
+            assert_eq!(reported(&mut app, switch), other, "{switch:?}");
+        }
     }
 
     /// The first chat line of each entry a switch prints, read from a
