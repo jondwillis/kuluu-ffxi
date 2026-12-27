@@ -20,7 +20,7 @@ What restores the music and its level when the event ends?
 | --- | --- | --- |
 | `5C 0s song` (s = 0..7) | 4 | Slot s takes the song. Its slot volume returns to 127. The selector runs again. |
 | `5C 8s song vol` | 6 | Slot s takes the song and the volume (capped at 255). The selector runs again. |
-| `5C A0 level time`, `5C A1 level time` | 6 | The playing stream ramps linearly to the level over time/60 s. |
+| `5C A0 level time`, `5C A1 level time` | 6 | The playing stream ramps to the gain table value of the level over time/60 s. |
 | `5D level time` | 5 | The same ramp. |
 | `5C B0 var` | 4 | Writes 1 to the event variable when a stream plays, 0 when none plays, -1 with no sound object. |
 | `5C B1` | 2 | When no stream plays, starts the last started song again, at level 127 times the user volume. |
@@ -63,7 +63,7 @@ Zone 232 event 832 (`ROM/21/41.DAT`):
 
 - Whether the stream reports "not playing" when a song that does not loop reaches its end.
 - Which of the offered songs in event 832 end by themselves, and how the loop ends on screen.
-- Real ramp duration; the mixer tick is a sleep plus work.
+- Real ramp duration (the mixer tick is a sleep plus work) and the loudness curve of the gain table 0x10389ab8.
 - Whether a routine or scheduler stage in a scene also changes music (`f_1024ee80`, `f_10251660` call the music functions).
 - Which packet reaches the second ramp handler `f_10099a20`.
 
