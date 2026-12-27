@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w174",
+ "beads": [
+  "kuluu-next-cv60c",
+  "kuluu-next-f9jx"
+ ],
+ "identity": {
+  "kuluu": "code 5c889a81d, stage30 binary sha256 58d55cd1968c, baseline, --timing, 1280x720",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing (f9jx); stored frames artifacts/implement-d433-w159 (cv60c)",
+  "server": "shared xi-trial, Shadenative (charid 8) and Shadecheck (charid 7)"
+ },
+ "evidence_dir": "artifacts/implement-d433-w174",
+ "palette_pointer": {
+  "bead": "kuluu-next-cv60c",
+  "setup": "!exec player:countdown(900), Ctrl held, pointer on cell 1",
+  "ui_scale_1_0": {
+   "digits_right_edge_x": 127,
+   "pointer_left_x": 136,
+   "overlap": false,
+   "frame": "pal0_kuluu.png",
+   "reference_digits_right_edge_x": 127
+  },
+  "ui_scale_1_5": {
+   "digits_right_edge_x": 192,
+   "pointer_left_x": 203,
+   "overlap": false,
+   "frame": "pal15_kuluu.png",
+   "note": "the palette itself runs off the right edge at 1280x720 and UI scale 1.5 (Ctrl9 and Ctrl0 cut off); not judged here"
+  },
+  "result": "matched"
+ },
+ "charge_line": {
+  "bead": "kuluu-next-f9jx",
+  "surface": "Equipment card, Warp Ring in Ring1",
+  "states": [
+   {
+    "state": "equip delay, 1 s after equip",
+    "reference": "<1/1 0:06/[10:00, 0:08]> RGB 174,255,255",
+    "kuluu": "<1/1 0:06/[10:00, 0:08]> RGB 166,254,255",
+    "frames": [
+     "c1_ref.png",
+     "c1_kuluu.png"
+    ]
+   },
+   {
+    "state": "equip delay, 3 s later",
+    "reference": "<1/1 0:03/[10:00, 0:08]>",
+    "kuluu": "<1/1 0:02/[10:00, 0:08]> (captured later)",
+    "frames": [
+     "c2_ref.png",
+     "c2_kuluu.png"
+    ]
+   },
+   {
+    "state": "use (cast) delay",
+    "reference": "<1/1 0:00/[10:00, 0:08]> pale blue, right",
+    "kuluu": "<1/1 0:00/[10:00, 0:08]> pale blue, right",
+    "frames": [
+     "u1_ref.png",
+     "u1_kuluu.png",
+     "u2_kuluu.png"
+    ]
+   }
+  ],
+  "result": "matched",
+  "other_difference": "while the item casts, Kuluu moves the Equipment window 130 px right (Status pane x 16 to 146) to clear the Casting Time bar; the reference keeps the window in place and draws the bar over the Status pane"
+ },
+ "state_left": "Shadecheck: added Warp Ring deleted, position restored. Shadenative: already owned a Warp Ring; it was used once (10 min recast), unequipped, position restored."
+}

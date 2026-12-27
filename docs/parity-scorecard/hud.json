@@ -637,12 +637,11 @@
   {
    "family": "hud",
    "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Pointer matches in size, place and translucency; its tail dot overlaps the last digit by 1-2 px because Kuluu draws the countdown digits about 10 px right of the reference (right edge 137 vs 127)",
+   "status": "matched",
+   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
    "bead": "kuluu-next-cv60c",
-   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
-   "identity": "d433-w168-70a5f969c"
+   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-shared"
   }
  ]
 }

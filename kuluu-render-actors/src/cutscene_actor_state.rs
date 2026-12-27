@@ -133,6 +133,11 @@ impl CutsceneActorState {
         self.event_flags.get(&id).copied()
     }
 
+    /// The event model variant of `id`, while 0x95 holds it in model mode.
+    pub fn event_model_variant(&self, id: u32) -> Option<u8> {
+        self.model_flags.get(&id)?.event_model_variant()
+    }
+
     /// The event model variant of each actor that 0x95 holds in model mode.
     pub fn event_model_variants(&self) -> HashMap<u32, u8> {
         self.model_flags

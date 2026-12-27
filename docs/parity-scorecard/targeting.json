@@ -290,9 +290,9 @@
    "scenario": "<lastst> in /check and <bt>/<lastst> expansion in /echo text",
    "status": "matched",
    "bead": "kuluu-next-1yjl.50",
-   "evidence": "artifacts/implement-084c-w763/lastst_chat.json; reference <lastst> docs/solo-items-commands-paired-observations-20261128.json case l-d-lastst; <bt> docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json",
+   "evidence": "docs/lastst-subtarget-paired-implement-d433-w172-20261226.json; <bt> docs/text-token-sweep-paired-observations-implement-0e8f-w63-20261224.json",
    "identity": "november",
-   "reason": "Kuluu 2f425ea6d, after NPC and mob sub-target picks: /echo <lastst> prints the pick's name (mode 206) and /check <lastst> prints the check lines (mode 191), as the recorded reference does. <bt> and unset <lastst> were paired on 2026-12-24."
+   "reason": "Paired 2026-12-26 (implement-d433-w172): <lastst> after an NPC or mob sub-target pick prints the name in /echo and /check <lastst> examines the pick in both clients; it stays literal or errors when unset, clears on zone change, and a cancelled pick does not change it. <bt> agreed in the 2026-12-24 trial."
   },
   {
    "family": "targeting",

@@ -477,6 +477,8 @@ pub struct CharFlags {
     pub graph_size: u8,
     /// Selects the authored NPC motion family for ordinary equipped actors.
     pub npc_motion: bool,
+    /// The record authors model variant 2 (`docs/model-variant-two-motion-names-static-implement-d433-w162-20261226.json`).
+    pub motion_variant_two: bool,
 
     /// `Flags2.r/g/b`: the equipped linkshell's pearl colour, already expanded
     /// from the 4-bit Exdata channel by the server as `(c << 4) + 15`
@@ -572,6 +574,7 @@ impl CharFlags {
             gm_level: field(f1, flags1::GM_LEVEL, flags1::GM_LEVEL_BITS) as u8,
             graph_size: field(f1, flags1::GRAPH_SIZE, flags1::GRAPH_SIZE_BITS) as u8,
             npc_motion: !bit(f1, flags1::MONSTER) && !bit(f3, 26) && field(f3, 16, 2) == 1,
+            motion_variant_two: !bit(f1, flags1::MONSTER) && !bit(f3, 26) && field(f3, 16, 2) == 2,
             bazaar: bit(f1, flags1::BAZAAR),
             linkshell_color: [
                 field(f2, flags2::LS_R, flags2::CHANNEL_BITS) as u8,
@@ -2626,6 +2629,26 @@ mod transport_tests {
 #[cfg(test)]
 mod npc_motion_tests {
     use super::*;
+
+    #[test]
+    fn model_variant_two_comes_from_the_ordinary_npc_family_only() {
+        for (monster, pet, family, expected) in [
+            (false, false, 2u32, true),
+            (false, false, 1, false),
+            (false, false, 3, false),
+            (true, false, 2, false),
+            (false, true, 2, false),
+        ] {
+            let mut body = [0u8; 44];
+            body[28..32].copy_from_slice(&u32::from(monster).to_le_bytes());
+            body[36..40].copy_from_slice(&((family << 16) | (u32::from(pet) << 26)).to_le_bytes());
+            let head = PosHead::decode(&body).unwrap();
+            assert_eq!(
+                CharFlags::from_pos_head(&head, None).motion_variant_two,
+                expected
+            );
+        }
+    }
 
     #[test]
     fn ordinary_npc_motion_family_does_not_reinterpret_monster_or_pet_bits() {

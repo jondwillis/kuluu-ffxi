@@ -398,6 +398,9 @@ pub struct CharFlags {
     /// Authored NPC motions replace the standard race motions when selected.
     #[serde(default)]
     pub npc_motion: bool,
+    /// The record authors model variant 2, which renames the actor's idle, walk and run.
+    #[serde(default)]
+    pub motion_variant_two: bool,
     pub linkshell_color: [u8; 3],
     /// The actor casts no ground shadow while this is set. ffxi-proto's
     /// `CharFlags::no_ground_shadow` carries the decode citation.
