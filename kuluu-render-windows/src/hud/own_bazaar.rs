@@ -20,6 +20,7 @@ use super::item_screen::{
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use super::menu::sort_by_display_order;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
@@ -115,9 +116,10 @@ pub struct PriceRow {
     pub eligible: bool,
 }
 
-/// The whole inventory without gil, in bag order.
-pub fn price_rows(snapshot: &SceneSnapshot) -> Vec<PriceRow> {
-    snapshot
+/// The whole inventory without gil, in the Items list's display `order`, so an
+/// item gained in the session lists last.
+pub fn price_rows(snapshot: &SceneSnapshot, order: &[u8]) -> Vec<PriceRow> {
+    let mut rows: Vec<PriceRow> = snapshot
         .inventory_main()
         .iter()
         .filter(|item| {
@@ -130,7 +132,9 @@ pub fn price_rows(snapshot: &SceneSnapshot) -> Vec<PriceRow> {
             price: item.bazaar_price,
             eligible: price_row_eligible(item),
         })
-        .collect()
+        .collect();
+    sort_by_display_order(order, &mut rows, |row| Some(row.index));
+    rows
 }
 
 /// The Sell/Cancel answers after a price is entered.
@@ -925,7 +929,7 @@ mod tests {
             item(3, 4413, false, 0),
             item(4, 4413, true, 3),
         ]);
-        let rows = price_rows(&snap);
+        let rows = price_rows(&snap, &[]);
         assert_eq!(
             rows.iter()
                 .map(|row| (row.index, row.eligible, row.price))
@@ -935,6 +939,25 @@ mod tests {
         );
         assert_eq!(row_price(&rows[3]), "3 G");
         assert_eq!(row_price(&rows[2]), "");
+    }
+
+    #[test]
+    fn the_list_takes_the_items_display_order() {
+        // Slots 2 and 3 were freed and refilled, so the order names them last.
+        let snap = snapshot(vec![
+            item(1, 4413, false, 0),
+            item(2, 4413, false, 0),
+            item(3, 4413, false, 0),
+            item(4, 4413, false, 0),
+        ]);
+        let slots = |order: &[u8]| {
+            price_rows(&snap, order)
+                .iter()
+                .map(|row| row.index)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(slots(&[1, 4, 2, 3]), [1, 4, 2, 3]);
+        assert_eq!(slots(&[]), [1, 2, 3, 4]);
     }
 
     #[test]

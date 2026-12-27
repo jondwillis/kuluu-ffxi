@@ -523,7 +523,7 @@
     "kuluu-render-effects": 41,
     "kuluu-render-gfx": 7,
     "kuluu-render-ui": 22,
-    "kuluu-render-windows": 71,
+    "kuluu-render-windows": 70,
     "kuluu-render-world": 13,
     "kuluu-session": 75,
     "kuluu-snapshot": 4
@@ -628,7 +628,7 @@
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
     "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/maze_monger.rs": 1,
-    "kuluu-render-windows/src/hud/menu.rs": 5,
+    "kuluu-render-windows/src/hud/menu.rs": 4,
     "kuluu-render-windows/src/hud/menu_help_bar.rs": 5,
     "kuluu-render-windows/src/hud/mod.rs": 1,
     "kuluu-render-windows/src/hud/mog_house_menu.rs": 1,

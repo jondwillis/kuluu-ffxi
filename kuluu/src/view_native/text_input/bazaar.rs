@@ -10,6 +10,7 @@
 
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
+use kuluu_render::hud::item_detail::SortOptions;
 use kuluu_render::hud::list_view::ListViewport;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -196,14 +197,18 @@ fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<OwnBazaarPresentationReady>>,
+    sort: Option<Res<SortOptions>>,
     mut screen: Option<ResMut<OwnBazaarScreen>>,
     mut providers: ResMut<MenuProviders>,
 ) {
+    let order = sort
+        .as_deref()
+        .map_or(&[][..], |sort| sort.order.as_slice());
     let rows = scene
         .as_ref()
         .filter(|scene| ready(&scene.snapshot))
         .filter(|_| input.is_some() && presenter.is_some())
-        .map(|scene| price_rows(&scene.snapshot));
+        .map(|scene| price_rows(&scene.snapshot, order));
     let (Some(rows), Some(screen)) = (rows, screen.as_deref_mut()) else {
         providers.clear_route(MenuRoute::Bazaar);
         return;
