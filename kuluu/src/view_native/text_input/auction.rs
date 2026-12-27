@@ -26,7 +26,7 @@ impl Plugin for AuctionUiPlugin {
                 (
                     auction_mode_sync_system
                         .after(super::bazaar_mode_sync_system)
-                        .before(super::event_map_sync_system)
+                        .before(super::MapInputSet::EventSync)
                         .before(input::handle_input_system)
                         .before(super::text_input_system),
                     // After the shared dispatcher, which ignores Auction mode: a key

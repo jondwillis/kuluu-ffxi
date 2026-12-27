@@ -42,7 +42,7 @@ impl Plugin for EngagedActionMenuPlugin {
             .configure_sets(
                 Update,
                 EngagedActionMenuSet::Reconcile
-                    .after(super::event_map_sync_system)
+                    .after(super::MapInputSet::EventSync)
                     .before(crate::view_native::input::handle_input_system)
                     .before(super::text_input_system),
             )

@@ -116,8 +116,8 @@ pub use menu_key_repeat::MenuKeyRepeatPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;
-pub use event_map::event_map_sync_system;
-pub use map_screen::{map_pan_hold_system, map_zoom_hold_system};
+mod map_input;
+pub use map_input::{MapInputPlugin, MapInputSet, MapScreenKeys};
 
 mod auto_enter;
 pub use auto_enter::auto_enter_cs_system;
@@ -346,6 +346,9 @@ pub struct SlashWriters<'w, 's> {
 
     /// Present while a Wide Scan provider owns the Wide Scan keys.
     pub widescan_input: Option<Res<'w, kuluu_render::hud::widescan_tracking::WideScanInputOwner>>,
+
+    /// Absent without MapInputPlugin; the open Map then takes only Cancel.
+    map_keys: Option<Res<'w, MapScreenKeys>>,
 
     pub(crate) dat_root: Res<'w, super::DatRootRes>,
 
@@ -4882,6 +4885,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::map_screen::MapMarkers::default());
         app.insert_resource(kuluu_render::hud::map_screen::MapView::default());
         app.insert_resource(kuluu_render::hud::map_screen::ChangeMapCatalog::default());
+        super::map_input::install_key_route(&mut app);
         app.insert_resource(kuluu_render::hud::death_prompt::DeathPromptSelection::default());
         app.insert_resource(WorldKeyClaims::default());
         app.insert_resource(crate::view_native::DatRootRes(None));

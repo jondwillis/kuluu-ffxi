@@ -1,4 +1,3 @@
-use super::map_screen::handle_map_key;
 use super::*;
 use kuluu_render::input_mode::SessionExit;
 
@@ -583,6 +582,7 @@ pub(super) fn dispatch_menu_key(
         &slash_writers.map_view,
         &slash_writers.change_map_catalog,
         slash_writers.widescan_input.is_some(),
+        slash_writers.map_keys.as_deref().copied(),
         slash_writers.item_submission.as_deref(),
     )
 }
@@ -618,6 +618,7 @@ pub(super) fn handle_menu_key(
     map_view: &kuluu_render::hud::map_screen::MapView,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
     widescan_input: bool,
+    map_keys: Option<MapScreenKeys>,
     item_boundary: Option<&super::super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
@@ -644,19 +645,25 @@ pub(super) fn handle_menu_key(
     // top-right command submenu drilling into Markers/Wide Scan/Change Map),
     // with its own submode navigation, so it intercepts before generic routing.
     if top_kind == MenuKind::Map {
-        return handle_map_key(
-            key,
-            key_code,
-            bindings,
-            stack,
-            scene_state,
-            cmd_tx,
-            map_state,
-            map_markers,
-            map_view,
-            change_map_catalog,
-            widescan_input,
-        );
+        if let Some(MapScreenKeys(handle_map_key)) = map_keys {
+            return handle_map_key(
+                key,
+                key_code,
+                bindings,
+                stack,
+                scene_state,
+                cmd_tx,
+                map_state,
+                map_markers,
+                map_view,
+                change_map_catalog,
+                widescan_input,
+            );
+        }
+        // Without the Map input owner only Cancel acts, so the screen can close.
+        if !bindings.matches_logical(Action::NavCancel, key) {
+            return None;
+        }
     }
     let (kind, cursor) = {
         let level = stack.current()?;
