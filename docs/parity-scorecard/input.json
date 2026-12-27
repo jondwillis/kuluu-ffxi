@@ -1048,6 +1048,16 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: West on root page 1 or 2 flips the page and keeps the screen row, as numpad minus; in the Party submenu West and minus do nothing. Kuluu 1507a25b5: West does nothing on either root page; minus flips; submenu matches.",
+   "bead": "kuluu-next-kva4.20",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/pad/",
+   "identity": "d433-w241-1507a25b5"
   }
  ]
 }

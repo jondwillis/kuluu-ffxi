@@ -25,6 +25,15 @@
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Chat log idle-hides again after a zone change",
+   "status": "matched",
+   "reason": "Both logs shrink to 3 lines by about 66 s after zone-in and are hidden by 146 s; no Assist Channel lines in this run.",
+   "bead": "kuluu-next-zdd.151",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/chatlog/",
+   "identity": "d433-w241-1507a25b5"
   }
  ]
 }

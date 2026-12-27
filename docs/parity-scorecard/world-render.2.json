@@ -12058,6 +12058,16 @@
    "bead": "kuluu-next-fk50.214",
    "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a5/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Hidden and Invisible: reference torso mean 7 to 9, Kuluu 27 to 52; visible bodies match (13/13/18). Kuluu's translucent body is brighter than its own opaque body.",
+   "bead": "kuluu-next-fk50.218",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/hide/",
+   "identity": "d433-w241-1507a25b5"
   }
  ]
 }
