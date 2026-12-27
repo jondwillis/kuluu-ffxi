@@ -1200,11 +1200,14 @@
    "owner_bead": "kuluu-next-ptu4.33",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w37: order matched in three fights; spacing moved to its own gap",
    "triage": {
     "fixture_group": "party-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Order of the own and another player's 'attains level' lines from one experience award, both party orders"
+   ]
   },
   {
    "family": "combat",
@@ -1278,6 +1281,16 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Unobserved: the test mob died before the command; reading says the menu Call for Help action is refused with notice 247",
    "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
+  },
+  {
+   "family": "combat",
+   "scenario": "Visible spacing of two 'attains level' lines from one experience award",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-ptu4.33",
+   "confidence": "exists",
+   "basis": "survey-b64a-w37: reference reveals the lines about 0.3 s apart; Kuluu inserted them 0.58 s apart in one fight; Kuluu window frames were frozen",
+   "reachability": "Quiet host. One party kill; capture_keydrive.py --burst on Kuluu and burst_capture.py on the reference; compare line onset times."
   }
  ]
 }

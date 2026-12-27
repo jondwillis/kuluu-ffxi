@@ -390,11 +390,15 @@
    "owner_bead": "kuluu-next-5syp",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w37: row and detail matched; removal differs",
    "triage": {
     "fixture_group": "quest-progression",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence Current row and detail with nonzero progress after kills and after relog",
+    "quests-roe: Records of Eminence: Remove objective with nonzero progress asks a second confirmation"
+   ]
   },
   {
    "family": "quests-roe",
@@ -467,6 +471,16 @@
    "scorecard_rows": [
     "quests-roe: Namonutice fame level 2 dialogue: greeting and the low-fame line"
    ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence reset confirmation: No and Escape on the second prompt",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.122",
+   "confidence": "exists",
+   "basis": "survey-b64a-w37 answered Yes path only as far as the second prompt appeared",
+   "reachability": "Accept record 12, one kill, open its detail, Left Enter, then No; repeat with Escape. Read the menu level after each."
   }
  ]
 }
