@@ -1106,6 +1106,8 @@ struct DialogWalk {
     since_step: f32,
     /// The goal that a sample last reached.
     reached: Option<Vec2>,
+    /// The height correction last reported to the session, which publishes it back as the target.
+    reported: Option<Vec3>,
 }
 
 impl DialogWalk {
@@ -1118,6 +1120,7 @@ impl DialogWalk {
             last_sample: std::cmp::Ordering::Equal,
             since_step: f32::INFINITY,
             reached: None,
+            reported: None,
         }
     }
 
@@ -1149,8 +1152,18 @@ impl DialogWalk {
     /// [`SESSION_TICK_PERIOD`](kuluu_session::session::SESSION_TICK_PERIOD), and a resolved walk
     /// position comes back as a sample of no length. The gait holds through those gaps, for the
     /// same tail as every other actor an event walks, until a sample reaches the walk's goal.
+    ///
+    /// The echo of a reported height correction is an earlier frame's place, not a sample: a lerp
+    /// back to it would lengthen the next sample and pick the run gait
+    /// (docs/event-walk-gait-correction-echo-implement-d433-w198-20261227.json).
     // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
     fn advance(&mut self, current: Vec3, target: Vec3, spots: EventSpots, dt: f32) -> (Vec3, f32) {
+        let target = if self.reported == Some(target) {
+            self.target.z = target.z;
+            self.target
+        } else {
+            target
+        };
         // The reference starts no gait when an event places the player, however short the move:
         // at 402 s of zone 261 event 36 it is 1.3 yalms
         // (docs/event36-player-clips-cause-implement-084c-w247-20261225.json).
@@ -1896,12 +1909,14 @@ pub fn dispatch_movement_system(
                     (event_walk_ground(&env.collision, position, target.z), false)
                 };
                 let off_height = (resolved.z - position.z).abs() > EVENT_WALK_HEIGHT_YALMS;
+                let mut height_report = None;
                 if let Some(walk) = prediction.event_walk.as_mut() {
                     if (blocked || off_height)
                         && walk.since_report
                             >= kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32()
                     {
                         walk.since_report = 0.0;
+                        height_report = (!blocked).then_some(resolved);
                         let _ = cmd_tx.0.try_send(AgentCommand::EventWalkResolved {
                             x: resolved.x,
                             y: resolved.y,
@@ -1909,6 +1924,9 @@ pub fn dispatch_movement_system(
                             blocked,
                         });
                     }
+                }
+                if let Some((walk, report)) = prediction.dialog_walk.as_mut().zip(height_report) {
+                    walk.reported = Some(report);
                 }
                 resolved
             } else if zone_ready && !locals.floorless_hold {
@@ -6068,6 +6086,40 @@ mod tests {
             speed = next;
         }
         assert_eq!(speed, 0.0, "the walk ends after its tail");
+    }
+
+    // Zone 233 event 61: the player ran for 2 s on the stairs, where its walk reports floor heights.
+    #[test]
+    fn an_event_walk_does_not_measure_the_echo_of_its_height_report() {
+        const TICK: f32 = 1.0 / 60.0;
+        const PACE: f32 = 1.3;
+        const SAMPLE_TICKS: usize = 7;
+        const REPORT_TICK: usize = 3;
+        const ECHO_TICK: usize = 4;
+        const FLOOR_Z: f32 = -0.5;
+        let step = Vec3::new(PACE * 0.102, 0.0, 0.0);
+        let mut walk = DialogWalk::new(Vec3::ZERO);
+        let mut current = Vec3::ZERO;
+        let mut sample = Vec3::ZERO;
+        let mut target = Vec3::ZERO;
+        for tick in 0..SAMPLE_TICKS * 12 {
+            match tick % SAMPLE_TICKS {
+                0 => {
+                    sample += step;
+                    target = sample;
+                }
+                REPORT_TICK => walk.reported = Some(current.with_z(FLOOR_Z)),
+                ECHO_TICK => target = walk.reported.unwrap(),
+                _ => {}
+            }
+            let (position, speed) = walk.advance(current, target, EventSpots::default(), TICK);
+            current = position;
+            assert!(
+                speed <= PACE * 1.2,
+                "tick {tick}: the echo lengthened a sample, speed {speed}"
+            );
+        }
+        assert_eq!(current.z, FLOOR_Z, "the echo keeps its corrected height");
     }
 
     #[test]
