@@ -249,11 +249,12 @@
   {
    "family": "macros",
    "scenario": "Edit Macros set view: grid panel and macro cell size",
-   "status": "matched",
-   "reason": "Grid 478x82 against 480x87; cells 40x32 at pitch 48; names cut between letters. Flat plates are presentation inside the tolerance.",
-   "bead": "kuluu-next-zqlo.31.2",
-   "evidence": "docs/ui-check-round2-bef-implement-084c-w154-20261224.json; Kuluu 68e021d6d; artifacts/implement-084c-w154/pair_set.png",
-   "identity": "november"
+   "status": "different",
+   "reason": "With Palette Size Full (default) the reference cells are 80 wide at pitch 86; Kuluu drew the Compact size and cut SixLine to SixLin. Fix uncompiled; needs a paired capture.",
+   "bead": "kuluu-next-zdd.20",
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "macros",

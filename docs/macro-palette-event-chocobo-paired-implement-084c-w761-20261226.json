@@ -66,5 +66,6 @@
    "cursor-after-relog": "Cursor on Ctrl4, /logout, log in again in the same process: the cursor is on Ctrl4. Kuluu keeps it too.",
    "kuluu": "Code reading: a key repeat restarted the macro, and a line that opened a window dropped the later lines. Both fixed, uncompiled.",
    "not_read": "A macro past a line that opens a sub-target cursor or the chat line."
- }
+ },
+ "set_view_cell_size": "With Macro Palette Size Full (default) the reference draws the Edit Macros set view cells 80 wide at pitch 86, so it shows SixLine whole (artifacts/implement-084c-w761/i1/ed_ref.png). Kuluu 2f425ea6d drew 40 wide at pitch 48 and cut it to SixLin (i1/ed_kuluu.png). The 41 wide cells of the 2026-12-24 observation are the Compact pitch. Fix uncompiled."
 }

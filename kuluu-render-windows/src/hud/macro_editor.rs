@@ -15,7 +15,8 @@ use crate::hud::chrome::{clear_title, spawn_title_row_at, TitlePlace};
 use crate::hud::item_ui::{text_font, theme};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::macro_bar::{
-    Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
+    Macro, MacroLibrary, MacroPaletteLayout, MacroPaletteSize, MacroRow, MACRO_LINES,
+    SETS_PER_BOOK, SLOTS_PER_ROW,
 };
 use crate::hud::macro_menu::MACRO_BOOK_OPTIONS;
 use crate::hud::menu::MainPaneRows;
@@ -216,6 +217,9 @@ struct MacroGridOptions;
 #[derive(Component, Clone, Copy)]
 struct GridCell(usize);
 
+#[derive(Component)]
+struct GridStrip;
+
 #[derive(Component, Clone, Copy)]
 struct GridName(usize);
 
@@ -268,6 +272,7 @@ impl Plugin for MacroEditorPlugin {
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
+            .init_resource::<MacroPaletteLayout>()
             .init_resource::<YesNoPrompt>()
             .add_systems(
                 self.spawn_schedule,
@@ -287,6 +292,7 @@ impl Plugin for MacroEditorPlugin {
                     sync_macro_editor,
                     sync_edit_window,
                     update_macro_grid,
+                    size_macro_grid,
                     update_edit_window,
                 )
                     .chain()
@@ -499,11 +505,12 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
         ))
         .with_children(|grid| {
             for row in [MacroRow::Ctrl, MacroRow::Alt] {
-                grid.spawn(menu_field::strip()).with_children(|cells| {
-                    for col in 0..SLOTS_PER_ROW {
-                        spawn_grid_cell(cells, row, col);
-                    }
-                });
+                grid.spawn((GridStrip, menu_field::strip()))
+                    .with_children(|cells| {
+                        for col in 0..SLOTS_PER_ROW {
+                            spawn_grid_cell(cells, row, col);
+                        }
+                    });
             }
         });
 
@@ -516,11 +523,39 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
     );
 }
 
+/// The set view's cell width and gap. It follows Config > Misc. 2 Macro Palette
+/// Size: the reference draws the cells 80 wide at pitch 86 with Full and 41 at
+/// pitch 48 with Compact.
+fn grid_cell_size(size: MacroPaletteSize) -> (Length, Length) {
+    match size {
+        MacroPaletteSize::Full => (size.cell_width(), menu_field::CELL_GAP),
+        MacroPaletteSize::Compact => (menu_field::PLATE_WIDTH, menu_field::PLATE_GAP),
+    }
+}
+
+fn size_macro_grid(
+    layout: Res<MacroPaletteLayout>,
+    mut strips: Query<&mut Node, (With<GridStrip>, Without<GridCell>)>,
+    mut cells: Query<&mut Node, (With<GridCell>, Without<GridStrip>)>,
+) {
+    let (width, gap) = grid_cell_size(layout.size);
+    for mut node in &mut strips {
+        if node.column_gap != gap.val() {
+            node.column_gap = gap.val();
+        }
+    }
+    for mut node in &mut cells {
+        if node.width != width.val() {
+            node.width = width.val();
+        }
+    }
+}
+
 /// One button plate: the macro name at the top, its key at the bottom right.
 fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
     let slot = row.base() + usize::from(col);
     let (state, mut node, fill, border) = menu_field::field(MenuFieldKind::Plate);
-    node.width = menu_field::PLATE_WIDTH.val();
+    node.width = grid_cell_size(MacroPaletteSize::default()).0.val();
     node.height = menu_field::PLATE_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::Stretch;
@@ -1056,6 +1091,30 @@ mod tests {
         assert_eq!(edit_field_step(FIELD_LINE1, GridKey::Up), FIELD_NAME);
         assert_eq!(edit_field_step(FIELD_NAME, GridKey::Up), FIELD_PREV);
         assert_eq!(edit_field_step(FIELD_LAST, GridKey::Down), FIELD_LAST);
+    }
+
+    #[test]
+    fn the_set_view_cells_follow_the_palette_size() {
+        let mut app = app();
+        for (size, width, gap) in [
+            (
+                MacroPaletteSize::Full,
+                menu_field::CELL_WIDTH,
+                menu_field::CELL_GAP,
+            ),
+            (
+                MacroPaletteSize::Compact,
+                menu_field::PLATE_WIDTH,
+                menu_field::PLATE_GAP,
+            ),
+        ] {
+            app.world_mut().resource_mut::<MacroPaletteLayout>().size = size;
+            app.update();
+            let mut cells = app.world_mut().query_filtered::<&Node, With<GridCell>>();
+            assert!(cells.iter(app.world()).all(|n| n.width == width.val()));
+            let mut strips = app.world_mut().query_filtered::<&Node, With<GridStrip>>();
+            assert!(strips.iter(app.world()).all(|n| n.column_gap == gap.val()));
+        }
     }
 
     #[test]
