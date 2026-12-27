@@ -3785,10 +3785,10 @@
    "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "With nothing equipped the reference draws (Remove All) yellow; Kuluu draws it grey. monster_list.rs sets the WARN tint on label_tint, so a disabled row (enabled false) likely overrides it.",
+   "reason": "Kuluu (255,209,77), reference (255,255,177).",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "artifacts/implement-d433-w238/fac_ref.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "content",
@@ -3811,12 +3811,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: Disengage row of the engaged action menu has no submenu arrow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Disengage without a submenu arrow; Kuluu draws one.",
+   "status": "matched",
+   "reason": "No arrow on Disengage in both.",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }

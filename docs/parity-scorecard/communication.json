@@ -2064,6 +2064,25 @@
    "bead": "kuluu-next-rdvts",
    "evidence": "artifacts/implement-d433-w238/help1.png",
    "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member name colours: leader, member and solo member",
+   "status": "matched",
+   "reason": "Yellow, cyan and white in both.",
+   "bead": "kuluu-next-mwmc.9",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List job column width for a member with a visible job",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu text is 1.5-1.65x wider, clips the job and the cursor bar covers only that column.",
+   "bead": "kuluu-next-mwmc.11",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }

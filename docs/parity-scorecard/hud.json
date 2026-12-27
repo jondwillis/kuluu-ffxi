@@ -723,12 +723,30 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: beastmen crest colour and uncontrolled region marker",
+   "status": "matched",
+   "reason": "Dark red crest and neutral orb match; orb about 13 px against 14-15 px.",
+   "bead": "kuluu-next-zdd.149",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "hud",
+   "scenario": "Menu lists opened over a resting pointer keep focus on the first row",
+   "status": "matched",
+   "reason": "White Magic keeps Cure under a resting cursor.",
+   "bead": "kuluu-next-zdd.150",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots: Door:House entity and actors 8 yalm above the player",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Beastmen crest now matches (dark red ring on grey-blue). Uncontrolled marker: reference orb 14x13 px at 720 lines, Kuluu 9x9 px (the earlier 9 px reference reading did not hold).",
-   "bead": "kuluu-next-zdd.149",
-   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/rmap/markers_sheet.png; artifacts/implement-d433-w229/rmap/out_ref.png",
-   "identity": "d433-w237-561262f8c"
+   "reason": "Kuluu draws dots for them; the reference does not (pose !pos 4 -1 -20, zone 234).",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }
