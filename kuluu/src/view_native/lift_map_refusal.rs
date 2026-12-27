@@ -1,10 +1,9 @@
 //! Keeps the Map window closed while the player stands on a lift deck.
 //!
-//! The reference prints `You cannot view maps while riding on elevators.` and leaves the main
-//! menu as it was, both while the deck moves and while it rests
-//! (docs/transport-paired-observations-survey-b64a-w46-20261227.json). That record covers the
-//! main menu row; every other way to open the window is refused alike here, which the reference
-//! has not been observed to do.
+//! The reference (game 30261102_0) prints `You cannot view maps while riding on elevators.` on
+//! the Metalworks west lift and leaves the main menu as it was, both while the deck moves and
+//! while it rests. It refuses the main menu row and `/map`. Every other way to open the window
+//! is refused alike here, which the reference has not been observed to do.
 
 use bevy::prelude::*;
 use kuluu_render::elevators::ZoneElevators;

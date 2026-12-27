@@ -521,7 +521,7 @@ pub mod error_message {
     /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
     pub const WHILE_CHANGING_LAYOUT: u16 = 80;
     /// "You cannot view maps while riding on elevators." The reference printed it in pink for
-    /// the main menu's Map row (docs/transport-paired-observations-survey-b64a-w46-20261227.json).
+    /// the main menu's Map row.
     pub const MAP_ON_ELEVATOR: u16 = 97;
     /// "You can only use that command during battle."
     pub const ONLY_DURING_BATTLE: u16 = 82;
