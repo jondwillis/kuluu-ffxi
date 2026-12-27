@@ -1,0 +1,87 @@
+# Routine colour stage charts
+
+Read from game 30261102_0 (`build/reference-november/generated`, `FFXiMain.unpacked.dll`, image base 0x10000000) and its DAT files.
+
+## Routine colour stage on an actor body
+
+Scenario: `Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage`.
+
+### Question
+
+Which actor colour does a routine colour stage (types `0x29` and `0x2A`) change, with what formula and over what time?
+How does it enter the final lighting of the body, does it saturate, and is a player drawn by another rule?
+
+### Rule
+
+- The stage holds four bytes, red, green, blue and alpha. 128 is neutral. They go into one stored actor colour, which is `80 80 80 80` at actor setup.
+- `0x29` writes the colour of the routine's source actor. `0x2A` writes the colour of its current target.
+- Each byte moves linearly from the value the actor has when the stage starts to the stage value, over the stage duration. The result is truncated to an integer.
+- A new colour stage replaces the running one and starts from the current value. So an interrupted fade never reaches its target.
+- The colour stays at the last value. These two stage types do not restore it when they end.
+- Other writers can restore it. Stages `0xB1` and `0xB2` write neutral to the source or target of actor type 2 or 3.
+- A lock stage (`0x88`) from another routine makes a new colour stage do nothing. The lock restores neutral when it ends.
+- Red, green and blue become the D3D material ambient of the body: `Ma = byte / 128`, from 0 to 1.99.
+- The material diffuse stays 0.5. Emissive and specular are 0. The texture factor colour stays neutral.
+- The body vertex declaration has position, normal and one texture coordinate. It has no vertex colour, so the material is used.
+- Vertex light: `lit = clamp(Ma * (Ga + light ambient) + 0.5 * sum(light diffuse * max(0, N.L)))`, each channel clamped to 0..1.
+- `Ga` is the render-state ambient, `byte / 255`. The byte is the zone environment ambient colour times 128. So environment colour 1.0 gives 0.502.
+- Pixel: `clamp(2 * texture * lit)`. A second stage multiplies by twice the neutral texture factor, so it changes nothing. Fog follows.
+- The stage scales only the ambient part of the light. The visible change therefore grows with scene ambient, and direct light dilutes it.
+- Saturation: vertex light clamps at 1, and the doubled texture clamps again. With `Ga` at most 0.502, ambient alone stays at or below 1.
+- The alpha byte also feeds opacity. `a = alpha / 128`, times a camera distance factor. When `a < 0.8` the draw gets `1.25 * a`, else 1.0.
+- A second fade value (spawn and despawn) multiplies that value before the draw.
+- A player and a monster use the same colour store and the same body draw. Seven actor vtables share the setter and the getter.
+
+### Routine `clor` (file 51103, `ROM/185/73.DAT`)
+
+- `main` runs the routine `tgt1` once for each target, and `tgt1` runs `clor`. All colour stages there are `0x2A`.
+- So the colour lands on each target of the action. A monster caster changes only when the action lists the monster as a target.
+- `clor` stages, as start time / duration in 1/60 s: `(197,216,254)` at 0/20, `(43,42,60)` at 10/20, `(210,170,234)` at 15/20,
+  `(3,2,7)` at 20/20, `(223,224,245)` at 30/20. Each alpha is 128.
+- `tgt1` starts `clor` at its time 6. At its time 37 it writes neutral over 30. That is `clor` time 31.
+- So the actor colour is about `(162,172,191)` at 10, `(132,139,158)` at 15, `(151,146,177)` at 20 and `(77,74,92)` at 30.
+  It is about `(84,81,99)` at 31, and it returns to 128 at 61.
+- The darkest value is about 0.6 of neutral. `(3,2,7)` is never reached, and `(223,224,245)` never settles.
+
+### Predicted body colour
+
+Texture 128 grey, environment ambient 1.0, so `Ga = 0.502`. The light terms are example inputs, not read values.
+
+| Case | Neutral | `clor` time 10 | `clor` time 30 |
+|---|---|---|---|
+| No direct light | (128,128,128) | (162,172,191) | (77,74,92) |
+| Direct term 0.4 after the 0.5 diffuse | (231,231,231) | (255,255,255) | (180,177,195) |
+
+Without the replacing stages, a full `(3,2,7)` would give `(3,2,7)` with no direct light.
+
+### Inputs
+
+- Stage: type byte, size in words in bits 8..12, delay `u16` at `+4`, duration `u16` at `+6`, colour bytes at `+8`.
+- The delay of a stage is the wait before the next stage. Delay and duration are scaled by the routine time scale.
+- Zone environment ambient, zone lights, texture, vertex normal, camera distance.
+
+### Where it was read
+
+- Stage interpreter `f_10057fb0`: `0x29` at `0x1005bd1c`, `0x2A` at `0x1005bd7a`. Target loop `0x32` at `0x1005d8dd`. Routine call `0x03` at `0x1005946d`.
+- Stepping `f_10057e10`. Source and target actor `f_10062770`, `f_100627d0`.
+- Colour task: constructor `f_1005f6c0`, update `f_1005f820`, destructor `f_1005f990`. Lock task `f_1005f320`, `f_1005f3f0`.
+- Actor setter and getter `f_100a4830`, `f_100a4840` (field `+0x660`). Alpha byte `f_100a4850`. Actor setup `f_100c5d60`.
+- Body draw `f_100cbde0` (opacity), `f_1002b6e0` (material ambient, texture stages), material template `0x10352518`.
+- Vertex declaration `0x10352628`, created in `f_1002d680`; mesh draw `f_1002dc10`.
+- Lighting setup `f_100cb4e0`, environment ambient `f_1018a3d0`, render states and lights `f_1002a3b0`. Distance factor `f_100cd040`.
+
+### Unknowns
+
+- The diffuse, ambient and direction values of the zone lights, and the environment ambient of a real outdoor day.
+- A render option can scale environment ambient below 0.8 on every channel (`f_1018a3d0`). Its value was not read.
+- An actor field (`+0xa8`) selects one of two environment sets. What sets it for a player or a monster was not read.
+- A flag-driven ambient pulse in `f_100cb4e0` (actor `+0x840`) also changes `Ga`. Its trigger was not followed.
+- Whether weapons, mounts or other attached models read the same stored colour.
+- How the offscreen composite turns the draw opacity into screen opacity (`f_1001d3b0`).
+- The entity update `f_100973f0` writes neutral while entity flag `+0x120` bit 9 is set and actor `+0x84` is 0.
+  It skips entities whose identifier has a non-zero top byte, and colours with alpha 0. Which entities carry the flag is not read.
+  It can end a kept tint on a player. That is the one point where a player may differ from a monster.
+- Which mob skill or spell animation loads file 51103, and which targets the server lists for it.
+- A recorded draw log shows a player back at neutral after a spell whose file has no restore stage. `f_100973f0` is a possible cause.
+- Status states that write the stored colour were not surveyed.
+- The measured colour on screen.

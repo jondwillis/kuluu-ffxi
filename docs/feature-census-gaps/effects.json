@@ -150,13 +150,24 @@
   {
    "family": "effects",
    "scenario": "Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "basis": "Player caster in dim cave ambient shows no tint in either client (2026-12-27). The reference writes RGB/128 into material ambient, so strong ambient is the case that could show.",
    "reachability": "Outdoor zone at noon; a monster model that carries routine set mjn_; inject mob skill 1456 from it; sample body colour during clor in both clients.",
-   "owner_bead": "kuluu-next-dwfc.15",
+   "owner_bead": "kuluu-next-dwfc.15.1",
    "confidence": "exists",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
+   "chart": "docs/charts/effects-routine-colour-stage.md#routine-colour-stage-on-an-actor-body",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Real outdoor zone ambient and light values",
+    "Whether f_100973f0 writes a player back to neutral",
+    "Offscreen composite opacity below alpha 0.8",
+    "Actor field +0xa8 environment set and the +0x840 ambient pulse",
+    "Server target list and file mapping of mob skill 1456",
+    "Measured screen colour"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "effects",
