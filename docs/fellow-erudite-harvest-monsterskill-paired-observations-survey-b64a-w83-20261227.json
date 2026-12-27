@@ -1,0 +1,32 @@
+{
+ "actor": "survey-b64a-w83",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour) for cases that use an overlay or injection",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS, 1280x720",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 15 FPS",
+  "server": "local slot 0, lazy, --why inject, --from trial, settings harvest-festival-2005-settings",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), private copies"
+ },
+ "cases": [
+  {
+   "id": "Q1",
+   "bead": "kuluu-next-f6s0.28.17.2",
+   "zone": 230,
+   "fixture": "erudite-moogle-talk-3637-3638",
+   "inputs": "synS 7, Talk actor 17719720, view/purchase prizes, rows 2, 3, 4: Enter, confirm default No, Up, Enter; then synEEnd 1 and Yes on row 3.",
+   "result": "matched: lines 16777, confirm 16778 'Purchase 0 ? (N pt.)' / 'Yes. (Cost: 0 pt.)' / 'No.', the list returned at 90 and 80 pt with the cursor on the bought row, and num[7] = 1 closes the event with no line on both. differs: Kuluu draws the II and III suffix of the item name white (reference green); Kuluu list rows 3 and 4 cross the window border.",
+   "limits": "The overlay sends no item and no obtain line. The end_para sent after num[7] was not captured on the wire.",
+   "bugs": [
+    "kuluu-next-f6s0.28.17.3",
+    "kuluu-next-f6s0.28.17.4"
+   ],
+   "goldens": [
+    "docs/trial-goldens/erudite-stack-confirm.json",
+    "docs/trial-goldens/erudite-stack-yes-list.json",
+    "docs/trial-goldens/erudite-stack-end-reply.json"
+   ]
+  }
+ ],
+ "frames": "artifacts/survey-b64a-w83/"
+}
