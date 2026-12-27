@@ -1,0 +1,30 @@
+{
+ "name": "escha-chest-lines-7620-7625-b64a-w32",
+ "specs": [
+  {
+   "name": "reward",
+   "path": "chat",
+   "contains": "You may not be able to collect any rewards if you do not return."
+  },
+  {
+   "name": "blessing",
+   "path": "chat",
+   "contains": "A new blessing is now in effect for the area."
+  },
+  {
+   "name": "dial",
+   "path": "chat",
+   "contains": "Previous: 4112 (1 try left)"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone messages 7620, 7621, 7625 (synthetic provider, not LSB-produced behaviour)",
+ "recorded_at": 1798377012,
+ "ref": {
+  "reward": true,
+  "blessing": true,
+  "dial": true
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,146 @@
+{
+ "actor": "survey-b64a-w32",
+ "date": "2026-12-27",
+ "host": "MacBook (laptop)",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md",
+ "reference": {
+  "profile": "baseline",
+  "character": "Surveythrr",
+  "fps": 15
+ },
+ "kuluu": {
+  "binary": "build/implement-084c-stage37b/bin/kuluu-176b6a6db",
+  "commit": "176b6a6db",
+  "menu_profile": "baseline",
+  "character": "Surveythrn",
+  "talk": "agent action command; menus driven by key drive"
+ },
+ "server": "local slot 2, lazy zones",
+ "host_load_1m": "24-40",
+ "cases": [
+  {
+   "id": "D1-D4",
+   "what": "event 9708 Register of Deeds, Victory tallies, rdP0 458752, rdP2 123, rdP3 1053699, rdP5 2, rdP4 0/1/2, then Go back",
+   "result": "same header, rows and order: 123 monsters, 7 notorious, Azi Dahaka 3/5/1 time(s), Mireu 2; Go back returns to 'What will you verify?' with the cursor on Victory tallies. Zone 288 boss names only",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/D1-menu.png",
+    "artifacts/survey-b64a-w32/frames/D1-tallies.png",
+    "artifacts/survey-b64a-w32/frames/D1-tallies2.png",
+    "artifacts/survey-b64a-w32/frames/D2.png",
+    "artifacts/survey-b64a-w32/frames/D3.png",
+    "artifacts/survey-b64a-w32/frames/D4-goback.png"
+   ],
+   "goldens": [
+    "escha-register-tallies-window-b64a-w32"
+   ],
+   "note": "state cursor.row is window-relative on the reference and absolute on Kuluu, so the golden holds title and length; row text was read in the frames"
+  },
+  {
+   "id": "C2",
+   "what": "zone messages 7620, 7621, 7625 in zone 288 (messageSpecial with probe parameters)",
+   "result": "same text on both; 7620 pink and 7621 pale in both frames; 7625 text compared from state only. The reference chat_log carries a leading glyph on 7620/7621 and a trailing 1 on 7625 that its window does not draw",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/C7620b.png"
+   ],
+   "goldens": [
+    "escha-chest-lines-7620-7625-b64a-w32"
+   ]
+  },
+  {
+   "id": "E2-E10",
+   "what": "zone 288 ??? 17957437, gfRefuse 2 to 10: pick first row, Commence battle? Yes",
+   "result": "same refusal line on both for 7689-7696 and 7718 (with Wepwawet's tooth), same pink colour in frames; on both clients the event ends after the 0xFFFFFFFF reply (status 0, no reopened menu), against the sheet's expectation. The reference chat_log adds a leading { and trailing 1 that its window does not draw",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/E2-menu.png",
+    "artifacts/survey-b64a-w32/frames/E2-confirm.png",
+    "artifacts/survey-b64a-w32/frames/E5.png"
+   ],
+   "goldens": [
+    "geas-fete-refusal-lines-7689-7718-b64a-w32"
+   ]
+  },
+  {
+   "id": "F",
+   "what": "zone 289 ??? 17961699, gfMask 0: both pages of the Proffer list, then first item, Commence battle? Yes",
+   "result": "same 32 rows in order on both (page 1: None of these, 16 items read every third row, Next page; page 2: 16 items, Previous page), Commence defaults No, same lines 7828, 7821 (30 minutes), 7830 with speaker ???. The two monster lines are one from each client's own start",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/F-p1-00.png",
+    "artifacts/survey-b64a-w32/frames/F-p2-end.png",
+    "artifacts/survey-b64a-w32/frames/F-confirm.png",
+    "artifacts/survey-b64a-w32/frames/F-lines.png"
+   ],
+   "goldens": [
+    "geas-fete-ruaun-accept-lines-b64a-w32"
+   ]
+  },
+  {
+   "id": "H",
+   "what": "zone 291 ??? 17969965, gfMask 0: both pages of the Proffer list, then first item, Commence battle? Yes",
+   "result": "same 28 rows in order on both (16 then 12, Next page and Previous page), Commence defaults No, same lines 7855, 7848 (30 minutes), 7857 with speaker ???",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/H-p1-0.png",
+    "artifacts/survey-b64a-w32/frames/H-p2-end.png",
+    "artifacts/survey-b64a-w32/frames/H-confirm.png",
+    "artifacts/survey-b64a-w32/frames/H-lines.png"
+   ],
+   "goldens": [
+    "geas-fete-reisenjima-accept-lines-b64a-w32"
+   ]
+  },
+  {
+   "id": "G9-G12",
+   "what": "zone 289 Dremi 17961711, vsScen 3, vsXTrib 4/5/6: key item list, tribulens pick, price line, Pay silt? decline; zone message 7740",
+   "result": "same list row price, line 7637 with 1400/1800/2600, default 'Maybe not.' and blessing line 7740 with the same colour",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G9-list.png",
+    "artifacts/survey-b64a-w32/frames/G9-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G10-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G11-prompt.png",
+    "artifacts/survey-b64a-w32/frames/G12.png"
+   ],
+   "goldens": [
+    "escha-dremi-tribulens-price-3to5-blessing-b64a-w32"
+   ]
+  },
+  {
+   "id": "G0",
+   "what": "Dremi first Talk (event 9700 then menu) on both",
+   "result": "same intro lines. Not scored: the first ref Talk and the first Kuluu Talk were staged differently (the vsScen line of the first attempt was refused during zoning); on the second staged Talk both showed the same 9701 menu",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G-main2.png"
+   ]
+  },
+  {
+   "id": "G3-G8",
+   "what": "Dremi events 9702 (hide 0, 5), 9703 (hide 0xFFFFFFF0, 0xFFFFFFF4), 9704 (hide 0xFFFFFFF0): pick a row, then 9704 cancel",
+   "result": "same rows, order, hidden rows and default 'None.'; line 7694 after each pick; c2s 0x05B option words equal on both: 768, 512, 512, 768, 768, cancel 0x40000000",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G3-list.png",
+    "artifacts/survey-b64a-w32/frames/G3-4.png",
+    "artifacts/survey-b64a-w32/frames/G3-picked.png",
+    "artifacts/survey-b64a-w32/frames/G4-row.png",
+    "artifacts/survey-b64a-w32/frames/G5-row.png",
+    "artifacts/survey-b64a-w32/frames/G6-row.png",
+    "artifacts/survey-b64a-w32/frames/G7-row.png",
+    "artifacts/survey-b64a-w32/frames/G8-list.png"
+   ],
+   "goldens": [
+    "escha-dremi-9702-9704-pick-line-b64a-w32"
+   ],
+   "option_words": "reference packet tap and Kuluu map_packet trace"
+  }
+ ],
+ "not_run": [
+  "G1",
+  "G2",
+  "I1-I8",
+  "kuluu-next-f6s0.27.69.8",
+  "Register tallies in zones 289 and 291"
+ ],
+ "option_traces": [
+  "artifacts/survey-b64a-w32/ref-05B-tap.json",
+  "artifacts/survey-b64a-w32/kuluu-05B.log"
+ ],
+ "newer_binary": "kuluu-fec83f0f7 was announced during the hold; no row differed, so no step was repeated on it"
+}

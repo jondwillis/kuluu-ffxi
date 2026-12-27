@@ -2532,12 +2532,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2547,12 +2550,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay + packet-injection)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2562,12 +2568,16 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: Ru'Aun ??? Proffer list of 32 rows on two pages, Commence battle? default No and accept lines 7828, 7821, 7830 (synthetic provider, not LSB-produced behaviour)",
+    "content: Geas Fete: Reisenjima ??? Proffer list of 28 rows on two pages, Commence battle? default No and accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2577,12 +2587,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2630,12 +2643,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/domain-invasion-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Register of Deeds Victory tallies (Zi'Tah event 9708): monster, notorious, Azi Dahaka and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2918,13 +2934,27 @@
   {
    "family": "content",
    "scenario": "Escha chest lines 7620, 7621 and 7625",
-   "state": "open",
+   "state": "scored",
    "priority": 4,
    "basis": "Not in the w7 scripts; not observed in either client.",
    "reachability": "Local overlay hold, zone 288: !exec player:messageSpecial(N) on both clients and compare.",
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "confidence": "exists",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha chest zone messages 7620, 7621 and 7625 text (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "basis": "Only the Zi'Tah 7685 window is paired.",
+   "reachability": "Local overlay hold, zones 289 and 291: event 9708 on the Register of Deeds with staged rdP values.",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json"
   }
  ]
 }
