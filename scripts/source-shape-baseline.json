@@ -499,7 +499,7 @@
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 71,
     "kuluu-render-world": 13,
-    "kuluu-session": 76,
+    "kuluu-session": 75,
     "kuluu-snapshot": 4
    },
    "files": {
@@ -637,7 +637,7 @@
     "kuluu-session/src/session/inbound_services.rs": 1,
     "kuluu-session/src/session/keepalive.rs": 1,
     "kuluu-session/src/session/keepalive/character_commands.rs": 1,
-    "kuluu-session/src/session/mod.rs": 7,
+    "kuluu-session/src/session/mod.rs": 6,
     "kuluu-session/src/session/party_names.rs": 1,
     "kuluu-session/src/session/party_poll.rs": 1,
     "kuluu-session/src/session/send_cadence.rs": 1,
