@@ -1066,6 +1066,15 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
+   "status": "matched",
+   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
+   "bead": "kuluu-next-tjklq",
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
+   "identity": "d433-w208-bbbea5c5b"
   }
  ]
 }

@@ -4435,6 +4435,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EngageRefused { .. } => (),
         AgentEvent::Knockbacks { .. } => (),
         AgentEvent::FollowUpSwings { .. } => (),
+        AgentEvent::ActionTargets { .. } => (),
         AgentEvent::ResultReactions { .. } => (),
         AgentEvent::AdditionalEffect(_) => (),
         AgentEvent::CombatPopups { .. } => (),

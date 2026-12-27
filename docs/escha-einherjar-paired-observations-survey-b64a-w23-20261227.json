@@ -1,0 +1,98 @@
+{
+ "actor": "survey-b64a-w23",
+ "date": "2026-12-27",
+ "host": "MacBook (laptop)",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "runsheet": "docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md",
+ "reference": {
+  "profile": "baseline",
+  "character": "Surveythrr"
+ },
+ "kuluu": {
+  "binary": "build/implement-084c-stage37b/bin/kuluu-176b6a6db",
+  "commit": "176b6a6db",
+  "menu_profile": "baseline",
+  "character": "Surveythrn",
+  "talk": "sent with the agent action command (/target takes players only and Tab had no visible Grimslight); menus driven by key drive"
+ },
+ "server": "local slot 1, lazy zones, overlay grimslight-talk-900, zone 288, actor 17957420",
+ "host_load_1m": "32-56",
+ "cases": [
+  {
+   "id": "A1-A4",
+   "what": "event 900 (p0,p1,p2) = (4096,0,0), (4096,2895,0), (0,2895,0), (0,0,1)",
+   "result": "same single line on both: success; procure and Wepwawet's tooth breaks; Data Analyzer and Logger EX breaks; inventory full",
+   "frames": "artifacts/survey-b64a-w23/A/"
+  },
+  {
+   "id": "A5",
+   "what": "zone messages 7333 (2895) and 7334 (500)",
+   "result": "same text and key item colour",
+   "frames": "artifacts/survey-b64a-w23/A/"
+  },
+  {
+   "id": "B1",
+   "what": "event 9251, four items: take row 1, then Destroy",
+   "result": "same rows, order, default cursor, item card, 'Obtain this item?' default No, reopened list; Kuluu option words not traced for B1",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "B2",
+   "what": "event 9250, two temporary items: take one, None of them",
+   "result": "same; end options 0x1 then 0x40000000 on both",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "B3",
+   "what": "event 9252: two failed twists, Do nothing",
+   "result": "same lines, menu, dial header 40/3 then 50/2; 0x10002, 0x20002, 0x40000000 on both",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "B4",
+   "what": "event 9252, synUnlock 1",
+   "result": "same success line and item list",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "B5",
+   "what": "event 9252, one try",
+   "result": "same failure line, event ends",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "B6",
+   "what": "event 9252: Destroy, No, cancel, Destroy, Yes",
+   "result": "same confirm default No, cancel; end option 0x3 on both; same disappeared line",
+   "frames": "artifacts/survey-b64a-w23/B/"
+  },
+  {
+   "id": "C",
+   "what": "zone messages 7626, 7628, 7630, 7632, 7633, 7730-7744, 7746",
+   "result": "same text, colour and plural. The reference's first 7626 send failed as a command error; it was sent again",
+   "frames": "artifacts/survey-b64a-w23/C/"
+  },
+  {
+   "id": "X1",
+   "what": "own position after !pos -494.02 -0.34 136.41 288",
+   "result": "different: Kuluu put its own actor at height -6.61 (again -6.22) while the reference stayed at -0.08 to -0.10 (FFXI height, negative is up). !pos -492.8 -0.1 136.76 held until later"
+  }
+ ],
+ "option_traces": [
+  "artifacts/survey-b64a-w23/B/ref-05B-tap.json",
+  "artifacts/survey-b64a-w23/B/kuluu-05B.log"
+ ],
+ "not_run": [
+  "B1 Kuluu option words",
+  "7620",
+  "7621",
+  "7625",
+  "D",
+  "E",
+  "F",
+  "G",
+  "H",
+  "I1-I8",
+  "kuluu-next-f6s0.27.69.8"
+ ]
+}

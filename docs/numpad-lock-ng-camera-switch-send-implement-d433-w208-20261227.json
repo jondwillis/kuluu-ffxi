@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w208",
+ "beads": [
+  "kuluu-next-tjklq",
+  "kuluu-next-f6s0.30.19",
+  "kuluu-next-rk6au",
+  "kuluu-next-t50db",
+  "kuluu-next-j5ca5"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "stage34": {
+   "code": "bbbea5c5b",
+   "sha256": "fcaa305775f3b5f44035d91dd1dd1df19451c4608fa305c2be47b2f11334df65"
+  },
+  "stage34b": {
+   "code": "96f185f63",
+   "sha256": "782f092dd866c3dc89b9c132c0c3867a16242c956b255759c5d18b56ed60149f"
+  }
+ },
+ "conditions": "Shared xi-trial, Surveythrr (reference) and Surveythrn (Kuluu), both clients --timing, Mac mini. Load 21 to 27. Kuluu 6 to 8 fps, reference 23 to 28 fps.",
+ "numpad_star": {
+  "result": "matched",
+  "keyboards": "Kuluu Standard against reference Compact 2 and reference Full; Kuluu Compact2 against reference Compact 2.",
+  "cases": "Party member and mob, on foot and mounted: numpad * locks, again unlocks, in both (Kuluu lock_on; reference Target window Locked). No target on foot: rests, again stands, in both (Kuluu reports the server status some seconds later). No target mounted: nothing in both.",
+  "readings": "tj.json; rows without a target in the notarget cases there include early samples taken before the status settled."
+ },
+ "ng_camera": {
+  "spot": "from zone 118: !pos -212.9 Y 459.4 106, no camera input, 18 s; eye minus player (x, up, z)",
+  "reference": "(-3.0, 0.17, 0), look (0, 1.14, 0), looking up 0.313 rad: y 11.5 in 4 of 5, y 9 in 4 of 4. One y 11.5 run rested at (+3.0, 0.17, 0).",
+  "kuluu_stage34": "y 11.5: (-3.0, 0.17, 0) pitch -0.313 in 3 of 5; (-4.0, 2.64, 0) pitch 0.359 in 2 of 5. y 9: (+3.0, 0.17, 0) yaw -4.712 in 4 of 4, the character seen from the front against the sky.",
+  "result": "They do not agree within 0.2 yalm.",
+  "files": "ng_camera.json, ng_camera_repeats.json, ng_y9_ref.png, ng_y9_kuluu.png"
+ },
+ "event_walk": {
+  "result": "not run",
+  "reason": "Kuluu held 6 to 8 fps (needs 25). The one trace taken (rk_kuluu.json, 6.4 fps) is not evidence. kuluu-next-5s0fi not run for the same reason."
+ },
+ "switch_target_stage34b": {
+  "scope": "Send half only. The list half needs kuluu-stage34c (a second validity check in world_commands.rs).",
+  "counting": "A category 15 sequence; some sequences appear twice in the trace (datagram resend).",
+  "tab_enter_other_mob": "Pass, 3 of 3: sequences 183, 259, 1465.",
+  "typed_attack_stnpc_tab": "Pass: one sequence 906.",
+  "same_mob": "Pass: one sequence 369.",
+  "escape_in_cursor": "Pass: nothing sent in the 8 s window, isolated.",
+  "manual_tab_while_engaged": "Pass, after earlier landed switches and a fresh typed engage: each Tab press sent its own sequence (1090, 1092, 1095).",
+  "distant_mob": "Not rerun with a packet trace.",
+  "list_note": "In these runs the server answered within 0.5 s and the list stayed on Switch Target; this does not cover a late answer.",
+  "observed_not_compared": "With the engaged list on Switch Target, Escape and Tab changed nothing in Kuluu. The reference was not read for this."
+ },
+ "evidence": "artifacts/implement-d433-w208/"
+}

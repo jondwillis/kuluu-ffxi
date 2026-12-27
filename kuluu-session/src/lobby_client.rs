@@ -14,10 +14,12 @@ use crate::auth_client::{AuthSession, LOBBY_AUTH_CODE_LEN};
 use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
 mod kept_login;
+mod player_data;
 #[cfg(test)]
 mod sign_in_tests;
 
 use kept_login::KeptSlot;
+use player_data::request_player_data;
 
 const DATA_CHARLIST_SIZE: usize = 0x148;
 
@@ -853,23 +855,7 @@ impl LobbyClient {
             "lobby: 0x05 key received"
         );
 
-        // The 0x1F has the server ask for the 0xA1 on the data connection. A
-        // kept connection is read again only once it is asked
-        // (vendor/server/src/login/data_session.cpp data_session::read_func).
-        let request = build_view_passwd_request(VIEW_CMD_PLAYER_DATA, &mut wire);
-        view.write_all(&request).await?;
-        view.flush().await?;
-        tracing::info!("lobby: 0x1F player data request sent");
-        let reply = read_data_message(&mut data, &mut view, "0x01 request (data)", "0x1F");
-        let message = match connection {
-            DataConnection::New => reply.await?,
-            DataConnection::Kept => tokio::time::timeout(KEPT_REPLY_TIMEOUT, reply)
-                .await
-                .context("the kept data connection did not answer the 0x1F")??,
-        };
-        if message[0] != DATA_REQ_CHAR_LIST {
-            bail!("expected 0x01 after 0x1F, got {message:?}");
-        }
+        request_player_data(&mut view, &mut data, &mut wire, connection).await?;
 
         let req_a1 = build_data_a1(auth.account_id, 0, &wire.data_identifier());
         data.write_all(&req_a1).await?;

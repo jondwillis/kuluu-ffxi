@@ -88,6 +88,46 @@ fn answer_session_exit(
     stack.pop();
 }
 
+/// The main menu key ("-" or its numpad alternate) flips the Command menu's two
+/// pages, keeping the row (reference: Items to View House and back). Single-list
+/// submenus have no pages, and the Map screen handles "-" in its own path.
+fn flip_root_page(
+    stack: &mut MenuStack,
+    kind: MenuKind,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+) {
+    if let Some(level) = stack.current_mut().filter(|_| kind == MenuKind::Root) {
+        level.cursor = dynamic.root_other_page_cursor(level.cursor);
+    }
+}
+
+/// The arrow keys on a Currencies list, which pages by its drawn window.
+/// Returns whether `key` was one of them.
+fn currency_list_key(
+    stack: &mut MenuStack,
+    kind: MenuKind,
+    bindings: &Bindings,
+    key: &Key,
+    total: usize,
+) -> bool {
+    if !matches!(kind, MenuKind::Currencies { .. }) {
+        return false;
+    }
+    let rows = kuluu_render::hud::currencies::CURRENCY_VISIBLE_ROWS;
+    if bindings.matches_logical(Action::NavLeft, key) {
+        stack.page_currency_list(total, rows, false);
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        stack.page_currency_list(total, rows, true);
+    } else if bindings.matches_logical(Action::NavUp, key) {
+        stack.step_currency_list(total, rows, false);
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        stack.step_currency_list(total, rows, true);
+    } else {
+        return false;
+    }
+    true
+}
+
 /// The prompt lays Yes and No side by side, so Left and Right also move.
 fn flip_exit_prompt(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
     let Some(level) = stack.current_mut() else {
@@ -672,13 +712,8 @@ pub(super) fn handle_menu_key(
     let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, dlss_supported);
 
     // Menu context (not text input), so reading the raw keycode is correct.
-    // The main menu key ("-" or its numpad alternate) flips the Command menu's two
-    // pages, keeping the row (reference: Items to View House and back); single-list
-    // submenus have no pages, and the Map screen handles "-" in its own path.
     if menu_key {
-        if let Some(level) = stack.current_mut().filter(|_| kind == MenuKind::Root) {
-            level.cursor = dynamic.root_other_page_cursor(level.cursor);
-        }
+        flip_root_page(stack, kind, dynamic);
         return None;
     }
 
@@ -810,6 +845,10 @@ pub(super) fn handle_menu_key(
             stack.step_equipment_items(total, true);
             return None;
         }
+    }
+
+    if currency_list_key(stack, kind, bindings, key, entry_count) {
+        return None;
     }
 
     // Other dynamic menus retain their existing page-sized cursor jumps.

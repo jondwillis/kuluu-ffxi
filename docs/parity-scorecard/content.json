@@ -891,11 +891,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: MON status panel from the Status row",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.23.6",
-   "evidence": "artifacts/implement-3417-w12/ref/stat_ref.png + artifacts/implement-3417-w12/kuluu/f_stat_kuluu.png; paired live check 2026-12-23, Kuluu commit c21cfa6c8, reference 4cb22de1 baseline, game 30261102_0, local server slot (db), Rabbit in the Feretory",
-   "reason": "Same panel: species, Lv99, Mon. Rank Mon, Infamy, HP, MP, TP, attributes and level box; Master Levels, Combat Skl. and Magic Skl. dim. Name tokens before the species were not set.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "evidence": "docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json; artifacts/implement-d433-w214/a1_status_ref.png + ka1_status_kuluu.png",
+   "reason": "In a field city zone Kuluu draws an instinct grid with Attack/Defense beside the MON sidebar; the reference draws the sidebar only. The Feretory was not re-checked.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
@@ -3541,6 +3542,153 @@
    "reason": "Titles, rows and default rows agree; header shows 'Corpuscles: 0' on both.",
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha - Zi'Tah Grimslight event 900 outcome lines (success, break while procuring, break, inventory full) and zone messages 7333/7334 (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same lines in both.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest events 9251 and 9250: item lists, item card, 'Obtain this item?' default No, reopened list and destroy row (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, default cursor and card; option words equal in B2. Kuluu B1 words not traced.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest event 9252 greater-or-less lock: lines, menu, number dial, failed and successful twists, last try and destroy confirm (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same menus, lines and c2s 0x05B option words.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest and lock result zone messages 7626-7633, 7730-7744 and 7746 (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same text, colour and plural.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: model drawn for another player in monster form",
+   "status": "matched",
+   "reason": "Rabbit (model 268) and Behemoth (model 404) drawn from the 0x00D look in both clients, same size, idle pose and nameplate. Each client observed the other.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: party membership and invites while a monipulator",
+   "status": "matched",
+   "reason": "Entering monster form drops the party; the own box reads Solo with the species name; invites either way print 'You cannot invite that person at this time.' in both clients; a lone remaining member reads Party.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: walking motion of another player's monipulator",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Idle matched; walking not compared. Needs run-reference.py --timing and motion_trace on the remote actor.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: menu windows across zone-in, job change without zoning, and logout",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone-in and logout close every menu window on both clients. After a job change without zoning Kuluu changes the MON variant (d4 against kd4) and blanks the open MON Abilities rows (c3 against kc3); the reference does neither.",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "evidence": "docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json; artifacts/implement-d433-w214/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies (Zi'Tah event 9708): monster, notorious, Azi Dahaka and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same header, rows, order, counts and cursor.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest zone messages 7620, 7621 and 7625 text (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same text; 7620 and 7621 colour read in frames.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same nine lines and colour; the event ends on both.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Ru'Aun ??? Proffer list of 32 rows on two pages, Commence battle? default No and accept lines 7828, 7821, 7830 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, pages, default and lines.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: Reisenjima ??? Proffer list of 28 rows on two pages, Commence battle? default No and accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, pages, default and lines.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi: tribulens price for purchase counts 3 to 5 (list row, line, confirm default) and area blessing line 7740 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same prices, lines, default row and colour.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, hidden rows, line and c2s 0x05B option words.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
    "identity": "november"
   }
  ]

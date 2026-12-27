@@ -1,0 +1,16 @@
+{
+ "name": "escha-register-tallies-window-b64a-w32",
+ "specs": [
+  "menu_stack.top.title",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Victory tallies query open (synthetic provider, not LSB-produced behaviour); row text read in artifacts/survey-b64a-w32/frames/D2.png",
+ "recorded_at": 1798376492,
+ "ref": {
+  "menu_stack.top.title": "query",
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}

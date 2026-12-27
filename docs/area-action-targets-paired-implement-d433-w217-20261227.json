@@ -1,0 +1,66 @@
+{
+ "title": "Effects on every target of an area action, paired",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w217",
+ "bead": "kuluu-next-un5mp",
+ "identities": {
+  "server": "shared xi-trial, West Ronfaure (zone 100)",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --timing, Surveyref (caster)",
+  "kuluu": "kuluu-stage35 sha256 e5534d28773c, commit 61316ac48, run-client.py --timing, Surveynat",
+  "host": "Mac mini, host_capacity quiet hold, no cargo or rustc running, Time Machine idle"
+ },
+ "frame_rate": {
+  "recordings": "curaga, protectra, cure, firaga, sleepga, halo",
+  "reference": "29.0 to 29.2 fps (motion trace frame counter)",
+  "kuluu": "28.2 to 28.4 fps"
+ },
+ "method": "One cast, both clients observe the same 0x028. Per-element particle census of both clients, sampled about 10 Hz (reference) and 20 Hz (Kuluu). Times are seconds after the reference's finish 0x028 (packet tap). Motion traces and 30 fps window video.",
+ "cases": {
+  "curaga": {
+   "reference_A_B": "une0 1.63/1.63, wa00 1.63/1.63, jus4 2.10/2.10, jus0 3.03/3.14",
+   "kuluu_A_B": "une0 1.50/1.65, wa00 1.50/1.65, jus4 1.96/2.13, jus0 2.91/3.06",
+   "result": "matched: same generators on both members, within 0.15 s, central generators once"
+  },
+  "protectra": {
+   "reference": "pik1 A 1.70, B 2.83; pik3 A 3.04, B 4.06",
+   "kuluu": "pik1 A 1.67, B 2.81; pik3 A 3.02, B 4.09",
+   "result": "matched: within 0.05 s; second member 1.13 to 1.14 s after the first in both"
+  },
+  "cure_control": {
+   "reference": "care kr11 1.35, kr10 2.16, kr30 3.41, on B only",
+   "kuluu": "kr11 1.32, kr10 2.11, kr30 3.33, on B only",
+   "result": "matched"
+  },
+  "firaga_three_mobs": {
+   "reference": "fire g000 m877 0.87, g002 m879 1.69, g005 m886 2.10, g006 2.21 to 2.31",
+   "kuluu": "g000 0.92, g002 1.67, g005 2.20, g006 2.33 to 2.47",
+   "popups_and_lines": "323, 323, 326 over the three mobs about 2.3 to 2.5 s in both; chat order Hare, Hare, Fodder in both",
+   "flinch": "no flinch clip on any mob in either client",
+   "result": "matched"
+  },
+  "sleepga_three_mobs_one_immune": {
+   "effects": "slip wa01 to ab00 on all three mobs, the immune one included, within 0.1 s in both",
+   "lines": "Hare asleep, Hare asleep, 'completely resists' in both",
+   "difference": "the reference draws a light-green popup over the immune Orcish Fodder (damv mis0/mis1, 3.18 s); Kuluu draws none",
+   "bead": "kuluu-next-umu25"
+  },
+  "grim_halo_two_players": {
+   "staging": "Forest Hare useMobAbility(248) on Surveyref with enmity; knockback 2; a foreign skill on a hare model, which distorts the hare in both clients",
+   "reference": "ks00 1.31, gp00/ft00/wa00 A 1.83 B 1.83",
+   "kuluu": "ks00 1.50, gp00/ft00/wa00 A 1.98 B 2.05",
+   "relative": "ks00 to per-target effect 0.52 s reference, 0.48 s Kuluu",
+   "flinch": "bf0 on the reference 1.78/1.82 (effect 1.83); Kuluu 1.99/2.06 (effect 1.98/2.05)",
+   "lines": "two damage lines in target order in both",
+   "knockback": "The reference's own character moves 1.76 yalm from 1.82 s. Kuluu observed that character as a remote actor, so knockback start times are not comparable; both end at 1.76 yalm. Not scored here.",
+   "result": "matched for effects, flinch and lines"
+  }
+ },
+ "observed_on_reference": "Twice, within about 10 s of a !pos while the second target was not yet drawn, the reference showed the first target's number at once, printed no second line and started no routine. This agrees with the not-loaded rule of docs/action-target-loop-implement-d433-w204-20261227.json. Kuluu had both targets loaded and played the routine.",
+ "not_done": [
+  "One run for each case",
+  "No area weapon skill (kuluu-next-lzfe9)",
+  "No multi-hit action"
+ ],
+ "evidence": "artifacts/implement-d433-w217"
+}

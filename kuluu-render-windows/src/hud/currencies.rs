@@ -14,6 +14,7 @@ use super::menu_list::{
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::list_cursor::ListViewport;
 
 /// One list row: label entry, help entry, and the CURRENCIES field it shows.
 /// `None` where the server packet carries no field (the reference shows 0).
@@ -86,20 +87,6 @@ pub fn currency_help(text: &CurrencyText, page: u8, cursor: usize) -> String {
         .and_then(|r| text.help.get(r.help))
         .unwrap_or_default()
         .to_string()
-}
-
-/// First visible row: the cursor scrolls the window only past its edges, and
-/// a wrap to the top resets it (reference frames c000-c105).
-pub fn window_start(previous: usize, cursor: usize, rows: usize) -> usize {
-    let max_start = rows.saturating_sub(CURRENCY_VISIBLE_ROWS);
-    if cursor < previous {
-        cursor
-    } else if cursor >= previous + CURRENCY_VISIBLE_ROWS {
-        cursor + 1 - CURRENCY_VISIBLE_ROWS
-    } else {
-        previous
-    }
-    .min(max_start)
 }
 
 #[derive(Component)]
@@ -210,10 +197,11 @@ fn spawn_currency_panel(mut commands: Commands) {
         });
 }
 
-fn open_page(mode: &InputMode) -> Option<(u8, usize)> {
+/// The open list, its cursor and the window top the input side holds.
+fn open_page(mode: &InputMode) -> Option<(u8, usize, ListViewport)> {
     match mode {
         InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
-            MenuKind::Currencies { page } => Some((page, l.cursor)),
+            MenuKind::Currencies { page } => Some((page, l.cursor, stack.currency_viewport)),
             _ => None,
         }),
         _ => None,
@@ -240,14 +228,15 @@ fn update_currency_panel(
     if panel.display != want {
         panel.display = want;
     }
-    let Some((page, cursor)) = open else {
+    let Some((page, cursor, mut viewport)) = open else {
         start.start = 0;
         // A hidden list must not keep the pointer.
         list.set_if_neq(MenuList::default());
         return;
     };
     let rows = currency_rows(page);
-    start.start = window_start(start.start, cursor, rows.len());
+    viewport.follow_rows(cursor, rows.len(), CURRENCY_VISIBLE_ROWS);
+    start.start = viewport.start;
     let shown = rows
         .iter()
         .enumerate()
@@ -279,7 +268,7 @@ pub fn update_currency_scrollbar(
     let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) else {
         return;
     };
-    let Some((page, _)) = open_page(&mode) else {
+    let Some((page, ..)) = open_page(&mode) else {
         if track.display != Display::None {
             track.display = Display::None;
         }
@@ -517,21 +506,40 @@ mod tests {
         }
     }
 
+    /// The window follows the cursor only past its edges, and a wrap resets
+    /// it (reference frames c000-c105).
     #[test]
     fn window_scrolls_at_the_edges_and_resets_on_wrap() {
-        assert_eq!(window_start(0, 7, 99), 0);
-        assert_eq!(window_start(0, 8, 99), 1);
-        assert_eq!(window_start(91, 98, 99), 91);
-        assert_eq!(
-            window_start(91, 0, 99),
-            0,
-            "Down on the last row wraps to the top"
-        );
-        assert_eq!(
-            window_start(0, 98, 99),
-            91,
-            "Up on the first row shows the end"
-        );
+        let shown = |start, cursor| {
+            let mut viewport = ListViewport { start };
+            viewport.follow_rows(cursor, 99, CURRENCY_VISIBLE_ROWS);
+            viewport.start
+        };
+        assert_eq!(shown(0, 7), 0);
+        assert_eq!(shown(0, 8), 1);
+        assert_eq!(shown(91, 98), 91);
+        assert_eq!(shown(91, 0), 0, "Down on the last row wraps to the top");
+        assert_eq!(shown(0, 98), 91, "Up on the first row shows the end");
+    }
+
+    /// The reference Left/Right readings on Currencies 2 (97 rows) and
+    /// Currencies (99 rows), as cursor and window top.
+    #[test]
+    fn paging_matches_the_reference_readings() {
+        let page = |start, cursor, total, forward| {
+            let mut viewport = ListViewport { start };
+            let next = viewport.page_currencies(cursor, total, CURRENCY_VISIBLE_ROWS, forward);
+            (next, viewport.start)
+        };
+        assert_eq!(page(48, 52, 97, false), (44, 40));
+        assert_eq!(page(80, 84, 97, true), (92, 88));
+        assert_eq!(page(88, 92, 97, true), (96, 89));
+        assert_eq!(page(88, 88, 97, true), (96, 89));
+        assert_eq!(page(80, 84, 99, true), (92, 88));
+        assert_eq!(page(91, 98, 99, false), (90, 83));
+        assert_eq!(page(1, 8, 97, false), (7, 0));
+        assert_eq!(page(0, 7, 97, false), (0, 0));
+        assert_eq!(page(3, 5, 97, false), (2, 0));
     }
 
     #[test]

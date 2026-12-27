@@ -1,0 +1,17 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-rk6au"],
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w198",
+ "source_traces": "artifacts/implement-d433-w197/kpagi/e233_61/motion_{ref,kuluu}.json (reference 4cb22de1, game 30261102_0, Kuluu 67d49150a). Median 29 and 28 fps; both held 28 fps or more through the walk in.",
+ "observation": {
+  "scenario": "Zone 233 !cs 61, player walk in up a stair.",
+  "reference": "wlk0 for the whole walk. Drawn height climbs from 1.5 to 3.0 between 10.4 and 12.6 s. Horizontal speed stays near 1.26 yalms per second. The wlk0 rate is 0.975 on the flat and 1.0 to 1.2 on the stair.",
+  "kuluu": "run0 from 10.45 to 12.41 s, the span of the climb. wlk0 on the flat before and after."
+ },
+ "cause_from_code": "On a stair each walk step differs from the session height by more than 0.1 yalm, so input.rs sends EventWalkResolved. The session publishes that position back as the drawn pose. DialogWalk took the echo, an earlier frame's place, as a new sample and lerped back to it. The next real sample then measured longer than one step, and two such samples in a row set a pace over the 2.0 yalm per second walk limit.",
+ "simulation": "A port of note_sample and the lerp at 1.26 yalms per second with a report echo 1 or 2 frames late gives a pace over 2.0 for 20 to 100 percent of frames at 15 to 60 fps. With the echo ignored as a sample it gives 0 to 3 percent.",
+ "fix": "The echo of a height-only correction keeps the walk's sample and takes only the echoed height. A blocked 0x5A correction is unchanged.",
+ "not_verified": "No Kuluu client run holds the fix.",
+ "not_covered": "The 0.4 s of run at a walk end in zone 14 event 155 (73.3 s) follows a 1.0 yalm one-step move on flat ground, so this cause does not explain it. The zone 243 event 10188 run sample was taken at 3 to 9 Kuluu fps and is not evidence."
+}

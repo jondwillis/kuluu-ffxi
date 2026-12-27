@@ -1,0 +1,14 @@
+{
+ "name": "newls-dim-sack-no1",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798374981,
+ "ref": {
+  "menu_stack.depth": 2
+ },
+ "ref_missing": []
+}

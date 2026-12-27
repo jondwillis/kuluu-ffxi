@@ -395,6 +395,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::FollowUpSwings { .. }
+            | AgentEvent::ActionTargets { .. }
             | AgentEvent::ResultReactions { .. }
             | AgentEvent::AdditionalEffect(_)
             | AgentEvent::CombatPopups { .. }

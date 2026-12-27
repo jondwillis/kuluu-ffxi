@@ -19,8 +19,8 @@ use ffxi_dat::particle_gen::DistortionGeneratorDef;
 use super::{
     empty_mesh, particle_draw, particle_orientation, particle_world, routine_emit_window,
     start_routine_auto_run, ActorAttach, AttachFrame, ChunkLabel, D3mDrawPath, GeneratorTracks,
-    LiveGenerator, ParticleSimulator, RoutineOrigin, SpriteTemplate, ZoneGeneratorOptions,
-    WORLD_PARTICLE_VEL_BASIS,
+    LiveGenerator, ParticleSimulator, RoutineOrigin, RoutineScope, SpriteTemplate,
+    ZoneGeneratorOptions, WORLD_PARTICLE_VEL_BASIS,
 };
 use crate::scheduler_runtime::{ActionAssets, ROUTINE_FPS};
 use kuluu_render_core::components::InGameEntity;
@@ -163,6 +163,10 @@ pub(super) struct HazeStage {
     pub directory: [u8; 4],
     /// Names the generator as `(owner, gen_id)`, so the routine's stop and dampen stages reach it.
     pub origin: RoutineOrigin,
+    /// See [`LiveGenerator::scope`].
+    pub scope: RoutineScope,
+    /// See [`LiveGenerator::area_target`].
+    pub area_target: Option<Entity>,
     /// See [`LiveGenerator::target_height`]. A camera-space haze has no target.
     pub target_height: Option<f32>,
     pub duration: u16,
@@ -191,6 +195,8 @@ pub(super) fn start_camera_space_haze(
     let mut generator = LiveGenerator {
         emit_window_frames: routine_emit_window(&dist.generator_view, stage.duration),
         origin_routine: Some(stage.origin),
+        scope: Some(stage.scope),
+        area_target: stage.area_target,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
         ..camera_space_haze_generator(dist, tracks, mesh, entity)
@@ -230,6 +236,8 @@ pub(super) fn start_world_haze(
     let mut generator = LiveGenerator {
         emit_window_frames: routine_emit_window(&def, stage.duration),
         origin_routine: Some(stage.origin),
+        scope: Some(stage.scope),
+        area_target: stage.area_target,
         target_height: stage.target_height,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
@@ -805,6 +813,8 @@ mod tests {
                     gen_id: *b"gds0",
                     routine: *b"str0",
                 },
+                scope: RoutineScope::default(),
+                area_target: None,
                 target_height: None,
                 duration: 0,
                 message: 1,

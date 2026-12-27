@@ -1603,7 +1603,7 @@
    "family": "npc",
    "scenario": "Event MOVE2 (0x5A) leg preempted by a second request before arrival: height at preemption, resumed path, arrival and speed (Jugner Forest 104 event 31, actor 17203882)",
    "basis": "Not reachable by zone 104 event 31 (implement-d433-w164 2026-12-26). Static scan 2026-12-27 (survey-b64a-w13): zone 23 event 20 sends actor 16871591 a more urgent request about 2.2 s into a 7.2 s MOVE2 leg. No live check.",
-   "reachability": "Spire of Vahzl: !zone 23, !exec player:startEvent(20), fresh clients, actor 16871591 (index 167). Per frame read task slot, priority, latched goal, speed and position until arrival. Second choice: East Sarutabaruta 116 event 48, the local player.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B1.",
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
    "priority": 4,
    "confidence": "exists",
@@ -1728,11 +1728,15 @@
    "owner_bead": "kuluu-next-f6s0.67.87",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a)",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "event: Al Zahbi cs 5: black hold between the first shots, fade-out end to fade-in start in event ticks"
+   ],
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json"
   },
   {
    "family": "npc",

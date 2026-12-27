@@ -1,0 +1,92 @@
+{
+ "title": "Stage 39 live check, sheet 1: smoke, sign-in, logout, creation; Records of Eminence list",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w822",
+ "identities": {
+  "kuluu": "30935b64b (stage 39 build), baseline profile, --timing, 1280x720 logical",
+  "reference": "stored halves only (pin 4cb22de1, game 30261102_0)",
+  "server": "local lazy stack slot 0 (--why overlay --from trial); shared xi-trial for the list open/close reading and the 3332 failure",
+  "accounts": "Trialkk and Shadenative (private copies); Trialkk on the shared server"
+ },
+ "evidence": "artifacts/implement-084c-w822/",
+ "smoke": {
+  "expected": "character list opens, no panic, wgsl or shader error",
+  "read": "list opened, 0 matching log lines (launched behind the 1.1 delay proxy)",
+  "verdict": "pass"
+ },
+ "cases": {
+  "1.1": {
+   "expected": "three lines in order; fills 170.67, 195.05, 219.43 of 256 px (+-8); about 8 s at 16/21 and 4 s at 18/21 with 4 s replies",
+   "read": "all three lines in order; fills 170.5, 195.0, 219.5 of 256 px; player data about 8 s, server data about 4 s (0x1F 13:09:23.12, 0xA1 list 31.14, list opened 35.15)",
+   "verdict": "pass"
+  },
+  "1.2": {
+   "expected": "headless partner reaches zone-in, GM line answered, no lobby error",
+   "read": "zone 230 entered; '!pos 0 0 0 230' re-zoned the partner (new 0x00A); no lobby error",
+   "verdict": "pass (local server)"
+  },
+  "1.3": {
+   "expected": "character list after /logout with all characters; second login reaches the zone",
+   "read": "lobby menu returned, Select Character listed the 1 registered character, second login reached zone 230",
+   "verdict": "pass (local server)"
+  },
+  "1.4": {
+   "expected": "Escape at the race stage draws the title menu, movie and bgm 133 stop; Runsheetsb registers, is listed, enters its city; one chars row; Hume M race colours within 8 levels of race-03",
+   "read": {
+    "escape": "title backdrop drawn; bgm 133 to 34 (13:23:08). A second exit after visiting the nation stage moved 133 to 108, the title schedule's later song",
+    "creation": "'Player data registered.', direct entry to Northern San d'Oria; chars row charid 104, Runsheetsb, nation 0, pos_zone 231. The character list was not reopened: Register Yes enters the world",
+    "colours": "reading only, nearest-pose frame, not equal movie time: cheek 194 146 114 / 193 147 116, forehead 201 154 121 / 201 154 121, tunic 63 62 70 / 62 61 67, sleeve 25 21 20 / 30 26 25, hair 125 96 63 / 126 97 66 (Kuluu / reference)"
+   },
+   "verdict": "pass"
+  }
+ },
+ "records_of_eminence": {
+  "fixture": "private database only: Shadenative, record 932 set from Objective List > Tutorial > Basics, !exec player:setEminenceCompleted(1) and setEminenceProgress(932,1,1); item 10116 deleted from bag 0 after a first claim was refused with 'Unable to receive special bonus'. The slot release dropped the database",
+  "claim": {
+   "expected": "row gone within one frame of s2c 0x111 (reference 0.05 to 0.06 s)",
+   "read": "0x10E out 14:03:12.350, 0x111 in 14:03:12.669; frame 17 (requested -0.017 s) shows the row, frame 18 (requested +0.083 s) does not. Frame time 0.067 s at 15 FPS; burst gaps reached 0.33 s elsewhere. Times map the client burst clock to the log clock by file mtime (5 ms spread)",
+   "verdict": "pass at one-frame resolution; 0.083 s is not within 10 percent of 0.06 s as an exact number"
+  },
+  "cursor": {
+   "expected": "no window effect",
+   "read": "each cursor move changes in one frame",
+   "verdict": "pass"
+  },
+  "detail_close": {
+   "expected": "the list plays no open effect",
+   "read": "list fully drawn at once; the detail and prompt windows play close effects over it",
+   "verdict": "pass for the list; see new row for the detail close effect"
+  },
+  "detail_open": {
+   "expected": "not specified by the reference record",
+   "read": "Enter on the completable record: the list goes, about 0.3 s later the detail and prompt grow in",
+   "verdict": "reading only"
+  },
+  "list_open_close": {
+   "expected": "opening and closing the list still play the effect",
+   "read": "close effect captured on the Quests window on the shared server; the open was not captured (Enter fell outside both bursts)",
+   "verdict": "open not run"
+  }
+ },
+ "shared_server_sign_in": {
+  "expected": "sign-in reaches the zone",
+  "read": "first stage 39 window login failed with FFXI-3332 ('0x1F refused before the ack', 14:09:36); stage 38 then logged in; a second stage 39 login passed (14:17:30)",
+  "cause_by_reading": "0xFE goes on the data socket and 0x1F on the view socket with no ordering between them; LSB view_session.cpp case 0x1F answers 332 when the data session is not registered yet",
+  "status": "the coordinator reports it confirmed and fixed on branch implement-084c-hello; that fix was not run here",
+  "evidence": [
+   "artifacts/implement-084c-w822/16-shared-3332.jpg",
+   "artifacts/implement-084c-w822/16-shared-3332-log.txt"
+  ]
+ },
+ "new_differences": [
+  "title scene behind 'Player data registered.' where the reference keeps the nation scene",
+  "detail window close effect on a claim (reference sheet shows none; undecided)"
+ ],
+ "other_reading": "Escape does nothing on the Register confirm; No returns to the nation stage. Not compared with the reference.",
+ "not_run": [
+  "reference client",
+  "list open effect",
+  "create-character and RoE checks on the shared server"
+ ],
+ "next_check": "with the implement-084c-hello build: several sign-ins against the shared server (no 3332), then open the Quests list during a capture_keydrive --burst and confirm the open effect"
+}

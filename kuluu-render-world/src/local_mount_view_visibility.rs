@@ -341,14 +341,7 @@ mod tests {
     #[test]
     fn pending_and_easing_views_keep_mount_admission_until_settled() {
         let mut f = fixture();
-        for entry in [
-            FirstPersonEntry::Pending,
-            FirstPersonEntry::Easing {
-                eye: Vec3::ZERO,
-                look: Vec3::X,
-                gap: 1.0,
-            },
-        ] {
+        for entry in [FirstPersonEntry::Pending, FirstPersonEntry::Easing] {
             *f.app.world_mut().resource_mut::<FirstPersonEntry>() = entry;
             f.app.update();
             assert!(visible(&f, f.operator).contains(&f.local_mesh));
@@ -586,7 +579,8 @@ mod tests {
         f.app
             .init_resource::<Time>()
             .init_resource::<crate::camera::ChaseCamera>()
-            .init_resource::<crate::camera::CameraStepSmoothing>();
+            .init_resource::<crate::camera::CameraStepSmoothing>()
+            .init_resource::<crate::camera::FirstPersonEyeFollow>();
         f.app
             .world_mut()
             .resource_mut::<crate::cutscene::CutsceneMode>()

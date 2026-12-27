@@ -184,10 +184,18 @@ fn bind_chords(bindings: &mut Bindings) {
     for (action, key) in ADDED_CHORDS {
         bindings.add_chords(action, key);
     }
-    // Numpad * toggles resting without the lock-on that H also carries. Only Compact 2 was
-    // observed, and not with a target
-    // (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json).
-    bindings.add_key(Action::ChordHeal, KeyCode::NumpadMultiply);
+    // Numpad * is a second H: it rests with no target
+    // (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json) and locks on with one
+    // (docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json).
+    bindings.add_key(lock_or_rest_action(bindings), KeyCode::NumpadMultiply);
+}
+
+/// The action that H carries in this layout.
+fn lock_or_rest_action(bindings: &Bindings) -> Action {
+    match bindings.get(Action::ToggleLockOn) {
+        Some(_) => Action::ToggleLockOn,
+        None => Action::Heal,
+    }
 }
 
 fn compact_alternates(bindings: &mut Bindings) {
@@ -678,21 +686,21 @@ mod tests {
         }
     }
 
-    /// The reference toggles resting on numpad *, observed at Compact 2
-    /// (docs/play-clip-sequences-reference-implement-084c-w345-20261225.json). It is the heal
-    /// toggle and not the lock-or-heal H.
     #[test]
-    fn every_preset_toggles_heal_on_numpad_multiply() {
+    fn numpad_multiply_is_a_second_h_in_every_preset() {
         for preset in Preset::ALL {
             let b = preset.bindings();
+            for action in [Action::ToggleLockOn, Action::Heal] {
+                assert_eq!(
+                    b.matches_keycode(action, KeyCode::NumpadMultiply),
+                    b.matches_keycode(action, KeyCode::KeyH),
+                    "{preset:?} {action:?}"
+                );
+            }
             assert!(
-                b.matches_keycode(Action::ChordHeal, KeyCode::NumpadMultiply),
+                !b.matches_keycode(Action::ChordHeal, KeyCode::NumpadMultiply),
                 "{preset:?}"
             );
-            let mut keys = bevy::input::ButtonInput::default();
-            keys.press(KeyCode::NumpadMultiply);
-            assert!(b.just_pressed(Action::ChordHeal, &keys), "{preset:?}");
-            assert!(!b.just_pressed(Action::Heal, &keys), "{preset:?}");
         }
     }
 

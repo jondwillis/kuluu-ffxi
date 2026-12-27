@@ -13,6 +13,7 @@ pub(super) fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> 
             clock_window: None,
             hand_off_to: None,
             target_height: None,
+            routine_call: 0,
             kind,
             raw_type,
             stage_words: 4,

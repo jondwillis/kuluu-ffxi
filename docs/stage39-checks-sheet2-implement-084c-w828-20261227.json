@@ -1,0 +1,42 @@
+{
+ "record": "stage39-checks-sheet2A-implement-084c-w828-20261227",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w828",
+ "kuluu": {"commit": "30935b64b", "binary": "build/implement-084c-stage39/bin/kuluu-30935b64b", "frame_cap": "--timing (30)"},
+ "reference": "not launched in this session; stored halves only",
+ "server": "local slot, --why restart --zones 100,102,173 --from trial, synmob model 376",
+ "characters": "Trialdk (Kuluu), Trialfk (headless); Trialdr not used",
+ "pacing": "Host load 30 to 39. Median motion_trace sample 34 to 40 ms, p95 48 to 103 ms. Values below are seconds apart, not frame counts.",
+ "cases": {
+  "smoke": {"result": "pass for Kuluu; reference side not run", "observed": "Mob drew, damage lines, zone 100 to 173 to 100, no panic."},
+  "2.1": {
+   "result": "pass",
+   "stone_runs": 4,
+   "stone_ded0_count_per_mob": 1,
+   "ded0_after_spell_finish_0x028_s": [4.77, 4.55, 4.49],
+   "ded0_after_defeated_line_0x029_s": [1.95, 1.70, 1.70],
+   "stonega": "two mobs, one ded0 each, 4.47 s after the finish",
+   "melee_after_cure": "one ded0, 0.07 s after the finish packet with the death status",
+   "reference": "4.5 s after the finish; 1.5 to 2.0 s after the Defeated line",
+   "evidence": "artifacts/implement-084c-w828/case2.1/"
+  },
+  "2.2": {"result": "not run"},
+  "2.3": {
+   "result": "pass",
+   "behind": "bb00/bb10 (bb01/bb11), heading unchanged",
+   "front": "bf00/bf10 (bf01/bf11), heading unchanged",
+   "shove_y": 1.404,
+   "shove_s": [0.62, 0.64, 0.77],
+   "light_hits_behind": "0 and 1 point hits: no dbi6",
+   "heavy_hits_behind": "87 to 207 point hits: dbi6",
+   "draw_in": "8.000 y in one pose sample",
+   "draw_in_walk_lock_s": 1.07,
+   "note": "One rear shove toward +x from x -417 moved 0.92 y; repeats toward -x moved 1.404 y. Terrain was not checked.",
+   "evidence": "artifacts/implement-084c-w828/case2.3/"
+  },
+  "2.4": {"result": "not run"},
+  "2.5": {"result": "not run"},
+  "2.6": {"result": "not run"},
+  "2.7": {"result": "not run, including the bow shot and spell cast hold glance"}
+ }
+}

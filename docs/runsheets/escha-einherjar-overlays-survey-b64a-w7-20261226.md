@@ -195,3 +195,30 @@ LSB never produces masks `0x800` or `0x000`; the Odin rows are a client-only pro
 ## 7. Cleanup
 
 As section 6 of the NPC event overlays runsheet. The release removes the database, so no row restore is needed.
+
+## 8. Run log (survey-b64a-w23, 2026-12-27)
+
+A, B and C are paired; D to I were not run. See `docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json`.
+
+Fixes found live, for the next hold:
+
+- Local vars clear on every `!pos`. Send `!pos` before the `setLocalVar` lines.
+- Kuluu `/target <name>` takes players only. Talk with agent `{"cmd":"action","target_id":I,"target_index":N,"kind":{"kind":"talk"}}`.
+- Reference: run `reference_target.py --name`, then `/target <name>`, then Enter.
+- Kuluu at Grimslight: use `!pos -492.8 -0.1 136.76 288`; the sheet position puts it on top of the cleft.
+- `pair_drive.py script` `wait menu==query` did not match and ran to its timeout. Use a `sleep` step.
+- Loaded host: run captures outside the script; a stall stops the script.
+- Start Kuluu with `RUST_LOG=info,map_packet=trace` or `KULUU_TRACE_OUT_IDS` records nothing.
+
+## 9. Run log (survey-b64a-w32, 2026-12-27)
+
+D, E, F, H, G3 to G12 and the lines 7620, 7621 and 7625 are paired and matched. G1, G2 and I1 to I8 were not run.
+See `docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json`.
+
+Fixes found live, for the next hold:
+
+- E: the reply `0xFFFFFFFF` ends the event on both clients. The list does not reopen, so send one Talk for each `gfRefuse` value.
+- G0: send `vsScen` 3 after the zone change has finished, and check that both sides took it. `pair_drive` sends to neither side while the reference zones.
+- G0: after one introduction on each side, the next Talk shows the same 9701 menu.
+- Query windows show three rows. `menu_stack.top.row` is window-relative on the reference and absolute on Kuluu; keep it out of goldens.
+- A long list is faster as one `pair_drive.py script` of `key down down down` and `capture` steps than as separate calls.

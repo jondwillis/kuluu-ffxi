@@ -801,11 +801,9 @@
   {
    "family": "vendor",
    "scenario": "NPC shop Buy list and item card placement",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "List 8 px taller; card 8 to 10 px right and lower",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.175",
-   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/shop-buy_kuluu.png vs ref-shopbuy_ref.png",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png. Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
    "identity": "november"
   },
   {

@@ -24,7 +24,6 @@ use super::conquest_map::{
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
-use super::region_maps::panel_region;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 use crate::hud::window_effect::WindowIdentity;
@@ -78,8 +77,6 @@ struct SurfaceKey {
     selected: Option<ConquestMarker>,
     current: Option<ConquestMarker>,
     current_locality: bool,
-    /// Where the context panel stands.
-    panel: HudRegion,
     /// The opening ranking is still up.
     intro: bool,
 }
@@ -365,7 +362,6 @@ fn sync_surface(
         current_locality: snapshot
             .zone_id
             .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
-        panel: panel_region(map_view.cursor_screen().x, aspect),
         intro,
     };
     if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
@@ -1032,7 +1028,7 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
     commands
         .spawn((
             WindowIdentity::new("conquest-panel"),
-            panel_frame(key, HudPlace::at(key.panel)),
+            panel_frame(key, HudPlace::at(HudRegion::RightMenus)),
         ))
         .with_children(|panel| {
             let mut bars = 0;
@@ -1389,7 +1385,7 @@ mod tests {
     }
 
     #[test]
-    fn the_region_panel_stands_opposite_the_cursor_half() {
+    fn the_context_panel_stays_top_right_in_either_cursor_half() {
         const ASPECT: f32 = 16.0 / 9.0;
         let Some(root) = super::super::conquest_map::install_with_localities() else {
             return;
@@ -1429,12 +1425,16 @@ mod tests {
         };
         assert_eq!(panel_places(&mut app), [HudRegion::RightMenus]);
         // Window widths inside the band where the map does not scroll.
-        for (share, region) in [(0.7, HudRegion::LeftStack), (0.25, HudRegion::RightMenus)] {
+        for share in [0.7, 0.25] {
             let mut view = app.world_mut().resource_mut::<ConquestView>();
             let map_view = &mut view.0.as_mut().expect("an open map").map;
             map_view.origin.x = share * ASPECT - map_view.cursor.position.x * MAP_SIDE;
             app.update();
-            assert_eq!(panel_places(&mut app), [region], "cursor at {share}");
+            assert_eq!(
+                panel_places(&mut app),
+                [HudRegion::RightMenus],
+                "cursor at {share}"
+            );
         }
     }
 
@@ -1449,7 +1449,6 @@ mod tests {
             selected,
             current: selected.filter(|_| inside),
             current_locality: inside,
-            panel: HudRegion::RightMenus,
             intro: false,
         };
         let mut ecs = World::new();

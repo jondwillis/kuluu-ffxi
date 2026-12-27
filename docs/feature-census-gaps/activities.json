@@ -1039,12 +1039,17 @@
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w25 (docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json): free run flow matched; card scene and the Return. row differ. Official race, re-run and error stages split to a residual.",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "synthetic provider overlay with scripted replies"
    },
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json"
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json",
+   "scorecard_rows": [
+    "activities: Chocobo race desk event 427: card lines, item list and help, free run preparations, paddock list, jockey orders, equipment, skip prompt, result line and 0x05B options (synthetic provider, not LSB-produced behaviour)",
+    "activities: Chocobo race desk card scene: chocobo and event camera on the card pages (confirmation and paddock entry) (synthetic provider, not LSB-produced behaviour)",
+    "activities: Chocobo race desk item confirmation list: 'Return.' row after 'Quit.' (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "activities",
@@ -1113,6 +1118,18 @@
     "fixture_group": "transport-schedules",
     "provider": "synthetic provider overlay needed"
    }
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk official race, re-run, wait and error stages and place results",
+   "state": "open",
+   "priority": 3,
+   "residual_of": "activities: Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes",
+   "owner_bead": "kuluu-next-f6s0.27.8.5",
+   "confidence": "exists",
+   "basis": "Residual of the event 427 race run gap; runsheet steps A12 to A18 not run.",
+   "reachability": "Zone 70 Alangriche with synE 427; docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md steps A12 to A18.",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json"
   }
  ]
 }

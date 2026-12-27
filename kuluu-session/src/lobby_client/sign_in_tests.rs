@@ -5,8 +5,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
 use super::tests::{
-    charlist_packet, chr_info2_packet, key_packet, slot, FAKE_EXCODE_SERVER, ROSTER_CHAR_ID,
-    ROSTER_CHAR_NAME, ROSTER_WORLD, SESSION_HASH,
+    charlist_packet, chr_info2_packet, key_packet, slot, view_error_packet, FAKE_EXCODE_SERVER,
+    ROSTER_CHAR_ID, ROSTER_CHAR_NAME, ROSTER_WORLD, SESSION_HASH,
 };
 use super::*;
 use crate::auth_client::LobbyAuthCode;
@@ -131,4 +131,68 @@ async fn each_sign_in_step_covers_its_requests_whether_a_reply_is_fast_or_slow()
         let (_sockets, handle) = tokio::join!(server, client.open(&auth));
         assert_eq!(handle.unwrap().chars().len(), 1);
     }
+}
+
+/// The server refuses the first `refusals` 0x1F requests with `code`, as it
+/// does while it has not read the 0xFE.
+async fn open_after_refusals(refusals: u32, code: u16) -> Result<LobbyHandle> {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    );
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        read_data_hello(&mut data).await;
+        read_login(&mut view).await;
+        view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+            .await
+            .unwrap();
+        for _ in 0..refusals {
+            read_passwd_request(&mut view, VIEW_CMD_PLAYER_DATA).await;
+            view.write_all(&view_error_packet(code)).await.unwrap();
+        }
+        read_passwd_request(&mut view, VIEW_CMD_PLAYER_DATA).await;
+        data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
+            .await
+            .unwrap();
+        read_char_list_request(&mut data).await;
+        data.write_all(&charlist_packet(1)).await.unwrap();
+        view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)]))
+            .await
+            .unwrap();
+        read_passwd_request(&mut view, VIEW_CMD_WORLD_LIST).await;
+        view.write_all(&world_list_packet()).await.unwrap();
+    });
+    let auth = AuthSession {
+        account_id: 42,
+        session_hash: SESSION_HASH,
+        auth_code: LobbyAuthCode::NONE,
+    };
+    let opened = client.open(&auth).await;
+    server.abort();
+    opened
+}
+
+#[tokio::test]
+async fn a_player_data_request_that_overtakes_the_hello_is_sent_again() {
+    let handle = open_after_refusals(2, lobby_error::COULD_NOT_CONNECT_TO_LOBBY_SERVER)
+        .await
+        .unwrap();
+    assert_eq!(handle.chars().len(), 1);
+}
+
+#[tokio::test]
+async fn another_refusal_of_the_player_data_request_ends_the_sign_in() {
+    let err = open_after_refusals(1, lobby_error::CHARACTER_ALREADY_LOGGED_IN)
+        .await
+        .err()
+        .expect("the sign-in fails");
+    assert_eq!(
+        LobbyRefusal::of(&err).map(|refusal| refusal.code),
+        Some(lobby_error::CHARACTER_ALREADY_LOGGED_IN)
+    );
 }

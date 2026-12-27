@@ -518,6 +518,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.141",
    "basis": "w711 2026-12-26: H-8 in the reference, H-7 in Kuluu d601a0203"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map and Markers lists: held arrow at the first and last row, and repeat rate",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-g5xrn",
+   "basis": "implement-084c-w816 2026-12-27, one reading: Up held 0.5 s on the first Change Map row left the reference cursor there; Kuluu wrapped to the last page (docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json, side_observation). A repeat and the Markers list are not observed."
   }
  ]
 }

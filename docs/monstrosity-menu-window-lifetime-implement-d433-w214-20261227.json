@@ -1,0 +1,95 @@
+{
+ "bead": "kuluu-next-f6s0.27.23.12",
+ "actor": "implement-d433-w214",
+ "date": "2026-12-27",
+ "question": "Which menu windows are closed, kept or reopened across zone-in, a job change without zoning, and logout/login, in and out of monster form.",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, 15 FPS",
+  "kuluu": "kuluu-stage34b",
+  "server": "shared xi-trial",
+  "characters": {
+   "reference": "Lobbyrone (26)",
+   "kuluu": "Lobbykone (28)"
+  }
+ },
+ "artifacts": "artifacts/implement-d433-w214/",
+ "static_research": {
+  "source": "generated/all/funcs_025.c 0x101609b0 and the window table at 0x10373344 in FFXiMain.unpacked.dll (stride 0x2c, name at -0x24, flags at 0)",
+  "result": "The MON flags act only on windows that also carry restore flag 0x400 or 0x800: gaugewin, targetwi, playermo (normal only), mp_pmode (MON only), magselec. mp_stat and mp_dead carry 0x04000000 without either flag. No Status, Abilities or Customization menu window is reopened by this function."
+ },
+ "cases": [
+  {
+   "case": "a: MON Status open, !zone",
+   "reference": "all menu windows close; none reopens",
+   "kuluu": "same",
+   "frames": [
+    "a1_status_ref.png",
+    "a2_after_ref.png",
+    "ka1_status_kuluu.png",
+    "ka2_after_kuluu.png"
+   ]
+  },
+  {
+   "case": "b: MON ability list open, !zone",
+   "reference": "all close; Main Menu reopened later keeps the cursor on Abilities",
+   "kuluu": "all close",
+   "frames": [
+    "b1_abil_ref.png",
+    "b2_after_ref.png",
+    "kb1_abil_kuluu.png",
+    "kb2_after_kuluu.png"
+   ]
+  },
+  {
+   "case": "c: MON Status open, !changejob WAR without zoning",
+   "reference": "window stays, MON variant stays",
+   "kuluu": "same",
+   "frames": [
+    "c2_war_nozone_ref.png",
+    "kc1_status_war_kuluu.png"
+   ]
+  },
+  {
+   "case": "c: MON Abilities open, !changejob WAR without zoning",
+   "reference": "mp_mnabi stays with its three rows; Enter opens the ability list",
+   "kuluu": "different: the window stays but its three rows are blank 6 s later (one sample); closing and reopening shows them",
+   "frames": [
+    "c3_abil_war_ref.png",
+    "kc3_abil_war_kuluu.png",
+    "kc4_abil_reopen_kuluu.png"
+   ]
+  },
+  {
+   "case": "d: normal Status open after zone-in as WAR, !changejob MON without zoning",
+   "reference": "window stays as the normal panel (persona); only the nameplate changes to the monster name",
+   "kuluu": "different: the open panel changes to the MON panel",
+   "frames": [
+    "d3_normal_status_ref.png",
+    "d4_mon_nozone_ref.png",
+    "kd3_normal_kuluu.png",
+    "kd4_mon_nozone_kuluu.png"
+   ]
+  },
+  {
+   "case": "d: the same, then !zone",
+   "reference": "all close; Status then opens mp_stat",
+   "kuluu": "all close",
+   "frames": [
+    "d5_mon_after_ref.png"
+   ]
+  },
+  {
+   "case": "e: /logout with Status open, log in again in the same process",
+   "reference": "no menu window after login",
+   "kuluu": "same",
+   "frames": [
+    "e1_logout_count_ref.png",
+    "e3_lobby_ref.png",
+    "ke1_logout_count_kuluu.png",
+    "ke4_login_kuluu.png"
+   ]
+  }
+ ],
+ "also_observed": "Outside the Feretory the Kuluu MON Status panel shows a species icon, 12-slot instinct grid, Attack/Defense and element values beside the sidebar; the reference shows the sidebar only (a1 against ka1).",
+ "cleanup": "chars, char_stats, char_jobs restored by UPDATE from before.sql; clients stopped; leases released."
+}

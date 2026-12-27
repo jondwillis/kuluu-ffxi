@@ -624,7 +624,7 @@
    "family": "status",
    "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
    "basis": "Reference froze the pose under Petro Eyes once (survey-8409-l 2026-11-28). Kuluu pose not observed; source has no status-driven freeze (2026-11-29). Remote viewer unobserved.",
-   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; a second client watching.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A3",
    "owner_bead": "kuluu-next-f6s0.35.13",
    "priority": 3,
    "confidence": "exists",
@@ -709,6 +709,15 @@
    "confidence": "exists",
    "basis": "survey-b64a 2026-12-27: the Sanction and Sigil guards are paired; no LSB script runs the ordinary Ionis guard event",
    "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon label for effects over one hour: where 2h changes to 1h, and 1h to 59m",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.49",
+   "basis": "Only one hour value is paired (Signet 6h, kuluu-next-6iaa). Kuluu's timer_label (status_ribbon.rs) rounds hours to the nearest and minutes down, so 5400 s reads 2h and 5399 s reads 1h; the reference rule between those values is not observed.",
+   "reachability": "Any trial pair: !addeffect 253 1 5410 and !addeffect 253 1 3610 on both characters with the same command time; read the label from frames every second across 5400 s and 3600 s. Send no key during the change."
   }
  ]
 }
