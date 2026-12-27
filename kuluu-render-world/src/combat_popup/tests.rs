@@ -67,15 +67,15 @@ fn numbers_and_misses_bounce_in_opposite_directions_then_hold() {
 #[test]
 fn damage_on_the_local_player_takes_the_red_style() {
     assert_eq!(
-        PopupStyle::of(CombatPopupText::Damage(0), PLAYER, Some(PLAYER)),
+        PopupStyle::of(&damage(PLAYER, 0), Some(PLAYER)),
         PopupStyle::SelfDamage
     );
     assert_eq!(
-        PopupStyle::of(CombatPopupText::Damage(42), HARE, Some(PLAYER)),
+        PopupStyle::of(&damage(HARE, 42), Some(PLAYER)),
         PopupStyle::OtherDamage
     );
     assert_eq!(
-        PopupStyle::of(CombatPopupText::Miss, PLAYER, Some(PLAYER)),
+        PopupStyle::of(&miss(PLAYER), Some(PLAYER)),
         PopupStyle::Miss
     );
 }
@@ -244,17 +244,14 @@ fn another_players_number_is_near_white_and_the_local_players_is_red() {
     // Party membership is not an input to the popup path, so a party member and a
     // non-party player take the same style.
     assert_eq!(
-        PopupStyle::of(CombatPopupText::Damage(1), OTHER, Some(PLAYER)),
+        PopupStyle::of(&damage(OTHER, 1), Some(PLAYER)),
         PopupStyle::OtherDamage
     );
     assert_eq!(
-        PopupStyle::of(CombatPopupText::Damage(1), PLAYER, Some(PLAYER)),
+        PopupStyle::of(&damage(PLAYER, 1), Some(PLAYER)),
         PopupStyle::SelfDamage
     );
-    assert_eq!(
-        PopupStyle::of(CombatPopupText::Miss, OTHER, Some(PLAYER)),
-        PopupStyle::Miss
-    );
+    assert_eq!(PopupStyle::of(&miss(OTHER), Some(PLAYER)), PopupStyle::Miss);
     let (top, bottom) = PopupStyle::OtherDamage.fill();
     assert!(top.to_srgba().green > 0.9 && bottom.to_srgba().green > 0.7);
 }
@@ -319,7 +316,7 @@ fn log_draws_no_popup_of_any_kind_and_both_and_screen_draw_them() {
 
 #[test]
 fn a_recovery_shows_on_another_player_character_and_is_blue_white() {
-    let style = PopupStyle::of(CombatPopupText::Recovery(33), OTHER, Some(PLAYER));
+    let style = PopupStyle::of(&recovery(OTHER, 33), Some(PLAYER));
     assert_eq!(style, PopupStyle::Recovery);
     let (top, bottom) = style.fill();
     let (top, bottom) = (top.to_srgba(), bottom.to_srgba());
@@ -778,12 +775,103 @@ fn numbers_scale_their_bounce_and_a_miss_does_not() {
     }
 }
 
+/// Message 187: a drain spell takes HP from its target.
+const DRAIN_MESSAGE: u16 = 187;
+
+fn drain(source_id: u32, target_id: u32) -> CombatPopupResult {
+    CombatPopupResult {
+        battle: meta(source_id, target_id, DRAIN_MESSAGE),
+        ..recovery(target_id, 33)
+    }
+}
+
+/// The fill, the echo and the settled height a popup of `result` takes for [`PLAYER`].
+fn look(result: CombatPopupResult) -> (PopupStyle, (Color, Color), Option<EchoLook>, f32) {
+    let style = PopupStyle::of(&result, Some(PLAYER));
+    (style, style.fill(), style.echo(), popup_rise(style, 12.0))
+}
+
+const SETTLED_BOUNCE: f32 = NUMBER_BOUNCE[10] * NUMBER_BOUNCE_SCALE;
+
+/// Where a damage number settles.
+fn damage_height() -> f32 {
+    popup_rise(PopupStyle::OtherDamage, 12.0)
+}
+
 #[test]
-fn a_recovery_fill_takes_the_recorded_reference_ends() {
+fn the_players_drain_on_a_mob_is_dark_blue_with_a_red_echo_at_damage_height() {
     assert_eq!(
-        PopupStyle::Recovery.fill(),
+        look(drain(PLAYER, HARE)),
+        (
+            PopupStyle::OwnDrain,
+            OWN_RECOVERY_FILL,
+            Some(DAMAGE_ECHO),
+            damage_height()
+        )
+    );
+}
+
+#[test]
+fn another_actors_drain_is_light_blue_with_a_red_echo_at_damage_height() {
+    for target in [HARE, PLAYER] {
+        assert_eq!(
+            look(drain(OTHER, target)),
+            (
+                PopupStyle::Drain,
+                RECOVERY_FILL,
+                Some(DAMAGE_ECHO),
+                damage_height()
+            ),
+            "target {target}"
+        );
+    }
+}
+
+/// The ends are the ones sampled from a Cure on the player.
+#[test]
+fn a_cure_on_the_player_keeps_the_sampled_fill_a_blue_echo_and_the_lower_height() {
+    let (style, fill, echo, height) = look(recovery(PLAYER, 54));
+    assert_eq!(style, PopupStyle::OwnRecovery);
+    assert_eq!(
+        fill,
         (Color::srgb_u8(190, 253, 253), Color::srgb_u8(154, 230, 253))
     );
+    assert_eq!(echo, Some(RECOVERY_ECHO));
+    assert!((damage_height() - height - RECOVERY_EXTRA_DROP).abs() < 1e-5);
+}
+
+#[test]
+fn a_cure_on_another_actor_is_light_blue_with_a_blue_echo_and_the_lower_height() {
+    let (style, fill, echo, height) = look(recovery(OTHER, 54));
+    assert_eq!(style, PopupStyle::Recovery);
+    assert_eq!(fill, RECOVERY_FILL);
+    assert_eq!(echo, Some(RECOVERY_ECHO));
+    assert!((damage_height() - height - RECOVERY_EXTRA_DROP).abs() < 1e-5);
+}
+
+#[test]
+fn plain_damage_keeps_its_fill_echo_and_height_whoever_deals_it() {
+    for source in [PLAYER, OTHER] {
+        for (target, style, fill) in [
+            (HARE, PopupStyle::OtherDamage, OTHER_DAMAGE_FILL),
+            (PLAYER, PopupStyle::SelfDamage, SELF_DAMAGE_FILL),
+        ] {
+            let result = CombatPopupResult {
+                battle: meta(source, target, 1),
+                ..damage(target, 9)
+            };
+            assert_eq!(
+                look(result),
+                (
+                    style,
+                    fill,
+                    Some(DAMAGE_ECHO),
+                    -NUMBER_DROP + SETTLED_BOUNCE
+                ),
+                "source {source} target {target}"
+            );
+        }
+    }
 }
 
 #[test]
