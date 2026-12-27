@@ -1,0 +1,59 @@
+{
+ "bead": "kuluu-next-oloio",
+ "actor": "implement-084c-w826",
+ "date": "2026-12-27",
+ "question": "What starts the routines damv (dam0, dam1) and misv (mis0, mis1), on which actor, from which resource and when against hit1? Does a normal damaging hit start one?",
+ "answer": "damv, misv and curv are the reference's floating combat text: the damage number, 'Miss!' and the recovery number. They are not impact particles. Kuluu already shows the same information through CombatPopupPlugin, so a routine census can never list dam0 or mis0 in Kuluu.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0",
+  "FFXiMain.unpacked.dll": "sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "kuluu_base": "d28cc8c53"
+ },
+ "rule": [
+  "Resource: ROM/0/27.DAT (file 27), loaded at start-up. It holds the directory damv with the routines damv, misv and curv and their generator pairs dam0/dam1, mis0/mis1 and cur0/cur1.",
+  "Trigger: the damage-callback stage (0x2B) of the attacker's routine. Each run of that stage takes the next result of the action that has not been shown, applies its text and prints its log line. Results that no stage reached are flushed when the action's context ends.",
+  "Kind: the result's message id alone picks the text, through one table of 1024 classes. Class 1 starts damv, class 2 curv, class 3 misv, class 0 nothing.",
+  "A normal hit (message 1), a critical hit (67) and a zero-damage hit (1) are all class 1. So a normal damaging hit starts damv exactly as a critical does.",
+  "A miss (15) is class 3, and so are anticipate (30), shadow absorb (31), dodge (32), parry (70), no effect (75, 283) and resist (85).",
+  "Actors: the routine's first actor is the attacker and its second the struck target; the text stands over the target. The additional-effect stage shows the result's additional effect in the same way over the target. For spikes and counters the two actors are swapped, so the text is over the attacker.",
+  "Value: damv and curv print the result's value (the main, additional-effect or spikes value). misv prints the Miss glyph.",
+  "Colour: the routine takes the palette colour of the result's chat category. Hits dealt, hits taken by the player, transfers and recoveries, misses, and no-effect results are separate colours. Transfers (Drain, Aspir, Blood Saber and additional-effect drains) share the recovery colour but run damv.",
+  "Gates: both actors exist, the message id is not 0, the chat filter does not hide the result, and the damage-display option is not Log.",
+  "Time against hit1: the same routine stage window. The stored census first lists damv and hit1 in the same sample (1.41 s)."
+ ],
+ "confidence": "certain for the trigger, kind, actors and gates. Every message id that Kuluu listed from earlier trials has the class that Kuluu gave it, except the three drain messages: they have class 1 with the recovery colour, which gives the look their trial showed.",
+ "correction": "docs/effects-cutscene-trigger-map-static-research-20261202.md says the relation tables pick the text type. Those tables give the chat category, which sets the colour. The display-class table gives the type.",
+ "read": {
+  "generated": "build/reference-november/generated/all",
+  "functions": [
+   "f_1009e090 (starts the routine, sets value and colour)",
+   "f_1018dde0 (stage 0x2B: next unshown result)",
+   "f_1018de40 (additional effect and spikes)",
+   "f_1018dbf0 (flush at the end)",
+   "f_100ad950, f_100ade80, f_100ad8f0 (filter, display option, class table)",
+   "f_1009e700 (chat category)",
+   "f_1012b100, f_1012b160, f_1012b190 (palette colour)"
+  ],
+  "tables": [
+   "0x1035dae0 display class",
+   "0x10359330 and the six tables after it, chat category per relation",
+   "0x1036f8c0 category to palette entry",
+   "0x1036f720 palette"
+  ],
+  "evidence": [
+   "artifacts/survey-b64a-w22/a4-ref-census-crits.txt",
+   "artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
+   "docs/generator-kinds-survey-131d-w133-20261206.json",
+   "docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json"
+  ]
+ },
+ "kuluu_before": "kuluu-session combat_popups.rs listed only the messages that trials had seen. Parry, dodge, anticipate, shadow, resist, no effect, additional-effect drains, counters and MP recovery showed no text.",
+ "kuluu_after": "The class table moved to ffxi-vocab message_display.rs. The session classifies every result of 0x028 with it. No damv or misv routine is added: a second owner would draw every number twice.",
+ "scorecard_note": "The two combat rows that compare damv and misv generators compare an implementation detail. Compare the text on screen instead. A Kuluu popup is a CombatPopup entity and a 'POPUP target=' line of the combat debug target.",
+ "live_check_only": [
+  "The tint of the no-effect and resist text: the palette entry is amber where a plain miss is grey. Kuluu draws both in the Miss look.",
+  "Whether the text follows a changed Font Colors entry: the routine reads the live palette. Kuluu's fills are fixed.",
+  "The rest height and echo of a drain number: it runs damv, while Kuluu places it as a recovery, 0.11 yalm lower."
+ ],
+ "paired_check": "A pair on a mob with high parry or evasion skill, or a player with Utsusemi. Watch one parry (70), one shadow (31) and one resisted spell (85): both clients show 'Miss!' at the damage callback. Then one normal hit (1): both show the number."
+}
