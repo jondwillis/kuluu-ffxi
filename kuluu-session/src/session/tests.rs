@@ -10113,6 +10113,124 @@ async fn rest_request_burst_scenario(status: u8, packets_of_each: usize) {
     }
 }
 
+/// The server answers only a datagram and drops a silent player, so a held zone-in event keeps
+/// the periodic datagram even when every earlier packet is acknowledged. It carries no position
+/// and no SendResRdy.
+#[tokio::test]
+async fn a_held_zone_in_event_keeps_the_periodic_datagram() {
+    use ffxi_proto::map::{c2s, s2c};
+    use std::sync::{Arc, Mutex};
+
+    const ACT_INDEX: u16 = 0x400;
+    const ACT_INDEX_OFFSET: usize = 4;
+    const STATUS_OFFSET: usize = 27;
+    const EVENT_NUM_OFFSET: usize = 0x5E;
+    const ZONE: u16 = 235;
+    const HELD: std::time::Duration = std::time::Duration::from_secs(3);
+    const LEAST_DATAGRAMS: usize = 4;
+
+    let mut login_body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+    login_body.resize(decode::ServerLogin::WEATHER_NUMBER_OFFSET, 0);
+    login_body[ACT_INDEX_OFFSET..ACT_INDEX_OFFSET + 2].copy_from_slice(&ACT_INDEX.to_le_bytes());
+    login_body[STATUS_OFFSET] = ffxi_proto::decode::animation::EVENT;
+    login_body[EVENT_NUM_OFFSET..EVENT_NUM_OFFSET + 2].copy_from_slice(&ZONE.to_le_bytes());
+    let mut zone_in = fixture_packet(s2c::LOGIN, &login_body);
+    zone_in.extend(fixture_packet(s2c::ENTERZONE, &[0; 4]));
+    let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = server.local_addr().unwrap();
+    // The opcodes of each datagram after the one that carries c2s 0x011.
+    let held = Arc::new(Mutex::new(Vec::<Vec<u16>>::new()));
+    let observed = held.clone();
+    let (commands, mut command_rx) = mpsc::channel(8);
+    let fake = tokio::spawn(async move {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let mut peer: Option<MapClient> = None;
+        let mut count = 0;
+        let mut taken = 0;
+        let mut transition_seen = false;
+        loop {
+            let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
+            count += 1;
+            if count == 1 {
+                let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                connected.send_encrypted(&zone_in, 1, 0).await.unwrap();
+                peer = Some(connected);
+            }
+            if count <= BOOTSTRAP_DATAGRAMS {
+                continue;
+            }
+            let peer = peer.as_ref().unwrap();
+            let datagram = peer
+                .decode_datagram(bytes[..size].to_vec(), client)
+                .unwrap();
+            let opcodes: Vec<u16> = server_takes(&datagram, &mut taken)
+                .iter()
+                .map(|sub| sub.opcode)
+                .collect();
+            if transition_seen {
+                observed.lock().unwrap().push(opcodes);
+            } else if opcodes.contains(&c2s::ZONE_TRANSITION) {
+                transition_seen = true;
+                let commands = commands.clone();
+                tokio::spawn(async move {
+                    tokio::time::sleep(HELD).await;
+                    let _ = commands.send(AgentCommand::Disconnect).await;
+                });
+            }
+            peer.send_encrypted(&[], count as u16, taken).await.unwrap();
+        }
+    });
+    let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+        .await
+        .unwrap();
+    let cfg = fixture_config();
+    let bootstrap = fixture_bootstrap();
+    let (events, _event_rx) = crate::event_bus::EventSender::channel(256);
+    let outcome = tokio::time::timeout(
+        FIXTURE_CASE_TIMEOUT,
+        run_map_session(
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                login: Default::default(),
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+                event_work: Default::default(),
+            },
+            &mut map,
+            &mut command_rx,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
+        ),
+    )
+    .await;
+    fake.abort();
+    assert!(
+        fake.await.unwrap_err().is_cancelled(),
+        "fake map server panicked"
+    );
+    assert!(outcome.expect("the session ends on Disconnect").is_ok());
+    let held = held.lock().unwrap();
+    assert!(held.len() >= LEAST_DATAGRAMS, "{held:04X?}");
+    assert!(
+        !held
+            .iter()
+            .flatten()
+            .any(|opcode| [c2s::POS, c2s::ACTION].contains(opcode)),
+        "{held:04X?}"
+    );
+}
+
 #[tokio::test]
 async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_path() {
     use crate::state::{Entity, EntityKind, SessionState, Stage, Vec3};
