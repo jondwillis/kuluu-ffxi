@@ -1347,10 +1347,20 @@ impl Keepalive<'_> {
                         self.recipient_lookup.cancel();
                     }
                     crate::state::DeliveryBoxOp::PostClose { .. } => {
+                        self.dbox.request_close();
                         self.locked_recipient = None;
                         self.recipient_lookup.cancel();
                     }
                     _ => {}
+                }
+                // An open leaves with a periodic send, so that the Work and
+                // Check it leads to follow one interval later.
+                if matches!(
+                    op,
+                    crate::state::DeliveryBoxOp::PostOpen | crate::state::DeliveryBoxOp::DeliOpen
+                ) {
+                    self.dbox.queue(vec![vec![op]]);
+                    return Ok(Flow::Next);
                 }
                 // The recipient Query records the name so RecipientCheck
                 // settles it, and projects "(checking…)" to the screen.
@@ -1404,16 +1414,7 @@ impl Keepalive<'_> {
             AgentCommand::DeliveryTake { slot } => {
                 // Accept→Get chain (Get depends on the Accept ack).
                 match self.dbox.request_take(slot, std::time::Instant::now()) {
-                    Some(op) => {
-                        send_pbx(
-                            self.map,
-                            &op,
-                            &mut self.sub_seq,
-                            self.server_last_seq,
-                            &self.event_tx,
-                        )
-                        .await;
-                    }
+                    Some(op) => self.dbox.queue(vec![vec![op]]),
                     None => {
                         tracing::debug!(slot, "delivery take refused: another take is in flight")
                     }
