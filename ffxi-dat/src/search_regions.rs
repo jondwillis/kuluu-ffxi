@@ -31,9 +31,11 @@ const RECORD_SIZE: usize = 12;
 const ANCHOR_ZONE: u16 = 230;
 const ANCHOR_NAME: &str = "Southern San d'Oria";
 const ANCHOR_SHORT: &str = "SSandOria";
-/// Zone ids the area list never offers. The reference list omitted one zone
-/// from each of three regions even with every zone visited: Throne Room [S],
-/// Ra'Kaznar Turris and Mount Kamihr.
+/// Zone ids the area list never offers and a Current Region query never
+/// sends. The reference list omitted one zone from each of three regions even
+/// with every zone visited: Throne Room [S], Ra'Kaznar Turris and Mount
+/// Kamihr. Its Current Region results also left out players in Throne Room [S]
+/// and Mount Kamihr; no query was tried with a player in Ra'Kaznar Turris.
 pub const OMITTED_ZONES: [u16; 3] = [156, 277, 282];
 
 /// What the reference area list drew, in order: the label of each region row
@@ -198,11 +200,20 @@ impl SearchAreas {
     }
 
     /// The zones a Current Region query sends: every zone of the region, not
-    /// only the visited ones, in the reverse of the list's order.
+    /// only the visited ones, in the reverse of the list's order, without the
+    /// omitted ones.
     pub fn query_zones(&self, region: usize) -> Vec<u16> {
         self.regions
             .get(region)
-            .map(|region| region.zones.iter().rev().copied().collect())
+            .map(|region| {
+                region
+                    .zones
+                    .iter()
+                    .rev()
+                    .copied()
+                    .filter(|zone| !OMITTED_ZONES.contains(zone))
+                    .collect()
+            })
             .unwrap_or_default()
     }
 }
@@ -424,6 +435,19 @@ mod tests {
     }
 
     #[test]
+    fn current_region_never_sends_an_omitted_zone() {
+        let mut rows = rows();
+        rows[2] = vec![155, 156, 277, 282];
+        let refs: Vec<&[u16]> = rows.iter().map(Vec::as_slice).collect();
+        let data = image(&refs, &[(230, ANCHOR_NAME, ANCHOR_SHORT)]);
+        let areas = parse_data(&data, BASE).unwrap();
+        let region = areas
+            .region_of(156)
+            .expect("an omitted zone keeps its region");
+        assert_eq!(areas.query_zones(region), [155]);
+    }
+
+    #[test]
     fn current_region_sends_every_zone_reversed() {
         let areas = areas();
         let region = areas.region_of(232).unwrap();
@@ -469,6 +493,10 @@ mod tests {
         assert_eq!(areas.query_zones(gustaberg), [173, 191, 143, 172, 107, 106]);
         let fauregandi = areas.region_of(111).unwrap();
         assert_eq!(areas.query_zones(fauregandi), [9, 204, 166, 111]);
+        for omitted in OMITTED_ZONES {
+            let region = areas.region_of(omitted).unwrap();
+            assert!(!areas.query_zones(region).contains(&omitted), "{omitted}");
+        }
         let sandoria = &areas.regions()[0].zones;
         let names: Vec<_> = sandoria
             .iter()

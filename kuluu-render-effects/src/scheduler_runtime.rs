@@ -91,8 +91,10 @@ mod synthesis;
 pub use server_routine::dispatch_server_actor_routines;
 pub use server_routine::ServerActorRoutinePlugin;
 pub use synthesis::SynthesisEffectPlugin;
+mod work_routine;
 mod zone_ambient;
 pub use routine_tree::RoutineTree;
+pub use work_routine::WorkRoutinePlugin;
 #[cfg(not(target_arch = "wasm32"))]
 pub use zone_ambient::ZoneAmbientRoutineHost;
 pub use zone_ambient::ZoneAmbientRoutinePlugin;
@@ -2165,10 +2167,14 @@ pub fn dispatch_motion_stages(
             continue;
         };
         // A non-PC actor with a non-zero spawn stance plays a routine's Motion stage without the
-        // waist role (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json).
-        let stance_gates_waist = q_kind
-            .get(ev.actor)
-            .is_ok_and(|w| w.kind != kuluu_snapshot::EntityKind::Pc);
+        // waist role (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json). The work
+        // routine fills all three roles
+        // (docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json).
+        let work_motion = ev.scheduler == actor_state::WORK_ROUTINE;
+        let stance_gates_waist = !work_motion
+            && q_kind
+                .get(ev.actor)
+                .is_ok_and(|w| w.kind != kuluu_snapshot::EntityKind::Pc);
         let turn_motion = npc_turn::is_turn_routine(ev.scheduler);
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
@@ -2217,6 +2223,8 @@ pub fn dispatch_motion_stages(
                     actor.begin_corpse_motion(clip, motion);
                 } else if turn_motion {
                     actor.begin_turn_motion(clip, motion);
+                } else if work_motion {
+                    actor.begin_work_motion(clip, motion);
                 } else if swing_motion {
                     actor.begin_swing_motion(clip, motion);
                 } else {

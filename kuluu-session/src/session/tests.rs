@@ -14595,3 +14595,44 @@ fn party_language_packets_equal_the_reference_bytes() {
         assert_eq!(hex(&packet), want);
     }
 }
+
+#[test]
+fn a_monipulators_own_defeat_line_names_the_species() {
+    use ffxi_dat::client_profile::ITEM_BYTE_SHIFT;
+    const SELF_ID: u32 = 7;
+    const MON: Option<u8> = Some(ffxi_proto::monstrosity::MONSTROSITY_JOB);
+    // Species 0 of a monipulator item DAT: its item id, then its name at offset 8.
+    let mut record = vec![0u8; 0x1400];
+    record[..4].copy_from_slice(&0xF000u32.to_le_bytes());
+    record[8..14].copy_from_slice(b"Rabbit");
+    for byte in &mut record {
+        *byte = byte.rotate_left(ITEM_BYTE_SHIFT);
+    }
+    let mut own = OwnMonster::with_table(ffxi_dat::monipulator::MonipulatorTable::parse(record));
+    let names = std::collections::HashMap::from([(SELF_ID, "Tester".to_string())]);
+    let falls = battle_log_mode::MSG_FALLS_TO_GROUND;
+    assert!(own
+        .defeat_names(falls, SELF_ID, SELF_ID, MON, &names)
+        .is_none());
+    own.note_species(0);
+    let renamed = own
+        .defeat_names(falls, SELF_ID, SELF_ID, MON, &names)
+        .expect("the species is known");
+    assert_eq!(renamed.get(&SELF_ID).map(String::as_str), Some("Rabbit"));
+    let mut body = vec![0u8; 24];
+    body[0..4].copy_from_slice(&SELF_ID.to_le_bytes());
+    body[4..8].copy_from_slice(&SELF_ID.to_le_bytes());
+    body[20..22].copy_from_slice(&falls.to_le_bytes());
+    let line = decode_battle_message(&body, &renamed, &Default::default(), true).unwrap();
+    assert_eq!(line.text, "Rabbit falls to the ground.");
+    for (message, target, job) in [
+        (falls, SELF_ID + 1, MON),
+        (falls, SELF_ID, Some(1)),
+        (falls, SELF_ID, None),
+        (falls + 1, SELF_ID, MON),
+    ] {
+        assert!(own
+            .defeat_names(message, target, SELF_ID, job, &names)
+            .is_none());
+    }
+}

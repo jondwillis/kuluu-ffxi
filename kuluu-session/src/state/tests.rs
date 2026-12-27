@@ -8568,7 +8568,8 @@ fn objective_utility_clears_on_zone_change() {
 #[test]
 fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     use chrono::TimeZone;
-    let posted_unix = chrono::Local
+    let posted_unix = chrono::Local::now()
+        .offset()
         .with_ymd_and_hms(2026, 11, 12, 23, 46, 28)
         .single()
         .unwrap()

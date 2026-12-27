@@ -495,13 +495,12 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 7
+    "kuluu-render-windows": 6
    },
    "files": {
     "kuluu-render-windows/src/hud/check_view.rs": 1,
     "kuluu-render-windows/src/hud/delivery.rs": 1,
     "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
-    "kuluu-render-windows/src/hud/event_item_help.rs": 1,
     "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
     "kuluu-render-windows/src/hud/own_bazaar.rs": 1,
     "kuluu-render-windows/src/hud/synthesis.rs": 1

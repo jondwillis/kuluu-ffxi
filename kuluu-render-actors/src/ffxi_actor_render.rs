@@ -3339,6 +3339,25 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Starts a Motion stage of the work routine ([`actor_state::WORK_ROUTINE`]). One loop fits the
+    /// stage duration, and the last frame stays until the next stage or a changed base pick
+    /// replaces it: the reference plays no idle between two strokes
+    /// (docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json).
+    pub fn begin_work_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.begin_fitted_motion(clip_id, motion);
+        self.hold_event_motion_end();
+    }
+
+    /// Lets the clip of a work routine that was stopped end with its own last frame.
+    pub fn release_work_motion(&mut self) {
+        let works = self
+            .action
+            .is_some_and(|action| action.routine == Some(actor_state::WORK_ROUTINE));
+        if let Some(event) = self.event_motion.as_mut().filter(|_| works) {
+            event.holds_end = false;
+        }
+    }
+
     /// Starts the final Motion stage of the `dead` routine. A dead actor keeps this clip as its
     /// idle after the stage ends, until another routine motion replaces it
     /// ([`actor_state::corpse_idle`]).

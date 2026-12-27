@@ -30,15 +30,26 @@ pub(super) fn handle(
         mes_basic_resolver: mes_basic,
         mog,
         spell_recasts,
+        own_monster,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
     match sub.opcode {
         op @ (s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2) => {
             let is_029 = op == s2c::BATTLE_MESSAGE;
+            let species_names =
+                battle_message_number(sub.data).and_then(|(target_id, message_num)| {
+                    own_monster.defeat_names(
+                        message_num,
+                        target_id,
+                        self_char_id,
+                        mog.job_info.map(|info| info.mjob_no),
+                        name_cache,
+                    )
+                });
             let mut lines = decode_battle_message(
                 sub.data,
-                name_cache,
+                species_names.as_ref().unwrap_or(name_cache),
                 kind_cache,
                 is_029,
                 mes_basic.table(),
