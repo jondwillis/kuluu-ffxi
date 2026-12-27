@@ -655,6 +655,14 @@ async fn submap_rejected_reply_preserves_result_during_dialogue() {
 }
 
 #[tokio::test]
+async fn an_event_holds_the_player_from_its_start_to_its_end() {
+    let mut host = Host::new(position_dat(true), FARE).await;
+    assert!(host.dialog.holds_player());
+    end_event(&mut host).await;
+    assert!(!host.dialog.holds_player());
+}
+
+#[tokio::test]
 async fn submap_rejected_reply_preserves_result_during_another_request() {
     rejected_submap_reply_preserves_result(true).await;
 }

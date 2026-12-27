@@ -276,6 +276,8 @@ pub struct DialogSession {
     cancel_policy_update: Option<bool>,
     /// The event-cancel enable. It outlives each event and resets on zone change.
     cancel_enable: ffxi_event::CancelEnable,
+    /// Opcode 0x20 has given the player back the controls in the running event.
+    player_released: bool,
     /// Flags a 0x38 local-mode write left; with 0x2000 set they block an idle release.
     secondary_flags: u32,
     dat_root: Option<Arc<DatRoot>>,
@@ -441,6 +443,7 @@ impl DialogSession {
             published_dialogs: Vec::new(),
             cancel_policy_update: None,
             cancel_enable: ffxi_event::CancelEnable::default(),
+            player_released: false,
             secondary_flags: 0,
             item_wording: ItemWording::new(dat_root.clone()),
             last_basic_param: 0,
@@ -526,6 +529,12 @@ impl DialogSession {
         self.active
             .as_ref()
             .map(|a| (a.unique_no, a.act_index, a.event_id))
+    }
+
+    /// Whether the running event holds the player. The event start takes the controls and opcode
+    /// 0x20 changes that until the end.
+    pub fn holds_player(&self) -> bool {
+        self.active.is_some() && !self.player_released
     }
 
     /// The participants of `event_id` in `zone`, in event-file order. `None`
@@ -792,6 +801,8 @@ impl DialogSession {
         self.cues.extend(participants);
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
+        self.player_released = false;
+        note_player_control(&mut self.player_released, &raw_cues);
         note_local_mode(&mut self.secondary_flags, &raw_cues);
         self.zone_songs.note_cues(&raw_cues);
         let raw_cues = self.take_auto_confirm(raw_cues);
@@ -1615,6 +1626,7 @@ impl DialogSession {
         self.scene_actions.extend(runner.take_scene_actions());
         let raw_cues = runner.take_cues();
         self.cancel_enable = runner.cancel_enable();
+        note_player_control(&mut self.player_released, &raw_cues);
         note_local_mode(&mut self.secondary_flags, &raw_cues);
         self.zone_songs.note_cues(&raw_cues);
         let zone = active.event_zone;
@@ -2556,6 +2568,14 @@ impl DialogSession {
                 _ => true,
             })
             .collect()
+    }
+}
+
+fn note_player_control(released: &mut bool, cues: &[EventCue]) {
+    for cue in cues {
+        if let EventCue::PlayerControl { locked } = cue {
+            *released = !locked;
+        }
     }
 }
 
@@ -12569,6 +12589,18 @@ pub(crate) mod tests {
                 server_id: 0x0100_0005
             }
         );
+    }
+
+    #[test]
+    fn opcode_0x20_gives_the_controls_back_and_takes_them_again() {
+        let control = |locked| EventCue::PlayerControl { locked };
+        let mut released = false;
+        note_player_control(&mut released, &[EventCue::PresentationKeep]);
+        assert!(!released);
+        note_player_control(&mut released, &[control(false)]);
+        assert!(released);
+        note_player_control(&mut released, &[control(false), control(true)]);
+        assert!(!released);
     }
 
     /// 0x20 carries no actor: the flag write crosses the boundary as-is.
