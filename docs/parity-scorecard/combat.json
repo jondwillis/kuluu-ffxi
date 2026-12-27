@@ -2585,6 +2585,16 @@
    "bead": "kuluu-next-zm81.22",
    "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (implement-084c-w775, Kuluu 176b6a6db, Elvaan female, Musketoon, 2 runs each): gu10 loops every 1.43 to 1.47 s in the reference and 2.15 to 2.31 s in Kuluu. The shot timing matches.",
+   "bead": "kuluu-next-y2h02",
+   "evidence": "artifacts/implement-084c-w775/gun_ref.json",
+   "identity": "november"
   }
  ]
 }

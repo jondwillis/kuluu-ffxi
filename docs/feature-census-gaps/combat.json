@@ -1227,6 +1227,20 @@
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch overlay dfi6 on an Elvaan female body: joint rotation size against the reference",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-2sv12",
+   "confidence": "likely",
+   "basis": "One window capture per client, not frame-synchronised: the Kuluu body twists more than the reference body (artifacts/implement-084c-w775/cmp_body.jpg).",
+   "reachability": "Held mob hits the player from the side; motion_trace --joints on both clients around one hit.",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
   }
  ]
 }
