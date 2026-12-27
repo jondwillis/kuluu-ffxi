@@ -25,6 +25,7 @@ fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedS
             clock_window: None,
             hand_off_to: None,
             target_height: None,
+            routine_call: 0,
             kind,
             raw_type: 0x29,
             stage_words: 4,

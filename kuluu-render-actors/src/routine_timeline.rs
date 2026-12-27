@@ -19,6 +19,7 @@ pub mod control_flow;
 #[cfg(test)]
 mod model_condition_tests;
 mod paced_clock;
+mod proxy_scope;
 pub mod routine_tasks;
 
 use clock_gate::{clock_ticks, HeldPass, RoutineBody};
@@ -27,6 +28,7 @@ pub use paced_clock::{
     advance_routine_clock, routine_delta_secs, BaselineRoutineClockPlugin, PacedRoutineClock,
     RoutineClock,
 };
+use proxy_scope::ProxyScope;
 
 /// The parts a 0x75 stage can address: the reference tags them `wep0` to `wep9`.
 pub const VISIBILITY_SLOTS: usize = 10;
@@ -718,6 +720,7 @@ impl ActiveScheduler {
                 action_result,
             },
             path: Vec::new(),
+            scope: ProxyScope::default(),
             branches: &mut body.branches,
             out: &mut compiled,
             calls: &mut body.calls,
@@ -1463,6 +1466,10 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.flinch_suppressed)
     }
 
+    pub fn runs_instance(&self, instance: u64) -> bool {
+        self.routines.iter().any(|r| r.instance == instance)
+    }
+
     /// Whether routine instance `instance` is exempt from the Effects relation rows.
     pub fn routine_relation_exempt(&self, instance: u64) -> bool {
         self.routines
@@ -1978,6 +1985,7 @@ fn compile_root(
     body: &mut RoutineBody,
     out: &mut Vec<(TimedStage, Vec<Guard>)>,
 ) {
+    let scope = ProxyScope::of_call(body.calls.len() as u32);
     RoutineCompiler {
         lookup,
         caster,
@@ -1985,6 +1993,7 @@ fn compile_root(
         inline_switches: false,
         fields: DecidableFields::MODEL,
         path: Vec::new(),
+        scope,
         branches: &mut body.branches,
         out,
         calls: &mut body.calls,
@@ -2031,6 +2040,8 @@ struct RoutineCompiler<'a, 'd> {
     /// The condition fields this routine answers, which decide whether a called switch inlines.
     fields: DecidableFields,
     path: Vec<[u8; 4]>,
+    /// The scope of the routine that is being inlined.
+    scope: ProxyScope,
     branches: &'a mut Branches,
     out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
     calls: &'a mut Vec<RoutineCall>,
@@ -2050,6 +2061,7 @@ impl RoutineCompiler<'_, '_> {
             inline_switches: self.inline_switches,
             fields: self.fields,
             path: self.path.clone(),
+            scope: self.scope,
             branches: &mut body.branches,
             out: &mut compiled,
             calls: &mut body.calls,
@@ -2057,6 +2069,14 @@ impl RoutineCompiler<'_, '_> {
         }
         .inline_routine(name, routine, 0, 0, &[]);
         body.with_stages(compiled)
+    }
+
+    /// Enters the scope of a child that `link` starts and returns the caller's, which the call
+    /// site puts back. Every routine inlined so far is in `calls` or still open in `path`.
+    fn enter_child(&mut self, link: u8) -> ProxyScope {
+        let call = (self.calls.len() + self.path.len()) as u32;
+        let child = self.scope.of_child(link, call);
+        std::mem::replace(&mut self.scope, child)
     }
 
     // Inlines `name` at `base_frame` into one timeline. Every stage carries the guards of the
@@ -2113,6 +2133,7 @@ impl RoutineCompiler<'_, '_> {
         let mut hold = 0;
         for (mut timed, guards) in items {
             timed.frame += hold;
+            self.scope.stamp(&mut timed.stage);
             end_frame = end_frame.max(timed.frame + timed.stage.duration_u32());
             waits_end_frame = waits_end_frame.max(timed.frame + timed.stage.delay_u32());
             if let Some(caster) = self.caster.filter(|_| {
@@ -2124,7 +2145,9 @@ impl RoutineCompiler<'_, '_> {
                 // name does not replace it. The child's own links reach past the caster, so they
                 // inline through `lookup`.
                 if let Some(child) = caster.get(&timed.stage.id) {
+                    let caller = self.enter_child(timed.stage.raw_type);
                     self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
+                    self.scope = caller;
                     let reach = self.lookup.after(caster);
                     hold +=
                         routine_tasks::RoutineTasks::blocking_hold_frames(&reach, timed.stage.id)
@@ -2160,7 +2183,9 @@ impl RoutineCompiler<'_, '_> {
                             } else {
                                 0
                             };
-                            self.inline(&timed.stage.id, timed.frame, birth, &guards)
+                            let caller = self.enter_child(timed.stage.raw_type);
+                            self.inline(&timed.stage.id, timed.frame, birth, &guards);
+                            self.scope = caller;
                         }
                     }
                 }

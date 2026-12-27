@@ -1049,6 +1049,10 @@ pub struct SchedulerStage {
     /// and stands at this height. `None` leaves the target at its actor.
     pub target_height: Option<f32>,
 
+    /// The routine call a flattened timeline took the stage from, unique within that timeline. A
+    /// [`StageKind::PositionProxy`] covers only the stages of its own call. The parser writes 0.
+    pub routine_call: u32,
+
     // `Some` for CONTROL_FLOW_CONDITION stages (ROM/0/0.DAT dam0/daml/crtl switch tests); payload, not a DatId.
     pub control_flow: Option<ControlFlowArg>,
 
@@ -1123,7 +1127,7 @@ pub const CF_COMPARE_VALUE_OP: u32 = 0x0001_001C;
 pub const CF_MASK_TEST_OP: u32 = 0x11;
 
 /// Which of a routine's two actors a position proxy stands in for.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ProxySide {
     Caster,
     Target,
@@ -2138,6 +2142,7 @@ fn parse_stage_fields(
             clock_window,
             hand_off_to,
             target_height: None,
+            routine_call: 0,
             sound_range,
             control_flow,
             random_group: member_of_group,

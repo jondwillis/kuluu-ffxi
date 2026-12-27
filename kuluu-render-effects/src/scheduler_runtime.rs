@@ -98,6 +98,10 @@ pub use zone_ambient::ZoneAmbientRoutineHost;
 pub use zone_ambient::ZoneAmbientRoutinePlugin;
 
 #[cfg(not(target_arch = "wasm32"))]
+use crate::particle_sim::position_proxy::{PositionProxies, RoutineScope};
+#[cfg(not(target_arch = "wasm32"))]
+use ffxi_dat::scheduler::ProxySide;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::cutscene_actor_state::release_cutscene_actors;
 pub use kuluu_render_actors::cutscene_actor_state::CutsceneActorState;
 pub use kuluu_render_actors::defeat_latch::{settle_dead_from_action, DeadFromAction};
@@ -1913,6 +1917,7 @@ pub fn dispatch_sound_stages(
     q_transform: Query<&Transform>,
     global: Option<Res<GlobalEffectDir>>,
     bell_sounds: Option<Res<BellSounds>>,
+    proxies: Option<Res<PositionProxies>>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
 ) {
     for ev in events.read() {
@@ -1981,15 +1986,20 @@ pub fn dispatch_sound_stages(
         } else {
             crate::audio::UNATTACHED_VERTICAL_WEIGHT
         };
-        sfx_writer.write(match q_transform.get(origin) {
-            Ok(xf) => crate::audio::SfxEvent::at_ranged(
-                res.se_id,
-                xf.translation,
-                res.near,
-                res.far,
-                weight,
-            ),
-            Err(_) => crate::audio::SfxEvent::new(res.se_id),
+        let side = if res.on_caster {
+            ProxySide::Caster
+        } else {
+            ProxySide::Target
+        };
+        let position = proxies
+            .as_ref()
+            .and_then(|proxies| proxies.world(RoutineScope::of(ev), side, &q_transform))
+            .or_else(|| Some(q_transform.get(origin).ok()?.translation));
+        sfx_writer.write(match position {
+            Some(position) => {
+                crate::audio::SfxEvent::at_ranged(res.se_id, position, res.near, res.far, weight)
+            }
+            None => crate::audio::SfxEvent::new(res.se_id),
         });
     }
 }
@@ -5751,7 +5761,7 @@ impl Plugin for SchedulerRuntimePlugin {
 
         #[cfg(not(target_arch = "wasm32"))]
         {
-            app.init_resource::<crate::particle_sim::ParticleSimulator>();
+            app.add_plugins(crate::particle_sim::position_proxy::PositionProxyPlugin);
             // spawn_particle_generators and tick_particle_simulator hold this as `ResMut`, so every
             // app that schedules them owns it: a haze field is armed while the generator runs, not by
             // a lazy command. The render world gets its own copy from DistortionPassPlugin.
@@ -7379,6 +7389,67 @@ mod tests {
         }
     }
 
+    /// A frozen target proxy (0x16) keeps later target sounds of its own routine call where the
+    /// target stood; another call sounds at the target.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_target_sound_after_a_frozen_proxy_mixes_from_the_proxy() {
+        const STAGE_ID: [u8; 4] = *b"se01";
+        const PROXIED_CALL: u32 = 1;
+        const SIBLING_CALL: u32 = 2;
+        let stood = Vec3::new(-25.0, 6.0, 120.0);
+        let ran_to = Vec3::new(-5.0, 6.0, 100.0);
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<crate::audio::SfxEvent>()
+            .init_resource::<CapturedSfx>()
+            .init_resource::<PositionProxies>()
+            .add_systems(
+                Update,
+                (
+                    crate::particle_sim::position_proxy::dispatch_position_proxy_stages,
+                    dispatch_sound_stages,
+                    capture_sfx,
+                )
+                    .chain(),
+            );
+        let target = app
+            .world_mut()
+            .spawn(Transform::from_translation(stood))
+            .id();
+        let actor = app
+            .world_mut()
+            .spawn((sep_assets(STAGE_ID, 4242), Transform::default()))
+            .id();
+        let event = |raw_type: u8, call: u32| {
+            let mut stage = stage(0, StageKind::from_stage(raw_type, 8), raw_type, STAGE_ID);
+            stage.stage.routine_call = call;
+            SchedulerStageEvent {
+                identity: Default::default(),
+                actor,
+                target: Some(target),
+                stage,
+                scheduler: *b"test",
+            }
+        };
+        app.world_mut().write_message(event(0x16, PROXIED_CALL));
+        app.update();
+        app.world_mut()
+            .entity_mut(target)
+            .insert(Transform::from_translation(ran_to));
+        app.world_mut().write_message(event(0x0B, PROXIED_CALL));
+        app.world_mut().write_message(event(0x0B, SIBLING_CALL));
+        app.update();
+        let heard: Vec<_> = app
+            .world()
+            .resource::<CapturedSfx>()
+            .0
+            .iter()
+            .map(|sound| sound.emitter)
+            .collect();
+        assert_eq!(heard, [Some(stood), Some(ran_to)]);
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn dispatch_sound_stages_falls_back_to_the_caster_and_then_to_a_dry_cue() {
@@ -7420,6 +7491,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
