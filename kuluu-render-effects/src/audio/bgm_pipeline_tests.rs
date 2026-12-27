@@ -244,6 +244,38 @@ fn a_slot_volume_waits_for_the_slots_next_stream() {
 }
 
 #[test]
+fn an_event_restart_ignores_the_slot_volume_and_the_ramp() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-restart-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    let stopped = await_bgm_entity(&mut app);
+
+    set_music_volume(&mut app, 0, 32);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::MusicVolumeChanged {
+            slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+            volume: 0,
+            fade_frames: 600,
+        });
+    app.update();
+    app.world_mut().despawn(stopped);
+    app.world_mut()
+        .resource_mut::<EventLog>()
+        .push(ViewerEvent::EventMusicRestart);
+
+    let restarted = await_bgm_entity(&mut app);
+    assert_ne!(restarted, stopped);
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.live_gain, UNITY_SLOT_GAIN);
+    assert_eq!(slots.live_ramp, None);
+    let mute = *app.world().resource::<AudioMuteState>();
+    assert_eq!(start_volume(&app, restarted), mute.bgm_gain());
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
 fn bgm_pipeline_end_to_end_with_real_install() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;

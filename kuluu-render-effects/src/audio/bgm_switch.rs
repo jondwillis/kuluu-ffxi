@@ -56,6 +56,8 @@ pub struct PendingBgm {
     pub(super) slot: u8,
     pub(super) track_id: u16,
     pub(super) ramp_in: bool,
+    /// Starts at the player's volume, not at the slot's volume.
+    pub(super) full_level: bool,
     /// Started by the first unmuted frame.
     pub(super) decode: Option<Task<Option<DecodedBgm>>>,
     /// The start time passed while music was muted.
@@ -214,7 +216,8 @@ pub struct StreamStop {
     pub(super) restart_asked: bool,
 }
 
-/// Queue the selected song again when an event asked and its stream stopped.
+/// Queue the selected song again when an event asked and its stream stopped. The restarted
+/// stream takes no slot volume and no earlier ramp.
 pub(super) fn restart_stopped_stream(
     slots: &mut BgmSlots,
     pending: &mut Option<PendingBgm>,
@@ -237,6 +240,7 @@ pub(super) fn restart_stopped_stream(
         slot,
         track_id,
         ramp_in: false,
+        full_level: true,
         decode: None,
         held: false,
     });
