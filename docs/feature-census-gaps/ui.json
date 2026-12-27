@@ -90,12 +90,16 @@
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w75): cast bar paired at a freeze-flag lock, different needs-fix kuluu-next-f6s0.72.40; hold bar split to its own gap. Item-use bar shares the casttime window, not run separately",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "evidence": "docs/census/interaction-pairs.json"
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json",
+   "scorecard_rows": [
+    "ui: Casting bar open when a lock ends during the cast (freeze flag)",
+    "ui: Casting bar open when a lock begins (freeze flag): the bar stays"
+   ]
   },
   {
    "family": "ui",
@@ -179,6 +183,17 @@
     "vendor: Vendor Buy list: item names and prices",
     "vendor: Vendor: Enter on the NPC opens the Buy/Sell menu with a greeting"
    ]
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: hold-to-confirm bar (Records of Eminence cancel) open when a lock starts or ends",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-f6s0.72.34",
+   "confidence": "exists",
+   "basis": "2026-12-27 (survey-b64a-w75): not run; static read says holdtime closes at lock end",
+   "reachability": "Case E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: accept a RoE record with a goal above 1 (record 12), set partial progress, open its cancel confirm, delayed freeze during the held Enter; injection only",
+   "evidence": "docs/census/interaction-pairs.json"
   }
  ]
 }

@@ -1,0 +1,120 @@
+{
+ "title": "Popup echo on a dark background, compass pet and mob dots, monster signature actions",
+ "actor": "survey-b64a-w68",
+ "date": "2026-12-27",
+ "identity": "pinned reference 4cb22de1 baseline, game 30261102_0; Kuluu fec83f0f7 (--menu-profile baseline)",
+ "cases": {
+  "echo_dark": {
+   "gap": "combat: Damage and recovery number echo colour over a very dark background",
+   "bead": "kuluu-next-jyaae",
+   "server": "shared xi-trial, King Ranperre's Tomb 242 7.2 340, both clients --timing, camera tilted up with the up key so the dark ceiling is behind the head",
+   "inputs": "!hp 100, then Cure: reference '/ma \"Cure\" <me>'; Kuluu observes the reference's Cure on itself",
+   "reference": {
+    "behind": [
+     22,
+     22,
+     24
+    ],
+    "echo": [
+     38,
+     50,
+     145
+    ],
+    "frame": "artifacts/survey-b64a-w68/jyaae/passC/ref/f000201.jpg",
+    "background_frame": "artifacts/survey-b64a-w68/jyaae/passC/ref/f000215.jpg"
+   },
+   "kuluu": {
+    "behind": [
+     14,
+     14,
+     18
+    ],
+    "echo": [
+     52,
+     105,
+     209
+    ],
+    "frame": "artifacts/survey-b64a-w68/jyaae/passK/f000201.png",
+    "background_frame": "artifacts/survey-b64a-w68/jyaae/passK/f000212.png"
+   },
+   "method": "3x3 block inside the echo stroke on the reference (6 px stroke), 9x9 on Kuluu (2560x1440); the same pixel in a later frame without the popup gives the background",
+   "verdict": "different: green differs by 55 and blue by 64; needs-fix kuluu-next-2j8rv"
+  },
+  "compass_pet": {
+   "gap": "hud: Compass dot of the pet",
+   "bead": "kuluu-next-rvly.37",
+   "server": "shared xi-trial, North Gustaberg, both SMN75 with Carbuncle",
+   "observed": "at the same height both clients draw a yellow dot for the own pet and for the other player's pet (frames heights_*, other_*, pet6_*). A pet 7 yalms below the player that is not the viewer's own is not drawn by the reference; that case was not isolated in Kuluu, whose dot there was its own pet.",
+   "frames": "artifacts/survey-b64a-w68/compass/",
+   "verdict": "matched"
+  },
+  "compass_nin": {
+   "gap": "hud: mob dot range as NIN",
+   "bead": "kuluu-next-rvly.37",
+   "server": "local slot 4, North Gustaberg, held Huge Hornet 17211416 at (600,-1,390), both NIN75",
+   "observed": "after the job change neither client drew the mob dot at 10 to 42 yalm until the Map was opened and closed. Then both drew it, at the same offset, up to 34 yalm; the reference draws none at 35.5 and 38, and its dot fades from about 23 yalm to nothing at 36. Kuluu keeps more than half opacity to 36.",
+   "reference_peak_rgb_by_yalm": {
+    "23": [
+     255,
+     88,
+     89
+    ],
+    "26": [
+     204,
+     73,
+     74
+    ],
+    "30": [
+     152,
+     70,
+     81
+    ],
+    "33": [
+     97,
+     52,
+     62
+    ],
+    "34": [
+     72,
+     40,
+     45
+    ]
+   },
+   "kuluu_peak_rgb_by_yalm": {
+    "23": [
+     239,
+     49,
+     50
+    ],
+    "26": [
+     229,
+     49,
+     50
+    ],
+    "30": [
+     215,
+     50,
+     55
+    ],
+    "33": [
+     203,
+     47,
+     51
+    ],
+    "34": [
+     198,
+     45,
+     47
+    ],
+    "35.5": [
+     193,
+     49,
+     55
+    ]
+   },
+   "frames": "artifacts/survey-b64a-w68/compass/d*.png, nn10_*, nin10_*",
+   "verdict": "range and Map-close gate matched; fade different, needs-fix kuluu-next-wsj6g"
+  }
+ },
+ "shared_server_restart": "The shared xi-trial map server restarted at 21:08:22 UTC. The last shared-server capture used here was written at 21:06:50 UTC (compass/heights_*). The NIN range captures (21:13 UTC and later) used local slot 4. No scored case spans the restart."
+}

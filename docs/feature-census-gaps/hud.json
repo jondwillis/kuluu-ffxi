@@ -343,13 +343,28 @@
   {
    "family": "hud",
    "scenario": "Compass dot of the pet, and the mob dot range as NIN",
-   "state": "open",
+   "scorecard_rows": [
+    "hud: Compass dot of the player's own pet and of another player's pet at the same height",
+    "hud: Compass monster dot as NIN: drawn up to 36 yalms",
+    "hud: Compass monster dots after a job change to NIN: shown only after the Map closes",
+    "hud: Compass monster dot as NIN: fade with distance"
+   ],
+   "state": "scored 2026-12-27 (survey-b64a-w68, docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json): pet dots and NIN range matched, fade different, needs-fix kuluu-next-wsj6g",
    "priority": "3",
    "owner_bead": "kuluu-next-rvly.37",
    "residual_of": "hud: Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
    "basis": "survey-b64a-w59 recorded a targeted player and mob only",
    "reachability": "Runsheet A5: !changejob to SMN 75, !addspell 296, summon Carbuncle, capture. For range, hold one mob (hold-mob) on open ground near !pos 586 -1 352 106 and capture at 30, 34, 38 and 42 yalm; restore jobs and the mob.",
    "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.37",
+   "basis": "survey-b64a-w68 2026-12-27 paired own and other players' pet dots at one height, and the NIN monster dot. The reference once drew no dot for another player's pet far below; not isolated in Kuluu.",
+   "reachability": "Shared server: two characters, one with a pet in a party, on a slope with more than 4 yalms of height; then change the job."
   }
  ]
 }

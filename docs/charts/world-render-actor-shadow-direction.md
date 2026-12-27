@@ -1,0 +1,87 @@
+# Actor shadow direction charts
+
+Read from game 30261102_0 (`build/reference-november/generated`, `FFXiMain.unpacked.dll`, image base 0x10000000) and zone DAT `ROM/0/78.DAT` (file id 338).
+Axes are the game's own: y is negative upward, as in `!pos`.
+
+## Actor shadow direction
+
+Scenario: `Own-character shadow direction at night in Windurst Waters (zone 238)`.
+
+### Question
+
+Which light gives the direction and length of an actor's ground shadow?
+How does the client choose between the sun, the moon and a zone lamp, and what limits the angle?
+Does the own character use another rule? Where does the shadow point in zone 238 at (-39.996, -7.64, 244.035) at 22:00?
+
+### Rule
+
+Light choice, one light for each actor:
+
+- A zone lamp is a candidate only if the floor under the actor lists it, and the actor is within the lamp's range.
+- The floor lists up to four lamps. Lamps whose name ends in `lgb` are skipped.
+- A lamp's weight is `strength / distance^2`. Only the strongest lamp is kept.
+- That lamp gives the shadow when its weight is 0.001 or more. Otherwise the sun or moon gives it.
+
+Direction toward the light:
+
+- Lamp: lamp position minus actor position.
+- Sun or moon: the reverse of its travel direction. With `a = 2*pi * time of day / one day`, the travel direction is
+  `(sin a, cos a, 0)` or its opposite, whichever does not point upward. So the sun and moon stay in one vertical x-y plane.
+- A zone environment can replace the computed direction with a fixed one from its data.
+- A direction that points below the horizon becomes `(0.45, -0.9, 0)`.
+
+Smoothing and limit, kept for each actor:
+
+- Each update moves a first value toward that direction by `t = min(frame units * 0.04, 1)`; frame units are at least 1.
+- The result is normalised. If its elevation is below 60 degrees, `y` becomes `-sin 60 * horizontal length`.
+  So a low light casts as if at `atan(0.866) = 40.9` degrees. A light at 60 degrees or higher keeps its own elevation.
+- With no horizontal part, the direction is straight up.
+- A second value moves toward that by the same `t`. It is normalised and gives the shadow axis.
+  When both horizontal parts are under 0.01, x is set to 0.01.
+
+Shadow length:
+
+- The shadow is projected along that axis, so length follows the elevation and the actor's size. The lamp distance does not change it.
+
+Own character and other actors:
+
+- One function builds the axis for every actor. It has no own-character case.
+- A per-actor virtual test forces the light straight overhead. Which actors pass it is not known.
+- The shadow setting, the actor kind and the distance pick the drawing method or no shadow. They do not change the axis.
+
+### Zone 238 at the test position
+
+- The zone has 49 lamp generators, all named `LT..`, and the zone data names all 49.
+- Two are in range. `LT24` at (-42.4, -8.569, 246.57) is 3.62 away. `LT26` at (-37.23, -8.584, 246.212) is 3.65 away.
+  Both have range 5 and authored strength 5. The next lamps are over 10 away.
+- If the floor lists `LT24`, it wins. Toward the lamp is (-2.40, -0.93, 2.54), 15 degrees up, raised to 40.9 degrees.
+  The shadow then points toward (+x, -z), at (0.69, -0.73) on the ground.
+- If the floor lists `LT26` and not `LT24`, the shadow points toward (-x, -z), at (-0.79, -0.62).
+- With no listed lamp, the moon gives it at 22:00: elevation 60 degrees toward +x, so the shadow points toward -x.
+  22:00 is exactly at the 60 degree limit. Before it, the axis is drawn at 40.9 degrees.
+
+### Inputs
+
+- Lamp: element type `0x47` in a generator (chunk `0x05`, byte `+0xB1` of the body); position at body `+0xA4`.
+- Lamp range and strength: opcode `0x58`, four floats `a, b, c, d`: range `a * (c + 1)`, strength `b * (d + 1)`, times a live factor.
+- Lamp names: the zone block (chunk `0x1C`) lists them; bytes of 0x80 or more are stored inverted.
+- Actor position, floor lamp indices, time of day, zone environment, frame time.
+
+### Where it was read
+
+- Shadow setup and draw: `f_100cbde0` (from `0x100cbf6b`), `f_10033da0`, `f_10186260`, `f_101865b0`.
+- Smoothing and limit: `f_10033ea0`; constants at `0x1032b850`-`0x1032b85c`.
+- Light choice: `f_100cb4e0`; the chosen light goes to `0x1048b4b8`.
+- Light slots: setters `f_100aaf50` (sun or moon) and `f_100aaf70` (four lamps), called from `f_100a57f0` and `f_100a4ed0`.
+- Floor lamp indices: `f_1016a510`, `f_10183070`. Lamp table: `f_10179cf0`, `f_10179be0`, `f_10179b00`.
+- Lamp element: `f_100562f0`, `f_10056400`, generator opcode `0x58` at `0x10051519`.
+- Sun and moon: `f_1018a270`, `f_10188cf0`.
+
+### Unknowns
+
+- Which lamps the floor cell at the test position lists. The zone's floor grid was not decoded.
+- That the shadow falls on the side away from the light. The two draw functions were not followed.
+- The lamps' live strength factor at 22:00, and whether they are on by day.
+- That time of day 0 is 00:00, and which compass direction +x is.
+- Whether zone 238's environment replaces the computed sun and moon direction.
+- Which actors the straight-overhead test matches.

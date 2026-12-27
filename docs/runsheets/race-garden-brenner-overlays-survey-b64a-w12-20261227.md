@@ -151,3 +151,14 @@ Record: [paired observations](../race-garden-brenner-paired-observations-survey-
 - A reference `!exec` with two `setLocalVar` calls did not apply. Set its variables from Kuluu with `GetPlayerByName`, one per line.
 - The two characters overlap at the desk. In Kuluu, Tab to Alangriche. In the reference, use `reference_target.py` before each Talk.
 - A11 printed the victory line, not the third place line.
+
+## 8. Run notes (survey-b64a-w66, 2026-12-27)
+
+Record: [paired observations](../race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json).
+
+- Run: A12 to A18, Chualulu, the undecided ticket, Brenner rows 2 to 8 with E5 and E6, and the Pursuivant return.
+- A `!pos` with a zone id clears the local variables, also inside the same zone. Set every `syn` selector after the last `!pos`.
+- The clerk overlay now has `synUndecided`. A traded ticket from `!additem 2479` is the last row of the reference Trade list.
+- The Kuluu 0x05B trace needs `RUST_LOG=info,map_packet=trace` as well as `KULUU_TRACE_OUT_IDS=0x05B`.
+- Subject query 8607 has eight subjects; row 9 is Return.
+

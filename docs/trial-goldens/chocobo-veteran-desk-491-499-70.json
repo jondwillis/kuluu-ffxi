@@ -1,0 +1,30 @@
+{
+ "name": "chocobo-veteran-desk-491-499-70",
+ "specs": [
+  {
+   "name": "join",
+   "path": "chat",
+   "contains": "Are you sure you want to go through with this?"
+  },
+  {
+   "name": "card",
+   "path": "chat",
+   "contains": "Abilities: Gallop & Gallop"
+  },
+  {
+   "name": "owner",
+   "path": "chat",
+   "contains": "Affiliation: San d'Oria Branch"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798405045,
+ "ref": {
+  "join": false,
+  "card": true,
+  "owner": true
+ },
+ "ref_missing": []
+}

@@ -5141,11 +5141,22 @@
   {
    "family": "world-render",
    "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.222",
    "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
-   "reachability": "Zone 238 !pos -39.996 -7.64 244.035, night, three paired frames"
+   "reachability": "Zone 238. Two lamps are almost equally far from (-39.996, -7.64, 244.035), so stand at least 0.5 yalm toward one of them, for example x -40.6, on both clients; three paired frames. The hour does not matter while a lamp decides.",
+   "chart": "docs/charts/world-render-actor-shadow-direction.md#actor-shadow-direction",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which lamps the floor cell at the test position lists (LT24, LT26, both or neither)",
+    "that the shadow falls on the side away from the light (draw functions not followed)",
+    "the lamps live strength factor at 22:00 and by day",
+    "clock origin and compass direction of +x",
+    "whether zone 238 replaces the computed sun and moon direction",
+    "which actors the straight-overhead test matches"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

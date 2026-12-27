@@ -1,0 +1,24 @@
+{
+ "name": "curator-trade-reward",
+ "specs": [
+  {
+   "name": "obtained",
+   "path": "chat",
+   "contains": "Obtained: Shadescale talon."
+  },
+  {
+   "name": "thanks",
+   "path": "chat",
+   "contains": "Curator Moogle : Pleasure doing business, kupo!"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798406118,
+ "ref": {
+  "obtained": true,
+  "thanks": true
+ },
+ "ref_missing": []
+}

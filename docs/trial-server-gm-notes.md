@@ -57,6 +57,8 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 
 ## Hazards
 
+- Do not run `!exec player:masterJob()` on the shared server. It tripped the map inactivity watchdog and restarted `xi-trial-map-1` (2026-12-27).
+  Set job points with `char_job_points` rows while the character is logged out.
 - Do not stage flowerpot exdata and then Harvest on the shared server. A flowerpot staged with `!exec setExData({step=10,...})` after a crystal feed
   crashed `xi-trial-map-1` on harvest (SIGSEGV in `gardenutils::CalculateResults`, 2026-11-28).
   The map restarted in about a minute, but every map session on the server dropped. Use natural growth or an isolated server.

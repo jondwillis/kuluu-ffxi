@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w77",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline"
+ },
+ "kuluu": "fec83f0f7 (build/implement-084c-stage38)",
+ "server": "ephemeral local slot 2, --why overlay --zones 230,237 --from trial; characters Surveyref (reference) and Surveynat (Kuluu) as private copies",
+ "fixture_choices": "The server trade handling, thanks line, event restart on a non-offer and full-bag refusal are fixture choices, not retail facts. Bag sizes raised by 10 with !exec changeContainerSize; bags filled with fire crystals.",
+ "runsheet_fixes": [
+  "Step 1a named 1449+930, which is offer 2 (reward 5902); use 897+930.",
+  "reference_trade.py slot rows are unreliable with 40 items; drive the list from menu_stack rows."
+ ],
+ "cases": {
+  "offer_1449_930": {
+   "both": [
+    "Obtained: Vial of cagebeast blood.",
+    "Curator Moogle : Pleasure doing business, kupo!"
+   ],
+   "bag": "one 1449 and the 930 removed, 5902 added",
+   "result": "match",
+   "evidence": []
+  },
+  "offer_1449_897": {
+   "both": [
+    "Obtained: Shadescale talon.",
+    "Curator Moogle : Pleasure doing business, kupo!"
+   ],
+   "log_mode": 142,
+   "bag": "one of each removed, 5900 added",
+   "result": "match",
+   "evidence": [
+    "artifacts/survey-b64a-w77/curator-reward-ref.png",
+    "artifacts/survey-b64a-w77/curator-reward-kuluu.png",
+    "artifacts/survey-b64a-w77/curator-reward-chat.json"
+   ]
+  },
+  "non_offer_897_930_and_1449_alone": {
+   "both": "event 1061 greeting, then the offer list; bag unchanged",
+   "list": "14 rows, three per window, same order, item help for each; the Popper choice prints the requirement line and '1 chunk of bronzite.' on both",
+   "result": "match",
+   "evidence": [
+    "artifacts/survey-b64a-w77/curator-list-ref.png",
+    "artifacts/survey-b64a-w77/curator-list-kuluu.png",
+    "artifacts/survey-b64a-w77/curator-list-end-ref.png",
+    "artifacts/survey-b64a-w77/curator-list-end-kuluu.png"
+   ],
+   "note": "Kuluu kept earlier event lines where the reference had cleared them. Commit 275028e62 (not in fec83f0f7) covers this under kuluu-next-f6s0.27.102."
+  },
+  "full_bag_1449_897": {
+   "both": [
+    "You cannot obtain the shadescale talon.",
+    "Try trading again after sorting your inventory."
+   ],
+   "log_mode": 142,
+   "bag": "unchanged",
+   "after": "no event; the Commands menu stays open on Trade",
+   "route": "both clients through the trade window",
+   "result": "match",
+   "evidence": [
+    "artifacts/survey-b64a-w77/curator-fullbag-after-ref.png",
+    "artifacts/survey-b64a-w77/curator-fullbag-after-kuluu.png",
+    "artifacts/survey-b64a-w77/curator-fullbag-chat-ref.json",
+    "artifacts/survey-b64a-w77/curator-fullbag-chat-kuluu.json"
+   ]
+  },
+  "trade_list_cursor": {
+   "reference": "an empty slot reopens the list at the last row (30, 31)",
+   "kuluu": "reopens at row 0",
+   "result": "different",
+   "bead": "kuluu-next-r5ksr",
+   "evidence": [
+    "artifacts/survey-b64a-w77/trade-second-slot-list-top-kuluu.png"
+   ]
+  },
+  "whiteshell_help_wrap": {
+   "reference": "authored line 4 fits",
+   "kuluu": "wraps 'the' onto its own line",
+   "result": "different",
+   "bead": "kuluu-next-fkzw9",
+   "evidence": [
+    "artifacts/survey-b64a-w77/trade-whiteshell-help-kuluu.png"
+   ]
+  },
+  "costume_46_48": {
+   "actors": {
+    "17719306": 46,
+    "17719305": 48
+   },
+   "state_both": "look is the new model id; positions unchanged",
+   "reference": "no body and no nameplate, still so after about 60 s",
+   "kuluu": "old equipped body and nameplate stay",
+   "kuluu_log": [
+    "no skeleton (0x29) in npc dat 1346",
+    "no skinned mesh at dat_id=1348 for modelid=48"
+   ],
+   "result": "different",
+   "bead": "kuluu-next-f6s0.27.107",
+   "evidence": [
+    "artifacts/survey-b64a-w77/apairemant-phamelise-before-ref.png",
+    "artifacts/survey-b64a-w77/apairemant-phamelise-before-kuluu.png",
+    "artifacts/survey-b64a-w77/apairemant-phamelise-after-ref.png",
+    "artifacts/survey-b64a-w77/apairemant-phamelise-after-kuluu.png",
+    "artifacts/survey-b64a-w77/apairemant-after-late-ref.png",
+    "artifacts/survey-b64a-w77/kuluu-no-mesh-warnings.txt"
+   ]
+  },
+  "look_swap_control_2361": {
+   "packet": "harvest-costume-0x00e-apairemant-46 rendered with --set 50:u16=2361",
+   "both": "Apairemant becomes the moogle model at the same place and keeps the name",
+   "result": "match",
+   "evidence": [
+    "artifacts/survey-b64a-w77/apairemant-control-2361-ref.png",
+    "artifacts/survey-b64a-w77/apairemant-control-2361-kuluu.png"
+   ]
+  }
+ },
+ "not_run": [
+  "models 47, 49, 50",
+  "targeting and Talk replies of the swapped actors",
+  "harvest-costume-models golden",
+  "wire capture of the 0x00E for 17719306 under harvest-festival-2005-settings",
+  "runsheet sections 3 and 4 (rename, code 305) and the lobby progress bar"
+ ]
+}

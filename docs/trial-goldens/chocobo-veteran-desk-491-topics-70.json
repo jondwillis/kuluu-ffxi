@@ -1,0 +1,30 @@
+{
+ "name": "chocobo-veteran-desk-491-topics-70",
+ "specs": [
+  {
+   "name": "refuse",
+   "path": "chat",
+   "contains": "only caters to San d'Orian CRA Classic winners"
+  },
+  {
+   "name": "opponents",
+   "path": "chat",
+   "contains": "reared and trained by racing aficionado"
+  },
+  {
+   "name": "sensors",
+   "path": "chat",
+   "contains": "finish-line sensors will be employed"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798404549,
+ "ref": {
+  "refuse": false,
+  "opponents": true,
+  "sensors": true
+ },
+ "ref_missing": []
+}
