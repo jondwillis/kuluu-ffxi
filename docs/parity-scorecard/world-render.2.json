@@ -11969,11 +11969,9 @@
   {
    "family": "world-render",
    "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Reference half recorded: curtain quads upright along world X, splash quads flat, with the camera level, 60 degrees down and 44 degrees up. Kuluu's fix is uncompiled and not compared.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.209",
-   "evidence": "artifacts/implement-084c-w766/jugner-rain-edges.txt; artifacts/implement-084c-w766/jugner-rain-{r0,A,C,E}.log.gz",
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
    "identity": "november"
   },
   {
@@ -12062,22 +12060,22 @@
   {
    "family": "world-render",
    "scenario": "Closed Bastokan Consulate door leaf in Northern San d'Oria (231): drawn",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the closed wooden double door; Kuluu draws an empty doorway.",
+   "reason": "Closed double door drawn from (21,13), as the recorded reference.",
    "bead": "kuluu-next-fk50.216",
-   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case consulate-door; artifacts/survey-b64a-w48/sa_back21b_*.png, sa_door_*.png",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "world-render",
    "scenario": "Sub-area interior after walking out of the Bastokan Consulate (231): position of the swap back to the shell",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu restores the shell about 17 yalms from the door; the reference keeps the interior beyond 30 yalms.",
+   "reason": "Interior kept (357) to (2.5,29.2), as the reference; 232 clear condition matches.",
    "bead": "kuluu-next-fk50.217",
-   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case subarea-walk-out; artifacts/survey-b64a-w48/sa_open21_*.png",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12109,13 +12107,23 @@
   },
   {
    "family": "world-render",
+   "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Hidden and Invisible: reference torso mean 7 to 9, Kuluu 27 to 52; visible bodies match (13/13/18). Kuluu's translucent body is brighter than its own opaque body.",
+   "bead": "kuluu-next-fk50.218",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/hide/",
+   "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "world-render",
    "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the lit lamp glass but almost no light pool (floor 77,64,45 against 124,89,34).",
+   "reason": "Pools now draw; floor (114,87,50) against (124,89,34): blue outside 0.9.",
    "bead": "kuluu-next-fk50.220",
-   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_236_lamps",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12140,20 +12148,20 @@
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws flame and halo on both lamps; the reference draws them unlit. Five paired frames.",
+   "reason": "Still flame and halo; no hiku generator in the particle census, so another producer draws them.",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a stone pillar with timbers through the door; Kuluu shows open sky. Five paired frames.",
+   "reason_class": "undecided",
+   "reason": "Stone structure appears from 1 yalm right: likely parallax; not confirmed against a reference frame.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "world-render",

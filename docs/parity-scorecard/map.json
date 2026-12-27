@@ -761,11 +761,9 @@
   {
    "family": "map",
    "scenario": "Wide Scan list name for an entry whose 0x0F4 sName has an underscore",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference lists the zone table name and ignores sName; Kuluu bbd6f612c lists sName with a space. Fix written uncompiled.",
+   "status": "matched",
    "bead": "kuluu-next-fozq",
-   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/widescan_ref_sname_ignored.png, widescan_kuluu.png",
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
    "identity": "november"
   },
   {

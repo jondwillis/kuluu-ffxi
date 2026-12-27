@@ -778,12 +778,12 @@
   {
    "family": "hud",
    "scenario": "Compass mob dot colour",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference (233,127,123), Kuluu (245,60,51).",
+   "reason": "North Gustaberg, NIN99, one held mob dot: (233,127,123) untargeted and targeted, equal to the recorded reference reading.",
    "bead": "kuluu-next-rvly.49",
-   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/c1_kuluu.png; artifacts/implement-d433-w254/c2_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "hud",

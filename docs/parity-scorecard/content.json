@@ -3755,12 +3755,12 @@
   {
    "family": "content",
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1507a25b5: face and size match, but the reopened card is about 2 px narrower than the item card, so line 1 ends 'within' instead of 'within this'.",
+   "reason": "Dremi 9701, vsNotes 1052677, Cehuetzi pelt: the reopened card and the dialog card both end line 1 with 'within this' and break all 7 body lines alike. The stored reference frame is not on this host; the w43 record states the reference card does not change after confirm and matches the dialog card.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
-   "identity": "d433-w239-1507a25b5"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/d_after_kuluu.png; artifacts/implement-d433-w254/d_reopen_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
@@ -3801,12 +3801,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference opens the 5-row menu by itself. Kuluu engages but opens no menu when the server's accept comes late: the pending fight had been dropped (client log: status 1, reactor goal idle). Third attempt kept the goal.",
+   "reason": "Typed /attack with a reply 8.7 s late opened the engaged menu (normal form); monstrosity form opened it in d433-w250.",
    "bead": "kuluu-next-f6s0.27.103",
-   "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "content",
@@ -3878,12 +3878,12 @@
   {
    "family": "content",
    "scenario": "Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints ' : ' before the warning; Kuluu prints the text alone.",
+   "reason": "Event 460 synP0 65, resign warning: first line ' : Your steadfast efforts ...', continuation lines headerless. Golden event-empty-speaker-prefix-f6s0-67-130 passes. The transfer branch was not reached.",
    "bead": "kuluu-next-f6s0.67.130",
-   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; G3-transfer-warning, G3-resign-warning in artifacts/survey-b64a-w62/",
-   "identity": "survey-b64a-w62-fec83f0f7"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/j_warn_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",

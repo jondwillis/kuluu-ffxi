@@ -129,7 +129,11 @@ fn death_input_system(
             // The reference opens "Return to Home Point?" on No; Escape on the
             // K.O. window itself does nothing (kuluu-next-ehv).
             if !selection.confirming() {
-                if bindings.matches_logical(Action::ConfirmAction, key) {
+                // The pad's Confirm sends the menu key, which a player can bind apart from
+                // the field key.
+                if bindings.matches_logical(Action::ConfirmAction, key)
+                    || bindings.matches_logical(Action::NavConfirm, key)
+                {
                     selection.open_confirm();
                     claims.claim(key);
                 }

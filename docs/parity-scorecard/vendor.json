@@ -793,12 +793,11 @@
   {
    "family": "vendor",
    "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "status": "matched",
+   "reason": "Buy/Sell picker and Buy/Cancel answers are pills.",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/npc-shop.png vs artifacts/implement-084c-w749/rshop_ref.png",
-   "identity": "november"
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/shop_kuluu.png; artifacts/implement-d433-w249/shopa_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
   },
   {
    "family": "vendor",

@@ -417,15 +417,15 @@ pub(super) fn update_compass(
 // The PC and NPC dots are translucent pale tints. On the reference compass over a neutral
 // grey of 110, the PC dot peaks at (121, 151, 227) and the NPC dot at (120, 204, 148).
 // Alpha 0.85 is the round value near the lowest alpha (0.81) that keeps the blue source
-// in gamut; the sources below reproduce both peaks on that background. Party, pet and
-// mob tints and enemy-job eligibility are not yet observed on the reference; they keep
-// unverified legacy values from community descriptions of the radar.
+// in gamut; the sources below reproduce both peaks on that background. A live mob dot reads
+// (233, 127, 123) on the reference, targeted or not. Party and pet tints are not yet observed
+// on the reference; they keep unverified legacy values from community descriptions of the radar.
 const DOT_ALPHA: f32 = 0.85;
 const PC_DOT_COLOR: Color = Color::srgba(0.48, 0.62, 0.97, DOT_ALPHA);
 const NPC_DOT_COLOR: Color = Color::srgba(0.48, 0.86, 0.61, DOT_ALPHA);
 const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
 const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
-const MOB_DOT_COLOR: Color = Color::srgb(1.0, 0.2, 0.2);
+const MOB_DOT_COLOR: Color = Color::srgb_u8(233, 127, 123);
 
 /// Jobs whose Compass draws monster dots: THF, BST, RNG, NIN, SMN and BLU.
 fn job_has_enemy_radar(job: u8) -> bool {

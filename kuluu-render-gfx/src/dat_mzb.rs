@@ -6266,7 +6266,7 @@ mod real_dat_sub_area_tests {
             );
             assert!(
                 build.sub_area_shells.iter().any(|s| s.id == *id),
-                "sub-area {id:#x} has no shell, so the latch could never clear it geometrically"
+                "sub-area {id:#x} has no shell, so nothing tracks it while it is unloaded"
             );
         }
     }
@@ -6292,7 +6292,7 @@ mod real_dat_sub_area_tests {
             inside.sub_area_shells.len(),
             open.sub_area_shells.len(),
             "the shell bounds are measured ahead of the render gate, so the latch keeps \
-             its clear volume for the interior it is standing in"
+             the shell of the interior it is standing in"
         );
     }
 }

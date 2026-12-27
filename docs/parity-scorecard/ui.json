@@ -990,12 +990,11 @@
   {
    "family": "ui",
    "scenario": "Key Items and Emote List cursor: pink text and no bar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew an orange bar; fix committed, not compiled",
+   "status": "matched",
+   "reason": "Cursor row is pink text with no bar in both lists.",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/w-key-items.png, emotelist.png vs rkeycat_ref.png, remote_ref.png",
-   "identity": "november"
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/keyit_kuluu.png; artifacts/implement-d433-w249/emote_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
   },
   {
    "family": "ui",
@@ -1020,12 +1019,11 @@
   {
    "family": "ui",
    "scenario": "Linkshell list: row pitch, text size and name face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Now 18 pt rows at item size in the menu face; not compiled or checked live",
+   "status": "matched",
+   "reason": "Root list row at item size in the menu face with the group name in the second column; member rows 18 px apart. The w109 reference frame is not on the mini; pitch from its recorded number.",
    "bead": "kuluu-next-zqlo.31.168",
-   "evidence": "artifacts/implement-084c-w749/w-linkshell.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
-   "identity": "november"
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ls_kuluu.png; artifacts/implement-d433-w249/ls2_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
   },
   {
    "family": "ui",

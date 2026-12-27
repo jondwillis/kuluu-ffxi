@@ -1,0 +1,25 @@
+{
+ "name": "event-empty-speaker-prefix-f6s0-67-130",
+ "specs": [
+  {
+   "name": "prefixed",
+   "path": "chat",
+   "contains": " : Your steadfast efforts"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Zone 82 actor 17113845 event 460 with synP0 65 (synthetic provider), resign or transfer warning: the reference prints ' : Your steadfast efforts'.",
+ "recorded_at": 1798408800,
+ "ref": {
+  "prefixed": true
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}

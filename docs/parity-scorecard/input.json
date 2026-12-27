@@ -1048,6 +1048,16 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Virtual pad West opens the menu, and the first '-' after a pad open turns the page. West with the root menu open does not turn the page on page 1. The keyboard '-' does. Cause: emit_pad_key returns early because keybinds::logical_key_for(KeyCode::Minus) is None, so ROOT_PAGE_EFFECT sends no event. The unit test checks only the effect value. Submenu West not exercised.",
+   "bead": "kuluu-next-kva4.20",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/m1r_kuluu.png; artifacts/implement-d433-w254/m2_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   }
  ]
 }

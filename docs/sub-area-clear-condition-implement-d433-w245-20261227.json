@@ -547,5 +547,107 @@
   "The entry sample offset has the three possible causes above.",
   "The Kuluu shell box of 357 was not computed; its clear between (19.6,14.0) and (18.2,15.9) fits the margin rule in source."
  ],
- "confidence": "High for the clear and replace rule: every writer of the state was read, the DAT has no parameter 0 trigger in zone 231, and both observations follow. The parameter 0 clear itself is read from code and not yet observed live."
+ "confidence": "High for the clear and replace rule: every writer of the state was read, the DAT has no parameter 0 trigger in zone 231, and both observations follow. The parameter 0 clear itself is read from code and not yet observed live.",
+ "event_scene_map_return": {
+  "question": "What happens to the active sub-area number when an event loads its own scene map and then returns to the login zone? Is 0x0F2 sent? Does opcode 0x75 change the answer?",
+  "answer": "(a). Each load resets the number to none (-1): the scene map load and the return load. Nothing restores the earlier number, and nothing applies the zone-in value again. The return itself sends no 0x0F2. On a later frame a trigger that contains the player selects its interior in the normal way, and only that sends 0x0F2.",
+  "opcode_0x75": "Case 0 inside the event sets the number with no packet. The return load resets it if the opcode ran before the return. If it ran after the return, the number stays after the event ends.",
+  "read_from_code": [
+   {
+    "step": "Event opcodes 0x34 and 0x35 call the common zone load with the map number from the script. The return is one more such load, with the login zone's number.",
+    "functions": [
+     "0x100b5a90",
+     "0x100b5b70",
+     "dispatch 0x100bc280"
+    ]
+   },
+   {
+    "step": "The common zone load has no test for the map that is already loaded. It tears the old zone down, then loads the new one. The teardown writes -1 to the number and drops a pending sub-area load.",
+    "functions": [
+     "0x1018c970",
+     "0x1018cad0",
+     "0x1018cbf0",
+     "0x1017a540",
+     "0x1017c7b0"
+    ]
+   },
+   {
+    "step": "The load marks the last report as sent, so the idle step does not send 0x0F2 for the reset.",
+    "functions": [
+     "0x1017a3c0 (0x1017a411)",
+     "0x10179d60"
+    ]
+   },
+   {
+    "step": "The server's zone-in value is read for the sub-area in one place, the zone-in function. That function has one caller. Opcodes 0x34 and 0x35 do not call it.",
+    "functions": [
+     "0x10094190 (0x100943ec to 0x10094422)",
+     "0x10096640"
+    ]
+   },
+   {
+    "step": "No writer saves the number for a later restore.",
+    "functions": [
+     "0x101792d0",
+     "0x1017c7b0",
+     "0x10179d90",
+     "0x10179ed0",
+     "0x10179ff0"
+    ]
+   },
+   {
+    "step": "No caller of the zone load is an event-end path. The callers are 0x34, 0x35, zone-in, the lobby and character screens, and an effect routine command (0x10057fb0).",
+    "functions": [
+     "callers of 0x1018c970"
+    ]
+   }
+  ],
+  "inferred": [
+   "The names of the lobby callers and of the effect routine command come from their use.",
+   "The trigger that acts on a later frame follows from the frame step; it was not seen live after a scene map.",
+   "The server keeps its older sub-area value after the reset, because no packet tells it."
+  ],
+  "known_script": "Zone 80 event 175 runs 0x34 (map 230), 0x75 (329), 0x34 (map 80), as ffxi-event/tests/san_doria_s_inn_scene.rs records. The reference then has no sub-area in zone 80 unless a trigger contains the player. No event with 0x75 after the return was searched for.",
+  "kuluu_commit": "5b041f6d9 (branch implement-d433-w247, uncompiled)",
+  "kuluu_path": [
+   "SceneMapLoad sets snapshot.event_scene_zone, so the effective zone file changes. The driver calls forget_zone and retires the interior. This matches the reset.",
+   "SceneMapRestore or the event end clears event_scene_zone. The login zone block loads again and install_zone sets needs_seed.",
+   "The next driver run takes needs_seed and calls server_seed, which reads snapshot.sub_area. That field still holds the 0x00A value: only SubAreaSynced and ZoneChanged write it.",
+   "A nonzero value goes into the latch, loads that interior and sends 0x0F2. The reference does none of these."
+  ],
+  "reason_class": "needs-fix",
+  "smallest_change": "In kuluu-session/src/state/apply_character.rs, in the SceneMapLoad and SceneMapRestore arms, set a present self.sub_area to submap::NO_SUB_AREA, and count that in the returned change flag. The zone-in value then serves one zone-in. A None stays None. The renderer needs no change: server_seed already filters 0, and the value 0 keeps the optional PositionDerivedSubAreaPlugin working.",
+  "tests": [
+   {
+    "where": "kuluu-session state tests",
+    "name": "a_scene_map_load_spends_the_zone_in_sub_area",
+    "steps": "SubAreaSynced Some(357); SceneMapLoad map 230 gives sub_area Some(0); SceneMapRestore keeps Some(0); CutsceneEnded keeps Some(0). Second case: SubAreaSynced Some(357), then SceneMapRestore alone gives Some(0). A SubAreaSynced Some(357) after ZoneChanged gives Some(357) again."
+   },
+   {
+    "where": "kuluu-render-gfx sub_area_activation tests",
+    "name": "a_return_from_a_scene_map_does_not_seed_again",
+    "steps": "Zone in at OUT_IN_THE_STREET with sub_area Some(SUB_AREA): active SUB_AREA; drain loads and changes. Set event_scene_zone Some(230) and sub_area Some(0), update: active None, not armed. Clear event_scene_zone, install the zone again, update in the street: active None, no load, no report. Walk to DOORWAY_CENTRE: active SUB_AREA, one load, one report."
+   },
+   {
+    "where": "kuluu-render-gfx sub_area_activation tests",
+    "name": "an_event_interior_opened_after_the_return_stays",
+    "steps": "After the same return and install, set event_scene_sub_area Some(SUB_AREA) in the street and update, then clear it and update: active SUB_AREA, one load, no report."
+   }
+  ],
+  "left_open": [
+   {
+    "what": "A script that loads the login zone's own map with no scene map before it. The reference resets the number. Kuluu's effective zone does not change, so the latch keeps its interior.",
+    "reason_class": "undecided"
+   },
+   {
+    "what": "Opcode 0x75 after the return, with the event ending before Kuluu's zone block is installed. The reference loads in the same call and keeps the interior. Kuluu has no latch yet and loses it.",
+    "reason_class": "undecided"
+   },
+   {
+    "what": "On a scene map the reference frame step still runs the trigger search, with the scene map's triggers. The functions read hold no event test. Kuluu skips the search there. The effect in a real scene was not observed.",
+    "reason_class": "undecided"
+   }
+  ],
+  "confidence": "High for the reset, for no restore and for no packet from the return. No client was run."
+ }
 }

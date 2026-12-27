@@ -2843,12 +2843,12 @@
   {
    "family": "slash-commands",
    "scenario": "Combat commands typed while resting: refusal line",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: cannot use that command while healing; Kuluu: command error",
+   "reason": "Healing (status 33): all 8 argument forms print only mode 123 'You cannot use that command while healing.' and stay resting.",
    "bead": "kuluu-next-1yjl.135",
-   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
-   "identity": "survey-b64a-w50-fec83f0f7"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/resting.jsonl; artifacts/implement-d433-w254/resting_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "slash-commands",
@@ -2861,12 +2861,12 @@
   {
    "family": "slash-commands",
    "scenario": "/returnfaith and /returntrust while engaged",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints nothing; Kuluu prints a command error",
+   "reason": "Solo engaged (status 1 before and after): /returnfaith and /returntrust print nothing; a /playtime control prints. Not engaged, both print '>> /cmd' and the command error. Party and Trust-out not run on this build.",
    "bead": "kuluu-next-1yjl.137",
-   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
-   "identity": "survey-b64a-w50-fec83f0f7"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/trust.txt; artifacts/implement-d433-w254/chat-engaged.json",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "slash-commands",
@@ -2888,22 +2888,32 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "Emote, window, action and target commands with an unmatched or extra argument (bow, cheer, clap, joy, map, keyitem, quest, mission, inventory, equip, magic, jobability, ja, ma, item, pet, nin, range, ws, target, targetnpc): lines, window and selection",
+   "scenario": "Typed combat commands with arguments while resting print the healing refusal",
    "status": "matched",
-   "reason": "Paired: same lines, windows and selection for each form.",
-   "bead": "kuluu-next-1yjl.15",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
+   "reason_class": "needs-fix",
+   "reason": "Healing (status 33): all 8 argument forms print only mode 123 'You cannot use that command while healing.' and stay resting.",
+   "bead": "kuluu-next-1yjl.135",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/resting.jsonl; artifacts/implement-d433-w254/resting_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "slash-commands",
-   "scenario": "/checkparam with an unmatched argument: own parameter lines",
-   "status": "different",
+   "scenario": "/check with an unmatched name and no target prints the command error",
+   "status": "matched",
+   "reason": "'/check Nobody', '/c Nobody' and bare '/check' print the typed line and '...A command error occurred.' (mode 157) in both clients.",
+   "bead": "kuluu-next-1yjl.136",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json",
+   "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returnfaith and /returntrust while engaged print nothing",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the parameter lines; Kuluu prints a command error.",
-   "bead": "kuluu-next-1yjl.138",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
+   "reason": "Solo engaged (status 1 before and after): /returnfaith and /returntrust print nothing; a /playtime control prints. Not engaged, both print '>> /cmd' and the command error. Party and Trust-out not run on this build.",
+   "bead": "kuluu-next-1yjl.137",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/trust.txt; artifacts/implement-d433-w254/chat-engaged.json",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "slash-commands",
@@ -2932,6 +2942,25 @@
    "bead": "kuluu-next-1yjl.140",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Emote, window, action and target commands with an unmatched or extra argument (bow, cheer, clap, joy, map, keyitem, quest, mission, inventory, equip, magic, jobability, ja, ma, item, pet, nin, range, ws, target, targetnpc): lines, window and selection",
+   "status": "matched",
+   "reason": "Paired: same lines, windows and selection for each form.",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/checkparam with an unmatched argument: own parameter lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the parameter lines; Kuluu prints a command error.",
+   "bead": "kuluu-next-1yjl.138",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
   }
  ]
 }
