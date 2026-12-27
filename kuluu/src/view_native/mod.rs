@@ -470,6 +470,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             menu_profile,
             reference_graphics,
             motion_producer,
+            actor_limit,
             client_dat_art,
             loaded_graphics,
         },
@@ -485,6 +486,7 @@ struct ClientSelections {
     menu_profile: kuluu_render::hud::command_menu::CommandMenuProfile,
     reference_graphics: bool,
     motion_producer: kuluu_render::actor_pose::MotionProducer,
+    actor_limit: Option<usize>,
     client_dat_art: bool,
     loaded_graphics: client_configuration::LoadedGraphics,
 }
@@ -510,6 +512,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         menu_profile,
         reference_graphics,
         motion_producer,
+        actor_limit,
         client_dat_art,
         loaded_graphics,
     } = selections;

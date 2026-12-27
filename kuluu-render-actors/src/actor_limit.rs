@@ -225,7 +225,12 @@ mod tests {
         table.upsert(&entity(SELF_ID, 0.0, None, status_type::NORMAL));
         table.set_self_id(Some(SELF_ID));
         for id in SHIPS {
-            let ship = EntityLook::Transport { size: 3 };
+            let ship = EntityLook::Transport {
+                size: 3,
+                model_id: None,
+                animation_start: None,
+                travel_secs: None,
+            };
             table.upsert(&entity(id, 500.0, Some(ship), status_type::NORMAL));
         }
         for (n, id) in NPCS.enumerate() {
