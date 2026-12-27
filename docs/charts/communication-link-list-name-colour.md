@@ -24,6 +24,8 @@ Two bits of the entry's flags select the name colour. The first match wins:
 - Zone does not colour the name. The zone name column is left empty when the member is in the viewer's zone.
 - The viewer's own party does not matter. No party member list is consulted.
 - The linkshell's own colour is not used in this list.
+- Mentor (0x0001), disconnecting (0x0800), away and anonymous bits do not change the name colour.
+- The entry carries no alliance bit that the name colour reads. An alliance member is cyan or yellow by the same two bits.
 
 Rank icon, from the rank byte of the listed linkshell:
 
@@ -57,9 +59,13 @@ Search server entry fields (`CLinkshellListPacket::AddPlayer`), as the client pa
 - `0x100e2060` (response handler) and `0x10106320` (entry parser): field offsets and the flags merge.
 - `0x101e6420` is not the `/sea` result builder. That one is `0x1020bd50`, in another window class.
 
+### Recorded trial
+
+`docs/two-player-paired-observations-survey-b64a-w52-20261227.json` (`link_list_name_colour`) was read after the first commit.
+It recorded white, cyan and yellow for the three states, which agrees with the rule and the R, G, B, A byte order.
+
 ### Unknowns
 
-- The channel order of the colour bytes is read as R, G, B, A. The loader reorders parsed memory, not file bytes.
-- The appearance on screen was not observed.
+- Which members the server marks with 0x0008 in an alliance is a server matter. LSB compares the party id with the member id.
 - Which menu row or command calls `0x101e7220` was not followed.
-- The meaning of rank 0 and of the three status-icon sources was not followed.
+- What the status icons and the comment icon show for each bit was not followed.
