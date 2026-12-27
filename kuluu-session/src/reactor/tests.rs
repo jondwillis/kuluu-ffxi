@@ -1892,8 +1892,10 @@ fn forced_move_suppresses_explicit_move_command() {
 fn a_height_correction_lands_during_a_forced_move() {
     const SEED_Z: f32 = -1.5;
     const FLOOR_Z: f32 = 0.5;
+    const ZONE: u16 = 280;
     let mut r = Reactor::new(step_test_cfg());
     r.observe_event(&connected(1));
+    r.state.zone_id = Some(ZONE);
     let placed = Position {
         pos: Vec3 {
             x: -12.0,
@@ -1909,7 +1911,7 @@ fn a_height_correction_lands_during_a_forced_move() {
         duration_ms: 5_000,
     });
     let routing = r.handle_command(AgentCommand::GroundCorrection {
-        zone_id: 0,
+        zone_id: ZONE,
         self_id: 1,
         x: placed.pos.x,
         y: placed.pos.y,
