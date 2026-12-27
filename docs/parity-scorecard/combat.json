@@ -2693,6 +2693,15 @@
    "bead": "kuluu-next-ptu4.33",
    "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a2_fight3.tap.json | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Fast Blade kill. Both clients play one ded0 at the death status, 0.04 s apart.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
+   "identity": "november"
   }
  ]
 }

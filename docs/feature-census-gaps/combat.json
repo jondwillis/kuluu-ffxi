@@ -1248,7 +1248,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse start for a kill by weapon skill",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-gyh8.4",
    "confidence": "exists",
@@ -1257,7 +1257,11 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json (case A2)",
+   "scorecard_rows": [
+    "combat: Death collapse start for a kill by weapon skill"
+   ]
   },
   {
    "family": "combat",
@@ -1309,6 +1313,20 @@
    "confidence": "exists",
    "basis": "survey-b64a-w37: reference reveals the lines about 0.3 s apart; Kuluu inserted them 0.58 s apart in one fight; Kuluu window frames were frozen",
    "reachability": "Quiet host. One party kill; capture_keydrive.py --burst on Kuluu and burst_capture.py on the reference; compare line onset times."
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse after late actor loading and after revival: no missed, early or repeated collapse",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-gyh8.4",
+   "confidence": "exists",
+   "basis": "survey-b64a-w10 and w58 paired spell, ranged, periodic, own and weapon skill deaths only",
+   "reachability": "Kill a held mob out of one client's view then approach; revive and kill the same actor again; trace ded clip starts on both clients",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
   }
  ]
 }
