@@ -440,6 +440,24 @@
     "provider": "client-local"
    },
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+  },
+  {
+   "family": "input",
+   "scenario": "Held D-pad repeat rate in a menu at a low frame rate (30 to 40 FPS)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-kva4.21",
+   "basis": "User report 2026-12-27 on a Steam Deck: Kuluu steps about 12 times a second. The matched D-pad repeat row was read at a high frame rate, about 70 ms a step.",
+   "reachability": "Virtual pad on both clients in the Items list; Kuluu with --fps-cap 30. Hold D-pad down 3 s and count steps in each client."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad West button pressed while the main menu is open",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-kva4.20",
+   "basis": "User report 2026-12-27: Kuluu does nothing. The matched West row covers opening only; the reference with the menu open is not recorded.",
+   "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row."
   }
  ]
 }
