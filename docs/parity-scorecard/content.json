@@ -3432,6 +3432,16 @@
    "bead": "kuluu-next-f6s0.27.15.5",
    "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the gem name in the key item colour, Kuluu 176b6a6db in the body colour. Title colour runs written, not compiled; needs a paired re-check.",
+   "bead": "kuluu-next-f6s0.27.100",
+   "evidence": "artifacts/survey-b64a-w15/E1-confirm_ref.png vs E1-confirm_kuluu.png; reference pin 4cb22de1 baseline; synthetic provider, not LSB-produced behaviour",
+   "identity": "november"
   }
  ]
 }

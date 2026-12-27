@@ -879,6 +879,16 @@
    "bead": "kuluu-next-zdd.104",
    "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/npc_kul.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands > Magic category submenu rows: choice bar capsules",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws all category rows as capsules; Kuluu 176b6a6db drew plain rows (also Chat modes and the Abilities category page). Fix written, not compiled; needs a paired or stored-reference re-check.",
+   "bead": "kuluu-next-wt9zl",
+   "evidence": "artifacts/survey-b64a-w11/magic/submenu_ref.png vs submenu_kuluu.png; artifacts/implement-ec11-w32/b1_selector_ref.png (Chat modes); artifacts/implement-3417-w12/ref/pabil_ref.png (Abilities)",
+   "identity": "november"
   }
  ]
 }
