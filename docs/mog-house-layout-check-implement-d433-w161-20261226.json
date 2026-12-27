@@ -1,0 +1,116 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w161",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "7c76f0c14 (baseline, --timing)",
+ "server": "local slot 1 (--why db; shared sv5 accounts were leased by implement-084c-w735)",
+ "fixture": "artifacts/implement-d433-w148/stage.sql rows for charid 17 and 18; Tarutaru mannequin (item 260) also placed at column 1 row 2; database discarded at release",
+ "static": {
+  "source": "pinned FFXiMain.unpacked.dll 30261102_0, static reading; no generated code copied",
+  "cancel_selection": "The storage list selects the previewed piece (VA 0x101D4DB0). The per-frame sync (0x101D66F0 > 0x101D6710) removes a piece that is no longer placed and takes the placed furnishing nearest, in x and z, to the removed selection (0x101D72A0)."
+ },
+ "cases": [
+  {
+   "case": "gardening view with a Tarutaru mannequin near the eye",
+   "bead": "kuluu-next-vypxj",
+   "result": "matched",
+   "note": "Pot unobstructed in both.",
+   "frames": [
+    "gard_ref.png",
+    "gard_kuluu.png"
+   ]
+  },
+  {
+   "case": "Escape from a Maple Table from storage, carried over the armor box",
+   "bead": "kuluu-next-pe82u",
+   "result": "selection and camera matched",
+   "frames": [
+    "carry3_ref.png",
+    "esc2_ref.png",
+    "esc2_kuluu.png"
+   ]
+  },
+  {
+   "case": "storage list row after that cancel",
+   "bead": "kuluu-next-pe82u",
+   "result": "different in 7c76f0c14; fixed afterwards, not re-run live",
+   "reference": "row 0",
+   "kuluu": "row 1",
+   "frames": [
+    "list5_ref.png",
+    "list5_kuluu.png"
+   ]
+  },
+  {
+   "case": "object arrow over the bed",
+   "bead": "kuluu-next-m6132",
+   "result": "matched",
+   "interior_mean_rgb": {
+    "reference": [
+     137.3,
+     108.4,
+     77.8
+    ],
+    "kuluu": [
+     144.6,
+     116.2,
+     86.4
+    ]
+   },
+   "cycle_min": {
+    "reference": [
+     119,
+     86,
+     52
+    ],
+    "kuluu": [
+     131,
+     99,
+     66
+    ]
+   },
+   "cycle_max": {
+    "reference": [
+     151,
+     127,
+     103
+    ],
+    "kuluu": [
+     155,
+     130,
+     105
+    ]
+   },
+   "kuluu_background_weight": 0.47,
+   "note": "The reference's brighter rim and darker inside are not in the flat owned art.",
+   "frames": [
+    "arrow/"
+   ]
+  },
+  {
+   "case": "Equip view mannequin facing",
+   "bead": "kuluu-next-l6svy",
+   "result": "not run",
+   "note": "The reference turns the mannequin (8.16 s per turn, record implement-1462-w84). The w155 single frames did not fix the delay after the Equip key, so they may show two phases of one turn."
+  },
+  {
+   "case": "one-frame old eye at the Layout exit",
+   "bead": "kuluu-next-dpc04",
+   "result": "not run",
+   "note": "Unit test only; the live burst of the exit did not catch an exit."
+  }
+ ],
+ "evidence": "artifacts/implement-d433-w161/",
+ "moogle_shadow": {
+  "bead": "kuluu-next-6dcx6",
+  "result": "not investigated in code",
+  "observed": "The reference draws the dark patch under the Moogle over the rug from the Layout camera; Kuluu draws none.",
+  "untested_hypothesis": "The flat quad (character_shadow.rs, LIFT 0.001) is hidden by the rug blended layer 1 cm above the floor."
+ }
+}
