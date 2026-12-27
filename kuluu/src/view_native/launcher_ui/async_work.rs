@@ -988,10 +988,10 @@ fn spawn_progress_box(
 #[derive(Component)]
 pub(super) struct CharCreateProgressFill;
 
-/// Bar geometry read off the reference frame a07b1: about 270 x 15 px on a
-/// 1280 x 720 frame, centred under the line.
-const PROGRESS_BAR_WIDTH_PX: f32 = 270.0;
-const PROGRESS_BAR_HEIGHT_PX: f32 = 15.0;
+/// The reference's track on a 1280 x 720 frame, centred under the line, in both
+/// the sign-in and the name check (docs/lobby-progress-bar-fill-20261226.json).
+const PROGRESS_BAR_WIDTH_PX: f32 = 256.0;
+const PROGRESS_BAR_HEIGHT_PX: f32 = 16.0;
 const PROGRESS_FILL: Color = crate::view_native::widgets::BODY_TEXT;
 const PROGRESS_TRACK_ALPHA: f32 = 0.25;
 

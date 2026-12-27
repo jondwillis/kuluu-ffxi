@@ -24,6 +24,14 @@
     "within_a_step": "The width did not change in any sample while a reply was held."
   },
   "static_reading_as_lead": "In the November image the progress window holds one float p. Its draw scales a 128 px sprite by 2p. The lobby request loop sets p = (finished step weights + current step counter) / total, and sets 1.0 at the end. No timer writes p. This agrees with the observation.",
+  "login_step_requests": {
+    "actor": "implement-084c-w793, 2026-12-27, from the stored window frames; no new run",
+    "timing": "loginw-edges.txt: 16/21 is drawn from 427057.0 to 427064.9 (8 s, two held replies); 18/21 from 427065.0 to 427069.1 (4 s, one held reply).",
+    "14/21": "0x26, answered by the 0x05",
+    "16/21": "0x1F, answered by the data 0x01, then 0xA1, answered by the data list and the view 0x20",
+    "18/21": "0x24, answered by the 0x23",
+    "corroboration": "The request order of docs/lobby-login-bytes.md (0x1F, 0x20, 0x24, 0x23, 0x07). The LandSandBoat view_session.cpp comments give the same three lines to 0x26, 0x1F and 0x24."
+  },
   "limits": "The counter inside one step was not seen to move, because each reply arrived in one chunk. The 85% frame a07b1 of 2026-12-21 lies between these values; it fits a frame after the reply (27/31) but that is not shown. 'Acquiring character list.' after Register Yes was not reached; no character was created.",
   "kuluu_change": "The name-check bar fill is 24/31 (was 0.85). 'Acquiring character list.' stays full. The sign-in step lines and fills above are a separate comparison.",
   "evidence": "artifacts/implement-084c-w747/lobbybar/"
