@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w58",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 30 FPS (--timing)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing",
+  "server": "shared xi-trial (Mac mini)"
+ },
+ "cases": {
+  "A3": {
+   "bead": "kuluu-next-f6s0.35.13",
+   "fixture": "Trialwr (84, reference) and Trialwk (85, Kuluu), West Ronfaure, Forest Hare 17186880 frozen (NO_MOVE, unkillable, no auto-attack), MACC 2000, characters idle and facing it",
+   "method": "GM useMobAbility(648) on each character in turn. motion_trace on ids 84 and 85 on both clients, window captures and Kuluu key-drive frames for 6 s while petrified.",
+   "observed": {
+    "action": "Both clients print 'uses Petro Eyes' and '<name> is petrified'. The first try missed (server resist).",
+    "reference": "Own petrified character and the other petrified character keep idl0 advancing on every traced frame (996 of 996 and 1301 samples). Frame differences on the petrified body match the control character. No grey tint.",
+    "kuluu": "The same: idl0 advances on every traced frame, own and remote, no tint.",
+    "not_covered": "A petrified monster; removal mid-capture (no pose change to release); the 2026-11-28 single freeze note (survey-8409-l, frames lost) is not reproduced."
+   },
+   "result": "matched",
+   "golden": "docs/trial-goldens/petrify-mobskill-pose.json (status line and base idle tag; pose advance is in the traces)",
+   "evidence": [
+    "artifacts/survey-b64a-w58/a3/apply-ref",
+    "artifacts/survey-b64a-w58/a3/petr-ref",
+    "artifacts/survey-b64a-w58/a3/petr-ref_ref.json",
+    "artifacts/survey-b64a-w58/a3/petr-ref_kuluu.json",
+    "artifacts/survey-b64a-w58/a3/petr-kul",
+    "artifacts/survey-b64a-w58/a3/petr-kul_ref.json",
+    "artifacts/survey-b64a-w58/a3/petr-kul_kuluu.json"
+   ]
+  }
+ }
+}
