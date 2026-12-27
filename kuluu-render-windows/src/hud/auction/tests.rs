@@ -671,17 +671,14 @@ fn sort_menu_splits_equipment_from_goods() {
     );
     assert_eq!(
         weapons[2].1,
-        SortChoice::Param(ffxi_proto::search::SORT_DELAY_DESC)
+        SortChoice::Param(ffxi_proto::search::SORT_DELAY)
     );
     assert_eq!(
         weapons[3].1,
         SortChoice::Param(ffxi_proto::search::SORT_LEVEL_DESC)
     );
 
-    let food = sort_rows(51);
-    let labels: Vec<&str> = food.iter().map(|(l, _, _)| *l).collect();
-    assert_eq!(labels, vec![SORT_RESET, SORT_ALPHABETICAL]);
-    assert_eq!(food[1].1, SortChoice::Param(ffxi_proto::search::SORT_NAME));
+    assert!(sort_rows(51).is_empty());
     assert!(is_equipment_category(16));
     assert!(is_equipment_category(62));
     assert!(!is_equipment_category(33));
@@ -707,23 +704,21 @@ fn armor_sort_menu_uses_defense_and_resistance() {
         body[5].2,
         "Narrow down list to weapons usable by your race."
     );
-    assert_eq!(body[1].1, SortChoice::Client(ClientSort::Defense));
+    assert_eq!(
+        body[1].1,
+        SortChoice::Param(ffxi_proto::search::SORT_DEFENSE_DESC)
+    );
 }
 
 #[test]
-fn item_facts_race_and_defense() {
+fn item_facts_race() {
     let facts = ItemFacts {
         equip: EquipNeeds {
             races_mask: 0x0080,
             ..Default::default()
         },
-        defense: description_value("DEF:68 STR+9", "DEF:"),
-        resistance: resistance_max("\u{e000}+12 \u{e001} +15 \u{e005}+12"),
         ..Default::default()
     };
-    assert_eq!(facts.defense, 68);
-    assert_eq!(facts.resistance, 15);
-    assert_eq!(resistance_max("DEF:42 Attack+6"), 0);
     assert!(facts.usable_by_race(7));
     assert!(!facts.usable_by_race(1));
     assert!(ItemFacts::default().usable_by_race(1));
