@@ -194,6 +194,11 @@ pub enum PartyRole {
     /// Member removed the last member. The leader rows stay with Change
     /// Leader and Remove Member dim.
     LeaderAlone,
+    /// The leader of the alliance's own leading party. Disband is dim.
+    AllianceLeader,
+    /// The leader of a party that another party's leader holds in an
+    /// alliance. Disband is dim and the Alliance row reads Dissolve.
+    AlliancePartyLeader,
 }
 
 impl PartyRole {
@@ -212,6 +217,14 @@ impl PartyRole {
         let has_company = party
             .iter()
             .any(|member| member.id != own.id && member.party_no == own.party_no);
+        let in_alliance = party.iter().any(|member| member.party_no != own.party_no);
+        if in_alliance && own.is_party_leader && has_company {
+            return if own.is_alliance_leader {
+                Self::AllianceLeader
+            } else {
+                Self::AlliancePartyLeader
+            };
+        }
         match (has_company, own.is_party_leader) {
             (false, true) => Self::LeaderAlone,
             (false, false) => Self::Solo,
@@ -221,16 +234,21 @@ impl PartyRole {
     }
 
     pub const fn is_leader(self) -> bool {
-        matches!(self, Self::Leader | Self::LeaderAlone)
+        matches!(
+            self,
+            Self::Leader | Self::LeaderAlone | Self::AllianceLeader | Self::AlliancePartyLeader
+        )
     }
 
-    /// Both leader roles share one remembered row: their rows differ only in
-    /// the dim state and labels of two rows.
+    /// The leader roles share one remembered row: their rows differ only in
+    /// the dim state and labels of a few rows.
     pub const fn memory_slot(self) -> usize {
         match self {
             Self::Solo => 0,
             Self::Member => 1,
-            Self::Leader | Self::LeaderAlone => 2,
+            Self::Leader | Self::LeaderAlone | Self::AllianceLeader | Self::AlliancePartyLeader => {
+                2
+            }
         }
     }
 
@@ -238,7 +256,9 @@ impl PartyRole {
     pub const fn title(self) -> &'static str {
         match self {
             Self::Solo | Self::Member => "Party",
-            Self::Leader | Self::LeaderAlone => "Party Leader",
+            Self::Leader | Self::LeaderAlone | Self::AllianceLeader | Self::AlliancePartyLeader => {
+                "Party Leader"
+            }
         }
     }
 }
@@ -272,6 +292,9 @@ pub enum PartyIntent {
     /// Dissolve the alliance: sends the captured c2s 0x070 with the alliance kind
     /// (docs/level-sync-party-20261222.md) and returns to the Party rows.
     AllianceDissolve,
+    /// The Dissolve row of a party leader that does not lead the alliance:
+    /// sends c2s 0x06F with the alliance kind and stays on the row.
+    AllianceLeave,
     /// The Level Sync row. It opens the member window, or the removal question
     /// while a member is the designee (the row then reads 'Lvl. Sync Off').
     LevelSync,
