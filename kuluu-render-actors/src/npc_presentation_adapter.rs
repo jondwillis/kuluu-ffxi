@@ -103,7 +103,7 @@ fn collect_frames(
     wires: Query<(
         &WorldEntity,
         &Transform,
-        &FfxiRenderRoot,
+        Option<&FfxiRenderRoot>,
         Option<&crate::rotation_drives::ActorRotationDrives>,
         Option<&crate::rotation_drives::PendingTurn>,
     )>,
@@ -160,8 +160,12 @@ fn collect_frames(
         {
             continue;
         }
-        let Ok(render_actor) = roots.get(root.0) else {
-            continue;
+        let render_actor = match root {
+            Some(root) => match roots.get(root.0) {
+                Ok(render_actor) => render_actor,
+                Err(_) => continue,
+            },
+            None => None,
         };
         // A relayed player's filter follows the report position, not the drawn point, which has
         // already closed on it once. The filter reads ground travel only, so a report that only
@@ -184,7 +188,12 @@ fn collect_frames(
                 .by_id
                 .get(&world.id)
                 .is_some_and(|sample| sample.has_authored_npc_timing());
+        // Without a body only a paced actor gathers a gait, for its body to start from.
+        if root.is_none() && !drawn {
+            continue;
+        }
         let paced = drawn
+            && root.is_some()
             && policy
                 .as_ref()
                 .is_some_and(|policy| policy.paces_pose(entity))
@@ -195,7 +204,7 @@ fn collect_frames(
             && render_actor.is_none_or(|actor| actor.prepared_motions().is_none());
         let actor = ActorMotionIdentity {
             world_id: world.id,
-            incarnation: root.0.to_bits(),
+            incarnation: root.map_or(UNBUILT_INCARNATION, |root| root.0.to_bits()),
         };
         live.insert(world.id);
         let previous = feed.actors.insert(
@@ -207,11 +216,20 @@ fn collect_frames(
                 host_position,
             },
         );
+        let adopted = previous.as_ref().is_some_and(|previous| {
+            previous.identity.incarnation == UNBUILT_INCARNATION
+                && actor.incarnation != UNBUILT_INCARNATION
+        });
         let fresh = previous
             .as_ref()
-            .is_none_or(|previous| previous.identity != actor);
+            .is_none_or(|previous| previous.identity != actor && !adopted);
         if let Some(previous) = previous.as_ref() {
-            if fresh {
+            if adopted {
+                inputs.write(NpcMotionInput::Adopt {
+                    from: previous.identity,
+                    to: actor,
+                });
+            } else if fresh {
                 inputs.write(NpcMotionInput::Remove {
                     actor: previous.identity,
                 });
@@ -302,6 +320,9 @@ const RELEASED_LAG_YALMS: f32 = 0.01;
 
 /// Draws each filtered actor at its filtered point. When another owner takes the actor's origin,
 /// for example an event, the lag closes at the filter's rate, so the model does not jump.
+/// The incarnation of an actor that has no body. No entity has these bits.
+const UNBUILT_INCARNATION: u64 = 0;
+
 /// The server does not raise the speed bytes of a mounted player; the reference paces its gait
 /// from this share of the base speed.
 const MOUNTED_GAIT_BASE_SCALE: f32 = 1.6;
@@ -649,6 +670,34 @@ mod tests {
                 .map(|presentation| presentation.gait);
             assert_ne!(gait, Some(LocomotionGait::Walk), "frame {frame}");
             assert_ne!(gait, Some(LocomotionGait::Run), "frame {frame}");
+        }
+    }
+
+    #[test]
+    fn a_patrol_that_moves_while_its_body_loads_starts_with_its_gait() {
+        for stride in [0.04, 0.0] {
+            let (mut app, wire, root) = setup(true);
+            app.world_mut().entity_mut(wire).remove::<FfxiRenderRoot>();
+            let mut x = 0.0;
+            for _ in 0..60 {
+                x += stride;
+                step(&mut app, wire, x, 1.0 / 30.0);
+            }
+            app.world_mut()
+                .entity_mut(wire)
+                .insert(FfxiRenderRoot(root));
+            step(&mut app, wire, x, 0.001);
+            let speed = app
+                .world()
+                .resource::<EntityMotion>()
+                .presentations
+                .gait(ActorMotionIdentity {
+                    world_id: 1,
+                    incarnation: root.to_bits(),
+                })
+                .map(|presentation| presentation.normalized_speed)
+                .expect("the new body has a gait on its first frame");
+            assert_eq!(speed > 0.0, stride > 0.0, "stride {stride}: {speed}");
         }
     }
 
