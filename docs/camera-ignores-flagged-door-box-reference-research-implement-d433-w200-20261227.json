@@ -1,0 +1,40 @@
+{
+ "beads": ["kuluu-next-f6s0.30.20"],
+ "actor": "implement-d433-w200",
+ "date": "2026-12-27",
+ "question": "Why does the reference camera pass through the closed transport door box _04s (zone 4) that blocks its walker, while it collides with the cargo ship box _1b0 (zone 47)?",
+ "answer": "The RID entry decides it. Bit 0x0100 of the entry's 16-bit field at +0x30 makes a door box transparent to the camera segment test only. _04s has the bit; _1b0 does not.",
+ "identities": {
+  "game": "30261102_0",
+  "image": "FFXiMain.unpacked.dll md5 41f1d61873ab1080ba51ef570a3d8b26, static reading only, no client run",
+  "address_note": "Addresses here are for this image. docs/camera-door-box-collision-reference-research-20261205.json lists the same functions 0x15d0 lower (0x1016b1d0 there is 0x1016c7a0 here; 0x10176dd0 there is 0x101783a0 here)."
+ },
+ "rule": [
+  {"step": "The door box builder copies bit 0x0100 of the RID field at +0x30 into a mark on each of the 12 triangles of the box. Small and large boxes use the same code for this step. Negative sizes are made positive first.", "functions": ["loader loop from 0x10175381", "0x10172f00 (builder)"], "confidence": "high"},
+  {"step": "The camera segment test skips every triangle that has this mark, when the mesh is of the single-material kind that the builder makes for door boxes. A box with the bit therefore gives no hit from any side.", "functions": ["0x1016c7a0 (mark test at 0x1016ce8a)", "0x1016a710 (splits long segments)", "0x10182b80 (camera entry)"], "confidence": "high"},
+  {"step": "The other segment and sweep tests in the collision range 0x10168000-0x10172f00 have no test of this mark, so the walker still meets the box. The motion log agrees: its contact cycle is z 708.73 / 708.90, the usual 0.53 / 0.70 from a solid face.", "functions": ["0x10169a40", "0x1016a980", "0x1016b110", "0x1016b8a0", "0x1016bf60"], "confidence": "high for the observed effect; medium that no indirect filter exists. 0x1016ff00 tests a different mark, on the second vertex-index word"},
+  {"step": "The free chase camera uses 0x10182b80 for the look-to-eye test, the two side tests and the final test. All of them pass a box with the bit. The ceiling probe (0x10182940) uses the same segment test. The floor probe (0x101827e0) uses 0x1016a980, which has no mark test.", "functions": ["0x1001ff29", "0x1002091e", "0x10020947", "0x10020a96"], "confidence": "high"}
+ ],
+ "dat_check": {
+  "method": "Read the u16 at +0x30 of each RID entry whose source id starts with '_' in the zone DATs of this install (zones 1 to 299 that resolve).",
+  "_04s": "zone 4, ROM3/0/3.DAT, field 0x0100: bit set",
+  "_04t": "zone 4, field 0x0100: bit set",
+  "_1b0": "zone 47, ROM4/0/1.DAT, field 0x0000: bit clear. The other door boxes of zones 46 and 47 are also clear.",
+  "all_zones": "91 entries have the bit and 3180 do not",
+  "zones_with_the_bit": {"2": 2, "4": 2, "9": 14, "50": 2, "53": 1, "57": 6, "79": 2, "122": 2, "141": 2, "143": 4, "149": 2, "164": 12, "200": 24, "205": 2, "232": 1, "234": 1, "236": 1, "240": 1, "246": 4, "248": 3, "249": 3},
+  "confidence": "high"
+ },
+ "ruled_out": [
+  "Skip bit 0x2000 on the grid record: both the camera test and the walker tests obey it, so it cannot separate them. The per-door setter is 0x1017c210. 0x101783a0 (0x10176dd0 in the older record) is not the per-door setter: it applies or lifts the open state of all door boxes when a sub-area loads.",
+  "One-sided test or start-inside margin: the triangle test accepts both sides and has no start margin.",
+  "A camera list that is built once: the camera reads the same live grid as the walker.",
+  "Re-test only on movement: the look-to-eye test runs each frame when the short hold-off timer (8 or 20 ticks) is zero. The eye also stayed fixed while the player walked for several seconds.",
+  "Eye trail recovery: it moves the eye toward an old look point or ends; it cannot hold the eye 4.0 behind for minutes.",
+  "Sub-area filter (record +0xbc against the current sub-area): the walker has the same filter."
+ ],
+ "kuluu_now": "CameraDoorBoxes (kuluu/src/view_native/collision_bvh.rs, build_camera_door_boxes_system) holds every closed RID door box. meet_terrain and hold_in_front (camera_collision.rs) ray cast against it, so the eye is clipped at the _04s north face. The walker uses its own obstacle set and is correct.",
+ "smallest_change": "In build_camera_door_boxes_system keep only closed rects whose ZoneInteraction.terrain_flags has bit 0x0100 clear. ffxi-dat already parses the field. Do not change rid_obstacle or the walker set. meet_terrain and hold_in_front need no change. One remaining difference: the reference floor probe still sees such a box; it matters only for an eye directly above the box.",
+ "must_still_collide": "Zone 47 _1b0 (field 0x0000) at the poses (0.345,-8.0,-0.5) and (0.8,-8.0,-0.45) in docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json.",
+ "reason_class": "needs-fix",
+ "next_check": "Live, reference: Bibiki Bay, player at rest at (489.76,-3.00,708.85) heading 192, 17:35 to 17:55 Vana'diel (after the 17:30 departure). Read the third vertex-index word of the first _04s triangle, or the box's RID field at +0x30: expect bit 0x4000 or 0x0100. The eye must stay 4.0 behind (already seen by w196). After the fix, Kuluu at the same pose and time must read 4.0, and the walker must still stop at z 708.73."
+}
