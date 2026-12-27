@@ -488,12 +488,11 @@
   {
    "family": "camera",
    "scenario": "First-person eye position while running",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference eye trails the player by 1.8 yalm, Kuluu by 0.9 to 1.0; height and pitch agree.",
+   "status": "matched",
+   "reason": "Run 1.62 vs 1.52 mean, walk 1.06 vs 1.01, mounted 2.29 vs 2.17, standing and release equal.",
    "bead": "kuluu-next-wws.36",
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
-   "identity": "survey-b64a-w18-176b6a6db"
+   "evidence": "docs/first-person-eye-trail-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
   }
  ]
 }
