@@ -20,16 +20,23 @@
 //! once the answer arrives
 //! (docs/search-results-open-burst-paired-implement-084c-w697-20261226.json).
 //!
+//! A mouse movement over a row of either list moves its cursor, and a primary
+//! press reports the row with [`AreaRowPressed`], which the player search
+//! owner confirms as Enter does.
+//!
 //! The menu stack carries `search_area` while the area list is open,
 //! `search_zones` while a region's zone list is open over it, and
 //! `search_results` while the window is open. The player search owner sets
 //! and clears them; this module only draws.
 
+use bevy::picking::events::PointerPress;
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot};
 
 use super::layout::{HudPlace, HudRegion};
+use super::list_hover::ListHover;
 use super::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
@@ -556,6 +563,9 @@ impl Plugin for PlayerSearchPresentationPlugin {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         app.init_resource::<MuteRemoveGate>()
+            .add_message::<PointerPress>()
+            .add_message::<AreaRowPressed>()
+            .add_systems(Update, (area_list_hover, area_list_press))
             .add_systems(
                 self.spawn_schedule,
                 (spawn_area_list, spawn_results_window, spawn_remove_option),
@@ -677,7 +687,100 @@ pub(super) fn spawn_area_list(mut commands: Commands) {
             border,
             GlobalZIndex(style::WINDOW_Z),
         ))
-        .with_children(|list| menu_list::spawn_slots(list, AREA_VISIBLE_ROWS, |_, _| {}));
+        .with_children(|list| {
+            menu_list::spawn_slots(list, AREA_VISIBLE_ROWS, |row, slot| {
+                row.insert(AreaListSlot(slot));
+            })
+        });
+}
+
+#[derive(Component, Clone, Copy)]
+struct AreaListSlot(usize);
+
+/// A primary press on the area or zone list row at `index` of the whole list.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AreaRowPressed {
+    pub index: usize,
+}
+
+/// The first drawn row and the row count of the list that takes the pointer:
+/// the zone list over the area list, else the area list. `None` while another
+/// window owns the input.
+fn pointed_list(
+    mode: &InputMode,
+    table: Option<&SearchAreas>,
+    snapshot: &SceneSnapshot,
+) -> Option<(usize, usize)> {
+    let stack = search_stack(mode)?;
+    if !holds_results_level(stack)
+        || stack.search_criteria.is_some()
+        || stack.search_refine.is_some()
+        || stack.search_pick.is_some()
+    {
+        return None;
+    }
+    let focus = stack.search_area?;
+    Some(match (stack.search_zones, table) {
+        (Some(zones), Some(table)) => (
+            zones.list.top,
+            zone_rows(table, zones.region, snapshot).len(),
+        ),
+        _ => (focus.top, area_rows(table, snapshot).len()),
+    })
+}
+
+fn area_list_hover(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &AreaListSlot)>,
+) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
+    let Some((_, _, slot)) = pointed.and_then(|row| rows.get(row).ok()) else {
+        return;
+    };
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+        return;
+    };
+    let cursor = top + slot.0;
+    if cursor >= len {
+        return;
+    }
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    match (stack.search_zones.as_mut(), table) {
+        (Some(zones), Some(_)) => zones.list.cursor = cursor,
+        _ => {
+            if let Some(focus) = stack.search_area.as_mut() {
+                focus.cursor = cursor;
+            }
+        }
+    }
+}
+
+fn area_list_press(
+    mode: Res<InputMode>,
+    scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
+    rows: Query<&AreaListSlot>,
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+    mut pressed: MessageWriter<AreaRowPressed>,
+) {
+    let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+        return;
+    };
+    for slot in slots {
+        let index = top + slot.0;
+        if index < len {
+            pressed.write(AreaRowPressed { index });
+        }
+    }
 }
 
 /// The five rows an open list draws from `focus.top`, with the cursor
@@ -1849,5 +1952,62 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(display(&app), Display::Flex);
+    }
+
+    #[test]
+    fn a_pointed_area_row_takes_the_cursor_and_a_press_reports_it() {
+        use crate::hud::list_hover::test_pointer::move_mouse;
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::backend::HitData;
+        use bevy::picking::pointer::{Location, PointerButton, PointerId, PointerInput};
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        // Scrolled by one: slot 1 draws row 2, All Areas.
+        stack.search_area = Some(ListFocus { cursor: 1, top: 1 });
+        let mut app = App::new();
+        app.add_message::<PointerInput>()
+            .add_message::<PointerPress>()
+            .add_message::<AreaRowPressed>()
+            .insert_resource(InputMode::Menu(stack))
+            .init_resource::<SceneState>()
+            .insert_resource(SearchAreaTable::default())
+            .add_systems(Startup, spawn_area_list)
+            .add_systems(Update, (area_list_hover, area_list_press));
+        app.update();
+        let world = app.world_mut();
+        let row = world
+            .query::<(Entity, &AreaListSlot)>()
+            .iter(world)
+            .find_map(|(row, slot)| (slot.0 == 1).then_some(row))
+            .unwrap();
+        app.world_mut().entity_mut(row).insert(Hovered(true));
+        move_mouse(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
+        app.world_mut().write_message(PointerPress {
+            entity: row,
+            pointer_id: PointerId::Mouse,
+            pointer_location: Location {
+                target: NormalizedRenderTarget::None {
+                    width: 1280,
+                    height: 720,
+                },
+                position: Vec2::ZERO,
+            },
+            button: PointerButton::Primary,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            count: 1,
+        });
+        app.update();
+        let pressed: Vec<AreaRowPressed> = app
+            .world_mut()
+            .resource_mut::<Messages<AreaRowPressed>>()
+            .drain()
+            .collect();
+        assert_eq!(pressed, [AreaRowPressed { index: 2 }]);
     }
 }

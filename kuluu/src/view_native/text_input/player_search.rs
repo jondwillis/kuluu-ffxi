@@ -10,6 +10,7 @@
 //! zone list, send an area query; Current Region sends the zones of the
 //! player's region in one query; All Areas sends the bare world query that
 //! `/sea all` differs from by its end tag. A region row opens its zone list.
+//! A pointer press on a row acts as Enter on it.
 //! A zone change, a disconnect or leaving the game drops the pending query
 //! and closes the window.
 
@@ -19,8 +20,8 @@ use ffxi_dat::search_regions::SearchAreas;
 use ffxi_proto::search::{SearchConditionSet, SearchCriterion, SearchReach};
 use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::player_search::{
-    self as view, AreaRow, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea, SearchAreaTable,
-    SearchResultsFocus, ZoneListFocus,
+    self as view, AreaRow, AreaRowPressed, ListFocus, MuteRemoval, MuteRemoveGate, SearchArea,
+    SearchAreaTable, SearchResultsFocus, ZoneListFocus,
 };
 use kuluu_render::hud::row_options::{
     self, BoxKey, OptionsAbout, RowAction, RowOption, RowOptions,
@@ -272,6 +273,7 @@ impl Plugin for PlayerSearchUiPlugin {
             .add_message::<PlayerSearchSubmit>()
             .add_message::<SearchRowConfirmed>()
             .add_message::<MuteRemovalRequest>()
+            .add_message::<AreaRowPressed>()
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
@@ -312,6 +314,7 @@ pub(super) fn player_search_input_system(
     gate: Option<Res<MuteRemoveGate>>,
     mut removals: MessageWriter<MuteRemovalRequest>,
     queries: Option<Res<PlayerSearchQueries>>,
+    mut pressed: MessageReader<AreaRowPressed>,
 ) {
     let may_remove = gate.is_some_and(|gate| gate.0);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
@@ -323,31 +326,47 @@ pub(super) fn player_search_input_system(
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| ev.logical_key.clone())
         .collect();
+    let inputs: Vec<ListInput> = keys
+        .into_iter()
+        .map(ListInput::Key)
+        .chain(pressed.read().map(|row| ListInput::Row(row.index)))
+        .collect();
     let opened_area = confirmed.read().any(|row| row.label == "Area");
     let answered_rows = view::row_count(&scene.snapshot.player_search);
     let mut close_to_world = false;
     if let InputMode::Menu(stack) = &mut *mode {
-        for key in keys {
-            if claims.contains(&key) {
-                continue;
-            }
+        for input in inputs {
+            let key = match &input {
+                ListInput::Key(key) if claims.contains(key) => continue,
+                ListInput::Key(key) => Some(key),
+                ListInput::Row(_) => None,
+            };
+            let mut claim = || {
+                if let Some(key) = key {
+                    claims.claim(key);
+                }
+            };
             // A waiting window holds no rows, whatever the last answer left.
             let waiting = stack
                 .search_results
                 .is_some_and(|focus| focus.awaiting.is_some());
-            match search_key(
-                &key,
-                &bindings,
-                stack,
-                if waiting { 0 } else { answered_rows },
-                table,
-                &scene.snapshot,
-                may_remove,
-            ) {
+            let outcome = match &input {
+                ListInput::Key(key) => search_key(
+                    key,
+                    &bindings,
+                    stack,
+                    if waiting { 0 } else { answered_rows },
+                    table,
+                    &scene.snapshot,
+                    may_remove,
+                ),
+                ListInput::Row(index) => press_area_row(stack, *index, table, &scene.snapshot),
+            };
+            match outcome {
                 KeyOutcome::Unused => {}
-                KeyOutcome::Used => claims.claim(&key),
+                KeyOutcome::Used => claim(),
                 KeyOutcome::Submit(scope, zone) => {
-                    claims.claim(&key);
+                    claim();
                     let choice = PlayerSearchSubmit {
                         scope,
                         origin: menu_origin(stack),
@@ -378,7 +397,7 @@ pub(super) fn player_search_input_system(
                     });
                 }
                 KeyOutcome::RemoveMute(row) => {
-                    claims.claim(&key);
+                    claim();
                     if let Some(row) = scene.snapshot.player_search.rows.get(row) {
                         removals.write(MuteRemovalRequest {
                             name: row.name.clone(),
@@ -387,7 +406,7 @@ pub(super) fn player_search_input_system(
                     close_to_world = true;
                 }
                 KeyOutcome::Act(action, row) => {
-                    claims.claim(&key);
+                    claim();
                     if let Some(row) = scene.snapshot.player_search.rows.get(row) {
                         stack.row_action = Some(Box::new((action, row.name.clone())));
                     } else if action == RowAction::ClearHistory {
@@ -395,7 +414,7 @@ pub(super) fn player_search_input_system(
                     }
                 }
                 KeyOutcome::CloseToWorld => {
-                    claims.claim(&key);
+                    claim();
                     close_to_world = true;
                 }
             }
@@ -421,6 +440,42 @@ pub(super) fn menu_origin(stack: &MenuStack) -> SearchOrigin {
     } else {
         SearchOrigin::Menu
     }
+}
+
+/// A key, or a pointer press on a row of the area or zone list.
+enum ListInput {
+    Key(Key),
+    Row(usize),
+}
+
+/// Enter on the row at `index` of the open zone list, else of the area list.
+fn press_area_row(
+    stack: &mut MenuStack,
+    index: usize,
+    table: Option<&SearchAreas>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> KeyOutcome {
+    if let (Some(zones), Some(table)) = (stack.search_zones, table) {
+        let Some(zone) = view::zone_rows(table, zones.region, snapshot)
+            .get(index)
+            .copied()
+        else {
+            return KeyOutcome::Used;
+        };
+        stack.search_zones = None;
+        stack.search_area = None;
+        return KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(zone));
+    }
+    let Some(focus) = stack.search_area else {
+        return KeyOutcome::Unused;
+    };
+    // Escape from a zone list returns to the region row that opened it.
+    stack.search_area = Some(ListFocus {
+        cursor: index,
+        ..focus
+    });
+    let row = view::area_rows(table, snapshot).get(index).copied();
+    confirm_area_row(stack, row, table, snapshot)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -1176,6 +1231,45 @@ mod tests {
             KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(232))
         );
         assert_eq!((stack.search_zones, stack.search_area), (None, None));
+    }
+
+    #[test]
+    fn a_press_on_a_region_row_and_then_a_zone_row_sends_that_zone() {
+        let (table, snapshot) = areas();
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus::default());
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .add_message::<SearchRowConfirmed>()
+            .add_message::<PlayerSearchSubmit>()
+            .add_message::<MuteRemovalRequest>()
+            .add_message::<AreaRowPressed>()
+            .init_resource::<Bindings>()
+            .init_resource::<WorldKeyClaims>()
+            .insert_resource(SceneState {
+                snapshot,
+                ..Default::default()
+            })
+            .insert_resource(SearchAreaTable(Some(table)))
+            .insert_resource(InputMode::Menu(stack))
+            .add_systems(Update, player_search_input_system);
+        app.world_mut().write_message(AreaRowPressed { index: 3 });
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        assert_eq!(stack.search_area.map(|focus| focus.cursor), Some(3));
+        assert_eq!(stack.search_zones.map(|zones| zones.region), Some(0));
+        app.world_mut().write_message(AreaRowPressed { index: 1 });
+        app.update();
+        let sent: Vec<(PlayerSearchScope, Option<u16>)> = app
+            .world_mut()
+            .resource_mut::<Messages<PlayerSearchSubmit>>()
+            .drain()
+            .map(|submit| (submit.scope, submit.zone))
+            .collect();
+        assert_eq!(sent, [(PlayerSearchScope::CurrentArea, Some(232))]);
     }
 
     #[test]
