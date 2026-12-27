@@ -1324,13 +1324,32 @@ pub fn handle_input_system(
         }
     }
 
-    if !matches!(*mode, InputMode::World) {
+    let lock_reaches_world = matches!(
+        &*mode,
+        InputMode::Menu(stack) if stack.leaves_lock_key_to_world()
+    );
+    if !matches!(*mode, InputMode::World) && !lock_reaches_world {
         return;
     }
 
     // A modal world consumer (fishing) took this frame's keys, or a running event
     // holds the player: both take priority over chat/menu/targeting.
     if world_claimed || cutscene.holds_player() {
+        return;
+    }
+
+    let lock_or_rest = just(Action::ToggleLockOn) || bindings.just_pressed(Action::Heal, keys);
+    if lock_reaches_world {
+        if lock_or_rest {
+            press_lock_or_rest(
+                lock_on,
+                target.id,
+                rest_stance.kind,
+                &mut state,
+                &mut output,
+                &cmd_tx,
+            );
+        }
         return;
     }
 
@@ -1379,35 +1398,15 @@ pub fn handle_input_system(
             });
         }
     }
-    // Compact H is the lock-or-heal key: it locks on while a target is set and
-    // heals with no target (docs/config-client-local-paired-observations-20261128.json,
-    // compact2-h). The Full layout binds H to ToggleLockOn, which resolves the
-    // same way. Ctrl or Alt with H is always the heal toggle.
-    if just(Action::ToggleLockOn) || bindings.just_pressed(Action::Heal, keys) {
-        let result = lock_on.toggle(target.id);
-        let toast = match result {
-            LockOnToggle::Locked(id) => {
-                let name = state
-                    .snapshot
-                    .entities
-                    .iter()
-                    .find(|e| e.id == id)
-                    .and_then(|e| e.name.clone())
-                    .unwrap_or_else(|| format!("#{id:08X}"));
-                Some(format!("lock-on: {name}"))
-            }
-            LockOnToggle::Cleared => Some("lock-on cleared".into()),
-            // Retail's lock key is contextual: with nothing targeted (and no
-            // lock to release) it toggles resting instead
-            // (unverified lead: research/xim MainTool.kt::handleKeyEvents).
-            LockOnToggle::NoTarget => {
-                toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
-                None
-            }
-        };
-        if let Some(text) = toast {
-            state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
-        }
+    if lock_or_rest {
+        press_lock_or_rest(
+            lock_on,
+            target.id,
+            rest_stance.kind,
+            &mut state,
+            &mut output,
+            &cmd_tx,
+        );
     }
     if just(Action::ChordHeal) {
         toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
@@ -1458,6 +1457,38 @@ fn log_out_prompt() -> MenuStack {
         level.cursor = kuluu_render::hud::session_exit_prompt::DEFAULT_CURSOR;
     }
     stack
+}
+
+/// Compact H is the lock-or-heal key: it locks on while a target is set and
+/// heals with no target (docs/config-client-local-paired-observations-20261128.json,
+/// compact2-h). The Full layout binds H to ToggleLockOn, which resolves the
+/// same way. Ctrl or Alt with H is always the heal toggle.
+fn press_lock_or_rest(
+    lock_on: &mut LockOn,
+    target: Option<u32>,
+    rest: kuluu_render::combat_stance::RestKind,
+    state: &mut SceneState,
+    output: &mut WorldOutputParams,
+    cmd_tx: &CommandTx,
+) {
+    let text = match lock_on.toggle(target) {
+        LockOnToggle::Locked(id) => {
+            let name = state
+                .snapshot
+                .entities
+                .iter()
+                .find(|e| e.id == id)
+                .and_then(|e| e.name.clone())
+                .unwrap_or_else(|| format!("#{id:08X}"));
+            format!("lock-on: {name}")
+        }
+        LockOnToggle::Cleared => "lock-on cleared".into(),
+        LockOnToggle::NoTarget => {
+            toggle_heal(rest, output, cmd_tx);
+            return;
+        }
+    };
+    state.push_local_toast(kuluu_render::snapshot::debug_chat_line(text));
 }
 
 /// Asks the server for the other rest state. The pose changes when the server status does. A
