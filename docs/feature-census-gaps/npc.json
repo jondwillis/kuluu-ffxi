@@ -1693,12 +1693,15 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w61): guild value 2 paired; other guild values split",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/festive-moogle-pell-paired-observations-20261128.json"
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "scorecard_rows": [
+    "npc: Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned"
+   ]
   },
   {
    "family": "npc",
@@ -1799,6 +1802,22 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.11",
    "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category with no current guild and with a second guild: reward rows",
+   "basis": "survey-b64a-w61 paired guild value 2 only.",
+   "reachability": "Set [GUILD]currentGuild to 0 and then 4, !additem 8714, trade, record all pages in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.106",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "npc: Festive Moogle red Pell, Items category: guild-dependent reward rows, confirmation and cancel",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
   }
  ]
 }

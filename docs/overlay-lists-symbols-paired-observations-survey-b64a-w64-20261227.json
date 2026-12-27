@@ -1,0 +1,33 @@
+{
+ "record": "Paired trials on one ephemeral local server: Forri-Porri area item lists and Task Delegator report flow",
+ "actor": "survey-b64a-w64",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 3, lazy, --why overlay",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu), private slot accounts",
+  "host_load": "about 60 on 10 cores; no timing claims"
+ },
+ "method": "Keys sent to both clients; menu cursor title and row compared per step; rows read from paired frames every three cursor steps; c2s 0x05B payload from the reference packet tap and the Kuluu map_packet trace, compared after the 4-byte header. Frames in artifacts/survey-b64a-w64/.",
+ "sections": {
+  "forri-porri-area-item-lists": {
+   "result": "equal",
+   "frames": "ce_*, ce2_*, he1_*, he2_*, mo1_*, mo2_*, yo1_*, yo2_*, ma1_*, ma2_*",
+   "golden": "docs/trial-goldens/forri-porri-area-item-lists.json",
+   "detail": "Event 7548, synForriP1 0xFFFFFFFF, P2 4, P3 4567. Ceizak, Hennetiel, Morimar, Yorcia and Marjami, item pages 1 and 2 each, walked to the last row. Names, prices, order, item colour, None, Next page and Previous page rows equal. None on page 2 returns to the category menu on both."
+  },
+  "adoulin-task-delegator-report-type-rows": {
+   "result": "equal",
+   "frames": "t1-t7, tp_*, m1, m2",
+   "golden": "docs/trial-goldens/adoulin-task-delegator-report-type-rows.json",
+   "static_walk": "Event 2007 block 81 (ROM9/5/53.DAT), walked with the saved event-op width table. The type menu 7378 takes its hidden-row mask from start parameter p1 (synTdP1). Row Procure materials needs a nonzero byte in bits 0-7 and in bits 16-23. Row Clear the way needs one in bits 8-15 and in bits 24-31. A shown row carries the star. The values 257, 1, 65535 and 0 set neither pair. After the vote, the reply line is picked by opcode 0x13 (random below 4) before message 7375.",
+   "detail": "synTdP0 122. synTdP1 0xFFFFFFFF: Select assignment type shows Procure materials with a star, Clear the way with a star, and None of the above. Procure opens 'Report on which coalition assignment?' with nine starred areas (Ceizak, Hennetiel, Morimar, Yorcia, Marjami, Kamihr, Cirdas Caverns, Outer Ra'Kaznar among them) and Cancel. Ceizak: report line, referendum line, vote prompt, menu Coalition flag / Signboard / Emblem, reply lines and compensation line. End c2s 0x05B payload equal (3800100101140100380000000001d707 after the header). synTdP1 0x01000100: only Clear the way, with its area list headed by Clear: Ceizak Battlegrounds. The reply line differed by the random pick: Kuluu 'That's not the way I would have taken it...', reference 'Hmm...'."
+  }
+ },
+ "side_observations": [
+  "Kuluu keeps earlier event lines in the log window, so its query window sits higher over the taller log (kuluu-next-f6s0.27.102).",
+  "The star on a starred row is about half the reference width in Kuluu (frames t1, tp_00); the text face is under kuluu-next-4x80e."
+ ]
+}

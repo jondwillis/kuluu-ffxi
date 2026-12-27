@@ -444,11 +444,22 @@
   {
    "family": "input",
    "scenario": "Held D-pad repeat rate in a menu at a low frame rate (30 to 40 FPS)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.21",
    "basis": "User report 2026-12-27 on a Steam Deck: Kuluu steps about 12 times a second. The matched D-pad repeat row was read at a high frame rate, about 70 ms a step.",
-   "reachability": "Virtual pad on both clients in the Items list; Kuluu with --fps-cap 30. Hold D-pad down 3 s and count steps in each client."
+   "reachability": "Virtual pad on both clients in the Items list; Kuluu with --fps-cap 30. Hold D-pad down 3 s and count steps in each client.",
+   "chart": "docs/charts/input-menu-repeat.md#held-direction-repeat",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a menu or list adds its own limit to the direction codes",
+    "Whether a menu that does not use f_101acdf0 reads direction with another rule",
+    "Whether a configuration path writes a threshold other than 16",
+    "That the D-pad is assigned to menu direction under the default pad configuration",
+    "Measured repeat times on screen, and frame time when the host frame rate is uncapped",
+    "How Kuluu behaves at run time: the difference was read from code, not run"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",

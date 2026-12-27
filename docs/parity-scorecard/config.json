@@ -3673,6 +3673,24 @@
    "bead": "kuluu-next-3fzl",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect OFF on an observer: the partner's drawn loop stays until the sheathe, and the partner's next draw shows no glow",
+   "status": "matched",
+   "reason": "Paired with each client as observer: same in the ON, drawn-after-OFF, sheathed and redraw states; the drawer's own glow is unchanged.",
+   "bead": "kuluu-next-vxne.6.12",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON re-arm: after a toggle OFF and ON, a zone-in or a re-equip while sheathed, the next draw flashes and glows",
+   "status": "matched",
+   "reason": "Paired: draw flash and blade loop in all three conditions in both clients. Flash sound and duration not compared.",
+   "bead": "kuluu-next-vxne.6.12",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
   }
  ]
 }
