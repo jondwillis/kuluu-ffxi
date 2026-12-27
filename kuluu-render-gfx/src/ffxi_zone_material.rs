@@ -1214,6 +1214,12 @@ mod tests {
                 src.contains("stored_fog_params(view_bindings::fog)"),
                 "{name} reads the linear view fog colour"
             );
+            assert!(
+                src.contains(
+                    "let dist = fog_view_depth(view_bindings::view.view_from_world, world_pos);"
+                ),
+                "{name} does not measure fog in view depth"
+            );
             let calls: Vec<&str> = src
                 .lines()
                 .map(str::trim)
@@ -1233,6 +1239,22 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The `fog_view_depth` expression of `stored_fog.wesl` on the CPU.
+    #[test]
+    fn fog_depth_ignores_the_offset_across_the_screen_and_the_radial_distance() {
+        assert!(include_str!("stored_fog.wesl")
+            .contains("return abs((view_from_world * vec4<f32>(world_pos, 1.0)).z);"));
+        let camera =
+            Transform::from_xyz(480.0, -69.0, 235.0).looking_to(Vec3::new(1.0, -0.2, 0.4), Vec3::Y);
+        let view_from_world = camera.to_matrix().inverse();
+        let depth = |p: Vec3| (view_from_world * p.extend(1.0)).z.abs();
+        let centre = camera.translation + camera.forward() * 200.0;
+        let edge = centre + camera.right() * 200.0;
+        assert!((depth(centre) - 200.0).abs() < 1e-2);
+        assert!((depth(edge) - 200.0).abs() < 1e-2);
+        assert!(edge.distance(camera.translation) > 280.0);
     }
 
     // WGSL cannot import a Rust const, so the two sides are pinned by reading the
