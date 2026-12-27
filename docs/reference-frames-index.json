@@ -477,6 +477,9 @@
   "network/arrow-phases": [
    {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
   ],
+  "npc/mandragora-mania-board": [
+   {"path": "artifacts/implement-084c/mania3628/ref-line1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720, local slot", "date": "2026-12-26", "record": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json", "note": "Event 3628 board (ship-model props) from the injected packet, first rules line"}
+  ],
   "npc/treasure-coffer-key-illusion": [
    {"path": "artifacts/implement-d433-w96/coffer/i2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Illusion result: line, Commands menu stays open on Trade"}
   ],

@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-dwfc.3.7",
+  "actor": "implement-084c-w772",
+  "date": "2026-12-26",
+  "scenario": "Zone 230 event 821, talk to Hantileon (quest 3/92 Prog 2), one talk per client, both clients on local slot 0.",
+  "identity": "Kuluu 176b6a6db (stage37b) and reference pin 4cb22de1, game 30261102_0, both baseline, --timing (30 FPS). Kuluu and reference ran on one host.",
+  "method": "scripts/reference_event_trace.py on the reference control port and the Kuluu agent socket; player thread only. Ticks are seconds times 30, from the frame that reaches the 0x55 at 47640.",
+  "columns": ["exec_pointer", "opcode", "reference_tick", "kuluu_tick"],
+  "rows": [
+    [47685, "0x29", 31.5, 31.0],
+    [47699, "0x5B", 35.4, 35.1],
+    [47714, "0x92", 38.5, 39.2],
+    [47726, "0x29", 39.5, 39.2],
+    [47770, "0x2F", 44.6, 45.3],
+    [47933, "0x1C", 53.9, 53.4],
+    [47956, "0x66", 114.5, 114.6],
+    [47971, "0x2B", 118.6, 118.7]
+  ],
+  "result": "Every paired instruction is within 1 tick. The 0x5B at 47699 and the next step differ by under 1 tick. The later 0x5B sites at 47733 and 47755 end no reference frame, so only the Kuluu trace shows them.",
+  "traces": "artifacts/implement-084c/ev821-ticks/",
+  "not_observed": "A 0x5B with a refused Type, and the SetAction tag on a refused model, in a live trial."
+}

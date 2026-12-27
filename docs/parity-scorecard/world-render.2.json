@@ -11922,6 +11922,15 @@
    "bead": "kuluu-next-0yx5w",
    "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/z4.png",
    "identity": "084c-w735-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mandragora Mania rules (event 3628, synthetic provider): the ship-model board props are drawn at the server poses during the event",
+   "status": "matched",
+   "reason": "Both clients draw the two end stands and eight hex areas (entities 17719847-17719856) at the same pose; yellow areas 17719850/17719852 at (522,283) and (758,283) in a 1280x720 frame.",
+   "bead": "kuluu-next-7ox.1",
+   "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
+   "identity": "november"
   }
  ]
 }
