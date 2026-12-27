@@ -10211,6 +10211,7 @@ async fn a_held_zone_in_event_keeps_the_periodic_datagram() {
                 event_tx: &events,
                 spell_table: None,
                 spell_metadata: SpellMetadata::Missing,
+                emote_files: Default::default(),
                 event_work: Default::default(),
             },
             &mut map,
