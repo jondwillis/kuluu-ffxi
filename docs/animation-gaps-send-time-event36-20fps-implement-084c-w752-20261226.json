@@ -1,0 +1,48 @@
+{
+  "id": "animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w752",
+  "beads": ["kuluu-next-f6s0.67.86", "kuluu-next-f6s0.67.86.7"],
+  "identity": {
+    "kuluu": "commit bbd6f612c (build/implement-084c-stage35/bin/kuluu-bbd6f612c), baseline profile",
+    "reference": "pin 4cb22de1, game 30261102_0",
+    "server": "shared xi-trial; laptop host, load 14 to 26 with other workers' clients"
+  },
+  "running_gaps": {
+    "setup": "West Ronfaure. One third Kuluu client (Trialbk) ran; Surveyref (reference) and Surveynat (Kuluu) traced that actor with motion_trace.py. 29.2 and 28.8 FPS. 3 runs with a stop and a turn, then 6 straight 3 s runs.",
+    "idle_gaps_inside_straight_runs_s": {
+      "reference": [0.86, 0.14, 0.41, 0.14, 0.2, 0.27, 0.1],
+      "kuluu": [0.17, 0.18, 0.2, 0.17, 0.17, 0.2, 1.07, 0.11]
+    },
+    "idle_gaps_in_turn_runs_s": {"reference": [0.206, 0.205], "kuluu": [0.172, 0.178]},
+    "result": "Not longer in Kuluu. No code change. The earlier 0.03 to 0.04 s reference figure came from a different sender. The sender here was a Kuluu client."
+  },
+  "send_time": {
+    "method": "Input time: the reference control chat_send call; the Kuluu Enter key send of a typed line. 0x01A time: reference c2s packet tap; Kuluu map_packet trace. Clip time: motion trace slot 0 (mw00, ink0). 30 FPS.",
+    "cast_s_min_median_max": {
+      "n": 9,
+      "input_to_0x01A": {"reference": [0.20, 0.389, 0.478], "kuluu": [0.015, 0.031, 0.067]},
+      "input_to_mw00": {"reference": [0.588, 0.726, 1.065], "kuluu": [0.399, 0.728, 1.121]}
+    },
+    "engage_s_min_median_max": {
+      "input_to_0x01A": {"reference_n8": [0.139, 0.374, 0.96], "kuluu_n17": [0.016, 0.039, 0.063]},
+      "input_to_draw_n7": {"reference": [0.894, 1.205, 4.481], "kuluu": [0.297, 0.559, 3.427]},
+      "note": "The draw follows the server status change, which took 0.3 to 5 s in both clients. Some engages in either client had no draw clip in the window."
+    },
+    "reference_rule": "The reference sends 0x01A in the same frame as its periodic 0x015 (14 of 14). The 0x015 gap median is 0.41 s (idle and casting; range 0.27 to 0.99).",
+    "result": "Kuluu sends 0x01A at once in its own datagram; the reference holds it for the next periodic send. That is about 0.35 s of median send difference. The cast clip starts equally late in both. The engage draw differs by 0.65 s in median, with wide overlap; send time does not show all of it. The earlier Kuluu figure of 0.0 to 0.05 s used an input time taken after the key send ended."
+  },
+  "event_36": {
+    "method": "docs/trial-goldens/event-36-ceizak-keys.json with pair_drive replay-keys; motion traces on 17846780 to 17846787 and 17846796. Reference run-reference --fps-divisor 3 (19.85 FPS). Kuluu run-client --fps-cap 20 (19.64 FPS). Then Kuluu again with --timing (26.9 FPS) against the same reference run. KULUU_PACING_GUARD=0 for the 20 FPS traces. Host not quiet.",
+    "start_time_against_reference": {
+      "kuluu_20fps": "Runs ahead: 6 s at the first clip, 28 s at trace 176 s, about 60 s at 370 to 420 s, 53 s at the end.",
+      "kuluu_30fps": "109 matched non-loop clips: 5th to 95th percentile -0.14 to +0.45 s. Six outliers of 6 to 18 s, five before trace 90 s."
+    },
+    "row_6_17846796_idle_flash": "No idle clip under 0.3 s in either client, both Kuluu runs. 11 of 11 segments equal.",
+    "row_11_17846781_idle_in_walk_start": "Matches: one 0.1 s idl0 at trace 468 s in the reference and in Kuluu at 30 FPS; none in Kuluu at 20 FPS. Nothing at the earlier 17.15 or 290.34 marks.",
+    "remaining_sequence_differences": "17846780 plays abf0 where the reference idles; 17846781 plays abw0 (and at 20 FPS lacks three aa70); 17846783 has extra or missing sub-0.5 s walk/idle segments; 17846782 lacks adt0 at 20 FPS.",
+    "restarts_and_doubled_clips": "Mid-clip idl0 restarts: reference 1, Kuluu 3 (20 FPS) and 4 (30 FPS). The same clip twice in slot 0: reference 10 to 25 samples per actor, Kuluu at most 14, at idle changes. Bodies were not checked.",
+    "result": "Not met near 20 FPS: per-actor start times differ by up to 60 s. One run at each rate."
+  },
+  "artifacts": "artifacts/implement-084c-w752/"
+}
