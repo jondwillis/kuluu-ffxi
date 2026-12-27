@@ -35,7 +35,6 @@ use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{system_message, CommandFeedback, MessageResource};
 use super::input::CommandTx;
 use super::local_settings::{self, LocalSetting};
-use super::slash_commands::CallForHelpBlock;
 
 /// An option with two states. `true` is the state the command's `on` selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -381,7 +380,6 @@ pub struct OptionConsumers<'w> {
     target_expressions: Option<ResMut<'w, TargetExpressions>>,
     bell: Option<ResMut<'w, BellSounds>>,
     battle_music: Option<ResMut<'w, BattleMusicSelfOnly>>,
-    call_for_help: Option<ResMut<'w, CallForHelpBlock>>,
 }
 
 impl OptionConsumers<'_> {
@@ -449,10 +447,6 @@ impl OptionConsumers<'_> {
                     .cursor_ignores
                     .hidden_alter_egos
             }),
-            Switch::BlockHelp => self
-                .call_for_help
-                .as_mut()
-                .map(|block| &mut block.bypass_change_detection().0),
             _ => None,
         }
     }
@@ -507,11 +501,6 @@ impl OptionConsumers<'_> {
             Switch::IgnorePets | Switch::IgnoreAlterEgos | Switch::HideAlterEgos => {
                 if let Some(scene) = self.scene.as_mut() {
                     scene.set_changed();
-                }
-            }
-            Switch::BlockHelp => {
-                if let Some(block) = self.call_for_help.as_mut() {
-                    block.set_changed();
                 }
             }
             _ => {}
