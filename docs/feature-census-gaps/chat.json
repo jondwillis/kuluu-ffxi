@@ -1079,7 +1079,7 @@
    "scenario": "Event dialogue message window: earlier lines of the same event while the next line waits",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-f6s0.52",
+   "owner_bead": "kuluu-next-dtcnz",
    "confidence": "likely",
    "basis": "2026-12-27 survey-b64a-w11, Namonutice event: at the second line the reference window showed only that line, Kuluu 176b6a6db also kept the first (artifacts/survey-b64a-w11/fame/line2_{ref,kuluu}.png). One sample per side.",
    "reachability": "Talk to Namonutice (230) in both clients; capture each line as it waits, then after the event ends.",
