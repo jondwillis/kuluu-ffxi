@@ -208,6 +208,17 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_sign_in_passes_its_steps_in_order_and_ends_on_the_server_data() {
+        let (view, data, client) = loopback_lobby().await;
+        let steps = client.sign_in_steps();
+        assert_eq!(*steps.borrow(), SignInStep::Connection);
+        let _server_data = first_entry(&view, &data, &client, None).await;
+        assert_eq!(*steps.borrow(), SignInStep::ServerData);
+        client.restart_sign_in_steps();
+        assert_eq!(*steps.borrow(), SignInStep::Connection);
+    }
+
+    #[tokio::test]
     async fn two_returns_to_the_character_list_use_one_sign_in_and_data_connection() {
         let (view, data, client) = loopback_lobby().await;
         let mut server_data = first_entry(&view, &data, &client, Some(ACCOUNT)).await;

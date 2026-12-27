@@ -52,6 +52,12 @@ pub const LOBBY_TEXT_FILE_ID: u32 = 48;
 
 /// Entries of [`LOBBY_TEXT_FILE_ID`] on game 30261102_0.
 pub mod lobby_text {
+    /// `Setting up connection.`: the first progress line of a sign-in.
+    pub const SETTING_UP_CONNECTION: usize = 5;
+    /// `Acquiring player data.`: the second.
+    pub const ACQUIRING_PLAYER_DATA: usize = 6;
+    /// `Acquiring FINAL FANTASY XI server data.`: the third.
+    pub const ACQUIRING_SERVER_DATA: usize = 7;
     /// `Acquiring character list.`
     pub const ACQUIRING_CHARACTER_LIST: usize = 8;
     /// `Resolving PlayOnline handle associations. (4)`: progress while a login
@@ -365,6 +371,18 @@ mod tests {
         }
         let lobby = XiStringTable::open(&root, LOBBY_TEXT_FILE_ID).expect("lobby table");
         let text = |index| lobby.text(index).unwrap_or_default();
+        assert_eq!(
+            text(lobby_text::SETTING_UP_CONNECTION),
+            "Setting up connection."
+        );
+        assert_eq!(
+            text(lobby_text::ACQUIRING_PLAYER_DATA),
+            "Acquiring player data."
+        );
+        assert_eq!(
+            text(lobby_text::ACQUIRING_SERVER_DATA),
+            "Acquiring FINAL FANTASY XI server data."
+        );
         assert_eq!(
             text(lobby_text::ACQUIRING_CHARACTER_LIST),
             "Acquiring character list."

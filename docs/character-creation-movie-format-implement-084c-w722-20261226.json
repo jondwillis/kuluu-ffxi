@@ -120,7 +120,7 @@
  },
  "sound": {
   "music": "Each race starts its own track when its movie starts and again at each loop: Hume M 133, Hume F 168, Elvaan M 132, Elvaan F 131, Tarutaru M 167, Tarutaru F 130, Mithra 166, Galka 165 (read)",
-  "cues": "The cue list is 'OC:01.00', a header, then 12-byte records of movie frame, sound number and 0. Sound numbers such as 4017 name entries of the race's sound chunks. They fire as the body movie passes the frame (read)."
+  "cues": "The cue list is 'OC:01.00', u32 1, a marker 0xffffffff with 6 twice, then six lists. Each list is the marker, its count twice and that many records of u32 0, u32 movie frame, u32 sound number. The first list, at 0x18, is the body movie's (122, 103, 34, 67, 116, 258, 97, 44 records in race order Hume M to Galka, every frame inside its movie); the other five hold none or two records and are not read. A sound number names the chunk of four digits in the race's sound chunk file, a Sep chunk whose se id is the sound. The cue and chunk files run in race order from Hume M (read; every number of every race resolves). They fire as the body movie passes the frame (read)."
  },
  "open_points": [
   {
@@ -146,7 +146,7 @@
  ],
  "kuluu_slice": {
   "done": "ffxi-dat creation_movie, creation_model and creation_actor decode the movie and the race's body and head, and give the skinned vertices at a time. launcher_backdrop/creation_movie.rs plays camera 0 in zone 744 for every stage before the nation. char_create_preview/movie_actor.rs shows the movie's actor in place of the player model, with the chosen head and hair, and keeps the movie running through a face change.",
-  "missing": "No race music, sound cues or camera modes. The size row uses the player model's size factors. Gloss, highlight and environment maps are not drawn, and hair ends are cut instead of blended. The race and face scale table is not applied.",
+  "missing": "No camera modes. Race music and the body cues play (uncompiled; char_create_preview studio.rs and ffxi-dat creation_cues, implement-084c-w760). The size row uses the player model's size factors. Gloss, highlight and environment maps are not drawn, and hair ends are cut instead of blended. The race and face scale table is not applied.",
   "state": "uncompiled, not launched"
  },
  "model_checks": {
