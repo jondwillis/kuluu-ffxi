@@ -4,7 +4,10 @@
 --  NPC: Garden Furrow, actor 17924130 (published by data/zones/mog_garden/npcs.yaml)
 -- The image has no handler for this actor. This overlay starts original client event ids
 -- on the published actor with parameters chosen by the trial driver. No dialogue, eligibility,
--- trade validation, reward or persistence is implemented. Event ids come from ROM/303/28.DAT (zone 280 events).
+-- trade validation or persistence is implemented. Event ids come from ROM/303/28.DAT (zone 280 events).
+-- Harvest (kuluu-next-f6s0.24.15.2): the furrow actors have no result event. 'Harvest crops' then 'Yes'
+-- sends update option 18 inside the Talk event; the reply's zero p0 and p1 empty the furrow, and the
+-- finish gives synReward (default 4366). The award and its item are synthetic.
 -- Parameters are named in the registry entry. Selectors are per-player local variables set with
 -- GM chat, for example !exec player:setLocalVar('synS', 1). Talk uses preset synS, Trade uses synT,
 -- and an update reply uses synU. With a selector at 0, synE/synTE and synP0..synP7 give a free probe.
@@ -76,9 +79,13 @@ entity.onTrade = function(player, npc, trade)
 end
 
 -- Reply to a client event update with eight parameters: preset synU, or synU0..synU7 when synU is 99.
--- With synU at 0 no reply is sent.
+-- With synU at 0 only the harvest update is answered.
 entity.onEventUpdate = function(player, csid, option, npc)
     local s = player:getLocalVar('synU')
+    if s == 0 and csid == talk[1].e and option == 18 then
+        player:updateEvent(0, 0, 0, 0, 0, 0, 0, 0)
+        return
+    end
     local p = nil
     if s == 99 then
         p = {}
@@ -92,6 +99,14 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    if csid ~= talk[1].e or option ~= 18 then
+        return
+    end
+    local reward = player:getLocalVar('synReward')
+    if reward == 0 then
+        reward = 4366
+    end
+    npcUtil.giveItem(player, reward)
 end
 
 return entity

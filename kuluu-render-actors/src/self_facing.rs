@@ -64,7 +64,7 @@ impl SelfFacingMode<'_> {
             && !self
                 .lock
                 .as_ref()
-                .is_some_and(|lock| lock.target_id.is_some())
+                .is_some_and(|lock| lock.held_target().is_some())
             && !self
                 .cutscene
                 .as_ref()

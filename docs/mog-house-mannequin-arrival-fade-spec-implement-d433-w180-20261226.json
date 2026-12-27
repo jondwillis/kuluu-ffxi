@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-d433-w180",
+ "bead": "kuluu-next-lgacm",
+ "question": "What does the reference draw between a gear change in the Mog House mannequin Equip view and the new look?",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, FFXiMain image base 0x10000000, static reading of the November generated tree",
+  "frames": "artifacts/implement-d433-w174/eq3/ref (ScreenCaptureKit, about 17 captures a second; reference at 29 frames a second) and eq3-swap.png"
+ },
+ "static_reading": {
+  "rebuild": "VA 0x101D40E0 rebuilds a placed object whose model changed through VA 0x101D5040: the old object is destroyed (VA 0x101CEED0) and a new one is built (VA 0x101CE980)",
+  "actor": "for item type 0x0E the new object creates a whole actor (VA 0x100AB510, constructor VA 0x100AB590), the same actor class as characters",
+  "view_state": "VA 0x101D5040 restores the old view state through VA 0x101CF7B0; no fade, timer or alpha write of the Equip view was found in the rebuild or in the per-frame update (VA 0x101CFD70, turn VA 0x101CFC70)",
+  "selection_blink": "VA 0x101CFED0 is a colour pulse of the selected object, not this fade"
+ },
+ "measurement": {
+  "method": "90x140 gray box on the torso at x 280 y 95 of the 640x374 frames; opacity is the least-squares factor of (frame - empty) over (the opaque frame one turn later - empty); turn period 4.305 s",
+  "last_frame_with_the_old_look_s": 2.594,
+  "first_empty_frame_s": 2.651,
+  "last_empty_frame_s": 3.508,
+  "opacity": [
+   {"t_s": 3.563, "value": 0.124, "composite_step": 2},
+   {"t_s": 3.677, "value": 0.312, "composite_step": 5},
+   {"t_s": 3.846, "value": 0.625, "composite_step": 10},
+   {"t_s": 3.960, "value": 0.816, "composite_step": 13},
+   {"t_s": 4.017, "value": 0.881, "composite_step": 14},
+   {"t_s": 4.072, "value": 1.0, "composite_step": 16}
+  ],
+  "hidden_s": "about 0.9"
+ },
+ "specification": {
+  "rule": "a newly built mannequin actor arrives with the general whole-actor composite fade; the Equip view has no fade of its own",
+  "hidden": "model load only: the new actor is not drawn until its models are resident",
+  "fade": "composite vertex alpha 8, 16, .. 120 of 128 on 15 consecutive frames at 30 frames a second, then direct and opaque; linear, 0.5 s",
+  "restart": "each gear change builds a new actor, so a change during a fade starts a new load and a new fade from step 1; the old actor goes at once",
+  "heading": "the new actor turns from heading 0 while it loads and fades",
+  "view_open": "opening or closing the view builds no actor, so it does not fade"
+ },
+ "decision": {
+  "load_time": "not reproduced. The hidden span is model load time, which kuluu-next-9go4a found to be a fixed count of client updates (22 or 24 for a mesh that is not resident; docs/other-pc-spawn-model-wait-reference-implement-084c-w350-20261225.json). The coordinator kept Kuluu's faster draw for other characters (intentional, remaster-presentation). The same applies here: Kuluu adds no delay and shows nothing only while its own load runs",
+  "fade": "reproduced with the existing actor arrival owners, as for any published actor look. The enhanced arrival setting applies its own reveal instead"
+ },
+ "not_observed": [
+  "a mannequin at Mog House entry or floor change (the general rule fades it)",
+  "the Layout editor preview mannequin (Kuluu leaves it without a fade)"
+ ]
+}

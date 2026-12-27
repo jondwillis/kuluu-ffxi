@@ -32,7 +32,10 @@
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json"
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json",
+   "scorecard_rows": [
+    "pets: Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate, target box and pet gauge"
+   ]
   }
  ]
 }

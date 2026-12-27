@@ -3,7 +3,7 @@
 //! (docs/routine-sheet-order-reach-implement-084c-w735-20261226.json).
 
 use super::*;
-use crate::ffxi_particle_material::constant_sort_distances;
+use crate::ffxi_particle_material::constant_distances;
 use kuluu_render_gfx::skybox::SKY_SORT_DEPTH_UNDER_CANOPY;
 
 /// The Valkurm Dunes model, ROM/0/102.DAT.
@@ -32,7 +32,7 @@ fn started_keys(
     dir: [u8; 4],
     sheets: &[[u8; 4]],
     zone_owner: bool,
-) -> Vec<([u8; 4], (f32, usize))> {
+) -> Vec<([u8; 4], f32)> {
     let mut app = App::new();
     app.add_plugins(bevy::asset::AssetPlugin::default())
         .init_asset::<Mesh>()
@@ -80,11 +80,7 @@ fn started_keys(
 }
 
 /// The constant keys of the zone's own `sheets`.
-fn zone_keys(
-    assets: &ActionAssets,
-    dir: [u8; 4],
-    sheets: &[[u8; 4]],
-) -> Vec<([u8; 4], (f32, usize))> {
+fn zone_keys(assets: &ActionAssets, dir: [u8; 4], sheets: &[[u8; 4]]) -> Vec<([u8; 4], f32)> {
     sheets
         .iter()
         .map(|&name| {
@@ -96,6 +92,18 @@ fn zone_keys(
         .collect()
 }
 
+/// The sheets in the order they draw. `keyed` lists them oldest first.
+fn draw_order(keyed: Vec<([u8; 4], f32)>) -> Vec<([u8; 4], f32)> {
+    let births: Vec<_> = keyed
+        .into_iter()
+        .zip(0u64..)
+        .map(|((name, key), birth)| (name, key, birth))
+        .collect();
+    let mut drawn: Vec<_> = constant_distances(&births).collect();
+    drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
+    drawn
+}
+
 /// The reference draws the newest wave sheet first, all of them before the cloud canopy, and the
 /// teal `uma1` sheet over them. Drawn last, the grey `umk2` hid the teal shallows once a wave.
 #[test]
@@ -105,8 +113,7 @@ fn real_dat_valkurm_wave_sheets_draw_newest_first_under_the_lasting_sea() {
     };
     let mut keyed = zone_keys(&assets, SURF_DIR, &LASTING_SHEETS);
     keyed.extend(started_keys(assets, SURF_DIR, &WAVE_SHEETS, true));
-    let mut drawn = constant_sort_distances(keyed);
-    drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let drawn = draw_order(keyed);
 
     for (name, distance) in &drawn[..WAVE_SHEETS.len()] {
         assert!(
@@ -131,11 +138,14 @@ fn real_dat_yahse_crest_draws_before_the_routine_sheets() {
     let Some(assets) = zone_assets(YAHSE_FILE) else {
         return;
     };
-    let mut keyed = zone_keys(&assets, YAHSE_DIR, &[*b"1kwg", *b"1enq"]);
+    let mut keyed = zone_keys(&assets, YAHSE_DIR, &[*b"1kwg"]);
+    let newest = zone_keys(&assets, YAHSE_DIR, &[*b"1enq"]);
     keyed.extend(started_keys(assets, YAHSE_DIR, &[*b"1dke", *b"1dkf"], true));
-    let mut drawn = constant_sort_distances(keyed);
-    drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
-    let order: Vec<_> = drawn.into_iter().map(|(name, _)| name).collect();
+    keyed.extend(newest);
+    let order: Vec<_> = draw_order(keyed)
+        .into_iter()
+        .map(|(name, _)| name)
+        .collect();
     assert_eq!(order, [*b"1enq", *b"1dkf", *b"1dke", *b"1kwg"]);
 }
 
@@ -145,8 +155,7 @@ fn real_dat_a_routine_off_the_zone_keeps_the_plain_key() {
     let Some(assets) = zone_assets(VALKURM_FILE) else {
         return;
     };
-    for (_, (key, order)) in started_keys(assets, SURF_DIR, &WAVE_SHEETS, false) {
+    for (_, key) in started_keys(assets, SURF_DIR, &WAVE_SHEETS, false) {
         assert!(key < kuluu_render_core::element_sort::UNDER_SKY_KEY);
-        assert_eq!(order, NO_DAT_ORDER);
     }
 }

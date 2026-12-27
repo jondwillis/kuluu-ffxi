@@ -1,0 +1,30 @@
+# Survey survey-b64a-w6, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Both characters in view of each other in zone 230; s-lc00/01/02.bin rendered (section S). See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.
+{"do": "note", "text": "S lc00 run 1 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc00.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc00 run 2 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc00.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc00 run 3 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc00.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc01 run 1 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc01.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc01 run 2 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc01.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc01 run 3 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc01.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc02 run 1 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc02.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc02 run 2 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc02.bin"}
+{"do": "sleep", "s": 8}
+{"do": "note", "text": "S lc02 run 3 on the own character of the reference (both clients)"}
+{"do": "chat", "line": "!inject synthetic/s-lc02.bin"}
+{"do": "sleep", "s": 8}

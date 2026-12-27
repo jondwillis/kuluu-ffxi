@@ -1561,11 +1561,12 @@
   {
    "family": "combat",
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.19.5",
-   "evidence": "build/impl-cc-w-t/f/m_kuluu.png (Kuluu main b1be4c696, Switch Target to a second Wild Rabbit, menu_stack still Commands/Switch Target) against recorded reference artifacts/parity-survey-61fc/g2/pairs/s4.png, s5.png; 2026-12-13 impl-cc-w-t",
-   "identity": "november",
-   "reason": "Kuluu keeps the engaged command menu open after Switch Target moves the lock (target 17186848 to 17186850), as recorded for the reference."
+   "status": "different",
+   "bead": "kuluu-next-t50db",
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w201/st_enter_beetle_kuluu.png",
+   "identity": "d433-w201-3bbed8891",
+   "reason": "Reference keeps the command menu; Kuluu 3bbed8891 closes it after Enter.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -2571,11 +2572,82 @@
    "family": "combat",
    "scenario": "Delay from a command to the own character's engage and cast clip",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Cast clip delay matches (median 0.726 s reference, 0.728 s Kuluu, n=9). Engage draw: median 1.205 s reference, 0.559 s Kuluu (n=7, wide spread). Kuluu sends 0x01A at once; the reference holds it for the next 0.41 s periodic send.",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): Kuluu starts ink0 26-56 ms after s2c 0x058, before the 0x037 engaged status; the reference starts it 0.09-0.71 s after 0x037. 0x058 precedes 0x037 by 2.2-3.4 s here.",
    "bead": "kuluu-next-f6s0.67.86.7",
-   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
-   "identity": "084c-w752-bbd6f612c"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own K.O. and Raise III: no second translucent standing figure during the fall, the corpse idle, the raise prompt or the get-up",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): neither client draws a second figure in K.O. or raise frames.",
+   "bead": "kuluu-next-zm81.22",
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (implement-084c-w775, Kuluu 176b6a6db, Elvaan female, Musketoon, 2 runs each): gu10 loops every 1.43 to 1.47 s in the reference and 2.15 to 2.31 s in Kuluu. The shot timing matches.",
+   "bead": "kuluu-next-y2h02",
+   "evidence": "artifacts/implement-084c-w775/gun_ref.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26, 3 of 3 runs: Kuluu collapses at the death status, returns to idle and collapses again; the reference collapses once, about 4 s later.",
+   "bead": "kuluu-next-gyh8.4.1",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a ranged attack kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own character death collapse: one collapse at the K.O. status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7.170",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends one; Kuluu sends a second one after the server retarget.",
+   "bead": "kuluu-next-j5ca5",
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w201/c2s_01a.log",
+   "identity": "d433-w201-3bbed8891"
   }
  ]
 }

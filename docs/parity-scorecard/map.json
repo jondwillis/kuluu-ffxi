@@ -767,6 +767,15 @@
    "bead": "kuluu-next-fozq",
    "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/widescan_ref_sname_ignored.png, widescan_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Current Area scale at opening and after Change Map > Current Area",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): Bastok Mines, same grid pitch, marker position and fitted sheet.",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
   }
  ]
 }

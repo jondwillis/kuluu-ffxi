@@ -78,6 +78,8 @@ fn update_pane(
     }
 }
 
+/// The pane lies over the corner of an open window and does not move it
+/// (docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json).
 fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
     let (mut node, background, border) = super::chrome::menu_frame();
     node.width = PANE_WIDTH.val();
@@ -90,8 +92,7 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CastingTimePane,
-            // The reference pane sits first at the upper left, before any window.
-            HudPlace::at(HudRegion::LeftStack).order(-2),
+            HudPlace::at(HudRegion::OnWindows),
             node,
             background,
             border,
@@ -146,5 +147,14 @@ mod tests {
         let (fill, label) = readout(active).unwrap();
         assert!((fill - 36.0).abs() < 1e-4);
         assert_eq!(label, "36%");
+    }
+
+    #[test]
+    fn the_pane_lies_on_the_windows_and_not_in_their_row() {
+        let mut world = World::new();
+        spawn_pane(&mut world.commands(), 36.0, "36%");
+        world.flush();
+        let mut panes = world.query_filtered::<&HudPlace, With<CastingTimePane>>();
+        assert_eq!(panes.single(&world).unwrap().region, HudRegion::OnWindows);
     }
 }

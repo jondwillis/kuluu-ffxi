@@ -1,0 +1,14 @@
+{
+ "name": "own-ko-status-b64a",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798354483,
+ "ref": {
+  "player.status": 3
+ },
+ "ref_missing": []
+}

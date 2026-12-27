@@ -1,0 +1,91 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w187",
+ "beads": [
+  "kuluu-next-lgacm",
+  "kuluu-next-k8n6j"
+ ],
+ "identity": {
+  "kuluu": "code aec13be26, stage30b sha256 b6d2fb5dca27, baseline, --timing, 1280x720",
+  "reference": "pin 4cb22de1, baseline, --timing",
+  "server": "local slot 0 (--why db), artifacts/implement-d433-w148/stage.sql plus Leather Vest 12568 and Bronze Harness 12576 in Storage slots 1 and 2; Surveythrn (casts), Surveyfivn (Kuluu), Surveyfivr (reference). Private copy; removed after the check"
+ },
+ "evidence_dir": "artifacts/implement-d433-w187",
+ "launch": {
+  "result": "no schedule panic or system order error in the Kuluu log (k1.log, k3.log)"
+ },
+ "casting_bar": {
+  "method": "Kuluu only; /ma Reraise with Equipment open, /ma Protectra with no window; frames p1/cast2_kuluu.png, p1/nowin_kuluu.png against artifacts/implement-d433-w183/p1",
+  "result": "matched. The bar starts at the corner of the first window at about 16,47 to 144,73 in both, lies over the Status pane, and moves no window. Status icons keep their place"
+ },
+ "mannequin": {
+  "capture": "capture_windows at 30 fps, half scale. Reference 29 fps; Kuluu 27.7 to 28.4 fps in the scored captures. The open capture ran Kuluu at 13.5 fps and times nothing",
+  "view_open": "mannequin opaque on the first Equip view frame in both (open/). Kuluu rate 13.5 fps, so only the absence of a fade is taken from it",
+  "fade": {
+   "method": "least-squares opacity of a 90x140 torso box at 280,95 over (frame one 4 s turn later - empty); build scripts fade.py, gray.py in the evidence directory; capture swap/",
+   "kuluu_opacity": [
+    0.061,
+    0.126,
+    0.188,
+    0.25,
+    0.312,
+    0.375,
+    0.435,
+    0.5,
+    0.553,
+    0.627,
+    0.689,
+    0.816,
+    0.875,
+    0.942,
+    0.996
+   ],
+   "reference_opacity": [
+    0.062,
+    0.124,
+    0.187,
+    0.249,
+    0.312,
+    0.375,
+    0.437,
+    0.501,
+    0.563,
+    0.625,
+    0.688,
+    0.753,
+    0.816,
+    0.881,
+    0.944,
+    1.0
+   ],
+   "first_step_to_opaque_s": {
+    "kuluu": 0.5,
+    "reference": 0.5
+   },
+   "empty_span_s": {
+    "kuluu": 0.0,
+    "reference": 0.89
+   },
+   "note": "one Kuluu capture frame is missing between 0.689 and 0.816 (57 ms gap). Empty span is model load time, not imitated (kuluu-next-9go4a)",
+   "result": "matched"
+  },
+  "camera_on_rebuild": {
+   "observation": "Kuluu: in 4 of 5 gear changes that rebuilt the model, the camera dropped to the player chase view for about 3 frames (0.1 s) and then eased back into the Equip view while the mannequin faded in (restart/ frames 86-89 and 131-134, fast/ 51-55). The first change (swap/) had no drop. The reference camera stayed (box at empty-room level for the whole load). Whether builds before 7121aeca6 did this was not checked",
+   "code_reading": "mog_mannequin_view.rs viewed() returns None while the new actor has no StandingCameraLocator rise, and place_mannequin_camera then clears its ease (inference, not traced)",
+   "result": "different"
+  },
+  "restart_on_second_change": {
+   "reference": "a second change 0.45 s after the fade start removed the actor, hid it, and faded it again from the first step (restart/)",
+   "kuluu": "not observed. The stock server drops a second c2s 0x03B within 1000 ms (settings/default/network.lua PACKET_RATE_LIMITS GP_CLI_COMMAND_SUBCONTAINER), and Kuluu's 0.5 s fade ends before 1000 ms. Changes 1.5 s apart gave two full fades. The restart is covered only by the unit test",
+   "result": "not checked"
+  },
+  "rate_limit_desync": {
+   "observation": "with a second change under 1 s after the first, the Kuluu menu showed the second item as worn while the server extdata and the model kept the first (fast/: menu harness, server vest; fast4/: menu vest, server and model bare). The server rate limit is the inferred cause; the reference under the same limit was not checked",
+   "result": "new difference, not verified against the reference"
+  },
+  "layout_preview": "not checked",
+  "mog_house_entry": "not checked: the mannequins are outside the entry camera; other actors' arrival not recorded"
+ }
+}

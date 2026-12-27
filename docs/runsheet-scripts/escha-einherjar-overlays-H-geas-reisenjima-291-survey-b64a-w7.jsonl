@@ -1,0 +1,78 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 291, ??? 17969965 targeted by both, after !gfclear go. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "note", "text": "H: all rows, page 1 and 2, accept the first key item; expect lines 7855, 7848, 7857"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfMask',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfPost',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "H-page1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-page1-mid", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-page1-end", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-next-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "H-page2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-page2-end", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "H-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-row1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "H-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "H-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 5}
+{"do": "capture", "name": "H-lines", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "H-after", "out": "OUT", "expect_change": false}

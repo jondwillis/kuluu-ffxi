@@ -1,0 +1,68 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 288, Grimslight 17957420 targeted by both. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "note", "text": "A1-success: expect line 7336, no menu, event ends"}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',4096)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP1',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP2',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A1-success", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A1-success-after", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "A2-procure-break: expect line 7337, no menu, event ends"}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',4096)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP1',2895)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP2',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A2-procure-break", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A2-procure-break-after", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "A3-break: expect line 7335, no menu, event ends"}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP1',2895)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP2',0)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A3-break", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A3-break-after", "out": "OUT", "expect_change": false}
+{"do": "note", "text": "A4-full: expect line 7339, no menu, event ends"}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP1',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP2',1)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A4-full", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "A4-full-after", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP1',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP2',0)"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "A5: server-sent lines 7333 and 7334"}
+{"do": "chat", "line": "!exec player:messageSpecial(7333,2895)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "A5-7333", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7334,0,0,0,500)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "A5-7334", "out": "OUT", "expect_change": false}

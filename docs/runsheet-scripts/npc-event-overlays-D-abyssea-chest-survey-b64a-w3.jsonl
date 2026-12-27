@@ -1,0 +1,120 @@
+# Survey survey-b64a-w3, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition: both characters stand at the fixture position and target the named NPC. See docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md.
+# Zone 246, actor 17784983 Abyssea Campaign. Event 362 with p0 0, 5, 15.
+{"do": "note", "text": "D p0=0"}
+{"do": "chat", "line": "!exec player:setLocalVar('synE',362)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D0-intro-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-intro-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-intro-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D0-query", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D0-gift-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-gift-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-gift-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-gift-p4", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D0-gift-p5", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "D p0=5"}
+{"do": "chat", "line": "!exec player:setLocalVar('synE',362)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',5)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D5-intro-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D5-intro-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D5-intro-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D5-query", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D5-gift-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D5-gift-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D5-gift-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "D p0=15"}
+{"do": "chat", "line": "!exec player:setLocalVar('synE',362)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',15)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D15-intro-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D15-intro-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "D15-intro-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "D15-query", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "D15-gift-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "D no-thanks: expect the event to end with no gift line"}
+{"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "Dn-intro-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "Dn-intro-p2", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "Dn-intro-p3", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "Dn-no", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "Dn-end", "out": "OUT", "expect_change": false}

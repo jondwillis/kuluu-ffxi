@@ -464,8 +464,8 @@
         "mount": "/server/scripts/zones/Port_Jeuno/npcs/Abyssea_Campaign.lua"
       },
       "events": {
-        "trigger": "362, 363, 364 on successive Talks by the same player",
-        "params": "none"
+        "trigger": "362, 363, 364 on successive Talks by the same player; with synE set, that id on every Talk",
+        "params": "none when cycling. With synE: p0 = synP0; event 362 skips gift N+1 when bit N is set (bit-test ops on a copy of p0, survey-b64a-w3 2026-12-26)"
       },
       "layout_source": "Events 362, 363 and 364 for actor key 17784983 (block 95) in pinned ROM/21/55.DAT, SHA256 3d63c9ce05920ad6c532c87543236fb66110429eae7d1f217d9c01fd21ae2a5e, game 30261102_0 (kuluu-next-f6s0.27.26). The image ships no Abyssea_Campaign.lua.",
       "staging": {
@@ -478,7 +478,7 @@
         ],
         "note": "2 yalms south of the actor (-55.55, 0, -10.5). Complete quest Quest[8][160] first or the automatic introduction fires on zone entry."
       },
-      "limits": "Which of 362-364 is first claim, repeat refusal or prompt is not known; the overlay only cycles them. No reward, key item or claimed flag.",
+      "limits": "No reward, key item or claimed flag. The repeat-refusal state is server state: 363 is the all-claimed pair of lines and 362 with p0 bits set is the reduced list. Which the retail server sends is not known.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -2636,7 +2636,7 @@
         ],
         "note": "2 yalms north of the box in the server data (27.70, -0.199, 86.35). Target index 428."
       },
-      "limits": "No eligibility, gem selection, key item or claim.",
+      "limits": "Block 275 (actor key 17723821) is Excenmille's Trust scene, not a gem claim (its lines are zone text 18371 onward); survey-b64a-w3 2026-12-26. It does not serve the gem claim.",
       "trials": [
         {
           "date": "2026-11-30",
@@ -2650,7 +2650,10 @@
       "kind": "event-overlay",
       "census_gaps": [
         "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
-        "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
+        "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+        "Adventuring Fellow: battle submenus for combat signals and weapon skills (rows, defaults, update options and return to the top menu)",
+        "Adventuring Fellow: quests submenu, chat topics and the lost key item row at the Rendezvous Point",
+        "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options"
       ],
       "owner_bead": "kuluu-next-f6s0.27.15",
       "zone": {
@@ -2670,7 +2673,7 @@
       "events": {
         "trigger": "Without a preset: 779, 780, 781 on successive Talks by the same player with all-zero parameters. With synS set: the preset event.",
         "params": "p7 bits 0..3 name index, bits 4..6 race, bits 10..13 personality; p0 compared with zone ids; p1 and p2 hide masks (undecoded). Presets in presets.",
-        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1). With rpScen 1..8 the reply is keyed on option & 0xFF instead: 7 with a nonzero high word (0x01000007, 0x05000007) gives p6 = level word; 10 gives p2 0x38 (styles); 11 gives p2 0xFC00 (headwear); 8, 12, 2, 3 and 13 get no reply unless rpEcho is 1. Every reply repeats the Talk p1, p4 and p7."
+        "update": "Update menu 7 (option bits 0..7) is answered with p6 = level | style << 8 (preset synU, default 1). With rpScen 1..8 the reply is keyed on option & 0xFF instead: 7 with a nonzero high word (0x01000007, 0x05000007) gives p6 = level word; 10 gives p2 0x38 (styles); 11 gives p2 0xFC00 (headwear); 6 gets a reply only with rpQuest 1..14 (p2 = quest topic) or rpEmpty 1 (p3 = 1, Emptiness entry lines); 8, 12, 2, 3 and 13 get no reply unless rpEcho is 1. Combat signals (9, then row<<8|1) and weapon skills (0x10, 0x110) read no reply parameter. With rpZone 1 the Talk p0 is the zone id. Every reply repeats the Talk p1, p4 and p7."
       },
       "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them. Extended 2026-12-01 (survey-485f-h3) with parameter presets and an event-update reply. Text ROM/25/40.DAT SHA256 dda11dcc09f75c4ec9b5ed6f8a5db53a3324796bcad1873d11e9c57780ad9820. Reference 779 shows the Call for <name> prompt and Kuluu 779 is silent at zero parameters (kuluu-next-f6s0.27.15, survey-c8a2-ww); the presets set race, name and personality bits.",
       "staging": {
@@ -2955,6 +2958,7 @@
           }
         ]
       },
+      "menu_notes": "Static walk of event 779 with the pinned widths (kuluu-next-f6s0.27.15.3, survey-b64a-w19); unobserved. Let's chat prints nothing when p0 is 0 and the client's random draw is 0, else needs no update; p0 = zone id (50, 231, 236, 238, 243) gives all four topics. The quests row sends 6 and prints one line; no event of zone 231 block 225 references query 13949. The item row reads p4 bit 0 (set: already-given line, no update) else sends 4 and hides the row when the reply p2 is 0.",
       "probe_variant": "Hide masks p1 and p2 and the p0 zone-id comparison are undecoded; the preset p7 words follow the survey bit layout (name 0..3, race 4..6, personality 10..13) and are unverified. Whether the combat-style row also needs an update reply is unknown (synUA 1 answers every update).",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> rendezvous-point-talk-779-781",
@@ -2962,6 +2966,7 @@
         "!exec player:setLocalVar('synU',1)  (default; the overlay answers update menu 7 with level 30, style 2: expect 13671..13682 wording; synU 2 and 3 vary)",
         "Choose Combat styles (query 13645) and Appearances (13951, 13965); if the client stalls after a pick, set !exec player:setLocalVar('synUA',1)",
         "xi.packets.last(true,0x5b) and xi.packets.last(true,0x5c) on the reference control port show the update option and the reply",
+        "Chat and quests: !exec player:setLocalVar('rpScen',1) and ('rpZone',1) before Talk. Quests: ('rpQuest',1) to 14 picks a topic; ('rpEmpty',1) gives the Emptiness entry lines and c2s 15. Set the unused one to 0.",
         "Scenario mode (one hold stages every branch): !exec player:setLocalVar('rpScen',1) then Talk; rpScen 2..8 are presets 2..8 of presets.scenario. rpScen 0 restores the single-reply behaviour.",
         "Hold steps: Talk, Yes; Battle -> level and style (twice, c2s 0x01000007 then 0x05000007); Appearances -> Combat styles (c2s 10, hides 3 styles), pick one (c2s 514); Headwear (c2s 11), change (4099 for none) and keep; Fashion (c2s 12) Body (269), None (1293), 'not sure'. Capture c2s 0x05B options for the order.",
         "If the client stalls after a pick or a submenu opens with no rows: !exec player:setLocalVar('rpEcho',1) answers every other option with the Talk parameters. synU0..synU7 (nonzero) override the reply parameters; synU2 overrides the style and headwear masks."
@@ -4308,7 +4313,7 @@
       },
       "events": {
         "trigger": "3002 on every Talk",
-        "params": "all zero"
+        "params": "p0 = synP0 (bit N set offers gem row N), p1 = synP1 (count shown as N left); both default 0"
       },
       "layout_source": "Event 3002 for actor key 17723820 (block 274) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Server actor 17723821 (block 275, events 893 and 897) did not appear in the reference entity list on 2026-11-28; this fixture covers the actor id the clients do list.",
       "staging": {
@@ -4321,7 +4326,7 @@
         ],
         "note": "Same stage as phantom-gems-box-talk-893-897. Run both fixtures; keep the one whose Talk starts an event."
       },
-      "limits": "No eligibility, gem selection, key item or claim.",
+      "limits": "No eligibility, key item or daily state. Yes on event 3002 ends the event with option 65536 + row; the event prints no award line.",
       "trials": []
     },
     {
@@ -5062,7 +5067,8 @@
       "id": "alangriche-talk-420-429-450",
       "kind": "event-overlay",
       "census_gaps": [
-        "National Chocobo Races: registration, Official Race and Private Race"
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes"
       ],
       "owner_bead": "kuluu-next-f6s0.27.8",
       "zone": {
@@ -5080,10 +5086,10 @@
         "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Alangriche.lua"
       },
       "events": {
-        "trigger": "420-429 then 450 on successive Talks",
-        "params": "all zero"
+        "trigger": "420-429 then 450 on successive Talks; local var synE makes Talk start that event (427 is the race desk)",
+        "params": "Start: all zero. Event 427 update replies (kuluu-next-f6s0.27.8.7). Option low byte: 246 status (p0 bits 0-15 chocobucks, 16-18 nation, 19-23 stages cleared, 25 registered; p1 held items bits 1-30; p2 bits 0-3 orders, 4-9 item); 6 own card and 7/8 paddock (stat bytes in p0, traits in p1, affiliation p4, names by s2c 0x05D); 3 item and 4 orders in bits 16-31, stored; 16 free run fee (p0 nonzero refuses); 258/514 start (p7 0 or -error); 5 entry poll (p7 -5 done with place in p4, -6 refused, -4 keep polling); 11 result (p1+p2 > 0 paid, p3 nonzero line 9040, p3 0 and p4 8 line 9043)"
       },
-      "layout_source": "Alangriche 17063941 events 420-429 and 450 in the zone 70 event DAT. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
+      "layout_source": "Alangriche 17063941 events 420-429 and 450 in the zone 70 event DAT. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor. Update options and reply fields of event 427 decoded from ROM4/0/75.DAT (SHA256 8c131c30dedcb8983887c6a80f0b69d6d6b5b0b4a2df3ce48a65f9cf7307b6b4) by survey-b64a-w12 2026-12-27; trace in docs/chocobo-races-research-20261202.md.",
       "staging": {
         "zone": 70,
         "pos": [
@@ -5094,10 +5100,16 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "No registration or race state. Race scenes need server state.",
+      "limits": "No registration or race state beyond per-player local variables. The race scene (answering No at 9447) needs s2c 0x069 data and is not scripted. Pending-race options 13 and 14 are not offered.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
-      "lock_bundle": "kuluu-next-9mxi"
+      "probe_variant": "Every reply value is an arbitrary probe, not a retail value: 500 chocobucks, nation 1, 3 stages cleared, items 1, 2, 27 and 28, stat bytes, names Synstar and Synrival, place third, 100 gil-or-chocobuck prize. Start parameters are zero.",
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "!exec player:setLocalVar('synE', 427)  (Talk starts the race desk)",
+        "!exec player:setLocalVar('synErr', 2)  (value + 1 of the negated code: 2 -> 9053, 3 -> 9039, 4 -> 9054, 8 -> 9038)",
+        "!exec player:setLocalVar('synPoll', 2)  (value + 1: entry refused, line 9053)",
+        "!exec player:setLocalVar('synResult', 2)  (value + 1: CRA Classic victory, with synStage 8; synResult 3: no prize, line 9042)"
+      ]
     },
     {
       "id": "title-npc-talk-674-675",
@@ -5603,7 +5615,9 @@
       "id": "grimslight-talk-900",
       "kind": "event-overlay",
       "census_gaps": [
-        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards"
+        "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+        "Escha Grimslight event 900 with key item held: break, success, nothing and inventory-full lines (7333-7339)",
+        "Escha chests: combination lock and high/low prompts and result lines (7620-7633, 7727-7746)"
       ],
       "owner_bead": "kuluu-next-f6s0.27.18",
       "zone": {
@@ -5621,8 +5635,8 @@
         "mount": "/server/scripts/zones/Escha_ZiTah/npcs/Grimslight.lua"
       },
       "events": {
-        "trigger": "900 on Talk",
-        "params": "all zero"
+        "trigger": "900 on Talk; synEv 9250, 9251 or 9252 starts that player-block chest event instead",
+        "params": "synP0..synP7, all zero by default. 900: p0 item id, p1 key item id (breaks), p2 inventory full. Chests: p1 and p2 two 16-bit item ids each, p5 locked, p6 tries, p7 previous number; synNext and synUnlock steer a dial twist"
       },
       "layout_source": "Grimslight 17957420 event 900; dialog ROM/332/106.DAT 7708-7714. Recorded statically from the pinned client event file (recomp 4cb22de1, game 30261102_0) by survey-485f-r2 in docs/survey-485f-r2-provider-routes-20261201.json; the DAT path and hash are not recorded there, so confirm both before scoring. The image ships no script for this actor.",
       "staging": {
@@ -5635,9 +5649,9 @@
         ],
         "note": "About 2.5 yalms south of the actor at the npcs.yaml height. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
       },
-      "limits": "Admission only. No key-item cost, encounter or bead reward.",
+      "limits": "Lines, menus and c2s option words only. No key-item cost, item, encounter or bead reward.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
-      "probe_variant": "Parameter meanings are not decoded. Zero parameters are the base case; any nonzero value is an arbitrary probe, not a retail value.",
+      "probe_variant": "Parameter meanings come from a static walk of events 900 and 9250-9252 (docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md). Zero parameters are the base case of event 900.",
       "lock_bundle": "kuluu-next-9mxi"
     },
     {
@@ -12491,6 +12505,44 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
+      "id": "master-levels-0x01b-probe",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "status: Status > Master Levels window rows when s2c 0x01B carries nonzero per-job master levels"
+      ],
+      "owner_bead": "kuluu-next-f6s0.78",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x01B",
+        "name": "GP_SERV_COMMAND_JOB_INFO",
+        "size": 132,
+        "fields": [
+          {
+            "offset": 104,
+            "type": "u32",
+            "name": "job_mastery_flags (probe, meaning unobserved)",
+            "value": 0,
+            "probe": true
+          },
+          {
+            "offset": 108,
+            "type": "bytes",
+            "name": "job_mastery_levels[24] by job id (probe)",
+            "value": "000a14003200000000000000000000000000000000000100",
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "LSB 73e01519 src/map/packets/s2c/0x01b_job_info.h (layout lead, GPL): header 4, dancer block 4..95, encumbrance u32 @96, mentor and mastery rank bytes @100..102, job_mastery_flags u32 @104, job_mastery_levels[0x18] @108; size 132. LSB sends both fields as zero.",
+      "values_note": "Arbitrary probe levels: WAR 10, MNK 20, WHM 0, BLM 50, RUN 1, so row order and the zero-level rule show. Patch flags with --set 104:u32=<value>.",
+      "requires_base": true,
+      "staging": {
+        "note": "Capture the reference 0x01B after the jobs are set (xi.packets.last(false,0x1B)) and render over it with --base. The packet holds no character id, so one rendered file serves both characters staged to the same jobs. See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md."
+      },
+      "cleanup": "Re-zone: the server resends its own 0x01B.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "master-level-unlocked-0x061",
       "kind": "packet-injection",
       "census_gaps": [
@@ -13932,7 +13984,8 @@
       "id": "mog-garden-furrow-1012-1014",
       "kind": "event-overlay",
       "census_gaps": [
-        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+        "Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta"
       ],
       "owner_bead": "kuluu-next-f6s0.24.15",
       "zone": {
@@ -13971,7 +14024,7 @@
         }
       ],
       "events": {
-        "trigger": "Talk 1012, 1013, 1014 (one per furrow); Trade seed 1006, 1007, 1008; Trade fertilizer 1009, 1010, 1011",
+        "trigger": "Talk 1012, 1013, 1014 (one per furrow); Trade seed 1006, 1007, 1008; Trade fertilizer 1009, 1010, 1011; harvest is update option 18 inside the Talk event (no result event on furrow actors)",
         "params": "p0 rank, p1 planted seed item, p2 fertilizer item, p3 seconds to the next stage, p4 sprout count, p7 growth stage 1..4. Presets in presets."
       },
       "presets": {
@@ -14208,7 +14261,7 @@
           }
         ]
       },
-      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Furrow actors 17924128..17924130 carry events [1012, 1006, 1009], [1013, 1007, 1010], [1014, 1008, 1011].",
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Furrow actors 17924128..17924130 carry events [1012, 1006, 1009], [1013, 1007, 1010], [1014, 1008, 1011]. Furrow Talk queries 7342 and 7351 and update option 18 read from event 1012 bytecode by survey-b64a-w12 2026-12-27.",
       "staging": {
         "zone": 280,
         "pos": [
@@ -14222,13 +14275,14 @@
           "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
         ]
       },
-      "limits": "Talk and Trade only. Result events 1033..1040 and 1057..1064 are not started; no growth timer, seed consumption or harvest.",
+      "limits": "No growth timer or seed consumption. The harvest award is synthetic: finish option 18 gives synReward (default 4366). Furrow actor blocks hold only events 1012, 1006 and 1009 (plus their offsets), so no result event exists for them.",
       "probe_variant": "Which furrow hide-mask bit belongs to which growth stage is undecoded; the 30 s imminent threshold, the empty-furrow stage value and the seed and fertilizer item ids are arbitrary probes. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> mog-garden-furrow-1012-1014",
         "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
         "!exec player:setLocalVar('synS',1)  (Talk to Garden Furrow; repeat with synS 2..8)",
-        "!exec player:setLocalVar('synT',1)  (Trade any item: seed 7356/7357/7358; synT 2 refusal, 3 fertilizer, 4 fertilizer refusal)"
+        "!exec player:setLocalVar('synT',1)  (Trade any item: seed 7356/7357/7358; synT 2 refusal, 3 fertilizer, 4 fertilizer refusal)",
+        "!exec player:setLocalVar('synS',5)  (stage 4; Talk, Harvest crops, Yes: item award)"
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
@@ -14237,7 +14291,8 @@
       "id": "mog-garden-grove-1017-1032",
       "kind": "event-overlay",
       "census_gaps": [
-        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+        "Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta"
       ],
       "owner_bead": "kuluu-next-f6s0.24.15",
       "zone": {
@@ -14305,8 +14360,8 @@
         }
       ],
       "events": {
-        "trigger": "Talk 1017..1024 and Trade 1025..1032, one pair per grove actor in id order (17924131 first)",
-        "params": "p0 rank, p1 fertilizer item, p2 harvests left, p7 weeds flag. Presets in presets."
+        "trigger": "Talk 1017..1024 and Trade 1025..1032, one pair per grove actor in id order (17924131 first); after a harvest choice the finish starts result event 1033..1040 (Talk event + 16)",
+        "params": "p0 rank, p1 fertilizer item, p2 harvests left, p7 weeds flag. Presets in presets. Harvest update reply at synU 0: p0 = depleted-node mask, p1 = 1. Result event p0: the same mask; default bit floor((actor id - first actor of the kind) / 2), override synR."
       },
       "presets": {
         "talk": [
@@ -14454,7 +14509,7 @@
           }
         ]
       },
-      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Grove actors 17924131..17924138 carry events [1017, 1025, 1033] .. [1024, 1032, 1040]; each script serves two actors and adds the actor offset to the event id.",
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Grove actors 17924131..17924138 carry events [1017, 1025, 1033] .. [1024, 1032, 1040]; each script serves two actors and adds the actor offset to the event id. Result events 1033..1040 read from their actor blocks by survey-b64a-w12 2026-12-27: each sets its p0 into the depleted-node mask, redraws and ends.",
       "staging": {
         "zone": 280,
         "pos": [
@@ -14468,13 +14523,14 @@
           "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
         ]
       },
-      "limits": "Talk and Trade only. Result events 1033..1040 are not started; no harvest counters or pruning.",
+      "limits": "No harvest counters. The award is synthetic (synReward, default 688). The result event prints nothing. A weed removal also counts as a harvest.",
       "probe_variant": "The hide-mask bits for weeds and prune rows are derived from p7 and p2 by the client; this fixture does not set them. Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> mog-garden-grove-1017-1032",
         "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
         "!exec player:setLocalVar('synS',1)  (Talk; rows Prune/Multiple prunings/Nothing; synS 2..5 vary weeds, last harvest, fertilizer)",
-        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal 7378)"
+        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal 7378)",
+        "!exec player:setLocalVar('synS',1)  (Talk, first row: harvest, item award, result event)"
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
@@ -14483,7 +14539,8 @@
       "id": "mog-garden-vein-1041-1056",
       "kind": "event-overlay",
       "census_gaps": [
-        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
+        "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+        "Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta"
       ],
       "owner_bead": "kuluu-next-f6s0.24.15",
       "zone": {
@@ -14551,8 +14608,8 @@
         }
       ],
       "events": {
-        "trigger": "Talk 1041..1048 and Trade 1049..1056, one pair per vein actor in id order (17924139 first)",
-        "params": "p0 rank, p1 serum item, p2 excavations left. Presets in presets."
+        "trigger": "Talk 1041..1048 and Trade 1049..1056, one pair per vein actor in id order (17924139 first); after a harvest choice the finish starts result event 1057..1064 (Talk event + 16)",
+        "params": "p0 rank, p1 serum item, p2 excavations left. Presets in presets. Harvest update reply at synU 0: p0 = depleted-node mask, p1 = 1. Result event p0: the same mask; default bit floor((actor id - first actor of the kind) / 2), override synR."
       },
       "presets": {
         "talk": [
@@ -14660,7 +14717,7 @@
           }
         ]
       },
-      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Vein actors 17924139..17924146 carry events [1041, 1049, 1057] .. [1048, 1056, 1064].",
+      "layout_source": "Pinned event file ROM/303/28.DAT, SHA256 a62cf2710c4890e103e9d1cb62de5ff9f9997458d128c6db07dd779e5d448cc3, text file ROM/303/32.DAT (fid 85615) SHA256 45ddbc8e94aae53fced25ee2f8efcc033c237ddcf78d4c9a09fc54327e8b3caf, game 30261102_0. Actor to event pairing read with scripts/event_dat_blocks.py (survey-485f-h3, 2026-12-01); parameter slots from the owner Bead comment of 2026-12-01 (survey-aabd-r3). Vein actors 17924139..17924146 carry events [1041, 1049, 1057] .. [1048, 1056, 1064]. Result events 1057..1064 read from their actor blocks by survey-b64a-w12 2026-12-27: each sets its p0 into the depleted-node mask, redraws and ends.",
       "staging": {
         "zone": 280,
         "pos": [
@@ -14674,13 +14731,14 @@
           "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end"
         ]
       },
-      "limits": "Talk and Trade only. Result events 1057..1064 are not started.",
+      "limits": "No harvest counters. The award is synthetic (synReward, default 642). The result event prints nothing. A weed removal also counts as a harvest.",
       "probe_variant": "Item ids 4466 and 4467 and key item 1 are arbitrary trial values, not retail values.",
       "trial_commands": [
         "python3 scripts/synthetic_provider.py place <char> mog-garden-vein-1041-1056",
         "!exec for i=17924128,17924150 do local n=GetNPCByID(i) if n then n:setStatus(0) end end",
         "!exec player:setLocalVar('synS',1)  (Talk: 7385, 7387; synS 2 serum 7386, 3 last)",
-        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal)"
+        "!exec player:setLocalVar('synT',1)  (Trade any item; synT 2 refusal)",
+        "!exec player:setLocalVar('synS',1)  (Talk, first row: harvest, item award, result event)"
       ],
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-43ya"
@@ -18567,7 +18625,8 @@
       "kind": "event-overlay",
       "census_gaps": [
         "Chocobet: view odds, purchase a ticket and redeem it",
-        "National Chocobo Races: registration, Official Race and Private Race"
+        "National Chocobo Races: registration, Official Race and Private Race",
+        "Chocobet cash-in announcement: clerk event 232 and message 9482"
       ],
       "owner_bead": "kuluu-next-f6s0.27.8.1",
       "zone": {
@@ -18585,10 +18644,10 @@
         "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Laujaquetemps.lua"
       },
       "events": {
-        "trigger": "Stock LSB counter event 212 by default. With local var synBoard nonzero, Talk starts 212 with p5 = 600 and all other parameters 0, and updates are not answered.",
-        "params": "probe only: p5 = 600 (seconds until betting closes), p7 = 0 (board and race selector), all others zero"
+        "trigger": "Stock LSB counter event 212 by default. With local var synBoard nonzero, Talk starts 212 with p5 = 600 and all other parameters 0, and updates are not answered. With local var synCash nonzero, Talk starts 232.",
+        "params": "probe only: p5 = 600 (seconds until betting closes), p7 = 0 (board and race selector), all others zero. Event 232: none"
       },
-      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: clerk actors 17064070-17064094 each hold one event (212-215, 228, 267, 271 ... 324, 333-337) in ROM4/0/75.DAT zone 70. Choice Work_Zone[0]==1 runs B4 11 racecard (B4 12 closes); choice 2 runs B4 0F chocobor odds board (B4 10 closes). Work_Zone[9] and [7] are read only in the clerk event, so op1 = p7 and op2 = p5. A later s2c 0x05C update could rewrite them; unconfirmed live. Confirm the script name against the lock image's npcs.yaml. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). The overlay therefore delegates to the stock counter functions unless synBoard is set (fix of the earlier overlay, which masked the working counter on every lock hold).",
+      "layout_source": "Pinned recomp 4cb22de1 (build 2026-11-02, game 30261102_0), survey-e1c4-xv 2026-12-02: clerk actors 17064070-17064094 each hold one event (212-215, 228, 267, 271 ... 324, 333-337) in ROM4/0/75.DAT zone 70. Choice Work_Zone[0]==1 runs B4 11 racecard (B4 12 closes); choice 2 runs B4 0F chocobor odds board (B4 10 closes). Work_Zone[9] and [7] are read only in the clerk event, so op1 = p7 and op2 = p5. A later s2c 0x05C update could rewrite them; unconfirmed live. Confirm the script name against the lock image's npcs.yaml. LSB 73e01519 (the lock image revision) answers these requests itself: src/map/packets/c2s/0x09b_chocobo_race_req.cpp sends 0x073 for kind 1 and 0x074 modes 1-4 for kind 2 from xi.chocoboRacing.onRaceRequest (scripts/globals/hobbies/chocobo_racing/toteboard.lua); every clerk and the five grandstand toteboards (Olorinda..Urbano, events 333-337) have stock scripts, ENABLE_CHOCOBO_RACING = true. Checked by survey-485f-h88 2026-12-02 in vendor/server git HEAD (the earlier 'no sender' note read a sparse checkout). The overlay therefore delegates to the stock counter functions unless synBoard is set (fix of the earlier overlay, which masked the working counter on every lock hold). Event 232 reads no parameter and prints dialog 9482 (ROM4/0/75.DAT block 109, survey-b64a-w12 2026-12-27).",
       "staging": {
         "zone": 70,
         "pos": [
@@ -18605,7 +18664,8 @@
       "lock_bundle": "kuluu-next-9mxi",
       "trial_commands": [
         "!exec player:setLocalVar('synBoard', 1)",
-        "!exec player:setLocalVar('synBoard', 0)"
+        "!exec player:setLocalVar('synBoard', 0)",
+        "!exec player:setLocalVar('synCash', 1)  (Talk prints 9482; clear with 0)"
       ]
     },
     {
@@ -22667,7 +22727,8 @@
       "id": "einherjar-entry-hazhalm",
       "kind": "event-overlay",
       "census_gaps": [
-        "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry"
+        "Einherjar: key item line 8059, event 3 re-entry row and chamber expiry lines after Glowing Lamp entry",
+        "Einherjar reservation chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11"
       ],
       "owner_bead": "kuluu-next-f6s0.27.69.5",
       "zone": {
@@ -22685,8 +22746,8 @@
         "mount": "/server/scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua"
       },
       "events": {
-        "trigger": "Glowing Lamp trade starts event 3; the client update then gets a reply only while the local var synEin3 is 1 to 3",
-        "params": "Reply p0 39 and p7 1 for synEin3 1 (key item line 8059); p7 2 for synEin3 2 (line 8069); p7 3 for synEin3 3 (line 8081)"
+        "trigger": "Glowing Lamp trade starts event 3; the client update then gets a reply only while the local var synEin3 is 1 to 3. With synMask or synReg set, the Smoldering Lamp trade starts event 2 without the stock checks",
+        "params": "Reply p0 39 and p7 1 for synEin3 1 (key item line 8059); p7 2 for synEin3 2 (line 8069); p7 3 for synEin3 3 (line 8081). Event 2: p5 is synMask when set; synReg 4 or 3 is the registration result for chambers 1 to 11"
       },
       "layout_source": "LSB 73e01519 scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua (stock script, one added onEventUpdate branch for event 3). Reply meaning from docs/einherjar-events-overlay-research-20261202.md (event 3 outcomes by p7: 0 line 8073, 1 proceed or 8059 for p0 39, 2 line 8069, 3 line 8081) and docs/einherjar-expiry-survey-67d9-p100-20261205.json.",
       "staging": {
@@ -22698,7 +22759,7 @@
         ],
         "note": "Same gate position as einherjar-runtime-enable; run its commands first (EINHERJAR_ENABLED, level, ToAU mission, Smoldering Lamp)."
       },
-      "limits": "Stock behaviour with synEin3 at 0. The reply values are probes from the client event decode; retail server logic that chooses them is unknown. Local vars reset on zoning, so set synEin3 after !zone 78.",
+      "limits": "Stock behaviour with synEin3, synMask and synReg at 0. The reply values are probes from the client event decode; retail server logic that chooses them is unknown. Local vars reset on zoning, so set synEin3 after !zone 78.",
       "probe_variant": "synEin3 1 is the 8059 path. synEin3 2 and 3 probe the other p7 branches. The 8075 warning is sent with one GM command without the overlay.",
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-4y3c",
@@ -31815,6 +31876,286 @@
       "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x032_event.h (LSB, GPL). Event and actor: docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json.",
       "values_note": "Actor 17719836 as the event NPC is inferred from the event DAT: only its block holds event 3628's code. Mode 0 is a trial choice.",
       "limits": "Starts the client event only. The server holds no event, so it ignores the end. No minigame state or event parameters."
+    },
+    {
+      "id": "campaign-arbiter-talk-457",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Campaign Arbiter (Bastok Markets [S]) main menu and information submenu rows and lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.5",
+      "zone": {
+        "id": 87,
+        "name": "Bastok_Markets_[S]"
+      },
+      "actor": {
+        "id": 17133993,
+        "name": "Cordell, C.A.",
+        "script": "Cordell_CA",
+        "source": "image /server/data/zones/bastok_markets_s/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-arbiter-talk-457/Cordell_CA.lua",
+        "mount": "/server/scripts/zones/Bastok_Markets_[S]/npcs/Cordell_CA.lua"
+      },
+      "events": {
+        "trigger": "457 on every Talk",
+        "params": "p0 = synP0 (union member bit 0, claim bit 6), p1 = synP1 (default 29, row mask), p2 = synP2, p5 = synP5 (default 65536)"
+      },
+      "layout_source": "Event 457 for actor key 17133993 in pinned ROM/20/24.DAT (block 6), SHA256 0c9b2876465365549f3056162344010edb8926c7de367ca3edf413f808a7c3d5, game 30261102_0; parameter use read from its bit-test and bit-field ops (survey-b64a-w3 2026-12-26). The image ships no Cordell_CA.lua.",
+      "staging": {
+        "zone": 87,
+        "pos": [
+          -230.505,
+          -6.0,
+          -62.199,
+          64
+        ],
+        "note": "2 yalms from the actor at (-230.505, -6.0, -64.199). Heading unchecked; face the actor."
+      },
+      "limits": "No assessment, tags, items, union record or teleport. Row masks come from a static read and are unpaired.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "campaign-union-talk-460",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Campaign union registration and transfer menus: rows, confirmations and lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.61.5",
+      "zone": {
+        "id": 82,
+        "name": "Jugner_Forest_[S]"
+      },
+      "actor": {
+        "id": 17113845,
+        "name": "(blank)",
+        "script": "blank",
+        "source": "image /server/data/zones/jugner_forest_s/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/campaign-union-talk-460/blank.lua",
+        "mount": "/server/scripts/zones/Jugner_Forest_[S]/npcs/blank.lua"
+      },
+      "events": {
+        "trigger": "460 on every Talk to actor 17113845",
+        "params": "p0 = synP0 (bit 0 member, bit 6 claim held), p1 = synP1 (five six-bit union counts)"
+      },
+      "layout_source": "Event 460 for actor key 17113845 in pinned ROM/20/19.DAT (block 6), SHA256 5b5013cae44791abd417bba0689baca2d50b915915228064385780ed84fdbeb5, game 30261102_0; parameter use read from its bit-field ops (survey-b64a-w3 2026-12-26). The image ships no blank.lua for the zone.",
+      "staging": {
+        "zone": 82,
+        "pos": [
+          71.493,
+          0.398,
+          -7.185,
+          64
+        ],
+        "note": "2 yalms from the actor at (71.493, 0.398, -9.185). Four union officer NPCs stand 1 yalm away; target by id."
+      },
+      "limits": "No union record changes. Whether the actor is drawn or targetable is unchecked.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "chocobo-veteran-desks-473-499",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.8.7",
+      "zone": {
+        "id": 70,
+        "name": "Chocobo Circuit"
+      },
+      "actors": [
+        {
+          "id": 17063942,
+          "name": "Lafaurelle",
+          "script": "Lafaurelle"
+        },
+        {
+          "id": 17063944,
+          "name": "Zagied",
+          "script": "Zagied"
+        },
+        {
+          "id": 17063946,
+          "name": "Chualulu",
+          "script": "Chualulu"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/chocobo-veteran-desks-473-499/Lafaurelle.lua",
+          "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Lafaurelle.lua"
+        },
+        {
+          "file": "fixtures/chocobo-veteran-desks-473-499/Zagied.lua",
+          "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Zagied.lua"
+        },
+        {
+          "file": "fixtures/chocobo-veteran-desks-473-499/Chualulu.lua",
+          "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Chualulu.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Lafaurelle 473-481, Zagied 482-490, Chualulu 491-499 on successive Talks; local var synE makes Talk start that event (479, 488, 497 are the race desks)",
+        "params": "Start: all zero. Desk event update replies as for alangriche-talk-420-429-450 event 427."
+      },
+      "layout_source": "Zone 70 event DAT ROM4/0/75.DAT (SHA256 8c131c30dedcb8983887c6a80f0b69d6d6b5b0b4a2df3ce48a65f9cf7307b6b4), game 30261102_0: actor to event ids with scripts/event_dat_blocks.py; event 479 reads option 246 replies with the same bit fields as event 427 (survey-b64a-w12 2026-12-27). Actors and positions from vendor/server data/zones/chocobo_circuit/npcs.yaml (actor lead only).",
+      "staging": {
+        "zone": 70,
+        "pos": [
+          -497.6,
+          0.0,
+          -366.55,
+          128
+        ],
+        "note": "Lafaurelle is at (-499.592, 0, -366.550), Zagied (-498.746, 0, -532.790), Chualulu (-140.286, -0.990, -537.476). The staging spot is 2 yalms east of Lafaurelle. For Zagied and Chualulu use !pos 2 yalms from the actor. After a cross-zone !pos issue a second in-zone !pos to fix the height. Target the actor and Talk."
+      },
+      "limits": "No registration or race state. Desk replies are untested probes of the 427 layout; monster race rows (query 9426) depend on 8 or more stages cleared.",
+      "probe_variant": "Zero start parameters and arbitrary reply values; nation selects the branch wording and may need synNation per desk (1 San d'Oria, 2 Bastok, 3 Windurst).",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_bundle": "kuluu-next-9mxi"
+    },
+    {
+      "id": "afdeen-talk-178-179",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.12.2",
+      "zone": {
+        "id": 244,
+        "name": "Upper Jeuno"
+      },
+      "actor": {
+        "id": 17776805,
+        "name": "Afdeen",
+        "script": "Afdeen",
+        "source": "vendor/server data/zones/upper_jeuno/npcs.yaml"
+      },
+      "overlay": {
+        "file": "fixtures/afdeen-talk-178-179/Afdeen.lua",
+        "mount": "/server/scripts/zones/Upper_Jeuno/npcs/Afdeen.lua"
+      },
+      "events": {
+        "trigger": "Stock travel event 179 by default. With local var synBrenner nonzero, Talk starts 178.",
+        "params": "Event 178: all eight zero. No update reply. Menu 10964 row 11 (FAQ: What is Brenner?) opens query 8607 with options 0 Basic rules, 1 Official/private matches, 2 Flammen-Brenner, 3 Flamme, 4 Match score, 5 Petras and quarrying, 6 Sprint, 7 KO, 8 Return."
+      },
+      "layout_source": "Zone 244 event DAT block 143 (actor 17776805), dialog DAT file id 6664, game 30261102_0, decoded by survey-b64a-w12 2026-12-27: event 179 holds messages 11013, 11018, the travel queries 11019/11020 and update option 1 only; event 178 holds query 8607.",
+      "staging": {
+        "zone": 244,
+        "pos": [
+          1.462,
+          0.0,
+          19.6,
+          64
+        ],
+        "note": "About 2 yalms from Afdeen at (1.462, 0, 21.627). Target him and Talk; after a cross-zone !pos issue a second in-zone !pos."
+      },
+      "limits": "No Brenner reservation, match or gallery state. In event 178 choose only the two FAQ rows and Official match dates; other rows send updates that get no reply.",
+      "probe_variant": "synBrenner 1 selects event 178 with zero parameters; which parameters the retail server sends is unknown.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trial_commands": [
+        "!exec player:setLocalVar('synBrenner', 1)",
+        "!exec player:setLocalVar('synBrenner', 0)"
+      ]
+    },
+    {
+      "id": "promyvion-fellow-talk-53-58",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.15.3",
+      "zone": {
+        "id": 18,
+        "name": "Promyvion-Dem"
+      },
+      "actors": [
+        {
+          "id": 16851305,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16851311,
+          "name": "(blank)",
+          "script": "blank"
+        },
+        {
+          "id": 16843081,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16843087,
+          "name": "(blank)",
+          "script": "blank"
+        },
+        {
+          "id": 16859510,
+          "name": "Rendezvous Point",
+          "script": "Rendezvous_Point"
+        },
+        {
+          "id": 16859516,
+          "name": "(blank)",
+          "script": "blank"
+        }
+      ],
+      "overlays": [
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Dem/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Dem/npcs/blank.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Holla/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Holla/npcs/blank.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/Rendezvous_Point.lua",
+          "mount": "/server/scripts/zones/Promyvion-Mea/npcs/Rendezvous_Point.lua"
+        },
+        {
+          "file": "fixtures/promyvion-fellow-talk-53-58/blank.lua",
+          "mount": "/server/scripts/zones/Promyvion-Mea/npcs/blank.lua"
+        }
+      ],
+      "events": {
+        "trigger": "Rendezvous Point: event 53 of its own block (a bare END). With rpReveal 1 it also shows the zone's unnamed actor; Talk to that actor starts event rpProm (53..58, default 54).",
+        "params": "p7 = rpWord (default 3089): race, name and personality word. Events 54..58 print two fellow lines, ask query 7324 (Head back?), then query 7361 (Return to the entrance?). End options: 0 on 'Not just yet.', 1 and 2 after 'Yes, we're done.'.",
+        "update": "Event 53 of the unnamed actor sends 0x0A000000; event 54 sends 0 after 'Yes, we're done.'. No reply parameter is read."
+      },
+      "layout_source": "Block 8 (Rendezvous Point, event 53) and block 14 (unnamed actor, events 53..58) of the pinned event files, game 30261102_0: zone 16 ROM3/0/82.DAT SHA256 7d48757dc9127f358e5c65a9ffabfd79992877873ba2fb342ddf282965185888, zone 18 ROM3/0/84.DAT SHA256 7b21d99bd3205c67e783319548efde95b6ffd79bed112f3b46e36057aa687bf8, zone 20 ROM3/0/86.DAT SHA256 473d1379deefa0fe3413d8f4ce1503d02203296ab61d10b9ab42cd05d992621c. Walked statically (survey-b64a-w19); the queries and end options were walked in zone 18 only. Actor ids and positions: vendor/server 73e0151926 data/zones/promyvion_*/npcs.yaml.",
+      "staging": {
+        "zone": 18,
+        "pos": [
+          167.428,
+          0.0,
+          -59.931,
+          190
+        ],
+        "note": "2 yalms from the Dem Rendezvous Point. Holla: !pos 84.995 0.039 96.853 16. Mea: !pos -99.496 0.0 186.042 20."
+      },
+      "limits": "No quest or fellow state. Which actor and event the retail server starts is unknown (inferred: the unnamed actor owns the only Promyvion fellow lines). Whether the moved unnamed actor is drawn or can be targeted is unchecked. The Emptiness entry lines are in the city event 779 (rendezvous-point-talk-779-781, rpEmpty).",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trial_commands": [
+        "!pos 167.428 0 -59.931 18, then Talk on the Rendezvous Point: a bare END is expected (no line)",
+        "!exec player:setLocalVar('rpReveal',1), Talk on the Rendezvous Point again, then target index 367 (scripts/reference_target.py --index 367; Holla 335, Mea 380) and Talk",
+        "!exec player:setLocalVar('rpProm',53) for the arrival line; 54..58 for the two menus; ('rpWord',12305) for personality 12"
+      ]
     }
   ],
   "gaps": [
@@ -33403,6 +33744,14 @@
       "route": "Local lock slot with the staged Mog House row. Section 5 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
       "fixture": "event-vm-moghouse-menu-z230-1",
       "limits": "The menu rows were already paired (row mog-house: Mog House menu: rows and help text, matched). This trial adds the event-owned path and looks for the second state that opens the layout menu; that state is not yet identified."
+    },
+    {
+      "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.48",
+      "fixture_group": "chocobo-raising",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The unnamed case is paired. The client field that holds the chocobo name, and the packet that fills it, are not identified; find them by static reading before a fixture is written."
     }
   ]
 }

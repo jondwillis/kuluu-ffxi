@@ -1,0 +1,201 @@
+# Survey survey-b64a-w3, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition: both characters stand at the fixture position and target the named NPC. See docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md.
+# Zone 231. rpScen 3, 4, 2 (level report variants and personality 12), 6, 7 (item row probes).
+{"do": "note", "text": "B rpScen 3"}
+{"do": "chat", "line": "!exec player:setLocalVar('rpScen',3)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B3-call", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B3-call-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B3-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B3-top", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B3-battle-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B3-battle", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B3-level-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B3-level-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "B3-level-p2", "out": "OUT", "expect_change": false}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B3-top-again", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B3-bye", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "B rpScen 4"}
+{"do": "chat", "line": "!exec player:setLocalVar('rpScen',4)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B4-call", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B4-call-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B4-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B4-top", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B4-battle-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B4-battle", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B4-level-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B4-level-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "B4-level-p2", "out": "OUT", "expect_change": false}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B4-top-again", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B4-bye", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "B rpScen 2"}
+{"do": "chat", "line": "!exec player:setLocalVar('rpScen',2)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B2-call", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B2-call-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B2-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B2-top", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B2-battle-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B2-battle", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B2-level-row", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B2-level-p1", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "B2-level-p2", "out": "OUT", "expect_change": false}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B2-top-again", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B2-bye", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "B rpScen 6: record whether an item row appears"}
+{"do": "chat", "line": "!exec player:setLocalVar('rpScen',6)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B6-call", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B6-call-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B6-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B6-top", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.8}
+{"do": "capture", "name": "B6-last", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.8}
+{"do": "capture", "name": "B6-top-again", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B6-bye", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "B rpScen 7: record whether an item row appears"}
+{"do": "chat", "line": "!exec player:setLocalVar('rpScen',7)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B7-call", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "capture", "name": "B7-call-yes", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B7-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "B7-top", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.8}
+{"do": "capture", "name": "B7-last", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.8}
+{"do": "capture", "name": "B7-top-again", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "capture", "name": "B7-bye", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}

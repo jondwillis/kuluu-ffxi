@@ -20,9 +20,9 @@ use bevy::shader::ShaderRef;
 
 use ffxi_dat::particle_gen::{DrawPriority, ParticleBlend, ParticleGeneratorDef};
 
-use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath};
+use crate::particle_sim::{ignores_texture_alpha, D3mDrawPath, ParticleSimulator};
 use kuluu_render_core::element_sort::{
-    chunk_order_key, constant_key_distance, transparent_sort_bias, UNDER_SKY_KEY,
+    chunk_order_key, constant_key_distance, transparent_sort_bias,
 };
 use kuluu_render_gfx::dat_d3m::D3mBlendMode;
 
@@ -239,10 +239,9 @@ pub struct FfxiParticleMaterial {
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
-    // The constant key of an element that sorts at a fixed distance, and its place among equal
-    // keys: the generator chunk offset, or the start order of a zone routine's element
-    // (element_sort::chunk_order_key). It replaces `sort_bias` in the phase item.
-    constant_key: Option<(f32, usize)>,
+    // The constant key of an element that sorts at a fixed distance
+    // (element_sort::chunk_order_key); it replaces `sort_bias` in the phase item.
+    constant_key: Option<f32>,
     pub depth_write: bool,
     lamp_glow: bool,
     soft_glow: bool,
@@ -365,14 +364,7 @@ impl FfxiParticleMaterial {
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = kuluu_render_core::element_sort::pinned_order_bias(dat_offset);
         } else {
-            material.constant_key = chunk_order_key(def, dat_offset).map(|key| {
-                let order = if key == UNDER_SKY_KEY {
-                    AUTO_RUN_CREST_ORDER.saturating_add(dat_offset)
-                } else {
-                    dat_offset
-                };
-                (key, order)
-            });
+            material.constant_key = chunk_order_key(def, dat_offset);
         }
         material.data.depth.x = halo_depth_shift(def);
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
@@ -442,23 +434,18 @@ impl FfxiParticleMaterial {
         }
     }
 
-    /// The constant sort key and chunk offset. A sky-pass layer has none: it sorts in the sky
-    /// band.
-    pub(crate) fn constant_key(&self) -> Option<(f32, usize)> {
+    /// The constant sort key. A sky-pass layer has none: it sorts in the sky band.
+    pub(crate) fn constant_key(&self) -> Option<f32> {
         self.constant_key.filter(|_| !self.sky_sorted)
     }
 
-    /// Orders the element of a zone routine among equal constant keys by its start: `start`
-    /// grows with each generator that a routine starts, and the newest draws first. The zone's
-    /// lasting elements start at load, so their chunk offsets rank below every start. An element
-    /// without a constant key keeps its order.
-    /// Reference observations:
-    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json` and
-    /// `docs/routine-sheet-order-reach-implement-084c-w735-20261226.json`.
-    pub(crate) fn with_start_order(mut self, def: &ParticleGeneratorDef, start: usize) -> Self {
-        let order = ROUTINE_START_ORDER.saturating_add(start);
+    /// Gives the element of a zone routine the key of a zone chunk's element, so a wave sheet
+    /// draws under the sky. An element without a constant key keeps its order.
+    /// Reference observation:
+    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`.
+    pub(crate) fn with_zone_key(mut self, def: &ParticleGeneratorDef) -> Self {
         if self.constant_key.is_some() {
-            self.constant_key = chunk_order_key(def, order).map(|key| (key, order));
+            self.constant_key = chunk_order_key(def, ZONE_ROUTINE_OFFSET);
         }
         self
     }
@@ -711,24 +698,8 @@ fn update_lamp_glow_blending(
     }
 }
 
-/// Above the byte offset of every chunk in a DAT.
-const ROUTINE_START_ORDER: usize = 1 << 28;
-
-/// Above every routine start. An auto-run crest emits again every few hundred frames, so its
-/// newest element is usually younger than a routine's sheet and draws first. The reference orders
-/// each element by its own birth; a generator here draws all its elements at one place.
-/// Reference observation: `docs/routine-sheet-order-reach-implement-084c-w735-20261226.json`.
-const AUTO_RUN_CREST_ORDER: usize = 1 << 31;
-
-/// The sort distance of each element from its constant key and its order among equal keys.
-pub(crate) fn constant_sort_distances<T>(keyed: Vec<(T, (f32, usize))>) -> Vec<(T, f32)> {
-    let orders: BTreeSet<usize> = keyed.iter().map(|(_, (_, order))| *order).collect();
-    let ranks: HashMap<usize, usize> = orders.into_iter().zip(0..).collect();
-    keyed
-        .into_iter()
-        .map(|(element, (key, order))| (element, constant_key_distance(key, ranks[&order])))
-        .collect()
-}
+/// Any offset past [`NO_DAT_ORDER`](crate::particle_sim::NO_DAT_ORDER) selects the zone key.
+const ZONE_ROUTINE_OFFSET: usize = 1;
 
 /// Render-world sort distances of the elements that sort at a constant key.
 #[derive(Resource, Default)]
@@ -736,21 +707,47 @@ struct ConstantSortKeys(HashMap<MainEntity, f32>);
 
 fn extract_constant_sort_keys(
     mut distances: ResMut<ConstantSortKeys>,
-    draws: Extract<Query<(Entity, &MeshMaterial3d<FfxiParticleMaterial>)>>,
+    draws: Extract<
+        Query<(
+            Entity,
+            &MeshMaterial3d<FfxiParticleMaterial>,
+            Option<&ChildOf>,
+        )>,
+    >,
     materials: Extract<Res<Assets<FfxiParticleMaterial>>>,
+    sim: Extract<Option<Res<ParticleSimulator>>>,
 ) {
+    let births: HashMap<Entity, u64> = sim
+        .iter()
+        .flat_map(|sim| sim.constant_order_births())
+        .collect();
     let keyed: Vec<_> = draws
         .iter()
-        .filter_map(|(entity, material)| {
-            Some((entity, materials.get(&material.0)?.constant_key()?))
+        .filter_map(|(entity, material, parent)| {
+            let key = materials.get(&material.0)?.constant_key()?;
+            // A later part of an element mesh is a child of its generator's entity.
+            let birth = births
+                .get(&entity)
+                .or_else(|| births.get(&parent?.parent()))
+                .copied()
+                .unwrap_or_default();
+            Some((MainEntity::from(entity), key, birth))
         })
         .collect();
     distances.0.clear();
-    distances.0.extend(
-        constant_sort_distances(keyed)
-            .into_iter()
-            .map(|(entity, distance)| (MainEntity::from(entity), distance)),
-    );
+    distances.0.extend(constant_distances(&keyed));
+}
+
+/// The sort distance of each `(draw, constant key, birth number)`. Among equal keys the higher
+/// birth number draws first; draws with the same number tie.
+pub(crate) fn constant_distances<D: Copy>(
+    keyed: &[(D, f32, u64)],
+) -> impl Iterator<Item = (D, f32)> + '_ {
+    let births: BTreeSet<u64> = keyed.iter().map(|&(_, _, birth)| birth).collect();
+    let ranks: HashMap<u64, usize> = births.into_iter().zip(0..).collect();
+    keyed
+        .iter()
+        .map(move |&(draw, key, birth)| (draw, constant_key_distance(key, ranks[&birth])))
 }
 
 /// Places each constant-key element at its distance, whatever the depth of its mesh.
@@ -1030,7 +1027,7 @@ mod tests {
                 continuous,
                 ..Default::default()
             };
-            let (key, _) = FfxiParticleMaterial::for_def(&def, None, 4096, D3mDrawPath::Mmb)
+            let key = FfxiParticleMaterial::for_def(&def, None, 4096, D3mDrawPath::Mmb)
                 .constant_key()
                 .unwrap();
             constant_key_distance(key, 0)

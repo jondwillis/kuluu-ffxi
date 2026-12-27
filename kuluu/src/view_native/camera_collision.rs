@@ -289,6 +289,18 @@ fn follow_focus(lead: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
     (lead, focus)
 }
 
+/// The lead stage before this frame's follow. On a lift ride its height is the anchor's, so only the
+/// focus stage trails the deck; the lead keeps its ground position. The reference's look point
+/// trails a ride by one stage's distance
+/// (docs/lift-free-eye-carry-paired-implement-d433-w188-20261226.json).
+fn lead_on_ride(lead: Vec3, anchor: Vec3, riding: bool) -> Vec3 {
+    if riding {
+        lead.with_y(anchor.y)
+    } else {
+        lead
+    }
+}
+
 /// Holds the Chase Cam swing off after a camera turn or tilt until the player leaves the spot. The
 /// default is open, as after a placement.
 #[derive(Clone, Copy, Default)]
@@ -551,7 +563,11 @@ fn rise_under_ceiling(eye: Vec3, rise: f32, world: &impl CameraGeometry) -> f32 
 #[derive(Clone, Copy)]
 struct Lock {
     target: u32,
+    /// The camera the next frame carries on from.
     view: LockedCamera,
+    /// The camera on screen: `view` run on by the part frame in `carry`.
+    drawn: LockedCamera,
+    carry: f32,
 }
 
 /// The rendered eye and look point minus the chase rig's. Retail runs one camera, so its free camera
@@ -822,7 +838,7 @@ impl CameraInputs<'_, '_> {
             && !self.cutscene.camera_locked
             && self.chase.synced_initial
             && !self.chase.snap_to_anchor
-            && self.lock_on.target_id.is_none()
+            && self.lock_on.held_target().is_none()
             && self.route_seed.as_ref().is_none_or(|seed| seed.0.is_none())
             && !rig.leash.was_locked
             && !rig.leash.first_person
@@ -1231,7 +1247,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let ticks = dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut seat_hold = 0.0;
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
-        _ if lock_on.target_id.is_some() => (player_anchor, player_anchor),
+        _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
         _ if in_zone => {
             let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
             follow_focus(
@@ -1254,6 +1270,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             let held = leash_state.seat_hold.min(ticks);
             seat_hold = leash_state.seat_hold - held;
             let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+            let lead = lead_on_ride(lead, follow_goal + seat, ride.is_some());
             let (lead, focus) = follow_focus(lead, focus, follow_goal + seat, held * tick);
             follow_focus(lead, focus, follow_goal, (ticks - held) * tick)
         }
@@ -1275,7 +1292,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .unwrap_or(0.0);
 
     let lock_target = lock_on
-        .target_id
+        .held_target()
         .and_then(|id| target_q.iter().find(|(we, ..)| we.id == id))
         .filter(|_| !chase.snap_to_anchor);
     let locked_view = match lock_target {
@@ -1325,22 +1342,25 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC
             };
             let turned = held.orbit(orbit).lift(rise);
-            let mut view = turned.step(&world, dt);
+            let mut carry = leash_state.locked.map_or(0.0, |lock| lock.carry);
+            let (mut view, mut drawn) = turned.advance(&world, dt, &mut carry);
             // Retail's wall test runs from just above the player's feet to the eye and keeps the eye
             // short of a hit (`FFXiMain.dll retail-2026-09` RVA 0x20651..0x20765).
             if let Some(terrain) = terrain {
                 let origin = player_pos + Vec3::Y * WALL_RAY_RISE;
-                let to_eye = view.eye - origin;
-                let reach = to_eye.length();
-                if reach > f32::EPSILON {
-                    if let Some(hit) = terrain.ray_cast(origin, to_eye / reach, reach) {
-                        view.eye = short_of_wall(origin, view.eye, hit);
+                for camera in [&mut view, &mut drawn] {
+                    let to_eye = camera.eye - origin;
+                    let reach = to_eye.length();
+                    if reach > f32::EPSILON {
+                        if let Some(hit) = terrain.ray_cast(origin, to_eye / reach, reach) {
+                            camera.eye = short_of_wall(origin, camera.eye, hit);
+                        }
                     }
                 }
             }
             // The chase yaw follows the view, so whatever reads it sees where the camera faces and the rig
             // underneath stays on the locked bearing.
-            let ground = Vec2::new(view.eye.x, view.eye.z) - pivot_xz;
+            let ground = Vec2::new(drawn.eye.x, drawn.eye.z) - pivot_xz;
             if ground.length_squared() > f32::EPSILON {
                 chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
             }
@@ -1348,6 +1368,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 Lock {
                     target: target_we.id,
                     view,
+                    drawn,
+                    carry,
                 },
                 target_rise,
             ))
@@ -1382,9 +1404,9 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     if let (true, false, Some(last)) = (leash_state.was_locked, locked, leash_state.locked) {
         if !chase.snap_to_anchor {
             let pivot = Vec3::new(focus.x, pivot_y, focus.y);
-            leash_state.eye = Some(last.view.eye);
+            leash_state.eye = Some(last.drawn.eye);
             leash_state.eye_height = Some(EyeHeight {
-                gap: (last.view.eye.y - pivot.y).abs(),
+                gap: (last.drawn.eye.y - pivot.y).abs(),
                 holdoff: 0.0,
             });
         }
@@ -1636,14 +1658,14 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let handoff = match (leash_state.was_locked, leash_state.locked) {
         _ if locked || chase.snap_to_anchor => None,
         (true, Some(last)) => Handoff {
-            eye: last.view.eye - rig_eye,
-            look: last.view.look - pivot,
+            eye: last.drawn.eye - rig_eye,
+            look: last.drawn.look - pivot,
         }
         .eased(dt),
         _ => leash_state.handoff.and_then(|h| h.eased(dt)),
     };
     let (view_eye, view_look) = match (locked_view, handoff) {
-        (Some((lock, _)), _) => (lock.view.eye, lock.view.look),
+        (Some((lock, _)), _) => (lock.drawn.eye, lock.drawn.look),
         (None, Some(h)) => (rig_eye + h.eye, pivot + h.look),
         (None, None) => (rig_eye, pivot),
     };

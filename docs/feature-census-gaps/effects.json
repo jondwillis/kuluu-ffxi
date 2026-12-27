@@ -19,17 +19,21 @@
    "owner_bead": "kuluu-next-3njr",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w14): stage 0x78 is the footstep sound of the dead routine; a paired row covers its kind 0x3D Sep on a PC and an NPC",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)"
+   ],
+   "evidence": "docs/s2c-dead-and-standing-footstep-paired-implement-b978-w40-20261223.json"
   },
   {
    "family": "effects",
    "scenario": "Ethereal Junction effect seen from front, side and above over a full cycle: exposed dark faces, swirl and ground ring",
    "basis": "Kuluu only (user screenshot 2026-11-08); actor, zone and asset unknown; reference not observed.",
-   "reachability": "First identify the instance in artifacts/world-visual-20261108/ethereal-junction.png, then orbit it in both clients over one effect cycle.",
+   "reachability": "Ethereal Junction npc 17207878 in Batallia Downs at (-636.72, -24.13, 404.17), model 2447, animation_sub 5 (data/zones/batallia_downs/npcs.yaml); orbit it in both clients over one effect cycle. Unchecked: that the 2026-11-08 screenshot shows this actor.",
    "owner_bead": "kuluu-next-b3hg",
    "priority": 2,
    "confidence": "exists",
@@ -102,7 +106,7 @@
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
    "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified",
-   "reachability": "Identify the ev_eff/m_dup routine that draws files 271-304, trigger it in both clients and compare the glyph sheet",
+   "reachability": "Strange Apparatus, King Ranperre's Tomb, !pos -260 7 -142 190: the zone event DAT ROM/20/127.DAT names routines mntr and moji of effe/190_/mt_d (file 290), whose generators moji, moj2, moj3 draw mesh mtmj with texture m_dup ji (desk DAT scan 2026-12-27). Open it in both clients and compare the monitor text. Unchecked: which event option runs moji.",
    "owner_bead": "kuluu-next-fk50.169",
    "priority": 3,
    "confidence": "exists",
@@ -116,16 +120,19 @@
    "family": "effects",
    "scenario": "Particle generators of one normal melee hit sent by the server",
    "basis": "implement-084c-w567 2026-12-25 zone 230: injected hit gives damv dam0/dam1 in the reference and hit1 g010-g013 in Kuluu; real normal hit not compared",
-   "reachability": "Engage a held mob and record the particle census of one normal hit on both clients",
+   "reachability": "Local server synmob, the player attacks an unkillable mob; sample the reference and Kuluu generator census faster than the 0.2 s hit lifetime. docs/runsheets/gap-effects-survey-b64a-w14-20261227.md A4.",
    "owner_bead": "kuluu-next-oloio",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (survey-b64a-w14 2026-12-27): a mob attacker on a player is paired (hit1 g010 to g013 in both). Open: a player attacker on a mob, where two reference readings saw damv and no hit1",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
    },
-   "evidence": "docs/stage16-particle-paired-check-implement-084c-w567-20261225.json"
+   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json",
+   "scorecard_rows": [
+    "world-render: Melee hit effect on the struck character (routine hit1, generators g010 to g013): flash, rays and the straight-edged glow quad"
+   ]
   }
  ]
 }

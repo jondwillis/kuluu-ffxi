@@ -1,0 +1,44 @@
+{
+  "record": "solo-combat-paired-observations-survey-b64a-w10-20261226",
+  "date": "2026-12-26/27",
+  "actor": "survey-b64a-w10",
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "character": "Surveyref (charid 9)", "frame_rate": "--timing (30)"},
+  "kuluu": {"commit": "176b6a6db", "character": "Surveynat (charid 10)", "frame_cap": "--timing (30)"},
+  "server": "shared xi-trial; West Ronfaure (100) held Forest Hare 17186880; King Ranperre's Tomb (190) for the K.O. and Raise run",
+  "limits": "Host load 28 to 47 on 10 cores. Times come from packet taps, map_packet trace lines and motion_trace inside each client. Packet stamps are host receive times, clip starts are frame samples.",
+  "engage": {
+    "method": "/attack <t> on a held mob, /attackoff, repeat. Server status is s2c 0x037 byte server_status (1 = attack). Draw clip is the first ink0 start.",
+    "reference_0x037_to_ink0_s": [0.110, 0.095, 0.110, 0.672, 0.092, 0.113, 0.098, 0.105, 0.708, 0.685, 0.620, 0.681, 0.682],
+    "reference_median_s": 0.62,
+    "kuluu_0x037_to_ink0_s": [-0.215, 0.044, 0.048, -0.378, -0.460, -1.063, -2.061],
+    "kuluu_median_s": -0.378,
+    "kuluu_0x058_to_ink0_s": [0.056, 0.045, 0.048, 0.041, 0.032, 0.029, 0.026],
+    "reference_0x058_to_ink0_s": [2.431, 2.965, 2.908, 4.008, 3.356, 2.804],
+    "observed": "Both clients receive s2c 0x058 before s2c 0x037, by 2.2 to 3.4 s on this loaded host. Kuluu starts the draw 26 to 56 ms after 0x058 (kuluu-session state apply_connection, AgentEvent::TargetChanged sets self_server_status while an engage goal stands). The reference waits for 0x037 and starts the draw 0.09 to 0.71 s after it.",
+    "result": "different"
+  },
+  "death_collapse": {
+    "method": "Mob HP staged to 1 (or full for ranged), then one kill per method. Times are seconds after the staging command of each run.",
+    "spell_stone": {
+      "runs": 3,
+      "reference_ded0_minus_0x00E_death_status_s": [3.86, 4.08, 4.11],
+      "kuluu_first_ded0_minus_0x00E_death_status_s": [0.04, 0.07, 0.05],
+      "kuluu_second_ded0_minus_reference_ded0_s": [0.33, 0.07, 0.09],
+      "observed": "The reference collapses once, 4.5 s after the spell finish 0x028 and 1.5 to 2.0 s after the Defeated line (0x029 msg 6). Kuluu collapses at the death status, returns to idl0 and collapses a second time at about the reference time. 3 of 3 runs.",
+      "result": "different"
+    },
+    "ranged": {"runs": 1, "reference_ded0_minus_death_status_s": -0.01, "kuluu_ded0_minus_death_status_s": 0.08, "observed": "One collapse on each client, at the death status, 3.3 s before the Defeated line.", "result": "matched"},
+    "periodic_poison": {"runs": 1, "reference_ded0_minus_death_status_s": 0.00, "kuluu_ded0_minus_death_status_s": 0.12, "observed": "One collapse on each client, at the death status, before the Defeated line (msg 20).", "result": "matched"},
+    "own_death_setHP0": {"runs": 1, "reference_ded0_minus_0x037_status3_s": 0.01, "kuluu_ded0_minus_0x037_status3_s": 0.18, "observed": "One ded0 then cor0 on each client. Kuluu receives its 0x037 0.9 s after the reference receives its own.", "result": "matched"},
+    "weapon_skill": "Not paired. Auto-attacks killed the mob before the weapon skill; Fast Blade and Combo were refused (cannot use that weapon ability, or only during battle)."
+  },
+  "raise_iii": {
+    "inputs": "scripts/ko_revive_fixture.py --delay-ms 8000, Enter on the prompt; both characters at (242, 7.2, 340) facing the same way in zone 190.",
+    "observed": "Both clients draw pale vertical light columns around the character while it stands up. The reference draws them from about 2 s after std0 starts, after a starburst. The earlier missing columns were hidden by the pale ground.",
+    "not_scored": "The Kuluu capture started after the starburst, so the burst is not compared. The reference name plate text looked grey in the Raise frames and Kuluu's looked blue; this was not isolated or compared.",
+    "result": "matched"
+  },
+  "not_run": ["Petro Eyes (kuluu-next-f6s0.35.13)", "recovery echo over a dark background (kuluu-next-jyaae)"],
+  "goldens": "None recorded: the deciding values are packet-to-clip times and rendered frames, not pair_drive state paths.",
+  "artifacts": "artifacts/survey-b64a-w10/ (engage/, death/, raise/)"
+}

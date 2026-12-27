@@ -96,3 +96,70 @@ fn a_rising_deck_stops_the_eye_under_a_ceiling_on_a_slow_frame_too() {
         "a drop is whole"
     );
 }
+
+/// A rider at `speed` yalm/s for `frames` 30 FPS frames from `feet`, followed as the leash does.
+/// Returns how far the focus ends over the anchor.
+fn follow_gap(
+    state: &mut (Vec3, Vec3),
+    feet: &mut Vec3,
+    velocity: Vec3,
+    frames: usize,
+    riding: bool,
+) -> Vec3 {
+    const DT: f32 = 1.0 / 30.0;
+    for _ in 0..frames {
+        *feet += velocity * DT;
+        let lead = lead_on_ride(state.0, *feet, riding);
+        *state = follow_focus(lead, state.1, *feet, DT);
+    }
+    state.1 - *feet
+}
+
+/// The stored reference ride at 30 FPS: the look point trails the deck by 0.064 yalm both ways.
+#[test]
+fn the_look_point_trails_a_ride_by_one_stage() {
+    const RATE: f32 = 1.49;
+    let ticks = super::super::input::RETAIL_MOVE_TICKS_PER_SEC / 30.0;
+    let kept = 0.75_f32.powf(ticks);
+    let lag = RATE / 30.0 * kept / (1.0 - kept);
+    assert!((lag - 0.064).abs() < 1e-3, "{lag}");
+    for velocity in [Vec3::Y * RATE, Vec3::Y * -RATE] {
+        let mut state = (Vec3::ZERO, Vec3::ZERO);
+        let mut feet = Vec3::ZERO;
+        let gap = follow_gap(&mut state, &mut feet, velocity, 60, true);
+        assert!((gap.y + lag * velocity.y.signum()).abs() < 1e-3, "{gap}");
+        assert!(gap.xz().length() < 1e-5, "{gap}");
+    }
+}
+
+/// Stepping off leaves no height jump: the focus closes the ride's lag and both stages settle.
+#[test]
+fn a_step_off_a_lift_settles_the_focus_without_a_jump() {
+    let mut state = (Vec3::ZERO, Vec3::ZERO);
+    let mut feet = Vec3::ZERO;
+    let riding = follow_gap(&mut state, &mut feet, Vec3::Y * 1.49, 60, true);
+    let mut last = riding.y;
+    for _ in 0..30 {
+        let gap = follow_gap(&mut state, &mut feet, Vec3::ZERO, 1, false);
+        assert!(gap.y <= 0.0 && gap.y >= last, "{gap} after {last}");
+        last = gap.y;
+    }
+    assert!(last.abs() < 1e-3, "{last}");
+}
+
+/// Off a lift the two stages both trail, so a walk on the ground follows as before.
+#[test]
+fn a_walk_on_the_ground_keeps_both_follow_stages() {
+    let velocity = Vec3::new(5.0, 0.0, 0.0);
+    let mut state = (Vec3::ZERO, Vec3::ZERO);
+    let mut feet = Vec3::ZERO;
+    let gap = follow_gap(&mut state, &mut feet, velocity, 90, false);
+    let mut plain = (Vec3::ZERO, Vec3::ZERO);
+    let mut anchor = Vec3::ZERO;
+    for _ in 0..90 {
+        anchor += velocity / 30.0;
+        plain = follow_focus(plain.0, plain.1, anchor, 1.0 / 30.0);
+    }
+    assert_eq!(gap, plain.1 - anchor);
+    assert!(gap.x < -0.5, "{gap}");
+}

@@ -10194,12 +10194,10 @@
   {
    "family": "world-render",
    "scenario": "Beaucedine Glacier Conquest Banner: flag cloth twists and swings at idle",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-c739.1",
-   "evidence": "docs/banner-near-camera-paired-implement-d433-w163-20261226.json",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-26 (w163) near camera, three paired 62 s windows: vertical flag motion 0.81 of the reference (0.78 to 0.84; reference SD 1.2 px, stable), horizontal 1.05. Twist amount and period are unstable on the reference and do not decide."
+   "evidence": "docs/banner-cloth-spawn-folds-implement-d433-w177-20261226.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11057,11 +11055,11 @@
   {
    "family": "world-render",
    "scenario": "Idle pose of equipped Elvaan male NPCs: posed chest height",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Kuluu's posed chest anchor on Guilerme, Anieuvansand and Phairupegiont is 0.021 to 0.030 yalm above position-matched reference captures (2026-11-04). Female NPCs and a Phantom gems Box agree. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Lock-on samples of Guilerme, Anieuvansand and control Anilla agree within 0.0015 yalm mean, lateral miss 0.0002; same idl0-2 clips.",
    "bead": "kuluu-next-wws.16.3.1",
-   "evidence": "artifacts/first-person-pose-20261103/target-anchor-bone-reference; target-anchor-native/anchor-comparison.json",
-   "identity": "october"
+   "evidence": "docs/elvaan-male-npc-chest-height-paired-implement-d433-w178-20261226.json",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11877,12 +11875,11 @@
   {
    "family": "world-render",
    "scenario": "Zone-projected effect footprint on vertical faces (step riser and wall beside the actor)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 Raise 12: the reference smears the footprint down vertical collision faces (step riser 1.7 percent of the view, gate door column 5.2 percent); Kuluu leaves them dark.",
+   "status": "matched",
+   "reason": "Kuluu 218f6561a 2026-12-26 Raise 12: the step riser and the gate door column are lit as in the stored reference frames, compared by eye. Frame cost not measured.",
    "bead": "kuluu-next-xoyp0",
-   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/step3 and flat; Kuluu eef1af17b",
-   "identity": "november"
+   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p3",
+   "identity": "d433-w183-stored"
   },
   {
    "family": "world-render",
@@ -11931,6 +11928,82 @@
    "bead": "kuluu-next-7ox.1",
    "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes cliff view: shallow water colour and caustic lines in sunshine",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Shallow box Kuluu/reference 0.84 (5c889a81d) and 0.76 (the build before it): Kuluu water is grey-green, the reference bright turquoise.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
+   "identity": "d433-w179-5c889a81d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes beach pose (-752,-6,216): shallow water colour and caustic net in both surf phases",
+   "status": "matched",
+   "reason": "Kuluu fc2c0a82d: caustic net present; shallow box over reference 1.01/1.00/1.01, sea box 1.10/0.98/1.02 across more than one surf period.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
+   "identity": "d433-w186-fc2c0a82d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount ids 1,5,9,13,14,15,16,18,19,20,22,23,25,26,27,28,31,32,33,35,37: mount model and scale, own view",
+   "status": "matched",
+   "reason": "Paired side and three-quarter views at one camera: same model and scale. Ids 38 and 39 did not mount on the server. Rider pose is a separate row.",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Rider pose on mounts whose DAT names a pose other than 6 (Hume male): 8,12,13,15,18,22,24,25,27,29,32,36,37",
+   "needs": [
+    "kuluu-next-f6s0.30.23"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays 2hi, 3hi or 5hi from the mount moun chunk; Kuluu plays chi.",
+   "bead": "kuluu-next-f6s0.30.23",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Moogle, levitus and phuabo mounts (12, 24, 36): mount model drawn",
+   "needs": [
+    "kuluu-next-f6s0.30.24"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws only the seated rider.",
+   "bead": "kuluu-next-f6s0.30.24",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Noble chocobo mount (34): model and colour",
+   "needs": [
+    "kuluu-next-f6s0.30.25"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference white and pink armoured chocobo; Kuluu yellow chocobo.",
+   "bead": "kuluu-next-f6s0.30.25",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player on a /mount companion (Craklaw): mount model drawn",
+   "status": "matched",
+   "reason": "Both draw the other player on the Craklaw; the rider pose difference is its own row.",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
+   "identity": "d433-w190-shared"
   }
  ]
 }

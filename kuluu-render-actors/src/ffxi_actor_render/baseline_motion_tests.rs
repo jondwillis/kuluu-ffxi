@@ -269,6 +269,7 @@ fn an_attack_plays_once_and_completes_through_retirement() {
         yields_to_pick: false,
         holds_through_replay: false,
         turn: false,
+        routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -352,6 +353,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         shared_draw_ended: false,
         fishing: None,
         holds_gait: false,
+        holds_base_pick: false,
         turn_over_draw: false,
     };
     let action = ActionPlayback {
@@ -370,6 +372,7 @@ fn selection_requests_carry_action_timing_and_one_shot_counts() {
         yields_to_pick: false,
         holds_through_replay: false,
         turn: false,
+        routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     };
     let request = baseline_motion::selection_request(&selection, Some(&action), 1.0);
@@ -482,6 +485,7 @@ fn playback_samples_report_the_prepared_queue_nodes() {
         yields_to_pick: false,
         holds_through_replay: false,
         turn: false,
+        routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     });
     step(&mut actor, 2);
@@ -577,6 +581,7 @@ fn cast_action(clip: &str) -> ActionPlayback {
         yields_to_pick: false,
         holds_through_replay: false,
         turn: false,
+        routine: None,
         clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
     }
 }
@@ -666,6 +671,7 @@ fn the_stance_gate_applies_to_routine_motion_and_not_to_idle() {
         shared_draw_ended: false,
         fishing: None,
         holds_gait: false,
+        holds_base_pick: false,
         turn_over_draw: false,
     };
     let action = cast_action("mw1?");
@@ -1309,4 +1315,99 @@ mod marked_bone_blend {
             assert_eq!(prepared.writer(joint as usize), Some(0), "joint {joint}");
         }
     }
+}
+
+const SETTLED: u8 = 0x22;
+
+/// Routines whose `inte` starts a motion, as a seated musician's does.
+fn arrival_with_motion() -> Arc<HashMap<DatId, Scheduler>> {
+    Arc::new(super::pose_resolution_tests::synth_routines(&[(
+        b"inte", b"sf1?",
+    )]))
+}
+
+fn routine_motion(clip: &str) -> ActionPlayback {
+    ActionPlayback {
+        remaining: 4.0,
+        ..cast_action(clip)
+    }
+}
+
+// Each iteration is a freshly built model: a spawn, and a rebuild while in the state.
+#[test]
+fn a_model_built_in_the_settled_state_registers_no_idle() {
+    for build in ["spawn", "rebuild"] {
+        let mut actor = baseline_actor(&["idl0", "sf10"], &[]);
+        actor.routines = arrival_with_motion();
+        actor.wire_animation = SETTLED;
+        for sequence in 1..=3 {
+            step(&mut actor, sequence);
+        }
+        assert!(body(&actor).is_empty(), "{build}: {:?}", body_clips(&actor));
+        assert!(actor.body_without_motion(), "{build}: no motion yet");
+
+        actor.action = Some(routine_motion("sf1?"));
+        for sequence in 4..=20 {
+            step(&mut actor, sequence);
+            assert!(
+                body_clips(&actor).iter().all(|clip| clip == "sf10"),
+                "{build}: {:?}",
+                body_clips(&actor)
+            );
+        }
+        assert!(actor.action.is_none(), "{build}: the routine motion ended");
+        assert!(!actor.body_without_motion(), "{build}");
+    }
+}
+
+#[test]
+fn the_idle_returns_when_the_actor_leaves_the_settled_state() {
+    let mut actor = baseline_actor(&["idl0", "op00"], &[]);
+    step(&mut actor, 1);
+    assert_eq!(body_clips(&actor), ["idl0"]);
+
+    actor.wire_animation = SETTLED;
+    actor.action = Some(routine_motion("op0?"));
+    for sequence in 2..=20 {
+        step(&mut actor, sequence);
+    }
+    assert!(actor.action.is_none());
+    assert!(
+        !body_clips(&actor).contains(&"idl0".to_string()),
+        "no idle replaces the routine's clip: {:?}",
+        body_clips(&actor)
+    );
+
+    actor.wire_animation = ffxi_proto::decode::animation::NONE;
+    for sequence in 21..=40 {
+        step(&mut actor, sequence);
+    }
+    assert_eq!(body_clips(&actor), ["idl0"]);
+}
+
+#[test]
+fn a_model_without_an_arrival_motion_keeps_an_idle_pose_in_the_settled_state() {
+    // The second model names `sf1?` in its `inte` and ships no such clip.
+    for routines in [Arc::default(), arrival_with_motion()] {
+        let mut actor = baseline_actor(&["idl0"], &[]);
+        actor.routines = routines;
+        actor.wire_animation = SETTLED;
+        for sequence in 1..=3 {
+            step(&mut actor, sequence);
+        }
+        assert_eq!(body_clips(&actor), ["idl0"]);
+        assert!(!actor.body_without_motion());
+    }
+}
+
+#[test]
+fn the_native_coordinator_registers_no_idle_in_the_settled_state() {
+    let mut actor = actor_with_membership(Some(vec![0]));
+    actor.animations = clips(&["idl0", "sf10"]);
+    actor.routines = arrival_with_motion();
+    actor.wire_animation = SETTLED;
+    for _ in 0..3 {
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+    }
+    assert_no_native_layers(&actor);
 }

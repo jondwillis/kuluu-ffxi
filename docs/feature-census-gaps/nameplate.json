@@ -324,7 +324,10 @@
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
+   "scorecard_rows": [
+    "nameplate: Chocobo rider nameplate height, remote and own, at a matched camera"
+   ]
   },
   {
    "family": "nameplate",
@@ -412,6 +415,20 @@
    "scorecard_rows": [
     "nameplate: Linkshell pearl icon on the observer's own plate"
    ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.114",
+   "confidence": "likely",
+   "basis": "Two paired runs: the reference name is grey while the get-up plays, the Kuluu name is already blue (artifacts/survey-b64a-w10/raise/, artifacts/survey-b64a-w4/ko/). Packet times were not recorded.",
+   "reachability": "scripts/ko_revive_fixture.py with sendRaise(3); per frame record the name colour, the 0x037 status byte and the get-up clip on both clients.",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
   }
  ]
 }

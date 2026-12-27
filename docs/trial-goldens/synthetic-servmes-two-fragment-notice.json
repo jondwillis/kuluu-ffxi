@@ -1,0 +1,14 @@
+{
+ "name": "synthetic-servmes-two-fragment-notice",
+ "specs": [
+  "chat[text=Synthetic notice, part one: the server will be taken down for maintenance in 30 minutes. Please finish what you are doing and log out in time. Synthetic notice, part two: this text is longer than one 0x04D fragment, so the client must ask for the rest of it. Synthetic notice, part three: the end of this message is the word FINISHED.].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798357420,
+ "ref": {
+  "chat[text=Synthetic notice, part one: the server will be taken down for maintenance in 30 minutes. Please finish what you are doing and log out in time. Synthetic notice, part two: this text is longer than one 0x04D fragment, so the client must ask for the rest of it. Synthetic notice, part three: the end of this message is the word FINISHED.].text": "Synthetic notice, part one: the server will be taken down for maintenance in 30 minutes. Please finish what you are doing and log out in time. Synthetic notice, part two: this text is longer than one 0x04D fragment, so the client must ask for the rest of it. Synthetic notice, part three: the end of this message is the word FINISHED."
+ },
+ "ref_missing": []
+}

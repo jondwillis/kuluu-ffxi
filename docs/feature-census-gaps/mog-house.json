@@ -346,11 +346,30 @@
    "owner_bead": "kuluu-next-f6s0.24.35",
    "priority": 3,
    "confidence": "exists",
+   "state": "scored 2026-12-27 (survey-b64a-w16): the row without the second floor is covered; the other branches are split",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "client-local plus LSB house flags"
+   },
+   "scorecard_rows": [
+    "mog-house: Mog Menu Remodel row without the second floor: dim, and Enter does nothing"
+   ],
+   "evidence": "docs/mog-house-remodel-dim-row-paired-implement-d433-w9-20261225.json"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen and c2s 0x0CB Param1",
+   "basis": "Kuluu 9d1c9a3a3 behaviour chosen without a reference observation. The dim row without the second floor is scored.",
+   "reachability": "Own house with flag 0x27; drive each case; read c2s 0x0CB with reference_packet_tap.py --direction c2s --ids 0x0CB --payload.",
+   "owner_bead": "kuluu-next-f6s0.24.35",
+   "priority": 3,
+   "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "client-local plus LSB house flags"
-   }
+   },
+   "residual_of": "mog-house: Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen, c2s 0x0CB Param1 and the row without the second floor"
   },
   {
    "family": "mog-house",
@@ -464,6 +483,20 @@
    "scorecard_rows": [
     "mog-house: Mog House: the Moogle has a ground shadow"
    ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin Equip view: two gear changes within 1 s, worn state in the menu, the model and the server",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-17wcy",
+   "basis": "Kuluu aec13be26, 2026-12-26 (implement-d433-w187): the server's packet rate limit drops the second c2s 0x03B, but Kuluu has already drawn it as worn. The reference was not checked under the limit.",
+   "reachability": "Own Mog House with a dressed mannequin; in Equip change one slot twice within 1 s in both clients; compare the menu, the model and the stored item, and the c2s 0x03B send times.",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

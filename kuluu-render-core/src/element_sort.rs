@@ -71,14 +71,15 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
 /// The reference draws the largest key first, and a pinned element's key is its offset alone, so
 /// a depth-sorted element nearer than that offset draws over it. Port Jeuno's water sheet `col1`
 /// (offset 10) then lies under the neck-depth ripple ring. An offset past the table ceiling
-/// clamps to it, so those sheets draw first, the last DAT chunk first: Valkurm's wide surf sheets
+/// clamps to it, so those sheets draw first: Valkurm's wide surf sheets
 /// (offsets 4000 to 10000) then lie under the `ums2` foam line (offset 300). `None` for an offset of 0,
 /// which keeps [`transparent_sort_bias`]. A material depth bias cannot express this key, because
 /// Bevy adds the mesh centre's view z; the owner of the material overrides the phase item
 /// instead ([`constant_key_distance`]).
 /// Reference observations: `docs/water-ring-draw-order-implement-1462-w49-20261222.json`,
-/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json` and
-/// `docs/selbina-water-draw-order-implement-c399-w47-20261224.json`.
+/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json`,
+/// `docs/selbina-water-draw-order-implement-c399-w47-20261224.json` and
+/// `docs/particle-equal-key-draw-order-static-read-implement-d433-w171-20261226.json`.
 pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
     let offset = def.sort_offset;
     (def.draw_priority == DrawPriority::Pinned && offset > 0.0)
@@ -94,7 +95,7 @@ pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
 /// normally draws before the permanent canopy. A crest that is older than a weather change draws
 /// over the new canopy in the reference; this key does not follow that case.
 /// `dat_offset` is 0 for an effect DAT element, which keeps its plain key. An element that a zone
-/// routine starts passes its start order instead of an offset
+/// routine starts takes the zone key too
 /// (`docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`).
 /// Reference observation:
 /// `docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json`.
@@ -105,16 +106,16 @@ pub fn chunk_order_key(def: &ParticleGeneratorDef, dat_offset: usize) -> Option<
     Some(if under_sky { UNDER_SKY_KEY } else { key })
 }
 
-/// The sort distance of a [`chunk_order_key`] element. `chunk_rank` is the rank of its
-/// generator chunk among the live constant-key generators. Equal keys draw in reverse DAT order,
-/// as the reference does: the higher rank draws first.
-pub fn constant_key_distance(key: f32, chunk_rank: usize) -> f32 {
+/// The sort distance of a [`chunk_order_key`] element. `birth_rank` is the age rank of its
+/// generator's newest element among the live constant-key draws. Equal keys draw the newest
+/// element first, as the reference does: the higher rank draws first.
+pub fn constant_key_distance(key: f32, birth_rank: usize) -> f32 {
     let step = if key > PINNED_OFFSET_MAX {
         UNDER_SKY_ORDER_STEP
     } else {
         CONSTANT_KEY_ORDER_STEP
     };
-    -key - chunk_rank as f32 * step
+    -key - birth_rank as f32 * step
 }
 
 // The view depth from which an element's offset no longer moves its near plane.
@@ -153,10 +154,10 @@ mod tests {
 
     /// The distance Bevy sorts an element by, smallest first, with its mesh centre
     /// `view_depth` yalms ahead.
-    fn distance(def: &ParticleGeneratorDef, chunk_rank: usize, view_depth: f32) -> f32 {
+    fn distance(def: &ParticleGeneratorDef, rank: usize, view_depth: f32) -> f32 {
         match constant_order_key(def) {
-            Some(key) => constant_key_distance(key, chunk_rank),
-            None => transparent_sort_bias(def, chunk_rank * 16) - view_depth,
+            Some(key) => constant_key_distance(key, rank),
+            None => transparent_sort_bias(def, rank * 16) - view_depth,
         }
     }
 
@@ -166,7 +167,7 @@ mod tests {
     }
 
     /// The Jeuno sea group with the ripple ring `ring_depth` yalms ahead: `down` (low priority),
-    /// then `col1`, `sea2` and `sea1` (all pinned) in chunk order.
+    /// then `col1`, `sea2` and `sea1` (all pinned), born in that order.
     fn sea_group(ring_depth: f32) -> Vec<&'static str> {
         draw_order(vec![
             ("sea1", distance(&def(DrawPriority::Pinned, 1.0), 3, 20.0)),
@@ -194,7 +195,7 @@ mod tests {
     }
 
     #[test]
-    fn equal_constant_keys_draw_in_reverse_chunk_order_up_to_the_table_ceiling() {
+    fn equal_constant_keys_draw_the_higher_rank_first_up_to_the_table_ceiling() {
         for key in [1.0, 511.0, PINNED_OFFSET_MAX, UNDER_SKY_KEY] {
             for rank in [0, 2, 400] {
                 assert!(constant_key_distance(key, rank + 1) < constant_key_distance(key, rank));
@@ -241,7 +242,7 @@ mod tests {
     }
 
     #[test]
-    fn surf_sheets_past_the_table_ceiling_draw_first_in_reverse_dat_order() {
+    fn surf_sheets_past_the_table_ceiling_draw_first_newest_first() {
         let pinned = |offset| def(DrawPriority::Pinned, offset);
         let order = draw_order(vec![
             ("ums2", distance(&pinned(300.0), 0, 20.0)),

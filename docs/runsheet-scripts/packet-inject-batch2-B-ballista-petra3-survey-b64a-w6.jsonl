@@ -1,0 +1,10 @@
+# Survey survey-b64a-w6, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Zone 104, allegiance 3 (section B). See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.
+{"do": "chat", "line": "!setallegiance 3"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!inject synthetic/ballista-0x0e6-mode2-petra3.bin"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "/echo <petra>"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "B3-hud", "out": "OUT", "expect_change": false}

@@ -4670,11 +4670,12 @@
    "family": "npc",
    "scenario": "Mog Garden event 2044 end: which NPC models remain drawn (Green Thumb Moogle, furrows)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Still differs on Kuluu d7bf330db, which contains 12eac7e02: after the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither.",
+   "reason_class": "intentional",
+   "reason": "After the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither, because doors and ships fill its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25).",
    "bead": "kuluu-next-f6s0.18.11.8.12",
    "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json other_differences; artifacts/implement-084c-w343/garden/; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
-   "identity": "084c-w343-d7bf330db"
+   "identity": "084c-w343-d7bf330db",
+   "intent": "reference-defect"
   },
   {
    "family": "npc",
@@ -5096,11 +5097,11 @@
   {
    "family": "npc",
    "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Unit tests cover the choice of the first motion; no paired run yet.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Status 0x22 musicians: reference plays sf1/sh1 on slots 0-1 only; Kuluu shows idl0-2 for 40-67 ms first and keeps idl2 on slot 2. Visible pose agrees by eye.",
    "bead": "kuluu-next-uwpkc",
-   "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
+   "evidence": "docs/seated-status-npc-first-motion-paired-implement-d433-w178-20261226.json",
    "identity": "november"
   },
   {
@@ -5185,6 +5186,25 @@
    "bead": "kuluu-next-dwfc.3.7",
    "evidence": "docs/event-821-0x5b-step-ticks-implement-084c-w772-20261226.json; artifacts/implement-084c/ev821-ticks/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 243 event 10188: the player character kneels at Kam'lanaut's prompts",
+   "status": "matched",
+   "reason": "Fresh pair: both kneel (sm0, sm1) and stand (sm2) on the same key; frames match.",
+   "bead": "kuluu-next-kpagi",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 233 event 61: the player's walk in uses the walk clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the run clip for 2 s of the event walk; the reference draws the walk clip throughout.",
+   "bead": "kuluu-next-rk6au",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
   }
  ]
 }

@@ -1,0 +1,116 @@
+{
+ "schema": "paired-observation",
+ "id": "lift-free-eye-carry-paired-implement-d433-w188-20261226",
+ "date": "2026-12-26",
+ "actor": "implement-d433-w188",
+ "bead": "kuluu-next-wws.23",
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline, run-reference.py --timing",
+  "kuluu": "aec13be26 (kuluu-stage30b, sha256 b6d2fb5dca27), run-client.py --menu-profile baseline --timing",
+  "host": "Mac mini, load 9 to 25",
+  "server": "shared xi-trial, Surveysixr (reference) and Surveysixn (Kuluu), view focal 350 on Kuluu"
+ },
+ "rule": {
+  "flag": "The actor ground step sets [actor+0x5e2] to 1 when a lift box matches and to 0 when none does, on each step. The getter returns the byte.",
+  "match": "The query tests the actor's position before and after the step against each zone RID box whose source id begins with '@'. Either point inside the box matches.",
+  "which_models": "Only lifts. Door boxes ('_'), zone lines ('z') and sub-areas ('m', 'M') never match. A ship or another moving model without an '@' box sets no flag.",
+  "height": "A matched actor takes the box record's platform height.",
+  "eye": "While the camera subject has the flag, the free eye's height gains the subject's height change since the last frame. A nonzero change sets the countdown at 0x10457f24 to 10 ticks.",
+  "suspends": "While the countdown runs, the eye's height hold and trail recovery are off.",
+  "leaving": "The step that leaves the box still matches, because its first point is inside. The next step clears the flag, so the eye is not carried. The countdown then runs out in 10 ticks and the height hold resumes."
+ },
+ "kuluu": {
+  "carry": "view_native/camera_collision.rs carry_on_deck, gated by lift_carry and ZoneElevators::in_shaft (lift shafts only).",
+  "difference": "Kuluu needs both frame positions in the shaft and within 1.5 yalms of the deck or the leg's floors; the reference needs either position in the box. They differ on the one step that enters or leaves a box.",
+  "fix": "lead_on_ride: on a ride the lead stage takes the anchor's height."
+ },
+ "provenance": {
+  "actor_step": "0x100A5543",
+  "flag_set": "0x100A5596",
+  "flag_clear": "0x100A55A1",
+  "flag_getter": "0x100A46F0",
+  "query": "0x10182B30",
+  "box_test": "0x10177BF0",
+  "source_id_compare": "0x10177C7A",
+  "eye_carry": "0x1001F277",
+  "countdown": "0x1001F2AD"
+ },
+ "setup": "Zone 237 Metalworks west lift: !pos -56.3 1.962 -12 237 with the deck at rest below; camera at rest, eye 3.0 behind at x -53.3; Kuluu yaw set to 1.5708 to face as the reference does; no camera input during rides. Deck 11.945 yalm between heights -1.962 and 9.983.",
+ "measured_before_fix": {
+  "rides_at_20_fps_or_more": "reference 4 or more each way; Kuluu 3 up, 1 down (2 more down at 18.7 and 19.0 fps agree but do not count)",
+  "eye_above_feet_yalm": {
+   "up": {
+    "reference": [
+     -0.448,
+     -3.519
+    ],
+    "kuluu": [
+     -0.448,
+     -3.518
+    ]
+   },
+   "down": {
+    "reference": [
+     -3.519,
+     -0.448
+    ],
+    "kuluu": [
+     -3.519,
+     -0.448
+    ]
+   }
+  },
+  "eye_stops": "Both eyes stop at height 6.464 on the way up and -2.41 on the way down, then keep that offset.",
+  "focus_above_feet_median_yalm": {
+   "rest": 1.14,
+   "up": {
+    "reference": 1.076,
+    "kuluu": [
+     0.912,
+     0.929
+    ]
+   },
+   "down": {
+    "reference": [
+     1.213,
+     1.225
+    ],
+    "kuluu": [
+     1.346,
+     1.367
+    ]
+   }
+  },
+  "cause": "Kuluu trailed the ride with both focus follow stages (lag 0.21 yalm). The reference trails by one 0.75-per-tick stage (0.064).",
+  "level_walk_control": "Zone 231, numpad8 2.5 s: focus 1.14 and eye 1.141 above the feet in both; equal end points. Kuluu walk ran at 10 fps, so only height and end point count."
+ },
+ "open": [
+  "Whether the reference also trails one stage on stairs and ramps is not observed; Kuluu keeps two stages there."
+ ],
+ "evidence": "artifacts/implement-d433-w188/ (ref-rides-and-walk.motion, kuluu-before-camera-trace.log.gz, ref-rides.json, kuluu-before-rides.json, rides.py), kuluu-after-camera-trace.log.gz, kuluu-after-rides.json",
+ "measured_after_fix": {
+  "kuluu": "kuluu-fix (aec13be26 base plus lead_on_ride)",
+  "rides_at_20_fps_or_more": "4 up, 4 down for the focus height; 1 up, 1 down in the reference's eye pose",
+  "eye_above_feet_yalm": {
+   "up": [
+    -0.448,
+    -3.519
+   ],
+   "down": [
+    -3.519,
+    -0.449
+   ]
+  },
+  "focus_above_feet_median_yalm": {
+   "up": [
+    1.073,
+    1.074
+   ],
+   "down": [
+    1.201,
+    1.206
+   ]
+  },
+  "largest_difference_from_reference_yalm": 0.012
+ }
+}

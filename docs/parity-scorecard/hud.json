@@ -642,6 +642,56 @@
    "bead": "kuluu-next-cv60c",
    "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
    "identity": "d433-w174-shared"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: cursor clamps where the map starts scrolling (left, right, upper, lower)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): reference x 100 to 1130 and y 104 to 430 at 1280x720; Kuluu x 256 to 1022 and y 288 to 430. Only the lower edge agrees.",
+   "bead": "kuluu-next-zdd.23.10",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: the scroll stops with the sheet covering the window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference map stops at its sheet edge; Kuluu scrolls on and shows the 3D world past the edge.",
+   "bead": "kuluu-next-zdd.23.10",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: Balance of Power panel side as the cursor crosses the window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference panel stays top right; Kuluu moves it to the top left in the right half.",
+   "bead": "kuluu-next-zdd.142",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: arrow keys and the map cursor",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): held arrows do not move the reference cursor; Kuluu moves it with them. Kept: Kuluu uses the arrows as menu direction keys everywhere, and a keyboard without a numeric pad has no other key for this map. The numeric pad works as in the reference. Decided by survey-b64a; the user can reverse it.",
+   "bead": "kuluu-next-zdd.23.10",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november",
+   "intent": "port-addition"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map left open over five minutes and reopened: data requests",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): one c2s 0x05A on open, none during 371 s open, one on reopen in both. A changed server answer was not observed.",
+   "bead": "kuluu-next-zdd.23.10",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
   }
  ]
 }

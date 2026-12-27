@@ -1,0 +1,38 @@
+{
+ "record": "Paired observations of the NPC event overlay runsheet (docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md)",
+ "actor": "survey-b64a-w5",
+ "date": "2026-12-26",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit 176b6a6db (build/implement-084c-stage37b/bin/kuluu-176b6a6db), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 0, image 3177d4f6, lazy, --why overlay",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), private xs accounts"
+ },
+ "method": "Both clients driven with pair_drive; after each key the menu stack, new chat lines and c2s 0x05B payloads of both sides were compared. Frames in artifacts/survey-b64a-w5/.",
+ "sections": {
+  "A-B-rendezvous-231": {
+   "zone_actor": "231, 17723650 Rendezvous Point, event 779 (rpScen 1-7 presets)",
+   "matched": {
+    "call_prompt": "'Call for Beatrice?' Yes./Not now., default Not now. (frames A2-call)",
+    "greeting": "two pages before the top menu ('You called?' or 'Hello.', then '...' or 'What is it?'); the runsheet predicted one",
+    "top_menu_hide_mask": "p1 0x3E: only 'Never mind.' (A1-top-x)",
+    "combat_style_mask": "p2 62 reply: styles list is 'Shield style.' only; pick sends 0xA000102, 'Hmm. I'll try it.' (A3c, A3d)",
+    "level_report": "c2s 0x1000007 then 0x5000007; level 30 'attacker', level 75 'non-specific', level 99 'soothing healer'; personality 12 wording 'Is that all? Then I'm leaving.' farewell (A2, B2, B3, B4)",
+    "headwear_kept": "'You don't like my headwear?' then row 0 'Your current headwear is fine.' and 'Well, that's a relief.'; no update after 0xA00000B (A4)",
+    "fashion_none": "row 5 'None.' sends 0xA00050D, '...' page, top menu; no 13977 query (A5, A5e)",
+    "fashion_not_sure": "row 0 'I'm not really sure.' returns to the top menu with no option after 0xA00000C (NS2)",
+    "item_row": "'I need a signal pearl.' with green item name is the sixth row in rpScen 1, 6 and 7 (I1, I6, I7); the p3/p4 probes add no row"
+   },
+   "differs": {
+    "event_camera": "After Yes on the call prompt the reference shows a lower event camera (horizon near y 437 of 720, lamp head in frame, fellow name at y 260). Kuluu keeps the camera of before the event (horizon near y 340, fellow name at y 198-217). Before the event both frames agree (t2). Frames I6-top, A1-top-x."
+   },
+   "staging_notes": [
+    "synU2 also hides battle-menu rows when set before the Battle menu opens (both clients). Set it after the Battle menu is open.",
+    "!pos clears the rpScen local variable; set it again after a move.",
+    "After an event the target clears on both clients. Kuluu /target selects players only; use /targetnpc."
+   ],
+   "not_scored": "'Let's chat.' picks a random topic on each client, so the lines cannot be compared one to one. Kuluu twice returned to the top menu with no line (C1, C2-t1a); noted on kuluu-next-f6s0.27.15.3."
+  }
+ }
+}
