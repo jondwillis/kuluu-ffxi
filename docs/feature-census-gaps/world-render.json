@@ -4617,7 +4617,7 @@
    "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
    "basis": "Not covered 2026-12-03 (survey-f8a8-w102): the remote runner moved only after the rings ended.",
    "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
-   "owner_bead": "kuluu-next-dwfc.5.11",
+   "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
