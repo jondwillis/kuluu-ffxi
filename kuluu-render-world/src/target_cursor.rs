@@ -855,6 +855,7 @@ mod tests {
                     anchor_joint: None,
                     plate_reference: None,
                     model_scale: 1.0,
+                    seat_shift: Vec3::ZERO,
                 },
             ))
             .id();
@@ -1030,6 +1031,7 @@ mod tests {
                     anchor_joint: None,
                     plate_reference: None,
                     model_scale: 1.0,
+                    seat_shift: Vec3::ZERO,
                 },
             ))
             .id();

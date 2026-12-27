@@ -53,6 +53,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         rejected_routines,
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
+        mount_seats: dir.mount_seats(),
         cib: dir.merged_cib(),
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
@@ -358,6 +359,7 @@ fn compose_npc(
             model_dat_label(root, appearance_file_id)
         ),
         chocobo_race: None,
+        mount_seats: None,
         cib: base.merged_cib(),
         body_waist: None,
         fixed_light: base

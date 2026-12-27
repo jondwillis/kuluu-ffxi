@@ -249,6 +249,12 @@ impl Cib {
         })
     }
 
+    /// Which of a mount's sizes a rider of this race gets: the last scale byte of a playable race
+    /// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+    pub fn mount_size_index(&self) -> u8 {
+        self.scale[SCALE_COUNT - 1]
+    }
+
     /// How much a mount raises its rider's chase-camera span, in yalms: the byte that a weapon
     /// model uses for its range type, in hundredths. Unset raises nothing
     /// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
@@ -280,6 +286,52 @@ impl Cib {
     }
 }
 
+/// The name of a mount model's seat Info chunk.
+pub const MOUNT_SEATS_NAME: [u8; 4] = *b"moun";
+
+const MOUNT_SEATS_LEN: usize = 16;
+const PLAYABLE_RACES: usize = 8;
+
+/// How each playable race sits on a mount: the `moun` Info chunk of the mount model
+/// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MountSeats {
+    turns: [u8; PLAYABLE_RACES],
+    poses: [u8; PLAYABLE_RACES],
+}
+
+impl MountSeats {
+    pub fn parse(body: &[u8]) -> Option<Self> {
+        let body = body.first_chunk::<MOUNT_SEATS_LEN>()?;
+        let mut seats = Self {
+            turns: [0; PLAYABLE_RACES],
+            poses: [0; PLAYABLE_RACES],
+        };
+        seats.turns.copy_from_slice(&body[..PLAYABLE_RACES]);
+        seats.poses.copy_from_slice(&body[PLAYABLE_RACES..]);
+        Some(seats)
+    }
+
+    fn of_race(bytes: &[u8; PLAYABLE_RACES], race: u8) -> Option<u8> {
+        bytes
+            .get(usize::from(race.saturating_sub(1)))
+            .copied()
+            .filter(|&byte| byte != CIB_UNSET)
+    }
+
+    /// The rider's turn away from the mount's heading, in radians.
+    pub fn turn(&self, race: u8) -> f32 {
+        Self::of_race(&self.turns, race).map_or(0.0, |byte| {
+            f32::from(byte) * std::f32::consts::TAU / f32::from(u8::MAX)
+        })
+    }
+
+    /// The digit that names the rider's clips, such as `6hi?` for 6. 0 keeps the plain names.
+    pub fn pose(&self, race: u8) -> u8 {
+        Self::of_race(&self.poses, race).unwrap_or(0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -299,6 +351,20 @@ mod tests {
         assert_eq!(c.movement_type, MovementType::Unknown(0x10));
         // The range byte is one of xim's documented gaps; xim reads it as Unset.
         assert_eq!(c.range_type, RangeType::Unknown(0x07));
+    }
+
+    #[test]
+    fn mount_seats_give_each_race_a_turn_and_a_pose() {
+        // The tiger of game 30261102_0: a female Hume sits sideways.
+        let seats = MountSeats::parse(&[
+            0x00, 0x40, 0x00, 0x40, 0x00, 0x00, 0x40, 0x00, 6, 3, 6, 3, 3, 3, 3, 6,
+        ])
+        .unwrap();
+        assert_eq!((seats.turn(1), seats.pose(1)), (0.0, 6));
+        assert!((seats.turn(2) - 1.577).abs() < 1e-3);
+        assert_eq!((seats.pose(2), seats.pose(8)), (3, 6));
+        assert_eq!((seats.turn(9), seats.pose(9)), (0.0, 0));
+        assert_eq!(MountSeats::parse(&[0; 8]), None);
     }
 
     #[test]

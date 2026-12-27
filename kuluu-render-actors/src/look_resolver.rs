@@ -449,7 +449,10 @@ pub fn dispatch_mount_models(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
     q_spawned: Query<(), Added<WorldEntity>>,
-    q_current: Query<&kuluu_render_core::components::MountModel>,
+    q_current: Query<(
+        &kuluu_render_core::components::MountModel,
+        Option<&crate::mount_scale::MountRider>,
+    )>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
@@ -468,7 +471,11 @@ pub fn dispatch_mount_models(
         let Some(&bevy_e) = tracked.by_id.get(&id) else {
             continue;
         };
-        if q_current.get(bevy_e).is_ok_and(|m| m.0 == mount) {
+        let rider = crate::mount_scale::MountRider::of(wire);
+        if q_current
+            .get(bevy_e)
+            .is_ok_and(|(model, sized_for)| model.0 == mount && sized_for.copied() == rider)
+        {
             continue;
         }
 
@@ -492,13 +499,23 @@ pub fn dispatch_mount_models(
                 }
             }
         };
+        let subject = match rider {
+            Some(rider) => crate::ffxi_actor_render::ActorSubject::Ridden {
+                mount: Box::new(subject),
+                rider,
+            },
+            None => subject,
+        };
         load_actor_tx.write(crate::ffxi_actor_render::LoadActorRequest {
             entity_id: id,
             subject,
         });
-        commands
-            .entity(bevy_e)
-            .try_insert(kuluu_render_core::components::MountModel(mount));
+        let mut actor = commands.entity(bevy_e);
+        actor.try_insert(kuluu_render_core::components::MountModel(mount));
+        match rider {
+            Some(rider) => actor.try_insert(rider),
+            None => actor.try_remove::<crate::mount_scale::MountRider>(),
+        };
         info!("actor dispatch (mount): rider={} mount={mount:?}", wire.id);
     }
 }

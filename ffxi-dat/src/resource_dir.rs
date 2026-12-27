@@ -1,5 +1,5 @@
 use crate::chunk::{walk_tree, ChunkNode};
-use crate::cib::Cib;
+use crate::cib::{Cib, MountSeats};
 use crate::datid::DatId;
 use crate::fixed_light::{FixedLight, ModelOutline};
 use crate::kind::ChunkKind;
@@ -119,6 +119,17 @@ impl ResourceDir {
         merged_cib(&self.tree())
     }
 
+    /// The seats of a mount model. `None` for every other model.
+    pub fn mount_seats(&self) -> Option<MountSeats> {
+        let mut seats = None;
+        collect(&self.tree(), ChunkKind::Cib as u8, &mut |node| {
+            if node.chunk.name == crate::cib::MOUNT_SEATS_NAME {
+                seats = seats.or_else(|| MountSeats::parse(node.chunk.data));
+            }
+        });
+        seats
+    }
+
     /// Whether the model carries a kind 0x5E chunk, also one that holds no outline or light rule.
     pub fn has_blur_chunk(&self) -> bool {
         let mut found = false;
@@ -159,11 +170,14 @@ pub struct RejectedRoutine {
     pub reason: String,
 }
 
-/// The Info of the model in `tree`, merged over every Info chunk ([`Cib::merged`]).
+/// The Info of the model in `tree`, merged over every Info chunk ([`Cib::merged`]). A mount's
+/// [`MountSeats`] chunk has its own layout and is no part of it.
 pub fn merged_cib(tree: &ChunkNode<'_>) -> Option<Cib> {
     let mut infos = Vec::new();
     collect(tree, ChunkKind::Cib as u8, &mut |node| {
-        infos.push((node.chunk.name, node.chunk.data));
+        if node.chunk.name != crate::cib::MOUNT_SEATS_NAME {
+            infos.push((node.chunk.name, node.chunk.data));
+        }
     });
     Cib::merged(infos)
 }

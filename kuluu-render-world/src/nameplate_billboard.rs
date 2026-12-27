@@ -2502,6 +2502,7 @@ mod tests {
             anchor_joint: None,
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
         });
         app.update();
         assert_eq!(
@@ -2524,6 +2525,7 @@ mod tests {
             anchor_joint: None,
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
         });
         app.update();
         assert_eq!(
@@ -2625,6 +2627,7 @@ mod tests {
                 anchor_joint: None,
                 plate_reference: None,
                 model_scale: 1.0,
+                seat_shift: Vec3::ZERO,
             },
         ));
         let material = app
@@ -3748,6 +3751,7 @@ mod tests {
                     anchor_joint: None,
                     plate_reference: None,
                     model_scale: 1.0,
+                    seat_shift: Vec3::ZERO,
                 },
             ));
             app.world_mut()

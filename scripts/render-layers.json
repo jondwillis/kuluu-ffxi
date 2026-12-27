@@ -150,6 +150,7 @@
   "motion_clock": "core",
   "motion_facing": "actors",
   "mount_departure": "actors",
+  "mount_scale": "actors",
   "mouse": "world",
   "name_claim": "core",
   "movement_lock": "core",

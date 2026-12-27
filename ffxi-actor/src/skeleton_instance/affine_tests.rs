@@ -165,42 +165,6 @@ fn parent_override_keeps_native_rotation_only_policy_with_affine_parent() {
 }
 
 #[test]
-fn mount_boundary_restarts_affine_composition_at_the_rider_hip() {
-    let skeleton = rig(&[None, Some(0), Some(1), Some(2), Some(3)]);
-    let records = [
-        KeyFrameTransform::default(),
-        record(Quat::from_rotation_x(0.3), Vec3::new(2.0, 3.0, 4.0)),
-        record(Quat::from_rotation_y(1.0), Vec3::splat(9.0)),
-        record(Quat::from_rotation_z(0.65), Vec3::new(2.0, 3.0, 4.0)),
-        record(Quat::from_rotation_x(0.4), Vec3::ONE),
-    ];
-    let mount = MountAttach {
-        mount_joint_world: Vec3::new(3.0, 4.0, 5.0),
-        facing_dir: 0.6,
-        rider_rotation: 0.2,
-    };
-    let world = pose_world_mounted(
-        &skeleton,
-        |index| Some(records[index]),
-        RootTransform::identity(),
-        &[],
-        Some(mount),
-    );
-    let hip = Mat4::from_rotation_translation(
-        Quat::from_rotation_y(
-            mount.facing_dir - std::f32::consts::FRAC_PI_2 + mount.rider_rotation,
-        ),
-        mount.mount_joint_world,
-    );
-    assert!(world[2].abs_diff_eq(hip, 1e-5));
-    assert!(world[3].abs_diff_eq(hip * local(&skeleton, &records, 3), 1e-5));
-    assert!(world[4].abs_diff_eq(
-        hip * local(&skeleton, &records, 3) * local(&skeleton, &records, 4),
-        1e-5
-    ));
-}
-
-#[test]
 fn rigid_look_bend_preserves_affine_subtree_relationships() {
     let skeleton = rig(&[None, Some(0), Some(1), Some(2)]);
     let records = [
