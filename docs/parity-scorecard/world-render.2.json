@@ -11892,6 +11892,15 @@
    "bead": "kuluu-next-cvscq",
    "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
    "identity": "d433-w186-fc2c0a82d"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria plaza at (58,-0.5): ground beyond the stone edge drawn as one flat time-of-day colour",
+   "status": "matched",
+   "reason": "Both clients (pin 4cb22de1, Kuluu 176b6a6db) show the same flat colour and edge after login and after a zone change.",
+   "bead": "kuluu-next-fk50.210",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

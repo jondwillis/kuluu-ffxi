@@ -1,0 +1,31 @@
+{
+ "record": "solo-town-paired-observations-survey-b64a-w11-20261227",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w11",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "character": "Surveyref (charid 9)",
+  "profile": "baseline, 1280x720"
+ },
+ "kuluu": {
+  "commit": "176b6a6db",
+  "character": "Surveynat (charid 10)",
+  "profile": "--menu-profile baseline, 1280x720 logical"
+ },
+ "server": "shared xi-trial; host load about 28 on 10 cores",
+ "limits": "No timing claim is made.",
+ "cases": {
+  "plaza_ground": {
+   "bead": "kuluu-next-fk50.210",
+   "inputs": [
+    "!pos 58 2 -0.5 230 after a fresh login",
+    "!pos 58 0 -0.5 230",
+    "!zone 231 then !pos 58 0 -0.5 230"
+   ],
+   "observed": "Both clients draw the ground beyond the stone edge as one flat colour with the same straight edge, at both heights, after a fresh login and after a zone change. The colour is the same in both clients and follows the Vana'diel hour (olive grey at 4:30, pale khaki at 5:24). The earlier report that Kuluu draws textured stone was from another camera position. Not a reference load failure and not a Kuluu difference.",
+   "not_established": "Why the ground geometry is absent in this game data.",
+   "frames": "artifacts/survey-b64a-w11/plaza/{login,h0,rezone}_{ref,kuluu}.png"
+  }
+ }
+}

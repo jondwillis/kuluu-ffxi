@@ -4995,7 +4995,7 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria plaza ground at (58,-0.5,2): flat pale colour in the reference, textured stone in Kuluu",
-   "state": "open",
+   "state": "scored",
    "priority": "3",
    "owner_bead": "kuluu-next-fk50.210",
    "confidence": "likely",
@@ -5004,7 +5004,11 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria plaza at (58,-0.5): ground beyond the stone edge drawn as one flat time-of-day colour"
+   ],
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json"
   }
  ]
 }
