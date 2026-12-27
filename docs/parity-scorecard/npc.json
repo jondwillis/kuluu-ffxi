@@ -5005,21 +5005,20 @@
   {
    "family": "npc",
    "scenario": "Opening event 367: own character drawn",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Drawn in the Nanaa Mihgo shot as the reference. Not drawn in the first ground shot: the zone-in event hold keeps the own character withheld.",
+   "status": "matched",
+   "reason": "Drawn in the first ground shot until the participant walk, gone after the first 0x016, drawn again in the Nanaa Mihgo shot, as the reference.",
    "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-check-implement-084c-w724-20261226.json",
-   "identity": "084c-w724-d6955c7a0"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: duration of the first ground shot",
    "status": "matched",
-   "reason": "Kuluu holds the first ground shot about 14 s; the reference 13.6 to 15 s. Script start 20.8 and 22.4 s after the zone line against 19.7 s, on a loaded host.",
+   "reason": "Kuluu holds the first ground shot 14.7 s; the reference 13.6 to 15 s.",
    "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-check-implement-084c-w724-20261226.json",
-   "identity": "084c-w724-d6955c7a0"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
@@ -5117,6 +5116,16 @@
    "bead": "kuluu-next-c18e4",
    "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Opening event 367: own name label in the first ground shot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the own name label through the first ground shot; the reference hides it.",
+   "bead": "kuluu-next-f6s0.67.129",
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
+   "identity": "084c-w739-bbd6f612c"
   }
  ]
 }
