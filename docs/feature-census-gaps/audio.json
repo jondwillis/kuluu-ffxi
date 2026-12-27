@@ -547,11 +547,21 @@
    "owner_bead": "kuluu-next-f6s0.111",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
-   }
+   },
+   "chart": "docs/charts/audio-own-footstep-volume.md#own-character-footstep-volume",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Meaning of the actor value +0x824 that selects index 101",
+    "Meaning of the footstep handler early exits",
+    "Which sounds the voice-limit count includes and what raises it to 20",
+    "Sound effect scale from a saved configuration",
+    "Loudness at the output device; no trial"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
