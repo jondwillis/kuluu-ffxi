@@ -1485,12 +1485,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: the Moogle has a ground shadow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a patch in Layout only; place code 1 and mode 2 in Layout and chase view. Kuluu draws none.",
+   "status": "matched",
+   "reason": "Drawn in Layout and at eye heights 4.26 and 3.71, hidden at 2.65 and 2.15, as in the stored reference views; Layout centre 30.9,19.3,12.1 against 33.1,21.7,13.7.",
    "bead": "kuluu-next-6dcx6",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-shadow-equip-turn-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-local"
   },
   {
    "family": "mog-house",
@@ -1601,12 +1600,21 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: facing of the mannequin in the Equip view",
+   "status": "matched",
+   "reason": "Paired: both clockwise, 4.0 to 4.3 s a turn, same start heading within 18 degrees, kept across close and reopen, restarted by a gear change.",
+   "bead": "kuluu-next-l6svy",
+   "evidence": "docs/mog-house-shadow-equip-turn-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-local"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: mannequin reload after a gear change in the Equip view",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Both turn clockwise from above; reference turns once in 4.1 s at 30 FPS and opens showing its back, Kuluu turns once in 8.0 s and opens showing its front",
-   "bead": "kuluu-next-l6svy",
-   "evidence": "docs/mog-house-list-row-exit-facing-check-implement-d433-w168-20261226.json",
-   "identity": "d433-w168-local"
+   "reason": "The reference hides the mannequin for about 0.8 s and fades it in; Kuluu swaps it at once.",
+   "bead": "kuluu-next-lgacm",
+   "evidence": "docs/mog-house-shadow-equip-turn-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-local"
   }
  ]
 }
