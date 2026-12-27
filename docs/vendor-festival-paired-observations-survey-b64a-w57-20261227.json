@@ -60,10 +60,30 @@
     "artifacts/survey-b64a-w57/erudite-n10_ref.jpg",
     "artifacts/survey-b64a-w57/erudite-n10_kuluu.jpg"
    ]
+  },
+  {
+   "id": "C1",
+   "bead": "kuluu-next-f6s0.28.19",
+   "what": "Curator Moogle 17748199 (index 231, Metalworks) trade-window offer: required item 1449 Tukuku whiteshell, then unrelated item 4096 Fire Crystal x1 (synthetic overlay: any trade starts 1061)",
+   "inputs": "Both clients: target, Commands > Trade, slot item, OK (reference scripts/reference_trade.py; Kuluu key drive), Enter past the greeting.",
+   "result": "matched for both items: greeting line, 'Which would you like?' list with the first three rows and the Shadescale talon help window; server bag rows unchanged (1449 x1 and 4096 x12 on both characters).",
+   "lines": [
+    "artifacts/survey-b64a-w57/curator-trade-1449-lines.json",
+    "artifacts/survey-b64a-w57/curator-trade-4096-lines.json"
+   ],
+   "golden": "docs/trial-goldens/curator-trade-list.json",
+   "frames": [
+    "artifacts/survey-b64a-w57/curator-1449-window_kuluu.jpg",
+    "artifacts/survey-b64a-w57/curator-1449-list_ref.jpg",
+    "artifacts/survey-b64a-w57/curator-1449-list_kuluu.jpg",
+    "artifacts/survey-b64a-w57/curator-4096-list_ref.jpg",
+    "artifacts/survey-b64a-w57/curator-4096-list_kuluu.jpg"
+   ]
   }
  ],
  "not_reached": [
   "The Erudite reply with num[7] != 0 (synEEnd 1, event ends after Yes)",
-  "Yes on the stack confirm 16778 (rows 2-4)"
+  "Yes on the stack confirm 16778 (rows 2-4)",
+  "Curator Moogle eligibility, reward and full-inventory refusal (no provider)"
  ]
 }

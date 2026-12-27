@@ -824,6 +824,14 @@
    "bead": "kuluu-next-f6s0.28.17.1",
    "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E2; artifacts/survey-b64a-w57/synlines-1.json; commit fec83f0f7",
    "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle trade window: required and unrelated item both open event 1061 and leave the bag unchanged (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case C1; artifacts/survey-b64a-w57/curator-1449-list_ref.jpg; commit fec83f0f7",
+   "identity": "survey-b64a-w57-fec83f0f7"
   }
  ]
 }
