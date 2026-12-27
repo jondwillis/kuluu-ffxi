@@ -3601,12 +3601,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w238/sp_kuluu.png",
+   "identity": "d433-w238-561262f8c"
   },
   {
    "family": "content",
@@ -3781,6 +3779,44 @@
    "bead": "kuluu-next-yxn4.145",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
    "identity": "b64a-w44-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With nothing equipped the reference draws (Remove All) yellow; Kuluu draws it grey. monster_list.rs sets the WARN tint on label_tint, so a disabled row (enabled false) likely overrides it.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/fac_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Escape on the engaged action menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/esc1_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the 5-row mp_pmode (Switch Target ... Check) by itself. Kuluu, typed /attack in monster form, engages (status 1, hits) but opens no menu, and Enter then lists the 4 not-engaged rows (Attack, Magic, Abilities, Check). Attack chosen from the menu does give the 5 rows.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Disengage row of the engaged action menu has no submenu arrow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Disengage without a submenu arrow; Kuluu draws one.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
+   "identity": "d433-w238-561262f8c"
   }
  ]
 }

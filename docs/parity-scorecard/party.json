@@ -709,12 +709,12 @@
   {
    "family": "party",
    "scenario": "Party list: zone name of a member in a [S] zone (156, 137)",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws '(ThroneRm S)' without the underscore that its Search results show; the reference party list is not read for these zones.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws (ThroneRm_S); Kuluu draws (ThroneRm S) with no underscore pixel at all, nothing covers or clips it (also last row in the box). Likely cause: DejaVu Sans Mono underscore is 0.5 px thick at 13 pt and FontSmoothing::None drops it.",
    "bead": "kuluu-next-zdd.7.20",
-   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
-   "identity": "d433-w235-e8acf8492"
+   "evidence": "artifacts/implement-d433-w238/zoomb.png",
+   "identity": "d433-w238-561262f8c"
   }
  ]
 }

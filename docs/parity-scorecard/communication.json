@@ -2056,6 +2056,14 @@
    "bead": "kuluu-next-1yjl.134",
    "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
    "identity": "d433-w235-e8acf8492"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area list: help line on Current Region",
+   "status": "matched",
+   "bead": "kuluu-next-rdvts",
+   "evidence": "artifacts/implement-d433-w238/help1.png",
+   "identity": "d433-w238-561262f8c"
   }
  ]
 }
