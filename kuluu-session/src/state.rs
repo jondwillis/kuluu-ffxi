@@ -591,6 +591,10 @@ pub struct SessionState {
     /// s2c 0x037 (self) or 0x00D General block (other players) sets it.
     #[serde(default)]
     pub geo_indi: std::collections::BTreeMap<u32, kuluu_snapshot::GeoIndiAura>,
+    /// The personal chocobo parts of each other player whose latest 0x00D with a chocobo index
+    /// named them, by server id.
+    #[serde(default)]
+    pub chocobo_mounts: std::collections::BTreeMap<u32, kuluu_snapshot::Mount>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -953,6 +957,13 @@ pub struct SessionState {
     /// 0x037's chocobo index, which the `/dig` rule reads.
     #[serde(default)]
     pub self_chocobo_index: u8,
+
+    /// The last nonzero 0x037 chocobo index and the last nonzero 0x067 custom property words
+    /// of the own character. A dismount zeroes both, and the departing chocobo keeps its parts.
+    #[serde(default)]
+    pub self_ridden_chocobo_index: u8,
+    #[serde(default)]
+    pub self_chocobo_properties: [u32; 2],
 
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
@@ -2811,6 +2822,7 @@ impl SessionState {
             || self.self_conflict != Default::default()
             || self.ballista_gauges.is_some()
             || !self.geo_indi.is_empty()
+            || !self.chocobo_mounts.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2834,6 +2846,7 @@ impl SessionState {
         self.self_conflict = Default::default();
         self.ballista_gauges = None;
         self.geo_indi.clear();
+        self.chocobo_mounts.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -3126,6 +3139,7 @@ impl SessionState {
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::GeoIndiUpdated { .. }
+            | AgentEvent::ActorChocoboMountUpdated { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
@@ -3215,6 +3229,7 @@ impl SessionState {
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfChocoboIndex { .. }
+            | AgentEvent::SelfChocoboPropertiesReceived { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
@@ -3581,6 +3596,13 @@ pub enum AgentEvent {
         element: u8,
         size: u8,
         active: bool,
+    },
+
+    /// Another player's 0x00D General block with a chocobo index: the personal chocobo parts
+    /// its words name, or `None` for a default look.
+    ActorChocoboMountUpdated {
+        id: u32,
+        mount: Option<kuluu_snapshot::Mount>,
     },
 
     /// Partial field patch: resolved by wire id first (the common case — the
@@ -4468,6 +4490,10 @@ pub enum AgentEvent {
     /// The chocobo index of the own s2c 0x037, which the `/dig` rule reads.
     SelfChocoboIndex {
         index: u8,
+    },
+    /// The custom property words of the own s2c 0x067 type-2 record, zero while not mounted.
+    SelfChocoboPropertiesReceived {
+        properties: [u32; 2],
     },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {

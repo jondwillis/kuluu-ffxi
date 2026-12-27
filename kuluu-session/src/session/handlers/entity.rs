@@ -104,6 +104,10 @@ pub(super) fn handle(
                     // The 2F bit is meaningful only on the SELF sync
                     // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
                     if sync.id == self_char_id {
+                        if let Some(properties) = sync.chocobo_properties {
+                            let _ = event_tx
+                                .send(AgentEvent::SelfChocoboPropertiesReceived { properties });
+                        }
                         if let Some(unlocked) = sync.mh_2f_unlocked {
                             mog.mh_2f_unlocked = Some(unlocked);
                             let _ = event_tx.send(AgentEvent::MogHouse2fUnlockUpdated { unlocked });

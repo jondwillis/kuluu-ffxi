@@ -689,6 +689,7 @@ impl SessionState {
                 // The snapshot lists auras of visible characters only, so a removal needs no
                 // other change mark.
                 self.geo_indi.remove(id);
+                self.chocobo_mounts.remove(id);
                 self.overwritten_server_looks.remove(id);
                 if let Some(act_index) = self
                     .entities
@@ -752,6 +753,10 @@ impl SessionState {
                     self.geo_indi.remove(id).is_some()
                 }
             }
+            AgentEvent::ActorChocoboMountUpdated { id, mount } => match mount {
+                Some(mount) => self.chocobo_mounts.insert(*id, *mount) != Some(*mount),
+                None => self.chocobo_mounts.remove(id).is_some(),
+            },
             AgentEvent::NameExtractionMiss { miss } => {
                 self.name_misses.push_back(miss.clone());
                 while self.name_misses.len() > NAME_MISSES_CAP {

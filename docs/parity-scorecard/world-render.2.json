@@ -12089,6 +12089,16 @@
    "bead": "kuluu-next-fk50.212",
    "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png; artifacts/implement-084c-w735/s38/oztroja_kuluu_11.png",
    "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew every ridden personal chocobo plain yellow. The decode is implemented from a static read and is not compiled or observed.",
+   "bead": "kuluu-next-f6s0.30.26",
+   "evidence": "docs/personal-chocobo-fixture-note-implement-084c-w802-20261227.md (static read, no paired trial)",
+   "identity": "november"
   }
  ]
 }
