@@ -785,6 +785,33 @@
    "bead": "kuluu-next-rvly.49",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the player's own pet and of another player's pet at the same height",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: both clients draw both Carbuncles as yellow dots.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dot as NIN: drawn up to 36 yalms",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: held hornet, dot drawn in both to 34 yalm at the same offset; Kuluu 35.5 is inside its 36 cutoff where the reference dot has faded out.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dots after a job change to NIN: shown only after the Map closes",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: no dot in either client after !changejob at 10 to 42 yalm; both draw it after /map and close.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
   }
  ]
 }
