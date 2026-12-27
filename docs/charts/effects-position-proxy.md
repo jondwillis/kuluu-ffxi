@@ -40,6 +40,7 @@ Whether it reads it each frame is the generator's own attach rule, which this ch
 End. Command 0x17/0x18 releases the routine's hold, and so does the end of the routine.
 The proxy is destroyed once no routine holds it and no effect is bound to it. It has no timer of its own.
 An effect that outlives the routine keeps the proxy alive and still following.
+Removal of the real actor also destroys the proxy at once, through the proxy's reference on that actor.
 
 Read:
 
@@ -49,6 +50,7 @@ Read:
 - Proxy: constructor 0x100abea0, vtable 0x10330938, update 0x100ac0f0 (slot 0x20), fixed height 0x100ac290.
 - Frame list: 0x100749f0, 0x100750b0, walked by 0x10074c30 through 0x10075000.
 - Actor reference points: 0x100acab0 (vtable 0x10330d58); index 4 is the actor position.
+- Actor removal: 0x10082B10 walks both reference lists (0x1003b5e0, 0x1003b610); proxy reference slots 0x100abd50, 0x100abd70.
 - Release: routine destructor 0x100574a0; proxy self-destruction 0x100ac010, 0x100ac070, 0x100ac0b0.
 - Slot order: a one-actor routine fills only the first slot (0x10043bb0).
 
@@ -56,7 +58,24 @@ Unknowns:
 
 - Whether each generator attach mode re-reads the position per frame or latches it at spawn.
 - Whether the proxy updates before or after the actor in a frame (a one-frame lag is possible).
-- What happens when the real actor is removed while the proxy lives. The update does not check for it.
 - When the frame list skips an entry (its halfword at 0x22 is nonzero).
 - The meaning of the three values from slots 0x98 to 0xa0. The base actor getters return a constant.
 - Which game actor fills the second slot for a given action or packet.
+
+## Commands 0x9C and 0x9D fixed-height proxy
+
+Question: what do routine commands 0x9C (first actor) and 0x9D (second actor) show?
+
+They make the same proxy as 0x22 and 0x23, then change its height:
+
+- The proxy's height, and the height of all 48 reference points, become the command's float parameter (at byte 8).
+- Height is no longer followed. X and Z still follow the actor each frame.
+- Rotation and the reference points' horizontal offsets keep the creation pose. They do not turn or animate with the actor.
+- Effects that the routine had already started on that actor move to the proxy.
+- It ends as the 0x23 proxy does.
+
+Read: 0x100589e2 (0x9C), 0x10058a5c (0x9D), 0x100ac290; the addresses of the section above.
+
+Unknowns:
+
+- Whether each generator attach mode re-reads the proxy each frame.
