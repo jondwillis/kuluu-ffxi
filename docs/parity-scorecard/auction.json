@@ -583,11 +583,9 @@
   {
    "family": "auction",
    "scenario": "Auction price history empty line: text size and face",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Cap 9 px against 11 px, thin fixed-pitch face",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.174",
-   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-history_kuluu.png vs artifacts/implement-084c-w575/h4_ref.png",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.4, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{ah-hist-empty_kuluu.png}; reference artifacts/implement-084c-w575/h4_ref.png. No applicable entries: cap 11 px (limit 10..12), width 167 px against 167 px. Seen, not part of this row: the line top is about y72 against y79 (7 px higher). The case with a sale was not run (stopped before the capture).",
    "identity": "november"
   },
   {
