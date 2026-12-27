@@ -1,0 +1,40 @@
+{
+ "actor": "survey-b64a-w49",
+ "date": "2026-12-27",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "menu_profile": "baseline",
+  "window": "1280x720"
+ },
+ "server": "ephemeral local lock-server copy slot 0, --why overlay, synthetic provider (not LSB-produced behaviour)",
+ "characters": {
+  "reference": "Surveyfour",
+  "kuluu": "Surveyfoun"
+ },
+ "cases": [
+  {
+   "id": "ionis-guard",
+   "bead": "kuluu-next-f6s0.35.11",
+   "actor_npc": "Fleuricette 17826164, zone 256, events 1200/1201",
+   "evidence": "artifacts/survey-b64a-w49/ionis/",
+   "observed": {
+    "I1": "synNoBadge: lines 12365/12366 with the badge key item name in blue, no menu, c2s 0x05B option 0 (event 1200) on both",
+    "I2": "12367 intro with speaker label; 'What do you need?' rows Would you cast/Can you tell/What exactly/Absolutely nothing, 3 visible, default row 0; fee lines 12370/12371; 'Truly have Ionis cast? (Bayld: 5)' rows Cast away!/Not so fast., default row 1 on both",
+    "I3": "Cast away! with 5 shown bayld: refusal lines (ample bayld) then the top query again on both",
+    "I4_I5": "Absolutely nothing ends with option 0x40000000; Not so fast returns to the top query with no line; Escape at a query or message ends with 0x40000000 on both",
+    "I6_I8": "12376, 'Select a coalition.' rows None./Pioneers'./Peacekeepers'/...; Pioneers' with bits 0 prints 12378/12379; with synP1 17 synP2 3 Moderate Attack Enhancement, Minor Defense Enhancement and Minor Magic Defense Bonus, same lines and order on both",
+    "I9": "'What exactly is Ionis?' prints the three lines 12386-12388 and returns to the top query on both",
+    "I10": "Cast away! with balance 100: 12373 donation line, event ends with option 1 on Kuluu; Ionis icon with 2h countdown on both; server balance 90 on both",
+    "golden": "docs/trial-goldens/adoulin-ionis-guard.json (chat[-1] text and mode at the top query)",
+    "not_run": "I11 repeat (the overlay has no active-effect refusal) and the optional grant line 12389"
+   },
+   "difference": "Kuluu keeps every event line in the log box (up to 10 rows) while the reference drops older rows during the same event; already filed as kuluu-next-f6s0.27.102, no new row",
+   "verdict": "matched apart from the known log-row difference"
+  }
+ ]
+}
