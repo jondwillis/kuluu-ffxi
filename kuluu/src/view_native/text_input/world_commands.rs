@@ -1140,6 +1140,7 @@ pub(super) mod fixture {
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<crate::view_native::AppPhase>()
             .init_resource::<Assets<Image>>()
+            .init_resource::<crate::view_native::input::SubmittedSwitch>()
             .add_plugins((
                 kuluu_render::hud::menu_navigation::MenuNavigationPlugin,
                 super::super::provider_menu::NativeProviderMenuInputPlugin,

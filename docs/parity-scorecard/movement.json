@@ -1249,12 +1249,20 @@
   {
    "family": "movement",
    "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference eye 3.0 back and 0.17 up, looking up; Kuluu eye 3.4 back and 2.4 up, looking down 0.359. Both runs; open ground agrees.",
+   "status": "matched",
+   "reason": "Kuluu eye (-3.0,0.17,0) and look 1.14 up equal the reference.",
    "bead": "kuluu-next-f6s0.30.19",
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
-   "identity": "d433-w190-shared"
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w190/motion-b1.log; artifacts/implement-d433-w203/berth_kuluu_kuluu.png",
+   "identity": "d433-w203-b9ace6dae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)",
+   "status": "matched",
+   "reason": "Eye stays 4.0 behind across the 17:30 close; the walker is still blocked.",
+   "bead": "kuluu-next-f6s0.30.20",
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; docs/camera-pier-door-box-reference-observation-implement-d433-w196-20261227.json; artifacts/implement-d433-w203/pier.json",
+   "identity": "d433-w203-b9ace6dae"
   }
  ]
 }

@@ -423,12 +423,15 @@
    "owner_bead": "kuluu-next-f6s0.30.20",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
    },
-   "evidence": "docs/camera-ignores-flagged-door-box-reference-research-implement-d433-w200-20261227.json"
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json",
+   "scorecard_rows": [
+    "movement: Chase camera distance when a transport door box closes behind an idle player (Manaclipper pier at the 17:30 close)"
+   ]
   },
   {
    "family": "movement",

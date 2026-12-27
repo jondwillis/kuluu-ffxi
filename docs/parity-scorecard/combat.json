@@ -1563,9 +1563,9 @@
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
    "status": "different",
    "bead": "kuluu-next-t50db",
-   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w201/st_enter_beetle_kuluu.png",
-   "identity": "d433-w201-3bbed8891",
-   "reason": "Reference keeps the command menu; Kuluu 3bbed8891 closes it after Enter.",
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w203/switch_target2.json",
+   "identity": "d433-w203-b9ace6dae",
+   "reason": "Same-mob confirm keeps the list; another mob: the list closes when the 0x058 lands after the 500 ms picker wait.",
    "reason_class": "needs-fix"
   },
   {
@@ -2592,10 +2592,10 @@
    "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference sends one; Kuluu sends a second one after the server retarget.",
+   "reason": "Two sequences when the 0x058 arrives after the picker closed (500 ms).",
    "bead": "kuluu-next-j5ca5",
-   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w201/c2s_01a.log",
-   "identity": "d433-w201-3bbed8891"
+   "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w203/c2s_01a.log",
+   "identity": "d433-w203-b9ace6dae"
   }
  ]
 }
