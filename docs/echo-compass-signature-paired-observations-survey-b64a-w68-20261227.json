@@ -115,5 +115,6 @@
    "frames": "artifacts/survey-b64a-w68/compass/d*.png, nn10_*, nin10_*",
    "verdict": "range and Map-close gate matched; fade different, needs-fix kuluu-next-wsj6g"
   }
- }
+ },
+ "shared_server_restart": "The shared xi-trial map server restarted at 21:08:22 UTC. The last shared-server capture used here was written at 21:06:50 UTC (compass/heights_*). The NIN range captures (21:13 UTC and later) used local slot 4. No scored case spans the restart."
 }
