@@ -1030,6 +1030,16 @@
    "bead": "kuluu-next-n2df.5",
    "evidence": "artifacts/implement-7934-w8/n2df5-observation-20261221.json",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not lock; its bind toggles rest only",
+   "bead": "kuluu-next-tjklq",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
   }
  ]
 }
