@@ -11937,10 +11937,20 @@
    "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu drops a tree whose model middle is left of the view (fix uncompiled) and the trees beyond 35 yalms (rule open).",
+   "reason": "Kuluu 176b6a6db drops a tree whose model middle is left of the view, and trees beyond 35 yalms. The reference gives bodies to the nearest 50 actors at any distance. Both fixes are uncompiled.",
    "bead": "kuluu-next-6456g",
-   "evidence": "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/tree",
+   "evidence": "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; docs/actor-body-limit-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/tree",
    "identity": "084c-w776-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor bodies in a crowded zone: the nearest 50 actors have one, doors and lifts first",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db gives no NPC beyond 35 yalms a body, also when fewer than 50 actors are present. Fix not compiled.",
+   "bead": "kuluu-next-6456g",
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/limit",
+   "identity": "084c-w776-local-176b6a6db"
   }
  ]
 }

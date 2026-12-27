@@ -25,7 +25,7 @@
   "pose": "setPos(-24,0,66,48,231), entered from the same zone and from zone 100",
   "frames": "far_r.png, far_k.png, fresh_r.png, fresh_k.png",
   "observed": "The reference also draws 17725441 (35.4 yalms), 17725440 (44.1) and 17725449 (43.2). Kuluu submits none of them; model_draws reports submitted false.",
-  "cause": "Kuluu gives no NPC beyond 35 yalms a body (NPC_ACTOR_RADIUS). The reference does not apply that limit to these NPCs, also after a fresh entry, so it is not a create and keep distance.",
-  "open": "What exempts them. The server spawns them as dynamic entities with entityFlags 2075. Neither a flag nor the model size was tested. Not fixed."
+  "cause": "Kuluu gave no NPC beyond 35 yalms a body. The reference has no such distance; it gives a body to the nearest 50 actors (docs/actor-body-limit-paired-implement-084c-w776-20261226.json).",
+  "open": "Fixed uncompiled. A Kuluu check is left."
  }
 }

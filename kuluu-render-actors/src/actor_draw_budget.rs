@@ -7,17 +7,17 @@
 //! meshes are filtered. Entity Transforms, name plates and shadow casters keep
 //! their own owners.
 //!
-//! The reference creates an actor for an NPC only while it is within 35 yalms
-//! of the local player, measured on the ground plane. A farther NPC keeps its
-//! entity record, name plate and target data but has no body, so it takes no
-//! budget position and no mesh.
+//! The reference gives a body to at most [`ACTOR_BODY_LIMIT`] actors, nearest to
+//! the local player first, whatever Config says
+//! (docs/actor-body-limit-paired-implement-084c-w776-20261226.json).
+//! Doors, lifts and ships always have one and take places in that count. An
+//! actor past the limit keeps its entity record, name plate and target data, but
+//! takes no budget position and no mesh.
 //!
-//! The radius does not apply to an actor that takes part in the running event.
-//! In a scene map (opcode 0x34) such actors stand hundreds of yalms from the
-//! player's zone position, and the reference draws them
-//! (docs/monarch-linn-cs15-scene-camera-20261215.json). The scene map itself
-//! lifts no limit for other NPCs
-//! (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
+//! An actor that takes part in the running event always has a body. In a scene
+//! map (opcode 0x34) such actors stand hundreds of yalms from the player's zone
+//! position, and the reference draws them
+//! (docs/monarch-linn-cs15-scene-camera-20261215.json).
 //!
 //! The reference view test of an actor body tests the top, bottom and left
 //! planes of the view, each with its own margin, and has no right plane. A body
@@ -45,18 +45,22 @@ use crate::cutscene_actor_state::CutsceneActorState;
 use crate::event_other_pcs::EventOtherPcHide;
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
+use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_core::view_camera::{reference_projection_aspect, OperatorCamera};
-use kuluu_snapshot::EntityKind;
+use kuluu_snapshot::{EntityKind, EntityLook};
 
 /// Slider range of the Config > Misc. field.
 pub const MIN_LIMIT: u16 = 25;
 pub const MAX_LIMIT: u16 = 50;
 
-/// Ground-plane distance from the local player beyond which an NPC has no body.
-/// The running event's participants keep theirs: Metalworks event 930 draws Salim
-/// 48 yalms from the player.
-pub const NPC_ACTOR_RADIUS: f32 = 35.0;
+/// How many actors can have a body at once
+/// (docs/actor-body-limit-paired-implement-084c-w776-20261226.json).
+pub const ACTOR_BODY_LIMIT: usize = 50;
+
+/// Ground distance from which actors compete for a body as equals, and the higher slot index goes
+/// first. At the limit the reference gave a body at 46.3 yalms and none at 43.6.
+const ACTOR_BODY_RANK_YALMS: f32 = 40.0;
 
 /// Distance, in yalms, a body middle may sit outside the top plane and still draw.
 /// A body 0.08 outside was called and one 1.01 outside was hidden at the same
@@ -178,6 +182,46 @@ impl ActorDrawOrder {
     }
 }
 
+/// An actor that wants one of the [`ACTOR_BODY_LIMIT`] places.
+#[derive(Debug, Clone, Copy)]
+struct BodyClaim {
+    actor: Entity,
+    act_index: u16,
+    /// Ground distance from the local player.
+    yalms: f32,
+    /// The local player or an event participant, which has a body whatever the count is.
+    first: bool,
+}
+
+/// True for the looks whose actor the reference builds before it counts the others.
+fn always_has_body(look: Option<&EntityLook>) -> bool {
+    matches!(
+        look,
+        Some(EntityLook::Door { .. } | EntityLook::Transport { .. })
+    )
+}
+
+/// The claims that get no body when `always_built` places are already taken.
+fn actors_without_body(always_built: usize, mut claims: Vec<BodyClaim>) -> HashSet<Entity> {
+    let places = ACTOR_BODY_LIMIT.saturating_sub(always_built);
+    if claims.len() <= places {
+        return HashSet::new();
+    }
+    let rank = |claim: &BodyClaim| claim.yalms.min(ACTOR_BODY_RANK_YALMS);
+    claims.sort_by(|a, b| {
+        b.first
+            .cmp(&a.first)
+            .then_with(|| rank(a).total_cmp(&rank(b)))
+            .then_with(|| b.act_index.cmp(&a.act_index))
+    });
+    claims
+        .iter()
+        .skip(places)
+        .filter(|claim| !claim.first)
+        .map(|claim| claim.actor)
+        .collect()
+}
+
 struct Body {
     parts: Vec<Entity>,
     key: f32,
@@ -273,6 +317,7 @@ struct BudgetInputs<'w> {
     log: Option<Res<'w, EventLog>>,
     cutscene: Option<Res<'w, CutsceneActorState>>,
     event: Option<Res<'w, EventOtherPcHide>>,
+    table: Option<Res<'w, EntityTable>>,
 }
 
 #[derive(SystemParam)]
@@ -298,6 +343,16 @@ struct BodyQueries<'w, 's> {
             Option<&'static GlobalTransform>,
         ),
     >,
+    actors: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static WorldEntity,
+            Has<IsSelf>,
+            &'static GlobalTransform,
+        ),
+    >,
     roots: Query<'w, 's, &'static FfxiRenderRoot>,
     render_actors: Query<'w, 's, &'static FfxiRenderActor>,
 }
@@ -320,11 +375,13 @@ fn apply_actor_draw_budget(
         log,
         cutscene,
         event,
+        table,
     } = inputs;
     let BodyQueries {
         parts,
         parents,
         owners,
+        actors,
         roots,
         render_actors,
     } = queries;
@@ -403,23 +460,40 @@ fn apply_actor_draw_budget(
         }
     }
 
-    let beyond: HashSet<Entity> = bodies
-        .keys()
-        .copied()
-        .filter(|e| {
-            let Ok((entity, _, at)) = owners.get(*e) else {
-                return false;
-            };
-            entity.kind == EntityKind::Npc
-                && !event
+    let table = table.as_deref();
+    let always_built = table.map_or(0, |table| {
+        table
+            .iter()
+            .filter(|record| always_has_body(record.entity.look.as_ref()))
+            .count()
+    });
+    let mut claims = Vec::new();
+    if let Some(player) = player {
+        for (actor, entity, is_self, at) in &actors {
+            let record = table.and_then(|table| table.get(entity.id));
+            // Mounts and other props of this client have no slot in the reference's actor list.
+            if entity.kind == EntityKind::Other
+                || record.is_some_and(|r| always_has_body(r.entity.look.as_ref()))
+            {
+                continue;
+            }
+            let first = is_self
+                || event
                     .as_deref()
-                    .is_some_and(|event| event.participates(entity.id))
-                && player.zip(at).is_some_and(|(p, at)| {
-                    let flat = (at.translation() - p).with_y(0.0);
-                    flat.length_squared() > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
-                })
-        })
-        .collect();
+                    .is_some_and(|event| event.participates(entity.id));
+            if !first && record.is_some_and(|record| record.is_invisible()) {
+                continue;
+            }
+            claims.push(BodyClaim {
+                actor,
+                act_index: entity.act_index,
+                yalms: (at.translation() - player).with_y(0.0).length(),
+                first,
+            });
+        }
+    }
+    let mut beyond = actors_without_body(always_built, claims);
+    beyond.retain(|e| bodies.contains_key(e));
     for e in &beyond {
         bodies.get_mut(e).unwrap().visible = false;
     }
@@ -827,41 +901,154 @@ mod tests {
         );
     }
 
+    /// Stands the local player at the origin with `near` other NPCs 10 yalms away.
+    fn crowd(s: &mut Scene, near: u16) {
+        let world = s.app.world_mut();
+        world.spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        for i in 0..near {
+            world.spawn((
+                WorldEntity {
+                    id: 1000 + u32::from(i),
+                    act_index: 1000 + i,
+                    kind: EntityKind::Npc,
+                },
+                GlobalTransform::from_translation(Vec3::new(10.0, 0.0, 0.0)),
+            ));
+        }
+    }
+
+    fn stand_at(s: &mut Scene, actor: usize, yalms: f32) {
+        s.app
+            .world_mut()
+            .entity_mut(s.actors[actor])
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                0.0, 0.0, -yalms,
+            )));
+    }
+
+    /// Bodies that the reference held at one pose in Northern San d'Oria while NPCs were added near
+    /// the player, and in Lower Jeuno
+    /// (docs/actor-body-limit-paired-implement-084c-w776-20261226.json). `near` counts the actors
+    /// closer than the listed ones, `doors` the doors and lifts. Rows are slot index, yalms, body.
     #[test]
-    fn npc_beyond_the_radius_has_no_body_and_takes_no_position() {
+    fn the_nearest_fifty_actors_have_a_body_at_any_distance() {
+        struct Reading {
+            near: usize,
+            doors: usize,
+            far: &'static [(u16, f32, bool)],
+        }
+        let readings = [
+            Reading {
+                near: 12,
+                doors: 1,
+                far: &[
+                    (1793, 40.0, true),
+                    (1794, 40.0, true),
+                    (1792, 40.1, true),
+                    (1795, 40.1, true),
+                    (6, 43.6, true),
+                    (69, 43.8, true),
+                    (113, 44.7, true),
+                    (70, 46.3, true),
+                    (9, 48.9, true),
+                ],
+            },
+            Reading {
+                near: 40,
+                doors: 1,
+                far: &[
+                    (5, 38.3, true),
+                    (101, 39.9, true),
+                    (1793, 40.0, true),
+                    (1794, 40.0, true),
+                    (1792, 40.1, true),
+                    (1795, 40.1, true),
+                    (6, 43.6, false),
+                    (69, 43.8, true),
+                    (113, 44.7, true),
+                    (70, 46.3, true),
+                    (9, 48.9, false),
+                ],
+            },
+            Reading {
+                near: 49,
+                doors: 1,
+                far: &[(121, 29.2, false), (103, 32.1, false), (1793, 40.0, false)],
+            },
+            Reading {
+                near: 32,
+                doors: 17,
+                far: &[
+                    (20, 35.4, true),
+                    (50, 36.4, false),
+                    (71, 37.6, false),
+                    (62, 48.4, false),
+                ],
+            },
+        ];
+        for (index, reading) in readings.iter().enumerate() {
+            let mut world = World::new();
+            let mut claim = |act_index, yalms| BodyClaim {
+                actor: world.spawn_empty().id(),
+                act_index,
+                yalms,
+                first: false,
+            };
+            let mut claims: Vec<BodyClaim> = (0..reading.near)
+                .map(|i| claim(2000 + i as u16, 10.0))
+                .collect();
+            let far: Vec<BodyClaim> = reading
+                .far
+                .iter()
+                .map(|&(act_index, yalms, _)| claim(act_index, yalms))
+                .collect();
+            claims.extend(&far);
+            let without = actors_without_body(reading.doors, claims);
+            for (claim, &(act_index, yalms, body)) in far.iter().zip(reading.far) {
+                assert_eq!(
+                    !without.contains(&claim.actor),
+                    body,
+                    "reading {index}, slot {act_index} at {yalms} yalms"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_far_actor_loses_its_body_only_when_the_list_is_full() {
+        let mut s = scene(1);
+        stand_at(&mut s, 0, 48.0);
+        crowd(&mut s, 48);
+        assert!(s.settle().is_empty(), "the fiftieth actor has a body");
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 800,
+                act_index: 800,
+                kind: EntityKind::Pc,
+            },
+            GlobalTransform::from_translation(Vec3::new(5.0, 0.0, 0.0)),
+        ));
+        assert_eq!(s.settle(), vec![0], "a nearer player takes the last place");
+    }
+
+    #[test]
+    fn an_actor_without_a_body_takes_no_budget_position() {
         let mut s = scene(30);
         s.limit(25);
-        let me = s
-            .app
-            .world_mut()
-            .spawn((
-                WorldEntity {
-                    id: 900,
-                    act_index: 900,
-                    kind: EntityKind::Pc,
-                },
-                IsSelf,
-                GlobalTransform::IDENTITY,
-            ))
-            .id();
-        let _ = me;
-        let near = Vec3::new(0.0, 0.0, -34.0);
-        let far = Vec3::new(0.0, 0.0, -36.0);
-        for (i, at) in [(0, near), (1, far)] {
-            s.app
-                .world_mut()
-                .entity_mut(s.actors[i])
-                .insert(GlobalTransform::from_translation(at));
+        for i in 0..30 {
+            stand_at(&mut s, i, if i == 1 { 36.0 } else { 5.0 });
         }
-        for i in 2..30 {
-            s.app
-                .world_mut()
-                .entity_mut(s.actors[i])
-                .insert(GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -5.0)));
-        }
+        crowd(&mut s, 20);
         let left_out = s.settle();
-        assert!(left_out.contains(&1), "36 yalms: no body");
-        assert!(!left_out.contains(&0), "34 yalms: body kept");
+        assert!(left_out.contains(&1), "the farthest of 51 actors");
         // 29 counted bodies at limit 25: the budget still culls its own share.
         assert_eq!(left_out.len(), 1 + 29 - 24);
     }
@@ -869,131 +1056,29 @@ mod tests {
     /// Monarch Linn event 15 shows its actors in scene map 640, about 450 yalms
     /// from the player's zone position.
     #[test]
-    fn a_scene_map_draws_only_participants_beyond_the_player_radius() {
+    fn an_event_participant_keeps_its_body_when_the_list_is_full() {
         let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app
-            .world_mut()
-            .entity_mut(s.actors[0])
-            .insert(GlobalTransform::from_translation(Vec3::new(
-                0.0, 0.0, -450.0,
-            )));
-        assert_eq!(s.settle(), vec![0], "zone play: no body beyond 35 yalms");
-
-        let mut scene_state = kuluu_render_core::snapshot::SceneState::default();
-        scene_state.snapshot.event_scene_zone = Some(540);
-        s.app.insert_resource(scene_state);
-        s.app.insert_resource(EventOtherPcHide::with_mode(0));
-        assert_eq!(s.settle(), vec![0], "a bystander stays out");
-
+        stand_at(&mut s, 0, 450.0);
+        crowd(&mut s, 60);
+        assert_eq!(s.settle(), vec![0]);
         let id = s.app.world().get::<WorldEntity>(s.actors[0]).unwrap().id;
         s.app
             .insert_resource(EventOtherPcHide::with_mode(0).with_participant(id));
-        assert!(s.settle().is_empty(), "a participant keeps its body");
-    }
-
-    /// Metalworks event 930 places its participant NPCs about 48 yalms from the
-    /// player.
-    #[test]
-    fn an_event_participant_keeps_its_body_beyond_the_radius() {
-        let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app.world_mut().entity_mut(s.actors[0]).insert((
-            WorldEntity {
-                id: 1,
-                act_index: 1,
-                kind: EntityKind::Npc,
-            },
-            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -48.0)),
-        ));
-        s.app
-            .insert_resource(EventOtherPcHide::with_mode(0).with_participant(1));
         assert!(s.settle().is_empty());
         s.app.insert_resource(EventOtherPcHide::with_mode(0));
         assert_eq!(s.settle(), vec![0]);
     }
 
     #[test]
-    fn npc_radius_ignores_height_difference() {
+    fn a_body_place_goes_by_ground_distance() {
         let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
         s.app
             .world_mut()
             .entity_mut(s.actors[0])
             .insert(GlobalTransform::from_translation(Vec3::new(
-                3.15, 6.1, -34.55,
+                0.0, -30.0, -9.0,
             )));
-        assert!(
-            s.settle().is_empty(),
-            "34.7 yalms on the ground plane, 6.1 up"
-        );
-    }
-
-    #[test]
-    fn non_npc_actor_is_not_radius_limited() {
-        let mut s = scene(2);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app.world_mut().entity_mut(s.actors[0]).insert((
-            WorldEntity {
-                id: 1,
-                act_index: 1,
-                kind: EntityKind::Mob,
-            },
-            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -40.0)),
-        ));
-        assert!(s.settle().is_empty());
-    }
-
-    #[test]
-    fn npc_radius_ignores_height() {
-        let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app
-            .world_mut()
-            .entity_mut(s.actors[0])
-            .insert(GlobalTransform::from_translation(Vec3::new(
-                0.0, -6.0, -34.7,
-            )));
-        assert!(s.settle().is_empty(), "34.7 flat, 35.2 straight: body kept");
+        crowd(&mut s, 60);
+        assert!(s.settle().is_empty(), "9 yalms flat, 31 straight");
     }
 }
