@@ -313,6 +313,16 @@
    "bead": "kuluu-next-f6s0.28.30",
    "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
    "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Another player's bazaar open (Purchase merchandise): compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the compass and clock while the wares list is open; Kuluu draws both.",
+   "bead": "kuluu-next-mwmc.3.10",
+   "evidence": "artifacts/survey-b64a-w30/d3/wares_aegg_ref.png, wares_aegg_kuluu.png",
+   "identity": "november"
   }
  ]
 }
