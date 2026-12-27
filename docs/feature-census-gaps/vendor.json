@@ -528,12 +528,15 @@
    "owner_bead": "kuluu-next-f6s0.28.20",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange",
     "provider": "reachable"
    },
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case S1",
+   "scorecard_rows": [
+    "vendor: Shami crest retrieval edges: Escape and zero cancel lines, obtain line with balance, full-bag refusal"
+   ]
   },
   {
    "family": "vendor",

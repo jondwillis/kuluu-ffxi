@@ -79,6 +79,34 @@
     "artifacts/survey-b64a-w57/curator-4096-list_ref.jpg",
     "artifacts/survey-b64a-w57/curator-4096-list_kuluu.jpg"
    ]
+  },
+  {
+   "id": "S1",
+   "bead": "kuluu-next-f6s0.28.20",
+   "what": "Shami 17784905 (index 73, Port Jeuno) crest retrieval edges, LSB Shami.lua and seals.lua",
+   "setup": "Bag freed to 29/30 (delItem 4096 x12), addSeals(20,2), ShamiPurchasedOrbs 1. Each case: Talk, Enter, 'Retrieve Kindred's crests.', Enter, Enter, then the input at 'Enter number:'.",
+   "inputs": "(a) Escape; (b) 0 Enter; (c) 5 Enter with one free slot; (d) 5 Enter with a full bag (crest stack removed, one sword added).",
+   "result": "matched: (a) and (b) 'What? Changing your mind again? Not that I'm complaining or anything...'; (c) confirm line, then 'You obtain 5 Kindred's crests!', balance 20 to 15, item 2955 x5 on both characters; (d) confirm line, then 'You cannot obtain the Kindred's crest. / Come back after sorting your inventory.', balance stays 15. The 'Enter number:' prompt showed on both.",
+   "lines": [
+    "artifacts/survey-b64a-w57/shami-a-escape-lines.json",
+    "artifacts/survey-b64a-w57/shami-b-zero-lines.json",
+    "artifacts/survey-b64a-w57/shami-c-five-lines.json",
+    "artifacts/survey-b64a-w57/shami-d-full-lines.json"
+   ],
+   "golden": "docs/trial-goldens/shami-retrieval-edges.json",
+   "frames": [
+    "artifacts/survey-b64a-w57/shami-h4-prompt_ref.jpg",
+    "artifacts/survey-b64a-w57/shami-h4-prompt_kuluu.jpg",
+    "artifacts/survey-b64a-w57/shami-h6-number_ref.jpg",
+    "artifacts/survey-b64a-w57/shami-h6-number_kuluu.jpg",
+    "artifacts/survey-b64a-w57/shami-h9-five_ref.jpg",
+    "artifacts/survey-b64a-w57/shami-h9-five_kuluu.jpg",
+    "artifacts/survey-b64a-w57/shami-h10-obtain_ref.jpg",
+    "artifacts/survey-b64a-w57/shami-h10-obtain_kuluu.jpg",
+    "artifacts/survey-b64a-w57/shami-h12-full_ref.jpg",
+    "artifacts/survey-b64a-w57/shami-h12-full_kuluu.jpg"
+   ],
+   "note": "The first zone-in at Port Jeuno on each character ran the Abyssea storyline prompt 'Start Abyssea?' before Shami could be talked to. The reference frame was not captured at that moment, so it is not compared."
   }
  ],
  "not_reached": [
