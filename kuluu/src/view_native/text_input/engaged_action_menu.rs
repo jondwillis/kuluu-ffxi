@@ -5,6 +5,8 @@ use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 use kuluu_render::input_mode::EngagedActionMenuToken;
 
+use crate::view_native::input::SubmittedSwitch;
+
 const ROOT: MenuKind = MenuKind::Provided {
     route: MenuRoute::WorldCommands,
     page: MenuPageId::ROOT,
@@ -39,6 +41,7 @@ pub enum EngagedActionMenuSet {
 impl Plugin for EngagedActionMenuPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<EngagedActionMenuOwner>()
+            .init_resource::<SubmittedSwitch>()
             .configure_sets(
                 Update,
                 EngagedActionMenuSet::Reconcile
@@ -205,6 +208,24 @@ impl EngagedActionMenuOwner {
         });
     }
 
+    /// Moves the kept list to the enemy that a confirmed switch went to.
+    fn follow_switch(&mut self, stack: &mut MenuStack, scene: &SceneState, to: u32) {
+        let (Some(owned), Some(context)) = (self.active.as_mut(), stack.commands.as_mut()) else {
+            return;
+        };
+        let entity = scene.snapshot.entities.iter().find(|e| e.id == to);
+        let observed = CommandsContext::observe(&scene.snapshot, Some(to), true, context.can_fish);
+        let (Some(entity), Some(observed)) = (entity, observed) else {
+            return;
+        };
+        *context = CommandsContext {
+            engaged_menu: context.engaged_menu,
+            ..observed
+        };
+        owned.target_id = to;
+        owned.target_index = entity.act_index;
+    }
+
     fn owns(&self, stack: &MenuStack) -> Option<OwnedContext> {
         self.active
             .filter(|owned| self.ready && at_root(stack) && token_of(stack) == Some(owned.token))
@@ -263,6 +284,7 @@ struct Lifecycle<'w> {
     target: Option<Res<'w, Target>>,
     trade: Option<Res<'w, kuluu_render::hud::trade::TradeState>>,
     providers: Option<Res<'w, MenuProviders>>,
+    switch: Option<Res<'w, SubmittedSwitch>>,
 }
 
 fn context_valid(scene: &SceneState, target: Option<&Target>, owned: OwnedContext) -> bool {
@@ -278,11 +300,14 @@ fn context_valid(scene: &SceneState, target: Option<&Target>, owned: OwnedContex
         && target.is_some_and(|target| target.id == Some(owned.target_id))
 }
 
-fn accepted(scene: &SceneState, owned: OwnedContext) -> bool {
+fn fights(scene: &SceneState, enemy: u32) -> bool {
     scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
         && matches!(scene.snapshot.current_goal,
-            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })
-                if target_id == owned.target_id)
+            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) if target_id == enemy)
+}
+
+fn accepted(scene: &SceneState, owned: OwnedContext) -> bool {
+    fights(scene, owned.target_id)
 }
 
 // Observe a new editor before it can submit and return to World within the same frame.
@@ -395,6 +420,30 @@ impl Lifecycle<'_> {
             }
             self.owner.as_deref_mut().unwrap().active = None;
             return;
+        }
+        let switched = self
+            .switch
+            .as_ref()
+            .and_then(|switch| switch.target())
+            .filter(|_| owned.accepted);
+        if let (Some(to), Some(scene)) = (switched, self.scene.as_deref()) {
+            let selected = self.target.as_ref().is_some_and(|t| t.id == Some(to));
+            let follows = to != owned.target_id;
+            match (selected, fights(scene, to)) {
+                (true, true) if follows => {
+                    if let Some(stack) = stack_of(mode) {
+                        self.owner
+                            .as_deref_mut()
+                            .unwrap()
+                            .follow_switch(stack, scene, to);
+                    }
+                    return;
+                }
+                // The selection and the fight can reach the list in different frames.
+                (true, false) => return,
+                (false, true) if follows => return,
+                _ => {}
+            }
         }
         let valid = ready
             && self
@@ -779,6 +828,86 @@ mod tests {
                 command_rows(&context(&app))[cursor(&app)].command,
                 C::SwitchTarget
             );
+        }
+    }
+
+    /// The server can answer after the picker has closed on its own. The list then moves to the
+    /// new enemy, and the change is not sent again
+    /// (docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json).
+    #[test]
+    fn a_late_switch_answer_moves_the_kept_list_and_sends_nothing() {
+        const OTHER: u32 = 11;
+        for selection_first in [true, false] {
+            let (mut app, mut rx) = commands_app();
+            app.add_systems(
+                Update,
+                crate::view_native::input::dispatch_target_change_system
+                    .after(super::super::text_input_system),
+            );
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities
+                .push(super::super::sub_target_pick_tests::ent(
+                    OTHER,
+                    kuluu_snapshot::EntityKind::Mob,
+                    3.0,
+                ));
+            engage(&mut app, MOB);
+            open_on(&mut app, Some(MOB));
+            app.update();
+            while rx.try_recv().is_ok() {}
+            choose(&mut app, C::SwitchTarget);
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::SubTarget(pick) = &mut *mode else {
+                panic!("expected the target cursor");
+            };
+            pick.candidate = Some(OTHER);
+            key(&mut app, Key::Enter);
+            app.update();
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::SubTarget(pick) = &mut *mode else {
+                panic!("the picker waits for the answer");
+            };
+            pick.pending_since = pick
+                .pending_since
+                .and_then(|since| since.checked_sub(std::time::Duration::from_secs(1)));
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(context(&app).target, Some(MOB), "the list is back");
+
+            let select = |app: &mut App| {
+                app.world_mut().resource_mut::<Target>().id = Some(OTHER);
+            };
+            if selection_first {
+                select(&mut app);
+            } else {
+                engage(&mut app, OTHER);
+            }
+            app.update();
+            if selection_first {
+                engage(&mut app, OTHER);
+            } else {
+                select(&mut app);
+            }
+            app.update();
+            app.update();
+            assert_eq!(context(&app).target, Some(OTHER));
+            assert_eq!(
+                command_rows(&context(&app))[cursor(&app)].command,
+                C::SwitchTarget
+            );
+            let sent = std::iter::from_fn(|| rx.try_recv().ok()).count();
+            assert_eq!(sent, 1, "selection first: {selection_first}");
+
+            // A change the player makes afterwards is an ordinary one.
+            app.world_mut().resource_mut::<Target>().id = Some(MOB);
+            app.update();
+            app.world_mut().resource_mut::<Target>().id = Some(OTHER);
+            app.update();
+            let sent = std::iter::from_fn(|| rx.try_recv().ok()).count();
+            assert_eq!(sent, 2, "both later changes are sent");
         }
     }
 

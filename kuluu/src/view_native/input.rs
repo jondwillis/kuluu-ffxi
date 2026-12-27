@@ -1551,27 +1551,68 @@ pub fn publish_cursor_target_system(
     }
 }
 
+/// How long a confirmed switch waits for the server's 0x058. The answer has taken 5.3 s on a
+/// loaded host (docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json).
+const SWITCH_ANSWER_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// The Switch Target or attack pick the player confirmed. Its ChangeTarget is already sent, so
+/// the target change that answers it is not sent again and does not close the engaged list.
+#[derive(Resource, Default)]
+pub struct SubmittedSwitch(Option<SubmittedPick>);
+
+#[derive(Clone, Copy)]
+struct SubmittedPick {
+    zone_generation: u64,
+    from: Option<u32>,
+    to: u32,
+    since: bevy::platform::time::Instant,
+    landed: bool,
+}
+
+impl SubmittedSwitch {
+    /// The enemy the switch goes to, until the player selects another one or the wait lapses.
+    pub(super) fn target(&self) -> Option<u32> {
+        self.0.map(|pick| pick.to)
+    }
+
+    fn track(&mut self, mode: &InputMode, state: &SceneState, target: Option<u32>) {
+        if let InputMode::SubTarget(pick) = mode {
+            if let Some((to, since)) = pick
+                .pending_switch
+                .zip(pick.pending_since)
+                .filter(|_| pick.action.switches_battle_target())
+            {
+                self.0 = Some(SubmittedPick {
+                    zone_generation: state.snapshot.zone_generation,
+                    from: target,
+                    to,
+                    since,
+                    landed: false,
+                });
+            }
+        }
+        self.0 = self.0.and_then(|pick| {
+            let landed = target == Some(pick.to);
+            let live = (landed || (!pick.landed && target == pick.from))
+                && pick.zone_generation == state.snapshot.zone_generation
+                && pick.since.elapsed() < SWITCH_ANSWER_LIMIT
+                && state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+            live.then_some(SubmittedPick { landed, ..pick })
+        });
+    }
+}
+
 pub fn dispatch_target_change_system(
     target: Res<Target>,
     state: Res<SceneState>,
     cmd_tx: Res<CommandTx>,
     mode: Res<InputMode>,
     mut last_sent: Local<Option<u32>>,
-    mut submitted_switch: Local<Option<(u64, u32)>>,
+    mut submitted: ResMut<SubmittedSwitch>,
 ) {
-    let submitted = submitted_switch.take();
-    if let InputMode::SubTarget(pick) = &*mode {
-        if pick.action.switches_battle_target() {
-            *submitted_switch = pick
-                .pending_switch
-                .map(|id| (state.snapshot.zone_generation, id));
-        }
-    }
-    // A confirmed Switch Target or attack pick already sent ChangeTarget. Other server retargets
-    // still use the ordinary dispatch.
-    if submitted
-        .is_some_and(|(zone, id)| zone == state.snapshot.zone_generation && target.id == Some(id))
-    {
+    submitted.track(&mode, &state, target.id);
+    // Other server retargets still use the ordinary dispatch.
+    if target.id.is_some() && submitted.target() == target.id {
         *last_sent = target.id;
         return;
     }
@@ -6751,6 +6792,7 @@ mod tests {
             .init_resource::<Target>()
             .init_resource::<LockOn>()
             .init_resource::<InputMode>()
+            .init_resource::<SubmittedSwitch>()
             .insert_resource(CommandTx(tx))
             .add_systems(
                 Update,
