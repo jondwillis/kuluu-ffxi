@@ -467,9 +467,11 @@ fn presentation(
             help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
             ..Presentation::default()
         },
-        // The grid draws no menu. The Remove All confirm is in the shared
+        // The grid draws no menu. The Remove All confirms are in the shared
         // Yes | No window over the no-menu view, whose help stays.
-        MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::LayoutRemoveAll => Presentation {
+        MogHouseMenuLevel::LayoutPlacing
+        | MogHouseMenuLevel::LayoutRemoveAll
+        | MogHouseMenuLevel::LayoutDisposeGrowing => Presentation {
             help: place_help(),
             ..Presentation::default()
         },
@@ -998,6 +1000,7 @@ mod tests {
         for level in [
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
+            MogHouseMenuLevel::LayoutDisposeGrowing,
         ] {
             let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None, false);
             assert!(grid.lower.is_none() && grid.chooser.is_none());

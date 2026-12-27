@@ -298,6 +298,10 @@ const GARDENING_FEED_QUESTION: u16 = 50;
 const GARDENING_HARVEST_QUESTION: u16 = 51;
 const GARDENING_EMPTY_QUESTION: u16 = 52;
 
+/// Menu label table entry of the second Remove All question, "Dispose of what
+/// is currently growing?".
+const LAYOUT_DISPOSE_GROWING_QUESTION: u16 = 53;
+
 /// The question of the Remodel confirm
 /// (docs/world-npc-mog-house-paired-observations-20261128.json).
 pub const REMODEL_QUESTION: &str = "Make changes?";
@@ -317,6 +321,7 @@ fn yes_no_question(dialog: &DialogState, menu: Option<&MenuTextTable>) -> Option
         MogHouseMenuLevel::GardeningFeedConfirm => GARDENING_FEED_QUESTION,
         MogHouseMenuLevel::GardeningHarvestConfirm => GARDENING_HARVEST_QUESTION,
         MogHouseMenuLevel::GardeningEmptyConfirm => GARDENING_EMPTY_QUESTION,
+        MogHouseMenuLevel::LayoutDisposeGrowing => LAYOUT_DISPOSE_GROWING_QUESTION,
         _ => return None,
     };
     menu?.get(entry).map(str::to_string)
@@ -948,6 +953,27 @@ mod tests {
             cancel_armed: true,
             ..default()
         }
+    }
+
+    #[test]
+    fn the_dispose_question_comes_from_the_menu_table() {
+        let table = crate::hud::status_text::test_table(&[(
+            LAYOUT_DISPOSE_GROWING_QUESTION,
+            "Dispose of what is currently growing?",
+        )]);
+        let dialog = DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(
+                kuluu_snapshot::MogHouseMenuLevel::LayoutDisposeGrowing
+                    .prompt()
+                    .into(),
+            ),
+            ..Default::default()
+        };
+        assert_eq!(
+            yes_no_question(&dialog, Some(&table)).as_deref(),
+            Some("Dispose of what is currently growing?")
+        );
     }
 
     fn selection(title: &str, choices: &[&str]) -> DialogState {

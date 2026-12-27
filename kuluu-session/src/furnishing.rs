@@ -394,6 +394,15 @@ impl SafeFurnishings {
             .collect()
     }
 
+    /// Whether a flowerpot placed on `floor` holds a plant, which Remove All
+    /// would destroy.
+    pub fn plant_growing(&self, floor: u8) -> bool {
+        LAYOUT_CONTAINERS
+            .iter()
+            .flat_map(|&container| self.placed_pots(container, floor))
+            .any(|pot| self.pot_state(pot).is_some_and(|state| state.stage != 0))
+    }
+
     /// The seeds in `container` as (slot, item), in slot order.
     pub fn seeds(&self, container: u8) -> Vec<(u8, u16)> {
         self.slots
