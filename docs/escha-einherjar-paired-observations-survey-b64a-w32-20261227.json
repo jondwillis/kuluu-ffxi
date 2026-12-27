@@ -110,6 +110,25 @@
    "frames": [
     "artifacts/survey-b64a-w32/frames/G-main2.png"
    ]
+  },
+  {
+   "id": "G3-G8",
+   "what": "Dremi events 9702 (hide 0, 5), 9703 (hide 0xFFFFFFF0, 0xFFFFFFF4), 9704 (hide 0xFFFFFFF0): pick a row, then 9704 cancel",
+   "result": "same rows, order, hidden rows and default 'None.'; line 7694 after each pick; c2s 0x05B option words equal on both: 768, 512, 512, 768, 768, cancel 0x40000000",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/G3-list.png",
+    "artifacts/survey-b64a-w32/frames/G3-4.png",
+    "artifacts/survey-b64a-w32/frames/G3-picked.png",
+    "artifacts/survey-b64a-w32/frames/G4-row.png",
+    "artifacts/survey-b64a-w32/frames/G5-row.png",
+    "artifacts/survey-b64a-w32/frames/G6-row.png",
+    "artifacts/survey-b64a-w32/frames/G7-row.png",
+    "artifacts/survey-b64a-w32/frames/G8-list.png"
+   ],
+   "goldens": [
+    "escha-dremi-9702-9704-pick-line-b64a-w32"
+   ],
+   "option_words": "reference packet tap and Kuluu map_packet trace"
   }
  ],
  "not_run": []

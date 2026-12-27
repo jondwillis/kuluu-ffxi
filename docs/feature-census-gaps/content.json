@@ -2532,12 +2532,15 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",

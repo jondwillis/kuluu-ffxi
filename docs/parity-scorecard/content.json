@@ -3612,6 +3612,15 @@
    "bead": "kuluu-next-f6s0.27.17.2",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi events 9702-9704: trinket key item pick rows, hidden rows, line 7694 and end option words (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, hidden rows, line and c2s 0x05B option words.",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
   }
  ]
 }
