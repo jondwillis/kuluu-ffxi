@@ -1,0 +1,167 @@
+{
+ "id": "event-zone-out-hold-reference-research-implement-d433-w212-20261227",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w212",
+ "bead": "kuluu-next-f6s0.20.36",
+ "question": "Which states does the reference pass from s2c 0x00B to the loading text on a Survival Guide departure, and what ends each one?",
+ "method": "Static reading of pin 4cb22de1, game 30261102_0 FFXiMain.dll, and stored records. No client or server ran and no Kuluu code changed. Addresses are original virtual addresses.",
+ "answer": "The client's next outgoing datagram ends the hold. 0x00B queues c2s 0x00D and marks the leave. The field, with its event frame and chat log, keeps running and drawing until the periodic send timer has sent that datagram. A few frames later one call tears the field down: it ends the event, removes the actors and closes the windows. No fade, server answer, event script end or new login is involved. The loading window is opened on that same teardown frame, so the stored 0.4 s of black before the text is NOT explained by the code read here.",
+ "states": [
+  {
+   "n": 1,
+   "state": "0x00B handled",
+   "contract": "Sets the leave mark and the zone-change mark, queues c2s 0x00D, stores the new server address and port. It touches no window, fade or event.",
+   "ends_on": "the next frame's session step",
+   "addresses": [
+    "0x100fb880",
+    "0x100fc2d0",
+    "0x100ef9b0"
+   ],
+   "confidence": "high, read"
+  },
+  {
+   "n": 2,
+   "state": "Hold: old field still runs and draws",
+   "contract": "The field loop keeps its state while the session leaves. Everything on screen stays: an event's black, the chat log, or the live scene.",
+   "ends_on": "No active file-transfer slot, then the first datagram built after the leave mark. The builder itself raises the 'leave sent' mark; no acknowledgement is tested. The send timer is in milliseconds (400 ms in sync, longer when the server's acknowledgements lag), rounded up to a frame: docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json.",
+   "addresses": [
+    "0x100fabd5-0x100fabe0",
+    "0x100ef710",
+    "0x100ef730",
+    "0x100ef780"
+   ],
+   "confidence": "high, read; fits all stored times"
+  },
+  {
+   "n": 3,
+   "state": "Session close",
+   "contract": "Closes the old connection, then reports the leave complete, one sub-step for each frame. The field loop reads the result and ends. About 3 to 5 frames in all (0.10 to 0.17 s at 30 FPS); in frames, so shorter at a higher rate.",
+   "ends_on": "frame steps",
+   "addresses": [
+    "0x100ef750",
+    "0x100ef770",
+    "0x100daba4",
+    "0x100db140",
+    "0x10014390"
+   ],
+   "confidence": "high for the steps, medium for the exact frame count"
+  },
+  {
+   "n": 4,
+   "state": "Teardown",
+   "contract": "One call: ends a running event if there is one, removes actors, closes the windows including the chat log. The same main-loop step then opens the loading window in its animated-text mode. The clear colour becomes black in the next main-loop step.",
+   "ends_on": "the same frame",
+   "addresses": [
+    "0x1001214e",
+    "0x10014a20",
+    "0x10093b70",
+    "0x10093bd9-0x10093be1",
+    "0x10160470",
+    "0x10013f10"
+   ],
+   "confidence": "high for the content; that nothing is drawn between is not observed"
+  },
+  {
+   "n": 5,
+   "state": "Black without text",
+   "contract": "About 0.4 s in the stored 8 fps frames. No timer was found: the text code has only a 4-frame entry and a 20-frame dot cycle, both in frames. A long blocked frame while resources are freed or the new connection opens is a candidate, not proven.",
+   "ends_on": "OPEN",
+   "addresses": [
+    "0x1023aa90",
+    "0x1023abcf"
+   ],
+   "confidence": "low"
+  },
+  {
+   "n": 6,
+   "state": "Loading text",
+   "contract": "Shown until just before the new zone is set up. The login goes out later, about 2.8 s after the last old datagram, so the login does not start the text.",
+   "ends_on": "arrival",
+   "addresses": [
+    "0x10014170",
+    "0x100142b0"
+   ],
+   "confidence": "high for the order"
+  }
+ ],
+ "fit": [
+  {
+   "case": "Survival Guide, run A",
+   "source": "docs/survival-guide-departure-vm-wait-20261214.json",
+   "0x00B_to_clear_s": 0.44,
+   "predicted_s": "0.40 + 0.10 to 0.17 = 0.50 to 0.57",
+   "note": "8 fps frames, so +/- 0.125 s; fits"
+  },
+  {
+   "case": "Survival Guide, run B",
+   "source": "same",
+   "0x00B_to_clear_s": 0.71,
+   "predicted_s": "0.5 to 0.6 for one 0.4 s interval; 0.7 or more when the send is late",
+   "note": "B's send time was not stored. A late last datagram does occur: 0.710 s in run exit2 of docs/zone-login-send-time-observation-implement-d433-w79-20261225.json. Fits, not proven."
+  },
+  {
+   "case": "Survival Guide, run 5",
+   "0x00B_to_0x00D_s": 0.38,
+   "note": "one 400 ms interval; fits"
+  },
+  {
+   "case": "14 zone, Mog House and floor changes",
+   "source": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json",
+   "last_old_datagram_s": "0.376 to 0.412 in 12 runs, 0.239 and 0.710 in one each",
+   "note": "0x00B usually arrives 0 to 0.04 s after a client send, so the hold is about one interval"
+  },
+  {
+   "case": "GM zone, two runs",
+   "source": "docs/zone-out-hold-observation-b978-w41-20261223.json",
+   "observed": "scene to 0.73 and 0.71 s, black by 0.76 to 0.95 s",
+   "note": "fits a hold in a live scene"
+  },
+  {
+   "case": "own Warp",
+   "source": "same",
+   "observed": "clear colour only at 0.38 s, black at 0.56 s",
+   "note": "needs a send before about 0.28 s, as in run zline2 (0.239 s). The colour-then-black order fits state 4."
+  },
+  {
+   "frame_rate": "The stored runs were at about 29.2 to 30 FPS."
+  }
+ ],
+ "compared_with_other_departures": {
+  "event departure": "The event's own black and the chat log stay for states 1 to 3. The black comes from the event script, not from the zone change.",
+  "ordinary zone line, warp, home point, GM zone": "Same states. The live scene and the HUD stay for states 1 to 3 and then cut. No fade was seen before the black.",
+  "Mog House door": "Same states after its own 60-unit fade, which starts at the confirm (docs/mog-house-zone-black-screen-length-static-implement-d433-w41-20261225.json).",
+  "logout": "A separate leave state with the same datagram gate.",
+  "order": "In every case: windows closed, then black, then text. No separate chat-log step exists."
+ },
+ "kuluu": {
+  "correction": "The Bead's Kuluu observation is from d00af9fc9 (2026-12-14). Since 028cd773e (2026-12-23) Kuluu holds the zone-out for 0.5 s after 0x00B on every zone change. The hold in this Bead is therefore likely done; it has not been paired on an event departure.",
+  "owners": {
+   "hold": "on_logout_packet, zone_report_hold and ZONE_OUT_HOLD (500 ms) in kuluu-session/src/session/keepalive.rs. The event session also ends after the hold.",
+   "overlay, HUD hide and text": "drive_zone_overlay_fade in kuluu/src/view_native/zone_transition.rs. An emptied zone starts the overlay opaque, hides the HUD roots and shows the text at once."
+  },
+  "difference_left": "The text comes with the black in Kuluu and about 0.4 s after it in the reference. Predicted from 0x00B: Kuluu clear and text 0.5 s; reference clear 0.44 to 0.71 s, text about 0.85 to 1.1 s.",
+  "change_if_the_pair_confirms_it": "Presentation only: in the overlay, keep the indicator hidden for the first 0.4 s of Holding. Do not change ZONE_OUT_HOLD or the login pause.",
+  "fast_login": "The text delay must not hold the login or the reveal. Kuluu logs in about 2.0 s after 0x00B, so the text shows at about 0.9 s, well before arrival. If the arrival is ever ready first, reveal at once and do not show the text.",
+  "event_hold": "The 0.5 s sleep also delays the login by 0.5 s. That is existing behaviour and stays."
+ },
+ "reason_class": "needs-fix",
+ "open": {
+  "item": "What fills the 0.4 s between teardown and the first text frame.",
+  "deciding_reading": "Reference, Survival Guide departure, read-only per-frame hook with a wall clock: log the main-loop state (locators.main_loop) and the loading window's draw counter, u32 at [0x1066a190]+0x28. If the state changes and the counter waits for about 12 frames, a wait remains to be found. If one frame lasts about 0.4 s, it is a blocked load and a fixed delay in Kuluu is optional."
+ },
+ "paired_check": {
+  "fixture": "Snapshot sg-departure-sv5, zone 234, pose A, Survival Guide to Zeruhn Mines, both clients baseline and --timing at 30 FPS, no other load.",
+  "stamps": "0x00B from reference_packet_tap.py and from KULUU_TRACE_IN_IDS=0x00B; frames at 30 fps, not 8, on the same clock. Three runs each.",
+  "read": [
+   "last frame with the chat log",
+   "first black frame without it",
+   "first loading-text frame"
+  ],
+  "accept": "Kuluu's median time from 0x00B to the clear is within 0.3 s of the reference's, and so is the median to the first text. The event black and the chat log never drop out before the clear. Kuluu's 0x00B to login time stays at 2.0 +/- 0.2 s."
+ },
+ "tests": [
+  "zone_report_hold(None) stays 500 ms.",
+  "If the text delay is built: overlay in Holding from an emptied zone has a black overlay at once, indicator hidden at 0.35 s and shown at 0.45 s.",
+  "Arrival ready at 0.2 s: the reveal is not delayed and the indicator never shows."
+ ]
+}
