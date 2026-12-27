@@ -155,8 +155,8 @@ fn list_of(view: &PaneView) -> MenuList {
                 detail_column: row.note_tint.is_some(),
                 enabled: row.enabled,
                 sideways: row.sideways,
-                pill: row.pill,
                 // A question's answers stand as the shared Yes | No pills.
+                pill: row.pill || view.question.is_some(),
                 indent: (row.pill && view.question.is_none()).then_some(COMMAND_BAR_INDENT),
                 ..MenuListRow::new(row.label.as_str())
             })
