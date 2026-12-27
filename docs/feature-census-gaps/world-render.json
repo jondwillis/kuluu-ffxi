@@ -5100,11 +5100,16 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w65): different, needs-fix kuluu-next-fk50.223; pillar difference kuluu-next-fk50.224",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
-   "reachability": "Zone 236 !pos -40 9 -77.3 while the airship is docked at night (w48: Vana 1:10); five frames on both clients."
+   "reachability": "Zone 236 !pos -40 9 -77.3 while the airship is docked at night (w48: Vana 1:10); five frames on both clients.",
+   "scorecard_rows": [
+    "world-render: Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
+    "world-render: Port Bastok docked airship hall: stone pillar seen through the open door"
+   ],
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json"
   },
   {
    "family": "world-render",

@@ -1,0 +1,14 @@
+{
+ "name": "lock-freeze-closes-menus-f6s0-72-34",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798403342,
+ "ref": {
+  "menu_stack.open": false
+ },
+ "ref_missing": []
+}
