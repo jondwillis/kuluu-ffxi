@@ -12157,8 +12157,8 @@
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Stone structure appears from 1 yalm right: likely parallax; not confirmed against a reference frame.",
+   "reason_class": "needs-fix",
+   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
    "bead": "kuluu-next-fk50.224",
    "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
    "identity": "d433-w256-e5344e35b"
@@ -12171,6 +12171,16 @@
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Far NPC bodies and the Starlight tree at about 46 yalms, Southern San d'Oria at night",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4cb22de1 keeps an actor for every NPC the server holds (50 yalms) while fewer than 50 actors exist, so it draws Authere, Blendare and the Starlight tree at 42 to 46 yalms. Kuluu fec83f0f7 gives an NPC no body past NPC_ACTOR_RADIUS 35 yalms and shows nameplates only.",
+   "bead": "kuluu-next-f6s0.128",
+   "evidence": "docs/far-bodies-delivery-moghouse-paired-observations-survey-b64a-w86-20261227.json",
+   "identity": "november"
   }
  ]
 }

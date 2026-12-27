@@ -1294,6 +1294,50 @@
    "bead": "kuluu-next-f6s0.29.9",
    "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
    "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with a second rod (Bamboo 17389), Galka M: rod model and cast motion on the caster",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing give-up release, Galka M Bamboo rod: rod pulled back and removed about 2.3 s after status 62, within 0.2 s",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.4",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: a left or right pointer click sends no packet and changes nothing",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.17",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the own rod and body lean to the side while a fish direction arrow shows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference leans the rod far left or right with the arrow; Kuluu stays near centre",
+   "bead": "kuluu-next-dwfc.2.19",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing bite wait: a left or right pointer click sends c2s 0x110 mode 3 and gives up, as Enter does",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference gives up on either button; Kuluu reads only keys and pad",
+   "bead": "kuluu-next-dwfc.2.17",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "identity": "november"
   }
  ]
 }

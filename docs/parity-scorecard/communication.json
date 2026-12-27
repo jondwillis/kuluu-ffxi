@@ -2093,6 +2093,16 @@
    "bead": "kuluu-next-mwmc.11",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results rows shorten a 10-letter character name with an ellipsis",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'Surveysix...'; Kuluu prints the whole name.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,65 @@
+{
+ "actor": "survey-b64a-w82",
+ "date": "2026-12-27",
+ "beads": ["kuluu-next-f6s0.29.4", "kuluu-next-vxne.6.12", "kuluu-next-dwfc.2.17"],
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline --timing",
+  "server": "own local server slot 1 (--why db, zone 248)",
+  "characters": "reference Shadecheck (7), Kuluu Shadenative (8), both set to Galka M by UPDATE char_look race=8 on the local database",
+  "host": "heavily loaded"
+ },
+ "fixture": "Selbina (248) x 44.5, y 1.04142, z -44.5 and -41.5, facing east. Bamboo Fishing Rod 17389 in ranged, Lugworm 17395 in ammo. The local server was released, so no character restore was needed.",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "cases": {
+  "second_rod": {
+   "bead": "kuluu-next-f6s0.29.4",
+   "steps": "/fish in both clients; status 56 to 62 after Escape at 7 to 8 s (4 releases), or wait for the bite (status 57, one fight). Reference frames: capture_windows. Kuluu frames: key-drive capture_burst. A ScreenCaptureKit capture of the Kuluu window was frozen (7 distinct frames of 255) and is not used.",
+   "rod_model_and_cast_motion": {"reference": "Bamboo rod: thin dark pole with bands. Reach, overhead draw, two-hand hold.", "kuluu": "Same model and sequence.", "verdict": "same"},
+   "give_up_and_removal": {
+    "reference_and_kuluu": "After status 62 both pull the rod back over the shoulder, swing the butt round at the right hand, then stand idle with no rod. The rod goes before status returns to 0 (about 3.7 s after 62).",
+    "removal_after_status_62_s": {
+     "reference_last_seen_and_first_gone": [[2.240, 2.356], [2.130, 2.425], [2.135, 2.298]],
+     "kuluu_last_seen_and_first_gone": [[2.297, 2.374], [2.357, 2.447], [2.358, 2.408]]
+    },
+    "frame_interval_s": {"reference_mean": "0.063 to 0.105, max gap 0.60", "kuluu_mean": "0.063 to 0.068, max gap 0.34"},
+    "status_poll_interval_s": 0.1,
+    "bound": "Each time carries about +-0.1 s from the status poll plus the frame interval at the event (0.03 to 0.30 s). Kuluu reads up to about 0.2 s later; this is inside the bound.",
+    "verdict": "same within 0.2 s; finer timing is a residual"
+   },
+   "fight_motion": {
+    "reference": "Own rod and body lean to one side while an arrow shows: rod tip far right under a left arrow (x 452 to 462), far left under a right arrow (x 210 to 234), against 320 to 375 at centre, in 640 px frames. The first right arrow of the fight showed no lean. One fight.",
+    "kuluu": "Own rod stays within x 332 to 375 through left and right arrows.",
+    "partner": "Neither client showed such a lean on the partner's rod.",
+    "verdict": "different (needs-fix)"
+   }
+  },
+  "weapon_effect_rod": {
+   "bead": "kuluu-next-vxne.6.12",
+   "steps": "One cast with Weapon Effect ON (default) and one with OFF set through Config > Misc. 3 in each client.",
+   "reference": "No glow or flash on the rod with ON or OFF.",
+   "kuluu": "No glow or flash on the rod with ON or OFF.",
+   "verdict": "same"
+  },
+  "pointer_click": {
+   "bead": "kuluu-next-dwfc.2.17",
+   "steps": "Reference: SDL3 motion, button down and button up events pushed with SDL_PushEvent at window point (950, 450), over empty water; a left click at (160, 380) first targeted the partner, so injection reaches the game. Kuluu: key-drive cursor and button lines at the same logical point. c2s 0x110 read with reference_packet_tap.py --direction c2s. No real pointer was used.",
+   "bite_wait": {
+    "casts": "3 left and 3 right, click 5 s after status 56",
+    "reference": "6 of 6: c2s 0x110 mode 3 para 201, then mode 4; 'You give up.'; status 62.",
+    "kuluu": "6 of 6: status stays 56, no line.",
+    "verdict": "different (needs-fix)"
+   },
+   "fight": {
+    "casts": "left 2, right 1, click 2 s after status 57; 1 control with no click; 1 control with Enter",
+    "reference": "3 of 3 clicks: no c2s 0x110 in 3 s, status stays 57. Enter: c2s 0x110 mode 3 para 100 and 'Your line breaks.'.",
+    "kuluu": "3 of 3 clicks: status stays 57, no line. Enter: status 60 and 'Your line breaks.'.",
+    "verdict": "same"
+   },
+   "note": "The static reading that the pointer buttons confirm holds for the bite wait only."
+  }
+ },
+ "not_covered": "Tarutaru. Rod removal finer than the bound above. Partner removal time. Fight lean trace with motion_trace.py. A second right-button fight cast. A click over an actor or a window during fishing.",
+ "golden": ["docs/trial-goldens/fish-rod-weapon-effect-off.json", "docs/trial-goldens/fish-pointer-wait-click.json", "docs/trial-goldens/fish-pointer-fight-click.json", "docs/trial-goldens/fish-second-rod-release.json", "docs/trial-goldens/fish-rod-fight-pose.json"],
+ "evidence": "artifacts/survey-b64a-w82/"
+}

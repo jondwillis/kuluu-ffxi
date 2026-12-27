@@ -847,11 +847,15 @@
    "owner_bead": "kuluu-next-f6s0.48",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78): header equal on both",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "no-provider"
-   }
+   },
+   "scorecard_rows": [
+    "transport: Chocobo stable debug menu header for a named chocobo: event string slots 0 and 1 fill {ChocoboName:0} and {ChocoboName:1}"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json chocobo-name-header"
   }
  ]
 }

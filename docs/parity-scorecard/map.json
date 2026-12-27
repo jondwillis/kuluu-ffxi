@@ -811,6 +811,26 @@
    "bead": "kuluu-next-rvly.50",
    "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the ZoneChange marker (category 5) in Windurst Walls",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a blue segmented ring at the category 5 table position; Kuluu draws none.",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a teal up arrow and a teal down arrow at the category 7 and 8 positions; Kuluu draws none.",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
+   "identity": "november"
   }
  ]
 }

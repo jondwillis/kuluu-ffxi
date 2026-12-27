@@ -1,0 +1,30 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-b64a-w86",
+ "date": "2026-12-27",
+ "beads": ["kuluu-next-f6s0.128"],
+ "identity": {"reference": "4cb22de1 baseline, game 30261102_0, --timing", "kuluu": "build/implement-084c-stage38/bin/kuluu-fec83f0f7, baseline, --timing", "server": "shared xi-trial", "characters": "Surveyref (charid 9), Surveynat (charid 10)", "settings": "Clipping Plane 25 and focal 350 on both (pair_drive preflight)"},
+ "method": "!pos without a zone id moves both clients on one line from Authere (35.1, 2, -32.7): P(d) = (35.1+0.749d, 2, -32.7+0.662d). Reference actor presence: Lua g.entity(i,'ActorPointer') with entity Distance. Kuluu: key-drive model_draws (visible_meshes, submitted). Cameras aimed equally with held arrow keys (yaw read on Kuluu). Frames are 1280x720 reference over Kuluu rescaled.",
+ "cases": {
+  "southern_sandoria_hide_range": {
+   "day": {
+    "reference": "Authere (idx 61) and Blendare (idx 62) have an actor at every step up to 50.0 yalms. At 51 they have none, and the entity Distance stops updating: the server ends the entity past 50 yalms. Back at 48 the actor returns. Authere at 45.7 yalms (the !pos 69.6 point) has an actor. 26 actors exist at that spot; no NPC within 50 yalms lacks one.",
+    "kuluu": "Authere visible_meshes 18 of 18, submitted, at 33.4 and 34.4 yalms. visible_meshes 0 of 18, not submitted, at 35.3, 41.9, 45.7. Blendare the same (43.2 gives 0 of 20). The hidden entry has inherited_meshes 18, so the distance cull did not hide it."
+   },
+   "night": {
+    "vana_hour": 22.7,
+    "reference": "Authere and Blendare have actors at 45.7 and 45.6 yalms; 20 NPC actors reach 46.2 yalms; the Starlight tree with its lights is drawn at 41.9 yalms.",
+    "kuluu": "Authere visible_meshes 0 at 41.9 and 45.7; 18 at 33.4. Nameplates only; no tree lights and no tree decoration at 41.9 yalms."
+   }
+  },
+  "nearby_actor_count": {
+   "lower_jeuno_crowded": "At (-76.524, 0, -113.286) the reference holds exactly 50 actors (68 table entries). NPC actors reach 34.6 yalms; 13 NPCs from 35.3 to 40.2 have none.",
+   "lower_jeuno_sparse": "At (-143, 0, -142.6) the same zone holds 9 actors; Gurdern (idx 50) at 45.0 yalms has an actor.",
+   "conclusion": "No distance threshold of 35 yalms exists. The 35 yalms of Lower Jeuno is where the 50th actor falls."
+  },
+  "reference_rule": "f_10096640 calls f_10095900 (actor allocation). f_1008e9a0 puts each entity into a 1024-bucket list at 0x104871d0, bucket = min(1023, floor(0.64 * d^2)), so every entity from 40 yalms shares the last bucket. f_10095900 walks the buckets near to far and creates actors while the count at 0x10488ffc is below the limit at 0x1035bf38. f_10095d80 gives that limit: 0x82 (130) when the flag byte 0x104840f4 is set, else the value at 0x1035bf30 (image value 50). f_100960f0 and f_10096200 gate single entities and were not read.",
+  "kuluu_rule": "kuluu-render-actors/src/actor_draw_budget.rs NPC_ACTOR_RADIUS = 35.0 gives no body to an NPC farther than 35 yalms on the ground plane. resolve_draw_distance in kuluu-render-gfx/src/dat_mzb.rs floors DrawDistance.mob at 43 yalms and does not cause this.",
+  "frames": ["artifacts/survey-b64a-w86/survey-b64a-w86/d4_pair.png (day, 41.9 yalms: tree and bodies only in the reference)", "artifacts/survey-b64a-w86/survey-b64a-w86/n4_pair.png and n4_crop.png (night, same spot)", "artifacts/survey-b64a-w86/survey-b64a-w86/d6_pair.png (33.4 yalms: both draw the tree and Authere)", "artifacts/survey-b64a-w86/survey-b64a-w86/d2_pair.png (from !pos 69.6)"],
+  "limits": "No pair_drive path reads whether a body is submitted: Kuluu model_draws lists a hidden body with its meshes. No golden was stored for this row. The reference branch with the 130 limit (flag 0x104840f4) was not run."
+ }
+}
