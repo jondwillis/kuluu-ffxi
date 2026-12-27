@@ -264,12 +264,12 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w761)",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "xi-trial"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
   },
   {
    "family": "macros",
@@ -279,12 +279,12 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w761)",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "xi-trial"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
   },
   {
    "family": "macros",
@@ -294,12 +294,12 @@
    "owner_bead": "kuluu-next-zdd.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w761)",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
   }
  ]
 }

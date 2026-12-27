@@ -5,11 +5,13 @@ use kuluu_render::hud::software_keyboard::TextEntryAction;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use kuluu_render::hud::macro_bar::{Macro, MacroBarState, MacroLibrary, MacroRow, BOOK_NAME_MAX};
+use kuluu_render::hud::macro_bar::{
+    Macro, MacroBarState, MacroLibrary, MacroRow, BOOK_NAME_MAX, MACROS_PER_SET,
+};
 use kuluu_render::hud::macro_editor::{
     edit_field_step, edit_window_on_top, editor_on_top, option_step, GridKey, MacroBookAsk,
-    MacroClipboard, MacroEditDraft, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1, FIELD_NAME,
-    LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
+    MacroClipboard, MacroEditDraft, MacroEditorMemory, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1,
+    FIELD_NAME, FIELD_PREV, LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
 };
 
 /// The macro input owners: execution of the Ctrl/Alt bar
@@ -75,6 +77,7 @@ impl Plugin for MacroEditingPlugin {
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
+            .init_resource::<MacroEditorMemory>()
             .add_systems(
                 Update,
                 macro_grid_options_system
@@ -424,6 +427,7 @@ fn held_row(keys: &ButtonInput<KeyCode>) -> Option<MacroRow> {
 fn macro_bar_input_system(
     mut events: KeyEventStreams,
     keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<Bindings>,
     mode: Res<InputMode>,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
     mut scene_state: ResMut<SceneState>,
@@ -465,7 +469,8 @@ fn macro_bar_input_system(
         return;
     };
     for ev in pressed {
-        if let Some(slot) = digit_slot(ev.key_code) {
+        let confirmed = bindings.matches_logical(Action::NavConfirm, &ev.logical_key);
+        if let Some(slot) = digit_slot(ev.key_code).or(confirmed.then_some(bar.cursor)) {
             if let Some(m) = library.active_macro(row.base() + usize::from(slot)) {
                 run.start(&m.lines);
             }
@@ -510,7 +515,7 @@ fn step_macro_set(
 
 /// Runs the macro's ready lines as typed chat lines. The player's input mode
 /// is kept unless a line opens its own window. Holds while the chat line is
-/// open or a cutscene owns input.
+/// open; an event dialogue does not hold it.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
@@ -522,13 +527,9 @@ pub(super) fn macro_run_system(
     session_gates: SessionGates,
     mut slash_writers: SlashWriters,
     mut outcomes: FeatureOutcomes,
-    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
     mut run: ResMut<MacroRun>,
 ) {
-    if run.lines.is_empty()
-        || matches!(*mode, InputMode::Chat(_))
-        || dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
-    {
+    if run.lines.is_empty() || matches!(*mode, InputMode::Chat(_)) {
         return;
     }
     while let Some(line) = run.next_line(Instant::now()) {
@@ -661,25 +662,71 @@ fn macro_edit_input_system(
         } else if let Some((_, grid_key)) = grid_key {
             move_to_field(&mut mode, edit_field_step(field, grid_key));
         } else if bindings.matches_logical(Action::NavConfirm, &key) {
-            if field >= FIELD_NAME {
+            if field < FIELD_NAME {
+                step_edit_slot(&mut mode, &mut library, &draft, field);
+            } else {
                 let text = draft.field_text(field).to_string();
                 draft.editing = Some(kuluu_render::input_mode::ChatBuffer::with_prefix(&text));
             }
         } else if bindings.matches_logical(Action::NavCancel, &key) {
-            let saved = library
-                .sets
-                .get(&MacroLibrary::set_index(book, set))
-                .and_then(|s| s.get(slot))
-                .cloned()
-                .unwrap_or_default();
-            if saved != draft.draft {
-                library.store_macro(book, set, slot, draft.draft.clone());
-            }
+            store_draft(&mut library, &draft);
             if let InputMode::Menu(stack) = &mut *mode {
                 stack.pop();
             }
             return;
         }
+    }
+}
+
+/// Writes the draft to its button when it differs from the stored one.
+fn store_draft(library: &mut MacroLibrary, draft: &MacroEditDraft) {
+    let Some((book, set, slot)) = draft.target else {
+        return;
+    };
+    let saved = library
+        .sets
+        .get(&MacroLibrary::set_index(book, set))
+        .and_then(|s| s.get(slot))
+        .cloned()
+        .unwrap_or_default();
+    if saved != draft.draft {
+        library.store_macro(book, set, slot, draft.draft.clone());
+    }
+}
+
+/// Enter on Prev or Next saves the draft and opens the neighbouring button,
+/// Ctrl1 to Alt0 with no wrap. The grid cursor under the window follows.
+fn step_edit_slot(
+    mode: &mut InputMode,
+    library: &mut MacroLibrary,
+    draft: &MacroEditDraft,
+    field: usize,
+) {
+    let Some((book, set, slot, _)) = edit_window_on_top(mode) else {
+        return;
+    };
+    let next = if field == FIELD_PREV {
+        slot.checked_sub(1)
+    } else {
+        Some(slot + 1).filter(|n| *n < MACROS_PER_SET)
+    };
+    let Some(next) = next else {
+        return;
+    };
+    store_draft(library, draft);
+    let InputMode::Menu(stack) = mode else {
+        return;
+    };
+    let below = stack.levels.len().checked_sub(2);
+    if let Some(grid) = below.and_then(|i| stack.levels.get_mut(i)) {
+        grid.cursor = next;
+    }
+    if let Some(level) = stack.current_mut() {
+        level.kind = MenuKind::MacroEdit {
+            book,
+            set,
+            slot: next as u8,
+        };
     }
 }
 
@@ -698,7 +745,7 @@ fn macro_grid_options_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,
     mut mode: ResMut<InputMode>,
-    mut focus: ResMut<MacroOptionsFocus>,
+    (mut focus, memory): (ResMut<MacroOptionsFocus>, Res<MacroEditorMemory>),
     mut clipboard: ResMut<MacroClipboard>,
     mut library: ResMut<MacroLibrary>,
     mut claims: ResMut<WorldKeyClaims>,
@@ -725,6 +772,9 @@ fn macro_grid_options_system(
                 focus.button = Some(focus.button_last);
                 claims.claim(&key);
             } else if grid_key_step(&key, &bindings, &mut mode, book, set, cursor) {
+                if edit_window_on_top(&mode).is_some() {
+                    move_to_field(&mut mode, memory.field);
+                }
                 claims.claim(&key);
             }
             continue;
@@ -1743,6 +1793,7 @@ mod tests {
         app.init_resource::<MacroLibrary>();
         app.init_resource::<MacroOptionsFocus>();
         app.init_resource::<MacroClipboard>();
+        app.init_resource::<MacroEditorMemory>();
         let mut set = vec![Macro::default(); 20];
         set[0].name = "Find".to_string();
         set[0].lines[0] = "/party <t> sighted!".to_string();
@@ -1884,5 +1935,154 @@ mod tests {
         assert_eq!(held_row(&keys), None);
         keys.release(KeyCode::AltLeft);
         assert_eq!(held_row(&keys), Some(MacroRow::Ctrl));
+    }
+
+    fn in_game_app() -> App {
+        use super::super::ChatInputPlugin;
+        use crate::view_native::AppPhase;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World)
+            .add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_plugins((ChatInputPlugin, MacroPlugins));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        app
+    }
+
+    fn printed(app: &App) -> Vec<String> {
+        let scene = app.world().resource::<SceneState>();
+        scene.local_toasts.iter().map(|l| l.text.clone()).collect()
+    }
+
+    fn send(app: &mut App, key_code: KeyCode, logical_key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code,
+                logical_key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    /// Enter on the held palette runs the button under its cursor.
+    #[test]
+    fn enter_on_the_held_palette_runs_the_cursor_button() {
+        let mut app = in_game_app();
+        let mut set = vec![Macro::default(); MACROS_PER_SET];
+        set[1].lines[0] = "/echo second".to_string();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(0, set);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ControlLeft);
+
+        send(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
+        send(&mut app, KeyCode::Enter, Key::Enter);
+        app.update();
+
+        assert_eq!(printed(&app), ["second"]);
+    }
+
+    #[test]
+    fn a_macro_runs_on_while_an_event_dialogue_is_open() {
+        let mut app = in_game_app();
+        app.insert_resource(kuluu_render::cutscene::CutsceneMode::active_locked());
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                npc_id: 17,
+                prompt: Some("Choose".into()),
+                choices: vec!["Yes".into(), "No".into()],
+                ..Default::default()
+            });
+        app.world_mut()
+            .resource_mut::<MacroRun>()
+            .start(&["/echo during".to_string()]);
+        app.update();
+
+        assert_eq!(printed(&app), ["during"]);
+    }
+
+    /// Enter on Prev or Next saves the draft and opens the neighbour; the
+    /// ends of the twenty buttons do not wrap.
+    #[test]
+    fn enter_on_prev_and_next_steps_the_edit_window() {
+        use kuluu_render::input_mode::MenuStack;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(WorldKeyClaims::default());
+        app.init_resource::<MacroLibrary>();
+        app.init_resource::<MacroOptionsFocus>();
+        app.init_resource::<MacroClipboard>();
+        let mut draft = MacroEditDraft {
+            target: Some((0, 0, 0)),
+            ..Default::default()
+        };
+        draft.draft.name = "KT".to_string();
+        app.insert_resource(draft);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        stack.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot: 0,
+        });
+        stack.current_mut().unwrap().cursor = FIELD_PREV;
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_message::<TextEntryAction>();
+        app.add_systems(Update, macro_edit_input_system.before(text_input_system));
+        let window = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let top = stack.current().unwrap();
+                (top.kind, stack.levels[stack.levels.len() - 2].cursor)
+            }
+            _ => panic!("the window stays open"),
+        };
+        let slot = |slot| MenuKind::MacroEdit {
+            book: 0,
+            set: 0,
+            slot,
+        };
+
+        tap(&mut app, Key::Enter);
+        assert_eq!(window(&app), (slot(0), 0), "Prev stops at Ctrl1");
+
+        move_to_field(
+            &mut app.world_mut().resource_mut::<InputMode>(),
+            kuluu_render::hud::macro_editor::FIELD_NEXT,
+        );
+        tap(&mut app, Key::Enter);
+        assert_eq!(window(&app), (slot(1), 1));
+        assert_eq!(
+            app.world().resource::<MacroLibrary>().sets[&0][0].name,
+            "KT"
+        );
+    }
+
+    /// The edit window reopens on the field the cursor was last on.
+    #[test]
+    fn the_edit_window_reopens_on_its_last_field() {
+        let mut app = grid_app(0);
+        app.world_mut().resource_mut::<MacroEditorMemory>().field =
+            kuluu_render::hud::macro_editor::FIELD_NEXT;
+        tap(&mut app, Key::Enter);
+
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the window opens");
+        };
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            kuluu_render::hud::macro_editor::FIELD_NEXT
+        );
     }
 }

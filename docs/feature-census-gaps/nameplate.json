@@ -319,11 +319,12 @@
    "owner_bead": "kuluu-next-dwfc.7.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w761)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json"
   },
   {
    "family": "nameplate",
