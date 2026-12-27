@@ -452,11 +452,9 @@
   {
    "family": "delivery",
    "scenario": "Delivery box grid icon: stack count on a stackable item of quantity 1",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows 1 on the A Egg icon; Kuluu shows no count.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.31",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
    "identity": "november"
   },
   {

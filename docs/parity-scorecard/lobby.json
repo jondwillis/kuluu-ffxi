@@ -555,12 +555,10 @@
   {
    "family": "lobby",
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.19",
-   "evidence": "artifacts/implement-084c-w709/shots/ld2.png, artifacts/implement-084c-w709/shots/r2.png, artifacts/implement-b978-w50/settings-after.sha",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl, es*.dat and, on d601a0203, AUCSORT.DAT: after Save, change and Load the 1396-byte file has the saved hash and Body opens in resistance order. acq.dat has a SettingsFile kind (b4a1ec1ea); its live round trip is not checked (recent Tell names).",
-   "identity": "084c-w709-d601a0203"
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
+   "identity": "november"
   },
   {
    "family": "lobby",
