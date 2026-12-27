@@ -1,0 +1,31 @@
+{
+ "id": "shared-server-leftovers-paired-observations-survey-b64a-w47-20261227",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w47",
+ "beads": [
+  "kuluu-next-f6s0.38.13"
+ ],
+ "kuluu": "fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing, Shadenative",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "character": "Shadecheck"
+ },
+ "server": "shared xi-trial, one login of both clients",
+ "evidence_root": "artifacts/survey-b64a-w47/",
+ "cases": {
+  "self_target_after_ja_ma": {
+   "inputs": "West Ronfaure !pos -143.343 -59.835 233.347 100, no target (Escape). Typed /ja \"Warcry\" <me>, then Escape, then typed /ma \"Cure\" <me>, on both clients.",
+   "reference": "After each use the own character is the target: Target window and overhead arrow (window targetwi present).",
+   "kuluu": "No target after either use (target.id null).",
+   "verdict": "different, needs-fix (kuluu-next-f6s0.38.13)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c1/ja_after_ref.png",
+    "artifacts/survey-b64a-w47/c1/ja_after_kuluu.png",
+    "artifacts/survey-b64a-w47/c1/ma_after_ref.png",
+    "artifacts/survey-b64a-w47/c1/ma_after_kuluu.png"
+   ]
+  }
+ }
+}
