@@ -109,7 +109,7 @@ const MSG_DEFEATS: u16 = 6;
 /// "<player> was defeated by the <monster>."
 pub(super) const MSG_PLAYER_DEFEATED_BY: u16 = 97;
 /// "<player> falls to the ground." A GM `!hp 0` prints it for the fallen player.
-const MSG_FALLS_TO_GROUND: u16 = 20;
+pub(super) const MSG_FALLS_TO_GROUND: u16 = 20;
 /// "<target> recovers N HP."
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> casts <spell>. <target> recovers N HP."
