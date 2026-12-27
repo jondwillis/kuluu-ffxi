@@ -306,6 +306,14 @@ CONFIG_BITS_99 = {
     "target_expressions": (7, 0),          # ON (1) is the clear state
 }
 EFFECT_ROWS = 18
+# Kuluu's name for each Config > Effects row, in bit order of option 0x92
+# (docs/config-effects-toggles-research-20261202.md).
+_EFFECT_SIDES = ("you", "monster", "party", "non_party_pc")
+KULUU_EFFECT_KEYS = (
+    ("effect_all_effects_during_battle",)
+    + tuple(f"effect_{source}_to_{target}" for source in _EFFECT_SIDES for target in _EFFECT_SIDES)
+    + ("effect_screen_shaking",)
+)
 
 # Chat filter rows 1..55: (server word, bit) and the local Hold bit of option 0x34.
 CHAT_ROW_BITS = {
@@ -358,6 +366,15 @@ def config_from_raw(raw):
             out[f"effects_{n}"] = raw[0x92] >> n & 1
     if all(o in raw for o in (0x32, 0x33, 0x34, 0x35)):
         out.update(chat_filter_rows(raw))
+    return out
+
+
+def config_from_kuluu(options):
+    """Kuluu option values with each effect row also under `effects_N`, the reference reader's name."""
+    out = dict(options)
+    for n, key in enumerate(KULUU_EFFECT_KEYS):
+        if key in out:
+            out[f"effects_{n}"] = out[key]
     return out
 
 
@@ -611,7 +628,7 @@ def kuluu_config(query):
     reply = query("config")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu config query status {reply.get('status')!r}")
-    return dict(reply.get("options") or {})
+    return config_from_kuluu(reply.get("options") or {})
 
 
 def kuluu_menu_stack(query):

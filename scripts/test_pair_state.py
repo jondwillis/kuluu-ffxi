@@ -58,6 +58,17 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual([out[f"effects_{n}"] for n in (0, 1, 2, 3, 17)], [1, 0, 1, 0, 1])
         self.assertEqual(len([k for k in out if k.startswith("effects_")]), 18)
 
+    def test_kuluu_effect_rows_read_under_the_reference_names(self):
+        self.assertEqual(len(ps.KULUU_EFFECT_KEYS), ps.EFFECT_ROWS)
+        options = {key: 0 for key in ps.KULUU_EFFECT_KEYS}
+        for key in ("effect_all_effects_during_battle", "effect_you_to_monster", "effect_screen_shaking"):
+            options[key] = 1
+        out = ps.kuluu_config(lambda name: {"status": "ok", "options": options})
+        reference = ps.config_from_raw({0x92: 1 | 1 << 2 | 1 << 17})
+        for n in range(ps.EFFECT_ROWS):
+            self.assertEqual(out[f"effects_{n}"], reference[f"effects_{n}"], n)
+        self.assertEqual(out["effect_you_to_monster"], 1)
+
     def test_chat_filter_hold_then_server_bit_then_off(self):
         raw = {0x32: 1 | 1 << 3, 0x33: 1 << 19, 0x34: 1 << 0 | 1 << 2, 0x35: 2}
         out = ps.config_from_raw(raw)
