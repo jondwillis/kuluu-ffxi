@@ -2,7 +2,11 @@
  "schema_version": 1,
  "bead": "kuluu-next-zy7y",
  "beads": [
-  "kuluu-next-zy7y"
+  "kuluu-next-zy7y",
+  "kuluu-next-zdd.143",
+  "kuluu-next-zdd.145",
+  "kuluu-next-zdd.144",
+  "kuluu-next-p9lu"
  ],
  "date": "2026-12-27",
  "actor": "survey-b64a-w36",
@@ -45,6 +49,104 @@
    "frames": [
     "a4.jpg",
     "a8.jpg"
+   ]
+  },
+  {
+   "case": "SCH40 and SCH75 recast box, Stratagems list",
+   "result": "different",
+   "bead": "kuluu-next-zdd.143",
+   "reference": "'Charge 2' (SCH40), 'Charge 4' (SCH75) above 'Next 0:00'; after one use 'Charge 1'/'Charge 3' and the other rows stay enabled",
+   "kuluu": "only 'Next'; after one use the other rows are grey",
+   "build": "176b6a6db, repeated on fec83f0f7",
+   "frames": [
+    "b6.jpg",
+    "sch40-charge1.jpg",
+    "sch75.jpg",
+    "sch75u.jpg",
+    "sch75-fec83.jpg"
+   ]
+  },
+  {
+   "case": "COR75 Quick Draw list",
+   "result": "different",
+   "bead": "kuluu-next-zdd.143",
+   "reference": "Charge 2, Next 0:00",
+   "kuluu": "Next 0:00 only",
+   "build": "fec83f0f7",
+   "frames": [
+    "c3.jpg"
+   ],
+   "not_observed": "no card was spent"
+  },
+  {
+   "case": "BST75 Ready list (Hare Familiar)",
+   "result": "different",
+   "bead": "kuluu-next-zdd.143",
+   "reference": "Charge 3, Next 0:00",
+   "kuluu": "Next 0:00 only",
+   "build": "fec83f0f7",
+   "frames": [
+    "r4.jpg"
+   ],
+   "not_observed": "no charge was spent"
+  },
+  {
+   "case": "BST75 Pet Command and Ready rows",
+   "result": "matched",
+   "reference": "Fight Heel Leave Stay Snarl Ready; Foot Kick, Dust Cloud, Whirl Claws, Wild Carrot",
+   "kuluu": "same",
+   "frames": [
+    "r3.jpg",
+    "r4.jpg"
+   ]
+  },
+  {
+   "case": "BST75 Job Abil. list",
+   "result": "different",
+   "bead": "kuluu-next-zdd.145",
+   "reference": "no pet commands",
+   "kuluu": "also lists Fight Heel Leave Stay Snarl Ready",
+   "frames": [
+    "r1.jpg",
+    "r2.jpg"
+   ]
+  },
+  {
+   "case": "Sort key in the Stratagems child list",
+   "result": "different",
+   "bead": "kuluu-next-zdd.144",
+   "reference": "numpad+ focuses Option 'Manual' (no Auto), help 'Manually rearrange abilities.', Enter shows 'Select an ability to move.'",
+   "kuluu": "Option box shown, key does nothing",
+   "build": "176b6a6db, repeated on fec83f0f7",
+   "frames": [
+    "so1.jpg",
+    "so2.jpg",
+    "n3.jpg"
+   ]
+  },
+  {
+   "case": "Held mob target while an NPC shop window is open",
+   "result": "different",
+   "bead": "kuluu-next-p9lu",
+   "setup": "/targetbnpc (Ding Bats, South Gustaberg), !exec xi.shop.general(player, {{4096, 10}})",
+   "reference": "target kept at Buy/Sell and after close; Target window hidden in the Buy list",
+   "kuluu": "target cleared at open and stays cleared",
+   "build": "fec83f0f7",
+   "frames": [
+    "h2.jpg",
+    "h3.jpg",
+    "h5.jpg"
+   ],
+   "golden": "not recorded: the reference state exposes no comparable target id"
+  },
+  {
+   "case": "Signed item card repeat on fec83f0f7",
+   "result": "different",
+   "bead": "kuluu-next-zy7y",
+   "kuluu": "no signature line",
+   "frames": [
+    "n5.jpg",
+    "n6.jpg"
    ]
   }
  ],

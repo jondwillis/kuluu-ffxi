@@ -888,6 +888,16 @@
    "reason": "Eleven pages after Auto > Yes read in the same order on both; confirmation defaults to No; focus stays on the first row. The rank-0 rows Kuluu lists first are kuluu-next-zdd.29.72.",
    "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/magic-autosort-pages.png",
    "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Job ability group child list: the sort key opens Manual Sort",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ignores the sort key in the child list",
+   "bead": "kuluu-next-zdd.144",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/so1.jpg",
+   "identity": "november"
   }
  ]
 }

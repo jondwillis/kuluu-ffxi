@@ -220,11 +220,16 @@
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): SCH40 and SCH75 paired; charge-time reductions split to a residual gap",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "jobs: Scholar stratagem list below level 99: Charge row in the recast box (SCH40, SCH75)",
+    "jobs: Scholar stratagems below level 99: other rows stay enabled while a charge remains"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   },
   {
    "family": "jobs",
@@ -234,11 +239,18 @@
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): COR75 and BST75 paired; no charge spent",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "jobs: Corsair Quick Draw list: Charge row in the recast box (COR75)",
+    "jobs: Beastmaster Ready list: Charge row in the recast box (BST75)",
+    "jobs: Beastmaster with a jug pet: Pet Command rows and Ready move list",
+    "jobs: Beastmaster Job Abil. list with a pet: pet commands are not listed there"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   },
   {
    "family": "jobs",
@@ -254,6 +266,14 @@
     "provider": "lsb"
    },
    "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Charge and Next times with charge-time reductions (merits, job points, 0x119 Calc2)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.29.65.1",
+   "confidence": "exists"
   }
  ]
 }
