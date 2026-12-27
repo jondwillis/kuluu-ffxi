@@ -18,6 +18,7 @@ How does it enter the final lighting of the body, does it saturate, and is a pla
 - Each byte moves linearly from the value the actor has when the stage starts to the stage value, over the stage duration. The result is truncated to an integer.
 - A new colour stage replaces the running one and starts from the current value. So an interrupted fade never reaches its target.
 - The colour stays at the last value. These two stage types do not restore it when they end.
+- Other writers can restore it. Stages `0xB1` and `0xB2` write neutral to the source or target of actor type 2 or 3.
 - A lock stage (`0x88`) from another routine makes a new colour stage do nothing. The lock restores neutral when it ends.
 - Red, green and blue become the D3D material ambient of the body: `Ma = byte / 128`, from 0 to 1.99.
 - The material diffuse stays 0.5. Emissive and specular are 0. The texture factor colour stays neutral.
@@ -27,8 +28,8 @@ How does it enter the final lighting of the body, does it saturate, and is a pla
 - Pixel: `clamp(2 * texture * lit)`. A second stage multiplies by twice the neutral texture factor, so it changes nothing. Fog follows.
 - The stage scales only the ambient part of the light. The visible change therefore grows with scene ambient, and direct light dilutes it.
 - Saturation: vertex light clamps at 1, and the doubled texture clamps again. With `Ga` at most 0.502, ambient alone stays at or below 1.
-- The alpha byte also drives opacity. `a = alpha / 128`, times a camera distance factor. When `a < 0.8` the body uses `1.25 * a`, else 1.0.
-- A second fade value (spawn and despawn) multiplies that opacity.
+- The alpha byte also feeds opacity. `a = alpha / 128`, times a camera distance factor. When `a < 0.8` the draw gets `1.25 * a`, else 1.0.
+- A second fade value (spawn and despawn) multiplies that value before the draw.
 - A player and a monster use the same colour store and the same body draw. Seven actor vtables share the setter and the getter.
 
 ### Routine `clor` (file 51103, `ROM/185/73.DAT`)
@@ -76,7 +77,11 @@ Without the replacing stages, a full `(3,2,7)` would give `(3,2,7)` with no dire
 - An actor field (`+0xa8`) selects one of two environment sets. What sets it for a player or a monster was not read.
 - A flag-driven ambient pulse in `f_100cb4e0` (actor `+0x840`) also changes `Ga`. Its trigger was not followed.
 - Whether weapons, mounts or other attached models read the same stored colour.
-- Which other code writes the stored colour, such as status states (`f_100973f0` writes it).
+- How the offscreen composite turns the draw opacity into screen opacity (`f_1001d3b0`).
+- The entity update `f_100973f0` writes neutral while entity flag `+0x120` bit 9 is set and actor `+0x84` is 0.
+  It skips entities whose identifier has a non-zero top byte, and colours with alpha 0. Which entities carry the flag is not read.
+  It can end a kept tint on a player. That is the one point where a player may differ from a monster.
 - Which mob skill or spell animation loads file 51103, and which targets the server lists for it.
-- A recorded note says a `0x2A` value was gone after a spell, with no restore stage seen in that file. That reset path was not found.
+- A recorded draw log shows a player back at neutral after a spell whose file has no restore stage. `f_100973f0` is a possible cause.
+- Status states that write the stored colour were not surveyed.
 - The measured colour on screen.
