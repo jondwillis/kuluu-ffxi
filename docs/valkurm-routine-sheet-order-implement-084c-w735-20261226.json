@@ -28,5 +28,5 @@
 "colour_inputs": "Element colour from sec2 0x16; vertex colour from the mesh; umk2 has no texture (docs/valkurm-umk2-sheet-readings-implement-084c-w12-20261223.json, where its factor equals Kuluu's); time-of-day alpha from sec2 0x63 on ums2, ums3, umk2, umc1 and umc2; time-of-day colour from sec2 0x60 to 0x62 on uma1, umf1, umf2 and ukro.",
 "age_of_the_fault": "Routine-started sheets have had no order since at least 46053c2ea (2026-12-19). Stored noon frames of 9b08a54a8 show the same grey. Its ten night frames read green minus red 17 to 20 against 19 to 22; stage 37 reads 14 to 19. The further night change since then is not explained.",
 "fix": {"state": "uncompiled, no test run, not checked live", "rule": "An element that a zone routine starts takes its start order among equal constant keys, above every file offset. The finite-life rule then puts it under the sky layers.", "also_touches": ["Every pinned sheet with an offset above 0 that a zone routine starts, in every zone.", "Not touched: elements of actor routines, and generators that a sec2 0x3C link starts."]},
-"limit": "One reference frame of one zone."
+"limit": "One reference frame of one zone. docs/routine-sheet-order-reach-implement-084c-w735-20261226.json adds three frames of Yahse and narrows the rule for auto-run sheets."
 }

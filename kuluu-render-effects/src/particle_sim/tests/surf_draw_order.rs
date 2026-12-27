@@ -1,5 +1,6 @@
-//! The draw order of Valkurm Dunes' surf sheets
-//! (docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json).
+//! The draw order of the surf sheets of Valkurm Dunes
+//! (docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json) and Yahse Hunting Grounds
+//! (docs/routine-sheet-order-reach-implement-084c-w735-20261226.json).
 
 use super::*;
 use crate::ffxi_particle_material::constant_sort_distances;
@@ -8,6 +9,9 @@ use kuluu_render_gfx::skybox::SKY_SORT_DEPTH_UNDER_CANOPY;
 /// The Valkurm Dunes model, ROM/0/102.DAT.
 const VALKURM_FILE: u32 = 203;
 const SURF_DIR: [u8; 4] = *b"umi3";
+/// The Yahse Hunting Grounds model, ROM9/0/7.DAT.
+const YAHSE_FILE: u32 = 83895;
+const YAHSE_DIR: [u8; 4] = *b"umi1";
 /// The wave sheets that one pass of the surf routine starts, in start order.
 const WAVE_SHEETS: [[u8; 4]; 4] = [*b"uma3", *b"umk3", *b"uma2", *b"umk2"];
 /// The sheets that run from zone load, in file order.
@@ -15,15 +19,20 @@ const LASTING_SHEETS: [[u8; 4]; 6] = [*b"umc1", *b"uma1", *b"umf1", *b"umf2", *b
 /// How far the sun, the lowest sky layer, can move a sky sort distance.
 const SKY_LAYER_REACH: f32 = 1000.0;
 
-fn valkurm_assets() -> Option<ActionAssets> {
+fn zone_assets(file: u32) -> Option<ActionAssets> {
     let root = ffxi_dat::archive::open_test_install()?;
-    let path = root.resolve(VALKURM_FILE).ok()?.path_under(&root);
+    let path = root.resolve(file).ok()?.path_under(&root);
     let bytes = std::fs::read(path).ok()?;
     Some(crate::scheduler_runtime::parse_action_bytes(&bytes).1)
 }
 
-/// The constant keys of the wave sheets as a routine on `owner` starts them.
-fn started_wave_keys(assets: ActionAssets, zone_owner: bool) -> Vec<([u8; 4], (f32, usize))> {
+/// The constant keys of `sheets` as one routine starts them in turn.
+fn started_keys(
+    assets: ActionAssets,
+    dir: [u8; 4],
+    sheets: &[[u8; 4]],
+    zone_owner: bool,
+) -> Vec<([u8; 4], (f32, usize))> {
     let mut app = App::new();
     app.add_plugins(bevy::asset::AssetPlugin::default())
         .init_asset::<Mesh>()
@@ -39,9 +48,9 @@ fn started_wave_keys(assets: ActionAssets, zone_owner: bool) -> Vec<([u8; 4], (f
     if zone_owner {
         app.world_mut().entity_mut(actor).insert(ZoneRoutineOwner);
     }
-    for name in WAVE_SHEETS {
+    for &name in sheets {
         let mut stage = particle_stage(name);
-        stage.stage.local_dir = SURF_DIR;
+        stage.stage.local_dir = dir;
         app.world_mut().write_message(SchedulerStageEvent {
             identity: Default::default(),
             actor,
@@ -53,12 +62,12 @@ fn started_wave_keys(assets: ActionAssets, zone_owner: bool) -> Vec<([u8; 4], (f
     }
     let world = app.world();
     let generators = &world.resource::<ParticleSimulator>().generators;
-    assert_eq!(generators.len(), WAVE_SHEETS.len());
+    assert_eq!(generators.len(), sheets.len());
     let materials = world.resource::<Assets<FfxiParticleMaterial>>();
-    WAVE_SHEETS
-        .into_iter()
+    sheets
+        .iter()
         .zip(generators)
-        .map(|(name, generator)| {
+        .map(|(&name, generator)| {
             let handle = world
                 .get::<MeshMaterial3d<FfxiParticleMaterial>>(generator.entity)
                 .unwrap();
@@ -70,23 +79,32 @@ fn started_wave_keys(assets: ActionAssets, zone_owner: bool) -> Vec<([u8; 4], (f
         .collect()
 }
 
-/// The reference draws the newest wave sheet first, all of them before the cloud canopy, and the
-/// teal `uma1` sheet over them. Drawn last, the grey `umk2` hid the teal shallows once a wave.
-#[test]
-fn real_dat_valkurm_wave_sheets_draw_newest_first_under_the_lasting_sea() {
-    let Some(assets) = valkurm_assets() else {
-        return;
-    };
-    let mut keyed: Vec<_> = LASTING_SHEETS
-        .into_iter()
-        .map(|name| {
-            let def = assets.particle_defs_by_dir[&(SURF_DIR, name)];
+/// The constant keys of the zone's own `sheets`.
+fn zone_keys(
+    assets: &ActionAssets,
+    dir: [u8; 4],
+    sheets: &[[u8; 4]],
+) -> Vec<([u8; 4], (f32, usize))> {
+    sheets
+        .iter()
+        .map(|&name| {
+            let def = assets.particle_defs_by_dir[&(dir, name)];
             let file_order = def.chunk_rank as usize + 1;
             let material = FfxiParticleMaterial::for_def(&def, None, file_order, D3mDrawPath::Mmb);
             (name, material.constant_key().unwrap())
         })
-        .collect();
-    keyed.extend(started_wave_keys(assets, true));
+        .collect()
+}
+
+/// The reference draws the newest wave sheet first, all of them before the cloud canopy, and the
+/// teal `uma1` sheet over them. Drawn last, the grey `umk2` hid the teal shallows once a wave.
+#[test]
+fn real_dat_valkurm_wave_sheets_draw_newest_first_under_the_lasting_sea() {
+    let Some(assets) = zone_assets(VALKURM_FILE) else {
+        return;
+    };
+    let mut keyed = zone_keys(&assets, SURF_DIR, &LASTING_SHEETS);
+    keyed.extend(started_keys(assets, SURF_DIR, &WAVE_SHEETS, true));
     let mut drawn = constant_sort_distances(keyed);
     drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
 
@@ -106,13 +124,28 @@ fn real_dat_valkurm_wave_sheets_draw_newest_first_under_the_lasting_sea() {
     assert_eq!(order, expected);
 }
 
+/// The reference draws the newest `1enq` crest before the routine's older sheets, and the
+/// lasting `1kwg` after them.
+#[test]
+fn real_dat_yahse_crest_draws_before_the_routine_sheets() {
+    let Some(assets) = zone_assets(YAHSE_FILE) else {
+        return;
+    };
+    let mut keyed = zone_keys(&assets, YAHSE_DIR, &[*b"1kwg", *b"1enq"]);
+    keyed.extend(started_keys(assets, YAHSE_DIR, &[*b"1dke", *b"1dkf"], true));
+    let mut drawn = constant_sort_distances(keyed);
+    drawn.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let order: Vec<_> = drawn.into_iter().map(|(name, _)| name).collect();
+    assert_eq!(order, [*b"1enq", *b"1dkf", *b"1dke", *b"1kwg"]);
+}
+
 /// An actor's effect keeps its plain key, which draws over the sky.
 #[test]
 fn real_dat_a_routine_off_the_zone_keeps_the_plain_key() {
-    let Some(assets) = valkurm_assets() else {
+    let Some(assets) = zone_assets(VALKURM_FILE) else {
         return;
     };
-    for (_, (key, order)) in started_wave_keys(assets, false) {
+    for (_, (key, order)) in started_keys(assets, SURF_DIR, &WAVE_SHEETS, false) {
         assert!(key < kuluu_render_core::element_sort::UNDER_SKY_KEY);
         assert_eq!(order, NO_DAT_ORDER);
     }
