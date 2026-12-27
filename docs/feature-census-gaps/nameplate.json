@@ -392,11 +392,14 @@
    "owner_bead": "kuluu-next-s03a",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label"
+   ]
   },
   {
    "family": "nameplate",

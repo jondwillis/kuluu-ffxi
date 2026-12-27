@@ -1875,12 +1875,22 @@ fn assets_with_animations_of(a: &ActionAssets, b: &ActionAssets) -> Arc<ActionAs
 /// Removes the stages of a routine that would take the camera.
 #[cfg(not(target_arch = "wasm32"))]
 fn drop_camera_stages(active: &mut ActiveScheduler) {
+    // A routine's stage guards line up with its stages by index, so drop a camera stage's
+    // guards with it.
+    let mut guards = std::mem::take(&mut active.branches.stage_guards).into_iter();
+    let mut kept_guards = Vec::new();
     active.stages.retain(|t| {
-        !matches!(
+        let guard = guards.next();
+        let keep = !matches!(
             t.stage.kind,
             StageKind::CameraRoute | StageKind::ActorCamera
-        )
+        );
+        if keep {
+            kept_guards.extend(guard);
+        }
+        keep
     });
+    active.branches.stage_guards = kept_guards;
 }
 
 /// Whether the Dream Bell's note is heard (`/bellsw`). The client options own the value.

@@ -11976,6 +11976,14 @@
    "bead": "kuluu-next-f6s0.18.116",
    "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
    "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.206",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   }
  ]
 }
