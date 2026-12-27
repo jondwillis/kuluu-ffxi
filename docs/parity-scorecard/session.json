@@ -152,7 +152,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Source reading: Kuluu uses a 30 s socket read timeout per read and has no -260.",
-   "bead": "kuluu-next-7m8.27.27",
+   "bead": "kuluu-next-5wvwb",
    "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
    "identity": "november"
   },
