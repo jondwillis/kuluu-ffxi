@@ -27,12 +27,12 @@
    "owner_bead": "kuluu-next-fozq",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/entity-wire-name-underscore-observation-20261222.json"
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json"
   }
  ]
 }

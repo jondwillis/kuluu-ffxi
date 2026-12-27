@@ -669,6 +669,14 @@
    "bead": "kuluu-next-1yjl.102",
    "evidence": "artifacts/implement-0e8f-w79/p21_kuluu.png, artifacts/implement-0e8f-w79/p23_kuluu.png, artifacts/implement-0e8f-w76/B-mem-add-col2_ref.png; reference half docs/party-commands-and-log-reroute-paired-observations-implement-0e8f-w76-20261224.json",
    "identity": "0e8f-w79-8b5af1cf7"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list member name with an underscore",
+   "status": "matched",
+   "bead": "kuluu-next-fozq",
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/party_ref.png, party_kuluu.png (Kuluu bbd6f612c)",
+   "identity": "november"
   }
  ]
 }
