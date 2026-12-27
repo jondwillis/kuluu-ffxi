@@ -1,0 +1,114 @@
+{
+ "date": "2026-12-26",
+ "actor": "survey-b64a-w8",
+ "runsheet": "docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "build": "build/reference-november",
+  "window": "1280x720",
+  "fps": "15 (divisor 4); no timing claim",
+  "character": "Surveythrr"
+ },
+ "kuluu": {
+  "commit": "176b6a6db",
+  "profile": "baseline, minimal-ui 15 FPS, --chat-keep-visible",
+  "character": "Surveythrn"
+ },
+ "server": {
+  "kind": "local slot 5",
+  "why": "inject",
+  "settings": "login-servmes-0x04d-two-fragments"
+ },
+ "cases": [
+  {
+   "id": "L",
+   "bead": "kuluu-next-f6s0.32.3",
+   "verdict": "matched",
+   "observed": "XI_MAIN_SERVER_MESSAGE (334 characters, two 0x04D fragments) printed once as one line in both clients, mode 200 on the reference, after the area line and the Welcome line. No newline in the text. Both wrap it into three window lines; the reference breaks before 'time.' and 'part three:', Kuluu before 'Synthetic notice, part two' and 'end of this message' (font metrics). Kuluu also prints the linkshell message between Welcome and the notice; the reference character's linkshell has no message (fixture). A Kuluu relogin printed the notice once again.",
+   "frames": [
+    "artifacts/survey-b64a-w8/L/L3-log_ref.png",
+    "artifacts/survey-b64a-w8/L/L1-login_kuluu.png",
+    "artifacts/survey-b64a-w8/L/chat_log.json"
+   ],
+   "golden": "docs/trial-goldens/synthetic-servmes-two-fragment-notice.json"
+  },
+  {
+   "id": "A3",
+   "bead": "kuluu-next-f6s0.27.70.8",
+   "verdict": "reference-only instrumentation",
+   "observed": "With received bit 0x10 at [0x104e0f48]+0x40e65 cleared after zone-in (read 16, written 0), opening fp_cat and then fp_cat2 each sent c2s 0x0C2 (4 bytes). fp_cat2 rows Max HP and Max MP show 0/60 dim with no NEXT column; balance 0/1000. Enter on Max HP sent nothing, opened nothing and printed nothing. Kuluu not paired: it cannot drop the received table.",
+   "frames": [
+    "artifacts/survey-b64a-w8/A/A3-4_ref.png",
+    "artifacts/survey-b64a-w8/A/A3-5_ref.png",
+    "artifacts/survey-b64a-w8/A/A3-6_ref.png"
+   ]
+  },
+  {
+   "id": "A1-control",
+   "bead": "kuluu-next-f6s0.27.70.8",
+   "verdict": "matched (existing row)",
+   "observed": "Human WAR99 in the Mog House with trust-ascension-points-0x08e: both ask 'Use 4 alter ego points to raise your \"Max HP\" by one level?' with No selected; Enter on No sends no 0x0C1.",
+   "frames": [
+    "artifacts/survey-b64a-w8/A/A1-ask_ref.png",
+    "artifacts/survey-b64a-w8/A/A1-ask_kuluu.png"
+   ]
+  },
+  {
+   "id": "A1-chrome",
+   "bead": "kuluu-next-f6s0.27.70.10",
+   "verdict": "different, needs-fix",
+   "observed": "fp_cat and fp_cat2: the reference has title 'Categories', its own help-bar sentences, an 'Alter Ego Points' header, a headed balance box and a description box under the list, and keeps the submenu at the right. Kuluu has a marquee title, the row description in the help bar, balance at the top right of the list, no description box and no submenu.",
+   "frames": [
+    "artifacts/survey-b64a-w8/A/A1-cat_ref.png",
+    "artifacts/survey-b64a-w8/A/A1-cat_kuluu.png",
+    "artifacts/survey-b64a-w8/A/A1-cat2_ref.png",
+    "artifacts/survey-b64a-w8/A/A1-cat2_kuluu.png"
+   ]
+  },
+  {
+   "id": "A2",
+   "bead": "kuluu-next-f6s0.27.70.9",
+   "verdict": "different, needs-fix",
+   "observed": "Monipulator (0x061 job byte 23, read back as 23 at [0x104867f0]) inside the Mog House: reference fp_cat2 rows are dim with no NEXT and Enter on Max HP prints 'That command cannot be used outside of your Mog House.' with no dialog. Kuluu keeps NEXT 4 P in normal tones and asks the spend question.",
+   "frames": [
+    "artifacts/survey-b64a-w8/A/A2e-cat2_ref.png",
+    "artifacts/survey-b64a-w8/A/A2e-cat2_kuluu.png",
+    "artifacts/survey-b64a-w8/A/A2e-enter_ref.png",
+    "artifacts/survey-b64a-w8/A/A2e-enter_kuluu.png"
+   ]
+  },
+  {
+   "id": "A2b",
+   "bead": "kuluu-next-f6s0.27.70.8",
+   "verdict": "matched",
+   "observed": "Monipulator inside the Mog House, type editor with trust-ascension-equipment-0x08f-slots: both list the slots and the Celestite inventory, and a pick prints the same refusal line. The reference sent no 0x0C5. (Reference picked in Melee Fighter, Kuluu in Tank.)",
+   "frames": [
+    "artifacts/survey-b64a-w8/A/A2d-pick_ref.png",
+    "artifacts/survey-b64a-w8/A/A2d-pick_kuluu.png"
+   ]
+  },
+  {
+   "id": "M",
+   "bead": "kuluu-next-f6s0.78",
+   "verdict": "different, needs-fix",
+   "observed": "Status > Master Levels after 0x061 unlock. Reference 0x01B base plus probe levels WAR 10, MNK 20, WHM 0, BLM 50, RUN 1. Flags 0: empty body in both. Flags 0x0040001e: the reference draws 'Warrior 10 | Monk 20', 'White Mage 0 | Black Mage 50', 'Rune Fencer 1' (current job name yellow); Kuluu keeps the empty title bar. The open reference window redraws on each new 0x01B (empty for flags 0, rows again for flags 1).",
+   "frames": [
+    "artifacts/survey-b64a-w8/M/M2-flags1_ref.png",
+    "artifacts/survey-b64a-w8/M/M2-flags1_kuluu.png",
+    "artifacts/survey-b64a-w8/M/M3-open-flags0_ref.png",
+    "artifacts/survey-b64a-w8/M/M4-open-flags1_ref.png",
+    "artifacts/survey-b64a-w8/M/reference-0x01b-base.hex"
+   ]
+  }
+ ],
+ "harness_notes": [
+  "The reference sends c2s 0x061 when Status opens (bytes 61040c1400000000), and LSB answers with a real 0x061 that restores the main job. A monipulator 0x061 inject must follow the Status open. Frames A2-*, A2b-cat*, A2b-enter and A2b-pick taken before this was found are not evidence.",
+  "Synthetic-only: after the job-23 0x061 Kuluu swaps its own nameplate for the monster icon and shows 0x061 stats in the status panel; the reference keeps its nameplate. A real monstrosity session also gets 0x00A/0x00D updates, so this is not scored."
+ ],
+ "not_run": [
+  "S (0x038 sounds): no reference root with silent-sound-diagnostics.patch on this host"
+ ]
+}
