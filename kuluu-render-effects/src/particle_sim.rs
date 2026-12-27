@@ -1661,7 +1661,8 @@ struct Oscillation {
 // Reference point: the aliases a reference index passes through before the locator table. 54/55 are the
 // hand locators and 56-60 the five extra weapon locators. 52/53 are the actor's last touch-floor
 // and water-surface points, which this client does not track, so they fall back to the root.
-// Unverified: read the point the reference resolves for each index on a posed actor.
+// The reference resolves 48 to the ground under the actor; the table entry here gives the root
+// (docs/attach-selector-49-51-static-read-implement-084c-w826-20261227.json).
 const MOUNT_FOOTSTEP_JOINTS: std::ops::RangeInclusive<u8> = 52..=53;
 const MOUNT_FOOTSTEP_REFERENCE: usize = 0;
 const HAND_REFERENCE_ALIASES: std::ops::RangeInclusive<u8> = 54..=55;
@@ -1888,7 +1889,7 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
 // translation scaled by the model, no pose, no facing); every other index is the posed locator,
 // with 49/50 standing for the ring entry nearest the other actor (`other`) and 51 for the one
 // nearest the camera eye. An actor without a pose, or an index the table lacks, gives its feet.
-// Unverified: read the reference's resolved points for indices 2, 49, 50 and 51.
+// Unverified: read the reference's resolved point for index 2.
 fn reference_point(
     actor: &AttachActor<'_>,
     reference: u8,
