@@ -26,7 +26,7 @@ use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{AlterEgoValues, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
-use super::trust_ascension::OpenAlterEgoPoints;
+use super::trust_ascension::{edit_allowed, OpenAlterEgoPoints};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use crate::view_native::input::CommandTx;
@@ -170,7 +170,7 @@ fn shows(prompt: &YesNoPrompt, question: &OpenQuestion) -> bool {
 struct CategoryState {
     /// None until an s2c 0x08E arrives.
     table: Option<(u8, u16, u16)>,
-    in_mog_house: bool,
+    edit_allowed: bool,
     cap: u8,
 }
 
@@ -186,7 +186,7 @@ impl CategoryState {
         });
         Self {
             table,
-            in_mog_house: snap.self_in_mog_house(),
+            edit_allowed: edit_allowed(snap),
             cap: category.cap,
         }
     }
@@ -206,7 +206,7 @@ impl CategoryState {
 
     fn row(self, category: &AlterEgoCategory, next_label: &str) -> AlterEgoRow {
         let cell = |text: String, tone| Cell { text, tone };
-        let live = self.in_mog_house && self.table.is_some();
+        let live = self.edit_allowed && self.table.is_some();
         let base = if live {
             CellTone::Normal
         } else {
@@ -387,7 +387,7 @@ fn publish(
 #[derive(Debug, PartialEq)]
 enum Effect {
     None,
-    /// Enter on a category outside the Mog House.
+    /// Enter on a category where nothing can be changed.
     Refuse,
     Send(AgentCommand),
 }
@@ -414,7 +414,7 @@ fn step(
             stack.push(kind(category_page(group)));
             return request();
         }
-        Action::Select(_) if !snap.self_in_mog_house() => return Effect::Refuse,
+        Action::Select(_) if !edit_allowed(snap) => return Effect::Refuse,
         Action::Select(id) => {
             let Some(category) = tables.category(id) else {
                 return Effect::None;

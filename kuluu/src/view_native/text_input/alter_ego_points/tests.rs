@@ -168,6 +168,21 @@ fn enter_outside_the_mog_house_refuses() {
 }
 
 #[test]
+fn a_monipulator_in_the_mog_house_only_views() {
+    let mut snap = snap();
+    snap.received_clistatus_main_job = Some(23);
+    assert!(snap.self_in_mog_house() && snap.is_monipulator());
+    let view = view_for(&in_hp_mp(), &snap, &tables());
+    for row in &view.rows {
+        assert!(texts(row).iter().all(|(_, tone)| *tone == CellTone::Dim));
+        assert!(row.cost.is_none());
+    }
+    let mut stack = in_hp_mp();
+    assert_eq!(run(&mut stack, Action::Select(8), &snap), Effect::Refuse);
+    assert_eq!(stack.current().unwrap().kind, kind(category_page(0)));
+}
+
+#[test]
 fn yes_spends_and_no_sends_nothing_and_both_keep_the_list() {
     for (answer, effect) in [
         (
