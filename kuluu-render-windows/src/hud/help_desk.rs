@@ -14,7 +14,7 @@ use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
 };
-use super::{chrome, list_view, style, HudCursorArt};
+use super::{chrome, list_view, menu_list, style, HudCursorArt};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
@@ -26,9 +26,8 @@ const PANEL_PAD_TOP: style::Length = style::Length::points(16.0);
 const KEYWORD_GAP_ABOVE: style::Length = style::Length::points(4.0);
 const KEYWORD_GAP_BELOW: style::Length = style::Length::points(12.0);
 const KEYWORD_INDENT: style::Length = style::Length::points(48.0);
-const BULLET_INDENT: style::Length = style::Length::points(12.0);
+const BULLET_INDENT: style::Length = style::Length::points(11.0);
 const BULLET_TOP: style::Length = style::Length::points(6.0);
-const BULLET_SIZE: style::Length = style::Length::points(7.0);
 const LABEL_GAP: style::Length = style::Length::points(9.0);
 /// Q&A has a lower text baseline without moving its cursor or bullet.
 const FIRST_LABEL_DROP: style::Length = style::Length::points(3.0);
@@ -243,17 +242,7 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                         },
                     ))
                     .with_children(|row| {
-                        row.spawn((
-                            Node {
-                                margin: UiRect::top(BULLET_TOP.val()),
-                                width: BULLET_SIZE.val(),
-                                height: BULLET_SIZE.val(),
-                                flex_shrink: 0.0,
-                                border_radius: BorderRadius::all(Val::Percent(50.0)),
-                                ..default()
-                            },
-                            BackgroundColor(Color::srgb_u8(145, 170, 80)),
-                        ));
+                        row.spawn(menu_list::bead(UiRect::top(BULLET_TOP.val())));
                         let drop = if index == 0 {
                             FIRST_LABEL_DROP.val()
                         } else {
