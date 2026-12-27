@@ -1,0 +1,45 @@
+{
+  "record": "ko-petrify-paired-observations-survey-b64a-w4-20261226",
+  "date": "2026-12-26",
+  "actor": "survey-b64a-w4",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "character": "Surveyfour (charid 15)",
+    "fps_divisor": 2,
+    "achieved_capture_fps": "9.0-11.8 (ScreenCaptureKit window, scale 0.5)"
+  },
+  "kuluu": {
+    "commit": "176b6a6db",
+    "character": "Surveyfoun (charid 16)",
+    "frame_cap": "--timing (30)",
+    "achieved_capture_fps": "8.0-10.0 (key-drive burst)"
+  },
+  "server": "ephemeral local lock-server copy (slot 1), Southern San d'Oria (230); host load 25-32 on 10 cores",
+  "limits": "No timing claim is made. Capture rates are below 29.5 fps; only presence and pose change are scored.",
+  "ko_raise": {
+    "inputs": [
+      "!exec player:timer(N,function(p)p:sendRaise(3)end) player:setHP(0) with N from 9000 to 15000 (scripts/ko_revive_fixture.py)",
+      "Enter on the raise prompt"
+    ],
+    "observed": "Both clients: the own character falls, lies with the K.O. and Revival windows, glows during Raise III and stands. No frame on either client shows a second translucent standing figure, above the corpse or elsewhere. Kuluu draws vertical light columns around the standing character during the get-up; the reference frames show a glow. That effect appearance was not compared and is not scored.",
+    "frames": "artifacts/survey-b64a-w4/ko/ (ko-paired-captures.png, ref-ko-burst.png, ref-raise-burst.png, kuluu-ko-burst.png, kuluu-raise-burst.png)",
+    "golden": "docs/trial-goldens/own-ko-status-b64a.json (reference player.status 3 while K.O.)",
+    "first_seen": "Kuluu cb25f54d, artifacts/landed-9c9f-combat/ko4-07..ko4-11.png. Not reproduced at 176b6a6db; the source of that figure was not identified."
+  },
+  "petrification_status": {
+    "inputs": [
+      "!exec player:addStatusEffect(xi.effect.PETRIFICATION,{power=1,duration=N,origin=player}) on each client, N = 20 and 60",
+      "both characters side by side; each client sees its own character and the other one"
+    ],
+    "active_check": "!exec player:printToPlayer(tostring(player:hasStatusEffect(7))) printed true on both; both showed the same status icon with 46 s left.",
+    "observed": "The idle pose keeps moving on the reference (own character, and the Kuluu character at a distance), and on Kuluu (own character and the reference character). Frame differences at a 1 s lag stay at the pre-effect level through the 20 s effect and after its removal. No tint on either client. player.status stayed 0 on both.",
+    "not_covered": "Petrification applied by a mobskill action (Petro Eyes, skill 648). survey-8409-l saw the reference pose freeze once under it on 2026-11-28. A status effect added by GM sends no action packet, so this run does not separate the two.",
+    "frames": "artifacts/survey-b64a-w4/petr/ (petrify-pose-diff.png, p1/p2 frames, df.png, mot2.py, stamps)"
+  },
+  "ko_sound_cues": {
+    "result": "not paired",
+    "cause": "The silent instrumented reference root /Volumes/Kuluu/src/xi-ref-audio is on the mini only; /Volumes/Kuluu is not mounted on the MacBook. The baseline reference runs in no-device audio mode and opens no sound file.",
+    "kuluu_only": "artifacts/survey-b64a-w4/kuluu-client.log holds the sfx requests of four K.O. runs; none is a revive-before-cue run."
+  }
+}
