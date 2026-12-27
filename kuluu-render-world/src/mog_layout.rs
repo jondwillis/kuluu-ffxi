@@ -3,9 +3,13 @@
 //!
 //! While the snapshot's frame is the Layout placement level, this module keeps
 //! the placement cursor and draws the blue cell grid on the floor's free
-//! cells. At the cursor it draws the furnishing itself, a placed one moved from
-//! its cell or a stored one built for the cursor, and the footprint: red cells
-//! where Enter would place it, grey cell lines where it would not. The footprint draws over every model;
+//! cells, and green cells on the surfaces that take the furnishing being
+//! placed. At the cursor it draws the furnishing itself, a placed one moved
+//! from its cell or a stored one built for the cursor, at the height of the
+//! surface under it, and the footprint: red cells where Enter would place it,
+//! grey cell lines where it would not. A moved surface takes what stands on it
+//! along (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
+//! The footprint draws over every model;
 //! the floor grid does not. The cursor mark stands over the footprint. The
 //! module moves the Layout camera so the cursor stays at the frame centre. The
 //! dialog input owner steps the cursor and sends the placement; the session
@@ -30,7 +34,7 @@ use crate::mog_house::{
     placed_furnishing, plant_pose, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
     PlacedFurniture, PlacedPlant,
 };
-use ffxi_dat::furnishing::{is_skeleton_prop, CursorObject};
+use ffxi_dat::furnishing::{is_skeleton_prop, CursorObject, FurnishingRecord};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::mog_view_state::MogLayoutView;
 use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
@@ -43,6 +47,10 @@ const DEFAULT_START: (i8, i8) = (9, 12);
 
 /// Height of the floor grid above the floor (VA 0x101D0920).
 const LIFT: f32 = 0.04;
+
+/// Height of a footprint cell and of a surface cell above what it lies on
+/// (VA 0x101D0920).
+const CELL_LIFT: f32 = 0.06;
 
 /// How far the second square of a red cell is drawn inside the first
 /// (VA 0x101D0920).
@@ -58,6 +66,7 @@ const ON_TOP_SORT_BIAS: f32 = 1000.0;
 /// docs/mog-house-layout-live-check-implement-d433-w148-20261226.json).
 const GRID_TINT: Color = theme::LAYOUT_GRID;
 const CELL_TINT: Color = theme::LAYOUT_CELL;
+const SURFACE_TINT: Color = theme::LAYOUT_SURFACE_CELL;
 /// The two outlines the reference drew on the wall round a wall furnishing's
 /// slot, as (width along the wall, height), and their centre height. Solved
 /// from a 1280x720 frame of the 1F east wall with a clock
@@ -146,10 +155,98 @@ pub fn step(footprint: Footprint, columns: i8, rows: i8, floor: u8) -> Footprint
     }
 }
 
-/// Whether Enter is refused at `footprint`: it covers a cell the room closes
-/// or another furnishing on the floor.
-pub fn blocked(footprint: Footprint, others: &[Footprint], floor: u8) -> bool {
-    footprint.covers_closed_cell(floor) || others.iter().any(|other| footprint.overlaps(*other))
+/// Another furnishing of the floor, as the placement rules read it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Standing {
+    pub footprint: Footprint,
+    /// Its level: 0 stands on the floor, more on a surface.
+    pub level: i8,
+    /// Its record when other furnishings can stand on it.
+    pub surface: Option<FurnishingRecord>,
+}
+
+impl Standing {
+    /// A furnishing on the floor that nothing can stand on.
+    pub fn plain(footprint: Footprint) -> Self {
+        Self {
+            footprint,
+            level: 0,
+            surface: None,
+        }
+    }
+}
+
+/// The surface over the cell at `column` and `row`, by its place in `others`.
+fn surface_at(others: &[Standing], column: i8, row: i8) -> Option<(usize, FurnishingRecord)> {
+    others.iter().enumerate().find_map(|(index, other)| {
+        let record = other.surface.filter(|_| other.level == 0)?;
+        other
+            .footprint
+            .contains(column, row)
+            .then_some((index, record))
+    })
+}
+
+/// The surface that can still take a furnishing on the cell at `column` and
+/// `row`: one covers it and nothing stands there on it.
+fn free_surface(others: &[Standing], column: i8, row: i8) -> Option<(usize, FurnishingRecord)> {
+    let taken = others
+        .iter()
+        .any(|other| other.level != 0 && other.footprint.contains(column, row));
+    surface_at(others, column, row).filter(|_| !taken)
+}
+
+/// Whether `footprint` covers only open cells of the floor.
+fn fits_floor(footprint: Footprint, others: &[Standing], floor: u8) -> bool {
+    !footprint.covers_closed_cell(floor)
+        && !others
+            .iter()
+            .any(|other| other.level == 0 && footprint.overlaps(other.footprint))
+}
+
+/// Whether the whole of `footprint` lies on free cells of one surface.
+fn fits_surface(footprint: Footprint, others: &[Standing]) -> bool {
+    let Some((first, _)) = free_surface(others, footprint.column, footprint.row) else {
+        return false;
+    };
+    footprint.columns().all(|column| {
+        footprint
+            .rows()
+            .all(|row| free_surface(others, column, row).is_some_and(|(index, _)| index == first))
+    })
+}
+
+/// Whether Enter is refused at `footprint`: it neither covers only open floor
+/// cells nor, for a `stackable` furnishing, lies on one surface.
+pub fn blocked(footprint: Footprint, others: &[Standing], floor: u8, stackable: bool) -> bool {
+    !(fits_floor(footprint, others, floor) || stackable && fits_surface(footprint, others))
+}
+
+/// The level a furnishing at `footprint` is drawn and placed at. A stackable
+/// one rises to the surface under any of its cells, the last one in column and
+/// then row order, also where Enter is refused (VA 0x101CE720).
+pub fn resting_level(footprint: Footprint, others: &[Standing], stackable: bool) -> i8 {
+    if !stackable {
+        return 0;
+    }
+    footprint
+        .columns()
+        .flat_map(|column| footprint.rows().map(move |row| (column, row)))
+        .filter_map(|(column, row)| surface_at(others, column, row))
+        .map(|(_, record)| record.surface_level())
+        .filter(|&level| level > 0)
+        .next_back()
+        .unwrap_or(0)
+}
+
+/// The height words under the cells of `footprint`, in column and then row
+/// order: a footprint cell lies on the surface under it (VA 0x101D0920).
+fn cell_heights(footprint: Footprint, others: &[Standing]) -> Vec<u16> {
+    footprint
+        .columns()
+        .flat_map(|column| footprint.rows().map(move |row| (column, row)))
+        .map(|(column, row)| surface_at(others, column, row).map_or(0, |(_, record)| record.height))
+        .collect()
 }
 
 /// The placement cursor of the open placement level.
@@ -159,8 +256,13 @@ pub struct MogLayoutCursor {
     pub edit: Option<LayoutEdit>,
     /// Where the furnishing would go.
     pub footprint: Option<Footprint>,
-    /// The other furnishings on this floor.
-    pub others: Vec<Footprint>,
+    /// The other furnishings on this floor, without those that move with the
+    /// placed one.
+    pub others: Vec<Standing>,
+    /// Whether the furnishing being placed can stand on a surface.
+    pub stackable: bool,
+    /// The furnishings standing on the surface being moved, where they stood.
+    pub riders: Vec<FurnishingPlacement>,
     pub floor: u8,
     /// The wall slot cursor, which a wall furnishing takes in place of a
     /// floor footprint.
@@ -214,7 +316,8 @@ impl MogLayoutCursor {
             ffxi_dat::furnishing::wall_position(wall.room_model, self.floor, wall.slot)?
         } else if let Some(footprint) = self.footprint {
             let (centre, _) = footprint_on_floor(self.floor, footprint)?;
-            return Some(centre + Vec3::Y * (CURSOR_MARK_HEIGHT - LIFT));
+            let height = level_height(self.level());
+            return Some(centre + Vec3::Y * (CURSOR_MARK_HEIGHT - LIFT + height));
         } else {
             self.edit.is_none().then_some(())?;
             let (_, object) = self
@@ -257,6 +360,42 @@ impl MogLayoutCursor {
             .map_or(0, |cell| cell.rotation)
     }
 
+    /// The level the furnishing being placed stands at.
+    pub fn level(&self) -> i8 {
+        self.footprint.map_or(0, |footprint| {
+            resting_level(footprint, &self.others, self.stackable)
+        })
+    }
+
+    /// The furnishings that move with the placed one, as (container, slot).
+    pub fn rider_ids(&self) -> Vec<(u8, u8)> {
+        self.riders
+            .iter()
+            .map(|rider| (rider.container, rider.slot))
+            .collect()
+    }
+
+    /// The riders where the cursor's cell takes them: each keeps its place on
+    /// the moved surface.
+    fn moved_riders(&self) -> impl Iterator<Item = FurnishingPlacement> + '_ {
+        let from = self.edit.and_then(|edit| edit.from);
+        let moved = from.zip(self.footprint).map_or((0, 0), |(from, to)| {
+            (to.column - from.column, to.row - from.row)
+        });
+        self.riders.iter().map(move |rider| FurnishingPlacement {
+            column: rider.column.saturating_add(moved.0),
+            row: rider.row.saturating_add(moved.1),
+            ..*rider
+        })
+    }
+
+    /// Whether other furnishings stand on the one in `container` and `slot`.
+    pub fn carries(&self, container: u8, slot: u8) -> bool {
+        self.objects
+            .iter()
+            .any(|(id, object)| *id == (container, slot) && object.carries)
+    }
+
     /// The cell Enter places at, or `None` while the cursor is blocked.
     pub fn target(&self) -> Option<LayoutCell> {
         if let Some(wall) = &self.wall {
@@ -269,7 +408,7 @@ impl MogLayoutCursor {
             });
         }
         let footprint = self.footprint?;
-        (!blocked(footprint, &self.others, self.floor)).then_some(LayoutCell {
+        (!blocked(footprint, &self.others, self.floor, self.stackable)).then_some(LayoutCell {
             column: footprint.column,
             row: footprint.row,
             rotation: self.rotation(),
@@ -348,6 +487,13 @@ fn sync_layout_cursor(
         let mut idle = MogLayoutCursor {
             floor: current_floor(snapshot),
             confirmed: cursor.confirmed.filter(|_| in_view),
+            // What moved with the confirmed surface stays at its new cells.
+            riders: cursor
+                .riders
+                .iter()
+                .copied()
+                .filter(|_| in_view && cursor.confirmed.is_some())
+                .collect(),
             dressing: previous.filter(|_| dressing),
             ..Default::default()
         };
@@ -423,19 +569,23 @@ fn sync_layout_cursor(
                 .map(|placed| (placed.column, placed.row));
             start_cell(selected, size.width, size.depth, floor)
         });
+    let riders = edit
+        .from
+        .filter(|_| record.is_surface())
+        .map(|from| {
+            let surface = footprint_at(record, from.column, from.row, from.rotation);
+            riders_on(&table, snapshot, surface)
+        })
+        .unwrap_or_default();
+    let rides = |placed: &FurnishingPlacement| {
+        riders
+            .iter()
+            .any(|rider| (rider.container, rider.slot) == (placed.container, placed.slot))
+    };
     let others = shown_placements(snapshot)
         .filter(|placed| (placed.container, placed.slot) != (edit.container, edit.slot))
-        .filter_map(|placed| {
-            let record = table
-                .record(placed.item)
-                .filter(|record| !record.is_wall())?;
-            Some(footprint_at(
-                record,
-                placed.column,
-                placed.row,
-                placed.rotation,
-            ))
-        })
+        .filter(|placed| !rides(placed))
+        .filter_map(|placed| standing(&table, placed))
         .collect();
     *cursor = MogLayoutCursor {
         edit: Some(edit),
@@ -445,10 +595,45 @@ fn sync_layout_cursor(
             ..size
         }),
         others,
+        stackable: record.is_stackable(),
+        riders,
         floor,
         object: cursor.object,
         ..Default::default()
     };
+}
+
+/// `placed` as the placement rules read it. A wall furnishing takes no cell.
+fn standing(
+    table: &ffxi_dat::furnishing::FurnishingTable,
+    placed: &FurnishingPlacement,
+) -> Option<Standing> {
+    let record = table
+        .record(placed.item)
+        .filter(|record| !record.is_wall())?;
+    Some(Standing {
+        footprint: footprint_at(record, placed.column, placed.row, placed.rotation),
+        level: placed.level,
+        surface: record.is_surface().then_some(record),
+    })
+}
+
+/// The furnishings standing on the surface at `surface`, in container and slot
+/// order.
+fn riders_on(
+    table: &ffxi_dat::furnishing::FurnishingTable,
+    snapshot: &SceneSnapshot,
+    surface: Footprint,
+) -> Vec<FurnishingPlacement> {
+    let mut riders: Vec<FurnishingPlacement> = shown_placements(snapshot)
+        .filter(|placed| {
+            standing(table, placed)
+                .is_some_and(|other| other.level != 0 && other.footprint.overlaps(surface))
+        })
+        .copied()
+        .collect();
+    riders.sort_by_key(|rider| (rider.container, rider.slot));
+    riders
 }
 
 /// The wall cursor of `edit`: on the stored slot for Rearrange, else on slot 0,
@@ -483,6 +668,11 @@ fn wall_cursor(
 /// How far over a furnishing's origin the cursor mark stands: the height the
 /// reference camera looks at.
 const CURSOR_MARK_HEIGHT: f32 = 0.3;
+
+/// The height of `level` above the floor.
+fn level_height(level: i8) -> f32 {
+    f32::from(level) * ffxi_dat::furnishing::LEVEL_STEP
+}
 
 /// The point the view follows for something at `position`, in DAT units,
 /// before the room limit. `None` for a position that is not finite.
@@ -571,6 +761,8 @@ fn cursor_objects(
 enum LayoutPart {
     /// The cell lines of the floor's free cells. Furnishings hide them.
     Grid,
+    /// The cells of the surfaces that take the furnishing being placed.
+    Surfaces,
     /// The footprint's cell lines where Enter is refused, drawn over
     /// everything.
     Cells,
@@ -608,81 +800,130 @@ fn line_mesh(positions: Vec<[f32; 3]>) -> Mesh {
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
 }
 
-/// The floor and the furnishings the grid mesh was built for.
+/// The floor and the furnishings a grid or surface mesh was built for.
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 struct GridCells {
     floor: u8,
-    others: Vec<Footprint>,
+    others: Vec<Standing>,
+    stackable: bool,
 }
 
-/// The cells of the grid: those the room leaves open and no other furnishing
-/// covers (VA 0x101D06E0).
-fn free_cells(floor: u8, others: &[Footprint]) -> Vec<(i8, i8)> {
+impl GridCells {
+    fn of(cursor: &MogLayoutCursor) -> Self {
+        Self {
+            floor: cursor.floor,
+            others: cursor.others.clone(),
+            stackable: cursor.stackable,
+        }
+    }
+}
+
+/// The height words a footprint mesh was built for.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+struct CellHeights(Vec<u16>);
+
+/// Every cell of the grid of `floor`.
+fn all_cells(floor: u8) -> impl Iterator<Item = (i8, i8)> {
     let (columns, rows) = ffxi_dat::furnishing::floor_cells(floor);
-    (0..columns)
-        .flat_map(|column| (0..rows).map(move |row| (column, row)))
+    (0..columns).flat_map(move |column| (0..rows).map(move |row| (column, row)))
+}
+
+/// The cells of the grid: those the room leaves open and no furnishing on the
+/// floor covers (VA 0x101D06E0).
+fn free_cells(floor: u8, others: &[Standing]) -> Vec<(i8, i8)> {
+    all_cells(floor)
         .filter(|&(column, row)| {
-            !ffxi_dat::furnishing::floor_cell_closed(floor, column, row)
-                && !others.iter().any(|other| other.contains(column, row))
+            fits_floor(
+                Footprint {
+                    column,
+                    row,
+                    width: 1,
+                    depth: 1,
+                },
+                others,
+                floor,
+            )
         })
         .collect()
 }
 
-/// The square of each free cell as a line list, in Bevy space.
-fn grid_mesh(floor: u8, others: &[Footprint]) -> Option<Mesh> {
+/// The square of the cell at `column` and `row` as a line list, `height` above
+/// the floor, in Bevy space.
+fn cell_square(floor: u8, column: i8, row: i8, height: f32) -> Option<[[f32; 3]; 8]> {
     let corner = |column: i8, row: i8| {
         ffxi_dat::furnishing::cell_corner(floor, f32::from(column), f32::from(row))
-            .map(|[x, y, z]| [x, -y + LIFT, -z])
+            .map(|[x, y, z]| [x, -y + height, -z])
     };
+    let [a, b, c, d] = [
+        corner(column, row)?,
+        corner(column + 1, row)?,
+        corner(column + 1, row + 1)?,
+        corner(column, row + 1)?,
+    ];
+    Some([a, b, b, c, c, d, d, a])
+}
+
+/// The square of each free cell.
+fn grid_mesh(floor: u8, others: &[Standing]) -> Option<Mesh> {
     let mut positions = Vec::new();
     for (column, row) in free_cells(floor, others) {
-        let corners = [
-            corner(column, row)?,
-            corner(column + 1, row)?,
-            corner(column + 1, row + 1)?,
-            corner(column, row + 1)?,
-        ];
-        for side in 0..4 {
-            positions.extend([corners[side], corners[(side + 1) % 4]]);
-        }
+        positions.extend(cell_square(floor, column, row, LIFT)?);
     }
     Some(line_mesh(positions))
 }
 
-/// The cell lines of a `width` by `depth` footprint, centred on the origin.
-fn cell_lines_mesh(width: i8, depth: i8) -> Mesh {
-    let cell = ffxi_dat::furnishing::CELL;
-    let (half_x, half_z) = (f32::from(width) * cell / 2.0, f32::from(depth) * cell / 2.0);
-    let mut positions = Vec::new();
-    for column in 0..=width {
-        let x = f32::from(column) * cell - half_x;
-        positions.extend([[x, 0.0, -half_z], [x, 0.0, half_z]]);
-    }
-    for row in 0..=depth {
-        let z = f32::from(row) * cell - half_z;
-        positions.extend([[-half_x, 0.0, z], [half_x, 0.0, z]]);
-    }
-    line_mesh(positions)
+/// The cells of the surfaces that take a `stackable` furnishing, as
+/// (column, row, height word).
+fn surface_cells(floor: u8, others: &[Standing], stackable: bool) -> Vec<(i8, i8, u16)> {
+    all_cells(floor)
+        .filter(|_| stackable)
+        .filter_map(|(column, row)| {
+            free_surface(others, column, row).map(|(_, record)| (column, row, record.height))
+        })
+        .collect()
 }
 
-/// Each cell of a `width` by `depth` footprint as a square with a second one
-/// inside it, centred on the origin.
-fn cell_squares_mesh(width: i8, depth: i8) -> Mesh {
+/// The height of the lines of a cell that lies on a surface of height word
+/// `height`, or on the floor for 0.
+fn cell_line_height(height: u16) -> f32 {
+    f32::from(height) * ffxi_dat::furnishing::HEIGHT_UNIT + CELL_LIFT
+}
+
+/// The square of each surface cell. Without one it holds a single point, as a
+/// mesh cannot be empty.
+fn surface_mesh(floor: u8, others: &[Standing], stackable: bool) -> Option<Mesh> {
+    let mut positions = Vec::new();
+    for (column, row, height) in surface_cells(floor, others, stackable) {
+        positions.extend(cell_square(floor, column, row, cell_line_height(height))?);
+    }
+    if positions.is_empty() {
+        positions = vec![[0.0; 3]; 2];
+    }
+    Some(line_mesh(positions))
+}
+
+/// Each cell of a `width` by `depth` footprint as one square per inset,
+/// centred on the footprint. `heights` holds the height word under each cell,
+/// in column and then row order, and the mesh stands at [`LIFT`].
+fn cell_squares_mesh(width: i8, depth: i8, heights: &[u16], insets: &[f32]) -> Mesh {
     let cell = ffxi_dat::furnishing::CELL;
     let (half_x, half_z) = (f32::from(width) * cell / 2.0, f32::from(depth) * cell / 2.0);
     let mut positions = Vec::new();
     for column in 0..width {
         for row in 0..depth {
-            for inset in [0.0, CELL_INSET] {
+            let index = column as usize * depth as usize + row as usize;
+            let y = cell_line_height(heights.get(index).copied().unwrap_or(0)) - LIFT;
+            for &inset in insets {
                 let west = f32::from(column) * cell - half_x + inset;
                 let east = west + cell - 2.0 * inset;
-                let north = f32::from(row) * cell - half_z + inset;
-                let south = north + cell - 2.0 * inset;
+                // Rows grow north, which is -Z.
+                let south = half_z - f32::from(row) * cell - inset;
+                let north = south - cell + 2.0 * inset;
                 let corners = [
-                    [west, 0.0, north],
-                    [east, 0.0, north],
-                    [east, 0.0, south],
-                    [west, 0.0, south],
+                    [west, y, north],
+                    [east, y, north],
+                    [east, y, south],
+                    [west, y, south],
                 ];
                 for side in 0..4 {
                     positions.extend([corners[side], corners[(side + 1) % 4]]);
@@ -691,6 +932,16 @@ fn cell_squares_mesh(width: i8, depth: i8) -> Mesh {
         }
     }
     line_mesh(positions)
+}
+
+/// The footprint mesh of `part`: a single square per cell where Enter is
+/// refused, a second square inside it where it places.
+fn footprint_mesh(part: LayoutPart, width: i8, depth: i8, heights: &[u16]) -> Mesh {
+    let insets: &[f32] = match part {
+        LayoutPart::RedCells => &[0.0, CELL_INSET],
+        _ => &[0.0],
+    };
+    cell_squares_mesh(width, depth, heights, insets)
 }
 
 /// The outlines of a wall slot as a line list, in the plane across x, centred
@@ -798,6 +1049,7 @@ fn draw_layout_grid(
         &mut Visibility,
         &PartShape,
         Option<&GridCells>,
+        Option<&CellHeights>,
     )>,
 ) {
     let placing = cursor.footprint;
@@ -805,8 +1057,9 @@ fn draw_layout_grid(
     let wall = cursor.wall.as_ref().and_then(|wall| {
         ffxi_dat::furnishing::wall_position(wall.room_model, cursor.floor, wall.slot)
     });
+    let raised = Vec3::Y * level_height(cursor.level());
     let centre = match (on_floor, wall) {
-        (Some((centre, _)), _) => Some(centre),
+        (Some((centre, _)), _) => Some(centre + raised),
         (None, Some(position)) => view_point(position),
         (None, None) => cursor.focus,
     };
@@ -845,8 +1098,7 @@ fn draw_layout_grid(
     if let (false, Some(footprint)) = (has_floor, placing) {
         spawn_parts(
             &mut commands,
-            cursor.floor,
-            &cursor.others,
+            &cursor,
             footprint,
             &mut meshes,
             &mut materials,
@@ -854,41 +1106,40 @@ fn draw_layout_grid(
         );
         return;
     }
-    let refused = placing.is_some_and(|footprint| blocked(footprint, &cursor.others, cursor.floor));
-    for (entity, part, mut transform, mut visibility, shape, grid) in &mut parts {
-        let want_shape = match (part, placing) {
-            (LayoutPart::Grid | LayoutPart::WallFrame | LayoutPart::OtherWallFrame, _)
-            | (_, None) => *shape,
-            (_, Some(footprint)) => PartShape(footprint.width, footprint.depth),
-        };
+    let refused = placing.is_some_and(|footprint| {
+        blocked(footprint, &cursor.others, cursor.floor, cursor.stackable)
+    });
+    let heights = placing.map(|footprint| cell_heights(footprint, &cursor.others));
+    for (entity, part, mut transform, mut visibility, shape, grid, built) in &mut parts {
         if let (Some(grid), Some(_)) = (grid, placing) {
-            if grid.floor != cursor.floor || grid.others != cursor.others {
-                if let Some(mesh) = grid_mesh(cursor.floor, &cursor.others) {
-                    commands.entity(entity).insert((
-                        Mesh3d(meshes.add(mesh)),
-                        GridCells {
-                            floor: cursor.floor,
-                            others: cursor.others.clone(),
-                        },
-                    ));
+            if *grid != GridCells::of(&cursor) {
+                let mesh = match part {
+                    LayoutPart::Surfaces => {
+                        surface_mesh(cursor.floor, &cursor.others, cursor.stackable)
+                    }
+                    _ => grid_mesh(cursor.floor, &cursor.others),
+                };
+                if let Some(mesh) = mesh {
+                    commands
+                        .entity(entity)
+                        .insert((Mesh3d(meshes.add(mesh)), GridCells::of(&cursor)));
                 }
             }
         }
-        if placing.is_some() && *shape != want_shape {
-            let mesh = match part {
-                LayoutPart::Cells => Some(cell_lines_mesh(want_shape.0, want_shape.1)),
-                LayoutPart::RedCells => Some(cell_squares_mesh(want_shape.0, want_shape.1)),
-                LayoutPart::Grid | LayoutPart::WallFrame | LayoutPart::OtherWallFrame => None,
-            };
-            if let Some(mesh) = mesh {
-                commands
-                    .entity(entity)
-                    .insert((Mesh3d(meshes.add(mesh)), want_shape));
+        if let (Some(footprint), Some(heights), Some(built)) = (placing, &heights, built) {
+            let want_shape = PartShape(footprint.width, footprint.depth);
+            if *shape != want_shape || built.0 != *heights {
+                let mesh = footprint_mesh(*part, want_shape.0, want_shape.1, heights);
+                commands.entity(entity).insert((
+                    Mesh3d(meshes.add(mesh)),
+                    want_shape,
+                    CellHeights(heights.clone()),
+                ));
             }
         }
         let at_footprint = || on_floor.map(|(centre, _)| Transform::from_translation(centre));
         let pose = match part {
-            LayoutPart::Grid => placing.map(|_| Transform::IDENTITY),
+            LayoutPart::Grid | LayoutPart::Surfaces => placing.map(|_| Transform::IDENTITY),
             LayoutPart::Cells => at_footprint().filter(|_| refused),
             LayoutPart::RedCells => at_footprint().filter(|_| !refused),
             LayoutPart::WallFrame => cursor
@@ -922,41 +1173,42 @@ fn draw_layout_grid(
 
 fn spawn_parts(
     commands: &mut Commands,
-    floor: u8,
-    others: &[Footprint],
+    cursor: &MogLayoutCursor,
     footprint: Footprint,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     on_top: &mut Assets<OnTopMaterial>,
 ) {
-    let Some(grid) = grid_mesh(floor, others) else {
+    let grid = grid_mesh(cursor.floor, &cursor.others);
+    let surfaces = surface_mesh(cursor.floor, &cursor.others, cursor.stackable);
+    let (Some(grid), Some(surfaces)) = (grid, surfaces) else {
         return;
     };
-    commands.spawn((
-        LayoutPart::Grid,
-        PartShape(0, 0),
-        GridCells {
-            floor,
-            others: others.to_vec(),
-        },
-        Mesh3d(meshes.add(grid)),
-        MeshMaterial3d(materials.add(overlay_material(GRID_TINT))),
-        Transform::IDENTITY,
-        Visibility::Hidden,
-    ));
-    let (width, depth) = (footprint.width, footprint.depth);
     for (part, tint, mesh) in [
-        (LayoutPart::Cells, CELL_TINT, cell_lines_mesh(width, depth)),
-        (
-            LayoutPart::RedCells,
-            FREE_CELL_TINT,
-            cell_squares_mesh(width, depth),
-        ),
+        (LayoutPart::Grid, GRID_TINT, grid),
+        (LayoutPart::Surfaces, SURFACE_TINT, surfaces),
+    ] {
+        commands.spawn((
+            part,
+            PartShape(0, 0),
+            GridCells::of(cursor),
+            Mesh3d(meshes.add(mesh)),
+            MeshMaterial3d(materials.add(overlay_material(tint))),
+            Transform::IDENTITY,
+            Visibility::Hidden,
+        ));
+    }
+    let (width, depth) = (footprint.width, footprint.depth);
+    let heights = cell_heights(footprint, &cursor.others);
+    for (part, tint) in [
+        (LayoutPart::Cells, CELL_TINT),
+        (LayoutPart::RedCells, FREE_CELL_TINT),
     ] {
         commands.spawn((
             part,
             PartShape(width, depth),
-            Mesh3d(meshes.add(mesh)),
+            CellHeights(heights.clone()),
+            Mesh3d(meshes.add(footprint_mesh(part, width, depth, &heights))),
             MeshMaterial3d(on_top.add(on_top_material(tint))),
             Transform::IDENTITY,
             Visibility::Hidden,
@@ -988,7 +1240,7 @@ fn cursor_placement(cursor: &MogLayoutCursor) -> Option<FurnishingPlacement> {
             item: edit.item,
             floor: cursor.floor,
             column,
-            level: 0,
+            level: cursor.level(),
             row,
             rotation: cursor.rotation(),
             growth: 0,
@@ -1066,9 +1318,10 @@ fn show_layout_preview(
     };
 }
 
-/// The placed furnishing that is off its cell, following the placement cursor.
+/// The placed furnishings that are off their cells, following the placement
+/// cursor: the moved one and what stands on it.
 #[derive(Resource, Debug, Default)]
-struct CarriedFurnishing(Option<Carried>);
+struct CarriedFurnishing(Vec<Carried>);
 
 #[derive(Debug, Clone, Copy)]
 struct Carried {
@@ -1114,45 +1367,55 @@ fn carry_placed_furnishing(
         .filter(|edit| edit.from.is_some())
         .map(|edit| (edit.container, edit.slot))
         .or(cursor.confirmed);
-    if let Some(old) = carried
-        .0
-        .filter(|old| Some((old.placement.container, old.placement.slot)) != target)
-    {
+    let targets: Vec<(u8, u8)> = target.into_iter().chain(cursor.rider_ids()).collect();
+    carried.0.retain(|old| {
+        if targets.contains(&(old.placement.container, old.placement.slot)) {
+            return true;
+        }
         if let Ok((_, furniture, mut transform)) = drawn.get_mut(old.entity) {
             if furniture.0 == old.placement {
                 *transform = old.home;
                 move_plant(&mut plants, &old.placement, old.home);
             }
         }
-        carried.0 = None;
+        false
+    });
+    let moved: Vec<FurnishingPlacement> = cursor_placement(&cursor)
+        .filter(|p| Some((p.container, p.slot)) == target)
+        .into_iter()
+        .chain(cursor.moved_riders().filter(|_| cursor.edit.is_some()))
+        .collect();
+    if moved.is_empty() {
+        return;
     }
-    let Some(placement) =
-        cursor_placement(&cursor).filter(|p| Some((p.container, p.slot)) == target)
-    else {
-        return;
-    };
-    let Some((entity, furniture, mut transform)) = drawn.iter_mut().find(|(_, furniture, _)| {
-        (furniture.0.container, furniture.0.slot) == (placement.container, placement.slot)
-    }) else {
-        return;
-    };
     let Some(Some(table)) = source.poll(dat_root.as_deref().and_then(|root| root.get())) else {
         return;
     };
     // The room model places wall furnishings only.
     let room_model = cursor.wall.as_ref().map_or(0, |wall| wall.room_model);
-    let Some((pose, ..)) = placed_furnishing(&table, room_model, &placement) else {
-        return;
-    };
-    carried.0.get_or_insert(Carried {
-        entity,
-        placement: furniture.0,
-        home: *transform,
-    });
-    if *transform != pose {
-        *transform = pose;
+    for placement in moved {
+        let id = (placement.container, placement.slot);
+        let Some((entity, furniture, mut transform)) = drawn
+            .iter_mut()
+            .find(|(_, furniture, _)| (furniture.0.container, furniture.0.slot) == id)
+        else {
+            continue;
+        };
+        let Some((pose, ..)) = placed_furnishing(&table, room_model, &placement) else {
+            continue;
+        };
+        if !carried.0.iter().any(|old| old.entity == entity) {
+            carried.0.push(Carried {
+                entity,
+                placement: furniture.0,
+                home: *transform,
+            });
+        }
+        if *transform != pose {
+            *transform = pose;
+        }
+        move_plant(&mut plants, &placement, pose);
     }
-    move_plant(&mut plants, &placement, pose);
 }
 
 /// The colour byte the selected actor starts its pulse at, its step per
@@ -1280,20 +1543,20 @@ mod tests {
 
     #[test]
     fn closed_cells_and_other_furnishings_block_enter() {
-        assert!(blocked(BED, &[], 0));
-        assert!(!blocked(BED, &[], 1));
+        assert!(blocked(BED, &[], 0, false));
+        assert!(!blocked(BED, &[], 1, false));
         let beside = Footprint { column: 2, ..BED };
-        assert!(!blocked(beside, &[], 0));
-        assert!(blocked(Footprint { column: 3, ..BED }, &[], 0));
-        assert!(!blocked(Footprint { row: 18, ..BED }, &[], 0));
-        let placed = Footprint {
+        assert!(!blocked(beside, &[], 0, false));
+        assert!(blocked(Footprint { column: 3, ..BED }, &[], 0, false));
+        assert!(!blocked(Footprint { row: 18, ..BED }, &[], 0, false));
+        let placed = Standing::plain(Footprint {
             column: 0,
             row: 12,
             width: 3,
             depth: 5,
-        };
-        assert!(blocked(beside, &[placed], 0));
-        assert!(!blocked(step(beside, 0, -4, 0), &[placed], 0));
+        });
+        assert!(blocked(beside, &[placed], 0, false));
+        assert!(!blocked(step(beside, 0, -4, 0), &[placed], 0, false));
     }
 
     #[test]
@@ -1304,7 +1567,7 @@ mod tests {
             width: 4,
             depth: 6,
         };
-        let cells = free_cells(0, &[bed]);
+        let cells = free_cells(0, &[Standing::plain(bed)]);
         assert_eq!(cells.len(), 20 * 24 - 8 * 18 - 4 * 6);
         for closed in [(6, 0), (13, 17), (0, 6), (3, 11)] {
             assert!(!cells.contains(&closed), "{closed:?}");
@@ -1723,6 +1986,7 @@ mod tests {
             (GRID_TINT, [96, 96, 255, 255]),
             (CELL_TINT, [96, 96, 96, 255]),
             (FREE_CELL_TINT, [255, 128, 128, 255]),
+            (SURFACE_TINT, [96, 255, 96, 255]),
         ] {
             let material = overlay_material(tint);
             assert_eq!(material.base_color.to_srgba().to_u8_array(), bytes);
@@ -1796,5 +2060,184 @@ mod tests {
         );
         assert_eq!(placement.rotation, 0);
         assert_eq!(cursor_placement(&rearranging(4)).unwrap().rotation, 1);
+    }
+
+    const DESK: u16 = 21;
+    const PITCHER: u16 = 91;
+
+    /// The desk, a three by three surface 0.5 high, and the pitcher, a single
+    /// stackable cell, as the install's table has them.
+    fn stacking_table() -> ffxi_dat::furnishing::FurnishingTable {
+        let mut body = vec![0u8; 0x400 * 8];
+        for row in [[2, 0, 21, 0, 3, 3, 50, 0], [4, 0, 91, 0, 1, 1, 50, 0]] {
+            let at = usize::from(row[2]) * 8;
+            body[at..at + 8].copy_from_slice(&row);
+        }
+        let mut dat = b"furn".to_vec();
+        let units = (16 + body.len()) / 16;
+        dat.extend_from_slice(&(0x59u32 | (units as u32) << 7).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend_from_slice(&body);
+        ffxi_dat::furnishing::FurnishingTable::parse(&dat).unwrap()
+    }
+
+    fn standing_at(item: u16, slot: u8, column: i8, row: i8, level: i8) -> FurnishingPlacement {
+        FurnishingPlacement {
+            container: 1,
+            slot,
+            item,
+            column,
+            level,
+            row,
+            rotation: 0,
+            mannequin: None,
+            ..placed_mannequin()
+        }
+    }
+
+    /// The desk on columns 3..6 and rows 11..14, as the reference trial had it.
+    fn desk() -> Standing {
+        standing(&stacking_table(), &standing_at(DESK, 16, 3, 11, 0)).unwrap()
+    }
+
+    fn cell_at(column: i8, row: i8) -> Footprint {
+        Footprint {
+            column,
+            row,
+            width: 1,
+            depth: 1,
+        }
+    }
+
+    /// The reference drew red on an open floor cell and on a free cell of the
+    /// desk, grey on the pitcher's cell, and left green squares on the eight
+    /// free cells (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
+    #[test]
+    fn a_stackable_furnishing_takes_free_surface_cells() {
+        let pitcher = standing(&stacking_table(), &standing_at(PITCHER, 12, 3, 11, 5)).unwrap();
+        let others = [desk(), pitcher];
+        assert!(!blocked(cell_at(4, 11), &others, 1, true));
+        assert!(!blocked(cell_at(4, 10), &others, 1, true), "open floor");
+        assert!(blocked(cell_at(3, 11), &others, 1, true), "taken");
+        assert!(blocked(cell_at(4, 11), &others, 1, false), "not stackable");
+        let green = surface_cells(1, &others, true);
+        assert_eq!(green.len(), 8);
+        assert!(green.iter().all(|&(.., height)| height == 50));
+        assert!(surface_cells(1, &others, false).is_empty());
+        assert_eq!(free_cells(1, &others).len(), 20 * 26 - 9);
+    }
+
+    #[test]
+    fn a_furnishing_must_lie_on_one_surface() {
+        let others = [desk()];
+        let wide = |column, width| Footprint {
+            column,
+            row: 11,
+            width,
+            depth: 3,
+        };
+        assert!(!blocked(wide(3, 3), &others, 1, true));
+        assert!(blocked(wide(4, 3), &others, 1, true), "half off the desk");
+        assert!(
+            blocked(wide(2, 5), &others, 1, true),
+            "larger than the desk"
+        );
+        // Also where it is refused, it rises to the desk.
+        assert_eq!(resting_level(wide(4, 3), &others, true), 5);
+        assert_eq!(resting_level(wide(6, 3), &others, true), 0);
+        assert_eq!(resting_level(wide(3, 3), &others, false), 0);
+    }
+
+    #[test]
+    fn the_stacked_furnishing_and_its_footprint_stand_at_the_surface() {
+        let cursor = MogLayoutCursor {
+            edit: Some(LayoutEdit {
+                container: 1,
+                slot: 12,
+                item: PITCHER,
+                from: None,
+                mannequin: None,
+            }),
+            footprint: Some(cell_at(4, 11)),
+            others: vec![desk()],
+            stackable: true,
+            floor: 1,
+            ..Default::default()
+        };
+        assert_eq!(cursor.level(), 5);
+        assert!(cursor.target().is_some());
+        let placement = cursor_placement(&cursor).unwrap();
+        let (pose, ..) = placed_furnishing(&stacking_table(), 0, &placement).unwrap();
+        assert!((pose.translation.y - 0.5).abs() < 1e-6, "{pose:?}");
+        assert_eq!(cell_heights(cell_at(4, 11), &cursor.others), [50]);
+        assert_eq!(cell_heights(cell_at(4, 10), &cursor.others), [0]);
+        let mark = cursor.marker().unwrap();
+        assert!((mark.y - 0.5 - CURSOR_MARK_HEIGHT).abs() < 1e-6, "{mark:?}");
+    }
+
+    /// Rearranging the desk carried the pitcher on it, at its place on the
+    /// desk and its level.
+    #[test]
+    fn a_moved_surface_takes_what_stands_on_it() {
+        use kuluu_snapshot::{DialogState, MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let desk_at = standing_at(DESK, 16, 3, 11, 0);
+        let pitcher_at = standing_at(PITCHER, 12, 3, 12, 5);
+        let edit = LayoutEdit {
+            container: 1,
+            slot: 16,
+            item: DESK,
+            from: Some(LayoutCell {
+                column: 3,
+                row: 11,
+                rotation: 0,
+            }),
+            mannequin: None,
+        };
+        let frame = SceneState {
+            snapshot: SceneSnapshot {
+                dialog: Some(DialogState {
+                    npc_id: MOG_MENU_NPC_ID,
+                    prompt: Some(MogHouseMenuLevel::LayoutPlacing.prompt().to_string()),
+                    nums: edit.to_nums(),
+                    ..Default::default()
+                }),
+                furnishings: vec![pitcher_at, desk_at],
+                myroom: Some(kuluu_snapshot::MyRoom {
+                    model: 0x0101,
+                    sub_map: 0,
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let table = std::sync::Arc::new(stacking_table());
+        let mut app = App::new();
+        app.init_resource::<MogLayoutCursor>()
+            .init_resource::<CarriedFurnishing>()
+            .insert_resource(FurnishingTableSource::Ready(Some(table.clone())))
+            .insert_resource(frame)
+            .add_systems(
+                Update,
+                (sync_layout_cursor, carry_placed_furnishing).chain(),
+            );
+        let pose = |placement| placed_furnishing(&table, 0, &placement).unwrap().0;
+        let rider = app
+            .world_mut()
+            .spawn((PlacedFurniture(pitcher_at), pose(pitcher_at)))
+            .id();
+        app.world_mut()
+            .spawn((PlacedFurniture(desk_at), pose(desk_at)));
+        app.update();
+        let cursor = app.world().resource::<MogLayoutCursor>();
+        assert_eq!(cursor.rider_ids(), [(1, 12)]);
+        assert!(cursor.others.is_empty());
+        app.world_mut()
+            .resource_mut::<MogLayoutCursor>()
+            .step(4, -2);
+        app.update();
+        assert_eq!(
+            *app.world().get::<Transform>(rider).unwrap(),
+            pose(standing_at(PITCHER, 12, 7, 10, 5))
+        );
     }
 }

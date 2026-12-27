@@ -446,6 +446,12 @@
   "mog-house/layout-refusal": [
    {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
   ],
+  "mog-house/layout-stacking": [
+   {"path": "artifacts/implement-084c-w764/m9.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "a Blue Pitcher carried onto a desk, green surface cells and red footprint"},
+   {"path": "artifacts/implement-084c-w764/m15.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "grey footprint on a taken desk cell, green squares on the free ones"},
+   {"path": "artifacts/implement-084c-w764/m30.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "desk moved with two items on it"},
+   {"path": "artifacts/implement-084c-w764/m31.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "item menu of a carrying desk with Remove dim"}
+  ],
   "mog-house/layout-wall-cursor-2f": [
    {"path": "artifacts/implement-084c-w461/b11.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 held by a Vana'clock: the second placement's red cursor is on it"},
    {"path": "artifacts/implement-084c-w461/b14.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F: one Down from slot 0 puts the cursor on the first south-wall slot"},

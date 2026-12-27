@@ -976,10 +976,12 @@ pub mod theme {
     /// reference Equipment window.
     pub const EQUIP_CURSOR: Color = Color::srgb_u8(255, 133, 69);
     /// The Mog House Layout lines: the grid and other wall slots, a refused
-    /// footprint, and a free cell or the slot under the cursor.
+    /// footprint, a free cell or the slot under the cursor, and a cell of a
+    /// surface that takes the furnishing being placed.
     pub const LAYOUT_GRID: Color = Color::srgb_u8(96, 96, 255);
     pub const LAYOUT_CELL: Color = Color::srgb_u8(96, 96, 96);
     pub const LAYOUT_FREE_CELL: Color = Color::srgb_u8(255, 128, 128);
+    pub const LAYOUT_SURFACE_CELL: Color = Color::srgb_u8(96, 255, 96);
     /// The overhead target arrow's shaded and lit halves and its edge.
     pub const TARGET_ARROW_SHADE: Color = Color::Srgba(css::DARK_GOLDENROD);
     pub const TARGET_ARROW_LIGHT: Color = Color::Srgba(css::WHEAT);

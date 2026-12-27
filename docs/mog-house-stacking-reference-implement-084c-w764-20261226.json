@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-084c-w764",
+ "beads": ["kuluu-next-8lzur"],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing, 1280x720"
+ },
+ "server": "private local provider, lazy, LSB; discarded after the run",
+ "character": "Surveythrn (charid 14), own Southern San d'Oria Mog House, 2F (the floor byte was 1)",
+ "staging": "moghouse=14, pos_zone 230; Mog Safe: all furnishings uninstalled; added Blue Pitcher 91, Goldfish Bowl 103, Flower Stand 102, Star Globe 139, Desk 21 beside Simple Bed 2",
+ "data_rule": {
+  "source": "ROM/74/21.DAT furnishing table (chunk 0x59), one 8-byte record per item; flags byte and height word",
+  "flags": {
+   "0x02": "others can stand on it (94 records; LSB placement Surface)",
+   "0x04": "it can stand on a surface (227 records; LSB placement OnTable)",
+   "note": "no record has both"
+  },
+  "height": "surface height in 0.01 yalm; level = height / 10, truncated",
+  "static": "FFXiMain 30261102_0: flag readers VA 0x101D01C0 and 0x101D01D0, occupancy map 0x101D0350, 0x101D04C0, fit test 0x101D05A0, grid 0x101D06E0, square 0x101D0920, level 0x101CE720"
+ },
+ "observed": [
+  {"case": "placing a stackable item beside an empty desk (3x3, height 50)", "result": "the eight or nine free desk cells drawn as single green squares (96,255,96) at desk height; the desk's cells have no blue square; the footprint starts on the selected desk's south-west cell", "frames": "artifacts/implement-084c-w764/m8.png, m9.png"},
+  {"case": "footprint on a free desk cell", "result": "red double squares on the desk; the item drawn on the desk", "frames": "artifacts/implement-084c-w764/m9.png, m16.png"},
+  {"case": "footprint on the cell another item stands on", "result": "grey single square on the desk, no green square there", "frames": "artifacts/implement-084c-w764/m15.png"},
+  {"case": "stackable item on open floor", "result": "red, not raised", "frames": "artifacts/implement-084c-w764/m17.png"},
+  {"case": "3x3 Star Globe on a desk with two items, half off the desk, and over a 1x1 Flower Stand", "result": "grey; the model rises to the surface under any part of it; Enter sends nothing", "frames": "artifacts/implement-084c-w764/m23.png, m26.png, m40.png"},
+  {"case": "stackable item over a Simple Bed (no surface flag)", "result": "grey, no green square on the bed, not raised", "frames": "artifacts/implement-084c-w764/m50.png"},
+  {"case": "rearrange the desk with two items on it", "result": "the items move with the desk while it is carried; Enter sends one 0x0FA per item on it first, then the desk, all in one bundle, each with its new cell and unchanged level", "frames": "artifacts/implement-084c-w764/m29.png, m30.png"},
+  {"case": "item menu of the desk with items on it", "result": "Remove drawn dim, Enter on it sends nothing; an empty Flower Stand has Remove bright", "frames": "artifacts/implement-084c-w764/m31.png, m32.png, m37.png"},
+  {"case": "Remove All with items on the desk", "result": "one 0x0FB per placed furnishing in container and slot order", "frames": "artifacts/implement-084c-w764/re3.png, re5.png"},
+  {"case": "log in again into the Mog House", "result": "the items stand on the desk at the same height", "frames": "artifacts/implement-084c-w764/re2.png"}
+ ],
+ "packets_c2s": [
+  {"action": "place Desk at column 3, row 11", "hex": "fa088101150010010103000b00000000"},
+  {"action": "place Blue Pitcher on it at column 4, row 12, level 5", "hex": "fa0804025b000c010104050c00000000"},
+  {"action": "rearrange the desk four cells east: pitcher, goldfish, desk", "hex": ["fa080f055b000c010107050b00000000", "fa080f0567000d010108050b00000000", "fa080f05150010010107000b00000000"]},
+  {"action": "place Flower Stand on the floor", "hex": "fa08f90566000e01010c000b00000000"}
+ ],
+ "body_layout": "u16 item, u8 slot, u8 container, u8 floor, u8 column, u8 level, u8 row, u8 rotation",
+ "not_explained": "A Blue Pitcher standing alone on the desk had Remove drawn dim once (artifacts/implement-084c-w764/m11.png). A Goldfish Bowl on the same desk had it bright. The cause is not known and Kuluu does not copy it.",
+ "not_observed": "1F stacking; rotation of a carrying furnishing; a surface with a level above 9",
+ "evidence": "artifacts/implement-084c-w764/"
+}

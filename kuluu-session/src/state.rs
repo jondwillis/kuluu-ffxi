@@ -4994,6 +4994,14 @@ pub enum AgentCommand {
         column: i8,
         row: i8,
         rotation: i8,
+        /// The height the furnishing stands at: 0 on the floor, else the
+        /// level of the surface under it.
+        #[serde(default)]
+        level: i8,
+        /// The furnishings standing on the moved one, as (container, slot).
+        /// They move with it.
+        #[serde(default)]
+        riders: Vec<(u8, u8)>,
     },
 
     /// The earlier form of [`AgentCommand::GmTellAnswer`] for a prompt from the server's
@@ -5009,6 +5017,10 @@ pub enum AgentCommand {
     SelectFurniture {
         container: u8,
         slot: u8,
+        /// Whether other furnishings stand on it, which the viewer knows from
+        /// the furnishing table.
+        #[serde(default)]
+        carrying: bool,
     },
 
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
