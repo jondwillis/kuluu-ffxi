@@ -452,7 +452,7 @@ pub enum DrawBasis {
     Unframed,
     /// The view rotation reduced to the camera heading: element Y stays screen-vertical.
     Heading,
-    /// Local X along camera right, local Z along camera forward, local Y the world vertical.
+    /// Local X along camera right, local Z back at the viewer, local Y the world vertical.
     Vertical,
     /// The heading reduction for X and Z with the world vertical for Y.
     HeadingVertical,

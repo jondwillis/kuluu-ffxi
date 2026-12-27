@@ -3725,11 +3725,12 @@ fn spawn_zone_generator(
     Some(entity)
 }
 
-// The fixed orientation a particle keeps, or None when its basis is rebuilt each draw. A batched
-// sheet element is one such case: it draws its sub-particle quads through the element's billboard
-// matrix (FFXiMain.dll 30261102_0 per-sub-particle quad writer VA 0x1003EFC0).
+// The fixed orientation a particle keeps, or None when its basis is rebuilt each draw. Batching
+// does not matter: the reference turns each sub-particle quad by the element's own matrix, so the
+// batched rain curtains and splashes (words 0x0004 and 0x0000) stay fixed in the world
+// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Orientation by
+// setup word").
 fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
-    let batched_sheet = is_batched_sheet(def);
     // An Xz element takes its basis from the camera each frame (`draw_basis_matrix`), so it has
     // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
     // its basis from its displacement (`movement_basis`).
@@ -3737,7 +3738,7 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
         def.billboard,
         ParticleBillboard::Xz | ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
     );
-    if def.camera_billboard || batched_sheet || derived_basis {
+    if def.camera_billboard || derived_basis {
         return None;
     }
     let r = def.init_rotation;
@@ -6852,20 +6853,17 @@ fn generator_bounds(
 ///
 /// The pinned reference draws such an element with the view rotation whose world-X row is
 /// replaced by the view X axis and whose world-Z row by the view Z axis, keeping only the view
-/// image of world Y. In world terms local X spans camera right, local Y stays the world DAT Y
-/// axis (down), and local Z runs along the camera's forward axis. The basis is sheared rather
-/// than orthonormal while the camera is pitched. The weapon-skill ready streaks (`ge10`, sheet
-/// `eis1`, turned -pi/2 about z) stand upright through this and keep their width facing the
-/// screen.
+/// image of world Y. That view looks along its own negative Z, so in world terms local X spans
+/// camera right, local Y stays the world DAT Y axis (down), and local Z points back at the viewer
+/// (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md, "Orientation by
+/// setup word"). The basis mirrors the element, and is sheared while the camera is pitched. The
+/// weapon-skill ready streaks (`ge10`, sheet `eis1`, turned -pi/2 about z) stand upright through
+/// this and keep their width facing the screen.
 ///
 /// `cam_rot` is the camera rotation in the generator's frame, which already cancels an
 /// actor-local parent's rotation. `vel_basis` maps the DAT Y axis into that frame.
 fn xz_billboard_basis(cam_rot: Quat, vel_basis: Vec3) -> Mat3 {
-    Mat3::from_cols(
-        cam_rot * Vec3::X,
-        Vec3::Y * vel_basis,
-        cam_rot * Vec3::NEG_Z,
-    )
+    Mat3::from_cols(cam_rot * Vec3::X, Vec3::Y * vel_basis, cam_rot * Vec3::Z)
 }
 
 fn axial_camera_rotation(particle_world: Vec3, cam_pos: Vec3, vel_basis: Vec3) -> Quat {
@@ -6926,7 +6924,7 @@ fn draw_basis_matrix(g: &LiveGenerator, cam_rot: Quat) -> Option<Mat3> {
     Some(match g.def.draw_basis {
         DrawBasis::World => return None,
         DrawBasis::Identity | DrawBasis::Unframed => {
-            Mat3::from_cols(cam_rot * Vec3::X, cam_rot * Vec3::Y, cam_rot * Vec3::NEG_Z)
+            Mat3::from_cols(cam_rot * Vec3::X, cam_rot * Vec3::Y, cam_rot * Vec3::Z)
         }
         DrawBasis::Vertical => xz_billboard_basis(cam_rot, g.vel_basis),
         DrawBasis::Heading => {
@@ -6982,10 +6980,11 @@ fn element_view(g: &LiveGenerator, cam_rot: Quat, cam_pos: Vec3) -> CameraView {
     // In the actor-local frame a billboard must cancel the parent's FFXI->Bevy basis:
     // parent_rot * rot == cam_rot. Fixed-orientation meshes use their DAT rotation directly in
     // the local frame.
-    // A fixed-orientation mesh with a view basis still follows the camera.
+    // A fixed-orientation mesh with a view basis still follows the camera, and so do the
+    // sub-particle offsets of a batched sheet (`view_turned_offset`).
     let fixed = g
         .orientation
-        .filter(|_| g.def.draw_basis == DrawBasis::World);
+        .filter(|_| g.def.draw_basis == DrawBasis::World && !is_batched_sheet(&g.def));
     let rot = match (fixed, g.actor_local) {
         (Some(q), _) => q,
         (None, true) => g.entity_world.rotation().inverse() * cam_rot,
@@ -7794,6 +7793,7 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod batched_orientation;
     mod birth_frame;
     mod camera_space_mesh;
     mod census;
@@ -7825,6 +7825,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
     mod weighted_colour;
@@ -13708,10 +13709,11 @@ mod tests {
     }
 
     // Word 0x4040: the movement basis lays element +X along the motion, and the Vertical draw
-    // basis then reads that vector: X is camera right and Z camera forward, whatever the heading.
+    // basis then reads that vector: X is camera right and Z the way back to the viewer, whatever
+    // the heading.
     #[test]
     fn movement_type_with_the_vertical_basis_applies_the_builder_first() {
-        for (velocity, expected) in [([1.0, 0.0, 0.0], Vec3::X), ([0.0, 0.0, 1.0], Vec3::NEG_Z)] {
+        for (velocity, expected) in [([1.0, 0.0, 0.0], Vec3::X), ([0.0, 0.0, 1.0], Vec3::Z)] {
             let mut d = def(60.0, 1.0, 0);
             d.init_velocity = velocity;
             d.draw_basis = DrawBasis::Vertical;
