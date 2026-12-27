@@ -2634,12 +2634,15 @@
    "owner_bead": "kuluu-next-f6s0.27.23.12",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-research-20261202.md"
+   "evidence": "docs/monstrosity-research-20261202.md",
+   "scorecard_rows": [
+    "content: Monstrosity: menu windows across zone-in, job change without zoning, and logout"
+   ]
   },
   {
    "family": "content",

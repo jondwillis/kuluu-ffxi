@@ -891,11 +891,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: MON status panel from the Status row",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.23.6",
-   "evidence": "artifacts/implement-3417-w12/ref/stat_ref.png + artifacts/implement-3417-w12/kuluu/f_stat_kuluu.png; paired live check 2026-12-23, Kuluu commit c21cfa6c8, reference 4cb22de1 baseline, game 30261102_0, local server slot (db), Rabbit in the Feretory",
-   "reason": "Same panel: species, Lv99, Mon. Rank Mon, Infamy, HP, MP, TP, attributes and level box; Master Levels, Combat Skl. and Magic Skl. dim. Name tokens before the species were not set.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "evidence": "docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json; artifacts/implement-d433-w214/a1_status_ref.png + ka1_status_kuluu.png",
+   "reason": "In a field city zone Kuluu draws an instinct grid with Attack/Defense beside the MON sidebar; the reference draws the sidebar only. The Feretory was not re-checked.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
@@ -3410,6 +3411,16 @@
    "bead": "kuluu-next-f6s0.27.23.13",
    "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
    "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: menu windows across zone-in, job change without zoning, and logout",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone-in and logout close every menu window on both clients. After a job change without zoning Kuluu changes the MON variant (d4 against kd4) and blanks the open MON Abilities rows (c3 against kc3); the reference does neither.",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "evidence": "docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json; artifacts/implement-d433-w214/",
+   "identity": "november"
   }
  ]
 }
