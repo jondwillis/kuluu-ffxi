@@ -868,12 +868,17 @@
    "owner_bead": "kuluu-next-zdd.7",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "scorecard_rows": [
+    "communication: Search > Name editor: 15-character cap, and Cancel keeps the text and the Cancel focus",
+    "communication: Search > Name editor: a new edit starts empty and Escape during editing leaves it empty",
+    "communication: Search > Name editor: accepted characters are letters only"
+   ]
   },
   {
    "family": "communication",

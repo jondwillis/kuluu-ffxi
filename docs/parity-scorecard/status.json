@@ -1351,6 +1351,25 @@
    "bead": "kuluu-next-f6s0.35.13",
    "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): all five values show identically.",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2: Left and Right page the list by 8 rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference moves 8 rows; Kuluu ignores Left and Right.",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
   }
  ]
 }

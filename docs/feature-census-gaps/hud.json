@@ -235,12 +235,17 @@
    "owner_bead": "kuluu-next-zdd.23.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/conquest-region-november-observations.json"
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "scorecard_rows": [
+    "hud: Region Info Conquest map: cursor clamps where the map starts scrolling (left, right, upper, lower)",
+    "hud: Region Info Conquest map: the scroll stops with the sheet covering the window",
+    "hud: Region Info Conquest map: Balance of Power panel side as the cursor crosses the window"
+   ]
   },
   {
    "family": "hud",
@@ -250,12 +255,15 @@
    "owner_bead": "kuluu-next-zdd.23.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/conquest-provider-observations.json"
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "scorecard_rows": [
+    "hud: Region Info Conquest map left open over five minutes and reopened: data requests"
+   ]
   },
   {
    "family": "hud",
