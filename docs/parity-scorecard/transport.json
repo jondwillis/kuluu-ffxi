@@ -1543,9 +1543,9 @@
    "scenario": "Selbina ferry arrival: chat log rows at the start of the docking shots",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-21 (implement-846d-w53): Kuluu adds the weather forecast and Humilitie's ship-ready line at the shot start; stored reference arrivals log neither.",
+   "reason": "2026-12-27 (w156) local injection, zone 248. Reference, 0x02A between 0x00A and 0x00C: neither the named nor the hidden-name line prints (handler slot empty). Kuluu could not be put in that window (it sends no datagram there). After 0x00C, Kuluu prints a named line whose speaker 0x00E follows it in the same datagram (log_order runs before the speaker check); no reference half for that order. The ferry arrival itself was not re-run.",
    "bead": "kuluu-next-yxn4.131",
-   "evidence": "Bead kuluu-next-yxn4.131 description and notes",
+   "evidence": "docs/event-window-zone-line-trial-implement-d433-w156-20261227.json",
    "identity": "november"
   },
   {
