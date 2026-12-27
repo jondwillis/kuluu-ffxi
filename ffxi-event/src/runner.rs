@@ -612,6 +612,12 @@ impl DialogRunner {
         self.vm.set_event_work(work);
     }
 
+    /// Install event-data provider entry 67; see
+    /// [`EventVm::set_event_data_entry_67`].
+    pub fn set_event_data_entry_67(&mut self, value: Option<u32>) {
+        self.vm.set_event_data_entry_67(value);
+    }
+
     /// Install the Casting Time pane readout; see
     /// [`EventVm::set_casting_time_readout`].
     pub fn set_casting_time_readout(&mut self, readout: crate::CastingTimeReadout) {

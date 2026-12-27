@@ -375,6 +375,8 @@ pub struct DialogSession {
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
+    /// The host's window aspect, read as each event starts.
+    background_aspect: crate::background_aspect_record::BackgroundAspectRecord,
     /// The music player installed on every event VM, once the host names one.
     music: Option<ffxi_event::MusicReadout>,
     /// The race data installed on every event VM.
@@ -489,6 +491,7 @@ impl DialogSession {
             zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
+            background_aspect: Default::default(),
             music: None,
             chocobo_race_data: None,
             pending_motion_holds: std::collections::HashMap::new(),
@@ -747,6 +750,7 @@ impl DialogSession {
                     runner.set_game_clock(clock);
                 }
                 runner.set_casting_time_readout(self.casting_time.clone());
+                runner.set_event_data_entry_67(self.background_aspect.step());
                 if let Some(data) = &self.chocobo_race_data {
                     runner.set_chocobo_race_data(data.clone());
                 }
@@ -1797,6 +1801,14 @@ impl DialogSession {
 
     pub(crate) fn set_emote_files(&mut self, files: EmoteFiles) {
         self.emote_files = files;
+    }
+
+    /// Install the host's Background Aspect Ratio record for every later event.
+    pub fn set_background_aspect(
+        &mut self,
+        record: crate::background_aspect_record::BackgroundAspectRecord,
+    ) {
+        self.background_aspect = record;
     }
 
     /// Install the host's Casting Time readout for every later event VM.
