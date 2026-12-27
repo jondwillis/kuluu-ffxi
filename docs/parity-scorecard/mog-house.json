@@ -1603,10 +1603,10 @@
    "scenario": "Mog House: facing of the mannequin in the Equip view",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference mannequin faces the camera; Kuluu shows it in profile.",
+   "reason": "Both turn clockwise from above; reference turns once in 4.1 s at 30 FPS and opens showing its back, Kuluu turns once in 8.0 s and opens showing its front",
    "bead": "kuluu-next-l6svy",
-   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
-   "identity": "d433-w155-021ad327d"
+   "evidence": "docs/mog-house-list-row-exit-facing-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-local"
   }
  ]
 }
