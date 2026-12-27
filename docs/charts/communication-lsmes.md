@@ -33,6 +33,11 @@ Which UTC offset does the date line use while the current date is in daylight ti
 - Time zone setup `f_103215fd`: `TZ` first, else `GetTimeZoneInformation`.
 - Daylight test `f_10321884` and `f_103218a5`: transition dates computed for the year of the converted time.
 
+### Not charted
+
+The gap stays open. The rule contradicts the observation that the reference applies today's offset to every date.
+The reference host explains that observation, but only a user or a Windows run can settle which one Kuluu follows.
+
 ### Unknowns
 
 - The reference host does not run this rule. Its `GetTimeZoneInformation` (`runtime/portable/k32_io.c`)
