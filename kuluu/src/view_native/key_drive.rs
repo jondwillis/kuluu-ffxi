@@ -704,6 +704,9 @@ pub struct HostControlRequests<'w, 's> {
     model_ready: kuluu_render::ffxi_actor_render::ModelReadyMarks<'w, 's>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
+    sound_gains: Option<Res<'w, kuluu_render::audio::EventSoundGains>>,
+    audio_mute: Option<Res<'w, kuluu_render::audio::AudioMuteState>>,
+    ambient_bed: Option<Res<'w, kuluu_render::audio::ZoneAmbientBed>>,
     transports: Query<
         'w,
         's,

@@ -35,7 +35,7 @@ pub mod weapon_draw;
 pub mod zone_ambience;
 pub use bgm_switch::*;
 use event_gain::drive_event_sound_gains;
-pub use event_gain::{EventSoundGains, SoundGroup};
+pub use event_gain::{EventSoundGains, GainRamp, SoundGroup};
 pub use fade::*;
 pub use slot_ramp::*;
 pub use title_music::*;
