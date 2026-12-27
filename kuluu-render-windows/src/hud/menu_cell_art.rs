@@ -107,8 +107,9 @@ struct OwnedListMenuPointer;
 #[derive(Component)]
 struct OwnedCursorPhase(usize);
 
+/// The tail of a pointer, with the pointer's opacity.
 #[derive(Component)]
-struct OwnedCursorDiamond;
+struct OwnedCursorDiamond(f32);
 
 /// Compatibility name for the shared cursor art selection.
 pub type MenuListCursorArt = HudCursorArt;
@@ -570,6 +571,52 @@ pub(crate) const POINTER_COLUMN: crate::hud::style::Length =
 
 /// Spawns the shared scalable pointer geometry.
 pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
+    spawn_pointer_graphic(pointer, 1.0);
+}
+
+/// Spawns a half-size, translucent pointer, hidden, whose tip meets the left edge of a cell with a
+/// border of `bevel`. The owner shows it through `mark`. Its centre is `below_top` under the cell's
+/// top edge.
+pub(crate) fn spawn_small_pointer(
+    cell: &mut ChildSpawnerCommands,
+    mark: impl Bundle,
+    bevel: crate::hud::style::Length,
+    below_top: crate::hud::style::Length,
+) {
+    use crate::hud::style::Length;
+    const SCALE: f32 = 0.5;
+    const ALPHA: f32 = 0.5;
+    // The node scales about its centre, so the drawn tip is inside its right edge.
+    let tip = OWNED_POINTER_SIZE.x * (1.0 + SCALE) / 2.0;
+    let graphic = (
+        kuluu_render_ui::pointer_marks::FocusedRowPointer,
+        Node {
+            left: Length::points(-tip).plus(-bevel).val(),
+            top: below_top
+                .plus(-bevel)
+                .plus(Length::points(-OWNED_POINTER_SIZE.y / 2.0))
+                .val(),
+            width: Length::points(OWNED_POINTER_SIZE.x).val(),
+            height: Length::points(OWNED_POINTER_SIZE.y).val(),
+            ..outer_origin()
+        },
+        UiTransform::from_scale(Vec2::splat(SCALE)),
+        GlobalZIndex(POINTER_Z),
+    );
+    let anchor = Node {
+        left: Val::ZERO,
+        top: Val::ZERO,
+        ..outer_origin()
+    };
+    cell.spawn((mark, anchor, Visibility::Hidden))
+        .with_children(|anchor| {
+            anchor
+                .spawn(graphic)
+                .with_children(|pointer| spawn_pointer_graphic(pointer, ALPHA));
+        });
+}
+
+fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
     use crate::hud::style::{theme, Length};
     let diamond = |size, left, top| Node {
         position_type: PositionType::Absolute,
@@ -582,18 +629,18 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
     let rotation = || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
     pointer.spawn((
         diamond(7.0, 2.5, 5.5),
-        BackgroundColor(theme::TEXT),
+        BackgroundColor(theme::TEXT.with_alpha(alpha)),
         rotation(),
     ));
     pointer.spawn((
         diamond(5.0, 3.5, 6.5),
-        BackgroundColor(theme::FRAME_BG.with_alpha(1.0)),
+        BackgroundColor(theme::FRAME_BG.with_alpha(alpha)),
         rotation(),
     ));
     pointer.spawn((
-        OwnedCursorDiamond,
+        OwnedCursorDiamond(alpha),
         diamond(5.0, 3.5, 6.5),
-        BackgroundColor(theme::TEXT),
+        BackgroundColor(theme::TEXT.with_alpha(alpha)),
         rotation(),
     ));
     let wedge_node = || Node {
@@ -622,7 +669,10 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
             ..default()
         })
         .with_children(|wedge| {
-            wedge.spawn((wedge_node(), wedge_color(theme::TEXT.with_alpha(0.7))));
+            wedge.spawn((
+                wedge_node(),
+                wedge_color(theme::TEXT.with_alpha(0.7 * alpha)),
+            ));
             let inner = || Node {
                 left: Length::points(1.5).val(),
                 top: Length::points(2.0).val(),
@@ -634,8 +684,8 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
                 },
                 ..wedge_node()
             };
-            wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(1.0))));
-            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35))));
+            wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(alpha))));
+            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35 * alpha))));
             for (phase, top, height) in [
                 (0, 8.0, 2.0),
                 (1, 6.0, 6.0),
@@ -663,7 +713,7 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
                                 top: Length::points(-top).val(),
                                 ..wedge_node()
                             },
-                            wedge_color(theme::TEXT.with_alpha(0.9)),
+                            wedge_color(theme::TEXT.with_alpha(0.9 * alpha)),
                         ));
                     });
             }
@@ -673,7 +723,7 @@ pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
 fn animate_owned_list_pointer(
     time: Option<Res<Time>>,
     mut phases: Query<(&OwnedCursorPhase, &mut Visibility)>,
-    mut diamonds: Query<&mut BackgroundColor, With<OwnedCursorDiamond>>,
+    mut diamonds: Query<(&OwnedCursorDiamond, &mut BackgroundColor)>,
 ) {
     use crate::hud::style::theme;
     let step = time.as_deref().map_or(0, |time| {
@@ -687,8 +737,8 @@ fn animate_owned_list_pointer(
         };
     }
     let alpha = [0.25, 0.5, 0.75, 1.0, 0.0, 0.35][step];
-    for mut diamond in &mut diamonds {
-        diamond.0 = theme::TEXT.with_alpha(alpha);
+    for (tail, mut color) in &mut diamonds {
+        color.0 = theme::TEXT.with_alpha(alpha * tail.0);
     }
 }
 

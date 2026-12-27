@@ -18,7 +18,7 @@ use bevy::prelude::*;
 use crate::hud::combat_vitals::CombatVitalsFrame;
 use crate::hud::combat_vitals_presentation::CombatVitalsPresentationSet;
 use crate::hud::item_ui::{text_font, theme};
-use crate::hud::menu_cell_art::FOCUS_TINT;
+use crate::hud::menu_cell_art::{self, SharedCursorArtPlugin, FOCUS_TINT};
 use crate::hud::menu_field::{self, MenuField, MenuFieldPlugin};
 use crate::hud::objective_utility::{ObjectiveCountdownShown, ObjectiveUtilitySet};
 use crate::hud::style::{space, Length};
@@ -439,6 +439,9 @@ impl Plugin for MacroBarPlugin {
         if !app.is_plugin_added::<MenuFieldPlugin>() {
             app.add_plugins(MenuFieldPlugin);
         }
+        if !app.is_plugin_added::<SharedCursorArtPlugin>() {
+            app.add_plugins(SharedCursorArtPlugin);
+        }
         app.init_resource::<MacroLibrary>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroBarHelp>()
@@ -453,6 +456,13 @@ impl Plugin for MacroBarPlugin {
             );
     }
 }
+
+/// The reference pointer of the palette is half the size of a list pointer and stands beside the
+/// macro name: docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json.
+const POINTER_BELOW_CELL_TOP: Length = Length::points(9.0);
+
+#[derive(Component)]
+struct MacroBarPointer(u8);
 
 fn spawn_macro_bar(mut commands: Commands) {
     let (mut strip, fill, chrome) = menu_field::cell_strip();
@@ -505,7 +515,12 @@ fn spawn_macro_bar(mut commands: Commands) {
                                 ..default()
                             },
                         ));
-                        menu_field::spawn_pointer(cell);
+                        menu_cell_art::spawn_small_pointer(
+                            cell,
+                            MacroBarPointer(i),
+                            menu_field::CELL_BEVEL,
+                            POINTER_BELOW_CELL_TOP,
+                        );
                     });
             }
         });
@@ -544,6 +559,7 @@ fn update_macro_bar(
     mut cell_q: Query<(&MacroBarCell, &mut MenuField)>,
     mut name_q: Query<(&MacroBarName, &mut Text), Without<MacroBarKey>>,
     mut key_q: Query<(&MacroBarKey, &mut Text, &mut TextColor), Without<MacroBarName>>,
+    mut pointer_q: Query<(&MacroBarPointer, &mut Visibility)>,
 ) {
     if !state.is_changed() && !library.is_changed() {
         return;
@@ -551,6 +567,13 @@ fn update_macro_bar(
     let next_help = bar_help(&state, &library);
     if help.0 != next_help {
         help.0 = next_help;
+    }
+    for (pointer, mut visibility) in &mut pointer_q {
+        visibility.set_if_neq(if state.row.is_some() && pointer.0 == state.cursor {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
     }
     let Ok(mut root) = root_q.single_mut() else {
         return;
@@ -565,7 +588,7 @@ fn update_macro_bar(
     root.display = Display::Flex;
     for (cell, mut field) in &mut cell_q {
         let on_cursor = cell.0 == state.cursor;
-        MenuField::set(&mut field, on_cursor, on_cursor);
+        MenuField::set(&mut field, on_cursor, false);
     }
     for (name, mut text) in &mut name_q {
         let label = library
@@ -641,7 +664,13 @@ mod tests {
         let pointed = |app: &App| -> Vec<bool> {
             cells
                 .iter()
-                .map(|&cell| app.world().get::<MenuField>(cell).unwrap().pointed)
+                .map(|&cell| {
+                    let children = app.world().get::<Children>(cell).unwrap();
+                    children.iter().any(|child| {
+                        app.world().get::<MacroBarPointer>(child).is_some()
+                            && app.world().get::<Visibility>(child) == Some(&Visibility::Inherited)
+                    })
+                })
                 .collect()
         };
         assert_eq!(pointed(&app), [&[true][..], &[false; 9]].concat());
