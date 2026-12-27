@@ -4829,12 +4829,15 @@
    "owner_bead": "kuluu-next-fk50.198",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/valkurm-night-far-water-paired-check-implement-084c-w503-20261225.json"
+   "evidence": "docs/valkurm-night-far-water-paired-check-implement-084c-w503-20261225.json",
+   "scorecard_rows": [
+    "world-render: Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)"
+   ]
   },
   {
    "family": "world-render",

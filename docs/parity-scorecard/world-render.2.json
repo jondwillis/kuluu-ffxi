@@ -10972,12 +10972,11 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
-   "status": "different",
-   "reason": "Kuluu 0e76686ff: far box 0.897, mid water 1.34, near water 1.15; the shallows turn grey once in each wave. Matched on 9b08a54a8; stage 36 shows the same fault",
+   "status": "matched",
+   "reason": "Live pair at one camera, 26 samples over 44 s: far water 1.005 and 0.998, mid 0.94 and 0.91, near 0.98 and 0.94 of the reference.",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/npR; artifacts/implement-084c-w735/s38/npK",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "world-render",
@@ -11886,30 +11885,28 @@
    "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "The rule is read statically and agrees with recorded reference matrices for single 0x4001 and for 0x4000 (drawlog build c99668e). Kuluu's mapping follows it, uncompiled. No paired check yet.",
+   "reason": "0x4000 alone has its own matched row. For batched 0x4001, Kuluu puts the sheet on the screen plane at two pitches, but no live reference draw of hi has been observed.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "artifacts/build-implement-e757-w42/dl/in10_up.log, fir137_a.log, fir137_b.log; artifacts/implement-084c-w769/shear.txt; docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md",
-   "identity": "november"
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "world-render",
    "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Reference half recorded: curtain quads upright along world X, splash quads flat, with the camera level, 60 degrees down and 44 degrees up. Kuluu's fix is uncompiled and not compared.",
+   "status": "matched",
+   "reason": "Kuluu axes at 4 yaws and 3 pitches are fixed in the world: curtain along world X and Y, splash along X and Z, as the reference vertices recorded.",
    "bead": "kuluu-next-fk50.209",
-   "evidence": "artifacts/implement-084c-w766/jugner-rain-edges.txt; artifacts/implement-084c-w766/jugner-rain-{r0,A,C,E}.log.gz",
-   "identity": "november"
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "world-render",
    "scenario": "Leviathan arrival swirl bands (lev_ ras0 and ras1, mesh hyun): slope of the near bands",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The near bands fall from upper left to lower right in the reference and rise to the upper right in Kuluu, because local Z of the 0x4000 basis ran away from the viewer. The code now runs it back at the viewer; uncompiled and not compared again. The bands were also fainter in the Kuluu frames; the phases differ, so brightness is not scored.",
+   "status": "matched",
+   "reason": "In a live pair the near bands fall from upper left to lower right in both clients. Their brightness is a separate row.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "artifacts/implement-084c-w769/lev_cmp.png (stored w586 and w618 frames); artifacts/implement-084c-w769/hyun.png (both signs projected through recorded draws); artifacts/implement-084c-w586/summon/slab/draws.txt",
-   "identity": "november"
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/lev_ref.png; artifacts/implement-084c-w735/s38/lev_kuluu.png",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "world-render",
@@ -12045,6 +12042,53 @@
    "bead": "kuluu-next-f6s0.30.8",
    "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
    "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)",
+   "status": "matched",
+   "reason": "Live pair, 20 samples: near water 0.93 to 1.00 per channel, mid 0.99, far 1.00, shore 1.00 of the reference.",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/dpR; artifacts/implement-084c-w735/s38/dpK",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Buburimu Peninsula surf and crest brightness from the shore (zone 118, -150 19.1 -340, weather 1)",
+   "status": "matched",
+   "reason": "Live pair, 24 samples over 41 s: water 0.95 to 1.07 of the reference; near water swings 10.0 and 9.5 levels.",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/bpR; artifacts/implement-084c-w735/s38/bpK",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Leviathan arrival swirl bands (mesh hyun): brightness and opacity of the near bands",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At one avatar pose the upper-left box reads 238,239,238 in the reference and 88,99,86 in Kuluu. Earlier Kuluu builds show it too.",
+   "bead": "kuluu-next-fk50.211",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/lev_ref.png; artifacts/implement-084c-w735/s38/lev_kuluu.png",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation: setup word 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "status": "matched",
+   "reason": "Kuluu view axes at pitch 0.312 are Y (0,-1.142,0.369) and Z (0,0,0.4), equal to the recorded reference matrix. Level view agrees with the same rule.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Castle Oztroja Torch Stand fire (routine eva1): flame and glow shape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a soft flame with a round glow. Kuluu draws tan and dark orange squares with hard edges, also in the stage 37b build.",
+   "bead": "kuluu-next-fk50.212",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png; artifacts/implement-084c-w735/s38/oztroja_kuluu_11.png",
+   "identity": "084c-w735-fec83f0f7"
   }
  ]
 }
