@@ -64,6 +64,26 @@
     "artifacts/survey-b64a-w72/q2b/cr277_kuluu.png",
     "artifacts/survey-b64a-w72/q2b/cr274_kuluu.png"
    ]
+  },
+  "mount_idle_other_ids": {
+   "inputs": "--timing clients, West Ronfaure. !deleffect 252, !mount N on both, N = 1,2,4,5,6,7,9,11-33,35,36,37; 4 to 6 paired captures per id; Kuluu motion_trace on its own mount actor.",
+   "reference": "Every id animates while standing (consecutive frames differ in the mount region; a static scene differs by about 0.1 mean). The motion trace lists no mount actor, so the reference clip name was not read.",
+   "kuluu": "dcaa04d5f: every id plays clip chi0 on the mount actor and wraps (at least 6 loops per read). Every id animates.",
+   "pose": "The same mount model and rider posture (seated or standing) on both for every id. Own view only.",
+   "first_pass_stale": "In the first pass the reference still drew the previous mount for ids 4, 5, 12 and 13; a second pass drew the right one.",
+   "camera": "In the second pass Kuluu drew the mounts larger than the reference; for id 25 (adamantoise) the rider was above Kuluu's view and in the reference's. Camera distance was not matched; not scored.",
+   "not_run": "Another player's view (!mount leaves the remote MountIndex 0; it needs /mount and its 60 s recast). Loop period (host loaded).",
+   "golden": "Not recorded: no reference state path reads the mount clip.",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q3/summary.json",
+    "artifacts/survey-b64a-w72/q3/sheet_0.jpg",
+    "artifacts/survey-b64a-w72/q3/last_a.jpg",
+    "artifacts/survey-b64a-w72/q3/last_b.jpg",
+    "artifacts/survey-b64a-w72/q3/re.jpg",
+    "artifacts/survey-b64a-w72/q3/re2.jpg",
+    "artifacts/survey-b64a-w72/q3/p.png",
+    "artifacts/survey-b64a-w72/q3/kuluu_trace_2.json"
+   ]
   }
  }
 }

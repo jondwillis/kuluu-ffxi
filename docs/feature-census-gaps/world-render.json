@@ -5129,6 +5129,21 @@
    "owner_bead": "kuluu-next-fk50.222",
    "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
    "reachability": "Zone 238 !pos -39.996 -7.64 244.035, night, three paired frames"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount idle standing seen by another player, the other mount ids: loop and pose",
+   "basis": "survey-b64a-w72 2026-12-27 paired own view only; !mount leaves the remote MountIndex 0.",
+   "reachability": "!addallmounts, /mount <name> on one client, watch from the other (60 s recast between mounts).",
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

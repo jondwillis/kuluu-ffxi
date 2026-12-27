@@ -12134,6 +12134,14 @@
    "bead": "kuluu-next-djvk",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount idle standing, own view, the other mount ids (1, 2, 4 to 7, 9, 11 to 33, 35 to 37): the mount animates in a loop and the rider pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
   }
  ]
 }
