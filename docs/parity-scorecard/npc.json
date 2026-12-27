@@ -5185,6 +5185,52 @@
    "bead": "kuluu-next-dwfc.3.7",
    "evidence": "docs/event-821-0x5b-step-ticks-implement-084c-w772-20261226.json; artifacts/implement-084c/ev821-ticks/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle check phase (event 404, p0 261): underway line and 'Check personal/overall rewards' menu wording (synthetic provider)",
+   "status": "matched",
+   "reason": "Both print 'Good tidings! Vana'Bout Round 5 is currently underway!' and the same menu rows with Check wording. With phase bits 0 (p0 5) both run the event with no text and finish with 0x40000000.",
+   "bead": "kuluu-next-f6s0.27.52",
+   "evidence": "artifacts/implement-084c-w782/c3e.jpg; docs/trial-goldens/coordinator-404-check-wording-round-line.json; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Blazing Buffaloes event 77: 'How goes it, pardner?' menu with four rows (synthetic provider)",
+   "status": "matched",
+   "reason": "Same query and rows (Keep on herdin'. / Ask about the buffalo. / Get the mother's scent. / Mosey on home.), three visible with a scroll bar, in both.",
+   "bead": "kuluu-next-f6s0.27.53",
+   "evidence": "artifacts/implement-084c-w782/b5a.jpg b5b.jpg; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue message window: earlier event lines after a query answer or a new event (synthetic provider)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference showed only the newest message after a query answer; Kuluu kept 6 to 8 earlier lines. Not yet separated from age-based row expiry.",
+   "bead": "kuluu-next-f6s0.27.99",
+   "evidence": "artifacts/implement-084c-w782/b3d.jpg b3f.jpg b4c.jpg; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Coordinator Moogle overall reward claim (event 404): warning, 'Receive 10000 exemplar points?' and 'Receive 10000 EXP?' with default No, and the finish option (synthetic provider)",
+   "status": "matched",
+   "reason": "With synP0 1967109 and synP6 7 both clients list 10000 exemplar points and 10000 EXP, print the 'unable to receive another reward' warning, ask Yes/No with the cursor on No, return to the list on No and close on Yes. Both send finish option 0x00020003 for EXP and update option 2 for the exemplar row.",
+   "bead": "kuluu-next-f6s0.27.52",
+   "evidence": "artifacts/implement-084c-w782/c2a.jpg artifacts/implement-084c-w782/c2b.jpg artifacts/implement-084c-w782/c2c.jpg artifacts/implement-084c-w782/c2d.jpg artifacts/implement-084c-w782/c2e.jpg artifacts/implement-084c-w782/ref-0x05B.txt artifacts/implement-084c-w782/kuluu-0x05B.txt; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Blazing Buffaloes event 71 with p0 1: moogle cowhand line, 'Ready to go?' menu, scent offer, 'Apply the scent?' with and without doses (synthetic provider)",
+   "status": "matched",
+   "reason": "Same text, rows and default cursor in both, including the no-doses line at p2 0 and the sweat-and-milk line at p2 3 (started with !cs 71 1 0 3). Message-window history differs and is tracked separately (kuluu-next-f6s0.27.99).",
+   "bead": "kuluu-next-f6s0.27.53",
+   "evidence": "artifacts/implement-084c-w782/b3a.jpg artifacts/implement-084c-w782/b3b.jpg artifacts/implement-084c-w782/b3c.jpg artifacts/implement-084c-w782/b3d.jpg artifacts/implement-084c-w782/b3e.jpg artifacts/implement-084c-w782/b3f.jpg artifacts/implement-084c-w782/b4a.jpg artifacts/implement-084c-w782/b4b.jpg artifacts/implement-084c-w782/b4c.jpg; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "identity": "november"
   }
  ]
 }

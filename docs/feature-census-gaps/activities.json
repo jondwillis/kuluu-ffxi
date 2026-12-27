@@ -714,7 +714,7 @@
    "owner_bead": "kuluu-next-f6s0.27.34",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-02",
+   "state": "alias 2026-12-02; 2026-12-27 implement-084c-w782: queries 8297, 8308 and 8326 paired and matched on the synthetic overlay (kuluu-next-f6s0.27.53). Herding needs server logic.",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40404/detail.html; see kuluu-next-f6s0.27.34 for trial prerequisites. Paired reachability visits did not reach either candidate; see kuluu-next-f6s0.27.34.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
