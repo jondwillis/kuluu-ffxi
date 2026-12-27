@@ -102,18 +102,52 @@ Fixture `promyvion-fellow-talk-53-58`, local server only.
 ## Hold 2. Network faults (`--why db`)
 
 Method: `docs/fault-proxy.md` and steps 1 to 4 of `docs/lock-bundle-ak76-runsheet-20261203.md`.
-`UPDATE zone_settings SET zoneip='127.0.0.1', zoneport=54310;`, then one `fault_proxy.py run --map udp:54310:<XI_SURVEY_HOST>:<slot data port>`.
-Run the reference first, then Kuluu, through the same proxy. Lease `proxy-port:54310`. Unverified: the doc says live acceptance is open.
+Launch lines below are from the code of `run-client.py`, `run-reference.py` and `fault_proxy.py` (survey-b64a-w19).
+Both clients have run through a map UDP proxy before: w103 `network-loss-delay` in `docs/lock-bundle-ak76-paired-observations-w103-20261203.json`.
+A lobby TCP map has no recorded client run.
+
+`N` is the slot. Lobby ports: auth `57431+10N`, data `57430+10N`, view `57001+10N`, search `57002+10N`. Slot 0 is used below.
+
+Map link (UDP). The clients take the map address from the lobby, so no launcher flag routes it:
+
+```sh
+BEADS_ACTOR=<actor> python3 scripts/lease.py acquire proxy-port:54310 --note kuluu-next-<bead>
+BEADS_ACTOR=<actor> python3 scripts/synthetic_provider.py local 0 sql "UPDATE zone_settings SET zoneip='127.0.0.1', zoneport=54310;"
+python3 scripts/fault_proxy.py run --seed 1 --sock /tmp/fp-<actor>.sock --log build/<actor>/fp-ref.jsonl --map udp:54310:127.0.0.1:57430
+BEADS_ACTOR=<actor> python3 scripts/run-reference.py --reference-profile baseline --accept-agreement --credentials <ref creds> --character <ref> --server-ports 57431,57430,57001
+BEADS_ACTOR=<actor> python3 scripts/run-client.py --menu-profile baseline --credentials <kuluu creds> --character <kuluu> --server-ports 57431,57430,57001,57002
+```
+
+- Run the proxy in the background. Faults: `python3 scripts/fault_proxy.py ctl --sock /tmp/fp-<actor>.sock --set s2c.delay_ms=3000`.
+- One proxy instance serves one client: `UdpFront` keeps one client address and one upstream socket. A second client takes its replies.
+- Run the reference first. Stop its client, stop the proxy, start a new proxy with `--log build/<actor>/fp-kuluu.jsonl`, then launch Kuluu.
+- Route before login, with both clients stopped. Unchecked on a lazy local server: that it loads a zone whose `zoneport` is the proxy port.
+
+Lobby link (TCP), for the late-session row. Add `tcp` maps and give the launchers the proxy ports for data and view:
+
+```sh
+python3 scripts/fault_proxy.py run --seed 1 --sock /tmp/fp-<actor>.sock --log build/<actor>/fp-lobby.jsonl \
+  --map tcp:54311:127.0.0.1:57430 --map tcp:54312:127.0.0.1:57001 --map udp:54310:127.0.0.1:57430
+BEADS_ACTOR=<actor> python3 scripts/run-reference.py <as above> --server-ports 57431,54311,54312
+BEADS_ACTOR=<actor> python3 scripts/run-client.py <as above> --server-ports 57431,54311,54312,57002
+```
+
+- Lease `proxy-port:54311` and `proxy-port:54312` too. Keep auth direct: the launchers name the server from the auth port for the stale-session check.
+- A fault applies to every map of one proxy. Set it only for the step under test, then `ctl --clear`.
+- `c2s.delay_ms` delays both the TCP maps and the UDP map.
+
+Restore: stop the proxy, then `local 0 lock release`. It drops the private database, so the route goes with it. `lease.py release --all`.
 
 | Gap (Bead) | Start and inputs | Fault | Compare |
 | --- | --- | --- | --- |
 | Late event reply (`0mto`) | zone 291 Dremi menu of `docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json`, event 9701; choose a row that sends an update | `ctl --set s2c.delay_ms=3000` just before the choice; repeat 8000 | `chat`, `menu`, time control returns |
 | No pending session (`b6ax`) | log in from the lobby | `ctl --set c2s.delay_ms=5000` on the lobby TCP map, so the server makes the session late (unchecked) | `0x00A` count and interval from the proxy log, screen |
-| Second client, one relay (`luq3`) | first client in zone; log the second in; swap the order | none; both go through one address | map log `bad packet`, both `connection` states |
+| Second client, one relay (`luq3`) | first client in zone; log the second in; swap the order | none; needs `trial_relay.py` or another relay, since this proxy serves one client | map log `bad packet`, both `connection` states |
 | Release withheld (`f6s0.18.28`) | Home Point menu update in zone 230 | `ctl --blackhole s2c 60` right after the update is sent | Escape, held screen, c2s sends, screen after `--clear` |
 | Blue Magic no reply (`xfr0.9`) | `!changejob BLU 75`, `!addspell 524`; Set Spells, add one | `ctl --blackhole s2c 30` before Enter | c2s `0x102` times (tap), editor rows. Kuluu assumes 1 s, 10 sends |
 
 `luq3` also needs a second host on the same relay for the recorded failure shape; a same-host run tests only the port reuse.
+`fault_proxy.py` cannot run it: it serves one client for each instance.
 Golden steps do not fit timing; record the proxy log and frames as evidence.
 
 ## Hold 3. Fishing (`--why db`)
