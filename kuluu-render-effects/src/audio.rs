@@ -43,8 +43,8 @@ use voice::{update_sfx_voices, voice_mix, SfxVoice};
 pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
-    party_invitation_sound, AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT,
-    UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
+    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SystemSfxTable,
+    ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
@@ -448,6 +448,7 @@ pub fn derive_bgm_playback_state(
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
     battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
     mut status_confirmed: Local<bool>,
+    self_only: Option<Res<BattleMusicSelfOnly>>,
 ) {
     let snap = &scene.snapshot;
     // The reference selector keeps its choice from the zone-out to the arrival, so a battle or
@@ -484,7 +485,7 @@ pub fn derive_bgm_playback_state(
     }
     let raw_cause = if engaged {
         Some(BattleCause::SelfEngage)
-    } else if party_claim_near {
+    } else if party_claim_near && !self_only.is_some_and(|only| only.0) {
         Some(party_cause)
     } else {
         None
@@ -1371,19 +1372,21 @@ pub struct MusicPlugin;
 
 impl Plugin for MusicPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TitleMusic>().add_systems(
-            Update,
-            (
-                drain_music_events_system,
-                derive_bgm_playback_state,
-                apply_bgm_system,
-                publish_music_readout_system,
-                drive_slot_gain_system,
-                report_bgm_loops_system,
-            )
-                .chain()
-                .in_set(AudioSet::Music),
-        );
+        app.init_resource::<TitleMusic>()
+            .init_resource::<BattleMusicSelfOnly>()
+            .add_systems(
+                Update,
+                (
+                    drain_music_events_system,
+                    derive_bgm_playback_state,
+                    apply_bgm_system,
+                    publish_music_readout_system,
+                    drive_slot_gain_system,
+                    report_bgm_loops_system,
+                )
+                    .chain()
+                    .in_set(AudioSet::Music),
+            );
     }
 }
 
@@ -1909,6 +1912,40 @@ mod tests {
             resolve_audible_slot(&slots, &state),
             Some((BATTLE_PARTY_SLOT, 99))
         );
+    }
+
+    #[test]
+    fn self_only_battle_music_ignores_a_party_claim_and_keeps_the_own_engagement() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
+            .insert_resource(BattleMusicSelfOnly(true))
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(Update, derive_bgm_playback_state);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot = snapshot_with(mob_at(MATE_ID, 1.0), vec![mate(SELF_ID), mate(MATE_ID)]);
+        let battle_after_lag = |app: &mut App| {
+            app.update();
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(PARTY_RETURN_LAG_SECS));
+            app.update();
+            app.world().resource::<BgmPlaybackState>().engaged_party
+        };
+        assert!(!battle_after_lag(&mut app));
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 1,
+            attack_issued: true,
+        });
+        assert!(battle_after_lag(&mut app));
     }
 
     #[test]

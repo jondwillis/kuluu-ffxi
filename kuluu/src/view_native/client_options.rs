@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::area_effect_indicator::AreaEffectDisplay;
-use kuluu_render::audio::AudioMuteState;
+use kuluu_render::audio::{AudioMuteState, BattleMusicSelfOnly};
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, ConfigPageIdExt,
 };
@@ -379,6 +379,7 @@ pub struct OptionConsumers<'w> {
     area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
     target_expressions: Option<ResMut<'w, TargetExpressions>>,
     bell: Option<ResMut<'w, BellSounds>>,
+    battle_music: Option<ResMut<'w, BattleMusicSelfOnly>>,
 }
 
 impl OptionConsumers<'_> {
@@ -426,6 +427,10 @@ impl OptionConsumers<'_> {
                 .bell
                 .as_mut()
                 .map(|bell| &mut bell.bypass_change_detection().0),
+            Switch::BattleMusicSelfOnly => self
+                .battle_music
+                .as_mut()
+                .map(|music| &mut music.bypass_change_detection().0),
             _ => None,
         }
     }
@@ -470,6 +475,11 @@ impl OptionConsumers<'_> {
             Switch::TargetEffects => {
                 if let Some(on) = self.target_expressions.as_mut() {
                     on.set_changed();
+                }
+            }
+            Switch::BattleMusicSelfOnly => {
+                if let Some(music) = self.battle_music.as_mut() {
+                    music.set_changed();
                 }
             }
             _ => {}
@@ -1466,6 +1476,18 @@ mod tests {
             text(numbered(SUBTARGET_STEP_REPORT, 100)),
             ["Current subtarget movement increment: 100."]
         );
+    }
+
+    #[test]
+    fn battlebgm_writes_the_music_consumer() {
+        let mut app = app();
+        app.init_resource::<BattleMusicSelfOnly>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::BattleMusicSelfOnly),
+            "/battlebgm on",
+        );
+        assert!(app.world().resource::<BattleMusicSelfOnly>().0);
     }
 
     #[test]
