@@ -34,6 +34,8 @@ pub const ROW_ICON_PX: f32 = 18.0;
 pub const ROW_HEIGHT_PX: f32 = ROW_ICON_PX;
 
 const ROW_GAP_PX: f32 = 5.0;
+/// Room between a list box's rows and its scroll bar.
+const RAIL_GAP_PX: f32 = 4.0;
 
 /// The list cursor's plum bar, pink at the left edge (as in the Items list).
 const ROW_BAR_EDGE: Color = Color::srgb_u8(171, 131, 175);
@@ -652,6 +654,32 @@ pub(crate) fn spawn_railed_scrollbar(
             ..default()
         })
         .with_children(|rail| spawn_scrollbar(rail, track, thumb));
+}
+
+/// [`list_box_frame`] with its rows beside the scroll bar's rail.
+pub(crate) fn scrolled_list_box_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (mut node, fill, border) = list_box_frame();
+    node.flex_direction = FlexDirection::Row;
+    node.column_gap = pt(RAIL_GAP_PX);
+    (node, fill, border)
+}
+
+/// Spawns the rows of a [`scrolled_list_box_frame`] and [`spawn_railed_scrollbar`] at their right.
+pub(crate) fn spawn_scrolled_rows(
+    frame: &mut ChildSpawnerCommands,
+    track: impl Bundle,
+    thumb: impl Bundle,
+    rows: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    frame
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            min_width: pt(0.0),
+            ..default()
+        })
+        .with_children(rows);
+    spawn_railed_scrollbar(frame, track, thumb);
 }
 
 /// Track + thumb for a list that outgrows its page. Each caller tags its own

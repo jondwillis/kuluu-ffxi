@@ -35,6 +35,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
+mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
 pub mod sort_memory;
@@ -785,6 +786,7 @@ impl Plugin for AuctionPresentationPlugin {
         app.init_resource::<AuctionScreenState>()
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionEventCursor>()
+            .init_resource::<list_box::AhListPage>()
             .add_message::<AuctionRowActivated>()
             .add_systems(self.spawn_schedule, spawn_auction_screen)
             .add_systems(
@@ -794,6 +796,7 @@ impl Plugin for AuctionPresentationPlugin {
                         rebuild_sell_inventory,
                         cache_listing_facts,
                         update_auction_screen,
+                        list_box::update_scrollbar,
                     )
                         .chain()
                         .before(MenuListSet),
@@ -1613,7 +1616,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         ))
         .with_children(|col| {
             // Item list (catalog / sell / sales status).
-            let (n, bg, bd) = list_view::list_box_frame();
+            let (n, bg, bd) = list_view::scrolled_list_box_frame();
             col.spawn((AhFrame(FrameId::List), CoversCompassClock, n, bg, bd))
                 .with_children(|p| {
                     // The empty-list line stands over the slot rows, at the
@@ -1630,9 +1633,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                             ..default()
                         },
                     ));
-                    for i in 0..CATALOG_ROWS {
-                        spawn_list_row(p, i, placeholder.clone());
-                    }
+                    list_box::spawn_rows(p, placeholder.clone());
                 });
 
             // Price-history table.
@@ -1803,26 +1804,6 @@ fn spawn_history_text(p: &mut ChildSpawnerCommands, role: Role) {
     ));
 }
 
-/// One row of the item list. The list draws every row; a row without an
-/// item shows an empty slot.
-fn spawn_list_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {
-    list_view::spawn_compact_item_row(
-        p,
-        placeholder,
-        AhHotRow {
-            region: AhRegion::List,
-            slot: i,
-        },
-        AhRowBar(i),
-        AhIcon(IconId::ListRow(i)),
-        (AhText(Role::ListRowMark(i)), BackgroundColor(Color::NONE)),
-        AhText(Role::ListRowText(i)),
-    )
-    .with_children(|row| {
-        row.spawn(list_view::row_value(AhText(Role::ListRowCount(i))));
-    });
-}
-
 /// Everything `update_auction_screen` derives once per frame.
 struct FrameModel {
     dock: Option<DockView>,
@@ -1856,6 +1837,7 @@ struct ListModel {
     focused: bool,
     empty_text: String,
     rows: Vec<ListRowModel>,
+    page: list_box::AhListPage,
 }
 
 struct ListRowModel {
@@ -1960,6 +1942,10 @@ fn frame_model(
                 let start = viewport_start(*cursor, rows.len(), CATALOG_ROWS);
                 model.list.visible = true;
                 model.list.focused = overlay.is_none();
+                model.list.page = list_box::AhListPage {
+                    start,
+                    total: rows.len(),
+                };
                 model.list.rows = rows
                     .iter()
                     .enumerate()
@@ -2084,6 +2070,10 @@ fn sell_list_model(
     let start = viewport_start(sel, inv.rows.len(), CATALOG_ROWS);
     model.list.visible = true;
     model.list.focused = focused;
+    model.list.page = list_box::AhListPage {
+        start,
+        total: inv.rows.len(),
+    };
     model.list.empty_text = if inv.rows.is_empty() {
         "(nothing sellable)".to_string()
     } else {
@@ -2583,6 +2573,7 @@ fn update_auction_screen(
     mut title_q: Query<&mut Text, (With<AhDockTitle>, Without<AhText>)>,
     mut bars: Query<(&AhRowBar, &mut Visibility)>,
     mut field_q: Query<(&AhText, &mut BackgroundColor), Without<Text>>,
+    mut page: ResMut<list_box::AhListPage>,
 ) {
     let Ok(mut root_node) = root_q.single_mut() else {
         return;
@@ -2637,6 +2628,7 @@ fn update_auction_screen(
         return;
     };
     let snap = &state.snapshot;
+    page.set_if_neq(model.list.page);
 
     let (detail_name, detail_rows) = item_ui::focus_detail(
         model.detail,
