@@ -8945,15 +8945,24 @@ fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
     }
 }
 
-/// Whether the model's arrival in the settled state starts a motion of its own.
-fn arrival_plays_a_motion(routines: &HashMap<DatId, Scheduler>) -> bool {
+/// Whether the model's arrival in the settled state starts a motion that one of its clips can play.
+fn arrival_plays_a_motion(
+    routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
+) -> bool {
     let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(routines);
     crate::routine_timeline::ActiveScheduler::from_routine(&lookup, &SETTLED_STATE_ROUTINE)
         .is_some_and(|arrival| {
             arrival
                 .stages
                 .iter()
-                .any(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+                .filter(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+                .any(|t| {
+                    let clip = DatId::from_name(&t.stage.id);
+                    animations
+                        .iter()
+                        .any(|a| a.id.parameterized_match(&clip) && is_usable_clip(a))
+                })
         })
 }
 

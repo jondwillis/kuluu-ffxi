@@ -1379,19 +1379,23 @@ fn the_idle_returns_when_the_actor_leaves_the_settled_state() {
 
 #[test]
 fn a_model_without_an_arrival_motion_keeps_an_idle_pose_in_the_settled_state() {
-    let mut actor = baseline_actor(&["idl0"], &[]);
-    actor.wire_animation = SETTLED;
-    for sequence in 1..=3 {
-        step(&mut actor, sequence);
+    // The second model names `sf1?` in its `inte` and ships no such clip.
+    for routines in [Arc::default(), arrival_with_motion()] {
+        let mut actor = baseline_actor(&["idl0"], &[]);
+        actor.routines = routines;
+        actor.wire_animation = SETTLED;
+        for sequence in 1..=3 {
+            step(&mut actor, sequence);
+        }
+        assert_eq!(body_clips(&actor), ["idl0"]);
+        assert!(!actor.body_without_motion());
     }
-    assert_eq!(body_clips(&actor), ["idl0"]);
-    assert!(!actor.body_without_motion());
 }
 
 #[test]
 fn the_native_coordinator_registers_no_idle_in_the_settled_state() {
     let mut actor = actor_with_membership(Some(vec![0]));
-    actor.animations = clips(&["idl0"]);
+    actor.animations = clips(&["idl0", "sf10"]);
     actor.routines = arrival_with_motion();
     actor.wire_animation = SETTLED;
     for _ in 0..3 {

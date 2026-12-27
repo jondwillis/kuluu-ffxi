@@ -764,10 +764,11 @@ fn step_motion_slot(
     animation: u8,
     chosen: Option<(DatId, bool, PoseTier)>,
     routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
 ) -> bool {
     let holds = animation == SETTLED_STATE_ANIMATION
         && chosen.is_none_or(|(_, _, tier)| matches!(tier, PoseTier::Locomotion))
-        && (*slot == MotionSlot::Filled || arrival_plays_a_motion(routines));
+        && (*slot == MotionSlot::Filled || arrival_plays_a_motion(routines, animations));
     *slot = slot.after_selection(chosen.is_some() && !holds);
     holds
 }
@@ -992,7 +993,8 @@ pub(super) fn select_motion(
                 })
         });
 
-    let holds_base_pick = step_motion_slot(motion_slot, *wire_animation, chosen, routines);
+    let holds_base_pick =
+        step_motion_slot(motion_slot, *wire_animation, chosen, routines, animations);
 
     // An engaged actor that stops asks for `btl?`. Reference observation
     // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
