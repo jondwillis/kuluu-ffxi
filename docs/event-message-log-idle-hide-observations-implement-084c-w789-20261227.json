@@ -1,0 +1,32 @@
+{
+  "bead": "kuluu-next-f6s0.27.99",
+  "date": "2026-12-27",
+  "actor": "implement-084c-w789",
+  "gap": "Which chat log lines each client keeps while an event waits on a message or a selection, and at the answer",
+  "identities": {
+    "reference": "run-reference.py, baseline profile, pin 4cb22de1, game 30261102_0, Surveythrr, control screenshot",
+    "kuluu": "build/implement-084c-stage38/bin/kuluu-fec83f0f7, --menu-profile baseline, Surveythrn, key-drive screenshot",
+    "server": "private local stack (--why overlay, --from trial). Event 71 rests on a synthetic provider (not LSB-produced behaviour); Ailevia event 615 (zone 230) is the ordinary LSB event"
+  },
+  "method": "Paired captures, both clients sent the same keys together. Times are seconds, taken from the driver clock; claim nothing finer than 2 s. Older lines were printed with one !exec player:printToPlayer line per client. Lines are drawn text lines, not log entries. Host load was high; no frame timing is claimed.",
+  "answer_at_once": {
+    "frames": "artifacts/implement-084c-w789/event71-answer-at-once.jpg",
+    "reference_lines": {"query": 4, "after_answer_1s": 6},
+    "kuluu_lines": {"query": 4, "after_answer_1s": 6},
+    "reading": "The answer clears no line."
+  },
+  "message_prompt_wait": {
+    "event71_first_prompt_only_its_own_lines": {"frames": "event71-prompt-33s.jpg", "reference_lines_2s_to_33s": [3, 3, 3, 3, 3], "kuluu_lines_2s_to_33s": [3, 3, 3, 3, 3]},
+    "event71_first_prompt_with_older_lines": {"frames": "event71-first-prompt-older-lines-37s.jpg", "seconds": [8, 17, 27, 37], "reference_lines": [9, 7, 5, 3], "kuluu_lines": [9, 9, 9, 9]},
+    "event71_prompt_after_answer": {"frames": "event71-prompt-after-answer-45s.jpg", "seconds": [7, 15, 25, 35, 45], "reference_lines": [9, 7, 5, 3, 2], "kuluu_lines": [10, 10, 10, 10, 10], "waited_message_lines": 2},
+    "ailevia_615": {"frames": "ailevia-615-prompt-40s-query-30s.jpg", "seconds": [9, 19, 29, 40], "reference_lines": [8, 6, 4, 2], "kuluu_lines": [9, 9, 9, 9], "waited_message_lines": 1}
+  },
+  "selection_open": {
+    "event71": {"frames": "event71-query-9-older-lines-45s.jpg", "seconds": [1, 45], "reference_lines": [10, 10], "kuluu_lines": [10, 10]},
+    "ailevia_615": {"seconds": [1, 30], "reference_lines": [2, 2], "kuluu_lines": [9, 9], "reading": "The reference removes nothing under the selection. The two clients differ only by the lines already removed under the prompt before it."}
+  },
+  "rule": "While a message waits for its confirm, the reference's idle hide keeps running: one line about every 5 s, oldest first, and it keeps the waited message. While a selection is open it removes no line. The answer clears nothing.",
+  "prior_records": "docs/ferry-arrival-log-idle-hide-observations-20261221.json (no frame, no hold) and the Home Point selection hold (zdd.43, 9fa8b23a) agree with this rule. No earlier record observed a message prompt without a selection for longer than one interval.",
+  "not_covered": ["Timed (auto-advance) prompts.", "Text entry and grid frames.", "A waited message longer than 4 lines.", "Whether the reference finally removes the waited message after a longer wait: 33 s on a 3-line message removed none."],
+  "kuluu_cause": "event_frame_holds_log in kuluu-render-windows/src/hud/chat_panel.rs counted a message prompt as a held frame."
+}

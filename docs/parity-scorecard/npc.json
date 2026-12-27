@@ -5209,10 +5209,10 @@
    "family": "npc",
    "scenario": "Event dialogue message window: earlier event lines after a query answer or a new event (synthetic provider)",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference showed only the newest message after a query answer; Kuluu kept 6 to 8 earlier lines. Not yet separated from age-based row expiry.",
+   "reason_class": "needs-fix",
+   "reason": "The answer clears nothing. While a message waits for its confirm the reference keeps removing one older line about every 5 s and keeps the waited message (event 71: 9, 7, 5, 3 lines; ordinary LSB Ailevia event 615: 8, 6, 4, 2), and Kuluu held all of them (9 and 9). Under an open selection both remove none. Fix written, not compiled; needs a paired re-check.",
    "bead": "kuluu-next-f6s0.27.99",
-   "evidence": "artifacts/implement-084c-w782/b3d.jpg b3f.jpg b4c.jpg; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build 176b6a6db --menu-profile baseline; local server slot 1 (synthetic provider, not LSB-produced behaviour); 2026-12-27 implement-084c-w782",
+   "evidence": "docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json; artifacts/implement-084c-w789/; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build fec83f0f7 --menu-profile baseline; private local stack, event 71 on a synthetic provider (not LSB-produced behaviour), Ailevia 615 ordinary LSB; 2026-12-27 implement-084c-w789",
    "identity": "november"
   },
   {
