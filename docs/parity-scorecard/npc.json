@@ -5135,6 +5135,16 @@
    "bead": "kuluu-next-f6s0.67.129",
    "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
    "identity": "084c-w739-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu runs up to 60 s ahead of the reference near 20 FPS; at 30 FPS the same build matches.",
+   "bead": "kuluu-next-f6s0.67.86.8",
+   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "identity": "084c-w752-bbd6f612c"
   }
  ]
 }
