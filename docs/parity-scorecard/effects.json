@@ -85,9 +85,9 @@
    "scenario": "Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Static reading: the reference shortens the finish routine for several result entries; Kuluu shortens it only for several targets. Not observed on screen.",
+   "reason": "Static reading: the reference shortens a finish with several result entries on one target and repeats its target block per result. Kuluu does the same from the commit on kuluu-next-lzfe9, not checked on screen. LSB sends one result for a multi-hit weapon skill, so both clients play it at the authored clock there; the row needs an injected two-result 0x028.",
    "bead": "kuluu-next-lzfe9",
-   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "evidence": "docs/action-result-loop-implement-d433-w218-20261227.json",
    "identity": "november"
   },
   {
@@ -97,9 +97,9 @@
     "paired area weapon skill with an additional effect on two mobs"
    ],
    "status": "unverified",
-   "reason": "Kuluu plays it on the first target only (code reading); the reference was not observed.",
+   "reason": "Static reading corrects this scenario: the reference plays the effect once, on the first target, from the first target's result, at 0.7 for several targets. Kuluu does the same from the commit on kuluu-next-lzfe9. Neither client was observed.",
    "bead": "kuluu-next-lzfe9",
-   "evidence": "docs/action-target-loop-implement-d433-w204-20261227.json",
+   "evidence": "docs/action-result-loop-implement-d433-w218-20261227.json",
    "identity": "november"
   },
   {

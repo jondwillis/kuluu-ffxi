@@ -1,4 +1,4 @@
-//! Area actions from their `ActionTargets` event to the stages of the shipped effect files (the
+//! Actions with several targets or results from their `ActionTargets` event to the stages of the shipped effect files (the
 //! file tests skip without an install).
 
 use super::*;
@@ -9,6 +9,15 @@ const FIRST_TARGET_ID: u32 = 10;
 const CURAGA_FILE: u32 = 2807;
 const PROTECTRA_FILE: u32 = 2927;
 const CURAGA_ANIMATION: u16 = 7;
+/// Hume male Combo, whose `main` has no target block, and Circle Blade, whose block starts `g060` through
+/// `hit1`.
+const COMBO_FILE: u32 = 33243;
+const CIRCLE_BLADE_FILE: u32 = 33234;
+const CIRCLE_BLADE_HIT: [u8; 4] = *b"g060";
+/// Skillchain kind 13, an effect file without a target block.
+const DETONATION_FILE: u32 = 3270;
+
+type GeneratorStart = ([u8; 4], f32, Option<Entity>);
 
 struct Scene {
     app: App,
@@ -18,6 +27,8 @@ struct Scene {
 
 impl Scene {
     fn new(targets: usize) -> Self {
+        // An action whose DAT is not cached starts its load on this pool.
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
         let mut app = App::new();
         app.add_message::<SchedulerStageEvent>()
             .add_message::<CutsceneMotionDone>()
@@ -61,10 +72,35 @@ impl Scene {
             .push(event);
     }
 
-    /// Runs `file` on every target and returns when each generator starts, in seconds, and on
-    /// which target.
-    fn play(&mut self, file: &ParsedActionDat) -> Vec<([u8; 4], f32, Option<Entity>)> {
+    /// `count` results on the first target.
+    fn hits(&self, count: usize) -> Vec<ActionTargetResult> {
+        vec![self.results()[0]; count]
+    }
+
+    /// Runs a spell `file` on every target.
+    fn play(&mut self, file: &ParsedActionDat) -> Vec<GeneratorStart> {
         let area = AreaRequest::new(ffxi_proto::melee::CATEGORY_MAGIC_FINISH, self.results());
+        self.play_as(file, CompletionExecutor::Tasks, area)
+    }
+
+    /// Runs a weapon skill `file` for an action with `entries`.
+    fn play_skill(
+        &mut self,
+        file: &ParsedActionDat,
+        entries: Vec<ActionTargetResult>,
+    ) -> Vec<GeneratorStart> {
+        let area = AreaRequest::new(ffxi_proto::melee::CATEGORY_SKILL_FINISH, entries);
+        self.play_as(file, CompletionExecutor::Flatten, area)
+    }
+
+    /// Runs `file` for the entries of `area` and returns when each generator starts, in seconds, and on
+    /// which target.
+    fn play_as(
+        &mut self,
+        file: &ParsedActionDat,
+        executor: CompletionExecutor,
+        area: AreaRequest,
+    ) -> Vec<GeneratorStart> {
         let world = self.app.world_mut();
         let targets =
             area.scene_targets(world.resource::<kuluu_render_actors::scene::TrackedEntities>());
@@ -74,7 +110,7 @@ impl Scene {
             None,
             self.caster,
             Some(self.targets[0]),
-            CompletionExecutor::Tasks,
+            executor,
             ActionResultFields::default(),
             targets,
             area.shortens_time,
@@ -186,4 +222,71 @@ fn a_knockback_stage_takes_the_hits_of_its_own_target() {
     assert_eq!(pending.take_hit(CASTER_ID, 12), None);
     assert_eq!(pending.take_hit(CASTER_ID, 10), Some(vec![(10, 2)]));
     assert_eq!(pending, PendingKnockbacks::default());
+}
+
+fn assert_shortened(one: &[GeneratorStart], several: &[GeneratorStart], what: &str) {
+    assert!(!one.is_empty(), "{what}");
+    assert_eq!(one.len(), several.len(), "{what}");
+    for (authored, short) in one.iter().zip(several) {
+        assert_eq!(authored.0, short.0, "{what}");
+        assert!(
+            (short.1 - authored.1 * 0.7).abs() * 60.0 <= 1.5,
+            "{what}: {authored:?} {short:?}"
+        );
+    }
+}
+
+#[test]
+fn a_shipped_weapon_skill_shortens_for_several_results_on_one_target() {
+    let Some(combo) = shipped(COMBO_FILE) else {
+        return;
+    };
+    let mut scene = Scene::new(1);
+    let hits = scene.hits(1);
+    let one = scene.play_skill(&combo, hits);
+    for count in [2, 3, 8] {
+        let mut scene = Scene::new(1);
+        let hits = scene.hits(count);
+        let several = scene.play_skill(&combo, hits);
+        assert_shortened(&one, &several, "Combo");
+    }
+}
+
+/// The block length is the delay of its `hit1` link.
+#[test]
+fn a_shipped_target_block_repeats_for_each_entry() {
+    const BLOCK_LENGTH: f32 = 5.0;
+    let Some(circle_blade) = shipped(CIRCLE_BLADE_FILE) else {
+        return;
+    };
+    let on = |entries: fn(&Scene) -> Vec<ActionTargetResult>| {
+        let mut scene = Scene::new(2);
+        let entries = entries(&scene);
+        let starts = scene.play_skill(&circle_blade, entries);
+        let hits: Vec<_> = starts.iter().filter(|s| s.0 == CIRCLE_BLADE_HIT).collect();
+        for pair in hits.windows(2) {
+            let gap = (pair[1].1 - pair[0].1) * 60.0;
+            assert!((gap - BLOCK_LENGTH * 0.7).abs() <= 1.0, "{gap} frames");
+        }
+        let index = |target| scene.targets.iter().position(|t| Some(*t) == target);
+        hits.iter().map(|s| index(s.2)).collect::<Vec<_>>()
+    };
+    assert_eq!(on(|scene| scene.hits(1)), [Some(0)]);
+    assert_eq!(on(|scene| scene.hits(3)), [Some(0); 3]);
+    assert_eq!(on(|scene| scene.results()), [Some(0), Some(1)]);
+}
+
+#[test]
+fn a_shipped_additional_effect_plays_once_on_the_first_target_at_the_actions_clock() {
+    let Some(detonation) = shipped(DETONATION_FILE) else {
+        return;
+    };
+    let mut scene = Scene::new(1);
+    let entries = scene.hits(1);
+    let one = scene.play_skill(&detonation, entries);
+    let mut scene = Scene::new(2);
+    let entries = scene.results();
+    let area = scene.play_skill(&detonation, entries);
+    assert_shortened(&one, &area, "Detonation");
+    assert!(area.iter().all(|s| s.2 == Some(scene.targets[0])));
 }
