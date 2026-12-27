@@ -121,6 +121,10 @@ const BAZAAR_HINT: &str = "Purchase merchandise.";
 pub const TITLE_BOX_W: f32 = 113.0;
 /// The name box text inset: the reference starts it 4 points inside the box, border included.
 const TITLE_PAD_X: f32 = 3.0;
+/// The gap between the title and the counter. The reference's "Mog Safe" ends 2 points short of
+/// where its two-digit counts start, so "11/50" leaves the name whole
+/// (docs/reference-frames-index.json: `mog-house/layout-list` and the item windows).
+const TITLE_COUNTER_GAP: f32 = 2.0;
 
 /// Single-line text that truncates instead of wrapping when the bar is narrow.
 fn text_nowrap() -> TextLayout {
@@ -160,7 +164,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     padding: UiRect::axes(pt(TITLE_PAD_X), pt(2.0)),
                     border: UiRect::all(pt(1.0)),
                     align_items: AlignItems::Center,
-                    column_gap: pt(6.0),
+                    column_gap: pt(TITLE_COUNTER_GAP),
                     ..default()
                 },
             ))
