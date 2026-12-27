@@ -2895,17 +2895,20 @@ impl SessionState {
     }
 
     /// Ends the hold when `event` is the local player's next model update, or
-    /// when the limit has passed at `now`.
+    /// when the limit has passed at `now`. The own appearance record (s2c 0x051)
+    /// also ends it, so new gear is drawn; the reference was not observed with one.
     fn settle_self_preview(&mut self, event: &AgentEvent, now: Instant) -> bool {
         let Some(until) = self.held_self_preview_until else {
             return false;
         };
         // A look is present only when the update carries the model block.
-        let own_model = matches!(
-            event,
-            AgentEvent::EntityUpserted { entity, .. }
-                if Some(entity.id) == self.char_id && entity.look.is_some()
-        );
+        let own_model = match event {
+            AgentEvent::EntityUpserted { entity, .. } => {
+                Some(entity.id) == self.char_id && entity.look.is_some()
+            }
+            AgentEvent::SelfLookUpdated { .. } => true,
+            _ => false,
+        };
         (own_model || now >= until) && self.release_self_preview()
     }
 

@@ -467,12 +467,12 @@ fn row_bundle(
     )
 }
 
-/// One ranking list: a heading between the arrows that swap the lists, then
-/// eight rows of rank, Unity name and points beside a scrollbar.
 fn list_identity(key: &DrawKey) -> WindowIdentity {
     WindowIdentity::page("unity", key.projection.route, key.page.0)
 }
 
+/// One ranking list: a heading between the arrows that swap the lists, then
+/// eight rows of rank, Unity name and points beside a scrollbar.
 fn spawn_list(
     commands: &mut Commands,
     (node, background, border): (Node, BackgroundColor, impl Bundle),
