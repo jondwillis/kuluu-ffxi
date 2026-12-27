@@ -1684,32 +1684,50 @@ fn entity_names_show_spaces_for_underscores() {
     assert_eq!(entity_display_name("Shadenative"), "Shadenative");
 }
 
-/// A charmed mob is renamed through 0x067 and synced through 0x068 with the
-/// wire name 'Forest_Hare'; every patch carries 'Forest Hare'.
+/// A pet renamed through 0x067 keeps the wire name, and a 0x068 sync names
+/// the pet state only, not the entity.
 #[test]
-fn renamed_and_synced_pets_carry_the_display_name() {
+fn renamed_and_synced_pet_names_stay_verbatim() {
     const PET_TARGID: u16 = 0x0123;
     let mut set_name = vec![0u8; 0x28];
     set_name[0] = ffxi_proto::decode::EntitySetName::SUB_TYPE;
     set_name[2..4].copy_from_slice(&PET_TARGID.to_le_bytes());
     set_name[4..8].copy_from_slice(&0x0100_0123u32.to_le_bytes());
-    set_name[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
+    set_name[0x10..0x10 + 8].copy_from_slice(b"Re_named");
     let mut pet_sync = vec![0u8; 0x28];
     pet_sync[8..10].copy_from_slice(&PET_TARGID.to_le_bytes());
-    pet_sync[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
-    for (opcode, body) in [
-        (ffxi_proto::map::s2c::ENTITY_UPDATE1, set_name),
-        (ffxi_proto::map::s2c::ENTITY_UPDATE2, pet_sync),
-    ] {
-        let names: Vec<_> = sub_packet_events(opcode, &body)
-            .into_iter()
+    pet_sync[0x14..0x14 + 10].copy_from_slice(b"Carbu_ncle");
+    let entity_names = |events: &[AgentEvent]| -> Vec<String> {
+        events
+            .iter()
             .filter_map(|event| match event {
-                AgentEvent::EntityPatched { name, .. } => name,
+                AgentEvent::EntityPatched { name, .. } => name.clone(),
                 _ => None,
             })
-            .collect();
-        assert_eq!(names, ["Forest Hare"], "opcode {opcode:#05x}");
-    }
+            .collect()
+    };
+
+    let renamed = sub_packet_events(ffxi_proto::map::s2c::ENTITY_UPDATE1, &set_name);
+    assert_eq!(entity_names(&renamed), ["Re_named"]);
+
+    let synced = sub_packet_events(ffxi_proto::map::s2c::ENTITY_UPDATE2, &pet_sync);
+    assert!(entity_names(&synced).is_empty());
+    assert!(synced.iter().any(|event| matches!(
+        event,
+        AgentEvent::OwnPetSynced { pet: Some(pet), .. }
+            if pet.name.as_deref() == Some("Carbu_ncle")
+    )));
+}
+
+#[test]
+fn a_wide_scan_wire_name_stays_verbatim() {
+    let mut body = vec![0u8; 24];
+    body[8..16].copy_from_slice(b"Scan_Mob");
+    let events = sub_packet_events(ffxi_proto::map::s2c::TRACKING_LIST, &body);
+    assert!(events.iter().any(|event| matches!(
+        event,
+        AgentEvent::WidescanEntryReceived { entry } if entry.name == "Scan_Mob"
+    )));
 }
 
 /// 0x067 carries the master's act index at body offset 8; zero names none.

@@ -76,7 +76,7 @@ pub(super) fn handle(
                         let _ = event_tx.send(AgentEvent::EntityPatched {
                             id: Some(ent.id),
                             act_index: Some(ent.targid),
-                            name: Some(entity_display_name(&name)),
+                            name: Some(name),
 
                             kind: None,
                             hp_pct: None,
@@ -463,15 +463,17 @@ pub(super) fn send_actor_team_word(event_tx: &EventSender, id: u32, team_word: u
     });
 }
 
-/// Publishes one 0x068 PetSync: the own pet state, and the pet entity's name
-/// and HP while the entity is in the scene.
+/// Publishes one 0x068 PetSync: the own pet state, and the pet entity's kind
+/// and HP while the entity is in the scene. The entity keeps the name it has:
+/// the reference does not take one from this packet
+/// (docs/pet-and-wide-scan-name-observation-20261226.json).
 fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
     let targid = (pet.pet_targid != 0).then_some(pet.pet_targid);
     let _ = event_tx.send(AgentEvent::OwnPetSynced {
         targid,
         pet: targid.map(|act_index| kuluu_snapshot::PetState {
             act_index,
-            name: pet.name.as_deref().map(entity_display_name),
+            name: pet.name.clone(),
             hp_pct: pet.hp_pct,
             mp_pct: pet.mp_pct,
             tp: pet.tp,
@@ -481,7 +483,7 @@ fn send_own_pet(event_tx: &EventSender, pet: &decode::PetSync) {
         let _ = event_tx.send(AgentEvent::EntityPatched {
             id: None,
             act_index: Some(pet.pet_targid),
-            name: pet.name.as_deref().map(entity_display_name),
+            name: None,
             kind: Some(EntityKind::Pet),
             hp_pct: Some(pet.hp_pct),
             allegiance: None,
