@@ -1847,6 +1847,14 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }

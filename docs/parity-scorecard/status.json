@@ -1351,6 +1351,14 @@
    "bead": "kuluu-next-f6s0.35.13",
    "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   }
  ]
 }
