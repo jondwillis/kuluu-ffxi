@@ -91,7 +91,7 @@ fn repeat_work_routines(
             scheds
                 .routines
                 .iter()
-                .any(|routine| routine.name == WORK_ROUTINE && !routine.finished())
+                .any(|routine| routine.name == WORK_ROUTINE && !routine.root_ended())
         });
         let Ok(actor) = q_actors.get(root) else {
             continue;

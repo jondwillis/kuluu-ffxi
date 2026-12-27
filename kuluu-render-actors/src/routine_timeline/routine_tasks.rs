@@ -34,6 +34,7 @@ const MAX_DEPTH: usize = 32;
 const STEP_BUDGET: usize = 4096;
 /// Ten minutes of effect clock: a bound for [`RoutineTasks::blocking_hold_frames`], not a timing.
 const HOLD_LIMIT_FRAMES: u32 = 60 * 600;
+const ROOT_TASK: TaskId = TaskId(0);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 struct TaskId(u64);
@@ -118,7 +119,7 @@ impl RoutineTasks {
         Self {
             program,
             tasks: vec![Task {
-                id: TaskId(0),
+                id: ROOT_TASK,
                 name: root,
                 cursor: 0,
                 countdown: 0.0,
@@ -143,6 +144,11 @@ impl RoutineTasks {
 
     pub(super) fn target_cursor(&self) -> usize {
         self.cursor.at()
+    }
+
+    /// True once the root task is destroyed. Tasks that it started without blocking may still run.
+    pub fn root_ended(&self) -> bool {
+        !self.alive(ROOT_TASK)
     }
 
     /// True once every task in the graph has been destroyed.
