@@ -1,0 +1,290 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w155",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": "021ad327d plus two uncommitted changes outside the Mog House (kuluu-stage27, sha256 2e3268a03211), baseline profile, --timing",
+ "server": "xi-trial shared",
+ "host": "Mac mini; a second pair ran on the host; Kuluu window bursts ran at 14 to 17 fps",
+ "characters": "Surveyfivr 17 (reference), Surveyfivn 18 (Kuluu), own Southern San d'Oria Mog House 1F",
+ "fixture": "artifacts/implement-d433-w148/stage.sql and restore.sql; rows restored and read back equal (char 18 position written again after the session cleared)",
+ "cases": [
+  {
+   "case": "placed bed rearranged two steps",
+   "result": "matched",
+   "bead": "kuluu-next-7gvmm",
+   "both": "one bed in the footprint, grid on the old cells, Enter over them accepted, Escape restores"
+  },
+  {
+   "case": "stored Maple Table carried from Mog Safe",
+   "result": "matched",
+   "bead": "kuluu-next-7gvmm",
+   "box_mean_rgb": {
+    "reference": [
+     [
+      56.6,
+      40.9,
+      25.5
+     ],
+     [
+      68.3,
+      48.1,
+      28.9
+     ]
+    ],
+    "kuluu": [
+     [
+      56.9,
+      41.0,
+      25.1
+     ],
+     [
+      68.8,
+      48.4,
+      28.1
+     ]
+    ]
+   }
+  },
+  {
+   "case": "Equip view, Escape",
+   "result": "matched",
+   "bead": "kuluu-next-zn8bu",
+   "eye": {
+    "before_and_after_both": [
+     -3.3,
+     7.298,
+     5.149
+    ],
+    "equip_view_both": [
+     -2.34,
+     1.247,
+     4.679
+    ]
+   },
+   "selection": "mannequin in both"
+  },
+  {
+   "case": "mannequin menu row memory",
+   "result": "matched",
+   "bead": "kuluu-next-zn8bu",
+   "note": "Equip after the bed menu; Rearrange kept after use, row 1 in both",
+   "golden": "docs/trial-goldens/mog-layout-mannequin-menu-keeps-rearrange.json"
+  },
+  {
+   "case": "selected Tarutaru mannequin pulse",
+   "result": "matched",
+   "bead": "kuluu-next-z8u8m",
+   "head_luma_over_rest_min_max": {
+    "reference": [
+     0.739,
+     1.155
+    ],
+    "kuluu": [
+     0.708,
+     1.165
+    ]
+   },
+   "head_luma_rest_min_max": {
+    "reference": [
+     184.3,
+     136.2,
+     212.8
+    ],
+    "kuluu": [
+     180.0,
+     127.4,
+     209.7
+    ]
+   },
+   "note": "This reference capture reads maximum 1.155; w148 read 1.06."
+  },
+  {
+   "case": "object arrow over the armor box, colour and width",
+   "result": "matched in colour and width",
+   "bead": "kuluu-next-m6132",
+   "cycle_mean_rgb": {
+    "reference": [
+     130.7,
+     96.4,
+     73.5
+    ],
+    "kuluu": [
+     145.4,
+     113.4,
+     88.3
+    ]
+   },
+   "cycle_min": {
+    "reference": [
+     116,
+     77.9,
+     52.9
+    ],
+    "kuluu": [
+     127.2,
+     91.4,
+     62.8
+    ]
+   },
+   "cycle_max": {
+    "reference": [
+     143,
+     114,
+     94.4
+    ],
+    "kuluu": [
+     162,
+     134.8,
+     113.9
+    ]
+   },
+   "width_px": {
+    "reference": 16,
+    "kuluu": 17
+   }
+  },
+  {
+   "case": "object arrow see-through",
+   "result": "different",
+   "bead": "kuluu-next-m6132",
+   "slope_arrow_luma_against_background_rows": {
+    "reference": 0.66,
+    "kuluu": 0.03
+   },
+   "likely_cause": "Bevy UI blends in linear light, so the alpha 0.46 of layout_colour leaves almost no background weight in stored bytes (inference, not tested)"
+  },
+  {
+   "case": "grid, free and refused footprint line colours",
+   "result": "matched",
+   "bead": "kuluu-next-3vfh1",
+   "grid": {
+    "reference": [
+     96,
+     96,
+     255
+    ],
+    "kuluu": [
+     96,
+     96,
+     255
+    ]
+   },
+   "free_footprint": {
+    "reference": [
+     255,
+     129,
+     129
+    ],
+    "kuluu": [
+     255,
+     128,
+     128
+    ]
+   },
+   "refused_footprint": {
+    "reference": [
+     96,
+     96,
+     96
+    ],
+    "kuluu": [
+     96,
+     96,
+     96
+    ]
+   }
+  },
+  {
+   "case": "chase camera after Layout and after gardening",
+   "result": "matched",
+   "bead": "kuluu-next-dpc04",
+   "reference": {
+    "before_first_layout": [
+     0,
+     2.15,
+     3.0
+    ],
+    "layout_exit_0.2s": [
+     0,
+     2.604,
+     4.0
+    ],
+    "gardening_exit_0.2s": [
+     0,
+     2.62,
+     4.0
+    ],
+    "settled": [
+     0,
+     2.64,
+     4.0
+    ]
+   },
+   "kuluu": {
+    "before_first_layout": [
+     0,
+     2.15,
+     3.0
+    ],
+    "layout_exit_0.19s": [
+     0,
+     2.437,
+     4.0
+    ],
+    "gardening_exit_0.18s": [
+     0,
+     2.543,
+     4.0
+    ],
+    "settled": [
+     0,
+     2.65,
+     4.0
+    ]
+   }
+  },
+  {
+   "case": "frames at the Layout exit",
+   "result": "different",
+   "bead": "kuluu-next-dpc04",
+   "note": "One 30 fps Kuluu frame (exit-layout1/burst frame 13) shows the nearer old eye and no shadow. The gardening exit showed none."
+  },
+  {
+   "case": "four rows matched by w148: grid cells, start cell from storage, arrow shape, camera opening",
+   "result": "matched",
+   "bead": "kuluu-next-y5etk",
+   "note": "Settled Equip and gardening eyes equal; the per-step camera path was not sampled again."
+  },
+  {
+   "case": "cancel of a placement from storage",
+   "result": "different",
+   "bead": "kuluu-next-pe82u",
+   "reference": "selects the armor box; next list opens on row 0",
+   "kuluu": "keeps the bed; next list opens on row 1"
+  },
+  {
+   "case": "gardening view with a Tarutaru mannequin placed",
+   "result": "different",
+   "bead": "kuluu-next-vypxj",
+   "reference": "pot unobstructed",
+   "kuluu": "a large cream model part covers the pot"
+  },
+  {
+   "case": "Equip view mannequin facing",
+   "result": "different",
+   "bead": "kuluu-next-l6svy",
+   "reference": "mostly toward the camera",
+   "kuluu": "side profile"
+  }
+ ],
+ "not_run": [
+  "kuluu-next-6dcx6 draw trace: context limit"
+ ],
+ "evidence": "artifacts/implement-d433-w155/"
+}

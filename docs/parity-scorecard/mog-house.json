@@ -1446,22 +1446,22 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: a selected or carried mannequin pulses in brightness",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Period agrees (0.86-0.88 s against 0.93-1.05 s); Kuluu runs 0.30-1.33 of rest, the reference 0.72-1.06.",
+   "reason": "Head luma over rest 0.74-1.16 in the reference and 0.71-1.17 in Kuluu.",
    "bead": "kuluu-next-z8u8m",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House: arrow over a carried furnishing",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Shape and place agree; the reference arrow is translucent and colour-cycling, Kuluu opaque gold (mean right half 218,185,142 against 126,83,58).",
+   "reason": "Colour and width agree; the reference arrow is see-through (background weight 0.66), Kuluu is opaque (0.03).",
    "bead": "kuluu-next-m6132",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
@@ -1505,42 +1505,42 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: colour of the grid and footprint lines",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Grid (96,96,255) against (127,138,237); red footprint (255,129,129) against (246,184,195).",
+   "reason": "Grid, free and refused lines equal to within 1 of 255.",
    "bead": "kuluu-next-3vfh1",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: furnishing drawn while a bed is rearranged",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the old bed drawn and adds a second bed at the footprint.",
+   "reason": "One bed in the footprint and the same grid cells in both.",
    "bead": "kuluu-next-7gvmm",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: selection after leaving the mannequin Equip view",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference keeps the mannequin; Kuluu selects the bed.",
+   "reason": "Both keep the mannequin with the same eye.",
    "bead": "kuluu-next-zn8bu",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: remembered row of the placed-item menu for a mannequin after a bed",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "After Layout was chosen in the bed menu, the reference mannequin menu opens on Equip, Kuluu on Layout.",
+   "reason": "Both open on Equip after the bed menu and keep Rearrange after use.",
    "bead": "kuluu-next-zn8bu",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
@@ -1554,12 +1554,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House: chase camera after leaving a close view",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stays at (0,2.15,3.0); the recorded reference takeover settles at (0,2.64,4.0).",
+   "reason": "Both settle at standoff 4.0; within 0.17 yalm at 0.2 s. Kuluu shows the old eye for one frame on the Layout exit.",
    "bead": "kuluu-next-dpc04",
-   "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json; artifacts/implement-d433-w148/",
-   "identity": "d433-w148-232c006cc"
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   },
   {
    "family": "mog-house",
@@ -1570,6 +1570,46 @@
    "bead": "kuluu-next-8lzur",
    "evidence": "docs/mog-house-layout-live-check-implement-d433-w148-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: stored static furnishing drawn while it is carried",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Lit and opaque in both; box means within 1 of 255.",
+   "bead": "kuluu-next-7gvmm",
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: selection and list row after cancelling a placement from storage",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference selects the armor box and lists from row 0; Kuluu keeps the bed and row 1.",
+   "bead": "kuluu-next-pe82u",
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House gardening view: placed furnishings do not cover the pot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "With a placed Tarutaru mannequin, a large Kuluu model part covers the pot.",
+   "bead": "kuluu-next-vypxj",
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House: facing of the mannequin in the Equip view",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference mannequin faces the camera; Kuluu shows it in profile.",
+   "bead": "kuluu-next-l6svy",
+   "evidence": "docs/mog-house-layout-recheck-implement-d433-w155-20261226.json; artifacts/implement-d433-w155/",
+   "identity": "d433-w155-021ad327d"
   }
  ]
 }
