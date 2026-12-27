@@ -31,7 +31,7 @@ use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, Scene
 
 use super::layout::{HudPlace, HudRegion};
 use super::menu_list::{
-    self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_END, ROW_HEIGHT,
+    self, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
 use super::style::{self, space, theme, Length};
 use super::typography::CatalogueItalic;
@@ -69,6 +69,27 @@ const BLANK_JOB: &str = "     ";
 /// this tall; how it pages a longer answer through `more…` is unobserved.
 pub const MAX_ROWS: usize = 14;
 const WINDOW_WIDTH_PANELS: f32 = 3.25;
+
+/// Room left of an Area row, and between its cursor band and its label, as the reference
+/// draws them at 1280x720.
+const AREA_ROW_INDENT: Length = Length::points(14.0);
+const AREA_LABEL_INSET: Length = Length::points(6.0);
+/// Label column widths, which start the scope tags two panel widths into a row and the region
+/// counts half a panel further.
+const AREA_TAG_COLUMN: Length = space::PANEL_WIDTH.times(2.0);
+const AREA_COUNT_COLUMN: Length = space::PANEL_WIDTH.times(2.5);
+
+/// One Area or zone row with its second column.
+fn area_row(label: &str, note: String, column: Length) -> MenuListRow {
+    MenuListRow {
+        note: Some(note),
+        note_tint: Some(theme::TEXT),
+        indent: Some(AREA_ROW_INDENT),
+        label_inset: Some(AREA_LABEL_INSET),
+        label_width: Some(column),
+        ..MenuListRow::new(label)
+    }
+}
 /// The text of a player row, here and in the Member List.
 pub(super) const ROW_TEXT_SIZE: Length = style::text_size::TITLE;
 /// Characters of a shown row's widest details, such as "[NIN99/WHM49]Tar".
@@ -636,13 +657,16 @@ fn spawn_area_list(mut commands: Commands) {
             AreaList,
             // The list stands on the chat log, as the reference's does.
             HudPlace::at(HudRegion::AboveChat),
+            RowText::Tagged,
             list,
             node,
             fill,
             border,
             GlobalZIndex(style::WINDOW_Z),
         ))
-        .with_children(|list| menu_list::spawn_slots(list, AREA_VISIBLE_ROWS, |_, _| {}));
+        .with_children(|list| {
+            menu_list::spawn_slots_in(list, RowText::Tagged, AREA_VISIBLE_ROWS, |_, _| {})
+        });
 }
 
 /// The five rows an open list draws from `focus.top`, with the cursor
@@ -669,10 +693,7 @@ fn area_list(
             let rows = zone_rows(table, zones.region, snapshot)
                 .into_iter()
                 .filter_map(|zone| table.label(zone))
-                .map(|label| MenuListRow {
-                    note: Some(format!("({})", label.short)),
-                    ..MenuListRow::new(label.name.clone())
-                })
+                .map(|label| area_row(&label.name, format!("({})", label.short), AREA_TAG_COLUMN))
                 .collect();
             (rows, zones.list)
         }
@@ -680,14 +701,14 @@ fn area_list(
             let rows = area_rows(table, snapshot)
                 .into_iter()
                 .map(|row| match row {
-                    AreaRow::Scope(area) => MenuListRow {
-                        note: Some(area.tag().into()),
-                        ..MenuListRow::new(area.label())
-                    },
-                    AreaRow::Region { region, count } => MenuListRow {
-                        note: Some(format!("[{count}]")),
-                        ..MenuListRow::new(table.map_or("", |t| t.regions()[region].name))
-                    },
+                    AreaRow::Scope(area) => {
+                        area_row(area.label(), area.tag().into(), AREA_TAG_COLUMN)
+                    }
+                    AreaRow::Region { region, count } => area_row(
+                        table.map_or("", |t| t.regions()[region].name),
+                        format!("[{count}]"),
+                        AREA_COUNT_COLUMN,
+                    ),
                 })
                 .collect();
             (rows, focus)

@@ -436,19 +436,24 @@ fn sync_list_cursor(
     }
 }
 
+/// A node laid over its whole row, out of the row's flow, for a bar drawn behind the parts.
+pub(crate) fn row_overlay_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: pt(0.0),
+        right: pt(0.0),
+        top: pt(0.0),
+        bottom: pt(0.0),
+        ..default()
+    }
+}
+
 /// The cursor bar behind a row, hidden until its row holds the cursor. Spawn
 /// it first so the row's icon and label draw over it.
 pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     (
         ListRowBar,
-        Node {
-            position_type: PositionType::Absolute,
-            left: pt(0.0),
-            right: pt(0.0),
-            top: pt(0.0),
-            bottom: pt(0.0),
-            ..default()
-        },
+        row_overlay_node(),
         BackgroundGradient::from(LinearGradient::to_right(vec![
             ColorStop::percent(ROW_BAR_EDGE, 0.0),
             ColorStop::percent(ROW_BAR_BODY, 8.0),
