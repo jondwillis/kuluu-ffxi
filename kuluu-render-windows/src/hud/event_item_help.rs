@@ -15,20 +15,17 @@ use std::ops::Range;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use bevy::text::LineHeight;
 use kuluu_snapshot::{ChatSpanKind, DialogState};
 
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::detail_text_style;
 use crate::hud::item_ui::{self, set_icon};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
 const ICON: style::Length = style::Length::points(32.0);
-const LINE_PX: f32 = 16.0;
-const NAME_PX: f32 = style::text_size::NAME.pt();
-const BODY_PX: f32 = style::text_size::VALUE.pt();
 /// The reference card here shows the Items window's card rows, through the
 /// item-level row and its page arrow (Smithy Moogle reforge preview,
 /// docs/parity-scorecard/npc.json): the first page of
@@ -191,23 +188,20 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 text.spawn((
                     EventItemHelpName,
                     Text::new(String::new()),
-                    style::text_font(NAME_PX),
-                    LineHeight::Px(LINE_PX),
+                    detail_text_style(),
                     TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
                 ));
                 text.spawn((
                     EventItemHelpBody,
                     crate::hud::tinted_text::TintedText::default(),
-                    style::text_font(BODY_PX),
-                    LineHeight::Px(LINE_PX),
+                    detail_text_style(),
                     TextColor(theme::TEXT),
                 ));
                 text.spawn((
                     EventItemHelpCharge,
                     Text::new(String::new()),
-                    style::text_font(BODY_PX),
-                    LineHeight::Px(LINE_PX),
+                    detail_text_style(),
                     TextColor(theme::TIMER),
                     TextLayout::no_wrap(),
                     Node {
@@ -219,8 +213,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 text.spawn((
                     EventItemHelpFooter,
                     Text::new(String::new()),
-                    style::text_font(BODY_PX),
-                    LineHeight::Px(LINE_PX),
+                    detail_text_style(),
                     TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
                     Node {
@@ -450,6 +443,50 @@ mod tests {
             .expect("one help name");
         assert_eq!(name.0, theme::TEXT, "the reference name is white");
         assert_ne!(name.0, item_name_color(), "not the chat item colour");
+    }
+
+    /// The help window letters its lines as the item description cards do.
+    #[test]
+    fn the_help_lines_take_the_item_card_lettering() {
+        use crate::hud::item_screen::detail_card_text;
+        use crate::hud::typography::ProportionalFace;
+        use bevy::text::{LetterSpacing, LineHeight};
+
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let world = app.world_mut();
+        let card = world.spawn(detail_card_text(())).id();
+        let lettering = |world: &World, text: Entity| {
+            (
+                world.get::<TextFont>(text).unwrap().font_size,
+                *world.get::<LineHeight>(text).unwrap(),
+                *world.get::<LetterSpacing>(text).unwrap(),
+                world.get::<ProportionalFace>(text).is_some(),
+            )
+        };
+        let want = lettering(world, card);
+        let lines: Vec<Entity> = world
+            .query_filtered::<Entity, Or<(
+                With<EventItemHelpName>,
+                With<EventItemHelpBody>,
+                With<EventItemHelpCharge>,
+                With<EventItemHelpFooter>,
+            )>>()
+            .iter(world)
+            .collect();
+        assert_eq!(lines.len(), 4);
+        for line in lines {
+            assert_eq!(lettering(world, line), want);
+        }
     }
 
     /// The Hretha earring card lists every equipment stat row the reference
