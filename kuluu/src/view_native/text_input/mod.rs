@@ -14,6 +14,7 @@ use kuluu_render::{
 use super::debug_heights::DebugHeightsRequest;
 use crate::view_native::target_selection::ground_target;
 
+use crate::view_native::target_selection::party_cursor;
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
 pub(super) use crate::view_native::target_selection::sub_target::{
@@ -311,6 +312,9 @@ pub struct SlashWriters<'w, 's> {
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
+
+    pub(crate) party_confirms:
+        Option<ResMut<'w, crate::view_native::target_selection::party_cursor::PartyCursorConfirms>>,
 
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
 
@@ -769,6 +773,7 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let mut confirmed = false;
+                let row_pick = state.party.is_some();
                 if let Some(next) = chat_over_cursor(&bindings, ev.key_code, state).or_else(|| {
                     handle_sub_target_key(
                         &ev.logical_key,
@@ -785,7 +790,7 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
                 if confirmed {
-                    play_target_confirm(&mut slash_writers);
+                    confirm_feedback(&mut slash_writers, row_pick);
                 }
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
@@ -2336,13 +2341,23 @@ fn typed_cursor_key(
     ev: &KeyboardInput,
 ) -> bool {
     let key = &ev.logical_key;
-    if !state.typed_spell {
-        return false;
-    }
     let bound = key_assignments.as_deref().and_then(|k| {
         let tables = k.persisted.assignments_for(scene.snapshot.self_char_id);
         tables.target_cursor_key(key)
     });
+    if let Some(cursor) = state.party.as_mut() {
+        use kuluu_render::keybinds::TargetCursorKey as K;
+        match bound {
+            Some(K::Up) => cursor.step(true),
+            Some(K::Down) => cursor.step(false),
+            Some(K::Left | K::Right) => {}
+            None => return false,
+        }
+        return true;
+    }
+    if !state.typed_spell {
+        return false;
+    }
     let which = bound;
     let tab = bindings.matches_logical(Action::CycleTarget, key);
     if which.is_none() && !tab {
@@ -2466,6 +2481,30 @@ fn open_slash_sub_target(
 /// covers the server refusing with a rejection line instead.
 const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// The cue of an accepted confirm, and the count that lets a macro held by the
+/// party-row cursor go on.
+fn confirm_feedback(writers: &mut SlashWriters, row_pick: bool) {
+    play_target_confirm(writers);
+    if let Some(count) = writers.party_confirms.as_deref_mut().filter(|_| row_pick) {
+        count.0 += 1;
+    }
+}
+
+/// The wire pair of a picked id: its entity, else its party row, since a member
+/// in another zone has no entity here.
+fn named_target(
+    entities: &[kuluu_snapshot::Entity],
+    party: &[kuluu_snapshot::PartyMember],
+    id: Option<u32>,
+) -> Option<(u32, u16)> {
+    let id = id?;
+    let entity = entities.iter().find(|e| e.id == id);
+    entity.map(|e| (e.id, e.act_index)).or_else(|| {
+        let member = party.iter().find(|m| m.id == id);
+        member.map(|m| (m.id, m.act_index))
+    })
+}
+
 /// The cue of a confirm the target window accepted.
 fn play_target_confirm(writers: &mut SlashWriters) {
     if let Some(se_id) = writers.sfx_table.as_deref().and_then(|t| t.target_confirm) {
@@ -2515,6 +2554,12 @@ fn handle_sub_target_key(
         }
     }
 
+    if let Some(cursor) = state.party.as_mut() {
+        if party_cursor::row_key(key, false, bindings, cursor) {
+            return None;
+        }
+    }
+
     // A typed spell cursor ignores the arrows (they turn the camera in the
     // reference under Compact 2); typed_cursor_key took its other keys.
     let arrows = !state.typed_spell;
@@ -2538,7 +2583,13 @@ fn handle_sub_target_key(
     if bindings.matches_logical(Action::NavConfirm, key)
         || bindings.matches_logical(Action::ConfirmAction, key)
     {
-        let Some(id) = state.candidate else {
+        // Any filled row confirms: the reference checks no range, zone or life.
+        let row_pick = state.party.is_some();
+        let picked = match &state.party {
+            Some(cursor) => cursor.member(),
+            None => state.candidate,
+        };
+        let Some(id) = picked else {
             push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
             return None;
         };
@@ -2590,7 +2641,7 @@ fn handle_sub_target_key(
             scene_state,
             item_boundary,
         );
-        *confirmed = submitted == DynamicActionSubmission::Submitted;
+        *confirmed = row_pick || submitted == DynamicActionSubmission::Submitted;
         // An Items window use returns to its list. The server's refusal of
         // a sent use arrives while that list is up, as in the reference.
         if let Some(origin) = state.item_origin.take() {
@@ -2680,11 +2731,10 @@ fn dispatch_dynamic_menu_action(
         return DynamicActionSubmission::NotSubmitted;
     }
     let self_char_id = scene_state.snapshot.self_char_id;
+    let named = named_target(entities, &scene_state.snapshot.party, target_id);
     let pick_target = |require: bool| -> Option<(u32, u16)> {
-        if let Some(id) = target_id {
-            if let Some(ent) = entities.iter().find(|e| e.id == id) {
-                return Some((ent.id, ent.act_index));
-            }
+        if let Some(named) = named {
+            return Some(named);
         }
         if require {
             return None;
@@ -5247,6 +5297,9 @@ mod auto_enter_tests {
 
 /// "Switch Target" (PickSub) starts the sub-target cursor on the main target,
 /// and confirming asks the server to move the battle target to the cursor's mob.
+#[cfg(test)]
+mod party_cursor_tests;
+
 #[cfg(test)]
 mod sub_target_pick_tests {
     use super::*;
