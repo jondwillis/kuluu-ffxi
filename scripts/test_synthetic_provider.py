@@ -1126,10 +1126,11 @@ class FellowAndGardenFixtures(unittest.TestCase):
         for gap in census['gaps']:
             if (gap.get('triage') or {}).get('fixture_group') not in groups or not gap['state'].startswith(open_states):
                 continue
-            # `needs` is a real blocker Bead, or absent while the gap waits on a bundle hold or its own next step.
+            # `needs` is a real blocker Bead. A gap without one is reachable and names its trial in `reachability`.
             needs = gap.get('needs')
             self.assertTrue(needs is None or needs.startswith('kuluu-next-'), gap['scenario'])
-            self.assertTrue(needs or gap.get('bundle') or gap.get('blocker_note'), gap['scenario'])
+            self.assertTrue(needs or gap.get('bundle') or gap.get('blocker_note') or gap.get('reachability'),
+                            gap['scenario'])
             entry = routed.get(gap['scenario'])
             if entry:
                 self.assertIn(entry['fixture_kind'], kinds, gap['scenario'])
@@ -2049,14 +2050,15 @@ class EinherjarEntryGateOverlay(unittest.TestCase):
             if line.startswith('!'):
                 self.assertLess(len(line.encode()), 120)
 
-    def test_overlay_differs_from_stock_only_by_the_event_3_reply(self):
+    def test_overlay_keeps_the_stock_script_apart_from_its_two_branches(self):
         stock = LSB_SOURCE / 'scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua'
         if not stock.is_file():
             self.skipTest('pinned LSB checkout not present')
         keep = lambda text: [l for l in text.splitlines() if not l.startswith('--')]
         added = [l for l in keep(self.SCRIPT.read_text()) if l not in keep(stock.read_text())]
         self.assertTrue(any('updateEvent(p0' in l for l in added))
-        self.assertLess(len(added), 12)
+        self.assertTrue(any('instanceEntry(npc, result)' in l for l in added))
+        self.assertLess(len(added), 45)
 
     def reply(self, var, csid):
         lua = require_lua(self)
@@ -2076,6 +2078,54 @@ class EinherjarEntryGateOverlay(unittest.TestCase):
         self.assertEqual(self.reply(2, 3), '0,0,0,0,0,0,0,2')
         self.assertEqual(self.reply(3, 3), '0,0,0,0,0,0,0,3')
         self.assertEqual(self.reply(0, 3), '')
+
+    def test_event_2_registration_answers_chambers_past_the_stock_range(self):
+        lua = require_lua(self)
+        mock = (
+            "local V={synMask=4096,synReg=4} local out={} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,"
+            "updateEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
+            "instanceEntry=function(_,_,r) out[#out+1]='entry '..r end} "
+            "xi={zone={HAZHALM_TESTING_GROUNDS=78},item={SMOLDERING_LAMP=5413,GLOWING_LAMP=5414},"
+            "einherjar={settings={EINHERJAR_KO_EXPEL_TIME=3,EINHERJAR_REENTRY_TIME=20}}} zones={[78]={}} "
+            f"local e=dofile('{self.SCRIPT}') e.onEventUpdate(player,2,11,nil) print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.strip(), '0,10,3,20,0,4096,5413,5414|entry 4')
+
+
+class GrimslightOverlay(unittest.TestCase):
+    """Grimslight event 900 and Escha chest events (kuluu-next-f6s0.27.18.3)."""
+
+    SCRIPT = ROOT / 'scripts/synthetic-provider/fixtures/grimslight-talk-900/Grimslight.lua'
+
+    def run_overlay(self, variables, steps):
+        lua = require_lua(self)
+        mock = (
+            f"local V={variables} local out={{}} "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
+            "updateEvent=function(_,...) out[#out+1]=table.concat({...},',') end,"
+            "messageSpecial=function(_,...) out[#out+1]='msg '..table.concat({...},',') end} "
+            f"local e=dofile('{self.SCRIPT}') {steps} print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_talk_defaults_to_event_900_with_zero_parameters(self):
+        self.assertEqual(self.run_overlay('{}', 'e.onTrigger(player,nil)'), ['900,0,0,0,0,0,0,0,0'])
+
+    def test_a_taken_chest_item_clears_only_its_half(self):
+        high = 4112 + 4116 * 65536
+        got = self.run_overlay(f'{{synP1={high}}}', 'e.onEventUpdate(player,9251,1+65536,nil)')
+        self.assertEqual(got, ['0,4112,0,0,0,0,0,0'])
+
+    def test_a_failed_dial_twist_costs_a_try_and_unlock_opens(self):
+        failed = self.run_overlay('{synP5=1,synP6=3,synP7=40}', 'e.onEventUpdate(player,9252,2+65536,nil)')
+        self.assertEqual(failed, ['msg 7627,50,1', '0,0,0,0,0,1,2,50'])
+        opened = self.run_overlay('{synP5=1,synP6=3,synP7=40,synUnlock=1}',
+                                  'e.onEventUpdate(player,9252,2+65536,nil)')
+        self.assertEqual(opened, ['msg 7627,50,0', '0,0,0,0,0,0,3,40'])
 
 
 class LimbusCofferAndTroveFixtures(unittest.TestCase):

@@ -1,0 +1,8 @@
+# Survey survey-b64a-w6, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Zone 230 outside the Mog House, jobs staged, master-levels-0x01b files rendered (section M). See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.
+{"do": "note", "text": "M0 control: unlock only, job levels as sent by LSB (all zero)"}
+{"do": "chat", "line": "!inject synthetic/master-level-unlocked-0x061.bin"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "Open Status > Master Levels by hand; then:"}
+{"do": "capture", "name": "M0-zero", "out": "OUT", "expect_change": false}

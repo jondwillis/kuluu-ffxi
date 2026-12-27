@@ -410,8 +410,9 @@
    "bead": "kuluu-next-f6s0.18.11.8.12.2",
    "evidence": "docs/garden-fence-music-routine-kuluu-check-implement-084c-w400-20261225.json | artifacts/implement-084c-w370/garden/",
    "identity": "084c-w400-e00492145",
-   "reason": "Door part verified (Kuluu e00492145, not final): after event 1012 ends the furrow doors stay open and no trees or posts are drawn, as in the reference; a zone reload brings them back. Remaining: Kuluu still draws the baskets (and ordinary NPCs); the reference hides them by its 50-actor limit (question for the user, kuluu-next-f6s0.18.11.8.12.2). Synthetic provider.",
-   "reason_class": "needs-fix"
+   "reason": "The furrow doors, trees and posts agree (separate matched row). Kuluu still draws the baskets and ordinary NPCs; the reference hides them by its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25). Synthetic provider.",
+   "reason_class": "intentional",
+   "intent": "reference-defect"
   },
   {
    "family": "activities",
