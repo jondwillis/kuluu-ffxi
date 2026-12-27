@@ -769,19 +769,11 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
             GlobalZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|root| {
-            let (mut n, bg, bd) = list_view::list_box_frame();
+            let (mut n, bg, bd) = list_view::scrolled_list_box_frame();
             n.width = PLAIN_LIST_WIDTH.val();
-            n.flex_direction = FlexDirection::Row;
-            n.column_gap = pt(4.0);
             root.spawn((n, bg, bd, ShopListBox, RelativeCursorPosition::default()))
                 .with_children(|p| {
-                    p.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_grow: 1.0,
-                        min_width: pt(0.0),
-                        ..default()
-                    })
-                    .with_children(|list| {
+                    list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
                         for i in 0..LIST_ROWS {
                             list_view::spawn_compact_item_row(
                                 list,
@@ -806,7 +798,6 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                             });
                         }
                     });
-                    list_view::spawn_railed_scrollbar(p, ShopScrollTrack, ShopScrollThumb);
                 });
 
             root.spawn(Node {

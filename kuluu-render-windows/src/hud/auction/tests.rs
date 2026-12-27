@@ -1351,6 +1351,32 @@ fn the_left_windows_cover_the_compass_and_clock() {
     );
 }
 
+/// A list longer than its box reports its page to the shared scroll bar.
+#[test]
+fn a_long_list_reports_its_page_to_the_scroll_bar() {
+    let inv = AuctionSellInventory {
+        rows: (0..CATALOG_ROWS as u8 + 3)
+            .map(|inv_slot| SellRow {
+                inv_slot,
+                item_no: 4148,
+                quantity: 1,
+                sellable: true,
+            })
+            .collect(),
+    };
+    let state = screen(AhScreen::SellList {
+        cursor: inv.rows.len() - 1,
+    });
+    let model = frame_model(&state, &SceneSnapshot::default(), &inv, None);
+    assert_eq!(
+        model.list.page,
+        list_box::AhListPage {
+            start: 3,
+            total: inv.rows.len(),
+        }
+    );
+}
+
 /// The list and the item card stand one width, the list's rows stand one row
 /// height apart, and both cards are the shared icon-and-column card.
 #[test]
