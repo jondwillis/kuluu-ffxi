@@ -19,7 +19,8 @@
 //!
 //! `Window` covers the whole window, margins included. `AboveChat` is a line
 //! inside `LowerLeft`, on the top edge of the chat log. `OnChat` is the
-//! corner of `LowerLeft` that covers the log.
+//! corner of `LowerLeft` that covers the log. `OnWindows` starts where
+//! `LeftStack` starts and covers its first window.
 
 use bevy::ecs::schedule::ScheduleLabel;
 use bevy::prelude::*;
@@ -39,6 +40,9 @@ pub enum HudRegion {
     StatusIcons,
     /// Left cell, from the top: windows side by side in a row.
     LeftStack,
+    /// The corner of [`Self::LeftStack`], outside its row. A surface here
+    /// covers the first window and does not move it.
+    OnWindows,
     /// Left cell, from the bottom: the chat log, then the compass and clock.
     LowerLeft,
     /// The top edge of the chat log. A window here stands on the log and
@@ -59,11 +63,12 @@ pub enum HudRegion {
 }
 
 impl HudRegion {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::Window,
         Self::TopBar,
         Self::StatusIcons,
         Self::LeftStack,
+        Self::OnWindows,
         Self::LowerLeft,
         Self::AboveChat,
         Self::OnChat,
@@ -126,7 +131,7 @@ impl HudRegion {
                 column_gap: space::GUTTER.val(),
                 ..cell(2, 1)
             },
-            Self::LeftStack => Node {
+            Self::LeftStack | Self::OnWindows => Node {
                 align_self: AlignSelf::Start,
                 align_items: AlignItems::FlexStart,
                 column_gap: space::GUTTER.val(),
@@ -692,6 +697,19 @@ mod tests {
         assert_eq!(first.min, Vec2::new(space::MARGIN.pt(), top));
         assert_eq!(second.min, Vec2::new(first.max.x + space::GUTTER.pt(), top));
         assert!(first.intersect(second).is_empty());
+    }
+
+    #[test]
+    fn a_surface_on_the_windows_covers_the_first_one_and_does_not_move_it() {
+        let mut app = laid_out_app(1.0);
+        let window = panel(&mut app, HudPlace::at(HudRegion::LeftStack), 200.0, 120.0);
+        settle(&mut app);
+        let before = rect(&app, window);
+        let bar = panel(&mut app, HudPlace::at(HudRegion::OnWindows), 128.0, 24.0);
+        settle(&mut app);
+
+        assert_eq!(rect(&app, window), before);
+        assert_eq!(rect(&app, bar).min, before.min);
     }
 
     #[test]

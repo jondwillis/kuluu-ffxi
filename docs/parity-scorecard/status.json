@@ -1243,10 +1243,10 @@
   {
    "family": "status",
    "scenario": "Status > Profile art shapes: Mentor flag, nation crest and Rank Points end caps",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: implement-084c-w308 (Kuluu 324cc2919): the reference draws a shaded tan pennant, an ornate San d'Oria emblem and small dot end caps; Kuluu draws a flat orange rectangle, a red square with yellow centre and green bars. Rows, order and text match. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Within tolerance: same slot, colour family and meaning; icons 2-5 px smaller, crest without emblem (marginal).",
    "bead": "kuluu-next-q8f1e.7",
-   "evidence": "artifacts/implement-084c-w308/r10-02-profile-nonmentor.png, r10-06-profile-mentor.png, k10-01-profile-mentor.png, k10-02-profile-nonmentor.png",
+   "evidence": "docs/status-profile-art-paired-implement-d433-w178-20261226.json",
    "identity": "november"
   },
   {
@@ -1342,6 +1342,73 @@
    "bead": "kuluu-next-f6s0.27.17.1",
    "evidence": "artifacts/implement-084c-w667/st602b_kuluu.png, vorseal_kuluu.png vs rst1_ref.png, rst2_ref.png (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "status",
+   "scenario": "Petrification status added without a mobskill action: idle motion continues and no tint, on the own character and as seen by another client",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): effect 7 active on both; the pose keeps moving on both. Mobskill petrification is not covered.",
+   "bead": "kuluu-next-f6s0.35.13",
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): all five values show identically.",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies 2: Left and Right page the list by 8 rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference moves 8 rows; Kuluu ignores Left and Right.",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference rows are dim with no NEXT and Enter prints the Mog House refusal; Kuluu shows the cost and asks the spend question.",
+   "bead": "kuluu-next-f6s0.27.70.9",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A2; artifacts/survey-b64a-w8/A/; Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points windows: title, help-bar line, points header, balance and description boxes, submenu (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lacks the 'Categories' title, the help-bar sentence, the headers, the description box and the drawn submenu.",
+   "bead": "kuluu-next-f6s0.27.70.10",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A1-chrome; artifacts/survey-b64a-w8/A/; Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor as a monipulator inside the Mog House: a pick is refused (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both list slots and inventory and print the Mog House refusal on a pick; the reference sends no 0x0C5.",
+   "bead": "kuluu-next-f6s0.27.70.8",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A2b; artifacts/survey-b64a-w8/A/; Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a two-column row for each flagged job and redraws live; Kuluu keeps the empty title bar.",
+   "bead": "kuluu-next-f6s0.113",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case M; artifacts/survey-b64a-w8/M/; Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

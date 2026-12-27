@@ -1,0 +1,29 @@
+{
+ "title": "Valkurm Dunes beach: routine-started sheets covered the caustic net",
+ "bead": "kuluu-next-cvscq",
+ "identity": {
+  "kuluu_before": "kuluu-stage30 (sha256 29300d17e454, code 218f6561a), --timing",
+  "kuluu_after": "commit fc2c0a82d, native-window debug build (sha256 be640c0c8a4f), --timing",
+  "reference": "stored frames and draw logs of implement-d433-w182, pin 4cb22de1, game 30261102_0",
+  "server": "local slot, --why time --from trial",
+  "host": "Mac mini",
+  "actor": "implement-d433-w186",
+  "date": "2026-12-26"
+ },
+ "pose": "zone 103 !exec player:setPos(-752,-6,216,138,103), Kuluu chase_pitch 0.359, weather 1, Vana 10:30 to 12:00",
+ "cause": {
+  "statement": "The zone routines start umk2, umk3, uma2, uma3, ums2 and ums3. Kuluu gave routine-started generators no birth number, so their clamped-key sheets drew after every other sheet of that key. umk2, a grey sheet, then covered the caustic net of umf1, umf2 and uma1.",
+  "draw_filter": "Alone, umf1/umf2, uma1 and ukro each draw over the sand. All except uma2, uma3, umk2, umk3 and ums3 shows the net. Those five alone give a grey cover, and umk2 alone gives most of it.",
+  "reference": "The stored draw logs draw the two untextured and 64x64 textured pairs with tfactor colour 4e4e4e (factor 0.306, as umk2 and umk3) before ukro, the first water sheet. d1: draws 350, 351, 358, 359; ukro 371.",
+  "not_the_cause": "ukro does not draw after the nets."
+ },
+ "fix": "A generator that a scheduled stage starts takes its place by the birth number of its newest element, as zone and weather generators do. The newest-first rule of particle-equal-key-draw-order-static-read-implement-d433-w171-20261226 is unchanged.",
+ "after": {
+  "frames": "12 captures from Vana 10:54 to 11:49, so more than one 31 s surf period, in white and grey phases. The caustic net shows in the shallows and on the wet sand.",
+  "boxes": {"shallow": [0, 240, 300, 320], "sea": [0, 150, 300, 220]},
+  "kuluu_mean_over_reference_h01_h04_h08": {"shallow_rgb": [1.013, 1.001, 1.014], "sea_rgb": [1.097, 0.978, 1.022]},
+  "limit": "The reference and Kuluu surf cycles are not phase locked. The reference mean is of three frames."
+ },
+ "not_checked": "Order among same-tick elements of attached routine generators (attach types 1 to 13 and 16 to 19).",
+ "evidence": "artifacts/implement-d433-w186/frames/ (m.png and n.png before, per filter; after/m.png, after/pair.png reference|Kuluu)"
+}

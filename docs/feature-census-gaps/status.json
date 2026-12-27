@@ -556,18 +556,22 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/adoulin-assignments-research-20261202.md"
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "scorecard_rows": [
+    "status: Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+    "status: Status > Currencies 2: Left and Right page the list by 8 rows"
+   ]
   },
   {
    "family": "status",
    "scenario": "Alter Ego Points: Enter on a category before any s2c 0x08E has arrived",
    "basis": "Kuluu does nothing (commit dbbb5b05e); reference not observed.",
-   "reachability": "Fresh session with no 0x08E received, key items staged, open Status > Trust Ascension > Alter Ego Points in both clients and press Enter on a category.",
+   "reachability": "Needs a shim image: no rebuild-free way exists (the push is C++, the fault proxy drops whole datagrams, inject cannot withhold). Uncompiled shim module synthetic_omit_alter_ego.cpp (OnPushPacket renames 0x08E) and ordered inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold S. Fresh login in the Mog House, stage key items 3361 and 3375, open Status > Trust Ascension > Alter Ego Points in both clients, Enter on a category. Unvalidated.",
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "priority": 3,
    "confidence": "exists",
@@ -575,7 +579,8 @@
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (packet-injection)"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A3 (reference half only). Paired half needs a derived server image (shim) that omits the 0x08E push in src/map/packets/c2s/0x00c_gameok.cpp."
   },
   {
    "family": "status",
@@ -585,11 +590,16 @@
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): inside the Mog House paired (spend differs, type editor matches); outside is the residual gap",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (packet-injection)"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json cases A2, A2b",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)",
+    "status: Status > Trust Ascension type editor as a monipulator inside the Mog House: a pick is refused (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
@@ -610,16 +620,19 @@
    "family": "status",
    "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
    "basis": "Reference froze the pose under Petro Eyes once (survey-8409-l 2026-11-28). Kuluu pose not observed; source has no status-driven freeze (2026-11-29). Remote viewer unobserved.",
-   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; repeat with a second client watching.",
+   "reachability": "West Ronfaure held Forest Hare 17186880, GM '!exec GetMobByID(17186880):useMobAbility(648,player)' until petrified; 3 s continuous frames on both clients, then through wear-off; a second client watching.",
    "owner_bead": "kuluu-next-f6s0.35.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (survey-b64a-w4 2026-12-26 scored the GM-added status branch, own and remote: the pose keeps moving on both clients). Remaining: petrification applied by a mobskill action (Petro Eyes 648), where the reference froze once (survey-8409-l)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "reachable"
    },
-   "evidence": "docs/combat-gm-paired-observations-20261201.json"
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "scorecard_rows": [
+    "status: Petrification status added without a mobskill action: idle motion continues and no tint, on the own character and as seen by another client"
+   ]
   },
   {
    "family": "status",
@@ -643,11 +656,15 @@
    "owner_bead": "kuluu-next-f6s0.78",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): different",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case M",
+   "scorecard_rows": [
+    "status: Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
@@ -663,6 +680,16 @@
     "provider": "xi-trial"
    },
    "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points as a monipulator outside the Mog House",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.70.8",
+   "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
+   "basis": "inside paired 2026-12-26; outside not run",
+   "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
   }
  ]
 }

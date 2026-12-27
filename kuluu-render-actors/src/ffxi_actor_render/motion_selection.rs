@@ -36,6 +36,9 @@ pub(super) struct MotionSelection {
     /// Whether a standing actor keeps a gait clip that no tier asked for this frame. Its rate
     /// stays at the last value it played with, because no new pick updates it.
     pub(super) holds_gait: bool,
+    /// The settled state requests no base motion, so the layers stay as routines and earlier
+    /// picks left them.
+    pub(super) holds_base_pick: bool,
     /// A turn's motion that starts while the draw runs. It plays on slot 0 only and leaves the draw the others.
     pub(super) turn_over_draw: bool,
 }
@@ -768,6 +771,26 @@ fn apply_built_dead(
     }
 }
 
+/// Fills the base slot for this selection and returns whether the base pick is held back. The
+/// body draws once any tier has resolved; the terminal fallback does not count. In the settled
+/// state the reference requests no base motion, so only a routine or action tier names a pose
+/// (docs/settled-state-base-motion-reading-implement-d433-w185-20261226.json). A model that has
+/// drawn nothing and whose arrival plays no motion takes the plain idle instead, so that it has
+/// a pose.
+fn step_motion_slot(
+    slot: &mut MotionSlot,
+    animation: u8,
+    chosen: Option<(DatId, bool, PoseTier)>,
+    routines: &HashMap<DatId, Scheduler>,
+    animations: &[SkeletonAnimation],
+) -> bool {
+    let holds = animation == SETTLED_STATE_ANIMATION
+        && chosen.is_none_or(|(_, _, tier)| matches!(tier, PoseTier::Locomotion))
+        && (*slot == MotionSlot::Filled || arrival_plays_a_motion(routines, animations));
+    *slot = slot.after_selection(chosen.is_some() && !holds);
+    holds
+}
+
 /// Steps this frame's selection state and names the pose. Both producers call it once per pose
 /// pass, so the state machines advance the same way whichever producer plays the result.
 pub(super) fn select_motion(
@@ -812,6 +835,7 @@ pub(super) fn select_motion(
         model_dat,
         motion_slot,
         drives_camera,
+        wire_animation,
         ..
     } = actor;
     // The draw is the later Motion stage, so it replaces the turn's clip instead of waiting for it.
@@ -856,7 +880,9 @@ pub(super) fn select_motion(
             .iter()
             .any(|a| is_usable_clip(a))
     });
-    if let Some(pick) = pick.filter(|_| !animation_locked && !*drives_camera) {
+    if let Some(pick) = pick.filter(|_| {
+        !animation_locked && !*drives_camera && *wire_animation != SETTLED_STATE_ANIMATION
+    }) {
         let changed = base_pick.replace(pick).is_some_and(|last| last != pick);
         // A dying actor keeps its swing: the death that waits for it decides what follows.
         // An event motion yields to a changed pick only: its own end is the action's countdown.
@@ -986,30 +1012,16 @@ pub(super) fn select_motion(
                 })
         });
 
-    // The body draws once any tier has resolved; the terminal fallback below does not count.
-    *motion_slot = motion_slot.after_selection(chosen.is_some());
+    let holds_base_pick =
+        step_motion_slot(motion_slot, *wire_animation, chosen, routines, animations);
 
-    // An engaged actor that stops asks for `btl?`. Reference observation
-    // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
-    // the gait clip it last played, at that clip's last rate, until the engage ends. A mover whose
-    // side or back step is missing keeps its gait too; the reference keeps the old clip after any
-    // failed pick, but that case is inferred, not observed.
     let held_gait =
         chosen
             .is_none()
             .then_some(*current_clip)
             .flatten()
             .filter(|&(held, held_battle)| {
-                // A model with no death clip fails the corpse pick at death too, so the gait
-                // it dies in plays on (docs/death-held-gait-implement-b978-w29-20261222.json).
-                let keeps = if inputs.dead {
-                    !inputs.ships_death_routine
-                } else {
-                    inputs.moving || inputs.engage_state.is_battle_idle()
-                };
-                // A variant-2 name the model lacks starts nothing, so the clip before it goes on.
-                (inputs.variant_two || (keeps && is_gait_clip(held)))
-                    && usable(&sets.matches(held_battle, held))
+                keeps_after_failed_pick(inputs, held) && usable(&sets.matches(held_battle, held))
             });
 
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
@@ -1067,8 +1079,28 @@ pub(super) fn select_motion(
         shared_draw_ended,
         fishing,
         holds_gait: held_gait.is_some() && !inputs.moving && !inputs.dead,
+        holds_base_pick,
         turn_over_draw,
     }
+}
+
+/// Whether the last clip goes on after a pick that the model cannot play.
+///
+/// An engaged actor that stops asks for `btl?`. Reference observation
+/// (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps the
+/// gait clip it last played, at that clip's last rate, until the engage ends. A mover whose side
+/// or back step is missing keeps its gait too; the reference keeps the old clip after any failed
+/// pick, but that case is inferred, not observed.
+fn keeps_after_failed_pick(inputs: &actor_state::ActorAnimInputs, held: DatId) -> bool {
+    // A model with no death clip fails the corpse pick at death too, so the gait it dies in plays
+    // on (docs/death-held-gait-implement-b978-w29-20261222.json).
+    let keeps = if inputs.dead {
+        !inputs.ships_death_routine
+    } else {
+        inputs.moving || inputs.engage_state.is_battle_idle()
+    };
+    // A variant-2 name the model lacks starts nothing, so the clip before it goes on.
+    inputs.variant_two || (keeps && is_gait_clip(held))
 }
 
 /// The other straight-gait family of a walk or run pick, or `None` for any other clip. A model

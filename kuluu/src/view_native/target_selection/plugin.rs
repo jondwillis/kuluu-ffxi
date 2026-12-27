@@ -75,6 +75,12 @@ impl Plugin for TargetSelectionPlugin {
                     .in_set(SubTargetStartSet),
             )
             .add_systems(
+                Update,
+                sub_target::lock_follows_sub_cursor_system
+                    .after(text_input::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
                 OnExit(AppPhase::InGame),
                 selection_input::cleanup_target_selection_on_exit,
             );

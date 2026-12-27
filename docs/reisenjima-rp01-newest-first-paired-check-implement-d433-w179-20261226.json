@@ -1,0 +1,439 @@
+{
+ "id": "reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226",
+ "date": "2026-12-26",
+ "bead": "kuluu-next-fk50.15.3",
+ "actor": "implement-d433-w179",
+ "identity": {
+  "kuluu": "kuluu-stage30 (sha256 58d55cd1968c, code 5c889a81d), --timing, baseline; control: kuluu-stage29 (sha256 14a97beaee6a, before 5c889a81d)",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing",
+  "server": "local slot 0, --why time --from trial (not shared-server behaviour)",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), Mithra",
+  "host": "Mac mini with other pairs and builds; Kuluu perf summaries 0.7 to 28.8 fps, median 10.3 (stage29: 5.6 to 23.5, median 13.6), so no timing value is evidence"
+ },
+ "reisenjima": {
+  "pose": "!pos -577.31 -40.2 -99.55 291, focal 350, eye (-580.31,-41.68,-99.55) on both, Kuluu pitch 0.0919 and distance 3 set to the reference view matrix (Mithra anchor; w169 used a Hume at pitch 0.1147)",
+  "boxes": {
+   "waterL": [
+    100,
+    480,
+    360,
+    600
+   ],
+   "waterR": [
+    850,
+    430,
+    1100,
+    560
+   ],
+   "front": [
+    450,
+    600,
+    850,
+    700
+   ],
+   "farR": [
+    880,
+    385,
+    1050,
+    420
+   ],
+   "bank": [
+    50,
+    200,
+    250,
+    300
+   ]
+  },
+  "pairs_32_vana_10.05_to_13.45": {
+   "waterL": {
+    "ref": [
+     77.43,
+     85.57,
+     89.94
+    ],
+    "kuluu": [
+     78.94,
+     87.1,
+     91.78
+    ],
+    "ratio": 1.019,
+    "ratio_rgb": [
+     1.02,
+     1.018,
+     1.02
+    ],
+    "pair_mean": 1.022,
+    "se": 0.0122,
+    "min": 0.907,
+    "max": 1.138
+   },
+   "waterR": {
+    "ref": [
+     61.28,
+     70.31,
+     76.2
+    ],
+    "kuluu": [
+     63.38,
+     72.51,
+     78.57
+    ],
+    "ratio": 1.032,
+    "ratio_rgb": [
+     1.034,
+     1.031,
+     1.031
+    ],
+    "pair_mean": 1.042,
+    "se": 0.0251,
+    "min": 0.78,
+    "max": 1.315
+   },
+   "front": {
+    "ref": [
+     66.14,
+     74.21,
+     80.41
+    ],
+    "kuluu": [
+     66.04,
+     74.3,
+     80.67
+    ],
+    "ratio": 1.001,
+    "ratio_rgb": [
+     0.999,
+     1.001,
+     1.003
+    ],
+    "pair_mean": 1.009,
+    "se": 0.0223,
+    "min": 0.774,
+    "max": 1.303
+   },
+   "farR": {
+    "ref": [
+     58.75,
+     69.67,
+     73.17
+    ],
+    "kuluu": [
+     61.11,
+     72.19,
+     75.59
+    ],
+    "ratio": 1.036,
+    "ratio_rgb": [
+     1.04,
+     1.036,
+     1.033
+    ],
+    "pair_mean": 1.043,
+    "se": 0.0205,
+    "min": 0.83,
+    "max": 1.265
+   },
+   "bank": {
+    "ref": [
+     129.92,
+     131.5,
+     102.31
+    ],
+    "kuluu": [
+     130.73,
+     131.7,
+     102.8
+    ],
+    "ratio": 1.004,
+    "ratio_rgb": [
+     1.006,
+     1.002,
+     1.005
+    ],
+    "pair_mean": 1.004,
+    "se": 0.0001,
+    "min": 1.003,
+    "max": 1.006
+   }
+  },
+  "pairs_16_vana_10.05_to_11.28": {
+   "waterL": {
+    "ref": [
+     76.42,
+     84.67,
+     89.25
+    ],
+    "kuluu": [
+     77.75,
+     85.93,
+     90.77
+    ],
+    "ratio": 1.016,
+    "ratio_rgb": [
+     1.017,
+     1.015,
+     1.017
+    ],
+    "pair_mean": 1.02,
+    "se": 0.0204,
+    "min": 0.907,
+    "max": 1.138
+   },
+   "waterR": {
+    "ref": [
+     60.07,
+     69.04,
+     75.23
+    ],
+    "kuluu": [
+     61.2,
+     70.28,
+     76.7
+    ],
+    "ratio": 1.019,
+    "ratio_rgb": [
+     1.019,
+     1.018,
+     1.02
+    ],
+    "pair_mean": 1.032,
+    "se": 0.0412,
+    "min": 0.78,
+    "max": 1.315
+   },
+   "front": {
+    "ref": [
+     64.19,
+     72.21,
+     78.76
+    ],
+    "kuluu": [
+     62.95,
+     71.04,
+     77.73
+    ],
+    "ratio": 0.984,
+    "ratio_rgb": [
+     0.981,
+     0.984,
+     0.987
+    ],
+    "pair_mean": 0.991,
+    "se": 0.03,
+    "min": 0.806,
+    "max": 1.277
+   },
+   "farR": {
+    "ref": [
+     51.82,
+     62.82,
+     67.94
+    ],
+    "kuluu": [
+     54.61,
+     65.9,
+     71.16
+    ],
+    "ratio": 1.05,
+    "ratio_rgb": [
+     1.054,
+     1.049,
+     1.047
+    ],
+    "pair_mean": 1.057,
+    "se": 0.0337,
+    "min": 0.892,
+    "max": 1.265
+   },
+   "bank": {
+    "ref": [
+     125.38,
+     127.14,
+     99.18
+    ],
+    "kuluu": [
+     126.26,
+     127.41,
+     99.7
+    ],
+    "ratio": 1.005,
+    "ratio_rgb": [
+     1.007,
+     1.002,
+     1.005
+    ],
+    "pair_mean": 1.005,
+    "se": 0.0002,
+    "min": 1.004,
+    "max": 1.006
+   }
+  },
+  "before_fix_w169": {
+   "waterL": 0.937,
+   "waterR": 0.948,
+   "front": 0.916,
+   "farR": 0.97,
+   "bank": 1.011
+  },
+  "result": "pass: every box mean 0.95 to 1.05"
+ },
+ "weather_change": {
+  "method": "!setweather 6 for 45 s, then 0, both clients at the pose; 24 pairs after (Vana to 15.9)",
+  "after": {
+   "waterL": {
+    "ref": [
+     70.42,
+     76.06,
+     78.87
+    ],
+    "kuluu": [
+     71.85,
+     77.64,
+     80.7
+    ],
+    "ratio": 1.021,
+    "ratio_rgb": [
+     1.02,
+     1.021,
+     1.023
+    ],
+    "pair_mean": 1.026,
+    "se": 0.0146,
+    "min": 0.899,
+    "max": 1.164
+   },
+   "waterR": {
+    "ref": [
+     59.89,
+     66.65,
+     69.45
+    ],
+    "kuluu": [
+     61.14,
+     67.99,
+     70.99
+    ],
+    "ratio": 1.021,
+    "ratio_rgb": [
+     1.021,
+     1.02,
+     1.022
+    ],
+    "pair_mean": 1.023,
+    "se": 0.0144,
+    "min": 0.909,
+    "max": 1.182
+   },
+   "front": {
+    "ref": [
+     63.07,
+     68.98,
+     72.8
+    ],
+    "kuluu": [
+     62.71,
+     68.78,
+     72.89
+    ],
+    "ratio": 0.998,
+    "ratio_rgb": [
+     0.994,
+     0.997,
+     1.001
+    ],
+    "pair_mean": 1.005,
+    "se": 0.0223,
+    "min": 0.794,
+    "max": 1.219
+   },
+   "farR": {
+    "ref": [
+     80.61,
+     88.6,
+     82.94
+    ],
+    "kuluu": [
+     82.22,
+     90.62,
+     84.63
+    ],
+    "ratio": 1.021,
+    "ratio_rgb": [
+     1.02,
+     1.023,
+     1.02
+    ],
+    "pair_mean": 1.024,
+    "se": 0.0153,
+    "min": 0.903,
+    "max": 1.143
+   },
+   "bank": {
+    "ref": [
+     104.4,
+     103.52,
+     81.08
+    ],
+    "kuluu": [
+     105.27,
+     103.91,
+     81.49
+    ],
+    "ratio": 1.006,
+    "ratio_rgb": [
+     1.008,
+     1.004,
+     1.005
+    ],
+    "pair_mean": 1.006,
+    "se": 0.0002,
+    "min": 1.004,
+    "max": 1.009
+   }
+  },
+  "ratio_change": {
+   "waterL": 0.002,
+   "waterR": -0.011,
+   "front": -0.003,
+   "farR": -0.015,
+   "bank": 0.002
+  },
+  "result": "pass: within 0.02",
+  "limit": "compared as Kuluu/reference at the same moment, because absolute box values follow the time of day"
+ },
+ "selbina": {
+  "pose": "zone 248 !pos 60 1.04 -60, camera pitch 0.391 (both), look-rot 147, distance 3, focal 350, Vana 18.3, 4 pairs. The w470 frames are missing on this host, so the reference half is new.",
+  "ratio": {
+   "water_left": 1.006,
+   "water_right": 1.007,
+   "wedge": 1.006,
+   "water_front": 1.013
+  },
+  "layers": "Both frames show the same sheets, wedge edge and foot ripple on top; no visible order difference.",
+  "result": "matched"
+ },
+ "valkurm": {
+  "pose": "zone 103 !pos -752 -6 216 103, pitch 0.43, look-rot 138, focal 350, weather 1, Vana 10.5 to 12.0, 7 pairs per build. The stored w3417 surf frames are not on this host.",
+  "stage30_ratio": {
+   "far_sea": 1.074,
+   "crest": 1.037,
+   "sea": 0.935,
+   "shallow": 0.842,
+   "beach": 0.93
+  },
+  "stage29_ratio": {
+   "far_sea": 1.075,
+   "crest": 1.035,
+   "sea": 0.931,
+   "shallow": 0.764,
+   "beach": 0.92
+  },
+  "layers": "In both clients and both builds the offshore crest line draws over the water sheets.",
+  "result": "No regression from 5c889a81d. A pre-existing difference in the shallow water, filed as kuluu-next-cvscq.",
+  "limit": "surf has a 31 s period and 7 samples span about one period; Kuluu eye differs by 0.55 yalm in z"
+ },
+ "yahse": {
+  "result": "not run: docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json and commit 91ff8da48 are not on this host"
+ },
+ "evidence": "artifacts/implement-d433-w179/ (river/, selbina/, valkurm/)"
+}

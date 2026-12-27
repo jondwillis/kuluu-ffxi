@@ -45,7 +45,23 @@ const DRESSED_HEIGHT: f32 = 0.3;
 
 /// The mannequin the view looks at.
 #[derive(Resource, Debug, Default)]
-struct DressedMannequin(Option<Turning>);
+struct DressedMannequin {
+    turning: Option<Turning>,
+    open: Option<OpenView>,
+}
+
+/// The view of the mannequin in one place of the room. A gear change draws the mannequin anew, and
+/// the view stays while the new model has not given its height, as the reference's camera does
+/// (docs/mog-house-mannequin-fade-check-implement-d433-w187-20261226.json).
+#[derive(Debug, Clone, Copy)]
+struct OpenView {
+    container: u8,
+    slot: u8,
+    /// The goal of the view's first reference frame: the mannequin where it was placed, before
+    /// the view raised it, as the reference's camera log of three openings shows.
+    opening: CloseView,
+    close: CloseView,
+}
 
 #[derive(Debug, Clone, Copy)]
 struct Turning {
@@ -62,6 +78,7 @@ impl Plugin for MogMannequinViewPlugin {
             Update,
             (
                 turn_mannequin,
+                aim_view,
                 place_mannequin_camera.in_set(MogLayoutCameraSet),
                 set_mannequin_fov.after(crate::camera::apply_view_fov_system),
             )
@@ -108,24 +125,26 @@ fn turn_mannequin(
         &mut TurntableHeading,
     )>,
 ) {
-    let target = state
+    let place = state
         .snapshot
         .dialog
         .as_ref()
         .and_then(|dialog| dialog.mannequin_frame())
-        .and_then(|frame| {
-            drawn
-                .iter()
-                .find(|(_, placed, ..)| {
-                    (placed.0.container, placed.0.slot) == (frame.container, frame.slot)
-                })
-                .map(|(entity, ..)| entity)
-        });
-    if let Some(old) = dressed.0.filter(|old| Some(old.entity) != target) {
+        .map(|frame| (frame.container, frame.slot));
+    dressed.open = dressed
+        .open
+        .filter(|open| Some((open.container, open.slot)) == place);
+    let target = place.and_then(|place| {
+        drawn
+            .iter()
+            .find(|(_, placed, ..)| (placed.0.container, placed.0.slot) == place)
+            .map(|(entity, ..)| entity)
+    });
+    if let Some(old) = dressed.turning.filter(|old| Some(old.entity) != target) {
         if let Ok((_, _, mut transform, _)) = drawn.get_mut(old.entity) {
             *transform = old.placed;
         }
-        dressed.0 = None;
+        dressed.turning = None;
     }
     let Some(entity) = target else {
         return;
@@ -133,7 +152,7 @@ fn turn_mannequin(
     let Ok((_, _, mut transform, mut heading)) = drawn.get_mut(entity) else {
         return;
     };
-    let turning = *dressed.0.get_or_insert(Turning {
+    let turning = *dressed.turning.get_or_insert(Turning {
         entity,
         placed: *transform,
     });
@@ -141,41 +160,36 @@ fn turn_mannequin(
     heading.0 = (heading.0 + TURN_SPEED * time.delta_secs()) % std::f32::consts::TAU;
 }
 
-/// The open view, once the mannequin's model has given its height.
-fn viewed(dressed: &DressedMannequin, models: &Query<&StandingCameraLocator>) -> Option<CloseView> {
-    let turning = dressed.0?;
-    let rise = models.get(turning.entity).ok()?.rise?;
-    Some(mannequin_close_view(
-        raised(turning.placed.translation),
-        rise,
-    ))
-}
-
-/// The goal of the view's first reference frame: the mannequin where it was
-/// placed, before the view raised it, as the reference's camera log of three
-/// openings shows.
-fn viewed_at_opening(
-    dressed: &DressedMannequin,
-    models: &Query<&StandingCameraLocator>,
-) -> Option<CloseView> {
-    let turning = dressed.0?;
-    let rise = models.get(turning.entity).ok()?.rise?;
-    Some(mannequin_close_view(turning.placed.translation, rise))
+/// Aims the view at the mannequin once its model has given its height.
+fn aim_view(
+    mut dressed: ResMut<DressedMannequin>,
+    models: Query<(&PlacedFurniture, &StandingCameraLocator)>,
+) {
+    let Some(turning) = dressed.turning else {
+        return;
+    };
+    let Ok((placed, StandingCameraLocator { rise: Some(rise) })) = models.get(turning.entity)
+    else {
+        return;
+    };
+    let feet = turning.placed.translation;
+    dressed.open = Some(OpenView {
+        container: placed.0.container,
+        slot: placed.0.slot,
+        opening: mannequin_close_view(feet, *rise),
+        close: mannequin_close_view(raised(feet), *rise),
+    });
 }
 
 fn place_mannequin_camera(
     dressed: Res<DressedMannequin>,
-    models: Query<&StandingCameraLocator>,
     time: Res<Time>,
     mut ease: Local<Option<CloseEase>>,
     mut shown: ResMut<ShownViewPose>,
     player: PlayerBody,
     mut cameras: Query<&mut Transform, With<OperatorCamera>>,
 ) {
-    let (Some(close), Some(opening)) = (
-        viewed(&dressed, &models),
-        viewed_at_opening(&dressed, &models),
-    ) else {
+    let Some(OpenView { opening, close, .. }) = dressed.open else {
         *ease = None;
         return;
     };
@@ -192,14 +206,13 @@ fn place_mannequin_camera(
 
 fn set_mannequin_fov(
     dressed: Res<DressedMannequin>,
-    models: Query<&StandingCameraLocator>,
     mut cameras: Query<&mut Projection, With<OperatorCamera>>,
 ) {
-    let Some(close) = viewed(&dressed, &models) else {
+    let Some(open) = dressed.open else {
         return;
     };
     for mut projection in &mut cameras {
-        set_fov(&mut projection, close.fov());
+        set_fov(&mut projection, open.close.fov());
     }
 }
 
@@ -341,6 +354,78 @@ mod tests {
             let sight = (target - eye).normalize();
             assert!(pose.forward().distance(sight) < 2e-3, "{pose:?}");
         }
+    }
+
+    /// A gear change: the old mannequin goes, a frame shows none, and the new one has no height at
+    /// first. The camera takes no other pose until the menu closes.
+    #[test]
+    fn the_view_stays_while_a_changed_mannequin_is_drawn_anew() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Time>()
+            .add_plugins(MogMannequinViewPlugin);
+        let placed = Transform::from_xyz(-3.3, 0.0, 6.6);
+        let draw = |app: &mut App, rise| {
+            app.world_mut()
+                .spawn((
+                    PlacedFurniture(mannequin()),
+                    placed,
+                    StandingCameraLocator { rise },
+                ))
+                .id()
+        };
+        let camera = app
+            .world_mut()
+            .spawn((OperatorCamera, Transform::default()))
+            .id();
+        let frame = MannequinFrame {
+            container: 1,
+            slot: 11,
+            item: 256,
+            focus: None,
+            worn: [None; 8],
+            rows: Vec::new(),
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(MogHouseMenuLevel::MannequinEquip.prompt().into()),
+            nums: frame.to_nums(),
+            ..Default::default()
+        });
+        // The chase camera writes its pose first in each frame.
+        let chase = Transform::from_xyz(0.0, 2.0, -4.0);
+        let shown = |app: &mut App| {
+            *app.world_mut().get_mut::<Transform>(camera).unwrap() = chase;
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / 30.0));
+            app.update();
+            *app.world().get::<Transform>(camera).unwrap()
+        };
+
+        let old = draw(&mut app, Some(HUME_MALE_RISE));
+        let mut settled = chase;
+        for _ in 0..60 {
+            settled = shown(&mut app);
+        }
+        let stays = |pose: Transform| {
+            assert!(
+                pose.translation.distance(settled.translation) < 1e-3,
+                "{pose:?}"
+            );
+        };
+        app.world_mut().entity_mut(old).despawn();
+        stays(shown(&mut app));
+        let new = draw(&mut app, None);
+        stays(shown(&mut app));
+        app.world_mut()
+            .get_mut::<StandingCameraLocator>(new)
+            .unwrap()
+            .rise = Some(HUME_MALE_RISE);
+        stays(shown(&mut app));
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        assert_eq!(shown(&mut app), chase);
     }
 
     #[test]

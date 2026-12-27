@@ -252,6 +252,9 @@ pub(super) fn request_baseline_motion(
 ) {
     let selection = select_motion(actor, elapsed_frames, animation_locked, name);
     step_weapon_holds(actor, elapsed_frames);
+    if selection.holds_base_pick {
+        return;
+    }
     let action = actor
         .action
         .as_ref()

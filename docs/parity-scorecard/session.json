@@ -173,6 +173,15 @@
    "bead": "kuluu-next-7m8.27.28",
    "evidence": "artifacts/implement-084c-w724/logout/, artifacts/implement-084c-w724/hxi/client-excerpt.log",
    "identity": "084c-w724-d6955c7a0"
+  },
+  {
+   "family": "session",
+   "scenario": "Login-time 0x04D server message in two fragments: joined once after login (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both print the joined 334-character notice once, after the Welcome line, in three wrapped lines.",
+   "bead": "kuluu-next-f6s0.32.3",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case L; artifacts/survey-b64a-w8/L/; Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

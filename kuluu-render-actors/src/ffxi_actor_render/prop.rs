@@ -160,6 +160,32 @@ fn hold_pose(loaded: &mut LoadedActor, motions: &ResourceDir, clip_number: u8) {
 #[derive(Component)]
 pub struct PropActor;
 
+/// Set on a prop's owner whose actor arrives as a character's published look
+/// does. The reference builds a placed mannequin as a whole actor again for
+/// each gear change, and that actor fades in
+/// (docs/mog-house-mannequin-arrival-fade-spec-implement-d433-w180-20261226.json).
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub struct PropActorArrives;
+
+/// Publishes the look of each newly drawn [`PropActorArrives`] actor, so the
+/// arrival owners start their effect before its first rendered frame.
+pub fn publish_prop_arrivals(
+    drawn: Query<
+        (Entity, &super::FfxiRenderRoot),
+        (With<PropActorArrives>, Added<super::FfxiRenderRoot>),
+    >,
+    mut published: MessageWriter<ActorLookPublished>,
+) {
+    for (owner, root) in &drawn {
+        published.write(ActorLookPublished {
+            wire_entity: owner,
+            actor_root: root.0,
+            seat_change_only: false,
+            npc_model_changed: false,
+        });
+    }
+}
+
 /// The assets a drawn actor's meshes, skin and textures go into.
 #[derive(SystemParam)]
 pub struct PropActorAssets<'w> {

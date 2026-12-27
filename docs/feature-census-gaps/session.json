@@ -176,7 +176,7 @@
    "family": "session",
    "scenario": "Map login against a server with no pending session yet: 0x00A send count, interval and the screen shown",
    "basis": "2026-11-30 (survey-c8a2-wd): Kuluu sent one 0x00A and failed twice; the reference logged in each time, retries not captured.",
-   "reachability": "Delay session creation on a local server or proxy; log in with both clients and count 0x00A datagrams and intervals.",
+   "reachability": "Delay session creation on a local server or proxy; log in with both clients and count 0x00A datagrams and intervals. Lobby TCP map and launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2 (no client has run through a TCP map).",
    "owner_bead": "kuluu-next-b6ax",
    "priority": 3,
    "confidence": "exists",
@@ -194,18 +194,21 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): matched",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json"
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case L",
+   "scorecard_rows": [
+    "session: Login-time 0x04D server message in two fragments: joined once after login (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "session",
    "scenario": "Session stays connected when a second client behind the same relay address logs in to the map server",
    "basis": "2026-11-30 twice on Kuluu: map server rejected every packet ('bad packet'), once right after a second host logged in from the same relay address; not reproduced on a local slot 2026-12-25; reference not observed",
-   "reachability": "Run one client, log a second host in through the same relay address, read the map log for 'bad packet'; repeat with each client as the first one",
+   "reachability": "Run one client, log a second host in through the same relay address, read the map log for 'bad packet'; repeat with each client as the first one scripts/fault_proxy.py cannot relay this: one instance serves one client; see docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-luq3",
    "priority": 3,
    "confidence": "exists",

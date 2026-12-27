@@ -5,6 +5,8 @@
 {"do": "note", "text": "A1 top-menu hide mask, rpScen 5: expect only Never mind."}
 {"do": "chat", "line": "!exec player:setLocalVar('rpScen',5)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A1-call", "out": "OUT", "expect_change": false}
@@ -14,6 +16,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A1-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -27,6 +31,8 @@
 {"do": "note", "text": "A2 level report, rpScen 1: expect c2s 0x01000007 then 0x05000007, level 30 attacker"}
 {"do": "chat", "line": "!exec player:setLocalVar('rpScen',1)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A2-call", "out": "OUT", "expect_change": false}
@@ -36,6 +42,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A2-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -58,8 +66,6 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 2}
 {"do": "capture", "name": "A2-level-p2", "out": "OUT", "expect_change": false}
-{"do": "key", "keys": ["enter"]}
-{"do": "sleep", "s": 2}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
 {"do": "capture", "name": "A2-top-again", "out": "OUT", "expect_change": false}
 {"do": "key", "keys": ["enter"]}
@@ -70,6 +76,8 @@
 {"do": "note", "text": "A3 combat-style mask synU2 62: expect only Shield style."}
 {"do": "chat", "line": "!exec player:setLocalVar('synU2',62)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A3-call", "out": "OUT", "expect_change": false}
@@ -79,6 +87,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A3-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -119,6 +129,8 @@
 {"do": "chat", "line": "!exec player:setLocalVar('synU2',0)"}
 {"do": "sleep", "s": 2}
 {"do": "note", "text": "A4 headwear kept: row 0, no c2s after 11"}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A4-call", "out": "OUT", "expect_change": false}
@@ -128,6 +140,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A4-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -164,6 +178,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "note", "text": "A5 fashion None: row 5, expect c2s 0x50D (1293)"}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A5-call", "out": "OUT", "expect_change": false}
@@ -173,6 +189,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "A5-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}

@@ -742,10 +742,14 @@ pub const MAX_GROUND_STEP_UP: f32 = 0.5;
 const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 
 /// Fall window for a freshly placed walker, in yalms from the seed
-/// ([`MzbCollisionGeometry::ground_seed_wire_z`]). Not decoded for placement.
-/// The start offset reuses the map-number segment length, which fits every
-/// recorded seed.
-const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
+/// ([`MzbCollisionGeometry::ground_seed_wire_z`]).
+///
+/// The highest floor above the seed that still takes the walker. In the reference it
+/// takes a floor up to 0.786 above the seed and falls past one 0.811 above it
+/// (docs/silver-sea-floor-choice-paired-implement-d433-w172-20261226.json). Its placement
+/// cast starts only [`MAP_QUERY_START_OFFSET`] above the seed. The rest is taken to be the
+/// body, a sphere of radius 0.4 on the feet, which lifts out of a floor it touches.
+const GROUND_SEED_FLOOR_ABOVE: f32 = 0.8;
 /// Farthest a floor may lie below the seed and still catch it when no nearer
 /// surface above competes. Not decoded. A reference scan in Zeruhn Mines
 /// (`!pos -100 Y -25 172`, floor wire z 5.5) snapped from 64.7 below the seed and
@@ -1231,7 +1235,7 @@ impl MzbCollisionGeometry {
     /// the slope or step limits used during walking.
     ///
     /// A seed with an up-facing surface within `GROUND_SEED_DOWN_REACH` below it
-    /// (or `GROUND_SEED_START_OFFSET` above it) falls to the highest such surface,
+    /// (or `GROUND_SEED_FLOOR_ABOVE` above it) falls to the highest such surface,
     /// so a seed under a dock lands on the seabed. With no surface in that window,
     /// the nearest surface above wins: a floor 3.9 above beats one 12.5 below.
     /// With nothing above either, a floor up to `GROUND_SEED_FAR_DOWN_REACH` below
@@ -1261,7 +1265,7 @@ impl MzbCollisionGeometry {
                 return;
             }
             any = true;
-            if height <= seed_y + GROUND_SEED_START_OFFSET {
+            if height <= seed_y + GROUND_SEED_FLOOR_ABOVE {
                 if height >= seed_y - GROUND_SEED_DOWN_REACH {
                     if fall.is_none_or(|prior| height > prior) {
                         fall = Some(height);
@@ -1287,9 +1291,9 @@ impl MzbCollisionGeometry {
     /// Seed placement through the contact cells, as the reference casts it after a
     /// zone arrival (docs/ground-placement-after-pos-implement-0013-w26-20261212.json).
     ///
-    /// Segment 1 runs from `GROUND_SEED_START_OFFSET` above the seed down to
+    /// Segment 1 runs from `GROUND_SEED_FLOOR_ABOVE` above the seed down to
     /// `GROUND_CONTACT_DOWN_REACH` below it and keeps the highest crossing. On a miss,
-    /// segment 2 runs from `GROUND_SEED_START_OFFSET` below the seed up to
+    /// segment 2 runs from `MAP_QUERY_START_OFFSET` below the seed up to
     /// `GROUND_SEED_UP_REACH` above it and keeps the lowest. Both use only the contact
     /// cells and up-facing faces, so a seed on a seam that the contact faces miss
     /// holds in place. Segment filters keep objects whose vertical bounds overlap the
@@ -1299,12 +1303,12 @@ impl MzbCollisionGeometry {
     fn contact_seed_resolution(&self, x: f32, y: f32, seed_y: f32) -> Option<SeedResolution> {
         let point = Vec2::new(x, -y);
         let (down_top, down_bottom) = (
-            seed_y + GROUND_SEED_START_OFFSET,
+            seed_y + GROUND_SEED_FLOOR_ABOVE,
             seed_y - GROUND_CONTACT_DOWN_REACH,
         );
         let (up_top, up_bottom) = (
             seed_y + GROUND_SEED_UP_REACH,
-            seed_y - GROUND_SEED_START_OFFSET,
+            seed_y - MAP_QUERY_START_OFFSET,
         );
         let (mut down, mut up): (Option<f32>, Option<f32>) = (None, None);
         let mut raw = Vec::new();
@@ -5289,6 +5293,16 @@ pub mod ground_tests {
         // A seabed past the fall reach loses to the nearer surface above.
         let far = two_floors(-16.0, 4.0);
         assert!((far.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 4.0).abs() < 1e-3);
+    }
+
+    /// Whitegate's Silver Sea dock, floors at wire z 1.289 and 3.363.
+    #[test]
+    fn a_placed_seed_takes_a_floor_that_its_body_touches() {
+        let geom = two_floors(-3.363, -1.289);
+        for (sent, floor) in [(1.5, 1.289), (2.0, 1.289), (2.075, 1.289), (2.1, 3.363)] {
+            let placed = geom.ground_seed_wire_z(0.0, 0.0, sent).unwrap();
+            assert!((placed - floor).abs() < 1e-3, "{sent}: {placed}");
+        }
     }
 
     #[test]

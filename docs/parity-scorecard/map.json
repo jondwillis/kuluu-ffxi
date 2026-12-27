@@ -776,6 +776,15 @@
    "bead": "kuluu-next-zdd.141",
    "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Current Area scale at opening and after Change Map > Current Area",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): Bastok Mines, same grid pitch, marker position and fitted sheet.",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
   }
  ]
 }

@@ -236,12 +236,31 @@
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
    "confidence": "exists",
+   "state": "scored 2026-12-27 (survey-b64a-w16): the typed words of the 1yjl.127 pair are covered; the other sweep words are split",
+   "triage": {
+    "fixture_group": "mog-house-own",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/stage6-kuluu-check-implement-084c-w471-20261225.json",
+   "scorecard_rows": [
+    "slash-commands: Command typed while Layout or a furnishing chooser is open"
+   ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed commands while Mog House Layout mode is open, words outside the paired set (/heal, /party, /checkname and the other sweep words): refusal lines and whether the command runs",
+   "basis": "The 1yjl.127 pair typed /map /bank /layout /garden /equip /check /checkparam /target /equipset /search /ma /ja /item /sit /wave /say /clock /servmes /attack /lockon /inventory /jobchange; its gate leaves every other word as before.",
+   "reachability": "Own Mog House, open the Layout menu, type the remaining sweep words in both clients.",
+   "owner_bead": "kuluu-next-1yjl.15",
+   "priority": 2,
+   "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "mog-house-own",
     "provider": "xi-trial"
    },
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json",
+   "residual_of": "slash-commands: Typed commands while Mog House Layout mode is open: refusal lines and whether the command runs"
   },
   {
    "family": "slash-commands",

@@ -3383,6 +3383,55 @@
    "bead": "kuluu-next-zdd.23.19",
    "evidence": "artifacts/implement-084c-w682/zdd.23.19 docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w653",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: top-menu hide mask and combat-style hide mask (synthetic provider)",
+   "status": "matched",
+   "reason": "Mask 0x3E leaves only 'Never mind.'; style mask 62 leaves only 'Shield style.' with the same lines and options on both.",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: headwear kept, fashion 'None.' and 'I'm not really sure.' branches (synthetic provider)",
+   "status": "matched",
+   "reason": "Rows, lines and c2s 0x05B options agree (0xA00000B, 0xA00050D, no option for not sure).",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: level report lines and two event updates across level, style and personality presets (synthetic provider)",
+   "status": "matched",
+   "reason": "Same lines and options 0x1000007 then 0x5000007 for level 30, 75 and 99 and personality 12; same farewells.",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: two greeting pages, top-menu rows and the 'I need a signal pearl.' item row (synthetic provider)",
+   "status": "matched",
+   "reason": "Greeting pages, six top rows, scroll bar and green item name agree.",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zone 231: event camera after Yes on the call prompt (synthetic provider)",
+   "needs": [
+    "kuluu-next-f6s0.27.15.5"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference lowers the event camera after Yes; Kuluu keeps the camera of before the event.",
+   "bead": "kuluu-next-f6s0.27.15.5",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "identity": "november"
   }
  ]
 }

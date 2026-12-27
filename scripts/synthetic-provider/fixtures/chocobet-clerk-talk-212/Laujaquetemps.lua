@@ -9,6 +9,8 @@
 -- Parameter roles come from the static survey of the pinned event file ROM4/0/75.DAT (kuluu-next-f6s0.27.8.1).
 -- The odds and racecard data come from injected packets (chocobet-odds-0x073, cr074-*).
 -- Clear the probe with !exec player:setLocalVar('synBoard', 0).
+-- Cash-in probe: !exec player:setLocalVar('synCash', 1) before Talk. Talk then starts event 232, which
+-- takes no parameters and prints message 9482 (zone 70 event DAT; LSB never starts it).
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -21,8 +23,14 @@ entity.onTrade = function(player, npc, trade)
     xi.chocoboRacing.onCounterTrade(player, npc, trade)
 end
 
+local function cash(player)
+    return player:getLocalVar('synCash') ~= 0
+end
+
 entity.onTrigger = function(player, npc)
-    if probe(player) then
+    if cash(player) then
+        player:startEvent(232)
+    elseif probe(player) then
         player:startEvent(212, 0, 0, 0, 0, 600, 0, 0, 0)
     else
         xi.chocoboRacing.onCounterTrigger(player, npc)
@@ -36,7 +44,7 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
-    if not probe(player) then
+    if csid ~= 232 and not probe(player) then
         xi.chocoboRacing.onCounterEventFinish(player, csid, option, npc)
     end
 end

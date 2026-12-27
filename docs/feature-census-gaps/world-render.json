@@ -4519,8 +4519,8 @@
   {
    "family": "world-render",
    "scenario": "Undeclared placeholder shell link in a zone that has one: drawn geometry and collision on approach and entry",
-   "basis": "Reference not observed; Kuluu names these a gap in its own module.",
-   "reachability": "List zones with undeclared placeholder links from the installed DATs, walk to one in both clients and compare frames and contact.",
+   "basis": "Desk scan 2026-12-27 (survey-b64a-w13): zones 236 (link 315), 185 and 294 (link 328), 188 and 297 (link 431) have one undeclared link each. Neither client observed.",
+   "reachability": "Port Bastok: !pos -40 9 -77.3 236, walk east to the shell at x -28 to -12, z -83 to -71; then !pos -20 7.2 -77.3 236 for the inside. Compare drawn geometry and contact in both clients. Second choice: !pos -6.5 1.4 -97 185.",
    "owner_bead": "kuluu-next-7r2t",
    "priority": 3,
    "confidence": "exists",
@@ -4528,13 +4528,14 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/undeclared-shell-links-survey-b64a-w13-20261227.json"
   },
   {
    "family": "world-render",
    "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
-   "basis": "Static original-binary research only; affected file ids not identified; neither client compared.",
-   "reachability": "First identify the file-id domain, then stage one affected actor and one control and capture paired motion traces.",
+   "basis": "Static research 2026-12-27 (survey-b64a-w13): the file domain is known. Clips of elemental models 8 to 15 and 436 to 443 get a translation marker; three Titan rock-throw files get scale 10.5 changed to -5.5. Neither client compared.",
+   "reachability": "Marker: field zone, Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame while it idles; control Earth Spirit (model 11). Scale: Titan Megalith Throw (category 13, animation 51), rock size per frame; control injected mob skill animation 549. Repeat in both clients.",
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
    "confidence": "exists",
@@ -4542,13 +4543,14 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json"
   },
   {
    "family": "world-render",
    "scenario": "Shadows High on a mob with cut-out texture edges: whether holes show in the ground silhouette, and the silhouette edge",
    "basis": "Static reading only 2026-12-25 (implement-084c-w386): reference draws silhouettes solid; Kuluu uses texture coverage. Not observed.",
-   "reachability": "Config Shadows High, hold a synmob with cut-out edges at 3 yalms, camera pitched down, capture both clients.",
+   "reachability": "Config Shadows High, local server !synmob hold 388 (Walking Tree; ROM/5/46.DAT DXT3 textures hold fully transparent texels) at 3 yalms, camera pitched down, capture both clients.",
    "owner_bead": "kuluu-next-ctw2.3.1.5",
    "priority": 4,
    "confidence": "exists",
@@ -4577,8 +4579,8 @@
   {
    "family": "world-render",
    "scenario": "Surfaces drawn from textures with IMGINFO flag 0x80 or 0x81: colour and transparency",
-   "basis": "Not observed; Kuluu routes both through the palettized decoder.",
-   "reachability": "Scan the installed DATs for the two flags, pick a visible asset for each and compare frames in both clients.",
+   "basis": "2026-12-27 desk scan: no installed Img chunk has flag 0x80; 0x81 is in 32 files, among them actor models 1-3, 5-7 and 417. Not observed in either client. Kuluu routes both flags through the palettized decoder.",
+   "reachability": "!costume 1 and !costume 417 on the shared server (unchecked that both draw); runsheet block A5.",
    "owner_bead": "kuluu-next-dr9d",
    "priority": 3,
    "confidence": "exists",
@@ -4586,7 +4588,8 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json"
   },
   {
    "family": "world-render",
@@ -4641,17 +4644,23 @@
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable"
    },
-   "evidence": "docs/world-zones-paired-observations-20261201c.json"
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json",
+   "scorecard_rows": [
+    "world-render: Mount ids 1,5,9,13,14,15,16,18,19,20,22,23,25,26,27,28,31,32,33,35,37: mount model and scale, own view",
+    "world-render: Moogle, levitus and phuabo mounts (12, 24, 36): mount model drawn",
+    "world-render: Noble chocobo mount (34): model and colour",
+    "world-render: Rider pose on mounts whose DAT names a pose other than 6 (Hume male): 8,12,13,15,18,22,24,25,27,29,32,36,37"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
-   "basis": "Run pose matched 2026-12-01; idle and camera pitch were 'not strictly compared'.",
+   "basis": "Rider clip and remote model paired 2026-12-26. Still unobserved: the mount actor idle clip and loop length in the reference.",
    "reachability": "xi-trial, two-client pair: !mount 3, 8 and 10, stand still 20 s, sample video of own rider and of the other player mounted.",
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
@@ -4661,7 +4670,7 @@
     "fixture_group": "two-client-social",
     "provider": "reachable"
    },
-   "evidence": "docs/world-zones-paired-observations-20261201c.json"
+   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json"
   },
   {
    "family": "world-render",
@@ -5001,6 +5010,20 @@
    "reachability": "Zone 104 at -97 4 385 under forced weather 6; compare Kuluu particle_census view_axes and world_axes with artifacts/implement-084c-w766/jugner-rain-edges.txt",
    "owner_bead": "kuluu-next-fk50.209",
    "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria plaza ground at (58,-0.5,2): flat pale colour in the reference, textured stone in Kuluu",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-fk50.210",
+   "confidence": "likely",
+   "basis": "Reference frames of one run show the ground as one flat colour that changes with time (artifacts/survey-b64a-w4/ko/ref-raise-burst.png). The cause is not known.",
+   "reachability": "!pos 58 2 -0.5 230 on both clients after a fresh login, same camera; repeat after a zone change.",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "lsb"
+   }
   }
  ]
 }

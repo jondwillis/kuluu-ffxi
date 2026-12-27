@@ -1,0 +1,117 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "survey-b64a-w1",
+ "identity": {
+  "kuluu_commit": "176b6a6db",
+  "executable": "build/implement-084c-stage37b/bin/kuluu-176b6a6db",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "window": "1280x720",
+   "fps": 15
+  },
+  "server": "xi-trial",
+  "accounts": "leased tp3ref1202 (Trialcr, 44) and tp3nat1202 (Trialck, 45)"
+ },
+ "fixture": {
+  "changes": [
+   "!addkeyitem 386 on Trialcr (Bastok area map)",
+   "!addcurrency bayld 12345, imprimaturs 7, kinetic_unit 2345, obsidian_fragment 3456, mweya_plasm 4567 on both",
+   "!pos moves"
+  ],
+  "restored": "chars rows restored from the pre-trial dump and the five balances set to 0 after logout"
+ },
+ "timing_note": "Launched at 15 FPS. The reference Conquest cursor advances per rendered frame, so no cursor speed or timing was scored.",
+ "search_name": {
+  "matched": [
+   "both accept 15 characters",
+   "Right to Cancel then Enter closes the window; reopening shows the same text with Cancel focused",
+   "Enter in the field commits and returns focus to the field"
+  ],
+  "different": [
+   "reference accepts letters only; Kuluu also digits and space",
+   "reference re-edit starts empty; Kuluu keeps the text",
+   "Escape while editing: reference leaves the field empty; Kuluu keeps the text"
+  ],
+  "presentation": "reference truncates 15 characters with an ellipsis when not editing; Kuluu fits them",
+  "frames": [
+   "artifacts/survey-b64a-w1/name1_ref.png",
+   "artifacts/survey-b64a-w1/name1_kuluu.png",
+   "artifacts/survey-b64a-w1/name8_ref.png",
+   "artifacts/survey-b64a-w1/name8_kuluu.png",
+   "artifacts/survey-b64a-w1/name9_ref.png",
+   "artifacts/survey-b64a-w1/name9_kuluu.png",
+   "artifacts/survey-b64a-w1/c10_kul.png"
+  ]
+ },
+ "numpad_in_menus": {
+  "spot": "West Ronfaure (101 spawn row zone 100) -298,-19.8,-212 and Bastok Mines 75,-16,-137 (blocked there in both clients)",
+  "result": "With the Commands menu or the Items list open, numpad 8/2/4/6 tapped or held 1.5 s never move the cursor or page the list; they turn and walk the character in both clients. Left/Right page the Items list in both.",
+  "not_scored": "Held numpad 4/6 with no menu end at different points and headings in the two clients (the same difference exists with a menu open). Check against the movement rows 'A and D: camera-relative arc run' and 'Numpad movement and menu keys on the Full keyboard layout' with --timing.",
+  "readings": "artifacts/survey-b64a-w1/numpad-menu-states.txt"
+ },
+ "current_area_map": {
+  "result": "Bastok Mines. Opening view: grid pitch 160 px, chocobo icon about 80 px wide and the player marker within 3 px in both. Change Map > Current Area: the fitted sheet, grid, labels and banner coincide in both.",
+  "frames": [
+   "artifacts/survey-b64a-w1/map4_ref.png",
+   "artifacts/survey-b64a-w1/map4_kuluu.png"
+  ]
+ },
+ "conquest_pan": {
+  "input": "numpad 6, 2, 4, 8 held 1.5 s, 2 s and 12 s from the opening view; box centre of the cursor read from 1280x720 frames",
+  "reference": {
+   "cursor_clamp_x_px": [
+    100,
+    1130
+   ],
+   "cursor_clamp_y_px": [
+    104,
+    430
+   ],
+   "map": "scrolls while the cursor is at a clamp and stops with the sheet edge covering the window",
+   "panel": "top right throughout"
+  },
+  "kuluu": {
+   "cursor_clamp_x_px": [
+    256,
+    1022
+   ],
+   "cursor_clamp_y_px": [
+    288,
+    430
+   ],
+   "map": "keeps scrolling until the cursor reaches the sheet end, showing the 3D world past the edge",
+   "panel": "moves to the top left when the cursor is in the right half"
+  },
+  "arrows": "Arrow keys held 1 s do not move the reference cursor (two holds right, three down). Kuluu moves its cursor with them.",
+  "not_observed": "other viewport sizes; other Region Info maps",
+  "frames": "artifacts/survey-b64a-w1/cq_*_s.png"
+ },
+ "conquest_refresh": {
+  "input": "Conquest map left open 371 s after Enter, then Escape and Enter",
+  "reference": "c2s 0x05A: one on open, none while open, one on reopen",
+  "kuluu": "c2s 0x05A: one on open, none while open, one on reopen (repeated datagrams carry one sequence)",
+  "display": "unchanged in both before and after; server data did not change during the trial, so a changed answer was not observed",
+  "evidence": [
+   "artifacts/survey-b64a-w1/tap1.json",
+   "artifacts/survey-b64a-w1/tap3.json",
+   "artifacts/survey-b64a-w1/kuluu-conquest-packets.log",
+   "artifacts/survey-b64a-w1/cq5a_ref_s.png",
+   "artifacts/survey-b64a-w1/cq5b_ref_s.png",
+   "artifacts/survey-b64a-w1/cq5c_ref_s.png"
+  ]
+ },
+ "currencies_2": {
+  "values": "Bayld 12345, Coalition Imprimaturs 7, Kinetic Units 2345, Obsidian Fragments 3456 and Mweya Plasm Corpuscles 4567 show identically",
+  "paging": "reference Left/Right move 8 rows; Kuluu ignores them",
+  "frames": [
+   "artifacts/survey-b64a-w1/cur4_ref_s.png",
+   "artifacts/survey-b64a-w1/cur4_kuluu_s.png",
+   "artifacts/survey-b64a-w1/cur5_ref_s.png",
+   "artifacts/survey-b64a-w1/cur6_kuluu_s.png",
+   "artifacts/survey-b64a-w1/cur6_ref_s.png"
+  ]
+ }
+}

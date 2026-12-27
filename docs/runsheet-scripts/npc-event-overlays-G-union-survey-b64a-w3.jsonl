@@ -5,6 +5,8 @@
 {"do": "note", "text": "G1 not a member: default No."}
 {"do": "chat", "line": "!exec player:setLocalVar('synP1',773)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -12,6 +14,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "G1-no-end", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -30,6 +34,8 @@
 {"do": "note", "text": "G2 member, p0 1: transfer"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',1)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -52,6 +58,8 @@
 {"do": "note", "text": "G3 member with claim, p0 65: transfer warning, then resign"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',65)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
@@ -67,6 +75,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "G3-no-end", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}

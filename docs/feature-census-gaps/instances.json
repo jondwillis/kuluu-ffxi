@@ -336,18 +336,21 @@
    "owner_bead": "kuluu-next-f6s0.27.2.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): self menu entries different; the Petra column list is the residual gap",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/ballista-brenner-match-research-20261202.md"
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case B",
+   "scorecard_rows": [
+    "instances: Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "instances",
    "scenario": "Brenner island Pursuivant return (event 3): menu, choice and arrival back in Upper Jeuno",
    "basis": "artifacts/conflict-census-568a 2026-11: no Pursuivant was published at the return point in either client.",
-   "reachability": "Zone 44 after Afdeen travel; publish the Pursuivant actor or start event 3 by GM in both clients.",
+   "reachability": "Zone 44 !pos -403.762 -3.037 -412.8; Pursuivant 16957467 is a spawn point in npcs.yaml (the earlier trial looked at the script comment position).",
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
@@ -361,7 +364,7 @@
    "family": "instances",
    "scenario": "Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
    "basis": "LSB Afdeen offers travel only; instruction pages not reached in either client.",
-   "reachability": "Start event 179 with a synthetic overlay that answers the event updates; page each subject in both clients.",
+   "reachability": "The subjects are in Afdeen event 178, not 179. Overlay afdeen-talk-178-179 with synBrenner 1. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section E.",
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
@@ -370,6 +373,16 @@
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
    }
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista Petra column: which list draws PetraCount with icon 0x2a4 beside the scoreboard HUD",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.2.15",
+   "residual_of": "instances: Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
+   "basis": "HUD scoreboard 'x 3'/'x 0' matches and may be the widget; party and target windows show no column; /sea all and /blist not opened",
+   "reachability": "Zone 104 local hold: petra3 inject, then /sea all and /blist in both clients; or identify widget 0x101ffc27 statically"
   }
  ]
 }

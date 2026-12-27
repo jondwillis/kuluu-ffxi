@@ -1,0 +1,37 @@
+{
+ "name": "lock-key-command-menu-open-d315r",
+ "specs": [
+  {
+   "ref": "lock_on.locked",
+   "kuluu": "lock_on.locked"
+  },
+  {
+   "ref": "input_mode",
+   "kuluu": "input_mode"
+  },
+  {
+   "ref": "player.status",
+   "kuluu": "player.status"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Engaged and locked on a mob, command menu open (Switch Target row), then H once: the lock is off and the menu stays open.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "lock_on.locked": false,
+  "input_mode": "menu",
+  "player.status": 1
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ },
+ "keys": [
+  "h"
+ ]
+}

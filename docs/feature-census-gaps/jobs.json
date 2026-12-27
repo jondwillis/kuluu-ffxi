@@ -183,7 +183,7 @@
    "family": "jobs",
    "scenario": "Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state",
    "basis": "Reference not observed. Kuluu re-sends every 1 s up to 10 sends, an assumption.",
-   "reachability": "BLU main fixture; drop or delay the server reply with scripts/fault_proxy.py, set one spell, record c2s 0x102 times and the editor on both clients.",
+   "reachability": "BLU main fixture; drop or delay the server reply with scripts/fault_proxy.py, set one spell, record c2s 0x102 times and the editor on both clients. Launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-xfr0.9",
    "priority": 3,
    "confidence": "exists",

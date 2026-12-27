@@ -646,7 +646,8 @@
    {"path": "artifacts/implement-084c-w113/job-levels_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Job Levels page"}
   ],
   "status/profile": [
-   {"path": "artifacts/implement-084c-w113/profile_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Status Profile page"}
+   {"path": "artifacts/implement-084c-w113/profile_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Status Profile page"},
+   {"path": "artifacts/implement-d433-w178/p1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-26", "record": "docs/status-profile-art-paired-implement-d433-w178-20261226.json", "note": "Status Profile page with Mentor flag on, San d'Oria rank 1"}
   ],
   "status/window": [
    {"path": "artifacts/implement-084c-w87/status_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Status menu and Status window"}
@@ -720,6 +721,9 @@
   ],
   "world/ruaun-cloud-sea": [
    {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
+   ],
+  "world/reisenjima-rp01-river": [
+   {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
   ],
   "world/selbina-pier-sea-0357": [
    {"path": "artifacts/implement-d433-w108/sel_0357_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
@@ -731,7 +735,8 @@
    {"path": "artifacts/implement-084c-w735/s37b/pierp_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(17.981,-14.5586,60,64,248), weather 1, Vana 11.98: two-tone ground shadow"}
   ],
   "world/selbina-water": [
-   {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"}
+   {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"},
+   {"path": "artifacts/implement-d433-w179/selbina/s01_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch 0.39, focal 350, Vana 18.3"}
   ],
   "world/size4-furniture": [
    {"path": "artifacts/implement-084c-w582/yk0b-inj_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, zone 230, !exec setPos(-4.5,1.7,-26,194), nine injected 0x00E status-0 reveals", "date": "2026-12-25", "record": "none", "note": "kuluu-next-yk0b: hex tables and chest of entities 17719847..55"}
@@ -743,6 +748,9 @@
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
+   ],
+  "world/valkurm-cliff-shallows": [
+   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],
   "world/zone44-spawn": [
    {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}

@@ -1057,6 +1057,15 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-items.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): tapped and held keys move no cursor and page nothing in either client; both characters turn and walk. Path shape of held 4 and 6 was not scored.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
   }
  ]
 }

@@ -1530,11 +1530,11 @@
   {
    "family": "world-render",
    "status": "matched",
-   "identity": "november",
+   "identity": "d433-w179-5c889a81d",
    "scenario": "Reisenjima river rp01 pose: water surface colour",
    "bead": "kuluu-next-fk50.15.3",
-   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
-   "reason": "Kuluu 0e76686ff, four live pairs at Vana 15: three open-water boxes read 0.96 to 0.98 in each channel"
+   "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
+   "reason": "Kuluu 5c889a81d 2026-12-26, 32 pairs at Vana 10-13: water box means Kuluu/reference waterL 1.019, waterR 1.032, front 1.001, farR 1.036, bank 1.004; unchanged within 0.02 after a weather change."
   },
   {
    "family": "world-render",

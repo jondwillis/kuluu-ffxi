@@ -3,6 +3,8 @@
 # Precondition: both characters stand at the fixture position and target the named NPC. See docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md.
 # Zone 87, actor 17133993 Cordell, C.A. Event 457.
 {"do": "note", "text": "F1 row set A, synP1 default 29"}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "F1-greet", "out": "OUT", "expect_change": false}
@@ -124,6 +126,8 @@
 {"do": "note", "text": "F2 row set B, synP1 13: capture the menu, then Nothing"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP1',13)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "F2-greet", "out": "OUT", "expect_change": false}
@@ -137,6 +141,8 @@
 {"do": "chat", "line": "!exec player:setLocalVar('synP1',29)"}
 {"do": "sleep", "s": 2}
 {"do": "note", "text": "F3 union register, p0 0: Union registration is visible row 3; default No"}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "F3-greet", "out": "OUT", "expect_change": false}
@@ -169,6 +175,8 @@
 {"do": "note", "text": "F4 union member, p0 1: transfer, default No, then again Yes"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',1)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "F4-greet", "out": "OUT", "expect_change": false}
@@ -203,6 +211,8 @@
 {"do": "note", "text": "F5 member with spoils claim, p0 65: resign shows the warning first"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',65)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "F5-greet", "out": "OUT", "expect_change": false}

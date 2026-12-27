@@ -1089,6 +1089,36 @@ impl MenuStack {
         matches!(self.levels.as_slice(), [level] if level.kind == MenuKind::Root)
     }
 
+    /// Whether the lock-or-rest key keeps its world meaning while this menu is open.
+    ///
+    /// Reference observation
+    /// (docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json): the
+    /// command menu, the main menu, the Items list and the Party list do not consume the key. The
+    /// other lists here follow by inference. A menu that takes typed text or binds keys is left
+    /// out.
+    pub fn leaves_lock_key_to_world(&self) -> bool {
+        use crate::menu_nav::MenuRoute;
+        self.current().is_some_and(|level| {
+            matches!(
+                level.kind,
+                MenuKind::Root
+                    | MenuKind::Magic
+                    | MenuKind::Abilities
+                    | MenuKind::Items
+                    | MenuKind::UsableItems
+                    | MenuKind::KeyItemCategories
+                    | MenuKind::KeyItems { .. }
+                    | MenuKind::Equipment
+                    | MenuKind::Status
+                    | MenuKind::Party(_)
+                    | MenuKind::Provided {
+                        route: MenuRoute::WorldCommands | MenuRoute::Magic | MenuRoute::Abilities,
+                        ..
+                    }
+            )
+        })
+    }
+
     /// Opens one level without a parent. Its close handler can return directly to World.
     pub fn direct(kind: MenuKind) -> Self {
         Self {

@@ -62,6 +62,9 @@ Script `L-login`, immediately after both first zone-ins. Read the Kuluu `chat_lo
 
 ## A. Alter Ego Points (`.27.70.8`)
 
+Run note (survey-b64a-w8, 2026-12-26): the reference sends c2s 0x061 when Status opens, and LSB's answer restores the main job.
+Inject a job-byte 0x061 after Status is open, then open the window under test. Read `[0x104867f0]` to confirm it.
+
 Staging from each client, 2 s apart: `!addkeyitem 3361`, `!addkeyitem 3375`, `!changejob WAR 99`.
 If `!changejob` moves a character out of the Mog House, redo step 3.4 with the clients stopped.
 Then run `A-alter-ego` (injects `trust-ascension-points-0x08e`: Points 50, Max HP 3 of 60, cost 4).

@@ -438,11 +438,15 @@
    "owner_bead": "kuluu-next-rvly.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "map: Map: Current Area scale at opening and after Change Map > Current Area"
+   ],
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json"
   },
   {
    "family": "map",

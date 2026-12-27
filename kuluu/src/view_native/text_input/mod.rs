@@ -5248,9 +5248,8 @@ mod auto_enter_tests {
     }
 }
 
-/// "Switch Target" (PickSub) parks the sub-target cursor off the main target
-/// and confirms into the main target: parking on the main target would make
-/// the first Enter a no-op, and confirming re-engages on the chosen mob.
+/// "Switch Target" (PickSub) starts the sub-target cursor on the main target,
+/// and confirming asks the server to move the battle target to the cursor's mob.
 #[cfg(test)]
 mod sub_target_pick_tests {
     use super::*;
@@ -5590,7 +5589,7 @@ mod sub_target_pick_tests {
     }
 
     #[test]
-    fn pick_sub_does_not_park_on_the_main_target() {
+    fn pick_sub_starts_on_the_main_target() {
         let mut scene = battle_scene();
         let mode = open_sub_target(
             SubTargetAction::PickSub,
@@ -5602,11 +5601,7 @@ mod sub_target_pick_tests {
         let InputMode::SubTarget(st) = &mode else {
             panic!("expected the sub-target picker, got {mode:?}");
         };
-        assert_ne!(
-            st.candidate,
-            Some(MOB_ID),
-            "Switch Target must not park on the main target: the first Enter would be a no-op"
-        );
+        assert_eq!(st.candidate, Some(MOB_ID));
     }
 
     #[test]
@@ -5705,7 +5700,7 @@ mod sub_target_pick_tests {
     }
 
     /// Enemy pets are valid Switch Target candidates, friendly pets are not,
-    /// and the picker parks on the enemy pet, not a friendly one.
+    /// and the picker starts on a targeted enemy pet, not on a friendly one.
     #[test]
     fn switch_target_includes_enemy_pets_not_friendly_pets() {
         let scene = battle_scene();
@@ -5724,18 +5719,20 @@ mod sub_target_pick_tests {
             flags,
             by_id(PARTY_PET_ID)
         ));
-        let mut scene = battle_scene();
-        let mode = open_sub_target(
-            SubTargetAction::PickSub,
-            Some(MOB_ID),
-            &mut scene,
-            InputMode::World,
-        )
-        .expect("the picker must open with candidates in range");
-        let InputMode::SubTarget(st) = &mode else {
-            panic!("expected the sub-target picker, got {mode:?}");
+        let start = |target: u32| {
+            let mode = open_sub_target(
+                SubTargetAction::PickSub,
+                Some(target),
+                &mut battle_scene(),
+                InputMode::World,
+            );
+            match mode {
+                Some(InputMode::SubTarget(st)) => st.candidate,
+                _ => None,
+            }
         };
-        assert_eq!(st.candidate, Some(ENEMY_PET_ID));
+        assert_eq!(start(ENEMY_PET_ID), Some(ENEMY_PET_ID));
+        assert_ne!(start(OWNED_PET_ID), Some(OWNED_PET_ID));
     }
 
     /// The retail "confirm on the current target" rule stays for actions:

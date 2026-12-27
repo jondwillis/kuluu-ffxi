@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-kpagi", "kuluu-next-f6s0.20.35", "kuluu-next-d315r"],
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w197",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_commit": "67d49150a", "kuluu_sha256_prefix": "c100dcb4974c"},
+ "conditions": "Shared server xi-trial, both --timing, Mac mini. Characters Surveyfour (reference) and Surveyfoun (Kuluu), Hume male. Enter sent to both clients by one script, one step about every 4 to 5 s.",
+ "event_kneel": {
+  "method": "scripts/motion_trace.py on the player in both clients; t is seconds from the first reference sample. Frame pairs were looked at.",
+  "zone243_cs10188": {
+   "clips_reference": "idl, pcg, idl, wlk, idl, sm0 65.7, sm1 67.6, sm2 119.9, idl 121.2",
+   "clips_kuluu": "idl, pcg, idl, wlk, run (0.4 s), idl, sm0 59.9, sm1 62.2, sm2 119.8, idl 121.7",
+   "result": "Player kneels in both and stands on the same key. Kuluu reaches the first prompts about 5.5 s earlier (offset present before pcg), so its sm1 loop lasts 5.6 s longer and ends at the same time."
+  },
+  "zone233_cs61": {
+   "selection": "Player loads sha0; scheduler key cm13 is stopped on the player while the kneel is held.",
+   "sm1_seconds": {"reference": [20.3, 180.1], "kuluu": [20.1, 180.0]},
+   "result": "Kneel and stand match. During the walk in, Kuluu draws run0/run1 from 10.4 to 12.3 s; the reference draws wlk at rate 1.0 to 1.2."
+  },
+  "zone14_cs155": {
+   "selection": "Player loads sha0 and sha1; key y002 is stopped on the player after sha1.",
+   "sm0_sm2_seconds": {"reference": [20.4, 53.7], "kuluu": [20.3, 53.5]},
+   "den_seconds": {"reference": 55.4, "kuluu": 55.6},
+   "result": "Same clip order and times. Kuluu shows run for 0.4 s at 73.0 s, after the last reference clip."
+  },
+  "evidence": "artifacts/implement-d433-w197/kpagi/{e10188,e233_61,e14_155}/"
+ },
+ "menu_answer_reference_only": {
+  "scenario": "Zone 230 !cs 663 (message, two-row query, local message, end). Enter injected by a reference frame hook beside scripts/reference_event_trace.py. 30 fps.",
+  "runs": "3 taps (2 frames held) and 3 holds (15 frames held)",
+  "frames_from_key_down": {"query_wait_left_pc19062": 2, "next_message_wait_pc19077": 3},
+  "spread": "All 6 runs gave the same numbers.",
+  "rule": "The menu answers on the key-down. A held Enter does not wait for the key-up.",
+  "window": "The menu text is gone 3 frames after key-down and an empty frame shrinks away through frame +9. The next message line is visible at about frame +8, while the old frame is still closing.",
+  "not_measured": "Kuluu. The 3-frame fix is not in this binary.",
+  "evidence": "artifacts/implement-d433-w197/f6s0/"
+ },
+ "lock_key_with_menu_open": {
+  "scenario": "Zone 101, mobs 17190947 (reference) and 17190995 (Kuluu) pinned and unkillable, H pressed with each menu open. Lock read from the reference target panel and from Kuluu world_input lock_on.locked.",
+  "reference": {
+   "mob_target_not_engaged": {"command_menu": "toggles", "main_menu": "toggles", "items_list": "toggles"},
+   "mob_target_engaged": {"command_menu": "toggles", "main_menu": "toggles", "items_list": "toggles", "party_menu": "toggles"},
+   "no_target": {"main_menu": "starts resting (status 33), H again stands", "party_menu": "starts resting, H again stands"}
+  },
+  "kuluu": {
+   "mob_target_not_engaged": {"command_menu": "no change", "main_menu": "no change", "items_list": "no change"},
+   "mob_target_engaged": {"command_menu": "no change (stays locked)", "main_menu": "no change", "items_list": "no change"},
+   "no_target": {"main_menu": "no change (status 0)", "party_menu": "no change (status 0)"},
+   "control_no_menu": "H locks with a target and rests with none"
+  },
+  "rule": "H is not consumed by an open menu in the reference: it keeps its world meaning (lock toggle, or rest with no target).",
+  "not_covered": "Text entry, sub-target selector, and windows other than these.",
+  "evidence": "artifacts/implement-d433-w197/d315r/"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wws.35",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_commit": "67d49150a", "kuluu_binary_sha256_prefix": "c100dcb4974c", "profile": "baseline, --timing, 1280x720", "host": "Mac mini, load 20 to 37", "zone": "West Ronfaure (100), local server (zone:100 was leased elsewhere)"},
+ "setup": {"player": "pair_drive face -202 -50.3 195 -202 205", "mob_a": "Carrion Worm 17186882 pinned at (-207.2,198)", "mob_b": "Wild Rabbit 17186864 pinned at (-202.5,201.5)"},
+ "method": "Per-frame camera of both clients (artifacts/implement-d433-w193/cam.py). Eye is player-relative (x east, y north, height), angles in degrees. Kuluu drew 2 to 12 FPS in these runs, the reference 15 to 28: settled values only, no timing.",
+ "reference_observed": [
+  "Switch Target opens the sub-target arrow on the current target; lock and camera unchanged (yaw 131.33).",
+  "Tab to the other mob: the panel loses Locked and the look returns to the player (yaw 114.69), eye unchanged (1.401,-3.047,2.129).",
+  "Tab back to the locked mob: the view stays released.",
+  "Escape: lock view returns (yaw 131.33).",
+  "Enter on the other mob: lock returns on the old target, then moves to the new one; end eye (1.044,-3.040,1.857), yaw 101.63.",
+  "Magic (Fire) sub-target: unchanged at open, released on Tab (yaw 92.03 to 89.60), restored by Escape.",
+  "Walking (numpad4) while released: heading follows the movement (128.9 degrees), not the target."
+ ],
+ "kuluu_observed": [
+  "Switch Target opens on the OTHER mob, so the view releases at open (yaw 132.29 to 116.4). Differs.",
+  "Sticky release, Escape restore and Enter follow the reference. Enter end eye (1.074,-3.038,1.834), yaw 101.89.",
+  "Magic (Dia) sub-target: same sequence as the reference (yaw 91.97, 89.37, 91.89).",
+  "Walking while released: heading 125 degrees."
+ ],
+ "tolerance": {"eye_yalm": 0.1, "angle_deg": 1.0},
+ "outside_tolerance": [
+  "Released yaw on the worm lock: reference 114.69, Kuluu 116.32 to 116.43 (1.6 to 1.7 degrees). The released look is exactly eye-to-player in both, so it comes from the lock eye (0.096 yalm apart) at 7 FPS.",
+  "Rabbit straight ahead: lock pose eye height and pitch differ by 0.55 yalm and 4.9 degrees (separate Bead)."
+ ],
+ "not_run": ["Step 7: end eye at 15 and 30 FPS (host load kept Kuluu under 12 FPS)", "Item sub-target", "Goldens: pair_drive has no reference path for the sub-target cursor"],
+ "evidence": "artifacts/implement-d433-w193/ (s123.json, s4.json, magic.json, magic2.json, open_*.png, r1_ref.png, r2_*.png)"
+}
