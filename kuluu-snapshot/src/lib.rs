@@ -5080,6 +5080,9 @@ pub enum CutsceneCue {
     /// Seat the chase camera behind the player: opcode 0x46 sub 0, or (`at_end`) the end of
     /// an event whose mode words carry the return bit.
     CameraSeat { at_end: bool },
+    /// Opcode 0x37 put the local player at the event ground position `x`, `z`. Sent before the
+    /// drawn position that carries the change, which is no walk step.
+    SelfPlaced { x: i32, z: i32 },
 }
 
 /// The text one 0x028 result shows over its target.

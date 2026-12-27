@@ -2033,6 +2033,11 @@ pub enum CutsceneCue {
     CameraSeat {
         at_end: bool,
     },
+    /// The script put the local player at the event ground position `x`, `z` without a walk.
+    SelfPlaced {
+        x: i32,
+        z: i32,
+    },
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
