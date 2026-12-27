@@ -317,12 +317,28 @@
   {
    "family": "hud",
    "scenario": "Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
    "residual_of": "hud: Compass dots for the current target and pet, and mob dot range as NIN",
    "basis": "survey-b64a-w47 recorded a targeted NPC only",
    "reachability": "Runsheet A5 (gap-solo-combat-survey-b64a-w33): zone lease if a mob is spawned; !changejob to a NIN and a pet job and restore",
+   "confidence": "exists",
+   "scorecard_rows": [
+    "hud: Compass dot of a targeted player keeps the PC tint",
+    "hud: Compass dot of a targeted mob keeps the mob tint",
+    "hud: Compass mob dot colour"
+   ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the pet, and the mob dot range as NIN",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-rvly.37",
+   "residual_of": "hud: Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
+   "basis": "survey-b64a-w59 recorded a targeted player and mob only",
+   "reachability": "Runsheet A5: !changejob to SMN 75, !addspell 296, summon Carbuncle, capture. For range, hold one mob (hold-mob) on open ground near !pos 586 -1 352 106 and capture at 30, 34, 38 and 42 yalm; restore jobs and the mob.",
    "confidence": "exists"
   }
  ]

@@ -4579,12 +4579,16 @@
    "owner_bead": "kuluu-next-djvk",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/ranged-weapon-scale-observations.json"
+   "evidence": "docs/ranged-weapon-scale-observations.json",
+   "scorecard_rows": [
+    "world-render: Hume male, armour model 1 in all five slots with a gun: no ranged prop standing or running",
+    "world-render: Hume male, armour model 7 in all five slots with a gun: no ranged prop standing or running"
+   ]
   },
   {
    "family": "world-render",
