@@ -743,8 +743,9 @@ const MEMBER_DEFEAT_COLOR: Color = Color::srgb_u8(240, 231, 199);
 /// from (25,23,31) to (46,43,75). The same measurement reads about 6 above the level Kuluu adds.
 const FAINT_GAME_MESSAGE_COLOR: Color = Color::srgb_u8(128, 128, 128);
 
-/// The event message segment the log waits on, for input or its own timer. Its newest matching log line ends
-/// with [`PROMPT_MARKER`]; the chat log is the marker's only owner. The event
+/// The event message segment the log waits on, for input or its own timer. Its
+/// newest matching log line ends with [`PROMPT_MARKER`]; the chat log is the
+/// marker's only owner. The event
 /// presentation owner writes this resource and clears it when the hold ends.
 /// Without the resource no line is marked.
 #[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
