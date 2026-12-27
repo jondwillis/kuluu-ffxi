@@ -13,7 +13,7 @@
 //!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
 //! - Config > Misc. > Damage Display Log draws no popups (`kuluu_render_core::damage_display`).
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
-//!   red; "Miss!" is light green. All have a dark outline and bold oblique glyphs, filled with a
+//!   red; "Miss!" is light green and also stands for a full resist and "no effect". All have a dark outline and bold oblique glyphs, filled with a
 //!   vertical gradient. A popup shrinks with distance as the nameplate does, staying about twice
 //!   the nameplate's letter height.
 //! - Near the camera a settled number sits under the nameplate; far from it, the number rises

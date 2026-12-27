@@ -1,0 +1,128 @@
+{
+ "title": "Which 0x028 results the reference shows as floating text, and with what text and colour",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w220",
+ "bead": "kuluu-next-umu25",
+ "method": "Static reading of the unpacked FFXiMain.dll 30261102_0 (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, image base 0x10000000), of file 27 (ROM/0/27.DAT, the popup routines), file 0 (the acti routines) and file 7027 (the battle message texts), and of the stored frames of the Sleepga trial. No client run. No generated code is copied here.",
+ "answer": "The battle message number alone decides. One 1024-byte table gives each message a class: 0 nothing, 1 a dealt number, 2 a recovery number, 3 'Miss!'. The resolution bits, the result kind and the value are not read for the decision.",
+ "rule": [
+  {
+   "step": "Where a popup is made",
+   "text": "One function prints a result to the log and starts its popup routine. It takes the slot: 0 main, 1 additional effect, 2 spikes. Each slot has its own message and value.",
+   "addresses": [
+    "0x1009E090",
+    "0x1009E18E to 0x1009E1D5 (slot)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "Class",
+   "text": "The class byte at 0x1035DAE0 + message selects the routine: 1 damv, 2 curv, 3 misv. Class 0 starts none.",
+   "addresses": [
+    "0x100AD8F0 (class and gate)",
+    "0x1035DAE0 (table)",
+    "0x1009E283 to 0x1009E2E5 (routine)",
+    "0x10072F0A to 0x10072F80 (routine lookup in file 27)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "Conditions",
+   "text": "No popup when the message has no text (the function ends), when Chat Filters hide the message, when Damage Display is Log, or when the caster or target is not present.",
+   "addresses": [
+    "0x1009E1E0",
+    "0x100AD950",
+    "0x100ADE80",
+    "0x100AD91D",
+    "0x1018DF10",
+    "0x1018DF50"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "Text",
+   "text": "Routine misv always draws the one glyph 0x3A of the digit font. The other two print the value as a plain decimal, zero included. So a full resist, 'no effect', a parry and a miss show the same text, 'Miss!'.",
+   "addresses": [
+    "0x10041F8A to 0x10041F96 (glyph)",
+    "0x10041FB1 to 0x10041FBE (value)"
+   ],
+   "confidence": "high for one glyph; that the glyph reads 'Miss!' comes from the observed misses"
+  },
+  {
+   "step": "Colour",
+   "text": "A number takes the colour of the message's chat type, which depends on who acts on whom. Only a generator whose own colour is neutral (0x808080) takes it: dam0 and cur0. The trailing copies dam1 and cur1 have fixed red and blue colours. mis0 has a fixed light green (0x7A8C7A), so 'Miss!' is light green in every case.",
+   "addresses": [
+    "0x1009E700 (chat type)",
+    "0x1012B100, 0x1036F8C0, 0x1036F720 (colour)",
+    "0x10041BAA to 0x10041BDC (neutral test)"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "Place",
+   "text": "Main and additional effect stand over the target. Spikes stand over the attacker.",
+   "addresses": [
+    "0x1009E263 to 0x1009E27F"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "Release",
+   "text": "Stage 0x2B releases the next main result. Stage 0x71 releases the slot named in its first word: 1 in wapr, mprc and the 70 skillchain routines, 2 in sb00 to sb09 (spikes) and dcnt (counter). A flush releases main results only.",
+   "addresses": [
+    "0x100593B4",
+    "0x100593D4",
+    "0x1018DDE0",
+    "0x1018DE40",
+    "0x1018DBF0"
+   ],
+   "confidence": "high"
+  },
+  {
+   "step": "s2c 0x029 and 0x02D",
+   "text": "Their handlers read the same filters and print a line. They start no popup routine.",
+   "addresses": [
+    "0x1009E8D0",
+    "0x1009EB10"
+   ],
+   "confidence": "high"
+  }
+ ],
+ "classes": {
+  "1_dealt_number": "1-2 33 44 67 77 110 152 157 161-163 165 167 169 185 187 196-197 223 225-229 252 264-265 274-275 281 288-302 317 352-353 366 379 413 454 522 536 576-577 585-586 603 605 648 650 652 732 736 746-753 767-768 791 800 802-803",
+  "2_recovery_number": "7 24-26 102-103 122 132 224 238 263 276 306 318 367 373 382-398 451-452 587-588 606 651 769-770 781",
+  "3_miss": "14-15 30-32 63 69-70 75-76 85-86 114 137 139 153 156 158 188-189 221 240 244-245 248 282-284 312 323-324 354-355 408 422-423 425 516 535 592 653-656 658-659",
+  "0_nothing": "every other number to 1023"
+ },
+ "colours": {
+  "note": "RGB with 0x80 as neutral, from the static palette.",
+  "class_1": "C08080 (near white over pink); A0302C (salmon) when the player takes the damage",
+  "class_1_transfers": "152 161-162 165 167 187 225-228 274-275 281 366 454 736 746 748-753 802-803: 90C0F0 (blue), 6090C0 when the player is the actor; the trailing copy stays red and the number keeps the damage height",
+  "class_1_585_586": "808080",
+  "class_2": "90C0F0; 6090C0 when the player is the target"
+ },
+ "observed_cases": {
+  "explained_dealt": "1 2 44 67 110 163 185 229 252 264 288-302 317 352 353 522 576 577",
+  "explained_recovery": "7 24 (class 2); 187 227 228 (class 1 with the blue fill)",
+  "explained_miss": "15 158 188 324 354, and the full resist 655/656",
+  "explained_silent": "The sleep results of the Sleepga trial are class 0 (236, 277). A swing with no release stage shows its main result only, because the flush releases no other slot.",
+  "not_explained": [],
+  "corrected": "Kuluu kept parries and the other failed results silent because no trial showed them. No trial showed them silent either."
+ },
+ "resist_popup_frames": {
+  "text_read": false,
+  "reason": "The trial video is 640 pixels wide and the name line covers the upper half. The popup is about 17 by 4 pixels.",
+  "seen": "One light-green word, first drawn 3.18 to 3.21 s after the finish 0x028. It begins with a broad M shape and is about four times as wide as high, as 'Miss!' is.",
+  "element_names": "mis0 and mis1 of routine misv in file 27. They name no texture; they draw text of the digit font."
+ },
+ "kuluu": {
+  "change": "The session takes the text of all three blocks from the class table, now in ffxi-vocab battle_message_class.rs. The Damage Display and Chat Filters gates, the release with the hit and the 15-target limit are unchanged. 'Miss!' and its light green are Kuluu's own drawing.",
+  "not_done": [
+   "A result whose main message is class 0 but which carries an additional effect or a counter: Kuluu shows no number for it. Counters and retaliations are 14, 33, 535, 536, 592 and 606 in the spikes block. The reference releases them at the start of dcnt; not observed in a trial.",
+   "The blue transfers have a blue trail and rest 0.11 yalm lower in Kuluu; by this rule the reference has a red trail and the damage height.",
+   "The darker blue of 6090C0 for the player's own drain and the player's own recovery.",
+   "With several targets the reference keeps only the first result of each target (docs/action-target-loop-implement-d433-w204-20261227.json)."
+  ]
+ },
+ "row_status": "Not scored. A paired check is required."
+}
