@@ -90,6 +90,7 @@ fn area_row(label: &str, note: String, column: Length) -> MenuListRow {
         ..MenuListRow::new(label)
     }
 }
+
 /// The text of a player row, here and in the Member List.
 pub(super) const ROW_TEXT_SIZE: Length = style::text_size::TITLE;
 /// Characters of a shown row's widest details, such as "[NIN99/WHM49]Tar".
