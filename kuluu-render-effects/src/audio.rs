@@ -545,8 +545,8 @@ pub fn derive_bgm_playback_state(
     };
 }
 
-/// Un-attenuated playback, and the value every slot rests at outside an event script's
-/// 0x5D volume ramp.
+/// Un-attenuated playback, and the value every slot rests at from a zone-in until an event
+/// script sets another.
 pub const UNITY_SLOT_GAIN: f32 = 1.0;
 
 pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlots>) {
@@ -593,12 +593,6 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                 fade_frames,
             } => start_slot_ramp(&mut slots, *slot, *volume, *fade_frames),
             ViewerEvent::EventMusicRestart => slots.stream.restart_asked = true,
-            // An event script's 0x5D duck is scoped to its session the way every other
-            // cutscene cue is: the bytecode routinely ends without restoring the volume.
-            ViewerEvent::CutsceneEnded => {
-                slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
-                slots.slot_ramp = [None; SLOT_COUNT];
-            }
             _ => {}
         }
     }
@@ -2027,7 +2021,7 @@ mod tests {
     }
 
     #[test]
-    fn a_cutscene_duck_is_undone_when_the_session_ends() {
+    fn an_event_end_keeps_the_music_level_until_the_next_zone() {
         let mut app = App::new();
         app.init_resource::<EventLog>()
             .init_resource::<BgmSlots>()
@@ -2041,14 +2035,17 @@ mod tests {
                 volume: 0,
                 fade_frames: 0,
             });
+            events.push(ViewerEvent::CutsceneEnded);
         }
         app.update();
         assert_eq!(app.world().resource::<BgmSlots>().slot_gain[0], 0.0);
 
-        {
-            let mut events = app.world_mut().resource_mut::<EventLog>();
-            events.push(ViewerEvent::CutsceneEnded);
-        }
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ZoneChanged {
+                from: None,
+                to: 100,
+            });
         app.update();
         assert_eq!(
             app.world().resource::<BgmSlots>().slot_gain,
