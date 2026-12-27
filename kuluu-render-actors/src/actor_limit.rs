@@ -2,16 +2,17 @@
 //!
 //! The reference gives at most 50 entities an actor. The player, every door and ship, and every
 //! participant of the running event always have one and use a place. The other entities take the
-//! places that remain, nearest first, so a crowded zone or a finished event can leave NPCs with
-//! no model until a zone reload
+//! places that remain, nearest first on the ground plane. From [`EQUAL_RANK_YALMS`] on every
+//! distance counts as equal, and the higher entity index goes first
+//! (docs/actor-body-limit-paired-implement-084c-w776-20261226.json). A crowded zone or a finished
+//! event can leave NPCs with no model until a zone reload
 //! (docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json).
 //!
 //! Neither profile adds [`ActorLimitPlugin`]: Kuluu draws every entity. Without the plugin no
 //! record is ever over the limit.
 //!
 //! Party members and the target precede other entities. That order is a static reading of the
-//! reference and unobserved. The record says that within one distance step the higher entity
-//! index goes first; the width of a step is unobserved, so only equal distances share one here.
+//! reference and unobserved.
 
 use std::cmp::Reverse;
 use std::collections::HashSet;
@@ -31,6 +32,11 @@ use kuluu_render_core::target_state::Target;
 
 /// The number of places the reference has.
 pub const REFERENCE_ACTOR_PLACES: usize = 50;
+
+/// The ground distance, in yalms, from which all entities rank as equally far. The reference gave
+/// a body at 46.3 yalms and none at 43.6
+/// (docs/actor-body-limit-paired-implement-084c-w776-20261226.json).
+pub const EQUAL_RANK_YALMS: f32 = 40.0;
 
 /// How many entities can own an actor at once.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,12 +98,10 @@ fn ids_over_limit(
             used += 1;
         } else if !record.hidden_apart_from_actor_limit() {
             let id = record.entity.id;
-            let distance = ffxi_to_bevy(record.entity.pos)
-                .xz()
-                .distance_squared(own.xz());
+            let yalms = ffxi_to_bevy(record.entity.pos).xz().distance(own.xz());
             others.push((
                 !precedes(id),
-                distance,
+                yalms.min(EQUAL_RANK_YALMS),
                 Reverse(record.entity.act_index),
                 id,
             ));
@@ -372,5 +376,101 @@ mod tests {
         app.update();
         assert!(!over(&app, NPCS.start));
         assert_ne!(written(&app), before);
+    }
+
+    /// A slot index, its ground distance in yalms, and whether the reference gave it a body.
+    type Reading = (u16, f32, bool);
+
+    const NEAR_BASE: u16 = 2000;
+    const DOOR_BASE: u16 = 3000;
+
+    /// Bodies that the reference held at one pose in Northern San d'Oria while NPCs were added
+    /// near the player, and in Lower Jeuno
+    /// (docs/actor-body-limit-paired-implement-084c-w776-20261226.json). `near` counts the player
+    /// and the NPCs closer than the listed ones, `doors` the doors and lifts.
+    #[test]
+    fn the_places_match_the_reference_readings() {
+        let readings: [(u16, u16, &[Reading]); 4] = [
+            (
+                12,
+                1,
+                &[
+                    (1793, 40.0, true),
+                    (1794, 40.0, true),
+                    (1792, 40.1, true),
+                    (1795, 40.1, true),
+                    (6, 43.6, true),
+                    (69, 43.8, true),
+                    (113, 44.7, true),
+                    (70, 46.3, true),
+                    (9, 48.9, true),
+                ],
+            ),
+            (
+                40,
+                1,
+                &[
+                    (5, 38.3, true),
+                    (101, 39.9, true),
+                    (1793, 40.0, true),
+                    (1794, 40.0, true),
+                    (1792, 40.1, true),
+                    (1795, 40.1, true),
+                    (6, 43.6, false),
+                    (69, 43.8, true),
+                    (113, 44.7, true),
+                    (70, 46.3, true),
+                    (9, 48.9, false),
+                ],
+            ),
+            (
+                49,
+                1,
+                &[(121, 29.2, false), (103, 32.1, false), (1793, 40.0, false)],
+            ),
+            (
+                32,
+                17,
+                &[
+                    (20, 35.4, true),
+                    (50, 36.4, false),
+                    (71, 37.6, false),
+                    (62, 48.4, false),
+                ],
+            ),
+        ];
+        for (near, doors, far) in readings {
+            let mut table = EntityTable::default();
+            table.upsert(&entity(SELF_ID, 0.0, None, status_type::NORMAL));
+            table.set_self_id(Some(SELF_ID));
+            for index in NEAR_BASE..NEAR_BASE + near - 1 {
+                table.upsert(&entity(u32::from(index), 10.0, None, status_type::NORMAL));
+            }
+            for index in DOOR_BASE..DOOR_BASE + doors {
+                let door = EntityLook::Door {
+                    size: 2,
+                    door_id: None,
+                };
+                let id = u32::from(index);
+                table.upsert(&entity(id, 45.0, Some(door), status_type::NORMAL));
+            }
+            for &(index, yalms, _) in far {
+                table.upsert(&entity(u32::from(index), yalms, None, status_type::NORMAL));
+            }
+            let over = ids_over_limit(
+                &table,
+                REFERENCE_ACTOR_PLACES,
+                Vec3::ZERO,
+                |_| false,
+                |_| false,
+            );
+            for &(index, yalms, body) in far {
+                assert_eq!(
+                    !over.contains(&u32::from(index)),
+                    body,
+                    "near {near} doors {doors}: slot {index} at {yalms}"
+                );
+            }
+        }
     }
 }

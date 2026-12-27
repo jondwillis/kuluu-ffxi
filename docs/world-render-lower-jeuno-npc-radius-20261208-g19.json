@@ -1,4 +1,5 @@
 {
+ "superseded_2026_12_26": "The 35 yalm NPC radius is superseded. The list was full at that distance; the reference gives the nearest 50 actors a body (docs/actor-body-limit-paired-implement-084c-w776-20261226.json).",
  "schema": "paired observation",
  "worker": "implement-131d-g19",
  "date": "2026-12-08",

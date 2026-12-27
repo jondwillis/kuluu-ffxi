@@ -1935,6 +1935,17 @@
    "host": "MacBook",
    "date": "2026-12-26"
   },
+  "084c-w776-local-176b6a6db": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline",
+   "kuluu_commit": "176b6a6db",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "synthetic_provider.py local slot 3",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w776-176b6a6db": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

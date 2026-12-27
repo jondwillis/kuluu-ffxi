@@ -1292,7 +1292,7 @@
     "staging_recipe_w22": "crowd-fixture (docs/trial-staging-recipes-20261202-w22.json); owner comment survey-f8a8-w22 2026-12-02; lane xi-trial"
    },
    "bundle": "kuluu-next-4y3c",
-   "blocker_note": "Remaining: NPC (35 yalm, vxne.6.14) and event actors under the budget; Lower Jeuno natural-scene re-pair after vxne.6.13 and vxne.6.14 land.",
+   "blocker_note": "Remaining: NPC and event actors under the budget; Lower Jeuno natural-scene re-pair after vxne.6.13 and vxne.6.14 land.",
    "scorecard_rows": [
     "config: Config > Misc.: Character Models Displayed 25 versus 37 and 50 in Lower Jeuno changes the actors the main view submits",
     "config: Config > Misc.: Character Models Displayed 25 versus 50 with five candidates in Upper Jeuno leaves the submitted actors unchanged",
