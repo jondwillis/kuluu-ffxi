@@ -8,7 +8,9 @@
  "triangles": "0x10183CD0 walks the zone collision grid: the 3 by 3 cells around floor((grid origin + element x or z) * 0.25). Each cell entry is an instance and a collision mesh. It skips a mesh whose word at +0x0E is not 0, and an instance whose +0xBC equals zone +0x17C. It keeps a triangle whose world normal y is at most 0 (y down: up-facing or vertical). It draws the collision triangles themselves, at most 1500.",
  "cut": "Texture coordinates are (vertex x - element x) / 10 + 0.5 and the same for z, with CLAMP addressing on stage 0. The off-screen target is empty at its edge, so nothing past the 10 by 10 yalm square takes light.",
  "height_limit": "None. No instruction compares a triangle's height with the element's; only the cell walk and the depth test bound it.",
- "kuluu": "Each flat element triangle is clipped to the ground square and to each up-facing collision triangle with a clear mesh word, then takes that triangle's height.",
- "differences": "Vertical faces are not drawn: the reference smears the texture column down them. Kuluu clips to the square, not to the 3 by 3 cell walk. The instance skip and the 1500 triangle cap are not implemented.",
+ "faces": "The test at 0x10184279 keeps a triangle when world normal y (mesh normal times the instance matrix) is at most 0.0 at 0x1032A5D8, with no tolerance.",
+ "states": "0x100467E0 sets the states before the 0x10054F80 call: CULLMODE none (both sides of a face draw), ZENABLE on, ZFUNC less-or-equal, and ZBIAS from 0x1065D688 (a shifted projection instead when zone +0x39598 is set). 0x10183CD0 sets none of these.",
+ "kuluu": "Each collision triangle with a clear mesh word that is up-facing or vertical is cut by vertical planes to the ground square and to each flat element triangle; texture weights come from x and z, height stays on the face. Floors lift 0.02 up, walls and steep faces 0.02 along their normal. Normal y down to -1e-4 (y up) counts as vertical, for rounding.",
+ "differences": "Kuluu clips to the square, not to the 3 by 3 cell walk. The instance skip and the 1500 triangle cap are not implemented.",
  "not_established": "What zone +0x17C selects. Which live floors under the element the depth test leaves visible."
 }

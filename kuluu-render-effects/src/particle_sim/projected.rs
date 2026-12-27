@@ -7,7 +7,8 @@
 //! not at the element's height: the Raise disc element floats at the target's waist.
 //! docs/zone-projected-footprint-observations-20261222.json
 //! The reference draws the zone collision triangles themselves with that target, so the light
-//! follows slopes, steps and edges.
+//! follows slopes, steps and edges, and a wall takes the texture column of its foot over its whole
+//! height. It draws them with no face culling.
 //! docs/zone-projected-drape-static-implement-d433-w162-20261226.json
 //! Nothing outside the 10 by 10 yalm square around the element takes light
 //! (docs/zone-projected-footprint-observations-20261222.json, `zone_pass`).
@@ -15,7 +16,7 @@
 //! docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json
 
 use super::*;
-use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
+use kuluu_render_gfx::dat_mzb::{MzbCollisionGeometry, FLOOR_NORMAL_MIN};
 
 const PROJECTION_EYE_HEIGHT: f32 = 2.0;
 const PROJECTION_ELEMENT_SCALE: f32 = 0.25;
@@ -37,20 +38,35 @@ pub(super) fn footprint_spread(camera: Option<&Projection>) -> Vec2 {
 
 /// Clears the zone surface that the light lies on.
 const GROUND_CLEARANCE: f32 = 0.02;
-/// Triangles thinner than this over the ground plane, in square yalms, draw nothing.
+/// Element triangles and lit patches with less than this twice-area, in square yalms, draw nothing.
 const MIN_AREA: f32 = 1e-6;
+/// How far below level a normal may round and still count as vertical. The reference keeps every
+/// face that does not point down.
+const VERTICAL_ROUNDING: f32 = 1e-4;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Footprint {
     spread: Vec2,
-    /// The zone triangles the light can reach, in world space. `None` while no zone collision is
-    /// loaded; the footprint then stays flat at the element's height.
+    /// The zone triangles the light can reach, in world space, each moved clear of its surface.
+    /// `None` while no zone collision is loaded; the footprint then stays flat at the element's
+    /// height.
     ground: Option<Vec<[Vec3; 3]>>,
 }
 
+/// Moves `tri` clear of the drawn surface: floors straight up, walls and steep faces out along
+/// `normal`.
+fn lift(tri: [Vec3; 3], normal: Vec3) -> [Vec3; 3] {
+    let out = if normal.y >= FLOOR_NORMAL_MIN {
+        Vec3::Y
+    } else {
+        normal
+    };
+    tri.map(|v| v + out * GROUND_CLEARANCE)
+}
+
 /// The collision triangles that take light from elements centred in `min..max` on world x and z:
-/// those that face up and whose mesh flags word is 0. The reference sets no height limit
-/// (docs/zone-projected-drape-static-implement-d433-w162-20261226.json).
+/// those that face up or are vertical and whose mesh flags word is 0. The reference sets no height
+/// limit (docs/zone-projected-drape-static-implement-d433-w162-20261226.json).
 fn ground_under(geometry: &MzbCollisionGeometry, min: Vec2, max: Vec2) -> Vec<[Vec3; 3]> {
     let half = Vec2::splat(PROJECTION_GROUND_SPAN * 0.5);
     let (min, max) = (min - half, max + half);
@@ -58,52 +74,47 @@ fn ground_under(geometry: &MzbCollisionGeometry, min: Vec2, max: Vec2) -> Vec<[V
     geometry.for_each_triangle_near(min, max, |v, normal, flags| {
         let lo = v[0].min(v[1]).min(v[2]).xz();
         let hi = v[0].max(v[1]).max(v[2]).xz();
-        if flags == 0 && normal.y > 0.0 && lo.cmple(max).all() && hi.cmpge(min).all() {
-            ground.push(v);
+        if flags == 0
+            && normal.y >= -VERTICAL_ROUNDING
+            && lo.cmple(max).all()
+            && hi.cmpge(min).all()
+        {
+            ground.push(lift(v, normal));
         }
     });
     ground
 }
 
-/// A point of a clipped element triangle: its place on world x and z, and its barycentric weights
-/// in the element triangle.
-type Clipped = (Vec2, Vec3);
-
-/// Keeps the part of `polygon` where `inside` is not negative.
-fn clip(polygon: &[Clipped], inside: impl Fn(Vec2) -> f32, out: &mut Vec<Clipped>) {
+/// Keeps the part of `polygon` where `inside`, a function of world x and z, is not negative.
+fn clip(polygon: &[Vec3], inside: impl Fn(Vec2) -> f32, out: &mut Vec<Vec3>) {
     out.clear();
     for (i, &a) in polygon.iter().enumerate() {
         let b = polygon[(i + 1) % polygon.len()];
-        let (da, db) = (inside(a.0), inside(b.0));
+        let (da, db) = (inside(a.xz()), inside(b.xz()));
         if da >= 0.0 {
             out.push(a);
         }
         if (da < 0.0) != (db < 0.0) {
-            let t = da / (da - db);
-            out.push((a.0.lerp(b.0, t), a.1.lerp(b.1, t)));
+            out.push(a.lerp(b, da / (da - db)));
         }
     }
 }
 
-/// The part of the element triangle `element` that lands on the ground triangle `tri`, inside
-/// the ground square about `centre`.
-fn land(element: [Vec2; 3], centre: Vec2, tri: &[Vec3; 3]) -> Vec<Clipped> {
+/// The part of the zone triangle `tri` that lies over or under the element triangle `element` and
+/// inside the ground square about `centre`. The cuts are vertical planes, so a wall keeps its
+/// height. `element` must have area.
+fn land(element: [Vec2; 3], centre: Vec2, tri: &[Vec3; 3]) -> Vec<Vec3> {
     let half = PROJECTION_GROUND_SPAN * 0.5;
     let flat = tri.map(Vec3::xz);
-    let turn = (flat[1] - flat[0]).perp_dot(flat[2] - flat[0]);
+    let turn = (element[1] - element[0]).perp_dot(element[2] - element[0]);
     let lo = element[0].min(element[1]).min(element[2]);
     let hi = element[0].max(element[1]).max(element[2]);
-    if turn.abs() < MIN_AREA
-        || lo.cmpgt(flat[0].max(flat[1]).max(flat[2])).any()
+    if lo.cmpgt(flat[0].max(flat[1]).max(flat[2])).any()
         || hi.cmplt(flat[0].min(flat[1]).min(flat[2])).any()
     {
         return Vec::new();
     }
-    let mut polygon = vec![
-        (element[0], Vec3::X),
-        (element[1], Vec3::Y),
-        (element[2], Vec3::Z),
-    ];
+    let mut polygon = tri.to_vec();
     let mut next = Vec::new();
     let mut cut = |inside: &dyn Fn(Vec2) -> f32| {
         clip(&polygon, inside, &mut next);
@@ -114,27 +125,32 @@ fn land(element: [Vec2; 3], centre: Vec2, tri: &[Vec3; 3]) -> Vec<Clipped> {
     cut(&|p| p.y - (centre.y - half));
     cut(&|p| centre.y + half - p.y);
     for i in 0..3 {
-        let (a, b) = (flat[i], flat[(i + 1) % 3]);
+        let (a, b) = (element[i], element[(i + 1) % 3]);
         cut(&|p| (b - a).perp_dot(p - a) * turn.signum());
     }
     polygon
 }
 
-/// Twice the area that `polygon` covers on the ground plane.
-fn twice_area(polygon: &[Clipped]) -> f32 {
+/// Twice the area of the flat convex `polygon`, at any tilt.
+fn twice_area(polygon: &[Vec3]) -> f32 {
     polygon
-        .iter()
-        .zip(polygon.iter().cycle().skip(1))
-        .map(|(a, b)| a.0.perp_dot(b.0))
-        .sum::<f32>()
-        .abs()
+        .windows(2)
+        .skip(1)
+        .map(|w| (w[0] - polygon[0]).cross(w[1] - polygon[0]))
+        .sum::<Vec3>()
+        .length()
 }
 
-/// The height of the plane of `tri` at `at`. `tri` must have area on world x and z.
-fn height(tri: &[Vec3; 3], at: Vec2) -> f32 {
-    let normal = (tri[1] - tri[0]).cross(tri[2] - tri[0]);
-    let off = at - tri[0].xz();
-    tri[0].y - (normal.x * off.x + normal.z * off.y) / normal.y
+/// The barycentric weights of `at` in the element triangle, which must have area.
+fn weights(element: [Vec2; 3], at: Vec2) -> Vec3 {
+    let (u, v, off) = (
+        element[1] - element[0],
+        element[2] - element[0],
+        at - element[0],
+    );
+    let turn = u.perp_dot(v);
+    let (s, t) = (off.perp_dot(v) / turn, u.perp_dot(off) / turn);
+    Vec3::new(1.0 - s - t, s, t)
 }
 
 /// One vertex of a draped mesh, as weights on three vertices of the flat mesh.
@@ -166,10 +182,10 @@ impl Footprint {
         turn.inverse() * Vec3::new(flat.x, 0.0, flat.y)
     }
 
-    /// Lays the flat element triangles `indices` over the ground: each is cut to the ground
-    /// square about the element `centre` and to every ground triangle it crosses, so it follows
-    /// slopes, steps and edges. `positions` and `centre` are in the mesh frame. `None` without
-    /// zone collision.
+    /// Lays the flat element triangles `indices` over the ground: every ground triangle is cut to
+    /// the ground square about the element `centre` and to each element triangle it crosses, so
+    /// the light follows slopes, steps, edges and walls. `positions` and `centre` are in the mesh
+    /// frame. `None` without zone collision.
     pub(super) fn drape(
         &self,
         mesh: &GlobalTransform,
@@ -199,13 +215,10 @@ impl Footprint {
                     continue;
                 }
                 let base = vertices.len() as u32;
-                vertices.extend(polygon.iter().map(|&(at, weights)| {
-                    let y = height(tri, at) + GROUND_CLEARANCE;
-                    Draped {
-                        from,
-                        weights,
-                        point: back.transform_point3(Vec3::new(at.x, y, at.y)),
-                    }
+                vertices.extend(polygon.iter().map(|&at| Draped {
+                    from,
+                    weights: weights(element, at.xz()),
+                    point: back.transform_point3(at),
                 }));
                 for k in 1..polygon.len() - 1 {
                     if twice_area(&[polygon[0], polygon[k], polygon[k + 1]]) >= MIN_AREA {
@@ -358,7 +371,7 @@ mod tests {
     fn draped(ground: Vec<[Vec3; 3]>, half: f32) -> Vec<Vec3> {
         let footprint = Footprint {
             spread: Vec2::ONE,
-            ground: Some(ground),
+            ground: Some(ground.into_iter().map(|t| lift(t, Vec3::Y)).collect()),
         };
         let centre = Vec3::Y;
         let positions = [[-half, 1.0, -half], [half, 1.0, -half], [0.0, 1.0, half]];
@@ -417,5 +430,93 @@ mod tests {
         let ledge = draped(floor(-20.0, 0.0, 0.0, 0.0).to_vec(), 2.0);
         assert!((area(&ledge) - 4.0).abs() < 1e-3);
         assert!(draped(Vec::new(), 2.0).is_empty());
+    }
+
+    /// A wall quad at x `x`, from y 0 to `top`, running from z `z0` to `z1`.
+    fn wall(x: f32, z0: f32, z1: f32, top: f32) -> [[Vec3; 3]; 2] {
+        let a = Vec3::new(x, 0.0, z0);
+        let b = Vec3::new(x, 0.0, z1);
+        let c = Vec3::new(x, top, z1);
+        let d = Vec3::new(x, top, z0);
+        [[a, b, c], [a, c, d]]
+    }
+
+    fn surface(points: &[Vec3]) -> f32 {
+        points
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .map(|t| 0.5 * twice_area(t))
+            .sum()
+    }
+
+    fn range(points: &[Vec3], of: impl Fn(&Vec3) -> f32) -> (f32, f32) {
+        points.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
+            (lo.min(of(p)), hi.max(of(p)))
+        })
+    }
+
+    /// `draped` checks that every point keeps the texture weights of its own x and z.
+    #[test]
+    fn a_step_riser_takes_the_column_of_its_edge() {
+        let points = draped(wall(0.0, -20.0, 20.0, 0.5).to_vec(), 2.0);
+        // The element spans 4 yalms of z at x 0.
+        assert!(
+            (surface(&points) - 2.0).abs() < 1e-3,
+            "{}",
+            surface(&points)
+        );
+        assert!(points.iter().all(|p| p.x.abs() < 1e-4));
+        let (lo, hi) = range(&points, |p| p.y - GROUND_CLEARANCE);
+        assert!(lo.abs() < 1e-4 && (hi - 0.5).abs() < 1e-4, "{lo} {hi}");
+    }
+
+    #[test]
+    fn a_wall_is_cut_at_the_ground_square() {
+        assert!(draped(wall(6.0, -20.0, 20.0, 3.0).to_vec(), 20.0).is_empty());
+        let points = draped(wall(1.0, -20.0, 20.0, 30.0).to_vec(), 20.0);
+        assert!(
+            (surface(&points) - 300.0).abs() < 0.1,
+            "{}",
+            surface(&points)
+        );
+        let (lo, hi) = range(&points, |p| p.z);
+        assert!(
+            (lo + 5.0).abs() < 1e-4 && (hi - 5.0).abs() < 1e-4,
+            "{lo} {hi}"
+        );
+    }
+
+    #[test]
+    fn down_faces_and_flagged_meshes_stay_dark() {
+        let faces = [
+            (Vec3::Y, 0),
+            (Vec3::X, 0),
+            (Vec3::new(1.0, -1e-6, 0.0), 0),
+            (Vec3::NEG_Y, 0),
+            (Vec3::new(1.0, -0.01, 0.0), 0),
+            (Vec3::X, 1),
+        ];
+        let mut block = kuluu_render_gfx::dat_mzb::MzbCollisionBlock::default();
+        for (i, &(normal, flags)) in faces.iter().enumerate() {
+            let base = block.positions.len() as u32;
+            block
+                .positions
+                .extend(wall(i as f32 * 0.1, -1.0, 1.0, 1.0)[0]);
+            block.indices.extend([base, base + 1, base + 2]);
+            block.tri_normals.push(normal);
+            block.tri_mesh_flags.push(flags);
+        }
+        for cell in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+            block
+                .cell_index
+                .insert(cell, (0..faces.len() as u32).collect());
+        }
+        let ground = ground_under(
+            &MzbCollisionGeometry::from_block(block),
+            Vec2::ZERO,
+            Vec2::ZERO,
+        );
+        assert_eq!(ground.len(), 3, "{ground:?}");
     }
 }
