@@ -784,6 +784,28 @@ fn turn_cues_of(program: Vec<u8>) -> Vec<EventCue> {
     vm.take_cues()
 }
 
+/// An NPC's turn step belongs to 0x1E: the reference eased the 0x4A turns of event 36 without one
+/// (docs/event36-op4a-turn-step-reference-implement-084c-w759-20261226.json).
+#[test]
+fn only_a_look_and_talk_turn_asks_for_the_turn_step() {
+    let step_of = |program: Vec<u8>| {
+        turn_cues_of(program).into_iter().find_map(|cue| match cue {
+            EventCue::ActorLookAt { turn_step, .. } => Some(turn_step),
+            _ => None,
+        })
+    };
+    let mut look_and_talk = vec![OP_LOOK_AND_TALK];
+    look_and_talk.extend(OTHER.to_le_bytes());
+    look_and_talk.push(OP_YIELD_FOREVER);
+    assert_eq!(step_of(look_and_talk), Some(true));
+
+    let mut dtura = vec![OP_DTURA];
+    dtura.extend(OTHER.to_le_bytes());
+    dtura.extend(ACTOR.to_le_bytes());
+    dtura.push(OP_YIELD_FOREVER);
+    assert_eq!(step_of(dtura), Some(false));
+}
+
 #[test]
 fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not() {
     let mut look_and_talk = vec![OP_LOOK_AND_TALK];

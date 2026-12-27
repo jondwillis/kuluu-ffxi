@@ -143,11 +143,17 @@ impl Talk {
             .push(event);
     }
 
+    /// The turn of 0x1E.
     fn look_at_player(&mut self) {
+        self.look_at_player_with(true);
+    }
+
+    fn look_at_player_with(&mut self, turn_step: bool) {
         self.push(kuluu_snapshot::ViewerEvent::Cutscene {
             cue: CutsceneCue::ActorLookAt {
                 actor: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
                 target: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                turn_step,
             },
         });
     }
@@ -278,6 +284,25 @@ fn a_talk_from_behind_steps_right_once() {
         [RIGHT],
         "a second look at the same place turns nothing"
     );
+}
+
+/// The two event 36 witnesses in radians: 1.82 is 17846783 in its dft0 gesture, and 2.32 is
+/// 17846781 standing idle. Neither played a step in the reference
+/// (docs/event36-op4a-turn-step-reference-implement-084c-w759-20261226.json).
+#[test]
+fn a_turn_without_a_step_eases_like_a_talk_turn_and_plays_none() {
+    for turn in [1.82_f32, -2.32] {
+        let heading = f32::from(REST_HEADING) * TAU / 256.0 + turn;
+        let player = (PLACE.x + 3.0 * heading.cos(), PLACE.y - 3.0 * heading.sin());
+        let mut talk = Talk::new(player);
+        talk.look_at_player_with(false);
+        talk.settle();
+        assert_eq!(talk.started(), Vec::<[u8; 4]>::new(), "turn {turn}");
+        assert!(
+            signed_angle(heading_towards(player) - talk.drawn_heading()).abs() < 0.02,
+            "turn {turn}: the yaw still turns"
+        );
+    }
 }
 
 #[test]

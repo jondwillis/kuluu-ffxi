@@ -2043,6 +2043,7 @@ impl EventVm {
                     actor,
                     target,
                     heading,
+                    turn_step: false,
                 });
                 self.advance(op);
             }
@@ -2078,6 +2079,7 @@ impl EventVm {
                     actor: ActorLookup::EVENT_ENTITY,
                     target,
                     heading,
+                    turn_step: true,
                 });
                 self.advance(op);
             }
