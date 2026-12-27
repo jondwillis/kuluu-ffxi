@@ -1572,7 +1572,7 @@
    "family": "npc",
    "scenario": "NPC event whose server reply arrives about 3 s late: whether the dialog stays open or closes, the lines shown and when control returns",
    "basis": "2026-12-05 (survey-67d9-p65, zone 291 map at 111% CPU): Kuluu closed event 9701 as stalled; the reference continued. No controlled delay trial.",
-   "reachability": "Local server with a private proxy or loaded map that delays the event update reply by 3 s and longer; open the same NPC event in both clients and time the close.",
+   "reachability": "Local server with a private proxy or loaded map that delays the event update reply by 3 s and longer; open the same NPC event in both clients and time the close. Proxy route and launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-0mto",
    "priority": 4,
    "confidence": "exists",
@@ -1617,14 +1617,14 @@
    "family": "npc",
    "scenario": "Event opcode 0xB2 mode 1 delivery readiness while a blocking menu or pending target selection is open (zone 9 npc 446 event 7): whether the event waits",
    "basis": "implement-3471-w73/w75 2026-12-20: source and DAT census only; neither client observed.",
-   "reachability": "Zone 9 npc 446 event 7 on its non-default path, with a menu open, then closed; compare the event hold. No reachable path is confirmed yet.",
+   "reachability": "No event input reaches 0xB2 in game 30261102_0. Zone 9 npc 446 event 7 is a false lead: the bytes b2 01 at offset 0x1a8 are the else-target 0x01b2 of the IF at 0x1a2, so no event parameter reaches the opcode. scripts/event_dat_opcode_scan.py walked 217392 entries of 334 event files (zones 0-299, overlay, shared) and found no 0xB2 instruction of mode 0 or 1; 51 walks were cut short. A paired trial needs injected bytecode, which neither client has a mechanism for. Coordinator decision: exclude the gap, or keep it for a client build that uses the opcode (survey-b64a-w19, 2026-12-27).",
    "owner_bead": "kuluu-next-f6s0.18.11.17",
    "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "packet-handlers",
-    "provider": "unconfirmed: event path not reached"
+    "provider": "none: no event of the pinned build executes the opcode"
    },
    "evidence": "docs/event-delivery-clock-readiness-providers-20261220.md"
   },
@@ -1632,7 +1632,7 @@
    "family": "npc",
    "scenario": "Event with an update pending and its release withheld: Escape, the held screen state, sends to the server and cleanup",
    "basis": "docs/event-pending-hold-live-observations.json 2026-11-10: parked state not reached in either client; static research says the hold releases only on an external clear.",
-   "reachability": "Needs a reference-side packet drop or a server build that defers the event release; then a Home Point update in both clients, press Escape.",
+   "reachability": "Needs a reference-side packet drop or a server build that defers the event release; then a Home Point update in both clients, press Escape. Proxy route and launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-f6s0.18.28",
    "priority": 2,
    "confidence": "exists",
