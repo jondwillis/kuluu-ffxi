@@ -4757,11 +4757,15 @@
    "owner_bead": "kuluu-next-fk50.54",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once"
+   ],
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   },
   {
    "family": "world-render",
@@ -5011,6 +5015,18 @@
     "fixture_group": "solo-town",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "world-render",
+   "scenario": "A mounted remote player after the observer re-spawns them, and /mount seen by Kuluu",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.214",
+   "confidence": "exists",
+   "residual_of": "world-render: Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
+   "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
+   "reachability": "Two characters in West Ronfaure; rider level 20 or higher for /mount",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   }
  ]
 }
