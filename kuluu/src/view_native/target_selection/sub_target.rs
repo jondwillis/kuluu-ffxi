@@ -101,37 +101,18 @@ pub(crate) fn gather_sub_target_entities(
 
 /// Open the reference sub-target confirm step for `action`. Returns None (stay
 /// in the current mode) when nothing in range qualifies, echoing the reference's
-/// refusal line. "Switch Target" picks a *different* mob: parking the cursor
-/// on the main target would make the first confirm a no-op, so the picker
-/// starts on the nearest valid candidate other than it.
+/// refusal line. Every cursor starts on the main target when the action can take it, "Switch
+/// Target" included (docs/engaged-attack-subtarget-observations-20261202.json).
 pub(crate) fn open_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     current_target: Option<u32>,
     scene_state: &mut SceneState,
     return_to: InputMode,
 ) -> Option<InputMode> {
-    use kuluu_render::input_mode::SubTargetAction;
     use kuluu_render::sub_target;
     let flags = sub_target::action_flags(action);
     let ents = gather_sub_target_entities(scene_state);
-    let parked = if matches!(action, SubTargetAction::PickSub) {
-        None
-    } else {
-        current_target
-    };
-    let candidate = if matches!(action, SubTargetAction::PickSub) {
-        sub_target::initial_candidate(flags, None, &ents)
-            .filter(|id| Some(*id) != current_target)
-            .or_else(|| {
-                ents.iter()
-                    .filter(|e| e.id != current_target.unwrap_or(0))
-                    .filter(|e| sub_target::entity_valid(flags, e))
-                    .min_by(|a, b| a.dist_sq.total_cmp(&b.dist_sq))
-                    .map(|e| e.id)
-            })
-    } else {
-        sub_target::initial_candidate(flags, parked, &ents)
-    };
+    let candidate = sub_target::initial_candidate(flags, current_target, &ents);
     let Some(candidate) = candidate else {
         push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
         return None;
