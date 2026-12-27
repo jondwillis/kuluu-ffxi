@@ -278,6 +278,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CheckView,
+            crate::hud::item_screen::CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
             Node {
                 row_gap: pt(6.0),
@@ -894,6 +895,13 @@ mod tests {
         let mut t = CheckTarget::default();
         t.open(1, false);
         t
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::CheckView, _>(
+            super::spawn_check_view,
+        );
     }
 
     #[test]

@@ -625,6 +625,7 @@ fn spawn_status_sidebar(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             StatusSidebar,
+            crate::hud::item_screen::CoversCompassClock,
             // The identity frame stands where the help bar's name box is.
             super::menu_help_bar::CoversHelpName,
             // Before the Status page panel in the same row.
@@ -1088,6 +1089,13 @@ fn arrange_value_rows(
 mod tests {
     use super::*;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::StatusSidebar, _>(
+            super::spawn_status_sidebar,
+        );
+    }
 
     #[test]
     fn the_sidebar_frames_take_the_plain_panel_chrome() {

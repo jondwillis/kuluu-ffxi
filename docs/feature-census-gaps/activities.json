@@ -995,12 +995,29 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w53 (synthetic provider)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
    },
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json"
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json",
+   "scorecard_rows": [
+    "activities: Mog Garden grove harvest: Prune and Multiple prunings awards and result event (synthetic provider)",
+    "activities: Mog Garden vein harvest: Mine it award, result event and Nothing exit (synthetic provider)",
+    "activities: Mog Garden furrow harvest: confirm, award and end option without a result event (synthetic provider)"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein depleted-node model after a harvest",
+   "state": "open",
+   "priority": 4,
+   "residual_of": "activities: Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta",
+   "owner_bead": "kuluu-next-f6s0.24.15",
+   "confidence": "exists",
+   "basis": "Residual of the harvest gap: lines, awards and options were paired; the node model after the result event was not compared.",
+   "reachability": "Zone 280 overlay synS 1; harvest a grove and a vein, then capture both clients with the node in view; runsheet section D.",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json"
   },
   {
    "family": "activities",

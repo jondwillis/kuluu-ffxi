@@ -6,7 +6,7 @@ use super::codec::{build_subpacket_event_position, build_subpacket_pos};
 use crate::event_dialog::{Advance, DialogSession, ResolvedCue};
 use crate::event_ground::EventGround;
 use crate::map_client::MapClient;
-use crate::state::{AgentEvent, Position, Vec3};
+use crate::state::{AgentEvent, CutsceneCue, Position, Vec3};
 use std::time::{Duration, Instant};
 
 pub(crate) enum Drive {
@@ -696,6 +696,18 @@ fn encode_scene_actions(
             // the event began (docs/event-player-end-position-implement-b978-w36-20261223.json).
             SceneAction::PlayerSnap(next) | SceneAction::PlayerPosition(next) => {
                 let drawn = session_position(next, *position);
+                let before = dialog.drawn_self().unwrap_or(*position).pos;
+                // A snap that only turns the player leaves a running walk alone.
+                if matches!(action, SceneAction::PlayerSnap(_))
+                    && (before.x, before.y) != (drawn.pos.x, drawn.pos.y)
+                {
+                    let _ = events.send(AgentEvent::CutsceneCue {
+                        cue: CutsceneCue::SelfPlaced {
+                            x: next.x,
+                            z: next.z,
+                        },
+                    });
+                }
                 dialog.set_drawn_self(drawn);
                 let _ = events.send(AgentEvent::SelfDrawnPositionChanged { pos: Some(drawn) });
                 None

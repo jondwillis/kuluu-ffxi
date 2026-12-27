@@ -228,6 +228,30 @@ fn the_recipient_label_names_the_state_of_the_parcel_under_the_grid_cursor() {
     );
 }
 
+/// The reference draws a 1 on a single A Egg in the box.
+#[test]
+fn a_box_cell_counts_a_single_item_that_stacks() {
+    const FIRE_CRYSTAL: u16 = 4096;
+    const UNSTACKED: u16 = 7;
+    let cell = |item_no, quantity| {
+        let d = DeliveryBoxState {
+            slots: vec![Some(DeliverySlot {
+                item_no,
+                quantity,
+                ..Default::default()
+            })],
+            ..Default::default()
+        };
+        let screen = DeliveryScreenState::default();
+        let role = Role::CellQty(0);
+        text_value(role, &d, &screen, false, 0, false, &[], 0, 0, "", &[]).0
+    };
+    assert_eq!(cell(FIRE_CRYSTAL, 1), "1");
+    assert_eq!(cell(FIRE_CRYSTAL, 12), "12");
+    assert_eq!(cell(UNSTACKED, 1), "");
+    assert_eq!(cell(GIL_ITEM_NO, 500), "");
+}
+
 #[test]
 fn only_the_gil_amount_carries_the_price_set_help() {
     let d = DeliveryBoxState {
@@ -582,6 +606,53 @@ fn flat_cells_mark_focus_until_their_art_loads() {
     assert_eq!(
         edge(&mut app, |id| matches!(id, FrameId::Cell(1))),
         (theme::CELL_EDGE, false)
+    );
+}
+
+#[test]
+fn the_parcel_actions_keep_the_chosen_slot_lit() {
+    let mut app = delivery_app();
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .delivery_box = Some(DeliveryBoxState {
+        box_no: DeliveryBoxNo::Incoming,
+        slots: vec![None; GRID_SLOTS],
+        ..Default::default()
+    });
+    app.world_mut().run_schedule(EnterGame);
+    app.update();
+
+    let lit_cells = |app: &mut App, focus: DeliveryFocus| {
+        let mut screen = app.world_mut().resource_mut::<DeliveryScreenState>();
+        screen.last_in_slot = 2;
+        screen.focus = focus;
+        app.world_mut()
+            .run_system_cached(update_delivery_screen)
+            .unwrap();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&DeliveryFrame, &MenuCellFocus)>();
+        frames
+            .iter(world)
+            .filter(|(frame, focus)| matches!(frame.0, FrameId::Cell(_)) && focus.0)
+            .map(|(frame, _)| frame.0)
+            .collect::<Vec<_>>()
+    };
+    for button in [
+        DeliveryFocus::TakeBtn,
+        DeliveryFocus::DropBtn,
+        DeliveryFocus::RejectBtn,
+    ] {
+        assert_eq!(
+            lit_cells(&mut app, button),
+            [FrameId::Cell(2)],
+            "{button:?}"
+        );
+    }
+    // The actions close back onto the grid, where only the cursor cell is lit.
+    assert_eq!(
+        lit_cells(&mut app, DeliveryFocus::Slot(5)),
+        [FrameId::Cell(5)]
     );
 }
 

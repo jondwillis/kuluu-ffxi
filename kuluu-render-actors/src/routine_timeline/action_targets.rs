@@ -1,21 +1,24 @@
-//! The further targets of an area action.
+//! The further targets of an area action, and the further results of an action on one target.
 //!
 //! The reference starts one routine for an action, whatever its target count. The routine's
 //! target blocks (stages 0x31 to 0x32) run once per target, in packet order, and each pass makes
 //! that target the target of the routine. Every routine that a pass starts keeps the target of
 //! its pass (docs/action-target-loop-implement-d433-w204-20261227.json).
+//!
+//! Several results on one target count as entries of their own: the block runs once per result, on
+//! the same target (docs/action-result-loop-implement-d433-w218-20261227.json).
 
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{StageKind, TimedStage};
 
 use super::{ActionResultFields, ActiveScheduler, ActiveSchedulers};
 
-/// The delays and durations of a routine whose action has several targets, against the authored
+/// The delays and durations of a routine whose action has several entries, against the authored
 /// ones. FFXiMain.dll 30261102_0 sets it at VA 0x10056CB5, for a swing round of several hits too
 /// ([`crate::melee_swing::follow_up_swing`]).
 const AREA_TIME_SCALE: f32 = 0.7;
 
-/// One target of an action, with the first result the packet holds for it.
+/// One target of an action with its first result, or one of several results on one target.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ActionTargetEntry {
     /// `None` for a target that is not in the scene.
@@ -57,7 +60,7 @@ pub struct ActionTargets {
 }
 
 impl ActionTargets {
-    /// The targets in packet order. One target or none is not an area action.
+    /// The entries in packet order. One entry or none is not an area action.
     pub fn new(entries: Vec<ActionTargetEntry>) -> Self {
         Self {
             entries: if entries.len() > 1 {
@@ -85,6 +88,14 @@ impl ActionTargets {
         self.entries.get(usize::from(index))?.entity
     }
 
+    /// Each loaded target once, however many results it has.
+    fn distinct(&self) -> impl Iterator<Item = Entity> + '_ {
+        let entity = |i: usize| self.entries[i].entity;
+        (0..self.entries.len())
+            .filter(move |&i| (0..i).all(|earlier| entity(earlier) != entity(i)))
+            .filter_map(entity)
+    }
+
     /// The result that the routine reads with the cursor at `at`. A cursor past the last target
     /// reads the last one.
     fn result(&self, at: usize) -> Option<ActionResultFields> {
@@ -102,9 +113,7 @@ impl ActiveScheduler {
     /// Every actor this routine acts on: each loaded target of an area action, else its target.
     pub fn all_targets(&self) -> impl Iterator<Item = Entity> + '_ {
         let single = self.target.filter(|_| self.targets.is_empty());
-        single
-            .into_iter()
-            .chain(self.targets.entries.iter().filter_map(|e| e.entity))
+        single.into_iter().chain(self.targets.distinct())
     }
 
     /// The target of the stage at `slot`.
@@ -141,7 +150,7 @@ impl ActiveScheduler {
 }
 
 impl ActiveSchedulers {
-    /// Whether routine instance `instance` acts on several targets.
+    /// Whether routine instance `instance` acts on several targets or results.
     pub fn is_area_action(&self, instance: u64) -> bool {
         self.routines
             .iter()

@@ -2840,6 +2840,60 @@
    "bead": "kuluu-next-1yjl.133",
    "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
    "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/ver to /returntrust) while resting, except the nine combat-command refusals",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Combat commands typed while resting: refusal line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: cannot use that command while healing; Kuluu: command error",
+   "bead": "kuluu-next-1yjl.135",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare sweep commands (/ver to /returntrust) while engaged, except /returnfaith and /returntrust",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returnfaith and /returntrust while engaged",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints nothing; Kuluu prints a command error",
+   "bead": "kuluu-next-1yjl.137",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Commands with a name, word or number argument in a two-member party: /target, /assist, /follow, /check <p1>, /random, /clock, /ver, /chatmode, /itemsearch, /pcmd, /volunteer, /sit, /heal",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.15",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Unmatched arguments to /playtime, /recast and /check",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints nothing for /playtime and /recast, and an error where the reference checks the target",
+   "bead": "kuluu-next-1yjl.136",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "identity": "survey-b64a-w50-fec83f0f7"
   }
  ]
 }

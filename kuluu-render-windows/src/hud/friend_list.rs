@@ -257,6 +257,7 @@ fn spawn_friend_panels(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             FriendPanel,
+            crate::hud::item_screen::CoversCompassClock,
             node,
             bg,
             chrome,
@@ -625,6 +626,13 @@ mod tests {
             .add_systems(Update, update_friend_panels);
         app.update();
         app
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::FriendPanel, _>(
+            super::spawn_friend_panels,
+        );
     }
 
     #[test]

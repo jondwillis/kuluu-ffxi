@@ -206,12 +206,18 @@
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w50)",
    "triage": {
     "fixture_group": "command-sweep-args",
     "provider": "xi-trial"
    },
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "scorecard_rows": [
+    "slash-commands: Bare sweep commands (/ver to /returntrust) while resting, except the nine combat-command refusals",
+    "slash-commands: Combat commands typed while resting: refusal line",
+    "slash-commands: Bare sweep commands (/ver to /returntrust) while engaged, except /returnfaith and /returntrust",
+    "slash-commands: /returnfaith and /returntrust while engaged"
+   ]
   },
   {
    "family": "slash-commands",
@@ -221,12 +227,16 @@
    "owner_bead": "kuluu-next-1yjl.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w50): about 30 argument forms in a two-member party; the rest are split",
    "triage": {
     "fixture_group": "command-sweep-args",
     "provider": "xi-trial"
    },
-   "evidence": "docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json"
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
+   "scorecard_rows": [
+    "slash-commands: Commands with a name, word or number argument in a two-member party: /target, /assist, /follow, /check <p1>, /random, /clock, /ver, /chatmode, /itemsearch, /pcmd, /volunteer, /sit, /heal",
+    "slash-commands: Unmatched arguments to /playtime, /recast and /check"
+   ]
   },
   {
    "family": "slash-commands",
@@ -301,6 +311,18 @@
    "basis": "Words after /kneel and /dance in docs/command-sweep-20261111.json and toggles such as /mutebgm and /autotarget were not typed in Layout.",
    "reachability": "Own Mog House Layout view; type each word with the chat route (pair_drive slash closes menus first and leaves Layout).",
    "residual_of": "slash-commands: Typed commands while Mog House Layout mode is open, words outside the paired set (/heal, /party, /checkname and the other sweep words): refusal lines and whether the command runs"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-1yjl.15",
+   "basis": "survey-b64a-w50 paired about 30 forms by chat line in a two-member party; windows and selected target were not compared.",
+   "reachability": "Shared server with a party of two or three; type each remaining word with a valid and an invalid argument and compare lines, windows and target.",
+   "residual_of": "slash-commands: Commands with a valid and an invalid argument, including party commands with two and three members: chat lines and effect per command",
+   "confidence": "exists",
+   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json"
   }
  ]
 }

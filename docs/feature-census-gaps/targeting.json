@@ -488,13 +488,16 @@
   {
    "family": "targeting",
    "scenario": "Self target after a typed /ja or /ma <me> with no target",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.38.13",
    "basis": "survey-b64a-w41 2026-12-27: the reference self-targets after /item <me>; typed ability and magic commands not observed",
    "reachability": "With no target, type /ma \"Cure\" <me> and /ja on self in both clients and read the Target window after",
    "residual_of": "items: Using a Little Comet: caster item motion on self, its start and length against the log line and the burst",
-   "confidence": "exists"
+   "confidence": "exists",
+   "scorecard_rows": [
+    "targeting: Self target after a typed /ja or /ma <me> with no target"
+   ]
   }
  ]
 }

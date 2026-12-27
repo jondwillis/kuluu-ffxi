@@ -928,12 +928,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Edit Equip. Set editor open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: equip_set/view.rs GridWindow, PieceWindow, StorageWindow; not OptionsWindow. Stored frames, Kuluu ba30d773e. Both keep them on the set list and its Options box (w115/equipset_ref.png, equipset_options_ref.png).",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/implement-084c-w115/equipset_edit_ref.png (reference); artifacts/implement-084c-w186/equipset_edit_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "menus-level-2",
@@ -946,12 +945,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Job ability group child list: the sort key opens Manual Sort",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu ignores the sort key in the child list",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.144",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/so1.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "menus-level-2",
@@ -989,6 +987,52 @@
    "bead": "kuluu-next-zdd.147",
    "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
    "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu: F1 and Tab change no target while it is open, and Escape closes it",
+   "status": "matched",
+   "reason": "The menu and its rows stay; no target in either client.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu after repeated target switching: self and enemy rows",
+   "status": "matched",
+   "reason": "Self lists seven rows and an enemy six, the same in both across four switches.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu pointer activation: one click opens one list, one Escape returns to the row",
+   "status": "matched",
+   "reason": "Magic and Items by click in both.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Quick Commands menu sits above a visible chat log line",
+   "status": "matched",
+   "reason": "The panel sits above the newest line in both.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "A menu list opened under a stationary pointer keeps its first row focused",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu focuses the row under the resting pointer; the reference keeps Cure.",
+   "bead": "kuluu-next-zdd.150",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,110 @@
+{
+  "bead": "kuluu-next-lzfe9",
+  "actor": "implement-d433-w218",
+  "date": "2026-12-27",
+  "question": "How does the reference treat several results on one target, the ready state of categories 3, 14 and 15, the additional effect of an area weapon skill, and the number of targets?",
+  "method": "Static reading of the unpacked FFXiMain.dll 30261102_0 (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, image base 0x10000000), the stages of the shipped weapon skill and additional effect files, and the LSB sources in build/lsb-server. No client run. No generated code is copied here.",
+  "rule": [
+    {
+      "step": "Entries",
+      "text": "The action context holds a list of entries. With one target the list has one entry per result, at most 8, and each entry names that target. With several targets it has one entry per target with its first result; further results are dropped. The entry count and the target count are separate fields.",
+      "addresses": [
+        "0x1018E740 (counts)",
+        "0x1018E301 to 0x1018E31B (one target)",
+        "0x1018E284 to 0x1018E2A0 (several targets)",
+        "0x1018E7A0 (entry copy)"
+      ],
+      "confidence": "high"
+    },
+    {
+      "step": "Clock",
+      "text": "The 0.7 clock tests the entry count, not the target count. Two results on one target shorten the routine as two targets do. Categories 14 and 15 are excepted.",
+      "addresses": [
+        "0x10056CAA to 0x10056CBF"
+      ],
+      "confidence": "high"
+    },
+    {
+      "step": "Target block",
+      "text": "Stage 0x32 steps the cursor by one entry. So the 0x31 to 0x32 block runs once per result of a single target, on the same target. The loop has no test on the category.",
+      "addresses": [
+        "0x1005D8DD",
+        "0x1018E3E0",
+        "0x1018DFF0"
+      ],
+      "confidence": "high"
+    },
+    {
+      "step": "What a pass releases",
+      "text": "Each 0x2B releases the first entry that is not released yet: its number, line and reaction. Condition fields and the flinch level read the entry at the cursor. A file with fewer 0x2B stages than entries leaves the rest to the end of the context, which releases them together.",
+      "addresses": [
+        "0x1018DDE0",
+        "0x1018E490",
+        "0x1018DC2F to 0x1018DC3C (end of the context)"
+      ],
+      "confidence": "high for the order, medium for the reaction (no live sample)"
+    },
+    {
+      "step": "Ready state",
+      "text": "Virtual method +0x1E4 answers whether the files of an actor are loaded. A skeleton actor is ready when its byte +0x8A4 is 0, every file in its list at +0x7E4 is loaded, and its files behind +0x1DC and +0x400 are loaded. Other actors ask for one file, behind +0x1E0. For a skeleton caster, the finish of categories 3, 14 and 15 first adds the animation file to the caster's list, then a task asks each frame until the caster is ready. Then it asks every target once. If one target is absent or not ready, `main` does not start and the results are released. So the wait is the load of the caster's animation file: the next frame when it is loaded. There is no wait for a target. The other finishes need the caster and any one target to be ready when the effect file is loaded.",
+      "addresses": [
+        "0x100A9500 to 0x100A95F1 (task)",
+        "0x100A9592 (the drop)",
+        "0x100D12D0, 0x10082220 (methods)",
+        "0x100D25E0 (adds the file)",
+        "0x100A9015 to 0x100A909D (other finishes)"
+      ],
+      "confidence": "high for the control flow, medium for the names (byte +0x8A4 holds 1 to 5 during a status change, read at 0x100D1190; which changes set it was not traced)"
+    },
+    {
+      "step": "Additional effect",
+      "text": "Stage 0x80 reads the additional effect kind of the first entry only, whatever the cursor. A kind of 0 there plays nothing, also when a further target has one. Else it starts the effect file's `main` once, on the first target, with a copy of the action context. The copy keeps the entry count and the category, so the effect runs at 0.7 too. The effect files (kinds 1 to 16) have no target block. In 236 files with a target block in `main`, `proc` comes after the block, so it plays once, after every pass.",
+      "addresses": [
+        "0x1005BAA0",
+        "0x1005E330 (entry 0)",
+        "0x1018E4C0 (copy)",
+        "0x100A8E30",
+        "0x1035CC3C (file table)"
+      ],
+      "confidence": "high"
+    },
+    {
+      "step": "Number of targets",
+      "text": "No limit of 15. The parser keeps up to 64 targets, and the count field has 6 bits. The release of lines and numbers accepts every entry.",
+      "addresses": [
+        "0x1018E0B4",
+        "0x1018DDE0"
+      ],
+      "confidence": "high"
+    }
+  ],
+  "shipped_files": {
+    "combo": "File 33243 (Hume male) has no target block: one `mdam` link at frame 100 of `main` and `proc` on the same frame. Its hits are drawn by the authored stages.",
+    "circle_blade": "File 33234 has a block with one `hit1` link, 5 frames.",
+    "cyclone": "File 33262 has a block with one `hit0` link, 15 frames."
+  },
+  "when_it_happens": {
+    "lsb": "LSB adds exactly one result per target for a weapon skill, spell, ability, item, mob skill and pet skill (char_entity.cpp 1753, battle_entity.cpp 2487, 2766, 2799, 2996). A multi-hit weapon skill is one result with the summed damage, so it plays at the authored clock in the reference. Only an injected or changed packet has two results in such a finish. LSB also gives a skillchain only to the primary target, and packs at most 15 targets.",
+    "stored_traces": "The stored paired Combo kill (artifacts/parity-o9ra1-combo-20261220) shows one damage line for the skill. No stored weapon skill trace has several results, so the rules above have no live sample."
+  },
+  "kuluu": {
+    "changed": [
+      "`ViewerEvent::ActionTargets` holds one entry per result for a finish on one target with several results. The clock, the target block, the flinch and the log release follow the entries.",
+      "The additional effect runs with the entries of its action, so an area weapon skill shortens it.",
+      "The 0x028 walks for lines, numbers, knockbacks and target ids read 63 targets."
+    ],
+    "kept": [
+      "The additional effect plays once on the first target.",
+      "One result on one target sends no event and plays as before.",
+      "Basic attacks keep their own round clock."
+    ],
+    "not_done": [
+      "Kuluu starts the finish of categories 3, 14 and 15 when a further target is absent or not loaded. The reference drops it.",
+      "Kuluu shows the numbers of every result of a finish at the first 0x2B. The reference shows one entry per 0x2B, for several targets too. The log lines already follow the reference.",
+      "Kuluu prints every result of an action on several targets. The reference keeps the first of each.",
+      "The source of the knockback level at each pass was not read. Kuluu applies all knockbacks of one target at its first pass.",
+      "Files 49567 and 49570 link `proc` inside the block, so the reference plays the effect once per entry. Kuluu plays it once."
+    ]
+  },
+  "row_status": "Not scored. A paired check is required."
+}

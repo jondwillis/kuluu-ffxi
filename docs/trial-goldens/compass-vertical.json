@@ -1,0 +1,23 @@
+{
+ "name": "compass-vertical",
+ "specs": [
+  "zone.id",
+  "player.position.z"
+ ],
+ "loose": false,
+ "tol": 0.6,
+ "note": "Kuluu vocabulary: standing 3 yalm above Sodragamm in Bastok Mines; compare the compass captures of the record.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "zone.id": 234,
+  "player.position.z": -3
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}

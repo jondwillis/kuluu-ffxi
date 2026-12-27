@@ -5,16 +5,12 @@
 //! SHA-256 `d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb`,
 //! image base `0x10000000`. The tables are interoperability data, not code.
 //!
-//! - [`ELIGIBILITY_CLASSES`]: the display class of each message id, kept in
-//!   [`ffxi_vocab::message_display`] so the session layer can read it too.
 //! - [`ROLE_TABLE`]: role byte table at VA `0x1035ce48`, 1024 bytes. A message id
 //!   selects a role; the role indexes a relation class's 50-entry filter table.
 //! - [`CLASS_FILTER_MASKS`]: eleven 50-entry `u32` arrays reached through the
 //!   pointer table at VA `0x1035dfa4`, indexed by [`crate::chat_filter::BattleRelationClass`].
 //!   Bits 30..31 select the filter word (0 = word B, 1 = word C); bits 0..29 are
 //!   the row mask within that word.
-
-pub use ffxi_vocab::message_display::ELIGIBILITY_CLASSES;
 
 /// Role byte table at VA `0x1035ce48`.
 pub const ROLE_TABLE: [u8; 1024] = [

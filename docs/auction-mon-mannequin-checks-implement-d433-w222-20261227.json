@@ -1,0 +1,135 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w222",
+ "kuluu": {
+  "commit": "136c7ef4d",
+  "binary_sha256_prefix": "97b20c78c7d0",
+  "profile": "baseline, minimal-ui, 15 FPS",
+  "character": "Lobbykone (sv8nat1128)"
+ },
+ "reference": "not launched; recorded observations only",
+ "server": "shared xi-trial",
+ "evidence": "artifacts/implement-d433-w222/",
+ "cases": [
+  {
+   "id": "list-cursor",
+   "bead": "kuluu-next-56mk.23",
+   "inputs": "Body list: the w221 input table",
+   "kuluu": "All ten results equal the reference.",
+   "result": "matched",
+   "frames": "m23a.png, m23b.png"
+  },
+  {
+   "id": "sort-level",
+   "bead": "kuluu-next-56mk.18",
+   "kuluu": "Level 99 first; the level 1 rows last in the reference order.",
+   "result": "matched",
+   "frames": "m18a.png, m18b.png"
+  },
+  {
+   "id": "sort-defense",
+   "bead": "kuluu-next-56mk.21",
+   "kuluu": "Ratri Plate +1, Ratri Plate, Ken. Samue +1, Wildheitbrust, Gefechtbrust, Foppish Tunica +1, Foppish Tunica, Sombra Harn. +1, Sombra Harness, Wretched Coat +1. Page two starts Wretched Coat; no Arke Corazza.",
+   "result": "matched",
+   "frames": "m21.png",
+   "note": "The end of the list was not paged to; reference page two rows were not recorded."
+  },
+  {
+   "id": "sort-second-key",
+   "bead": "kuluu-next-56mk.19",
+   "kuluu": "By Resistance after By Defense keeps pages one and two; re-entry keeps them; Reset List returns Dux Scale Mail order.",
+   "result": "matched",
+   "frames": "m19.png, m19b.png, m19c.png"
+  },
+  {
+   "id": "sort-nonequipment",
+   "bead": "kuluu-next-56mk.20",
+   "kuluu": "Sort on Food > Ingredients sorts by name at once; row reads Reset List; kept on re-entry; Reset List restores.",
+   "result": "matched",
+   "frames": "sorted_kuluu.png, sortedm_kuluu.png, ing_rem_kuluu.png, ing_resetm_kuluu.png"
+  },
+  {
+   "id": "category-cursor",
+   "bead": "kuluu-next-56mk.22",
+   "kuluu": "After close and reopen the category menu is on Armor; Down gives Scrolls. The Armor submenu kept its row (Legs).",
+   "result": "matched for the category menu; the submenu row has no reference observation",
+   "frames": "m22b.png"
+  },
+  {
+   "id": "bid-confirm",
+   "bead": "kuluu-next-zqlo.31.163",
+   "inputs": "Weapons > Hand-to-Hand > Cesti > Bid, price 1, answer No",
+   "kuluu": "'Make a bid of 1 gil / for the pair of cesti?' with side-by-side Yes and No pills, No preselected.",
+   "result": "matched",
+   "frames": "confirm_kuluu.png",
+   "note": "artifacts/implement-084c-w575/h11_ref.png is not on this host."
+  },
+  {
+   "id": "mon-status-field",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "inputs": "MON99 zoned into Bastok Mines and into the Feretory, Main Menu > Status",
+   "kuluu": "Sidebar only in both; no instinct grid. Customization in the Feretory still shows the grid.",
+   "result": "matched",
+   "frames": "c_status_kuluu.png, fer_status_kuluu.png, fer_cust_kuluu.png"
+  },
+  {
+   "id": "mon-case-c",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "inputs": "MON Status open, !changejob WAR 99; MON zone-in again, Abilities open, !changejob WAR 99, Enter",
+   "kuluu": "MON panel stays. The three Monster rows stay (sample at 8 s) and Enter opens the trait list. The stage34b blank rows did not reproduce, so no layer was empty.",
+   "result": "matched",
+   "frames": "c_status_war_kuluu.png, c_abil_war_kuluu.png, c_traits_kuluu.png",
+   "note": "The species name line shows a single dot where the reference frame c2_war_nozone_ref.png is blank."
+  },
+  {
+   "id": "mon-case-d",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "inputs": "WAR99 zoned into 230, Status open, !changejob MON 99",
+   "kuluu": "Normal panel stays; only the nameplate changes.",
+   "result": "matched",
+   "frames": "d_normal_kuluu.png, d_mon_nozone_kuluu.png",
+   "note": "Magic Skl. changes from dim to bright in the open list. The reference character had Magic Skl. bright before the change, so this is not observed there."
+  },
+  {
+   "id": "mon-reopen",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "inputs": "after case d, close all and reopen",
+   "kuluu": "MON Main Menu (Synthesis and Party dim), MON Status sidebar only, Monster Traits/Skills/Abilities.",
+   "result": "matched",
+   "frames": "re_menu_mon_kuluu.png, re_status_mon_kuluu.png, re_abil_mon_kuluu.png"
+  },
+  {
+   "id": "mon-action-menu",
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "inputs": "MON, East Ronfaure, !deleffect gestation, !gotoid 17190918, Tab to the Wild Rabbit, Enter; Escape; /attack <t>",
+   "kuluu": "Not engaged: Attack, Magic, Abilities, Trust, Items, Check. Engaged (opens by itself): Switch Target, Magic, Abilities, Trust, Items, Disengage, Check. It closes when the mob dies.",
+   "reference": "Attack, Magic, Abilities, Check; engaged Switch Target, Magic, Abilities, Disengage, Check (docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json)",
+   "result": "different: Kuluu adds Trust and Items",
+   "frames": "pm_idle_kuluu.png, pm_engaged_auto_kuluu.png",
+   "note": "/attackoff was not isolated: the rabbit died first."
+  },
+  {
+   "id": "mannequin-rapid-change",
+   "bead": "kuluu-next-17wcy",
+   "inputs": "Lobbykone Mog House (w148 stage rows on charid 28, shared xi-trial, --timing): Layout, mannequin, Equip, Body; 6 keys 0.12 s apart: Enter, Down, Enter, Enter, Up, Enter; reopen; then one single change",
+   "kuluu": "The first item (Bronze Harness, Storage slot 2, held by the server extdata) is marked worn and shown on the model; the second is never marked, also after reopen. A single change moves the mark to Leather Vest without reopening.",
+   "result": "matched",
+   "frames": "mh6_kuluu.png, mh9_kuluu.png, mh10_kuluu.png, mh11_kuluu.png",
+   "note": "c2s 0x03B packets were not counted."
+  },
+  {
+   "id": "volume-per-character",
+   "bead": "kuluu-next-x74nm",
+   "inputs": "Private HOME, --graphics-profile saved: Lobbykone Sound Effects Volume 92, /logout, Lobbyktwo, back, restart; then audio.json effects 0.92 music 0.4 with no per-character volume keys",
+   "kuluu": "A 92, B 100, A 92, restart 92. With the old audio.json A and B both read 92/40; A changed to 86/36, B kept 92/40.",
+   "result": "matched",
+   "frames": "x_b_kuluu.png, x_b_state.json, x74nm-client-config.json, x74nm-audio.json",
+   "note": "Values read from the key-drive config state. Music scope has no reference observation."
+  }
+ ],
+ "fixtures": [
+  "auction_house row 9068 (Cesti, seller Lobbykone) inserted for the Bid confirm and deleted; gil 6384 unchanged",
+  "Lobbykone job, char_stats, position restored by UPDATE after the Monstrosity cases; zone:101 leased for the engaged case and released",
+  "Mannequin rows inserted for charid 28 (location 1 slots 10-13, location 2 slots 1-2) and deleted; moghouse and position restored by UPDATE; gil 6384"
+ ]
+}

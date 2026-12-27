@@ -832,6 +832,7 @@ async fn run_map_session(
     let area_names = crate::area_line::AreaNames::open(cfg.dat_root.as_ref());
     let sysmes_resolver = treasure::SysMesResolver::new(cfg.dat_root.clone());
     let mes_basic_resolver = MesBasicResolver::new(cfg.dat_root.clone());
+    let own_monster = OwnMonster::new(cfg.dat_root.clone());
     let treasure_pool = treasure::TreasurePool::default();
 
     let name_miss_dedup: std::collections::HashMap<
@@ -894,6 +895,7 @@ async fn run_map_session(
         emote_text_resolver,
         sysmes_resolver,
         mes_basic_resolver,
+        own_monster,
         treasure_pool,
         was_in_mog_house: flood_in_mog_house,
         mog,

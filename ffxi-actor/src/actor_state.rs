@@ -45,6 +45,13 @@ pub const SPECIAL_SPAWN_ROUTINE: [u8; 4] = *b"spop";
 /// The stance bits of an animationsub byte that does not select the mode.
 const STANCE_MASK: u8 = 3;
 
+/// The routine that a model created in [`WORK_STANCE`] repeats: a guild worker's hammering,
+/// sawing or writing (docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json).
+pub const WORK_ROUTINE: [u8; 4] = *b"@scd";
+
+/// The stance that starts [`WORK_ROUTINE`] when the actor is created.
+pub const WORK_STANCE: u8 = 3;
+
 /// The wire sub's spawn flag (bit 2), which LSB sets on a spawned mob with a non-zero sub.
 const SPAWN_FLAG: u8 = 4;
 
@@ -145,6 +152,12 @@ pub fn sub_selects_mode(status: u8, name_vis: Option<u8>) -> bool {
     status & MONSTER_STATUS_BIT != 0 || name_vis.is_some_and(|flags| flags & NAME_VIS_MODE_BIT != 0)
 }
 
+/// The stance an entity update sets, or `None` when its animationsub byte selects the mode
+/// ([`sub_selects_mode`]).
+pub fn wire_stance(status: u8, name_vis: Option<u8>, animationsub: u8) -> Option<u8> {
+    (!sub_selects_mode(status, name_vis)).then_some(animationsub & STANCE_MASK)
+}
+
 /// One frame's special-pose transition: the new state plus the routine retail would start on
 /// this entity now, if any (None when nothing triggers).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -195,10 +208,9 @@ pub fn next_special_pose(
     name_vis: Option<u8>,
     animationsub: u8,
 ) -> SpecialPoseStep {
-    let (animationsub, stance) = if sub_selects_mode(status, name_vis) {
-        (animationsub, prev.stance)
-    } else {
-        (prev.sub, animationsub & STANCE_MASK)
+    let (animationsub, stance) = match wire_stance(status, name_vis, animationsub) {
+        Some(stance) => (prev.sub, stance),
+        None => (animationsub, prev.stance),
     };
     let hidden = status == INVISIBLE_STATUS;
     let mut follow_up = None;

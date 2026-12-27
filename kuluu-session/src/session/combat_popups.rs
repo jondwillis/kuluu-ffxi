@@ -1,65 +1,37 @@
 //! The 0x028 results the client shows as floating text over their target.
 //!
-//! The message id alone picks the text: the reference gives each id a display class, and starts
-//! its damage, recovery or "Miss!" text for that class
-//! (docs/combat-text-routine-static-read-implement-084c-w826-20261227.json). A normal hit, a
-//! critical hit and a zero-damage hit take the damage text alike. A dodge, a parry, a shadow and
-//! a resisted spell all show "Miss!".
-//!
-//! Paired trials confirm melee, ranged, spell, weapon-skill, skillchain, job-ability,
-//! additional-effect, spikes, Cure and drain results: docs/combat-popup-observations.md and
-//! docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json. HP or MP a drain
-//! takes shows as a blue-white number over the one drained: the monster for Drain and Aspir, the
-//! player for a monster's Blood Saber.
-//!
-//! An additional effect's text is over the struck target, and the text of spikes or a counter
-//! over the attacker who took it.
+//! The battle message number of a result decides its text; the resolution bits, the result kind
+//! and the value do not. The reference reads the message's class from one table
+//! ([`MessageDisplayClass`]): a dealt number, a recovery number, "Miss!", or nothing. Numbers
+//! show zero too. "Miss!" covers every failed result: misses, evasions, parries, shadows, full
+//! resists and "no effect". The additional-effect and spikes blocks read the same table with
+//! their own message. s2c 0x029 never shows text. The rule and the observed cases that support it
+//! are in docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json.
 
-use ffxi_vocab::message_display::MessageDisplayClass;
+use ffxi_vocab::battle_message_class::{is_transfer, MessageDisplayClass};
 use kuluu_snapshot::{
     BattlePacketKind, BattleResultMeta, BattleResultSlot, CombatPopupResult, CombatPopupText,
 };
 
+use super::battle_text::{BATTLE2_MAX_RESULTS, BATTLE2_MAX_TARGETS};
 use super::BattleBitReader;
 
-/// "Skillchain: <property>. <target> takes <n> points of damage." for each chain property,
-/// Light (288) through Cosmic Elucidation (302).
-const MSG_SKILLCHAIN: std::ops::RangeInclusive<u16> = 288..=302;
-
-/// The damage messages the reference tints as a recovery: HP, MP or TP that moves between the
-/// two sides, such as Drain (227), Aspir (228) and Blood Saber (187).
-fn is_transfer(message: u16) -> bool {
-    matches!(
-        message,
-        152 | 161
-            | 162
-            | 165
-            | 167
-            | 187
-            | 225..=228
-            | 274
-            | 275
-            | 281
-            | 366
-            | 454
-            | 736
-            | 746
-            | 748..=753
-            | 802
-            | 803
-    )
+/// Whether an additional-effect message reads "Skillchain: ...": the damage of a chain, or the HP
+/// it restores to a target that absorbs it (385 to 398, 769, 770). The client shows those after
+/// the chain effect.
+fn is_skillchain(message: u16) -> bool {
+    matches!(message, 223 | 288..=302 | 385..=398 | 732 | 767..=770)
 }
 
-/// The floating text of one result message, or `None` for a message that shows none.
+/// The text of one result block, or `None` when its message shows nothing.
 fn popup_text(message: u16, value: u32) -> Option<CombatPopupText> {
     match MessageDisplayClass::of(message) {
         MessageDisplayClass::None => None,
-        MessageDisplayClass::Damage if !is_transfer(message) => {
-            Some(CombatPopupText::Damage(value))
-        }
-        MessageDisplayClass::Damage | MessageDisplayClass::Recovery => {
+        MessageDisplayClass::Damage if is_transfer(message) => {
             Some(CombatPopupText::Recovery(value))
         }
+        MessageDisplayClass::Damage => Some(CombatPopupText::Damage(value)),
+        MessageDisplayClass::Recovery => Some(CombatPopupText::Recovery(value)),
         MessageDisplayClass::Miss => Some(CombatPopupText::Miss),
     }
 }
@@ -67,7 +39,8 @@ fn popup_text(message: u16, value: u32) -> Option<CombatPopupText> {
 /// Every popup-bearing result of one 0x028, in packet order, with the caster and the
 /// category. A result's additional-effect and spikes numbers directly follow its own main popup,
 /// which the popup plugin relies on to release them with that hit; without a main popup they are
-/// left out. Walks the same bit layout as the battle-log decoder
+/// left out. A block without one is a counter or a retaliation; when the reference shows its number
+/// is not recorded. Walks the same bit layout as the battle-log decoder
 /// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
 /// `None` when no result shows text, so the caller sends nothing.
 pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatPopupResult>)> {
@@ -80,10 +53,10 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
     let _info = br.read(32)?;
 
     let mut results = Vec::new();
-    for _ in 0..trg_sum.min(15) {
+    for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let target_id = br.read(32)? as u32;
         let result_sum = br.read(4)? as usize;
-        for _ in 0..result_sum.min(8) {
+        for _ in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3).
             for bits in [3, 2, 12, 5, 2, 3] {
                 br.read(bits)?;
@@ -111,10 +84,10 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                 let _proc_info = br.read(4)?;
                 let proc_value = br.read(17)? as u32;
                 let proc_message = br.read(10)? as u16;
-                let skillchain = MSG_SKILLCHAIN.contains(&proc_message);
-                let text =
+                let skillchain = is_skillchain(proc_message);
+                let shown =
                     popup_text(proc_message, proc_value).filter(|_| skillchain || main.is_some());
-                if let Some(text) = text {
+                if let Some(text) = shown {
                     results.push(CombatPopupResult {
                         target_id,
                         text,
@@ -134,8 +107,8 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                 let _spike_info = br.read(4)?;
                 let spike_value = br.read(14)? as u32;
                 let spike_message = br.read(10)? as u16;
-                let text = popup_text(spike_message, spike_value).filter(|_| main.is_some());
-                if let Some(text) = text {
+                let shown = popup_text(spike_message, spike_value).filter(|_| main.is_some());
+                if let Some(text) = shown {
                     results.push(CombatPopupResult {
                         target_id: actor_id,
                         text,
@@ -345,15 +318,105 @@ mod tests {
         assert_eq!(results[1].battle.target_id, TAPPED_PC);
     }
 
+    /// The messages reference trials showed with text, and the sleep results they showed without.
     #[test]
-    fn a_drain_result_is_a_recovery_coloured_popup_on_the_drained_target() {
-        for message in [187, 225, 226, 227, 228] {
+    fn the_class_table_explains_every_observed_case() {
+        for damage in [
+            1, 2, 44, 67, 110, 163, 185, 229, 252, 264, 288, 300, 317, 352, 353, 522, 576, 577,
+        ] {
+            let text = popup_text(damage, 45);
+            assert_eq!(text, Some(CombatPopupText::Damage(45)), "message {damage}");
+        }
+        for recovery in [7, 24, 187, 227, 228] {
+            let text = popup_text(recovery, 45);
             assert_eq!(
-                popup_text(message, 45),
+                text,
                 Some(CombatPopupText::Recovery(45)),
-                "message {message}"
+                "message {recovery}"
             );
         }
+        for miss in [15, 158, 188, 324, 354, 655, 656] {
+            let text = popup_text(miss, 45);
+            assert_eq!(text, Some(CombatPopupText::Miss), "message {miss}");
+        }
+        for silent in [236, 277] {
+            assert_eq!(popup_text(silent, 45), None, "message {silent}");
+        }
+    }
+
+    #[test]
+    fn a_message_beyond_the_table_shows_nothing() {
+        assert_eq!(popup_text(1024, 45), None);
+    }
+
+    /// An area spell on three monsters: two fall asleep, the third resists completely.
+    #[test]
+    fn a_completely_resisted_area_spell_shows_miss_over_the_resisting_target_only() {
+        let mut w = Bits::header(PC, 3, 4);
+        for (target, message) in [(HARE, 236), (HARE + 1, 277), (HARE + 2, 656)] {
+            w.put(target, 32);
+            w.put(1, 4);
+            w.result(0, message, None);
+        }
+        let (_, kind, results) = decode_battle2_popups(&w.bytes).expect("resist popup");
+        assert_eq!(kind, 4);
+        assert_eq!(results.len(), 1, "{results:?}");
+        assert_eq!(results[0].target_id, HARE as u32 + 2);
+        assert_eq!(results[0].text, CombatPopupText::Miss);
+    }
+
+    #[test]
+    fn a_partial_resist_with_damage_shows_its_number() {
+        let mut w = Bits::header(PC, 1, 4);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(12, 2, None);
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("damage popup");
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].text, CombatPopupText::Damage(12));
+    }
+
+    #[test]
+    fn a_resist_or_no_effect_message_shows_miss() {
+        for message in [75, 85, 156, 189, 283, 284, 323, 355, 408] {
+            let text = popup_text(message, 0);
+            assert_eq!(text, Some(CombatPopupText::Miss), "message {message}");
+        }
+    }
+
+    #[test]
+    fn a_missed_weapon_skill_shows_miss_over_the_target() {
+        let mut w = Bits::header(PC, 1, 3);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(0, 188, None);
+        let (_, kind, results) = decode_battle2_popups(&w.bytes).expect("miss popup");
+        assert_eq!(kind, 3);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, HARE as u32);
+        assert_eq!(results[0].text, CombatPopupText::Miss);
+    }
+
+    #[test]
+    fn an_absorbed_skillchain_is_a_recovery_number_that_waits_for_the_chain_effect() {
+        let mut w = Bits::header(PC, 1, 3);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(591, 185, Some((383, 385)));
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("popups");
+        assert_eq!(results.len(), 2);
+        assert_eq!(results[1].text, CombatPopupText::Recovery(383));
+        assert!(results[1].skillchain);
+    }
+
+    #[test]
+    fn an_additional_effect_that_deals_nothing_adds_no_text() {
+        let mut w = Bits::header(PC, 1, 1);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(20, 1, Some((0, 160)));
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("popups");
+        assert_eq!(results.len(), 1);
     }
 
     #[test]
@@ -466,49 +529,15 @@ mod tests {
     }
 
     #[test]
-    fn a_normal_a_critical_and_a_zero_hit_all_show_a_number() {
-        for (message, value) in [(1, 42), (67, 90), (1, 0)] {
-            assert_eq!(
-                popup_text(message, value),
-                Some(CombatPopupText::Damage(value)),
-                "message {message}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_dodge_a_parry_a_shadow_and_a_resist_show_miss() {
-        for message in [30, 31, 32, 70, 75, 85, 283] {
-            assert_eq!(
-                popup_text(message, 1),
-                Some(CombatPopupText::Miss),
-                "message {message}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_result_that_gives_an_effect_shows_nothing() {
-        let mut w = Bits::header(PC, 1, 4);
-        w.put(HARE, 32);
-        w.put(1, 4);
-        w.result(33, 230, None);
-        assert!(decode_battle2_popups(&w.bytes).is_none());
-    }
-
-    #[test]
-    fn an_additional_effect_drain_takes_the_recovery_look() {
+    fn a_parry_and_an_absorbing_shadow_show_miss() {
         let mut w = Bits::header(PC, 1, 1);
         w.put(HARE, 32);
-        w.put(1, 4);
-        w.result(42, 1, Some((12, 161)));
+        w.put(2, 4);
+        w.result(0, 70, None);
+        w.result(1, 31, None);
         let (_, _, results) = decode_battle2_popups(&w.bytes).expect("popups");
-        let texts: Vec<_> = results.iter().map(|r| r.text).collect();
-        assert_eq!(
-            texts,
-            vec![CombatPopupText::Damage(42), CombatPopupText::Recovery(12)]
-        );
-        assert_eq!(results[1].battle.slot, BattleResultSlot::AdditionalEffect);
+        assert_eq!(results.len(), 2);
+        assert!(results.iter().all(|r| r.text == CombatPopupText::Miss));
     }
 
     #[test]

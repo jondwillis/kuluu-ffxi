@@ -1,0 +1,23 @@
+{
+ "record": "Paired observations of docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section D, and Dangueubert without the Pioneer's Badge",
+ "actor": "survey-b64a-w53",
+ "date": "2026-12-27",
+ "label": "synthetic provider, not LSB-produced behaviour (section D). Dangueubert uses the stock LSB script on the same local server.",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, 15 FPS",
+  "server": "local server slot 1, lazy, --zones 280,70,244,44,256,257, --why overlay",
+  "characters": "private xs copies of Surveysevr (reference) and Surveysevn (Kuluu); neither has PIONEERS_BADGE"
+ },
+ "method": "Keys on both sides through pair_drive. Kuluu Talk by agent action. c2s 0x05B decoded from the reference packet tap and the Kuluu map_packet trace. Bag capacity raised with changeContainerSize (the bag was full). Reference talk needs a same-zone !pos reload after an event, and a second Talk when the actor was not yet loaded.",
+ "evidence": "artifacts/survey-b64a-w53/",
+ "sections": {
+  "D1-grove-prune": {"matched": ["rank and harvests-left lines", "rows Prune the trees., Multiple prunings., Nothing. with default Multiple prunings.", "Obtained: Arrowwood log.", "c2s update 0, end 0, result event 1034 end 0"]},
+  "D2-grove-multiple": {"matched": ["'You have successfully performed that action 1 time, and may no longer do so again.'", "Obtained: Arrowwood log.", "c2s update 0, end 0, result event 1034 end 0", "item 688 count +2 over D1 and D2 (both clients 2 to 4)"]},
+  "D3-vein-mine": {"matched": ["rank and excavations-left lines", "rows Mine it., Multiple excavations., Nothing. with default Multiple excavations.", "Obtained: Chunk of zinc ore.", "c2s update 1, end 1, result event 1057 end 0"]},
+  "D4-furrow-harvest": {"matched": ["three furrow lines", "rows Inspect the garden., Harvest crops., Absolutely nothing. with default Harvest crops.", "'Harvest this crop?' rows Yes., No. with default Yes.", "Obtained: La Theine cabbage.", "c2s update 18, end 18, no result event"], "differs": ["After the event the reference draws no baskets on any furrow; Kuluu draws baskets on all three (existing row and Bead kuluu-next-f6s0.24.15.1)"]},
+  "D5-nothing": {"matched": ["vein Nothing.: end 0x40000000 in both, no award, no result event"]},
+  "Dangueubert-no-badge": {"matched": ["speaker label and the watercraft line", "rows Nothing., Send me to my Mog Garden!, Visiting others' Mog Gardens., Rent-a-Rooms., Mog Gardens., Expanding my Mog Garden.", "default cursor on Send me to my Mog Garden!", "Send me refusal line \"There shall be no stowing away while I'm on watch! Only registered pioneers are allowed aboard this vessel, you imposter!\"", "c2s end 0x40000000 (event 546)"], "not_run": ["explanation rows below Send me to my Mog Garden!"]}
+ },
+ "not_run": ["depleted-node model after a grove or vein harvest was not compared", "Trade presets (separate residual gap)", "runsheet sections B, C, E, steps A12 to A18, cash-in and ticket pages, Pursuivant return"]
+}

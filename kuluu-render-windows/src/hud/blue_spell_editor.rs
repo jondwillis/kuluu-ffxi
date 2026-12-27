@@ -152,6 +152,7 @@ fn spawn_root(mut commands: Commands) {
     commands.spawn((
         kuluu_render_core::components::InGameEntity,
         EditorRoot,
+        crate::hud::item_screen::CoversCompassClock,
         GlobalZIndex(crate::hud::style::WINDOW_Z),
         crate::hud::layout::HudPlace::at(crate::hud::layout::HudRegion::LeftStack),
         Node {
@@ -766,6 +767,13 @@ mod tests {
             .iter(app.world())
             .map(|field| (field.lit, field.pointed))
             .collect()
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<super::EditorRoot, _>(
+            super::spawn_root,
+        );
     }
 
     #[test]

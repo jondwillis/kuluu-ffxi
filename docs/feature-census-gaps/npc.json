@@ -1653,12 +1653,15 @@
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w53",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "LSB Dangueubert"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json",
+   "scorecard_rows": [
+    "npc: Dangueubert without the Pioneer's Badge: menu rows and stowaway refusal"
+   ]
   },
   {
    "family": "npc",

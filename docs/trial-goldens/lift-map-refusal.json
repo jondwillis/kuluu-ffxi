@@ -1,0 +1,14 @@
+{
+ "name": "lift-map-refusal",
+ "specs": [
+  "chat[mode=123].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798388324,
+ "ref": {
+  "chat[mode=123].text": "You cannot view maps while riding on elevators."
+ },
+ "ref_missing": []
+}

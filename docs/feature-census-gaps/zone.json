@@ -119,8 +119,8 @@
   {
    "family": "zone",
    "scenario": "Stratified zone sample: arrival frame, sky and weather, and music in one zone per expansion and region type (20 to 30 zones)",
-   "basis": "Only a handful of the 293 zones have paired visits; no sample list is recorded; neither client observed for the sample",
-   "reachability": "Record the zone list, then !zone or !pos into each zone on both clients and compare one frame and the music track; hold weather with !setweather",
+   "basis": "Sample of 30 zones recorded with arrival points, day tracks and weather tables from the server source; neither client observed for the sample",
+   "reachability": "Shared server, both clients logged in: run docs/runsheets/zone-sample-survey-b64a-w51.md (30 zones by !pos, checked pair_drive script docs/runsheet-scripts/zone-sample-survey-b64a-w51.jsonl); music from the reference sound log and the Kuluu bgm log lines",
    "owner_bead": "kuluu-next-f6s0.73",
    "priority": 3,
    "confidence": "exists",

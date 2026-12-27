@@ -2410,11 +2410,15 @@
    "owner_bead": "kuluu-next-f6s0.27.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "LSB battlefield"
-   }
+   },
+   "scorecard_rows": [
+    "content: Battlefield: orb trade after a win exit without re-zoning",
+    "content: Battlefield: entry event completes without a cutscene error"
+   ]
   },
   {
    "family": "content",
@@ -3003,8 +3007,8 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "confidence": "exists",
-   "basis": "2026-12-27 (survey-b64a-w31): the Report row stayed hidden with every tried start parameter",
-   "reachability": "Static walk of event 2007 for the Report row parameter, then overlay coalition-task-delegator-2007",
+   "basis": "Static walk of event 2007 block 81 (ROM9/5/53.DAT): p0 bits 0-2 = 2 opens the main menu with Report shown and Undertake and Cancel hidden; state 1 always hides Report; neither client observed for state 2",
+   "reachability": "Local server, overlay coalition-task-delegator-2007: set synTdP0 122 (state 2) and synTdP1 257, talk to Task_Delegator, choose Report on both clients",
    "residual_of": "content: Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows"
   },
   {
@@ -3026,6 +3030,21 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "residual_of": "content: Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
    "next_check": "local overlay hold, !pos -502 -19.4 -484 291, Register 17969978, rdP0 458752 rdP2 123 rdP3 1053699 rdP5 2 rdP4 0, Talk, row Victory tallies, compare"
+  },
+  {
+   "family": "content",
+   "scenario": "First Burning Circle item trade after a Charming Trio loss exit without re-zoning",
+   "basis": "Win exit paired by survey-b64a-w44; the loss exit was not run.",
+   "reachability": "Same login as the win leg with a fresh orb per character: !hp 0 inside, wait about 190 s for the exit, then trade through both trade windows. docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section C1.",
+   "residual_of": "content: First Burning Circle item trade after a Charming Trio win or loss exit without re-zoning: event release, status and first trade response",
+   "owner_bead": "kuluu-next-f6s0.27.11",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "LSB battlefield"
+   }
   }
  ]
 }

@@ -6,9 +6,15 @@
 //! charge profile. The Abilities recast box reads this typed state; the
 //! recast list itself stays the only stored fact.
 
-/// Recast group the Scholar stratagems share, from `ffxi_vocab::recast`.
+/// Recast group the Beastmaster Ready moves share, from `ffxi_vocab::recast`.
+pub const READY_RECAST_GROUP: u16 = 102;
+/// Recast group the Corsair Quick Draw shots share.
+pub const QUICK_DRAW_RECAST_GROUP: u16 = 195;
+/// Recast group the Scholar stratagems share.
 pub const STRATAGEM_RECAST_GROUP: u16 = 231;
 
+const JOB_BEASTMASTER: u8 = 9;
+const JOB_CORSAIR: u8 = 17;
 const JOB_SCHOLAR: u8 = 20;
 
 /// How a charge ability refills.
@@ -27,19 +33,69 @@ pub struct ChargeState {
     pub next_secs: u32,
 }
 
-/// The profile for a recast group on the player's main job, or None when the
-/// group has no charges or its profile has not been observed.
+/// One row of the server's charge table: from `min_level` of `job`, the group
+/// holds `max_charges` that return `charge_secs` apart.
+struct ChargeRow {
+    recast_group: u16,
+    job: u8,
+    min_level: u8,
+    profile: ChargeProfile,
+}
+
+const fn charge_row(
+    recast_group: u16,
+    job: u8,
+    min_level: u8,
+    max_charges: u8,
+    charge_secs: u32,
+) -> ChargeRow {
+    ChargeRow {
+        recast_group,
+        job,
+        min_level,
+        profile: ChargeProfile {
+            max_charges,
+            charge_secs,
+        },
+    }
+}
+
+/// The server builds a group timer from these charge times (LandSandBoat
+/// `sql/abilities_charges.sql`), so the client needs them to read it back.
 ///
-/// Observed so far: Scholar level 99 stratagems hold 5 charges that return
-/// 48 seconds apart (reference pin 4cb22de, game 30261102_0; the pairs and
-/// timings are in kuluu-next-zdd.29.65). Other levels, Quick Draw and Ready
-/// are unobserved and draw no Charge row.
-pub fn charge_profile(recast_group: u16, main_job: u8, main_level: u8) -> Option<ChargeProfile> {
-    (recast_group == STRATAGEM_RECAST_GROUP && main_job == JOB_SCHOLAR && main_level == 99)
-        .then_some(ChargeProfile {
-            max_charges: 5,
-            charge_secs: 48,
-        })
+/// The reference (pin 4cb22de, game 30261102_0) showed these maxima: SCH40 2,
+/// SCH75 4, SCH99 5, COR75 Quick Draw 2, BST75 Ready 3
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json),
+/// and a 48 s charge at SCH99. The other charge times and the level
+/// thresholds are the server's and are unverified against the reference.
+/// Merit reductions of the charge time (packet 0x119 Calc2) are not applied.
+static CHARGE_TABLE: [ChargeRow; 7] = [
+    charge_row(READY_RECAST_GROUP, JOB_BEASTMASTER, 25, 3, 30),
+    charge_row(QUICK_DRAW_RECAST_GROUP, JOB_CORSAIR, 40, 2, 60),
+    charge_row(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 10, 1, 240),
+    charge_row(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 30, 2, 120),
+    charge_row(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 50, 3, 80),
+    charge_row(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 70, 4, 60),
+    charge_row(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 90, 5, 48),
+];
+
+/// The profile for a recast group on the player's jobs, or None when the group
+/// has no charges at their level. `main` and `sub` are (job, level). A support
+/// job counts at its own level, as the server does; the reference was not
+/// observed with one.
+pub fn charge_profile(recast_group: u16, main: (u8, u8), sub: (u8, u8)) -> Option<ChargeProfile> {
+    let rows = || {
+        CHARGE_TABLE
+            .iter()
+            .filter(move |row| row.recast_group == recast_group)
+    };
+    let (_, level) = [main, sub]
+        .into_iter()
+        .find(|&(job, _)| rows().any(|row| row.job == job))?;
+    rows()
+        .filter(|row| row.min_level <= level)
+        .max_by_key(|row| row.min_level)
+        .map(|row| row.profile)
 }
 
 impl ChargeProfile {
@@ -101,11 +157,50 @@ mod tests {
         assert_eq!(SCH99.state(500).charges, 0);
     }
 
+    const NONE: (u8, u8) = (0, 0);
+
+    fn main_job(group: u16, job: u8, level: u8) -> Option<(u8, u32)> {
+        charge_profile(group, (job, level), NONE)
+            .map(|profile| (profile.max_charges, profile.charge_secs))
+    }
+
     #[test]
-    fn only_the_observed_stratagem_profile_exists() {
-        assert_eq!(charge_profile(231, 20, 99), Some(SCH99));
-        assert_eq!(charge_profile(231, 20, 98), None);
-        assert_eq!(charge_profile(231, 17, 99), None);
-        assert_eq!(charge_profile(193, 20, 99), None);
+    fn the_maxima_match_the_reference_observations() {
+        for (group, job, level, max) in [
+            (STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 40, 2),
+            (STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 75, 4),
+            (STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, 99, 5),
+            (QUICK_DRAW_RECAST_GROUP, JOB_CORSAIR, 75, 2),
+            (READY_RECAST_GROUP, JOB_BEASTMASTER, 75, 3),
+        ] {
+            assert_eq!(main_job(group, job, level).map(|(max, _)| max), Some(max));
+        }
+        assert_eq!(
+            charge_profile(STRATAGEM_RECAST_GROUP, (JOB_SCHOLAR, 99), NONE),
+            Some(SCH99)
+        );
+    }
+
+    #[test]
+    fn a_stratagem_row_starts_at_its_level() {
+        let at = |level| main_job(STRATAGEM_RECAST_GROUP, JOB_SCHOLAR, level);
+        assert_eq!(at(9), None);
+        assert_eq!(at(10), Some((1, 240)));
+        assert_eq!(at(29), Some((1, 240)));
+        assert_eq!(at(30), Some((2, 120)));
+        assert_eq!(at(89), Some((4, 60)));
+        assert_eq!(at(90), Some((5, 48)));
+    }
+
+    #[test]
+    fn a_support_job_counts_at_its_own_level() {
+        let sub = charge_profile(STRATAGEM_RECAST_GROUP, (3, 99), (JOB_SCHOLAR, 49));
+        assert_eq!(sub.map(|profile| profile.max_charges), Some(2));
+    }
+
+    #[test]
+    fn a_group_without_charges_or_of_another_job_has_no_profile() {
+        assert_eq!(main_job(STRATAGEM_RECAST_GROUP, 17, 99), None);
+        assert_eq!(main_job(193, JOB_SCHOLAR, 99), None);
     }
 }

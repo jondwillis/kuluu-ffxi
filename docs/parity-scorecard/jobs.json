@@ -665,22 +665,20 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic set editor open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: blue_spell_editor.rs EditorRoot. Stored frames, Kuluu e00492145, 03dba39fb.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_ref.png (reference); artifacts/implement-084c-w393/blue_set_kuluu720.png; artifacts/worktree-archive-implement-084c-w167/build/implement-084c-w167/ov/blue_magic_set_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
    "scenario": "Automaton attachment editor open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: automaton_equipment.rs AutomatonRoot. Stored frames, Kuluu 6cb48d56d. Both keep them on the Equipment > Master/Automaton chooser (cf72-w28/ref/s1.png).",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/cf72-w28/ref/w1.png (reference); artifacts/implement-084c-w130/automaton_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
@@ -693,52 +691,47 @@
   {
    "family": "jobs",
    "scenario": "Scholar stratagem list below level 99: Charge row in the recast box (SCH40, SCH75)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Charge N above Next; Kuluu draws only Next",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.143",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/sch75.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
    "scenario": "Scholar stratagems below level 99: other rows stay enabled while a charge remains",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu greys the other stratagems during the recast although charges remain",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.143",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/sch75u.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
    "scenario": "Corsair Quick Draw list: Charge row in the recast box (COR75)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Charge 2; Kuluu draws no Charge row",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.143",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/c3.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
    "scenario": "Beastmaster Ready list: Charge row in the recast box (BST75)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Charge 3; Kuluu draws no Charge row",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.143",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/r4.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "jobs",
    "scenario": "Beastmaster Job Abil. list with a pet: pet commands are not listed there",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu also lists Fight, Heel, Leave, Stay, Snarl and Ready in Job Abil.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-zdd.145",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/r1.jpg",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   }
  ]
 }

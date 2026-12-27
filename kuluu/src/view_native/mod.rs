@@ -52,6 +52,7 @@ pub mod key_items;
 mod launch_focus;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
+pub mod lift_map_refusal;
 mod local_settings;
 pub mod locked_camera;
 pub mod logout_flow;

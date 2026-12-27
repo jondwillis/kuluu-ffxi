@@ -264,11 +264,12 @@ impl InputMode {
         }
     }
 
+    /// The mode whose windows are on screen. The menu that Switch Target or a typed `/attack <st>`
+    /// was chosen over stays drawn under the target cursor
+    /// (docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).
     pub fn menu_presentation(&self) -> &Self {
         match self {
-            Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
-                &state.return_to
-            }
+            Self::SubTarget(state) if state.action.switches_battle_target() => &state.return_to,
             Self::Chat(buffer) if buffer.under_menu.is_some() => {
                 buffer.under_menu.as_deref().unwrap_or(self)
             }
@@ -1668,6 +1669,24 @@ mod tests {
         assert!(!over(MenuKind::Equipment).items_or_status_under_chat());
         assert!(!InputMode::Chat(ChatBuffer::from_world()).items_or_status_under_chat());
         assert!(!InputMode::Menu(MenuStack::direct(MenuKind::Items)).items_or_status_under_chat());
+    }
+
+    #[test]
+    fn a_battle_target_pick_keeps_its_menu_on_screen() {
+        let pick = |action| {
+            let menu = InputMode::Menu(MenuStack::root());
+            InputMode::SubTarget(SubTargetState::open(action, 0, menu))
+        };
+        for action in [SubTargetAction::PickSub, SubTargetAction::TypedAttack] {
+            assert!(matches!(
+                pick(action).menu_presentation(),
+                InputMode::Menu(_)
+            ));
+        }
+        assert!(matches!(
+            pick(SubTargetAction::Ranged).menu_presentation(),
+            InputMode::SubTarget(_)
+        ));
     }
 
     #[test]

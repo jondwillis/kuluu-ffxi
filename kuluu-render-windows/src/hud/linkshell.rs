@@ -66,6 +66,18 @@ pub struct LinkshellItemView {
     pub colour: Option<[u8; 3]>,
 }
 
+/// The blank form of a Link List job slot, one column wider than the party member list's.
+const BLANK_LINK_JOB: &str = "      ";
+
+/// One job of a Link List row: its code and a two-digit level ("WAR01"), or blank for
+/// [`super::status_panel::job_slot_blank`].
+fn link_job_field(job: u8, level: u8) -> String {
+    if super::status_panel::job_slot_blank(job) {
+        return BLANK_LINK_JOB.to_string();
+    }
+    format!("{}{level:02}", super::status_panel::job_abbrev(job))
+}
+
 /// One row of the Link List page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkshellMemberView {
@@ -87,9 +99,9 @@ impl LinkshellMemberView {
         let shown = !row.anonymous;
         let jobs = match (shown, row.jobs, row.levels) {
             (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
-                "[{}{main_level}/{}{sub_level}]{}",
-                super::status_panel::job_abbrev(main),
-                super::status_panel::job_abbrev(sub),
+                "[{}/{}]{}",
+                link_job_field(main, main_level),
+                link_job_field(sub, sub_level),
                 super::party_member_list::race_abbrev(row.race),
             ),
             _ => "[      /      ]".to_string(),
@@ -1362,6 +1374,20 @@ mod tests {
             same_zone.zone, None,
             "a member in the player's zone has a blank cell"
         );
+    }
+
+    #[test]
+    fn job_levels_are_two_digits_and_a_missing_support_job_is_blank() {
+        let jobs = |jobs, levels| {
+            let row = kuluu_snapshot::LinkshellRosterRow {
+                jobs: Some(jobs),
+                levels: Some(levels),
+                ..roster_row("Surveytwor")
+            };
+            LinkshellMemberView::from_roster(&row, Some(100)).jobs
+        };
+        assert_eq!(jobs((1, 0), (1, 0)), "[WAR01/      ]Hum");
+        assert_eq!(jobs((4, 4), (99, 5)), "[BLM99/BLM05]Hum");
     }
 
     #[test]

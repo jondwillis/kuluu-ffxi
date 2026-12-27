@@ -1,11 +1,71 @@
-//! Which battle messages the client treats as a result with floating text, and which text.
+//! How the client presents the result a battle message reports: as a damage number, a recovery
+//! number, "Miss!", or no floating text at all. The message number alone decides it.
 //!
-//! The classes come from the pinned reference (game 30261102_0). The same class picks the text
-//! of the popup and tells the damage-display setting which log lines are results
-//! (docs/combat-text-routine-static-read-implement-084c-w826-20261227.json).
+//! [`ELIGIBILITY_CLASSES`] is encoded from the unpacked reference executable: xi-on-anything pin
+//! `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, game `30261102_0`, `FFXiMain.dll` SHA-256
+//! `d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb`, image base `0x10000000`.
+//! The table is interoperability data, not code. How the client reads it is recorded in
+//! docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json.
 
-/// The display class of each message id: 0 none, 1 damage, 2 recovery, 3 miss. Ids from 1024 up
-/// have no entry and read as class 0.
+/// The reference eligibility class of a battle message id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MessageDisplayClass {
+    /// Class 0: never a popup, always logged.
+    None,
+    /// Class 1: a dealt number.
+    Damage,
+    /// Class 2: a recovery number.
+    Recovery,
+    /// Class 3: "Miss!". Evasions, parries, full resists and "no effect" are in it too.
+    Miss,
+}
+
+impl MessageDisplayClass {
+    /// The class of `message_id`. Ids outside the 10-bit result message field read as
+    /// [`Self::None`].
+    pub fn of(message_id: u16) -> Self {
+        match ELIGIBILITY_CLASSES
+            .get(message_id as usize)
+            .copied()
+            .unwrap_or(0)
+        {
+            1 => Self::Damage,
+            2 => Self::Recovery,
+            3 => Self::Miss,
+            _ => Self::None,
+        }
+    }
+
+    /// Whether the reference treats the message as a battle result.
+    pub const fn is_eligible(self) -> bool {
+        !matches!(self, Self::None)
+    }
+}
+
+/// Whether a [`MessageDisplayClass::Damage`] number has the blue fill of a recovery: drained HP, MP
+/// or TP, and the HP or MP an additional effect restores (152, 167). The reference takes the fill
+/// from the chat colour of the message, not from its class.
+pub const fn is_transfer(message_id: u16) -> bool {
+    matches!(
+        message_id,
+        152 | 161..=162
+            | 165
+            | 167
+            | 187
+            | 225..=228
+            | 274..=275
+            | 281
+            | 366
+            | 454
+            | 736
+            | 746
+            | 748..=753
+            | 802..=803
+    )
+}
+
+/// Message-id eligibility table at VA `0x1035dae0`, 1024 bytes. The bytes after it are unrelated
+/// strings, so they are left out.
 pub const ELIGIBILITY_CLASSES: [u8; 0x400] = [
     0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x03,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x02, 0x02, 0x00, 0x00, 0x00, 0x03, 0x03,
@@ -73,37 +133,27 @@ pub const ELIGIBILITY_CLASSES: [u8; 0x400] = [
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 ];
 
-/// The reference eligibility class of a battle message id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MessageDisplayClass {
-    /// Class 0: never a popup, always logged.
-    None,
-    /// Class 1: damage.
-    Damage,
-    /// Class 2: HP recovery.
-    Recovery,
-    /// Class 3: miss or evade.
-    Miss,
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-impl MessageDisplayClass {
-    /// The class of `message_id` from [`ELIGIBILITY_CLASSES`].
-    /// Ids outside the 10-bit result message field read as [`Self::None`].
-    pub fn of(message_id: u16) -> Self {
-        match ELIGIBILITY_CLASSES
-            .get(message_id as usize)
-            .copied()
-            .unwrap_or(0)
-        {
-            1 => Self::Damage,
-            2 => Self::Recovery,
-            3 => Self::Miss,
-            _ => Self::None,
+    #[test]
+    fn a_transfer_is_always_a_dealt_number() {
+        let transfers: Vec<u16> = (0..=1023).filter(|&id| is_transfer(id)).collect();
+        assert_eq!(transfers.len(), 25);
+        for id in transfers {
+            assert_eq!(
+                MessageDisplayClass::of(id),
+                MessageDisplayClass::Damage,
+                "{id}"
+            );
         }
     }
 
-    /// Whether the reference treats the message as a battle result.
-    pub const fn is_eligible(self) -> bool {
-        !matches!(self, Self::None)
+    #[test]
+    fn the_table_holds_no_unknown_class() {
+        assert!(ELIGIBILITY_CLASSES.iter().all(|&class| class <= 3));
+        let count = |class| ELIGIBILITY_CLASSES.iter().filter(|&&c| c == class).count();
+        assert_eq!((count(1), count(2), count(3)), (80, 42, 46));
     }
 }

@@ -1,7 +1,7 @@
 //! Config > Misc. > Damage Display: where combat results show, as a semantic policy.
 //!
 //! The reference gate reads the option live for every decoded result. It looks up the
-//! result's message id in a table of display classes ([`MessageDisplayClass`]):
+//! result's message id in the eligibility table at VA `0x1035dae0` ([`MessageDisplayClass`]):
 //! - Class 0 (not eligible) never draws a popup and is always logged.
 //! - Classes 1, 2 and 3 draw a popup except in Log, and their log line is dropped in Screen.
 //!   The rule covers results of 0x028, 0x029 and 0x02D.
@@ -22,10 +22,10 @@
 //! the chat lines; popups are then unfiltered.
 
 use bevy::prelude::*;
+pub use ffxi_vocab::battle_message_class::MessageDisplayClass;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, ChatChannel, ChatLine};
 
 use crate::config_values::{ConfigFieldValues, ConfigKey};
-pub use ffxi_vocab::message_display::MessageDisplayClass;
 
 pub const DAMAGE_DISPLAY: ConfigKey = ConfigKey::new("damage_display");
 /// The Misc. page opens on Both.
@@ -130,7 +130,6 @@ fn publish_damage_display_policy(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::battle_tables::ELIGIBILITY_CLASSES;
     use kuluu_snapshot::BattleResultSlot;
 
     fn line(log_mode: Option<u8>) -> ChatLine {
@@ -179,13 +178,6 @@ mod tests {
             assert_eq!(
                 MessageDisplayClass::of(id),
                 MessageDisplayClass::None,
-                "id {id}"
-            );
-        }
-        for id in 0..1024u16 {
-            assert_eq!(
-                ELIGIBILITY_CLASSES[id as usize] != 0,
-                MessageDisplayClass::of(id).is_eligible(),
                 "id {id}"
             );
         }

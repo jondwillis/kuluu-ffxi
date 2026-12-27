@@ -376,12 +376,15 @@
    "owner_bead": "kuluu-next-0cy.48",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "xi-trial"
    },
-   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json"
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
+   "scorecard_rows": [
+    "movement: Metalworks lift ride rate when Kuluu sees the leg late"
+   ]
   },
   {
    "family": "movement",
@@ -391,11 +394,15 @@
    "owner_bead": "kuluu-next-f6s0.30",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
-   }
+   },
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
+   "scorecard_rows": [
+    "movement: Opening the Map while standing on a lift deck: refusal line and map window"
+   ]
   },
   {
    "family": "movement",
@@ -553,6 +560,22 @@
    "scorecard_rows": [
     "camera: Target switch from one locked mob to a second: settled camera and settle time"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Map hotkey on a lift deck, and whether a map is refused on ships or other lifts",
+   "basis": "Residual of the elevator map refusal: survey-b64a-w46 paired the command menu and /map on the Metalworks west lift only.",
+   "existing_row": null,
+   "residual_of": "movement: Opening the Map while riding an elevator: refusal line and whether the map window opens",
+   "reachability": "Next check: both clients on the Metalworks deck press the map hotkey; then command menu > Map on a ferry deck (221).",
+   "owner_bead": "kuluu-next-f6s0.30.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "triage": {
+    "fixture_group": "world-zones",
+    "provider": "reachable"
+   }
   }
  ]
 }

@@ -161,10 +161,10 @@ impl Offer {
     }
 }
 
-/// The prompt cursor when a question opens: No for Remove, Yes otherwise.
+/// The prompt cursor when a question opens: No for a removal, Yes otherwise.
 pub fn default_cursor(question: DetailQuestion) -> usize {
     match question {
-        DetailQuestion::Remove | DetailQuestion::Hold => NO_CURSOR,
+        DetailQuestion::Remove | DetailQuestion::Reset | DetailQuestion::Hold => NO_CURSOR,
         DetailQuestion::Set | DetailQuestion::Claim => YES_CURSOR,
     }
 }
@@ -173,7 +173,7 @@ pub fn default_cursor(question: DetailQuestion) -> usize {
 pub fn request(question: DetailQuestion, id: u16) -> Option<EminenceRequest> {
     match question {
         DetailQuestion::Set => Some(EminenceRequest::Set(id)),
-        DetailQuestion::Remove => Some(EminenceRequest::Remove(id)),
+        DetailQuestion::Remove | DetailQuestion::Reset => Some(EminenceRequest::Remove(id)),
         DetailQuestion::Claim => Some(EminenceRequest::Claim(id)),
         DetailQuestion::Hold => None,
     }

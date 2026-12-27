@@ -48,7 +48,7 @@
   ]
  },
  "kuluu_before": "kuluu-session combat_popups.rs listed only the messages that trials had seen. Parry, dodge, anticipate, shadow, resist, no effect, additional-effect drains, counters and MP recovery showed no text.",
- "kuluu_after": "The class table moved to ffxi-vocab message_display.rs. The session classifies every result of 0x028 with it. No damv or misv routine is added: a second owner would draw every number twice.",
+ "kuluu_after": "The class table moved to ffxi-vocab battle_message_class.rs. The session classifies every result of 0x028 with it. No damv or misv routine is added: a second owner would draw every number twice.",
  "scorecard_note": "The two combat rows that compare damv and misv generators compare an implementation detail. Compare the text on screen instead. A Kuluu popup is a CombatPopup entity and a 'POPUP target=' line of the combat debug target.",
  "live_check_only": [
   "The tint of the no-effect and resist text: the palette entry is amber where a plain miss is grey. Kuluu draws both in the Miss look.",
