@@ -576,13 +576,11 @@ fn session(
             }
         }
     }
-    let dig_refused = crate::view_native::dig_gate::dig_gate(
-        scene.snapshot.self_in_mog_house(),
-        crate::view_native::dig_gate::DigFacts::observe(
-            &scene.snapshot,
-            dig_spot.is_some_and(|spot| spot.refused),
-        ),
-    ) == crate::view_native::dig_gate::DigGate::Refused;
+    let dig_refused = crate::view_native::dig_gate::DigFacts::observe(
+        &scene.snapshot,
+        dig_spot.is_some_and(|spot| spot.refused),
+    )
+    .refused_here();
     let outdated = owned_stack(&mode)
         .and_then(|stack| stack.commands)
         .is_some_and(|context| context.dig_refused != dig_refused);
@@ -1761,6 +1759,20 @@ mod tests {
             .zone_id = Some(80);
         app.update();
         assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        let me = scene
+            .snapshot
+            .entities
+            .iter_mut()
+            .find(|e| e.id == SELF)
+            .unwrap();
+        me.char_flags.allegiance = 3;
+        app.update();
+        assert_eq!(
+            listed(&app),
+            [C::Chat, C::Dismount],
+            "a Conflict match keeps the refusal"
+        );
     }
 
     #[test]
