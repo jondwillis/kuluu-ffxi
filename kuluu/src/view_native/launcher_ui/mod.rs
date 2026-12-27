@@ -1045,7 +1045,8 @@ pub(crate) fn register(
     )
     .add_systems(
         Update,
-        async_work::poll_auth_system.run_if(in_state(LauncherState::AuthInFlight)),
+        (async_work::drive_auth_ui, async_work::poll_auth_system)
+            .run_if(in_state(LauncherState::AuthInFlight)),
     );
 
     // The roster screen itself comes from the profile's group: the compact

@@ -1272,6 +1272,16 @@
    "bead": "kuluu-next-w97nj",
    "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref_preview_model.jpg",
    "identity": "084c-w691-102dc2e83"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in progress box: 'Setting up connection.' 14/21, 'Acquiring player data.' 16/21, server data 18/21, on the lobby replies",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now shows the three lines and fills at its own steps (0x26 reply, data list, view roster), uncompiled. Not compared live. Kuluu sends no 0x1F on a new connection, so line 2 spans the data-list wait and line 3 only the roster wait; the reference's brief 20/21 and full fills are not drawn.",
+   "bead": "kuluu-next-7m8.27.29",
+   "evidence": "docs/lobby-progress-bar-fill-20261226.json",
+   "identity": "november"
   }
  ]
 }

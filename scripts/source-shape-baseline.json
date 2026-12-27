@@ -183,7 +183,7 @@
   "val_px_lines": {
    "description": "Lines that use Val::Px",
    "crates": {
-    "kuluu": 168,
+    "kuluu": 167,
     "kuluu-render": 4,
     "kuluu-render-ui": 44,
     "kuluu-render-windows": 24,
@@ -202,7 +202,7 @@
     "kuluu-render-world/src/target_cursor.rs": 9,
     "kuluu-render/tests/nameplate_capture.rs": 4,
     "kuluu/src/view_native/entity_list_hud.rs": 10,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 5,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 4,
     "kuluu/src/view_native/launcher_ui/brand.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 5,
     "kuluu/src/view_native/launcher_ui/char_list.rs": 2,
@@ -225,7 +225,7 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 81,
+    "kuluu": 80,
     "kuluu-render": 4,
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
@@ -271,7 +271,7 @@
     "kuluu/examples/zone-render-capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 5,
     "kuluu/src/view_native/launcher_ui/account_create.rs": 3,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 4,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 3,
     "kuluu/src/view_native/launcher_ui/change_password.rs": 1,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 3,
     "kuluu/src/view_native/launcher_ui/char_create_preview.rs": 1,
