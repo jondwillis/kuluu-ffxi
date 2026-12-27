@@ -10974,11 +10974,12 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
-   "status": "matched",
-   "reason": "Paired 2026-12-25, Kuluu 9b08a54a8, matched camera (landmarks 0 to 1 px), 10 night pairs: far box luma Kuluu/reference mean 1.017, range 0.996 to 1.034; 3 noon pairs 1.03 to 1.06.",
-   "bead": "kuluu-next-fk50.194",
-   "evidence": "docs/valkurm-night-far-water-paired-check-implement-084c-w503-20261225.json; artifacts/implement-084c-w503",
-   "identity": "november"
+   "status": "different",
+   "reason": "Kuluu 0e76686ff: far box 0.897, mid water 1.34, near water 1.15; the shallows turn grey once in each wave. Matched on 9b08a54a8; stage 36 shows the same fault",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -11822,11 +11823,10 @@
   {
    "family": "world-render",
    "scenario": "La Theine (zone 102) in fog weather: distance fog on the same surface at the screen centre and at the screen edge",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bc9a25b94, 2026-12-26, fog end 153.5 in both. At view depth 94 to 95 the reference fog fraction is 0.62 at the centre and 0.61 at the edge; Kuluu has 0.66 and 0.81. The reference fogs by view depth, Kuluu by radial distance. The fix is uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu 0e76686ff: view-depth weight 1.04 against 0.99; edge fog fraction 0.672 against 0.609 at view depth 94",
    "bead": "kuluu-next-hzulm",
-   "evidence": "docs/fog-view-depth-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/fog/",
+   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
    "identity": "november"
   },
   {

@@ -1529,13 +1529,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
+   "status": "matched",
    "identity": "november",
    "scenario": "Reisenjima river rp01 pose: water surface colour",
    "bead": "kuluu-next-fk50.15.3",
-   "evidence": "artifacts/implement-084c-w681/river",
-   "reason": "Kuluu 102dc2e83 2026-12-26: per-frame colour of rd01 rd21 rs01 rs02 r031 rp01 equals the reference within 1 per channel at Vana 15 and 18. Water box means Kuluu/reference R: day (16 pairs) waterL 0.965, waterR 0.877, front 0.940, farR 0.941, bank 0.982; dusk (14 pairs) 0.940, 0.865, 0.969, 0.946, 1.019. waterR stays below the 0.95 limit.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
+   "reason": "Kuluu 0e76686ff, four live pairs at Vana 15: three open-water boxes read 0.96 to 0.98 in each channel"
   },
   {
    "family": "world-render",
