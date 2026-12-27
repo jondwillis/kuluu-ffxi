@@ -5757,10 +5757,11 @@ mod sub_target_pick_tests {
     #[test]
     fn confirmed_ability_sets_the_target_only_when_none_was_set() {
         const PROVOKE: u16 = 35;
-        let confirm = |picked: u32, prior: Option<u32>, key: Key| {
+        let waltz = ffxi_vocab::ability_names::id_for("Curing Waltz").unwrap();
+        let confirm = |ability: u16, picked: u32, prior: Option<u32>, key: Key| {
             let mut scene = battle_scene();
             let mode = open_sub_target(
-                SubTargetAction::Ability(PROVOKE),
+                SubTargetAction::Ability(ability),
                 None,
                 &mut scene,
                 InputMode::World,
@@ -5787,17 +5788,17 @@ mod sub_target_pick_tests {
             );
             (next, target.id, confirmed)
         };
-        let (next, id, confirmed) = confirm(MOB_ID, None, Key::Enter);
+        let (next, id, confirmed) = confirm(PROVOKE, MOB_ID, None, Key::Enter);
         assert!(confirmed);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, Some(MOB_ID));
-        let (next, id, _) = confirm(MOB_ID, Some(MOB2_ID), Key::Enter);
+        let (next, id, _) = confirm(PROVOKE, MOB_ID, Some(MOB2_ID), Key::Enter);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, Some(MOB2_ID), "an earlier target stays");
-        let (_, id, confirmed) = confirm(SELF_ID, None, Key::Enter);
+        let (_, id, confirmed) = confirm(waltz, SELF_ID, None, Key::Enter);
         assert!(confirmed);
         assert_eq!(id, None, "a send sets no self target");
-        let (next, id, confirmed) = confirm(MOB_ID, None, Key::Escape);
+        let (next, id, confirmed) = confirm(PROVOKE, MOB_ID, None, Key::Escape);
         assert!(!confirmed, "a cancel plays no confirm cue");
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, None, "cancel leaves the target unset");
