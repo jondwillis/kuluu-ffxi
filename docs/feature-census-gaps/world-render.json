@@ -4519,8 +4519,8 @@
   {
    "family": "world-render",
    "scenario": "Undeclared placeholder shell link in a zone that has one: drawn geometry and collision on approach and entry",
-   "basis": "Reference not observed; Kuluu names these a gap in its own module.",
-   "reachability": "List zones with undeclared placeholder links from the installed DATs, walk to one in both clients and compare frames and contact.",
+   "basis": "Desk scan 2026-12-27 (survey-b64a-w13): zones 236 (link 315), 185 and 294 (link 328), 188 and 297 (link 431) have one undeclared link each. Neither client observed.",
+   "reachability": "Port Bastok: !pos -40 9 -77.3 236, walk east to the shell at x -28 to -12, z -83 to -71; then !pos -20 7.2 -77.3 236 for the inside. Compare drawn geometry and contact in both clients. Second choice: !pos -6.5 1.4 -97 185.",
    "owner_bead": "kuluu-next-7r2t",
    "priority": 3,
    "confidence": "exists",
@@ -4529,14 +4529,13 @@
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-7r2t.1",
-   "blocker_note": "The undeclared placeholder links of the installed zones are not listed yet."
+   "evidence": "docs/undeclared-shell-links-survey-b64a-w13-20261227.json"
   },
   {
    "family": "world-render",
    "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
-   "basis": "Static original-binary research only; affected file ids not identified; neither client compared.",
-   "reachability": "First identify the file-id domain, then stage one affected actor and one control and capture paired motion traces.",
+   "basis": "Static research 2026-12-27 (survey-b64a-w13): the file domain is known. Clips of elemental models 8 to 15 and 436 to 443 get a translation marker; three Titan rock-throw files get scale 10.5 changed to -5.5. Neither client compared.",
+   "reachability": "Marker: field zone, Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame while it idles; control Earth Spirit (model 11). Scale: Titan Megalith Throw (category 13, animation 51), rock size per frame; control injected mob skill animation 549. Repeat in both clients.",
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
    "confidence": "exists",
@@ -4545,8 +4544,7 @@
     "fixture_group": "solo-field",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-16kj.1",
-   "blocker_note": "The file-id domain of the rewrite is not identified."
+   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json"
   },
   {
    "family": "world-render",

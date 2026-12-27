@@ -1,0 +1,58 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.27.23.21",
+ "actor": "survey-b64a-w13",
+ "date": "2026-12-27",
+ "scope": "Menu windows with the monipulator-only (0x04000000) or normal-only (0x08000000) flag. Static research. No client was run.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "generated_source": "build/reference-november/generated. The generated C under reference/xi-on-anything/generated is game build 2026-09-03, so it was not used."
+ },
+ "read_directly": {
+  "source": "The flags are not in the menu resource (section kind 0x30). They are in a window table in the executable: 44-byte (0x2C) entries, window name at +0x00, flag word at +0x24.",
+  "coverage": "All 373 entries were read, up to the empty name that ends the table.",
+  "flagged": [
+   {
+    "window": "playermo",
+    "flag": "normal-only",
+    "flags": "0x08011C02",
+    "role": "self action and engaged command menu"
+   },
+   {
+    "window": "mp_pmode",
+    "flag": "monipulator-only",
+    "flags": "0x04011C02",
+    "role": "monipulator self action menu"
+   },
+   {
+    "window": "mp_dead",
+    "flag": "monipulator-only",
+    "flags": "0x04010002",
+    "role": "monipulator defeat prompt"
+   },
+   {
+    "window": "mp_stat",
+    "flag": "monipulator-only",
+    "flags": "0x04000001",
+    "role": "monipulator status panel"
+   }
+  ],
+  "readers": "One routine reads the two bits from this table. It tests them only after bit 0x400 on an open pass, or bit 0x800 on a close pass.",
+  "effective": "Only playermo and mp_pmode have bits 0x400 and 0x800. The form flag of mp_dead and mp_stat is never tested there.",
+  "trigger": "The open pass runs when the own actor status becomes 1, unless a client busy test holds it back. The close pass runs when it leaves 1. The form is tested at that moment. A form change starts neither pass.",
+  "installed_layouts": "All four layouts exist as section kind 0x30 in ROM/0/1, 91/15, 118/111, 119/51, 176/75 and 178/14 (52957 DAT files read, 2600 menu sections, 502 names)."
+ },
+ "inferred": [
+  "Status 1 is engaged. Prior runs show playermo while the player has status 1 (docs/combat-vitals-tp-cadence-observations.json).",
+  "So on engage a normal player gets playermo and a monipulator gets mp_pmode. The same window closes on disengage."
+ ],
+ "correction": "The gap expected windows to reopen after a switch to or from monster form. The static evidence shows an engage and disengage rule instead.",
+ "known_positive": "The table row for playermo carries the normal-only flag, and mp_pmode, its monipulator replacement, carries the other.",
+ "trial": [
+  "Normal form: engage a mob, record which menu opens; disengage, record that it closes.",
+  "!monstrosity on a leased character, enter a field zone in monster form, engage and disengage in the same way. Expect mp_pmode.",
+  "Repeat both in Kuluu."
+ ]
+}

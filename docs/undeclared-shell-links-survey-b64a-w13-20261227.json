@@ -1,0 +1,240 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-7r2t.1",
+ "actor": "survey-b64a-w13",
+ "date": "2026-12-27",
+ "scope": "Installed zones whose placements name a sub-area that no sub-area trigger declares. Desk scan. No client was run.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "generated_source": "build/reference-november/generated. The generated C under reference/xi-on-anything/generated is game build 2026-09-03, so it was not used."
+ },
+ "command": "python3 scripts/cargo.py run -p ffxi-dat --example undeclared-shell-scan -- build/game-installs/30261102_0",
+ "test": "ffxi_dat::sub_area::undeclared_placeholder_links: a nonzero placement link with no hit-checked m-rect of that id in the same file.",
+ "coverage": {
+  "files_listed": 316,
+  "absent": [
+   "zone 286"
+  ],
+  "parse_failures": 0,
+  "files_with_links": 34,
+  "known_positive": "26 files have links that all resolve to declared triggers, such as zone 231 (13 linked, 13 declared). In zone 236 the scan separates one undeclared link from its declared ones."
+ },
+ "read_directly": [
+  {
+   "place": "zone 185",
+   "link": 328,
+   "interior_file": 428,
+   "interior_installed": true,
+   "shell": "chocobo_in",
+   "position": [
+    -6.505796,
+    1.4,
+    -97.11507
+   ],
+   "collision_placements": 37,
+   "collision_extent": [
+    [
+     -17.983,
+     -8.46,
+     -119.838
+    ],
+    [
+     7.366,
+     1.4,
+     -92.06
+    ]
+   ]
+  },
+  {
+   "place": "zone 188",
+   "link": 431,
+   "interior_file": 531,
+   "interior_installed": true,
+   "shell": "saku",
+   "position": [
+    -3.991817,
+    -2e-06,
+    -84.00051
+   ],
+   "collision_placements": 3,
+   "collision_extent": [
+    [
+     -4.539,
+     -1.399,
+     -84.546
+    ],
+    [
+     -3.447,
+     -0.0,
+     -83.454
+    ]
+   ]
+  },
+  {
+   "place": "zone 236",
+   "link": 315,
+   "interior_file": 415,
+   "interior_installed": true,
+   "shell": "ship_f_room",
+   "position": [
+    -32.497807,
+    6.364981,
+    -77.32218
+   ],
+   "collision_placements": 18,
+   "collision_extent": [
+    [
+     -28.258,
+     3.462,
+     -83.322
+    ],
+    [
+     -12.258,
+     7.362,
+     -71.322
+    ]
+   ]
+  },
+  {
+   "place": "moghouse 289",
+   "link": 999,
+   "interior_file": 84190,
+   "interior_installed": false,
+   "shell": "m_san01_b",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_placements": 18,
+   "collision_extent": [
+    [
+     -6.55,
+     -7.4,
+     -8.45
+    ],
+    [
+     6.55,
+     -5.0,
+     8.55
+    ]
+   ]
+  },
+  {
+   "place": "moghouse 290",
+   "link": 999,
+   "interior_file": 84190,
+   "interior_installed": false,
+   "shell": "m_bas01_b",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_placements": 20,
+   "collision_extent": [
+    [
+     -6.5,
+     -5.0,
+     -7.7
+    ],
+    [
+     6.5,
+     -3.365,
+     9.85
+    ]
+   ]
+  },
+  {
+   "place": "moghouse 291",
+   "link": 999,
+   "interior_file": 84190,
+   "interior_installed": false,
+   "shell": "m_win01_b",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "collision_placements": 20,
+   "collision_extent": [
+    [
+     -6.5,
+     -5.0,
+     -7.7
+    ],
+    [
+     6.5,
+     -3.437,
+     10.6
+    ]
+   ]
+  },
+  {
+   "place": "zone 294",
+   "link": 328,
+   "interior_file": 428,
+   "interior_installed": true,
+   "shell": "chocobo_in",
+   "position": [
+    -6.505796,
+    1.4,
+    -97.11507
+   ],
+   "collision_placements": 37,
+   "collision_extent": [
+    [
+     -17.983,
+     -8.46,
+     -119.838
+    ],
+    [
+     7.366,
+     1.4,
+     -92.06
+    ]
+   ]
+  },
+  {
+   "place": "zone 297",
+   "link": 431,
+   "interior_file": 531,
+   "interior_installed": true,
+   "shell": "saku",
+   "position": [
+    -3.991817,
+    -2e-06,
+    -84.00051
+   ],
+   "collision_placements": 3,
+   "collision_extent": [
+    [
+     -4.539,
+     -1.399,
+     -84.546
+    ],
+    [
+     -3.447,
+     -0.0,
+     -83.454
+    ]
+   ]
+  }
+ ],
+ "notes": [
+  "Zones 294 and 297 have the same placement counts, link and position as zones 185 and 188.",
+  "Link 999 in the nation Mog House rooms is not a shell. It is the known Layout hide value (ffxi_dat::mzb::LAYOUT_HIDDEN_LINK).",
+  "Positions and extents use !pos coordinates."
+ ],
+ "inferred": [
+  "A player cannot activate these links by walking, because no trigger names them. An event or a server zone-in value could still set the sub-area; this scan does not cover that.",
+  "The shell then stays drawn and solid."
+ ],
+ "trial": [
+  "Zone 236 (Port Bastok), link 315: `!pos -40 9 -77.3 236`, then walk east to the shell at x -28 to -12, z -83 to -71. Its floor is at height 7.36 and its top at 3.46. Then `!pos -20 7.2 -77.3 236` for the inside. Compare drawn geometry and contact in both clients.",
+  "Zone 236 has declared shells for the control. A continuous walk from the town to the shell is not established, so start with !pos.",
+  "Second choice: zone 185 (Dynamis-San d'Oria), link 328, `!pos -6.5 1.4 -97 185`."
+ ]
+}
