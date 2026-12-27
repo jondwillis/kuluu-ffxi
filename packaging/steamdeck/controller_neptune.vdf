@@ -198,10 +198,6 @@
 				}
 			}
 		}
-		"settings"
-		{
-			"output_joystick"		"1"
-		}
 	}
 	"group"
 	{
@@ -227,7 +223,7 @@
 		}
 		"settings"
 		{
-			"output_joystick"		"2"
+			"output_joystick"		"1"
 		}
 	}
 	"group"
