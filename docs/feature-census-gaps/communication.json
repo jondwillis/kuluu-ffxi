@@ -825,11 +825,15 @@
    "owner_bead": "kuluu-next-1yjl.83",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "communication: Linkshell message date line month abbreviation (January to October)",
+    "communication: Linkshell message date line hour for a date on the other side of a daylight-saving change"
+   ]
   },
   {
    "family": "communication",
@@ -995,6 +999,17 @@
    "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
    "confidence": "exists",
    "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "/lsmes date line hour while the current date is in daylight time",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.83",
+   "residual_of": "communication: /lsmes date line month abbreviation for January to October",
+   "confidence": "exists",
+   "basis": "Observed only with the host clock in December (standard time).",
+   "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date."
   }
  ]
 }
