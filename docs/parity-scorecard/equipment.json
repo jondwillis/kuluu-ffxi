@@ -248,10 +248,10 @@
    "family": "equipment",
    "scenario": "Equipment window position while an item casts",
    "status": "matched",
-   "reason": "Kuluu 218f6561a 2026-12-26: the window stays in place and the Casting Time bar lies over the Status pane, as in the stored reference frame.",
+   "reason": "Kuluu aec13be26 2026-12-26: the Casting Time bar lies over the Status pane and moves no window (spell casts), as in the stored reference frame.",
    "bead": "kuluu-next-k8n6j",
-   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p1",
-   "identity": "d433-w183-stored"
+   "evidence": "docs/mog-house-mannequin-fade-check-implement-d433-w187-20261226.json; artifacts/implement-d433-w187/p1",
+   "identity": "d433-w187-stored"
   }
  ]
 }
