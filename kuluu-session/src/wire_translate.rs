@@ -213,15 +213,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_hide_flag: s.self_hide_flag,
         control_lock: s.control_lock,
 
-        self_mount: with_personal_parts(
-            mount_to_wire(s.presented_server_status(), s.self_mount_id),
-            s.cs_chocobo_parts.filter(|_| s.cs_mount_armed).or_else(|| {
-                personal_chocobo_mount(ffxi_proto::decode::ChocoboWords {
-                    index: s.self_ridden_chocobo_index,
-                    properties: s.self_chocobo_properties,
-                })
-            }),
-        ),
+        self_mount: cutscene::self_mount_to_wire(s),
 
         event_ko_deferred: s.event_ko_deferred(),
 
