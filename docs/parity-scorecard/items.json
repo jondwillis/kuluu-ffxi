@@ -1031,6 +1031,16 @@
    "bead": "kuluu-next-f9jx",
    "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
    "identity": "d433-w168-70a5f969c"
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items window open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: key_item_window.rs KeyItemWindow. Stored frames, Kuluu bbd6f612c.",
+   "bead": "kuluu-next-f6s0.118",
+   "evidence": "artifacts/implement-084c-w749/rkeycat_ref.png; artifacts/implement-084c-w749/rkeyitems_ref.png (reference); artifacts/implement-084c-w749/w-key-items.png; artifacts/implement-084c-w749/keyitem-cat.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
+   "identity": "november"
   }
  ]
 }
