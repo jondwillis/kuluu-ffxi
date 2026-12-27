@@ -3758,6 +3758,25 @@
    "bead": "kuluu-next-zqlo.31.181",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield: orb trade after a win exit without re-zoning",
+   "status": "matched",
+   "reason": "Both clients: the first trade after the exit is admitted and prints the cracked-orb line.",
+   "bead": "kuluu-next-f6s0.27.11",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
+   "identity": "b64a-w44-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield: entry event completes without a cutscene error",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints 'Cutscene error: event 32000 in zone 146 stalled ... animation never finished'; the reference prints no error.",
+   "bead": "kuluu-next-yxn4.145",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
+   "identity": "b64a-w44-fec83f0f7"
   }
  ]
 }
