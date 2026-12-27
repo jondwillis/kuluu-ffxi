@@ -90,7 +90,10 @@ Movement type values in NPC model DATs
 
 ### Unknowns
 
-- Which movement type value the name "Large" refers to.
+- "Large" is not a name that was found in the client. Kuluu gives that name to movement type 2.
+- Why a moving actor behind the camera makes no step, as a w62 reference trial heard
+  (`docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json`).
+  The handler has no view test; a pose or update cull was not followed.
 - The frames of the Orc walk and run clips at which the points cross, and so the steps per second.
 - Which skeleton bones the reference points 8 to 11 are.
 - Which actor kinds reach the handler. The update calls it for kinds 0, 1, 4, `0x1C`, `0x1F` and two predicates.
