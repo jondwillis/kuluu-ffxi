@@ -35,6 +35,7 @@
   }
  ],
  "start": "!cs 36",
+ "mark": {"chat": "playing detective", "t": 20.5},
  "keys": [
   {"t": 23.541, "key": "enter"},
   {"t": 28.474, "key": "enter"},

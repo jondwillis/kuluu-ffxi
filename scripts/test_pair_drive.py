@@ -1583,6 +1583,25 @@ class FakeSender:
         self.time.sleep(self.cost)
 
 
+class MarkSender(FakeSender):
+    """A fake client whose chat log shows the mark line `load` seconds after the start send."""
+
+    def __init__(self, time, load):
+        super().__init__(time)
+        self.load, self.started = load, None
+
+    def chat(self, line, route="auto", sleep=None):
+        super().chat(line, route, sleep)
+        self.started = self.time.clock()
+
+    def chat_mark(self):
+        return 0
+
+    def chat_after(self, since, limit=100):
+        shown = self.started is not None and self.time.clock() >= self.started + self.load
+        return ([{"text": "??? : Are you playing detective?"}] if shown else []), since
+
+
 class ReplayKeysTest(unittest.TestCase):
     SCHEDULE = {"event": {"zone": 261, "id": 36}, "start": "!cs 36", "setup": [{"do": "sleep", "s": 7}],
                 "keys": [{"t": 2.5, "key": "enter"}, {"t": 4.0, "key": "enter"}, {"t": 30.0, "key": "escape"}]}
@@ -1603,6 +1622,30 @@ class ReplayKeysTest(unittest.TestCase):
         ref, kuluu = self.replay("both", ref_cost=1.0, setup=False)
         self.assertEqual(ref, kuluu)
         self.assertEqual([t for t, _ in ref], [0.0, 2.5, 4.0, 30.0])
+
+    def test_anchored_keys_follow_each_sides_mark(self):
+        time = ThreadClock()
+        ref, kuluu = MarkSender(time, 8.0), MarkSender(time, 40.0)
+        pair = pd.Pair(ref, kuluu, clock=time.clock, sleep=time.sleep)
+        schedule = pd.parse_schedule({**self.SCHEDULE, "mark": {"chat": "detective", "t": 1.0}})
+        pd.replay_keys(pair, schedule, setup=False, emit=lambda line: None, anchor="mark")
+        for sender, load in ((ref, 8.0), (kuluu, 40.0)):
+            sent = [t for t, _ in sender.sent[1:]]
+            for got, key_time in zip(sent, (2.5, 4.0, 30.0)):
+                self.assertAlmostEqual(got, load + key_time - 1.0, delta=pd.MARK_POLL)
+
+    def test_a_missing_mark_fails_the_replay(self):
+        time = ThreadClock()
+        kuluu = MarkSender(time, 500.0)
+        pair = pd.Pair(None, kuluu, clock=time.clock, sleep=time.sleep)
+        schedule = pd.parse_schedule({**self.SCHEDULE, "mark": {"chat": "detective", "t": 1.0}})
+        with self.assertRaisesRegex(pd.DriveError, "no chat line"):
+            pd.replay_keys(pair, schedule, "kuluu", setup=False, emit=lambda line: None, anchor="mark", mark_timeout=5.0)
+
+    def test_parse_refuses_a_mark_after_the_first_key(self):
+        for bad in ({"chat": "x", "t": 2.5}, {"chat": "", "t": 1.0}, {"chat": "x"}):
+            with self.subTest(bad=bad), self.assertRaises(pd.DriveError):
+                pd.parse_schedule({**self.SCHEDULE, "mark": bad})
 
     def test_a_late_key_fails_the_replay(self):
         with self.assertRaisesRegex(pd.DriveError, "late"):
