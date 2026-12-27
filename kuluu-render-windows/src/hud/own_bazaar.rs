@@ -11,6 +11,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
+use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     add_detail_icon_plates, detail_card_frame, detail_card_text, detail_columns_frame,
@@ -19,6 +20,7 @@ use super::item_screen::{
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, row_color, ListViewport, LIST_ROWS};
+use super::menu::sort_by_display_order;
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
@@ -114,9 +116,10 @@ pub struct PriceRow {
     pub eligible: bool,
 }
 
-/// The whole inventory without gil, in bag order.
-pub fn price_rows(snapshot: &SceneSnapshot) -> Vec<PriceRow> {
-    snapshot
+/// The whole inventory without gil, in the Items list's display `order`, so an
+/// item gained in the session lists last.
+pub fn price_rows(snapshot: &SceneSnapshot, order: &[u8]) -> Vec<PriceRow> {
+    let mut rows: Vec<PriceRow> = snapshot
         .inventory_main()
         .iter()
         .filter(|item| {
@@ -129,7 +132,9 @@ pub fn price_rows(snapshot: &SceneSnapshot) -> Vec<PriceRow> {
             price: item.bazaar_price,
             eligible: price_row_eligible(item),
         })
-        .collect()
+        .collect();
+    sort_by_display_order(order, &mut rows, |row| Some(row.index));
+    rows
 }
 
 /// The Sell/Cancel answers after a price is entered.
@@ -247,6 +252,9 @@ struct PricesDetailIcon;
 
 #[derive(Component)]
 struct PricesCard;
+
+#[derive(Component)]
+struct PricesBadges;
 
 /// The Current Gil box, which the Sell and Cancel answers hide.
 #[derive(Component)]
@@ -381,6 +389,7 @@ fn spawn_price_boxes(under: &mut ChildSpawnerCommands, placeholder: Handle<Image
     under
         .spawn((PricesCard, card, fill, border))
         .with_children(|card| {
+            card.spawn((PricesBadges, DetailBadges::node()));
             spawn_detail_columns(
                 card,
                 (PricesDetailIcon, ImageNode::new(placeholder)),
@@ -437,9 +446,10 @@ fn row_price(row: &PriceRow) -> String {
     }
 }
 
-/// The first list row drawn, which follows the provider's cursor.
+/// The first list row drawn. It follows the provider's cursor, and the route
+/// owner moves it with the cursor on a page key.
 #[derive(Resource, Default)]
-struct PricesViewport(ListViewport);
+pub struct PricesViewport(pub ListViewport);
 
 /// The item names, icons and cards. Each part is optional, so a headless app
 /// still draws the rows.
@@ -624,6 +634,7 @@ fn update_prices_texts(
     viewport: Res<PricesViewport>,
     mut art: ItemArt,
     mut texts: TextQuery,
+    mut badge_rows: Query<&mut DetailBadges, With<PricesBadges>>,
 ) {
     let Some(cursor) = prices_cursor(mode.as_deref()) else {
         return;
@@ -656,6 +667,20 @@ fn update_prices_texts(
         ),
         _ => (String::new(), Vec::new()),
     };
+    if let (Some(cache), Some(root)) = (art.icon_cache.as_deref_mut(), art.dat_root.as_deref()) {
+        let input = item_ui::badge_input(focused.map(|row| row.item_no), root, cache);
+        let input = match (snapshot, focused) {
+            (Some(snapshot), Some(row)) => {
+                item_ui::with_slot(input, Some((0, row.index)), snapshot)
+            }
+            _ => input,
+        };
+        for mut badges in &mut badge_rows {
+            if badges.input != input {
+                badges.input = input;
+            }
+        }
+    }
     for (role, mut text, mut ti, mut color, mut background, mut node) in &mut texts {
         let (want, tint, fill) = match *role {
             PricesText::RowName(slot) => match rows.get(start + slot) {
@@ -904,7 +929,7 @@ mod tests {
             item(3, 4413, false, 0),
             item(4, 4413, true, 3),
         ]);
-        let rows = price_rows(&snap);
+        let rows = price_rows(&snap, &[]);
         assert_eq!(
             rows.iter()
                 .map(|row| (row.index, row.eligible, row.price))
@@ -914,6 +939,25 @@ mod tests {
         );
         assert_eq!(row_price(&rows[3]), "3 G");
         assert_eq!(row_price(&rows[2]), "");
+    }
+
+    #[test]
+    fn the_list_takes_the_items_display_order() {
+        // Slots 2 and 3 were freed and refilled, so the order names them last.
+        let snap = snapshot(vec![
+            item(1, 4413, false, 0),
+            item(2, 4413, false, 0),
+            item(3, 4413, false, 0),
+            item(4, 4413, false, 0),
+        ]);
+        let slots = |order: &[u8]| {
+            price_rows(&snap, order)
+                .iter()
+                .map(|row| row.index)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(slots(&[1, 4, 2, 3]), [1, 4, 2, 3]);
+        assert_eq!(slots(&[]), [1, 2, 3, 4]);
     }
 
     #[test]
@@ -1080,6 +1124,19 @@ mod tests {
             count(&mut app, |w, e| w.get::<PricesAnswers>(e).is_some()),
             0
         );
+    }
+
+    #[test]
+    fn the_item_card_carries_one_badge_row() {
+        let mut app = app_on(OwnBazaarPage::Prices);
+        app.update();
+        let world = app.world_mut();
+        let card = world
+            .query_filtered::<&ChildOf, With<PricesBadges>>()
+            .single(world)
+            .expect("one badge row")
+            .0;
+        assert!(world.get::<PricesCard>(card).is_some());
     }
 
     #[test]
