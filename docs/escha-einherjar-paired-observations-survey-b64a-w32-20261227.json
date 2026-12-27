@@ -46,6 +46,19 @@
    "goldens": [
     "escha-chest-lines-7620-7625-b64a-w32"
    ]
+  },
+  {
+   "id": "E2-E10",
+   "what": "zone 288 ??? 17957437, gfRefuse 2 to 10: pick first row, Commence battle? Yes",
+   "result": "same refusal line on both for 7689-7696 and 7718 (with Wepwawet's tooth), same pink colour in frames; on both clients the event ends after the 0xFFFFFFFF reply (status 0, no reopened menu), against the sheet's expectation. The reference chat_log adds a leading { and trailing 1 that its window does not draw",
+   "frames": [
+    "artifacts/survey-b64a-w32/frames/E2-menu.png",
+    "artifacts/survey-b64a-w32/frames/E2-confirm.png",
+    "artifacts/survey-b64a-w32/frames/E5.png"
+   ],
+   "goldens": [
+    "geas-fete-refusal-lines-7689-7718-b64a-w32"
+   ]
   }
  ],
  "not_run": []

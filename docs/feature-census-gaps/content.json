@@ -2577,12 +2577,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",

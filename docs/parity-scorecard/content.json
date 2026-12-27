@@ -3576,6 +3576,15 @@
    "bead": "kuluu-next-f6s0.27.18.3",
    "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? refusal lines 7689-7696 and 7718 after Commence battle? Yes, colour and event end (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same nine lines and colour; the event ends on both.",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "identity": "november"
   }
  ]
 }
