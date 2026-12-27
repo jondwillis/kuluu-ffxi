@@ -651,6 +651,9 @@
   "target/npc-tab-ring": [
    {"path": "artifacts/implement-084c-w667/u1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-n2df.29: zone 230 (-2,-2,56) Tab from Ephauge picks Gizel"}
   ],
+  "target/self-after-item-use": [
+   {"path": "artifacts/survey-b64a-w41/e-target/ref-after-use.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-27", "record": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json", "note": "Own character targeted after a typed /item <me> use: overhead arrow and Target window"}
+  ],
   "targeting/subtarget-stnpc-typed": [
    {"path": "artifacts/implement-084c-w540/c8_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Typed <stnpc> command while not engaged: sub-target cursor sequence"}
   ],
@@ -697,11 +700,11 @@
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
   ],
-  "world/ruaun-cloud-sea": [
-   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
-   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
+  ],
+  "world/ruaun-cloud-sea": [
+   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
   ],
   "world/selbina-pier-sea-0357": [
    {"path": "artifacts/implement-d433-w108/sel_0357_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
@@ -723,12 +726,12 @@
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ],
+  "world/valkurm-cliff-shallows": [
+   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
+  ],
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
-   ],
-  "world/valkurm-cliff-shallows": [
-   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],
   "world/zone44-spawn": [
    {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}

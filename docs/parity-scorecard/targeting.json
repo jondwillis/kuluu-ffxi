@@ -1079,6 +1079,16 @@
    "bead": "kuluu-next-f6s0.117",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
    "identity": "survey-b64a-w35-30935b64b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Self target after a typed /item \"<name>\" <me> use with no target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the own character targeted after the use (3 of 3); Kuluu keeps no target (3 of 3).",
+   "bead": "kuluu-next-f6s0.38.13",
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "identity": "november"
   }
  ]
 }
