@@ -531,6 +531,25 @@
    "bead": "kuluu-next-dwfc.9.3",
    "evidence": "artifacts/implement-084c-w770/dwfc/h5_ref.png, h5_kuluu.png, h5_far.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "NPC name hidden by name_vis bit 0x08 (GM hideName)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the name; Kuluu 176b6a6db keeps it. Fix written, not built or re-trialled.",
+   "bead": "kuluu-next-xwgdy",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_kul2.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target name label pulse period",
+   "status": "unverified",
+   "reason": "Reference 1.5 s at 15 FPS against Kuluu 0.75 s; needs a --timing run.",
+   "bead": "kuluu-next-f6s0.37.9",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/pulse-series.txt; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

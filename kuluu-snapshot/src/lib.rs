@@ -722,14 +722,18 @@ impl Entity {
         if matches!(self.kind, EntityKind::Pc) {
             return self.name_hidden();
         }
-        self.name_vis.is_some_and(|flags| flags & 0x20 != 0) && !self.char_flags.play_online
+        (self.name_hidden() || self.name_vis_marks_npc_nameless()) && !self.char_flags.play_online
     }
 
-    /// NPC-style name suppression or force-visible flags hide the target gauge.
+    fn name_vis_marks_npc_nameless(&self) -> bool {
+        self.name_vis.is_some_and(|flags| flags & 0x20 != 0)
+    }
+
+    /// The 0x20 name flag or the force-visible flag hides the target gauge; the hide-name bit leaves it.
     /// Model-class suppression is resolved separately by the presentation owner.
     pub fn target_hp_hidden_by_flags(&self) -> bool {
         !matches!(self.kind, EntityKind::Pc)
-            && (self.overhead_name_hidden() || self.char_flags.play_online)
+            && (self.name_vis_marks_npc_nameless() || self.char_flags.play_online)
     }
 
     /// The look the model is built from: the costume model while there is one, else
@@ -6729,7 +6733,7 @@ mod tests {
         for (flags, hidden) in [
             (None, false),
             (Some(0), false),
-            (Some(8), false),
+            (Some(8), true),
             (Some(32), true),
             (Some(112), true),
         ] {
