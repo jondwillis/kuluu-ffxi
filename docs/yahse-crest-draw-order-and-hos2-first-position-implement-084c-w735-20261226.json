@@ -1,0 +1,172 @@
+{
+ "schema": "paired-observations",
+ "id": "yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226",
+ "date": "2026-12-26",
+ "observer": "implement-084c-w735",
+ "beads": [
+  "kuluu-next-fk50.195",
+  "kuluu-next-fk50.200"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "reference_build": "build/implement-084c-w532/xi-ref-drawlog (sha256 5547113e...), baseline",
+  "kuluu": "bc9a25b94, baseline profile",
+  "server": "private local slot 1; not shared-server behaviour",
+  "characters": "Surveyfivr (reference), Surveyfivn (Kuluu)"
+ },
+ "yahse_crest": {
+  "inputs": "Zone 260, setPos(361,4,-211,0,260), weather 0, Vana about 13.3 to 13.6, pitch 0.238 on both, horizon row 520 on both. Three samples with 1enq alive in both clients.",
+  "answer": "The draw order. Kuluu draws the 1enq crest over the finished cloud canopy; the reference draws the canopy over the crest.",
+  "measured": {
+   "reference_order": "31 blended zone tiles (lit, 5/6, depth write off; #18 to 102), ground shadows, 1enq (#333 to 340), stars and sun glow, canopy cld1 (5/6) and cld2 (5/2), then the lasting sea sheets (tah, tai, kwg, bas).",
+   "reference_green_change_at_the_1enq_draw": {
+    "columns_660_780": [
+     -6.8,
+     -8.0,
+     -6.1
+    ],
+    "columns_780_950": [
+     -6.1,
+     -5.3,
+     -4.9
+    ],
+    "mean": -6.2
+   },
+   "reference_after_the_crest": "cld2 adds 49 to 55 green levels and takes the target to 246 to 255.",
+   "kuluu_1enq_green_contribution_canopy_hidden": {
+    "columns_660_780": [
+     -4.3,
+     -6.8,
+     -6.0
+    ],
+    "columns_780_950": [
+     -0.3,
+     -15.4,
+     -6.8
+    ],
+    "mean": -6.6
+   },
+   "kuluu_1enq_green_contribution_canopy_drawn": {
+    "columns_660_780": [
+     -6.7,
+     -4.4,
+     -8.1
+    ],
+    "columns_780_950": [
+     1.5,
+     -6.9,
+     -8.9
+    ]
+   },
+   "stored_w733_frames_by_column": {
+    "column_720": {
+     "reference": -0.69,
+     "kuluu": -10.47
+    },
+    "column_840": {
+     "reference": -0.47,
+     "kuluu": -11.13
+    }
+   }
+  },
+  "inferred": [
+   "The canopy saturates the target over the crest in the reference, which removes most of its darkening from the final frame.",
+   "Equal top keys draw the newest element first. Two stored logs (day2, night) have the crest before the canopy; one (day, just after a weather change) has the new canopy before older crests."
+  ],
+  "ruled_out": {
+   "stage_state_and_alpha": "The crest darkens equally at its own draw in both clients.",
+   "fog_vertex_or_pixel": "The reference uses per-pixel table fog.",
+   "fog_distance": "The gap is as large at the screen centre, where radial and view depth agree.",
+   "alpha_test": "The function is ALWAYS."
+  },
+  "separate_difference": "The reference table fog uses view depth; the Kuluu particle, zone and actor shaders use radial distance. It is worth about 1 to 2 green levels at this view.",
+  "fix": {
+   "commit": "91ff8da48",
+   "state": "uncompiled, no test run, not checked live",
+   "rule": "A pinned zone-generator sheet with an offset of 512 or more and a finite, non-continuous life sorts before every sky layer. Blended tiles, fading actors and ground shadows move from -1200, -900 and -600 to -10200, -9900 and -9600, below the sky.",
+   "also_touches": [
+    "Blended zone tiles in every zone: stars, sun, moon and canopy now draw over a tile that has only sky behind it.",
+    "A fading actor writes depth before the sky layers, so the canopy does not show through it.",
+    "Finite-life surf sheets in zone 103 (umi1 and umi3 ufs, uma2, uma3, umk; the sakn gy set), usb1 to usb3 in zone 126, the mant and sk sheets and aaaa in zone 3, and 1/2/3 dkf, dke, enq in zone 260. Zones 248, 4, 2, 11, 44, 123, 110, 108, 1, 220 and 227 have none; the other zones were not listed.",
+    "In zone 103 those sheets now also draw before the permanent uma1, umf, ukro sheets. The live reference order there was not logged."
+   ],
+   "limit": "A crest that is older than a weather change draws over the new canopy in the reference. The fix does not follow that case."
+  },
+  "evidence": "artifacts/implement-084c-w735/yahse/ (readings.txt, draws.txt.gz and censuses per sample)"
+ },
+ "hos2_first_position": {
+  "inputs": "Falling Star, item 5883. Reference: 7 casts, 84 elements. Kuluu: 6 casts, 72 elements. Radius from (0.2, y, 0) in the generator frame, in yalms.",
+  "answer": "The same within the spread of the random spawn. Both clients use one 12-slot, 30-degree ring and radial motion.",
+  "measured": {
+   "first_age_frames": {
+    "reference": 2.0,
+    "kuluu": [
+     1.42,
+     2.0
+    ]
+   },
+   "first_radius_min_mean_max": {
+    "reference": [
+     0.459,
+     0.707,
+     0.948
+    ],
+    "kuluu": [
+     0.419,
+     0.692,
+     0.926
+    ]
+   },
+   "fitted_birth_radius_min_mean_max": {
+    "reference": [
+     0.283,
+     0.508,
+     0.7
+    ],
+    "kuluu": [
+     0.298,
+     0.509,
+     0.73
+    ]
+   },
+   "fitted_launch_speed_mean": {
+    "reference": 0.104,
+    "kuluu": 0.099
+   },
+   "first_frame_minus_later_track_mean_max": {
+    "reference": [
+     -0.0037,
+     0.0251
+    ],
+    "kuluu": [
+     -0.0078,
+     0.0378
+    ],
+    "one_full_step": 0.2
+   },
+   "difference_of_means": {
+    "first_radius": {
+     "value": -0.015,
+     "se": 0.0205,
+     "p": 0.46
+    },
+    "birth_radius": {
+     "value": 0.0016,
+     "se": 0.0193,
+     "p": 0.93
+    },
+    "launch_speed": {
+     "value": -0.0055,
+     "p": 0.27
+    }
+   }
+  },
+  "limits": [
+   "The spawn is a random draw, so elements are compared as distributions, not one by one.",
+   "An interim look at two casts per client gave p near 0.02 for a difference. Four more casts per client removed it; the figures above use all of them.",
+   "The position is relative to the generator parent. It was not measured again against the actor."
+  ],
+  "evidence": "artifacts/implement-084c-w735/hos2/"
+ }
+}
