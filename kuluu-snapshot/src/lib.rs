@@ -1972,7 +1972,8 @@ pub struct SceneSnapshot {
 
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
-    /// renderer's sub-area latch seeds from. `None` until a login lands.
+    /// renderer's sub-area latch seeds from. `None` until a login lands. An
+    /// event's map load or return sets a present value to none.
     #[serde(default)]
     pub sub_area: Option<u16>,
     #[serde(default)]

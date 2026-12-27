@@ -1102,6 +1102,65 @@ mod doorway_tests {
         assert!(d.changes().is_empty());
     }
 
+    const SCENE_MAP: u16 = 230;
+
+    /// Zones in with a server sub-area, loads an event's scene map and returns, which
+    /// leaves the session's sub-area at none and installs the zone block again.
+    fn returned_from_a_scene_map() -> Doorway {
+        let mut d = Doorway::new();
+        d.zone_in_at(Some(SUB_AREA as u16), OUT_IN_THE_STREET);
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA)
+        );
+        let _ = d.loads();
+        let _ = d.changes();
+
+        set_event(&mut d, Some(SCENE_MAP), None);
+        d.zone_in_at(Some(NO_SUB_AREA), OUT_IN_THE_STREET);
+        let activation = d.app.world().resource::<SubAreaActivation>();
+        assert_eq!(activation.active(), None);
+        assert!(!activation.is_armed());
+
+        set_event(&mut d, None, None);
+        d.app.insert_resource(armed_activation());
+        d.zone_in_at(Some(NO_SUB_AREA), OUT_IN_THE_STREET);
+        d
+    }
+
+    #[test]
+    fn a_return_from_a_scene_map_does_not_seed_again() {
+        let mut d = returned_from_a_scene_map();
+        assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
+        assert!(d.loads().is_empty());
+        assert!(d.changes().is_empty());
+
+        d.walk_to(DOORWAY_CENTRE);
+        assert_eq!(d.loads().len(), 1);
+        assert_eq!(
+            d.changes(),
+            vec![SubAreaChanged {
+                sub_area: Some(SUB_AREA)
+            }]
+        );
+    }
+
+    #[test]
+    fn an_event_interior_opened_after_the_return_stays() {
+        let mut d = returned_from_a_scene_map();
+        set_event(&mut d, None, Some(SUB_AREA as u16));
+        d.walk_to(OUT_IN_THE_STREET);
+        set_event(&mut d, None, None);
+        d.walk_to(OUT_IN_THE_STREET);
+
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA)
+        );
+        assert_eq!(d.loads().len(), 1);
+        assert!(d.changes().is_empty());
+    }
+
     /// An interior this install does not ship leaves the latch in charge.
     #[test]
     fn an_unshipped_event_interior_is_ignored() {
