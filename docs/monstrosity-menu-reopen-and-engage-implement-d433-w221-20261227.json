@@ -1,0 +1,51 @@
+{
+  "bead": "kuluu-next-f6s0.27.23.12",
+  "actor": "implement-d433-w221",
+  "date": "2026-12-27",
+  "question": "After zone-in as WAR and !changejob MON 99, which variant does a newly opened window take; which action menu does monster form use, and does it close on disengage.",
+  "identity": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, 15 FPS",
+    "server": "shared xi-trial",
+    "character": "Lobbyrone (26)"
+  },
+  "artifacts": "artifacts/implement-d433-w221/",
+  "reference_observations": [
+    {
+      "case": "Status open as WAR99/MON49, !changejob MON 99 without zoning, window still open",
+      "result": "the normal Status sidebar and panel stay open; the job level lines go blank",
+      "frames": ["r2_status_war.png", "r3_status_after_mon.png"]
+    },
+    {
+      "case": "then close every menu and open the Main Menu",
+      "result": "monster rows: Status, Customization, Magic, Items, Synthesis (dimmed), Abilities, Party (dimmed), Trade, Search, Linkshell, Region Info, Map",
+      "frames": ["r4_mainmenu_mon.png"]
+    },
+    {
+      "case": "then open Status",
+      "result": "monster panel (species name, Mon. Rank, Infamy, attributes, level EXP box); sidebar only, no instinct grid",
+      "frames": ["r5_status_reopen.png"]
+    },
+    {
+      "case": "then open Abilities",
+      "result": "mp_mnabi with Monster Traits, Monster Skills, Monster Abilities",
+      "frames": ["r6_abilities_mon.png"]
+    },
+    {
+      "case": "monster form, West Ronfaure, Wild Rabbit targeted, not engaged, Enter",
+      "result": "mp_pmode with four rows: Attack, Magic, Abilities, Check",
+      "frames": ["r10_enter.png"]
+    },
+    {
+      "case": "engaged",
+      "result": "mp_pmode with five rows: Switch Target, Magic, Abilities, Disengage, Check. It opens by itself when /attack <t> engages with no menu open (about 3 s after the send)",
+      "frames": ["r19.png", "r21_engage_nomenu.png"]
+    },
+    {
+      "case": "/attackoff while engaged",
+      "result": "mp_pmode closes in the same sample in which the player status returns to 0",
+      "frames": ["r20_disengaged.png"]
+    }
+  ],
+  "setup_note": "Zone-in to a field zone as MON gives the Gestation effect; the server then drops every action packet (map log: Invalid state: Gestation). !deleffect gestation before the engage cases.",
+  "kuluu_comparison": "not run in this record"
+}

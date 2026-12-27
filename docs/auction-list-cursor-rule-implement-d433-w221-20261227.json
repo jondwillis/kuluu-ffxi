@@ -1,0 +1,25 @@
+{
+  "bead": "kuluu-next-56mk.23",
+  "actor": "implement-d433-w221",
+  "date": "2026-12-27",
+  "identity": {
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, 15 FPS, Lobbyrtwo",
+    "server": "shared xi-trial, auction counter 17719413 (230)"
+  },
+  "surface": "Bid > Armor > Body list, ten view rows",
+  "artifacts": "artifacts/implement-d433-w221/",
+  "reference_observations": [
+    {"input": "Up on view row 1 of the first page", "result": "nothing", "frame": "b1_up_top.png"},
+    {"input": "Down x4, Right", "result": "top moves by ten; cursor stays on view row 5", "frame": "b3_right1.png"},
+    {"input": "Right, then Left, Left", "result": "view row 5 kept in both directions", "frames": ["b4_right2.png", "b5_left.png", "b6_left_again.png"]},
+    {"input": "Left when the top is already row 1", "result": "cursor goes to view row 1", "frame": "b7_left_at_top.png"},
+    {"input": "Right past the end", "result": "cursor ends on the last item (view row 10)", "frame": "c1_far.png"},
+    {"input": "Down on the last item", "result": "nothing; no wrap", "frame": "c2_down_last.png"},
+    {"input": "Right on the last item", "result": "nothing", "frame": "c3_right_last.png"},
+    {"input": "Left from the last item", "result": "top moves by ten, view row kept", "frame": "c4_left.png"},
+    {"input": "Up x5, then Right (one full page remains below)", "result": "view row kept", "frames": ["c5_up5.png", "c6_right_from_midrow_last_page.png"]},
+    {"input": "Right from view row 5 of the last page", "result": "cursor goes to the last item", "frame": "c7_right_on_last_page_midrow.png"}
+  ],
+  "confidence": "high; the rule inferred on the Bead is observed in every branch",
+  "kuluu_comparison": "see the Bead"
+}
