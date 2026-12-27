@@ -5063,12 +5063,11 @@
    "needs": [
     "kuluu-next-f6s0.67.125"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
+   "status": "matched",
+   "reason": "Kuluu bbd6f612c draws the own character from the first ground shot until 20.1 s and in the Nanaa Mihgo shot; the reference drops it at 15.0 s from an event start 4.5 s earlier. The own name label has its own row.",
    "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
@@ -5076,12 +5075,11 @@
    "needs": [
     "kuluu-next-f6s0.67.126"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
+   "status": "matched",
+   "reason": "First 0x016 19.95 s after !zone in Kuluu bbd6f612c, first opcode 19.1 to 19.2 s in the reference; first ground shot 14.7 s against 13.6 to 15 s; later shot changes agree within 1 s.",
    "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
@@ -5089,12 +5087,11 @@
    "needs": [
     "kuluu-next-f6s0.67.127"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
+   "status": "matched",
+   "reason": "Kuluu 0e76686ff draws the walking actor (Jack of Spades) in the flat-fill shot as the reference does, in paired full-size frames. The name label over the actor has its own row.",
    "bead": "kuluu-next-f6s0.67.127",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
