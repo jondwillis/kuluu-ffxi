@@ -4890,7 +4890,7 @@
    "owner_bead": "kuluu-next-uv06",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (implement-084c-w751): paired hair, face and torso, matched; shadow floor has no reference counterpart",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"

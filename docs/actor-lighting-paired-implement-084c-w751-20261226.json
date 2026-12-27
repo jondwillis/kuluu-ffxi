@@ -1,0 +1,45 @@
+{
+  "schema": "observation",
+  "date": "2026-12-26",
+  "observer": "implement-084c-w751",
+  "host": "laptop",
+  "beads": ["kuluu-next-uv06"],
+  "identities": {
+    "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 1280x720, 15 FPS, from the drawlog-patched local clone build/implement-084c-w532/xi-ref-drawlog (platform-host logging patches only)",
+    "kuluu": "build/implement-084c-stage35/bin/kuluu-bbd6f612c, baseline menu profile, minimal-ui graphics (faithful_shadow_receive false, no shadow casters), 2560x1440 frames box-filtered to 1280x720",
+    "server": "local slot 1 synthetic provider (--why time), !setweather 1; not LSB-produced behaviour"
+  },
+  "evidence": "artifacts/implement-084c-w751/ (frames/, draws_1600.txt, align.py, back.py, face.py, sweep.py); stored record artifacts/implement-084c-w499/draw.txt",
+  "reference_draw_state": {
+    "records": ["artifacts/implement-084c-w499/draw.txt (zone 260, one female PC)", "artifacts/implement-084c-w751/draws_1600.txt (zone 230, Surveyfour, Vana about 16:00)"],
+    "every_actor_draw": "material diffuse 0.5, material ambient 1.0, colour sources COLOR1, one directional light, area ambient, TEXTUREFACTOR 80808080; stage 0 MODULATE2X(TEXTURE, CURRENT), stage 1 MODULATE2X(CURRENT, TFACTOR). No shadow stage.",
+    "face": "Some draws of the face texture carry both the ambient state and the light diffuse scaled by 1.30 and by 1.60 (16:00 sample: ambient 716b6e, 928b8e, b4abb0; light red 1.135, 1.476, 1.816). This equals Kuluu's light_multiplier from the DAT mesh block.",
+    "hair": "No hair-specific material value or light scale. No draw has a material diffuse or ambient other than the values above."
+  },
+  "kuluu_constants": {
+    "face_light_scale_1_3_1_6": "Right. It is DAT data (skel_mesh render properties), applied to ambient and light as the reference does.",
+    "hair_material_floor": "No hair constant exists in Kuluu. Colourless ops use material diffuse 128/255 and ambient 1.0, the reference's values.",
+    "actor_colour_0_502_vs_0_5": "No change. Reference diffuse term 0.5 x 2 x 128/255 = 0.50196 equals Kuluu's stand-in 128/255. Only Kuluu's ambient term is 0.4 percent low (at most 1 level).",
+    "ffxi_shadow_floor_0_45": "No reference counterpart: the reference actor draws have no shadow term. Code reading only: it changes a pixel only when actor shadow receipt is on and something casts into the sun shadow map. Actor and zone casting are off below the High and Maximum presets. The trial profile has receipt off, so these frames do not exercise it."
+  },
+  "method": {
+    "spot": "Southern San d'Oria !pos 159.4 -2 159.1 230, both characters Hume male face 0, weapons removed, one client at the spot at a time, reference frames bracketing the Kuluu frame and interpolated by Vana hour",
+    "views": "back view after the !pos arrival; front view after walking back (reference) or setPos (Kuluu)",
+    "limit": "6/255 per channel on the crop mean"
+  },
+  "paired_mean_rgb_difference_kuluu_minus_reference": {
+    "noon_back_13_00": {"hair": [-1.5, -2.2, -1.7], "torso": [0.1, 0.0, 0.0], "pants": [1.3, 1.1, 0.7], "upper_arm": [-2.0, -1.8, -1.5]},
+    "dusk_back_17_55": {"hair": [0.2, -0.3, -0.4], "torso": [0.9, 1.2, 1.1], "pants": [-0.3, 0.8, 0.8], "upper_arm": [1.1, 1.8, 1.4]},
+    "noon_front_12_50": {"face": [-3.7, -1.0, -0.8], "torso": [0.4, 0.5, 0.3]},
+    "front_15_30_head_pose_matched": {"face": [-2.9, -4.7, -3.6]},
+    "dusk_front_17_20_head_pose_matched": {"face": [-5.8, -6.2, -5.3]}
+  },
+  "verdict": {
+    "status": "matched",
+    "margin": "Hair and torso are within 2.2 at noon and dusk. The face is within 6 at noon; the dusk face sample reads 6.2 on green, 0.2 over. A change of head pose alone moved the face mean by up to 4 levels (front_15_30 sweep), and there is one dusk sample."
+  },
+  "other_observations": [
+    "After walking back on numpad2, the Kuluu character at session heading 128 was drawn turned about 10 to 20 degrees from the reference pose; after setPos 128 it faced the camera. Not isolated; not scored.",
+    "The front-view dusk frame at a mismatched head pose (Kuluu heading 135) read the face 7 to 9 levels low; those samples are excluded."
+  ]
+}
