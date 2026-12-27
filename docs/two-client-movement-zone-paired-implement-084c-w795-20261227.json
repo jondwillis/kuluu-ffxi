@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-084c-w795",
+ "host": "MacBook, load 30-42",
+ "server": "shared xi-trial",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline --timing",
+  "observer": "Surveysixr"
+ },
+ "kuluu": {
+  "binary": "fec83f0f7",
+  "menu_profile": "baseline",
+  "client": "Surveysixn",
+  "headless_runner": "Trialbk"
+ },
+ "observations": [
+  {
+   "id": "mounted-placement",
+   "bead": "kuluu-next-f6s0.67.86.10",
+   "zone": 100,
+   "status": "reference reading",
+   "result": "Mounted runner: jumps of 12.2, 13.5 and 20 yalms are placed on the next frame with the 6hi idle clip; 11.8 ramps about 0.65 s with 6un. Same 12 yalm rule as on foot. This binary has no 12 yalm rule and ramps all four.",
+   "frames": [
+    "artifacts/implement-084c-w795/mounted/ref.json",
+    "artifacts/implement-084c-w795/mounted/ku.json"
+   ]
+  },
+  {
+   "id": "port-off-mesh",
+   "bead": "kuluu-next-f6s0.62",
+   "zone": 232,
+   "status": "matched",
+   "result": "!pos 60.5 -16 -125 232 from zone 231: both clients hold (60.5,-16,-125) with no drop or snap, every 0x015 carries that position (ref over 9 s, Kuluu over 16 s), and the settled frames agree.",
+   "frames": [
+    "artifacts/implement-084c-w795/c6/end_pair.jpg",
+    "artifacts/implement-084c-w795/c6/tap.json"
+   ],
+   "limits": "Kuluu frames during the fade were not captured."
+  },
+  {
+   "id": "gravity-clip",
+   "bead": "kuluu-next-fk50.21",
+   "zone": 100,
+   "status": "matched",
+   "result": "Own clip cycles per second. !addeffect GRAVITY 50 (run0): reference 1.463, Kuluu 1.42. !addeffect WEIGHT 50, speed 25 (wlk0): reference 1.219, Kuluu 1.165.",
+   "frames": [
+    "artifacts/implement-084c-w795/self/g2/ref.json",
+    "artifacts/implement-084c-w795/self/g3/ref.json",
+    "artifacts/implement-084c-w795/self/g3/ku.json"
+   ],
+   "limits": "Walk toggle not run. Two earlier Kuluu run samples read 1.28-1.30 with idle also low (0.47 against 0.52), so the host load slowed them."
+  },
+  {
+   "id": "zone-line-time",
+   "bead": "kuluu-next-yxn4.141",
+   "zone": "230/100",
+   "status": "different",
+   "result": {
+    "0x00B_to_0x00A_s": {
+     "reference": [
+      3.38,
+      3.25
+     ],
+     "kuluu": [
+      2.41,
+      2.14
+     ]
+    },
+    "last_lit_to_first_lit_s": {
+     "reference": [
+      4.98,
+      5.21
+     ],
+     "kuluu": [
+      4.01
+     ]
+    },
+    "mog_house_entry_0x00B_to_0x00A_s": {
+     "reference": 4.06,
+     "kuluu": 3.21
+    }
+   },
+   "frames": [
+    "artifacts/implement-084c-w795/zone/z1-kuluu.png",
+    "artifacts/implement-084c-w795/zone/z3-ref.png",
+    "artifacts/implement-084c-w795/zone/kuluu-zone-log.txt"
+   ],
+   "limits": "Walked lines, one run each way. Reference black from window capture, Kuluu from key-drive burst at 8 fps. The Mog House black (ref 12 s, Kuluu 7 s) is one first-load run under load and is not scored."
+  },
+  {
+   "id": "own-mount-idle",
+   "bead": "kuluu-next-f6s0.30.8",
+   "zone": 100,
+   "status": "not scored",
+   "result": "Own rider at rest on mounts 3, 8, 10: reference plays 6hi, 2hi, 6hi; this binary plays chi on all (kuluu-next-f6s0.30.23, fix not in this binary).",
+   "frames": [
+    "artifacts/implement-084c-w795/idle/idle.jpg"
+   ]
+  },
+  {
+   "id": "remote-mounted-rider",
+   "bead": "kuluu-next-fk50.54",
+   "zone": 100,
+   "status": "contradicts an earlier row",
+   "result": "Reference observer drew nothing for another player on GM !mount 2 (Kuluu window rider and headless rider), with Status 0x55 and Render.Flags0 0x43000200; after !deleffect the plate drew again. A /mount action rider drew as mount and plate without the rider body. survey-b64a-w20 read an immediate full draw.",
+   "frames": [
+    "artifacts/implement-084c-w795/mount/k2.jpg",
+    "artifacts/implement-084c-w795/mount/crop.jpg"
+   ]
+  }
+ ],
+ "not_run": {
+  "fk50.85": "needs an unloaded host; load 30-42",
+  "fk50.21 other players": "shared map server sent another player's 0x00D every 3-6 s (map container 113% CPU), so no steady clip to time"
+ }
+}

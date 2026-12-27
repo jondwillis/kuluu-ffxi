@@ -11972,6 +11972,15 @@
    "bead": "kuluu-next-q1fov",
    "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-raptor.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame",
+   "status": "matched",
+   "reason": "2026-12-27: both hold the commanded point with no snap, send it unchanged and draw the same frame.",
+   "bead": "kuluu-next-f6s0.62",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
   }
  ]
 }

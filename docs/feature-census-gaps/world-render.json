@@ -4686,11 +4686,15 @@
    "owner_bead": "kuluu-next-f6s0.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
-   }
+   },
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "scorecard_rows": [
+    "world-render: Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame"
+   ]
   },
   {
    "family": "world-render",
