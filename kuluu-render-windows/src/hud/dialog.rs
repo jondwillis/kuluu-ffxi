@@ -115,9 +115,36 @@ impl Plugin for RawEventFrameDiagnosticsPlugin {
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct DialogPresentationSet;
 
+/// The pointer answers on every [`DialogChoiceButton`] row: hover moves the
+/// dialog cursor, and a press writes [`DialogChoiceActivated`].
+///
+/// The centred panel, the baseline selection window and the Mog House menu all
+/// carry these rows, so each adds this plugin through
+/// [`add_dialog_choice_pointer`] and any one of them can be omitted.
+pub struct DialogChoicePointerPlugin;
+
+impl Plugin for DialogChoicePointerPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<PointerPress>()
+            .add_message::<DialogChoiceActivated>()
+            .add_systems(
+                Update,
+                (dialog_mouse_hover_system, dialog_mouse_click_system)
+                    .in_set(DialogPresentationSet),
+            );
+    }
+}
+
+/// Adds [`DialogChoicePointerPlugin`] once, whichever presenter builds first.
+pub(crate) fn add_dialog_choice_pointer(app: &mut App) {
+    if !app.is_plugin_added::<DialogChoicePointerPlugin>() {
+        app.add_plugins(DialogChoicePointerPlugin);
+    }
+}
+
 /// Owns the centred event panel: its entities, its body, item grid and
-/// choice rows, and the pointer intents on its choices
-/// ([`DialogChoiceActivated`]).
+/// choice rows. The pointer intents on its choices come from
+/// [`DialogChoicePointerPlugin`].
 ///
 /// The dialogue input owner reconciles the cursor, answers the frame and
 /// releases input at event end. Other frame presenters narrow which frames
@@ -138,12 +165,12 @@ impl DialogPresentationPlugin {
 impl Plugin for DialogPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_dialog_choice_pointer(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         app.init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
-            .add_message::<DialogChoiceActivated>()
             .add_systems(self.spawn_schedule, spawn_dialog_panel)
             .add_systems(
                 Update,
@@ -153,8 +180,6 @@ impl Plugin for DialogPresentationPlugin {
                     update_dialog_options_system
                         .after(update_dialog_panel_system)
                         .before(MenuListSet),
-                    dialog_mouse_hover_system,
-                    dialog_mouse_click_system,
                 )
                     .in_set(DialogPresentationSet),
             );

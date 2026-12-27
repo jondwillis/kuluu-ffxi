@@ -3,7 +3,7 @@ use super::*;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
-use kuluu_render::hud::dialog::DialogChoiceActivated;
+use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
 use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::zone_doors::MogHouseExitChosen;
@@ -33,6 +33,8 @@ impl Plugin for DialogUiPlugin {
         .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
         .add_message::<DialogChoiceActivated>()
         .add_message::<CommandFeedbackEmitted>()
+        // The centred panel draws the mode and cursor of this frame.
+        .configure_sets(Update, DialogPresentationSet.after(dialog_mode_sync_system))
         .add_systems(
             Update,
             (

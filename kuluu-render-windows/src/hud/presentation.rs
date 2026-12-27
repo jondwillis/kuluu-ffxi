@@ -166,6 +166,27 @@ mod tests {
         "spawn_results_window",
     ];
 
+    /// The centred panel and the baseline selection window share one set of
+    /// pointer answers, with or without the panel.
+    #[test]
+    fn choice_pointer_answers_have_one_owner_with_or_without_the_panel() {
+        use crate::hud::event_query::BaselineEventDialogPlugin;
+        for with_panel in [true, false] {
+            let mut app = hud_app();
+            app.add_plugins(BaselineEventDialogPlugin::new(Startup));
+            let group = HudPresentationPlugins::new(Startup).build();
+            let group = if with_panel {
+                group
+            } else {
+                group.disable::<dialog::DialogPresentationPlugin>()
+            };
+            app.add_plugins(group);
+            for name in ["dialog_mouse_hover_system", "dialog_mouse_click_system"] {
+                assert_eq!(systems_named(&mut app, Update, name), 1, "{name}");
+            }
+        }
+    }
+
     /// Disabling one member removes its panel and keeps every other one.
     #[test]
     fn each_member_can_be_omitted_alone() {

@@ -199,6 +199,7 @@ impl MogHouseMenuPresentationPlugin {
 
 impl Plugin for MogHouseMenuPresentationPlugin {
     fn build(&self, app: &mut App) {
+        crate::hud::dialog::add_dialog_choice_pointer(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }

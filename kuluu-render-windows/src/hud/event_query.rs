@@ -112,6 +112,7 @@ impl BaselineEventDialogPlugin {
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
+        crate::hud::dialog::add_dialog_choice_pointer(app);
         app.insert_resource(CentredDialogScope::UnobservedKinds)
             .add_plugins(
                 crate::hud::event_subtitle::BaselineEventSubtitlePlugin::new(self.spawn_schedule),
@@ -1978,5 +1979,21 @@ mod tests {
         *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
         app.update();
         assert_eq!(children(&app), 1);
+    }
+
+    #[test]
+    fn the_selection_window_works_without_the_centred_panel() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<SceneState>()
+            .init_resource::<Time>()
+            .insert_resource(InputMode::default())
+            .add_plugins(BaselineEventDialogPlugin::new(Startup));
+        app.update();
+        show(&mut app, Some(selection("Where to?", &MENU)), 0);
+        assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
+        assert_eq!(display::<DialogPanel>(&mut app), None);
+        assert!(app.is_plugin_added::<dialog::DialogChoicePointerPlugin>());
+        assert!(!app.is_plugin_added::<dialog::DialogPresentationPlugin>());
     }
 }
