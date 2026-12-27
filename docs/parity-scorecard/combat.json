@@ -2585,6 +2585,71 @@
    "bead": "kuluu-next-ptu4.22",
    "evidence": "artifacts/implement-084c-w762/popr_sheet.png, artifacts/implement-084c-w762/popc_sheet.png, artifacts/implement-084c-w762/khid_sheet.png, artifacts/implement-084c-w762/kctl_sheet.png",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db and reference 4cb22de play dbi6 from behind and dfi0 on the mob. A 3 point hit (reaction level 0) flinches in Kuluu and not in the reference. Fix committed uncompiled. Casting not tried.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-084c-w775/rear_ref2.json, artifacts/implement-084c-w775/rear_kul.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback and stand-up motion clips when knocked back from front and from behind",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Front: bf0?/bf1? in both. Behind: reference plays bb0?/bb1? and keeps the heading; Kuluu 176b6a6db turns the player to the source and plays bf0?. Fix committed uncompiled.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-084c-w775/kb_rear_ref_reftr.json, artifacts/implement-084c-w775/kb_rear2_kultr.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Kuluu 176b6a6db: mob hits on the player from the side and the rear quarter draw the spark and smoke on the upper torso in both clients. Player hits on a mob from the side were not tried.",
+   "bead": "kuluu-next-dwfc.7.2",
+   "evidence": "artifacts/implement-084c-w775/cmp_side.jpg, artifacts/implement-084c-w775/hit.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback shove of another actor as seen by the player: distance and time",
+   "status": "matched",
+   "reason": "Paired 2026-12-26: reference sees the Kuluu shove 1.395 y in 0.96 s; Kuluu sees the reference shove 1.406 y in 0.93 s.",
+   "bead": "kuluu-next-dwfc.7.10",
+   "evidence": "artifacts/implement-084c-w775/kb_front.json, artifacts/implement-084c-w775/kb_front_k.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack wind-up and shot timing for throwing, bow and gun within 0.3 s",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Kuluu 176b6a6db. Aim to shot, reference/Kuluu s: bow 3.29/3.22; gun 5.75/5.44 and 5.34/5.30; chakram 2.87/2.74 and 3.01/3.08. The gun aim hold loop speed differs and has its own Bead.",
+   "bead": "kuluu-next-f6s0.22.13",
+   "evidence": "artifacts/implement-084c-w775/bow2_ref.json, artifacts/implement-084c-w775/bow2_kul.json, artifacts/implement-084c-w775/gun2_ref.json, artifacts/implement-084c-w775/gun2_kul.json, artifacts/implement-084c-w775/chak_ref.json, artifacts/implement-084c-w775/chak_kul.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Repeat interval of 'Unable to see' and 'out of range' log lines over a 25 s engage",
+   "status": "matched",
+   "reason": "Paired 36 s engage facing away, 2026-12-26: 9 'Unable to see' lines each, intervals 3.66 to 4.18 s (reference) and 3.70 to 4.14 s (Kuluu). Out of range matched under kuluu-next-f6s0.22.7.",
+   "bead": "kuluu-next-f6s0.22.15",
+   "evidence": "artifacts/implement-084c-w775/interval.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Waist slot (animation slot 2) on a skirted body in engaged idle and one swing: motion trace and rendered waist",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, Elvaan F in Black Cotehardie: both play idl2, ina2, btl2, at02, at12 and at22 on slot 2.",
+   "bead": "kuluu-next-ou4k",
+   "evidence": "artifacts/implement-084c-w775/front_ref.json, artifacts/implement-084c-w775/front_kul.json, artifacts/implement-084c-w775/fight.jpg",
+   "identity": "november"
   }
  ]
 }

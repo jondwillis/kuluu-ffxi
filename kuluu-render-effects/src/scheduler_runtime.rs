@@ -2398,18 +2398,17 @@ fn source_is_behind(
 const NO_REQUEST_KNOCKBACK_LEVEL: u8 = 1;
 
 /// The routine's knockback stage (ffxi-dat StageKind::Knockback, xim 0x5E /
-/// 0xBF): every victim the 0x028 marked starts its [`KnockbackShove`], faces
-/// the attacker, and plays the knock-down (EffectRoutineInstance.kt
-/// handleKnockBackRoutine, KnockBackInstance). The self victim's facing goes
-/// to the walker through SelfKnockback so it rides the next Move. A routine with no action
-/// request and no pending levels knocks its own target back at level 1, which it does not turn.
+/// 0xBF): every victim the 0x028 marked starts its [`KnockbackShove`] and plays the
+/// knock-down that matches the side the attacker is on. The reference keeps the victim's
+/// heading, the self player's included
+/// (docs/knockback-self-heading-paired-observations-20261226.json). A routine with no action
+/// request and no pending levels knocks its own target back at level 1.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_knockback_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     mut pending: ResMut<PendingKnockbacks>,
-    mut self_kb: ResMut<kuluu_render_actors::ffxi_actor_render::SelfKnockback>,
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_roots: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot>,
     mut q_render: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -2425,8 +2424,8 @@ pub fn dispatch_knockback_stages(
         let Ok(caster) = q_kind.get(ev.actor) else {
             continue;
         };
-        let (hits, requested) = match pending.by_actor.remove(&caster.id) {
-            Some((hits, _)) => (hits, true),
+        let hits = match pending.by_actor.remove(&caster.id) {
+            Some((hits, _)) => hits,
             None => {
                 let target = q_scheds
                     .get(ev.actor)
@@ -2438,7 +2437,7 @@ pub fn dispatch_knockback_stages(
                     tracing::debug!(target: "combat", "KNOCKBACK stage caster={} no-pending-levels", caster.id);
                     continue;
                 };
-                (vec![(target.id, NO_REQUEST_KNOCKBACK_LEVEL)], false)
+                vec![(target.id, NO_REQUEST_KNOCKBACK_LEVEL)]
             }
         };
         let snap = &state.snapshot;
@@ -2463,24 +2462,19 @@ pub fn dispatch_knockback_stages(
             let Ok(mut actor) = q_render.get_mut(root.0) else {
                 continue;
             };
-            let turns_to_source = requested && snap.self_char_id == Some(target_id);
-            let behind = !turns_to_source
-                && source_is_behind(
-                    ev.actor,
-                    wire,
-                    &positions,
-                    &q_kind,
-                    Some(&state),
-                    prediction.as_deref(),
-                );
+            let behind = source_is_behind(
+                ev.actor,
+                wire,
+                &positions,
+                &q_kind,
+                Some(&state),
+                prediction.as_deref(),
+            );
             // A reversed stage swaps the front and rear clips
             // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
             let rear = behind != ev.stage.stage.knockback.is_some_and(|k| k.reverse);
             tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
             actor.begin_knockback(shove, animation_frames, rear);
-            if turns_to_source {
-                self_kb.face_toward = Some(source.truncate());
-            }
         }
     }
 }
@@ -2618,7 +2612,7 @@ pub fn tick_knockbacks(
             continue;
         };
         if Some(actor.world_id) == self_id {
-            // Retail+ Ignore_knockback_self: the flinch, facing and movement lock
+            // Retail+ Ignore_knockback_self: the flinch and movement lock
             // still play; only the travel is dropped. Absent settings = field default
             // (knockback travels).
             if settings.as_deref().is_none_or(self_knockback_travels) {
@@ -5028,6 +5022,14 @@ fn latch_dead_from_action(
     }
 }
 
+/// Reaction level 0 on a landed hit plays no flinch
+/// (docs/knockback-self-heading-paired-observations-20261226.json). The defend poses of a
+/// guard or parry do not read the level.
+fn victim_flinches(resolution: u32, hit_distortion: u8) -> bool {
+    hit_distortion != 0
+        || resolution != u32::from(ffxi_proto::melee::ActionResolution::Hit.to_wire())
+}
+
 /// The spark routines a killing blow keeps once the flinch is dropped: `damg` links `chit`.
 fn killing_blow_spark_routines(selected: &[[u8; 4]]) -> Vec<[u8; 4]> {
     selected
@@ -5046,6 +5048,7 @@ fn fire_hit_reaction(
     attacker: Entity,
     victim: Entity,
     ctx: &HitContext,
+    hit_distortion: u8,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     q_active: &mut Query<&mut ActiveSchedulers>,
@@ -5088,6 +5091,7 @@ fn fire_hit_reaction(
             );
         }
     } else {
+        let flinch = victim_flinches(ctx.resolution, hit_distortion);
         for routine in &evaluate_switch(&lookup, b"dam0", ctx, UnknownFieldPolicy::Random) {
             tracing::debug!(target: "combat", "COMBAT_RX victim={} res={} info=0x{:X} routine={} found={}",
                     victim.index(),
@@ -5095,9 +5099,11 @@ fn fire_hit_reaction(
                     ctx.info,
                     fourcc(*routine),
                     lookup.get(routine).is_some());
-            run_routine_on(
+            run_routine_with_motion_on(
                 victim,
                 routine,
+                MotionStages::Play,
+                flinch,
                 Some(attacker),
                 q_children,
                 q_render,
@@ -5207,6 +5213,7 @@ pub fn dispatch_damage_callback_stages(
             ev.actor,
             victim,
             &HitContext::from_pending(pending, world.id),
+            pending.outcome.hit_distortion,
             &q_children,
             &q_render,
             &mut q_active,
@@ -5305,6 +5312,7 @@ fn run_routine_on(
         entity,
         routine,
         MotionStages::Play,
+        true,
         flipped_target,
         q_children,
         q_render,
@@ -5315,12 +5323,14 @@ fn run_routine_on(
     )
 }
 
-/// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says.
+/// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says, and its
+/// flinch stages played only with `flinch`.
 #[cfg(not(target_arch = "wasm32"))]
 fn run_routine_with_motion_on(
     entity: Entity,
     routine: &[u8; 4],
     motion: MotionStages,
+    flinch: bool,
     flipped_target: Option<Entity>,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
@@ -5337,6 +5347,11 @@ fn run_routine_with_motion_on(
     let active = match motion {
         MotionStages::Play => ActiveScheduler::from_routine(&lookup, routine)?,
         MotionStages::Suppress => ActiveScheduler::effects_only(&lookup, routine)?,
+    };
+    let active = if flinch {
+        active
+    } else {
+        active.without_flinch()
     };
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {

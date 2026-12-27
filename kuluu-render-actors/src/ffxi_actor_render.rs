@@ -4119,14 +4119,12 @@ impl KnockbackPlayback {
 }
 
 /// The self actor's knockback as the walker sees it: the shove accumulated
-/// since the walker last took it (FFXI x/y yalms), whether the shove still locks
-/// movement, and the attacker's position to face once when the shove begins
-/// (KnockBackInstance `faceToward(source)`).
+/// since the walker last took it (FFXI x/y yalms) and whether the shove still locks
+/// movement. A shove never turns the self actor.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Default)]
 pub struct SelfKnockback {
     pub pending: Vec2,
     pub active: bool,
-    pub face_toward: Option<Vec2>,
 }
 
 /// DAT transition fields are authored in half-frames: a stored value V plays as V/2 whole frames.

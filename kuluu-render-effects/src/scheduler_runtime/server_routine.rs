@@ -433,6 +433,7 @@ pub fn dispatch_equipment_motion_stages(
             ev.actor,
             &name.0,
             motion,
+            true,
             ev.target,
             &q_children,
             &q_render,

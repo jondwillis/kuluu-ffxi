@@ -1450,7 +1450,6 @@ mod zone_teardown_tests {
         world.insert_resource(SelfKnockback {
             pending: Vec2::X,
             active: true,
-            face_toward: Some(Vec2::Y),
         });
         world
             .resource_mut::<super::EventLog>()
