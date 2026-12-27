@@ -2592,12 +2592,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "scorecard_rows": [
+    "content: Escha - Zi'Tah Grimslight event 900 outcome lines (success, break while procuring, break, inventory full) and zone messages 7333/7334 (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2607,12 +2610,17 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay + packet-injection)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "scorecard_rows": [
+    "content: Escha chest events 9251 and 9250: item lists, item card, 'Obtain this item?' default No, reopened list and destroy row (synthetic provider)",
+    "content: Escha chest event 9252 greater-or-less lock: lines, menu, number dial, failed and successful twists, last try and destroy confirm (synthetic provider)",
+    "content: Escha chest and lock result zone messages 7626-7633, 7730-7744 and 7746 (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2894,6 +2902,29 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added; Ornery Dhole not run.",
    "reachability": "!addkeyitem PIONEERS_BADGE, overlays delve-forri-porri-7600 (alternates 7600 and 7548 per Talk) and skirmish-ornery-dhole-7599; find the event parameters that fill the item rows."
+  },
+  {
+   "family": "content",
+   "scenario": "Escha two-digit combination lock as a menu flow (queries 7728, 7729)",
+   "state": "retail-only",
+   "priority": 4,
+   "basis": "No Escha event references 7728-7744; the event id and parameters the retail server uses are unknown. Result lines are paired as zone messages.",
+   "reachability": "Retail server only.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "reason": "No Escha client event references 7728-7744, so only the retail server could start this menu flow; its event id and parameters are unknown."
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest lines 7620, 7621 and 7625",
+   "state": "open",
+   "priority": 4,
+   "basis": "Not in the w7 scripts; not observed in either client.",
+   "reachability": "Local overlay hold, zone 288: !exec player:messageSpecial(N) on both clients and compare.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json"
   }
  ]
 }

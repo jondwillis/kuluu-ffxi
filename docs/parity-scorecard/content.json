@@ -3522,6 +3522,42 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha - Zi'Tah Grimslight event 900 outcome lines (success, break while procuring, break, inventory full) and zone messages 7333/7334 (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same lines in both.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest events 9251 and 9250: item lists, item card, 'Obtain this item?' default No, reopened list and destroy row (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, order, default cursor and card; option words equal in B2. Kuluu B1 words not traced.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest event 9252 greater-or-less lock: lines, menu, number dial, failed and successful twists, last try and destroy confirm (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same menus, lines and c2s 0x05B option words.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest and lock result zone messages 7626-7633, 7730-7744 and 7746 (synthetic provider)",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same text, colour and plural.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
   }
  ]
 }
