@@ -108,6 +108,8 @@ pub struct LayoutPlacement {
     pub slot: u8,
     pub item: u16,
     pub column: i8,
+    /// The height the furnishing stands at, in level steps.
+    pub level: i8,
     pub row: i8,
     pub rotation: i8,
 }

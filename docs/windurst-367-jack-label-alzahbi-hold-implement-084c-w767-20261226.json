@@ -1,0 +1,38 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w767",
+  "beads": ["kuluu-next-5wrru", "kuluu-next-f6s0.67.87"],
+  "identities": {
+    "reference": "pin 4cb22de1, game 30261102_0, build/reference-november, baseline, --timing",
+    "kuluu": "build/implement-084c-stage37/bin/kuluu-0e76686ff, run-client.py baseline --timing",
+    "server": "local lazy slot 1, both clients at once"
+  },
+  "opening_367_flat_fill": {
+    "evidence": "artifacts/implement-084c-w767/e367/",
+    "observed": "Both draw Jack of Spades (server id 17764523) on the flat fill. Kuluu draws his name over him at the reference depth ramp. The reference draws no name: no name-coloured pixel near the actor in any frame of the shot.",
+    "reference_state_in_shot": {
+      "actor_depth": 43.27,
+      "name_gate_byte_bit0": 0,
+      "record_0x128_bit3": 0,
+      "actor_kind_word": 0,
+      "name_draw_skip_word": 0,
+      "name_mode_filter_byte": 0,
+      "name_fade_fixed_point": ["0xFB4", "0x1004"]
+    },
+    "rule": "Not established. Every gate read above passes, so the difference is in the projection or in the name draw itself.",
+    "not_checked": "The result of the name position projection during the shot, when the camera object has its default eye and the view matrix holds the earlier pose."
+  },
+  "alzahbi_cs5_hold": {
+    "evidence": "artifacts/implement-084c-w767/cs5/",
+    "inputs": "!pos 54.229 0 119.506 48, then !cs 5",
+    "tick_basis": "Reference: script frames at 29.2 fps. Kuluu: event_trace host seconds times 30.",
+    "from_fade_out_wait_0x2a02_to": {
+      "fade_in_0x274": {"reference": 77, "kuluu": 79},
+      "end_of_fade_out_wait": {"reference": 31, "kuluu": 32}
+    },
+    "black_hold": {"reference": 46, "kuluu": 47},
+    "ops_between": "0x29 calls, 0x1c wait at 0x197, 0x80 at 0x19a, 0x29 calls, 0x5b at 0x234..0x252, 0x1a at 0x261. Kuluu also lists 0x1b, 0x46, 0x38, 0x4e, 0x27, 0x94, 0x6c and 0x5c steps that pass inside one reference frame.",
+    "result": "Matched within 3 ticks. The 3.3 s reference hold of 2026-12-24 is wall time under host load."
+  }
+}

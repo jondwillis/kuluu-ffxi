@@ -1,0 +1,71 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-26",
+ "actor": "implement-084c-w761",
+ "beads": ["kuluu-next-zdd.20", "kuluu-next-dwfc.7.3"],
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, --timing, 1280x720, launch-private USER folder"},
+ "kuluu": {"binary": "kuluu-2f425ea6d", "profile": "run-client.py baseline menu profile, minimal-ui, --timing, private USER folder"},
+ "server": "shared xi-trial",
+ "characters": {"reference": "Trialar (charid 40)", "kuluu": "Trialak (charid 41)"},
+ "evidence_root": "artifacts/implement-084c-w761",
+ "fixture": "Both USER folders seeded with the same mcr.dat: Ctrl1 SixLine (/echo L1..L6), Ctrl2 Wait (/echo A1, /wait 5, /echo A2, /wait 5, /echo A3, /wait 5), Ctrl3 Quick (/echo Q1), Ctrl4 Cur4. Macros are client-local; no leased character state was changed except position.",
+ "cases": {
+  "held-palette-enter": {
+   "inputs": "Hold Ctrl, Right Right, Enter, release; hold again, Enter; move to an empty button, Enter",
+   "reference": "Enter prints Q1 and the palette stays. Enter on an empty button prints nothing. (i1/after-enter_ref.png, i1/enter-empty_ref.png)",
+   "kuluu": "Enter does nothing (i1/after-enter_kuluu.png)."
+  },
+  "held-palette-cursor-memory": {
+   "inputs": "Move the Ctrl cursor to 9, release, hold Alt (cursor 1), move it to 3, release, hold Ctrl, hold Alt",
+   "reference": "Ctrl reopens on 9 and Alt on 3 (i1/rehold-ctrl_ref.png, ctrl-after-alt_ref.png, rehold-alt2_ref.png).",
+   "kuluu": "Every new hold starts on button 1 (i1/rehold-ctrl_kuluu.png)."
+  },
+  "edit-window-prev-next": {
+   "inputs": "Edit Macros, Ctrl1 window, Enter on Prev; Right, Enter on Next, repeatedly; name Alt0, Prev, Next",
+   "reference": "Next steps Ctrl1..Ctrl0, Alt1..Alt0 with the cursor staying on Next, and stops at Alt0. Prev steps back and stops at Ctrl1. A name typed before stepping is kept, and the grid cursor under the window follows. (i1/next-enter_ref.png, p1_ref.png, p2_ref.png, n10_ref.png, n19_ref.png, n20_ref.png, back9_ref.png, again0_ref.png)",
+   "kuluu": "Enter on Prev or Next does nothing (i1/next-enter_kuluu.png)."
+  },
+  "edit-window-and-options-reopen": {
+   "inputs": "Leave the edit window with the cursor on Next, reopen; after a Paste close the editor to the world and reopen",
+   "reference": "The window reopens on Next, also after a relog (i2/paste-open_ref.png, alt4-open_ref.png). The Options box of the reopened grid is on Copy (i2/reopen-optrow_ref.png).",
+   "kuluu": "The window reopens on Prev. The Options box stays on Paste (i2/reopen-optrow_kuluu.png)."
+  },
+  "six-line-copy-and-clipboard": {
+   "inputs": "Options Copy on Ctrl1, Paste on Alt1, open Alt1; close the editor, Paste on Alt2; !pos to zone 230, Paste on Alt3; /logout, log in again in the same process, Paste on Alt4 and open it",
+   "reference": "All four pastes carry the name and six lines, line by line (i2/paste-open_ref.png, paste-after-close_ref.png, paste-after-zone_ref.png, paste-after-logout_ref.png, alt4-open_ref.png).",
+   "kuluu": "Same (the matching _kuluu frames; after the zone change the frame is paste-after-zone-k_kuluu.png)."
+  },
+  "macro-before-event-dialogue": {
+   "inputs": "Ctrl+2, then !cs 862 (a choice menu that waits) within 1 s",
+   "reference": "A1, A2 and A3 print at their waits while the choice menu is open.",
+   "kuluu": "A1 prints; A2 and A3 are held until the menu is closed."
+  },
+  "macro-before-cutscene": {
+   "inputs": "Zone 102: Ctrl+2, then !cs 205",
+   "reference": "A1, A2 and A3 print during the opening camera, before the first speaker line (i3/cs205_ref.png).",
+   "kuluu": "Same order (i3/cs205_kuluu.png)."
+  },
+  "macro-keys-inside-event": {
+   "inputs": "With the event open: Ctrl+3; hold Ctrl and press 3",
+   "reference": "No palette and no line, during the event and after it (i3/pressed_ref.png, hold-press-in-event_ref.png, cs205-press_ref.png).",
+   "kuluu": "Same."
+  },
+  "chocobo-nameplate": {
+   "inputs": "Zone 102. Observer !exec setPos(-559,0,680,192), rider setPos(-559,0,685,192) then !chocobo; swap the two clients' roles. Own plate: mount alone at (-559,0,680). Focal 350 both.",
+   "reference": "Remote rider name rows 62-71 at 1280x720, rider head top 131-132.",
+   "kuluu": "Remote rider name rows 62-71, rider head top 138-140. Own plate rows also equal. The rider sits lower than in the reference; chocobo model identical.",
+   "frames": "i4/a1_ref.png..a6_ref.png, b1_kuluu.png..b5_kuluu.png, lref_ref.png, lkul_kuluu.png"
+  }
+ },
+ "not_observed": ["a macro line falling due during a plain message page rather than a choice menu", "the edit window reopen field after leaving from a line or the name", "the Line Edit box row after reopen", "gamepad confirm on the held palette and on Prev and Next"],
+ "follow_up_readings": {
+   "reference": "Trialfr, La Theine Plateau, xi-on-anything 4cb22de1, shared xi-trial",
+   "hold-enter": "Ctrl held, Enter held 2.0 s on /echo 1, /wait 2, /echo 2: line 1 printed once. Ctrl+1 held 2.0 s: once. A held Right arrow did repeat across the palette, so the injected hold reaches the key repeat.",
+   "window-line": "/echo a, /wait 4, /map, /echo b: the map opens and b still prints.",
+   "window-line-in-event": "Same macro, with !cs 205 before the wait ends: /map answers 'You cannot use that command at this time.' and b prints.",
+   "cursor-after-relog": "Cursor on Ctrl4, /logout, log in again in the same process: the cursor is on Ctrl4. Kuluu keeps it too.",
+   "kuluu": "Code reading: a key repeat restarted the macro, and a line that opened a window dropped the later lines. Both fixed, uncompiled.",
+   "not_read": "A macro past a line that opens a sub-target cursor or the chat line."
+ },
+ "set_view_cell_size": "With Macro Palette Size Full (default) the reference draws the Edit Macros set view cells 80 wide at pitch 86, so it shows SixLine whole (artifacts/implement-084c-w761/i1/ed_ref.png). Kuluu 2f425ea6d drew 40 wide at pitch 48 and cut it to SixLin (i1/ed_kuluu.png). The 41 wide cells of the 2026-12-24 observation are the Compact pitch. Fix uncompiled."
+}

@@ -1026,17 +1026,18 @@
   {
    "family": "chat",
    "scenario": "Assist Mute notices 335 to 338 (ROM/165/72.DAT): the trigger that prints each and the line drawn",
-   "basis": "Reference not observed. docs/assist-channel-research-20261202.md: s2c 0x009 and 0x053 cannot print them; no reader is known.",
-   "reachability": "First trace the reader in the pinned reference, then drive that trigger in both clients; if none exists record the lines as unreachable.",
+   "basis": "Reference not observed. Static read of 30261102_0: no call site prints 335 to 338 as a log line, and Mute and Mute List removal register no result callback. docs/assist-mute-notice-trigger-survey-b64a-w17-20261227.json.",
+   "reachability": "No intended trigger exists. Proposed end state: unreachable text on this build, no Kuluu work; the coordinator decides. Optional crafted check, not run: on a synthetic server at the Linkshell Concierge in zone 231, start event 6100 by s2c 0x034 with num[0] = 54, 55, 56 or 57 and the other parameters as LSB sends them, then open the linkshell listing. The list title should read entry 335, 336, 337 or 338. LSB always sends num[0] = 0.",
    "owner_bead": "kuluu-next-1yjl.81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-27 (survey-b64a)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/assist-channel-research-20261202.md"
+   "evidence": "docs/assist-mute-notice-trigger-survey-b64a-w17-20261227.json",
+   "reason": "No code in FFXiMain.dll 30261102_0 prints these four texts. Mute and Mute List removal send c2s 0x0B7 with no result callback. The same search finds the known printers of notices 339 to 344. Only a crafted Linkshell Concierge event could show them, as a window title, and no server sends it."
   },
   {
    "family": "chat",
@@ -1046,11 +1047,16 @@
    "owner_bead": "kuluu-next-29v",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "chat-two-client",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Typed /say line over the byte limit truncates at 120 bytes",
+    "chat: Typed e-acute, euro sign and kana: sent bytes and both logs"
+   ],
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   },
   {
    "family": "chat",
@@ -1073,6 +1079,32 @@
    "priority": 3,
    "owner_bead": "kuluu-next-0v2r.11",
    "basis": "Static read of the reference only; neither client observed"
+  },
+  {
+   "family": "chat",
+   "scenario": "Japanese IME composed text in the chat line: sent bytes and logs",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-7m8.44",
+   "confidence": "exists",
+   "residual_of": "chat: Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
+   "basis": "survey-b64a-w20 2026-12-27: SDL text and key-drive text routes send 0x3f for kana in both",
+   "reachability": "A host with a Japanese IME; both clients",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "Event dialogue message window: earlier lines of the same event while the next line waits",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.102",
+   "confidence": "likely",
+   "basis": "2026-12-27 survey-b64a-w11, Namonutice event: at the second line the reference window showed only that line, Kuluu 176b6a6db also kept the first (artifacts/survey-b64a-w11/fame/line2_{ref,kuluu}.png). One sample per side.",
+   "reachability": "Talk to Namonutice (230) in both clients; capture each line as it waits, then after the event ends.",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "lsb"
+   }
   }
  ]
 }

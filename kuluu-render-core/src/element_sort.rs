@@ -94,7 +94,9 @@ pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
 /// after it. Inference: equal keys draw the newest element first, so a sheet with a finite life
 /// normally draws before the permanent canopy. A crest that is older than a weather change draws
 /// over the new canopy in the reference; this key does not follow that case.
-/// `dat_offset` is 0 for an effect DAT element, which keeps its plain key.
+/// `dat_offset` is 0 for an effect DAT element, which keeps its plain key. An element that a zone
+/// routine starts takes the zone key too
+/// (`docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`).
 /// Reference observation:
 /// `docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json`.
 pub fn chunk_order_key(def: &ParticleGeneratorDef, dat_offset: usize) -> Option<f32> {

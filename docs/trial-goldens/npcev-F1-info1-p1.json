@@ -1,0 +1,16 @@
+{
+ "name": "npcev-F1-info1-p1",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367582,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Cordell, C.A. : Anyone wearing Allied Tags while participating in a campaign battle will be judged on their overall performance."
+ },
+ "ref_missing": []
+}

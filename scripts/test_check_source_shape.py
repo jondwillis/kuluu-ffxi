@@ -121,6 +121,23 @@ class Ratchet(unittest.TestCase):
                 self.assertTrue(any(path in r for r in self.chrome_rises()), use)
                 (self.root / path).unlink()
 
+    def test_hand_built_row_and_item_card_outside_shared_components_fail(self):
+        self.write("kuluu-render-windows/Cargo.toml", "[package]\n")
+        hud = "kuluu-render-windows/src/hud"
+        self.assertEqual(self.run_check("--update"), 0)
+        cases = (
+            ("fn a() { let _ = list_view::row_bar(); }\n", 1),
+            ("fn a() { let _ = menu_list::focus_cell(false); }\n", 1),
+            ("fn a() { let _ = item_ui::focus_detail(x); }\n", 1),
+            ("fn a() { item_ui::focus_detail(x); detail_card_text(y); }\n", 0),
+        )
+        for use, want in cases:
+            self.write(f"{hud}/new.rs", use)
+            self.assertEqual(self.run_check(), want, use)
+            (self.root / f"{hud}/new.rs").unlink()
+        self.write(f"{hud}/list_view.rs", "fn a() { let _ = row_bar(); }\n")
+        self.assertEqual(self.run_check(), 0)
+
     def test_chrome_use_moved_between_files_of_a_crate_fails(self):
         self.assertEqual(self.run_check("--update"), 0)
         self.write("kuluu/src/view_native/a.rs", "fn a() { framed_box(); }\n")

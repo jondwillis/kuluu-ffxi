@@ -34,6 +34,7 @@ use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
 use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, ROE_DOT_MARK, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The detail page of the Quests route.
@@ -321,7 +322,12 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         bottom: BOTTOM_INSET.val(),
     };
     surface
-        .spawn((node, background, border))
+        .spawn((
+            WindowIdentity::new("quests-detail"),
+            node,
+            background,
+            border,
+        ))
         .with_children(|pane| {
             spawn_title(pane, detail);
             pane.spawn((
@@ -477,7 +483,14 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
     );
     menu_list::shape_question_box(&mut node);
     surface
-        .spawn((list, node, background, border, WrappedQuestion))
+        .spawn((
+            WindowIdentity::new("quests-detail-question"),
+            list,
+            node,
+            background,
+            border,
+            WrappedQuestion,
+        ))
         .with_children(|window| {
             menu_list::spawn_slots(window, 2, |_, _| {});
             if detail.question == DetailQuestion::Hold {

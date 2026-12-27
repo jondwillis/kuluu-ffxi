@@ -434,7 +434,7 @@ fn answer_list(entry: Option<&PriceEntry>) -> Option<MenuList> {
     let answer = entry?.answer?;
     Some(MenuList {
         question: None,
-        rows: vec![MenuListRow::new("Sell"), MenuListRow::new("Cancel")],
+        rows: vec![MenuListRow::pill("Sell"), MenuListRow::pill("Cancel")],
         cursor: Some(match answer {
             PriceAnswer::Sell => 0,
             PriceAnswer::Cancel => 1,
@@ -623,7 +623,7 @@ fn update_side_menu(
     for (mut node, mut list) in &mut side {
         let want = MenuList {
             question: None,
-            rows: SIDE_ROWS.map(MenuListRow::new).to_vec(),
+            rows: SIDE_ROWS.map(MenuListRow::pill).to_vec(),
             cursor: Some(cursor),
             focused: false,
         };
@@ -951,6 +951,10 @@ mod tests {
                 .map(|row| row.label.as_str())
                 .collect::<Vec<_>>(),
             ["Sell", "Cancel"]
+        );
+        assert!(
+            list.rows.iter().all(|row| row.pill),
+            "the answers are pills"
         );
         assert_eq!(list.cursor, Some(1));
     }

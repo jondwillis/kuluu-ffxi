@@ -1,5 +1,6 @@
 use super::super::menu_navigation::MenuProjection;
 use super::*;
+use crate::hud::window_effect::WindowIdentity;
 
 pub(super) fn spawn(
     surface: &mut ChildSpawnerCommands,
@@ -21,6 +22,7 @@ pub(super) fn spawn(
             menu_list::place_titled_pane(&mut node);
             column
                 .spawn((
+                    WindowIdentity::page("catalogue-categories", route, 0),
                     category_list(&root.rows, cursor, focused),
                     node,
                     fill,

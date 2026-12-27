@@ -8682,29 +8682,14 @@ fn saddle_joint_index(race: u8) -> Option<usize> {
 /// applyMountAttachTransform).
 const SADDLE_JOINT_NUDGE: Vec3 = Vec3::new(0.0, -0.1, 0.0);
 
-/// Base of a chocobo's spine — the stretch of back the saddle is strapped to,
-/// and the part of the animal that rises and falls with its gait. Its race
-/// skeletons file the pelvis and the first two spine segments as one coincident
-/// chain, so any of the three reads the same seat.
-const CHOCOBO_BACK_JOINT: usize = 3;
-
-/// How far above that joint the rider's hip belongs. A chocobo declares no seat
-/// of its own — the whole per-race saddle block is dead — and retail hard-codes
-/// the height too (research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp,
-/// `SkeletalMeshActor::GetElem`, a flat 1.3 for `IsOnChocobo`), but against the
-/// actor root rather than the animated back, so the magnitude does not
-/// transplant. Calibrated against retail footage (Rolanberry Fields,
-/// 2026-08-04): the belt clears the saddle and the boot falls level with the
-/// chocobo's knee. Skeleton space is Y-down, so up is negative.
-const CHOCOBO_SEAT_ABOVE_BACK: f32 = -0.24;
-
 /// Where the rider's hip joint is pinned on the mount it is riding, in the
 /// mount's skeleton space. Both actors share a world transform, so the mount's
 /// own pose needs no reframing to be read as the rider's.
 ///
-/// A chocobo's seat has to be read off its animated back and not from a fixed
-/// height: the back travels about a tenth of a yalm through a gallop, and a
-/// rider held still against that has the saddle saw up through their body.
+/// A chocobo pins nothing. The rider's own mounted clip carries the hip to the
+/// saddle, and the reference draws it there for each race and gait: the hip
+/// height equals the race scale times the bind chain plus the clip translation
+/// (docs/chocobo-rider-seat-observations-implement-084c-w761-20261226.json).
 pub fn mount_seat_local(
     mount_pose: &[Mat4],
     mount_skeleton: &Skeleton,
@@ -8712,25 +8697,11 @@ pub fn mount_seat_local(
     chocobo: bool,
 ) -> Option<Vec3> {
     if chocobo {
-        return chocobo_seat_local(mount_pose, CHOCOBO_SEAT_ABOVE_BACK);
+        return None;
     }
     let joint = saddle_joint_index(rider_race)?;
     let seat = standard_joint_world_position(mount_pose, mount_skeleton, joint)?;
     Some(seat + SADDLE_JOINT_NUDGE)
-}
-
-/// [`mount_seat_local`]'s chocobo case with the height left open, so the render
-/// harness can sweep it against footage without rebuilding the library.
-///
-/// Only the back's *height* is taken. Its joint sits behind the animal's origin,
-/// which is already the middle of the saddle, so carrying x/z across would slide
-/// the rider back over the tail.
-pub fn chocobo_seat_local(mount_pose: &[Mat4], above_back: f32) -> Option<Vec3> {
-    let back = mount_pose
-        .get(CHOCOBO_BACK_JOINT)?
-        .to_scale_rotation_translation()
-        .2;
-    Some(Vec3::new(0.0, back.y + above_back, 0.0))
 }
 
 // Clone only (not Copy): `name` is a String.
@@ -16050,11 +16021,9 @@ mod pose_resolution_tests {
         );
     }
 
-    /// Why `mount_seat_local` reads a chocobo's seat off its spine instead of
-    /// the saddle joint every other mount declares: a chocobo race skeleton
-    /// leaves that whole per-race block pointing at joint 0 with a zero offset,
-    /// so the lookup resolves to the ground and drops the rider through the
-    /// floor. Self-skips without a retail install.
+    /// A chocobo race skeleton leaves the whole per-race saddle block pointing
+    /// at joint 0 with a zero offset, so attaching a rider to it would drop him
+    /// to the ground. Self-skips without a retail install.
     #[test]
     fn chocobo_race_skeletons_define_no_saddle_joints() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -16080,64 +16049,46 @@ mod pose_resolution_tests {
         }
     }
 
-    /// The seat has to move, which is the whole reason it is read from a pose
-    /// rather than fixed: a chocobo's back rises and falls through its gallop,
-    /// and a rider pinned to one height has the saddle saw up through them.
-    /// Self-skips without a retail install.
+    /// The hip heights the reference draws on a chocobo, unscaled: 2.30 for a
+    /// Galka and 1.70 for a female Tarutaru at idle (measured h 2.21 and 1.47
+    /// at race scales 0.96 and 0.87). Self-skips without a retail install.
     #[test]
-    fn a_chocobos_seat_rises_and_falls_with_its_gait() {
+    fn a_chocobo_riders_own_clip_seats_the_hip() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let mount = load_mount_race(
-            &root,
-            chocobo_race_for_colour(kuluu_snapshot::ChocoboColour::Yellow),
-            RIDDEN_CHOCOBO_MODELS,
-        )
-        .expect("yellow chocobo race config");
-        let run = DatId::from_str("run?");
-        let clips: Vec<SkeletonAnimation> = mount
-            .animations
-            .iter()
-            .filter(|c| c.id.parameterized_match(&run))
-            .cloned()
-            .collect();
-        assert!(!clips.is_empty(), "the chocobo carries its own run clip");
-        let length = clips
-            .iter()
-            .map(|c| c.length_in_frames())
-            .fold(0.0_f32, f32::max);
-
-        const SAMPLES: usize = 8;
-        let seats: Vec<f32> = (0..SAMPLES)
-            .map(|k| {
-                let t = length * k as f32 / SAMPLES as f32;
-                let clips = clips.clone();
-                let pose = pose_world(
-                    &mount.skeleton,
-                    move |joint| {
-                        clips
-                            .iter()
-                            .find_map(|c| c.get_joint_transform(joint as u32, t))
-                    },
-                    ffxi_actor::skeleton_instance::RootTransform::identity(),
-                    &[],
-                );
-                chocobo_seat_local(&pose, CHOCOBO_SEAT_ABOVE_BACK)
-                    .expect("a chocobo skeleton reaches the spine")
-                    .y
-            })
-            .collect();
-
-        let lo = seats.iter().copied().fold(f32::INFINITY, f32::min);
-        let hi = seats.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        // Rider bodies are around two yalms tall, so a seat that wanders this
-        // far is plainly visible against one.
-        assert!(
-            hi - lo > 0.05,
-            "the seat barely moves over a gallop ({lo}..{hi}); either the clip \
-             stopped being found or the joint stopped being the spine"
-        );
+        for (race, height) in [(8u8, 2.29_f32), (6, 1.69)] {
+            let rider = load_pc(&root, race, true, &[], None, None, None).expect("load rider");
+            assert_eq!(
+                mount_seat_local(&[], &rider.skeleton, race, true),
+                None,
+                "a chocobo must not override the rider's hip"
+            );
+            let seat_clips: Vec<SkeletonAnimation> = rider
+                .animations
+                .iter()
+                .filter(|c| c.id.parameterized_match(&DatId::from_str("chi?")))
+                .cloned()
+                .collect();
+            let pose = pose_world(
+                &rider.skeleton,
+                |joint| {
+                    seat_clips
+                        .iter()
+                        .find_map(|c| c.get_joint_transform(joint as u32, 0.0))
+                },
+                ffxi_actor::skeleton_instance::RootTransform::identity(),
+                &[],
+            );
+            let hip = pose[ffxi_actor::skeleton_instance::HIP_JOINT]
+                .w_axis
+                .truncate();
+            assert!(
+                (-hip.y - height).abs() < 0.03,
+                "race {race}: hip height {} is not {height}",
+                -hip.y
+            );
+        }
     }
 
     /// The rider's seat clips live in a DAT that is only loaded while mounted.

@@ -258,10 +258,13 @@ pub fn auto_clear_target_system(
     // and draws no Target box or lock marker while it is K.O.
     // (kuluu-next-ewrr.1).
     let self_defeated = kuluu_render_core::snapshot::is_dead(&state);
-    if self_defeated || should_clear_target(target.id, entities) {
+    // `/hidetrust` can hide the actor that is already the target.
+    let lost =
+        |id| should_clear_target(id, entities) || state.cursor_ignores.hides(id, &state.snapshot);
+    if self_defeated || lost(target.id) {
         target.id = None;
     }
-    if self_defeated || should_clear_target(lock_on.target_id, entities) {
+    if self_defeated || lost(lock_on.target_id) {
         lock_on.target_id = None;
     }
 }

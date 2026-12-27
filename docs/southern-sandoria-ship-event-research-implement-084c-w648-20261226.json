@@ -43,9 +43,17 @@
     "fixture": "scripts/synthetic-provider/registry.json id sandoria-mandragora-mania-ev3628-z230",
     "not_enough": "!cs 3628 sends the player or the last talked-to NPC as the event actor. Neither block holds the code of event 3628."
   },
+  "paired_replay": {
+    "actor": "implement-084c-w772",
+    "date": "2026-12-26",
+    "identity": "Kuluu 176b6a6db (stage37b) and reference pin 4cb22de1, game 30261102_0, both baseline, --timing; local slot 0 (--why inject); Surveythrn and Surveythrr",
+    "replay": "!zone 230, !pos 70.3 1.15 -57.3, !inject synthetic/sandoria-mandragora-mania-ev3628-z230.bin. Both clients run event 3628 from the packet alone.",
+    "props": "The ship props are the Mandragora Mania board. Server data gives ship-model entities 17719847-17719856 at x 0, +-1.354, +-2.708, +-4.062, z -15.22 to -16.78: the two end stands and the eight hex areas. 17719850 and 17719852 (door 21) are the two yellow areas at x +-1.354.",
+    "result": "Both clients draw the whole board at the same pose: yellow areas at (522,283) and (758,283) in a 1280x720 frame, end stands within 4 px. After the event both screens stay black (the injected event has no server finish).",
+    "frames": "artifacts/implement-084c/mania3628/",
+    "not_observed": "Event 3629 (a game). Menu branches of 3627. Prop visibility after a server-finished event."
+  },
   "open": [
-    "Which of events 3628 and 3629 show the props on screen, and their pose, in the pinned reference.",
-    "Whether the reference runs 3628 from the injected packet alone, without minigame parameters.",
-    "Whether Kuluu draws the props after the 0x4E show on a CUTSCENE_ONLY ship transport."
+    "Event 3629 and a server-finished run of 3628 are not observed."
   ]
 }

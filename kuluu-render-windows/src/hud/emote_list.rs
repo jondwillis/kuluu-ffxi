@@ -17,7 +17,7 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use super::chrome::{self, apply_panel_chrome};
 use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, CursorRow, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space};
 
 /// Rows the reference window shows at once.
@@ -241,7 +241,9 @@ fn spawn_window(mut commands: Commands) {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
             node.min_width = space::NARROW_LIST_WIDTH.val();
-            root.spawn((EmoteRows, list, node, fill, border))
+            // The reference marks the cursor emote with pink text and no bar.
+            let mark = CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT);
+            root.spawn((EmoteRows, mark, list, node, fill, border))
                 .with_children(|pane| {
                     menu_list::spawn_slots(pane, VISIBLE_ROWS, |_, _| {});
                     // Out of the column flow: the rail runs down the right
@@ -507,6 +509,19 @@ mod tests {
             With<kuluu_render_ui::pointer_marks::ScrollGrip>,
         )>();
         assert_eq!(grips.iter(world).count(), 1);
+    }
+
+    #[test]
+    fn the_cursor_emote_is_tinted_without_a_bar() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_window);
+        app.update();
+        let world = app.world_mut();
+        let mark = *world
+            .query_filtered::<&CursorRow, With<EmoteRows>>()
+            .single(world)
+            .expect("the emote list sets its cursor mark");
+        assert_eq!(mark, CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT));
     }
 
     #[test]

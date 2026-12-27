@@ -789,6 +789,16 @@
    "bead": "kuluu-next-f6s0.28.27",
    "evidence": "artifacts/implement-084c-w628/guild_sell_kueh_kuluu.png; reference artifacts/guild-branches-survey-portal/sell-list.png",
    "identity": "084c-w628-3b8fe867c-local"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "bead": "kuluu-next-zqlo.31.163",
+   "evidence": "artifacts/implement-084c-w749/npc-shop.png vs artifacts/implement-084c-w749/rshop_ref.png",
+   "identity": "november"
   }
  ]
 }

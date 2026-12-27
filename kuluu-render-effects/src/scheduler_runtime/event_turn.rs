@@ -8,8 +8,11 @@
 //! The rule reads the exact angle. A talk from behind can turn an NPC by 127.55 steps, and the
 //! rounded heading bytes then name the other direction.
 //!
-//! Opcode 0x4A shares the look-at cue, so its NPC turns ease too; the reference yaw of such a turn
-//! is not observed. A 0x4B yaw eases the same way
+//! Opcode 0x4A shares the look-at cue, so its NPC turns ease too, but they play no step. In event 36
+//! of zone 261 the reference eased four such turns of 54 to 133 degrees and ran no turn routine,
+//! while the local player's 0x4A turns in the same event played one
+//! (docs/event36-op4a-turn-step-reference-implement-084c-w759-20261226.json). Whether the event end
+//! turns such an NPC back with a step is not observed. A 0x4B yaw eases the same way
 //! (docs/event-758-pause-causes-static-implement-d433-w7-20261225.json). The 0x39 facing is still
 //! set at once.
 //!
@@ -82,7 +85,8 @@ pub struct EventActorTurns {
 impl EventActorTurns {
     /// Turns NPC `id` from the `drawn` heading to `target`. The step compares the target with the
     /// heading that an unfinished turn goes to, so a repeated look-at starts no second step.
-    fn turn(&mut self, id: u32, drawn: f32, target: f32) {
+    /// `plays_step` false starts none at all.
+    fn turn(&mut self, id: u32, drawn: f32, target: f32, plays_step: bool) {
         let from = self.by_id.get(&id).map_or(drawn, |turn| turn.target);
         self.by_id.insert(
             id,
@@ -90,7 +94,7 @@ impl EventActorTurns {
                 drawn,
                 target,
                 phase: TurnPhase::Event,
-                step: step_for_turn(from, target),
+                step: step_for_turn(from, target).filter(|_| plays_step),
             },
         );
     }
@@ -167,6 +171,7 @@ pub(super) fn look(
     id: u32,
     transform: &mut Transform,
     rotation: Quat,
+    plays_step: bool,
 ) {
     let eases = snapshot
         .and_then(|snapshot| snapshot.entities.iter().find(|entity| entity.id == id))
@@ -176,6 +181,7 @@ pub(super) fn look(
             id,
             drawn_heading(transform.rotation),
             drawn_heading(rotation),
+            plays_step,
         ),
         None => transform.rotation = rotation,
     }

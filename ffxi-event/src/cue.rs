@@ -701,6 +701,9 @@ pub enum EventCue {
         /// The work heading the turn gave `actor`; `None` when it gave none, because an actor
         /// is not loaded or both stand on one spot.
         heading: Option<i32>,
+        /// Whether an NPC that turns far enough plays its model's turn step. 0x1E does; a 0x4A
+        /// turn of an NPC eases without one (docs/event36-op4a-turn-step-reference-implement-084c-w759-20261226.json).
+        turn_step: bool,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     /// FFXiMain.dll retail-2026-09 RVA 0xB71E0 / 0xB7070.
@@ -934,10 +937,12 @@ impl EventCue {
                 actor,
                 target,
                 heading,
+                turn_step,
             } => Self::ActorLookAt {
                 actor: resolve(actor),
                 target: resolve(target),
                 heading,
+                turn_step,
             },
             Self::ActorStopAction { actor, key } => Self::ActorStopAction {
                 actor: resolve(actor),

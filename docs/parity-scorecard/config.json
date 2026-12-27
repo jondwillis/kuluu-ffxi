@@ -3664,6 +3664,15 @@
    "bead": "kuluu-next-x74nm",
    "evidence": "artifacts/implement-d433-w211 (cfg-*.json, Bgp_*.png), docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; reference pin 4cb22de1, Kuluu bbbea5c5b",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
+   "status": "matched",
+   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
+   "bead": "kuluu-next-3fzl",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
+   "identity": "november"
   }
  ]
 }

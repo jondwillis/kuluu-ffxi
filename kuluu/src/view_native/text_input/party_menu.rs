@@ -197,6 +197,9 @@ fn apply_party_request(
                 stack.pop();
             }
         }
+        PartyIntent::AllianceLeave => {
+            send(AgentCommand::AllianceLeave);
+        }
         PartyIntent::AllianceForm => {
             let name = target
                 .as_ref()
@@ -627,6 +630,16 @@ mod tests {
             .drain()
             .map(|CommandFeedbackEmitted(feedback)| feedback)
             .collect()
+    }
+
+    #[test]
+    fn a_second_alliance_leader_leaves_from_the_dissolve_row() {
+        let mut trial = trial(true, PartyIntent::AllianceLeave);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::AllianceLeave)
+        ));
+        assert!(matches!(top(&trial.app), MenuKind::Party(role) if role.is_leader()));
     }
 
     #[test]

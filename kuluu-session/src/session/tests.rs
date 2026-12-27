@@ -1684,32 +1684,50 @@ fn entity_names_show_spaces_for_underscores() {
     assert_eq!(entity_display_name("Shadenative"), "Shadenative");
 }
 
-/// A charmed mob is renamed through 0x067 and synced through 0x068 with the
-/// wire name 'Forest_Hare'; every patch carries 'Forest Hare'.
+/// A pet renamed through 0x067 keeps the wire name, and a 0x068 sync names
+/// the pet state only, not the entity.
 #[test]
-fn renamed_and_synced_pets_carry_the_display_name() {
+fn renamed_and_synced_pet_names_stay_verbatim() {
     const PET_TARGID: u16 = 0x0123;
     let mut set_name = vec![0u8; 0x28];
     set_name[0] = ffxi_proto::decode::EntitySetName::SUB_TYPE;
     set_name[2..4].copy_from_slice(&PET_TARGID.to_le_bytes());
     set_name[4..8].copy_from_slice(&0x0100_0123u32.to_le_bytes());
-    set_name[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
+    set_name[0x10..0x10 + 8].copy_from_slice(b"Re_named");
     let mut pet_sync = vec![0u8; 0x28];
     pet_sync[8..10].copy_from_slice(&PET_TARGID.to_le_bytes());
-    pet_sync[0x14..0x14 + 11].copy_from_slice(b"Forest_Hare");
-    for (opcode, body) in [
-        (ffxi_proto::map::s2c::ENTITY_UPDATE1, set_name),
-        (ffxi_proto::map::s2c::ENTITY_UPDATE2, pet_sync),
-    ] {
-        let names: Vec<_> = sub_packet_events(opcode, &body)
-            .into_iter()
+    pet_sync[0x14..0x14 + 10].copy_from_slice(b"Carbu_ncle");
+    let entity_names = |events: &[AgentEvent]| -> Vec<String> {
+        events
+            .iter()
             .filter_map(|event| match event {
-                AgentEvent::EntityPatched { name, .. } => name,
+                AgentEvent::EntityPatched { name, .. } => name.clone(),
                 _ => None,
             })
-            .collect();
-        assert_eq!(names, ["Forest Hare"], "opcode {opcode:#05x}");
-    }
+            .collect()
+    };
+
+    let renamed = sub_packet_events(ffxi_proto::map::s2c::ENTITY_UPDATE1, &set_name);
+    assert_eq!(entity_names(&renamed), ["Re_named"]);
+
+    let synced = sub_packet_events(ffxi_proto::map::s2c::ENTITY_UPDATE2, &pet_sync);
+    assert!(entity_names(&synced).is_empty());
+    assert!(synced.iter().any(|event| matches!(
+        event,
+        AgentEvent::OwnPetSynced { pet: Some(pet), .. }
+            if pet.name.as_deref() == Some("Carbu_ncle")
+    )));
+}
+
+#[test]
+fn a_wide_scan_wire_name_stays_verbatim() {
+    let mut body = vec![0u8; 24];
+    body[8..16].copy_from_slice(b"Scan_Mob");
+    let events = sub_packet_events(ffxi_proto::map::s2c::TRACKING_LIST, &body);
+    assert!(events.iter().any(|event| matches!(
+        event,
+        AgentEvent::WidescanEntryReceived { entry } if entry.name == "Scan_Mob"
+    )));
 }
 
 /// 0x067 carries the master's act index at body offset 8; zero names none.
@@ -12033,6 +12051,7 @@ fn layout_place_requests_match_the_observed_bytes() {
                 slot,
                 item,
                 column,
+                level: 0,
                 row,
                 rotation: 0,
             },
@@ -12051,6 +12070,28 @@ fn layout_place_requests_match_the_observed_bytes() {
         hex(place(0x08e6, 23, 2, 2, 10)),
         "fa08e608170002010002000a00000000"
     );
+}
+
+/// The reference put a Blue Pitcher on a Desk on the second floor: the level
+/// byte holds the desk's height in level steps
+/// (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
+#[test]
+fn a_stacked_placement_carries_its_level() {
+    let bytes = codec::build_subpacket_layout_place(
+        0x0204,
+        crate::furnishing::LayoutPlacement {
+            floor: 1,
+            container: 1,
+            slot: 12,
+            item: 91,
+            column: 4,
+            level: 5,
+            row: 12,
+            rotation: 0,
+        },
+    );
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, "fa0804025b000c010104050c00000000");
 }
 
 /// The Layout Remove and Remove All requests the reference sent.

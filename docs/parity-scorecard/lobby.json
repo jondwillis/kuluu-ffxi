@@ -1268,10 +1268,20 @@
    "scenario": "Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "One paired run: the reference draws the previewed model for about 5 s after the fade in; Kuluu draws the worn model at once.",
+   "reason": "Two paired runs: the reference draws the previewed model until the next own 0x00D, about 15.6 s after Exit and about 4 to 5 s after the fade in; Kuluu draws the worn model at once.",
    "bead": "kuluu-next-w97nj",
-   "evidence": "docs/ancestry-moogle-exit-paired-implement-084c-w691-20261226.json; artifacts/implement-084c-w691/anc_exit_ref_preview_model.jpg",
-   "identity": "084c-w691-102dc2e83"
+   "evidence": "docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/packet-times.json",
+   "identity": "084c-w765-ec451ea9d"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Sign-in progress box: 'Setting up connection.' 14/21, 'Acquiring player data.' 16/21, server data 18/21, on the lobby replies",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu now shows the three lines and fills at its own steps (0x26 reply, data list, view roster), uncompiled. Not compared live. Kuluu sends no 0x1F on a new connection, so line 2 spans the data-list wait and line 3 only the roster wait; the reference's brief 20/21 and full fills are not drawn.",
+   "bead": "kuluu-next-7m8.27.29",
+   "evidence": "docs/lobby-progress-bar-fill-20261226.json",
+   "identity": "november"
   }
  ]
 }

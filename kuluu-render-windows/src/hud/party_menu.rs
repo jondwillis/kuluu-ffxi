@@ -301,6 +301,8 @@ impl PartyRoleRows for PartyRole {
             Self::Member => MEMBER_ROWS,
             Self::Leader => LEADER_ROWS,
             Self::LeaderAlone => LEADER_ALONE_ROWS,
+            Self::AllianceLeader => ALLIANCE_LEADER_ROWS,
+            Self::AlliancePartyLeader => ALLIANCE_PARTY_LEADER_ROWS,
         }
     }
 
@@ -310,6 +312,8 @@ impl PartyRoleRows for PartyRole {
             Self::Member => &MEMBER_LABELS,
             Self::Leader => &LEADER_LABELS,
             Self::LeaderAlone => &LEADER_ALONE_LABELS,
+            Self::AllianceLeader => &LEADER_LABELS,
+            Self::AlliancePartyLeader => &ALLIANCE_PARTY_LEADER_LABELS,
         }
     }
 
@@ -624,6 +628,47 @@ const LEADER_ALONE_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
     rows
 };
 
+/// The leader rows of the leading party of an alliance: the reference drew
+/// Disband dim.
+const ALLIANCE_LEADER_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
+    let mut rows = [LEADER_ROWS[0]; LEADER_ROWS.len()];
+    let mut i = 0;
+    while i < rows.len() {
+        rows[i] = match LEADER_ROWS[i].intent {
+            PartyIntent::Disband => PartyRow {
+                enabled: false,
+                ..LEADER_ROWS[i]
+            },
+            _ => LEADER_ROWS[i],
+        };
+        i += 1;
+    }
+    rows
+};
+
+/// The leader rows of a party that another leader holds in an alliance: the
+/// reference drew Disband dim and Dissolve in the Alliance row, which sent the
+/// leave request with no list and no question.
+const ALLIANCE_PARTY_LEADER_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
+    let mut rows = [LEADER_ROWS[0]; LEADER_ROWS.len()];
+    let mut i = 0;
+    while i < rows.len() {
+        rows[i] = match LEADER_ROWS[i].intent {
+            PartyIntent::Disband => PartyRow {
+                enabled: false,
+                ..LEADER_ROWS[i]
+            },
+            PartyIntent::Alliance => PartyRow {
+                intent: PartyIntent::AllianceLeave,
+                ..row("Dissolve", "Dissolve current alliance with other party.")
+            },
+            _ => LEADER_ROWS[i],
+        };
+        i += 1;
+    }
+    rows
+};
+
 /// The leader's treasure method list. It replaces the Party rows.
 pub const DISTRIBUTION_ROWS: &[PartyRow] = &[
     PartyRow {
@@ -673,6 +718,7 @@ static SOLO_LABELS: [&str; SOLO_ROWS.len()] = labels(SOLO_ROWS);
 static MEMBER_LABELS: [&str; MEMBER_ROWS.len()] = labels(MEMBER_ROWS);
 static LEADER_LABELS: [&str; LEADER_ROWS.len()] = labels(LEADER_ROWS);
 static LEADER_ALONE_LABELS: [&str; LEADER_ROWS.len()] = labels(LEADER_ALONE_ROWS);
+static ALLIANCE_PARTY_LEADER_LABELS: [&str; LEADER_ROWS.len()] = labels(ALLIANCE_PARTY_LEADER_ROWS);
 
 #[cfg(test)]
 mod tests {
@@ -781,6 +827,27 @@ mod tests {
             role(2, vec![member(1, true), member(2, false)]),
             PartyRole::Member
         );
+    }
+
+    #[test]
+    fn an_alliance_dims_disband_and_gives_a_second_leader_dissolve() {
+        let mut other = member(3, true);
+        other.party_no = 1;
+        let mut own = member(1, true);
+        let party = |own: PartyMember| vec![own, member(2, false), other.clone()];
+        assert_eq!(role(1, party(own.clone())), PartyRole::AlliancePartyLeader);
+        own.is_alliance_leader = true;
+        assert_eq!(role(1, party(own)), PartyRole::AllianceLeader);
+
+        let find = |role: PartyRole, label: &str| {
+            role.rows().iter().find(|row| row.label == label).copied()
+        };
+        for role in [PartyRole::AllianceLeader, PartyRole::AlliancePartyLeader] {
+            assert!(!find(role, "Disband").expect("Disband").enabled);
+        }
+        assert!(find(PartyRole::AllianceLeader, "Alliance").is_some());
+        let dissolve = find(PartyRole::AlliancePartyLeader, "Dissolve").expect("Dissolve row");
+        assert_eq!(dissolve.intent, PartyIntent::AllianceLeave);
     }
 
     #[test]

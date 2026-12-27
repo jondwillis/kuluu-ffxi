@@ -51,6 +51,7 @@ impl Plugin for ZoneAmbientRoutinePlugin {
 #[cfg(not(target_arch = "wasm32"))]
 /// The entity that runs the current zone's auto-start and actorless 0x039 routines.
 #[derive(Component, Debug, Default)]
+#[require(crate::particle_sim::ZoneRoutineOwner)]
 pub struct ZoneAmbientRoutineHost {
     /// The names of every routine in the DATs the host runs. A StopRoutine stage stops a host
     /// routine only when the routine that fired it is one of these.

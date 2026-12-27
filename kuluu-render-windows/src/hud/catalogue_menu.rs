@@ -19,6 +19,7 @@ use super::menu_navigation::{
 };
 use super::{chrome, list_view, menu_list, style};
 use crate::hud::style::pt;
+use crate::hud::window_effect::WindowIdentity;
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::{SystemChangeTick, SystemParam};
 use bevy::picking::{events::PointerPress, hover::Hovered};
@@ -963,6 +964,7 @@ fn spawn_list_body(
 
 fn spawn_counter_panel(
     surface: &mut ChildSpawnerCommands,
+    route: MenuRoute,
     resolved: &ResolvedArt,
     self_top: f32,
     required: &mut Vec<Entity>,
@@ -973,7 +975,8 @@ fn spawn_counter_panel(
         if resolved.counter.is_none() {
             node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
         }
-        let mut panel = surface.spawn((CataloguePanel, node));
+        let identity = WindowIdentity::page("catalogue-counter", route, 0);
+        let mut panel = surface.spawn((CataloguePanel, identity, node));
         if resolved.counter.is_none() {
             panel.insert(owned_body_chrome(false));
         }
@@ -1329,7 +1332,8 @@ fn paint(
             if resolved.list.is_none() {
                 node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
             }
-            let mut panel = surface.spawn((CataloguePanel, node));
+            let identity = WindowIdentity::page("catalogue-list", route, page.0);
+            let mut panel = surface.spawn((CataloguePanel, identity, node));
             if resolved.list.is_none() {
                 panel.insert(owned_body_chrome(
                     resolved.list_style == Some(CatalogueBodyStyle::Highlighted),
@@ -1350,7 +1354,7 @@ fn paint(
             });
             controls::spawn_controls(surface, route, key, &model);
             if let Some(self_top) = self_top {
-                spawn_counter_panel(surface, &resolved, self_top, &mut required);
+                spawn_counter_panel(surface, route, &resolved, self_top, &mut required);
             }
         }
     });

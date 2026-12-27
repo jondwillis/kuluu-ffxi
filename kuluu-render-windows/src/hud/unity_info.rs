@@ -21,6 +21,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock, list_view};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -342,6 +343,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
+            list_identity(&key),
             Surface(key),
             CoversCompassClock,
             node,
@@ -465,6 +467,10 @@ fn row_bundle(
     )
 }
 
+fn list_identity(key: &DrawKey) -> WindowIdentity {
+    WindowIdentity::page("unity", key.projection.route, key.page.0)
+}
+
 /// One ranking list: a heading between the arrows that swap the lists, then
 /// eight rows of rank, Unity name and points beside a scrollbar.
 fn spawn_list(
@@ -480,6 +486,7 @@ fn spawn_list(
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
+            list_identity(&key),
             Surface(key),
             CoversCompassClock,
             node,

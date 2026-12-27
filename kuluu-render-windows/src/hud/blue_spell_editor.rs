@@ -28,6 +28,7 @@ use crate::hud::menu_list::{
 };
 use crate::hud::status_sidebar::IDENTITY_PADDING;
 use crate::hud::style::{space, spawn_title, text_font, text_size, theme, Length, PanelTitle};
+use crate::hud::window_effect::WindowIdentity;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_ui::catalogue_art::CatalogueArt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -335,7 +336,13 @@ fn family_window(window: &mut ChildSpawnerCommands, highlighted: usize) {
     menu_list::present_unspawned(&mut node, &mut list, Some(families));
     menu_list::place_titled_pane(&mut node);
     window
-        .spawn((list, node, fill, border))
+        .spawn((
+            WindowIdentity::new("blue-families"),
+            list,
+            node,
+            fill,
+            border,
+        ))
         .with_children(|panel| {
             box_title(panel, "Magic Spells");
             menu_list::spawn_slots(panel, FAMILIES.len(), |_, _| {});
@@ -472,7 +479,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
             let mut frame = titled_frame(space::PANEL_WIDTH);
             frame.0.padding.left = IDENTITY_PADDING.val();
             frame.0.padding.right = IDENTITY_PADDING.val();
-            left.spawn(frame)
+            left.spawn((WindowIdentity::new("blue-status"), frame))
                 .with_children(|panel| status_box(panel, status));
         }
         let mut points_frame = titled_frame(space::PANEL_WIDTH);
@@ -482,7 +489,8 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         points_frame.0.align_items = AlignItems::FlexEnd;
         // The reference draws the value above the box's foot.
         points_frame.0.padding.bottom = space::MARGIN.times(0.5).val();
-        left.spawn(points_frame).with_children(|points| {
+        let points_window = (WindowIdentity::new("blue-points"), points_frame);
+        left.spawn(points_window).with_children(|points| {
             // The title fills the box, and the reference draws no rule beside it.
             crate::hud::chrome::spawn_title_row_at(points, TitlePlace::Bare, points_title);
             points.spawn((
@@ -509,10 +517,10 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
             })
             .with_children(|lists| {
                 lists
-                    .spawn(frame_parts(LIST_WIDTH))
+                    .spawn((WindowIdentity::new("blue-slots"), frame_parts(LIST_WIDTH)))
                     .with_children(|slots| slot_column(slots, data, icons));
                 lists
-                    .spawn(frame_parts(LIST_WIDTH))
+                    .spawn((WindowIdentity::new("blue-choices"), frame_parts(LIST_WIDTH)))
                     .with_children(|choices| choice_column(choices, data, icons));
             });
         let mut detail = frame_parts(LIST_WIDTH);
@@ -523,7 +531,7 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
         detail.0.min_height = DETAIL_MIN_HEIGHT.val();
         detail.0.flex_shrink = 1.0;
         right
-            .spawn((DetailPane, detail))
+            .spawn((DetailPane, WindowIdentity::new("blue-detail"), detail))
             .with_children(|detail| detail_box(detail, data));
     });
 }

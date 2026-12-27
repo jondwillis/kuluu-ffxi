@@ -37,6 +37,14 @@ const HIGH_RANGE_SHIFT: u16 = 0xC00;
 /// of a floor cell.
 const FLAG_WALL: u8 = 0x01;
 
+/// Record flag bit 1 marks a furnishing that others can stand on (VA
+/// 0x101D01C0, 0x101D0350).
+const FLAG_SURFACE: u8 = 0x02;
+
+/// Record flag bit 2 marks a furnishing that can stand on another one (VA
+/// 0x101D01D0, 0x101D06E0).
+const FLAG_STACKABLE: u8 = 0x04;
+
 /// Record flag bit 3 marks a flowerpot, which draws a plant (VA 0x101D01E0).
 const FLAG_FLOWERPOT: u8 = 0x08;
 
@@ -44,14 +52,14 @@ const FLAG_FLOWERPOT: u8 = 0x08;
 pub const CELL: f32 = 0.6;
 /// One level step, in DAT units. DAT space points Y down, so a higher level
 /// has a smaller Y.
-const LEVEL_STEP: f32 = 0.1;
+pub const LEVEL_STEP: f32 = 0.1;
 
 /// DAT-space y of the top of a furnishing's solid box, relative to its
 /// origin: 1.0 above it, whatever the model's height (VA 0x1016EB50).
 const SOLID_TOP_Y: f32 = -1.0;
 
 /// One height unit of a record's height word, in DAT units (VA 0x101CE980).
-const HEIGHT_UNIT: f32 = 0.01;
+pub const HEIGHT_UNIT: f32 = 0.01;
 
 /// A furnishing whose origin is below this DAT-space y, so raised above it,
 /// does not block the player. The reference skips it in the movement contact
@@ -473,6 +481,28 @@ impl FurnishingRecord {
         self.flags & FLAG_WALL != 0
     }
 
+    /// Whether other furnishings can stand on this one.
+    pub fn is_surface(&self) -> bool {
+        self.flags & FLAG_SURFACE != 0
+    }
+
+    /// Whether this one can stand on a surface as well as on the floor.
+    pub fn is_stackable(&self) -> bool {
+        self.flags & FLAG_STACKABLE != 0
+    }
+
+    /// Height of the top of this surface above its cell, in DAT units.
+    pub fn surface_height(&self) -> f32 {
+        f32::from(self.height) * HEIGHT_UNIT
+    }
+
+    /// The level a furnishing standing on this surface takes: its height in
+    /// whole level steps (VA 0x101D01F0).
+    pub fn surface_level(&self) -> i8 {
+        const UNITS_PER_LEVEL: u16 = 10;
+        i8::try_from(self.height / UNITS_PER_LEVEL).unwrap_or(i8::MAX)
+    }
+
     pub fn is_flowerpot(&self) -> bool {
         self.flags & FLAG_FLOWERPOT != 0
     }
@@ -694,6 +724,33 @@ mod tests {
         assert_eq!(table.record(0x27A), None);
         assert_eq!(table.record(3), None);
         assert_eq!(table.record(0), None);
+    }
+
+    #[test]
+    fn the_record_flags_and_height_say_what_carries_what() {
+        let desk = FurnishingRecord {
+            flags: 0x02,
+            item: 21,
+            width: 3,
+            depth: 3,
+            height: 50,
+        };
+        assert!(desk.is_surface() && !desk.is_stackable());
+        assert_eq!(desk.surface_level(), 5);
+        assert!((desk.surface_height() - 0.5).abs() < 1e-6);
+        let pitcher = FurnishingRecord {
+            flags: 0x04,
+            height: 45,
+            ..desk
+        };
+        assert!(pitcher.is_stackable() && !pitcher.is_surface());
+        // The level truncates the height.
+        assert_eq!(pitcher.surface_level(), 4);
+        let pot = FurnishingRecord {
+            flags: 0x0C,
+            ..desk
+        };
+        assert!(pot.is_stackable() && pot.is_flowerpot());
     }
 
     #[test]

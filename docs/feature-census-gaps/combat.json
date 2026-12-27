@@ -1119,11 +1119,16 @@
    "owner_bead": "kuluu-next-gyh8.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Death collapse on a spell kill: one collapse, held until the spell routine ends",
+    "combat: Death collapse on a ranged attack kill: one collapse at the death status"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json (spell and ranged; the weapon skill branch moved to its own gap)"
   },
   {
    "family": "combat",
@@ -1133,11 +1138,16 @@
    "owner_bead": "kuluu-next-gyh8.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
+    "combat: Own character death collapse: one collapse at the K.O. status"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json"
   },
   {
    "family": "combat",
@@ -1171,7 +1181,7 @@
   {
    "family": "combat",
    "scenario": "Damage popup behind scenery (tree trunk): covered or drawn on top",
-   "basis": "Reference spell2 frames show a trunk covering a popup; Kuluu depth test against scenery not paired at this scene (2026-12-22 partial)",
+   "basis": "Nameplate half observed 2026-12-26: both clients cover plates with a trunk. Popup half still unpaired: the reference character is WAR (no Cure) and Kuluu chat refuses /item",
    "reachability": "West Ronfaure, place a held mob behind a tree trunk and deal damage, frame both clients at the same camera",
    "owner_bead": "kuluu-next-ptu4.22",
    "priority": 3,
@@ -1217,7 +1227,7 @@
   {
    "family": "combat",
    "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-w7r7.170",
    "confidence": "likely",
@@ -1226,7 +1236,48 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
+   },
+   "scorecard_rows": [
+    "combat: Raise III get-up effect: pale vertical light columns around the standing character"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-gyh8.4",
+   "confidence": "exists",
+   "basis": "survey-b64a-w10: not paired; auto-attacks killed the 46 HP hare before the weapon skill, and /ws was refused without a learned skill",
+   "reachability": "Held mob with more HP than the auto-attacks remove, WAR 99 with a learned Fast Blade, send /ws once the server status is engaged, then motion_trace ded0 against the death status on both clients",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
    }
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch overlay dfi6 on an Elvaan female body: joint rotation size against the reference",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-2sv12",
+   "confidence": "likely",
+   "basis": "One window capture per client, not frame-synchronised: the Kuluu body twists more than the reference body (artifacts/implement-084c-w775/cmp_body.jpg).",
+   "reachability": "Held mob hits the player from the side; motion_trace --joints on both clients around one hit.",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "/help while engaged with /blockhelp on",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.20",
+   "basis": "Unobserved: the test mob died before the command; reading says the menu Call for Help action is refused with notice 247",
+   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
   }
  ]
 }

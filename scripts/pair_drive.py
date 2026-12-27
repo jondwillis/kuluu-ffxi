@@ -83,7 +83,9 @@ PATH is dotted with [i] indexes, for example menu or player.zone. V is JSON or a
 
 Script steps are JSON lines. A line starting with # is a comment. Each step has "do" and
 optional "side". Fields by verb:
-  {"do":"key","keys":["down","enter"],"hold":0.08,"gap":0.12}
+  {"do":"key","keys":["down","enter"],"hold":0.08,"gap":0.12}   (after a key step that ends in enter, a step that starts
+     with an arrow waits up to 5 s for a reference menu. With no menu, the arrow turns the reference camera; the result
+     then has a "warning". Add "no_menu":true when the arrow is meant for the camera or the character)
   {"do":"chat","line":"!pos 0 0 0 230","ref_line":"...","kuluu_line":"...","route":"auto"}
   {"do":"slash","line":"/help","timeout":8,"settle":1.0}   (Escape until no menu is open, send, then return only the new chat_log lines
      per side; a side whose chat_log seq never grows records "timeout":true and no lines)
@@ -160,6 +162,7 @@ MAX_LINE_BYTES = 115
 MAX_SOCKET_PATH = 103
 # A capture after a send can show the previous state for about 0.3 s, so wait longer than that.
 SETTLE_AFTER_SEND = 0.6
+MENU_OPEN_TIMEOUT = 5.0
 MAX_PAIR_SKEW = 0.3
 # The default skew limit is raised to the measured reference capture latency plus this margin.
 SKEW_MARGIN = 0.1
@@ -227,6 +230,9 @@ REF_CHARS = KULUU_CHARS
 KULUU_SPELLING = {"numpad-": "NumpadSubtract", "numpad+": "NumpadAdd", "numpad*": "NumpadMultiply",
                   "numpadenter": "NumpadEnter"}
 REF_SPELLING = {"numpad+": "add"}
+
+
+ARROWS = [([], key) for key in ("up", "down", "left", "right")]
 
 
 def parse_key(name):
@@ -1354,6 +1360,7 @@ class Pair:
         self.last_hash = {}
         self.audio_capture = None
         self.held = {}
+        self.enter_pending = False
 
     def sides(self, side="both"):
         if side not in ("both", "ref", "kuluu"):
@@ -1374,6 +1381,17 @@ class Pair:
             else:
                 client.keys(names, hold, gap, sleep=self.sleep)
         self.last_send = self.clock()
+
+    def await_menu_for_arrow(self, keys, side="both", timeout=MENU_OPEN_TIMEOUT):
+        """Hold an arrow that follows Enter until the reference shows a menu. Return a warning when none opens."""
+        if not (keys and self.enter_pending and self.ref and side in ("both", "ref") and parse_key(keys[0]) in ARROWS):
+            return None
+        deadline = self.clock() + timeout
+        while not self.ref.menu_open():
+            if self.clock() >= deadline:
+                return f"no reference menu opened in {timeout:g} s after enter; {keys[0]} can turn the reference camera"
+            self.sleep(0.25)
+        return None
 
     def _require(self, side, op, line="", route="auto"):
         if self.kuluu and side in ("both", "kuluu"):
@@ -1998,7 +2016,10 @@ class Pair:
 def run_step(pair, step):
     verb, side = step.get("do"), step.get("side", "both")
     if verb == "key":
+        warning = None if step.get("no_menu") else pair.await_menu_for_arrow(step["keys"], side)
         pair.key(step["keys"], side, step.get("hold", 0.0), step.get("gap", 0.12))
+        pair.enter_pending = [parse_key(k) for k in step["keys"][-1:]] == [([], "enter")]
+        return {"warning": warning} if warning else {}
     elif verb == "chat":
         return {"routes": pair.chat(step["line"], side, step.get("ref_line"), step.get("kuluu_line"), step.get("route", "auto"))}
     elif verb == "slash":
@@ -2184,7 +2205,14 @@ def parse_schedule(data):
         keys.append((float(t), key))
     if not keys:
         raise DriveError("schedule has no keys")
-    return {"event": event, "setup": setup, "start": start, "keys": keys}
+    mark = data.get("mark")
+    if mark is not None:
+        text, at = (mark.get("chat"), mark.get("t")) if isinstance(mark, dict) else (None, None)
+        if not isinstance(text, str) or not text.strip() or isinstance(at, bool) or not isinstance(at, (int, float)):
+            raise DriveError("schedule mark needs a chat text and its time t on the key clock")
+        if not 0 <= at < keys[0][0]:
+            raise DriveError(f"schedule mark at {at} s must be before the first key")
+    return {"event": event, "setup": setup, "start": start, "keys": keys, "mark": mark}
 
 
 def load_schedule(path):
@@ -2195,10 +2223,32 @@ def load_schedule(path):
     return parse_schedule(data)
 
 
-def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=print):
+MARK_POLL = 0.1
+
+
+def await_mark(pair, client, since, text, timeout):
+    """Poll the chat log from `since` until a line holds `text`; return the clock reading then."""
+    deadline = pair.clock() + timeout
+    while True:
+        lines, since = client.chat_after(since)
+        if any(text in (line["text"] or "") for line in lines):
+            return pair.clock()
+        if pair.clock() >= deadline:
+            raise DriveError(f"no chat line with {text!r} within {timeout} s of the start line")
+        pair.sleep(MARK_POLL)
+
+
+def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=print, anchor="send", mark_timeout=120.0):
     """Start the schedule's event and send its keys at their times. Each side runs on its own thread and
-    clock, so one side's send latency does not shift the other side's keys."""
+    clock, so one side's send latency does not shift the other side's keys.
+
+    `anchor="send"` counts the key times from the start line's send. `anchor="mark"` counts them from the
+    first chat line that holds the schedule's `mark.chat` on that side, which stands at `mark.t` on the key
+    clock, so a slow participant load does not move the keys against the event."""
     sides = pair.sides(side)
+    mark = schedule.get("mark")
+    if anchor == "mark" and not mark:
+        raise DriveError("the schedule has no mark to anchor on")
     for name, _ in sides:
         for _, key in schedule["keys"]:
             (ref_key if name == "ref" else kuluu_key)(key)
@@ -2210,8 +2260,13 @@ def replay_keys(pair, schedule, side="both", setup=True, max_late=0.5, emit=prin
 
     def run(name, client):
         try:
+            since = client.chat_mark() if anchor == "mark" else None
             started = pair.clock()
             client.chat(schedule["start"], "auto", sleep=pair.sleep)
+            if anchor == "mark":
+                seen = await_mark(pair, client, since, mark["chat"], mark_timeout)
+                emit(json.dumps({"side": name, "mark": mark["chat"], "after_start": round(seen - started, 3)}))
+                started = seen - mark["t"]
             for t, key in schedule["keys"]:
                 delay = started + t - pair.clock()
                 if delay > 0:
@@ -2359,6 +2414,9 @@ def build_parser():
     rk.add_argument("schedule", help="JSON key schedule, for example docs/trial-goldens/event-36-ceizak-keys.json")
     rk.add_argument("--no-setup", action="store_true", help="skip the setup steps; the character is already in place")
     rk.add_argument("--max-late", type=float, default=0.5, help="seconds a key may go out late before exit 1")
+    rk.add_argument("--anchor", choices=("send", "mark"), default="send",
+                    help="count key times from the start send, or from the schedule's mark line on each side")
+    rk.add_argument("--mark-timeout", type=float, default=120.0, help="seconds to wait for the mark line")
     sub.add_parser("reset", parents=[common])
     sub.add_parser("norm", parents=[common]).add_argument("keys", nargs="+")
     sc = sub.add_parser("script", parents=[common])
@@ -2451,7 +2509,7 @@ def _run_verb(args):
                               {"gamepad": {"button": args.button, "value": 0}}])
         elif args.verb == "replay-keys":
             replay_keys(pair, load_schedule(args.schedule), args.side, not args.no_setup, args.max_late,
-                        emit=lambda line: print(line, flush=True))
+                        emit=lambda line: print(line, flush=True), anchor=args.anchor, mark_timeout=args.mark_timeout)
         elif args.verb == "reset":
             pair.reset(args.side)
         elif args.verb == "script":

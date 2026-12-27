@@ -1,0 +1,16 @@
+{
+ "name": "npcev-z236-bye",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798365560,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Beatrice : Then I'll be leaving. See you around."
+ },
+ "ref_missing": []
+}

@@ -162,6 +162,12 @@ LSB names the three opcodes `GP_CLI_COMMAND_ROE_START`, `_REMOVE`, `_CLAIM` (`ve
 The list accepts input only when it is open and drawn (a ready counter reaches 30).
 After any request is sent, input stays locked until the list refreshes.
 
+List refresh (static read, 2026-12-26): the client removes no row itself after a request.
+Each s2c 0x111 stores the log and, while Current or Vana'Bout is open, rebuilds that list in the same handler call, keeping the cursor index.
+The rebuild waits for no timer, message or window close. The Yes answer to remove or claim only closes the detail and sends the request.
+Kuluu follows the same rule. The measured 3.9 s reference claim used the shared server, and the 0.5 s Kuluu claim used a local server.
+Packet times for one record on one server are still unmeasured, so the cause of that gap is open.
+
 Current list, Enter on an objective:
 - Progress at or above the required count: claim prompt 117.
 - The slot 63 or slot 42 objective: no action.

@@ -2,12 +2,14 @@
 //! lobby is up.
 
 use bevy::prelude::*;
+use ffxi_dat::creation_cues::creation_music_track;
 use kuluu_render::audio::{
     apply_title_request, installed_title_tracks, title_music_track, title_track_runs,
-    AudioMuteState, BgmSlots, TitleMusic, TitleSchedule, RANDOM_TITLE_CHOICE,
+    AudioMuteState, BgmSlots, TitleMusic, TitleSchedule, TitleTrack, RANDOM_TITLE_CHOICE,
 };
 
 use super::model::TitleSettings;
+use crate::view_native::launcher_backdrop::creation_movie::{CreationRace, CreationView};
 use crate::view_native::launcher_ui::LauncherState;
 
 /// What a screen does with the title music.
@@ -44,6 +46,13 @@ pub(super) fn screen_music(state: Option<&LauncherState>) -> TitleScreenMusic {
     }
 }
 
+/// The song of the race movie that plays behind character creation.
+fn movie_song(race: Option<&CreationRace>, view: Option<&CreationView>) -> Option<u16> {
+    matches!(view, Some(CreationView::Playing(_)))
+        .then(|| creation_music_track(race?.0?))
+        .flatten()
+}
+
 /// Publishes the lobby's track and volume. The schedule lasts one lobby visit,
 /// so the random choice plays one song and the newest song keeps its time
 /// across the lobby screens.
@@ -54,6 +63,8 @@ pub(super) fn publish_title_audio(
     slots: Option<Res<BgmSlots>>,
     music: Option<ResMut<TitleMusic>>,
     mute: Option<ResMut<AudioMuteState>>,
+    race: Option<Res<CreationRace>>,
+    view: Option<Res<CreationView>>,
     mut schedule: Local<TitleSchedule>,
 ) {
     let (Some(mut music), Some(mut mute)) = (music, mute) else {
@@ -75,8 +86,15 @@ pub(super) fn publish_title_audio(
             });
         }
     }
-    schedule.advance(time.delta_secs(), title_track_runs(slots.as_deref(), &mute));
-    let request = schedule.track().map(|track| (track, settings.0.volume));
+    let movie_song = movie_song(race.as_deref(), view.as_deref())
+        .filter(|_| screen_music(state.as_deref().map(State::get)) == TitleScreenMusic::Play);
+    // The title song's time does not run while the movie's song holds the slot.
+    let title_runs = movie_song.is_none() && title_track_runs(slots.as_deref(), &mute);
+    schedule.advance(time.delta_secs(), title_runs);
+    let track = movie_song
+        .map(TitleTrack::chosen)
+        .or_else(|| schedule.track());
+    let request = track.map(|track| (track, settings.0.volume));
     apply_title_request(request, &mut music, &mut mute);
 }
 
@@ -140,6 +158,28 @@ mod tests {
             .resource_mut::<Time>()
             .advance_by(std::time::Duration::from_secs_f32(seconds));
         app.update();
+    }
+
+    #[test]
+    fn a_playing_race_movie_asks_for_its_own_song_until_it_stops() {
+        use crate::view_native::launcher_backdrop::creation_movie::CreationShotView;
+        let mut app = publish(LauncherState::CharCreate, 2, 50);
+        app.insert_resource(CreationRace(Some(2)))
+            .insert_resource(CreationView::Loading);
+        app.update();
+        assert_eq!(title_track(&app), Some(242), "the field is still loading");
+        app.insert_resource(CreationView::Playing(CreationShotView {
+            seconds: 0.0,
+            camera: Transform::default(),
+            fov: 1.0,
+            mark: Vec3::ZERO,
+            heading: Quat::IDENTITY,
+        }));
+        app.update();
+        assert_eq!(title_track(&app), Some(168));
+        app.insert_resource(CreationView::None);
+        app.update();
+        assert_eq!(title_track(&app), Some(242));
     }
 
     /// A muted song is never spawned, and its hold still runs.

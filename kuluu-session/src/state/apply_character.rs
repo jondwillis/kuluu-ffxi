@@ -1238,6 +1238,9 @@ impl SessionState {
                 let Some(id) = self.event_actor_id(*actor) else {
                     return false;
                 };
+                if self.char_id == Some(id) {
+                    self.held_self_preview_until = None;
+                }
                 self.event_looks.insert(id, *look) != Some(*look)
             }
             AgentEvent::EventActorMount { id, mount } => {
@@ -1255,6 +1258,9 @@ impl SessionState {
                 let Some(id) = self.event_actor_id(*actor) else {
                     return false;
                 };
+                if self.char_id == Some(id) {
+                    self.held_self_preview_until = None;
+                }
                 self.event_scales.insert(id, *percent) != Some(*percent)
             }
             AgentEvent::CutsceneEnded => {
@@ -1289,7 +1295,7 @@ impl SessionState {
                     flags.end_event();
                     released |= *flags != before;
                 }
-                self.clear_event_actor_overrides() || changed || released
+                self.end_event_actor_overrides(std::time::Instant::now()) || changed || released
             }
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);

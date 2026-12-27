@@ -183,7 +183,7 @@
   "val_px_lines": {
    "description": "Lines that use Val::Px",
    "crates": {
-    "kuluu": 168,
+    "kuluu": 167,
     "kuluu-render": 4,
     "kuluu-render-ui": 44,
     "kuluu-render-windows": 24,
@@ -202,7 +202,7 @@
     "kuluu-render-world/src/target_cursor.rs": 9,
     "kuluu-render/tests/nameplate_capture.rs": 4,
     "kuluu/src/view_native/entity_list_hud.rs": 10,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 5,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 4,
     "kuluu/src/view_native/launcher_ui/brand.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 5,
     "kuluu/src/view_native/launcher_ui/char_list.rs": 2,
@@ -225,7 +225,7 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 81,
+    "kuluu": 80,
     "kuluu-render": 4,
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
@@ -271,7 +271,7 @@
     "kuluu/examples/zone-render-capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 5,
     "kuluu/src/view_native/launcher_ui/account_create.rs": 3,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 4,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 3,
     "kuluu/src/view_native/launcher_ui/change_password.rs": 1,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 3,
     "kuluu/src/view_native/launcher_ui/char_create_preview.rs": 1,
@@ -478,6 +478,35 @@
     "kuluu-render-windows/src/minimap/mod.rs": 1
    }
   },
+  "hand_built_rows_outside_shared": {
+   "description": "Calls that mark a row's selection (row_bar, focus_cell, pointer anchor) outside the shared row components",
+   "crates": {
+    "kuluu-render-windows": 12
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/blacklist.rs": 1,
+    "kuluu-render-windows/src/hud/friend_list.rs": 2,
+    "kuluu-render-windows/src/hud/linkshell_concierge.rs": 1,
+    "kuluu-render-windows/src/hud/maze_monger.rs": 3,
+    "kuluu-render-windows/src/hud/party_member_list.rs": 2,
+    "kuluu-render-windows/src/hud/player_search.rs": 3
+   }
+  },
+  "item_cards_outside_shared": {
+   "description": "Window files that describe an item without the shared item card lettering",
+   "crates": {
+    "kuluu-render-windows": 7
+   },
+   "files": {
+    "kuluu-render-windows/src/hud/check_view.rs": 1,
+    "kuluu-render-windows/src/hud/delivery.rs": 1,
+    "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
+    "kuluu-render-windows/src/hud/event_item_help.rs": 1,
+    "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
+    "kuluu-render-windows/src/hud/own_bazaar.rs": 1,
+    "kuluu-render-windows/src/hud/synthesis.rs": 1
+   }
+  },
   "comment_ignored_path_citations": {
    "description": "Comment lines that cite a path under artifacts/ or build/, which Git ignores",
    "crates": {},
@@ -499,7 +528,7 @@
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 71,
     "kuluu-render-world": 13,
-    "kuluu-session": 76,
+    "kuluu-session": 75,
     "kuluu-snapshot": 4
    },
    "files": {
@@ -637,7 +666,7 @@
     "kuluu-session/src/session/inbound_services.rs": 1,
     "kuluu-session/src/session/keepalive.rs": 1,
     "kuluu-session/src/session/keepalive/character_commands.rs": 1,
-    "kuluu-session/src/session/mod.rs": 7,
+    "kuluu-session/src/session/mod.rs": 6,
     "kuluu-session/src/session/party_names.rs": 1,
     "kuluu-session/src/session/party_poll.rs": 1,
     "kuluu-session/src/session/send_cadence.rs": 1,

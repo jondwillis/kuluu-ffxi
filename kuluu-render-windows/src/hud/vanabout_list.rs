@@ -47,6 +47,7 @@ use super::typography::list_row_face;
 use super::vanabout_detail::{
     QuestsDetailOverlay, VanaboutDetailPresentationAvailable, VanaboutDetailView,
 };
+use super::window_effect::{WindowCovered, WindowIdentity};
 use super::{chrome, item_screen::CoversCompassClock, pixel_shape};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
@@ -353,6 +354,7 @@ fn update_surface(
     overlay: Option<Res<QuestsDetailOverlay>>,
     overlay_drawn: Option<Res<VanaboutDetailPresentationAvailable>>,
     surfaces: Query<(Entity, &Surface)>,
+    covers: Query<(Entity, &WindowCovered)>,
     mut first: ResMut<VanaboutWindow>,
 ) {
     let open = open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref());
@@ -361,10 +363,12 @@ fn update_surface(
         *page != VANABOUT_PAGE || detail.as_deref().is_none_or(|view| view.0.is_none())
     });
     let Some((page, cursor, projection)) = open else {
-        first.0 = 0;
-        for (entity, _) in &surfaces {
-            commands.entity(entity).despawn();
+        // A list whose level stays on the stack is covered, not closed.
+        let beneath = listed_level(mode.as_deref(), pages.as_deref());
+        if beneath.is_none() {
+            first.0 = 0;
         }
+        hold_covered(&mut commands, beneath, &surfaces, &covers);
         return;
     };
     // A detail held over another Quests list takes its place too. The window
@@ -375,10 +379,11 @@ fn update_surface(
             .and_then(|overlay| overlay.0.as_ref())
             .is_some_and(|view| view.list_page == page);
     if covered {
-        for (entity, _) in &surfaces {
-            commands.entity(entity).despawn();
-        }
+        hold_covered(&mut commands, Some(page), &surfaces, &covers);
         return;
+    }
+    for (entity, _) in &covers {
+        commands.entity(entity).despawn();
     }
     let (heading, count, empty, rows) = match pages.as_deref().and_then(|pages| pages.get(page)) {
         Some(content) if page != VANABOUT_PAGE => (
@@ -406,6 +411,57 @@ fn update_surface(
         commands.entity(entity).despawn();
     }
     spawn_surface(&mut commands, key, projection);
+}
+
+fn identity(page: MenuPageId) -> WindowIdentity {
+    WindowIdentity::page("quests-list", MenuRoute::Quests, page.0)
+}
+
+/// The list page of the deepest Quests list level on the menu stack.
+fn listed_level(mode: Option<&InputMode>, pages: Option<&QuestsListPages>) -> Option<MenuPageId> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    stack
+        .levels
+        .iter()
+        .rev()
+        .find_map(|level| match level.kind {
+            MenuKind::Provided {
+                route: MenuRoute::Quests,
+                page,
+            } if page == VANABOUT_PAGE || pages.is_some_and(|pages| pages.get(page).is_some()) => {
+                Some(page)
+            }
+            _ => None,
+        })
+}
+
+/// Removes the drawn list. A list of `page` stays open behind what covers it.
+fn hold_covered(
+    commands: &mut Commands,
+    page: Option<MenuPageId>,
+    surfaces: &Query<(Entity, &Surface)>,
+    covers: &Query<(Entity, &WindowCovered)>,
+) {
+    for (entity, _) in surfaces {
+        commands.entity(entity).despawn();
+    }
+    let want = page.map(identity);
+    let mut held = false;
+    for (entity, cover) in covers {
+        if Some(cover.0) == want {
+            held = true;
+        } else {
+            commands.entity(entity).despawn();
+        }
+    }
+    if let (Some(want), false) = (want, held) {
+        commands.spawn((
+            kuluu_render_core::components::InGameEntity,
+            WindowCovered(want),
+        ));
+    }
 }
 
 fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProjection) {
@@ -444,6 +500,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
+            identity(key.projection.page),
             Surface(key),
             CoversCompassClock,
             node,
@@ -879,6 +936,69 @@ mod tests {
         app.insert_resource(QuestsDetailOverlay::default());
         app.update();
         assert_eq!(shown(&mut app), 3);
+    }
+
+    #[test]
+    fn redrawing_the_list_keeps_its_window_open() {
+        use crate::hud::window_effect::{
+            EffectGhost, WindowEffectPlugin, WindowHeldBack, EFFECT_FRAMES, FRAME_SECONDS,
+        };
+        let mut app = app_with_cursor_at_top();
+        app.add_plugins(WindowEffectPlugin)
+            .init_resource::<Time<Real>>();
+        let tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(std::time::Duration::from_secs_f32(FRAME_SECONDS));
+            app.update();
+        };
+        let held = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<(), (With<Surface>, With<WindowHeldBack>)>()
+                .iter(app.world())
+                .count()
+        };
+        let ghosts = |app: &mut App| {
+            app.world_mut()
+                .query::<&EffectGhost>()
+                .iter(app.world())
+                .count()
+        };
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        assert_eq!((held(&mut app), ghosts(&mut app)), (0, 0));
+
+        let InputMode::Menu(mut stack) = app.world().resource::<InputMode>().clone() else {
+            unreachable!()
+        };
+        stack.current_mut().unwrap().cursor = 1;
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        tick(&mut app);
+        assert_eq!((held(&mut app), ghosts(&mut app)), (0, 0), "cursor move");
+
+        app.world_mut().resource_mut::<VanaboutListView>().rows[0].count = 1;
+        tick(&mut app);
+        assert_eq!((held(&mut app), ghosts(&mut app)), (0, 0), "data update");
+
+        let surface = app
+            .world_mut()
+            .query_filtered::<Entity, With<Surface>>()
+            .single(app.world())
+            .unwrap();
+        let mut node = app.world_mut().get_mut::<ComputedNode>(surface).unwrap();
+        node.size = Vec2::new(200.0, 100.0);
+        node.inverse_scale_factor = 1.0;
+        tick(&mut app);
+        app.insert_resource(InputMode::Menu(MenuStack::root()));
+        tick(&mut app);
+        assert_eq!(ghosts(&mut app), 1, "a real close");
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        app.insert_resource(InputMode::Menu(stack));
+        tick(&mut app);
+        assert_eq!(held(&mut app), 1, "a real open");
     }
 
     #[test]

@@ -1138,7 +1138,7 @@ fn nearest_of(
     let (camera, camera_transform) = slash_writers.operator_camera.single().ok()?;
     let no_order = Default::default();
     crate::view_native::target_selection::nearest::nearest_in_view(
-        &scene_state.snapshot,
+        scene_state,
         slash_writers.actor_order.as_deref().unwrap_or(&no_order),
         candidates,
         camera,
@@ -1606,6 +1606,8 @@ fn self_state_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         sub_target_open: scene_state.sub_target_open,
+        #[cfg(feature = "enhanced-targetname")]
+        cursor_ignores: Some((scene_state.cursor_ignores, snapshot)),
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
         mounted: snapshot.self_mount.is_some(),
         healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,

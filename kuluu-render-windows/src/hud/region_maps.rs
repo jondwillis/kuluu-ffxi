@@ -37,6 +37,7 @@ use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::region_map_markers::RegionMarkerSet;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
+use crate::hud::window_effect::WindowIdentity;
 
 const POINTS_LABEL_SIZE: Length = Length::points(10.0);
 
@@ -648,6 +649,7 @@ fn spawn_panel(
 ) {
     commands
         .spawn((
+            WindowIdentity::numbered("region-panel", key.map as u64),
             Surface(key.clone()),
             map_panel_frame(HudPlace::at(key.panel)),
         ))
@@ -964,7 +966,11 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
         return;
     }
     commands
-        .spawn((Surface(key.clone()), points_box_frame()))
+        .spawn((
+            WindowIdentity::numbered("region-points", key.map as u64),
+            Surface(key.clone()),
+            points_box_frame(),
+        ))
         .with_children(|panel| {
             // One size below the panel text keeps "Imperial Standing" on one
             // line inside the party-width column, as on the reference.

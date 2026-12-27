@@ -1,0 +1,52 @@
+{
+ "title": "Character creation actor: the reference's lights and material rule, with computed colours",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w760",
+ "beads": ["kuluu-next-7m8.27.1.9"],
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 1280x720, 15 FPS, local drawlog-patched clone build/implement-084c-w532/xi-ref-drawlog (logging patches only), shared trial server, account svnat1111, no character created",
+  "stored_frames": "artifacts/implement-084c-w221/ref/race-00.png, race-03.png, race-05.png",
+  "evidence": "artifacts/implement-084c-w760/: draw-race-hume-m.txt, -1.txt, -2.txt (three camera angles), r02.png, light.py, computed.log, *-computed.png"
+ },
+ "observed": {
+  "lights": "Each creation actor draw with lighting has four directional lights. Their directions are the same in view space at all three camera angles, so they turn with the camera. Toward the light (x right, y up, z to the viewer) and grey level: (0.781, 0.163, 0.607) 0.9; (-0.927, 0.133, 0.355) 0.45; (0.028, -0.472, 0.882) 0.15; (0, 0, 1) 0.45.",
+  "ambient": "The global ambient is 616570, the ambient material 0 with source colour 1. The body meshes show no ambient term.",
+  "texture_stage": "MODULATE (one times), not the MODULATE2X of the world's actors.",
+  "material": "D3D material diffuse 0.8, 0.9, 0.775 (face), 0.725 (hair end) and 0.689 with emissive 0.19 (hair, tint 0.95 0.95 1 times 0.725 and 0.2). These equal the DMB material tint times the f32 at 0x38 (diffuse) and at 0x34 (emissive).",
+  "skin": "The face's base draws have no light enabled and take emissive from the vertex colour; the frame shows the face texture at full strength. Its gloss pass adds over it with the four lights.",
+  "culling": "Base passes draw both sides.",
+  "extra_passes": "An additive environment pass (64x64 on clothes, 128x128 on the face, masked by the destination alpha) and a two-stage highlight pass with a 256x32 ramp on the hair."
+ },
+ "rule": "pixel = texture * min(tint * (diffuse * sum(level * max(0, N.toward)) + emissive), 1) in stored bytes; skin material kind 0xf0002: pixel = texture.",
+ "computed": {
+  "method": "light.py skins the install's Hume M BS body and head HA at the movie frame that matches each stored reference frame (frame 49 for race-00, 343 for race-03), renders them with the camera of the movie and the rule above, and takes the median colour over each mesh in both pictures. The logged camera matrix matches the movie camera within 0.004.",
+  "columns": "R G B, computed / reference",
+  "race_03": {
+   "face": "187 139 110 / 187 138 108",
+   "tunic_body": "51 46 43 / 52 46 43",
+   "hair_end": "118 91 59 / 127 100 67",
+   "sleeve": "78 72 67 / 79 72 67",
+   "gloves_boots": "70 58 47 / 70 58 47",
+   "tights": "30 25 24 / 30 26 26",
+   "neck": "22 19 18 / 22 19 18"
+  },
+  "race_00": {
+   "tunic_body": "61 57 59 / 62 57 59",
+   "hair_end": "114 88 58 / 125 98 65",
+   "sleeve": "128 109 75 / 127 107 74",
+   "gloves_boots": "60 47 38 / 60 48 39",
+   "tights": "31 26 25 / 31 26 25",
+   "neck": "31 26 25 / 32 27 26"
+  },
+  "race_05": "see computed.log; not required for the three points"
+ },
+ "limits": [
+  "The lights and passes were read on the Hume M race stage only. Kuluu applies the skin rule to every 0xf0002 material of every race; only the Hume M face was observed.",
+  "Kuluu does not draw the environment and highlight passes. The hair ends compute 7 to 11 levels of 255 darker than the reference.",
+  "Kuluu lights per pixel from interpolated normals; the reference lights per vertex."
+ ],
+ "kuluu": {
+  "done": "launcher_ui/char_create_preview/studio.rs owns the lights and the material (creation_actor.wesl); ffxi-dat creation_model reads diffuse, emissive and the skin kind; the movie's preview camera has no tone curve.",
+  "state": "uncompiled, not launched"
+ }
+}

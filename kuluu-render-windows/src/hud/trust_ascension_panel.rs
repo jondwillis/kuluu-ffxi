@@ -12,6 +12,7 @@ use super::item_screen::CoversCompassClock;
 use super::list_view::{self, ScrollGripKey};
 use super::style::{self, space, text_size, theme, Length};
 use super::tinted_text::{add_tinted_text, TintedText};
+use crate::hud::window_effect::WindowIdentity;
 
 const ROW_HEIGHT: Length = Length::points(16.0);
 const PANE_WIDTH: Length = Length::points(183.0);
@@ -184,24 +185,33 @@ fn update_surface(
                 ..default()
             })
             .with_children(|row| {
-                row.spawn(pane(PANE_WIDTH, PANE_ROWS))
-                    .with_children(|slots| spawn_slots(slots, &view));
-                row.spawn(pane(PANE_WIDTH, PANE_ROWS))
-                    .with_children(|list| {
-                        spawn_list(list, &view, &icons);
-                        spawn_list_scrollbar(list, &view);
-                    });
-            });
-            root.spawn(pane(PANE_WIDTH.times(2.0), PREVIEW_ROWS))
-                .with_children(|preview| {
-                    // The description keeps its own line breaks.
-                    preview.spawn((
-                        TintedText(view.item_description.clone()),
-                        style::text_font(text_size::BODY),
-                        style::text_outline(),
-                        TextColor(theme::TEXT),
-                    ));
+                row.spawn((
+                    WindowIdentity::new("trust-ascension-slots"),
+                    pane(PANE_WIDTH, PANE_ROWS),
+                ))
+                .with_children(|slots| spawn_slots(slots, &view));
+                row.spawn((
+                    WindowIdentity::new("trust-ascension-list"),
+                    pane(PANE_WIDTH, PANE_ROWS),
+                ))
+                .with_children(|list| {
+                    spawn_list(list, &view, &icons);
+                    spawn_list_scrollbar(list, &view);
                 });
+            });
+            root.spawn((
+                WindowIdentity::new("trust-ascension-preview"),
+                pane(PANE_WIDTH.times(2.0), PREVIEW_ROWS),
+            ))
+            .with_children(|preview| {
+                // The description keeps its own line breaks.
+                preview.spawn((
+                    TintedText(view.item_description.clone()),
+                    style::text_font(text_size::BODY),
+                    style::text_outline(),
+                    TextColor(theme::TEXT),
+                ));
+            });
         });
 }
 

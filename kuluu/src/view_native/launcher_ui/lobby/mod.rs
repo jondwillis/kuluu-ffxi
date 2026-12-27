@@ -161,13 +161,18 @@ mod tests {
 
     fn lobby_app(group: PluginGroupBuilder) -> App {
         let mut app = App::new();
-        app.add_plugins((MinimalPlugins, StatesPlugin))
-            .insert_state(crate::view_native::AppPhase::Launcher)
-            .add_sub_state::<LauncherState>()
-            .init_resource::<SignInLanding>()
-            .add_message::<bevy::input::keyboard::KeyboardInput>()
-            .add_message::<crate::view_native::gamepad_input::LauncherNav>()
-            .add_plugins(group);
+        app.add_plugins((
+            MinimalPlugins,
+            StatesPlugin,
+            bevy::asset::AssetPlugin::default(),
+        ))
+        .init_asset::<Mesh>()
+        .insert_state(crate::view_native::AppPhase::Launcher)
+        .add_sub_state::<LauncherState>()
+        .init_resource::<SignInLanding>()
+        .add_message::<bevy::input::keyboard::KeyboardInput>()
+        .add_message::<crate::view_native::gamepad_input::LauncherNav>()
+        .add_plugins(group);
         app.update();
         app
     }

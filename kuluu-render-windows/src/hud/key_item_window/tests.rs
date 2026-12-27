@@ -94,7 +94,7 @@ fn labels(rows: &[probe::Shown]) -> Vec<String> {
 /// The cursor row's label and whether the pointer is on it.
 fn cursor(rows: &[probe::Shown]) -> Option<(String, bool)> {
     rows.iter()
-        .find(|row| row.color == FOCUS_TINT)
+        .find(|row| [FOCUS_TINT, style::theme::CURSOR_ROW_TEXT].contains(&row.color))
         .map(|row| (row.label.clone(), row.pointer))
 }
 
@@ -372,7 +372,7 @@ fn list_entity(app: &mut App) -> Entity {
 }
 
 /// The reference draws the answers in the upright list text with the selected one pink and
-/// no bar; the lists keep the command face.
+/// no bar; the lists keep the command face and take the same mark.
 #[test]
 fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
     let list_size = style::text_font(style::text_size::LIST).font_size;
@@ -401,7 +401,10 @@ fn the_examine_answers_take_the_list_text_and_tint_without_a_bar() {
         assert!(menu_face);
         assert!(!proportional);
     }
-    assert_eq!(app.world().get::<CursorRow>(list), Some(&CursorRow::Bar));
+    assert_eq!(
+        app.world().get::<CursorRow>(list),
+        Some(&CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT))
+    );
 }
 
 #[test]

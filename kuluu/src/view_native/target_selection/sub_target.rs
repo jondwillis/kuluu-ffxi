@@ -65,6 +65,7 @@ pub(crate) fn gather_sub_target_entities(
     let eye_y = self_pos.y - cam_fy * scene_state.camera_standoff;
     snap.entities
         .iter()
+        .filter(|e| !scene_state.cursor_ignores.passes_over(e, snap))
         .filter(|e| Some(e.id) == self_id || e.is_targetable() || e.is_dead())
         .map(|e| {
             let dx = e.pos.x - self_pos.x;

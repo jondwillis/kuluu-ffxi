@@ -10983,10 +10983,10 @@
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
    "status": "matched",
-   "reason": "Kuluu 67d49150a: the canopy draws over the 1enq crest. The crest changes the final frame by 0 to 1 green level (25 to 39 with the canopy hidden); the stored reference gives about 1.",
+   "reason": "By day over the full 1enq cycle, band level Kuluu/reference 0.98 to 1.00 with a clear sky and 0.97 to 1.04 under the cloud canopy; crest term -2.9 against -3.5 (clear). Night not checked on this build.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/water/",
-   "identity": "d433-w192-67d49150a"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/yahse_crest_pair.png; artifacts/implement-084c-w735/s37b/ser0/result.txt; artifacts/implement-084c-w735/s37b/ser2/result.txt",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "world-render",
@@ -11865,12 +11865,11 @@
   {
    "family": "world-render",
    "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At a matched camera on the baseline profile (bbd6f612c, 18:30) the reference draws a mottled cloud sea (136,106,82, stddev 6,5,4) and Kuluu the flat sky ring 0 (196,166,123, stddev 0). Kuluu dropped the X half turn of weat cld1. Fix committed, not built; needs a paired re-trial.",
+   "status": "matched",
+   "reason": "Live pair, weather 0, Vana 18.53 to 18.59, matched camera: mean RGB ratio 0.99 to 1.02 in two boxes, with equal mottling (stddev 7.3,4.7,4.1 and 7.0,4.7,4.1).",
    "bead": "kuluu-next-sj1qx",
-   "evidence": "docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json",
-   "identity": "084c-w717-f901c428c"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/ru0_r.png; artifacts/implement-084c-w735/s37b/ru0_k.png",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "world-render",
@@ -11947,6 +11946,92 @@
    "bead": "kuluu-next-f6s0.30.8",
    "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
    "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player character lighting on face, hair and body at noon and dusk in sunny weather",
+   "status": "matched",
+   "reason": "Reference draws carry the same material and the 1.3/1.6 face scales as Kuluu. Paired crops within 2.2/255 on hair and torso at noon and dusk (17:12-17:33) and 4.7 on the face by day; one dusk face sample reads 6.2 on green. Shadow floor not exercised: no reference counterpart, shadow receipt off in the trial profile.",
+   "bead": "kuluu-next-uv06",
+   "evidence": "docs/actor-lighting-paired-implement-084c-w751-20261226.json; artifacts/implement-084c-w751/",
+   "identity": "084c-w751-bbd6f612c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The rule is read statically and agrees with recorded reference matrices for single 0x4001 and for 0x4000 (drawlog build c99668e). Kuluu's mapping follows it, uncompiled. No paired check yet.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "artifacts/build-implement-e757-w42/dl/in10_up.log, fir137_a.log, fir137_b.log; artifacts/implement-084c-w769/shear.txt; docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Reference half recorded: curtain quads upright along world X, splash quads flat, with the camera level, 60 degrees down and 44 degrees up. Kuluu's fix is uncompiled and not compared.",
+   "bead": "kuluu-next-fk50.209",
+   "evidence": "artifacts/implement-084c-w766/jugner-rain-edges.txt; artifacts/implement-084c-w766/jugner-rain-{r0,A,C,E}.log.gz",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Leviathan arrival swirl bands (lev_ ras0 and ras1, mesh hyun): slope of the near bands",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The near bands fall from upper left to lower right in the reference and rise to the upper right in Kuluu, because local Z of the 0x4000 basis ran away from the viewer. The code now runs it back at the viewer; uncompiled and not compared again. The bands were also fainter in the Kuluu frames; the phases differ, so brightness is not scored.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "artifacts/implement-084c-w769/lev_cmp.png (stored w586 and w618 frames); artifacts/implement-084c-w769/hyun.png (both signs projected through recorded draws); artifacts/implement-084c-w586/summon/slab/draws.txt",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (zone 248, 17.981 -14.5586 60): two tones and a straight seam in the character's ground shadow",
+   "status": "matched",
+   "reason": "Paired at Vana 11.98, weather 1: both clients show the two tones with the seam at row 509. Reference 63 and 126, Kuluu 66 and 132, ground 254 and 253.",
+   "bead": "kuluu-next-0yx5w",
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/z4.png",
+   "identity": "084c-w735-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mandragora Mania rules (event 3628, synthetic provider): the ship-model board props are drawn at the server poses during the event",
+   "status": "matched",
+   "reason": "Both clients draw the two end stands and eight hex areas (entities 17719847-17719856) at the same pose; yellow areas 17719850/17719852 at (522,283) and (758,283) in a 1280x720 frame.",
+   "bead": "kuluu-next-7ox.1",
+   "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
+   "status": "unverified",
+   "bead": "kuluu-next-qefrj",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a5/mount_side.png, gm_side.png, swap4_side.png; Kuluu build at 176b6a6db",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Two trials of 2026-12-27 disagree. In the first the reference drew the rider, the mount and the nameplate at once. In the second its observer drew nothing after a GM !mount and no rider body after /mount. The cause is not known."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria plaza at (58,-0.5): ground beyond the stone edge drawn as one flat time-of-day colour",
+   "status": "matched",
+   "reason": "Both clients (pin 4cb22de1, Kuluu 176b6a6db) show the same flat colour and edge after login and after a zone change.",
+   "bead": "kuluu-next-fk50.210",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the canopy cards solid with straight edges. Kuluu shows many small holes and a frayed edge from texture coverage. Larger gaps between cards show in both. Synthetic mob. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-ctw2.3.1.5",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
+   "identity": "november"
   }
  ]
 }

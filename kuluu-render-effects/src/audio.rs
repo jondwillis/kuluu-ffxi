@@ -43,8 +43,8 @@ use voice::{update_sfx_voices, voice_mix, SfxVoice};
 pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
-    party_invitation_sound, AudioMuteState, SfxEvent, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT,
-    UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
+    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SystemSfxTable,
+    ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
@@ -448,6 +448,7 @@ pub fn derive_bgm_playback_state(
     mut last_engage_log: Local<Option<(bool, u32, u8, bool, bool, bool)>>,
     battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
     mut status_confirmed: Local<bool>,
+    self_only: Option<Res<BattleMusicSelfOnly>>,
 ) {
     let snap = &scene.snapshot;
     // The reference selector keeps its choice from the zone-out to the arrival, so a battle or
@@ -484,7 +485,7 @@ pub fn derive_bgm_playback_state(
     }
     let raw_cause = if engaged {
         Some(BattleCause::SelfEngage)
-    } else if party_claim_near {
+    } else if party_claim_near && !self_only.is_some_and(|only| only.0) {
         Some(party_cause)
     } else {
         None
@@ -1371,19 +1372,21 @@ pub struct MusicPlugin;
 
 impl Plugin for MusicPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TitleMusic>().add_systems(
-            Update,
-            (
-                drain_music_events_system,
-                derive_bgm_playback_state,
-                apply_bgm_system,
-                publish_music_readout_system,
-                drive_slot_gain_system,
-                report_bgm_loops_system,
-            )
-                .chain()
-                .in_set(AudioSet::Music),
-        );
+        app.init_resource::<TitleMusic>()
+            .init_resource::<BattleMusicSelfOnly>()
+            .add_systems(
+                Update,
+                (
+                    drain_music_events_system,
+                    derive_bgm_playback_state,
+                    apply_bgm_system,
+                    publish_music_readout_system,
+                    drive_slot_gain_system,
+                    report_bgm_loops_system,
+                )
+                    .chain()
+                    .in_set(AudioSet::Music),
+            );
     }
 }
 
@@ -1403,6 +1406,7 @@ impl Plugin for CombatSoundPlugin {
 
 #[cfg(test)]
 mod tests {
+    mod self_only;
     use super::*;
     use kuluu_snapshot::{SceneSnapshot, ViewerEvent};
 

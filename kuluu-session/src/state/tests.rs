@@ -5021,8 +5021,111 @@ fn event_actor_looks_and_scales_hold_until_the_event_ends() {
     assert_eq!(s.event_scales.get(&PLAYER), Some(&93));
 
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
-    assert!(s.event_looks.is_empty());
-    assert!(s.event_scales.is_empty());
+    assert_eq!(s.event_looks.get(&GHOST), None);
+    assert_eq!(s.event_looks.get(&PLAYER), Some(&preview));
+    assert_eq!(s.event_scales.get(&PLAYER), Some(&93));
+}
+
+/// A session whose event has ended with a preview held on the local player.
+fn state_holding_a_self_preview() -> SessionState {
+    let mut s = SessionState {
+        char_id: Some(SELF_CHAR_ID),
+        ..Default::default()
+    };
+    s.apply_event(&self_update(None));
+    s.apply_event(&AgentEvent::EventActorLook {
+        actor: CutsceneActor::LocalPlayer,
+        look: ffxi_proto::decode::LookData::Standard { modelid: 80 },
+    });
+    s.apply_event(&AgentEvent::EventActorScale {
+        actor: CutsceneActor::LocalPlayer,
+        percent: 93,
+    });
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert!(holds_preview(&s));
+    s
+}
+
+fn holds_preview(s: &SessionState) -> bool {
+    s.event_looks.contains_key(&SELF_CHAR_ID) && s.event_scales.contains_key(&SELF_CHAR_ID)
+}
+
+fn self_update(look: Option<ffxi_proto::decode::LookData>) -> AgentEvent {
+    let mut entity = make_test_entity(SELF_CHAR_ID, Some("Tester"), EntityKind::Pc);
+    entity.look = look;
+    AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    }
+}
+
+#[test]
+fn a_held_preview_ends_at_the_next_own_model_update() {
+    let mut s = state_holding_a_self_preview();
+    s.apply_event(&self_update(None));
+    assert!(holds_preview(&s), "an update without the model block");
+    let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
+    assert!(s.apply_event(&self_update(Some(worn))));
+    assert!(!holds_preview(&s));
+    assert_eq!(s.held_self_preview_until, None);
+}
+
+/// An equipment change reaches the own character as an appearance record.
+#[test]
+fn a_held_preview_ends_at_the_own_appearance_record() {
+    let mut s = state_holding_a_self_preview();
+    let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
+    assert!(s.apply_event(&AgentEvent::SelfLookUpdated { look: worn }));
+    assert!(!holds_preview(&s));
+    assert_eq!(s.held_self_preview_until, None);
+}
+
+#[test]
+fn a_held_preview_ends_at_a_zone_change() {
+    let mut s = state_holding_a_self_preview();
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(80),
+        to: 81,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(!holds_preview(&s));
+    assert_eq!(s.held_self_preview_until, None);
+}
+
+/// A logout reaches the state as a disconnect.
+#[test]
+fn a_held_preview_ends_at_a_disconnect() {
+    let mut s = state_holding_a_self_preview();
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: "logout".into(),
+    });
+    assert!(!holds_preview(&s));
+    assert_eq!(s.held_self_preview_until, None);
+}
+
+#[test]
+fn a_held_preview_ends_at_its_limit() {
+    let mut s = state_holding_a_self_preview();
+    let until = s.held_self_preview_until.unwrap();
+    let idle = self_update(None);
+    assert!(!s.settle_self_preview(&idle, until - std::time::Duration::from_secs(1)));
+    assert!(holds_preview(&s));
+    assert!(s.settle_self_preview(&idle, until));
+    assert!(!holds_preview(&s));
+}
+
+#[test]
+fn a_new_event_look_takes_over_a_held_preview() {
+    let mut s = state_holding_a_self_preview();
+    s.apply_event(&AgentEvent::EventActorLook {
+        actor: CutsceneActor::LocalPlayer,
+        look: ffxi_proto::decode::LookData::Standard { modelid: 81 },
+    });
+    assert_eq!(s.held_self_preview_until, None);
+    let worn = ffxi_proto::decode::LookData::Standard { modelid: 1 };
+    s.apply_event(&self_update(Some(worn)));
+    assert!(holds_preview(&s), "the running event owns its look");
 }
 
 /// Riders of an event that the server never mounts. A status write that

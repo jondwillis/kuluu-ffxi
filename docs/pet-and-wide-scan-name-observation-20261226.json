@@ -1,0 +1,23 @@
+{
+  "bead": "kuluu-next-fozq",
+  "date": "2026-12-26",
+  "method": "Paired trial on a private local server (slot 3, West Ronfaure). The server's pet_list name 8 was 'Carbu_ncle' and the Kuluu character was 'Survey_thrn'. 0x067, 0x0F4 and 0x0F6 packets were injected with names that carry '_'. 15 FPS; still frames only.",
+  "reference_pin": "baseline profile, game 30261102_0",
+  "kuluu_build": "bbd6f612c",
+  "frames": "artifacts/implement-084c-w756/",
+  "observations": [
+    {"surface": "0x00D player nameplate and target box", "reference": "Survey_thrn", "kuluu": "Survey_thrn", "result": "match"},
+    {"surface": "party list member name (truncated by both)", "reference": "Survey_...", "kuluu": "Survey_...", "result": "match", "frames": ["party_ref.png", "party_kuluu.png"]},
+    {"surface": "Forest Hare nameplate and target box (zone-table name)", "reference": "Forest Hare", "kuluu": "Forest Hare", "result": "match", "frames": ["hare_ref.png", "hare_kuluu.png"]},
+    {"surface": "own pet nameplate, target box and pet gauge after summon and 0x068", "reference": "Carbu_ncle", "kuluu": "Carbu ncle", "result": "differs", "frames": ["pettgt_ref.png", "pettgt_kuluu.png"]},
+    {"surface": "0x067 type 3 rename, name at body offset 0x10", "reference": "Re_named on the pet and Hare_Pal on the hare; the pet gauge shows Re_named", "kuluu": "'amed' and 'Pal': the decoder read from body offset 0x14; the gauge kept the 0x068 name", "result": "differs", "frames": ["rename_ref.png", "rename_kuluu.png"]},
+    {"surface": "0x067 type 3 rename, name at body offset 0x14", "reference": "no change", "kuluu": "renamed", "result": "differs"},
+    {"surface": "Wide Scan row for a zone-table ActIndex with sName 'Scan_Mob'", "reference": "Forest Hare", "kuluu": "Scan Mob", "result": "differs", "frames": ["widescan_ref_sname_ignored.png", "widescan_kuluu.png"]}
+  ],
+  "limits": [
+    "0x068 does not rename the entity: the reference tap showed the server's 0x068 'Carbu_ncle' arriving about once a second, and the 0x067 name stayed on the plate and gauge.",
+    "A Wide Scan entry for ActIndex 900 (no zone-table row) and one for the dynamic pet 1793 were not listed by the reference. Kuluu still lists such an entry under its sName.",
+    "LSB sends no name in its own 0x067 type 3 (entity_set_name.cpp) and an empty sName in 0x0F4.",
+    "To get an injected Wide Scan list on the reference: block c2s 0x0F4 with a packet_out listener, zone to clear its cached list, open Wide Scan, then inject 0x0F6 start, entries and 0x0F6 end."
+  ]
+}

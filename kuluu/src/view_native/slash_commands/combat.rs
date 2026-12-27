@@ -283,6 +283,11 @@ pub(super) fn target_by_name(c: &SlashCtx) -> SlashOutcome {
         .entities
         .iter()
         .filter(|e| {
+            !c.facts
+                .cursor_ignores
+                .is_some_and(|(ignores, scene)| ignores.passes_over(e, scene))
+        })
+        .filter(|e| {
             NPC_TARGET_KINDS.contains(&e.kind)
                 && e.name
                     .as_deref()

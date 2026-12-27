@@ -260,7 +260,7 @@ pub fn update_hovered_entity_system(
         &world_q,
         &parent_q,
         &nameplate_q,
-        &scene.snapshot,
+        &scene,
     );
     if hovered.id != id {
         hovered.id = id;
@@ -282,8 +282,9 @@ fn priority_hover_id(
     world_q: &Query<&WorldEntity>,
     parent_q: &Query<&ChildOf>,
     nameplate_q: &Query<&Nameplate>,
-    snap: &kuluu_snapshot::SceneSnapshot,
+    scene: &kuluu_render_core::snapshot::SceneState,
 ) -> Option<u32> {
+    let snap = &scene.snapshot;
     let hits = [Some(PointerId::Mouse), bridge.0]
         .into_iter()
         .flatten()
@@ -297,7 +298,7 @@ fn priority_hover_id(
             snap.entities
                 .iter()
                 .find(|e| e.id == *id)
-                .map(|e| e.is_targetable())
+                .map(|e| e.is_targetable() && !scene.cursor_ignores.passes_over(e, snap))
                 .unwrap_or(true)
         });
     choose_hovered_id(hits, snap.self_char_id)
@@ -457,7 +458,7 @@ pub fn click_to_target_system(
         &q_world,
         &q_parent,
         &q_nameplate,
-        &scene.snapshot,
+        &scene,
     );
     // One physical click emits one Click per hovered entity — the priority
     // winner's surface, self's non-blocking box beside it, and the full-window
@@ -494,11 +495,10 @@ pub fn click_to_target_system(
     };
     if let Some(id) = hit_id {
         if id != 0
-            && scene
-                .snapshot
-                .entities
-                .iter()
-                .any(|e| e.id == id && !e.is_targetable())
+            && scene.snapshot.entities.iter().any(|e| {
+                e.id == id
+                    && (!e.is_targetable() || scene.cursor_ignores.passes_over(e, &scene.snapshot))
+            })
         {
             return;
         }

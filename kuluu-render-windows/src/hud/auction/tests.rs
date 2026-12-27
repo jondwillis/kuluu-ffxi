@@ -209,6 +209,10 @@ fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
     assert_eq!(list.cursor, Some(1));
     assert!(!list.focused);
     assert_eq!(list.rows.len(), 2);
+    assert!(
+        list.rows.iter().all(|row| row.pill),
+        "the reference draws the auction rows as pills"
+    );
 
     let focused = dock_list(&DockView {
         cursor: Some(0),
@@ -236,6 +240,10 @@ fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
     });
     assert_eq!(plain.question, None);
     assert_eq!(plain.cursor, Some(0));
+    assert!(
+        asking.rows.iter().chain(&plain.rows).all(|row| row.pill),
+        "the answers are pills"
+    );
 }
 
 #[test]
@@ -1321,6 +1329,40 @@ fn the_left_windows_cover_the_compass_and_clock() {
         covering,
         [FrameId::DetailAboveChat, FrameId::Hist, FrameId::List]
     );
+}
+
+/// The list and the item card stand one width, the list's rows stand one row
+/// height apart, and both cards are the shared icon-and-column card.
+#[test]
+fn the_list_and_the_cards_take_the_shared_boxes() {
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .add_systems(Startup, spawn_auction_screen);
+    app.update();
+    let world = app.world_mut();
+    let mut frames = world.query::<(&AhFrame, &Node)>();
+    let nodes: Vec<(FrameId, Node)> = frames
+        .iter(world)
+        .map(|(frame, node)| (frame.0, node.clone()))
+        .collect();
+    let node = |id: FrameId| {
+        &nodes
+            .iter()
+            .find(|(frame, _)| *frame == id)
+            .expect("frame")
+            .1
+    };
+
+    let list = node(FrameId::List);
+    assert_eq!(list.padding, list_view::list_box_padding());
+    assert_eq!(list.row_gap, pt(0.0));
+    let (card, ..) = detail_columns_frame();
+    for id in [FrameId::Detail, FrameId::DetailAboveChat] {
+        assert_eq!(node(id).width, card.width, "{id:?}");
+        assert_eq!(node(id).flex_direction, FlexDirection::Row, "{id:?}");
+    }
+    let mut root = world.query_filtered::<&Node, With<AuctionScreenRoot>>();
+    assert_eq!(root.single(world).expect("the column").width, card.width);
 }
 
 /// The help a category row draws at `path` and `cursor`, from `table`.

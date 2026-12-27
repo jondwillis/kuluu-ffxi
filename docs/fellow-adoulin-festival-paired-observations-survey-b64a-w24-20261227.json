@@ -1,0 +1,66 @@
+{
+ "record": "Paired trial of gap-local-server runsheet sections 1a (zone 231) and 1b",
+ "actor": "survey-b64a-w24",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit 176b6a6db (build/implement-084c-stage37b), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 2, lazy, --why overlay",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), private accounts",
+  "host_load": "about 36-39 on 10 cores; no timing claims"
+ },
+ "method": "Keys sent to both clients with pair_drive; c2s 0x05B payloads from the reference packet tap and the Kuluu map_packet trace compared after the header; lines read from chat state; rows read from frames. Frames and state logs in artifacts/survey-b64a-w24/. Golden docs/trial-goldens/fellow-battle-submenu.json.",
+ "sections": {
+  "1a-F-battle-submenus-231": {
+   "result": "matched",
+   "detail": "F1-F6: signals list; low health (Yes, option 257), low magic (No, 1025), weapon skill (No, 1537), other combat concerns (Yes, 1793); weapons skills query default 'No, don't use them.' (16) and 'Sure, go ahead.' (272); 'I've changed my mind.' returns to the top menu. Query titles, rows, default rows, lines and every c2s payload equal. Each branch returns to 'What do you say?' on both."
+  },
+  "1a-Q-K-C-231": {
+   "result": "matched",
+   "detail": "Quests row at rpScen 1: one line about the girl in the Eldieme Necropolis, option 6, back to the top menu (the sheet predicted line 13649; its text id was not checked). Lost item row 'I need a signal pearl.': 'You lost it? Here, take this.', option 4, row hidden afterwards. 'Let's chat.': both drew the Blacksmiths' Guild topic, two lines, no update, back to the top menu (one draw only).",
+   "not_run": [
+    "rpQuest 1/2/5/14 lines",
+    "rpEmpty 1 entry lines",
+    "other chat topics"
+   ]
+  },
+  "1a-P-promyvion": {
+   "result": "not run",
+   "cause": "time"
+  },
+  "2-fellow-243-50": {
+   "result": "not run",
+   "cause": "time"
+  },
+  "1b-task-delegator": {
+   "result": "registered menu not produced",
+   "detail": "With all-zero parameters both clients print the greeting and the unregistered refusal. Granting Pioneer's Badge did not change the Task Delegator lines on Kuluu (one client; the reference did not target him after the move). The menu needs event parameters that are not yet known."
+  },
+  "1b-forri-porri": {
+   "result": "matched up to the empty item page",
+   "detail": "After !addkeyitem PIONEERS_BADGE the exchange event shows 'What will you do? (Corpuscles: 0)' (Nothing / Proceed with the exchange / Ask about mweya plasm), 'Take a gander at what?' (Equipment / Materials), 'What area is your equipment from?' and an item page 'Which do you desire? (Corpuscles: 0)' with None / Next page. Both clients agree. The header stayed 0 with !addcurrency mweya_plasm 4567 sent, so it does not read the currency on either client; item rows need event parameters.",
+   "note": "The overlay alternates events 7600 and 7548 per Talk; line up the two clients' Talk counts."
+  },
+  "1b-ornery-dhole": {
+   "result": "not run",
+   "cause": "time"
+  },
+  "1c": {
+   "result": "left to survey-b64a-w23"
+  },
+  "1d-harvest": {
+   "result": "not run",
+   "cause": "time"
+  },
+  "1e-hold": {
+   "result": "not run",
+   "cause": "time; host load about 37"
+  }
+ },
+ "side_observations": [
+  "The Kuluu log window kept all earlier event lines while the reference showed only the newest (frames F4-q, F5a-q): same as kuluu-next-f6s0.27.102.",
+  "Event 779 camera and framing were equal at the top menu (F-top2), against the difference recorded in kuluu-next-f6s0.27.15.5.",
+  "The Kuluu fellow target needed Tab: /targetnpc picked the A.M.A.N. Liaison or Linkshell Concierge beside the Rendezvous Point."
+ ]
+}

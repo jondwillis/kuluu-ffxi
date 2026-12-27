@@ -1,5 +1,8 @@
 {
  "surfaces": {
+  "abilities/job-traits": [
+   {"path": "artifacts/implement-084c-w749/rabil_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Job Traits list"}
+  ],
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],
@@ -9,6 +12,9 @@
   ],
   "auction/price-history": [
    {"path": "artifacts/implement-084c-w575/h4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "Price History with no entries keeps a fixed-height box"}
+  ],
+  "bazaar/set-prices": [
+   {"path": "artifacts/implement-084c-w749/rbazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Set Prices list with the side pills"}
   ],
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
@@ -114,6 +120,9 @@
   "effects/meteor-night": [
    {"path": "artifacts/implement-d433-w129/night1.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, focal 350", "date": "2026-12-26", "record": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json", "note": "Sheet: reference rows R over Kuluu rows K, times from the action packet."}
   ],
+  "emote/list": [
+   {"path": "artifacts/implement-084c-w749/remote_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Emote List and Option box"}
+  ],
   "equip-set/edit": [
    {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
   ],
@@ -162,14 +171,23 @@
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"},
    {"path": "artifacts/implement-084c-w716/f6s0.18.98/r138.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json", "note": "csid 758 high-angle shot, local slot"}
   ],
+  "event/opening-367-flat-fill": [
+   {"path": "artifacts/implement-084c-w767/e367/r023.0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing 1280x720", "date": "2026-12-26", "record": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json", "note": "Jack of Spades on the flat fill, no name label"}
+  ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
+  ],
+  "friend-list/root": [
+   {"path": "artifacts/implement-084c-w749/rfriend_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Friend List root pills"}
   ],
   "help-bar/friend-list": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Friend list handle box with two lines"}
   ],
   "help-bar/recycle-bin": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/recycle_open_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Help title Recycling Bin scrolling, 0/10 counter overlaps"}
+  ],
+  "help-desk/root": [
+   {"path": "artifacts/implement-084c-w749/rhelp_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Help Desk root"}
   ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
@@ -257,6 +275,12 @@
   "items/window-moghouse": [
    {"path": "artifacts/implement-084c-w469/ref/items_open_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Items window in the own Mog House, Inventory"},
    {"path": "artifacts/implement-084c-w469/ref/plus1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Numpad+ in Mog House Items: focus on Options, Auto-sort, Inventory page stays"}
+  ],
+  "key-item/categories": [
+   {"path": "artifacts/implement-084c-w749/rkeycat_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Key Items categories, cursor on Temporary"}
+  ],
+  "key-item/empty-category": [
+   {"path": "artifacts/implement-084c-w749/rkeyitems_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Temporary Key Items, empty"}
   ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
@@ -383,6 +407,12 @@
   "magic/list": [
    {"path": "artifacts/implement-084c-w87/magic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Magic list"}
   ],
+  "magic/spell-list": [
+   {"path": "artifacts/implement-084c-w749/rmagic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "White Magic spell list, MP Cost box, Options"}
+  ],
+  "map/wide-scan": [
+   {"path": "artifacts/implement-084c-w749/rwidescan_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Wide Scan list on the map"}
+  ],
   "menu/main": [
    {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}
   ],
@@ -421,6 +451,12 @@
   "mog-house/layout-refusal": [
    {"path": "artifacts/implement-084c-w443/m02-layout-12.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode command refusals in the log"}
   ],
+  "mog-house/layout-stacking": [
+   {"path": "artifacts/implement-084c-w764/m9.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "a Blue Pitcher carried onto a desk, green surface cells and red footprint"},
+   {"path": "artifacts/implement-084c-w764/m15.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "grey footprint on a taken desk cell, green squares on the free ones"},
+   {"path": "artifacts/implement-084c-w764/m30.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "desk moved with two items on it"},
+   {"path": "artifacts/implement-084c-w764/m31.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json", "note": "item menu of a carrying desk with Remove dim"}
+  ],
   "mog-house/layout-wall-cursor-2f": [
    {"path": "artifacts/implement-084c-w461/b11.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F, slot 0 held by a Vana'clock: the second placement's red cursor is on it"},
    {"path": "artifacts/implement-084c-w461/b14.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "2F: one Down from slot 0 puts the cursor on the first south-wall slot"},
@@ -440,6 +476,9 @@
   ],
   "network/arrow-phases": [
    {"path": "artifacts/implement-084c-w489/net/netsheet.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "32 consecutive frames at 100 percent: four phases"}
+  ],
+  "npc/mandragora-mania-board": [
+   {"path": "artifacts/implement-084c/mania3628/ref-line1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720, local slot", "date": "2026-12-26", "record": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json", "note": "Event 3628 board (ship-model props) from the injected packet, first rules line"}
   ],
   "npc/treasure-coffer-key-illusion": [
    {"path": "artifacts/implement-d433-w96/coffer/i2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/treasure-coffer-key-trade-paired-implement-d433-w96-20261226.json", "note": "Illusion result: line, Commands menu stays open on Trade"}
@@ -509,6 +548,9 @@
   "roe/trust-ascension": [
    {"path": "artifacts/implement-084c-w667/q4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.2.5.5: two subcategories with objectives 1 and 4044 completed"}
   ],
+  "search/area-list": [
+   {"path": "artifacts/implement-084c-w749/rsearcharea_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Search area list"}
+  ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}
   ],
@@ -556,8 +598,14 @@
   "shop/buy-answer": [
    {"path": "artifacts/implement-084c-w540/m6_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Regular shop Buy prompt: Current Gil hidden, item detail box keeps its x"}
   ],
+  "shop/buy-list": [
+   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"}
+  ],
   "shop/buy-ranks": [
    {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
+  ],
+  "shop/root": [
+   {"path": "artifacts/implement-084c-w749/rshop_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy and Sell pills, Arlenne"}
   ],
   "status/combat-skills": [
    {"path": "artifacts/implement-084c-w113/combat_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Combat Skills page"}
@@ -649,6 +697,9 @@
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
   ],
+  "world/ruaun-cloud-sea": [
+   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
+   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
   ],
@@ -657,6 +708,9 @@
   ],
   "world/selbina-pier-sea-1200": [
    {"path": "artifacts/implement-d433-w108/sel_1200_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
+  ],
+  "world/selbina-pier-shadow": [
+   {"path": "artifacts/implement-084c-w735/s37b/pierp_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(17.981,-14.5586,60,64,248), weather 1, Vana 11.98: two-tone ground shadow"}
   ],
   "world/selbina-water": [
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"},
@@ -669,6 +723,10 @@
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ],
+  "world/yahse-sea-horizon": [
+   {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
+   {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
+   ],
   "world/valkurm-cliff-shallows": [
    {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],

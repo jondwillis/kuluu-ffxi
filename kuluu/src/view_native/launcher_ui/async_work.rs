@@ -4,10 +4,10 @@ use anyhow::{anyhow, Context, Result};
 use bevy::prelude::*;
 use kuluu_session::auth_client::{AuthClient, AuthFlavor};
 use kuluu_session::lobby_client::{
-    CharCreateOutcome, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff,
+    CharCreateOutcome, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff, SignInStep,
 };
 use kuluu_session::session::InitialState;
-use tokio::sync::oneshot;
+use tokio::sync::{oneshot, watch};
 
 use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
 
@@ -91,6 +91,7 @@ struct AuthOk {
 #[derive(Resource)]
 pub(super) struct AuthInFlightChan {
     rx: oneshot::Receiver<Result<AuthOk>>,
+    steps: watch::Receiver<SignInStep>,
 }
 
 #[derive(Component)]
@@ -118,13 +119,15 @@ pub(super) fn spawn_auth_task(
     let user = form.user.clone();
     let pass = form.pass.clone();
     let pol = (form.pol_id.clone(), form.pol_pass.clone());
+    lobby.restart_sign_in_steps();
+    let steps = lobby.sign_in_steps();
 
     runtime.0.spawn(async move {
         let res = run_auth_then_open(&auth, &lobby, &user, &pass, &pol, resume).await;
         let _ = tx.send(res);
     });
 
-    commands.insert_resource(AuthInFlightChan { rx });
+    commands.insert_resource(AuthInFlightChan { rx, steps });
 }
 
 async fn run_auth_then_open(
@@ -279,39 +282,74 @@ pub(super) fn poll_auth_system(
     }
 }
 
-pub(super) fn spawn_auth_ui(mut commands: Commands) {
-    commands
-        .spawn((
-            AuthUiRoot,
-            Node {
-                width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
-                flex_direction: FlexDirection::Column,
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                row_gap: Val::Px(20.0),
-                ..default()
-            },
-            BackgroundColor(crate::view_native::widgets::SCREEN_BG),
-        ))
-        .with_children(|parent| {
-            parent.spawn((
-                Text::new("Authenticating..."),
-                TextFont {
-                    font_size: 20.0.into(),
-                    ..default()
-                },
-                TextColor(crate::view_native::widgets::ACCENT_CYAN),
-            ));
-            parent.spawn((
-                Text::new("Contacting auth + lobby servers."),
-                TextFont {
-                    font_size: 12.0.into(),
-                    ..default()
-                },
-                TextColor(Color::srgb(0.6, 0.6, 0.6)),
-            ));
-        });
+/// The sign-in's progress box: the reference's line and bar fill at each step
+/// (docs/lobby-progress-bar-fill-20261226.json). Its brief fills after the last
+/// reply are not drawn.
+pub(super) fn spawn_auth_ui(
+    mut commands: Commands,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
+) {
+    let (line, fill) = sign_in_progress(SignInStep::default(), dat.as_deref());
+    spawn_progress_box(
+        &mut commands,
+        AuthUiRoot,
+        SignInStatusText,
+        SignInProgressFill,
+        line,
+        fill,
+    );
+}
+
+/// The line of the sign-in progress box.
+#[derive(Component)]
+pub(super) struct SignInStatusText;
+
+/// The filled part of its bar.
+#[derive(Component)]
+pub(super) struct SignInProgressFill;
+
+/// The line and the filled part of the bar while the sign-in waits on `step`.
+fn sign_in_progress(
+    step: SignInStep,
+    dat: Option<&crate::view_native::DatRootRes>,
+) -> (String, f32) {
+    use ffxi_dat::xistring::lobby_text as entry;
+    let (index, fallback, done) = match step {
+        SignInStep::Connection => (entry::SETTING_UP_CONNECTION, "Setting up connection.", 14),
+        SignInStep::PlayerData => (entry::ACQUIRING_PLAYER_DATA, "Acquiring player data.", 16),
+        SignInStep::ServerData => (
+            entry::ACQUIRING_SERVER_DATA,
+            "Acquiring FINAL FANTASY XI server data.",
+            18,
+        ),
+    };
+    let line = super::lobby_dialog::lobby_text(dat, index, fallback);
+    (line, done as f32 / SIGN_IN_STEPS)
+}
+
+/// The reference counts its sign-in bar in 21 steps.
+const SIGN_IN_STEPS: f32 = 21.0;
+
+pub(super) fn drive_auth_ui(
+    chan: Option<ResMut<AuthInFlightChan>>,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
+    mut status: Query<&mut Text, With<SignInStatusText>>,
+    mut fill: Query<&mut Node, With<SignInProgressFill>>,
+) {
+    let Some(mut chan) = chan else {
+        return;
+    };
+    if !chan.steps.has_changed().unwrap_or(false) {
+        return;
+    }
+    let step = *chan.steps.borrow_and_update();
+    let (line, share) = sign_in_progress(step, dat.as_deref());
+    for mut text in &mut status {
+        text.0.clone_from(&line);
+    }
+    for mut node in &mut fill {
+        node.width = Val::Percent(share * 100.0);
+    }
 }
 
 pub(super) fn despawn_auth_ui(mut commands: Commands, q: Query<Entity, With<AuthUiRoot>>) {
@@ -885,13 +923,32 @@ pub(super) fn spawn_char_create_ui(
         )
     };
     let progress = super::lobby_dialog::lobby_text(dat.as_deref(), entry, fallback);
+    spawn_progress_box(
+        &mut commands,
+        CharCreateUiRoot,
+        CharCreateStatusText,
+        CharCreateProgressFill,
+        progress,
+        CHECK_BAR_FILL,
+    );
+}
+
+/// The lobby's framed box of one progress line and its bar, over the scene.
+fn spawn_progress_box(
+    commands: &mut Commands,
+    root: impl Component,
+    line_marker: impl Component,
+    fill_marker: impl Component,
+    line: String,
+    fill: f32,
+) {
     commands
-        .spawn((CharCreateUiRoot, super::common::screen_root()))
+        .spawn((root, super::common::screen_root()))
         .with_children(|root| {
             super::common::spawn_panel(root, PROGRESS_BOX_WIDTH_PX, |panel| {
                 panel.spawn((
-                    CharCreateStatusText,
-                    Text::new(progress),
+                    line_marker,
+                    Text::new(line),
                     TextLayout {
                         justify: Justify::Center,
                         ..default()
@@ -914,9 +971,9 @@ pub(super) fn spawn_char_create_ui(
                     ))
                     .with_children(|bar| {
                         bar.spawn((
-                            CharCreateProgressFill,
+                            fill_marker,
                             Node {
-                                width: Val::Percent(CHECK_BAR_FILL * 100.0),
+                                width: Val::Percent(fill * 100.0),
                                 height: Val::Percent(100.0),
                                 ..default()
                             },
@@ -1444,6 +1501,20 @@ mod char_create_hold_tests {
             *app.world().resource::<State<LauncherState>>().get(),
             LauncherState::CharCreateError
         );
+    }
+
+    #[test]
+    fn each_sign_in_step_shows_the_reference_line_and_fill() {
+        let shown = |step| sign_in_progress(step, None);
+        let (line, fill) = shown(SignInStep::Connection);
+        assert_eq!(line, "Setting up connection.");
+        assert!((fill - 2.0 / 3.0).abs() < 1.0e-6);
+        let (line, fill) = shown(SignInStep::PlayerData);
+        assert_eq!(line, "Acquiring player data.");
+        assert!((fill - 16.0 / 21.0).abs() < 1.0e-6);
+        let (line, fill) = shown(SignInStep::ServerData);
+        assert_eq!(line, "Acquiring FINAL FANTASY XI server data.");
+        assert!((fill - 18.0 / 21.0).abs() < 1.0e-6);
     }
 
     #[test]

@@ -445,6 +445,16 @@
    "bead": "kuluu-next-yxn4.140",
    "evidence": "docs/salvage-instance-zone-in-paired-observations-implement-d433-w80-20261225.json; artifacts/implement-d433-w80/yxn4.140/",
    "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference swaps Trade for Quarry and Scout or Sprint by PetraCount; Kuluu keeps Trade and offers neither.",
+   "bead": "kuluu-next-f6s0.27.2.40",
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case B; artifacts/survey-b64a-w8/B/; Kuluu 176b6a6db",
+   "identity": "november"
   }
  ]
 }

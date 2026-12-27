@@ -468,15 +468,15 @@ mod tests {
         let root = s.open_mog_menu(None);
         let view = drawn(pick(&mut s, &root, LAYOUT_ROW));
         assert_eq!(level(&view), Some(MogHouseMenuLevel::LayoutPlace));
-        let bed = s.select_placed(1, 1).expect("the bed's menu");
+        let bed = s.select_placed(1, 1, false).expect("the bed's menu");
         drawn(pick(&mut s, &bed, LAYOUT_ROW));
         // Out of the safe chooser, then out of the bed's menu.
         s.back();
         s.back();
-        let doll = s.select_placed(1, 11).expect("the mannequin's menu");
+        let doll = s.select_placed(1, 11, false).expect("the mannequin's menu");
         assert_eq!(doll.default_choice, None, "it starts on Equip");
         s.back();
-        let bed = s.select_placed(1, 1).expect("the bed's menu");
+        let bed = s.select_placed(1, 1, false).expect("the bed's menu");
         assert_eq!(
             bed.choices[bed.default_choice.unwrap() as usize],
             LAYOUT_ROW

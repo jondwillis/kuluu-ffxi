@@ -1,0 +1,581 @@
+{
+ "schema": "reach-record",
+ "bead": "kuluu-next-fk50.198",
+ "actor": "implement-084c-w735",
+ "date": "2026-12-26",
+ "identity": {
+  "dat": "game 30261102_0, the zone model DAT of zones 0 to 299",
+  "reference": "stored draw lists; pin 4cb22de1",
+  "kuluu": "258fbcede and the commit that adds this record, not compiled"
+ },
+ "answer": "Newest element first holds in a second zone, in three stored draw lists. The same lists contradict one part of 258fbcede: the auto-run crest 1enq takes its place by its own births, so it does not always draw after the routine sheets. The rule is narrowed for that case.",
+ "second_zone": {
+  "zone": "260 Yahse Hunting Grounds, umi1",
+  "evidence": "artifacts/implement-084c-w532/day, day2 and night draws.txt.gz (forced weather 0; docs/drawlog-sea-band-and-barfire-colour-implement-084c-w532-20261225.json)",
+  "age_source": "From the z scale, y scale and alpha of each draw against the keyframe tracks 1esz, 1fsz, 1qsy and 1qsz. The two 1enq draws always lie 600 frames apart, which is its period.",
+  "order_with_age_in_frames": {
+   "day": [
+    "1dke 24",
+    "2enq 264",
+    "1enq 264",
+    "1dkf 784",
+    "1enq 864",
+    "1dke 1824",
+    "sky and haze",
+    "tah, kwg, bas5, bas4, bas0, bas1",
+    "1zzc",
+    "1zzd"
+   ],
+   "day2": [
+    "1enq 264",
+    "1dke 430 to 650",
+    "1enq 864",
+    "1dkf over 1200",
+    "sky and haze",
+    "the same lasting order",
+    "1zzc",
+    "1zzd"
+   ],
+   "night": [
+    "1dkf 210",
+    "1enq 242",
+    "1enq 842",
+    "1dke 1250 to 1330",
+    "sky and haze",
+    "the same lasting order",
+    "1zzd",
+    "1zzc"
+   ]
+  },
+  "confirms": [
+   "All finite sheets with offset 512 or more draw before the sky layers.",
+   "Two live elements of the one generator 1dke draw newest first, with 1dkf and 1enq between them. This excludes any fixed order of generators.",
+   "The lasting sheets draw in reverse file order after the sky.",
+   "The offset 500 pair 1zzc (start 130) and 1zzd (start 1080) swaps between day and night, newest first each time."
+  ],
+  "contradicts": "258fbcede placed every routine sheet before every auto-run sheet. The reference interleaves them by birth.",
+  "valkurm_agrees": "In the first frame twelve draws of the auto-run fish (identified by depth write, size and colour 2d3d2d) stand four before umk2, four between uma2 and umk3, and four after uma3."
+ },
+ "narrowing": {
+  "rule": "A finite auto-run sheet with offset 512 or more now ranks above the routine sheets. Then come the routine sheets newest first, the sky, and the lasting sheets.",
+  "why": "A generator has one mesh in Kuluu, so its elements share one place. In Yahse the newest element carries nearly all of the alpha (factor alpha 0x2d against 0x01).",
+  "share_of_time_that_the_newest_auto_run_element_is_younger": {
+   "3 Manaclipper": 0.97,
+   "40": 0.68,
+   "103": 0.74,
+   "118": 0.56,
+   "260": 0.84,
+   "261": 0.84,
+   "262": 0.98,
+   "280": 0.71
+  },
+  "share_note": "Mean over sheet pairs, computed from the period, life and start fields. In zone 118 the old order is about as good.",
+  "residual": "Exact interleaving needs one sort place per element. In Yahse the newest crest is older than a routine sheet about 16% of the time, and then Kuluu still draws it first. The size of that error was not measured; the crest alone changes single pixels by up to 70 levels.",
+  "not_changed": "Offsets below 512: an auto-run sheet still draws after the routine sheets. The scan finds no zone where such a pair overlaps with a different look."
+ },
+ "zones_whose_order_changes": [
+  {
+   "zone": 3,
+   "name": "Manaclipper",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: aaaa skf3 skf2 ske1 ske2 ske3 skd2 skd1 skc1 skc2 skb1 skb3",
+      "routine: mant@0",
+      "sky",
+      "lasting: umsh g000 g001"
+     ],
+     "before": [
+      "auto-run: aaaa skf3 skf2 ske1 ske2 ske3 skd2 skd1 skc1 skc2 skb1 skb3",
+      "sky",
+      "lasting: umsh g000 g001",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: mant over the sea sheets g000 and g001, and against the additive aaaa"
+  },
+  {
+   "zone": 33,
+   "name": "Al'Taieu",
+   "groups": [
+    {
+     "offset": 2.0,
+     "after": [
+      "routine: 1xc4@0 2xc4@0 3xc4@0",
+      "zone: zx20 zx19 zx21 zx22 zx23 zx18 zx17 zx16 zx15 zx14 zx08 zx09 zx10 zx07 and 14 more"
+     ],
+     "before": [
+      "zone: zx20 zx19 zx21 zx22 zx23 zx18 zx17 zx16 zx15 zx14 zx08 zx09 zx10 zx07 and 14 more",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 1.0,
+     "after": [
+      "routine: 1xc0@0 2xc0@0 3xc0@0",
+      "zone: mx20 mx19 mx21 mx22 mx23 mx18 mx17 mx16 mx15 mx14 mx08 mx09 mx10 mx07 and 9 more"
+     ],
+     "before": [
+      "zone: mx20 mx19 mx21 mx22 mx23 mx18 mx17 mx16 mx15 mx14 mx08 mx09 mx10 mx07 and 9 more",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "no: more than two sheet radii apart"
+  },
+  {
+   "zone": 35,
+   "name": "Garden of Ru'Hmet",
+   "groups": [
+    {
+     "offset": 190.0,
+     "after": [
+      "routine: sab1@0 saa1@0 cry1@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "at one point, but all additive: no change"
+  },
+  {
+   "zone": 39,
+   "name": "Dynamis-Valkurm",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "routine: umk3@1230 umk3@1120 uma3@1080 uma3@1000 umk2@110 umk2@110 uma2@0 uma2@0",
+      "sky",
+      "lasting: umc1 uma1 umf1 umf2 umc2 ukro umf1 umf2 ukro umf2 umf1 uma1"
+     ],
+     "before": [
+      "sky",
+      "lasting: umc1 uma1 umf1 umf2 umc2 ukro umf1 umf2 ukro umf2 umf1 uma1",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: the Valkurm surf over uma1, umf1, umf2 and ukro"
+  },
+  {
+   "zone": 40,
+   "name": "Dynamis-Buburimu",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: hnm2",
+      "routine: nam2@800 na22@800 nbm2@800 nb22@800 nka3@800 nkb3@800 nam1@0 na12@0 nbm1@0 nb12@0 nka2@0 nkb2@0 hnmk@0 hnm1@0",
+      "sky",
+      "lasting: umi1 hma1 hma3 hma1 hma2 hma4 hma5 umk1 umf1 hma3 hma1 hma2 hma4 hmb1 and 2 more"
+     ],
+     "before": [
+      "auto-run: hnm2",
+      "sky",
+      "lasting: umi1 hma1 hma3 hma1 hma2 hma4 hma5 umk1 umf1 hma3 hma1 hma2 hma4 hmb1 and 2 more",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: surf over the lasting hma and hmb sheets"
+  },
+  {
+   "zone": 58,
+   "name": "Silver Sea route to Nashmau",
+   "groups": [
+    {
+     "offset": 80.0,
+     "after": [
+      "routine: yhi2@5 yhi1@0",
+      "zone: kmk1 yor2"
+     ],
+     "before": [
+      "zone: kmk1 yor2",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "no: 5 to 8 yalms apart, radii 1 to 2"
+  },
+  {
+   "zone": 59,
+   "name": "Silver Sea route to Al Zahbi",
+   "groups": [
+    {
+     "offset": 80.0,
+     "after": [
+      "routine: yhi2@5 yhi1@0",
+      "zone: kmk1 yor2"
+     ],
+     "before": [
+      "zone: kmk1 yor2",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "no: 5 to 8 yalms apart, radii 1 to 2"
+  },
+  {
+   "zone": 72,
+   "name": "Alzadaal Undersea Ruins",
+   "groups": [
+    {
+     "offset": 15.0,
+     "after": [
+      "routine: syd2@354",
+      "zone: sta1 sya1 stb1 syb1 stc1 syc1"
+     ],
+     "before": [
+      "zone: sta1 sya1 stb1 syb1 stc1 syc1",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 100.0,
+     "after": [
+      "routine: tab3@0 taa3@0",
+      "zone: tab2 tab1 taa1 taa2"
+     ],
+     "before": [
+      "zone: tab2 tab1 taa1 taa2",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "no: hundreds of yalms apart or the same colour"
+  },
+  {
+   "zone": 77,
+   "name": "Nyzul Isle",
+   "groups": [
+    {
+     "offset": 1.0,
+     "after": [
+      "routine: tma8@0 tma6@0",
+      "zone: tmbb"
+     ],
+     "before": [
+      "zone: tmbb",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "at one point, but all additive: no change"
+  },
+  {
+   "zone": 103,
+   "name": "Valkurm Dunes",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: gya9 gya8 gya2 gyc3 gyc2 gyc1 gyz1 gyb1 gya3 gya1 gya4 gya5 gya6 gya7 and 1 more",
+      "routine: umk3@1230 umk3@1120 uma3@1080 uma3@1000 umk2@110 umk2@110 uma2@0 uma2@0",
+      "sky",
+      "lasting: ukro umc2 umf2 umf1 uma1 umc1 umf1 umf2 ukro umf2 umf1 uma1"
+     ],
+     "before": [
+      "auto-run: gya9 gya8 gya2 gyc3 gyc2 gyc1 gyz1 gyb1 gya3 gya1 gya4 gya5 gya6 gya7 and 1 more",
+      "sky",
+      "lasting: ukro umc2 umf2 umf1 uma1 umc1 umf1 umf2 ukro umf2 umf1 uma1",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: measured"
+  },
+  {
+   "zone": 118,
+   "name": "Buburimu Peninsula",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: gyd2 gyb1 gye1 gyh1 gyl2 gyd1 gyl1 gyz1 gyb2 gye2 gyz2 gyl3 gyd3 gye3 and 3 more",
+      "routine: nam2@800 na22@800 nbm2@800 nb22@800 nka3@800 nkb3@800 nam1@0 na12@0 nbm1@0 nb12@0 nka2@0 nkb2@0 hnmk@0 hnm1@0",
+      "sky",
+      "lasting: hma6 hma1 hma2 hma4 hma2 hma1 hma3 hma6 hma5 umk1 umf1 hma3 hma1 hma2 and 5 more"
+     ],
+     "before": [
+      "auto-run: gyd2 gyb1 gye1 gyh1 gyl2 gyd1 gyl1 gyz1 gyb2 gye2 gyz2 gyl3 gyd3 gye3 and 3 more",
+      "sky",
+      "lasting: hma6 hma1 hma2 hma4 hma2 hma1 hma3 hma6 hma5 umk1 umf1 hma3 hma1 hma2 and 5 more",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: surf over the lasting hma and hmb sheets"
+  },
+  {
+   "zone": 126,
+   "name": "Qufim Island",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "routine: usb1@20 usb3@20 usb2@20",
+      "sky",
+      "lasting: ha10 ha12 ha15 uck3 ucku uma1 uma2 uan1 uan2 uan3 uan4 uan5 uan6 uan7 and 18 more"
+     ],
+     "before": [
+      "sky",
+      "lasting: ha10 ha12 ha15 uck3 ucku uma1 uma2 uan1 uan2 uan3 uan4 uan5 uan6 uan7 and 18 more",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: usb over the lasting uan, ubn and uck sheets"
+  },
+  {
+   "zone": 260,
+   "name": "Yahse Hunting Grounds",
+   "groups": [
+    {
+     "offset": 200.0,
+     "after": [
+      "routine: 2abu@1750 2abv@1600 2abn@1590 2abm@1590 1abo@1500 1abp@1500 3abp@1500 3abo@1500 1abn@1100 1abm@1100 2abo@1100 2abp@1100 3abn@1100 3abm@1100"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 230.9990234375,
+     "after": [
+      "routine: 2nma@1710 2nms@1560 2nmt@1560 2war@1200 1nma@0 3nma@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 500.0,
+     "after": [
+      "routine: 3zzd@1150 1zzd@1080 2zzd@1010 3zzc@160 1zzc@130 2zzc@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 278.0,
+     "after": [
+      "routine: 1tal@150 3tal@150 2tal@60"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: 3enq 2enq 1enq",
+      "routine: 1dkf@1230 3dkf@1230 2dkf@1140 1dke@190 3dke@190 2dke@100",
+      "sky",
+      "lasting: 3tai 3tah 3kwg 2tai 2tah 2kwg 1tai 1tah 1kwg bas5 bas4 bas0 bas1 bas2 and 2 more"
+     ],
+     "before": [
+      "auto-run: 3enq 2enq 1enq",
+      "sky",
+      "lasting: 3tai 3tah 3kwg 2tai 2tah 2kwg 1tai 1tah 1kwg bas5 bas4 bas0 bas1 bas2 and 2 more",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 350.9990234375,
+     "after": [
+      "routine: 1nmb@1000 3nmb@1000 2nmb@910"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: dke and dkf over kwg, bas, and the additive tah and tai"
+  },
+  {
+   "zone": 261,
+   "name": "Ceizak Battlegrounds",
+   "groups": [
+    {
+     "offset": 500.0,
+     "after": [
+      "routine: 2zzd@1150 3zzd@1150 1zzd@1010 2zzc@160 3zzc@160 1zzc@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 230.9990234375,
+     "after": [
+      "routine: 1nma@1710 1nms@1660 1cyu@1000 1nmt@820 2nma@0 3nma@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 278.0,
+     "after": [
+      "routine: 2tal@150 3tal@150 1tal@60"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 200.0,
+     "after": [
+      "routine: 1abn@1590 1abm@1590 2abp@1500 2abo@1500 3abp@1500 3abo@1500 3abv@1230 1abo@1100 1abp@1100 2abn@1100 2abm@1100 3abn@1100 3abm@1100 1abv@1040 and 1 more"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: 3enq 2enq 1enq",
+      "routine: 2dkf@1230 3dkf@1230 1dkf@1140 2dke@190 3dke@190 1dke@100",
+      "sky",
+      "lasting: 3kwg 3tah 3tai 2tai 2tah 2kwg 1tai 1tah 1kwg bas4 bas0 bas1 bas2 bas3"
+     ],
+     "before": [
+      "auto-run: 3enq 2enq 1enq",
+      "sky",
+      "lasting: 3kwg 3tah 3tai 2tai 2tah 2kwg 1tai 1tah 1kwg bas4 bas0 bas1 bas2 bas3",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 350.9990234375,
+     "after": [
+      "routine: 2nmb@1000 3nmb@1000 1nmb@910"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: as Yahse"
+  },
+  {
+   "zone": 262,
+   "name": "Foret de Hennetiel",
+   "groups": [
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: awa0",
+      "routine: 1hk1@372 2hk1@372 3hk1@372 4hk1@372 1hk2@371 2hk2@371 3hk2@371 4hk2@371 bla3@361 1os2@30 2os2@30 3os2@30 4os2@30 1bl1@0 and 8 more",
+      "sky",
+      "lasting: mof2 mof1 umb1 mb30 ma30 mu30 mu20 mb20 ma20 mb10 ma10 mu10 mu80 mb80 and 44 more"
+     ],
+     "before": [
+      "auto-run: awa0",
+      "sky",
+      "lasting: mof2 mof1 umb1 mb30 ma30 mu30 mu20 mb20 ma20 mb10 ma10 mu10 mu80 mb80 and 44 more",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 500.0,
+     "after": [
+      "routine: 1zp1@240 2zp1@240 3zp1@240 4zp1@240",
+      "zone: st09 st08 st07 st06 st05 st04 st03 st02 st01 st13 st10 su0a st11 st12 and 8 more"
+     ],
+     "before": [
+      "zone: st09 st08 st07 st06 st05 st04 st03 st02 st01 st13 st10 su0a st11 st12 and 8 more",
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: sea and fall sheets over the lasting 1ta to 4ta sheets"
+  },
+  {
+   "zone": 280,
+   "name": "Mog Garden",
+   "groups": [
+    {
+     "offset": 500.0,
+     "after": [
+      "routine: awb1@900 awa1@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": "512 or more",
+     "after": [
+      "auto-run: i000 b000 c000 a000 d000 h000 col1 col2 f000 f001",
+      "routine: smb1@900 sma1@0",
+      "sky",
+      "lasting: tay1 tay3 tay2 umi2 umi1"
+     ],
+     "before": [
+      "auto-run: i000 b000 c000 a000 d000 h000 col1 col2 f000 f001",
+      "sky",
+      "lasting: tay1 tay3 tay2 umi2 umi1",
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 230.9990234375,
+     "after": [
+      "routine: nmb1@900 nma1@0"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    },
+    {
+     "offset": 200.0,
+     "after": [
+      "routine: buk2@1100 buk1@1100"
+     ],
+     "before": [
+      "routine, in no fixed order"
+     ]
+    }
+   ],
+   "overlap_with_a_different_look": "yes: sma1 and smb1 over umi1, umi2 and the additive tay sheets"
+  }
+ ],
+ "additive_pair_zones": {
+  "zones": [
+   171,
+   175,
+   190,
+   191,
+   193,
+   194,
+   195,
+   196,
+   197,
+   198,
+   200,
+   204
+  ],
+  "sheets": "sk_d/sui1 and sui2, offset 200, both additive, so the order cannot show"
+ },
+ "scan_limits": [
+  "Overlap is computed from the setup position, scale and mesh reach. MMB mesh reach was not read; 16 units times the scale stands for it, near the largest reach in the Yahse log.",
+  "Yes means that the footprints meet. Whether a camera sees it was not checked outside zones 103 and 260.",
+  "Routines that only a server trigger (0x039) or an event starts are not in this table. 39 zones hold such equal-key groups, some of mixed blend; 192, 258, 259 and 280 hold offsets of 512 or more. The scene DATs of those triggers were not scanned.",
+  "Weather routines are not zone routines in Kuluu and are left out.",
+  "Start ticks assume that each pass begins at tick 0; the pass repeats."
+ ],
+ "link_0x3c": {
+  "answer": "Open. Not read statically.",
+  "inference": "The reference orders single elements by birth, across generators and inside one generator. So an element of a linked generator should take its own birth, at the tick of its parent.",
+  "reach": "No auto-start zone routine starts a pinned sheet with this link. Triggered ones do in zones 122 (lsu4, lsuv, rsu4, rsuv) and 138, 155, 161, 162 (mmjn). Kuluu gives linked sheets no order."
+ },
+ "evidence": "artifacts/implement-084c-w735/reach/ (reach.py lists the sheets, ov.py the overlaps, pn.py the shares, dk.py a draw list in world space)",
+ "state": "uncompiled, no test run, not checked live"
+}

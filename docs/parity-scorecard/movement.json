@@ -1239,12 +1239,11 @@
   {
    "family": "movement",
    "scenario": "Standing relayed player whose position report changes only height plays no walk clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 0e76686ff still plays wlk0 at 8 of 8 height changes; the presentation speed filter read 3D travel. Fix 8fdc5b3f0 is uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu 176b6a6db plays no wlk0 at 8 of 8 height changes in two runs; the recorded reference observation shows no clip change. Control 0e76686ff: wlk0 at 7 of 8.",
    "bead": "kuluu-next-f6s0.67.86.6",
-   "evidence": "artifacts/implement-084c-w758/h.json",
-   "identity": "084c-w746-bbd6f612c"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/h.json",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "movement",
@@ -1282,6 +1281,32 @@
    "reason": "Kuluu's 0x016 datagrams carry no 0x015; the reference's do.",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
    "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player running, stopping and turning: idle gaps inside the run (one sender seen by both clients)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "identity": "084c-w752-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own character facing and camera yaw after walk back, back plus left, left and forward plus left held 0.5, 1.5 and 3 s from a camera-behind start",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.18",
+   "evidence": "docs/movement-key-turn-yaw-paired-implement-084c-w757-20261226.json",
+   "identity": "084c-w757-2f425ea6d"
+  },
+  {
+   "family": "movement",
+   "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
+   "bead": "kuluu-next-dwfc.5.61",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
    "identity": "november"
   }
  ]

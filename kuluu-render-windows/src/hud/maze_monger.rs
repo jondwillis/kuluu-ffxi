@@ -18,6 +18,7 @@ use crate::hud::menu_cell_art::{self, MenuCellCursor};
 use crate::hud::menu_list;
 use crate::hud::style::{space, Length, WINDOW_Z};
 use crate::hud::tinted_text::{add_tinted_text, TintedText};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_core::components::InGameEntity;
 
 /// Cells along one side of the tabula.
@@ -325,7 +326,7 @@ fn build_list(parent: &mut ChildSpawnerCommands, window: &Window, icons: &[Optio
         .val();
     node.flex_direction = FlexDirection::Row;
     parent
-        .spawn((node, background, border))
+        .spawn((WindowIdentity::new("maze-list"), node, background, border))
         .with_children(|pane| {
             pane.spawn(Node {
                 flex_direction: FlexDirection::Column,
@@ -408,7 +409,7 @@ fn build_grid(parent: &mut ChildSpawnerCommands, window: &Window, icon: Option<H
     node.align_items = AlignItems::Center;
     node.row_gap = space::GUTTER.val();
     parent
-        .spawn((node, background, border))
+        .spawn((WindowIdentity::new("maze-grid"), node, background, border))
         .with_children(|pane| {
             pane.spawn(Node {
                 width: Val::Percent(100.0),
@@ -490,7 +491,7 @@ fn build_detail(parent: &mut ChildSpawnerCommands, lines: &[String]) {
     let (mut node, background, border) = panel(LIST_WIDTH.plus(GRID_PANE_WIDTH));
     node.min_height = DETAIL_HEIGHT.val();
     parent
-        .spawn((node, background, border))
+        .spawn((WindowIdentity::new("maze-detail"), node, background, border))
         .with_children(|pane| {
             for line in lines {
                 pane.spawn((
@@ -516,7 +517,7 @@ fn build_filter(parent: &mut ChildSpawnerCommands, shapes: &[Vec<(u8, u8)>], cur
         bottom: space::GUTTER.val(),
     };
     parent
-        .spawn((node, background, border))
+        .spawn((WindowIdentity::new("maze-filter"), node, background, border))
         .with_children(|list| {
             for (index, shape) in shapes.iter().enumerate() {
                 let index = index as u8;

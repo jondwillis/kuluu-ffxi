@@ -167,6 +167,13 @@ pub struct SlashFacts<'a> {
     /// Whether the job and level rule refuses the spell. `None`, or an input
     /// the rule lacks, refuses nothing.
     pub job_refuses_spell: Option<&'a dyn Fn(u16) -> bool>,
+    /// The actors the player's options keep the target cursor from taking,
+    /// with the scene that decides them. `None` passes over nothing.
+    #[cfg(feature = "enhanced-targetname")]
+    pub cursor_ignores: Option<(
+        kuluu_render::target_state::CursorIgnores,
+        &'a kuluu_snapshot::SceneSnapshot,
+    )>,
     /// What `/equip` reads. `None` makes every `/equip` silent.
     pub gear: Option<GearFacts<'a>>,
     /// The entity picked for a held line's `<st>`. The line's sub-target
@@ -5763,6 +5770,32 @@ pub(crate) mod tests {
         ];
         assert!(matches!(
             parse_slash_t("//targetname Chocobo", &entities, origin(), None, None),
+            SlashOutcome::SetTarget(Some(2))
+        ));
+    }
+
+    #[cfg(feature = "enhanced-targetname")]
+    #[test]
+    fn targetname_passes_over_what_the_cursor_ignores() {
+        let mut alter_ego = ent(1, "Mairee", EntityKind::Npc, 2.0, 0.0);
+        alter_ego.char_flags.trust = true;
+        let entities = vec![alter_ego, ent(2, "Mairee", EntityKind::Npc, 9.0, 0.0)];
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            entities: entities.clone(),
+            ..Default::default()
+        };
+        let facts = SlashFacts {
+            cursor_ignores: Some((
+                kuluu_render::target_state::CursorIgnores {
+                    hidden_alter_egos: true,
+                    ..Default::default()
+                },
+                &snapshot,
+            )),
+            ..Default::default()
+        };
+        assert!(matches!(
+            parse_with_facts("//targetname Mairee", &entities, facts),
             SlashOutcome::SetTarget(Some(2))
         ));
     }

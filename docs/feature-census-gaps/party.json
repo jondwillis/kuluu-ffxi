@@ -415,12 +415,16 @@
    "owner_bead": "kuluu-next-fozq",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic"
    },
-   "evidence": "docs/entity-wire-name-underscore-observation-20261222.json"
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json",
+   "scorecard_rows": [
+    "party: Party list member name with an underscore",
+    "map: Wide Scan list name for an entry whose 0x0F4 sName has an underscore"
+   ]
   },
   {
    "family": "party",

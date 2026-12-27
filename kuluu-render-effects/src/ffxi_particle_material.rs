@@ -435,8 +435,19 @@ impl FfxiParticleMaterial {
     }
 
     /// The constant sort key. A sky-pass layer has none: it sorts in the sky band.
-    fn constant_key(&self) -> Option<f32> {
+    pub(crate) fn constant_key(&self) -> Option<f32> {
         self.constant_key.filter(|_| !self.sky_sorted)
+    }
+
+    /// Gives the element of a zone routine the key of a zone chunk's element, so a wave sheet
+    /// draws under the sky. An element without a constant key keeps its order.
+    /// Reference observation:
+    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`.
+    pub(crate) fn with_zone_key(mut self, def: &ParticleGeneratorDef) -> Self {
+        if self.constant_key.is_some() {
+            self.constant_key = chunk_order_key(def, ZONE_ROUTINE_OFFSET);
+        }
+        self
     }
 
     /// Adds the specular-element layer: an environment texture over the base stages.
@@ -686,6 +697,9 @@ fn update_lamp_glow_blending(
         }
     }
 }
+
+/// Any offset past [`NO_DAT_ORDER`](crate::particle_sim::NO_DAT_ORDER) selects the zone key.
+const ZONE_ROUTINE_OFFSET: usize = 1;
 
 /// Render-world sort distances of the elements that sort at a constant key.
 #[derive(Resource, Default)]

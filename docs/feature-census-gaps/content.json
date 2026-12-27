@@ -2424,12 +2424,17 @@
    "owner_bead": "kuluu-next-f6s0.27.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Rendezvous Point zones 236 and 238: call prompt, greeting pages, top rows, combat styles, headwear, fashion rows and option order (synthetic provider, not LSB-produced behaviour)",
+    "content: Rendezvous Point zones 243 and 50: call prompt, greeting pages and top-menu rows (synthetic provider, not LSB-produced behaviour)",
+    "chat-log: Log window reopened by a message during a long NPC menu event shows the same lines (zone 236 fellow menu) (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2439,18 +2444,25 @@
    "owner_bead": "kuluu-next-f6s0.27.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w5)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json"
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: top-menu hide mask and combat-style hide mask (synthetic provider)",
+    "content: Rendezvous Point zone 231: headwear kept, fashion 'None.' and 'I'm not really sure.' branches (synthetic provider)",
+    "content: Rendezvous Point zone 231: level report lines and two event updates across level, style and personality presets (synthetic provider)",
+    "content: Rendezvous Point zone 231: two greeting pages, top-menu rows and the 'I need a signal pearl.' item row (synthetic provider)",
+    "content: Rendezvous Point zone 231: event camera after Yes on the call prompt (synthetic provider)"
+   ]
   },
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
    "basis": "Static research 2026-12-02 (survey-e1c4-zz8, pin 4cb22de); reference not observed.",
-   "reachability": "Event overlay on the Rendezvous Point actors Dem 16851305 (zone 18, event 53), Holla 16843081 (zone 16), Mea 16859510 (zone 20); map events and texts from the DAT first (ids 14002 onward). Talk in both clients and capture lines, rows and update options.",
+   "reachability": "Fixtures promyvion-fellow-talk-53-58 (Rendezvous Point event 53 is a bare END; fellow lines and two menus are events 53-58 of the zone's unnamed actor) and rendezvous-point-talk-779-781 with rpEmpty 1 (entry lines 14004 and 14016). Inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps P1-P5 and Q3. Unchecked: the unnamed actor draws and can be targeted; the retail actor choice is inferred. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
@@ -2465,31 +2477,37 @@
    "family": "content",
    "scenario": "Adventuring Fellow: battle submenus for combat signals and weapon skills (rows, defaults, update options and return to the top menu)",
    "basis": "Static research 2026-12-02 (text ids 13683-13743); reference not observed.",
-   "reachability": "Extend fixture rendezvous-point-talk-779-781 with an update reply for each submenu; open the battle menu and the two submenus in both clients with the packet log on.",
+   "reachability": "Fixture rendezvous-point-talk-779-781, rpScen 1, no extra selector: the submenus read no update reply (static walk). Inputs and expected rows and options: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps F1-F6. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/adventuring-fellow-research-20261202.md",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: battle submenus for combat signals and weapon skills (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
    "scenario": "Adventuring Fellow: quests submenu, chat topics and the lost key item row at the Rendezvous Point",
    "basis": "Static research 2026-12-02 (13949 quests menu, 13804-13947 lines); reference not observed.",
-   "reachability": "Extend fixture rendezvous-point-talk-779-781; open quests and Let's chat from the top menu and stage the lost key item bit; capture rows and lines in both clients.",
+   "reachability": "Fixture rendezvous-point-talk-779-781, rpScen 1 with rpZone, rpQuest or rpEmpty. Static walk: the quests row prints one line and opens no submenu (13949 is not referenced); chat needs Talk p0 = zone id; the item row sends 4. Inputs: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1a, steps Q1-Q3, C1, K1. Unvalidated in a client.",
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json; rpQuest, rpEmpty and other chat topics split to a residual gap",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/adventuring-fellow-research-20261202.md",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: quests line, one 'Let's chat.' topic and the lost item row (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2574,12 +2592,15 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "scorecard_rows": [
+    "content: Escha - Zi'Tah Grimslight event 900 outcome lines (success, break while procuring, break, inventory full) and zone messages 7333/7334 (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2589,12 +2610,17 @@
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay + packet-injection)"
    },
-   "evidence": "docs/geas-fete-research-20261202.md"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "scorecard_rows": [
+    "content: Escha chest events 9251 and 9250: item lists, item card, 'Obtain this item?' default No, reopened list and destroy row (synthetic provider)",
+    "content: Escha chest event 9252 greater-or-less lock: lines, menu, number dial, failed and successful twists, last try and destroy confirm (synthetic provider)",
+    "content: Escha chest and lock result zone messages 7626-7633, 7730-7744 and 7746 (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2629,8 +2655,8 @@
   {
    "family": "content",
    "scenario": "Monstrosity: menu windows the client reopens or drops after switching to and from monster form (monipulator-only and normal-only window flags)",
-   "basis": "Static research 2026-12-02 (restore flags 0x04000000 and 0x08000000 at 0x101609b0); reference not observed. Kuluu has no window-restore feature (2026-12-26).",
-   "reachability": "First list the menu layouts whose window flags hold either bit. On a MON-capable reference character open such a window, become MON and back without closing it, and record which windows reopen and when; repeat in Kuluu.",
+   "basis": "Static research 2026-12-27 (survey-b64a-w13): playermo is normal-only and mp_pmode is monipulator-only. They open on engage and close on disengage; a form change triggers neither. mp_dead and mp_stat carry an unused flag. Neither client observed.",
+   "reachability": "Leased character: engage and disengage a mob in normal form and record the menu that opens and closes (expect playermo). Then !monstrosity, enter a field zone in monster form, and do the same (expect mp_pmode). Repeat in Kuluu.",
    "owner_bead": "kuluu-next-f6s0.27.23.12",
    "priority": 4,
    "confidence": "exists",
@@ -2639,7 +2665,7 @@
     "fixture_group": "solo-field",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/monstrosity-research-20261202.md"
+   "evidence": "docs/window-form-flags-survey-b64a-w13-20261227.json"
   },
   {
    "family": "content",
@@ -2687,12 +2713,17 @@
    "owner_bead": "kuluu-next-f6s0.27.25",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Phantom gems Box event 3002: gem list and count, confirmation default No, No returns to the list, Yes options, cancel and held-gem row hidden (synthetic provider, not LSB-produced behaviour)",
+    "content: Phantom gems Box event 3002: key item name colour in the confirmation title (synthetic provider, not LSB-produced behaviour)",
+    "npc: NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2702,11 +2733,15 @@
    "owner_bead": "kuluu-next-f6s0.27.26",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
-   }
+   },
+   "scorecard_rows": [
+    "content: Abyssea campaign chest event 362: intro lines, query default, reduced and empty gift lists, and No thanks (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json"
   },
   {
    "family": "content",
@@ -2728,7 +2763,7 @@
    "family": "content",
    "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
    "basis": "2026-12: only greetings and the unregistered refusal were paired (w53); menu untrialled.",
-   "reachability": "Lock server overlay coalition-task-delegator-2007 with registered params; Western Adoulin (-86.6, 3.324, 18.0), Talk to Task Delegator in both clients.",
+   "reachability": "Overlay coalition-task-delegator-2007 with registered event parameters, which are not known. 2026-12-27: Pioneer's Badge alone does not change the unregistered refusal. Western Adoulin (-86.6, 3.324, 18.0).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
@@ -2747,12 +2782,15 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w24): Forri-Porri menu tree paired with Pioneer's Badge; item rows, balance and Ornery Dhole split to a residual gap. docs/fellow-adoulin-festival-paired-observations-survey-b64a-w24-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adoulin-assignments-research-20261202.md"
+   "evidence": "docs/adoulin-assignments-research-20261202.md",
+   "scorecard_rows": [
+    "content: Adoulin Forri-Porri exchange with Pioneer's Badge: top menu, equipment and area lists, empty item page at zero event parameters (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2762,12 +2800,15 @@
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/campaign-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign Arbiter event 457: greeting, main menu first rows in two row sets, information submenu opening and first page (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2777,12 +2818,15 @@
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/campaign-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign Arbiter event 457: union registration prompt, default No and union list with member counts (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2812,6 +2856,83 @@
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    }
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point combat-style, headwear and fashion sub-menus in Windurst Woods (10069) and Aht Urhgan Whitegate (966)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.15.2",
+   "basis": "Zones 236 and 238 walked the sub-menus 2026-12-27; 243 and 50 compared to the top menu only.",
+   "reachability": "Runsheet npc-event-overlays section C, rpScen 1, full script in zones 243 and 50."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest open and close animation during event 362",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.26",
+   "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",
+   "reachability": "Section D from a spot where both follow cameras frame the chest."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Arbiter information topics after the first page, and the menu rows below the third",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "basis": "2026-12-27 paired the first page of the first topic and the rows in view only.",
+   "reachability": "npc-event-overlays runsheet section F, script F; do not use Escape on information pages."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union pick, transfer and resign confirmations at the Arbiter and the union officer (event 460)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "basis": "2026-12-27 paired the Arbiter registration prompt and list only; section G not run.",
+   "reachability": "npc-event-overlays runsheet F4, F5 and section G with their scripts."
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Rendezvous Point quest lines with rpQuest 1, 2, 5 and 14, the rpEmpty entry lines and the other chat topics",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.15.3",
+   "basis": "The 2026-12-27 pair covered the quests line at rpScen 1 and one chat topic only.",
+   "reachability": "Fixture rendezvous-point-talk-779-781; runsheet gap-local-server section 1a steps Q2, Q3 and C1. Set the variables before each Talk."
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.59.2",
+   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added; Ornery Dhole not run.",
+   "reachability": "!addkeyitem PIONEERS_BADGE, overlays delve-forri-porri-7600 (alternates 7600 and 7548 per Talk) and skirmish-ornery-dhole-7599; find the event parameters that fill the item rows."
+  },
+  {
+   "family": "content",
+   "scenario": "Escha two-digit combination lock as a menu flow (queries 7728, 7729)",
+   "state": "retail-only",
+   "priority": 4,
+   "basis": "No Escha event references 7728-7744; the event id and parameters the retail server uses are unknown. Result lines are paired as zone messages.",
+   "reachability": "Retail server only.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "reason": "No Escha client event references 7728-7744, so only the retail server could start this menu flow; its event id and parameters are unknown."
+  },
+  {
+   "family": "content",
+   "scenario": "Escha chest lines 7620, 7621 and 7625",
+   "state": "open",
+   "priority": 4,
+   "basis": "Not in the w7 scripts; not observed in either client.",
+   "reachability": "Local overlay hold, zone 288: !exec player:messageSpecial(N) on both clients and compare.",
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "confidence": "exists",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json"
   }
  ]
 }

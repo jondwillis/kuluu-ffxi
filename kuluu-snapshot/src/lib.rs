@@ -1930,7 +1930,8 @@ pub struct SceneSnapshot {
 
     /// Model scales a running event gave its actors (opcode 0xB6 cases 0x0F
     /// and 0x17). Each replaces the scale the actor's look selects until the
-    /// event ends. An actor's event look rides its [`Entity::look`].
+    /// event ends; the local player's can outlast it with its event look. An
+    /// actor's event look rides its [`Entity::look`].
     #[serde(default)]
     pub event_actor_scales: Vec<EventActorScale>,
 
@@ -5032,6 +5033,9 @@ pub enum CutsceneCue {
     ActorLookAt {
         actor: CutsceneActor,
         target: CutsceneActor,
+        /// Whether an NPC that turns far enough plays its turn step. The local player's turn
+        /// plays it either way.
+        turn_step: bool,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     ActorStopAction {

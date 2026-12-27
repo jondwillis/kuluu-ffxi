@@ -29,6 +29,7 @@ use crate::hud::status_panel::PRIMARY_ATTRS;
 use crate::hud::status_sidebar::{spawn_value_line, status_name_style};
 use crate::hud::style::{spawn_title, text_size, Length};
 use crate::hud::tinted_text::{add_tinted_text, TintedText};
+use crate::hud::window_effect::WindowIdentity;
 use crate::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -440,39 +441,47 @@ fn build_picker(root: &mut ChildSpawnerCommands, selected: usize) {
     node.flex_direction = FlexDirection::Column;
     node.padding = UiRect::all(px(3.0));
     node.row_gap = px(1.0);
-    root.spawn((node, background, border))
-        .with_children(|picker| {
-            for element in 0..ELEMENTS.len() {
-                let active = element == selected;
-                let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
-                state.lit = active;
-                state.pointed = active;
-                node.height = px(13.0);
-                node.width = Val::Percent(100.0);
-                node.padding = UiRect::horizontal(px(2.0));
-                node.border_radius = BorderRadius::MAX;
-                picker
-                    .spawn((
-                        AutomatonPickerRow(element),
-                        Button,
-                        Hovered::default(),
-                        state,
-                        node,
-                        fill,
-                        edge,
-                    ))
-                    .with_children(|row| {
-                        dot(row, element);
-                        menu_field::spawn_pointer(row);
-                    });
-            }
-        });
+    root.spawn((
+        WindowIdentity::new("automaton-picker"),
+        node,
+        background,
+        border,
+    ))
+    .with_children(|picker| {
+        for element in 0..ELEMENTS.len() {
+            let active = element == selected;
+            let (mut state, mut node, fill, edge) = menu_field::field(MenuFieldKind::Plate);
+            state.lit = active;
+            state.pointed = active;
+            node.height = px(13.0);
+            node.width = Val::Percent(100.0);
+            node.padding = UiRect::horizontal(px(2.0));
+            node.border_radius = BorderRadius::MAX;
+            picker
+                .spawn((
+                    AutomatonPickerRow(element),
+                    Button,
+                    Hovered::default(),
+                    state,
+                    node,
+                    fill,
+                    edge,
+                ))
+                .with_children(|row| {
+                    dot(row, element);
+                    menu_field::spawn_pointer(row);
+                });
+        }
+    });
 }
 
 fn build(root: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog, art: &mut Art) {
     let automaton = view.automaton.as_ref();
-    root.spawn(frame_node(STATUS_WIDTH, Some(UPPER_HEIGHT)))
-        .with_children(|status| status_column(status, automaton));
+    root.spawn((
+        WindowIdentity::new("automaton-status"),
+        frame_node(STATUS_WIDTH, Some(UPPER_HEIGHT)),
+    ))
+    .with_children(|status| status_column(status, automaton));
     root.spawn(Node {
         flex_direction: FlexDirection::Column,
         ..default()
@@ -486,14 +495,23 @@ fn build(root: &mut ChildSpawnerCommands, view: &View, catalog: &PuppetCatalog, 
             })
             .with_children(|upper| {
                 upper
-                    .spawn(frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)))
+                    .spawn((
+                        WindowIdentity::new("automaton-cells"),
+                        frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                    ))
                     .with_children(|cells| cells_column(cells, view, catalog, art));
                 upper
-                    .spawn(frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)))
+                    .spawn((
+                        WindowIdentity::new("automaton-list"),
+                        frame_node(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                    ))
                     .with_children(|list| list_column(list, view, catalog, art));
             });
         right
-            .spawn(frame_node(PANE_WIDTH * 2.0, None))
+            .spawn((
+                WindowIdentity::new("automaton-detail"),
+                frame_node(PANE_WIDTH * 2.0, None),
+            ))
             .with_children(|detail| detail_box(detail, view, catalog));
     });
 }

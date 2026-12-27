@@ -18,6 +18,11 @@
 //! while opening never reverses from its progress; the close always plays in
 //! full. Effect off draws neither phase.
 //!
+//! A window is its [`WindowIdentity`], not its entity: an owner that rebuilds
+//! a window on a cursor move or a data update gives the old and new entity the
+//! same identity, and no transition plays. [`WindowCovered`] holds a window
+//! open while another takes its place.
+//!
 //! Frames, not seconds: the reference counts game frames (12, about 400 ms at
 //! its 29 fps). Kuluu steps at a fixed [`FRAME_SECONDS`] on the real clock, so
 //! the duration is the reference's whatever the render rate.
@@ -25,6 +30,7 @@
 use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
+use kuluu_render_ui::menu_nav::MenuRoute;
 
 use crate::hud::chrome::PanelChrome;
 use crate::hud::style::{Length, WINDOW_Z};
@@ -58,6 +64,48 @@ fn px(value: f32) -> Val {
     Length::points(value).val()
 }
 
+/// Names a window across a rebuild of its entity. Each owner that despawns and
+/// respawns a window while it stays open sets this. No two live windows may
+/// share one.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WindowIdentity {
+    window: &'static str,
+    route: Option<MenuRoute>,
+    instance: u64,
+}
+
+impl WindowIdentity {
+    /// A window of which only one is ever shown.
+    pub const fn new(window: &'static str) -> Self {
+        Self::numbered(window, 0)
+    }
+
+    /// One of several windows of a kind; a different number is a different
+    /// window, which closes and opens.
+    pub const fn numbered(window: &'static str, instance: u64) -> Self {
+        Self {
+            window,
+            route: None,
+            instance,
+        }
+    }
+
+    /// The window of one menu page.
+    pub const fn page(window: &'static str, route: MenuRoute, page: u64) -> Self {
+        Self {
+            window,
+            route: Some(route),
+            instance: page,
+        }
+    }
+}
+
+/// Holds a window open while another takes its place. The owner removes the
+/// window's entity and spawns this alone; the window that later returns with
+/// the identity shows with no transition.
+#[derive(Component)]
+pub struct WindowCovered(pub WindowIdentity);
+
 /// Opts a panel that has no menu chrome, such as the Target frame, into the
 /// effect.
 #[derive(Component)]
@@ -83,6 +131,9 @@ struct Tracked {
     plain: bool,
     /// The open ghost, while the window is held back.
     opening: Option<Entity>,
+    identity: Option<WindowIdentity>,
+    /// Its entity is gone and a [`WindowCovered`] stands for it.
+    covered: bool,
 }
 
 /// Marks a window that the open transition still holds back, so none of its content shows. It goes
@@ -97,6 +148,22 @@ pub struct WindowEffectSet;
 #[derive(Resource, Default)]
 struct Transitions {
     windows: HashMap<Entity, Tracked>,
+}
+
+impl Transitions {
+    /// Removes the state of a window of this identity whose entity is gone.
+    fn take_replaced(
+        &mut self,
+        identity: WindowIdentity,
+        present: &HashSet<Entity>,
+    ) -> Option<Tracked> {
+        let old = self.windows.iter().find_map(|(entity, tracked)| {
+            (tracked.identity == Some(identity) && !present.contains(entity)).then_some(*entity)
+        })?;
+        let mut tracked = self.windows.remove(&old)?;
+        tracked.covered = false;
+        Some(tracked)
+    }
 }
 
 pub struct WindowEffectPlugin;
@@ -234,34 +301,56 @@ type Surfaces<'w, 's> = Query<
         Option<&'static ComputedNode>,
         Option<&'static UiGlobalTransform>,
         Option<&'static WindowEffectSurface>,
+        Option<&'static WindowIdentity>,
         &'static mut UiTransform,
     ),
     Without<EffectGhost>,
 >;
 
 /// Follows which windows are shown. A window that appears is held back and
-/// given an open ghost; one that is hidden or removed gets a close ghost.
+/// given an open ghost; one that is hidden or removed gets a close ghost. A
+/// rebuilt window takes over the state of the entity it replaces.
 fn track_windows(
     mut commands: Commands,
     pattern: Option<Res<WindowPattern>>,
     mut transitions: ResMut<Transitions>,
     mut surfaces: Surfaces,
     nodes: Query<(&Node, Option<&ChildOf>)>,
+    covers: Query<&WindowCovered>,
+    mut ghosts: Query<&mut EffectGhost>,
 ) {
     let pattern = pattern.map(|p| *p).unwrap_or_default();
-    let mut present = HashSet::new();
-    for (entity, chrome, node, visibility, computed, at, surface, mut transform) in &mut surfaces {
-        let plain = !chrome.is_menu_window();
-        if plain && surface.is_none() {
+    let present: HashSet<Entity> = surfaces
+        .iter()
+        .filter(|(_, chrome, .., surface, _, _)| chrome.is_menu_window() || surface.is_some())
+        .map(|(entity, ..)| entity)
+        .collect();
+    for (entity, chrome, node, visibility, computed, at, _, identity, mut transform) in
+        &mut surfaces
+    {
+        if !present.contains(&entity) {
             continue;
         }
-        present.insert(entity);
+        let plain = !chrome.is_menu_window();
         let rect = logical_rect(computed, at);
         if is_shown(node, visibility) && !hidden_by_ancestor(entity, &nodes) {
             if let Some(tracked) = transitions.windows.get_mut(&entity) {
                 if rect.size().x > 0.0 {
                     tracked.rect = rect;
                 }
+                continue;
+            }
+            if let Some(tracked) =
+                identity.and_then(|identity| transitions.take_replaced(*identity, &present))
+            {
+                if let Some(open) = tracked.opening {
+                    if let Ok(mut ghost) = ghosts.get_mut(open) {
+                        ghost.owner = Some(entity);
+                    }
+                    transform.scale = Vec2::splat(HIDDEN_SCALE);
+                    commands.entity(entity).try_insert(WindowHeldBack);
+                }
+                transitions.windows.insert(entity, tracked);
                 continue;
             }
             let opening = pattern.effect.then(|| {
@@ -275,6 +364,8 @@ fn track_windows(
                     rect,
                     plain,
                     opening,
+                    identity: identity.copied(),
+                    covered: false,
                 },
             );
         } else if let Some(tracked) = transitions.windows.remove(&entity) {
@@ -290,7 +381,16 @@ fn track_windows(
         .copied()
         .collect();
     for entity in gone {
-        if let Some(tracked) = transitions.windows.remove(&entity) {
+        let Some(mut tracked) = transitions.windows.remove(&entity) else {
+            continue;
+        };
+        if covers.iter().any(|cover| tracked.identity == Some(cover.0)) {
+            if let Some(open) = tracked.opening.take() {
+                commands.entity(open).despawn();
+            }
+            tracked.covered = true;
+            transitions.windows.insert(entity, tracked);
+        } else if !tracked.covered {
             start_close(&mut commands, &pattern, tracked);
         }
     }
@@ -625,6 +725,102 @@ mod tests {
             tick(&mut app);
         }
         assert!(ghosts(&mut app).is_empty());
+    }
+
+    const LIST: WindowIdentity = WindowIdentity::new("list");
+
+    /// A window as a list presenter rebuilds it: a new entity of one identity.
+    fn rebuild(app: &mut App, old: Entity) -> Entity {
+        app.world_mut().despawn(old);
+        let fresh = window(app);
+        app.world_mut().entity_mut(fresh).insert(LIST);
+        fresh
+    }
+
+    fn open_list(app: &mut App) -> Entity {
+        let list = window(app);
+        app.world_mut().entity_mut(list).insert(LIST);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(app);
+        }
+        list
+    }
+
+    #[test]
+    fn a_rebuilt_window_plays_no_effect() {
+        let mut app = app(true);
+        let mut list = open_list(&mut app);
+        // A cursor move, then a data update.
+        for _ in 0..2 {
+            list = rebuild(&mut app, list);
+            tick(&mut app);
+            assert_eq!(scale(&app, list), 1.0);
+            assert!(ghosts(&mut app).is_empty());
+            assert!(app.world().get::<WindowHeldBack>(list).is_none());
+        }
+        app.world_mut().despawn(list);
+        tick(&mut app);
+        let close = ghosts(&mut app);
+        assert_eq!(close.len(), 1);
+        assert!(!close[0].0);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        let again = window(&mut app);
+        app.world_mut().entity_mut(again).insert(LIST);
+        tick(&mut app);
+        assert!(scale(&app, again) < 0.01, "a real reopen plays the effect");
+    }
+
+    #[test]
+    fn a_window_rebuilt_during_its_open_keeps_the_same_transition() {
+        let mut app = app(true);
+        let list = window(&mut app);
+        app.world_mut().entity_mut(list).insert(LIST);
+        for _ in 0..4 {
+            tick(&mut app);
+        }
+        let fresh = rebuild(&mut app, list);
+        tick(&mut app);
+        let open = ghosts(&mut app);
+        assert_eq!(open, vec![(true, panel_scale(4))]);
+        assert!(scale(&app, fresh) < 0.01);
+        for _ in 4..EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        assert_eq!(scale(&app, fresh), 1.0);
+        assert!(app.world().get::<WindowHeldBack>(fresh).is_none());
+    }
+
+    #[test]
+    fn a_covered_window_returns_with_no_effect() {
+        let mut app = app(true);
+        let list = open_list(&mut app);
+        app.world_mut().despawn(list);
+        let cover = app.world_mut().spawn(WindowCovered(LIST)).id();
+        for _ in 0..3 {
+            tick(&mut app);
+            assert!(ghosts(&mut app).is_empty());
+        }
+        app.world_mut().despawn(cover);
+        let fresh = window(&mut app);
+        app.world_mut().entity_mut(fresh).insert(LIST);
+        tick(&mut app);
+        assert_eq!(scale(&app, fresh), 1.0);
+        assert!(ghosts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_window_that_closes_while_covered_plays_no_close() {
+        let mut app = app(true);
+        let list = open_list(&mut app);
+        app.world_mut().despawn(list);
+        let cover = app.world_mut().spawn(WindowCovered(LIST)).id();
+        tick(&mut app);
+        app.world_mut().despawn(cover);
+        tick(&mut app);
+        assert!(ghosts(&mut app).is_empty());
+        assert!(app.world().resource::<Transitions>().windows.is_empty());
     }
 
     #[test]

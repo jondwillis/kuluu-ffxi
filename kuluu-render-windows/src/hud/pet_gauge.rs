@@ -69,17 +69,19 @@ fn attach_pet_gauge(
     });
 }
 
-/// The own pet's name and HP percent from the session's 0x068 pet state.
-/// The state outlives the pet entity, so the gauge stays while the pet is
-/// outside update range. A state without a name takes the entity's name.
+/// The own pet's name and HP percent. The entity's name wins, as on the
+/// reference, where a 0x067 rename holds against later 0x068 syncs
+/// (docs/pet-and-wide-scan-name-observation-20261226.json). The 0x068 state
+/// outlives the pet entity, so the gauge stays outside update range and then
+/// shows the state's name.
 pub(crate) fn own_pet(snap: &kuluu_snapshot::SceneSnapshot) -> Option<(&str, u8)> {
     let pet = snap.own_pet.as_ref()?;
-    let name = pet.name.as_deref().or_else(|| {
-        snap.entities
-            .iter()
-            .find(|e| e.act_index == pet.act_index)
-            .and_then(|e| e.name.as_deref())
-    })?;
+    let name = snap
+        .entities
+        .iter()
+        .find(|e| e.act_index == pet.act_index)
+        .and_then(|e| e.name.as_deref())
+        .or(pet.name.as_deref())?;
     Some((name, pet.hp_pct))
 }
 
@@ -185,13 +187,13 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(own_pet(&snap), Some(("Wyvern", 80)));
-        snap.entities = vec![entity(0x711, "Forest Hare", Some(100))];
+        snap.entities = vec![entity(0x711, "Re_named", Some(100))];
         assert_eq!(
             own_pet(&snap),
-            Some(("Wyvern", 80)),
-            "the state names the pet"
+            Some(("Re_named", 80)),
+            "the entity names the pet"
         );
         snap.own_pet = Some(pet_state(0x711, None, 80));
-        assert_eq!(own_pet(&snap), Some(("Forest Hare", 80)));
+        assert_eq!(own_pet(&snap), Some(("Re_named", 80)));
     }
 }

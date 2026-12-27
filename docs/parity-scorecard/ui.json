@@ -986,6 +986,46 @@
    "bead": "kuluu-next-tyq",
    "evidence": "artifacts/implement-084c-w682/tyq docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w664/tyq",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key Items and Emote List cursor: pink text and no bar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu at bbd6f612c drew an orange bar; fix committed, not compiled",
+   "bead": "kuluu-next-zqlo.31.163",
+   "evidence": "artifacts/implement-084c-w749/w-key-items.png, emotelist.png vs rkeycat_ref.png, remote_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Menu list cursor bar colour in Wide Scan, Search area and Linkshell lists",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Now the dim red-brown band with plain text; not compiled or checked live",
+   "bead": "kuluu-next-zqlo.31.166",
+   "evidence": "artifacts/implement-084c-w749/map-markers.png vs artifacts/implement-084c-w749/rwidescan_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Key Items, Emote List, Linkshell and Search area rows: upright list face",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu draws the italic menu face; font choice needs the user",
+   "bead": "kuluu-next-zqlo.31.167",
+   "evidence": "artifacts/implement-084c-w749/w-key-items.png vs artifacts/implement-084c-w749/rkeycat_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Linkshell list: row pitch, text size and name face",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Now 18 pt rows at item size in the menu face; not compiled or checked live",
+   "bead": "kuluu-next-zqlo.31.168",
+   "evidence": "artifacts/implement-084c-w749/w-linkshell.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
+   "identity": "november"
   }
  ]
 }

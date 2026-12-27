@@ -941,7 +941,7 @@ fn picker_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuLis
                 // A guild fetches each list when its side is chosen; the
                 // reference offered both sides before either list arrived.
                 enabled: is_guild(snap) || !rows_for(*mode, snap).is_empty(),
-                ..MenuListRow::new(mode.label())
+                ..MenuListRow::pill(mode.label())
             })
             .collect(),
         cursor: Some(screen.menu_cursor),
@@ -958,8 +958,8 @@ fn confirm_list(screen: &ShopScreenState) -> Option<MenuList> {
     Some(MenuList {
         question: None,
         rows: vec![
-            MenuListRow::new(screen.mode.label()),
-            MenuListRow::new("Cancel"),
+            MenuListRow::pill(screen.mode.label()),
+            MenuListRow::pill("Cancel"),
         ],
         cursor: Some(if screen.confirm_yes {
             CONFIRM_YES_SLOT
@@ -1782,7 +1782,7 @@ mod tests {
                 );
                 for row in &shown {
                     assert_eq!(row.pointer, row.slot == cursor);
-                    assert_eq!(row.color != theme::TEXT, row.slot == cursor);
+                    assert_eq!(row.color != theme::PILL_TEXT, row.slot == cursor);
                 }
             }
         }
@@ -2265,6 +2265,14 @@ mod tests {
     }
 
     #[test]
+    fn the_buy_sell_picker_draws_pills() {
+        let picker = picker_list(&ShopScreenState::opened(), &SceneSnapshot::default())
+            .expect("the picker has focus when the shop opens");
+        assert_eq!(picker.rows.len(), ShopMode::ROWS.len());
+        assert!(picker.rows.iter().all(|row| row.pill));
+    }
+
+    #[test]
     fn the_answers_ask_no_question() {
         let mut s = ShopScreenState::opened();
         assert_eq!(confirm_list(&s), None);
@@ -2272,6 +2280,10 @@ mod tests {
         s.enter_confirm();
         let answers = confirm_list(&s).expect("the answers have focus");
         assert_eq!(answers.question, None);
+        assert!(
+            answers.rows.iter().all(|row| row.pill),
+            "the answers are pills"
+        );
         assert_eq!(
             answers.cursor,
             Some(CONFIRM_YES_SLOT + 1),

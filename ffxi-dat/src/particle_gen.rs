@@ -452,7 +452,7 @@ pub enum DrawBasis {
     Unframed,
     /// The view rotation reduced to the camera heading: element Y stays screen-vertical.
     Heading,
-    /// Local X along camera right, local Z along camera forward, local Y the world vertical.
+    /// Local X along camera right, local Z back at the viewer, local Y the world vertical.
     Vertical,
     /// The heading reduction for X and Z with the world vertical for Y.
     HeadingVertical,
@@ -524,17 +524,11 @@ pub enum ParticleBillboard {
 }
 
 impl ParticleBillboard {
-    // A non-batched word with 0x0001 set faces the screen even when 0x4000 is also set: the
-    // reference draw-log world matrices for 0x4001 quads (Attohwa dark smoke) show full camera
-    // facing. Batched 0x4001 and 0x4000 alone are undecided and keep the Xz reading.
-    fn from_flags(bb: u16, batched: bool) -> Self {
-        if !batched
-            && bb & BILLBOARD_CAMERA_MASK != BILLBOARD_CAMERA_MASK
-            && bb & (BILLBOARD_MOVEMENT_MASK | BILLBOARD_MOVEMENT_HORIZONTAL | BILLBOARD_MOVEMENT)
-                == BILLBOARD_XYZ
-        {
-            return Self::Xyz;
-        }
+    // Without movement or aim bits, 0x0001 selects the screen basis whether or not 0x4000 is set.
+    // A batched element draws its quads through the same matrix, so batching does not change the
+    // mode (docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md,
+    // "Orientation by setup word").
+    fn from_flags(bb: u16) -> Self {
         if bb & BILLBOARD_CAMERA_MASK == BILLBOARD_CAMERA_MASK {
             Self::Camera
         } else if bb & BILLBOARD_MOVEMENT_MASK == BILLBOARD_MOVEMENT_MASK {
@@ -543,10 +537,10 @@ impl ParticleBillboard {
             Self::MovementHorizontal
         } else if bb & BILLBOARD_MOVEMENT != 0 {
             Self::Movement
-        } else if bb & BILLBOARD_XZ != 0 {
-            Self::Xz
         } else if bb & BILLBOARD_XYZ != 0 {
             Self::Xyz
+        } else if bb & BILLBOARD_XZ != 0 {
+            Self::Xz
         } else {
             Self::None
         }
@@ -2520,7 +2514,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         match opcode {
             0x01 if payload + 32 <= body.len() => {
                 let bb = u16_le(body, payload);
-                billboard = ParticleBillboard::from_flags(bb, batched);
+                billboard = ParticleBillboard::from_flags(bb);
                 camera_billboard =
                     bb & BILLBOARD_XYZ != 0 || bb & BILLBOARD_CAMERA_MASK == BILLBOARD_CAMERA_MASK;
                 let render_state = u16_le(body, payload + 2);
@@ -8373,8 +8367,8 @@ mod tests {
         assert!(found, "DAT {LA_THEINE_ZONE_DAT} defines weat/rain/~1ra");
     }
 
-    // Attohwa Chasm's dark smoke (`bm01`) authors setup word 0x4001. A non-batched one faces the
-    // screen as the reference draw-log world matrices show.
+    // Attohwa Chasm's dark smoke (`bm01`) authors setup word 0x4001. It faces the screen, as
+    // the reference draw-log world matrices show.
     #[test]
     fn real_dat_attohwa_dark_smoke_setup_word_faces_the_screen() {
         let Some(bytes) = real_zone_dat(ATTOHWA_ZONE_DAT) else {
@@ -8400,6 +8394,44 @@ mod tests {
     }
 
     const ATTOHWA_ZONE_DAT: u32 = 107;
+
+    // One shipped generator for each orientation that the 0x4001 and 0x4000 words select.
+    #[test]
+    fn real_dat_setup_words_select_the_orientation() {
+        use DrawBasis::{Vertical, World};
+        use ParticleBillboard::{Xyz, Xz};
+        for (file_id, name, batched, billboard, basis, count) in [
+            // Castle Oztroja's Torch Stand glow, word 0x4001.
+            (CASTLE_OZTROJA_ZONE_DAT, *b"hi  ", true, Xyz, World, 12),
+            // Xarcabard [S]'s fire, word 0x4001.
+            (XARCABARD_S_ZONE_DAT, *b"fir1", false, Xyz, World, 1),
+            // Western Altepa Desert's upright glow, word 0x4000.
+            (WESTERN_ALTEPA_ZONE_DAT, *b"in10", false, Xz, Vertical, 1),
+            // Ifrit's Cauldron, the one batched sheet with word 0x4000. Its two namesakes have
+            // word 0x0001.
+            (IFRITS_CAULDRON_ZONE_DAT, *b"tba5", true, Xz, Vertical, 1),
+        ] {
+            let Some(bytes) = real_zone_dat(file_id) else {
+                return;
+            };
+            let found = crate::chunk::walk(&bytes)
+                .flatten()
+                .filter(|c| {
+                    c.name == name
+                        && crate::kind::ChunkKind::from_u8(c.kind)
+                            == Some(crate::kind::ChunkKind::Generator)
+                })
+                .map(|c| ParticleGeneratorDef::parse(c.data).unwrap().unwrap())
+                .filter(|d| (d.batched, d.billboard, d.draw_basis) == (batched, billboard, basis))
+                .count();
+            assert_eq!(found, count, "{}", String::from_utf8_lossy(&name));
+        }
+    }
+
+    const CASTLE_OZTROJA_ZONE_DAT: u32 = 251;
+    const XARCABARD_S_ZONE_DAT: u32 = 237;
+    const WESTERN_ALTEPA_ZONE_DAT: u32 = 225;
+    const IFRITS_CAULDRON_ZONE_DAT: u32 = 305;
 
     // The 0x07 form scales the offset per axis; La Theine's ground-splash rings zero the Y scale
     // so the spread is a flat ellipse on the ground rather than a ball around the emitter.
@@ -9299,13 +9331,11 @@ mod tests {
             (0x4001, Xyz),
         ] {
             assert_eq!(
-                ParticleBillboard::from_flags(flags, false),
+                ParticleBillboard::from_flags(flags),
                 want,
                 "flags 0x{flags:04X}",
             );
         }
-        // Batched 0x4001 stays undecided and keeps the Xz reading.
-        assert_eq!(ParticleBillboard::from_flags(0x4001, true), Xz);
     }
 
     // The two modes must not re-collapse into one bool: `sun0`/`kasa` are BillBoardType::Camera,

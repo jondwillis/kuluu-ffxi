@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::area_effect_indicator::AreaEffectDisplay;
-use kuluu_render::audio::AudioMuteState;
+use kuluu_render::audio::{AudioMuteState, BattleMusicSelfOnly};
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId, ConfigPageIdExt,
 };
@@ -379,6 +379,7 @@ pub struct OptionConsumers<'w> {
     area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
     target_expressions: Option<ResMut<'w, TargetExpressions>>,
     bell: Option<ResMut<'w, BellSounds>>,
+    battle_music: Option<ResMut<'w, BattleMusicSelfOnly>>,
 }
 
 impl OptionConsumers<'_> {
@@ -426,6 +427,26 @@ impl OptionConsumers<'_> {
                 .bell
                 .as_mut()
                 .map(|bell| &mut bell.bypass_change_detection().0),
+            Switch::BattleMusicSelfOnly => self
+                .battle_music
+                .as_mut()
+                .map(|music| &mut music.bypass_change_detection().0),
+            Switch::IgnorePets => self
+                .scene
+                .as_mut()
+                .map(|scene| &mut scene.bypass_change_detection().cursor_ignores.other_pets),
+            Switch::IgnoreAlterEgos => self.scene.as_mut().map(|scene| {
+                &mut scene
+                    .bypass_change_detection()
+                    .cursor_ignores
+                    .other_alter_egos
+            }),
+            Switch::HideAlterEgos => self.scene.as_mut().map(|scene| {
+                &mut scene
+                    .bypass_change_detection()
+                    .cursor_ignores
+                    .hidden_alter_egos
+            }),
             _ => None,
         }
     }
@@ -470,6 +491,16 @@ impl OptionConsumers<'_> {
             Switch::TargetEffects => {
                 if let Some(on) = self.target_expressions.as_mut() {
                     on.set_changed();
+                }
+            }
+            Switch::BattleMusicSelfOnly => {
+                if let Some(music) = self.battle_music.as_mut() {
+                    music.set_changed();
+                }
+            }
+            Switch::IgnorePets | Switch::IgnoreAlterEgos | Switch::HideAlterEgos => {
+                if let Some(scene) = self.scene.as_mut() {
+                    scene.set_changed();
                 }
             }
             _ => {}
@@ -1466,6 +1497,69 @@ mod tests {
             text(numbered(SUBTARGET_STEP_REPORT, 100)),
             ["Current subtarget movement increment: 100."]
         );
+    }
+
+    #[test]
+    fn ignorepet_writes_the_cursor_filter() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::IgnorePets),
+            "/ignorepet on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .other_pets
+        );
+    }
+
+    #[test]
+    fn ignoretrust_writes_the_cursor_filter() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::IgnoreAlterEgos),
+            "/ignoretrust on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .other_alter_egos
+        );
+    }
+
+    #[test]
+    fn hidetrust_writes_the_hidden_alter_egos() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::HideAlterEgos),
+            "/hidetrust on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .hidden_alter_egos
+        );
+    }
+
+    #[test]
+    fn battlebgm_writes_the_music_consumer() {
+        let mut app = app();
+        app.init_resource::<BattleMusicSelfOnly>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::BattleMusicSelfOnly),
+            "/battlebgm on",
+        );
+        assert!(app.world().resource::<BattleMusicSelfOnly>().0);
     }
 
     #[test]

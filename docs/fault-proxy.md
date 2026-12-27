@@ -44,7 +44,9 @@ Line the `wall` field up with client capture times.
 
 - TCP loss and blackhole drop chunks, so the stream breaks. Use them to force a lobby or session loss.
 - A fault applies to all maps of that proxy instance. The proxy has no per-port faults.
-- Unverified: no client has run through the proxy yet. Live acceptance is open.
+- One instance serves one client: `UdpFront` keeps one client address and one upstream socket.
+- Both clients have run through a map UDP proxy (`docs/lock-bundle-ak76-paired-observations-w103-20261203.json`, `network-loss-delay`).
+  A lobby TCP map has no recorded client run. Launch lines: `docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md`, Hold 2.
 
 ## Leasing a port
 

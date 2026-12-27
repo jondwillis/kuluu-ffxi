@@ -2,6 +2,7 @@ use anyhow::{bail, Context, Result};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
+    sync::watch,
 };
 
 use ffxi_proto::login::{
@@ -201,6 +202,18 @@ pub struct MapHandoff {
     pub login: LoginMasks,
 }
 
+/// The reply a sign-in waits for, in the order it asks for them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SignInStep {
+    /// The 0x05 that answers the 0x26.
+    #[default]
+    Connection,
+    /// The data character list that answers the 0xA1.
+    PlayerData,
+    /// The view roster that follows it.
+    ServerData,
+}
+
 pub struct LobbyClient {
     pub host: String,
     pub data_port: u16,
@@ -217,6 +230,7 @@ pub struct LobbyClient {
     /// resolved install at open time through [`client_file_sum`].
     pub file_sum: Option<u32>,
     kept: KeptSlot,
+    step: watch::Sender<SignInStep>,
 }
 
 /// S2C 0x05: the lobby admitted the client version; the bitmasks say which
@@ -767,7 +781,18 @@ impl LobbyClient {
             excode_client: None,
             file_sum: None,
             kept: KeptSlot::default(),
+            step: watch::Sender::new(SignInStep::default()),
         }
+    }
+
+    /// The step the running sign-in waits on, for a progress line.
+    pub fn sign_in_steps(&self) -> watch::Receiver<SignInStep> {
+        self.step.subscribe()
+    }
+
+    /// Puts the step back to the first before a new sign-in.
+    pub fn restart_sign_in_steps(&self) {
+        self.step.send_replace(SignInStep::default());
     }
 
     pub fn with_version_code(mut self, version_code: Option<String>) -> Self {
@@ -819,6 +844,7 @@ impl LobbyClient {
         );
         let key = lobby_io("0x05 key (view)", read_key_reply(&mut view)).await?;
         wire.on_login_good(key.key);
+        self.step.send_replace(SignInStep::PlayerData);
         tracing::info!(
             key = format_args!("{:#010x}", key.key),
             expansions = ?key.expansion_names(),
@@ -858,6 +884,7 @@ impl LobbyClient {
             count = charlist.characters.len(),
             "lobby: 0xA1 char-list received"
         );
+        self.step.send_replace(SignInStep::ServerData);
         let slots = lobby_io("chr_info2 (view)", parse_view_chr_info2(&mut view)).await?;
         wire.on_key_advancing_reply();
 

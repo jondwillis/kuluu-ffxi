@@ -407,12 +407,11 @@
   {
    "family": "camera",
    "scenario": "Loss of the locked target (despawn): camera release delay and return",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Reference returns to the player; the Kuluu windows ran below 20 fps and are discarded.",
+   "status": "matched",
+   "reason": "Release 3.62 s (reference) and 3.52 s (Kuluu) after the despawn command, 0.35 s yaw return on both, eye unmoved, yaw within 1 deg. One run, Kuluu 14.9 fps.",
    "bead": "kuluu-next-wws.1",
-   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
-   "identity": "d433-w181-5c889a81d"
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
   },
   {
    "family": "camera",
@@ -467,6 +466,34 @@
    "bead": "kuluu-next-d315r",
    "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w201/d315r_notarget.json",
    "identity": "d433-w201-3bbed8891"
+  },
+  {
+   "family": "camera",
+   "scenario": "First/third person toggle pressed again during an unfinished transition while running",
+   "status": "matched",
+   "reason": "Both reverse from the current position; settled third-person eye within 0.3 yalm and 0.3 deg.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
+  },
+  {
+   "family": "camera",
+   "scenario": "Zoom-in key held during an unfinished first-person entry while running",
+   "status": "matched",
+   "reason": "Neither client interrupts the entry or moves the eye; Kuluu focal stays 280. Reference focal was not sampled per frame.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
+  },
+  {
+   "family": "camera",
+   "scenario": "First-person eye position while running",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference eye trails the player by 1.8 yalm, Kuluu by 0.9 to 1.0; height and pitch agree.",
+   "bead": "kuluu-next-wws.36",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "identity": "survey-b64a-w18-176b6a6db"
   }
  ]
 }

@@ -2556,12 +2556,15 @@
    "owner_bead": "kuluu-next-3fzl",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/atomos-rim-cause-implement-084c-w49-20261224.json"
+   "evidence": "docs/atomos-rim-cause-implement-084c-w49-20261224.json",
+   "scorecard_rows": [
+    "config: /localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)"
+   ]
   },
   {
    "family": "config",
@@ -2651,6 +2654,15 @@
     "provider": "client-local"
    },
    "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+  },
+  {
+   "family": "config",
+   "scenario": "/emotetrust effect",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.20",
+   "basis": "No reference reader of the flag besides the command handler; no local effect to observe",
+   "reachability": "Unreachable locally: needs server-side alter ego emote behaviour, which LSB does not provide as far as read"
   }
  ]
 }

@@ -1,4 +1,5 @@
 mod movie_actor;
+mod studio;
 
 use std::time::{Duration, Instant};
 
@@ -81,6 +82,7 @@ impl PreviewStyle {
 }
 
 pub(super) fn register(app: &mut App, style: PreviewStyle) {
+    studio::register(app);
     app.insert_resource(style)
         .init_resource::<CreationView>()
         .init_resource::<movie_actor::ActorLoad>()
@@ -203,7 +205,7 @@ fn spawn_preview(
         ))
         .id();
 
-    commands.spawn((
+    let mut camera = commands.spawn((
         CharCreatePreviewCamera,
         Camera3d::default(),
         overlay_camera(-1),
@@ -217,7 +219,11 @@ fn spawn_preview(
         },
         ChildOf(root),
     ));
+    if style.follows_movie {
+        camera.insert(studio::camera_colours());
+    }
 
+    // These light the player model; the movie's actor has its own.
     commands.spawn((
         DirectionalLight {
             illuminance: 15_000.0,

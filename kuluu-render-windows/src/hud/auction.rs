@@ -24,12 +24,15 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_name_tone::{self, EquipNeeds, ItemNameTone, Wearer};
-use crate::hud::item_screen::CoversCompassClock;
+use crate::hud::item_screen::{
+    add_detail_icon_plates, detail_card_text, detail_columns_frame, spawn_detail_columns,
+    CoversCompassClock, DETAIL_WIDTH_PX,
+};
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
 use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
-use crate::hud::style::{self, text_font, theme};
+use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
 #[path = "auction/market.rs"]
@@ -775,6 +778,7 @@ impl AuctionPresentationPlugin {
 impl Plugin for AuctionPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
@@ -1584,8 +1588,8 @@ pub struct AuctionRowActivated {
     pub slot: usize,
 }
 
-const DETAIL_ICON: style::Length = style::Length::points(32.0);
-const LEFT_COL_W: style::Length = style::Length::points(340.0);
+/// The reference gives the item list, the history box and the item card one width.
+const LEFT_COL_W: style::Length = style::Length::points(DETAIL_WIDTH_PX);
 
 pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -1601,7 +1605,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             Node {
                 width: LEFT_COL_W.val(),
                 flex_direction: FlexDirection::Column,
-                row_gap: pt(6.0),
+                row_gap: pt(2.0),
                 display: Display::None,
                 ..default()
             },
@@ -1609,7 +1613,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         ))
         .with_children(|col| {
             // Item list (catalog / sell / sales status).
-            let (n, bg, bd) = menu_frame();
+            let (n, bg, bd) = list_view::list_box_frame();
             col.spawn((AhFrame(FrameId::List), CoversCompassClock, n, bg, bd))
                 .with_children(|p| {
                     // The empty-list line stands over the slot rows, at the
@@ -1617,7 +1621,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     p.spawn((
                         AhText(Role::ListEmpty),
                         Text::new(""),
-                        text_font(13.0),
+                        list_view::list_row_text_style(),
                         TextColor(STACK_ROW_NAME),
                         Node {
                             position_type: PositionType::Absolute,
@@ -1669,7 +1673,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                 });
 
             // Item detail card below the list.
-            let (n, bg, bd) = menu_frame();
+            let (n, bg, bd) = detail_columns_frame();
             col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
                 .with_children(|p| spawn_detail_card(p, placeholder.clone()));
 
@@ -1697,9 +1701,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         });
 
     // The Sell list's item card stands on the chat log at the left.
-    let (mut n, bg, bd) = menu_frame();
-    n.width = LEFT_COL_W.val();
-    n.display = Display::None;
+    let (n, bg, bd) = detail_columns_frame();
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -1770,33 +1772,16 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 /// update fills whichever is shown.
 fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     p.spawn((AhDetailBadges, DetailBadges::node()));
-    p.spawn(Node {
-        flex_direction: FlexDirection::Row,
-        align_items: AlignItems::Center,
-        column_gap: pt(6.0),
-        ..default()
-    })
-    .with_children(|h| {
-        h.spawn((
-            AhIcon(IconId::Detail),
-            Node {
-                width: DETAIL_ICON.val(),
-                height: DETAIL_ICON.val(),
-                display: Display::None,
-                ..default()
-            },
-            ImageNode::new(placeholder),
-        ));
-        spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
+    let icon = (AhIcon(IconId::Detail), ImageNode::new(placeholder));
+    spawn_detail_columns(p, icon, |text| {
+        text.spawn(detail_card_text(AhText(Role::DetailName)));
+        for i in 0..style::DETAIL_ROWS_COMPACT {
+            text.spawn((
+                detail_card_text(AhText(Role::DetailRow(i))),
+                TintedText::default(),
+            ));
+        }
     });
-    for i in 0..style::DETAIL_ROWS_COMPACT {
-        style::spawn_text(
-            p,
-            (AhText(Role::DetailRow(i)), TintedText::default()),
-            12.0,
-            theme::TEXT,
-        );
-    }
 }
 
 pub const CURRENT_GIL_LABEL: &str = "Current Gil";
@@ -2491,7 +2476,7 @@ fn dock_list(dock: &DockView) -> MenuList {
             .enumerate()
             .map(|(index, label)| MenuListRow {
                 enabled: !dock.disabled.contains(&index),
-                ..MenuListRow::new(label)
+                ..MenuListRow::pill(label)
             })
             .collect(),
         cursor: dock.cursor.or(dock.active_tab),
@@ -2502,7 +2487,7 @@ fn dock_list(dock: &DockView) -> MenuList {
 fn confirm_list(confirm: &ConfirmModel) -> MenuList {
     MenuList {
         question: (!confirm.text.is_empty()).then(|| confirm.text.clone()),
-        rows: confirm.labels.into_iter().map(MenuListRow::new).collect(),
+        rows: confirm.labels.into_iter().map(MenuListRow::pill).collect(),
         cursor: Some(match confirm.cursor {
             YesNo::Yes => 0,
             YesNo::No => 1,
@@ -2687,6 +2672,7 @@ fn update_auction_screen(
         if matches!(
             tag.0,
             Role::ListRowMark(_)
+                | Role::DetailRow(_)
                 | Role::Spinner(SpinnerSlot::Plus | SpinnerSlot::Minus | SpinnerSlot::Floor)
         ) {
             let display = if want.is_empty() {
@@ -2743,8 +2729,23 @@ fn size_history_lines(
     state: Res<SceneState>,
     mut heads: Query<&mut Node, (With<AhHistHead>, Without<AhHistLine>)>,
     mut lines: Query<(&AhHistLine, &mut Node)>,
+    mut frames: Query<(&AhFrame, &mut Node), (Without<AhHistLine>, Without<AhHistHead>)>,
 ) {
     let full_box = matches!(screen.screen, AhScreen::History { .. });
+    // The History box keeps the list box's size; the Price Set history is a
+    // panel.
+    let (padding, row_gap) = if full_box {
+        (list_view::list_box_padding(), pt(0.0))
+    } else {
+        let (panel, ..) = menu_frame();
+        (panel.padding, panel.row_gap)
+    };
+    for (frame, mut node) in &mut frames {
+        if frame.0 == FrameId::Hist && (node.padding != padding || node.row_gap != row_gap) {
+            node.padding = padding;
+            node.row_gap = row_gap;
+        }
+    }
     let no_sales = state
         .snapshot
         .auction
@@ -2846,7 +2847,7 @@ fn text_value(
                 .unwrap_or_default(),
             theme::TEXT,
         ),
-        Role::DetailName => plain(detail_name.to_string(), theme::TITLE),
+        Role::DetailName => plain(detail_name.to_string(), theme::TEXT),
         Role::DetailRow(i) => plain(detail_rows.get(i).cloned().unwrap_or_default(), theme::TEXT),
         Role::Spinner(slot) => match model.price.as_ref() {
             Some(p) => digit_spinner::slot_style(&p.spinner, slot, SpinnerUnit::Gil),

@@ -4593,12 +4593,12 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0675659b8 against stored reference w240: no idle span between two gestures on 780-787, and gesture blends within one reference frame. Residue inside the tolerance: 786 lacks a 0.14 s wlk0 at 407.5 s, 780 plays abf0 while hidden, and 785 idles 0.069 s inside a run at 168.6 s. All are on kuluu-next-f6s0.67.120.",
-   "bead": "kuluu-next-f6s0.67.92",
-   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json; docs/event36-motion-stage-check-implement-084c-w390-20261225.json; artifacts/implement-084c-w430/ev36; Kuluu 0675659b8, stored reference w240 and w182",
-   "identity": "november"
+   "reason": "20 FPS pair: 17846783 gets a turn step at script 0x14B1 (opcode 0x4A) and idles 9.5 s where the reference keeps dft0. Small residue: 785 idles 0.25 s inside a run, 786 runs 0.2 s before its walk, one 0.1 s aa70 absent on 781, 780 abf0 while hidden; 781 abw0 is a reference 20 FPS walk floor effect.",
+   "bead": "kuluu-next-f6s0.67.86.9",
+   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
+   "identity": "084c-w759-2f425ea6d"
   },
   {
    "family": "npc",
@@ -4918,12 +4918,11 @@
    "needs": [
     "kuluu-next-f6s0.67.125"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the own character before the event tasks start and in the Nanaa Mihgo shot. Kuluu draws it in neither.",
+   "status": "matched",
+   "reason": "Kuluu bbd6f612c draws the own character from the first ground shot until 20.1 s and in the Nanaa Mihgo shot; the reference drops it at 15.0 s from an event start 4.5 s earlier. The own name label has its own row.",
    "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
@@ -4931,12 +4930,11 @@
    "needs": [
     "kuluu-next-f6s0.67.126"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs the first opcode at 19.1 to 19.2 s after !zone, Kuluu at 11.2 to 11.8 s. Script waits agree.",
+   "status": "matched",
+   "reason": "First 0x016 19.95 s after !zone in Kuluu bbd6f612c, first opcode 19.1 to 19.2 s in the reference; first ground shot 14.7 s against 13.6 to 15 s; later shot changes agree within 1 s.",
    "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
   },
   {
    "family": "npc",
@@ -4944,12 +4942,11 @@
    "needs": [
     "kuluu-next-f6s0.67.127"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a small walking actor near the far shore. Kuluu draws none.",
+   "status": "matched",
+   "reason": "Kuluu 0e76686ff draws the walking actor (Jack of Spades) in the flat-fill shot as the reference does, in paired full-size frames. The name label over the actor has its own row.",
    "bead": "kuluu-next-f6s0.67.127",
-   "evidence": "docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "d433-w150-48e6a3237"
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json",
+   "identity": "084c-w758-0e76686ff"
   },
   {
    "family": "npc",
@@ -5201,6 +5198,55 @@
    "bead": "kuluu-next-f6s0.30.26",
    "evidence": "kuluu-next-f6s0.30.25 notes",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
+   "status": "matched",
+   "reason_class": "undecided",
+   "reason": "Paired at 20 FPS with keys timed from each side's first message: one-shot clip starts differ by 0.044 s median and 0.17 s at p95 (108 clips), against a 0.5 s limit.",
+   "bead": "kuluu-next-f6s0.67.86.8",
+   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
+   "identity": "084c-w759-2f425ea6d"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x5B load step keeps the reference step timing in event ticks (event 821)",
+   "status": "matched",
+   "reason": "Every paired instruction of the player thread, from the 0x55 hold through 0x5B at 47699 to 0x2B, is within 1 tick of the reference.",
+   "bead": "kuluu-next-dwfc.3.7",
+   "evidence": "docs/event-821-0x5b-step-ticks-implement-084c-w772-20261226.json; artifacts/implement-084c/ev821-ticks/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a nearby player model translucent during the query; Kuluu draws it opaque.",
+   "bead": "kuluu-next-f6s0.27.101",
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: Kuluu 176b6a6db cuts the final '?' of the prompt; the reference shows it.",
+   "bead": "kuluu-next-y8lyn",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "npc",
+   "scenario": "Guild NPC Ramua plays her hammering animation with the hammer prop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: reference hammers with a prop; Kuluu 176b6a6db stands still with none.",
+   "bead": "kuluu-next-8d5kj",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

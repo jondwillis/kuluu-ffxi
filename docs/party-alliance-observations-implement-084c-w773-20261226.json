@@ -1,0 +1,12 @@
+{
+ "schema_version": 1,
+ "scope": "Party menu member pick, solo Autogroup and alliance rows, both clients on the shared server, West Ronfaure.",
+ "identity": {"kuluu_commit": "176b6a6db", "reference_commit": "4cb22de1", "game_version": "30261102_0", "settings": "launcher baseline, --timing, 1280x720", "date": "2026-12-26"},
+ "members": "Headless Kuluu partners; frames were read during the run and most were deleted for disk space. Packet records and the last frames: artifacts/implement-084c-w773/.",
+ "chg_leader": "Pick Trialek: reference sent c2s 0x077 with the name, both clients returned to Commands on Party, the leader mark moved, no chat line seen in the frames. Matched.",
+ "rmv_member": "Pick Trialek: reference sent c2s 0x071 with the name. Both clients stayed in the Party Leader list on the row, then drew dim 'Change Leader' and 'Remove Member'. Matched.",
+ "autogroup_solo": "Enter on row 5: both clients kept the list open and relabelled the row 'Play Solo'; the reference sent c2s 0x0DC. A second Enter restored it. Matched.",
+ "dissolve_alliance_leader": "Alliance leader, Alliance > Dissolve: reference sent c2s 0x070 kind 5 (70 04 .. 05), returned to Party Leader on the Alliance row. Kuluu dissolved the alliance and returned to the same row. Matched.",
+ "alliance_rows_reference": "While in an alliance both party leaders see Disband dim. The leader of the party that does not lead the alliance reads 'Dissolve' in the Alliance row, help 'Dissolve current alliance with other party.'; Enter sends c2s 0x06F kind 5 (6f 04 .. 05), no list and no question, and the list stays open.",
+ "alliance_rows_kuluu": "Kuluu 176b6a6db kept Disband enabled in an alliance. It has no non-alliance-leader Dissolve row (static: the leader rows do not read party_no). Fixed in this branch, not compiled and not checked live."
+}

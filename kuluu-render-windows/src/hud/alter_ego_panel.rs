@@ -9,6 +9,7 @@ use bevy::prelude::*;
 use super::chrome;
 use super::item_screen::CoversCompassClock;
 use super::style::{self, space, text_size, theme, Length};
+use crate::hud::window_effect::WindowIdentity;
 
 const ROW_HEIGHT: Length = Length::points(16.0);
 const LIST_WIDTH: Length = Length::points(366.0);
@@ -138,16 +139,26 @@ fn update_surface(
             kuluu_render_core::components::InGameEntity,
         ))
         .with_children(|root| {
-            root.spawn((list_node, list_background, list_border))
-                .with_children(|list| {
-                    for (index, row) in view.rows.iter().enumerate() {
-                        spawn_row(list, row, index == view.cursor);
-                    }
-                });
-            root.spawn((balance_node, balance_background, balance_border))
-                .with_children(|balance| {
-                    spawn_cell(balance, &view.balance, tone_color(view.balance.tone), None);
-                });
+            root.spawn((
+                WindowIdentity::new("alter-ego-list"),
+                list_node,
+                list_background,
+                list_border,
+            ))
+            .with_children(|list| {
+                for (index, row) in view.rows.iter().enumerate() {
+                    spawn_row(list, row, index == view.cursor);
+                }
+            });
+            root.spawn((
+                WindowIdentity::new("alter-ego-balance"),
+                balance_node,
+                balance_background,
+                balance_border,
+            ))
+            .with_children(|balance| {
+                spawn_cell(balance, &view.balance, tone_color(view.balance.tone), None);
+            });
         });
 }
 

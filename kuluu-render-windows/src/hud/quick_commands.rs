@@ -474,7 +474,8 @@ mod tests {
         assert_eq!(list[1].color, FOCUS_TINT);
         let answers = shown(&mut app, 1);
         assert_eq!(labels(&mut app, 1), ["Yes", "No"]);
-        assert_eq!(answers[1].color, FOCUS_TINT);
+        // The answers are plain rows, which keep their ink on the cursor band.
+        assert_eq!(answers[1].color, theme::TEXT);
         assert_eq!(pointers(&mut app), 1);
         let panes: Vec<(usize, Entity)> = app
             .world_mut()

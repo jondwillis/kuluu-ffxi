@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-16kj.1",
+ "actor": "survey-b64a-w13",
+ "date": "2026-12-27",
+ "scope": "Which motion files take the file-specific rewrite during motion preparation, and what to stage. Static research. No client was run.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "generated_source": "build/reference-november/generated. The generated C under reference/xi-on-anything/generated is game build 2026-09-03, so it was not used."
+ },
+ "read_directly": [
+  "Preparation reads a loader-held file id and compares it with a fixed set. No other file id takes either branch.",
+  "Scale branch: files 49442, 49449 and 50189. In every clip of the file, each joint scale value equal to 10.5 becomes -5.5, constant or keyed.",
+  "Marker branch: NPC model file ids for models 8 to 15 (files 1308 to 1315) and 436 to 443 (files 1736 to 1743), and models 8 to 15 of the second model bank (files 39283 to 39290).",
+  "Marker branch, clip test: only clips whose name ends in l1, m1 or p1. In these files they are idl1, btl1, dbm1, dfm1, stp1 and pop1.",
+  "Marker branch, joint test: the x, y and z rotation values are zero on every key, and no keyed translation channel holds a nonzero value. The translation group then gets its first-component marker.",
+  "The joint test ignores constant translation values. Joints with a nonzero constant translation are marked too.",
+  "A prepared flag stops a second pass."
+ ],
+ "correction": "The gap called this a translation rewrite. One branch changes scale values. The other marks a translation group and changes no channel value.",
+ "inferred": [
+  "The loader-held id is the file of the clip in preparation. Four loader routines set it from their file argument; none was traced live.",
+  "With the marker, an upper-layer clip declines the joint at initial sampling (docs/skeletal-signed-channel-observations.json, initial_translation_marker). The lower layer then keeps its pose.",
+  "Models 8 to 15 are the elementals: server rows name models 8 to 15 Fire, Ice, Air, Earth, Water, Thunder, Light and Dark Spirit."
+ ],
+ "affected": {
+  "marker_idle": {
+   "model": 12,
+   "name": "Water Spirit",
+   "source": {
+    "file_id": 1312,
+    "path": "ROM/97/62.DAT",
+    "sha256": "ac6b4370b90c816fe0fd2a9b67824e3ac56ee0321a134f78e5e8981cf4b74fba"
+   },
+   "clips": {
+    "idl1": [
+     8
+    ],
+    "btl1": [
+     8
+    ],
+    "dbm1": 6,
+    "dfm1": 6,
+    "stp1": 13
+   },
+   "note": "List values are joint numbers; plain values are joint counts. Joint 8 translates 0.05 to 0.32 on its third axis in idl0 and is zero in idl1. Joint 7 is its mirror and stays unmarked.",
+   "expected": "Inferred: joint 8 keeps the idl0 offset and mirrors joint 7. Without the marker it can fall to the zero offset of idl1."
+  },
+  "marker_hit": {
+   "models": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "clips": "dbm1 and dfm1 mark 6 to 14 joints in each model."
+  },
+  "scale": [
+   {
+    "skill": "Megalith Throw (blood pact, Titan)",
+    "category": 13,
+    "animation": 51,
+    "source": {
+     "file_id": 49442,
+     "path": "ROM/118/48.DAT",
+     "sha256": "e6e0ef24b5b3f91655cccff36fda585f37e6fae66fc728cd70be9bd496f164e6"
+    }
+   },
+   {
+    "skill": "Crag Throw (blood pact, Titan)",
+    "category": 13,
+    "animation": 58,
+    "source": {
+     "file_id": 49449,
+     "path": "ROM/325/120.DAT",
+     "sha256": "6779bdbbf9f460732d57d4ac629909c4930c4dd37768112eac7e0f7ef8ba80fc"
+    }
+   },
+   {
+    "skill": "Megalith Throw (mob skill)",
+    "category": 11,
+    "animation": 542,
+    "source": {
+     "file_id": 50189,
+     "path": "ROM2/24/44.DAT",
+     "sha256": "535fdf26aeb8fc96ec17c0895591b257921ac31547aab0b79076ef94a069a9e9"
+    }
+   }
+  ],
+  "scale_note": "Each file holds a two-joint rock model with clips idl0 and iwa0. Joint 1 has scale 10.5 on three axes in both clips."
+ },
+ "controls": {
+  "marker_idle": [
+   {
+    "model": 11,
+    "name": "Earth Spirit",
+    "source": {
+     "file_id": 1311,
+     "path": "ROM/97/61.DAT",
+     "sha256": "9bd612f179ba5d2801eb109a7612b3995ea324e89615c4c6590d72b8b296af02"
+    },
+    "why": "In the file domain, but no idl1 or btl1 joint passes the joint test."
+   },
+   {
+    "model": 27,
+    "source": {
+     "file_id": 1327,
+     "path": "ROM/238/47.DAT",
+     "sha256": "bb91fdee353aac42a4bfcd9f4d448778d282265aec5e0b3e883edf0ee8801a3c"
+    },
+    "why": "Outside the domain. Two idl1 joints (32 and 34) pass the joint test and stay unmarked."
+   }
+  ],
+  "scale": {
+   "source": {
+    "file_id": 50196,
+    "path": "ROM2/26/39.DAT",
+    "sha256": "6779bdbbf9f460732d57d4ac629909c4930c4dd37768112eac7e0f7ef8ba80fc"
+   },
+   "category": 11,
+   "animation": 549,
+   "why": "Outside the domain, with the same authored 10.5 rock scale. It must keep 10.5. The server skill table has no row with this animation, so inject the action."
+  }
+ },
+ "trial": [
+  "Marker: on a Summoner, cast Water Spirit on yourself in a field zone. Record the joint 7 and joint 8 pose per frame while it idles, in both clients. Repeat with Earth Spirit.",
+  "Scale: summon Titan, use Megalith Throw on a target, and compare the rock size per frame. Inject category 11, animation 549 for the control."
+ ],
+ "coverage": {
+  "domain_files_resolved": "27 of 27",
+  "marker_control_scan": "4008 installed model files in the NPC, second, chair and fifth banks: no clip outside the domain is byte-identical to a domain clip that passes the clip test.",
+  "scale_scan": "1185 installed files: pet skill ids 49391 to 49646 and mob skill ids 50159 to 51182. Scale 10.5 occurs in 49442, 49449, 50189 and 50196 only.",
+  "known_positive": "The three listed scale files all hold 10.5."
+ }
+}

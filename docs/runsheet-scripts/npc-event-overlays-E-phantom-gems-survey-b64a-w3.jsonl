@@ -7,6 +7,8 @@
 {"do": "sleep", "s": 2}
 {"do": "chat", "line": "!exec player:setLocalVar('synP1',3)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "E1-intro-p1", "out": "OUT", "expect_change": false}
@@ -25,6 +27,8 @@
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "E1-after", "out": "OUT", "expect_change": false}
 {"do": "note", "text": "E2 row 1, No (back to list), then row 1 Yes: expect 65537"}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "E2-intro-p1", "out": "OUT", "expect_change": false}
@@ -56,6 +60,8 @@
 {"do": "sleep", "s": 2}
 {"do": "chat", "line": "!exec player:setLocalVar('synP1',2)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "E3-intro-p1", "out": "OUT", "expect_change": false}

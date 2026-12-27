@@ -1291,11 +1291,15 @@ impl EntitySetName {
 
     pub(crate) const SIZE: usize = 0x14;
 
+    /// The reference reads the name here
+    /// (docs/pet-and-wide-scan-name-observation-20261226.json).
+    const NAME_AT: usize = 0x10;
+
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
             return Err(DecodeError::Truncated(Self::SIZE, body.len()));
         }
-        let name = read_name_slot(&body[0x14..]);
+        let name = read_name_slot(&body[Self::NAME_AT..]);
         Ok(Self {
             targid: u16::from_le_bytes(body[2..4].try_into().unwrap()),
             id: u32::from_le_bytes(body[4..8].try_into().unwrap()),
@@ -2534,7 +2538,7 @@ mod entity_set_name_tests {
         buf[2..4].copy_from_slice(&0x07F2u16.to_le_bytes());
         buf[4..8].copy_from_slice(&0x0123_45F2u32.to_le_bytes());
         buf[8..10].copy_from_slice(&0x0042u16.to_le_bytes());
-        buf[0x14..0x14 + 13].copy_from_slice(b"Mihli Aliapoh");
+        buf[0x10..0x10 + 13].copy_from_slice(b"Mihli Aliapoh");
 
         let ent = EntitySetName::decode(&buf).unwrap();
         assert_eq!(ent.targid, 0x07F2);
@@ -2548,7 +2552,7 @@ mod entity_set_name_tests {
         let mut buf = vec![0u8; 0x28];
         buf[0] = 0x03;
         buf[4..8].copy_from_slice(&0x42u32.to_le_bytes());
-        buf[0x14..0x14 + 2].copy_from_slice(b"Mi");
+        buf[0x10..0x10 + 2].copy_from_slice(b"Mi");
 
         let ent = EntitySetName::decode(&buf).unwrap();
         assert!(ent.name.is_none());
