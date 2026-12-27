@@ -1,0 +1,30 @@
+{
+ "name": "geas-fete-reisenjima-accept-lines-b64a-w32",
+ "specs": [
+  {
+   "name": "l0",
+   "path": "chat",
+   "contains": "The Crom Dubh's helm and the grisly trinket disappear!"
+  },
+  {
+   "name": "l1",
+   "path": "chat",
+   "contains": "The time limit for this battle is 30 minutes."
+  },
+  {
+   "name": "l2",
+   "path": "chat",
+   "contains": "??? : A monster appears!"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "zone 291 accept lines 7855, 7848, 7857 (synthetic provider, not LSB-produced behaviour)",
+ "recorded_at": 1798379597,
+ "ref": {
+  "l0": true,
+  "l1": true,
+  "l2": true
+ },
+ "ref_missing": []
+}

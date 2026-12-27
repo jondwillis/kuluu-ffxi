@@ -1624,6 +1624,157 @@
    "bead": "kuluu-next-17wcy",
    "evidence": "docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json, artifacts/implement-d433-w211/ (m12, m13, mm-ref-*)",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel list: cursor on reopen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens on No changes; Kuluu reopens on the last chosen style.",
+   "bead": "kuluu-next-f6s0.24.44",
+   "evidence": "artifacts/survey-b64a-w28/rm5.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel list: No changes returns to the Moogle menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.35",
+   "evidence": "artifacts/survey-b64a-w28/rm2.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel: No at Make changes? returns to the list on the chosen style",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.35",
+   "evidence": "artifacts/survey-b64a-w28/rm7.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel: open house dims the row and Enter does nothing",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.35",
+   "evidence": "artifacts/survey-b64a-w28/op2.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel: c2s 0x0CB Param1",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends Kind 5, Param1 1, Param2 616; Kuluu build_subpacket_house_remodel leaves Param1 0.",
+   "bead": "kuluu-next-f6s0.24.45",
+   "evidence": "artifacts/survey-b64a-w28/rm9.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remodel: Help window while Make changes? is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes the Help window; Kuluu keeps an empty Help bar.",
+   "bead": "kuluu-next-f6s0.24.46",
+   "evidence": "artifacts/survey-b64a-w28/rm6.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Moogle menu: Up on the first row wraps to the last row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference wraps Storage to Remodel; Kuluu stays on Storage. Down from Remodel wraps in both.",
+   "bead": "kuluu-next-f6s0.24.43",
+   "evidence": "artifacts/survey-b64a-w28/w4.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout menu (Rearrange, Remove, Layout, Remove All): Escape returns to the Layout view",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "artifacts/survey-b64a-w28/la2.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All: Clear away all furniture? question and default No",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "artifacts/survey-b64a-w28/ra1.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All with a growing plant asks before disposing of it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks Dispose of what is currently growing? and removes nothing on No; Kuluu removes everything and the plant is lost.",
+   "bead": "kuluu-next-f6s0.24.47",
+   "evidence": "artifacts/survey-b64a-w28/ra2.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle Change Jobs: rows, job list, support job change and return",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.17",
+   "evidence": "artifacts/survey-b64a-w28/nm8.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle Delivery Box: Receive and Send, receive window and Escape return",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.17",
+   "evidence": "artifacts/survey-b64a-w28/nm12.jpg",
+   "identity": "survey-b64a-w28-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Visit attempt on a party host whose Open Mog is off: Fulchia's line and menu",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: host in Mog House with Open Mog off. Both visitors get the same Fulchia line and the rows Nothing in particular / Ask for an explanation of Mog Houses, with no host row.",
+   "bead": "kuluu-next-f6s0.24.20",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c2",
+   "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All: Yes at Dispose of what is currently growing? removes the pot and keeps the other furnishings",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu never asks and removes every furnishing",
+   "bead": "kuluu-next-f6s0.24.47",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/mh-plant-yes.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All with no planted pot: one question, furnishings removed, view from above the room centre",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/mh-noplant-kuluu.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout wall cursor: v view toggle, Shift+arrows, and inert bracket, comma and period keys",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.107",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/wall-chords.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout wall cursor: Ctrl+arrow and Alt+arrow leave the slot unchanged",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu moves the wall cursor on Ctrl and Alt arrows",
+   "bead": "kuluu-next-f6s0.24.48",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/wall-chords3.jpg",
+   "identity": "november"
   }
  ]
 }

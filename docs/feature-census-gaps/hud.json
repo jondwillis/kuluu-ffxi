@@ -156,7 +156,7 @@
    "family": "hud",
    "scenario": "Compass dot vertical gate for other players and NPCs 2 to 4 yalms above or below",
    "basis": "implement-6da8-w5 2026-12-11: not observed on either client",
-   "reachability": "Stand on a real ledge or beside an NPC pair at known heights and compare the dots, using the implement-6da8-w5 compass scripts",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section B3",
    "owner_bead": "kuluu-next-rvly.37",
    "priority": 3,
    "confidence": "exists",
@@ -170,7 +170,7 @@
    "family": "hud",
    "scenario": "Compass dots for the current target and pet, and mob dot range as NIN",
    "basis": "implement-6da8-w5 2026-12-11: target and pet tint and NIN range not observed",
-   "reachability": "Same compass fixture: target a mob, call a pet, then repeat the range sweep as NIN on both clients",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section A5",
    "owner_bead": "kuluu-next-rvly.37",
    "priority": 3,
    "confidence": "exists",
@@ -221,11 +221,14 @@
    "owner_bead": "kuluu-next-ucg3.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w29)",
    "triage": {
     "fixture_group": "party-two-client",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "hud: Party box rows: no job icon on solo, leader or member rows"
+   ]
   },
   {
    "family": "hud",
@@ -279,6 +282,15 @@
     "provider": "lsb"
    },
    "evidence": "docs/conquest-provider-observations.json"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass and clock while these windows are open: Party Member List, GM tell window, fishing ranking board, Search area list with the chat log shown",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.118",
+   "basis": "docs/compass-cover-by-window-survey-b64a-w39-20261227.json: no usable stored reference frame",
+   "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area."
   }
  ]
 }

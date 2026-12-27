@@ -1,0 +1,36 @@
+{
+ "name": "escha-dremi-tribulens-price-3to5-blessing-b64a-w32",
+ "specs": [
+  {
+   "name": "l0",
+   "path": "chat",
+   "contains": "can be yours for only 1400 silt. How about it?"
+  },
+  {
+   "name": "l1",
+   "path": "chat",
+   "contains": "can be yours for only 1800 silt. How about it?"
+  },
+  {
+   "name": "l2",
+   "path": "chat",
+   "contains": "can be yours for only 2600 silt. How about it?"
+  },
+  {
+   "name": "l3",
+   "path": "chat",
+   "contains": "A new blessing is now in effect for the area."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Dremi tribulens price for counts 3 to 5 and zone line 7740 (synthetic provider, not LSB-produced behaviour)",
+ "recorded_at": 1798380543,
+ "ref": {
+  "l0": true,
+  "l1": true,
+  "l2": true,
+  "l3": true
+ },
+ "ref_missing": []
+}

@@ -514,7 +514,7 @@
    "family": "vendor",
    "scenario": "Shami crest retrieval edges: Escape and zero at the Enter number prompt, full-bag refusal and the obtain line with the authoritative balance after each",
    "basis": "Reference only 2026-11-28/29 (survey-shami49): cancel dialogue and full-inventory refusal. Re-trial 2026-12-07 matched the prompt and over-limit line; obtain line not compared (Kuluu bag full).",
-   "reachability": "xi-trial, zone 246 Port Jeuno Shami, leased pair with stored Kindred Crests: retrieve 5 with free space, then with 80 slots full, then Escape and 0 at the prompt. Read back items and seals, restore.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B4.",
    "owner_bead": "kuluu-next-f6s0.28.20",
    "priority": 4,
    "confidence": "exists",
@@ -533,11 +533,15 @@
    "owner_bead": "kuluu-next-p9lu",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): paired",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "vendor: Held mob target while an NPC shop window is open and after it closes"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   }
  ]
 }

@@ -467,11 +467,15 @@
    "owner_bead": "kuluu-next-zy7y",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): paired in Items and Equipment",
    "triage": {
     "fixture_group": "item-storage",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "items: Item detail card of a signed item: signature line below the job list, right-aligned in brackets"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   }
  ]
 }

@@ -1267,17 +1267,18 @@
    "family": "movement",
    "scenario": "First periodic sends after zone-in: gaps of 1.6, 1.2, 0.8 and 0.4 s",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu sends each 0.4 s from the start. Reading of the reference code and of stored logs.",
+   "reason_class": "intentional",
+   "reason": "Kuluu sends each 0.4 s from the start. A 2000 ms start would delay the zone-in burst: the server answers one datagram per client send, so the fifth comes about 2.4 s later (implement-084c-w810, server source reading). A player cannot see the send gaps.",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
    "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "port-addition"
   },
   {
    "family": "movement",
    "scenario": "0x015 beside the event participant request 0x016 while an event loads its actors",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "Kuluu's 0x016 datagrams carry no 0x015; the reference's do.",
    "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
    "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",

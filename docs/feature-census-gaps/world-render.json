@@ -4587,12 +4587,15 @@
    "owner_bead": "kuluu-next-dr9d",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json"
+   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json",
+   "scorecard_rows": [
+    "world-render: Textures with IMGINFO flag 0x81: costume models 1 and 417 draw with the same colour and transparency"
+   ]
   },
   {
    "family": "world-render",
@@ -4614,7 +4617,7 @@
    "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
    "basis": "Not covered 2026-12-03 (survey-f8a8-w102): the remote runner moved only after the rings ended.",
    "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
-   "owner_bead": "kuluu-next-dwfc.5.11",
+   "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
@@ -4741,7 +4744,7 @@
    "family": "world-render",
    "scenario": "Projected shadows falling onto an actor's model",
    "basis": "kuluu-next-fk50.36 lists shadow receive (faithful_shadow_receive) as unknown; reference not observed",
-   "reachability": "Stand one character so that another actor's projected shadow crosses it, daytime outdoors, same pose on both clients",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A4.",
    "owner_bead": "kuluu-next-fk50.39",
    "priority": 3,
    "confidence": "exists",
@@ -4923,7 +4926,7 @@
    "family": "world-render",
    "scenario": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
    "basis": "Paired special-move rows exist for about twenty families (skeleton, yagudo, antica, bat, worm and others). The remaining-groups sweep scored model, idle, melee and death; its earlier legs record signature actions as not run.",
-   "reachability": "Take families with a reachable fixture from the inventory and the monster-family docs; spawn each on a local or trial server, force its mob skill with the existing GM staging, and capture both clients at matched camera.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3 (52-family queue)",
    "owner_bead": "kuluu-next-w7r7",
    "priority": 1,
    "confidence": "exists",
@@ -4956,7 +4959,7 @@
    "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
    "basis": "2026-12-02 user recording. 2026-12-25 Kuluu-only burst at 13.1 fps saw none under midday light; reference not observed.",
-   "reachability": "Capture the zone 130 title scene on both clients at 30 fps with the saved graphics profile for 5 s, low-sun scene.",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section T1.",
    "owner_bead": "kuluu-next-zf1e",
    "priority": 2,
    "confidence": "exists",
@@ -5045,8 +5048,16 @@
    "confidence": "exists",
    "residual_of": "world-render: Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
    "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
-   "reachability": "Two characters in West Ronfaure; rider level 20 or higher for /mount",
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A5.",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-iu3jg",
+   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
   }
  ]
 }
