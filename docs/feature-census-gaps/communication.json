@@ -1009,7 +1009,7 @@
    "scenario": "Link List member name colours by member state (cyan, yellow, white)",
    "state": "open",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0",
+   "owner_bead": "kuluu-next-f6s0.32.22",
    "residual_of": "communication: Linkshell Link List row of a member with no support job: job, level and race text",
    "basis": "2026-12-27 ls/list_ref.png: Surveyfoun cyan and Surveyfour yellow on the reference, white on Kuluu; their state was not read",
    "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists"
