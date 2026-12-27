@@ -2222,6 +2222,10 @@ pub struct SceneSnapshot {
     /// The chocobo index of the player's own s2c 0x037, which the `/dig` rule reads.
     #[serde(default)]
     pub self_chocobo_index: u8,
+
+    /// 0x037 `Flags1.CharmFlag`: the server has charmed the player.
+    #[serde(default)]
+    pub self_charmed: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2935,6 +2939,17 @@ impl SceneSnapshot {
     /// Container 0 (the main inventory bag), or empty if not yet received.
     pub fn inventory_main(&self) -> &[InventoryItem] {
         self.container(0).map(|c| c.items.as_slice()).unwrap_or(&[])
+    }
+
+    /// Whether the server locks the player: the freeze flag, the charm flag, or
+    /// status 6 and the pre-overhaul fishing statuses 38-43 and 50-53. The
+    /// reference closes its general windows and hides the compass and clock
+    /// (docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md). Current
+    /// fishing (56-62) has its own owner.
+    pub fn self_server_locked(&self) -> bool {
+        self.self_frozen
+            || self.self_charmed
+            || matches!(self.self_server_status, 6 | 38..=43 | 50..=53)
     }
 
     /// Whether the self player is inside their Mog House. The s2c 0x00A myroom
@@ -6342,6 +6357,7 @@ mod tests {
             objective: ObjectiveView::default(),
             self_fishing: None,
             self_server_status: 0,
+            self_charmed: false,
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7244,6 +7260,7 @@ mod tests {
             "self_blue_magic_sources",
             "self_automaton",
             "self_chocobo_index",
+            "self_charmed",
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",

@@ -174,6 +174,7 @@ impl SessionState {
                 self.self_casting = None;
                 self.self_server_status = 0;
                 (self.self_frozen, self.self_hide_flag) = (false, false);
+                self.self_charmed = false;
                 self.received_self_server_status = None;
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();

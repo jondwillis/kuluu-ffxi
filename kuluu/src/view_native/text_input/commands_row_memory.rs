@@ -1,6 +1,8 @@
 //! The row the Commands menu reopens on. The reference stores it when the
 //! player closes the list. A close forced by a zone change or a lost session
-//! leaves the stored row alone, as does a close with a child window open.
+//! leaves the stored row alone, as does a close with a child window open. A
+//! server lock or an event start is the exception: it stores the root row,
+//! also with a submenu open, through [`CommandsRowMemory::store_forced_close`].
 //! The engaged Commands list keeps its own row, by command, because its rows
 //! differ from the bare list's.
 
@@ -17,6 +19,33 @@ use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CommandsRowMemory {
     pub row: usize,
+}
+
+impl CommandsRowMemory {
+    /// Stores the root row of the Commands menu that `mode` holds, before a
+    /// server lock or an event start closes it.
+    pub(crate) fn store_forced_close(&mut self, mode: &InputMode) {
+        let stack = match mode {
+            InputMode::Menu(stack) => stack,
+            InputMode::SubTarget(state) => match &*state.return_to {
+                InputMode::Menu(stack) => stack,
+                _ => return,
+            },
+            _ => return,
+        };
+        if stack.commands.is_some() {
+            return;
+        }
+        let Some(root) = stack
+            .levels
+            .first()
+            .filter(|level| level.kind == MenuKind::Root)
+        else {
+            return;
+        };
+        let (start, _) = root_page_bounds(root.cursor);
+        self.row = root.cursor - start;
+    }
 }
 
 #[derive(Default)]

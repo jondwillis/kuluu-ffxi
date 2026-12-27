@@ -507,6 +507,9 @@ impl SessionState {
                 self.self_frozen = *frozen;
                 true
             }
+            AgentEvent::SelfCharmedUpdated { charmed } => {
+                std::mem::replace(&mut self.self_charmed, *charmed) != *charmed
+            }
             AgentEvent::SelfHideFlagUpdated { hide } => {
                 std::mem::replace(&mut self.self_hide_flag, *hide) != *hide
             }
