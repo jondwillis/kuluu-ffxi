@@ -858,7 +858,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "The reference swaps the row for Call for Help, and Enter sends the request. With /blockhelp on, Right leaves Disengage. Kuluu does nothing on Right (by code, not framed).",
-   "bead": "kuluu-next-1yjl.20",
+   "bead": "kuluu-next-1yjl.132",
    "evidence": "artifacts/implement-084c-w762/unblock_menu/pair_ref.png, artifacts/implement-084c-w762/on_menu1/pair_ref.png, artifacts/implement-084c-w762/blockhelp-c2s-tap.json",
    "identity": "november"
   }
