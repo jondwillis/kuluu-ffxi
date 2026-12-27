@@ -11916,12 +11916,12 @@
   {
    "family": "world-render",
    "scenario": "Local player ground shadow shape and length in Bastok Markets at Vana 3:55 and 17:12",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Same shape and direction. At (-340,-154), Vana 4:10, feet to head end is 172 px in the reference and 194 px in Kuluu (13 percent); 17:52 about 10 percent. A second pose at 5:36 is equal.",
+   "reason": "Paired at Vana 4:10, 5:56 and 18:11: length and head width within 1 percent after the silhouette camera fix (Kuluu d6955c7a0, pin 4cb22de1).",
    "bead": "kuluu-next-2abi",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w711-20261226.json | artifacts/implement-084c-w711/zz.png, n1.png, d17.png",
-   "identity": "084c-w711-d601a0203"
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11940,6 +11940,15 @@
    "bead": "kuluu-next-dwfc.8.11",
    "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
    "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina at night: a house lamp's light pool fades in with camera distance (50 yalms none, 40 and 20 yalms lit)",
+   "status": "matched",
+   "reason": "Paired (Kuluu d6955c7a0, pin 4cb22de1): none at 50 yalms in both; pool brightness within 2 percent at 40 and 20 yalms.",
+   "bead": "kuluu-next-fk50.208",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
+   "identity": "november"
   }
  ]
 }

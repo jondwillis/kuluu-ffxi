@@ -2561,10 +2561,10 @@
   {
    "family": "combat",
    "scenario": "Monster engage while turning when the outgoing idle clip has ended: slot 1 is emptied and btl0 starts in phase",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference had no ink1 on slot 1 in 2 of 6 turning engages; btl0 started on key 1.98 and idl0 left after 7 frames. Kuluu starts on key 0.35 with a 14 frame hand-over 6 of 6. Decided 2026-12-26 survey-97b8: needs-fix, because the hand-over time differs by half and the Bead holds a design; the fix first traces the condition that empties the slot.",
-   "evidence": "docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json",
+   "reason": "Kuluu d6955c7a0 trace against the stored reference rule: emptied run btl0 key 1.95 and 7 frames; kept runs key 0.35 and 14 frames.",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/mob2",
    "identity": "november",
    "bead": "kuluu-next-w7r7.166"
   }
