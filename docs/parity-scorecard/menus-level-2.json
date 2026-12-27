@@ -870,6 +870,24 @@
    "bead": "kuluu-next-wt9zl",
    "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
    "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic: White Magic rows that RDM99/BLM37 cannot cast (Cure V, VI, Curaga line) draw dimmed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference dims Cure V, Cure VI and Curaga to V; Kuluu 176b6a6db draws them bright.",
+   "bead": "kuluu-next-zdd.29.79",
+   "evidence": "artifacts/survey-b64a-w27/w2z.png, artifacts/survey-b64a-w27/w2_pair.png",
+   "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Magic Auto-sort: White Magic order from Aquaveil and Phalanx through the Bar and En spells, and focus on the first row after Yes",
+   "status": "matched",
+   "reason": "Eleven pages after Auto > Yes read in the same order on both; confirmation defaults to No; focus stays on the first row. The rank-0 rows Kuluu lists first are kuluu-next-zdd.29.72.",
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/magic-autosort-pages.png",
+   "identity": "survey-b64a-w27-176b6a6db"
   }
  ]
 }
