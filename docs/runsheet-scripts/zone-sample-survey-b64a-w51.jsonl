@@ -1,0 +1,275 @@
+# kuluu-next-f6s0.73 stratified zone sample: arrival area line, zone id, weather, frame. Runsheet docs/runsheets/zone-sample-survey-b64a-w51.md.
+# Generated once by survey-b64a-w51 (2026-12-27) from the server source. Set OUT to an absolute frame directory before the run.
+{"do": "reset"}
+{"do": "chat", "line": "!godmode"}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "zone 236 Port Bastok (base, city); day track 152; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 142.002 4.969 -2.008 236"}
+{"do": "wait", "side": "ref", "expr": "zone.id==236", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==236", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Port Bastok ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z236", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 193 Ordelle's Caves (base, dungeon); day track none; table weathers [1, 2, 6, 10] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -76.839 -1.696 659.969 193"}
+{"do": "wait", "side": "ref", "expr": "zone.id==193", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==193", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Ordelle's Caves ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z193", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 238 Windurst Waters (base, city); day track 151; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -39.996 -7.64 244.035 238"}
+{"do": "wait", "side": "ref", "expr": "zone.id==238", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==238", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Windurst Waters ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z238", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 174 Kuftal Tunnel (zilart, dungeon); day track none; table weathers [1, 2, 4, 10, 11] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -20 -20 -241 174"}
+{"do": "wait", "side": "ref", "expr": "zone.id==174", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==174", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Kuftal Tunnel ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z174", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 115 West Sarutabaruta (base, field); day track 113; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 320.018 -6.684 -45.166 115"}
+{"do": "wait", "side": "ref", "expr": "zone.id==115", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==115", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: West Sarutabaruta ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z115", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 27 Phomiuna Aqueducts (cop, dungeon); day track none; table weathers [1, 2, 6, 14] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 260.02 -2.12 -290.461 27"}
+{"do": "wait", "side": "ref", "expr": "zone.id==27", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==27", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Phomiuna Aqueducts ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z027", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 243 Ru'Lude Gardens (base, city (Jeuno)); day track 117; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -0.025 -1.585 -107.26 243"}
+{"do": "wait", "side": "ref", "expr": "zone.id==243", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==243", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Ru'Lude Gardens ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z243", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 61 Mount Zhayolm (toau, field); day track none; table weathers [1, 2, 8] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -19.867 1.551 316.915 61"}
+{"do": "wait", "side": "ref", "expr": "zone.id==61", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==61", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Mount Zhayolm ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z061", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 125 Western Altepa Desert (zilart, desert); day track 171; table weathers [1, 4, 5, 8, 9] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -19.901 13.607 440.058 125"}
+{"do": "wait", "side": "ref", "expr": "zone.id==125", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==125", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Western Altepa Desert ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z125", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 90 Pashhow Marshlands [S] (wotg, marsh); day track none; table weathers [1, 2, 6, 14] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 547.841 23.192 696.323 90"}
+{"do": "wait", "side": "ref", "expr": "zone.id==90", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==90", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Pashhow Marshlands [S] ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z090", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 123 Yuhtunga Jungle (zilart, jungle); day track 134; table weathers [1, 2, 4, 5, 6, 7] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 116.825 6.613 100 123"}
+{"do": "wait", "side": "ref", "expr": "zone.id==123", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==123", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Yuhtunga Jungle ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z123", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 171 Crawlers' Nest [S] (wotg, dungeon); day track none; table weathers [1, 2, 6] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 380.617 -34.61 4.581 171"}
+{"do": "wait", "side": "ref", "expr": "zone.id==171", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==171", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Crawlers' Nest [S] ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z171", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 130 Ru'Aun Gardens (zilart, sky field); day track 210; table weathers [1, 10, 16] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -1 -55 -637 130"}
+{"do": "wait", "side": "ref", "expr": "zone.id==130", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==130", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Ru'Aun Gardens ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z130", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 268 Sih Gates (soa, dungeon); day track none; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -41 -30 -19 268"}
+{"do": "wait", "side": "ref", "expr": "zone.id==268", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==268", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Sih Gates ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z268", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 177 Ve'Lugannon Palace (zilart, indoor palace); day track 207; table weathers [1, 10, 16] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -100.01 -25.752 -399.468 177"}
+{"do": "wait", "side": "ref", "expr": "zone.id==177", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==177", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Ve'Lugannon Palace ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z177", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 16 Promyvion - Holla (cop, promyvion); day track 222; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 92.033 0 80.38 16"}
+{"do": "wait", "side": "ref", "expr": "zone.id==16", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==16", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Promyvion - Holla ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z016", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 24 Lufaise Meadows (cop, field); day track 230; table weathers [1, 2, 10, 14, 18] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 458 6 -4 24"}
+{"do": "wait", "side": "ref", "expr": "zone.id==24", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==24", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Lufaise Meadows ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z024", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 26 Tavnazian Safehold (cop, city); day track 245; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -4 -26 134 26"}
+{"do": "wait", "side": "ref", "expr": "zone.id==26", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==26", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Tavnazian Safehold ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z026", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 50 Aht Urhgan Whitegate (toau, city); day track 178; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -155.854 0.225 -0.004 50"}
+{"do": "wait", "side": "ref", "expr": "zone.id==50", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==50", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Aht Urhgan Whitegate ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z050", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 51 Wajaom Woodlands (toau, field); day track 149; table weathers [1, 2, 10] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 444.495 -22.12 -99.976 51"}
+{"do": "wait", "side": "ref", "expr": "zone.id==51", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==51", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Wajaom Woodlands ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z051", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 68 Aydeewa Subterrane (toau, dungeon); day track 174; table weathers [1, 2, 10] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 356.503 -0.364 -179.607 68"}
+{"do": "wait", "side": "ref", "expr": "zone.id==68", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==68", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Aydeewa Subterrane ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z068", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 80 Southern San d'Oria [S] (wotg, city); day track 254; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 103.978 -1 -47.951 80"}
+{"do": "wait", "side": "ref", "expr": "zone.id==80", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==80", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Southern San d'Oria [S] ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z080", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 81 East Ronfaure [S] (wotg, field); day track 251; table weathers [1, 2] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 86.131 -65.817 273.861 81"}
+{"do": "wait", "side": "ref", "expr": "zone.id==81", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==81", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: East Ronfaure [S] ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z081", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 15 Abyssea - Konschtat (abyssea, field); day track 51; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 153 -72 -840 15"}
+{"do": "wait", "side": "ref", "expr": "zone.id==15", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==15", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Abyssea - Konschtat ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z015", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 256 Western Adoulin (soa, city); day track 59; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -76 22.495 117 256"}
+{"do": "wait", "side": "ref", "expr": "zone.id==256", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==256", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Western Adoulin ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z256", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 45 Abyssea - Tahrongi (abyssea, field); day track 51; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -24 44 -678 45"}
+{"do": "wait", "side": "ref", "expr": "zone.id==45", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==45", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Abyssea - Tahrongi ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z045", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 261 Ceizak Battlegrounds (soa, jungle field); day track 60; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 431 0 178 261"}
+{"do": "wait", "side": "ref", "expr": "zone.id==261", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==261", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Ceizak Battlegrounds ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z261", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 258 Rala Waterways (soa, sewer); day track 61; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -267 -5 -380 258"}
+{"do": "wait", "side": "ref", "expr": "zone.id==258", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==258", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Rala Waterways ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z258", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 260 Yahse Hunting Grounds (soa, jungle field); day track 60; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos 361 4 -211 260"}
+{"do": "wait", "side": "ref", "expr": "zone.id==260", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==260", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Yahse Hunting Grounds ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z260", "out": "OUT", "optional": true}
+{"do": "note", "text": "zone 288 Escha - Zi'Tah (rov, field); day track 80; table weathers [1] (fog 3 can replace 0-3 outside cities, Vana 2-7)"}
+{"do": "chat", "line": "!pos -338 6 -225 288"}
+{"do": "wait", "side": "ref", "expr": "zone.id==288", "timeout": 90}
+{"do": "wait", "side": "kuluu", "expr": "zone_id==288", "timeout": 90}
+{"do": "sleep", "s": 25}
+{"do": "compare", "paths": ["zone.id=zone_id", {"name": "area", "path": "chat", "contains": "=== Area: Escha - Zi'Tah ==="}], "require_match": false}
+{"do": "compare", "paths": ["env.weather.server.weather", "env.weather.weather"], "loose": true, "optional": true}
+{"do": "state", "path": "env.weather.server.weather", "optional": true}
+{"do": "capture", "name": "z288", "out": "OUT", "optional": true}

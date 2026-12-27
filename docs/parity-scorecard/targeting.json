@@ -1146,6 +1146,16 @@
    "bead": "kuluu-next-f6s0.117",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Self target after a typed /ja or /ma <me> with no target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference targets the own character after /ja \"Warcry\" <me> and /ma \"Cure\" <me>; Kuluu keeps no target.",
+   "bead": "kuluu-next-f6s0.38.13",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -1120,12 +1120,11 @@
   {
    "family": "movement",
    "scenario": "Metalworks lift ride rate when Kuluu sees the leg late",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Under host load 30 to 49, Kuluu saw 6 legs 1.9 to 5.7 s late and finished them on the server's schedule: four ran at 2.6 to 5.3 yalm/s against the reference's 1.49 to 1.71. The cause of the delay, server or client, is not measured, and the reference under the same load is not recorded.",
-   "bead": "kuluu-next-0cy.46",
-   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json; reference docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
-   "identity": "084c-w514-e9d545869"
+   "status": "matched",
+   "reason": "Paired late legs: reference 2.31 to 3.89 yalm/s, Kuluu 1.95 to 4.02 on the same legs (means 2.6 and 2.6). Both finish on the server schedule; the fast legs are not a Kuluu difference.",
+   "bead": "kuluu-next-0cy.48",
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
+   "identity": "survey-b64a-w46-fec83f0f7"
   },
   {
    "family": "movement",
@@ -1328,6 +1327,16 @@
    "bead": "kuluu-next-f6s0.18.11.8.2.1.10",
    "evidence": "docs/periodic-send-interval-rule-reference-research-implement-d433-w210-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Opening the Map while standing on a lift deck: refusal line and map window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses with 'You cannot view maps while riding on elevators.' and opens no map, moving or at rest. Kuluu at rest opens the map; while the deck moves it opens nothing and prints nothing.",
+   "bead": "kuluu-next-f6s0.30.28",
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
+   "identity": "survey-b64a-w46-fec83f0f7"
   }
  ]
 }
