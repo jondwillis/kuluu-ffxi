@@ -12491,6 +12491,44 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
+      "id": "master-levels-0x01b-probe",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "status: Status > Master Levels window rows when s2c 0x01B carries nonzero per-job master levels"
+      ],
+      "owner_bead": "kuluu-next-f6s0.78",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x01B",
+        "name": "GP_SERV_COMMAND_JOB_INFO",
+        "size": 132,
+        "fields": [
+          {
+            "offset": 104,
+            "type": "u32",
+            "name": "job_mastery_flags (probe, meaning unobserved)",
+            "value": 0,
+            "probe": true
+          },
+          {
+            "offset": 108,
+            "type": "bytes",
+            "name": "job_mastery_levels[24] by job id (probe)",
+            "value": "000a14003200000000000000000000000000000000000100",
+            "probe": true
+          }
+        ]
+      },
+      "layout_source": "LSB 73e01519 src/map/packets/s2c/0x01b_job_info.h (layout lead, GPL): header 4, dancer block 4..95, encumbrance u32 @96, mentor and mastery rank bytes @100..102, job_mastery_flags u32 @104, job_mastery_levels[0x18] @108; size 132. LSB sends both fields as zero.",
+      "values_note": "Arbitrary probe levels: WAR 10, MNK 20, WHM 0, BLM 50, RUN 1, so row order and the zero-level rule show. Patch flags with --set 104:u32=<value>.",
+      "requires_base": true,
+      "staging": {
+        "note": "Capture the reference 0x01B after the jobs are set (xi.packets.last(false,0x1B)) and render over it with --base. The packet holds no character id, so one rendered file serves both characters staged to the same jobs. See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md."
+      },
+      "cleanup": "Re-zone: the server resends its own 0x01B.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
       "id": "master-level-unlocked-0x061",
       "kind": "packet-injection",
       "census_gaps": [
