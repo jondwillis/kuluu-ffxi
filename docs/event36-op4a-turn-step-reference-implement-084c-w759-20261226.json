@@ -1,0 +1,29 @@
+{
+  "id": "event36-op4a-turn-step-reference-implement-084c-w759-20261226",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w759",
+  "beads": ["kuluu-next-f6s0.67.86.9"],
+  "identity": {
+    "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, --timing; 29.2 frames a second achieved",
+    "kuluu": "not launched; compared with the 2f425ea6d trace of event36-paired-20fps-equal-start-implement-084c-w759-20261226",
+    "server": "shared xi-trial; MacBook, loaded host"
+  },
+  "method": "!cs 36 with pair_drive.py replay-keys --side ref --anchor mark. A read-only frame listener (yaw.py, from implement-084c-w314's yawtrace.py) read the drawn root-joint yaw and motion slot 0 of actors 17846780 to 17846787; scripts/reference_routine_trace.py listed every routine start. One run.",
+  "turn_routines_started": "The six turn routines (_tl0, _tr0) of the whole event belong to the local player (id 13). No event actor started one.",
+  "op4a_turns_over_32_steps": {
+    "columns": "actor, seconds after 17846783 starts dft0, turn in radians, slot-0 clips, model",
+    "rows": [
+      ["17846781", 88.2, 2.32, "idl0, then aa70", 52],
+      ["17846786", 120.1, 1.68, "idl0", 2714],
+      ["17846783", 279.7, 1.82, "dft0 (looping gesture) throughout", 52],
+      ["17846781", 281.8, 0.95, "idl0", 52]
+    ],
+    "ease": "Each share of the remaining angle is 0.77 a frame at 30 frames a second, the 0.875 per 1/60 s of event_turn."
+  },
+  "answer": "At script 0x14B1 the reference turns 17846783 by eased yaw and starts no turn routine; dft0 runs on. It does turn (rule 1 is out).",
+  "gesture_rule": "Out: idle actors of the same model 52 turned as far with no routine.",
+  "not_separated": "Every NPC witness is a cutscene_only event actor turned by 0x4A, and none of them is turned by 0x1E. 'A 0x4A turn of an NPC plays no step' and 'these event actors play no step' read the same here. The local player plays a step on its 0x4A turns, and zone NPCs play one on 0x1E (npc-talk-turn-observations-implement-084c-w314-20261224). No zone NPC turned by 0x4A is observed.",
+  "kuluu_cause": "Kuluu gave the 0x4A and 0x1E cues one ActorLookAt, so event_turn started a step. It stepped only 17846783: step_for_turn compares with the last look-at target, which for 17846781 was already the listener.",
+  "fix": "ActorLookAt carries turn_step (true for 0x1E, false for 0x4A); uncompiled.",
+  "artifacts": "artifacts/implement-084c-w759/ (yaw30-*.json, routine30.jsonl, ref30-turns.txt, sw.py, yaw.py, replay30.log)"
+}

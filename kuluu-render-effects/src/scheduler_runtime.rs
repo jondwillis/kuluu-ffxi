@@ -3940,7 +3940,7 @@ fn apply_heading_cue(
     };
     let rotation = event_heading_to_quat(heading);
     if eased {
-        event_turn::look(turns, snapshot, id, &mut t, rotation);
+        event_turn::look(turns, snapshot, id, &mut t, rotation, true);
     } else {
         t.rotation = rotation;
     }
@@ -3952,6 +3952,51 @@ fn apply_heading_cue(
         eased,
         "cutscene actor face"
     );
+}
+
+/// Turns actor `id` toward `target_id` from where both are drawn; `aim` gives the point to face
+/// from the target's drawn or walked-to place. `turn_step` false eases an NPC there without its
+/// turn step.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_look_at_cue(
+    state: &mut CutsceneActorState,
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    q_xform: &mut Query<&mut Transform, With<WorldEntity>>,
+    turns: Option<&mut event_turn::EventActorTurns>,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+    aim: impl Fn(u32, Vec3) -> Vec3,
+    (id, target_id, turn_step): (u32, u32, bool),
+) {
+    let (Some(&entity), Some(&target_entity)) =
+        (tracked.by_id.get(&id), tracked.by_id.get(&target_id))
+    else {
+        return;
+    };
+    // The look-at yaw inverts scene.rs's travel-heading formula, and the caller keeps one
+    // exclusive Transform query (a second shared one trips B0001), so both positions are read
+    // via .get() before the write.
+    let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
+        return;
+    };
+    let scripted = |id, drawn| state.walks().goal(id).unwrap_or(drawn);
+    let from = scripted(id, from.translation);
+    let to = aim(target_id, scripted(target_id, to.translation));
+    let dx = to.x - from.x;
+    let dz = to.z - from.z;
+    if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
+        return;
+    }
+    if let Ok(mut t) = q_xform.get_mut(entity) {
+        let rotation = look_at_rotation(dx, dz);
+        event_turn::look(turns, snapshot, id, &mut t, rotation, turn_step);
+        state.touch(id);
+        tracing::debug!(
+            target: "kuluu_render::scheduler_runtime",
+            id,
+            target_id,
+            "cutscene actor look-at"
+        );
+    }
 }
 
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
@@ -4117,7 +4162,11 @@ pub fn apply_cutscene_actor_cues(
                 self_id,
                 cue,
             ),
-            CutsceneCue::ActorLookAt { actor, target } => {
+            CutsceneCue::ActorLookAt {
+                actor,
+                target,
+                turn_step,
+            } => {
                 let named = cutscene_actor_server_id(self_id, actor);
                 event_turn::await_turn(event_turns.as_deref_mut(), actor, named);
                 let Some(id) = moved(actor) else {
@@ -4126,36 +4175,15 @@ pub fn apply_cutscene_actor_cues(
                 let Some(target_id) = cutscene_actor_server_id(self_id, target) else {
                     continue;
                 };
-                let (Some(&entity), Some(&target_entity)) =
-                    (tracked.by_id.get(&id), tracked.by_id.get(&target_id))
-                else {
-                    continue;
-                };
-                // The look-at yaw inverts scene.rs's travel-heading formula, and this system keeps
-                // one exclusive Transform query (a second shared one trips B0001), so both
-                // positions are read via .get() before the write.
-                let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
-                    continue;
-                };
-                let scripted = |id, drawn| state.walks().goal(id).unwrap_or(drawn);
-                let from = scripted(id, from.translation);
-                let to = self_target.aim(target_id, self_id, scripted(target_id, to.translation));
-                let dx = to.x - from.x;
-                let dz = to.z - from.z;
-                if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
-                    continue;
-                }
-                if let Ok(mut t) = q_xform.get_mut(entity) {
-                    let turns = event_turns.as_deref_mut();
-                    event_turn::look(turns, snapshot, id, &mut t, look_at_rotation(dx, dz));
-                    state.touch(id);
-                    tracing::debug!(
-                        target: "kuluu_render::scheduler_runtime",
-                        id,
-                        target_id,
-                        "cutscene actor look-at"
-                    );
-                }
+                apply_look_at_cue(
+                    &mut state,
+                    &tracked,
+                    &mut q_xform,
+                    event_turns.as_deref_mut(),
+                    snapshot,
+                    |target, drawn| self_target.aim(target, self_id, drawn),
+                    (id, target_id, turn_step),
+                );
             }
             CutsceneCue::ActorEventField { actor, change } => {
                 apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
@@ -12420,6 +12448,7 @@ mod tests {
                     server_id: 0x0103_507B,
                 },
                 target: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                turn_step: true,
             });
         }
         event_to_world(x, 0, z)

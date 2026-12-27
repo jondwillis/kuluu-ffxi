@@ -228,7 +228,7 @@ pub fn hold_cutscene_self_placement(
                 {
                     placement.face(crate::scheduler_runtime::event_heading_to_quat(heading));
                 }
-                CutsceneCue::ActorLookAt { actor, target }
+                CutsceneCue::ActorLookAt { actor, target, .. }
                     if names_local_player(actor, self_id) =>
                 {
                     let drawn = q_self.iter().next().map(|t| t.translation);
@@ -474,6 +474,7 @@ mod tests {
                 cue: CutsceneCue::ActorLookAt {
                     actor: CutsceneActor::LocalPlayer,
                     target: CutsceneActor::Entity { server_id: MOOGLE },
+                    turn_step: true,
                 },
             },
         );
@@ -493,6 +494,7 @@ mod tests {
                 cue: CutsceneCue::ActorLookAt {
                     actor: CutsceneActor::LocalPlayer,
                     target: CutsceneActor::Entity { server_id: MOOGLE },
+                    turn_step: true,
                 },
             },
         );

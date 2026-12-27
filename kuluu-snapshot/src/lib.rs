@@ -5029,6 +5029,9 @@ pub enum CutsceneCue {
     ActorLookAt {
         actor: CutsceneActor,
         target: CutsceneActor,
+        /// Whether an NPC that turns far enough plays its turn step. The local player's turn
+        /// plays it either way.
+        turn_step: bool,
     },
     /// Stop the current action; `key` supplies the replacement idle motion.
     ActorStopAction {
