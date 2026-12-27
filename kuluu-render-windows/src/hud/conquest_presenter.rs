@@ -27,6 +27,7 @@ use super::menu_navigation::{MenuNavigationSet, MenuRoute};
 use super::region_maps::panel_region;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
 
 /// The three nations in response lane order, which is also city order.
@@ -989,7 +990,11 @@ pub(super) fn panel_text(text: impl Into<String>, color: Color, node: Node) -> i
 
 fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
     commands
-        .spawn((Surface(key.clone()), points_box_frame()))
+        .spawn((
+            WindowIdentity::new("conquest-points"),
+            Surface(key.clone()),
+            points_box_frame(),
+        ))
         .with_children(|panel| {
             panel.spawn(panel_text(
                 "Conquest Points",
@@ -1025,7 +1030,10 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
         .as_ref()
         .and_then(|world| leading_share(&world.current_shares));
     commands
-        .spawn(panel_frame(key, HudPlace::at(key.panel)))
+        .spawn((
+            WindowIdentity::new("conquest-panel"),
+            panel_frame(key, HudPlace::at(key.panel)),
+        ))
         .with_children(|panel| {
             let mut bars = 0;
             for line in lines {

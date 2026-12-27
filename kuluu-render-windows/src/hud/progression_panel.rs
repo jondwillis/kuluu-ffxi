@@ -13,6 +13,7 @@ use super::menu::DynamicMenu;
 use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_font;
 
@@ -158,6 +159,7 @@ fn update_surface(
         .spawn((
             Surface(view.clone()),
             CoversCompassClock,
+            WindowIdentity::new("progression-status"),
             node,
             background,
             border,
@@ -392,6 +394,7 @@ fn update_list(
     description_node.flex_direction = FlexDirection::Column;
     description_node.padding = UiRect::all(LIST_PADDING.val());
     let view = view.clone();
+    let identity = |window| WindowIdentity::page(window, MenuRoute::Progression, page.0);
     commands
         .spawn((
             ListSurface {
@@ -420,84 +423,88 @@ fn update_list(
                 ..default()
             })
             .with_children(|root| {
-                root.spawn((list_node, list_background, list_border))
-                    .with_children(|list| {
-                        if let Some(header) = &view.header {
-                            spawn_header(list, header, view.header_note.as_deref());
-                        }
-                        for (index, (row, enabled)) in
-                            rows.iter().enumerate().take(end).skip(key.start)
-                        {
-                            let value = view.values.get(index);
-                            let cost = view.costs.get(index).and_then(Option::as_ref);
-                            let right_texts: Vec<&str> = value
-                                .into_iter()
-                                .chain(cost.map(|(cost, _)| cost))
-                                .map(String::as_str)
-                                .collect();
-                            let label_room = label_room_pt(right_padding, &right_texts);
-                            let color = if index == key.cursor {
-                                CURSOR_ROW
-                            } else if !enabled || view.dim_rows.get(index) == Some(&true) {
-                                DIM_ROW
-                            } else {
-                                theme::TEXT
-                            };
-                            let value_color = if view.dim_values.get(index) == Some(&true) {
-                                DIM_ROW
-                            } else {
-                                theme::TEXT
-                            };
-                            list.spawn(Node {
-                                height: ROW_HEIGHT.val(),
-                                flex_shrink: 0.0,
-                                justify_content: JustifyContent::SpaceBetween,
+                root.spawn((
+                    identity("progression-list"),
+                    list_node,
+                    list_background,
+                    list_border,
+                ))
+                .with_children(|list| {
+                    if let Some(header) = &view.header {
+                        spawn_header(list, header, view.header_note.as_deref());
+                    }
+                    for (index, (row, enabled)) in rows.iter().enumerate().take(end).skip(key.start)
+                    {
+                        let value = view.values.get(index);
+                        let cost = view.costs.get(index).and_then(Option::as_ref);
+                        let right_texts: Vec<&str> = value
+                            .into_iter()
+                            .chain(cost.map(|(cost, _)| cost))
+                            .map(String::as_str)
+                            .collect();
+                        let label_room = label_room_pt(right_padding, &right_texts);
+                        let color = if index == key.cursor {
+                            CURSOR_ROW
+                        } else if !enabled || view.dim_rows.get(index) == Some(&true) {
+                            DIM_ROW
+                        } else {
+                            theme::TEXT
+                        };
+                        let value_color = if view.dim_values.get(index) == Some(&true) {
+                            DIM_ROW
+                        } else {
+                            theme::TEXT
+                        };
+                        list.spawn(Node {
+                            height: ROW_HEIGHT.val(),
+                            flex_shrink: 0.0,
+                            justify_content: JustifyContent::SpaceBetween,
+                            column_gap: space::GUTTER.val(),
+                            ..default()
+                        })
+                        .with_children(|line| {
+                            line.spawn(row_label(row, color))
+                                .insert(LetterSpacing::Px(row_tracking_px(row, label_room)));
+                            line.spawn(Node {
                                 column_gap: space::GUTTER.val(),
+                                flex_shrink: 0.0,
                                 ..default()
                             })
-                            .with_children(|line| {
-                                line.spawn(row_label(row, color))
-                                    .insert(LetterSpacing::Px(row_tracking_px(row, label_room)));
-                                line.spawn(Node {
-                                    column_gap: space::GUTTER.val(),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                })
-                                .with_children(|right| {
-                                    if let Some(value) = value {
-                                        right.spawn((
-                                            Text::new(value.clone()),
-                                            style::text_font(text_size::SMALL),
-                                            TextColor(value_color),
-                                        ));
-                                    }
-                                    if let Some((cost, dim)) = cost {
-                                        right.spawn((
-                                            Text::new(cost.clone()),
-                                            style::text_font(text_size::SMALL),
-                                            TextColor(if *dim { DIM_ROW } else { theme::TEXT }),
-                                        ));
-                                    }
-                                });
+                            .with_children(|right| {
+                                if let Some(value) = value {
+                                    right.spawn((
+                                        Text::new(value.clone()),
+                                        style::text_font(text_size::SMALL),
+                                        TextColor(value_color),
+                                    ));
+                                }
+                                if let Some((cost, dim)) = cost {
+                                    right.spawn((
+                                        Text::new(cost.clone()),
+                                        style::text_font(text_size::SMALL),
+                                        TextColor(if *dim { DIM_ROW } else { theme::TEXT }),
+                                    ));
+                                }
                             });
-                        }
-                        list_view::spawn_page_scrollbar(
-                            list,
-                            Node {
-                                position_type: PositionType::Absolute,
-                                right: SCROLL_BAR_INSET.val(),
-                                top: SCROLL_BAR_INSET.val(),
-                                bottom: SCROLL_BAR_INSET.val(),
-                                width: space::SCROLL_BAR_WIDTH.val(),
-                                ..default()
-                            },
-                            (TRACK, THUMB),
-                            GRIP,
-                            key.start,
-                            total,
-                            page_rows,
-                        );
-                    });
+                        });
+                    }
+                    list_view::spawn_page_scrollbar(
+                        list,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            right: SCROLL_BAR_INSET.val(),
+                            top: SCROLL_BAR_INSET.val(),
+                            bottom: SCROLL_BAR_INSET.val(),
+                            width: space::SCROLL_BAR_WIDTH.val(),
+                            ..default()
+                        },
+                        (TRACK, THUMB),
+                        GRIP,
+                        key.start,
+                        total,
+                        page_rows,
+                    );
+                });
                 root.spawn(Node {
                     flex_direction: FlexDirection::Row,
                     column_gap: space::GUTTER.val(),
@@ -505,10 +512,20 @@ fn update_list(
                 })
                 .with_children(|footer| {
                     footer
-                        .spawn((counter_node, counter_background, counter_border))
+                        .spawn((
+                            identity("progression-counters"),
+                            counter_node,
+                            counter_background,
+                            counter_border,
+                        ))
                         .with_children(|panel| spawn_counters(panel, &view.counters, false));
                     footer
-                        .spawn((description_node, description_background, description_border))
+                        .spawn((
+                            identity("progression-description"),
+                            description_node,
+                            description_background,
+                            description_border,
+                        ))
                         .with_children(|panel| {
                             // One text block: a box of separate lines is sized
                             // before they wrap, so a wrapped line overlaps the
@@ -523,7 +540,12 @@ fn update_list(
                 });
             });
             if !view.menu.is_empty() {
-                spawn_menu(root, &view.menu, view.menu_cursor);
+                spawn_menu(
+                    root,
+                    identity("progression-menu"),
+                    &view.menu,
+                    view.menu_cursor,
+                );
             }
         });
 }
@@ -568,10 +590,15 @@ fn spawn_header(list: &mut ChildSpawnerCommands, title: &str, note: Option<&str>
 }
 
 /// The menu the lists were opened from, drawn at the top right.
-fn spawn_menu(root: &mut ChildSpawnerCommands, rows: &[String], cursor: usize) {
+fn spawn_menu(
+    root: &mut ChildSpawnerCommands,
+    identity: WindowIdentity,
+    rows: &[String],
+    cursor: usize,
+) {
     let (mut node, background, border) = chrome::menu_frame();
     node.padding = UiRect::all(LIST_PADDING.val());
-    root.spawn((node, background, border))
+    root.spawn((identity, node, background, border))
         .with_children(|menu| {
             for (index, label) in rows.iter().enumerate() {
                 let color = if index == cursor {

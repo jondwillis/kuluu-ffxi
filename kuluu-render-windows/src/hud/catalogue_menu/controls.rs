@@ -1,5 +1,6 @@
 use super::super::menu_navigation::{MenuProviderRow, MenuRowId};
 use super::*;
+use crate::hud::window_effect::WindowIdentity;
 
 /// Third Blue Magic option row, the Set Spells editor.
 pub const SET_SPELLS_LABEL: &str = "Set Spells";
@@ -101,7 +102,22 @@ fn spawn_control_list(
     menu_list::present_unspawned(&mut node, &mut list, Some(want));
     let slots = list.rows.len();
     parent
-        .spawn((CataloguePanel, list, node, fill, border))
+        .spawn((
+            CataloguePanel,
+            WindowIdentity::page(
+                if title.is_some() {
+                    "catalogue-options"
+                } else {
+                    "catalogue-confirmation"
+                },
+                key.route,
+                0,
+            ),
+            list,
+            node,
+            fill,
+            border,
+        ))
         .with_children(|panel| {
             if let Some(title) = title {
                 chrome::spawn_title_row(panel, |row| style::spawn_title(row, (), title));

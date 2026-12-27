@@ -15,6 +15,7 @@ use crate::hud::menu_cell_art::{self, FOCUS_TINT};
 use crate::hud::menu_field::{self, MenuField, MenuFieldKind};
 use crate::hud::menu_list;
 use crate::hud::style::{self, pt, software_keyboard as art, space, text_size, theme, Length};
+use crate::hud::window_effect::WindowIdentity;
 
 /// The reference titles the window so.
 const TITLE: &str = "Keyboard";
@@ -126,6 +127,7 @@ fn spawn_window(
     commands
         .spawn((
             KeyboardWindow { owner },
+            WindowIdentity::numbered("software-keyboard", owner as u64),
             frame,
             fill,
             border,

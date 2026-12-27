@@ -27,6 +27,7 @@ use super::menu_navigation::{
 use super::style::{space, text_size, theme, Length};
 use super::HudCursorArt;
 use super::{chrome, list_view, style};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
 
@@ -362,6 +363,11 @@ fn spawn_surface(
     metrics: &Metrics,
 ) {
     let (mut node, background, border) = chrome::menu_frame();
+    let identity = WindowIdentity::page(
+        "help-desk-list",
+        key.projection.route,
+        key.projection.page.0,
+    );
     node.width = WINDOW_WIDTH.val();
     node.height = WINDOW_HEIGHT.val();
     node.flex_direction = FlexDirection::Column;
@@ -516,6 +522,7 @@ fn spawn_surface(
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
+            identity,
             Surface { epoch, key },
             CoversCompassClock,
             HudPlace::at(HudRegion::LeftStack),
