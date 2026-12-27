@@ -1110,6 +1110,26 @@
    "bead": "kuluu-next-zqlo.31.178",
    "evidence": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
    "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Quest log root: bead mark at the row start",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew a flat pale yellow dot where the reference draws the olive bead at the Quests and Records of Eminence rows. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.179",
+   "evidence": "artifacts/implement-084c-w302/item4_eminence/quests_root.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Config pages: bead mark before each section heading",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drew its own 7 pt dot where the reference draws the olive bead. The shared 8 pt bead replaces it; not yet compared in a paired run.",
+   "bead": "kuluu-next-zqlo.31.179",
+   "evidence": "artifacts/implement-084c-w87/configpage_ref.png",
+   "identity": "november"
   }
  ]
 }
