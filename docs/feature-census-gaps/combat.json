@@ -955,11 +955,19 @@
    "owner_bead": "kuluu-next-dwfc.4.40",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/combat-light-shot-weapon-swap.md#light-shot-gun-and-melee-weapon-timing",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "melee return tick and its trigger after the 0x59 lock ends",
+    "gu0/gu1/gu2 clip lengths per race and the clip-driven gun shrink",
+    "slot numbering and time scale are inferred"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "combat",
