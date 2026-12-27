@@ -3382,6 +3382,34 @@
    "bead": "kuluu-next-zdd.23.19",
    "evidence": "artifacts/implement-084c-w682/zdd.23.19 docs/stage26-checks-implement-084c-w682-20261226.json artifacts/implement-084c-w653",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: model drawn for another player in monster form",
+   "status": "matched",
+   "reason": "Rabbit (model 268) and Behemoth (model 404) drawn from the 0x00D look in both clients, same size, idle pose and nameplate. Each client observed the other.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: party membership and invites while a monipulator",
+   "status": "matched",
+   "reason": "Entering monster form drops the party; the own box reads Solo with the species name; invites either way print 'You cannot invite that person at this time.' in both clients; a lone remaining member reads Party.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: walking motion of another player's monipulator",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Idle matched; walking not compared. Needs run-reference.py --timing and motion_trace on the remote actor.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
+   "identity": "d433-w205-b9ace6dae"
   }
  ]
 }

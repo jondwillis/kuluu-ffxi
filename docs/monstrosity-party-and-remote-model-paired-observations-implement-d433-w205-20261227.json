@@ -1,0 +1,32 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w205",
+ "bead": "kuluu-next-f6s0.27.23.13",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, 15 FPS, control 54300, Surveyref (charid 9)"
+ },
+ "identities": {
+  "kuluu": "b9ace6dae, build/implement-d433-w63/kuluu-stage33 (sha256 598f69810213), baseline menu, minimal-ui, 15 FPS, Surveynat (charid 10)",
+  "host": "Mac mini",
+  "server": "shared xi-trial, West Ronfaure (zone 100) and Southern San d'Oria (zone 230)"
+ },
+ "evidence_root": "artifacts/implement-d433-w205/",
+ "steps": [
+  {"id": "party_invite", "setup": "Both normal, Surveyref invites, Surveynat /join; then Surveynat !monstrosity (zone 100).", "reference": "Party box keeps the 'Party' header with one member; a new invite either way prints 'You cannot invite that person at this time.'", "kuluu": "0x0C8 kind=None then own 0x0DD; box reads 'Solo' with the species name. Invite from the monipulator prints the same refusal line. Swapped roles: the member left behind reads 'Party' with only itself (0x0C8 member_count=1).", "pair": "matched", "frames": ["inv3_ref.png", "inv3_kuluu.png", "swap_kuluu.png"]},
+  {"id": "party_name_of_member", "result": "not producible", "reason": "LSB refuses a monipulator in any party: monstrosity::CanParty (src/map/monstrosity.cpp, comment 'JP wiki: a Monipulator cannot party'), checked by 0x06E, 0x074, ipc_client and party reload. Observed live: entering MON removed the member. No 0x0DD or 0x0DF for another monipulator member can reach either client, so steps 'two monipulators in one party' and 'normal player sees a monipulator member' have no provider."},
+  {"id": "remote_model_rabbit", "setup": "Gestation removed with !exec player:delStatusEffectSilent(xi.effect.GESTATION); each client observed the other in turn.", "reference": "0x00D look[0] = 268, Rabbit drawn; plate 'M Surveynat' after the General-only update.", "kuluu": "look[0] = 268 (entities model 268), Rabbit drawn; plate 'M Surveyref'.", "pair": "matched", "frames": ["rab2_ref.png", "swap_kuluu.png"]},
+  {"id": "remote_model_behemoth", "setup": "!exec player:changeMonstrositySpecies(2), then a zoning setPos, then Gestation removed. Same observer and subject positions in both roles.", "reference": "look [404]; full-size Behemoth, plate above it.", "kuluu": "model 404; same size, pose and plate placement.", "pair": "matched", "frames": ["beh_r_ref.png", "beh_k2_kuluu.png"]},
+  {"id": "remote_motion", "reference": "idle only compared; a walking frame was not framed and motion_trace needs 30 FPS.", "kuluu": "key-drive drawn_motion of the remote Rabbit: idl at rest, wlk in one sample while it moved, idl after.", "pair": "walking unobserved"},
+  {"id": "server_data_adamantoise", "note": "data/monstrosity.yaml gives Adamantoise (species code 45) look 0x0000. Both clients draw nothing for a remote Adamantoise. A server data gap, not a client difference."}
+ ],
+ "answers": {
+  "4": "The remote model comes from the 0x00D look block: look[0] is the model id (Rabbit 268, Behemoth 404). With look 0 (Adamantoise) neither client draws a model, although MonstrosityFlags is 0x802D.",
+  "5": "Not observable for another member: the server never puts a monipulator in a party."
+ },
+ "golden": "docs/trial-goldens/monstrosity-remote-behemoth-model.json",
+ "not_run": "Step 14 (Relinquish): the 2026-12-02 run got no server reply; not repeated.",
+ "restore": "chars, char_history, char_jobs, char_monstrosity, char_stats and char_exp rows of charids 9 and 10 restored with UPDATE; the re-dump differs only in server-written char_effects and char_recast rows."
+}
