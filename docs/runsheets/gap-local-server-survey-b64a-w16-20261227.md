@@ -99,6 +99,36 @@ Fixture `promyvion-fellow-talk-53-58`, local server only.
   Sound needs the reference sound build (see the shared-server sheet, "Needs more than the two clients").
 - Expect: reference fills about 38 percent per second; ids 0002 and 0003 (static).
 
+### 1f. Ionis ordinary guard (`kuluu-next-f6s0.35.11`), zone 256
+
+Added by survey-b64a-w26 from a static walk of events 1200 and 1201 (`ROM9/5/53.DAT` block 269). No client has run it.
+Fixture `ionis-guard-fleuricette-1200-1201`, actor 17826164. `!pos -152.5 4 -17 256`, `!addcurrency bayld 100`, `/target Fleuricette`.
+Every "Expect" cell is a prediction from the static read. Choice, debit, effect duration and coalition bits are overlay values.
+`!exec` lines are `!exec player:setLocalVar('<name>', <n>)` from both characters. Zoning clears them.
+
+Each Talk on 1201 prints 12367 "My name is <speaker> and it is my duty..." and opens query 12368 "What do you need?".
+Its rows are: Would you cast Ionis on me?, Can you tell me Ionis's effects?, What exactly is Ionis?, Absolutely nothing. Default row 0.
+No event sends an update, so each event sends one c2s `0x05B` end packet with the option below.
+
+| Step | Stage | Inputs | Expect | c2s `0x05B` |
+| --- | --- | --- | --- | --- |
+| I1 | `synNoBadge` 1 | Talk | 12365 "I do not believe you have <key item 2157>", 12366 (speak with Brenton); no menu | 0 |
+| I2 | `synNoBadge` 0, `synBayld` 6 (shows 5) | row 0 | 12370 (fee 10), 12371, query 12372 "(Bayld: 5)" rows Cast away! / Not so fast., default 1 | none yet |
+| I3 | same event | row 0 "Cast away!" | 12374 (not ample bayld), top query again; no effect, no debit | none yet |
+| I4 | same event | row 3 "Absolutely nothing." | event ends | 0x40000000 |
+| I5 | `synBayld` 0 | Talk, row 0, then row 1 "Not so fast." | top query again with no line; then Escape | 0x40000000 (cancel) |
+| I6 | - | Talk, row 1 "Can you tell me..." | 12376, query 12377 rows None., Pioneers', Peacekeepers', Couriers', Scouts', Inventors', Mummers' | none yet |
+| I7 | all `synP` 0 | coalition row 1 (Pioneers') | 12378 with Pioneers', 12379 "do not add any additional effects", then 12376 and the query again | none yet |
+| I8 | `synP1` 17, `synP2` 3 | Escape; set; Talk, row 1; coalition rows 1 and 2 | 12380 "Moderate Attack Enhancement" only; 12381 "Minor Defense Enhancement" then "Minor Magic Defense Bonus" | none yet |
+| I9 | - | coalition row 0 "None.", then top row 2 "What exactly is Ionis?" | top query; 12386, 12387, 12388; top query | none yet |
+| I10 | - | row 0, row 0 "Cast away!" | 12373 (10-bayld donation), casting effect 497, farewell motion, event ends; Ionis icon; balance 90 | 1 |
+| I11 | after I10 | Talk, row 0, row 0 | the same lines; the overlay has no active-effect refusal. Record the icon and balance | 1 |
+
+- I10 optional: `synGrantLine` 1 prints 12389 "You have been imbued with the power of Ionis!". Event 1201 does not reference it; its use by the server is inferred.
+- The "none of the coalitions are advanced enough" line 12369 is unreachable: event 1201 sets its flag to 0 just before the test.
+- Compare: `menu`, `cursor.row`, default row, rows, `chat`, speaker label, c2s `0x05B`, status icon, `!exec` bayld readback. Golden `adoulin-ionis-guard`.
+- Known difference: zone above 255 speaker names (`kuluu-next-n2df.15`). Do not score it again.
+
 ## Hold 2. Network faults (`--why db`)
 
 Method: `docs/fault-proxy.md` and steps 1 to 4 of `docs/lock-bundle-ak76-runsheet-20261203.md`.
