@@ -332,7 +332,7 @@ pub use picking::{
 pub use scene::{
     entity_visual_height, ffxi_to_bevy, process_entity_look_changes, setup_world,
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, Aggroing, BakedActor,
-    EntityMaterials, EntityMesh, LastTalkTarget, Target, TrackedEntities,
+    EntityMesh, LastTalkTarget, Target, TrackedEntities,
 };
 pub use schedule_sets::ActorPresentationSet;
 pub use snapshot::{

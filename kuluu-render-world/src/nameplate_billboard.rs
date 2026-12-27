@@ -2962,19 +2962,7 @@ mod tests {
         use kuluu_render_actors::event_other_pcs::EventOtherPcHide;
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
         // The actor integration publishes the visibility the plate pass reads.
-        let materials = kuluu_render_actors::scene::EntityMaterials {
-            pc: Handle::default(),
-            self_pc: Handle::default(),
-            npc: Handle::default(),
-            mob: Handle::default(),
-            pet: Handle::default(),
-            other: Handle::default(),
-            aggro: Handle::default(),
-            mob_claimed_self: Handle::default(),
-            mob_claimed_other: Handle::default(),
-            invis_orb: Handle::default(),
-        };
-        app.insert_resource(materials).add_systems(
+        app.add_systems(
             Update,
             kuluu_render_actors::scene::apply_invis_flag_system
                 .before(update_nameplate_billboards_system),
