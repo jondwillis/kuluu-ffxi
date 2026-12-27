@@ -5923,10 +5923,13 @@ fn advance_native_layers(
         action_just_ended,
         special_clip_id,
         holds_gait,
+        holds_base_pick,
         ..
     } = selection;
+    // With nothing to register, the layers only advance.
+    let matches = if holds_base_pick { Vec::new() } else { matches };
 
-    if matches.is_empty() {
+    if matches.is_empty() && !holds_base_pick {
         clip_warn_once(
             actor.world_id,
             name.unwrap_or("-"),
@@ -6076,16 +6079,18 @@ fn advance_native_layers(
         pending_idle_registrations,
     );
 
-    *last_clip = matches
-        .iter()
-        .max_by_key(|a| {
-            ffxi_actor::channel_sampling::admitted_joints(
-                a,
-                a.id.final_digit().unwrap_or(0) as usize,
-            )
-            .count()
-        })
-        .map(|a| a.id);
+    if !holds_base_pick {
+        *last_clip = matches
+            .iter()
+            .max_by_key(|a| {
+                ffxi_actor::channel_sampling::admitted_joints(
+                    a,
+                    a.id.final_digit().unwrap_or(0) as usize,
+                )
+                .count()
+            })
+            .map(|a| a.id);
+    }
 
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
@@ -8938,6 +8943,18 @@ fn initial_motion(fixture: bool, animation: u8) -> InitialMotion {
     } else {
         InitialMotion::Load
     }
+}
+
+/// Whether the model's arrival in the settled state starts a motion of its own.
+fn arrival_plays_a_motion(routines: &HashMap<DatId, Scheduler>) -> bool {
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(routines);
+    crate::routine_timeline::ActiveScheduler::from_routine(&lookup, &SETTLED_STATE_ROUTINE)
+        .is_some_and(|arrival| {
+            arrival
+                .stages
+                .iter()
+                .any(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+        })
 }
 
 /// The animation byte the model-ready step reads. The own character's is its server status,
