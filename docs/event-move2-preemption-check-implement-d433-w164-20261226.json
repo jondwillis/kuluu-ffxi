@@ -1,0 +1,32 @@
+{
+ "bead": "kuluu-next-f6s0.18.11.8.8",
+ "date": "2026-12-26",
+ "setup": "Local server slot 2 (lazy), zone 104, !pos -150 3.5 470 104, !exec player:startEvent(31). Both clients --timing. Kuluu kuluu-stage27c sha256 bf99124562e9 (code d32e25ebe); reference 4cb22de1, game 30261102_0.",
+ "method": "Reference: per-frame read-only listener (the r46 probe plus the 16 task records as slot:priority:saved pc) on actors 681, 682, 683, 685. Kuluu: event_trace (dispatch per task slot); actor_joints root for positions in run 1. Run 1: dialogs advanced after a long wait. Run 2: Enter on both clients about twice a second from the event start, fresh clients.",
+ "actor_682_requests": [
+  {"priority": 15, "walk": "0x1F at pc 28 to (-157.378, 0.812, 467.049)"},
+  {"priority": 6, "walk": "same entry (pc 17) again, ends at once"},
+  {"priority": 8, "walk": "place and turn"},
+  {"priority": 11, "walk": "0x5A at pc 55 to (-145.511, 4.874, 469.022)"}
+ ],
+ "answer": "No slot takes over and the task does not arm again during a leg. 682 never holds more than one task record. The named case is a 0x1F leg, not MOVE2.",
+ "second_request": {
+  "run1_slow_dialogs": "Issued by the event director (0x7FFFFFF0, 0x27 at pc 7144) after the first walk ended. Admitted to slot 15, priority 6, arrives in one frame. Both clients.",
+  "run2_fast_dialogs": "Kuluu: the director ran the same 0x27 1.3 s into the 2.0 s walk; no record was added and the walk ran on. Reference: the director was not traced; the record list stayed '15:15:28' for every walk frame and no later second record appeared, so the request was not admitted (inference).",
+  "reason_not_admitted": "Inference from docs/event-request-slot-order-implement-0013-w38-20261212.json: a request whose tag matches an active record is rejected."
+ },
+ "first_walk_mid_request": {
+  "reference": {"slot": 15, "priority": 15, "saved_pc": 28, "latched_goal": [-157.378, 0.812, 467.049], "seconds": [2.115, 2.176], "height_range": [0.2955, 0.822], "x_monotonic": true, "stationary_frames": 0, "start": [-165.193, 0.281, 468.0], "end": [-157.378, 0.823, 467.049]},
+  "kuluu": {"thread": 15, "pc": 28, "seconds": [2.01, 2.00], "end": [-157.378, 0.823, 467.049], "positions": "Polled in run 1 only; the key-drive port allows one connection."}
+ },
+ "move2_leg": {
+  "preemption": "Not reachable by this event: it is 682's last request, so nothing can be admitted during it.",
+  "other_route": "None known (Bead note: the implement-3471-w117 scan found no other).",
+  "reference_seconds": [8.66, 7.26],
+  "reference_stationary_frames_at_goal": [85, 32],
+  "kuluu_seconds": [5.37, 5.37],
+  "arrival_bead": "kuluu-next-f6s0.18.11.8.13"
+ },
+ "uncertainties": ["The reference director's request time in run 2 is inferred.", "In Kuluu run 1 the drawn root reached the goal about 0.5 s after the VM with a short slow tail; key-drive polling is too coarse to score it."],
+ "evidence": "artifacts/implement-d433-w164/ev31/"
+}

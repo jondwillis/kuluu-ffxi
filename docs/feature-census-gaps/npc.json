@@ -1601,17 +1601,17 @@
   {
    "family": "npc",
    "scenario": "Event MOVE2 (0x5A) leg preempted by a second request before arrival: height at preemption, resumed path, arrival and speed (Jugner Forest 104 event 31, actor 17203882)",
-   "basis": "Readiness 2026-12-24: candidate route only; neither client observed for preemption.",
+   "basis": "implement-d433-w164 2026-12-26: not reachable by this event. The MOVE2 leg is actor 682's last request; its second same-goal request belongs to an earlier 0x1F leg and takes no slot mid-walk. No other route is known.",
    "reachability": "!pos -150 3.5 470 104, !exec player:startEvent(31), fresh clients; per frame read task slot, priority, latched goal and actor position around the second request.",
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
-   "priority": 3,
+   "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start; preemption not yet confirmed"
    },
-   "evidence": "docs/event-npc-move2-paired-implement-cc-w3-20261211.json"
+   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json"
   },
   {
    "family": "npc",

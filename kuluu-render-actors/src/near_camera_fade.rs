@@ -71,6 +71,10 @@ impl NearCameraFadeRange {
     }
 }
 
+/// An actor the fade covers that no tracked entity owns, such as a placed mannequin.
+#[derive(Component, Debug, Clone, Copy, Default)]
+pub struct NearCameraFadedProp;
+
 /// Orders the fade after every writer of the final camera pose.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct NearCameraFadeSet;
@@ -118,7 +122,10 @@ pub fn near_camera_fade_system(
             &Visibility,
             Option<&mut NearCameraFade>,
         ),
-        (With<WorldEntity>, Without<OperatorCamera>),
+        (
+            Or<(With<WorldEntity>, With<NearCameraFadedProp>)>,
+            Without<OperatorCamera>,
+        ),
     >,
 ) {
     let Ok(cam) = q_cam.single() else {
@@ -193,6 +200,28 @@ mod tests {
         assert_eq!(close(1.25 + 0.51), 1.0);
         // An eye below the axis point is always inside the gate.
         assert!((close(0.2) - partial).abs() < 1e-5);
+    }
+
+    /// A placed mannequin beside the eye of a close view hides, as an actor does.
+    #[test]
+    fn a_prop_actor_at_the_eye_fades_out() {
+        let mut app = App::new();
+        app.add_plugins(NearCameraFadePlugin);
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::from_xyz(0.1, 0.4, 0.0)));
+        let prop = app
+            .world_mut()
+            .spawn((
+                NearCameraFadedProp,
+                Transform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world().get::<NearCameraFade>(prop),
+            Some(&NearCameraFade(0.0))
+        );
     }
 
     fn contact(size: f32) -> ContactSizeLocator {

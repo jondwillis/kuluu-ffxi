@@ -5164,6 +5164,25 @@
    "bead": "kuluu-next-f6s0.67.86.8",
    "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json artifacts/implement-084c-w759/",
    "identity": "084c-w759-2f425ea6d"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event request for the same walk while it runs: no restart, one task record, walk runs on (Jugner 31 actor 682, 0x1F)",
+   "status": "matched",
+   "reason": "One record in slot 15 and a monotonic walk to (-157.378, 0.823, 467.049) in both; 2.00-2.01 s Kuluu, 2.12-2.18 s reference. Kuluu traced the second request 1.3 s into the walk; the reference's refusal is inferred from its record list.",
+   "bead": "kuluu-next-f6s0.18.11.8.8",
+   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
+   "identity": "d433-w164-d32e25ebe"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event MOVE2 (0x5A) walk whose goal is above ground: time from start to arrival (Jugner 31 actor 682)",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Drawn walk ends at the goal after 5.36-5.40 s in the reference and 5.37 s in Kuluu; the next motion starts at 5.80 s and 5.79 s. The reference keeps the walk task for 137-142 more frames with the figure idle, not walking; nothing drawn waits on it.",
+   "bead": "kuluu-next-f6s0.18.11.8.13",
+   "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
+   "identity": "d433-w165-bf99124562e9"
   }
  ]
 }
