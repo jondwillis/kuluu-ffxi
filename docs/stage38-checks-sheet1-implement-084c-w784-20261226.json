@@ -41,5 +41,23 @@
    "what": "Escape from the race stage to the title menu keeps the creation movie camera and bgm 133",
    "frames": "exit-a.jpg, exit-b.jpg"
   }
- }
+ },
+ "mog_house": {
+  "result": "pass: all eight steps on 2F",
+  "reference": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json",
+  "staging": "Mog Safe holds 50, so the items went to slots 20-25, not 60-65; moghouse=14, pos_zone 230, char_stats.mhflag |0x60 for 2F (a first pass on 1F was not scored)",
+  "steps": {
+   "1": "Desk 0x0FA level 00 (col 08 row 08), Simple Bed level 00 (col 0b row 05); m2-s1a.jpg",
+   "2": "Blue Pitcher beside the empty desk: red double squares on the south-west desk cell, single (96,255,96) squares on the other eight, no blue square on desk cells; m2-s2.jpg",
+   "3": "Enter places it on the desk; packet level byte 05; m2-s3b.jpg",
+   "4": "Goldfish Bowl on the pitcher cell: grey single square, no green there; placed one cell east, level 05; m2-s4a.jpg, m2-s4c.jpg",
+   "5": "Star Globe on open floor: red double squares, not raised, level 00; m2-s5.jpg",
+   "6": "Star Globe half off the desk and over the Simple Bed: grey, Enter sends nothing; m2-s6c.jpg, m2-s6e.jpg",
+   "7": "Desk four cells west: pitcher, goldfish, desk in one datagram_sequence 4155, riders first, levels unchanged; m2-s7a.jpg to m2-s7d.jpg",
+   "8": "Desk menu Remove dim, Enter sends no 0x0FB; Remove All sent five 0x0FB in slot order 2, 20, 21, 22, 24; after placing again and a new login the pitcher stands at the same height; m2-s8menu.jpg, m2-re-before.jpg, m2-re-after.jpg, m2-relog-chase.jpg"
+  },
+  "packets": "kuluu-1c-2f.short.txt",
+  "card": "m-list.jpg shows the Mog Safe item detail card (kuluu-next-zqlo.31.164)"
+ },
+ "audio_by_ear": "not run: needs a person"
 }
