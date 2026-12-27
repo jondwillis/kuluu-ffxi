@@ -122,6 +122,15 @@ fn point_light(
     Some((def, track))
 }
 
+pub(super) fn register(app: &mut App) {
+    app.init_resource::<RoutineLights>()
+        .init_resource::<RoutineDrivenLights>()
+        .add_systems(
+            Update,
+            drive_routine_lights.after(super::tick_active_schedulers),
+        );
+}
+
 pub(super) fn drive_routine_lights(
     time: Res<Time>,
     routine_clock: Option<Res<RoutineClock>>,

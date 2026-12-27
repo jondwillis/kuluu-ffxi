@@ -5161,6 +5161,7 @@ pub fn dispatch_damage_callback_stages(
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     q_dead_latch: Query<Option<&DeadFromAction>>,
+    death_holds: Option<Res<kuluu_render_actors::defeat_latch::DeathHolds>>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
     mut q_active: Query<&mut ActiveSchedulers>,
     mut pending_inserts: Local<HashMap<Entity, Vec<ActiveScheduler>>>,
@@ -5195,18 +5196,29 @@ pub fn dispatch_damage_callback_stages(
             tracing::debug!(target: "combat", "COMBAT_CB actor={} no-victim", ev.actor.index());
             continue;
         };
-        let death_path_started = q_children.get(victim).is_ok_and(|children| {
-            children.iter().any(|child| {
-                q_dead_latch.get(child).ok().flatten().is_some()
-                    && q_render.get(child).ok().is_some_and(|render| {
-                        state
-                            .snapshot
-                            .entities
-                            .iter()
-                            .any(|e| e.id == render.world_id && e.is_dead())
-                    })
+        // A victim that waits for this spell to land is dead with no latch yet.
+        let death_held = death_holds.as_ref().is_some_and(|holds| {
+            q_children.get(victim).is_ok_and(|children| {
+                children.iter().any(|child| {
+                    q_render
+                        .get(child)
+                        .is_ok_and(|render| holds.0.contains(&render.world_id))
+                })
             })
         });
+        let death_path_started = death_held
+            || q_children.get(victim).is_ok_and(|children| {
+                children.iter().any(|child| {
+                    q_dead_latch.get(child).ok().flatten().is_some()
+                        && q_render.get(child).ok().is_some_and(|render| {
+                            state
+                                .snapshot
+                                .entities
+                                .iter()
+                                .any(|e| e.id == render.world_id && e.is_dead())
+                        })
+                })
+            });
         fire_hit_reaction(
             ev.actor,
             victim,
@@ -5785,6 +5797,7 @@ impl Plugin for SchedulerRuntimePlugin {
             // a lazy command. The render world gets its own copy from DistortionPassPlugin.
             app.init_resource::<kuluu_render_gfx::distortion_pass::ActiveDistortion>();
             app.init_resource::<ActionDatCache>();
+            app.init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>();
             app.init_resource::<VfxTrace>();
             // The running cutscene camera route and the frame it hands the free camera; the
             // advance system (advance_cutscene_camera_task) registers in the client's view
@@ -5855,12 +5868,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     .before(tick_active_schedulers),
             );
             app.init_resource::<BellSounds>();
-            app.init_resource::<routine_light::RoutineLights>()
-                .init_resource::<kuluu_render_gfx::zone_point_lights::RoutineDrivenLights>()
-                .add_systems(
-                    Update,
-                    routine_light::drive_routine_lights.after(tick_active_schedulers),
-                );
+            routine_light::register(app);
             // A rebuilt look publishes its new root before the pose tick enqueues the new
             // model's `init`, so the replaced root's model routines end first.
             app.add_systems(

@@ -15,6 +15,12 @@ pub struct DeadFromAction {
     pub snapshot_confirmed: bool,
 }
 
+/// World ids of actors that the snapshot reports dead while their death waits for a spell to
+/// land. The death admission owns the set and rebuilds it each run. The pose pass keeps a listed
+/// actor alive: no corpse pose, no `ded?` collapse and no new latch.
+#[derive(Resource, Debug, Default)]
+pub struct DeathHolds(pub std::collections::HashSet<u32>);
+
 pub fn settle_dead_from_action(
     state: Res<kuluu_render_core::snapshot::SceneState>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
