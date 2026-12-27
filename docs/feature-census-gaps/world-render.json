@@ -4550,7 +4550,7 @@
    "family": "world-render",
    "scenario": "Shadows High on a mob with cut-out texture edges: whether holes show in the ground silhouette, and the silhouette edge",
    "basis": "Static reading only 2026-12-25 (implement-084c-w386): reference draws silhouettes solid; Kuluu uses texture coverage. Not observed.",
-   "reachability": "Config Shadows High, hold a synmob with cut-out edges at 3 yalms, camera pitched down, capture both clients.",
+   "reachability": "Config Shadows High, local server !synmob hold 388 (Walking Tree; ROM/5/46.DAT DXT3 textures hold fully transparent texels) at 3 yalms, camera pitched down, capture both clients.",
    "owner_bead": "kuluu-next-ctw2.3.1.5",
    "priority": 4,
    "confidence": "exists",
