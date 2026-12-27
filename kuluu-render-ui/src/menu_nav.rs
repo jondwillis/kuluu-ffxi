@@ -197,18 +197,19 @@ pub enum PartyRole {
 }
 
 impl PartyRole {
+    pub fn of(snap: &SceneSnapshot) -> Self {
+        Self::from_table(snap.self_char_id, &snap.party)
+    }
+
     /// Reads the role from the published party table. A table that holds only
     /// the own character is a solo player unless its row carries the leader
     /// flag.
-    pub fn of(snap: &SceneSnapshot) -> Self {
-        let Some(own) = snap
-            .self_char_id
-            .and_then(|id| snap.party.iter().find(|member| member.id == id))
+    pub fn from_table(self_char_id: Option<u32>, party: &[kuluu_snapshot::PartyMember]) -> Self {
+        let Some(own) = self_char_id.and_then(|id| party.iter().find(|member| member.id == id))
         else {
             return Self::Solo;
         };
-        let has_company = snap
-            .party
+        let has_company = party
             .iter()
             .any(|member| member.id != own.id && member.party_no == own.party_no);
         match (has_company, own.is_party_leader) {

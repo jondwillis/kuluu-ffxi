@@ -3,14 +3,18 @@
 //! Enter on an objective row opens its detail. An available objective asks
 //! `Set objective?` with the cursor on Yes; a current one asks `Remove
 //! objective?` with the cursor on No (docs/roe-observations.json steps 5 to
-//! 7). A completable current objective opens the detail alone, and the next
-//! Enter asks `Receive rewards?` with the cursor on Yes. A completed objective
-//! that cannot repeat opens the detail with no question.
+//! 7). A completable current objective asks `Receive rewards?` with the cursor
+//! on Yes. A completed objective that cannot repeat opens the detail with no
+//! question.
 //!
 //! The prompt is a menu level; the detail is not. Yes sends the request and
-//! No sends nothing; both close only the prompt. The detail stays drawn in the
-//! list's place, and the list cursor stays on the objective. Escape on the prompt does
-//! the same, and a second Escape closes the detail and leaves the list open.
+//! No sends nothing. No and a Set answer close only the prompt: the detail
+//! stays drawn in the list's place, and the list cursor stays on the
+//! objective. Yes to `Remove objective?` or `Receive rewards?` also closes the
+//! detail, so the list shows with the row until the server's next log
+//! (docs/roe-claim-remove-paired-implement-084c-w737-20261226.json). Escape on
+//! the prompt closes only the prompt, and a second Escape closes the detail and
+//! leaves the list open.
 //! The Vana'Bout detail follows the same levels (`vanabout_removal`).
 //!
 //! Numpad minus turns a detail with a second description page, with the prompt
@@ -161,7 +165,7 @@ pub(super) fn apply_actions(
                         prompt: None,
                         second_page: false,
                     };
-                    if let (true, Some(question)) = (offer.at_once, offer.question) {
+                    if let Some(question) = offer.question {
                         open_prompt(stack, &mut target, question);
                     }
                     open.target = Some(target);
@@ -192,6 +196,9 @@ pub(super) fn apply_actions(
         target.prompt = None;
         stack.pop();
         if sent {
+            if matches!(question, DetailQuestion::Remove | DetailQuestion::Claim) {
+                open.target = None;
+            }
             open.locked_at = Some(arrivals);
         }
     }

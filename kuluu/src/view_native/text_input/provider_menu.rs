@@ -1,8 +1,9 @@
 use super::*;
 use bevy::app::PluginGroupBuilder;
 use kuluu_render::hud::menu_navigation::{
-    MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviders, MenuRoute,
-    MenuRowAction, MenuRowSelection, MenuVerticalPolicy, ProviderMenuInputAvailable,
+    MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviderRow,
+    MenuProviders, MenuRoute, MenuRowAction, MenuRowSelection, MenuVerticalPolicy,
+    ProviderMenuInputAvailable,
 };
 
 /// Feature owners validate domain effects after navigation resolves a current enabled row.
@@ -313,6 +314,22 @@ fn activate(
     result
 }
 
+/// The next enabled row after `cursor` in the pressed direction, wrapping.
+/// The cursor stays when no other row is enabled.
+fn wrap_enabled_step(rows: &[MenuProviderRow], cursor: usize, back: bool) -> usize {
+    let count = rows.len();
+    (1..count)
+        .map(|offset| {
+            if back {
+                (cursor + count - offset) % count
+            } else {
+                (cursor + offset) % count
+            }
+        })
+        .find(|&next| rows[next].enabled)
+        .unwrap_or(cursor)
+}
+
 /// One arrow press on a [`MenuVerticalPolicy::Grid`] page of `count` rows.
 fn grid_step(cursor: usize, count: usize, columns: usize, input: NavigationInput) -> usize {
     if count == 0 || columns == 0 {
@@ -444,6 +461,9 @@ fn navigate(
                     }
                     (false, MenuVerticalPolicy::Clamp | MenuVerticalPolicy::Paged(_)) => {
                         (cursor + 1).min(count - 1)
+                    }
+                    (_, MenuVerticalPolicy::WrapEnabled) => {
+                        wrap_enabled_step(&projection.rows, cursor, back)
                     }
                     (true, _) => (cursor + count - 1) % count,
                     (false, _) => (cursor + 1) % count,
@@ -1337,9 +1357,7 @@ fn reset_provider_navigation(
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
-    use kuluu_render::hud::menu_navigation::{
-        MenuProviderId, MenuProviderRow, MenuRoute, MenuRowId,
-    };
+    use kuluu_render::hud::menu_navigation::{MenuProviderId, MenuRoute, MenuRowId};
 
     const OWNER: MenuProviderId = MenuProviderId("navigation-test");
     const ROUTE: MenuRoute = MenuRoute::Missions;
@@ -1353,6 +1371,18 @@ pub(super) mod tests {
             enabled,
             action,
         }
+    }
+
+    #[test]
+    fn wrap_enabled_steps_past_disabled_rows_and_wraps() {
+        let rows = [
+            row(0, true, MenuRowAction::ReadOnly),
+            row(1, true, MenuRowAction::ReadOnly),
+            row(2, false, MenuRowAction::ReadOnly),
+        ];
+        assert_eq!(wrap_enabled_step(&rows, 1, false), 0);
+        assert_eq!(wrap_enabled_step(&rows, 0, true), 1);
+        assert_eq!(wrap_enabled_step(&rows, 2, false), 0);
     }
 
     fn fixture() -> (MenuProviders, MenuStack) {

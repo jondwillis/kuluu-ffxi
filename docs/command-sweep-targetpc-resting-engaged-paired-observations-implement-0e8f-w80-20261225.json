@@ -9,7 +9,7 @@
 "frames":"artifacts/implement-0e8f-w80/E-noparty-none-*_{ref,kuluu}.jpg"}]},"differences":[{"commands":["/sit","/sitchair"],
 "context":"engaged","bead":"kuluu-next-1yjl.108"},{"commands":["/fish"],
 "context":"resting and engaged","bead":"kuluu-next-1yjl.109"},{"commands":["/shoot","/invite","/autogroup"],
-"context":"mob targeted (not engaged and engaged)","bead":"kuluu-next-1yjl.110"},{"commands":["/bank2"],
+"context":"mob targeted (not engaged and engaged)","bead":"kuluu-next-1yjl.110","correction":"implement-084c-w743 2026-12-26: for /invite and /autogroup the error came from the reference being in a party, not from the monster. Solo they switch their flags for any target. See docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json."},{"commands":["/bank2"],
 "context":"standing, resting, engaged","bead":"kuluu-next-1yjl.111"},{"commands":["/focustarget"],
 "context":"standing, resting (no target)","bead":"kuluu-next-1yjl.112"}],
 "not_scored":["Emote line mode: the other player's emote is mode 15 in the reference and 7 in Kuluu; frames show the same colour.","/help engaged: confounded, the reference called first on the shared mob.","/sit and /sitchair toggled soon after standing sometimes left Kuluu standing (tgt cases); timing, not controlled.","/partyrequestcmd engaged once showed Kuluu disengaged; a second run did not.","/mutebgm and /mutese start states differ between the launches; line format matches.","/targetbnpc: Kuluu selected a rabbit at 40 yalms that the reference did not; one observation, facing not controlled."],

@@ -495,6 +495,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(core)
             .add(entity_typography::EntityTypographyPlugin::default())
+            .add(ui_font::GameTextFoldPlugin)
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)

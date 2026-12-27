@@ -366,11 +366,13 @@ fn push_folded(out: &mut String, ch: char) {
     } else if ch == KATAKANA_MIDDLE_DOT {
         out.push(MIDDLE_DOT);
     } else if ch == OPEN_LENTICULAR {
-        out.push(' ');
+        if !out.ends_with(NO_BREAK_SPACE) {
+            out.push(NO_BREAK_SPACE);
+        }
         out.push(ch);
     } else if ch == CLOSE_LENTICULAR {
         out.push(ch);
-        out.push(' ');
+        out.push(NO_BREAK_SPACE);
     } else if let Some(fallback) = punctuation_fallback(ch) {
         out.push_str(fallback);
     } else if FULL_WIDTH_FORMS.contains(&ch) {
@@ -397,7 +399,7 @@ fn push_folded(out: &mut String, ch: char) {
 /// ASCII form becomes its ASCII character at single width, and a katakana
 /// middle dot becomes a Latin middle dot. Other Japanese punctuation takes its
 /// [`PUNCTUATION_FALLBACKS`] stand-in; the lenticular brackets are drawn from the
-/// bundled faces.
+/// bundled faces, each with a no-break space outside it.
 ///
 /// A full-width bracket keeps the blank half of its cell as a space: the
 /// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
@@ -405,7 +407,13 @@ fn push_folded(out: &mut String, ch: char) {
 pub fn drawable_runs(text: &str) -> Vec<TextRun> {
     let mut runs = Vec::new();
     let mut current = String::with_capacity(text.len());
+    let mut after_lenticular = false;
     for ch in text.chars() {
+        // Folded text already carries the pad that this bracket adds again.
+        if std::mem::replace(&mut after_lenticular, ch == CLOSE_LENTICULAR) && ch == NO_BREAK_SPACE
+        {
+            continue;
+        }
         if let Some(icon) = ElementIcon::from_char(ch) {
             if !current.is_empty() {
                 runs.push(TextRun::Text(std::mem::take(&mut current)));
@@ -436,6 +444,52 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     }
     let drawn: String = drawable_runs(text).iter().map(TextRun::drawn).collect();
     ffxi_proto::autotranslate::readable(&drawn).into()
+}
+
+/// Text that the player types. [`fold_game_text`] leaves it and its spans as
+/// typed.
+#[derive(Component, Default, Clone, Copy, Debug)]
+pub struct TypedText;
+
+/// Folds every drawn [`Text`] and [`TextSpan`] through [`drawable_text`], so no
+/// window draws game table text that the bundled faces cannot.
+pub struct GameTextFoldPlugin;
+
+impl Plugin for GameTextFoldPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            fold_game_text.before(bevy::ui::UiSystems::Content),
+        );
+    }
+}
+
+/// The folded form of `text`, when it differs.
+fn folded(text: &str) -> Option<String> {
+    match drawable_text(text) {
+        std::borrow::Cow::Owned(drawn) if drawn != text => Some(drawn),
+        _ => None,
+    }
+}
+
+fn fold_game_text(
+    mut texts: Query<&mut Text, (Changed<Text>, Without<TypedText>)>,
+    mut spans: Query<(&mut TextSpan, Option<&ChildOf>), (Changed<TextSpan>, Without<TypedText>)>,
+    typed: Query<(), With<TypedText>>,
+) {
+    for mut text in &mut texts {
+        if let Some(drawn) = folded(&text.0) {
+            text.0 = drawn;
+        }
+    }
+    for (mut span, parent) in &mut spans {
+        if parent.is_some_and(|parent| typed.contains(parent.parent())) {
+            continue;
+        }
+        if let Some(drawn) = folded(&span.0) {
+            span.0 = drawn;
+        }
+    }
 }
 
 /// `text` split at its element icons, whether it still carries the decoded
@@ -793,8 +847,48 @@ mod tests {
         }
         assert_eq!(
             drawable_text("a. \u{3010}\u{2605}\u{3011}"),
-            "a.  \u{3010}\u{2605}\u{3011}"
+            "a. \u{00A0}\u{3010}\u{2605}\u{3011}"
         );
+    }
+
+    #[test]
+    fn a_second_fold_changes_nothing() {
+        let icon = char::from_u32(ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32).unwrap();
+        for raw in [
+            "a. \u{3010}\u{2605}\u{3011} b".to_string(),
+            "\u{3010}a\u{3011}\u{3010}b\u{3011}".to_string(),
+            format!("{icon}\u{3010}x\u{3011}{icon}"),
+            "\u{3000}Kupo\u{FF5E}\u{FF08}\u{FF11}\u{FF09}".to_string(),
+            GAME_TEXT_SYMBOLS.to_string(),
+        ] {
+            let once = drawable_text(&raw).into_owned();
+            assert_eq!(drawable_text(&once), once.as_str(), "{raw:?}");
+        }
+    }
+
+    /// Every window's text passes this system, so a window that skips the fold
+    /// still draws table text with glyphs.
+    #[test]
+    fn drawn_text_and_spans_are_folded_and_typed_text_is_not() {
+        const RAW: &str = "ve\u{FF5E}ry\u{3000}\u{30FB}";
+        const DRAWN: &str = "ve~ry  \u{00B7}";
+        let mut app = App::new();
+        app.add_plugins(GameTextFoldPlugin);
+        let world = app.world_mut();
+        let shown = world.spawn(Text::new(RAW)).id();
+        let span = world.spawn((TextSpan::new(RAW), ChildOf(shown))).id();
+        let typed = world.spawn((Text::new(RAW), TypedText)).id();
+        let typed_span = world.spawn((TextSpan::new(RAW), ChildOf(typed))).id();
+        app.update();
+        let world = app.world();
+        assert_eq!(world.get::<Text>(shown).unwrap().0, DRAWN);
+        assert_eq!(world.get::<TextSpan>(span).unwrap().0, DRAWN);
+        assert_eq!(world.get::<Text>(typed).unwrap().0, RAW);
+        assert_eq!(world.get::<TextSpan>(typed_span).unwrap().0, RAW);
+
+        app.world_mut().get_mut::<Text>(shown).unwrap().0 = RAW.into();
+        app.update();
+        assert_eq!(app.world().get::<Text>(shown).unwrap().0, DRAWN);
     }
 
     #[test]

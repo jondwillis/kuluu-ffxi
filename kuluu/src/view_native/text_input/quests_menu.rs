@@ -19,7 +19,10 @@
 //! they open nothing. Objective List opens only once the session's RoE state
 //! is ready.
 //!
-//! The root has one row per selectable entry. The Records of Eminence
+//! The root has one row per selectable entry. Up and Down wrap over the
+//! enabled rows, as the reference did on 2026-12-26
+//! (docs/roe-claim-remove-paired-implement-084c-w737-20261226.json).
+//! The Records of Eminence
 //! heading, the Current count out of 30 and the Plaudits, Sparks, Deeds and
 //! Number Completed values from the session's RoE state go to the quest
 //! journal presentation through [`QuestJournalView`]. The reference shows 0
@@ -243,6 +246,7 @@ fn root_page(
         surface,
     );
     content.presentation.retain_root_backdrop = owned;
+    content.vertical = MenuVerticalPolicy::WrapEnabled;
     content
 }
 
@@ -547,6 +551,12 @@ mod tests {
     fn the_vanabout_page_wraps_down_only() {
         let page = vanabout_page(&[], true);
         assert_eq!(page.vertical, MenuVerticalPolicy::Wrap);
+    }
+
+    #[test]
+    fn the_root_wraps_over_its_enabled_rows() {
+        let page = root_page(false, (None, None), 0, true, 0);
+        assert_eq!(page.vertical, MenuVerticalPolicy::WrapEnabled);
     }
 
     #[test]

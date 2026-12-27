@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-f6s0.21.10",
+ "date": "2026-12-26",
+ "reference": "pin 4cb22de1, game 30261102_0, baseline profile, 15 FPS, 1280x720",
+ "kuluu": "bc9a25b94 (build/implement-084c-stage34/bin/kuluu-bc9a25b94), baseline profile",
+ "server": "xi-trial, Surveythrr (reference) and Surveythrn (Kuluu), zones 70 then 230",
+ "evidence": "artifacts/implement-084c-w737/roe/",
+ "staging": "!exec player:setEminenceCompleted(1), records set from Objective List > Tutorial > Basics, then !exec player:setEminenceProgress(id,1,1) for ids 932, 2 and 4",
+ "observations": {
+  "quests_root_cursor": "Reference: Down from Objective List goes to the first Current row and Up from the first Current row goes to Objective List. The cursor stops only on Current, Completed, Records of Eminence Current and Objective List; never on the heading, dim Vana'Bout or the stat rows. Kuluu: clamps at both ends (the dim Vana'Bout row never keeps the cursor).",
+  "first_enter_on_completable": "Reference, Records of Eminence > Current: the first Enter opens the detail and Receive rewards? with the cursor on Yes (three records). Kuluu: the first Enter opens the detail alone; the next Enter asks. In the Objective List both open the detail alone and ask nothing.",
+  "claim_yes_reference": "Prompt and detail close together within 0.1 s. The list shows with the claimed row, the cursor on it. About 3.9 s after Yes the row leaves (2/30 to 1/30) and the cursor index is kept, clamped to the last row (claiming row 2 of 4 left the cursor on the next record). No window opens. The completion lines print in the chat log.",
+  "claim_yes_kuluu": "The prompt closes. The detail of the claimed record stays drawn (still at 4 s) until the server's next log closes it. The list then shows without the row. The completion lines print.",
+  "remove_yes_reference": "Prompt and detail close together; the list shows with the removed row; about 0.66 s later the row leaves and the cursor moves to the row above. No window opens.",
+  "remove_yes_kuluu": "The prompt closes and the detail stays for at least 4 s. Afterwards the list shows without the row, the cursor on the row above.",
+  "long_name_against_gauge": "Basics, Undertake a FoV Training Regime at 1280x720: the gauge sits below the name in both clients, with no overlapping pixels. The name reaches past the left end of the gauge column by about 33 px in the reference and 36 px in Kuluu.",
+  "set_yes": "Both keep the detail open after Yes to Set objective?."
+ },
+ "fix": "commit 4ea964716 (uncompiled): claim asks at once, Yes to claim or remove closes the detail, the Quests root wraps over enabled rows",
+ "cleanup": "chars.eminence, position and spark_of_eminence restored by UPDATE after logout; the two Valaineral cipher items (10116) stay in inventory"
+}

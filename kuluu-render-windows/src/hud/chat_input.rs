@@ -13,6 +13,7 @@ use crate::hud::phrase_picker::PhrasePickerView;
 pub struct ChatInputBar;
 
 #[derive(Component)]
+#[require(kuluu_render_ui::ui_font::TypedText)]
 pub struct ChatInputText;
 
 /// The flex row that carries the composer text and scrolls under the bar's

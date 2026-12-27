@@ -648,6 +648,55 @@
    "bead": "kuluu-next-npuq8",
    "evidence": "artifacts/implement-084c-w709/npuq8/quests/f000000.png, artifacts/implement-084c-w667/q7_ref.png",
    "identity": "084c-w709-d601a0203"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: detail and list after Yes to Receive rewards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the detail with the prompt and shows the list; Kuluu keeps the claimed detail until the server log. Fix 4ea964716 uncompiled.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: detail and list after Yes to Remove objective",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference closes the detail with the prompt and shows the list; Kuluu keeps the removed record's detail until the server log. Fix 4ea964716 uncompiled.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: first Enter on a completable record asks Receive rewards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks on the first Enter in Current; Kuluu needs a second Enter. Fix 4ea964716 uncompiled.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quests root: cursor stops and vertical wrap",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both stop only on selectable rows; the reference wraps Up and Down, Kuluu clamps. Fix 4ea964716 uncompiled.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: long objective name against the progress gauge",
+   "status": "matched",
+   "reason": "No pixel overlap in either client; the gauge is below the name.",
+   "bead": "kuluu-next-f6s0.21.10",
+   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json",
+   "identity": "084c-w737-bc9a25b94"
   }
  ]
 }

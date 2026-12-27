@@ -134,13 +134,9 @@ fn update_event_input_bar(
     else {
         return;
     };
-    let wanted_prompt = frame
-        .prompt
-        .as_deref()
-        .map(kuluu_render_ui::ui_font::drawable_text)
-        .unwrap_or_default();
-    if **prompt != *wanted_prompt {
-        **prompt = wanted_prompt.into_owned();
+    let wanted_prompt = frame.prompt.as_deref().unwrap_or_default();
+    if **prompt != wanted_prompt {
+        **prompt = wanted_prompt.to_owned();
     }
     let typed = match &*mode {
         InputMode::Dialog(cursor) => cursor.entry.as_deref().unwrap_or(""),
