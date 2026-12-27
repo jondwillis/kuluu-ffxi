@@ -22,6 +22,7 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 - The trial database `npc_list` has no rows for zone 231. Read NPC positions from the `-- !pos` notes in `/server/scripts/zones/<Zone>/npcs/*.lua`, or use `!gotoname`.
 - `!delitem <itemid>` removes one whole stack. A second argument is read as a player name: `!delitem 4096 12` fails with `Player named 12 not found`.
   `!additem <id> <qty>` accepts a quantity.
+- `!mount <id>` sets the Mounted effect only. LSB sets `m_mountId` in the `/mount` action alone, so other clients read mount index 0 and Kuluu draws the raptor. For a remote-view trial use `!addallmounts` and `/mount <name>`, and restore `chars.keyitems` afterwards.
 - `!delkeyitem` removes ownership but leaves the key item's seen bit set in `chars.keyitems`.
   Save `hex(keyitems)` before `!addkeyitem`. Restore it with `update chars set keyitems=unhex(...)`. Seen for key item 1 on char 32.
 - `!exec player:addTreasure(<item>)` on a solo character awards the item at once (`<name> obtains a ...`) and creates no treasure pool.
