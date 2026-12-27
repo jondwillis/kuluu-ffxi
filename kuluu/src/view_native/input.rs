@@ -1561,13 +1561,14 @@ pub fn dispatch_target_change_system(
 ) {
     let submitted = submitted_switch.take();
     if let InputMode::SubTarget(pick) = &*mode {
-        if pick.action == kuluu_render::input_mode::SubTargetAction::TypedAttack {
+        if pick.action.switches_battle_target() {
             *submitted_switch = pick
                 .pending_switch
                 .map(|id| (state.snapshot.zone_generation, id));
         }
     }
-    // A confirmed attack pick already sent ChangeTarget. Other server retargets still use the ordinary dispatch.
+    // A confirmed Switch Target or attack pick already sent ChangeTarget. Other server retargets
+    // still use the ordinary dispatch.
     if submitted
         .is_some_and(|(zone, id)| zone == state.snapshot.zone_generation && target.id == Some(id))
     {

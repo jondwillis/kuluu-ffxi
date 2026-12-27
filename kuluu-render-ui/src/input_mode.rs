@@ -86,6 +86,14 @@ pub enum SubTargetAction {
     HeldLine,
 }
 
+impl SubTargetAction {
+    /// Whether confirming the cursor asks the server to move the battle target: the Switch Target
+    /// row and a typed `/attack <st>`.
+    pub fn switches_battle_target(self) -> bool {
+        matches!(self, Self::PickSub | Self::TypedAttack)
+    }
+}
+
 /// A provided catalogue suspends its page while the existing target picker owns input.
 #[derive(Debug, Clone)]
 pub struct ProviderTargetOrigin {

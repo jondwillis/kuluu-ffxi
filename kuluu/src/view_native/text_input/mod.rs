@@ -2139,12 +2139,8 @@ fn close_settled_sub_target(
     let InputMode::SubTarget(st) = mode else {
         return;
     };
-    let main_target_gone = matches!(
-        st.action,
-        kuluu_render::input_mode::SubTargetAction::PickSub
-            | kuluu_render::input_mode::SubTargetAction::TypedAttack
-    ) && st.pending_switch.is_none()
-        && target.is_none();
+    let switches = st.action.switches_battle_target();
+    let main_target_gone = switches && st.pending_switch.is_none() && target.is_none();
     let item_list_gone = st
         .item_origin
         .as_ref()
@@ -2158,12 +2154,12 @@ fn close_settled_sub_target(
                     .is_some_and(|since| since.elapsed() >= SWITCH_ANSWER_TIMEOUT)
         });
     if close {
-        *mode = match (&*st.return_to, st.action, target) {
-            (
-                InputMode::Menu(stack),
-                kuluu_render::input_mode::SubTargetAction::TypedAttack,
-                Some(id),
-            ) if scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK => {
+        *mode = match (&*st.return_to, target) {
+            (InputMode::Menu(stack), Some(id))
+                if switches
+                    && scene.snapshot.self_server_status
+                        == ffxi_proto::decode::animation::ATTACK =>
+            {
                 let can_fish = stack.commands.is_some_and(|context| context.can_fish);
                 menu_owner
                     .and_then(|owner| owner.typed_switch_menu(scene, Some(id), can_fish))
@@ -2541,10 +2537,7 @@ fn handle_sub_target_key(
             push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
             return None;
         };
-        if matches!(
-            state.action,
-            SubTargetAction::PickSub | SubTargetAction::TypedAttack
-        ) {
+        if state.action.switches_battle_target() {
             // "Switch Target" asks the server to move the battle target: c2s
             // 0x01A ChangeTarget, whose engaged branch is a bare
             // setBattleTarget with no entry validation and no swing-delay
