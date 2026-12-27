@@ -19,7 +19,8 @@ pub struct ZoneCollisionBvh(pub Option<CollisionBvh>);
 /// The reference builds a box mesh for each RID entry whose source starts with `_` and files it
 /// with the zone's collision triangles. An open door marks its box skipped. So every camera
 /// segment test and floor or ceiling probe sees a closed door box as two-sided terrain
-/// (docs/camera-door-box-collision-reference-research-20261205.json). Kuluu keeps the boxes in
+/// (docs/camera-door-box-collision-reference-research-20261205.json), unless its entry says that
+/// the camera passes it ([`ZoneInteraction::camera_passes_box`]). Kuluu keeps the boxes in
 /// their own small BVH, so a door that opens or closes rebuilds only this set.
 #[derive(Resource, Default)]
 pub struct CameraDoorBoxes {
@@ -100,8 +101,9 @@ fn retire_zone_collision_bvh(
     *door_boxes = CameraDoorBoxes::default();
 }
 
-/// Keeps [`CameraDoorBoxes`] on the zone's closed RID door boxes. A door counts as closed by the
-/// same rule the walker's obstacle set uses.
+/// Keeps [`CameraDoorBoxes`] on the zone's closed RID door boxes, without those that the camera
+/// passes ([`ZoneInteraction::camera_passes_box`]). A door counts as closed by the same rule the
+/// walker's obstacle set uses.
 pub fn build_camera_door_boxes_system(
     doors: Option<Res<ZoneDoors>>,
     scene: Option<Res<SceneState>>,
@@ -112,7 +114,8 @@ pub fn build_camera_door_boxes_system(
             .collision_rects()
             .iter()
             .filter(|rect| {
-                super::walker::obstacles::rid_door_closed(rect, &scene.snapshot.entities)
+                !rect.camera_passes_box()
+                    && super::walker::obstacles::rid_door_closed(rect, &scene.snapshot.entities)
             })
             .copied()
             .collect(),
@@ -878,11 +881,11 @@ mod plugin_tests {
     #[test]
     fn closed_door_boxes_follow_the_door_state() {
         use super::super::walker::obstacles::tests::{
-            dock_dat, gate_entity, DOCK_POSITION, DOCK_SIZE,
+            dock_dat_with_flags, gate_entity, DOCK_POSITION, DOCK_SIZE,
         };
         use ffxi_proto::decode::animation;
         let mut app = app_in(AppPhase::InGame);
-        app.insert_resource(ZoneDoors::from_dat(&dock_dat(0.0, 0, 1.0)))
+        app.insert_resource(ZoneDoors::from_dat(&dock_dat_with_flags(0.0, 0, 1.0, 0)))
             .init_resource::<SceneState>();
         let centre = kuluu_render::scene::mzb_to_bevy(kuluu_snapshot::Vec3 {
             x: DOCK_POSITION[0],
@@ -921,6 +924,25 @@ mod plugin_tests {
             .set(AppPhase::Connecting);
         app.update();
         assert!(app.world().resource::<CameraDoorBoxes>().bvh().is_none());
+    }
+
+    /// The Selbina dock gate and the Manaclipper pier door carry the flag. Their closed box stops
+    /// the walker and lets the camera through.
+    #[test]
+    fn the_camera_passes_a_closed_door_box_that_its_entry_flags() {
+        use super::super::walker::obstacles::tests::{dock_dat_with_flags, CAMERA_PASSES};
+        for flags in [0, CAMERA_PASSES] {
+            let mut app = app_in(AppPhase::InGame);
+            let doors = ZoneDoors::from_dat(&dock_dat_with_flags(0.0, 0, 1.0, flags));
+            assert!(super::super::walker::obstacles::rid_door_closed(
+                &doors.collision_rects()[0],
+                &[]
+            ));
+            app.insert_resource(doors).init_resource::<SceneState>();
+            app.update();
+            let boxes = app.world().resource::<CameraDoorBoxes>();
+            assert_eq!(boxes.bvh().is_some(), flags == 0, "flags {flags:#x}");
+        }
     }
 
     #[test]
