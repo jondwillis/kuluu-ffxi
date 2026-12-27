@@ -2912,20 +2912,29 @@
   {
    "family": "content",
    "scenario": "Campaign Arbiter information topics after the first page, and the menu rows below the third",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "basis": "2026-12-27 paired the first page of the first topic and the rows in view only.",
-   "reachability": "npc-event-overlays runsheet section F, script F; do not use Escape on information pages."
+   "reachability": "npc-event-overlays runsheet section F, script F; do not use Escape on information pages.",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign Arbiter event 457: information topic pages, return to the submenu, Nothing end and every main-menu row (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
    "scenario": "Campaign union pick, transfer and resign confirmations at the Arbiter and the union officer (event 460)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w62): docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "basis": "2026-12-27 paired the Arbiter registration prompt and list only; section G not run.",
-   "reachability": "npc-event-overlays runsheet F4, F5 and section G with their scripts."
+   "reachability": "npc-event-overlays runsheet F4, F5 and section G with their scripts.",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign union pick, transfer and resign at the Arbiter (event 457) and the officer (event 460): rows, default No, warnings and option values (synthetic provider, not LSB-produced behaviour)",
+    "content: Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
