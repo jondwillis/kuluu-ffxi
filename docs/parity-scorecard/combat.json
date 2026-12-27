@@ -1561,11 +1561,12 @@
   {
    "family": "combat",
    "scenario": "Engaged command menu stays open after Switch Target moves the lock",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.19.5",
-   "evidence": "build/impl-cc-w-t/f/m_kuluu.png (Kuluu main b1be4c696, Switch Target to a second Wild Rabbit, menu_stack still Commands/Switch Target) against recorded reference artifacts/parity-survey-61fc/g2/pairs/s4.png, s5.png; 2026-12-13 impl-cc-w-t",
-   "identity": "november",
-   "reason": "Kuluu keeps the engaged command menu open after Switch Target moves the lock (target 17186848 to 17186850), as recorded for the reference."
+   "status": "different",
+   "bead": "kuluu-next-t50db",
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w193/s4_ref.png; artifacts/implement-d433-w201/st_enter_beetle_kuluu.png",
+   "identity": "d433-w201-3bbed8891",
+   "reason": "Reference keeps the command menu; Kuluu 3bbed8891 closes it after Enter.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -2637,6 +2638,16 @@
    "bead": "kuluu-next-w7r7.170",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends one; Kuluu sends a second one after the server retarget.",
+   "bead": "kuluu-next-j5ca5",
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w201/c2s_01a.log",
+   "identity": "d433-w201-3bbed8891"
   }
  ]
 }

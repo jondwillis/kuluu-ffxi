@@ -1316,6 +1316,44 @@ mod tests {
         }
     }
 
+    /// An open menu does not consume H, but a menu that takes typed text keeps it.
+    #[test]
+    fn the_lock_key_works_with_a_list_menu_open() {
+        use kuluu_render::keybinds::Preset;
+        use kuluu_render::{InputMode, LockOn, MenuKind, MenuStack, Target};
+        use kuluu_session::state::AgentCommand;
+        const MOB: u32 = 0x0100_0007;
+        let cases = [
+            (InputMode::World, true),
+            (InputMode::Menu(MenuStack::root()), true),
+            (InputMode::Menu(MenuStack::direct(MenuKind::Items)), true),
+            (InputMode::Menu(MenuStack::direct(MenuKind::Search)), false),
+        ];
+        for preset in [Preset::Standard, Preset::Compact2] {
+            for (mode, works) in &cases {
+                for target in [Some(MOB), None] {
+                    let queue = Arc::new(Mutex::new(vec![KeyMsg::Press("h".to_owned())]));
+                    let (mut app, mut commands) =
+                        control_handler_app_with_commands(queue, preset.bindings());
+                    app.insert_resource(mode.clone());
+                    app.world_mut().resource_mut::<Target>().id = target;
+                    app.world_mut()
+                        .resource_mut::<kuluu_render::SceneState>()
+                        .snapshot
+                        .entities
+                        .push(super::super::text_input::text_tokens::tests::named_entity(
+                            MOB, "Mob",
+                        ));
+                    app.update();
+                    let locked = app.world().resource::<LockOn>().target_id;
+                    let rests = matches!(commands.try_recv(), Ok(AgentCommand::Heal { .. }));
+                    assert_eq!(locked, target.filter(|_| *works), "{preset:?} {mode:?}");
+                    assert_eq!(rests, target.is_none() && *works, "{preset:?} {mode:?}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn injected_keys_reach_existing_control_handlers() {
         use super::super::player_screenshot::PlayerScreenshotRequest;

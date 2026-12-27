@@ -3,14 +3,15 @@
 use super::*;
 
 /// The time from the Enter that answers an event menu to the moment the
-/// choice reaches the event VM: 13 frames of 1/30 s.
+/// choice reaches the event VM: 3 frames of 1/30 s.
 ///
-/// Reference observation (docs/survival-guide-departure-reference-timing-20261214.json):
-/// the menu plays its 12-frame close effect, and the c2s 0x05B answer
-/// leaves 13 frames after the Enter key-down. Kuluu's Window Effect plays
-/// the same close in the viewer while the session holds the choice.
+/// Reference observation (docs/survival-guide-departure-vm-wait-20261214.json):
+/// in four runs the VM left the menu wait and parked on the next one 3 frames
+/// after the Enter key-down, while the menu still played its 12-frame close.
+/// The c2s 0x05B answer left 3 to 13 frames after the key-down, because the
+/// reference queues it for its periodic datagram. Kuluu sends it at once.
 pub(super) const MENU_ANSWER_DELAY: std::time::Duration =
-    std::time::Duration::from_micros(13 * 1_000_000 / 30);
+    std::time::Duration::from_micros(3 * 1_000_000 / 30);
 
 /// Whether a job pick starts the job-change effect with its request. The
 /// reference was observed only on a Main Job pick in the player's own Mog
@@ -225,7 +226,7 @@ impl Keepalive<'_> {
     }
 
     /// Answers an event frame. A menu of the event VM closes at once, and
-    /// its choice reaches the VM after the close (see [`DeferredChoice`]).
+    /// its choice reaches the VM a moment later (see [`DeferredChoice`]).
     /// Any other answer goes through at once.
     async fn end_event_choice(
         &mut self,
