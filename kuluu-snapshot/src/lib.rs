@@ -2888,7 +2888,8 @@ impl SceneSnapshot {
 impl SceneSnapshot {
     /// Whether the player is a monipulator: the zone-in IsMonstrosity word is
     /// set, or the main job is Monstrosity. Menus, the status panel and the
-    /// self action menu take their monster variants from this.
+    /// self action menu take their monster variants from this as they open; an
+    /// open menu window keeps the variant it opened with.
     pub fn is_monipulator(&self) -> bool {
         self.received_self_login_form.is_some_and(|word| word != 0)
             || self.main_job == MONSTROSITY_JOB
@@ -7621,6 +7622,9 @@ mod tests {
         assert!(at(Some(31), 1, None));
         assert!(at(Some(0), MONSTROSITY_JOB, None));
         assert!(at(None, 0, Some(MONSTROSITY_JOB)));
+        assert!(at(None, MONSTROSITY_JOB, None));
+        assert!(!at(Some(0), 1, None));
+        assert!(at(Some(31), 1, Some(1)));
     }
 
     #[test]

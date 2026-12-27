@@ -18,7 +18,6 @@ use super::menu::{MainMenuRow, ProviderMenuRow, SET_ROW_TINT};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuProjectionKey, MenuRowId, MenuRowSelection};
 use super::monster_grid::{equip_panel_shown, spawn_equip_panel, MonsterGrid};
-use super::progression_panel::ProgressionPanelView;
 use super::style::{self, space, theme};
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -282,7 +281,6 @@ fn update_lists(
     model: Res<MonsterList>,
     grid: Res<MonsterGrid>,
     mode: Option<Res<InputMode>>,
-    progression: Option<Res<ProgressionPanelView>>,
     mut cache: ResMut<ItemIconCache>,
     dat_root: Option<Res<ItemDatRoot>>,
     mut images: Option<ResMut<Assets<Image>>>,
@@ -291,12 +289,11 @@ fn update_lists(
     mut submenu: Query<(&mut Node, &mut MenuList), (With<SubmenuPane>, Without<ListPane>)>,
 ) {
     let model = model.0.as_ref();
-    let shown =
-        if model.is_some() || equip_panel_shown(&grid, mode.as_deref(), progression.as_deref()) {
-            Display::Flex
-        } else {
-            Display::None
-        };
+    let shown = if model.is_some() || equip_panel_shown(&grid, mode.as_deref()) {
+        Display::Flex
+    } else {
+        Display::None
+    };
     for mut node in &mut column {
         if node.display != shown {
             node.display = shown;

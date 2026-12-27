@@ -8,7 +8,7 @@
 //! | Field | Owner |
 //! | --- | --- |
 //! | Auto-target, Area Display, Target Expressions, Party Icon Display, Timer Display, Furniture Camera Collision | [`ClientOptions`] through [`OptionSwitchSet`] |
-//! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
+//! | Sound Effects Volume, Music Volume | [`ConfigStore`], per character, published into [`AudioMuteState`] |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | [`HudSettings::chat_layout`], shared with the graphics menu |
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
@@ -105,6 +105,14 @@ impl Plugin for ConfigPagesPlugin {
             .init_resource::<EffectFilter>()
             .init_resource::<kuluu_render::chat_filter::ChatFilterPolicy>()
             .insert_resource(ConfigStoreRes::load_or_default())
+            .add_systems(OnExit(AppPhase::InGame), leave_character)
+            .add_systems(
+                Update,
+                apply_audio_volumes
+                    .after(sync_config_store)
+                    .before(publish_config_values)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
             .add_systems(
                 Update,
                 load_config_text.run_if(resource_exists_and_changed::<DatRootRes>),
@@ -352,7 +360,6 @@ fn config_page_input_system(
 pub(super) fn apply_config_edits(
     mut edits: MessageReader<ConfigFieldEdited>,
     mut switches: MessageWriter<OptionSwitchSet>,
-    mut audio: ResMut<AudioMuteState>,
     mut store: ResMut<ConfigStoreRes>,
     mut scene: ResMut<SceneState>,
     mut hud: Option<ResMut<HudSettings>>,
@@ -370,8 +377,6 @@ pub(super) fn apply_config_edits(
             continue;
         }
         match edit.key {
-            ConfigKey::EFFECTS_VOLUME => audio.effects = f32::from(edit.value) / VOLUME_LEVELS,
-            ConfigKey::MUSIC_VOLUME => audio.music = f32::from(edit.value) / VOLUME_LEVELS,
             CHAT_TIMESTAMP => scene.chat_timestamp = timestamp_from_value(edit.value),
             // Only an edit writes the layout, so Tabbed survives until the
             // player picks a Multi-window option.
@@ -389,6 +394,29 @@ pub(super) fn apply_config_edits(
             }
         }
     }
+}
+
+/// Publishes the character's stored volumes to the audio player. A character
+/// with no stored level plays at full volume.
+pub(super) fn apply_audio_volumes(store: Res<ConfigStoreRes>, mut audio: ResMut<AudioMuteState>) {
+    let gain = |key: ConfigKey| {
+        f32::from(store.values.get(&key).copied().unwrap_or(key.initial())) / VOLUME_LEVELS
+    };
+    let (music, effects) = (
+        gain(ConfigKey::MUSIC_VOLUME),
+        gain(ConfigKey::EFFECTS_VOLUME),
+    );
+    if (audio.music, audio.effects) != (music, effects) {
+        (audio.music, audio.effects) = (music, effects);
+    }
+}
+
+/// Drops the character's values when the player leaves the world, so that no
+/// screen before the next load plays at their volumes.
+fn leave_character(mut store: ResMut<ConfigStoreRes>, mut audio: ResMut<AudioMuteState>) {
+    store.forget_loaded();
+    let fresh = AudioMuteState::default();
+    (audio.music, audio.effects) = (fresh.music, fresh.effects);
 }
 
 const KEY_ASSIGNMENT: ConfigKey = ConfigKey::new("key_assignment");
@@ -678,9 +706,8 @@ pub(super) fn apply_item_auto_sort(
 /// Writes every key's current value from its owner, before the page draws.
 pub(super) fn publish_config_values(
     options: Res<ClientOptions>,
-    // These read the audio and scene state: the switch consumers hold them
-    // mutably.
-    mut owners: ParamSet<(OptionConsumers, Res<AudioMuteState>, Res<SceneState>)>,
+    // This reads the scene state: the switch consumers hold it mutably.
+    mut owners: ParamSet<(OptionConsumers, Res<SceneState>)>,
     store: Res<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
     hud: Option<Res<HudSettings>>,
@@ -689,23 +716,16 @@ pub(super) fn publish_config_values(
 ) {
     let style_lock = server_fields::style_lock_value(style_lock.as_deref());
     let keyboard = keyboard_size::shown(keybinds.as_deref());
-    let level = |gain: f32| (gain.clamp(0.0, 1.0) * VOLUME_LEVELS).round() as u16;
     let switches: BTreeMap<ConfigKey, bool> = {
         let mut consumers = owners.p0();
         ConfigKey::all()
             .filter_map(|key| Some((key, consumers.switch(&options, switch_for(key)?))))
             .collect()
     };
-    let (effects, music) = {
-        let audio = owners.p1();
-        (audio.effects, audio.music)
-    };
-    let timestamp = owners.p2().chat_timestamp;
+    let timestamp = owners.p1().chat_timestamp;
     for key in ConfigKey::all() {
         let value = match key {
             key if switches.contains_key(&key) => u16::from(switches[&key]),
-            ConfigKey::EFFECTS_VOLUME => level(effects),
-            ConfigKey::MUSIC_VOLUME => level(music),
             CHAT_TIMESTAMP => timestamp_value(timestamp),
             MULTI_WINDOW => {
                 multi_window_value(hud.as_ref().map(|hud| hud.chat_layout).unwrap_or_default())
@@ -738,6 +758,9 @@ pub struct ConfigStoreRes {
     /// The current character's stored values.
     values: BTreeMap<ConfigKey, u16>,
     saved: BTreeMap<ConfigKey, u16>,
+    /// Client-wide values of an older build. A character that stores none of
+    /// its own takes them.
+    inherited: BTreeMap<ConfigKey, u16>,
 }
 
 impl ConfigStoreRes {
@@ -747,7 +770,13 @@ impl ConfigStoreRes {
             loaded: StoreLoad::Idle,
             values: BTreeMap::new(),
             saved: BTreeMap::new(),
+            inherited: BTreeMap::new(),
         }
+    }
+
+    pub(super) fn inheriting(mut self, inherited: BTreeMap<ConfigKey, u16>) -> Self {
+        self.inherited = inherited;
+        self
     }
 
     /// Drops the cached values so the next login reads the file again, after
@@ -761,7 +790,11 @@ impl ConfigStoreRes {
     /// No config dir: the values stay session-only.
     fn load_or_default() -> Self {
         match ConfigStore::default_path() {
-            Ok(path) => Self::new(Some(ConfigStore::new(path))),
+            Ok(path) => Self::new(Some(ConfigStore::new(path))).inheriting(
+                crate::audio_store::AudioStore::default_path()
+                    .map(|path| crate::audio_store::AudioStore::new(path).legacy_volumes())
+                    .unwrap_or_default(),
+            ),
             Err(e) => {
                 tracing::warn!(error = %e, "Config: no config dir; values will not persist");
                 Self::new(None)
@@ -806,6 +839,10 @@ pub(super) fn sync_config_store(
                 res.values.clear();
                 res.loaded = StoreLoad::Failed(id);
             }
+        }
+        let inherited = res.inherited.clone();
+        for (key, value) in inherited {
+            res.values.entry(key).or_insert(value);
         }
         if let Some(map) = map.as_deref_mut() {
             let zoom = res

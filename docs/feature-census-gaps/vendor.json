@@ -536,11 +536,15 @@
    "owner_bead": "kuluu-next-p9lu",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): paired",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "vendor: Held mob target while an NPC shop window is open and after it closes"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   }
  ]
 }

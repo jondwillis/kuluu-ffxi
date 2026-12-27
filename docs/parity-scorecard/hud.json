@@ -666,12 +666,12 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: Balance of Power panel side as the cursor crosses the window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference panel stays top right; Kuluu moves it to the top left in the right half.",
+   "reason": "Kuluu ec633e95d: the panel stays top right with the cursor in the right half, as in the recorded reference reading.",
    "bead": "kuluu-next-zdd.142",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "hud",
@@ -701,6 +701,38 @@
    "bead": "kuluu-next-ucg3.14",
    "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c1",
    "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
+   "status": "matched",
+   "reason": "Real tally moving Ronfaure to Bastok, then a no-change tally: same four lines in order and same region markers on both clients.",
+   "bead": "kuluu-next-zdd.23.12",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: map sheet brightness",
+   "needs": [
+    "kuluu-next-zdd.148"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sheet is about 0.65 times Kuluu's brightness, seen from a Mog House.",
+   "bead": "kuluu-next-zdd.148",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map: beastmen crest colour and uncontrolled region marker",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: red beastmen emblem on grey, and a small white orb for a region without a controller. Kuluu: black ring on near-white, and a larger grey-blue disc.",
+   "bead": "kuluu-next-zdd.149",
+   "evidence": "artifacts/survey-b64a-w45/rmap-before_ref.png, artifacts/survey-b64a-w45/rmap-before_kuluu.png; docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json",
+   "identity": "survey-b64a-w45-fec83f0f7"
   }
  ]
 }

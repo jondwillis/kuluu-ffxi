@@ -13,7 +13,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_proto::decode::AugmentBadges;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use ffxi_dat::item_dat::LogArticle;
 use ffxi_dat::MenuTextTable;
@@ -38,6 +38,7 @@ use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
+mod menu_memory;
 pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
@@ -310,7 +311,6 @@ pub const SORT_BY_RESISTANCE: &str = "By Resistance";
 pub const SORT_BY_LEVEL: &str = "By Level";
 pub const SORT_JOB: &str = "Job";
 pub const SORT_RACE: &str = "Race";
-pub const SORT_ALPHABETICAL: &str = "Alphabetical";
 pub const HELP_SORT_DAMAGE: &str = "Sort by highest damage rating.";
 pub const HELP_SORT_DELAY: &str = "Sort by shortest delay.";
 /// Armor Sort row help, read from the reference armor Sort menu.
@@ -499,18 +499,10 @@ pub enum SortChoice {
     /// Client-side narrow (LSB comments: Job/Race filter client-side).
     JobFilter,
     RaceFilter,
-    /// Client-side order over the received list, highest first.
-    Client(ClientSort),
 }
 
-/// Orders the reference offers for armor that the search server does not act
-/// on, so the list is rearranged here.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ClientSort {
-    Defense,
-    Resistance,
-}
-
+/// The rows of the Sort menu. A category without equipment has none: its item
+/// menu row orders the list at once.
 pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
     use ffxi_proto::search as s;
     if is_armor_category(category) {
@@ -522,12 +514,12 @@ pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
             ),
             (
                 SORT_BY_DEFENSE,
-                SortChoice::Client(ClientSort::Defense),
+                SortChoice::Param(s::SORT_DEFENSE_DESC),
                 HELP_SORT_DEFENSE.to_string(),
             ),
             (
                 SORT_BY_RESISTANCE,
-                SortChoice::Client(ClientSort::Resistance),
+                SortChoice::Param(s::SORT_RESISTANCE_DESC),
                 HELP_SORT_RESISTANCE.to_string(),
             ),
             (
@@ -552,7 +544,7 @@ pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
             ),
             (
                 SORT_BY_DELAY,
-                SortChoice::Param(s::SORT_DELAY_DESC),
+                SortChoice::Param(s::SORT_DELAY),
                 HELP_SORT_DELAY.to_string(),
             ),
             (
@@ -568,14 +560,7 @@ pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
             ),
         ]
     } else {
-        vec![
-            (SORT_RESET, SortChoice::Reset, HELP_ITEM_SORT.to_string()),
-            (
-                SORT_ALPHABETICAL,
-                SortChoice::Param(s::SORT_NAME),
-                HELP_ITEM_SORT.to_string(),
-            ),
-        ]
+        Vec::new()
     }
 }
 
@@ -833,8 +818,6 @@ pub struct AuctionScreenState {
     pub job_filter: bool,
     /// Client-side Race narrow: keeps items the character race can use.
     pub race_filter: bool,
-    /// Client-side order chosen from the Sort menu.
-    pub client_sort: Option<ClientSort>,
     /// The order kept for each category, which outlives the screen.
     pub sort_memory: sort_memory::AuctionSortMemory,
     /// Item DAT facts for the listed items, filled by `cache_listing_facts`.
@@ -850,6 +833,11 @@ pub struct AuctionScreenState {
     /// The item menu reopens on this row for the same list row. It ends with
     /// the screen.
     pub item_menu_use: Option<ItemMenuUse>,
+    /// The first drawn row of the Bid list.
+    pub catalog_view: list_view::ListViewport,
+    /// The row each category menu was left on, by its path. It outlives the
+    /// screen and ends at logout.
+    pub category_rows: BTreeMap<Vec<usize>, usize>,
 }
 
 impl Default for AuctionScreenState {
@@ -862,13 +850,14 @@ impl Default for AuctionScreenState {
             sorts: Vec::new(),
             job_filter: false,
             race_filter: false,
-            client_sort: None,
             sort_memory: Default::default(),
             item_facts: HashMap::new(),
             catalog_cursor: 0,
             awaiting_quote: false,
             sale_menu_cursor: SALE_MENU_PRICE_HISTORY,
             item_menu_use: None,
+            catalog_view: Default::default(),
+            category_rows: BTreeMap::new(),
         }
     }
 }
@@ -885,14 +874,17 @@ impl AuctionScreenState {
 
     /// Drops the screen. The item facts are DAT text, and a bid result that arrives after the
     /// screen closes still names its item from them. The kept orders stay for the store, which
-    /// reads them again at the next open.
+    /// reads them again at the next open, and the category menus keep their rows.
     fn reset(&mut self) {
+        self.remember_category_row();
+        let category_rows = std::mem::take(&mut self.category_rows);
         let item_facts = std::mem::take(&mut self.item_facts);
         let mut sort_memory = std::mem::take(&mut self.sort_memory);
         sort_memory.stale = true;
         *self = AuctionScreenState {
             item_facts,
             sort_memory,
+            category_rows,
             ..Default::default()
         };
     }
@@ -1160,7 +1152,7 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             rows: vec![
                 ITEM_MENU_PRICE_HISTORY.to_string(),
                 ITEM_MENU_BID.to_string(),
-                ITEM_MENU_SORT.to_string(),
+                state.item_menu_sort_label().to_string(),
             ],
             cursor: Some(*cursor),
             active_tab: None,
@@ -1311,7 +1303,7 @@ pub fn help_bar_content(
         } => match cursor {
             0 => HELP_ITEM_PRICE_HISTORY.to_string(),
             1 => HELP_ITEM_BID.to_string(),
-            _ => HELP_ITEM_SORT.to_string(),
+            _ => state.item_menu_sort_help().to_string(),
         },
         AhScreen::Catalog {
             overlay: Some(CatalogOverlay::Sort { cursor }),
@@ -1939,7 +1931,7 @@ fn frame_model(
             }
             if snap.auction.browse.is_some() {
                 let rows = catalog_rows(state, snap);
-                let start = viewport_start(*cursor, rows.len(), CATALOG_ROWS);
+                let start = state.catalog_top(*cursor, rows.len());
                 model.list.visible = true;
                 model.list.focused = overlay.is_none();
                 model.list.page = list_box::AhListPage {
@@ -2252,8 +2244,6 @@ pub struct ItemFacts {
     /// Equip level, slots, races, jobs and superior level. A races mask of 0
     /// means all races to the Race filter.
     pub equip: EquipNeeds,
-    pub defense: u32,
-    pub resistance: u32,
     /// The chat-log name ("rabbit hide"); empty when the DAT has none.
     pub log_name: String,
     /// The plural chat-log name ("bags of San d'Orian flour").
@@ -2270,8 +2260,6 @@ impl ItemFacts {
     pub fn from_static(item: &ffxi_dat::item_dat::ItemStatic) -> Self {
         ItemFacts {
             equip: EquipNeeds::from_dat(item),
-            defense: description_value(&item.description, "DEF:"),
-            resistance: resistance_max(&item.description),
             log_name: item.log_name.clone(),
             log_plural: item.log_name_plural.clone(),
             article: None,
@@ -2289,40 +2277,6 @@ impl ItemFacts {
     }
 }
 
-/// The unsigned number right after `key` in a description, or 0.
-fn description_value(text: &str, key: &str) -> u32 {
-    text.find(key)
-        .map(|at| leading_number(&text[at + key.len()..]))
-        .unwrap_or(0)
-}
-
-fn leading_number(text: &str) -> u32 {
-    text.trim_start_matches([' ', '+'])
-        .chars()
-        .take_while(char::is_ascii_digit)
-        .collect::<String>()
-        .parse()
-        .unwrap_or(0)
-}
-
-/// The largest single-element resistance in a description. The item DAT
-/// writes one as an element icon character (private-use, from
-/// `ffxi_dat::item_dat`) then `+N`; By Resistance in the reference ranks by
-/// that largest value, not by the sum (Black Ribbon, eight +12 marks, sorts
-/// below a lone +15).
-fn resistance_max(text: &str) -> u32 {
-    let icons = ffxi_dat::dmsg::ELEMENT_ICON_BASE
-        ..=char::from_u32(
-            ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + ffxi_dat::dmsg::ELEMENT_ICON_COUNT - 1,
-        )
-        .unwrap_or(ffxi_dat::dmsg::ELEMENT_ICON_BASE);
-    text.char_indices()
-        .filter(|(_, c)| icons.contains(c))
-        .map(|(at, c)| leading_number(&text[at + c.len_utf8()..]))
-        .max()
-        .unwrap_or(0)
-}
-
 /// The player's race id from their entity look, if known.
 pub fn self_race(snap: &SceneSnapshot) -> Option<u8> {
     let id = snap.self_char_id?;
@@ -2335,8 +2289,8 @@ pub fn self_race(snap: &SceneSnapshot) -> Option<u8> {
         })
 }
 
-/// Catalog listings with the client-side Job and Race narrows and the
-/// Defense/Resistance order applied. The search server acts on none of them.
+/// Catalog listings, in the search server's order, with the client-side Job
+/// and Race narrows.
 pub fn filtered_listings(
     state: &AuctionScreenState,
     snap: &SceneSnapshot,
@@ -2363,15 +2317,6 @@ pub fn filtered_listings(
                     .is_none_or(|f| f.usable_by_race(race))
             });
         }
-    }
-    if let Some(order) = state.client_sort {
-        let key = |l: &kuluu_snapshot::AhListingView| {
-            state.item_facts.get(&l.item_id).map_or(0, |f| match order {
-                ClientSort::Defense => f.defense,
-                ClientSort::Resistance => f.resistance,
-            })
-        };
-        out.sort_by_key(|l| std::cmp::Reverse(key(l)));
     }
     out
 }
@@ -2901,6 +2846,10 @@ pub fn apply_hover(
     let row = AhHotRow { region, slot };
     let row = &row;
     let catalog_len = catalog_rows(screen, snap).len();
+    let catalog_top = match screen.screen {
+        AhScreen::Catalog { cursor, .. } => screen.catalog_top(cursor, catalog_len),
+        _ => 0,
+    };
     let sort_len = screen
         .browse_leaf_node()
         .map(|l| sort_rows(l.id).len())
@@ -2933,9 +2882,8 @@ pub fn apply_hover(
                 overlay: None,
             },
         ) => {
-            let start = viewport_start(*cursor, catalog_len, CATALOG_ROWS);
-            if start + row.slot < catalog_len {
-                *cursor = start + row.slot;
+            if catalog_top + row.slot < catalog_len {
+                *cursor = catalog_top + row.slot;
             }
         }
         (AhRegion::List, AhScreen::SellList { cursor }) => {

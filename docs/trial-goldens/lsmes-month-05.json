@@ -1,0 +1,14 @@
+{
+ "name": "lsmes-month-05",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798387108,
+ "ref": {
+  "chat[-1].text": "Survey message (2026, May 15 4:00:00)"
+ },
+ "ref_missing": []
+}

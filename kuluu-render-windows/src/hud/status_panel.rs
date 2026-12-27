@@ -105,9 +105,13 @@ const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
 
 /// Rows the reference draws dim: the disabled screens, and Magic Skl. when
 /// neither job has a magic skill.
-pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+pub fn status_entry_dimmed(
+    entry: &StatusEntry,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    monipulator: bool,
+) -> bool {
     // The reference dims these three rows for a monipulator.
-    if snap.is_monipulator()
+    if monipulator
         && matches!(
             entry.kind,
             StatusEntryKind::MasterLevels
@@ -1545,7 +1549,7 @@ mod tests {
         };
         let dim: Vec<&str> = STATUS_ENTRIES
             .iter()
-            .filter(|e| status_entry_dimmed(e, &snap))
+            .filter(|e| status_entry_dimmed(e, &snap, snap.is_monipulator()))
             .map(|e| e.label)
             .collect();
         assert_eq!(
@@ -1571,7 +1575,7 @@ mod tests {
         });
         let dim: Vec<&str> = STATUS_ENTRIES
             .iter()
-            .filter(|e| status_entry_dimmed(e, &snap))
+            .filter(|e| status_entry_dimmed(e, &snap, snap.is_monipulator()))
             .map(|e| e.label)
             .collect();
         assert_eq!(
@@ -1585,7 +1589,8 @@ mod tests {
                 .iter()
                 .find(|e| e.kind == StatusEntryKind::MeritPoints)
                 .unwrap(),
-            &snap
+            &snap,
+            snap.is_monipulator()
         ));
         snap.main_job = 4;
         let magic = STATUS_ENTRIES
@@ -1593,7 +1598,7 @@ mod tests {
             .find(|e| e.kind == StatusEntryKind::MagicSkill)
             .unwrap();
         assert!(
-            !status_entry_dimmed(magic, &snap),
+            !status_entry_dimmed(magic, &snap, snap.is_monipulator()),
             "BLM main keeps Magic Skl."
         );
     }
@@ -1620,7 +1625,7 @@ mod tests {
             }),
             ..Default::default()
         };
-        assert!(!status_entry_dimmed(row, &snap));
+        assert!(!status_entry_dimmed(row, &snap, snap.is_monipulator()));
         let grid = status_page_grid(
             StatusPageOpen::MasterLevels,
             &snap,
@@ -1630,7 +1635,7 @@ mod tests {
         .unwrap();
         assert!(grid.rows.is_empty(), "no job is flagged");
         snap.stats.as_mut().unwrap().mastery_flags = 0;
-        assert!(status_entry_dimmed(row, &snap));
+        assert!(status_entry_dimmed(row, &snap, snap.is_monipulator()));
     }
 
     /// Flags choose the rows, not levels, and only the main job name is gold.

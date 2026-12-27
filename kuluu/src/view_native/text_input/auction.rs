@@ -152,6 +152,7 @@ fn reset_auction_screen(
         *mode = InputMode::World;
     }
     screen.close();
+    screen.category_rows.clear();
     cursor.seen_generation = 0;
     cursor.anchor = None;
 }
@@ -419,10 +420,7 @@ fn nav_vertical(
             overlay: Some(CatalogOverlay::Sort { cursor }),
             ..
         } => *cursor = wrap(*cursor, sort_len),
-        AhScreen::Catalog {
-            cursor,
-            overlay: None,
-        } => *cursor = wrap(*cursor, catalog_len),
+        AhScreen::Catalog { overlay: None, .. } => screen.step_catalog(catalog_len, !up),
         AhScreen::History { .. } => {}
         AhScreen::BidPrice { spinner, .. } | AhScreen::SellPrice { spinner, .. } => {
             if up {
@@ -444,7 +442,7 @@ fn nav_vertical(
 }
 
 /// Left/Right: page in item lists (Left = page up, Right = page down, no
-/// wrap); move the digit column in a price spinner; toggle a Yes/No.
+/// wrap), the Bid list keeping the cursor's row on the page; move the digit column in a price spinner; toggle a Yes/No.
 fn nav_horizontal(
     screen: &mut AuctionScreenState,
     scene_state: &SceneState,
@@ -455,10 +453,7 @@ fn nav_horizontal(
     let snap = &scene_state.snapshot;
     let catalog_len = auction::catalog_rows(screen, snap).len();
     match &mut screen.screen {
-        AhScreen::Catalog {
-            cursor,
-            overlay: None,
-        } => *cursor = page_cursor(*cursor, catalog_len, auction::CATALOG_ROWS, forward),
+        AhScreen::Catalog { overlay: None, .. } => screen.page_catalog(catalog_len, forward),
         AhScreen::SellList { cursor } => {
             *cursor = page_cursor(*cursor, inv.rows.len(), auction::CATALOG_ROWS, forward)
         }
@@ -482,6 +477,7 @@ fn nav_horizontal(
 /// whole UI from the root menu.
 /// The retail style is unverified.
 fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option<InputMode> {
+    screen.remember_category_row();
     match &screen.screen {
         AhScreen::Root { .. } => {
             screen.close();
@@ -605,15 +601,11 @@ pub(super) fn auction_confirm(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
+    screen.remember_category_row();
     let catalog = auction::catalog_rows(screen, &scene_state.snapshot);
     match screen.screen.clone() {
         AhScreen::Root { cursor } => match cursor {
-            0 => {
-                screen.screen = AhScreen::Category {
-                    path: Vec::new(),
-                    cursor: 0,
-                };
-            }
+            0 => screen.screen = screen.category_menu(Vec::new()),
             1 => {
                 screen.screen = AhScreen::SellList { cursor: 0 };
             }
@@ -628,7 +620,7 @@ pub(super) fn auction_confirm(
                 Some(AhNode::Menu { .. }) => {
                     let mut path = path.clone();
                     path.push(cursor);
-                    screen.screen = AhScreen::Category { path, cursor: 0 };
+                    screen.screen = screen.category_menu(path);
                 }
                 Some(AhNode::Leaf(l)) => {
                     // The category's own order comes back on every entry. The
@@ -637,7 +629,8 @@ pub(super) fn auction_confirm(
                     screen.job_filter = false;
                     screen.race_filter = false;
                     let category = l.id;
-                    (screen.sorts, screen.client_sort) = screen.sort_memory.request(category);
+                    screen.sorts = screen.sort_memory.request(category);
+                    screen.catalog_view = Default::default();
                     screen.browse_path = path.clone();
                     screen.browse_leaf = cursor;
                     browse(screen, scene_state, cmd_tx, category);
@@ -706,10 +699,20 @@ pub(super) fn auction_confirm(
                     };
                 }
                 _ => {
-                    screen.screen = AhScreen::Catalog {
-                        cursor,
-                        overlay: Some(CatalogOverlay::Sort { cursor: 0 }),
+                    let category = screen.browse_leaf_node()?.id;
+                    let overlay = if auction::is_equipment_category(category) {
+                        Some(CatalogOverlay::Sort { cursor: 0 })
+                    } else {
+                        if screen.sort_memory.has_order(category) {
+                            screen.sort_memory.clear(category);
+                        } else {
+                            screen.sort_memory.choose(category, SortKey::Name);
+                        }
+                        screen.sorts = screen.sort_memory.request(category);
+                        browse(screen, scene_state, cmd_tx, category);
+                        None
                     };
+                    screen.screen = AhScreen::Catalog { cursor, overlay };
                 }
             }
         }
@@ -731,12 +734,10 @@ pub(super) fn auction_confirm(
                     screen.sorts.clear();
                     screen.job_filter = false;
                     screen.race_filter = false;
-                    screen.client_sort = None;
                     browse(screen, scene_state, cmd_tx, leaf.id);
                 }
-                SortChoice::Param(p) => {
-                    screen.sorts = vec![*p];
-                    screen.client_sort = None;
+                SortChoice::Param(_) => {
+                    screen.sorts = screen.sort_memory.request(leaf.id);
                     browse(screen, scene_state, cmd_tx, leaf.id);
                 }
                 SortChoice::JobFilter => {
@@ -744,10 +745,6 @@ pub(super) fn auction_confirm(
                 }
                 SortChoice::RaceFilter => {
                     screen.race_filter = !screen.race_filter;
-                }
-                SortChoice::Client(order) => {
-                    screen.sorts.clear();
-                    screen.client_sort = Some(*order);
                 }
             }
             // A narrow can leave the list shorter than the cursor, which
@@ -2336,8 +2333,6 @@ mod plugin_tests {
 
     #[test]
     fn a_category_opens_with_its_kept_order_until_reset() {
-        use kuluu_render::hud::auction::ClientSort;
-
         let (mut app, mut rx) = app(true);
         open_body_list(&mut app, &race_list());
         let mut reenter = |app: &mut App| {
@@ -2350,17 +2345,16 @@ mod plugin_tests {
             }
         };
 
-        choose_sort(&mut app, SortChoice::Client(ClientSort::Resistance));
-        assert!(reenter(&mut app).is_empty());
-        assert_eq!(screen(&app).client_sort, Some(ClientSort::Resistance));
+        let defense = ffxi_proto::search::SORT_DEFENSE_DESC;
+        choose_sort(&mut app, SortChoice::Param(defense));
+        assert_eq!(reenter(&mut app), [defense]);
 
         let level = ffxi_proto::search::SORT_LEVEL_DESC;
         choose_sort(&mut app, SortChoice::Param(level));
-        assert_eq!(reenter(&mut app), [level]);
-        assert_eq!(screen(&app).client_sort, None);
+        assert_eq!(reenter(&mut app), [defense, level]);
 
         choose_sort(&mut app, SortChoice::RaceFilter);
-        assert_eq!(reenter(&mut app), [level]);
+        assert_eq!(reenter(&mut app), [defense, level]);
         assert!(!screen(&app).race_filter);
 
         choose_sort(&mut app, SortChoice::Reset);
@@ -2488,5 +2482,134 @@ mod plugin_tests {
         let (mut app, _rx) = app(false);
         server_open(&mut app, 1);
         assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    fn bid_list(app: &mut App, rows: u16) {
+        server_open(app, 1);
+        enter_armor_leaf(app, BODY_LEAF);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: (0..rows)
+                .map(|at| kuluu_snapshot::AhListingView {
+                    item_id: 12_600 + at,
+                    singles_for_sale: 1,
+                    stacks_for_sale: None,
+                })
+                .collect(),
+            ..Default::default()
+        });
+    }
+
+    fn cursor_and_top(app: &App, total: usize) -> (usize, usize) {
+        let cursor = list_cursor(app);
+        (cursor, screen(app).catalog_top(cursor, total))
+    }
+
+    #[test]
+    fn the_bid_list_stops_at_its_ends_and_pages_on_the_cursor_row() {
+        let (mut app, _rx) = app(true);
+        bid_list(&mut app, 28);
+        let at = |app: &mut App, key: Key| {
+            press(app, key);
+            cursor_and_top(app, 28)
+        };
+        assert_eq!(at(&mut app, Key::ArrowUp), (0, 0));
+        for _ in 0..3 {
+            at(&mut app, Key::ArrowDown);
+        }
+        assert_eq!(at(&mut app, Key::ArrowDown), (4, 0));
+        assert_eq!(at(&mut app, Key::ArrowRight), (14, 10));
+        assert_eq!(at(&mut app, Key::ArrowRight), (22, 18));
+        assert_eq!(at(&mut app, Key::ArrowRight), (27, 18));
+        assert_eq!(at(&mut app, Key::ArrowDown), (27, 18));
+        assert_eq!(at(&mut app, Key::ArrowUp), (26, 18));
+        assert_eq!(at(&mut app, Key::ArrowLeft), (16, 8));
+        assert_eq!(at(&mut app, Key::ArrowLeft), (8, 0));
+        assert_eq!(at(&mut app, Key::ArrowLeft), (0, 0));
+    }
+
+    #[test]
+    fn the_item_menu_row_orders_a_category_without_equipment_at_once() {
+        const FOOD: &[&str] = &["Food", "Ingredients"];
+        let (mut app, mut rx) = app(true);
+        server_open(&mut app, 1);
+        let mut path = Vec::new();
+        for label in FOOD {
+            let children = auction::menu_children(&path).unwrap();
+            path.push(children.iter().position(|n| n.label() == *label).unwrap());
+        }
+        let cursor = path.pop().unwrap();
+        app.world_mut().resource_mut::<AuctionScreenState>().screen =
+            AhScreen::Category { path, cursor };
+        press(&mut app, Key::Enter);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: vec![kuluu_snapshot::AhListingView {
+                item_id: 4_509,
+                singles_for_sale: 1,
+                stacks_for_sale: None,
+            }],
+            ..Default::default()
+        });
+        while rx.try_recv().is_ok() {}
+        let name = ffxi_proto::search::SORT_NAME;
+        for (label, sorts) in [("Sort", vec![name]), ("Reset List", Vec::new())] {
+            press(&mut app, Key::Enter);
+            assert_eq!(screen(&app).item_menu_sort_label(), label);
+            while !matches!(
+                screen(&app).screen,
+                AhScreen::Catalog {
+                    overlay: Some(CatalogOverlay::ItemMenu { cursor: 2 }),
+                    ..
+                }
+            ) {
+                press(&mut app, Key::ArrowDown);
+            }
+            press(&mut app, Key::Enter);
+            assert_eq!(list_cursor(&app), 0, "no second menu opens");
+            match rx.try_recv() {
+                Ok(AgentCommand::AhBrowse { sorts: sent, .. }) => assert_eq!(sent, sorts),
+                other => panic!("expected a search, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_category_menu_reopens_on_its_last_row_until_logout() {
+        let (mut app, _rx) = app(true);
+        server_open(&mut app, 1);
+        let rows = |app: &mut App| {
+            press(app, Key::Enter);
+            match &screen(app).screen {
+                AhScreen::Category { path, cursor } => (path.len(), *cursor),
+                other => panic!("expected a category menu, got {other:?}"),
+            }
+        };
+        assert_eq!(rows(&mut app), (0, 0));
+        press(&mut app, Key::ArrowDown);
+        assert_eq!(rows(&mut app), (1, 0));
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        // Back to the root and out of the screen.
+        for _ in 0..3 {
+            press(&mut app, Key::Escape);
+        }
+        assert!(!screen(&app).active);
+
+        server_open(&mut app, 2);
+        assert_eq!(rows(&mut app), (0, 1));
+        assert_eq!(rows(&mut app), (1, 2));
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(screen(&app).category_rows.is_empty());
     }
 }

@@ -1216,11 +1216,14 @@
    "owner_bead": "kuluu-next-ptu4.33",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w37: order matched in three fights; spacing moved to its own gap",
    "triage": {
     "fixture_group": "party-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Order of the own and another player's 'attains level' lines from one experience award, both party orders"
+   ]
   },
   {
    "family": "combat",
@@ -1294,6 +1297,34 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Menu action observed: with the block on the reference does not offer Call for Help (no notice 247). Typed /help while engaged on a claimed mob is still unobserved",
    "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
+  },
+  {
+   "family": "combat",
+   "scenario": "Counter and retaliation damage numbers: shown or not, and the time from the swing to the number",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-haqjw",
+   "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
+   "reachability": "GM pair, West Ronfaure with zone:100: a Monk or a counter effect, and one retaliation; capture both clients at 28 fps or more with the 0x028 log."
+  },
+  {
+   "family": "combat",
+   "scenario": "Drain numbers and recovery on the player: fill colour, trailing copy colour and rest height",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-haqjw",
+   "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
+   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height."
+  },
+  {
+   "family": "combat",
+   "scenario": "Visible spacing of two 'attains level' lines from one experience award",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-ptu4.33",
+   "confidence": "exists",
+   "basis": "survey-b64a-w37: reference reveals the lines about 0.3 s apart; Kuluu inserted them 0.58 s apart in one fight; Kuluu window frames were frozen",
+   "reachability": "Quiet host. One party kill; capture_keydrive.py --burst on Kuluu and burst_capture.py on the reference; compare line onset times."
   }
  ]
 }

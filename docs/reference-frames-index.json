@@ -6,6 +6,9 @@
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],
+  "auction/body-list": [
+   {"path": "artifacts/implement-d433-w221/c4_left.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/auction-list-cursor-rule-implement-d433-w221-20261227.json", "note": "Body list paging from the end keeps the view row"}
+  ],
   "auction/item-menu": [
    {"path": "artifacts/implement-084c-w575/h13_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.13: item menu reopens on Bid after a bid"},
    {"path": "artifacts/implement-084c-w575/h14_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.14: menu reopens on Sort after a cursor move and Escape"}
@@ -489,6 +492,12 @@
   "monster/yilbegan-corpse": [
    {"path": "artifacts/implement-084c-w671/w7r7167/dead_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "Yilbegan 17207711 settled corpse at setPos(-701,-17,116,128)"}
   ],
+  "monstrosity/engaged-action-menu": [
+   {"path": "artifacts/implement-d433-w221/r19.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json", "note": "mp_pmode engaged: Switch Target, Magic, Abilities, Disengage, Check"}
+  ],
+  "monstrosity/main-menu": [
+   {"path": "artifacts/implement-d433-w221/r4_mainmenu_mon.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json", "note": "MON main menu reopened after !changejob without zoning"}
+  ],
   "mount/commands": [
    {"path": "artifacts/implement-084c-w785/ui/cmd-mounted_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Mounted self target: Chat and Dismount"}
   ],
@@ -554,6 +563,9 @@
    {"path": "artifacts/implement-084c-w336/roe_set_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Set objective?\" box, Yes and No pills"},
    {"path": "artifacts/implement-084c-w336/roe_claim_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Receive rewards?\" box"},
    {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Remove objective?\" box"}
+  ],
+  "quests/roe-remove-progress-confirm": [
+   {"path": "artifacts/survey-b64a-w37/a3/remove_confirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json", "note": "RoE Remove objective with progress: second confirmation, cursor on No"}
   ],
   "quests/roe-root": [
    {"path": "artifacts/implement-084c-w667/q7_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "Quests root: Number Completed 1 with objectives 1 and 4044 completed"}
@@ -678,6 +690,9 @@
   ],
   "target/npc-tab-ring": [
    {"path": "artifacts/implement-084c-w667/u1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-n2df.29: zone 230 (-2,-2,56) Tab from Ephauge picks Gizel"}
+  ],
+  "target/self-after-item-use": [
+   {"path": "artifacts/survey-b64a-w41/e-target/ref-after-use.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-27", "record": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json", "note": "Own character targeted after a typed /item <me> use: overhead arrow and Target window"}
   ],
   "targeting/subtarget-stnpc-typed": [
    {"path": "artifacts/implement-084c-w540/c8_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Typed <stnpc> command while not engaged: sub-target cursor sequence"}
