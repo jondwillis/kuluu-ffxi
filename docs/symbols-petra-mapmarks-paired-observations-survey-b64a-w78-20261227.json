@@ -11,12 +11,24 @@
   "host_load": "about 40 on 10 cores; no timing claims"
  },
  "sections": {
-  "symbol-ef29-ef2a": {"result": "different", "detail": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a", "golden": "docs/trial-goldens/symbol-ef29-ef2a.json"},
+  "symbol-ef29-ef2a": {
+   "result": "different",
+   "detail": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a",
+   "golden": "docs/trial-goldens/symbol-ef29-ef2a.json"
+  },
   "chocobo-name-header": {
    "result": "equal",
    "golden": "docs/trial-goldens/chocobo-name-slots.json",
    "frames": "artifacts/survey-b64a-w78/f6s0.48/cs2_1_*, cs2_2_*",
    "detail": "Zone 234. !cs2 551 Alpha Beta x y: both clients show 'Debug menu for AlphaBeta:'. !cs2 551 Gamma Delta x y: both show 'Debug menu for GammaDelta:'. {ChocoboName:0} and {ChocoboName:1} read event string slots 0 and 1 (debug_vm.lua sends first and last name); the reference puts no space between them. The unnamed case stays 'Debug menu for :' (row matched 2026-11-23)."
+  },
+  "map-markers": {
+   "result": "different",
+   "bead": "kuluu-next-rvly.52",
+   "golden": "docs/trial-goldens/map-markers-windurst-walls.json",
+   "frames": "artifacts/survey-b64a-w78/rvly.51/",
+   "detail": "/map in Windurst Walls (239) and Fort Ghelsba (141) with the zone map key items. Reference draws a blue segmented ring with a centre dot at the category 5 position (0, 140) and teal up and down arrows at the category 7 (0.8, 98) and 8 (19.5, 98) positions. All are steady over 4 to 6 captures. Kuluu draws none. The player mark and the home point mark pulse on both.",
+   "prerequisite": "Both characters first got the zone map key item. Without it both print 'You do not possess a map of ...' (covered by the rows of kuluu-next-rvly.2)."
   }
  }
 }

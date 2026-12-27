@@ -526,11 +526,16 @@
   {
    "family": "map",
    "scenario": "Plain Full Map markers of categories ZoneChange, Up and Down: icon, colour and whether they show",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78): reference draws all three, Kuluu none",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.51",
    "basis": "Kuluu draws none; the reference shows Up and Down as teal arrows in the Survival Guide preview, and Beginner on the plain map (2026-12-27)",
-   "reachability": "client-local: /map in Windurst Walls (239) and Fort Ghelsba (141), both clients"
+   "reachability": "client-local: /map in Windurst Walls (239) and Fort Ghelsba (141), both clients",
+   "scorecard_rows": [
+    "map: Full Map draws the ZoneChange marker (category 5) in Windurst Walls",
+    "map: Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers"
   }
  ]
 }
