@@ -319,9 +319,11 @@ enum Action {
     RemovePlaced(FurnishingPlacement),
     /// Remove All: the Yes / No question.
     AskRemoveAll,
-    /// Yes to Remove All.
+    /// Yes to Remove All, which asks again while a plant is growing.
     RemoveAll,
-    /// No to Remove All: the view with no menu.
+    /// Yes to disposing of what is growing.
+    DisposeGrowing,
+    /// No to a Remove All question: the view with no menu.
     ObjectSelect,
     /// A row of a Gardening level.
     Gardening(gardening::GardeningAction),
@@ -1235,14 +1237,18 @@ impl LocalMenuSession {
                 self.object_select();
                 Advance::Frame(self.push(remove_all_menu()))
             }
-            Action::RemoveAll => Advance::LayoutRemoved {
-                removed: self.furniture.placed(self.layout_floor),
-                frame: self.object_select(),
-            },
+            Action::RemoveAll => self.confirm_remove_all(),
+            Action::DisposeGrowing => self.remove_floor(),
             Action::ObjectSelect => Advance::Frame(self.object_select()),
             Action::Gardening(action) => self.gardening(action, choice),
             Action::Mannequin(action) => self.mannequin(action),
-            Action::OpenRemodel => Advance::Frame(self.push(remodel_menu(self.patio_plan))),
+            // The reference reopens the style list on No changes. Only this
+            // entry names the row, so No on the question keeps the style.
+            Action::OpenRemodel => {
+                let mut list = self.push(remodel_menu(self.patio_plan));
+                list.default_choice = Some(0);
+                Advance::Frame(list)
+            }
             Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
             Action::AskRemodel(style) => {
                 Advance::Frame(self.push(remodel_confirm_menu(style, self.patio_plan)))

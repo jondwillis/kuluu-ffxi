@@ -3237,25 +3237,15 @@ fn handle_dialog_key(
             // above and post-grid rows (Cancel) below.
             // That retail walks the grid this way is unverified.
             Some(grid) => grid_nav_choice(grid, max_index, cursor.cursor, dx, dy),
-            // The Mog House root wraps from its last row to its first. Upward wrap is not observed.
-            None if dy == 1
-                && cursor.cursor >= max_index
-                && scene_state
-                    .snapshot
-                    .dialog
-                    .as_ref()
-                    .is_some_and(|d| d.is_mog_house_root_menu()) =>
-            {
-                0
-            }
-            // The Gardening pot menu wraps; Up from Examine reaches Exit
-            // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-            None if scene_state
-                .snapshot
-                .dialog
-                .as_ref()
-                .and_then(|d| d.mog_house_menu_level())
-                == Some(kuluu_snapshot::MogHouseMenuLevel::GardeningPot) =>
+            // The Mog House root and the Gardening pot menu wrap both ways
+            // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json
+            // for the pot menu; on the root, Up from Storage reached Remodel
+            // and Down from Remodel reached Storage).
+            None if scene_state.snapshot.dialog.as_ref().is_some_and(|d| {
+                d.is_mog_house_root_menu()
+                    || d.mog_house_menu_level()
+                        == Some(kuluu_snapshot::MogHouseMenuLevel::GardeningPot)
+            }) =>
             {
                 let rows = max_index + 1;
                 match dy {
@@ -4643,11 +4633,16 @@ mod dialog_esc_gate_tests {
     }
 
     #[test]
-    fn down_on_the_last_mog_house_row_wraps_and_other_selections_clamp() {
+    fn the_mog_house_root_cursor_wraps_and_other_selections_clamp() {
         let bindings = Bindings::default();
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut moogle_storage = view_house::MoogleStorageRequest::default();
-        for (npc_id, want) in [(kuluu_snapshot::MOG_MENU_NPC_ID, 0), (17, 1)] {
+        for (npc_id, key, from, want) in [
+            (kuluu_snapshot::MOG_MENU_NPC_ID, Key::ArrowDown, 1, 0),
+            (kuluu_snapshot::MOG_MENU_NPC_ID, Key::ArrowUp, 0, 1),
+            (17, Key::ArrowDown, 1, 1),
+            (17, Key::ArrowUp, 0, 0),
+        ] {
             let mut scene_state = SceneState::default();
             scene_state.snapshot.dialog = Some(DialogState {
                 npc_id,
@@ -4656,18 +4651,18 @@ mod dialog_esc_gate_tests {
                 ..Default::default()
             });
             let mut cursor = DialogCursor {
-                cursor: 1,
+                cursor: from,
                 ..Default::default()
             };
             handle_dialog_key(
-                &Key::ArrowDown,
+                &key,
                 &bindings,
                 &mut cursor,
                 &mut scene_state,
                 &cmd_tx,
                 &mut moogle_storage,
             );
-            assert_eq!(cursor.cursor, want, "npc {npc_id}");
+            assert_eq!(cursor.cursor, want, "npc {npc_id} from {from}");
         }
     }
 

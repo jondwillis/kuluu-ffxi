@@ -7,7 +7,7 @@ use kuluu_snapshot::{
 };
 
 use super::{
-    mannequin, mog_level, Action, LocalMenuSession, Menu, BACK_ROW, CONFIRM_NO_ROW,
+    mannequin, mog_level, Action, Advance, LocalMenuSession, Menu, BACK_ROW, CONFIRM_NO_ROW,
     CONFIRM_YES_ROW, DIALOG_COLOR_UNAVAILABLE, EQUIP_ROW, LAYOUT_ROW, REARRANGE_ROW,
     REMOVE_ALL_ROW, REMOVE_ROW,
 };
@@ -156,10 +156,23 @@ pub(super) fn placed_item_menu(
 
 /// Remove All's question. The cursor starts on No, and Escape is No.
 pub(super) fn remove_all_menu() -> Menu {
+    question(MogHouseMenuLevel::LayoutRemoveAll, Action::RemoveAll)
+}
+
+/// The question that follows Yes while a plant is growing. With No the
+/// reference removed nothing and sent nothing.
+fn dispose_growing_menu() -> Menu {
+    question(
+        MogHouseMenuLevel::LayoutDisposeGrowing,
+        Action::DisposeGrowing,
+    )
+}
+
+fn question(level: MogHouseMenuLevel, yes: Action) -> Menu {
     let mut menu = mog_level(
-        MogHouseMenuLevel::LayoutRemoveAll,
+        level,
         vec![
-            (CONFIRM_YES_ROW.to_string(), Action::RemoveAll),
+            (CONFIRM_YES_ROW.to_string(), yes),
             (CONFIRM_NO_ROW.to_string(), Action::ObjectSelect),
         ],
     );
@@ -168,6 +181,24 @@ pub(super) fn remove_all_menu() -> Menu {
 }
 
 impl LocalMenuSession {
+    /// Yes to Remove All: the second question while a plant is growing, else
+    /// the removal.
+    pub(super) fn confirm_remove_all(&mut self) -> Advance {
+        if !self.furniture.plant_growing(self.layout_floor) {
+            return self.remove_floor();
+        }
+        self.object_select();
+        Advance::Frame(self.push(dispose_growing_menu()))
+    }
+
+    /// Removes every furnishing of this floor.
+    pub(super) fn remove_floor(&mut self) -> Advance {
+        Advance::LayoutRemoved {
+            removed: self.furniture.placed(self.layout_floor),
+            frame: self.object_select(),
+        }
+    }
+
     /// The new cells of the furnishings standing on one that moves from
     /// `from` to `cell`: each keeps its place on it.
     pub(super) fn rider_placements(
@@ -203,10 +234,21 @@ impl LocalMenuSession {
 
 #[cfg(test)]
 mod tests {
-    use kuluu_snapshot::LayoutCell;
+    use kuluu_snapshot::{LayoutCell, MogHouseMenuLevel};
 
     use super::super::tests::{layout_safe_chooser, pick};
-    use super::super::{Advance, REARRANGE_ROW, REMOVE_ROW};
+    use super::super::{
+        Advance, Back, LocalMenuSession, CONFIRM_NO_ROW, CONFIRM_YES_ROW, REARRANGE_ROW,
+        REMOVE_ALL_ROW, REMOVE_ROW,
+    };
+    use crate::furnishing::tests::{attr, BED};
+    use crate::state::DialogState;
+
+    fn level(frame: &DialogState) -> Option<MogHouseMenuLevel> {
+        MogHouseMenuLevel::ALL
+            .into_iter()
+            .find(|level| frame.prompt.as_deref() == Some(level.prompt()))
+    }
 
     /// The reference sent the furnishings on a moved desk before the desk,
     /// each at its new cell and unchanged level, and drew the desk's Remove
@@ -214,7 +256,6 @@ mod tests {
     /// (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
     #[test]
     fn a_moved_surface_sends_what_stands_on_it_first() {
-        use crate::furnishing::tests::{attr, BED};
         let (mut s, _) = layout_safe_chooser();
         // The furnishing in slot 1 stands at column 0, row 6, and the one in
         // slot 3 on it at level 5.
@@ -247,5 +288,64 @@ mod tests {
             .map(|p| (p.slot, p.column, p.level, p.row))
             .collect();
         assert_eq!(sent, [(3, 4, 5, 4), (1, 4, 0, 4)]);
+    }
+
+    #[test]
+    fn remove_all_asks_again_while_a_plant_is_growing() {
+        // Brass Flowerpot extdata: stage, placed flag, then the placement.
+        let empty: [u8; 9] = [0, 0x40, 0, 0, 0, 0, 8, 0, 9];
+        let sown: [u8; 9] = [1, 0x40, 0, 0, 2, 0x19, 8, 0, 9];
+        for (extdata, asks) in [(empty, false), (sown, true)] {
+            let (mut s, _) = layout_safe_chooser();
+            let safe = s.furnishings_mut();
+            safe.apply_attr(&attr(1, 1, 2, BED));
+            safe.apply_attr(&attr(1, 3, 217, &extdata));
+            safe.classify(|item| if item == 217 { Some(12) } else { Some(10) });
+            let layout = match s.back() {
+                Back::Frame(frame) => frame,
+                other => panic!("{other:?}"),
+            };
+            let first = match pick(&mut s, &layout, REMOVE_ALL_ROW) {
+                Advance::Frame(frame) => frame,
+                other => panic!("{other:?}"),
+            };
+            let second = match pick(&mut s, &first, CONFIRM_YES_ROW) {
+                Advance::Frame(frame) if asks => frame,
+                Advance::LayoutRemoved { removed, .. } if !asks => {
+                    assert_eq!(removed.len(), 2);
+                    continue;
+                }
+                other => panic!("{other:?}"),
+            };
+            assert_eq!(
+                level(&second),
+                Some(MogHouseMenuLevel::LayoutDisposeGrowing)
+            );
+            assert_eq!(second.choices, [CONFIRM_YES_ROW, CONFIRM_NO_ROW]);
+            assert_eq!(second.default_choice, Some(1), "the cursor starts on No");
+
+            // No and Escape both remove nothing.
+            assert!(matches!(
+                pick(&mut s, &second, CONFIRM_NO_ROW),
+                Advance::Frame(frame) if level(&frame) == Some(MogHouseMenuLevel::LayoutPlace)
+            ));
+            let reask = |s: &mut LocalMenuSession| {
+                s.advance(Some(0));
+                s.advance(Some(3));
+                s.advance(Some(0));
+            };
+            reask(&mut s);
+            assert!(matches!(
+                s.back(),
+                Back::Frame(frame) if level(&frame) == Some(MogHouseMenuLevel::LayoutPlace)
+            ));
+            reask(&mut s);
+            match pick(&mut s, &second, CONFIRM_YES_ROW) {
+                Advance::LayoutRemoved { removed, .. } => {
+                    assert_eq!(removed.iter().map(|p| p.slot).collect::<Vec<_>>(), [1, 3]);
+                }
+                other => panic!("{other:?}"),
+            }
+        }
     }
 }

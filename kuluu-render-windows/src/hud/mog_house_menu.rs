@@ -467,9 +467,11 @@ fn presentation(
             help: Some((list_title.unwrap_or_default(), LAYOUT_LIST_HELP.to_string())),
             ..Presentation::default()
         },
-        // The grid draws no menu. The Remove All confirm is in the shared
+        // The grid draws no menu. The Remove All confirms are in the shared
         // Yes | No window over the no-menu view, whose help stays.
-        MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::LayoutRemoveAll => Presentation {
+        MogHouseMenuLevel::LayoutPlacing
+        | MogHouseMenuLevel::LayoutRemoveAll
+        | MogHouseMenuLevel::LayoutDisposeGrowing => Presentation {
             help: place_help(),
             ..Presentation::default()
         },
@@ -551,12 +553,12 @@ fn presentation(
             )),
             ..Presentation::default()
         },
-        // The style list stays behind the question, and the help bar is blank.
+        // The style list stays behind the question, and the reference draws no
+        // help bar.
         MogHouseMenuLevel::RemodelConfirm => Presentation {
             lower: Some(remodel_rows(REMODEL_ROWS.into_iter(), None, |row| {
                 row == PATIO_ROW && !patio_plan
             })),
-            help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
     }
@@ -880,6 +882,23 @@ mod tests {
     }
 
     #[test]
+    fn the_remodel_question_has_no_help_bar() {
+        let question = presentation(
+            MogHouseMenuLevel::RemodelConfirm,
+            &["Yes".to_string(), "No".to_string()],
+            &[],
+            Some(1),
+            true,
+            None,
+            ["", ""],
+            |_| None,
+            false,
+        );
+        assert!(question.help.is_none());
+        assert!(question.lower.is_some(), "the style list stays");
+    }
+
+    #[test]
     fn the_levels_use_the_windows_the_reference_used() {
         let labels =
             |rows: &[&str]| -> Vec<String> { rows.iter().map(|row| row.to_string()).collect() };
@@ -981,6 +1000,7 @@ mod tests {
         for level in [
             MogHouseMenuLevel::LayoutPlacing,
             MogHouseMenuLevel::LayoutRemoveAll,
+            MogHouseMenuLevel::LayoutDisposeGrowing,
         ] {
             let grid = presentation(level, &[], &[], None, true, None, ["", ""], |_| None, false);
             assert!(grid.lower.is_none() && grid.chooser.is_none());
