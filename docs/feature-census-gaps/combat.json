@@ -1317,7 +1317,7 @@
   {
    "family": "combat",
    "scenario": "Death collapse after late actor loading and after revival: no missed, early or repeated collapse",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w63)",
    "priority": 3,
    "owner_bead": "kuluu-next-gyh8.4",
    "confidence": "exists",
@@ -1326,7 +1326,13 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "scorecard_rows": [
+    "combat: Death collapse for a monster loaded after it died: corpse pose with no collapse",
+    "combat: Death collapse after a respawn or a raise of the same actor: one collapse per life",
+    "combat: Dead actor with HP restored while the death status stays: corpse pose held"
+   ]
   },
   {
    "family": "combat",
