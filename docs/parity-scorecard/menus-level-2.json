@@ -883,11 +883,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Commands > Magic category submenu rows: choice bar capsules",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws all category rows as capsules; Kuluu 176b6a6db drew plain rows (also Chat modes and the Abilities category page). Fix written, not compiled; needs a paired or stored-reference re-check.",
+   "status": "matched",
    "bead": "kuluu-next-wt9zl",
-   "evidence": "artifacts/survey-b64a-w11/magic/submenu_ref.png vs submenu_kuluu.png; artifacts/implement-ec11-w32/b1_selector_ref.png (Chat modes); artifacts/implement-3417-w12/ref/pabil_ref.png (Abilities)",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.2, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{action-magic_kuluu.png, action-chat_kuluu.png, action-abil_kuluu.png}; reference artifacts/survey-b64a-w11/magic/submenu_ref.png, artifacts/implement-ec11-w32/b1_selector_ref.png. Every Magic (7), Chat (8) and Abilities (5) row has a capsule; Linkshell2 fits its bar; Magic panes and pill x match the reference within 2 px; mounted Dismount box as 4.1. Seen, not part of this row: the Chat submenu pills start x148 against x137 and its pane is 132..304 against 131..381 (row data differs).",
    "identity": "november"
   },
   {

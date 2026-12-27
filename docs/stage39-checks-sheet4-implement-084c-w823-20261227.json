@@ -1,0 +1,173 @@
+{
+  "actor": "implement-084c-w823",
+  "date": "2026-12-27",
+  "host": "MacBook",
+  "binary_commit": "30935b64b",
+  "server": "xi-trial",
+  "character": "Surveysixn",
+  "reference": "stored frames only; no reference launch",
+  "evidence_dir": "artifacts/implement-084c-w823/",
+  "frame_scale": "2560x1440 captures reduced to 1280x720",
+  "cases": [
+    {
+      "case": "smoke",
+      "result": "pass",
+      "numbers": "Zone 234: all 12 first-page root windows opened and closed.",
+      "frames": "smoke-*_kuluu.png"
+    },
+    {
+      "case": "4.1",
+      "bead": "kuluu-next-zqlo.31.172",
+      "row": "Dismount question: Yes and No answer rows",
+      "result": "pass",
+      "numbers": "Box x130..382, 252x88 (reference 252x88, x130..382); same offset above the chat window with one chat row; pills side by side within 4 px; command list top within 4 px; no help bar; No kept the mount, /dismount dismounted.",
+      "frames": "dismount-chat_kuluu.png, dismount_kuluu.png, after-no_kuluu.png",
+      "reference": "artifacts/implement-084c-w785/ui/dismount_ref.png"
+    },
+    {
+      "case": "4.2",
+      "bead": "kuluu-next-wt9zl",
+      "row": "Commands > Magic category submenu rows: choice bar capsules",
+      "result": "pass",
+      "numbers": "Every Magic (7), Chat (8) and Abilities (5) row has a capsule; Linkshell2 fits its bar; Magic panes and pill x match the reference within 2 px; mounted Dismount box as 4.1. Seen, not part of this row: the Chat submenu pills start x148 against x137 and its pane is 132..304 against 131..381 (row data differs).",
+      "frames": "action-magic_kuluu.png, action-chat_kuluu.png, action-abil_kuluu.png",
+      "reference": "artifacts/survey-b64a-w11/magic/submenu_ref.png, artifacts/implement-ec11-w32/b1_selector_ref.png"
+    },
+    {
+      "case": "4.2",
+      "bead": "kuluu-next-zqlo.31.170",
+      "row": "Side pill menus (Communication, Bazaar, Linkshell item): width, title and help",
+      "result": "pass",
+      "numbers": "Communication, Bazaar root and Linkshell item panes x1152..1263 (reference the same); bottom edge within 3 px; title and help follow the row. Seen, not part of this row: the reference draws Edit Comment as an olive pill, Kuluu draws it blue.",
+      "frames": "comm-friend_kuluu.png, comm-emote_kuluu.png, bazaar-root_kuluu.png, ls-item_kuluu.png",
+      "reference": "artifacts/implement-084c-w785/ui/ref-{communication,bazaar,lsitem}_ref.png"
+    },
+    {
+      "case": "4.3",
+      "bead": "kuluu-next-zqlo.31.171",
+      "row": "Own bazaar Set Prices item card and price box",
+      "result": "pass",
+      "numbers": "Card x130..495 y240..311, price box x130..495 y239..294, both within 2 px of x130..496 y241..311 and y241..295; cap ratio 1.00. Rare/Ex badges absent on this list card (the shop Sell card draws them). Seen, not part of this row: the list is x16..283 against x16..270 and uses long item names (Arrowwood Log, reference Arrowwood Lbr.).",
+      "frames": "bz-cesti_kuluu.png, bz-price_kuluu.png, bz-price-up_kuluu.png",
+      "reference": "artifacts/implement-084c-w785/ui/ref-bazaar-price_ref.png"
+    },
+    {
+      "case": "4.3",
+      "bead": "kuluu-next-zqlo.31.175",
+      "row": "NPC shop Buy list and item card placement",
+      "result": "pass",
+      "numbers": "Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
+      "frames": "shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png",
+      "reference": "artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png"
+    },
+    {
+      "case": "4.4",
+      "bead": "kuluu-next-zqlo.31.177",
+      "row": "Auction Bid item list: scroll bar",
+      "result": "pass",
+      "numbers": "Bar at the right inside edge (x373..378), panel x16..382 y48..236, row pitch 18 px (limit 16.2..19.8).",
+      "frames": "ah-step3_kuluu.png",
+      "reference": "artifacts/implement-084c-w575/h13_ref.png"
+    },
+    {
+      "case": "4.4",
+      "bead": "kuluu-next-zqlo.31.174",
+      "row": "Auction price history empty line: text size and face",
+      "result": "pass",
+      "numbers": "No applicable entries: cap 11 px (limit 10..12), width 167 px against 167 px. Seen, not part of this row: the line top is about y72 against y79 (7 px higher). The case with a sale was not run (stopped before the capture).",
+      "frames": "ah-hist-empty_kuluu.png",
+      "reference": "artifacts/implement-084c-w575/h4_ref.png"
+    },
+    {
+      "case": "4.4",
+      "row": "Auction item detail card: size, text and icon layout",
+      "result": "partial",
+      "numbers": "Bid card y240..324, 84 px (limit 78..96). The Sell card was not checked. Row left unchanged.",
+      "frames": "ah-step3_kuluu.png",
+      "next_check": "Open Auction > Sell and compare the card height."
+    },
+    {
+      "case": "4.5",
+      "bead": "kuluu-next-zqlo.31.166",
+      "row": "Menu list cursor bar spans the whole row in Search area and Linkshell lists",
+      "result": "pass",
+      "numbers": "Search area band x31..372 (reference about x32..373); Linkshell band x21..374 (reference x20..374).",
+      "frames": "search-area_kuluu.png, ls-list-row2_kuluu.png",
+      "reference": "artifacts/implement-084c-w749/rsearcharea_ref.png, artifacts/implement-084c-w109/linkshell-ref-list.png"
+    },
+    {
+      "case": "4.5",
+      "bead": "kuluu-next-zqlo.31.173",
+      "row": "Search area list: right column text and row indent",
+      "result": "fail",
+      "numbers": "Label width ratio 0.80..0.84 and cap ratio 0.82 (9 px against 11 px); limit 0.9..1.1. Indent x37 against x39, tags x261 against x264 and counts x317 against x318 are within limits. Expected on this binary; stage 40 changes the size.",
+      "frames": "search-area_kuluu.png",
+      "reference": "artifacts/implement-084c-w749/rsearcharea_ref.png",
+      "next_check": "Repeat 4.5 on the stage 40 binary; label cap 10..12 px and width ratio 0.9..1.1."
+    },
+    {
+      "case": "4.6",
+      "bead": "kuluu-next-zqlo.31.176",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.6 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.6",
+      "bead": "kuluu-next-zqlo.31.178",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.6 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.6",
+      "bead": "kuluu-next-zqlo.31.179",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.6 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.7",
+      "bead": "kuluu-next-l05qz",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.7 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.7",
+      "bead": "kuluu-next-zdd.141",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.7 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.8",
+      "bead": "kuluu-next-xwgdy",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.8 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.9",
+      "bead": "kuluu-next-6456g",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.9 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.10",
+      "bead": "kuluu-next-7m8.17",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.10 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    },
+    {
+      "case": "4.10",
+      "bead": "kuluu-next-zdd.9",
+      "result": "not run",
+      "numbers": "The user ended the run before this case.",
+      "next_check": "Run case 4.10 of docs/stage39-runsheets-implement-084c-w805-20261227.md, sheet 4, on the stage 39 or later binary."
+    }
+  ],
+  "cleanup": "Client exited; test item removed with !delitem; auction_house fixture row 9067 deleted; chars row restored by UPDATE; dump of nine character tables equals the saved dump; leases and reservation released."
+}
