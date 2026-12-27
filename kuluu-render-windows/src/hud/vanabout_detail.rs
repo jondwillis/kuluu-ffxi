@@ -188,6 +188,10 @@ struct Surface(DrawKey);
 #[derive(Component)]
 pub struct VanaboutYesAnswer;
 
+/// The filled part of the hold gauge, resized in place.
+#[derive(Component)]
+struct GaugeFill;
+
 #[derive(Component)]
 struct NextPageArrow;
 
@@ -199,6 +203,18 @@ struct DescriptionViewport;
 struct DrawKey {
     detail: VanaboutDetail,
     cursor: usize,
+}
+
+impl DrawKey {
+    /// Whether `other` draws the same windows. The hold gauge is left out: a
+    /// respawn on each frame of a hold would drop the pointer's hover on Yes.
+    fn same_windows(&self, other: &Self) -> bool {
+        let detail = VanaboutDetail {
+            hold: self.detail.hold,
+            ..other.detail.clone()
+        };
+        self.cursor == other.cursor && self.detail == detail
+    }
 }
 
 pub struct VanaboutDetailPresentationPlugin;
@@ -254,6 +270,7 @@ fn update_surface(
     view: Res<VanaboutDetailView>,
     overlay: Option<Res<QuestsDetailOverlay>>,
     surfaces: Query<(Entity, &Surface)>,
+    mut fills: Query<&mut Node, With<GaugeFill>>,
 ) {
     let open = open_level(mode.as_deref());
     let vanabout = open
@@ -273,7 +290,16 @@ fn update_surface(
         }
         return;
     };
-    if surfaces.iter().any(|(_, surface)| surface.0 == key) {
+    if surfaces
+        .iter()
+        .any(|(_, surface)| surface.0.same_windows(&key))
+    {
+        let width = gauge_width(key.detail.hold);
+        for mut node in &mut fills {
+            if node.width != width {
+                node.width = width;
+            }
+        }
         return;
     }
     for (entity, _) in &surfaces {
@@ -537,6 +563,10 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
         });
 }
 
+fn gauge_width(fraction: f32) -> Val {
+    Val::Percent(fraction.clamp(0.0, 1.0) * 100.0)
+}
+
 fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
     pane.spawn((
         Node {
@@ -549,8 +579,9 @@ fn spawn_gauge(pane: &mut ChildSpawnerCommands, fraction: f32) {
     ))
     .with_children(|track| {
         track.spawn((
+            GaugeFill,
             Node {
-                width: Val::Percent(fraction.clamp(0.0, 1.0) * 100.0),
+                width: gauge_width(fraction),
                 height: Val::Percent(100.0),
                 ..default()
             },
@@ -938,6 +969,32 @@ mod tests {
         app.world_mut().resource_mut::<VanaboutDetailView>().0 = None;
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+    }
+
+    #[test]
+    fn a_growing_hold_resizes_the_gauge_and_keeps_the_pane() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(true));
+        app.update();
+        let pane = |app: &mut App| {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, With<Surface>>()
+                .single(world)
+                .unwrap()
+        };
+        let before = pane(&mut app);
+        let mut held = sample(true);
+        held.hold = 0.5;
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(held);
+        app.update();
+        assert_eq!(pane(&mut app), before);
+        let world = app.world_mut();
+        let fill = world
+            .query_filtered::<&Node, With<GaugeFill>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(fill.width, Val::Percent(50.0));
     }
 
     /// An overlay detail draws on its prompt page with the prompt cursor and

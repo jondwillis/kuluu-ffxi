@@ -32,6 +32,7 @@ use std::time::Duration;
 
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use kuluu_render::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPresentation, MenuProviderRow,
@@ -56,6 +57,10 @@ pub const HOLD_TO_REMOVE: Duration = Duration::from_millis(2600);
 
 /// How long the mouse button must stay down on Yes before the gauge fills.
 const MOUSE_LEAD: Duration = Duration::from_millis(500);
+
+/// Frames in a row without the pointer on Yes that end a mouse hold. A redrawn
+/// Yes pill reports no hover until picking has seen it.
+const OFF_YES_FRAMES: u8 = 3;
 
 const YES: MenuRowId = MenuRowId(301);
 const NO: MenuRowId = MenuRowId(302);
@@ -110,6 +115,8 @@ struct Removal {
     mouse_lead: Option<Duration>,
     /// The current hold is the mouse button's, not the confirm key's.
     held_by_mouse: bool,
+    /// Frames in a row the pointer has been off Yes during a mouse hold.
+    off_yes: u8,
 }
 
 impl Removal {
@@ -271,6 +278,7 @@ struct HoldInput<'w, 's> {
     keys: Option<Res<'w, ButtonInput<KeyCode>>>,
     mouse: Option<Res<'w, ButtonInput<MouseButton>>>,
     yes: Query<'w, 's, &'static Hovered, With<VanaboutYesAnswer>>,
+    window: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
 }
 
 impl HoldInput<'_, '_> {
@@ -290,13 +298,21 @@ impl HoldInput<'_, '_> {
         self.mouse
             .as_deref()
             .is_some_and(|mouse| mouse.just_pressed(MouseButton::Left))
-            && self.yes.iter().any(|hovered| hovered.0)
+            && self.pointer_on_yes()
+    }
+
+    fn pointer_on_yes(&self) -> bool {
+        self.yes.iter().any(|hovered| hovered.0)
+    }
+
+    fn window_unfocused(&self) -> bool {
+        self.window.iter().any(|window| !window.focused)
     }
 }
 
 /// Grows the hold while Yes stays pressed. A mouse press on Yes waits
-/// [`MOUSE_LEAD`] first. An early release resets it and sends nothing; a full
-/// hold requests the removal and closes the detail.
+/// [`MOUSE_LEAD`] first. An early release, or a hold that loses Yes, resets it
+/// and sends nothing; a full hold requests the removal and closes the detail.
 fn tick_hold(
     time: Res<Time>,
     input: HoldInput,
@@ -309,6 +325,7 @@ fn tick_hold(
         removal.mouse_lead = None;
     } else if removal.held.is_none() && input.pressed_on_yes() {
         removal.mouse_lead = Some(Duration::ZERO);
+        removal.off_yes = 0;
         if let InputMode::Menu(stack) = &mut *mode {
             if let Some(level) = stack.current_mut() {
                 level.cursor = YES_CURSOR;
@@ -316,8 +333,21 @@ fn tick_hold(
         }
         return;
     }
+    let by_mouse =
+        removal.mouse_lead.is_some() || (removal.held.is_some() && removal.held_by_mouse);
+    if by_mouse {
+        removal.off_yes = if input.pointer_on_yes() {
+            0
+        } else {
+            removal.off_yes.saturating_add(1)
+        };
+    }
+    let cursor_left = matches!(&*mode, InputMode::Menu(stack)
+        if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
+    let lost =
+        (by_mouse && removal.off_yes >= OFF_YES_FRAMES) || input.window_unfocused() || cursor_left;
     if let Some(lead) = removal.mouse_lead {
-        if !input.mouse_held() {
+        if !input.mouse_held() || lost {
             removal.mouse_lead = None;
             cues.release();
             return;
@@ -340,7 +370,7 @@ fn tick_hold(
     } else {
         input.key_held()
     };
-    if !down {
+    if !down || lost {
         removal.held = None;
         cues.release();
         return;
@@ -641,7 +671,15 @@ mod tests {
         app.update();
     }
 
+    fn set_cursor(app: &mut App, cursor: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = cursor;
+        }
+    }
+
+    /// Answers `id` as the navigation core would, with the cursor on its row.
     fn answer(app: &mut App, id: MenuRowId) {
+        set_cursor(app, if id == YES { YES_CURSOR } else { NO_CURSOR });
         let projection = app
             .world()
             .resource::<MenuProviders>()
@@ -768,6 +806,45 @@ mod tests {
         app.update();
         assert_eq!(gauge(&app), 0.0);
         assert_eq!(cues(&mut app), [3]);
+        assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_mouse_hold_that_leaves_yes_cancels() {
+        let mut app = hold_prompt();
+        press_mouse_on_yes(&mut app);
+        for _ in 0..8 {
+            app.update();
+        }
+        assert!(gauge(&app) > 0.0);
+        let world = app.world_mut();
+        let yes = world
+            .query_filtered::<Entity, With<VanaboutYesAnswer>>()
+            .single(world)
+            .unwrap();
+        app.world_mut().entity_mut(yes).insert(Hovered(false));
+        for _ in 0..=OFF_YES_FRAMES {
+            app.update();
+        }
+        assert_eq!(gauge(&app), 0.0);
+        assert_eq!(cues(&mut app), [3]);
+        assert_eq!(top(&app).0, DETAIL_LEVEL);
+        assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_key_hold_cancels_when_the_cursor_moves_to_no() {
+        let mut app = hold_prompt();
+        hold_enter(&mut app, 0);
+        answer(&mut app, YES);
+        app.update();
+        assert!(gauge(&app) > 0.0);
+        set_cursor(&mut app, NO_CURSOR);
+        app.update();
+        app.update();
+        assert_eq!(gauge(&app), 0.0);
+        assert_eq!(cues(&mut app), [3]);
+        assert_eq!(top(&app), (DETAIL_LEVEL, NO_CURSOR));
         assert!(requests(&mut app).is_empty());
     }
 
@@ -962,7 +1039,7 @@ mod tests {
             .unwrap();
         assert_eq!(view.hold, 0.0);
         assert!(requests(&mut app).is_empty());
-        assert_eq!(top(&app), (DETAIL_LEVEL, NO_CURSOR));
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
     }
 
     #[test]
