@@ -2754,8 +2754,8 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows",
-   "basis": "2026-12: only greetings and the unregistered refusal were paired (w53); menu untrialled.",
-   "reachability": "Overlay coalition-task-delegator-2007 with registered event parameters, which are not known. 2026-12-27: Pioneer's Badge alone does not change the unregistered refusal. Western Adoulin (-86.6, 3.324, 18.0).",
+   "basis": "2026-12: only greetings and the unregistered refusal were paired (w53). 2026-12-27 static walk (w26): start parameter p0 holds registration, not the key item. The event sets the star parameters to 0 before both menus, so no start value draws a star there.",
+   "reachability": "Overlay coalition-task-delegator-2007 with synTdP0 121 (registered, 7 imprimaturs) or 3705 (rank 7); steps T1-T10 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b. Western Adoulin (-86.6, 3.324, 18.0).",
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
@@ -2900,8 +2900,8 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
-   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added; Ornery Dhole not run.",
-   "reachability": "!addkeyitem PIONEERS_BADGE, overlays delve-forri-porri-7600 (alternates 7600 and 7548 per Talk) and skirmish-ornery-dhole-7599; find the event parameters that fill the item rows."
+   "basis": "2026-12-27: with zero parameters the item page is empty and the header reads 'Corpuscles: 0' with 4567 plasm added. Static walk (w26): 7600 and 7599 are the no-key-item refusals; the exchanges are 7548 and 7547, and start parameter p3 holds the balance.",
+   "reachability": "Overlays delve-forri-porri-7600 with synForriEvent 7548 and skirmish-ornery-dhole-7599 with synDholeEvent 7547; steps X1-X8 and D1-D7 in docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md section 1b."
   },
   {
    "family": "content",
