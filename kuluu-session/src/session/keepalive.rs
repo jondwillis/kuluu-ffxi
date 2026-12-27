@@ -1281,8 +1281,7 @@ impl<'a> Keepalive<'a> {
     /// the byte that locks the player's movement (FFXiMain.dll 30261102_0 VA 0x100983F0, byte
     /// 0x104840C8), which the start of a server event sets.
     fn position_held(&self) -> bool {
-        self.zone_in_event_held()
-            || self.ctx.mog.zone_in_event_queued()
+        self.ctx.mog.zone_in_event_queued()
             || match &self.event_actor_load {
                 Some(load) => load.zone_in.is_some(),
                 None => {
