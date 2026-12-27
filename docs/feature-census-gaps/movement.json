@@ -535,27 +535,42 @@
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-and-run-clip-playback-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The step from entity position to the actor goal position was not followed",
+    "Meaning of entity word +0x210 (rate value clamp 1.0) and actor factor +0x7E0",
+    "Speed and base bytes that the server sends for the patrol"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",
-   "scenario": "Patrolling NPC motion: walk entry phase, run playback, and the first pose after a look change, zone entry and cutscene handoff",
-   "basis": "The w143 paired run lists these as not tested. Kuluu has unit tests for lifecycle and omission only; no live comparison of either client is recorded.",
-   "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after spawn, after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
+   "scenario": "Patrolling NPC motion: walk entry phase and run playback",
+   "basis": "The w143 paired run lists these as not tested. The rule is charted from the reference; no live comparison of either client is recorded.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing: capture idle to walk and walk to run; compare clip and entry phase.",
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-entry-phase-and-first-pose",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The visible weight curve of the 16-step blend",
+    "The 1.0 value clamp under entity word +0x210 also limits run playback"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",
@@ -588,6 +603,21 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
+   }
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "confidence": "exists",
+   "basis": "Split from the walk entry gap. The chart gives the spawn rule; whether a look change, zone entry or event end takes it was not followed.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
+   "evidence": "docs/charts/movement-patrol-npc-gait.md",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
    }
   }
  ]
