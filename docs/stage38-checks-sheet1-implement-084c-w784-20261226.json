@@ -1,0 +1,45 @@
+{
+ "title": "Stage 38 live check, sheet 1: sign-in, creation, Mog House",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w784",
+ "identities": {
+  "kuluu": "fec83f0f7 (stage 38 build), baseline profile, --timing, 1280x720 logical",
+  "reference": "stored halves only (pin 4cb22de1, game 30261102_0)",
+  "server": "local slot 4, --why db --from trial (the lock baseline lacks the tp11 account)",
+  "accounts": "private copies of Trialkk and Surveythrn"
+ },
+ "evidence": "artifacts/implement-084c-w784/",
+ "smoke": "pass: character list drawn; no panic, wgsl or shader error in the log",
+ "sign_in": {
+  "result": "fail",
+  "lines": {
+   "Setting up connection.": "shown, fill 180 px of a 270 px track (0.667; reference 170.67 of 256)",
+   "Acquiring player data.": "shown, fill 205 of 270 px (0.759; reference 195.05 of 256)",
+   "Acquiring FINAL FANTASY XI server data.": "never shown"
+  },
+  "cause": "Log and proxy: the 0xA1 char-list reply (data) and chr_info2 (view) arrive together, so SignInStep::ServerData lasts under 1 ms. The reference held that line for one 4 s reply; which request it waits on is not observed.",
+  "box_closes_and_list_opens": true,
+  "title_backdrop": "Kuluu draws the title field behind the box; the stored reference crops show a dark striped ground at automatic sign-in. Not scored."
+ },
+ "creation": {
+  "result": "actor colours and cues pass, race movie survives Escape to the title menu",
+  "colours_race_03": {
+   "method": "patch medians at matching body points, Kuluu frame humem/f000131.jpg against artifacts/implement-084c-w221/ref/race-03.png; the poses are close, not identical",
+   "columns": "R G B, Kuluu / reference",
+   "face_cheek": "193 148 117 / 194 147 116",
+   "face_forehead": "198 151 121 / 200 153 120",
+   "tunic": "55 54 61 / 57 55 62",
+   "sleeve": "37 32 30 / 38 33 32",
+   "hair_mid": "123 94 62 / 129 100 68",
+   "hair_end": "118 92 59 / 126 99 66"
+  },
+  "draws": "Hume M, Elvaan M and Galka draw with no load error; hair is cut out; Galka face olive as in the stored nm-galk frames; face 1 to 2 changes head without restarting the movie",
+  "audio": "bgm 133 on the Hume male race stage; 168 and 132 on the next two entries; 167, 130, 166, 165 while the cursor moved on to Galka; bgm 108 replaces the race song at the nation stage. See audio-lines.txt.",
+  "plain_creation": "pass: Runsheetsa (Hume M, Warrior, San d'Oria) registered, charid 102 nation 0, listed, entered Northern San d'Oria (zone 231)",
+  "new_difference": {
+   "bead": "kuluu-next-tjnb8",
+   "what": "Escape from the race stage to the title menu keeps the creation movie camera and bgm 133",
+   "frames": "exit-a.jpg, exit-b.jpg"
+  }
+ }
+}
