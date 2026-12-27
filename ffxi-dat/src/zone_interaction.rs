@@ -84,6 +84,9 @@ pub const MOG_HOUSE_PREFIX_WOTG: &str = "zms";
 /// not start with `m`/`M` enters the hit-check array in every class.
 pub const RECT_CLASS_HIT_CHECKED: u32 = 0;
 
+/// See [`ZoneInteraction::camera_passes_box`].
+const TERRAIN_FLAG_CAMERA_PASSES: u16 = 0x0100;
+
 /// One 64-byte RID entry: an oriented trigger box in FFXI-native zone space
 /// (= LSB server coords; render via `mzb_to_bevy`, not `ffxi_to_bevy`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -128,6 +131,14 @@ impl ZoneInteraction {
 
     pub fn is_door(&self) -> bool {
         self.source_id.starts_with("_")
+    }
+
+    /// Whether the camera passes this door's collision box while the door is closed. The reference
+    /// marks the box triangles with this bit, and only its camera segment test skips a marked
+    /// triangle; the walker still stops
+    /// (docs/camera-ignores-flagged-door-box-reference-research-implement-d433-w200-20261227.json).
+    pub fn camera_passes_box(&self) -> bool {
+        self.terrain_flags & TERRAIN_FLAG_CAMERA_PASSES != 0
     }
 
     pub fn is_sub_area(&self) -> bool {
