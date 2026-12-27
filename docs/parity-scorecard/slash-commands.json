@@ -2514,10 +2514,10 @@
    "family": "slash-commands",
    "scenario": "/invite and /autogroup with no argument and a mob targeted",
    "status": "different",
-   "reason": "Reference solo toggles the flag with no line; Kuluu prints a command error. The earlier matched reading had a reference party.",
+   "reason": "Solo the reference switches the flag for any target; Kuluu bbd6f612c prints a command error. Fix written, uncompiled.",
    "bead": "kuluu-next-5431e",
-   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
-   "identity": "084c-w729-bc9a25b94",
+   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json",
+   "identity": "084c-w743-bbd6f612c",
    "reason_class": "needs-fix"
   },
   {
@@ -2803,6 +2803,16 @@
    "bead": "kuluu-next-cysvf",
    "evidence": "docs/seek-party-invite-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/cysvf/invite_sheet.png, party_off.png, party_on.png",
    "identity": "084c-w710-d601a0203"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/invite and /autogroup while in a party, or with alter egos out",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference refuses every form: the command error in a party, the authorization line with only alter egos. Kuluu bbd6f612c switches the flag except for the bare form with a monster targeted. Fix written, uncompiled.",
+   "bead": "kuluu-next-5431e",
+   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json",
+   "identity": "084c-w743-bbd6f612c"
   }
  ]
 }

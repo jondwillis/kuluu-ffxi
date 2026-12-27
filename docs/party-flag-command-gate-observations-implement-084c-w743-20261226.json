@@ -1,0 +1,566 @@
+{
+ "bead": "kuluu-next-5431e",
+ "actor": "implement-084c-w743",
+ "date": "2026-12-26",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, 15 FPS (no timing claim), Surveythrr (char 13)",
+  "partner": "Kuluu bbd6f612c (build/implement-084c-stage35), Surveythrn (char 14)",
+  "server": "local lazy slot 2 (--why other), West Ronfaure, Wild Rabbit 17186822 held",
+  "host": "laptop"
+ },
+ "evidence": "artifacts/implement-084c-w743/cases.jsonl",
+ "rule": [
+  "/invite and /autogroup (also /inv and /ag) do not read the current target and do not read engagement.",
+  "In no party: the bare form toggles the flag, on raises it, off lowers it. One c2s 0x0DC leaves and no chat line prints. A targeted player is not invited.",
+  "In a party, as leader or member: every form prints '>> <line>' and '...A command error occurred.'. Nothing is sent.",
+  "In a party that holds only alter egos: every form prints 'You are not authorized to perform that action.'. Nothing is sent."
+ ],
+ "static_reading": {
+  "source": "the pinned November translation, read as evidence only",
+  "unobserved": [
+   "a party of one left after Remove Member (the party has a leader, so the command error is expected)",
+   "a second word other than on or off while solo (command error expected)",
+   "two or more extra words while solo (the reading takes the toggle branch)",
+   "an alliance"
+  ]
+ },
+ "cases": [
+  {
+   "case": "solo-mob",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08008004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-mob",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08008004",
+   "flag_after": "0x08008005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-mob",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08008005",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-mob",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08008004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08008004",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/invite on",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-player",
+   "input": "/invite off",
+   "engaged": false,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-none",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-none",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-none",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08008004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-none",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08008004",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "leader-mob",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-mob",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-mob",
+   "input": "/invite on",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite on",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-mob",
+   "input": "/invite off",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite off",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-mob",
+   "input": "/autogroup on",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup on",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-mob",
+   "input": "/autogroup off",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup off",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-player",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-player",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-none",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "leader-none",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-mob",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-mob",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-mob",
+   "input": "/invite on",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite on",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-mob",
+   "input": "/autogroup off",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup off",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-player",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-player",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-none",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-none",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-engaged-mob",
+   "input": "/autogroup",
+   "engaged": true,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /autogroup",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "member-engaged-mob",
+   "input": "/invite",
+   "engaged": true,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    ">> /invite",
+    "...A command error occurred."
+   ]
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/autogroup",
+   "engaged": true,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08008004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/autogroup",
+   "engaged": true,
+   "flag_before": "0x08008004",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/invite",
+   "engaged": true,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/invite",
+   "engaged": true,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/invite on",
+   "engaged": true,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000005",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-engaged-mob",
+   "input": "/invite off",
+   "engaged": true,
+   "flag_before": "0x08000005",
+   "flag_after": "0x08000004",
+   "c2s": [
+    "0x0DC"
+   ],
+   "lines": []
+  },
+  {
+   "case": "solo-trust",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  },
+  {
+   "case": "solo-trust",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  },
+  {
+   "case": "solo-trust-mob",
+   "input": "/invite",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  },
+  {
+   "case": "solo-trust-mob",
+   "input": "/autogroup",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  },
+  {
+   "case": "solo-trust-mob",
+   "input": "/invite on",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  },
+  {
+   "case": "solo-trust-mob",
+   "input": "/autogroup off",
+   "engaged": false,
+   "flag_before": "0x08000004",
+   "flag_after": "0x08000004",
+   "c2s": [],
+   "lines": [
+    "You are not authorized to perform that action."
+   ]
+  }
+ ],
+ "kuluu_before": {
+  "case": "solo-mob",
+  "input": "/autogroup",
+  "flag_before": "0x08000004",
+  "flag_after": "0x08000004",
+  "lines": [
+   ">> /autogroup",
+   "...A command error occurred."
+  ],
+  "build": "bbd6f612c"
+ }
+}
