@@ -55,8 +55,6 @@ pub(super) struct RowView {
     pub note_icon: Option<NoteIcon>,
     pub enabled: bool,
     pub sideways: bool,
-    /// Draws the row as a choice bar.
-    pub pill: bool,
     /// The provider row a press or hover addresses.
     pub selection: Option<ProviderHit>,
 }
@@ -141,8 +139,14 @@ fn set_display(node: &mut Mut<Node>, want: Display) {
 
 /// Room left of each Commands choice bar.
 const COMMAND_BAR_INDENT: super::style::Length = super::style::Length::points(18.0);
+/// The choice bar of a list that shows details, the Chat modes: the details stand right of bars of
+/// one width, as the reference Chat selector draws them.
+const DETAIL_BAR_WIDTH: super::style::Length = super::style::Length::points(74.0);
 
+/// Every row of every pane is a choice bar: the reference draws the Commands rows, their
+/// submenus and the Dismount answers as capsules.
 fn list_of(view: &PaneView) -> MenuList {
+    let detailed = view.rows.iter().any(|row| row.note_tint.is_some());
     MenuList {
         question: view.question.clone(),
         rows: view
@@ -152,13 +156,12 @@ fn list_of(view: &PaneView) -> MenuList {
                 note: row.note.clone(),
                 note_tint: row.note_tint,
                 note_icon: row.note_icon,
-                detail_column: row.note_tint.is_some(),
+                label_width: detailed.then_some(DETAIL_BAR_WIDTH),
                 enabled: row.enabled,
                 sideways: row.sideways,
-                pill: row.pill,
                 // A question's answers stand as the shared Yes | No pills.
-                indent: (row.pill && view.question.is_none()).then_some(COMMAND_BAR_INDENT),
-                ..MenuListRow::new(row.label.as_str())
+                indent: view.question.is_none().then_some(COMMAND_BAR_INDENT),
+                ..MenuListRow::pill(row.label.as_str())
             })
             .collect(),
         cursor: Some(view.cursor),
@@ -465,6 +468,58 @@ mod tests {
         let check = rows.iter().find(|row| row.label == "Check").unwrap();
         assert_eq!(check.color, theme::PILL_TEXT);
         assert_eq!(check.note, None);
+    }
+
+    /// A category submenu draws the same choice bars as the list it opens from: a row off the
+    /// cursor takes the bar's ink, and the cursor row the focus colour.
+    #[test]
+    fn magic_categories_draw_choice_bars() {
+        let mut app = app();
+        let on_self = context(CommandsTargetKind::SelfPc);
+        open(&mut app, on_self);
+        let page = crate::hud::world_commands::MAGIC_CATEGORIES;
+        let rows = ["White Magic", "Black Magic"]
+            .into_iter()
+            .zip(1..)
+            .map(|(label, id)| MenuProviderRow {
+                note: None,
+                id: crate::hud::menu_navigation::MenuRowId(id),
+                label: label.into(),
+                help: String::new(),
+                enabled: true,
+                action: MenuRowAction::Domain(MenuActionId(id)),
+            })
+            .collect();
+        let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+        providers.register(MenuRoute::Magic, OWNER).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Magic,
+                OWNER,
+                page,
+                MenuPageContent {
+                    title: String::new(),
+                    rows,
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let mut stack = MenuStack::commands(on_self);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let submenu = shown(&mut app, 1);
+        assert_eq!(
+            submenu.iter().map(|row| row.color).collect::<Vec<_>>(),
+            [FOCUS_TINT, theme::PILL_TEXT]
+        );
     }
 
     #[test]

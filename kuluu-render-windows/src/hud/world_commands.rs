@@ -477,7 +477,6 @@ fn pane(
                 note_icon: None,
                 enabled: row.enabled,
                 sideways: sideways.contains(&row.id),
-                pill: false,
                 selection: Some(ProviderHit {
                     selection: MenuRowSelection {
                         projection: projection.key,
@@ -529,11 +528,7 @@ pub(super) fn panes(
             .iter()
             .filter_map(|row| Some((row.command.id(), row.note?)))
             .collect();
-        let mut view = pane(projection, level.cursor, focused, &sideways, &notes);
-        for row in &mut view.rows {
-            row.pill = true;
-        }
-        Some(view)
+        Some(pane(projection, level.cursor, focused, &sideways, &notes))
     };
     match current.kind {
         kind if kind == ROOT => Some([Some(parent(true)?), None]),
