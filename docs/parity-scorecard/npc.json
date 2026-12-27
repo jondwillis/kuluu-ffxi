@@ -5178,6 +5178,15 @@
    "bead": "kuluu-next-f6s0.18.11.8.13",
    "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
    "identity": "d433-w165-bf99124562e9"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event VM 0x5B load step keeps the reference step timing in event ticks (event 821)",
+   "status": "matched",
+   "reason": "Every paired instruction of the player thread, from the 0x55 hold through 0x5B at 47699 to 0x2B, is within 1 tick of the reference.",
+   "bead": "kuluu-next-dwfc.3.7",
+   "evidence": "docs/event-821-0x5b-step-ticks-implement-084c-w772-20261226.json; artifacts/implement-084c/ev821-ticks/",
+   "identity": "november"
   }
  ]
 }
