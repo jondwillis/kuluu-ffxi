@@ -1,0 +1,28 @@
+{
+ "name": "monstrosity-engaged-menu-escape",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Monster form, engaged, action menu open: Escape leaves it open (reference 4 presses)",
+ "recorded_at": 1798329600,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 1,
+  "player.status": 1
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/paired-readings-implement-d433-w238-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ },
+ "keys": [
+  "escape"
+ ]
+}
