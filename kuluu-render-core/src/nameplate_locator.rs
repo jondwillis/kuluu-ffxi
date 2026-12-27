@@ -60,6 +60,9 @@ pub struct NameplateLocator {
     /// How far a mount's seat moves its rider from the actor root, in the model's own axes; the
     /// name moves along (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
     pub seat_shift: Vec3,
+    /// How far a rider's name rises while it rides, in yalms at model scale 1; negative lowers
+    /// it. Only the name follows it.
+    pub name_rise: f32,
 }
 
 impl NameplateLocator {
@@ -110,6 +113,7 @@ impl NameplateLocator {
                 .is_some_and(|r| r.index == 0),
             model_scale,
             seat_shift: Vec3::ZERO,
+            name_rise: MOUNTED_ANCHOR_RISE,
         }
     }
 }
@@ -146,13 +150,24 @@ pub fn plate_anchor(
         Some(reference) => {
             Some(model.translation + model.rotation * (reference.offset * model.scale))
         }
-        None => nameplate_anchor(model, locator, mounted),
+        None => name_anchor(model, locator, mounted),
     }
 }
 
-/// The rise of a rider's name on a chocobo, and on a mount whose rider pose is 0 or 6. The
-/// reference uses less for the other poses, which Kuluu does not yet draw
-/// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+/// The above-head anchor of an actor's name. A rider's name rises by its mount's own amount
+/// ([`NameplateLocator::name_rise`]).
+pub fn name_anchor(
+    model: &Transform,
+    locator: Option<&NameplateLocator>,
+    mounted: bool,
+) -> Option<Vec3> {
+    let rise = locator?.name_rise;
+    raised_anchor(model, locator, mounted.then_some(rise))
+}
+
+/// The rise of a rider's anchor on a chocobo, and of its name on a mount whose rider pose is 0
+/// or 6 (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json). The target arrow and
+/// popups use it on every mount.
 pub const MOUNTED_ANCHOR_RISE: f32 = 1.3;
 
 pub fn nameplate_anchor(
@@ -160,10 +175,18 @@ pub fn nameplate_anchor(
     locator: Option<&NameplateLocator>,
     mounted: bool,
 ) -> Option<Vec3> {
+    raised_anchor(model, locator, mounted.then_some(MOUNTED_ANCHOR_RISE))
+}
+
+fn raised_anchor(
+    model: &Transform,
+    locator: Option<&NameplateLocator>,
+    rise: Option<f32>,
+) -> Option<Vec3> {
     let locator = locator?;
     let mut offset = locator.offset?;
-    if mounted && locator.root_attached {
-        offset.y += MOUNTED_ANCHOR_RISE * locator.model_scale;
+    if let Some(rise) = rise.filter(|_| locator.root_attached) {
+        offset.y += rise * locator.model_scale;
     }
     if locator.anchor_joint.is_some() {
         return Some(model.translation + model.rotation * (offset * model.scale));
@@ -338,5 +361,36 @@ mod tests {
             "plate height {}",
             offset.y
         );
+    }
+
+    #[test]
+    fn only_the_name_takes_the_mounts_own_rise() {
+        const ROOT_HEIGHT: f32 = 2.0;
+        const SCALE: f32 = 0.5;
+        const RISE: f32 = -0.4;
+        let locator = NameplateLocator {
+            offset: Some(Vec3::Y * ROOT_HEIGHT),
+            root_attached: true,
+            anchor_joint: None,
+            plate_reference: None,
+            model_scale: SCALE,
+            seat_shift: Vec3::ZERO,
+            name_rise: RISE,
+        };
+        let model = Transform::default();
+        let height = |anchor: Option<Vec3>| anchor.unwrap().y;
+        for (mounted, name, other) in [
+            (false, ROOT_HEIGHT, ROOT_HEIGHT),
+            (
+                true,
+                ROOT_HEIGHT + RISE * SCALE,
+                ROOT_HEIGHT + MOUNTED_ANCHOR_RISE * SCALE,
+            ),
+        ] {
+            let anchor = plate_anchor(&model, Some(&locator), mounted);
+            assert!((height(anchor) - name).abs() < 1e-6, "mounted={mounted}");
+            let anchor = nameplate_anchor(&model, Some(&locator), mounted);
+            assert!((height(anchor) - other).abs() < 1e-6, "mounted={mounted}");
+        }
     }
 }

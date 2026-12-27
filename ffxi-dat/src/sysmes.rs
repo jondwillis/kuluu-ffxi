@@ -13,8 +13,7 @@
 //! Composition returns spans, not a flat string, because retail colours the
 //! item-name substitution differently from the text around it — "You find a
 //! [pair of bounding boots] on Leaping Lizzy." renders the bracketed item green
-//! against white (`.agents/skills/retail-observe/references/treasure-pool-chat.md`,
-//! "What the screenshots show").
+//! against white. Unverified: read the colours of a loot line in the reference.
 
 use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,

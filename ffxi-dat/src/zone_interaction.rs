@@ -409,9 +409,7 @@ mod tests {
     use super::*;
 
     /// The Southern San d'Oria east-Ronfaure gate as the `retail-2026-09` DAT
-    /// ships it (dumped with examples/dat-rid-zoneline-probe.rs, recorded in
-    /// .agents/skills/retail-observe/references/2026-09-18-zone-line-crossing.md
-    /// "What LSB's zonelines table is worth").
+    /// ships it (dumped with examples/dat-rid-zoneline-probe.rs).
     fn sandoria_z6e0() -> ZoneInteraction {
         ZoneInteraction {
             position: [113.458, -4.079, -57.351],

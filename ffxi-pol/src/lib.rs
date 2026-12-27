@@ -6,8 +6,7 @@
 //! those services, so a session can be produced without the Viewer running.
 //!
 //! The wire rules are read from the Viewer binaries of an install the user
-//! supplies; the observation records under
-//! `.agents/skills/retail-observe/references/` name the build behind each one.
+//! supplies. Unverified: this repository does not record the build behind each rule.
 //! The host names the binaries carry are in `hosts` and `profile::host`; the
 //! transport layer takes a connector, so nothing here opens a socket.
 

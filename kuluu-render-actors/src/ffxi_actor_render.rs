@@ -2353,8 +2353,8 @@ pub struct FfxiRenderActor {
     /// How each race sits on this model, when it is a mount.
     mount_seats: Option<ffxi_dat::cib::MountSeats>,
 
-    /// Whether a mount other than a chocobo holds this rider at its seat.
-    on_mount_seat: bool,
+    /// The name rise of a rider that a mount other than a chocobo holds at its seat.
+    seat_name_rise: Option<f32>,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -4882,7 +4882,7 @@ pub fn make_render_actor(
         model_dat: loaded.model_dat.clone(),
         chocobo_race: loaded.chocobo_race,
         mount_seats: loaded.mount_seats,
-        on_mount_seat: false,
+        seat_name_rise: None,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -5181,12 +5181,18 @@ pub fn track_joint_nameplate_offsets(
         let seat_shift = actor
             .world_pose()
             .first()
-            .filter(|_| actor.on_mount_seat)
+            .filter(|_| actor.seat_name_rise.is_some())
             .map_or(Vec3::ZERO, |root| {
                 Vec3::new(root.w_axis.x, -root.w_axis.y, -root.w_axis.z)
             });
         if seat_shift.is_finite() && locator.seat_shift != seat_shift {
             locator.seat_shift = seat_shift;
+        }
+        let name_rise = actor
+            .seat_name_rise
+            .unwrap_or(kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE);
+        if locator.name_rise != name_rise {
+            locator.name_rise = name_rise;
         }
         if let Some(mut reference) = locator.plate_reference {
             if let Some(pose) = actor.world_pose().get(reference.joint) {
@@ -8803,6 +8809,7 @@ struct RiderSeat {
     attach: MountAttach,
     /// The digit on the rider's clip names.
     pose: u8,
+    name_rise: f32,
 }
 
 /// Where the rider's seat point rests on the mount it is riding, in the
@@ -8870,6 +8877,8 @@ pub struct SnapshotActorState {
     /// Set on a mount actor's entry when it is a ridden chocobo, whose rider is
     /// seated by their animation rather than pinned to a saddle joint.
     mount_is_chocobo: bool,
+    /// Set on a mount actor's entry for a mount other than a chocobo.
+    mount_id: Option<u8>,
     /// Special-pose wire state (raw animationsub, hidden flag, last-triggered routine),
     /// advanced from the entity's status/animationsub transitions by
     /// [`ffxi_actor::actor_state::next_special_pose`]. Drives the named-routine clip override in
@@ -8908,6 +8917,7 @@ impl SnapshotActorState {
             motion_from: None,
             rider_race: 0,
             mount_is_chocobo: false,
+            mount_id: None,
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
             pc_speed_base: None,
@@ -9451,6 +9461,7 @@ pub fn tick_live_ffxi_actors(
                     motion_from: None,
                     rider_race: 0,
                     mount_is_chocobo: false,
+                    mount_id: None,
                     special: step.pose,
                     // LSB sends a PC speed 50 over base 50 whether it walks or runs (the walk
                     // toggle rides the 0x00D RunMode bit), so only server-paced kinds read their
@@ -9497,6 +9508,10 @@ pub fn tick_live_ffxi_actors(
                             _ => 0,
                         },
                         mount_is_chocobo: presented_mount.is_chocobo(),
+                        mount_id: match presented_mount {
+                            kuluu_snapshot::Mount::Other { mount_id } => Some(mount_id),
+                            _ => None,
+                        },
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         pc_speed_base: None,
@@ -9537,7 +9552,10 @@ pub fn tick_live_ffxi_actors(
         // match dead_now.
         if !dead_now.is_empty() {
             for (entity, actor, _, _, latch) in q_actors.iter() {
-                if latch.is_none() && dead_now.contains(&actor.world_id) {
+                if latch.is_none()
+                    && dead_now.contains(&actor.world_id)
+                    && !context.death_held(actor.world_id)
+                {
                     commands
                         .entity(entity)
                         .insert(crate::defeat_latch::DeadFromAction::default());
@@ -9677,6 +9695,7 @@ pub fn tick_live_ffxi_actors(
             let wire_dead = index.by_id.get(&world_id).is_some_and(|s| s.dead);
             q_actors.iter().any(|(_, a, ..)| {
                 a.world_id == world_id
+                    && !context.death_held(world_id)
                     && !actor_death_deferred(
                         wire_dead,
                         self_id == Some(world_id),
@@ -9834,6 +9853,9 @@ pub fn tick_live_ffxi_actors(
             mount_state.rider_race,
             mount_state.mount_is_chocobo,
         ) {
+            let pose = a
+                .mount_seats
+                .map_or(0, |seats| seats.pose(mount_state.rider_race));
             mount_attach_scratch.insert(
                 rider_id,
                 RiderSeat {
@@ -9843,9 +9865,12 @@ pub fn tick_live_ffxi_actors(
                             .mount_seats
                             .map_or(0.0, |seats| seats.turn(mount_state.rider_race)),
                     },
-                    pose: a
-                        .mount_seats
-                        .map_or(0, |seats| seats.pose(mount_state.rider_race)),
+                    pose,
+                    name_rise: crate::mount_scale::name_rise(
+                        mount_state.mount_id,
+                        mount_state.rider_race,
+                        pose,
+                    ),
                 },
             );
         }
@@ -10086,11 +10111,13 @@ pub fn tick_live_ffxi_actors(
                     is_self,
                     actor.action.is_some() && !actor.death_holds_action,
                 );
+            let death_held = context.death_held(world_id);
             let dead = ((is_self && self_dead)
                 || (wire_dead && !actor.death_deferred)
                 || (dead_from_action.is_some()
                     && !(is_self && state.snapshot.event_ko_deferred)))
-                && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id));
+                && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id))
+                && !death_held;
 
             let rest_kind = if is_self {
                 self_rest_kind
@@ -10209,7 +10236,7 @@ pub fn tick_live_ffxi_actors(
                 let actor: &mut FfxiRenderActor = &mut actor;
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
                 // `dead` waits for the fall to start; the K.O. stops the machine before that.
-                let knocked_out = dead || wire_dead || (is_self && self_dead);
+                let knocked_out = !death_held && (dead || wire_dead || (is_self && self_dead));
                 if !is_self && snap.is_some_and(|s| s.pc_speed_base.is_none()) {
                     settle_first_engage(actor, engaged && !knocked_out);
                 }
@@ -10394,7 +10421,9 @@ pub fn tick_live_ffxi_actors(
             let mount_attach = mount_attach_by_rider
                 .get(&world_id)
                 .map(|seat| seat.attach);
-            actor.on_mount_seat = mount_attach.is_some();
+            actor.seat_name_rise = mount_attach_by_rider
+                .get(&world_id)
+                .map(|seat| seat.name_rise);
 
             // Owned pose time comes only from published gameplay frames, including every catchup step.
             // An empty owned buffer holds pose; unrelated actors retain the host clock.
@@ -17153,6 +17182,102 @@ mod pose_resolution_tests {
                 actor.last_clip.map(|c| c.as_str())
             );
         }
+    }
+
+    /// A death that waits for a spell to land leaves the pose pass with a living actor: no
+    /// corpse input and no latch until the hold ends.
+    #[test]
+    fn a_held_death_neither_latches_nor_poses_the_corpse() {
+        let Some(install_root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<combat_stance::EntityMotion>()
+            .init_resource::<combat_stance::RestStance>()
+            .init_resource::<combat_stance::WalkMode>()
+            .init_resource::<combat_stance::SelfMoveIntent>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<crate::defeat_latch::DeathHolds>()
+            .add_systems(Update, tick_live_ffxi_actors);
+
+        let loaded = load_npc(&install_root, 1568).expect("installed retail NPC DAT"); // Hare
+        let skin = app
+            .world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_skin();
+        let actor_entity = app
+            .world_mut()
+            .spawn((
+                make_render_actor(&loaded, skin, Vec::new(), 1, 0.0, 1.0),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::defeat_latch::DeathHolds>()
+            .0
+            .insert(1);
+        let hare = kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Mob,
+            name: Some("Hare".into()),
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(0),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: ffxi_proto::decode::animation::DEATH,
+            animationsub: 0,
+            mount: None,
+            status: 1,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+            name_vis: None,
+        };
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.zone_id = Some(103);
+        snapshot.entities = vec![hare];
+        app.update();
+        app.update();
+        let actor = app.world().get::<FfxiRenderActor>(actor_entity).unwrap();
+        assert!(!actor.inputs.dead);
+        assert!(!app
+            .world()
+            .entity(actor_entity)
+            .contains::<crate::defeat_latch::DeadFromAction>());
+
+        app.world_mut()
+            .resource_mut::<crate::defeat_latch::DeathHolds>()
+            .0
+            .clear();
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .set_changed();
+        app.update();
+        app.update();
+        let actor = app.world().get::<FfxiRenderActor>(actor_entity).unwrap();
+        assert!(actor.inputs.dead);
+        assert!(app
+            .world()
+            .entity(actor_entity)
+            .contains::<crate::defeat_latch::DeadFromAction>());
     }
 
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns
