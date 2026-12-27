@@ -331,6 +331,24 @@ class LocalAnswers(unittest.TestCase):
         self.assertEqual([(e["name"], e["rename_required"]) for e in out],
                          [("Shadecheck", False), ("Newname", False)])
 
+    def test_rename_reply_by_new_name_with_a_default(self):
+        fx = lp.load_fixture(FIXTURES / "rename-required.json")
+        provider = lp.Provider(fx, "127.0.0.1", (1, 1, 1, 1))
+        conn = {}
+        provider.rewrite_s2c(lp.encode_roster([upstream_entry(10, 0x10, "Shadecheck")]), view())
+        for name, code in (("Takenname", 313), ("Worlddown", 305)):
+            forward, reply = provider.answer_c2s(c2s(0x28, 0x44, [(0x1C, "<I", 900201), (0x24, "s", name)]), conn)
+            self.assertIsNone(forward)
+            self.assertEqual((lp.header(reply), struct.unpack_from("<I", reply, 0x20)[0]), ((0x24, 0x04), code))
+            self.assertTrue(lp.sealed(reply))
+        _, reply = provider.answer_c2s(c2s(0x28, 0x44, [(0x1C, "<I", 900201), (0x24, "s", "Freshname")]), conn)
+        self.assertEqual(lp.header(reply), (0x20, 0x03))
+
+    def test_rename_reply_table_is_checked(self):
+        for bad in ({"default": "ok"}, {"by_name": {"A": "maybe"}}, {"by_name": {"A": 313}, "other": 1}):
+            with self.assertRaises(ValueError):
+                lp.validate({"schema": lp.SCHEMA, "accounts": {"*": {"replies": {"rename": bad}}}})
+
     def test_world_pick_and_delete(self):
         provider = self.provider(roster={"add": [{"content_id": 900, "char_id": 1, "name": "Synth"}]},
                                  replies={"world_pick": "ok", "delete": "ok"})

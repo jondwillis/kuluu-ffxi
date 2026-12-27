@@ -1204,7 +1204,7 @@
    "family": "activities",
    "scenario": "Harvest Festival costumed town NPC models 46-50",
    "basis": "survey-b64a-w57 2026-12-27: setModelId leaves the equipped look unchanged on the wire.",
-   "reachability": "Needs a provider that sends a standard-model look for actors 17719303-17719306 and 17719493.",
+   "reachability": "Fixtures harvest-costume-0x00e-*: s2c 0x00E SendFlg 0x10, standard look. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2.",
    "owner_bead": "kuluu-next-f6s0.27.105",
    "priority": 4,
    "confidence": "verify existence",

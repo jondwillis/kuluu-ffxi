@@ -575,7 +575,7 @@
    "family": "vendor",
    "scenario": "Curator Moogle eligibility, reward and full-inventory refusal",
    "basis": "survey-b64a-w57 2026-12-27: the synthetic overlay starts 1061 for any trade and grants nothing.",
-   "reachability": "Needs a provider for the exchange on actor 17748199: parameters from event 1061 (ROM/21/46.DAT), item check and grant.",
+   "reachability": "Fixture curator-moogle-talk-1061 (server trade handling is a fixture choice). docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 1.",
    "owner_bead": "kuluu-next-f6s0.28.33",
    "priority": 4,
    "confidence": "verify existence",
