@@ -192,6 +192,9 @@ pub struct SceneState {
     /// `/attack` and `/lockon` refuse while it is set.
     pub sub_target_open: bool,
 
+    /// Set by the client option commands; every cursor selection reads it.
+    pub cursor_ignores: crate::target_state::CursorIgnores,
+
     pub local_toasts: Vec<ChatLine>,
 
     /// Applies to lines as they arrive. A line already in the log keeps the

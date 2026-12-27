@@ -7,7 +7,7 @@
 
 use bevy::prelude::{Camera, GlobalTransform, Quat, Transform, Vec3};
 use kuluu_render::coords::server_heading_radians;
-use kuluu_render::{ffxi_to_bevy, yaw_for_heading};
+use kuluu_render::{ffxi_to_bevy, yaw_for_heading, SceneState};
 use kuluu_snapshot::{Entity, EntityKind, SceneSnapshot, Vec3 as WireVec3};
 
 use super::actor_order::ActorOrder;
@@ -164,14 +164,15 @@ fn ahead_inclusive(viewer: Viewer, at: WireVec3) -> bool {
 /// The [`nearest_target`] choice for the player in `snapshot`, as seen
 /// through the operator camera.
 pub fn nearest_in_view(
-    snapshot: &SceneSnapshot,
+    state: &SceneState,
     order: &ActorOrder,
     candidates: Candidates,
     camera: &Camera,
     camera_transform: &Transform,
 ) -> Option<u32> {
+    let snapshot = &state.snapshot;
     nearest_target(
-        &snapshot.entities,
+        &state.cursor_ignores.filter(snapshot),
         order,
         viewer_in(snapshot),
         candidates,
@@ -815,7 +816,7 @@ mod tests {
                         let (camera, transform) = view_camera(Vec3::ZERO, looks[0]);
                         let scene = scene_at(viewer, vec![actor.clone(), next.clone()]);
                         let pick = nearest_in_view(
-                            &scene,
+                            &in_state(&scene),
                             &arrived(&scene.entities),
                             candidates,
                             &camera,
@@ -825,7 +826,7 @@ mod tests {
                         let (camera, transform) = view_camera(Vec3::ZERO, looks[1]);
                         let scene = scene_at(viewer, vec![actor.clone()]);
                         let pick = nearest_in_view(
-                            &scene,
+                            &in_state(&scene),
                             &arrived(&scene.entities),
                             candidates,
                             &camera,
@@ -869,7 +870,7 @@ mod tests {
                 let (sin, cos) = degrees.to_radians().sin_cos();
                 let (camera, transform) = view_camera(player, Vec3::new(cos, 0.0, sin));
                 let pick = nearest_in_view(
-                    &scene,
+                    &in_state(&scene),
                     &arrived(&scene.entities),
                     Candidates::Everyone,
                     &camera,
@@ -877,6 +878,13 @@ mod tests {
                 );
                 assert_eq!(pick, Some(id), "camera {degrees}");
             }
+        }
+    }
+
+    fn in_state(snapshot: &SceneSnapshot) -> SceneState {
+        SceneState {
+            snapshot: snapshot.clone(),
+            ..Default::default()
         }
     }
 

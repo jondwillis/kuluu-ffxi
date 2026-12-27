@@ -433,6 +433,10 @@ impl OptionConsumers<'_> {
                 .battle_music
                 .as_mut()
                 .map(|music| &mut music.bypass_change_detection().0),
+            Switch::IgnorePets => self
+                .scene
+                .as_mut()
+                .map(|scene| &mut scene.bypass_change_detection().cursor_ignores.other_pets),
             Switch::BlockHelp => self
                 .call_for_help
                 .as_mut()
@@ -486,6 +490,11 @@ impl OptionConsumers<'_> {
             Switch::BattleMusicSelfOnly => {
                 if let Some(music) = self.battle_music.as_mut() {
                     music.set_changed();
+                }
+            }
+            Switch::IgnorePets => {
+                if let Some(scene) = self.scene.as_mut() {
+                    scene.set_changed();
                 }
             }
             Switch::BlockHelp => {
@@ -1486,6 +1495,23 @@ mod tests {
         assert_eq!(
             text(numbered(SUBTARGET_STEP_REPORT, 100)),
             ["Current subtarget movement increment: 100."]
+        );
+    }
+
+    #[test]
+    fn ignorepet_writes_the_cursor_filter() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::IgnorePets),
+            "/ignorepet on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .other_pets
         );
     }
 
