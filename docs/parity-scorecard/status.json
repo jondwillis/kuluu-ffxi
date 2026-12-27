@@ -1448,22 +1448,20 @@
   {
    "family": "status",
    "scenario": "Status menu and status pages open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: status_sidebar.rs (Status stats box) and status_panel.rs StatusPagePanel. Stored frames, Kuluu 68e021d6d. Skill and Play Time pages share StatusPagePanel; no frame of each was judged.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/implement-084c-w113/status-list_ref.png; artifacts/implement-084c-w113/profile_ref.png; artifacts/implement-084c-w113/job-levels_ref.png (reference); artifacts/implement-084c-w153/status_kuluu.png; artifacts/implement-084c-w153/profile_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "status",
    "scenario": "Currencies window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: currencies.rs CurrencyPanel. Stored frames, Kuluu ba30d773e.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/worktree-archive-implement-084c-w153/build/implement-084c-w153/ov/currencies_ref.png; artifacts/implement-084c-w113/currencies-scrolled_ref.png (reference); artifacts/implement-084c-w179/currencies_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   }
  ]
 }
