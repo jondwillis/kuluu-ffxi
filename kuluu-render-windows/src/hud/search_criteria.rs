@@ -20,7 +20,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu_cell_art::MenuCellArtPlugin;
 use super::menu_field::{self, MenuField, MenuFieldKind, MenuFieldPlugin};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING, ROW_HEIGHT};
-use super::player_search::{SearchArea, AREA_HELP, AREA_VISIBLE_ROWS, SEARCH_BY_AREA_TITLE};
+use super::player_search::{scope_help, SearchArea, AREA_VISIBLE_ROWS, SEARCH_BY_AREA_TITLE};
 use super::search_comment::{self, SearchCommentText};
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::MenuLabelFace;
@@ -81,8 +81,6 @@ pub const REFINE_HELP_INDICES: [u16; 15] = [
 
 /// The Monstrosity list's lines for its second and third rows
 /// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
-const CURRENT_REGION_HELP: &str = "Search current region.";
-const ALL_AREAS_HELP: &str = "Search all areas.";
 /// The Comment list's help-bar title once a search was sent.
 const COMMENT_PICK_TITLE: &str = "Comment Type";
 
@@ -368,12 +366,7 @@ pub fn pick_title(pick: SearchPickNav, sent: bool) -> Option<&'static str> {
 pub fn pick_help(pick: SearchPickNav, comment: Option<&SearchCommentText>) -> String {
     match pick.kind {
         SearchPickKind::Unity => UNITY_HELP.to_string(),
-        SearchPickKind::Monstrosity => match pick.focus.cursor {
-            1 => CURRENT_REGION_HELP,
-            2 => ALL_AREAS_HELP,
-            _ => AREA_HELP,
-        }
-        .to_string(),
+        SearchPickKind::Monstrosity => scope_help(pick.focus.cursor).to_string(),
         SearchPickKind::Comment => {
             let genre = Genre::from_index(pick.focus.cursor).unwrap_or_default();
             let fallback = SearchCommentText::default();

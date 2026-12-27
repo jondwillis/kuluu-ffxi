@@ -845,8 +845,11 @@ pub enum RefRowText {
     Zone,
 }
 
-/// Retail zone short names (DAT file id 66), by zone id. Empty until the DAT
-/// root lands; rows then fall back to a name-derived abbreviation.
+/// Zone short names by zone id, from the install's short area-name table
+/// ([`ffxi_dat::zone_short_names::AREA_SHORT_NAMES_SUB_PATH`]). Empty until
+/// the DAT root lands; party rows then fall back to a name-derived
+/// abbreviation. File id 66 is not used: it leaves the past zones blank and
+/// stops at zone 255.
 #[derive(Resource, Default)]
 pub struct ZoneShortNames {
     names: Vec<String>,
@@ -874,20 +877,14 @@ pub fn load_zone_short_names_system(
         return;
     };
     *tried = true;
-    use ffxi_dat::zone_short_names::{parse_zone_short_names, ZONE_SHORT_NAMES_FILE_ID};
-    let names = root
-        .resolve(ZONE_SHORT_NAMES_FILE_ID)
-        .ok()
-        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
-        .and_then(|bytes| parse_zone_short_names(&bytes));
-    match names {
-        Some(names) => {
-            info!(zones = names.len(), "loaded retail zone short names");
-            table.names = names;
-            table.generation += 1;
-        }
-        None => warn!("zone short-name table unavailable; party rows abbreviate zone names"),
+    let names = ffxi_dat::zone_short_names::read_area_short_names(root);
+    if names.is_empty() {
+        warn!("zone short-name table unavailable; party rows abbreviate zone names");
+        return;
     }
+    info!(zones = names.len(), "loaded retail zone short names");
+    table.names = names;
+    table.generation += 1;
 }
 
 /// A name that fits `max_chars` shows whole. A longer one is cut to the

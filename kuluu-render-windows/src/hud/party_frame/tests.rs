@@ -3,6 +3,34 @@ use crate::hud::gauge::{GaugeFill, GaugeTrack};
 use crate::hud::style::pt;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
+/// The reference Search Results name zone 156 'ThroneRm_S'; the table also
+/// keeps the names of the zones that need no suffix. Skips without an install.
+#[test]
+fn install_zone_short_names_cover_the_past_zones() {
+    use bevy::ecs::system::RunSystemOnce;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    if ffxi_dat::zone_short_names::read_area_short_names(&root).is_empty() {
+        eprintln!("SKIP: short area-name table unavailable for this build");
+        return;
+    }
+    let mut world = World::new();
+    world.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+    world.init_resource::<ZoneShortNames>();
+    world.run_system_once(load_zone_short_names_system).unwrap();
+    let names = world.resource::<ZoneShortNames>();
+    for (zone, name) in [
+        (100, "WRonfaure"),
+        (137, "Xarcabard_S"),
+        (156, "ThroneRm_S"),
+        (230, "SSandOria"),
+        (243, "RuLudeGard"),
+    ] {
+        assert_eq!(names.get(zone), Some(name), "zone {zone}");
+    }
+}
+
 /// Gated on an identified retail-2026 install (self-skips): the marker shows on the main
 /// target's row only and hides with no target.
 #[test]
