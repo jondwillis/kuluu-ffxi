@@ -5,10 +5,7 @@
   "end": "2026-12-15",
   "baseline": {
     "window": "2026-12-05..2026-12-09",
-    "hosts": [
-      "macbook",
-      "mini"
-    ],
+    "hosts": ["macbook", "mini"],
     "fixed_rows_per_day": 45.2,
     "regressed_rows_per_day": 2.2,
     "tokens_per_fixed_row": 5223227,
@@ -29,783 +26,201 @@
     }
   },
   "changes": [
-    {
-      "date": "2026-12-12",
-      "change": "Builds run at nice 10 on every core; quiet holds for timing captures; keep-warm Cargo profiles"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Sessions and workers record friction with scripts/friction.py; flow_report flags it; flow-review files it as workflow Beads"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "A stopped worker's clients are reaped by a SubagentStop hook (Claude Code) and by the scripts/goal lease loop (all harnesses)"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Workers dispatch as the kuluu-worker agent type, which carries the standing worker rules; briefs carry only per-dispatch facts"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "flow_report measures worker outcomes per capability bucket and times one bd read per update"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Shared artifact index locks by exclusive create, not flock (SMB leaked a lock and failed 138 archives with EIO); archive replaces unindexed leftovers and drops dead worker sockets"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Worktrees resolve shared defaults (certificate, game, credentials, reference build, Beads port) from the main checkout; scripts/goal checks and links them at start"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "kache limit 64 GiB (was 20 GiB, below the 41.6 GiB working set); the daemon restarts on its new limit when idle; cargo.py logs cache hit rate and flags cold builds"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Trial timing writes to the main checkout from any worktree; pair_drive times single-verb calls; flow_report prints 'unmeasured' instead of a share with no denominator"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "The hourly worktree prune archives ignored files to build/worktree-archive and removes the worktree; no user approval step"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"
-    },
-    {
-      "date": "2026-12-12",
-      "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"
-    },
-    {
-      "date": "2026-12-13",
-      "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "the batch test covers only the crates the batch changed (changed_crates.py), with one workspace test at wrap-up; the worker shell hook links .beads in agent worktrees; workers get rules for the Claude Code isolation check, test with --lib, and end clients with stop_client.py; a Bead stops after two dispatches without a verified fix; merged worktrees are pruned after 2 h, not 6 h"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "stop_client.py takes the PID from the client's port and refuses a PID that does not own the port (workers had stopped other workers' clients with a ps search); the worker start step uses git merge --ff-only, not reset --hard; the worker isolation rules name heredocs, cd prefixes and compound Git lines"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "the batch test runs only the unit tests (--lib) of the changed crates; integration tests run at wrap-up and on hub CI"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "local server guard counts one VM core per map server (was half); the reaper also removes stacks whose staging root is gone; stack starts and stops are logged to build/flow/server-times.jsonl"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "Claude Code workers spawn without isolation and make their own worktree with scripts/worker_worktree.py; hooks deny isolation: worktree and a worker Git change or edit in the main checkout"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "a Cargo build renews the leases of its actor every 5 minutes while it is queued or running"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"
-    },
-    {
-      "date": "2026-12-14",
-      "change": "no full test --workspace pass during a run: a batch that changes a wide crate or a manifest tests --workspace --lib; the full pass runs at wrap-up and on hub CI, which is green again"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "workers run Clippy --all-targets on each changed crate before a commit (test-only lints had failed the batch gate five times in a day); artifact_store.py publish refuses a directory that holds a login file; cargo.py makes a relative FFXI_DAT_PATH absolute; run-reference.py takes --fps-divisor 3, 4 or 6 for static checks (default unchanged)"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "the worktree prune no longer treats a coordinator's live lease as a hold on its workers' worktrees (the name was matched as a substring, so nothing was pruned while a session ran; 35 worktrees and 36 GiB were freed on the MacBook)"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "shared-first servers: only time, weather, restart, overlay, inject, wider db edits and empty-zone trials take a local stack; zone work takes a zone:<id> lease on the shared server and goes local when it is held, never waits; local acquire needs --why; a stack with no logged-in client for 20 min is released by the goal loop and by the next acquire; flow_report --summary gains a servers line (stack-hours, idle hours, causes, share of actors on shared or local); friction kind contamination. Before: 89% of client-launching workers took a local stack, mean 1.7 stacks on the MacBook"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "both launchers default to 15 FPS (run-client.py cap 15, run-reference.py divisor 4); --timing selects the baseline 30 FPS and --fps-cap 60 or --fps-divisor 1 goes above it; burst_capture, capture_keydrive --burst, cast_capture and motion_trace refuse a client launched below the rate they need. Measured: Kuluu 38% of a core at 15 FPS against 89% at 30, reference 14-21% against 41%. local acquire takes --zones (3 zones idle at 3% of a core against 83% for all 300)"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "local acquire takes --lazy (opt-in): zones load at first entry, idle 1% of a core and 0.2 GiB against 83% and 2.7 GiB; ships and transports do not run in that mode. The shared trial server is unchanged"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "local stacks are lazy by default; --full, --why weather and --why transport (new cause) start every zone; the start record carries zones (lazy, full, subset) and the servers line counts them; friction kind lazy-server marks a trial that a lazy stack could not run; the CPU guard budgets 0.1 cores for a lazy map server. The shared trial server stays full; flip it when lazy holds show no lazy-server notes"
-    },
-    {
-      "date": "2026-12-15",
-      "change": "host_capacity.py client budget set from a measurement at 15 and 30 FPS: Kuluu 0.8 cores and 2300 MB, reference 0.3 cores and 300 MB (before: 1.3 and 600, 0.25 and 300). A pair counts as 1.1 cores, so more pairs fit by CPU; memory now limits the count on a 16 GB host"
-    },
-    {
-      "date": "2026-12-16",
-      "change": "hub_push scan publishes a binary font under kuluu-render/assets/fonts/ when SOURCES.md lists its SHA-256 (user decision for kuluu-next-f6s0.18.45); every other binary is still refused"
-    },
-    {
-      "date": "2026-12-17",
-      "change": "kuluu-worker hand-back also stops headless partner clients and confirms none of its clients remain in host_capacity.running_clients(); six leftover headless clients, not reaped by the SubagentStop hook, held the mini at 0 paired slots for hours"
-    },
-    {
-      "date": "2026-12-17",
-      "change": "Kuluu stops using the Sidecar volume (user decision, kuluu-next-n4hs): artifact_store keeps only the shared kuluu tier, offload_artifacts.py is deleted, and Sidecar data and links move to .store/relocated; Sidecar-only frames had blocked mini work 12 times"
-    },
-    {
-      "date": "2026-12-18",
-      "change": "scripts/harness_buckets.py resolves bucket model selectors and provider profiles; scripts/goal takes --profile and --route (nexus pins every Claude Code tier alias to Nexus Auto, native is the default); the subagent_bucket hook imports the same table and flow_report prices Fireworks models"
-    },
-    {
-      "date": "2026-12-18",
-      "change": "headless_partner.py launch moves its admission record to the partner PID (host_capacity.adopt); the record named the launcher, so lease reap and the SubagentStop hook could not end a worker's headless clients. Six of them had held 0 paired slots for hours and ran during the 9 GB swap peak on 2026-12-16"
-    },
-    {
-      "date": "2026-12-18",
-      "change": "The hourly worktree prune also removes equivalent-patch worktrees and retires clean unmerged worktrees idle for 7 days, keeping their branches (claim_reap.py --retire-unmerged-after)."
-    },
-    {
-      "date": "2026-12-18",
-      "change": "build-times.jsonl records why the source guard invalidated fingerprints (guard.cause: none, no-receipt, package, global with areas, layout). Measured on the MacBook: a guard invalidation of every local crate costs about 5 min for kuluu-render tests; a one-line edit costs about 20 s. No build behaviour changed."
-    },
-    {
-      "date": "2026-12-18",
-      "change": "cargo.py skips its storage sweep when the checkout had one in the last 10 minutes, unless free space is under the minimum and a sweep can help (storage_hygiene.sweep_due). A no-change build on the MacBook went from 38 s to 4 s. The hourly background sweep is unchanged."
-    },
-    {
-      "date": "2026-12-18",
-      "change": "scripts/goal adds the hybrid profile (main on native Claude Opus; every tier alias on Nexus Auto) and -m/--main to override the main model; a main alias whose slot is pinned resolves to its native Claude model id"
-    },
-    {
-      "date": "2026-12-18",
-      "change": "scripts/goal refuses a stray argument before --; it reached Claude Code as the first prompt. 'goal implement -p hybrid -r frontier=native deep=native' started a session on the prompt 'deep=native', which then changed the hybrid profile default"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "scripts/scorecard_store.py merge resolves a conflicted Git merge of the scorecard shards by (family, scenario) rows; bead-cycle Implement step 6 names it. A worker save that repartitioned the world-render shards had conflicted at coordinator merge"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "flow_report.peer_dirs reads the ssh copies in build/flow/peers/ only while a configured peer folder is unreadable; a stale copy beside the mounted mini folder had counted the mini's friction notes and launch records twice"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "hub_push.py --sync and publish merge a hub conflict that touches only scorecard shards row by row through scorecard_store.resolve_merge; a row both sides changed still stops the merge"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "synthetic_provider.py local N stage-fixture <id> applies a fixture's registry sql_staging on a held local slot and restarts map (kuluu-next-uxr7)"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "scripts/world_state_guard.py: pair_drive, slash_line, burst_capture and cast_capture refuse !addtime, !setweather and SetTimeOffset or setWeather exec lines on shared xi-trial; override --allow-shared-world-state (kuluu-next-xajx)"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "the scripts/goal background loop (lease renewal, worker reap, host tidy, flow refresh) no longer ends when sleep cannot start; on 2026-12-18 the MacBook ran out of processes and the loop stopped for the rest of the session (11 h with no flow refresh, worktree prune or reservation reap)"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "run-client.py defaults to --menu-profile baseline (was enhanced; 3 friction notes, one wrong baseline observation); KULUU_MENU_PROFILE=enhanced restores it for play. .claude/settings.json allows run-client.py, run-reference.py and synthetic_provider.py by rule, because the Claude Code auto mode classifier denied 9 trial launches in 36 h and left Beads fixed but unverified; count classifier friction notes after this date"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "workers overlap build waits with work: the first build slots line of a queued cargo.py command forecasts the wait (median and maximum slot wait of the last 40 queued builds), and the worker definition lists the steps to do while a build or test runs in the background (Clippy, source shape, comment review, Bead notes, account lease, reference half). Before: workers made 13 edits or writes in 315 multi-wait build episodes on the MacBook in 24 h; measure worker wait share (22%) and time from first test to hand-back"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "no-build workers: one extra worker per host above the build-slot limit, tagged `no-build` after the bucket tag, for work with no compilation. Measure: the no-build cell in the FLOW buckets line (workers, cost, landed, closed), the no-build-compiled flag (build log rows by that worker's actor), build queue hours, and tokens per fixed row"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "kuluu-render test builds use opt-level 0 (Cargo.toml profile.test.package.kuluu-render). Measured on the MacBook: function edit 149-225 s to 52 s, test edit 68-72 s to 31 s, full lib test run 17 s to 20 s. Measure: median ran_s of worker `test -p kuluu-render --lib` rows in build-times.jsonl (before: 218 s MacBook, 410 s mini) and build queue hours"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "docs/reference-pin-update.md: one procedure for moving the reference pin (candidate branch, re-applied fork patches, PINS readback, calibration sweep, user decision, then advance). Measure: pin-update Beads that cite the doc, and census rows re-observed after a pin move"
-    },
-    {
-      "date": "2026-12-19",
-      "change": "Reverted the opt-level 0 test profile for kuluu-render (60c79a0c2). A worker reported DAT-gated async load tests in scheduler_runtime timing out after it. The measurement ran without FFXI_DAT_PATH, so it never ran those tests. Re-apply per crate after the kuluu-render split, checked with FFXI_DAT_PATH set."
-    },
-    {
-      "date": "2026-12-19",
-      "change": "kuluu-render split, phase 1: scripts/render_layers.py and scripts/render-layers.json assign each kuluu-render module to a planned crate layer and count references the layers forbid (507 at start). check-source-shape.py ratchets the count as render_layer_forbidden_refs and fails on a module with no layer. MacBook baseline, 7 days of worker builds: test -p kuluu-render median 291 s (n 613), build median 248 s (n 559)."
-    },
-    {
-      "date": "2026-12-19",
-      "change": "kuluu-render split: scripts/render_layers.py now resolves names that lib.rs re-exports (crate::InputMode, crate::graphics_settings) and counts names that lib.rs defines as layer top. The forbidden count rose from 507 to 620 by measurement only; no code changed. Epic kuluu-next-ajtt."
-    },
-    {
-      "date": "2026-12-19",
-      "change": "kuluu-render split into seven layer crates plus a thin top (docs/render-crates.md). An edit recompiles only its layer and the layers that use it. Worker tests should target the edited layer crate (cargo.py test -p kuluu-render-<layer> --lib). The layer check runs in ci_gate as stage render-layers. Measure: median ran_s of worker test rows per kuluu-render-* package in build-times.jsonl, against the 291 s kuluu-render baseline"
-    },
-    {
-      "date": "2026-12-20",
-      "change": "Re-trial queue (parity_scorecard.retrial_queue, used by next_batch.py) also counts unsettled rows under an open owner whose needs Beads are all closed. Before, 620 world-render rows under the open w7r7 epic (477 waiting only on closed w7r7.18) were invisible and the queue read 0. Measure: re-trial queue size and world-render matched rows per day."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "scripts/cargo.py test runs without FFXI_DAT_PATH read the reference baseline game (reference/baseline.json game). Before, they opened the host's default install (HorizonXI on the MacBook); retail-only real-DAT tests failed and stopped the batch pass at the first failing crate. Measure: batch test passes that fail on install-dependent tests."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "run-client.py and run-reference.py refuse (exit 2) a login on a local slot whose --zones list does not load the character's saved zone, and name the fix. Before, the login hung, left a session row, and the next launch waited 150 s (kuluu-next-nrmk). Measure: lazy-server friction entries about unloaded saved zones."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "kuluu-worker definition: a 'no room' reply from host_capacity.py reserve means no slot is held; never launch a client then, wait or park. Before, two workers (implement-e757-w98, w99) launched clients without a reservation. Measure: worker launches without a reservation in friction and flow reports."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "Claude Code project settings allow Read on /Volumes/Kuluu and /Volumes/Sidecar (user request). Before, reads of evidence on those volumes, such as artifact symlink targets and stored reference frames, prompted for permission. Measure: friction entries about blocked evidence reads."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "artifact_store.py publish works from a worker worktree: it reads the worktree's artifacts/NAME first, waits up to 120 s for a busy store (--wait, all locking commands), and prints one success line on stderr (kuluu-next-2jj0.1). Measure: friction entries about artifact_store publish."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "Client tools (kuluu-next-2jj0.2, kuluu-next-zzo2): run-reference.py picks and prints a free control port when XI_CONTROL_PORT is unset, and reference_stop.py and reference_trade.py no longer default to 54300; stop_client.py and host_capacity.py accept renamed kuluu* binaries; capture tools warn with a cause on blank, off-screen or identical frames (capture_windows.py --fail-on-blank exits 4); lease.py acquire and synthetic_provider lock/local acquire refuse an inherited BEADS_ACTOR that differs from the worker worktree's actor (override KULUU_ALLOW_INHERITED_ACTOR=1). Measure: friction entries about port 54300, refused binaries, gray frames and coordinator-owned locks."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "flow_report.py reports reference-researcher and no-build agents in their own cells (workers, cost, noted, landed, closed) and leaves them out of the bucket landed/closed/neither rates, for days parsed from now on (kuluu-next-2jj0.3). Bucket rates before and after this date are not comparable for the deep and standard buckets."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "Worker checks (kuluu-next-2jj0.4): the worker definitions tell workers to run ci_gate.py --for-diff and then the wasm and protocol commands it prints; new gate stage protocol checks PROTOCOL_VERSION against its history comment and pin test; the coordinator runs check_protocol_version.py --branches before a batch merge and renumbers colliding bumps. Measure: ci_gate wasm failures after merge and friction entries about PROTOCOL_VERSION collisions."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "capture_windows.py exits 4 by default for blank frames, an off-screen window, zero frames or missing timestamps (kuluu-next-2jj0.2, user decision). Before, it only warned unless --fail-on-blank was passed. --allow-blank warns only; --allow-blank-for LABEL warns only for one target. burst_capture.py, cast_capture.py and title_idle_capture.py stop on exit 4; burst_capture.py with --kuluu-keydrive only warns for a blank Kuluu window."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "kuluu-render-windows no longer depends on ffxi-event (kuluu-next-2jj0.7): CastingTimeReadout moved to ffxi-vocab. render_layers.py fails when a crate's dependency closure reaches a crate listed in forbidden_closure in render-layers.json. Before, an ffxi-event edit rebuilt the windows crate."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "New scripts/build_cascades.py (kuluu-next-2jj0.10) reports, from the compiler-cache log, which lowest crate started the sessions that hold the compile hours. Read-only; no worker rule changes."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "Cargo.toml sets [profile.dev.package.kuluu] opt-level = 0 (kuluu-next-2jj0.8, user decision). Measured on the MacBook: full kuluu lib compile 68.0 s to 30.7 s; lib tests same results; camera replay 57 to 70 us per frame. Each target rebuilds its local crates once after this lands. Full client frame time at 15 FPS is not measured."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "build_cache.py sets KACHE_INCREMENTAL_CRATES=kuluu (kuluu-next-2jj0.9, user decision). Before, a worker's second kuluu compile ran cold (adaptive seed). Measured on the MacBook: repeat kuluu compile 7-21 s against 70-95 s after a one-line edit, for about 1.1 GiB of incremental state per worktree. Dev-profile kuluu units no longer use the artifact cache."
-    },
-    {
-      "date": "2026-12-20",
-      "change": "artifact_store.py publish takes only the shared index lock, not the local store lock. Before, the storage_hygiene LaunchAgent's offload sweep held the store lock for 30+ min (lsof +D per worktree archive), and every publish on that host refused after --wait. Measure: friction entries about artifact_store publish waits."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "wait_for.py --file-contains names a line that matched before the wait started, with a --from-start hint, when it times out (kuluu-next-2jj0.12). artifact_store.py publish also accepts --wait after the subcommand. Measure: friction entries about wait_for timeouts on lines already present and publish argument errors."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "New scorecard_store.py set SCENARIO --status/--reason-class/--reason/--bead/--evidence/--identity/--intent [--family] [--add] (kuluu-next-2jj0.13) scores one row and refuses a row that parity_scorecard.validate rejects. bead-cycle Re-trial pass names it. Before, workers scored rows with ad hoc load/save Python. Measure: friction entries about scorecard row edits."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "reference_readback.running_reference_root (used by pair_drive state --side ref) checks only reference app processes with a pid-restricted lsof before the host-wide port scan (kuluu-next-2jj0.14). Measured on the MacBook under load: about 0.2 s against 8.7 s per lsof scan. Measure: friction entries about slow reference readback."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "pair_drive.py compare and golden take a JSON object for --path, such as {\"name\":\"cue\",\"path\":\"chat\",\"contains\":\"text\"} (kuluu-next-2jj0.16). Before, contains projections needed a script step. Measure: friction entries about pair_drive path specs."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "Worker definitions (Claude Code and Codex) forbid find over / or $HOME and name the LSB source paths vendor/server and build/lsb-server, after two worker shells hung for hours on whole-disk find. Measure: friction entries of kind tool about hung searches."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "pair_drive.py preflight compares zone, camera focal and Vana hour on both sides before a paired trial, and exits 6 on a difference (kuluu-next-2jj0.18). It prints weekday, Effects word and anon as unavailable: weekday and anon have no read route on either side, and the Effects word has none on Kuluu. Measure: friction entries about setup mismatches that looked like Kuluu defects."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "Cited evidence goes to the main checkout's artifacts/<actor>/, which worker_worktree.py links into each worktree; artifact_store.py evidence-dir prints it and locate finds old cited paths; scorecard_store.py set refuses evidence citing build/ or worktree paths (kuluu-next-2jj0.17)."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "cargo_provenance.py hashes a file outside every package root only into the packages that may read it at compile time (kuluu-next-2jj0.19). Edits to unread docs, scripts and agent files keep fingerprints and no longer fail the during-build check. Before, 167 of 1,116 MacBook builds in 24 h had guard cause global. Measure: build-times.jsonl guard cause global share and mean ran_s."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "pair_drive.py preflight --match-focal sets the Kuluu zoom to the reference focal before it compares; key-drive accepts {\"camera\":{\"focal\":F}} (kuluu-next-f7rd). The reference restores a per-character zoom from cnf.dat; each run-client.py launch starts Kuluu at 350. Measure: preflight focal differ count in paired trials."
-    },
-    {
-      "date": "2026-12-21",
-      "change": "parity_scorecard.py --check-beads names each re-trial queue row with its owning Bead. Before, it printed family counts only, and finding the rows needed ad hoc Python. Measure: friction entries about finding queued rows."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "host_capacity.py counts a headless Kuluu partner as its own kind (0.05 cores, 200 MB). Before, it cost a full client (0.8 cores, 2300 MB), although one measured 34 MB. Measure: friction entries about partner launches that wait on memory."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "The verify skill names pair_drive.py preflight --match-focal as the zoom check before every paired run. Before, it told the reader to pin 242 with wheel steps, which fits one character only. Measure: friction entries of kind redo about frames that differ in size."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "reference_readback accepts the three xi-ref-fog draw-log commits, so pair_drive preflight can match focal and read the hour against a draw-log reference. Measure: redo entries about captures at an unmatched zoom on draw-log builds."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "scorecard_store.py keeps each row in its shard file on save, up to 1.9 MB a file. Before, each save repacked a split family and moved a row between the two world-render files, and every worker brief told workers to revert it. Measure: scorecard commits that touch a world-render shard without a world-render row change, and shard merge conflicts."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "Workers run the full kuluu-snapshot and kuluu-session lib tests after a kuluu-snapshot layout change. Measure: batch passes that fail on a snapshot or session pin."
-    },
-    {
-      "date": "2026-12-22",
-      "change": "Workers filter their pre-commit test by the changed module, not by new test names. Measure: batch passes that fail on an older test in a changed module."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "run-client.py --padbinds FILE seeds gamepad.json in the isolated profile, so a trial can swap pad confirm and cancel. Measure: swap checks left unrun."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "hub_push.py prints a failing hub CI after each push and in --status. The local gate lints the enhanced features but does not test them, so CI stayed red unseen from 2026-12-22. Measure: finished CI runs that fail in a row."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "Script fixes from friction notes: scorecard set writes only changed families, camera_view scales yaw by frame rate, sql.sh takes a query argument, draw-log builds share pins, evidence-dir exit checked (kuluu-next-2jj0). Measure: repeat friction notes on these five."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "kuluu-snapshot PROTOCOL_VERSION is a compile-time hash of the crate source (kuluu-next-2jj0). Removed the hand-numbered history comments, the pin VERSION, check_protocol_version.py, its ci_gate protocol stage and the bump and renumber rules. Before, two hosts took the same number and each collision cost a renumber and a test pass, about 210 minutes in two days. Measure: friction entries about PROTOCOL_VERSION collisions stop."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "Up to three no-build workers per host run above the build-slot limit (was one). Measure: the no-build cell in flow_report.py --summary, the mini's build queue minutes, and the no-build-compiled flag."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "environment.md names no compaction size and flow_report.py drops the big-workers flag; the user runs auto compaction. The summary still counts workers above 200K. Measure: wait share of worker cost and tokens per fixed row."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "Workers run cargo.py check --workspace --tests before they report ready when they changed a shared struct, enum or function signature. Measure: friction notes about a batch gate that failed on another crate's initializer or test (8 notes on 2026-12-21 to 12-23)."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "flow_report.py reads only the newest host file of each flow directory. The MacBook had three hostnames, and each file counted the same transcripts, so its tokens, cost and workers were counted up to three times: the report showed 2026-12-19 at 1256 USD and it was 564. Costs and tokens per fixed row before this date are lower than earlier reports state. Rows fixed are unchanged."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "waypoint_walk.py scales the reference arrow turn by the frame rate (--fps, else the launch record, else 15), as camera_view.py does. Before, a turn at 15 FPS went twice as far as planned. Measure: turns per reference walk in walk traces."
-    },
-    {
-      "date": "2026-12-23",
-      "change": "pair_drive preflight compares the Clipping Plane slider of both clients, and the config state path reads it; a saved reference value made a false zone 291 difference"
-    },
-    {
-      "date": "2026-12-24",
-      "change": "scorecard_store.py merge keeps the metadata keys of both sides. Before, it saved our _meta.json only, so a merge dropped an evidence identity that the other branch added and its rows failed validation. Measure: friction notes about a scorecard merge that lost an identity or needed a hand edit of _meta.json."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "build_cache.py sets KACHE_ADAPTIVE_INCREMENTAL=false, so only kuluu keeps incremental state. Before, each coordinator pass after a merge left 7.9 to 13 GiB of state in the leased main target and 3.0 GiB in the gate tree, and the laptop fell below the emergency disk floor. Measure: friction notes about free disk during batch passes, and the incremental_bytes of leased targets in the storage report."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "Trial of a third build lane on the laptop without a third target: one worker (implement-084c-w46) builds from its own worktree into the main target with --target-dir under the build lease, and releases the lease between compile spans. Disk allows only two cloned worker targets. Measure: the friction note of that worker (lease waits, extra rebuild minutes after a coordinator pass) against the wait of fix Beads for a build lane."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "Write-ahead lanes on the laptop: when both build lanes are in use, a fix worker writes its change and unit tests without a compile, commits with '(uncompiled)' in the subject, and parks. One build worker then merges the parked branches and compiles them as one batch, and each author runs its Kuluu check with that binary. The shared-target lane trial of the same day ended before its first build, because free disk fell to 14 GiB. Measure: compile fixes that the build worker reports for each parked branch, and closed fix Beads per build-lane hour against the days before."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "pair_drive.py compare and golden read a path that ends in _yaw as an angle: with a tolerance, values a whole turn apart match. Measure: camera goldens that fail only by 2 pi."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "check-source-shape.py metric window_chrome_outside_shared: a per-file ratchet on window chrome built outside the shared UI components (baseline 186 uses in 55 files). Counts may only fall and a new file starts at 0. Measure: the baseline total at each later date, and UI style Beads opened for a new window."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "UI check round harness: ui_box_measure.py takes --ref-root and --window, reads each window's ref_file, and reports missing frames and unread marked parts; marked parts carry no committed Kuluu box. pair_drive.py menu-seek waits 45 s and names the rows it read. Measure: Kuluu launches per batch of UI Beads, and menu-seek friction notes."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "UI check round 2: docs/ui-check-round2-runsheet-implement-084c-w143-20261224.md and its one spec replace the first runsheet. pair_drive.py script has hold/release steps for Ctrl, Alt and Shift (one key-drive connection; the script releases at its end) and script --check parses step lists without a client. Measure: Kuluu launches and derived-step corrections per UI check batch, and friction notes on modifier holds."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "User direction 2026-12-24 18:03 UTC, in force until 2026-12-25 18:03 UTC: the laptop implement session may use the frontier bucket more often, and costlier models at higher effort in any bucket, where the task plausibly needs it (hard research, a fix after a failed check, a build that merges many uncompiled branches). The default bucket rules return after that time. Measure: tokens per fixed row and dispatches per verified fix inside the window against the day before."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "Hidden ready work: backlog_hygiene.py counts an open Bead as a stale claim when its assignee holds no lease and it has no update for 36 h, and --apply clears that assignee; next_batch.py lists each lock bundle that met its acceptance but is still open, with the ready Beads it hides. On this date 46 such assignees were cleared and bundles ak76 and j5tt closed; next_batch.py offered 955 Beads after, 888 before. Measure: open Beads with a non-live assignee at session start, and ready Beads hidden by finished bundles."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "pair_state.py entity records carry `costume` (the costume model id, null when none), so pair_drive.py golden can decide Costume rows with only Kuluu attached; goldens docs/trial-goldens/costume-*.json use it. Measure: Costume re-trials that need no reference launch."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "run-client.py --graphics-profile saved no longer runs on the player's own settings directory: with the account's HOME it copies the settings files (not launcher.json, not installs) into a fresh private home per launch; a caller's own HOME is kept, so restart checks set HOME under build/<actor>/. Cause: a check worker's saved-profile launch rewrote the user's graphics.json, client-config.json, launcher.json, audio.json and item-order.json on 2026-12-24. Measure: friction notes that name the player's settings."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "pair_drive.py replay-keys runs an event from a recorded key schedule (docs/trial-goldens/*-keys.json, first one event 36 in Ceizak) on either or both clients, and trial-driving.md tells workers to reuse it. Cause: two event 36 drivers pressed Enter at different times, the scene differed by 55 s, and it was filed as a P1 regression (kuluu-next-f6s0.67.94). Measure: event timing differences later traced to driver input."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "New settings-overlay fixture c2s-packet-log-settings (XI_LOGGING_DEBUG_PACKETS): a local lock hold started with it logs every c2s packet except 0x015 in the map log. Cause: Kuluu logs no sends, so packet-order acceptance had no record. Measure: Beads closed with a c2s log excerpt."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "run-reference.py gives each reference launch a private empty USER folder (--user-dir keeps one, --tig-dat seeds one), so saved Title Config no longer leaks between sessions (kuluu-next-yo3u5)"
-    },
-    {
-      "date": "2026-12-24",
-      "change": "run-client.py and run-reference.py record each client's PID and start time per control port, and stop_client.py uses that record when lsof gives no answer (kuluu-next-i5cmv). Cause: a stuck network share hung lsof, so every worker ended its client by hand. Measure: friction notes about stop_client.py exit 3."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "hub_push.py scan refuses a commit that adds a merge conflict marker line (<<<<<<< or >>>>>>>) outside Markdown. A coordinator merge loop had committed a scorecard shard with markers after scorecard_store.py merge refused it, and neither the scan nor ci_gate.py loads docs/ JSON, so the unparseable shard reached the hub for one push."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "run-client.py gives each launch a private USER folder through a linked game view; --user-dir keeps one across restarts (kuluu-next-pzud0). Cause: trial clients wrote macro and equipment set files into the shared install, and workers copied and restored it by hand. Measure: friction entries and hand restores of the install USER folder."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "Every lsof call runs through scripts/lsof_deadline.py with a deadline and a stated fallback per caller, and artifact_store.py probes a share mount with a deadline before it touches it (kuluu-next-694o0). Cause: a hung SMB share left lsof stuck and hung stop, lease, hygiene and publish commands. Measure: friction entries about hung lsof or artifact_store during a share hang."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Paired state paths include the reference server status as player.status_server; goldens compare player.status_server=player.status (kuluu-next-n4fc7). Cause: player.status read the reference client copy against Kuluu's server status byte, so the event 10098 golden exited 6 on a query fault. Measure: golden mismatches on player.status that are query faults."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The CI concurrency group names the calling workflow, so a release gate waits apart from push runs (kuluu-next-p4j0). Cause: release run 51726387698 waited behind a push run in group ci-refs/heads/kuluu-main, and the next push replaced it after 8 minutes with no build started. Measure: release.yml runs cancelled before a Build job starts."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The event 36 key schedule has no key before its first message is open; the keys at 19.075 s and 20.476 s are removed (kuluu-next-f6s0.67.106). Cause: the 20.476 s key raced the event start, so two reference runs differed by 1.24 s from 22 to 34 s and a static analysis had to explain it. Measure: event 36 differences that come from the schedule."
-    },
-    {
-      "date": "2026-12-25",
-      "change": ".gitattributes sets '* -text', and the Windows CI jobs run package-windows.py with a stand-in executable (kuluu-next-p4j0). Cause: release run 51727788548 built both Windows binaries, then failed at Package: the runner checked out LICENSE with CRLF, so its hash did not match the inventory. Measure: release.yml Windows legs that fail at Package."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The push scan blocks every path with a reel/ directory part, and .gitignore ignores /reel/ (kuluu-next-k6rwp, kuluu-next-yo5ip). Cause: the sizzle reel store holds recordings of the game beside artifacts/; on the Mac mini only a local ignore rule kept them out of a commit, and the scan passed .png and .mov files there. Measure: pushes that the scan stops for a reel/ path."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "Sizzle reel (user request): footage for a later video edit goes to reel/ in the main checkout, ignored by Git and refused by the hub_push.py scan like artifacts/. scripts/reel.py keeps the shot list and files captures as takes with rates, sizes and sync offsets; docs/reel.md gives the layout and quality bar. Filming needs a quiet host, so it competes with builds and timing trials for the same windows."
-    },
-    {
-      "date": "2026-12-24",
-      "change": "hub_push.py --sync joins the entries that each host appended to this change log, as it joins scorecard rows. The same lines conflicted on four merges in one day, and each needed a hand merge."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The hourly worktree prune keeps a merged worktree while a program started from its build is running. It removed a build under two no-build workers' clients on 2026-12-24, because a client runs with another cwd."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "hub_push.py tries the hub fetch again after 5 s and 20 s when the network did not answer. Two pushes in one night stopped on an SSH timeout and waited for a hand retry."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Worker definitions say to run scorecard_store.py from the worktree. A check worker ran it from the main checkout, which edited main's shards and held up a hub merge."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Pre-merge worker: while the one build lane is busy, a no-build worker merges the parked written branches into integration branches and resolves text conflicts, so the build worker only compiles. First use: implement-084c-w378 with twelve branches."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "next_batch.py and parity_scorecard.py read `Bead:` lines of commit bodies. The landed list read commit subjects only, and the stale-trial and held checks read Git trailers, which miss a `Bead:` line that a blank line parts from `Co-Authored-By:`. The landed list showed 0 Beads; after the change it shows 53. AGENTS.md and the worker definitions now ask for one trailer block."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "scripts/ink_metrics.py measures text width, cap height, row pitch and stem, and the ratio to a reference crop. The verify skill and worker definitions name it. Each UI check worker wrote its own measuring script, so numbers that decide rows came from different methods."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The parity dashboard has a chart and table 'Open rows: entered and left per day' (parity_dashboard.py pool_flow). Cause: the open count stayed near 90 from 2026-12-24 while 30 to 50 rows a day were matched, because as many new open rows were added; the area chart cannot show that. Measure: none; it is a view."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "89 scorecard rows added for open bug Beads that no row cited: 27 different (both clients observed since 2026-12-11) and 62 unverified (older or unclear observations, which need a paired trial). A desk reading of 269 such Beads found 89 with an observed difference, 39 covered by a row, 93 with no observation yet, 43 harness or tooling, and 5 stale. Cause: 96 open rows against 1,008 open Beads; the scorecard did not count known differences. Open rows rose from 96 to 193. Measure: open bug Beads that no row cites, at each later date (269 before, 168 after)."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "bead-cycle Implement mode describes write-ahead stages and limits one stage to 12 parked branches or 90 minutes of waiting, whichever comes first. Write-ahead is for a host with no free build lane. Cause: a 45-Bead stage on 2026-12-25 left 30 Beads undecided and its push ran 78 minutes before a conflict. Measure: Beads left undecided per stage, and minutes from a parked commit to its Kuluu check."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The release macOS leg runs on macos-15 (kuluu-next-2jj0.33). Cause: GitHub no longer supports the macos-14 label, so three release runs ended cancelled with no bundle. Measure: release.yml runs where Build (aarch64 macOS) does not start."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "docs/reference-frames-index.json maps each UI surface to its stored reference frames, and scripts/reference_frames.py finds, adds and checks them (kuluu-next-ojty5). The verify skill and the kuluu-worker definitions require the lookup before a UI fix or a reference launch. Cause: two writers guessed how the reference draws lobby screens whose frames were stored under another worker. Measure: writer passes added because a stored reference frame was not found."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "The kuluu-worker definitions forbid a fixed key-drive or control port: each launcher chooses the port, and the worker passes the printed port to every driver command. Cause: on 2026-12-25 one worker's driver sent a GM line to another worker's reference on a reused control port and killed its character, and several workers shared key-drive port 9617. Measure: friction entries that name a port collision."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "bead-cycle Implement mode: a write-ahead change that needs its own check before it joins main stays out of the stage; its author is resumed to compile it alone when the lane frees. Cause: on the one-lane Mac mini on 2026-12-25, three such branches (Layout view modes, chase camera law, transport retention) each compiled on the first run under their authors, and the chase camera law could wait for its quiet-host replay without holding the stage. scripts/check-contracts.py now refuses arguments, because `--help` started its compile under a no-build worker. Measure: compile fix rounds per write-ahead branch, and stage pushes delayed by an unverified branch."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "pair_drive golden --from-record builds a golden from a stored observation record with no reference attached"
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness leases (kuluu-next-2qsh): a build: lease under idx-X and under the main checkout's target/idx-X is one lease; a worktree's target stays separate. Measure: friction entries about build directories held twice or rebuilt under a running client."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness leases (kuluu-next-zzo2): run-reference.py leases its control port and refuses a busy or held one by name; pair_drive.py --ref-character and slash_line.py --character (XI_CONTROL_CHARACTER) refuse another character's reference. Measure: friction entries about control commands reaching another client."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "camera_view.py (kuluu-next-su9s): an open-loop reference call reads its start pitch from the view matrix when --start-pitch is not given. Unchecked live. Measure: redone camera setups and pitch compound errors."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness launch options (kuluu-next-2jj0.23, uj74): the baseline menu keeps a Vertical or SideBySide chat layout; run-client.py --config-set writes multi_window and option switches where the client reads them, and refuses --chat-layout Tabbed with the baseline menu, keys no file holds, and isolated-profile options with --graphics-profile saved. Measure: relaunches to set a Config option."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness mob holds (kuluu-next-2jj0.24): synmob hold and synpin pin after the spawn, which restores saved mob mods; pair_drive.py hold-mob also sets NO_DESPAWN and ROAM_DISTANCE 0 and clears the path. Unchecked live. Measure: restaging for drifting held mobs."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness key-drive replies (kuluu-next-2jj0.25): every key-drive request line gets a reply (query reading or ack), unknown key names are refused by name, a second connection gets busy after 3 s instead of queuing, and pair_drive.py, camera_view.py, wall_contact_check.py, slash_line.py, capture_keydrive.py and cast_capture.py read the replies. Applies from the next client build. Measure: hung or silently dropped key-drive requests."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness launch checks (kuluu-next-2jj0.26): lease.py names missing credential files; run-client.py and run-reference.py refuse a missing credential file, and on a local slot refuse an account the slot database lacks before launch. Measure: sign-in failures after launch and staging."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness title tag (kuluu-next-jf1i.1): Kuluu appends KULUU_TRIAL_TITLE_TAG to its window title, so run-client.py --focus shows the hands-off cue on the window. Applies from the next client build."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness entity lookup (kuluu-next-r55a): the agent socket takes {\"cmd\":\"entities\"} with id, name, kind and max_distance filters and answers entity_list, in the key-drive entities shape (which gains kind). Applies from the next client build. Measure: Tab or SQL fallbacks to find an NPC id."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness reference text (kuluu-next-e4n2): reference_text.py text without --keys is refused in zone when the chat line is closed and no menu is open. A menu field out of edit mode is still not detected. Unchecked live. Measure: text pushes that reported ok and typed nothing."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness comment ratchet (kuluu-next-y1gj): check-source-shape.py counts, per file, comment lines that cite artifacts/ or build/ and comment lines that name a kuluu-next- id; a new file starts at 0. Measure: ignored-path citations in the tree."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Harness clock moves (kuluu-next-2jj0.27): vana_step.py moves a local server's clock forward in jumps of at most 40 s, refuses a backward move and reports the offset in force; trial-driving.md names it as the only route. Unchecked live. Measure: sessions dropped by !addtime."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "trial-driving.md holds the audio and frame-timing protocol for paired trials (kuluu-next-f6s0.74): which claims the sound event log settles, which need recorded audio that no tool makes yet, and the frame marks for animation length, cursor repeat, cast bars and input latency. Unchecked live. Measure: audio and timing rows left unverified for lack of a method."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "reference_event_trace.py (kuluu-next-2jj0.28): a committed per-frame trace of the reference event VM offset, script bytes and named fields replaces each worker's scratch Lua hook. Measure: friction entries and redone runs about event-timing hooks."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "capture_windows.py (kuluu-next-fzl9c): a window that delivers only ScreenCaptureKit suspended frames exits 6 by name, with the Dock and WindowManager windows. Measure: friction entries reporting 'no frames' or custom grabbers."
-    },
-    {
-      "date": "2026-12-25",
-      "change": "Build pins (kuluu-next-evd0): CI installs the toolchain from rust-toolchain.toml, not the latest stable; the workspace names rust-version 1.100, warns on unused dependencies, and .cargo/config.toml skips dependency releases under 3 days old. Measure: CI failures that local builds did not show."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "flow_report.py leads with unsettled rows left, rows settled, and Beads closed, in place of fixed rows per day; the trial rule keeps its fixed-row baseline. Settled counts rows that were open and rows that a bug Bead added with their fix. Cause: from 2026-12-24 the open pool was nearly empty and most faults were found and fixed within a day, so fixed rows fell from 490 to 62 a day while Beads closed rose from 248 to 387. Measure: unsettled rows left per day."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "flow_report.py prices Opus 5.6 and Sonnet 5.6 (cost schema 6; each host reads its transcripts again once, which takes some minutes). Cause: without an entry they took the Opus 5 and Sonnet 5 rates, which overstated the MacBook's daily cost by 34 to 61 percent from 2026-12-22. Costs reported between 2026-12-21 and this change are too high. Measure: none; it is a correction."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "next_batch.py puts Beads that own unsettled rows first, before priority, and lists the unsettled rows whose owner is closed, unknown or missing. Cause: 77 of 725 open Beads own an unsettled row, but priority order offered Beads with no row first, and 10 unsettled rows sat under closed Beads as a bare count. Measure: unsettled rows left per day, and rows without an open owner."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "pair_drive.py golden --check (kuluu-next-3rnm): compares each attached side with the stored golden, never writes it, and exits 6 on a difference, so a check with the reference attached needs no scratch reader. Measure: goldens rewritten by a check, and one-off comparison scripts."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "capture_burst (kuluu-next-2jj0.22): an occluded or locked Kuluu window is captured through the screenshot offscreen route, and timestamps.json marks those frames offscreen. Unchecked live. Measure: timing rows that fall back to 3-4 fps key-drive screenshots."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "host_capacity.py: a build that waits for a quiet hold waits until the hold ends, up to 60 minutes, instead of starting after KULUU_CAPACITY_WAIT (15 minutes). Cause: two queued builds were due to start inside a 45 minute timing run. Measure: timing runs repeated because a build started."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "The storage sweep deletes each kache incremental unit idle for retire_idle_hours, without waiting for a whole profile to go idle (18.6 of 24 GiB were such units). Measure: incremental bytes in the storage report, and hand cleanups."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "bead_coverage.py and a dashboard section list the open Beads whose behaviour work owns no unsettled row or open census gap (408 of 691 at first run), so the parity totals leave it out. It changes no picker or gate. Measure: that count per day."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "Survey has a ninth trigger, behaviour Beads with no open row or gap, and both modes file a row or gap with each new behaviour Bead (census_gaps_store.py add; label no-parity-row for a Bead that needs none). Cause: about 400 open Beads were outside the parity totals, and 88 of the 236 with no link were filed after 2026-12-12. Expect unsettled rows and open gaps to rise while the first survey run files them. Measure: the trigger's count, and behaviour Beads created per day without a row or gap."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "Hands-off cue (user request, kuluu-next-jf1i): frame bursts and cast captures take the focus lease silently, because they use no input and Kuluu records a covered window. --focus launches show the cue only until the window is in front. A notification comes only when a person used the machine in the last 60 s, with a 10 s countdown and a wait of up to 20 s for a pause. focus_cue.py hold shows the cue only with --needs. Cause: in two days, about 130 worker commands were bursts, cast captures or manual holds around capture scripts, against about 20 that moved the mouse, raised a window or launched with focus. Measure: user reports of notices with no visible input."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "Both kuluu-worker definitions tell no-build writers that Clippy rejects f32 literals with excess digits. Cause: such literals in test tables failed stages 28 and 30 at Clippy. Measure: stage builds failed by excessive_precision."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "capture_keydrive.py --burst names near-black frames (mean luminance under 10) on the verdict line, with their count and first and last times, without failing (kuluu-next-2jj0.34). Cause: a burst taken in an event's black fade read as an occluded-capture fault. Measure: friction rows that report black bursts as capture faults."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "Kuluu encodes and writes single screenshots on a writer thread; the file appears only when complete (kuluu-next-2jj0.35). Cause: a screenshot stalled the main thread for up to 0.86 s and spoiled a lift trial. Measure: friction rows and failed trials that blame a screenshot stall."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "worker_worktree.py takes --base BRANCH, so a worker starts on a coordinator's stage branch. Cause: the briefs asked for merge --ff-only of the stage, which fails when main has moved; five workers in one day worked around it by hand, one with a conflicted merge. Measure: friction entries about a worker's start branch."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "Kuluu event trace (kuluu-next-nqipi): the agent socket event_trace command records each instruction an event VM task moves to, and reference_event_trace.py reads it and pairs it with the reference trace by pc. Cause: a timing difference inside an event could not be split by opcode. Measure: event timing Beads that name the opcode that differs."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "check-source-shape.py counts, per file, rows a window marks by hand (hand_built_rows_outside_shared) and windows that describe an item without the shared card lettering (item_cards_outside_shared). Cause: the window_chrome ratchet let plain rows and separate item cards pass (zqlo.31 re-check). It does not see a hand-built row with no selection mark, a plain row where a pill belongs, or a card that takes its text without the item_ui focus helpers. Measure: the two counts fall and re-checks find no new variant."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "pair_drive.py replay-keys takes --anchor mark: each side counts its key times from the schedule's mark chat line (event 36: the first message, at 20.5 s on the key clock) instead of from the start send. The default stays the send. Cause: the event starts after a participant load of 4.7 to 47 s, so fixed send times cut different messages on the two clients and a paired run read a 60 s lead as a frame-rate fault (kuluu-next-f6s0.67.86.8). Measure: paired event runs whose clip starts differ by 0.5 s or less at p95."
-    },
-    {
-      "date": "2026-12-26",
-      "change": "The verify skill asks for equal camera pitch and yaw before a worker reports that a client does not draw an object, and reference_event_trace.py compare states how each client times a row after a yield. Cause: one worker filed a missing ship that was above Kuluu's frame, and one read a recorder difference as three skipped frames. Measure: rows filed and then withdrawn by the coordinator."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "claim_heartbeat.py renews the bd claim leases of a coordinator's workers. Cause: a bd claim lease lasts 5 minutes and nothing renewed it, so an implement session took five Beads from two running survey workers on one night. Measure: friction entries about claims taken from a live worker."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "pair_drive.py script waits up to 5 s for a reference menu before an arrow key that follows Enter, and prints a warning when none opens. Cause: an arrow sent before the menu opened turned the reference camera, and a survey worker filed that as a Kuluu camera difference (f6s0.27.15.5). Measure: camera or framing Beads that a later session withdraws as a driver error."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "census_gaps_store.py merge resolves a conflicted Git merge of the census shards by gap, as scorecard_store.py merge does for rows. Cause: two worker branches that appended gaps to one shard conflicted in one night, and the first was resolved by hand. Measure: friction entries about census shard conflicts."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "The worktree prune no longer reads the logs/HEAD mtime as activity, and the hourly storage LaunchAgent runs it too (claim_reap.py tidy). A merged worktree with its own commits goes after 1 h idle. Cause: a git reflog expiry rewrote every logs/HEAD, so 42 merged worktrees stayed and none was removable. Measure: the merged count in build/flow/worktree-prune.log."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "New census gap state charted: a non-client worker reads the reference rule from the pinned game and records its unknowns. It takes the gap off the survey list, never counts as matched, and lets implement start. Cause: a paired case took 23 to 58 min and 65K to 195K tokens; a blind static test took about 1.5 min and 15K tokens a case and got 14 of 16 verdicts right. The user approved it. Measure: the charts-confirmed count in the parity_scorecard.py SUMMARY; stop below 8 in 10 over 10 or more trials."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "artifact_store publish, archive and the storage sweep upload over ssh when the tier config names a host: one resumable transfer with a remote hash check, no SMB mount. Cause: the mount hung or dropped, each archive crossed the network three times, and a failure restarted it. Measure: failed uploads in the sweep report and in publish logs."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "reference_function.py lists a function, or its callers, from the generated tree of the baseline game build and refuses another build. The charting rules name it, and now cover host-layer results, conflicts with observations, when to stop a search, and the measured cost. Cause: the first charting worker was given a private script that read the September image, and three rules were unclear to it. Measure: friction entries about addresses from the wrong image, and charts that a later trial or reader withdraws."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "reference_function.py finds functions that the host wraps or patches and reads tables and strings (--data). Charting briefs carry one gap and its question, because the worker does not read the Bead first. Cause: three charting workers wrote private image readers, and two briefs with two gaps ran to about twice the budget or left the second gap unread. Measure: tokens per chart, and private readers in worker scratch folders."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "reference_function.py keeps an index in build/, so a listing takes about 0.1 s in place of 5 s. It names the function that holds an address, and --callers and --refs also find pointers in data tables and vtables. Cause: a charting worker spent half of 100 calls on finding an entry point, and wrote its own image scanner. Measure: tool calls and tokens per chart."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "User direction: many charting workers run while the paired slots are full. survey.md holds one charting worker brief, so a dispatch names only the actor, Bead, question and leads, and reference_function.py --string finds a text and its users. Cause: charts take no slot, and each brief repeated about 400 words of rules. Measure: gaps charted per day, tokens per chart, and charts that a later trial contradicts."
-    },
-    {
-      "date": "2026-12-27",
-      "change": "reference_function.py --refs, --callers and --string read a kept constant index, and --string shows at most 40 strings. Cause: each search read 186 MB again; one --string ran 14 minutes while fifteen workers shared the host. Measure: about 2 s for each search, was 10 to 37 s."
-    }
+    {"date": "2026-12-12", "change": "Builds run at nice 10 on every core; quiet holds for timing captures; keep-warm Cargo profiles"},
+    {"date": "2026-12-12", "change": "Sessions and workers record friction with scripts/friction.py; flow_report flags it; flow-review files it as workflow Beads"},
+    {"date": "2026-12-12", "change": "A stopped worker's clients are reaped by a SubagentStop hook (Claude Code) and by the scripts/goal lease loop (all harnesses)"},
+    {"date": "2026-12-12", "change": "Workers dispatch as the kuluu-worker agent type, which carries the standing worker rules; briefs carry only per-dispatch facts"},
+    {"date": "2026-12-12", "change": "flow_report measures worker outcomes per capability bucket and times one bd read per update"},
+    {"date": "2026-12-12", "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"},
+    {"date": "2026-12-12", "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"},
+    {"date": "2026-12-12", "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"},
+    {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"},
+    {"date": "2026-12-12", "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"},
+    {"date": "2026-12-12", "change": "Shared artifact index locks by exclusive create, not flock (SMB leaked a lock and failed 138 archives with EIO); archive replaces unindexed leftovers and drops dead worker sockets"},
+    {"date": "2026-12-12", "change": "Archive retires published directories that still match their shared archive, and drops FIFOs that no process reads"},
+    {"date": "2026-12-12", "change": "Worktrees resolve shared defaults (certificate, game, credentials, reference build, Beads port) from the main checkout; scripts/goal checks and links them at start"},
+    {"date": "2026-12-12", "change": "kache limit 64 GiB (was 20 GiB, below the 41.6 GiB working set); the daemon restarts on its new limit when idle; cargo.py logs cache hit rate and flags cold builds"},
+    {"date": "2026-12-12", "change": "Trial timing writes to the main checkout from any worktree; pair_drive times single-verb calls; flow_report prints 'unmeasured' instead of a share with no denominator"},
+    {"date": "2026-12-12", "change": "scripts/goal prunes merged worktrees older than 6 h hourly and releases paired-slot reservations idle 15 min (not during a build)"},
+    {"date": "2026-12-13", "change": "The hourly worktree prune archives ignored files to build/worktree-archive and removes the worktree; no user approval step"},
+    {"date": "2026-12-12", "change": "Workers run the Kuluu check and score rows inline when the stored reference half applies; the coordinator closes after merge; the re-trial pass is the fallback"},
+    {"date": "2026-12-12", "change": "Reference readers resolve the tree of the running reference process; wait_for defaults to 170 s to stay under the 180 s background move"},
+    {"date": "2026-12-13", "change": "wait_for defaults to 280 s with --sleep; Claude Code project settings set BASH_DEFAULT_TIMEOUT_MS 300000, so waits stay in the foreground within the 5-minute prompt cache"},
+    {"date": "2026-12-13", "change": "wait_for defaults to 170 s again: Claude Code moves an async worker's foreground command to the background at 180 s whatever its timeout, and the 280 s default raised moved commands from 1.6 to 4.2 per worker"},
+    {"date": "2026-12-13", "change": "Workers check while editing and run one filtered test before commit; the coordinator merges a batch, then runs one test pass; workers hand back after two build-and-check cycles; no third dispatch without a new observation"},
+    {"date": "2026-12-13", "change": "The token rule is inconclusive, not a revert, between the baseline mean and the baseline daily maximum; the verdict prints new rows per day beside the baseline's"},
+    {"date": "2026-12-13", "change": "check and Clippy take light slots (KULUU_CHECK_SLOTS, default 2) apart from builds and tests; new worktrees link .beads at creation (post-checkout hook); the actor hook names the worker's actor; workers commit only in their worktree, and worktrees stay until their Beads close"},
+    {"date": "2026-12-14", "change": "the batch test covers only the crates the batch changed (changed_crates.py), with one workspace test at wrap-up; the worker shell hook links .beads in agent worktrees; workers get rules for the Claude Code isolation check, test with --lib, and end clients with stop_client.py; a Bead stops after two dispatches without a verified fix; merged worktrees are pruned after 2 h, not 6 h"},
+    {"date": "2026-12-14", "change": "stop_client.py takes the PID from the client's port and refuses a PID that does not own the port (workers had stopped other workers' clients with a ps search); the worker start step uses git merge --ff-only, not reset --hard; the worker isolation rules name heredocs, cd prefixes and compound Git lines"},
+    {"date": "2026-12-14", "change": "the batch test runs only the unit tests (--lib) of the changed crates; integration tests run at wrap-up and on hub CI"},
+    {"date": "2026-12-14", "change": "local server guard counts one VM core per map server (was half); the reaper also removes stacks whose staging root is gone; stack starts and stops are logged to build/flow/server-times.jsonl"},
+    {"date": "2026-12-14", "change": "Claude Code workers spawn without isolation and make their own worktree with scripts/worker_worktree.py; hooks deny isolation: worktree and a worker Git change or edit in the main checkout"},
+    {"date": "2026-12-14", "change": "a Cargo build renews the leases of its actor every 5 minutes while it is queued or running"},
+    {"date": "2026-12-14", "change": "next_batch.py --mode implement holds a Bead after two workers in three days with no commit on main; the label measurable-question releases it"},
+    {"date": "2026-12-14", "change": "buckets take more effort levels: standard low or high, deep low or medium, as stated exceptions; defaults are unchanged"},
+    {"date": "2026-12-14", "change": "the storage scan around each Cargo command no longer stats symlinked build/ directories on the network share; it took about 30 s before and after every command on the MacBook, now about 1.4 s"},
+    {"date": "2026-12-14", "change": "the landed list (next_batch.py, parity_scorecard.py --check-beads) leaves out a Bead whose notes hold a dated 'landed check' entry that postdates the citing commit; 9 parents with 5 to 10 repeat checks each had filled it"},
+    {"date": "2026-12-14", "change": "no full test --workspace pass during a run: a batch that changes a wide crate or a manifest tests --workspace --lib; the full pass runs at wrap-up and on hub CI, which is green again"},
+    {"date": "2026-12-15", "change": "workers run Clippy --all-targets on each changed crate before a commit (test-only lints had failed the batch gate five times in a day); artifact_store.py publish refuses a directory that holds a login file; cargo.py makes a relative FFXI_DAT_PATH absolute; run-reference.py takes --fps-divisor 3, 4 or 6 for static checks (default unchanged)"},
+    {"date": "2026-12-15", "change": "the worktree prune no longer treats a coordinator's live lease as a hold on its workers' worktrees (the name was matched as a substring, so nothing was pruned while a session ran; 35 worktrees and 36 GiB were freed on the MacBook)"},
+    {"date": "2026-12-15", "change": "shared-first servers: only time, weather, restart, overlay, inject, wider db edits and empty-zone trials take a local stack; zone work takes a zone:<id> lease on the shared server and goes local when it is held, never waits; local acquire needs --why; a stack with no logged-in client for 20 min is released by the goal loop and by the next acquire; flow_report --summary gains a servers line (stack-hours, idle hours, causes, share of actors on shared or local); friction kind contamination. Before: 89% of client-launching workers took a local stack, mean 1.7 stacks on the MacBook"},
+    {"date": "2026-12-15", "change": "both launchers default to 15 FPS (run-client.py cap 15, run-reference.py divisor 4); --timing selects the baseline 30 FPS and --fps-cap 60 or --fps-divisor 1 goes above it; burst_capture, capture_keydrive --burst, cast_capture and motion_trace refuse a client launched below the rate they need. Measured: Kuluu 38% of a core at 15 FPS against 89% at 30, reference 14-21% against 41%. local acquire takes --zones (3 zones idle at 3% of a core against 83% for all 300)"},
+    {"date": "2026-12-15", "change": "local acquire takes --lazy (opt-in): zones load at first entry, idle 1% of a core and 0.2 GiB against 83% and 2.7 GiB; ships and transports do not run in that mode. The shared trial server is unchanged"},
+    {"date": "2026-12-15", "change": "local stacks are lazy by default; --full, --why weather and --why transport (new cause) start every zone; the start record carries zones (lazy, full, subset) and the servers line counts them; friction kind lazy-server marks a trial that a lazy stack could not run; the CPU guard budgets 0.1 cores for a lazy map server. The shared trial server stays full; flip it when lazy holds show no lazy-server notes"},
+    {"date": "2026-12-15", "change": "host_capacity.py client budget set from a measurement at 15 and 30 FPS: Kuluu 0.8 cores and 2300 MB, reference 0.3 cores and 300 MB (before: 1.3 and 600, 0.25 and 300). A pair counts as 1.1 cores, so more pairs fit by CPU; memory now limits the count on a 16 GB host"},
+    {"date": "2026-12-16", "change": "hub_push scan publishes a binary font under kuluu-render/assets/fonts/ when SOURCES.md lists its SHA-256 (user decision for kuluu-next-f6s0.18.45); every other binary is still refused"},
+    {"date": "2026-12-17", "change": "kuluu-worker hand-back also stops headless partner clients and confirms none of its clients remain in host_capacity.running_clients(); six leftover headless clients, not reaped by the SubagentStop hook, held the mini at 0 paired slots for hours"},
+    {"date": "2026-12-17", "change": "Kuluu stops using the Sidecar volume (user decision, kuluu-next-n4hs): artifact_store keeps only the shared kuluu tier, offload_artifacts.py is deleted, and Sidecar data and links move to .store/relocated; Sidecar-only frames had blocked mini work 12 times"},
+    {"date": "2026-12-18", "change": "scripts/harness_buckets.py resolves bucket model selectors and provider profiles; scripts/goal takes --profile and --route (nexus pins every Claude Code tier alias to Nexus Auto, native is the default); the subagent_bucket hook imports the same table and flow_report prices Fireworks models"},
+    {"date": "2026-12-18", "change": "headless_partner.py launch moves its admission record to the partner PID (host_capacity.adopt); the record named the launcher, so lease reap and the SubagentStop hook could not end a worker's headless clients. Six of them had held 0 paired slots for hours and ran during the 9 GB swap peak on 2026-12-16"},
+    {"date": "2026-12-18", "change": "The hourly worktree prune also removes equivalent-patch worktrees and retires clean unmerged worktrees idle for 7 days, keeping their branches (claim_reap.py --retire-unmerged-after)."},
+    {"date": "2026-12-18", "change": "build-times.jsonl records why the source guard invalidated fingerprints (guard.cause: none, no-receipt, package, global with areas, layout). Measured on the MacBook: a guard invalidation of every local crate costs about 5 min for kuluu-render tests; a one-line edit costs about 20 s. No build behaviour changed."},
+    {"date": "2026-12-18", "change": "cargo.py skips its storage sweep when the checkout had one in the last 10 minutes, unless free space is under the minimum and a sweep can help (storage_hygiene.sweep_due). A no-change build on the MacBook went from 38 s to 4 s. The hourly background sweep is unchanged."},
+    {"date": "2026-12-18", "change": "scripts/goal adds the hybrid profile (main on native Claude Opus; every tier alias on Nexus Auto) and -m/--main to override the main model; a main alias whose slot is pinned resolves to its native Claude model id"},
+    {"date": "2026-12-18", "change": "scripts/goal refuses a stray argument before --; it reached Claude Code as the first prompt. 'goal implement -p hybrid -r frontier=native deep=native' started a session on the prompt 'deep=native', which then changed the hybrid profile default"},
+    {"date": "2026-12-19", "change": "scripts/scorecard_store.py merge resolves a conflicted Git merge of the scorecard shards by (family, scenario) rows; bead-cycle Implement step 6 names it. A worker save that repartitioned the world-render shards had conflicted at coordinator merge"},
+    {"date": "2026-12-19", "change": "flow_report.peer_dirs reads the ssh copies in build/flow/peers/ only while a configured peer folder is unreadable; a stale copy beside the mounted mini folder had counted the mini's friction notes and launch records twice"},
+    {"date": "2026-12-19", "change": "hub_push.py --sync and publish merge a hub conflict that touches only scorecard shards row by row through scorecard_store.resolve_merge; a row both sides changed still stops the merge"},
+    {"date": "2026-12-19", "change": "synthetic_provider.py local N stage-fixture <id> applies a fixture's registry sql_staging on a held local slot and restarts map (kuluu-next-uxr7)"},
+    {"date": "2026-12-19", "change": "scripts/world_state_guard.py: pair_drive, slash_line, burst_capture and cast_capture refuse !addtime, !setweather and SetTimeOffset or setWeather exec lines on shared xi-trial; override --allow-shared-world-state (kuluu-next-xajx)"},
+    {"date": "2026-12-19", "change": "the scripts/goal background loop (lease renewal, worker reap, host tidy, flow refresh) no longer ends when sleep cannot start; on 2026-12-18 the MacBook ran out of processes and the loop stopped for the rest of the session (11 h with no flow refresh, worktree prune or reservation reap)"},
+    {"date": "2026-12-19", "change": "run-client.py defaults to --menu-profile baseline (was enhanced; 3 friction notes, one wrong baseline observation); KULUU_MENU_PROFILE=enhanced restores it for play. .claude/settings.json allows run-client.py, run-reference.py and synthetic_provider.py by rule, because the Claude Code auto mode classifier denied 9 trial launches in 36 h and left Beads fixed but unverified; count classifier friction notes after this date"},
+    {"date": "2026-12-19", "change": "workers overlap build waits with work: the first build slots line of a queued cargo.py command forecasts the wait (median and maximum slot wait of the last 40 queued builds), and the worker definition lists the steps to do while a build or test runs in the background (Clippy, source shape, comment review, Bead notes, account lease, reference half). Before: workers made 13 edits or writes in 315 multi-wait build episodes on the MacBook in 24 h; measure worker wait share (22%) and time from first test to hand-back"},
+    {"date": "2026-12-19", "change": "no-build workers: one extra worker per host above the build-slot limit, tagged `no-build` after the bucket tag, for work with no compilation. Measure: the no-build cell in the FLOW buckets line (workers, cost, landed, closed), the no-build-compiled flag (build log rows by that worker's actor), build queue hours, and tokens per fixed row"},
+    {"date": "2026-12-19", "change": "kuluu-render test builds use opt-level 0 (Cargo.toml profile.test.package.kuluu-render). Measured on the MacBook: function edit 149-225 s to 52 s, test edit 68-72 s to 31 s, full lib test run 17 s to 20 s. Measure: median ran_s of worker `test -p kuluu-render --lib` rows in build-times.jsonl (before: 218 s MacBook, 410 s mini) and build queue hours"},
+    {"date": "2026-12-19", "change": "docs/reference-pin-update.md: one procedure for moving the reference pin (candidate branch, re-applied fork patches, PINS readback, calibration sweep, user decision, then advance). Measure: pin-update Beads that cite the doc, and census rows re-observed after a pin move"},
+    {"date": "2026-12-19", "change": "Reverted the opt-level 0 test profile for kuluu-render (60c79a0c2). A worker reported DAT-gated async load tests in scheduler_runtime timing out after it. The measurement ran without FFXI_DAT_PATH, so it never ran those tests. Re-apply per crate after the kuluu-render split, checked with FFXI_DAT_PATH set."},
+    {"date": "2026-12-19", "change": "kuluu-render split, phase 1: scripts/render_layers.py and scripts/render-layers.json assign each kuluu-render module to a planned crate layer and count references the layers forbid (507 at start). check-source-shape.py ratchets the count as render_layer_forbidden_refs and fails on a module with no layer. MacBook baseline, 7 days of worker builds: test -p kuluu-render median 291 s (n 613), build median 248 s (n 559)."},
+    {"date": "2026-12-19", "change": "kuluu-render split: scripts/render_layers.py now resolves names that lib.rs re-exports (crate::InputMode, crate::graphics_settings) and counts names that lib.rs defines as layer top. The forbidden count rose from 507 to 620 by measurement only; no code changed. Epic kuluu-next-ajtt."},
+    {"date": "2026-12-19", "change": "kuluu-render split into seven layer crates plus a thin top (docs/render-crates.md). An edit recompiles only its layer and the layers that use it. Worker tests should target the edited layer crate (cargo.py test -p kuluu-render-<layer> --lib). The layer check runs in ci_gate as stage render-layers. Measure: median ran_s of worker test rows per kuluu-render-* package in build-times.jsonl, against the 291 s kuluu-render baseline"},
+    {"date": "2026-12-20", "change": "Re-trial queue (parity_scorecard.retrial_queue, used by next_batch.py) also counts unsettled rows under an open owner whose needs Beads are all closed. Before, 620 world-render rows under the open w7r7 epic (477 waiting only on closed w7r7.18) were invisible and the queue read 0. Measure: re-trial queue size and world-render matched rows per day."},
+    {"date": "2026-12-20", "change": "scripts/cargo.py test runs without FFXI_DAT_PATH read the reference baseline game (reference/baseline.json game). Before, they opened the host's default install (HorizonXI on the MacBook); retail-only real-DAT tests failed and stopped the batch pass at the first failing crate. Measure: batch test passes that fail on install-dependent tests."},
+    {"date": "2026-12-20", "change": "run-client.py and run-reference.py refuse (exit 2) a login on a local slot whose --zones list does not load the character's saved zone, and name the fix. Before, the login hung, left a session row, and the next launch waited 150 s (kuluu-next-nrmk). Measure: lazy-server friction entries about unloaded saved zones."},
+    {"date": "2026-12-20", "change": "kuluu-worker definition: a 'no room' reply from host_capacity.py reserve means no slot is held; never launch a client then, wait or park. Before, two workers (implement-e757-w98, w99) launched clients without a reservation. Measure: worker launches without a reservation in friction and flow reports."},
+    {"date": "2026-12-20", "change": "Claude Code project settings allow Read on /Volumes/Kuluu and /Volumes/Sidecar (user request). Before, reads of evidence on those volumes, such as artifact symlink targets and stored reference frames, prompted for permission. Measure: friction entries about blocked evidence reads."},
+    {"date": "2026-12-20", "change": "artifact_store.py publish works from a worker worktree: it reads the worktree's artifacts/NAME first, waits up to 120 s for a busy store (--wait, all locking commands), and prints one success line on stderr (kuluu-next-2jj0.1). Measure: friction entries about artifact_store publish."},
+    {"date": "2026-12-20", "change": "Client tools (kuluu-next-2jj0.2, kuluu-next-zzo2): run-reference.py picks and prints a free control port when XI_CONTROL_PORT is unset, and reference_stop.py and reference_trade.py no longer default to 54300; stop_client.py and host_capacity.py accept renamed kuluu* binaries; capture tools warn with a cause on blank, off-screen or identical frames (capture_windows.py --fail-on-blank exits 4); lease.py acquire and synthetic_provider lock/local acquire refuse an inherited BEADS_ACTOR that differs from the worker worktree's actor (override KULUU_ALLOW_INHERITED_ACTOR=1). Measure: friction entries about port 54300, refused binaries, gray frames and coordinator-owned locks."},
+    {"date": "2026-12-20", "change": "flow_report.py reports reference-researcher and no-build agents in their own cells (workers, cost, noted, landed, closed) and leaves them out of the bucket landed/closed/neither rates, for days parsed from now on (kuluu-next-2jj0.3). Bucket rates before and after this date are not comparable for the deep and standard buckets."},
+    {"date": "2026-12-20", "change": "Worker checks (kuluu-next-2jj0.4): the worker definitions tell workers to run ci_gate.py --for-diff and then the wasm and protocol commands it prints; new gate stage protocol checks PROTOCOL_VERSION against its history comment and pin test; the coordinator runs check_protocol_version.py --branches before a batch merge and renumbers colliding bumps. Measure: ci_gate wasm failures after merge and friction entries about PROTOCOL_VERSION collisions."},
+    {"date": "2026-12-20", "change": "capture_windows.py exits 4 by default for blank frames, an off-screen window, zero frames or missing timestamps (kuluu-next-2jj0.2, user decision). Before, it only warned unless --fail-on-blank was passed. --allow-blank warns only; --allow-blank-for LABEL warns only for one target. burst_capture.py, cast_capture.py and title_idle_capture.py stop on exit 4; burst_capture.py with --kuluu-keydrive only warns for a blank Kuluu window."},
+    {"date": "2026-12-20", "change": "kuluu-render-windows no longer depends on ffxi-event (kuluu-next-2jj0.7): CastingTimeReadout moved to ffxi-vocab. render_layers.py fails when a crate's dependency closure reaches a crate listed in forbidden_closure in render-layers.json. Before, an ffxi-event edit rebuilt the windows crate."},
+    {"date": "2026-12-20", "change": "New scripts/build_cascades.py (kuluu-next-2jj0.10) reports, from the compiler-cache log, which lowest crate started the sessions that hold the compile hours. Read-only; no worker rule changes."},
+    {"date": "2026-12-20", "change": "Cargo.toml sets [profile.dev.package.kuluu] opt-level = 0 (kuluu-next-2jj0.8, user decision). Measured on the MacBook: full kuluu lib compile 68.0 s to 30.7 s; lib tests same results; camera replay 57 to 70 us per frame. Each target rebuilds its local crates once after this lands. Full client frame time at 15 FPS is not measured."},
+    {"date": "2026-12-20", "change": "build_cache.py sets KACHE_INCREMENTAL_CRATES=kuluu (kuluu-next-2jj0.9, user decision). Before, a worker's second kuluu compile ran cold (adaptive seed). Measured on the MacBook: repeat kuluu compile 7-21 s against 70-95 s after a one-line edit, for about 1.1 GiB of incremental state per worktree. Dev-profile kuluu units no longer use the artifact cache."},
+    {"date": "2026-12-20", "change": "artifact_store.py publish takes only the shared index lock, not the local store lock. Before, the storage_hygiene LaunchAgent's offload sweep held the store lock for 30+ min (lsof +D per worktree archive), and every publish on that host refused after --wait. Measure: friction entries about artifact_store publish waits."},
+    {"date": "2026-12-21", "change": "wait_for.py --file-contains names a line that matched before the wait started, with a --from-start hint, when it times out (kuluu-next-2jj0.12). artifact_store.py publish also accepts --wait after the subcommand. Measure: friction entries about wait_for timeouts on lines already present and publish argument errors."},
+    {"date": "2026-12-21", "change": "New scorecard_store.py set SCENARIO --status/--reason-class/--reason/--bead/--evidence/--identity/--intent [--family] [--add] (kuluu-next-2jj0.13) scores one row and refuses a row that parity_scorecard.validate rejects. bead-cycle Re-trial pass names it. Before, workers scored rows with ad hoc load/save Python. Measure: friction entries about scorecard row edits."},
+    {"date": "2026-12-21", "change": "reference_readback.running_reference_root (used by pair_drive state --side ref) checks only reference app processes with a pid-restricted lsof before the host-wide port scan (kuluu-next-2jj0.14). Measured on the MacBook under load: about 0.2 s against 8.7 s per lsof scan. Measure: friction entries about slow reference readback."},
+    {"date": "2026-12-21", "change": "pair_drive.py compare and golden take a JSON object for --path, such as {\"name\":\"cue\",\"path\":\"chat\",\"contains\":\"text\"} (kuluu-next-2jj0.16). Before, contains projections needed a script step. Measure: friction entries about pair_drive path specs."},
+    {"date": "2026-12-21", "change": "Worker definitions (Claude Code and Codex) forbid find over / or $HOME and name the LSB source paths vendor/server and build/lsb-server, after two worker shells hung for hours on whole-disk find. Measure: friction entries of kind tool about hung searches."},
+    {"date": "2026-12-21", "change": "pair_drive.py preflight compares zone, camera focal and Vana hour on both sides before a paired trial, and exits 6 on a difference (kuluu-next-2jj0.18). It prints weekday, Effects word and anon as unavailable: weekday and anon have no read route on either side, and the Effects word has none on Kuluu. Measure: friction entries about setup mismatches that looked like Kuluu defects."},
+    {"date": "2026-12-21", "change": "Cited evidence goes to the main checkout's artifacts/<actor>/, which worker_worktree.py links into each worktree; artifact_store.py evidence-dir prints it and locate finds old cited paths; scorecard_store.py set refuses evidence citing build/ or worktree paths (kuluu-next-2jj0.17)."},
+    {"date": "2026-12-21", "change": "cargo_provenance.py hashes a file outside every package root only into the packages that may read it at compile time (kuluu-next-2jj0.19). Edits to unread docs, scripts and agent files keep fingerprints and no longer fail the during-build check. Before, 167 of 1,116 MacBook builds in 24 h had guard cause global. Measure: build-times.jsonl guard cause global share and mean ran_s."},
+    {"date": "2026-12-21", "change": "pair_drive.py preflight --match-focal sets the Kuluu zoom to the reference focal before it compares; key-drive accepts {\"camera\":{\"focal\":F}} (kuluu-next-f7rd). The reference restores a per-character zoom from cnf.dat; each run-client.py launch starts Kuluu at 350. Measure: preflight focal differ count in paired trials."},
+    {"date": "2026-12-21", "change": "parity_scorecard.py --check-beads names each re-trial queue row with its owning Bead. Before, it printed family counts only, and finding the rows needed ad hoc Python. Measure: friction entries about finding queued rows."},
+    {"date": "2026-12-22", "change": "host_capacity.py counts a headless Kuluu partner as its own kind (0.05 cores, 200 MB). Before, it cost a full client (0.8 cores, 2300 MB), although one measured 34 MB. Measure: friction entries about partner launches that wait on memory."},
+    {"date": "2026-12-22", "change": "The verify skill names pair_drive.py preflight --match-focal as the zoom check before every paired run. Before, it told the reader to pin 242 with wheel steps, which fits one character only. Measure: friction entries of kind redo about frames that differ in size."},
+    {"date": "2026-12-22", "change": "reference_readback accepts the three xi-ref-fog draw-log commits, so pair_drive preflight can match focal and read the hour against a draw-log reference. Measure: redo entries about captures at an unmatched zoom on draw-log builds."},
+    {"date": "2026-12-22", "change": "scorecard_store.py keeps each row in its shard file on save, up to 1.9 MB a file. Before, each save repacked a split family and moved a row between the two world-render files, and every worker brief told workers to revert it. Measure: scorecard commits that touch a world-render shard without a world-render row change, and shard merge conflicts."},
+    {"date": "2026-12-22", "change": "Workers run the full kuluu-snapshot and kuluu-session lib tests after a kuluu-snapshot layout change. Measure: batch passes that fail on a snapshot or session pin."},
+    {"date": "2026-12-22", "change": "Workers filter their pre-commit test by the changed module, not by new test names. Measure: batch passes that fail on an older test in a changed module."},
+    {"date": "2026-12-23", "change": "run-client.py --padbinds FILE seeds gamepad.json in the isolated profile, so a trial can swap pad confirm and cancel. Measure: swap checks left unrun."},
+    {"date": "2026-12-23", "change": "hub_push.py prints a failing hub CI after each push and in --status. The local gate lints the enhanced features but does not test them, so CI stayed red unseen from 2026-12-22. Measure: finished CI runs that fail in a row."},
+    {"date": "2026-12-23", "change": "Script fixes from friction notes: scorecard set writes only changed families, camera_view scales yaw by frame rate, sql.sh takes a query argument, draw-log builds share pins, evidence-dir exit checked (kuluu-next-2jj0). Measure: repeat friction notes on these five."},
+    {"date": "2026-12-23", "change": "kuluu-snapshot PROTOCOL_VERSION is a compile-time hash of the crate source (kuluu-next-2jj0). Removed the hand-numbered history comments, the pin VERSION, check_protocol_version.py, its ci_gate protocol stage and the bump and renumber rules. Before, two hosts took the same number and each collision cost a renumber and a test pass, about 210 minutes in two days. Measure: friction entries about PROTOCOL_VERSION collisions stop."},
+    {"date": "2026-12-23", "change": "Up to three no-build workers per host run above the build-slot limit (was one). Measure: the no-build cell in flow_report.py --summary, the mini's build queue minutes, and the no-build-compiled flag."},
+    {"date": "2026-12-23", "change": "environment.md names no compaction size and flow_report.py drops the big-workers flag; the user runs auto compaction. The summary still counts workers above 200K. Measure: wait share of worker cost and tokens per fixed row."},
+    {"date": "2026-12-23", "change": "Workers run cargo.py check --workspace --tests before they report ready when they changed a shared struct, enum or function signature. Measure: friction notes about a batch gate that failed on another crate's initializer or test (8 notes on 2026-12-21 to 12-23)."},
+    {"date": "2026-12-23", "change": "flow_report.py reads only the newest host file of each flow directory. The MacBook had three hostnames, and each file counted the same transcripts, so its tokens, cost and workers were counted up to three times: the report showed 2026-12-19 at 1256 USD and it was 564. Costs and tokens per fixed row before this date are lower than earlier reports state. Rows fixed are unchanged."},
+    {"date": "2026-12-23", "change": "waypoint_walk.py scales the reference arrow turn by the frame rate (--fps, else the launch record, else 15), as camera_view.py does. Before, a turn at 15 FPS went twice as far as planned. Measure: turns per reference walk in walk traces."},
+    {"date": "2026-12-23", "change": "pair_drive preflight compares the Clipping Plane slider of both clients, and the config state path reads it; a saved reference value made a false zone 291 difference"},
+    {"date": "2026-12-24", "change": "scorecard_store.py merge keeps the metadata keys of both sides. Before, it saved our _meta.json only, so a merge dropped an evidence identity that the other branch added and its rows failed validation. Measure: friction notes about a scorecard merge that lost an identity or needed a hand edit of _meta.json."},
+    {"date": "2026-12-24", "change": "build_cache.py sets KACHE_ADAPTIVE_INCREMENTAL=false, so only kuluu keeps incremental state. Before, each coordinator pass after a merge left 7.9 to 13 GiB of state in the leased main target and 3.0 GiB in the gate tree, and the laptop fell below the emergency disk floor. Measure: friction notes about free disk during batch passes, and the incremental_bytes of leased targets in the storage report."},
+    {"date": "2026-12-24", "change": "Trial of a third build lane on the laptop without a third target: one worker (implement-084c-w46) builds from its own worktree into the main target with --target-dir under the build lease, and releases the lease between compile spans. Disk allows only two cloned worker targets. Measure: the friction note of that worker (lease waits, extra rebuild minutes after a coordinator pass) against the wait of fix Beads for a build lane."},
+    {"date": "2026-12-24", "change": "Write-ahead lanes on the laptop: when both build lanes are in use, a fix worker writes its change and unit tests without a compile, commits with '(uncompiled)' in the subject, and parks. One build worker then merges the parked branches and compiles them as one batch, and each author runs its Kuluu check with that binary. The shared-target lane trial of the same day ended before its first build, because free disk fell to 14 GiB. Measure: compile fixes that the build worker reports for each parked branch, and closed fix Beads per build-lane hour against the days before."},
+    {"date": "2026-12-24", "change": "pair_drive.py compare and golden read a path that ends in _yaw as an angle: with a tolerance, values a whole turn apart match. Measure: camera goldens that fail only by 2 pi."},
+    {"date": "2026-12-24", "change": "check-source-shape.py metric window_chrome_outside_shared: a per-file ratchet on window chrome built outside the shared UI components (baseline 186 uses in 55 files). Counts may only fall and a new file starts at 0. Measure: the baseline total at each later date, and UI style Beads opened for a new window."},
+    {"date": "2026-12-24", "change": "UI check round harness: ui_box_measure.py takes --ref-root and --window, reads each window's ref_file, and reports missing frames and unread marked parts; marked parts carry no committed Kuluu box. pair_drive.py menu-seek waits 45 s and names the rows it read. Measure: Kuluu launches per batch of UI Beads, and menu-seek friction notes."},
+    {"date": "2026-12-24", "change": "UI check round 2: docs/ui-check-round2-runsheet-implement-084c-w143-20261224.md and its one spec replace the first runsheet. pair_drive.py script has hold/release steps for Ctrl, Alt and Shift (one key-drive connection; the script releases at its end) and script --check parses step lists without a client. Measure: Kuluu launches and derived-step corrections per UI check batch, and friction notes on modifier holds."},
+    {"date": "2026-12-24", "change": "User direction 2026-12-24 18:03 UTC, in force until 2026-12-25 18:03 UTC: the laptop implement session may use the frontier bucket more often, and costlier models at higher effort in any bucket, where the task plausibly needs it (hard research, a fix after a failed check, a build that merges many uncompiled branches). The default bucket rules return after that time. Measure: tokens per fixed row and dispatches per verified fix inside the window against the day before."},
+    {"date": "2026-12-24", "change": "Hidden ready work: backlog_hygiene.py counts an open Bead as a stale claim when its assignee holds no lease and it has no update for 36 h, and --apply clears that assignee; next_batch.py lists each lock bundle that met its acceptance but is still open, with the ready Beads it hides. On this date 46 such assignees were cleared and bundles ak76 and j5tt closed; next_batch.py offered 955 Beads after, 888 before. Measure: open Beads with a non-live assignee at session start, and ready Beads hidden by finished bundles."},
+    {"date": "2026-12-24", "change": "pair_state.py entity records carry `costume` (the costume model id, null when none), so pair_drive.py golden can decide Costume rows with only Kuluu attached; goldens docs/trial-goldens/costume-*.json use it. Measure: Costume re-trials that need no reference launch."},
+    {"date": "2026-12-24", "change": "run-client.py --graphics-profile saved no longer runs on the player's own settings directory: with the account's HOME it copies the settings files (not launcher.json, not installs) into a fresh private home per launch; a caller's own HOME is kept, so restart checks set HOME under build/<actor>/. Cause: a check worker's saved-profile launch rewrote the user's graphics.json, client-config.json, launcher.json, audio.json and item-order.json on 2026-12-24. Measure: friction notes that name the player's settings."},
+    {"date": "2026-12-24", "change": "pair_drive.py replay-keys runs an event from a recorded key schedule (docs/trial-goldens/*-keys.json, first one event 36 in Ceizak) on either or both clients, and trial-driving.md tells workers to reuse it. Cause: two event 36 drivers pressed Enter at different times, the scene differed by 55 s, and it was filed as a P1 regression (kuluu-next-f6s0.67.94). Measure: event timing differences later traced to driver input."},
+    {"date": "2026-12-24", "change": "New settings-overlay fixture c2s-packet-log-settings (XI_LOGGING_DEBUG_PACKETS): a local lock hold started with it logs every c2s packet except 0x015 in the map log. Cause: Kuluu logs no sends, so packet-order acceptance had no record. Measure: Beads closed with a c2s log excerpt."},
+    {"date": "2026-12-24", "change": "run-reference.py gives each reference launch a private empty USER folder (--user-dir keeps one, --tig-dat seeds one), so saved Title Config no longer leaks between sessions (kuluu-next-yo3u5)"},
+    {"date": "2026-12-24", "change": "run-client.py and run-reference.py record each client's PID and start time per control port, and stop_client.py uses that record when lsof gives no answer (kuluu-next-i5cmv). Cause: a stuck network share hung lsof, so every worker ended its client by hand. Measure: friction notes about stop_client.py exit 3."},
+    {"date": "2026-12-24", "change": "hub_push.py scan refuses a commit that adds a merge conflict marker line (<<<<<<< or >>>>>>>) outside Markdown. A coordinator merge loop had committed a scorecard shard with markers after scorecard_store.py merge refused it, and neither the scan nor ci_gate.py loads docs/ JSON, so the unparseable shard reached the hub for one push."},
+    {"date": "2026-12-24", "change": "run-client.py gives each launch a private USER folder through a linked game view; --user-dir keeps one across restarts (kuluu-next-pzud0). Cause: trial clients wrote macro and equipment set files into the shared install, and workers copied and restored it by hand. Measure: friction entries and hand restores of the install USER folder."},
+    {"date": "2026-12-24", "change": "Every lsof call runs through scripts/lsof_deadline.py with a deadline and a stated fallback per caller, and artifact_store.py probes a share mount with a deadline before it touches it (kuluu-next-694o0). Cause: a hung SMB share left lsof stuck and hung stop, lease, hygiene and publish commands. Measure: friction entries about hung lsof or artifact_store during a share hang."},
+    {"date": "2026-12-25", "change": "Paired state paths include the reference server status as player.status_server; goldens compare player.status_server=player.status (kuluu-next-n4fc7). Cause: player.status read the reference client copy against Kuluu's server status byte, so the event 10098 golden exited 6 on a query fault. Measure: golden mismatches on player.status that are query faults."},
+    {"date": "2026-12-25", "change": "The CI concurrency group names the calling workflow, so a release gate waits apart from push runs (kuluu-next-p4j0). Cause: release run 51726387698 waited behind a push run in group ci-refs/heads/kuluu-main, and the next push replaced it after 8 minutes with no build started. Measure: release.yml runs cancelled before a Build job starts."},
+    {"date": "2026-12-25", "change": "The event 36 key schedule has no key before its first message is open; the keys at 19.075 s and 20.476 s are removed (kuluu-next-f6s0.67.106). Cause: the 20.476 s key raced the event start, so two reference runs differed by 1.24 s from 22 to 34 s and a static analysis had to explain it. Measure: event 36 differences that come from the schedule."},
+    {"date": "2026-12-25", "change": ".gitattributes sets '* -text', and the Windows CI jobs run package-windows.py with a stand-in executable (kuluu-next-p4j0). Cause: release run 51727788548 built both Windows binaries, then failed at Package: the runner checked out LICENSE with CRLF, so its hash did not match the inventory. Measure: release.yml Windows legs that fail at Package."},
+    {"date": "2026-12-25", "change": "The push scan blocks every path with a reel/ directory part, and .gitignore ignores /reel/ (kuluu-next-k6rwp, kuluu-next-yo5ip). Cause: the sizzle reel store holds recordings of the game beside artifacts/; on the Mac mini only a local ignore rule kept them out of a commit, and the scan passed .png and .mov files there. Measure: pushes that the scan stops for a reel/ path."},
+    {"date": "2026-12-24", "change": "Sizzle reel (user request): footage for a later video edit goes to reel/ in the main checkout, ignored by Git and refused by the hub_push.py scan like artifacts/. scripts/reel.py keeps the shot list and files captures as takes with rates, sizes and sync offsets; docs/reel.md gives the layout and quality bar. Filming needs a quiet host, so it competes with builds and timing trials for the same windows."},
+    {"date": "2026-12-24", "change": "hub_push.py --sync joins the entries that each host appended to this change log, as it joins scorecard rows. The same lines conflicted on four merges in one day, and each needed a hand merge."},
+    {"date": "2026-12-25", "change": "The hourly worktree prune keeps a merged worktree while a program started from its build is running. It removed a build under two no-build workers' clients on 2026-12-24, because a client runs with another cwd."},
+    {"date": "2026-12-25", "change": "hub_push.py tries the hub fetch again after 5 s and 20 s when the network did not answer. Two pushes in one night stopped on an SSH timeout and waited for a hand retry."},
+    {"date": "2026-12-25", "change": "Worker definitions say to run scorecard_store.py from the worktree. A check worker ran it from the main checkout, which edited main's shards and held up a hub merge."},
+    {"date": "2026-12-25", "change": "Pre-merge worker: while the one build lane is busy, a no-build worker merges the parked written branches into integration branches and resolves text conflicts, so the build worker only compiles. First use: implement-084c-w378 with twelve branches."},
+    {"date": "2026-12-25", "change": "next_batch.py and parity_scorecard.py read `Bead:` lines of commit bodies. The landed list read commit subjects only, and the stale-trial and held checks read Git trailers, which miss a `Bead:` line that a blank line parts from `Co-Authored-By:`. The landed list showed 0 Beads; after the change it shows 53. AGENTS.md and the worker definitions now ask for one trailer block."},
+    {"date": "2026-12-25", "change": "scripts/ink_metrics.py measures text width, cap height, row pitch and stem, and the ratio to a reference crop. The verify skill and worker definitions name it. Each UI check worker wrote its own measuring script, so numbers that decide rows came from different methods."},
+    {"date": "2026-12-25", "change": "The parity dashboard has a chart and table 'Open rows: entered and left per day' (parity_dashboard.py pool_flow). Cause: the open count stayed near 90 from 2026-12-24 while 30 to 50 rows a day were matched, because as many new open rows were added; the area chart cannot show that. Measure: none; it is a view."},
+    {"date": "2026-12-25", "change": "89 scorecard rows added for open bug Beads that no row cited: 27 different (both clients observed since 2026-12-11) and 62 unverified (older or unclear observations, which need a paired trial). A desk reading of 269 such Beads found 89 with an observed difference, 39 covered by a row, 93 with no observation yet, 43 harness or tooling, and 5 stale. Cause: 96 open rows against 1,008 open Beads; the scorecard did not count known differences. Open rows rose from 96 to 193. Measure: open bug Beads that no row cites, at each later date (269 before, 168 after)."},
+    {"date": "2026-12-25", "change": "bead-cycle Implement mode describes write-ahead stages and limits one stage to 12 parked branches or 90 minutes of waiting, whichever comes first. Write-ahead is for a host with no free build lane. Cause: a 45-Bead stage on 2026-12-25 left 30 Beads undecided and its push ran 78 minutes before a conflict. Measure: Beads left undecided per stage, and minutes from a parked commit to its Kuluu check."},
+    {"date": "2026-12-25", "change": "The release macOS leg runs on macos-15 (kuluu-next-2jj0.33). Cause: GitHub no longer supports the macos-14 label, so three release runs ended cancelled with no bundle. Measure: release.yml runs where Build (aarch64 macOS) does not start."},
+    {"date": "2026-12-25", "change": "docs/reference-frames-index.json maps each UI surface to its stored reference frames, and scripts/reference_frames.py finds, adds and checks them (kuluu-next-ojty5). The verify skill and the kuluu-worker definitions require the lookup before a UI fix or a reference launch. Cause: two writers guessed how the reference draws lobby screens whose frames were stored under another worker. Measure: writer passes added because a stored reference frame was not found."},
+    {"date": "2026-12-25", "change": "The kuluu-worker definitions forbid a fixed key-drive or control port: each launcher chooses the port, and the worker passes the printed port to every driver command. Cause: on 2026-12-25 one worker's driver sent a GM line to another worker's reference on a reused control port and killed its character, and several workers shared key-drive port 9617. Measure: friction entries that name a port collision."},
+    {"date": "2026-12-25", "change": "bead-cycle Implement mode: a write-ahead change that needs its own check before it joins main stays out of the stage; its author is resumed to compile it alone when the lane frees. Cause: on the one-lane Mac mini on 2026-12-25, three such branches (Layout view modes, chase camera law, transport retention) each compiled on the first run under their authors, and the chase camera law could wait for its quiet-host replay without holding the stage. scripts/check-contracts.py now refuses arguments, because `--help` started its compile under a no-build worker. Measure: compile fix rounds per write-ahead branch, and stage pushes delayed by an unverified branch."},
+    {"date": "2026-12-25", "change": "pair_drive golden --from-record builds a golden from a stored observation record with no reference attached"},
+    {"date": "2026-12-25", "change": "Harness leases (kuluu-next-2qsh): a build: lease under idx-X and under the main checkout's target/idx-X is one lease; a worktree's target stays separate. Measure: friction entries about build directories held twice or rebuilt under a running client."},
+    {"date": "2026-12-25", "change": "Harness leases (kuluu-next-zzo2): run-reference.py leases its control port and refuses a busy or held one by name; pair_drive.py --ref-character and slash_line.py --character (XI_CONTROL_CHARACTER) refuse another character's reference. Measure: friction entries about control commands reaching another client."},
+    {"date": "2026-12-25", "change": "camera_view.py (kuluu-next-su9s): an open-loop reference call reads its start pitch from the view matrix when --start-pitch is not given. Unchecked live. Measure: redone camera setups and pitch compound errors."},
+    {"date": "2026-12-25", "change": "Harness launch options (kuluu-next-2jj0.23, uj74): the baseline menu keeps a Vertical or SideBySide chat layout; run-client.py --config-set writes multi_window and option switches where the client reads them, and refuses --chat-layout Tabbed with the baseline menu, keys no file holds, and isolated-profile options with --graphics-profile saved. Measure: relaunches to set a Config option."},
+    {"date": "2026-12-25", "change": "Harness mob holds (kuluu-next-2jj0.24): synmob hold and synpin pin after the spawn, which restores saved mob mods; pair_drive.py hold-mob also sets NO_DESPAWN and ROAM_DISTANCE 0 and clears the path. Unchecked live. Measure: restaging for drifting held mobs."},
+    {"date": "2026-12-25", "change": "Harness key-drive replies (kuluu-next-2jj0.25): every key-drive request line gets a reply (query reading or ack), unknown key names are refused by name, a second connection gets busy after 3 s instead of queuing, and pair_drive.py, camera_view.py, wall_contact_check.py, slash_line.py, capture_keydrive.py and cast_capture.py read the replies. Applies from the next client build. Measure: hung or silently dropped key-drive requests."},
+    {"date": "2026-12-25", "change": "Harness launch checks (kuluu-next-2jj0.26): lease.py names missing credential files; run-client.py and run-reference.py refuse a missing credential file, and on a local slot refuse an account the slot database lacks before launch. Measure: sign-in failures after launch and staging."},
+    {"date": "2026-12-25", "change": "Harness title tag (kuluu-next-jf1i.1): Kuluu appends KULUU_TRIAL_TITLE_TAG to its window title, so run-client.py --focus shows the hands-off cue on the window. Applies from the next client build."},
+    {"date": "2026-12-25", "change": "Harness entity lookup (kuluu-next-r55a): the agent socket takes {\"cmd\":\"entities\"} with id, name, kind and max_distance filters and answers entity_list, in the key-drive entities shape (which gains kind). Applies from the next client build. Measure: Tab or SQL fallbacks to find an NPC id."},
+    {"date": "2026-12-25", "change": "Harness reference text (kuluu-next-e4n2): reference_text.py text without --keys is refused in zone when the chat line is closed and no menu is open. A menu field out of edit mode is still not detected. Unchecked live. Measure: text pushes that reported ok and typed nothing."},
+    {"date": "2026-12-25", "change": "Harness comment ratchet (kuluu-next-y1gj): check-source-shape.py counts, per file, comment lines that cite artifacts/ or build/ and comment lines that name a kuluu-next- id; a new file starts at 0. Measure: ignored-path citations in the tree."},
+    {"date": "2026-12-25", "change": "Harness clock moves (kuluu-next-2jj0.27): vana_step.py moves a local server's clock forward in jumps of at most 40 s, refuses a backward move and reports the offset in force; trial-driving.md names it as the only route. Unchecked live. Measure: sessions dropped by !addtime."},
+    {"date": "2026-12-26", "change": "trial-driving.md holds the audio and frame-timing protocol for paired trials (kuluu-next-f6s0.74): which claims the sound event log settles, which need recorded audio that no tool makes yet, and the frame marks for animation length, cursor repeat, cast bars and input latency. Unchecked live. Measure: audio and timing rows left unverified for lack of a method."},
+    {"date": "2026-12-26", "change": "reference_event_trace.py (kuluu-next-2jj0.28): a committed per-frame trace of the reference event VM offset, script bytes and named fields replaces each worker's scratch Lua hook. Measure: friction entries and redone runs about event-timing hooks."},
+    {"date": "2026-12-26", "change": "capture_windows.py (kuluu-next-fzl9c): a window that delivers only ScreenCaptureKit suspended frames exits 6 by name, with the Dock and WindowManager windows. Measure: friction entries reporting 'no frames' or custom grabbers."},
+    {"date": "2026-12-25", "change": "Build pins (kuluu-next-evd0): CI installs the toolchain from rust-toolchain.toml, not the latest stable; the workspace names rust-version 1.100, warns on unused dependencies, and .cargo/config.toml skips dependency releases under 3 days old. Measure: CI failures that local builds did not show."},
+    {"date": "2026-12-26", "change": "flow_report.py leads with unsettled rows left, rows settled, and Beads closed, in place of fixed rows per day; the trial rule keeps its fixed-row baseline. Settled counts rows that were open and rows that a bug Bead added with their fix. Cause: from 2026-12-24 the open pool was nearly empty and most faults were found and fixed within a day, so fixed rows fell from 490 to 62 a day while Beads closed rose from 248 to 387. Measure: unsettled rows left per day."},
+    {"date": "2026-12-26", "change": "flow_report.py prices Opus 5.6 and Sonnet 5.6 (cost schema 6; each host reads its transcripts again once, which takes some minutes). Cause: without an entry they took the Opus 5 and Sonnet 5 rates, which overstated the MacBook's daily cost by 34 to 61 percent from 2026-12-22. Costs reported between 2026-12-21 and this change are too high. Measure: none; it is a correction."},
+    {"date": "2026-12-26", "change": "next_batch.py puts Beads that own unsettled rows first, before priority, and lists the unsettled rows whose owner is closed, unknown or missing. Cause: 77 of 725 open Beads own an unsettled row, but priority order offered Beads with no row first, and 10 unsettled rows sat under closed Beads as a bare count. Measure: unsettled rows left per day, and rows without an open owner."},
+    {"date": "2026-12-26", "change": "pair_drive.py golden --check (kuluu-next-3rnm): compares each attached side with the stored golden, never writes it, and exits 6 on a difference, so a check with the reference attached needs no scratch reader. Measure: goldens rewritten by a check, and one-off comparison scripts."},
+    {"date": "2026-12-26", "change": "capture_burst (kuluu-next-2jj0.22): an occluded or locked Kuluu window is captured through the screenshot offscreen route, and timestamps.json marks those frames offscreen. Unchecked live. Measure: timing rows that fall back to 3-4 fps key-drive screenshots."},
+    {"date": "2026-12-26", "change": "host_capacity.py: a build that waits for a quiet hold waits until the hold ends, up to 60 minutes, instead of starting after KULUU_CAPACITY_WAIT (15 minutes). Cause: two queued builds were due to start inside a 45 minute timing run. Measure: timing runs repeated because a build started."},
+    {"date": "2026-12-26", "change": "The storage sweep deletes each kache incremental unit idle for retire_idle_hours, without waiting for a whole profile to go idle (18.6 of 24 GiB were such units). Measure: incremental bytes in the storage report, and hand cleanups."},
+    {"date": "2026-12-26", "change": "bead_coverage.py and a dashboard section list the open Beads whose behaviour work owns no unsettled row or open census gap (408 of 691 at first run), so the parity totals leave it out. It changes no picker or gate. Measure: that count per day."},
+    {"date": "2026-12-26", "change": "Survey has a ninth trigger, behaviour Beads with no open row or gap, and both modes file a row or gap with each new behaviour Bead (census_gaps_store.py add; label no-parity-row for a Bead that needs none). Cause: about 400 open Beads were outside the parity totals, and 88 of the 236 with no link were filed after 2026-12-12. Expect unsettled rows and open gaps to rise while the first survey run files them. Measure: the trigger's count, and behaviour Beads created per day without a row or gap."},
+    {"date": "2026-12-26", "change": "Hands-off cue (user request, kuluu-next-jf1i): frame bursts and cast captures take the focus lease silently, because they use no input and Kuluu records a covered window. --focus launches show the cue only until the window is in front. A notification comes only when a person used the machine in the last 60 s, with a 10 s countdown and a wait of up to 20 s for a pause. focus_cue.py hold shows the cue only with --needs. Cause: in two days, about 130 worker commands were bursts, cast captures or manual holds around capture scripts, against about 20 that moved the mouse, raised a window or launched with focus. Measure: user reports of notices with no visible input."},
+    {"date": "2026-12-26", "change": "Both kuluu-worker definitions tell no-build writers that Clippy rejects f32 literals with excess digits. Cause: such literals in test tables failed stages 28 and 30 at Clippy. Measure: stage builds failed by excessive_precision."},
+    {"date": "2026-12-26", "change": "capture_keydrive.py --burst names near-black frames (mean luminance under 10) on the verdict line, with their count and first and last times, without failing (kuluu-next-2jj0.34). Cause: a burst taken in an event's black fade read as an occluded-capture fault. Measure: friction rows that report black bursts as capture faults."},
+    {"date": "2026-12-26", "change": "Kuluu encodes and writes single screenshots on a writer thread; the file appears only when complete (kuluu-next-2jj0.35). Cause: a screenshot stalled the main thread for up to 0.86 s and spoiled a lift trial. Measure: friction rows and failed trials that blame a screenshot stall."},
+    {"date": "2026-12-26", "change": "worker_worktree.py takes --base BRANCH, so a worker starts on a coordinator's stage branch. Cause: the briefs asked for merge --ff-only of the stage, which fails when main has moved; five workers in one day worked around it by hand, one with a conflicted merge. Measure: friction entries about a worker's start branch."},
+    {"date": "2026-12-26", "change": "Kuluu event trace (kuluu-next-nqipi): the agent socket event_trace command records each instruction an event VM task moves to, and reference_event_trace.py reads it and pairs it with the reference trace by pc. Cause: a timing difference inside an event could not be split by opcode. Measure: event timing Beads that name the opcode that differs."},
+    {"date": "2026-12-26", "change": "check-source-shape.py counts, per file, rows a window marks by hand (hand_built_rows_outside_shared) and windows that describe an item without the shared card lettering (item_cards_outside_shared). Cause: the window_chrome ratchet let plain rows and separate item cards pass (zqlo.31 re-check). It does not see a hand-built row with no selection mark, a plain row where a pill belongs, or a card that takes its text without the item_ui focus helpers. Measure: the two counts fall and re-checks find no new variant."},
+    {"date": "2026-12-26", "change": "pair_drive.py replay-keys takes --anchor mark: each side counts its key times from the schedule's mark chat line (event 36: the first message, at 20.5 s on the key clock) instead of from the start send. The default stays the send. Cause: the event starts after a participant load of 4.7 to 47 s, so fixed send times cut different messages on the two clients and a paired run read a 60 s lead as a frame-rate fault (kuluu-next-f6s0.67.86.8). Measure: paired event runs whose clip starts differ by 0.5 s or less at p95."},
+    {"date": "2026-12-26", "change": "The verify skill asks for equal camera pitch and yaw before a worker reports that a client does not draw an object, and reference_event_trace.py compare states how each client times a row after a yield. Cause: one worker filed a missing ship that was above Kuluu's frame, and one read a recorder difference as three skipped frames. Measure: rows filed and then withdrawn by the coordinator."},
+    {"date": "2026-12-27", "change": "claim_heartbeat.py renews the bd claim leases of a coordinator's workers. Cause: a bd claim lease lasts 5 minutes and nothing renewed it, so an implement session took five Beads from two running survey workers on one night. Measure: friction entries about claims taken from a live worker."},
+    {"date": "2026-12-27", "change": "pair_drive.py script waits up to 5 s for a reference menu before an arrow key that follows Enter, and prints a warning when none opens. Cause: an arrow sent before the menu opened turned the reference camera, and a survey worker filed that as a Kuluu camera difference (f6s0.27.15.5). Measure: camera or framing Beads that a later session withdraws as a driver error."},
+    {"date": "2026-12-27", "change": "census_gaps_store.py merge resolves a conflicted Git merge of the census shards by gap, as scorecard_store.py merge does for rows. Cause: two worker branches that appended gaps to one shard conflicted in one night, and the first was resolved by hand. Measure: friction entries about census shard conflicts."},
+    {"date": "2026-12-27", "change": "The worktree prune no longer reads the logs/HEAD mtime as activity, and the hourly storage LaunchAgent runs it too (claim_reap.py tidy). A merged worktree with its own commits goes after 1 h idle. Cause: a git reflog expiry rewrote every logs/HEAD, so 42 merged worktrees stayed and none was removable. Measure: the merged count in build/flow/worktree-prune.log."},
+    {"date": "2026-12-27", "change": "New census gap state charted: a non-client worker reads the reference rule from the pinned game and records its unknowns. It takes the gap off the survey list, never counts as matched, and lets implement start. Cause: a paired case took 23 to 58 min and 65K to 195K tokens; a blind static test took about 1.5 min and 15K tokens a case and got 14 of 16 verdicts right. The user approved it. Measure: the charts-confirmed count in the parity_scorecard.py SUMMARY; stop below 8 in 10 over 10 or more trials."},
+    {"date": "2026-12-27", "change": "artifact_store publish, archive and the storage sweep upload over ssh when the tier config names a host: one resumable transfer with a remote hash check, no SMB mount. Cause: the mount hung or dropped, each archive crossed the network three times, and a failure restarted it. Measure: failed uploads in the sweep report and in publish logs."},
+    {"date": "2026-12-27", "change": "reference_function.py lists a function, or its callers, from the generated tree of the baseline game build and refuses another build. The charting rules name it, and now cover host-layer results, conflicts with observations, when to stop a search, and the measured cost. Cause: the first charting worker was given a private script that read the September image, and three rules were unclear to it. Measure: friction entries about addresses from the wrong image, and charts that a later trial or reader withdraws."},
+    {"date": "2026-12-27", "change": "reference_function.py finds functions that the host wraps or patches and reads tables and strings (--data). Charting briefs carry one gap and its question, because the worker does not read the Bead first. Cause: three charting workers wrote private image readers, and two briefs with two gaps ran to about twice the budget or left the second gap unread. Measure: tokens per chart, and private readers in worker scratch folders."},
+    {"date": "2026-12-27", "change": "reference_function.py keeps an index in build/, so a listing takes about 0.1 s in place of 5 s. It names the function that holds an address, and --callers and --refs also find pointers in data tables and vtables. Cause: a charting worker spent half of 100 calls on finding an entry point, and wrote its own image scanner. Measure: tool calls and tokens per chart."},
+    {"date": "2026-12-27", "change": "User direction: many charting workers run while the paired slots are full. survey.md holds one charting worker brief, so a dispatch names only the actor, Bead, question and leads, and reference_function.py --string finds a text and its users. Cause: charts take no slot, and each brief repeated about 400 words of rules. Measure: gaps charted per day, tokens per chart, and charts that a later trial contradicts."},
+    {"date": "2026-12-27", "change": "reference_function.py --refs, --callers and --string read a kept constant index, and --string shows at most 40 strings. Cause: each search read 186 MB again; one --string ran 14 minutes while fifteen workers shared the host. Measure: about 2 s for each search, was 10 to 37 s."}
   ],
-  "verdict": {
-    "decision": "keep",
-    "date": "2026-12-15"
-  },
+  "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
   "verdict_format": "{\"decision\": \"keep\" or \"revert\", \"date\": \"YYYY-MM-DD\", \"rules\": optional replacement for rules; copy on_revert.rules to revert}"
 }
