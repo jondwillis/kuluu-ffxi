@@ -220,6 +220,7 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without the recent Tell owner; the Tell mode then has no name.
     pub recent_tells: Option<ResMut<'w, crate::recent_tell_store::RecentTells>>,
     synthesis_screen: Option<Res<'w, kuluu_render::hud::synthesis::SynthesisScreen>>,
+    call_for_help: Option<Res<'w, crate::view_native::slash_commands::CallForHelpBlock>>,
     zone_short_names: Option<Res<'w, kuluu_render::hud::party_frame::ZoneShortNames>>,
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
@@ -1606,6 +1607,10 @@ fn self_state_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         sub_target_open: scene_state.sub_target_open,
+        call_for_help_blocked: slash_writers
+            .call_for_help
+            .as_deref()
+            .is_some_and(|block| block.0),
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
         mounted: snapshot.self_mount.is_some(),
         healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,

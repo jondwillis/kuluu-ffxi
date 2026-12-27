@@ -52,7 +52,9 @@ use combat::*;
 mod status_menus;
 #[cfg(test)]
 use status_menus::*;
-pub use status_menus::{StatusMenuCommandsPlugin, StatusMenuOutcome, StatusMenuOutcomePlugin};
+pub use status_menus::{
+    CallForHelpBlock, StatusMenuCommandsPlugin, StatusMenuOutcome, StatusMenuOutcomePlugin,
+};
 mod info;
 use info::INFO_COMMANDS;
 mod item;
@@ -185,6 +187,8 @@ pub struct SlashFacts<'a> {
     pub attack_stance: bool,
     /// A sub-target cursor is up (`SceneState::sub_target_open`).
     pub sub_target_open: bool,
+    /// `/blockhelp` is on ([`CallForHelpBlock`]).
+    pub call_for_help_blocked: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// The player is resting with `/heal`.
@@ -9412,6 +9416,33 @@ pub(crate) mod tests {
             other => panic!("expected SystemMessage, got {other:?}"),
         }
     }
+    #[test]
+    fn help_is_refused_while_call_for_help_is_blocked() {
+        let entities = vec![ent(42, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let outcome = parse_slash_with(
+            "/help",
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            None,
+            None,
+            Some(42),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                call_for_help_blocked: true,
+                ..Default::default()
+            },
+        );
+        assert!(matches!(
+            outcome,
+            SlashOutcome::Feedback(CommandFeedback::GameMessage { index: 247, .. })
+        ));
+    }
+
     /// `/help` and `/h` send the self-directed Call for Help request and
     /// print nothing themselves; the server line or refusal is the answer.
     #[test]

@@ -1,8 +1,15 @@
 //! The `Status & Menus` slash commands, registered by [`StatusMenuCommandsPlugin`].
 
-use bevy::prelude::{on_message, App, IntoScheduleConfigs, Message, Plugin, Update};
+use bevy::prelude::{on_message, App, IntoScheduleConfigs, Message, Plugin, Resource, Update};
 
 use super::*;
+
+/// `/blockhelp`: while it is set, the Call for Help command is refused and sends nothing.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CallForHelpBlock(pub bool);
+
+/// "The \"Call for Help\" command is currently being blocked."
+const CALL_FOR_HELP_BLOCKED: u16 = 247;
 
 pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
     // "kneel" is deliberately NOT an alias here: retail /kneel is the
@@ -51,6 +58,12 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
         usage: "",
         summary: "call for help against the mob you have engaged",
         handler: |c| {
+            if c.facts.call_for_help_blocked {
+                return SlashOutcome::Feedback(CommandFeedback::game_message(
+                    MessageResource::Notices,
+                    CALL_FOR_HELP_BLOCKED,
+                ));
+            }
             // The reference sends the self-directed Call for Help request;
             // the server answers with the line or the refusal.
             let self_id = c.self_char_id.unwrap_or(0);
@@ -213,7 +226,8 @@ pub struct StatusMenuCommandsPlugin;
 
 impl Plugin for StatusMenuCommandsPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SlashCommandRegistry>();
+        app.init_resource::<SlashCommandRegistry>()
+            .init_resource::<CallForHelpBlock>();
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
             .register("Status & Menus", STATUS_MENU_COMMANDS)
