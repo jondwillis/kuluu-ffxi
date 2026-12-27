@@ -2879,12 +2879,12 @@
   {
    "family": "slash-commands",
    "scenario": "Unmatched arguments to /playtime, /recast and /check",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints nothing for /playtime and /recast, and an error where the reference checks the target",
+   "reason": "/recast abc, /recast magic, /playtime abc and /check Nobody print the same lines in both. The zero-day wording is the row of kuluu-next-1yjl.140.",
    "bead": "kuluu-next-1yjl.136",
-   "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
-   "identity": "survey-b64a-w50-fec83f0f7"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "slash-commands",
