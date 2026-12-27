@@ -85,7 +85,7 @@
      "bead": "kuluu-next-1yjl.138"
     }
    ],
-   "lead_not_scored": "The reference map drew small yellow marks near the player that the Kuluu map did not.",
+   "map_beginner_markers": "The reference map (Southern San d'Oria, windows-pair.png, top left) draws three yellow-green leaf marks that Kuluu does not. They are the three category 4 (Beginner) entries of the marker table, ids 563, 569 and 577 at (-85.3, -50.7), (-92.6, -57.6) and (-10.3, -0.4): their offsets in the frame are 15 by 12.6 px and 150 by 100 px, which is 2 px for each world unit. Bead kuluu-next-rvly.50.",
    "not_covered": "Three-member party commands; valid action commands in battle.",
    "note": "The first /cheer <t> and /checkparam <me> sends printed nothing within 4 s; /cheer <t> matched with a 12 s wait.",
    "evidence": "artifacts/survey-b64a-w61/commands/sweep.jsonl, windows-pair.png"

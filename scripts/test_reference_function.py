@@ -1,7 +1,11 @@
+import contextlib
+import io
 import json
 import pathlib
+import struct
 import tempfile
 import unittest
+from unittest import mock
 
 import reference_function as rf
 
@@ -48,6 +52,33 @@ class ReferenceFunction(unittest.TestCase):
         self.assertEqual(rf.references(body, 0x1000b000), ['1000abce: call 0x1000b000'])
         self.assertEqual(rf.references(body, 0x1000), [])
         self.assertEqual(rf.references(body, 0x1000b000, 1), ['L_1000abce:', '1000abce: call 0x1000b000'])
+
+    def test_a_function_that_the_host_wraps_lists_its_original_code(self):
+        tree = self.tree('build/ref', '2026-11-02')
+        wrapped = C.replace('f_1000abcd(Guest', 'f_1000abcd_body(Guest')
+        wrapper = 'void f_1000abcd(Guest* g)\n{\n    f_1000abcd_body(g);\n}\n'
+        patch = C.replace('f_1000abcd(Guest', 'f_1000abcd_p_mod(Guest').replace('push ebp', 'nop')
+        (tree / 'all/funcs_000.c').write_text(wrapped + patch + wrapper)
+        out = io.StringIO()
+        with mock.patch.object(rf.build_storage, 'PRIMARY', self.root), contextlib.redirect_stdout(out):
+            self.assertEqual(rf.main(['1000abcd']), 0)
+        self.assertIn('1000abcd: push ebp', out.getvalue())
+        self.assertIn('the host can replace', out.getvalue())
+        self.assertNotIn('nop', out.getvalue())
+
+    def test_data_reads_the_loaded_address_and_stops_at_the_section_end(self):
+        image = bytearray(0x400)
+        struct.pack_into('<I', image, 0x3c, 0x80)
+        struct.pack_into('<H', image, 0x86, 1)
+        struct.pack_into('<H', image, 0x94, 0xe0)
+        struct.pack_into('<I', image, 0xb4, 0x10000000)
+        struct.pack_into('<III', image, 0x80 + 24 + 0xe0 + 12, 0x1000, 0x14, 0x200)
+        image[0x200:0x214] = struct.pack('<I', 0x1000abcd) + b'Kuluu\0' + bytes(10)
+        lines = rf.dump(bytes(image), 0x10001000, 64)
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].startswith('10001000: 1000abcd '))
+        self.assertTrue(lines[0].endswith('....Kuluu.......'))
+        self.assertEqual(rf.dump(bytes(image), 0x10002000, 16), [])
 
 
 if __name__ == '__main__':
