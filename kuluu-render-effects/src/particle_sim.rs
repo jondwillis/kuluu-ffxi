@@ -1626,10 +1626,10 @@ struct Oscillation {
     heading: f32,
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
-// point — the aliases a reference index passes through before the locator table: 54/55 are the
+// Reference point: the aliases a reference index passes through before the locator table. 54/55 are the
 // hand locators and 56-60 the five extra weapon locators. 52/53 are the actor's last touch-floor
 // and water-surface points, which this client does not track, so they fall back to the root.
+// Unverified: read the point the reference resolves for each index on a posed actor.
 const MOUNT_FOOTSTEP_JOINTS: std::ops::RangeInclusive<u8> = 52..=53;
 const MOUNT_FOOTSTEP_REFERENCE: usize = 0;
 const HAND_REFERENCE_ALIASES: std::ops::RangeInclusive<u8> = 54..=55;
@@ -1852,11 +1852,11 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
     })
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
-// point: `point(i, A, B)` in Bevy world space. Reference 2 is the static nameplate rule (table
+// Reference point `point(i, A, B)` in Bevy world space. Reference 2 is the static nameplate rule (table
 // translation scaled by the model, no pose, no facing); every other index is the posed locator,
 // with 49/50 standing for the ring entry nearest the other actor (`other`) and 51 for the one
 // nearest the camera eye. An actor without a pose, or an index the table lacks, gives its feet.
+// Unverified: read the reference's resolved points for indices 2, 49, 50 and 51.
 fn reference_point(
     actor: &AttachActor<'_>,
     reference: u8,
@@ -1921,11 +1921,12 @@ impl AttachFrame {
     }
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale — a fit
+// Scale: a fit
 // nibble of 1-4 sizes by the caster, 5-8 by the target; its low two bits pick the axes, none
 // meaning uniform by the larger of width and height. Width is the box x extent times the actor
 // scale over 1.7, height the y extent over 1.9, from the skeleton's first bounding box. The
 // generator's fit factor then blends each axis from 1 toward that size (`fit_axis_blend`).
+// Unverified: read the reference's fitted element size on casters and targets of two sizes.
 const FIT_CASTER_NIBBLES: std::ops::RangeInclusive<u8> = 1..=4;
 const FIT_TARGET_NIBBLES: std::ops::RangeInclusive<u8> = 5..=8;
 const FIT_AXES_MASK: u8 = 0b11;
@@ -2094,11 +2095,12 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
     frame.unwrap_or((actor.world, actor.yaw))
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach frame.
-// Modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
+// Attach frame:
+// modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
 // turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
 // length replacing the X position fit. An untracked target stands in as the caster so a routine
-// never loses its effect; the record's identity frame for a missing actor is not reproduced.
+// never loses its effect; an identity frame for a missing actor is not reproduced.
+// Unverified: read the reference's generator frame for each mode, with and without a target.
 /// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
 /// [`ActionAssets::zone_space_unattached`] spawns at the zone origin, so its authored
 /// position is its zone position. Every other generator uses [`attach_frame`], or `fallback`
@@ -2337,8 +2339,8 @@ pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
 // The footprint a 0x22 element draws: its built-in unit diamond (center plus four axis endpoints at
 // ±1) at the authored init scale. Nothing is resolved for it — no mesh, image or sprite sheet — so an
-// absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`, record
-// `.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`). A zero scale is
+// absent linked name is normal here and arms anyway (`kuluu-render-gfx/src/distortion_pass.rs`,
+// docs/screen-distortion-research-20261202.md F3). A zero scale is
 // degenerate, so that def draws nothing rather than something guessed.
 fn procedural_half_extent(
     generator: &ffxi_dat::particle_gen::ParticleGeneratorDef,
@@ -3034,7 +3036,8 @@ fn spawn_immediate_links(
                     name: id,
                 };
             }
-            // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
+            // Unverified: the linked generator resolves its tracks and point spawn in its own
+            // directory. Check which resources the reference binds for an immediate child.
             linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
                 .with_point_spawn(&linked_def, dir, assets, global);
             linked.child_factories =
@@ -3921,8 +3924,8 @@ pub fn clear_routine_effects_on_zone_change(
 }
 
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
-/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]) and an
-/// [`kuluu_snapshot::Entity::is_invisible`] one. A sparkle, or the model of a crate or a blade,
+/// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), an
+/// [`kuluu_snapshot::Entity::is_invisible`] one and one over the optional actor limit. A sparkle, or the model of a crate or a blade,
 /// is often a routine-started generator, which no hidden model root covers. A status that
 /// brings the actor back shows the same generators again.
 pub fn hide_effects_of_actorless_records(
@@ -3936,7 +3939,9 @@ pub fn hide_effects_of_actorless_records(
             .as_ref()
             .and_then(|table| table.get(world.id))
             .is_some_and(|record| {
-                record.disappeared_without_actor() || record.entity.is_invisible()
+                record.disappeared_without_actor()
+                    || record.entity.is_invisible()
+                    || record.over_actor_limit()
             });
         // A running routine can start a generator in any frame, so each frame hides again.
         if actorless {
@@ -3986,9 +3991,10 @@ pub fn end_replaced_model_routines(
     }
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Per-update
-// follow — a generator carrying updater 0x11 rebuilds its attach frame every update and blends
+// Per-update follow: a generator carrying updater 0x11 rebuilds its attach frame every update and blends
 // the stored frame toward it: bit 0 the translation, bit 1 the rotation, at the authored rate.
+// The translation re-snap is in docs/reference-citation-effects-particle2-contracts.json.
+// Unverified: the rotation bit and the rate; read both off a generator that carries them.
 // The level-up word is translation-only at a snap, so the origin tracks the posed reference
 // while the rotation stays the activation yaw. The spawn path builds the frame once, so without
 // this a cast aura or hit flash keeps emitting from where the actor stood when the stage fired.
@@ -4141,7 +4147,6 @@ fn sync_halo_suppression(
     *suppressed = desired;
 }
 
-// .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
 /// The camera turn a generator's 0x1F ring takes. A camera-space generator's frame is already the
 /// view.
 fn ring_camera_view(camera_space: bool, cam_rot: Quat) -> Quat {
@@ -4399,8 +4404,7 @@ struct SpawnReq {
     // A 0x44 child of an endless element: only its creation-time update runs.
     one_update: bool,
     // The attachment context an expiry child inherits
-    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
-    // Per-update follow).
+    // (per-update follow, updater 0x11).
     frame: AttachFrame,
 }
 
@@ -5125,7 +5129,8 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
             p.vel = turn * p.vel;
             p.rel_vel = turn * p.rel_vel;
         }
-        // .agents/skills/retail-observe/references/2026-10-01-level-up-keyframe-computation.md Verified computation.
+        // The 0x44 dampening override is in docs/reference-citation-effects-particle2-contracts.json.
+        // Unverified: the age over life sampling; read the factor at two ages of one element.
         if let Some([dampen, _]) = g.def.velocity_dampener {
             let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
             let factor = g
@@ -5298,7 +5303,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
             emit(g, life);
         }
     } else if emit_window_end(g) <= 0.0 {
-        // .agents/skills/retail-observe/references/2026-10-01-level-up-zero-time-emission.md first-positive-update rule.
+        // A zero emission window emits on its first positive update
+        // (docs/item-use-particle-lifetime-observations.json ordinary_countdown_contract).
         if frames > 0.0 && !g.stopped && !g.emit_culled && !clock_blocked && g.age_frames <= frames
         {
             for _ in 0..emission_count(g) {
@@ -5469,8 +5475,7 @@ fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
 // scalar (1.0 by default) on the unbatched arm only.
 const WEATHER_COUNT_SCALE: f32 = 0.3;
 
-// .agents/skills/retail-observe/references/2026-10-04-generator-emission-count.md Ordinary batch count:
-// an unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
+// An unscaled burst emits ppe + 1 (Unverified outside weat/: count the elements of one burst), so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
 // particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
 // that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
 // sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
@@ -7109,8 +7114,7 @@ fn element_orient(
     // instead of standing up above the emitter. Actor-local generators integrate in the
     // actor frame, whose parent transform already carries the dat_mzb.rs to_bevy basis.
     let world_basis = (g.orientation.is_some() || axial || movement_bb) && !g.actor_local;
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
-    // Element placement and billboard: only a non-billboard element takes the frame's
+    // Unverified (read the reference's element matrix for both billboard kinds): only a non-billboard element takes the frame's
     // rotation; a screen billboard reads the frame through its world point alone.
     // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
     // set it in the root's frame, so it applies on both paths.
@@ -15430,8 +15434,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
-    // point: 54/55 are the hand locators, 56-60 the extra weapon locators, 52/53 fall back to
+    // Reference point: 54/55 are the hand locators, 56-60 the extra weapon locators, 52/53 fall back to
     // the root here, and every other index is itself.
     #[test]
     fn reference_aliases_remap_the_hand_weapon_and_footstep_indices() {
@@ -15470,9 +15473,7 @@ mod tests {
 
     // ROM/0/0.DAT as shipped (scheduler_runtime.rs parse_action_bytes,
     // GLOBAL_EFFECT_DIR_FILE_ID): the melee hit sparks the `chit` chain reaches, target-side
-    // modes carrying target reference 49
-    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Other
-    // attached effects).
+    // modes carrying target reference 49.
     const HIT_SPARK_DIR: [u8; 4] = *b"hit1";
     const HIT_SPARK_SOURCE_REFERENCE: u8 = 0;
     const HIT_SPARK_GENERATORS: [([u8; 4], u8); 4] = [
@@ -15656,8 +15657,7 @@ mod tests {
 
     // Pinned against the install: every `hit1` spark generator is a target-side mode whose
     // target reference is the 49 selector, which is what puts the flash at the contact point
-    // rather than the victim's root
-    // (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    // rather than the victim's root. Unverified: capture the reference's flash position.
     #[test]
     fn real_dat_hit_sparks_carry_the_target_reference_selector() {
         let Some(defs) = retail_hit_spark_defs() else {
@@ -15678,7 +15678,7 @@ mod tests {
 
     // The target reference 49 resolves to the ring entry nearest the attacker: the offset is a
     // ring locator at torso height on the struck side, at every victim facing and attacker
-    // bearing (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    // bearing.
     #[test]
     fn real_dat_hit_spark_offset_is_the_contact_point() {
         let (Some(skeleton), Some(defs)) = (retail_hume_m_skeleton(), retail_hit_spark_defs())
@@ -15864,8 +15864,7 @@ mod tests {
     /// entity the stage fires on and PostUpdate has propagated nothing on the frame it is
     /// inserted, so the child descent, the local-transform composition and the attach frame's
     /// translation at the spawn site all have to hold for the spark to land at the
-    /// contact point — the victim's ring locator nearest the attacker
-    /// (.agents/skills/retail-observe/references/2026-09-27-hit-effect-contact-point.md).
+    /// contact point — the victim's ring locator nearest the attacker.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn real_dat_hit_spark_spawns_at_the_contact_point() {
@@ -17150,8 +17149,7 @@ mod tests {
         assert_eq!(windows, vec![f32::from(POSITIVE_DURATION)]);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Element
-    // placement and billboard: the setup position is a DAT-frame offset in the attach frame, so
+    // Element placement: the setup position is a DAT-frame offset in the attach frame, so
     // a negative DAT y rises above the reference point and the whole offset turns with the
     // caster's yaw.
     #[cfg(not(target_arch = "wasm32"))]
@@ -17565,8 +17563,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
-    // frame: a target-side mode resolves the TARGET reference (bits 10-15) on the target actor,
+    // Attach frame: a target-side mode resolves the TARGET reference (bits 10-15) on the target actor,
     // a plain index attaching to that reference rather than to the nearest-ring selector.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -17621,8 +17618,7 @@ mod tests {
             })
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
-    // point: for the playable skeletons reference 1 is the waist joint, Hume M's joint 25 at
+    // Reference point: for the playable skeletons reference 1 is the waist joint, Hume M's joint 25 at
     // 1.05 above the feet in bind pose.
     const HUME_M_WAIST_REFERENCE: usize = 1;
     const HUME_M_WAIST_JOINT: usize = 25;
@@ -17639,8 +17635,7 @@ mod tests {
         pose[entry.index].transform_point3(Vec3::from_array(entry.position_offset))
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
-    // level-up case: the lettering's origin is the caster's posed reference 1 (Hume M joint 25,
+    // Level-up case: the lettering's origin is the caster's posed reference 1 (Hume M joint 25,
     // 1.05 above the feet) and the sparkle generator's setup position puts its elements 0.3
     // above that point, with no height, nameplate or race offset.
     #[cfg(not(target_arch = "wasm32"))]
@@ -17907,8 +17902,7 @@ mod tests {
         assert!((emitter.y - ACTOR_WORLD.y - HUME_M_WAIST_HEIGHT).abs() < 0.02);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
-    // level-up case: velocity 0.031 up per update damped by 0.924 per update rises about 0.4,
+    // Level-up case: velocity 0.031 up per update damped by 0.924 per update rises about 0.4,
     // most of it within 40 updates.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -17994,8 +17988,7 @@ mod tests {
         a.angle_between(b) < FRAME_TOLERANCE
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
-    // frame, modes 1/2/4/5: the translation is the stated actor's reference point and the
+    // Attach frame, modes 1/2/4/5: the translation is the stated actor's reference point and the
     // rotation the stated actor's yaw, with 54 reaching the hand locator through its alias.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -18080,8 +18073,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
-    // frame, modes 3/6: X runs from the start point to the end point with the span length as
+    // Attach frame, modes 3/6: X runs from the start point to the end point with the span length as
     // the X position fit, so an element authored at x = 1 lands on the far point; the frame
     // keeps no roll, so up stays up along a level span.
     #[cfg(not(target_arch = "wasm32"))]
@@ -18138,7 +18130,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale:
+    // Scale:
     // the nibble selects the caster (1-4) or the target (5-8) and the axes its low two bits
     // name; the scales come from the skeleton's first bounding box times the actor scale.
     #[cfg(not(target_arch = "wasm32"))]
@@ -18251,7 +18243,7 @@ mod tests {
         assert_eq!(fit_vector(4, &bare, &bare), Vec3::ONE);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Scale:
+    // Scale:
     // the installed Hume M skeleton gives width 0.82 and height 1.00 at scale 1.
     #[test]
     fn real_dat_hume_m_fit_scales_match_the_record() {
@@ -18353,7 +18345,6 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
     // Per-update follow: a translation-only snap moves the origin to the rebuilt reference
     // point and leaves the rotation at the activation yaw; the facing bit turns it too.
     #[cfg(not(target_arch = "wasm32"))]
@@ -18416,8 +18407,7 @@ mod tests {
         assert!((follow_blend(HALF_RATE, 2.0) - 0.75).abs() < FRAME_TOLERANCE);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Reference
-    // point: 51 is the ring entry nearest the camera eye; without a camera it falls back to the
+    // Reference point: 51 is the ring entry nearest the camera eye; without a camera it falls back to the
     // entry nearest the other actor.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -18459,8 +18449,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Element
-    // placement and billboard: the frame's rotation turns a fixed-orientation element and never
+    // Element placement and billboard: the frame's rotation turns a fixed-orientation element and never
     // a screen billboard, which reads the frame through its world point alone.
     #[test]
     fn frame_rotation_turns_fixed_elements_but_not_screen_billboards() {
@@ -19092,10 +19081,11 @@ mod tests {
         }
     }
 
-    // Retail's resolver branches on element type 0x22 and returns before the named-resource search, so
+    // Unverified (trace the resource lookup for a 0x22 element): the resolver branches on element
+    // type 0x22 and returns before the named-resource search, so
     // a haze element whose linked name resolves to nothing is the ordinary case rather than a failure:
     // g142 in the crit chain names `dist`, and no mesh or image called `dist` exists in the global DAT
-    // set at all (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`).
+    // set at all.
     #[test]
     fn haze_def_arms_with_no_mesh_or_image_resolved() {
         let view = ParticleGeneratorDef {

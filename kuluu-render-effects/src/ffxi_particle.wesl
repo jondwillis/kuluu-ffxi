@@ -24,7 +24,7 @@ import kuluu_render_gfx::stored_fog::{fog_view_depth, linear_rgba, stored_fog_pa
 // byte/128 (ffxi_dat::d3m::VERTEX_COLOR_DIVISOR), except meshes the client loads outside a
 // zone load, which it never doubles (D3m::keep_raw_vertex_colors, byte/255). Ordinary
 // SpriteSheet input uses byte/255.
-// .agents/skills/retail-observe/references/2026-10-20-sprite-sheet-color-stages.md Vertex color.
+// Unverified: the SpriteSheet vertex colour scale; read the upload colour of one sheet in the reference.
 // NonZeroOneTSS — same with stage 0 alpha SELECTARG1(DIFFUSE): the texture alpha drops out.
 // ZeroOneTSS — untextured (CMoD3m.cpp Draw: `data[0x04] == 0` -> SetTexture(0, nullptr)):
 // single stage MODULATE2X(CURRENT=D, TFACTOR) rgb / MODULATE4X(DIFFUSE, TFACTOR) alpha.

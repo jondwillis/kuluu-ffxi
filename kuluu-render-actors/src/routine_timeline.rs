@@ -1090,9 +1090,8 @@ impl ActiveScheduler {
     }
 
     /// The MovementLock twin of [`Self::locks_at`]: true while a 0x2E interval covers `frame`.
-    /// A cast or a ranged aim never movement-locks a player (record:
-    /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
-    /// "Players are never movement-locked by a cast or a ranged aim"), so only
+    /// A cast or a ranged aim never movement-locks a player (Unverified: hold a movement key
+    /// through both in the reference and read the position), so only
     /// [`ActiveSchedulers::item_movement_locked_now`] holds one.
     pub fn movement_locks_at(&self, frame: u32) -> bool {
         self.stages.iter().enumerate().any(|(index, t)| {

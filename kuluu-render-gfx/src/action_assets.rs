@@ -34,7 +34,7 @@ pub const GLOBAL_EFFECT_DIR_SECONDARY_FILE_ID: u32 = 216;
 // The level-up effect DAT (s2c 0x029 BATTLE_MESSAGE msg_num=9): its type-0x01 marker is `lvup`,
 // but the routine itself is named `main` — the effect-DAT pattern spell effects run, not a
 // named-routine lookup. The sibling lvdw lives in ROM/13/34.DAT (file id 3309).
-// .agents/skills/retail-observe/references/2026-09-26-level-up-effect-dat.md
+// docs/level-up-presentation-reference-observations-20261207.md
 pub const LEVEL_UP_EFFECT_DAT_ID: u32 = 3310;
 
 #[derive(Resource, Default)]

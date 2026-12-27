@@ -1,7 +1,7 @@
 // One haze field from a 0x22 `Distortion` generator element, drawn the way retail draws it: a four
 // triangle fan (center plus four ordered rim points) whose texture is the fan's own copy of the
 // scene drawn so far. No authored image is involved anywhere — see
-// `.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`.
+// docs/screen-distortion-research-20261202.md F3.
 //
 // Every vertex carries its own unshifted place in the copy, so the haze translation lives entirely
 // in the drawn position and never moves a sample: what lands inside the fan is scene content from
@@ -56,7 +56,6 @@ fn fs(
     let warped = textureSampleLevel(copy_tex, copy_sampler, copy_uv, 0.0);
     // The fan's colour op is a doubled modulate of texture and vertex colour, so a corner carrying
     // [128,128,128] returns the scene unmodified and only the coverage ramp decides how much of it
-    // shows (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`,
-    // "Coverage, color and time"). No upper clamp: the copy can hold HDR values.
+    // shows (docs/screen-distortion-research-20261202.md F3). No upper clamp: the copy can hold HDR values.
     return vec4f(max(2.0 * warped.rgb * vertex_rgb, vec3f(0.0)), coverage);
 }

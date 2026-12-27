@@ -8,9 +8,8 @@ pub const SLOT_NAMES: [&str; 16] = [
 ];
 
 // The labels retail prints in each equipment cell, under the icon; observed
-// on the horizonxi-2023 client
-// (.agents/skills/retail-observe/references/vanilla-menu-spec.md,
-// "`/check` on a player → wares + gear").
+// in docs/equipment-check-filled-cell-label-implement-e684-w6-20261215.json.
+// Unverified: the full list of 16 texts; read them off a `/check` of a fully equipped player.
 const SLOT_ABBR: [&str; 16] = [
     "Main", "Sub", "Range", "Ammo", "Head", "Body", "Hands", "Legs", "Feet", "Neck", "Waist",
     "Ear1", "Ear2", "Ring1", "Ring2", "Back",

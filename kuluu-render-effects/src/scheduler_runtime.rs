@@ -3103,8 +3103,7 @@ pub(crate) fn poll_action_main_dll(
 }
 
 // The install-level reasons resolved_offhand_context cannot classify a left swing
-// (.agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance
-// classification is build-scoped). A non-Equipped look is the ordinary mob/NPC path, not a gap.
+// Offhand appearance classification is build-scoped. A non-Equipped look is the ordinary mob/NPC path, not a gap.
 #[cfg(not(target_arch = "wasm32"))]
 fn offhand_rule_gap(
     profile: &ffxi_dat::client_profile::ClientProfile,
@@ -4596,9 +4595,9 @@ pub const HIT_FIELD_RESOLUTION: u32 =
 // (docs/reaction-effect-lookup-implement-084c-w519-20261225.json).
 pub const HIT_FIELD_ADD_EFFECT_KIND: u32 = 0x2F;
 pub const HIT_FIELD_SPIKES_KIND: u32 = 0x33;
-// .agents/skills/retail-observe/references/2026-10-04-melee-recoil-and-result-fields.md Result information and recoil inputs
+// Result information. Unverified: read condition field 0x2B during a critical and a killing hit.
 pub const HIT_FIELD_INFO: u32 = 0x2B;
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
+// Unverified: read condition field 0x3B during a left-hand swing with and without an off-hand weapon.
 pub const HIT_FIELD_OFFHAND_CONTEXT: u32 = 0x3B;
 pub const HIT_FIELD_ATTACKER_IS_PLAYER: u32 = 0x38;
 
@@ -4630,7 +4629,7 @@ impl HitContext {
             HIT_FIELD_SPIKES_KIND => u32::from(self.reaction.spikes_kind),
             HIT_FIELD_INFO => self.info,
             HIT_FIELD_OFFHAND_CONTEXT => u32::from(self.offhand_context?),
-            // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
+            // Unverified: read condition field 0x38 for a player and a mob attacker.
             HIT_FIELD_ATTACKER_IS_PLAYER => u32::from(self.attacker_id.to_be_bytes()[0] == 0),
             _ => return None,
         })
@@ -4698,7 +4697,7 @@ pub fn evaluate_switch(
     out
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
+// Unverified: compare the reference's off-hand condition value across weapon models and builds.
 #[cfg(not(target_arch = "wasm32"))]
 fn resolved_offhand_context(
     routine: Option<[u8; 4]>,
@@ -7708,9 +7707,9 @@ mod tests {
     }
 
     // The whole point of the vec: a hit reaction that lands mid-swing runs on the same entity
-    // without touching the swing's cursor or frame (retail's ActionTimer1 counted 2 and 3;
-    // .agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"
-    // and "Target-side reactions"). Each entry keeps its own clock; entries retire on their OWN
+    // without touching the swing's cursor or frame (Unverified: that retail's ActionTimer1 counts 2
+    // and 3; read it during a swing that takes a hit). Each entry keeps its own clock; entries
+    // retire on their OWN
     // finish+TTL, so a short
     // reaction can lapse while the swing still runs.
     #[test]
@@ -9286,7 +9285,7 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
+    // docs/model-routine-condition-observations.json (op 0x11 is a bitwise AND):
     // crtl's gate is a mask test on result information; the equality case after it pins that the
     // mask operator does not leak into the next test.
     #[test]
@@ -9319,7 +9318,6 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
     #[test]
     fn evaluate_switch_offhand_selector_routes_damh_vs_damg() {
         let mut stages = vec![
@@ -9378,7 +9376,6 @@ mod tests {
         );
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
     #[test]
     fn attacker_class_selector_reads_the_server_id_high_byte() {
         let ctx = |attacker_id| HitContext {
@@ -9699,7 +9696,6 @@ mod tests {
         assert!(failure.0.contains("is unreadable"), "{}", failure.0);
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn offhand_context_is_unclassified_on_an_unmeasured_install() {
@@ -9747,7 +9743,6 @@ mod tests {
         let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
         let lookup = RoutineLookup::new().with_dat(&schedulers);
 
-        // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
         let critical = u32::from(ffxi_proto::melee::INFO_CRITICAL_HIT);
         let defeated = u32::from(ffxi_proto::melee::INFO_DEFEATED);
         for offhand in [false, true] {
@@ -9829,7 +9824,6 @@ mod tests {
             ),
             vec![*b"gur1"]
         );
-        // .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
         for (attacker_id, expected) in [
             (0, *b"hi14"),
             (ffxi_dat::npc_names::compose_id(0, 1), *b"hi29"),
@@ -9853,7 +9847,6 @@ mod tests {
         }
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Supported rule
     #[test]
     fn real_install_offhand_context_uses_resolved_name_and_validated_look() {
         const OFFHAND_PINNED_QUALIFYING_MODEL: u16 = 64;
@@ -9923,7 +9916,6 @@ mod tests {
         );
     }
 
-    // .agents/skills/retail-observe/references/2026-10-04-crtl-condition-grammar.md Required outcomes
     #[test]
     fn real_dat_crtl_respects_critical_mask_for_both_attacker_classes() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
