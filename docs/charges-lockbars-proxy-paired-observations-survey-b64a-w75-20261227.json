@@ -27,6 +27,26 @@
     "kuluu-next-zdd.153",
     "kuluu-next-zdd.143"
    ]
+  },
+  "cast_bar_lock": {
+   "bead": "kuluu-next-f6s0.72.34",
+   "setup": "WHM75/WAR37, spell 122, GM mode toggled off (both fixtures have char_vars GodMode=1, which makes casts instant), shared zone 234. Cast, then setFreezeFlag(true) on both in one GM line at about 3 s, false at about 9 s. Frames by direct screenshot, about 0.4 s apart between clients.",
+   "lock_begin": "Both keep the casting bar. Menu key opens nothing on either (lock confirmed). Matched.",
+   "lock_end": "Reference hides the bar; the cast completes with 'no effect' (no gate crystal key item, so no zone change). Kuluu keeps the percentage (52, 64, 86). Different. One clean run.",
+   "golden": "none: neither side exposes the casting bar in a state query",
+   "side_observation": "With no menu open, the reference kept the compass and clock during the freeze lock; survey-b64a-w65 saw them hidden with a menu open.",
+   "evidence": "artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "bug": "kuluu-next-f6s0.72.40"
+  },
+  "hold_bar_lock": {
+   "bead": "kuluu-next-f6s0.72.34",
+   "result": "not run (context limit)"
+  },
+  "proxy_viruna": {
+   "bead": "kuluu-next-dwfc.5.62",
+   "result": "not run (context limit; host load about 58)"
   }
- }
+ },
+ "incident": "!exec player:masterJob() at 21:08 UTC tripped the map watchdog and restarted xi-trial-map-1; see docs/trial-server-gm-notes.md.",
+ "restore": "Job, level, stat, pet and GodMode fields of charids 15 and 16 restored by UPDATE/INSERT. Left behind: char_merit rows 902 and 1410 with upgrades 0 and char_job_points jobid 20 rows with 0 points (none existed before); auto mode blocked a delete-and-reload restore."
 }
