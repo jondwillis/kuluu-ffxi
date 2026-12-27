@@ -21,12 +21,20 @@ game asset. The star arrangement is an interpretation.
 | [Discord avatar](social/discord-avatar.png) | 512 x 512, transparent |
 | [Discord server banner](social/discord-banner.png) | 960 x 540 |
 | [Discord invite splash](social/discord-invite-splash.png) | 1920 x 1080 |
+| [Steam library background](steam/hero.png) | 1920 x 620 |
+| [Steam library portrait](steam/portrait.png) | 600 x 900 |
+| [Steam library wide capsule](steam/wide.png) | 920 x 430 |
+| [Steam library logo](steam/logo.png) | lettering, transparent |
 
 ## Regenerating
 
 On macOS, `bash scripts/export-icons.sh` (requires `sips` and Python 3)
 rewrites the PNG sizes, the Windows ICO, the macOS ICNS and the browser viewer
 copies from the master.
+
+`python3 scripts/export_steam_art.py` (requires Pillow) cuts `steam/` from the social
+artwork. Steam reads it from `userdata/<user>/config/grid/` as `<appid>_hero.png`,
+`<appid>p.png`, `<appid>.png` and `<appid>_logo.png`.
 
 ## Where the mark ships
 
