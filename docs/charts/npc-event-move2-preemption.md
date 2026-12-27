@@ -1,7 +1,7 @@
 # Event MOVE2 preemption charts
 
 Read with `scripts/reference_function.py` from game build 2026-11-02 (`FFXiMain.dll`, image base 0x10000000).
-Event DAT of zone 23: `ROM3/0/89.DAT` in install `30261102_0`.
+Event DAT in install `30261102_0`: zone 23 `ROM3/0/89.DAT`, zone 104 `ROM/20/41.DAT`.
 
 ## Second request during a MOVE2 leg
 
@@ -59,6 +59,14 @@ Zone 23 event 20, actor 16871591 (director is actor 16871590):
 - After 2.2 s about 6.5 units remain, which take about 1.6 s. Arrival is about 3.8 s after the start, not 7.2 s.
 - The scene shows a slow walk that turns into a fast one, on the same path.
 
+Jugner Forest event 31, actor 17203882 (director 2147483632):
+
+- Actor tag `4` sets speed 1.3 and runs a leg to x -145.511, z 469.022, height 4.874. The director requests it at priority 11.
+- The director's script holds no later request for this actor. No other block of the event file requests it by id.
+- So in this event no second request preempts that leg. The event scenario as named does not occur.
+- The rule above still applies to any preemption. In the same event, actor 17203881 has later, more urgent requests after a leg.
+- Those follow many director waits, so the leg has probably arrived. This timing was not computed.
+
 ### Inputs
 
 - The leg operands, the actor's current position and speed, and the frame delta.
@@ -72,6 +80,7 @@ Zone 23 event 20, actor 16871591 (director is actor 16871590):
 - Actor event block (event object +0x260): position +0x140, facing +0x154, speed +0x168.
 - Frame delta `f_10014cf0` (at least 1). Constants at 0x1032c160 (1/60) and 0x1032b22c (0.001).
 - Slot release `f_100afc80` (`00`), `f_100b0760` (`1B`); full reset `f_100b38a0`.
+- Event scripts: actor blocks 16871590, 16871591 (zone 23) and 2147483632, 17203881, 17203882 (zone 104).
 - Actor update `f_1008f740` (event branch at 0x10090623 copies the block to the model and skips the ground query).
 - Model position back into the block each frame: `f_1008cd90`, unless the block is borrowed (+0x264).
 
@@ -84,4 +93,4 @@ Zone 23 event 20, actor 16871591 (director is actor 16871590):
 - A MOVE2 step sets actor flag +0x124 0x20000, and the scheduler clears it each frame. The readers found use it for walk and turn animation.
 - The walk animation shown during the pause and at the new speed was not read.
 - Ground adjustment inside the model's own draw code was not followed.
-- The Jugner Forest event 31 script was not decoded.
+- Jugner requests that name an actor by a selector, and branches that jump back to an earlier request, were not traced.
