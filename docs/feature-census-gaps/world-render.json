@@ -4784,8 +4784,8 @@
   {
    "family": "world-render",
    "scenario": "Particle sheet orientation for batched 0x4001 and for 0x4000-alone generators at two camera pitches",
-   "basis": "implement-e757-w42 draw log: batched 0x4001 fire sheets keep a vertical edge at 17.9 degrees pitch; 0x4000-alone world matrix stays unrotated; Kuluu uses Xz for both, not compared",
-   "reachability": "Zone 137 f_xa fir1..fir9 and zone 125 f_ri/effe/inst/in10; reference draw log (xi-ref-fog) and Kuluu particle_census view_axes at two pitches",
+   "basis": "Rule read statically and checked against the implement-e757-w42 draw logs (implement-084c-w766): 0x4001 faces the screen, batched or not; 0x4000 alone turns about the vertical only. fir1..fir9 are not batched, and the unrotated matrix once given for in10 is an actor shadow. Kuluu follows the rule in code (uncompiled); no paired check of a batched 0x4001 sheet yet",
+   "reachability": "Castle Oztroja (zone 151) Torch Stand _m70 at -97.134 24.25 -105.979, generators hi and hi2 in directory eva1 (batched 0x4001); Western Altepa (zone 125) in10 at -29.99 12.01 -45.09 (0x4000); Xarcabard [S] (zone 137) fir1 at -415.1 -46.2 15.1 (single 0x4001). Reference and Kuluu particle census with elements at two pitches; reference draw log for the axes",
    "owner_bead": "kuluu-next-fk50.151",
    "priority": 3,
    "confidence": "exists",
@@ -4976,6 +4976,16 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.208",
    "basis": "w711 2026-12-26: Kuluu d601a0203 draws an orange pool about Vana 20:20, the reference none"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched particle sheets with setup word 0x0004 or 0x0000 (Ifrit's Cauldron rain sheet, crab water tm05): quad orientation at two camera yaws",
+   "state": "open",
+   "priority": 3,
+   "basis": "Static reading: a batched sheet uses the same draw matrix as a single one, so these words give world-fixed quads. Kuluu draws every batched sheet without a movement type or a 0x4000 word on the screen basis. Not observed",
+   "reachability": "Zone 205 weat/rain/rain under forced weather 6; reference draw log and Kuluu particle_census view_axes at two camera yaws",
+   "owner_bead": "kuluu-next-fk50.209",
+   "confidence": "exists"
   }
  ]
 }

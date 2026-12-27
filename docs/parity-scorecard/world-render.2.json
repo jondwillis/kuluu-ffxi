@@ -11884,6 +11884,16 @@
    "bead": "kuluu-next-xoyp0",
    "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/step3 and flat; Kuluu eef1af17b",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The rule is read statically and agrees with recorded reference matrices for single 0x4001 and for 0x4000 (drawlog build c99668e). Kuluu's mapping follows it, uncompiled. No paired check yet.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "artifacts/build-implement-e757-w42/dl/in10_up.log, fir137_a.log, fir137_b.log; docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md",
+   "identity": "november"
   }
  ]
 }
