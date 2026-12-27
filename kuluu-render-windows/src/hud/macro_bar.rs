@@ -314,14 +314,16 @@ pub struct MacroBarState {
     pub cursor: u8,
     /// The palette a pad trigger left open after its release.
     pub latched: Option<MacroRow>,
+    /// The cursor each row was left on, Ctrl then Alt.
+    row_cursors: [u8; 2],
 }
 
 impl MacroBarState {
-    /// Show `row` with the cursor on slot 1, as each hold starts (frame 58).
+    /// Show `row` with the cursor where the last hold of that row left it.
     pub fn show(&mut self, row: MacroRow) {
         if self.row != Some(row) {
             self.row = Some(row);
-            self.cursor = 0;
+            self.cursor = self.row_cursors[usize::from(row == MacroRow::Alt)];
         }
     }
 
@@ -340,6 +342,9 @@ impl MacroBarState {
         } else {
             (self.cursor + SLOTS_PER_ROW - 1) % SLOTS_PER_ROW
         };
+        if let Some(row) = self.row {
+            self.row_cursors[usize::from(row == MacroRow::Alt)] = self.cursor;
+        }
     }
 }
 
@@ -764,14 +769,19 @@ mod tests {
     }
 
     #[test]
-    fn each_hold_starts_on_slot_one() {
+    fn each_row_keeps_its_cursor_across_holds() {
         let mut state = MacroBarState::default();
         state.show(MacroRow::Ctrl);
         state.step_cursor(true);
-        state.show(MacroRow::Ctrl);
-        assert_eq!(state.cursor, 1, "the same hold keeps the cursor");
+        state.hide();
+        state.show(MacroRow::Alt);
+        assert_eq!(state.cursor, 0);
+        state.step_cursor(false);
         state.hide();
         state.show(MacroRow::Ctrl);
-        assert_eq!(state.cursor, 0);
+        assert_eq!(state.cursor, 1);
+        state.hide();
+        state.show(MacroRow::Alt);
+        assert_eq!(state.cursor, 9);
     }
 }

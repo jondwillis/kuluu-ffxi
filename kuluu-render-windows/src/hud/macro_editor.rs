@@ -198,6 +198,8 @@ pub struct MacroEditorHelp(pub Option<(String, String)>);
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MacroEditorMemory {
     pub slot: usize,
+    /// The edit window field the cursor was last on; the window reopens there.
+    pub field: usize,
 }
 
 /// Hosts order this after the menu keys run, so a freshly opened editor and
@@ -434,8 +436,14 @@ fn sync_macro_editor(
         if focus.button.is_some() {
             focus.button = None;
         }
-        if help.0.is_some() && edit_window_on_top(&mode).is_none() {
-            help.0 = None;
+        if edit_window_on_top(&mode).is_none() {
+            // The Options box of a reopened editor starts on Copy.
+            if focus.button_last != OPTION_COPY {
+                focus.button_last = OPTION_COPY;
+            }
+            if help.0.is_some() {
+                help.0 = None;
+            }
         }
         return;
     };
@@ -619,8 +627,9 @@ fn sync_edit_window(
     mut draft: ResMut<MacroEditDraft>,
     mut help: ResMut<MacroEditorHelp>,
     mut focus: ResMut<MacroOptionsFocus>,
+    mut memory: ResMut<MacroEditorMemory>,
 ) {
-    let Some((book, set, slot, _)) = edit_window_on_top(&mode) else {
+    let Some((book, set, slot, field)) = edit_window_on_top(&mode) else {
         if draft.target.is_some() {
             *draft = MacroEditDraft::default();
         }
@@ -629,6 +638,9 @@ fn sync_edit_window(
         }
         return;
     };
+    if memory.field != field {
+        memory.field = field;
+    }
     if draft.target != Some((book, set, slot)) {
         // The grid's Options reopen on Copy after the window (frame 37).
         focus.button_last = OPTION_COPY;
@@ -1235,6 +1247,22 @@ mod tests {
                 slot: 0,
             });
         }
+        app.update();
+        assert_eq!(
+            app.world().resource::<MacroOptionsFocus>().button_last,
+            OPTION_COPY
+        );
+    }
+
+    #[test]
+    fn a_closed_editor_reopens_its_options_on_copy() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.update();
+        app.world_mut()
+            .resource_mut::<MacroOptionsFocus>()
+            .button_last = OPTION_PASTE;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(
             app.world().resource::<MacroOptionsFocus>().button_last,
