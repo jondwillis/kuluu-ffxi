@@ -1,0 +1,16 @@
+{
+ "name": "roe-remove-second-prompt-escape",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798396807,
+ "ref": {
+  "menu_stack.depth": 3,
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

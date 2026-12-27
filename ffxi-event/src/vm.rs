@@ -291,6 +291,10 @@ pub enum Park {
     Hold,
     /// A pending tag awaiting the s2c ack.
     ServerAck,
+    /// A scene task sent a 0x47 position. The poll advances only when the server's
+    /// position reply and release have both arrived, and it has no time limit
+    /// (docs/event-motion-projection-observations.json).
+    PositionReply,
     /// A full return stack yields without ending the task or advancing its PC.
     /// Repeated updates must not turn this baseline yield into a timeout.
     CallStackFull,
@@ -2192,6 +2196,8 @@ impl EventVm {
                 Park::CallStackFull
             } else if self.scene_requests_waiting() {
                 Park::RequestWait
+            } else if self.position_reply_pending() {
+                Park::PositionReply
             } else {
                 Park::Hold
             };

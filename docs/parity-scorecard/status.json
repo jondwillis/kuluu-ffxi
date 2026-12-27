@@ -1466,12 +1466,11 @@
   {
    "family": "status",
    "scenario": "Status icon hour label from 1h30m to 2h left",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference floors hours (1h); Kuluu rounds to the nearest (2h).",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.119",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/status/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "status",

@@ -132,8 +132,8 @@ impl RowMark {
     }
 }
 
-/// The language letters of a seeking or auto-party player, in the order of the bits from 1 to 8. Each has a
-/// fixed cell, blank when its bit is clear (docs/search-result-row-marks-20261222.json).
+/// The language letters of a seeking, auto-party or mentor player, in the order of the bits
+/// from 1 to 8. Each has a fixed cell, blank when its bit is clear (docs/search-result-row-marks-20261222.json).
 const LANGUAGE_LETTERS: [&str; 4] = ["J", "E", "G", "F"];
 const LANGUAGE_CELL: Length = Length::points(8.0);
 const LANGUAGE_SIZE: Length = Length::points(9.0);
@@ -349,7 +349,8 @@ pub struct RowView {
     /// The player's zone when it differs from the viewer's own.
     pub zone: Option<u16>,
     pub relation: NameRelation,
-    /// The language bits the row prints; 0 unless the player seeks a party or auto-invites.
+    /// The language bits the row prints; 0 unless the player seeks a party, auto-invites or
+    /// is a mentor (docs/paired-readings-implement-d433-w229-20261227.json).
     pub languages: u16,
     /// The mark before the name of a player with a search comment.
     pub comment: Option<Color>,
@@ -523,7 +524,7 @@ pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>, party: &PartyNa
         emblem,
         name: row.name.clone(),
         relation: party.relation(&row.name),
-        languages: if row.seeking || row.auto_party {
+        languages: if row.seeking || row.auto_party || row.mentor {
             row.languages
         } else {
             0
@@ -1409,7 +1410,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_seeking_or_auto_party_player_prints_languages() {
+    fn only_a_seeking_auto_party_or_mentor_player_prints_languages() {
         let mut row = shown();
         row.languages = 0b0110;
         let read = |row: &PlayerSearchRow| {
@@ -1425,6 +1426,12 @@ mod tests {
         assert_eq!(read(&row), (RowMark::Seeking, 0b0110));
         row.anonymous = true;
         assert_eq!(read(&row), (RowMark::Hidden, 0b0110));
+
+        let mut row = hidden("Surveythrn", 230);
+        row.languages = 0b0010;
+        assert_eq!(read(&row), (RowMark::Hidden, 0));
+        row.mentor = true;
+        assert_eq!(read(&row), (RowMark::Hidden, 0b0010));
     }
 
     #[test]

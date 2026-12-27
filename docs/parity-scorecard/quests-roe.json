@@ -742,12 +742,29 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: Remove objective with nonzero progress asks a second confirmation",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
+   "bead": "kuluu-next-f6s0.122",
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: No and Escape on the second Remove objective confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-rdvts",
+   "evidence": "artifacts/implement-d433-w238/escq_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: position of the second Remove objective confirmation box",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference asks 'Your progress will be reset ... Are you sure?' with No focused. Kuluu removes at once.",
-   "bead": "kuluu-next-f6s0.122",
-   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a3/remove_confirm_ref.png | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
-   "identity": "november"
+   "reason": "Reference draws the 'Your progress will be reset' box at the bottom left (y 617 to 703 at 1280x720); Kuluu draws it under the detail pane, where the first question sits. The reference also wraps before 'you cancel' and 'Are you sure?' on three lines.",
+   "bead": "kuluu-next-rdvts",
+   "evidence": "artifacts/implement-d433-w238/sec_ref.png",
+   "identity": "d433-w238-561262f8c"
   }
  ]
 }

@@ -5237,12 +5237,11 @@
   {
    "family": "npc",
    "scenario": "Guild NPC Ramua plays her hammering animation with the hammer prop",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: reference runs model routine @scd for NPCs created with animationsub 3 (g00/g01 clips with hammer, saw, feather); Kuluu 136c7ef4d plays idl only.",
+   "status": "matched",
+   "reason": "Kuluu 1507a25b5 plays g000 3 to 5 times then g010 with the hammer drawn, as the reference does; play periods are 0.91 and 0.93 of the reference.",
    "bead": "kuluu-next-8d5kj",
-   "evidence": "docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json",
-   "identity": "d433-w225-136c7ef4d"
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-1507a25b5"
   },
   {
    "family": "npc",

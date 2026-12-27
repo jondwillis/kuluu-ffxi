@@ -131,10 +131,10 @@
    "family": "content",
    "scenario": "NPC talk refusal lines ('Target out of range.')",
    "status": "matched",
-   "bead": "kuluu-next-yxn4.5",
-   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/am1.png",
-   "reason": "Within tolerance: from the Mhaura upper terrace both print pink 'Target out of range.' after Enter on Ambuscade Tome (Kuluu mode 123; reference rendered line), keep the Target box on Ambuscade Tome, and open no menu or event; golden matches. In-range talk still opens the Ambuscade query menu on both.",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
@@ -3602,12 +3602,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w238/sp_kuluu.png",
+   "identity": "d433-w238-561262f8c"
   },
   {
    "family": "content",
@@ -3675,12 +3673,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity: action menu on a target and while engaged",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d adds Trust and Items rows to the reference mp_pmode rows, engaged and not engaged.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.12",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w222/pm_idle_kuluu.png, artifacts/implement-d433-w222/pm_engaged_auto_kuluu.png",
-   "identity": "d433-w222-136c7ef4d"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w236/mon_engaged_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",
@@ -3717,32 +3713,28 @@
   {
    "family": "content",
    "scenario": "Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the ordinary K.O. window.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: Cancel on the defeat prompt leaves monster form",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends 0x01A 0x0B param 1 and reloads the zone; Kuluu's Back to Home Point left the character K.O.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: own defeat line names the species",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'Rabbit falls to the ground.'; Kuluu names the character.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.22",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/ko_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-defeat-line; docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/implement-d433-w236/ko2_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",
@@ -3765,10 +3757,10 @@
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the body fixed-pitch at cap 9 px against 11 px, with other line breaks.",
+   "reason": "Kuluu 1507a25b5: face and size match, but the reopened card is about 2 px narrower than the item card, so line 1 ends 'within' instead of 'within this'.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1",
-   "identity": "november"
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-1507a25b5"
   },
   {
    "family": "content",
@@ -3782,12 +3774,49 @@
   {
    "family": "content",
    "scenario": "Battlefield: entry event completes without a cutscene error",
+   "status": "matched",
+   "reason": "Charming Trio on 561262f8c: three plain entries and one with a 9 s busy wait in the server reply print no cutscene error and enter, as the reference does. e8acf8492 printed the error 2 of 2 with that wait.",
+   "bead": "kuluu-next-yxn4.145",
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Cutscene error: event 32000 in zone 146 stalled ... animation never finished'; the reference prints no error.",
-   "bead": "kuluu-next-yxn4.145",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
-   "identity": "b64a-w44-fec83f0f7"
+   "reason": "With nothing equipped the reference draws (Remove All) yellow; Kuluu draws it grey. monster_list.rs sets the WARN tint on label_tint, so a disabled row (enabled false) likely overrides it.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/fac_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Escape on the engaged action menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/esc1_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the 5-row mp_pmode (Switch Target ... Check) by itself. Kuluu, typed /attack in monster form, engages (status 1, hits) but opens no menu, and Enter then lists the 4 not-engaged rows (Attack, Magic, Abilities, Check). Attack chosen from the menu does give the 5 rows.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Disengage row of the engaged action menu has no submenu arrow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Disengage without a submenu arrow; Kuluu draws one.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
+   "identity": "d433-w238-561262f8c"
   },
   {
    "family": "content",

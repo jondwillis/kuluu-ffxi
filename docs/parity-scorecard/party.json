@@ -705,6 +705,16 @@
    "bead": "kuluu-next-zdd.6",
    "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
    "identity": "084c-w773-176b6a6db"
+  },
+  {
+   "family": "party",
+   "scenario": "Party list: zone name of a member in a [S] zone (156, 137)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws (ThroneRm_S); Kuluu draws (ThroneRm S) with no underscore pixel at all, nothing covers or clips it (also last row in the box). Likely cause: DejaVu Sans Mono underscore is 0.5 px thick at 13 pt and FontSmoothing::None drops it.",
+   "bead": "kuluu-next-zdd.7.20",
+   "evidence": "artifacts/implement-d433-w238/zoomb.png",
+   "identity": "d433-w238-561262f8c"
   }
  ]
 }

@@ -59,7 +59,7 @@ const BEARING_SWING_OPCODE: u8 = 0x5D;
 const ANIMATION_LOCK_OPCODE: u8 = 0x07;
 const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
-// the position proxy (0x15), MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
+// the frozen position proxies (0x15, 0x16) and their ends (0x17, 0x18), MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
 // (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
 const START_ROUTINE_MARKER_OPCODE: u8 = 0x01;
 // The position proxy stages replace the routine's caster or target with a copy of that actor
@@ -1553,6 +1553,8 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
         START_ROUTINE_MARKER_OPCODE
             | CASTER_FROZEN_PROXY_OPCODE
             | TARGET_FROZEN_PROXY_OPCODE
+            | CASTER_PROXY_END_OPCODE
+            | TARGET_PROXY_END_OPCODE
             | MOVEMENT_LOCK_OPCODE
             | FACING_LOCK_OPCODE
             | TARGET_LOOP_LABEL_OPCODE
@@ -2508,6 +2510,8 @@ mod tests {
         ];
         for (opcode, words, kind) in cases {
             assert_eq!(StageKind::from_stage(opcode, words), kind, "{opcode:#04x}");
+            // A two-word stage reaches `from_stage` only through the argument-less gate.
+            assert!(words > 2 || argless_stage_opcode(opcode), "{opcode:#04x}");
         }
     }
 

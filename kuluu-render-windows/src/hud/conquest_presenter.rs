@@ -51,6 +51,9 @@ const BADGE: Length = Length::points(12.0);
 /// A crest marker; the reference draws it larger than a plain square.
 const CREST: Length = Length::points(22.0);
 const DOT: Length = Length::points(8.0);
+/// The orb of a region with no controller. The reference draws it well under
+/// half a crest's width.
+const NEUTRAL_ORB: Length = Length::points(9.0);
 /// From a marker's middle to its label or to the cursor's hand.
 const LABEL_OFFSET: Length = Length::points(9.0);
 
@@ -472,13 +475,17 @@ pub(super) struct MarkerStyle {
 
 /// The emblem a nation or city marker carries. The shapes are Kuluu's own
 /// vector art, matched to the reference's colour and shape class: a winged
-/// figure on red, a ring on the beastmen's pale square, an inverted wedge on
+/// figure on red, a ring on the beastmen's square (red on grey-blue where
+/// they hold a Conquest region, dark on pale elsewhere), an inverted wedge on
 /// Jeuno's white one, a blue disc on Bastok's white frame, a green tree on
 /// Windurst's yellow one, a gold-headed silver shield between two wings on Adoulin's blue and grey
 /// horns over a ring on the Empire's black, orange-rimmed square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Crest {
     Nation(ConquestControl),
+    /// The beastmen as holders on the Conquest map. The Besieged and Campaign
+    /// maps draw `Nation(Beastmen)`, whose reference look is unobserved.
+    ConquestBeastmen,
     Jeuno,
     Adoulin,
     AhtUrhgan,
@@ -497,10 +504,10 @@ pub(super) enum Crest {
 /// unrecognized control stay plain markers.
 fn crest_for(control: Option<ConquestControl>) -> Option<Crest> {
     match control? {
-        c @ (ConquestControl::SanDOria
-        | ConquestControl::Bastok
-        | ConquestControl::Windurst
-        | ConquestControl::Beastmen) => Some(Crest::Nation(c)),
+        c @ (ConquestControl::SanDOria | ConquestControl::Bastok | ConquestControl::Windurst) => {
+            Some(Crest::Nation(c))
+        }
+        ConquestControl::Beastmen => Some(Crest::ConquestBeastmen),
         ConquestControl::Neutral | ConquestControl::Unknown(_) => None,
     }
 }
@@ -517,11 +524,30 @@ fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
     )
 }
 
-pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
-    if crest == Crest::Blank {
-        return;
+/// The marker of a region: its controller's crest, or a small white orb where
+/// no side controls it.
+fn region_style(control: Option<ConquestControl>) -> MarkerStyle {
+    let neutral = control == Some(ConquestControl::Neutral);
+    MarkerStyle {
+        size: if neutral { NEUTRAL_ORB } else { CREST },
+        round: neutral,
+        color: if neutral {
+            style::theme::TEXT
+        } else {
+            control_color(control)
+        },
+        label: style::theme::TEXT,
+        crest: crest_for(control),
     }
-    let (face, rim) = match crest {
+}
+
+/// The face and rim of a crest's square.
+fn crest_frame(crest: Crest) -> (Color, Color) {
+    match crest {
+        Crest::ConquestBeastmen => (
+            style::theme::CONQUEST_BEASTMEN_FACE,
+            style::theme::DANGER.lighter(0.1),
+        ),
         Crest::Nation(ConquestControl::Beastmen) => (
             style::theme::TEXT.darker(0.1),
             style::theme::DANGER.lighter(0.1),
@@ -547,8 +573,24 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
         Crest::Unavailable => (Color::BLACK.with_alpha(0.8), Color::BLACK.with_alpha(0.9)),
         Crest::Candescence => (style::theme::COIN_FACE, style::theme::TEXT),
         Crest::Blank => (Color::NONE, Color::NONE),
-    };
-    let ink = style::theme::DANGER.darker(0.35);
+    }
+}
+
+/// The ring and dot of a beastmen crest.
+fn beastmen_ink(crest: Crest) -> Color {
+    if crest == Crest::ConquestBeastmen {
+        style::theme::CONQUEST_BEASTMEN_INK
+    } else {
+        Color::BLACK
+    }
+}
+
+pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
+    if crest == Crest::Blank {
+        return;
+    }
+    let (face, rim) = crest_frame(crest);
+    let ink = beastmen_ink(crest);
     let border_radius = if crest == Crest::Unavailable {
         BorderRadius::MAX
     } else {
@@ -586,7 +628,7 @@ pub(super) fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest:
                     wings.spawn(crest_bar(26.0, 100.0, style::theme::DANGER.darker(0.45)));
                 });
             }
-            Crest::Nation(ConquestControl::Beastmen) => {
+            Crest::Nation(ConquestControl::Beastmen) | Crest::ConquestBeastmen => {
                 face.spawn((
                     Node {
                         width: Val::Percent(62.0),
@@ -867,7 +909,7 @@ fn spawn_map(
                 ImageNode {
                     image: key.image.clone(),
                     image_mode: NodeImageMode::Stretch,
-                    color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
+                    color: style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA),
                     ..default()
                 },
                 map_node,
@@ -905,13 +947,7 @@ fn spawn_map(
                         region.map_position,
                         &region.name,
                         region.label_side,
-                        MarkerStyle {
-                            size: CREST,
-                            round: control == Some(ConquestControl::Neutral),
-                            color: control_color(control),
-                            label: style::theme::TEXT,
-                            crest: crest_for(control),
-                        },
+                        region_style(control),
                     );
                 }
                 for (index, city) in locations.cities.iter().enumerate() {
@@ -1637,15 +1673,48 @@ mod tests {
     }
 
     #[test]
+    fn conquest_beastmen_ink_reads_red_on_a_grey_blue_face() {
+        let crest = crest_for(Some(ConquestControl::Beastmen)).unwrap();
+        let ink = beastmen_ink(crest).to_srgba();
+        assert!(ink.red > 0.4 && ink.red > 2.0 * ink.green && ink.red > 2.0 * ink.blue);
+        let face = crest_frame(crest).0.to_srgba();
+        assert!(face.blue > face.red && face.red > 0.4 && face.blue < 0.85);
+    }
+
+    #[test]
+    fn a_region_with_no_controller_is_a_small_near_white_orb() {
+        let orb = region_style(Some(ConquestControl::Neutral));
+        assert!(orb.crest.is_none() && orb.round);
+        assert!(orb.size < region_style(Some(ConquestControl::SanDOria)).size);
+        let color = orb.color.to_srgba();
+        assert!(color.red > 0.85 && color.green > 0.85 && color.blue > 0.85);
+    }
+
+    #[test]
+    fn the_san_doria_and_jeuno_crest_frames_are_unchanged() {
+        assert_eq!(
+            crest_frame(Crest::Nation(ConquestControl::SanDOria)),
+            (style::theme::DANGER, Color::BLACK.with_alpha(0.7))
+        );
+        assert_eq!(
+            crest_frame(Crest::Jeuno),
+            (Color::WHITE, style::theme::COIN_EDGE)
+        );
+    }
+
+    #[test]
     fn nations_and_beastmen_carry_crests_while_neutral_stays_plain() {
         for control in [
             ConquestControl::SanDOria,
             ConquestControl::Bastok,
             ConquestControl::Windurst,
-            ConquestControl::Beastmen,
         ] {
             assert_eq!(crest_for(Some(control)), Some(Crest::Nation(control)));
         }
+        assert_eq!(
+            crest_for(Some(ConquestControl::Beastmen)),
+            Some(Crest::ConquestBeastmen)
+        );
         assert_eq!(crest_for(Some(ConquestControl::Neutral)), None);
         assert_eq!(crest_for(Some(ConquestControl::Unknown(9))), None);
         assert_eq!(crest_for(None), None);
@@ -1711,12 +1780,11 @@ mod tests {
         let mut map = app
             .world_mut()
             .query_filtered::<&ImageNode, With<MapNode>>();
-        let image_alpha = map
-            .single(app.world())
-            .expect("one map image")
-            .color
-            .alpha();
-        assert_eq!(image_alpha, MAP_IMAGE_ALPHA);
+        let sheet = map.single(app.world()).expect("one map image").color;
+        assert_eq!(
+            sheet,
+            style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA)
+        );
         let mut scrim = app
             .world_mut()
             .query_filtered::<&BackgroundColor, With<Surface>>();

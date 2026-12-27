@@ -1,0 +1,86 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w236",
+ "title": "Kuluu-only on-screen checks of stage 38 fixes against stored reference records",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1",
+   "note": "stored records only; no reference launch"
+  },
+  "game": "30261102_0",
+  "kuluu_commit": "e8acf8492",
+  "kuluu_binary_sha256_prefix": "72157308c041",
+  "kuluu_profile": "run-client.py --menu-profile baseline, minimal-ui, 15 FPS cap, 1280x720",
+  "frame_rate": "about 10 to 15 fps under host load (load 8 to 24); no timing row was scored",
+  "servers": "shared xi-trial (Monstrosity, search); local slot 0 --why transport, synthetic provider (Dremi, lift)",
+  "characters": "Lobbykone sv8nat1128 (28), headless partner Lobbyrtwo sv8ref1128 (27), local Surveythrn (14)"
+ },
+ "frames_dir": "artifacts/implement-d433-w236/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.27.23.12",
+   "id": "mon-action-menu",
+   "inputs": "!changejob MON 99, !zone 101, !deleffect gestation; an enemy targeted, Enter; then /attack <t> on a Wild Rabbit with no menu open; /attackoff",
+   "kuluu": "Not engaged: Attack, Magic, Abilities, Check. Engaged (opens by itself): Switch Target, Magic, Abilities, Disengage, Check. /attackoff closes it and player status returns to 0. The not-engaged target was a Tunnel Worm.",
+   "reference_stored": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json",
+   "result": "matched",
+   "frames": ["mon_menu_idle_kuluu.png", "mon_engaged_kuluu.png", "mon_attackoff_kuluu.png"],
+   "note": "While engaged, pair_drive's eight Escape presses did not return input_mode to world. The reference has no record of Escape on the engaged menu."
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.22",
+   "id": "mon-defeat-line",
+   "inputs": "MON Rabbit, !hp 0 Lobbykone in East Ronfaure; !zone 230 while knocked out (the server revives); !hp 0 again",
+   "kuluu": "Both times 'Rabbit falls to the ground.', chat mode 38.",
+   "reference_stored": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "result": "matched",
+   "frames": ["ko1_kuluu.png", "ko2_kuluu.png", "ko_zoned_kuluu.png"],
+   "ko_window_this_build": "Title 'K.O.', help 'Wait for someone to revive you within the time limit, or give up and return to your current home point.', box 'Time Left: 59:53' over one row 'Back to Home Point' (ko1_kuluu.png). Not scored; its new form is in the next stage."
+  },
+  {
+   "bead": "kuluu-next-zdd.7.17",
+   "id": "current-region-267",
+   "inputs": "Searcher in Kamihr Drifts (267), partner online in zone 282; /sea all, then Search > Area > Current Region through a logging relay on the search port",
+   "kuluu": "No refusal. One row, the searcher; 'Search result: Only one person found in this region.' The partner is listed by /sea all (MtKamihr) and not by Current Region.",
+   "request": "76-byte frame, type 0x00, 34 condition bytes, 15 zones",
+   "request_plain_hex": "3300800000000000220015190a88854402a1e150e0a86854302a16150a0a84854202a0e15060a82854102000",
+   "request_compare": "The first 43 bytes equal the reference plain body in docs/paired-readings-implement-d433-w229-20261227.json. Byte 43, past the 34 condition bytes, is 00 in Kuluu and 06 in the reference.",
+   "result": "matched",
+   "frames": ["seaall_kuluu.png", "region267_kuluu.png"]
+  },
+  {
+   "bead": "kuluu-next-zdd.7.17",
+   "id": "current-region-137",
+   "inputs": "Searcher in Xarcabard [S] (137), partner online in zone 156",
+   "kuluu": "One row, the searcher. /sea all lists the partner (ThroneRm_S).",
+   "reference_stored": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "result": "matched",
+   "frames": ["seaall137_kuluu.png", "region137_kuluu.png"],
+   "note": "Zone 277 was not tried. ffxi-proto has no replay of the reference request frame."
+  },
+  {
+   "bead": "kuluu-next-zqlo.31.181",
+   "id": "event-item-help",
+   "inputs": "Zone 289 Dremi, vsScen 3, vsNotes 1052677; notes page 2, Vir'ava's stalk, pick Cehuetzi pelt, confirm",
+   "kuluu": "The reopened list's help card now uses the proportional face. Against the Kuluu card printed with the dialog line: cap ratio 1.00 (12 px), pitch 1.00 (16 px), stem 1.00, 7 rows each. Line breaks differ: the dialog card's first line ends 'within this', the reopened card's ends 'within'. The same card also shows while the cursor is on the item row.",
+   "reference_stored": "artifacts/survey-b64a-w43/frames/G1-after_ref.png is not on this host. docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json and the Bead record that the dialog card matched and the reference card does not change after confirm.",
+   "result": "different: line breaks. Row not rescored.",
+   "frames": ["d_after_kuluu.png", "d_reopen_kuluu.png", "d_items21b_kuluu.png"]
+  },
+  {
+   "bead": "kuluu-next-f6s0.30.28",
+   "id": "lift-map-refusal",
+   "inputs": "Metalworks west lift, !pos -56.3 1.962 -12 237. Main menu cursor on Map, Enter at rest at both floors and twice while the deck moved; /map at rest at the top; then off the deck at !pos -47 2 -30",
+   "kuluu": "Every try on the deck (top, bottom, two moving, /map): no map window, 'You cannot view maps while riding on elevators.' in mode 123, main menu stays on Map. The Map row is reached while the deck moves. Off the deck the map opens (NO MAP) with 'You do not possess a map of Metalworks.'",
+   "reference_stored": "Bead record of survey-b64a-w46; its record and golden lift-map-refusal are not in this checkout",
+   "result": "matched",
+   "frames": ["lift_rest_kuluu.png", "lift_move_kuluu.png", "lift_slash_kuluu.png", "offdeck_map_kuluu.png"],
+   "note": "The survey's silent case on a moving deck did not reproduce. The map hotkey was not tried. No scorecard row exists for this scenario in this checkout."
+  }
+ ],
+ "fixtures": [
+  "Shared server: chars 27 and 28 position, visited zones, and char 28 job, levels, hp restored by UPDATE and read back against the dumps; playtime and logout stamps keep the new values",
+  "Local slot 0: released; its database is discarded"
+ ]
+}
