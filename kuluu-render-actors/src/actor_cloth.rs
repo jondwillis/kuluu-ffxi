@@ -549,7 +549,13 @@ fn step_actor_cloth(
             mesh3d.0 = own;
             let start = ClothState::at_bind(&template, joints);
             dump_step(&start, global, Vec3::ZERO, 0.0);
+            if let Some(mut mesh) = meshes.get_mut(&mesh3d.0) {
+                write_positions(&mut mesh, &template, &start, joints);
+            }
             cloth.state = Some(start);
+            // The reference draws a new cloth once at its bind pose. The global transform of an
+            // entity spawned this frame also has no facing yet, which the wind needs.
+            continue;
         }
         let Some(state) = cloth.state.as_mut() else {
             continue;
@@ -776,6 +782,41 @@ mod tests {
         let closest = left + along * (centre - left).dot(along);
         assert!(closest.distance(centre) >= 0.45 - 1e-4);
         assert!(left.distance(centre) > 0.45 && right.distance(centre) > 0.45);
+    }
+
+    #[test]
+    fn a_new_cloth_holds_its_bind_pose_for_its_first_frame() {
+        use bevy::ecs::system::RunSystemOnce;
+        let template = square();
+        let mut world = World::new();
+        world.init_resource::<ClothWind>();
+        world.init_resource::<Assets<Mesh>>();
+        let mut registry = FfxiSkinRegistry::default();
+        let slot = registry.alloc_skin();
+        registry.skin_mut(slot).joints.matrices[0] = Mat4::IDENTITY;
+        world.insert_resource(registry);
+        let mut time = Time::<()>::default();
+        time.advance_by(std::time::Duration::from_secs_f32(2.5 / RETAIL_FPS));
+        world.insert_resource(time);
+        let shared = Mesh::new(
+            bevy::mesh::PrimitiveTopology::TriangleList,
+            bevy::asset::RenderAssetUsages::default(),
+        );
+        let shared = world.resource_mut::<Assets<Mesh>>().add(shared);
+        let cloth = world
+            .spawn((
+                ActorCloth::new(Arc::clone(&template), slot),
+                Mesh3d(shared),
+                GlobalTransform::default(),
+            ))
+            .id();
+        let mut lowest = || {
+            world.run_system_once(step_actor_cloth).unwrap();
+            let state = &world.get::<ActorCloth>(cloth).unwrap().state;
+            state.as_ref().unwrap().position[2]
+        };
+        assert_eq!(lowest(), Vec3::Y);
+        assert_ne!(lowest(), Vec3::Y);
     }
 
     #[test]
