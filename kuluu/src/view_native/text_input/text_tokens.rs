@@ -240,6 +240,9 @@ fn held_line_pick_system(
                     *mode = InputMode::World;
                     return;
                 };
+                if let Some(picks) = slash_writers.sub_target_picks.as_deref_mut() {
+                    picks.record();
+                }
                 if target.id.is_none() {
                     target.id = Some(id);
                 }
@@ -1414,6 +1417,29 @@ pub(crate) mod tests {
             app.update();
             press(&mut app, KeyCode::Enter, Key::Enter);
             assert_eq!(checks(&mut rx), [1]);
+        }
+
+        #[test]
+        fn a_macro_runs_its_later_lines_only_after_the_pick() {
+            for (key_code, key, expected) in [
+                (KeyCode::Enter, Key::Enter, &["s1", "s2"][..]),
+                (KeyCode::Escape, Key::Escape, &["s1"][..]),
+            ] {
+                let (mut app, _rx) = pick_app(true);
+                app.world_mut()
+                    .resource_mut::<super::super::super::macros::MacroRun>()
+                    .start(&["/echo s1", "/target <st>", "/echo s2"].map(str::to_string));
+                app.update();
+                app.update();
+                app.update();
+                assert_eq!(held_candidate(&app), Some(Some(1)));
+                assert_eq!(echo_lines(&app), ["s1"], "the open cursor holds s2");
+
+                press(&mut app, key_code, key);
+                app.update();
+                app.update();
+                assert_eq!(echo_lines(&app), expected);
+            }
         }
 
         #[test]

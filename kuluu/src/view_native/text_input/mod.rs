@@ -323,6 +323,8 @@ pub struct SlashWriters<'w, 's> {
     pub trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
+    /// Absent without the macro execution plugin; no macro then waits on a pick.
+    pub(crate) sub_target_picks: Option<ResMut<'w, macros::SubTargetPicks>>,
     pub dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
 
     pub active_chat_tab: ResMut<'w, ActiveChatTab>,
@@ -785,7 +787,7 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
                 if confirmed {
-                    play_target_confirm(&mut slash_writers);
+                    accept_sub_target_pick(&mut slash_writers);
                 }
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
@@ -2466,6 +2468,14 @@ fn open_slash_sub_target(
 /// closes on its own; the answer lands within one AI tick, so this only
 /// covers the server refusing with a rejection line instead.
 const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// Cues a confirmed sub-target pick and records it for a macro that waits on it.
+fn accept_sub_target_pick(writers: &mut SlashWriters) {
+    play_target_confirm(writers);
+    if let Some(picks) = writers.sub_target_picks.as_deref_mut() {
+        picks.record();
+    }
+}
 
 /// The cue of a confirm the target window accepted.
 fn play_target_confirm(writers: &mut SlashWriters) {

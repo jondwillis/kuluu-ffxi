@@ -41,6 +41,7 @@ impl Plugin for MacroExecutionPlugin {
         app.init_resource::<MacroRun>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroLibrary>()
+            .init_resource::<SubTargetPicks>()
             .add_systems(
                 Update,
                 macro_bar_input_system
@@ -357,6 +358,9 @@ fn confirm_macro_list(
 pub struct MacroRun {
     lines: VecDeque<String>,
     resume_at: Option<Instant>,
+    /// The pick count when a line opened a sub-target cursor. The later lines
+    /// wait for that cursor.
+    held_at_pick: Option<u64>,
 }
 
 impl MacroRun {
@@ -367,6 +371,7 @@ impl MacroRun {
             .cloned()
             .collect();
         self.resume_at = None;
+        self.held_at_pick = None;
     }
 
     /// The next line to run now, or `None` while waiting or done. A `/wait N`
@@ -384,6 +389,17 @@ impl MacroRun {
             }
             None => Some(line),
         }
+    }
+}
+
+/// Counts the sub-target picks confirmed, so that a macro held at a cursor can
+/// tell a pick from a cancel.
+#[derive(Resource, Debug, Default)]
+pub struct SubTargetPicks(u64);
+
+impl SubTargetPicks {
+    pub(super) fn record(&mut self) {
+        self.0 += 1;
     }
 }
 
@@ -517,9 +533,10 @@ fn step_macro_set(
     crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, None, Some(next));
 }
 
-/// Whether a macro's later lines run over what a line opened. A sub-target
-/// cursor or chat line takes input the later lines would override, also when a
-/// menu is open under it; no reference reading covers a macro past one.
+/// Whether a macro's later lines run at once over what a line opened. A chat
+/// line takes input the later lines would override, also when a menu is open
+/// under it; no reference reading covers a macro past one. A sub-target cursor
+/// holds them instead.
 fn macro_runs_over(opened: &InputMode) -> bool {
     matches!(opened, InputMode::Menu(_))
 }
@@ -528,7 +545,9 @@ fn macro_runs_over(opened: &InputMode) -> bool {
 /// the mode it ran from, an open event dialogue and its cursor included, unless
 /// it opens its own window. That window stays open and the later lines run over
 /// it, as `/echo` after `/map` does in the reference. Holds while the chat line
-/// is open; an event dialogue does not hold it.
+/// is open; an event dialogue does not hold it. A line that opens a sub-target
+/// cursor holds the later lines until the pick is confirmed, and a cursor closed
+/// without a pick drops them, as in the reference.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
@@ -544,6 +563,17 @@ pub(super) fn macro_run_system(
 ) {
     if run.lines.is_empty() || matches!(*mode, InputMode::Chat(_)) {
         return;
+    }
+    let picks = slash_writers.sub_target_picks.as_deref().map_or(0, |p| p.0);
+    if let Some(held_at) = run.held_at_pick {
+        if matches!(*mode, InputMode::SubTarget(_)) {
+            return;
+        }
+        run.held_at_pick = None;
+        if picks == held_at {
+            run.lines.clear();
+            return;
+        }
     }
     while let Some(line) = run.next_line(Instant::now()) {
         // The line runs over an open window that some commands refuse.
@@ -579,6 +609,10 @@ pub(super) fn macro_run_system(
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
+            if matches!(*mode, InputMode::SubTarget(_)) {
+                run.held_at_pick = Some(picks);
+                return;
+            }
             if !macro_runs_over(&mode) {
                 run.lines.clear();
                 return;
@@ -2027,7 +2061,7 @@ mod tests {
     }
 
     #[test]
-    fn a_macro_stops_at_a_sub_target_cursor_over_a_menu() {
+    fn a_macro_does_not_run_over_a_sub_target_cursor_on_a_menu() {
         use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
         let menu = InputMode::Menu(MenuStack::root());
         assert!(macro_runs_over(&menu));
