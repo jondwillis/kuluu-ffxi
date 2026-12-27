@@ -894,7 +894,11 @@ fn update_status_sidebar(
     let fallback = super::status_text::StatusText::default();
     let mut model =
         status_sidebar_model(&state.snapshot, status_text.as_deref().unwrap_or(&fallback));
-    super::monster_sidebar::apply_monster(&mut model, &state.snapshot, |species| {
+    let live = state.snapshot.is_monipulator();
+    let monipulator = mode
+        .as_deref()
+        .map_or(live, |mode| mode.window_monipulator(MenuKind::Status, live));
+    super::monster_sidebar::apply_monster(&mut model, &state.snapshot, monipulator, |species| {
         let text = command_text.as_deref()?;
         let name = text.monster_species(species)?.name;
         let tokens = state.snapshot.self_monster?.name_tokens;

@@ -1,8 +1,10 @@
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use bevy::prelude::{DetectChanges, Res, Resource};
 use kuluu_render::audio::AudioMuteState;
+use kuluu_render::hud::config_page::ConfigKey;
 
 /// Resource holding the on-disk audio settings store, so the persist system
 /// can look up the target path when it needs to flush a change.
@@ -46,15 +48,52 @@ impl AudioStore {
         }
     }
 
+    /// The client-wide Config volumes that an older build saved here, as
+    /// Config levels. Each character without a level of its own takes these
+    /// ([`crate::config_store`]); a missing or damaged file has none.
+    pub fn legacy_volumes(&self) -> BTreeMap<ConfigKey, u16> {
+        let file = self.json();
+        LEGACY_VOLUME_KEYS
+            .into_iter()
+            .filter_map(|(name, key)| {
+                let gain = file.get(name)?.as_f64().filter(|g| g.is_finite())?;
+                Some((key, (gain.clamp(0.0, 1.0) * 100.0).round() as u16))
+            })
+            .collect()
+    }
+
+    fn json(&self) -> serde_json::Value {
+        std::fs::read(&self.path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default()
+    }
+
     /// Atomic write via `write to .tmp -> rename`, matching the graphics store.
     /// A crash mid-save leaves the previous good file in place.
+    /// The older client-wide volumes stay as they are in the file, for a
+    /// character that has not logged in since they moved.
     pub fn save(&self, state: &AudioMuteState) -> Result<()> {
-        let bytes = serde_json::to_vec_pretty(state).context("serialize audio settings")?;
+        let mut file = serde_json::to_value(state).context("serialize audio settings")?;
+        let old = self.json();
+        for (name, _) in LEGACY_VOLUME_KEYS {
+            if let (Some(value), Some(fields)) = (old.get(name), file.as_object_mut()) {
+                fields.insert(name.to_owned(), value.clone());
+            }
+        }
+        let bytes = serde_json::to_vec_pretty(&file).context("serialize audio settings")?;
         crate::atomic_file::write_atomically(&self.path, &bytes)
             .with_context(|| format!("write {}", self.path.display()))?;
         Ok(())
     }
 }
+
+/// The `audio.json` fields of the Config volumes before they became settings of
+/// a character.
+const LEGACY_VOLUME_KEYS: [(&str, ConfigKey); 2] = [
+    ("music", ConfigKey::MUSIC_VOLUME),
+    ("effects", ConfigKey::EFFECTS_VOLUME),
+];
 
 /// Parse `audio.json` leniently, field by field: one malformed value (a
 /// hand-edited typo) defaults just that field instead of resetting the whole
@@ -81,16 +120,6 @@ fn parse_audio_state(bytes: &[u8]) -> Result<AudioMuteState> {
         .filter(|m| m.is_finite())
     {
         state.master = master.clamp(0.0, 1.0);
-    }
-    for (key, slot) in [("music", &mut state.music), ("effects", &mut state.effects)] {
-        if let Some(gain) = v
-            .get(key)
-            .and_then(|x| x.as_f64())
-            .map(|m| m as f32)
-            .filter(|m| m.is_finite())
-        {
-            *slot = gain.clamp(0.0, 1.0);
-        }
     }
     Ok(state)
 }
@@ -180,6 +209,33 @@ mod tests {
         let s2 = store.load().unwrap().unwrap();
         assert_eq!(s1, s2);
         let _ = std::fs::remove_file(&path);
+    }
+
+    /// An older file's volumes are offered to characters, never applied to the
+    /// client, and survive the client's own saves.
+    #[test]
+    fn old_client_wide_volumes_stay_in_the_file() {
+        let path = tmp_path();
+        std::fs::write(&path, br#"{"master": 0.5, "music": 0.4, "effects": 0.92}"#).unwrap();
+        let store = AudioStore::new(&path);
+        let state = store.load().unwrap().expect("present");
+        assert_eq!((state.music, state.effects), (1.0, 1.0));
+        store
+            .save(&AudioMuteState {
+                music: 0.1,
+                effects: 0.2,
+                ..state
+            })
+            .unwrap();
+        assert_eq!(
+            store.legacy_volumes(),
+            BTreeMap::from([
+                (ConfigKey::MUSIC_VOLUME, 40),
+                (ConfigKey::EFFECTS_VOLUME, 92)
+            ])
+        );
+        assert_eq!(store.load().unwrap().expect("present").master, 0.5);
+        let _ = std::fs::remove_file(path);
     }
 
     #[test]

@@ -666,12 +666,12 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: Balance of Power panel side as the cursor crosses the window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference panel stays top right; Kuluu moves it to the top left in the right half.",
+   "reason": "Kuluu ec633e95d: the panel stays top right with the cursor in the right half, as in the recorded reference reading.",
    "bead": "kuluu-next-zdd.142",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "hud",
