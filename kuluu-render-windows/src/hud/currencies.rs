@@ -145,7 +145,8 @@ impl Plugin for CurrencyPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.init_resource::<CurrencyViewport>()
+        app.init_resource::<CurrencyText>()
+            .init_resource::<CurrencyViewport>()
             .add_systems(self.spawn_schedule, spawn_currency_panel)
             .add_systems(
                 Update,
