@@ -222,9 +222,17 @@ fn apply_party_request(
         // party from the same request as Member List.
         PartyIntent::LevelSync => {
             let zone_generation = scene.snapshot.zone_generation;
-            let question = level_sync_designee(&scene.snapshot).map(|member| {
-                LevelSyncQuestion::new(member.name.clone().unwrap_or_default(), true)
-            });
+            let question = match level_sync_designee(&scene.snapshot) {
+                Some(designee) => {
+                    // The request names the designee, so the row waits for the name.
+                    let name = member_name(&scene.snapshot, designee.id);
+                    let Some(name) = name.filter(|name| !name.is_empty()) else {
+                        return;
+                    };
+                    Some(LevelSyncQuestion::new(name, true))
+                }
+                None => None,
+            };
             if question.is_some() || send(AgentCommand::PartyMemberList) {
                 stack.level_sync = Some(Box::new(LevelSyncState {
                     cursor: 0,
@@ -713,6 +721,30 @@ mod tests {
         ));
         assert!(stack(&mut trial.app).level_sync.is_none());
         assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+    }
+
+    #[test]
+    fn a_synced_party_asks_nothing_until_the_designee_has_a_name() {
+        let mut trial = trial(true, PartyIntent::Leave);
+        while trial.rx.try_recv().is_ok() {}
+        let choose = |app: &mut App, name: Option<&str>| {
+            let mut scene = app.world_mut().resource_mut::<kuluu_render::SceneState>();
+            scene.snapshot.party[1].is_level_sync = true;
+            scene.snapshot.party[1].name = name.map(str::to_owned);
+            let mut menu = MenuStack::root();
+            menu.push(MenuKind::Party(PartyRole::Leader));
+            menu.party_request = Some(PartyIntent::LevelSync);
+            app.insert_resource(InputMode::Menu(menu));
+            app.update();
+            stack(app).level_sync.as_ref().map(|state| {
+                let question = state.question.as_ref().expect("a removal asks at once");
+                question.name.clone()
+            })
+        };
+        assert_eq!(choose(&mut trial.app, None), None);
+        assert_eq!(choose(&mut trial.app, Some("")), None);
+        assert_eq!(choose(&mut trial.app, Some("Two")), Some("Two".into()));
+        assert!(trial.rx.try_recv().is_err(), "nothing is sent before Yes");
     }
 
     #[test]

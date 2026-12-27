@@ -1112,7 +1112,17 @@
    "family": "movement",
    "scenario": "Metalworks lift ride start: first height step and rate",
    "status": "matched",
-   "reason": "Kuluu e9d545869 (not on main): no start jump; 19 full rides, first step median 0.060 against later mean 0.059 yalm (before: 0.99/0.75). 3 of 19 exceed 1.5x (max 0.157), the size of later frame-jitter steps. Rate 1.50 to 1.80 against 1.49 to 1.71 yalm/s. Rate part: under host load 30+, legs seen late are compressed to 2.6 to 5.3 yalm/s (outside 0.9 to 1.1).",
+   "reason": "Kuluu e9d545869 (not on main): no start jump; 19 full rides, first step median 0.060 against later mean 0.059 yalm (before: 0.99/0.75). 3 of 19 exceed 1.5x (max 0.157), the size of later frame-jitter steps. Rate 1.50 to 1.80 against 1.49 to 1.71 yalm/s. Legs that Kuluu sees late are the next row.",
+   "bead": "kuluu-next-0cy.46",
+   "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json; reference docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
+   "identity": "084c-w514-e9d545869"
+  },
+  {
+   "family": "movement",
+   "scenario": "Metalworks lift ride rate when Kuluu sees the leg late",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Under host load 30 to 49, Kuluu saw 6 legs 1.9 to 5.7 s late and finished them on the server's schedule: four ran at 2.6 to 5.3 yalm/s against the reference's 1.49 to 1.71. The cause of the delay, server or client, is not measured, and the reference under the same load is not recorded.",
    "bead": "kuluu-next-0cy.46",
    "evidence": "docs/lift-ride-start-kuluu-check-implement-084c-w514-20261225.json; reference docs/lift-ride-start-and-booth-strafe-paired-observations-implement-084c-w497-20261225.json",
    "identity": "084c-w514-e9d545869"

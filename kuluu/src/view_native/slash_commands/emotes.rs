@@ -98,7 +98,7 @@ pub(super) fn parse_bell(ctx: &SlashCtx) -> SlashOutcome {
     emote_outcome(ctx, emote::BELL, mode_arg, param)
 }
 
-/// A bell note spelling as its wire Param (the reference's 51-entry table).
+/// A bell note word as its wire Param.
 pub(super) fn parse_bell_note(arg: &str) -> Option<u16> {
     ffxi_proto::map::emote::bell_note_param(arg)
 }

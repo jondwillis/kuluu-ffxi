@@ -2415,9 +2415,11 @@ fn step_typed_spell_cursor(
     state.pending_switch = None;
     state.pending_since = None;
     let next = match which {
-        Some(K::Up | K::Down) => scene.snapshot.self_char_id.and_then(|self_id| {
+        // A narrowed cursor such as `<stnpc>` leaves the caster out, and then
+        // there is no party list to walk.
+        Some(K::Up | K::Down) => ents.iter().find(|e| e.is_self).and_then(|caster| {
             let party = typed_party_ids(scene, &ents);
-            party_list_step(&party, self_id, state.candidate, which == Some(K::Up))
+            party_list_step(&party, caster.id, state.candidate, which == Some(K::Up))
         }),
         Some(K::Left | K::Right) => kuluu_render::sub_target::step_screen_side(
             flags,
@@ -5481,6 +5483,29 @@ mod sub_target_pick_tests {
         st.candidate = Some(MOB_ID);
         step_typed_spell_cursor(&mut st, &scene, Some(Up), false);
         assert_eq!(st.candidate, Some(SELF_ID));
+    }
+
+    #[test]
+    fn up_and_down_keep_a_cursor_whose_narrowing_leaves_the_caster_out() {
+        use kuluu_render::keybinds::TargetCursorKey::{Down, Up};
+        let narrow = super::super::slash_commands::sub_target_token("<stnpc>").unwrap();
+        assert!(narrow.is_some());
+        let mut scene = party_scene();
+        let dia = ffxi_vocab::spell_names::id_for("Dia").unwrap();
+        let Some(InputMode::SubTarget(mut st)) = open_slash_sub_target(
+            SubTargetAction::Spell(dia),
+            narrow,
+            Some(MOB2_ID),
+            &mut scene,
+            None,
+            false,
+        ) else {
+            panic!("Dia <stnpc> must open the cursor");
+        };
+        for key in [Down, Up] {
+            step_typed_spell_cursor(&mut st, &scene, Some(key), false);
+            assert_eq!(st.candidate, Some(MOB2_ID), "{key:?}");
+        }
     }
 
     #[test]

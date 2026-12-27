@@ -93,7 +93,7 @@ fn the_login_prompt_stands_in_the_framed_question_box() {
         Some(&BorderColor::all(theme::FRAME_EDGE))
     );
     let node = world.get::<Node>(frame).unwrap();
-    assert_eq!(node.min_width, space::PANEL_WIDTH.times(4.5).val());
+    assert_eq!(node.min_width, space::MARGIN.times(32.0).val());
     assert_eq!(node.min_height, space::MARGIN.times(9.0).val());
 }
 
@@ -125,7 +125,7 @@ fn the_login_box_centres_its_prompt_and_sizes_yes_and_no_to_the_box() {
         .iter(&world)
         .map(|node| node.min_width)
         .collect();
-    let answer = space::PANEL_WIDTH.times(4.5).times(118.0 / 512.0).val();
+    let answer = space::MARGIN.times(32.0).times(118.0 / 512.0).val();
     assert_eq!(widths, [answer, answer]);
 
     assert!(

@@ -1091,7 +1091,7 @@ mod tests {
         );
         assert_eq!(
             world.get::<Node>(frame).unwrap().min_width,
-            space::PANEL_WIDTH.times(4.5).val()
+            space::MARGIN.times(32.0).val()
         );
         assert_eq!(
             world.query::<&FeathersButton>().iter(&world).count(),

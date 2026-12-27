@@ -431,6 +431,10 @@ pub fn release_cutscene_actors(
 /// ends on a message wait. The reference stands idle 2 s after that end; Kuluu held the loop.
 /// Where retail releases the hold inside those 2 s is not observed.
 /// The release blends to idle through the same handover as a motion that ran out.
+///
+/// The request to keep the last frame of one-shot motions ends with the event on every actor. No
+/// later cue would end it when a routine outlives the event, and the actor would stand on that
+/// frame. Such a routine still plays its clip to the end. The reference pose there is not observed.
 #[cfg(not(target_arch = "wasm32"))]
 fn release_orphaned_event_holds(
     reset: bool,
@@ -447,12 +451,11 @@ fn release_orphaned_event_holds(
                     .iter()
                     .any(|r| r.cutscene_motion_actor.is_some() && r.has_played_motion())
             });
-        if owned {
-            continue;
-        }
         for &child in q_children.get(entity).into_iter().flatten() {
             if let Ok(mut actor) = q_actors.get_mut(child) {
-                actor.release_unlimited_motion();
+                if !owned {
+                    actor.release_unlimited_motion();
+                }
                 actor.release_event_motion_end();
             }
         }

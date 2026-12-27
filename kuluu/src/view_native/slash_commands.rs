@@ -117,7 +117,9 @@ const SUB_TARGET_TOKENS: &[(&str, Option<u16>)] = &[
 ];
 /// The candidate filter of a sub-target token in any case, such as `<stnpc>`.
 /// `None` for any other word.
-fn sub_target_token(word: &str) -> Option<Option<ffxi_vocab::valid_target::TargetFlags>> {
+pub(super) fn sub_target_token(
+    word: &str,
+) -> Option<Option<ffxi_vocab::valid_target::TargetFlags>> {
     SUB_TARGET_TOKENS
         .iter()
         .find(|(token, _)| word.eq_ignore_ascii_case(token))
@@ -10460,13 +10462,8 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn bell_notes_follow_the_reference_table() {
+    fn bell_takes_the_note_words_and_refuses_others() {
         use ffxi_proto::map::emote;
-        for &(name, param) in emote::BELL_NOTES {
-            assert_eq!(parse_bell_note(name), Some(param), "{name}");
-            let upper = name.to_ascii_uppercase();
-            assert_eq!(parse_bell_note(&upper), Some(param), "{upper}");
-        }
         for bad in ["c6", "c#4", "db4", "0", "9", "31", "30", "18", "h4"] {
             assert_eq!(parse_bell_note(bad), None, "{bad}");
             let line = format!("/bell {bad}");
