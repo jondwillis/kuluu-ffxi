@@ -1108,6 +1108,10 @@ struct DialogWalk {
     reached: Option<Vec2>,
     /// The height correction last reported to the session, which publishes it back as the target.
     reported: Option<Vec3>,
+    /// The session's pose when the event began, if it differs from the player's own only in
+    /// height. It names no place for the player, so the player stays on the floor until another
+    /// pose arrives.
+    unplaced: Option<Vec3>,
 }
 
 impl DialogWalk {
@@ -1121,7 +1125,26 @@ impl DialogWalk {
             since_step: f32::INFINITY,
             reached: None,
             reported: None,
+            unplaced: None,
         }
+    }
+
+    /// The walk of an event that begins with the player at `position` and the session at `target`.
+    fn begin(position: Vec3, target: Vec3) -> Self {
+        let same_ground = (target - position).truncate().length() <= DIALOG_WALK_MIN_STEP_YALMS;
+        Self {
+            unplaced: same_ground.then_some(target),
+            ..Self::new(position)
+        }
+    }
+
+    /// The pose to move to: `target`, or `current` while the event has named no place.
+    fn placed(&mut self, current: Vec3, target: Vec3, spots: EventSpots) -> Vec3 {
+        if self.unplaced == Some(target) && !EventSpots::at(spots.placed, target) {
+            return current;
+        }
+        self.unplaced = None;
+        target
     }
 
     fn note_sample(&mut self, length: f32, period: f32) {
@@ -1924,7 +1947,8 @@ pub fn dispatch_movement_system(
             let spots = prediction.event_spots;
             let walk = prediction
                 .dialog_walk
-                .get_or_insert_with(|| DialogWalk::new(current));
+                .get_or_insert_with(|| DialogWalk::begin(current, target));
+            let target = walk.placed(current, target, spots);
             let (position, speed) = walk.advance(current, target, spots, time.delta_secs());
             // An event scene map is a stage, and the server pose stays in the zone below it.
             let walking = prediction.event_walk.as_mut().is_some_and(|walk| {
@@ -5289,6 +5313,45 @@ mod tests {
             .dialog_walk
             .is_none());
         assert!(commands.try_recv().is_err());
+    }
+
+    /// The server can hold a height off the floor, as after a warp into the air. An event that
+    /// moves nobody leaves the player on the floor.
+    #[test]
+    fn an_event_that_places_nobody_keeps_the_player_on_the_floor() {
+        const FLOOR_BELOW: f32 = 2.0;
+        let (mut app, _commands) = movement_app();
+        app.update();
+        let own = app.world().resource::<SceneState>().snapshot.self_pos;
+        let floor = own.pos.z + FLOOR_BELOW;
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .pos
+            .z = floor;
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        let mut step = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(kuluu_session::session::SESSION_TICK_PERIOD);
+            app.world_mut().run_schedule(Update);
+            app.world().resource::<LocalPlayerPrediction>().pos.z
+        };
+        for _ in 0..5 {
+            assert_eq!(step(&mut app), floor);
+        }
+
+        let mut placed = own;
+        placed.pos.x += 1.0;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_drawn_pos = Some(placed);
+        for _ in 0..3 {
+            step(&mut app);
+        }
+        assert_eq!(step(&mut app), placed.pos.z, "a pose from the event wins");
     }
 
     /// The event draws the player far from its own position, which stays where the
