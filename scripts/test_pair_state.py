@@ -103,6 +103,23 @@ class EntityTest(unittest.TestCase):
                 e = self.read({"type": actor_type, "npc_model": 0x9123})
                 self.assertEqual(e["model"], {"race": None, "look": [0x123]})
 
+    def test_pc_slot_words_lose_their_slot_tags(self):
+        e = self.read({"type": 0, "race": 1, "look": [0, 8200, 12288, 16384, 20480, 24576, 28734, 32778]})
+        self.assertEqual(e["model"], {"race": 1, "look": [0, 8, 0, 0, 0, 0, 62, 10]})
+        e = self.read({"type": 0, "race": 1, "look": [4150, 0x3001]})
+        self.assertEqual(e["model"]["look"], [54, 0x3001])
+
+    def test_kuluu_entity_height_is_the_drawn_height_in_game_coordinates(self):
+        entities = {"status": "ok", "entities": [{"id": 1, "pos": {"x": 1.0, "y": 2.0, "z": 0.0}},
+                                                 {"id": 2, "pos": {"x": 3.0, "y": 4.0, "z": 0.0}}]}
+        draws = {"status": "ok", "actors": [{"id": 1, "pos": {"x": 1.0, "y": -22.68, "z": -2.0}}]}
+        rows = ps.kuluu_entities(lambda name, **kw: {"entities": entities, "model_draws": draws}[name])
+        self.assertEqual([r["pos"] for r in rows], [{"x": 1.0, "y": 2.0, "z": 22.68},
+                                                    {"x": 3.0, "y": 4.0, "z": None}])
+        old = {"status": "unknown"}
+        rows = ps.kuluu_entities(lambda name, **kw: {"entities": entities, "model_draws": old}[name])
+        self.assertEqual(rows[0]["pos"]["z"], "not_modelled")
+
     def test_missing_or_uninitialised_model_stays_unknown(self):
         for extra in ({"type": 2}, {"type": 7}, {"type": 6, "npc_model": 0}):
             with self.subTest(extra=extra):
@@ -347,6 +364,19 @@ class EventReadbackTest(unittest.TestCase):
         rows = ps.kuluu_actor_pos(lambda name, **kw: {"model_draws": draws}[name])
         self.assertEqual([r["index"] for r in rows], [18, 0x400])
         self.assertEqual(rows[0]["pos"], {"x": -35.764, "north": -81.999, "height": 0.0})
+
+    def test_kuluu_actor_and_event_actor_rows_keep_a_pc_apart_from_an_npc(self):
+        # Character id 18 masks to 18, the target index of an NPC in the same zone.
+        pc, npc = {"id": 0x0110_8012, "act_index": 0x400}, {"id": 18, "act_index": 18}
+        pc_old = {"id": 0x0110_8012}
+        actors = [{"id": pc["id"], "blink_held": True}]
+        rows = ps.kuluu_actors(self.kuluu_query(entities=[pc, npc], actors=actors))
+        self.assertEqual([(r["index"], r["blink"]) for r in rows], [(18, 1), (0x400, 0)])
+        replies = {"event_actors": {"status": "unknown"}, "entities": {"status": "ok", "entities": [pc, npc]}}
+        rows = ps.kuluu_event_actors(lambda name, **kw: replies[name])
+        self.assertEqual([(r["index"], r["server_id"]) for r in rows], [(18, 18), (0x400, pc["id"])])
+        replies["entities"]["entities"] = [pc_old]
+        self.assertEqual(ps.kuluu_event_actors(lambda name, **kw: replies[name])[0]["index"], 18)
 
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
