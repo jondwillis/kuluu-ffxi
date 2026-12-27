@@ -44,6 +44,24 @@
    "bead": "kuluu-next-f6s0.67.121",
    "evidence": "docs/equipment-idle-routine-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.121/",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the effect on the primary target only",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
   }
  ]
 }
