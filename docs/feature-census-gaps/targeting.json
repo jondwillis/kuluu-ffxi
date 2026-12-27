@@ -465,7 +465,7 @@
    },
    "evidence": "docs/emote-mode-sit-delay-targetbnpc-range-paired-observations-implement-0e8f-w87-20261225.json",
    "scorecard_rows": [
-    "targeting: /targetbnpc with several monsters ahead: first pick and repeated use"
+    "slash-commands: /targetbnpc with several monsters ahead: first pick and repeated use"
    ]
   },
   {
