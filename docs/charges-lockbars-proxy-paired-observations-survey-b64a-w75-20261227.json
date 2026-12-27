@@ -34,7 +34,7 @@
    "lock_begin": "Both keep the casting bar. Menu key opens nothing on either (lock confirmed). Matched.",
    "lock_end": "Reference hides the bar; the cast completes with 'no effect' (no gate crystal key item, so no zone change). Kuluu keeps the percentage (52, 64, 86). Different. One clean run.",
    "golden": "none: neither side exposes the casting bar in a state query",
-   "side_observation": "With no menu open, the reference kept the compass and clock during the freeze lock; survey-b64a-w65 saw them hidden with a menu open.",
+   "side_observation": "With no menu open, the reference hides the compass and clock during the freeze lock and draws them again after it (rows 2 and 3 of the evidence frame against rows 1 and 4). Kuluu keeps them. This agrees with survey-b64a-w65. Corrected by the coordinator from the frames; the worker first recorded the opposite.",
    "evidence": "artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
    "bug": "kuluu-next-f6s0.72.40"
   },
