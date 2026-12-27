@@ -422,6 +422,12 @@
   "magic/spell-list": [
    {"path": "artifacts/implement-084c-w749/rmagic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "White Magic spell list, MP Cost box, Options"}
   ],
+  "map/change-map-floor-page": [
+   {"path": "artifacts/implement-084c-w816/c/floor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json", "note": "Windurst Waters floor page: two rows, area name with [1] and [2]"}
+  ],
+  "map/change-map-list": [
+   {"path": "artifacts/implement-084c-w816/pan/change/00_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json", "note": "West Ronfaure map with the Change Map region list open"}
+  ],
   "map/wide-scan": [
    {"path": "artifacts/implement-084c-w749/rwidescan_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Wide Scan list on the map"}
   ],
@@ -731,11 +737,11 @@
   "world/oztroja-torch-stand": [
    {"path": "artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 151, routine eva1 on the Torch Stand"}
   ],
-  "world/ruaun-cloud-sea": [
-   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
-   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
+  ],
+  "world/ruaun-cloud-sea": [
+   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
   ],
   "world/selbina-pier-sea-0357": [
    {"path": "artifacts/implement-d433-w108/sel_0357_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
@@ -757,6 +763,9 @@
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ],
+  "world/valkurm-cliff-shallows": [
+   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
+  ],
   "world/valkurm-night-water": [
    {"path": "artifacts/implement-084c-w735/s38/npR/npR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 103, Vana 23.5, weather 1; first of 26 frames"}
   ],
@@ -766,9 +775,6 @@
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
-   ],
-  "world/valkurm-cliff-shallows": [
-   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],
   "world/yahse-surf": [
    {"path": "artifacts/implement-084c-w735/s38/ypR/ypR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 260 zone-in camera, Vana 9.6, weather 0; first of 30 frames"}

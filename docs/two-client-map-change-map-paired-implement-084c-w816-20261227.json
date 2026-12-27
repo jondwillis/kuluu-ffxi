@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-27",
+  "actor": "implement-084c-w816",
+  "host": "MacBook, load 30-40",
+  "server": "shared xi-trial",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline", "character": "Surveyfivr"},
+  "kuluu": {"binary": "fec83f0f7", "menu_profile": "baseline", "character": "Surveyfivn"},
+  "bead": "kuluu-next-rvly.7",
+  "setup": "West Ronfaure. Key item 387 (Windurst maps) added to both characters and removed after.",
+  "observations": [
+    {"id": "windurst-region-rows", "reference": "Windurst [4]; rows Windurst Waters, Windurst Walls, Port Windurst, Windurst Woods with short names", "kuluu": "same rows, order and short names"},
+    {"id": "floor-page", "reference": "Windurst Waters shows two rows, 'Windurst Waters' with [1] and [2]", "kuluu": "two rows, 'Floor 1' and 'Floor 2'", "verdict": "different"},
+    {"id": "other-area-preview-scale", "reference": "after choosing floor 2 the Windurst Waters map is drawn at the large scale of the current map", "kuluu": "the whole sheet is fitted", "verdict": "one reading, not confirmed; no row"}
+  ],
+  "not_run": "Region with only some of its zone maps owned; region ids 34-41; the Search by Area marquee.",
+  "frames": "artifacts/implement-084c-w816/c/{r2,wind,floor,floor2}_{ref,kuluu}.png"
+}
