@@ -7,7 +7,7 @@ Each open Bead gets a link and a kind.
 
 Link, from the row's `bead`, the gap's `owner_bead`, and the `needs` of both:
   open      owns, or is needed by, an unsettled scorecard row or an open census gap, so the parity totals count its work;
-            or owns a retail-only gap, which the totals count apart
+            or owns a retail-only or charted gap, which the totals count apart
   settled   owns only settled rows or resolved gaps: what remains on the Bead is not on the scorecard
   cited     owns nothing, but the text of a row or a gap names it
   none      no row and no gap names it
@@ -90,7 +90,8 @@ def coverage(beads, rows, gaps):
     unsettled = [row for row in rows if row.get('status') != 'excluded' and not parity_scorecard.settled(row)]
     unresolved = parity_scorecard.open_gaps(gaps)
     counted = {row.get('bead') for row in unsettled} | {name for row in unsettled for name in row.get('needs') or []}
-    counted |= {gap.get('owner_bead') for gap in unresolved + parity_scorecard.retail_only_gaps(gaps)}
+    counted |= {gap.get('owner_bead')
+                for gap in unresolved + parity_scorecard.retail_only_gaps(gaps) + parity_scorecard.charted_gaps(gaps)}
     counted |= {census_wait.blocker_of(gap) for gap in unresolved}
     owners = {row.get('bead') for row in rows} | {gap.get('owner_bead') for gap in gaps}
     cited = set(BEAD_ID.findall(json.dumps([rows, gaps])))

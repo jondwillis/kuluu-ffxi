@@ -234,6 +234,19 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
 - `stage-workers [--dry-run]` moves idle worker directories from `build/` to `artifacts/build-<actor>`, as step 3 of the sweep does.
 
+### Uploads over ssh
+
+A host that reaches the tier over a slow or unreliable network writes to it over ssh, not through the SMB mount.
+Set `"ssh": "<host>"` on the tier in that host's `artifacts/.index/config.json`. Leave it out on the Mac mini, where the tier is a local disk.
+`archive`, `publish`, and the sweep then need no mount. `offload`, `replicate`, `fetch`, `relink`, and `share-index` still use it.
+
+- The tool packs and checks the archive in `artifacts/.index/outbox`, uploads it once, and compares the SHA-256 on the host before the rename.
+  Through the mount, the same checks read each archive back twice over the network.
+- A lost connection resumes at the last byte that arrived. After six attempts without progress the run fails and keeps the packed archive; the next run continues it.
+- Every remote command first checks the tier marker, so an unmounted volume on the host receives nothing.
+- Packing needs local free space for the directory plus 1 GiB. A directory that does not fit is reported and stays.
+- After `archive`, the link at `artifacts/NAME` dangles until the share is mounted.
+
 ### Shared index and publishing
 
 `artifacts/*` is ignored by Git, so a path a runsheet or Bead cites exists only on the host that made it.
@@ -367,6 +380,7 @@ launchctl print gui/$(id -u)/com.kuluu.storage-hygiene
 The job uses the existing Python interpreter and workspace script, without copying or renaming executable artifacts.
 It lowers CPU priority without applying macOS background I/O throttling.
 It runs hourly while the user session is available. It does not start a sweep during installation.
+Each background run first calls `claim_reap.py tidy`, which removes finished worktrees; see `build/flow/worktree-prune.log`.
 The job includes the artifact step. It needs `/opt/homebrew/bin` on its `PATH` for `zstd`, which the job sets.
 Standard streams go to `/dev/null`; the two structured reports provide bounded operational logs.
 Removing the job leaves configuration and reports available for inspection.

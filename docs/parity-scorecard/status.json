@@ -1466,12 +1466,11 @@
   {
    "family": "status",
    "scenario": "Status icon hour label from 1h30m to 2h left",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference floors hours (1h); Kuluu rounds to the nearest (2h).",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.119",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/status/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "status",
@@ -1481,6 +1480,23 @@
    "bead": "kuluu-next-f6s0.49",
    "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/status/sheet_5400_3600.png",
    "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "status",
+   "scenario": "Ionis guard Fleuricette events 1200 and 1201: guidance, menu, fee, refusal, coalition lines, Bayld debit, effect icon and end options (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.11",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Petro Eyes petrification. Both clients keep the idle pose moving with no tint, own and remote view.",
+   "bead": "kuluu-next-f6s0.35.13",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
+   "identity": "november"
   }
  ]
 }

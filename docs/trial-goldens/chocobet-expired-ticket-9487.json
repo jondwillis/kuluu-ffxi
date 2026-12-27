@@ -1,0 +1,18 @@
+{
+ "name": "chocobet-expired-ticket-9487",
+ "specs": [
+  {
+   "name": "expired",
+   "path": "chat",
+   "contains": "The one-week grace period on your chocobet ticket has expired"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798397037,
+ "ref": {
+  "expired": true
+ },
+ "ref_missing": []
+}

@@ -4579,12 +4579,16 @@
    "owner_bead": "kuluu-next-djvk",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/ranged-weapon-scale-observations.json"
+   "evidence": "docs/ranged-weapon-scale-observations.json",
+   "scorecard_rows": [
+    "world-render: Hume male, armour model 1 in all five slots with a gun: no ranged prop standing or running",
+    "world-render: Hume male, armour model 7 in all five slots with a gun: no ranged prop standing or running"
+   ]
   },
   {
    "family": "world-render",
@@ -4678,12 +4682,15 @@
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w52)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable"
    },
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json"
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json",
+   "scorecard_rows": [
+    "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player"
+   ]
   },
   {
    "family": "world-render",
@@ -5100,11 +5107,36 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w65): different, needs-fix kuluu-next-fk50.223; pillar difference kuluu-next-fk50.224",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
-   "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
+   "reachability": "Zone 236 !pos -40 9 -77.3 while the airship is docked at night (w48: Vana 1:10); five frames on both clients.",
+   "scorecard_rows": [
+    "world-render: Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
+    "world-render: Port Bastok docked airship hall: stone pillar seen through the open door"
+   ],
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle: idle loop of mount ids other than tiger, morbol and fenrir",
+   "basis": "2026-12-27 survey-b64a-w52 paired ids 3, 8 and 10 only",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "residual_of": "world-render: Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
+   "reachability": "Two --timing clients, !addallmounts, /mount <name> (restore chars.keyitems), burst_capture.py 15 s, fold frame differences for the period",
+   "confidence": "exists"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.222",
+   "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
+   "reachability": "Zone 238 !pos -39.996 -7.64 244.035, night, three paired frames"
   }
  ]
 }

@@ -611,28 +611,12 @@ impl Keepalive<'_> {
                 self.local_menu.suspend();
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
                 let op = self.dbox.request_open(box_no, false);
-                send_pbx(
-                    self.map,
-                    &op,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &self.event_tx,
-                )
-                .await;
+                self.dbox.queue(vec![vec![op]]);
             }
             crate::local_menu::Advance::DeliveryTake { box_no: _, slot } => {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
                 match self.dbox.request_take(slot, std::time::Instant::now()) {
-                    Some(op) => {
-                        send_pbx(
-                            self.map,
-                            &op,
-                            &mut self.sub_seq,
-                            self.server_last_seq,
-                            &self.event_tx,
-                        )
-                        .await;
-                    }
+                    Some(op) => self.dbox.queue(vec![vec![op]]),
                     None => {
                         tracing::debug!(slot, "delivery take refused: another take is in flight")
                     }
@@ -640,6 +624,9 @@ impl Keepalive<'_> {
             }
             crate::local_menu::Advance::Delivery { op } => {
                 let _ = self.event_tx.send(AgentEvent::EventEnded);
+                if matches!(op, crate::state::DeliveryBoxOp::PostClose { .. }) {
+                    self.dbox.request_close();
+                }
                 send_pbx(
                     self.map,
                     &op,

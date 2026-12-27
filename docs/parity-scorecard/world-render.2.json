@@ -12212,6 +12212,63 @@
    "bead": "kuluu-next-fk50.218",
    "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
+   "status": "matched",
+   "reason": "2026-12-27 paired, --timing: tiger, morbol and fenrir idle loops play on own and remote mounts in both; periods within 7% (2.02/2.02, 1.95/2.08, 1.50/1.56 s).",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/mount/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the lit lamp glass but almost no light pool (floor 77,64,45 against 124,89,34).",
+   "bead": "kuluu-next-fk50.220",
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_236_lamps",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hume male, armour model 1 in all five slots with a gun: no ranged prop standing or running",
+   "status": "matched",
+   "reason": "Neither draws a prop; body complete. Rear view.",
+   "bead": "kuluu-next-djvk",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hume male, armour model 7 in all five slots with a gun: no ranged prop standing or running",
+   "status": "matched",
+   "reason": "Neither draws a prop; body complete. Rear view.",
+   "bead": "kuluu-next-djvk",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws flame and halo on both lamps; the reference draws them unlit. Five paired frames.",
+   "bead": "kuluu-next-fk50.223",
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows a stone pillar with timbers through the door; Kuluu shows open sky. Five paired frames.",
+   "bead": "kuluu-next-fk50.224",
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "identity": "november"
   }
  ]
 }

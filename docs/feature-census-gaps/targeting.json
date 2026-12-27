@@ -498,6 +498,25 @@
    "scorecard_rows": [
     "targeting: Self target after a typed /ja or /ma <me> with no target"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a target was cleared: repeat pick against a nearer or more central actor, with and without an earlier talk",
+   "state": "scored 2026-12-27 (survey-b64a-w63)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.37.16",
+   "basis": "User report 2026-12-27; the talk row covers only the Enter right after the talk.",
+   "reachability": "Six cases in the acceptance of kuluu-next-f6s0.37.16; shared server, two NPCs in one town zone.",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "scorecard_rows": [
+    "targeting: Enter with no target after a walk picks the nearest actor ahead (no talk)",
+    "targeting: Enter with no target after only a camera turn keeps the body-heading pick",
+    "targeting: Enter with no target after a talk and a move away picks the nearest actor ahead",
+    "targeting: Enter with no target after a talk, another selection and Escape",
+    "targeting: Enter with no target after a talk, a move and a 60 second wait",
+    "targeting: Enter with no target right after a talk, standing, selects the talked NPC",
+    "targeting: Enter with no target and no actor in view opens the Commands menu"
+   ]
   }
  ]
 }

@@ -575,12 +575,20 @@
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (packet-injection)"
    },
-   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A3 (reference half only). Paired half needs a derived server image (shim) that omits the 0x08E push in src/map/packets/c2s/0x00c_gameok.cpp."
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A3 (reference half only). Paired half needs a derived server image (shim) that omits the 0x08E push in src/map/packets/c2s/0x00c_gameok.cpp.",
+   "chart": "docs/charts/status-alter-ego-points.md#enter-before-s2c-0x08e",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Sound the menu framework plays on Enter before the window handler",
+    "Text the level and cost cells print for zero data (Kuluu draws no cost cell)",
+    "On-screen dim colour"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "status",
@@ -628,14 +636,14 @@
    "owner_bead": "kuluu-next-f6s0.35.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open (survey-b64a-w4 2026-12-26 scored the GM-added status branch, own and remote: the pose keeps moving on both clients). Remaining: petrification applied by a mobskill action (Petro Eyes 648), where the reference froze once (survey-8409-l)",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "reachable"
    },
-   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json (case A3)",
    "scorecard_rows": [
-    "status: Petrification status added without a mobskill action: idle motion continues and no tint, on the own character and as seen by another client"
+    "status: Petrified actor pose: idle motion stops and resumes on removal, on the own character and as seen by another client"
    ]
   },
   {
@@ -692,23 +700,33 @@
   {
    "family": "status",
    "scenario": "Alter Ego Points as a monipulator outside the Mog House",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
    "basis": "inside paired 2026-12-26; outside not run",
-   "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
+   "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House",
+   "chart": "docs/charts/status-alter-ego-points.md#monipulator-outside-the-mog-house",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a monipulator menu offers the window",
+    "Text of message 178 and sound of the refusal function, not read from the DAT"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "status",
    "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.11",
    "residual_of": "status: Signet: guard NPC grants the effect and icon",
    "confidence": "exists",
    "basis": "survey-b64a 2026-12-27: the Sanction and Sigil guards are paired; no LSB script runs the ordinary Ionis guard event",
-   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server"
+   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server",
+   "scorecard_rows": [
+    "status: Ionis guard Fleuricette events 1200 and 1201: guidance, menu, fee, refusal, coalition lines, Bayld debit, effect icon and end options (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",

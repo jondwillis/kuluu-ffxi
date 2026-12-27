@@ -217,8 +217,10 @@ pub(super) fn handle_map_key(
         MapSubMode::ChangeMap => {
             let snap = &scene_state.snapshot;
             let rows = change_map_rows(map_state.change_page, change_map_catalog, &snap.key_items);
+            // The reference stops at both ends here, unlike the Markers list
+            // (docs/paired-readings-implement-d433-w229-20261227.json).
             if let Some(dir) = nav_dir(bindings, key) {
-                map_state.cursor = wrap_cursor(map_state.cursor, rows.len(), dir);
+                map_state.cursor = page_cursor(map_state.cursor, rows.len(), dir, 1);
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
@@ -1116,6 +1118,9 @@ mod tests {
     fn wrap_cursor_wraps_where_page_cursor_clamps() {
         assert_eq!(wrap_cursor(0, 5, -1), 4);
         assert_eq!(page_cursor(0, 5, -1, PANEL_ROWS), 0);
+        assert_eq!(page_cursor(0, 5, -1, 1), 0);
+        assert_eq!(page_cursor(4, 5, 1, 1), 4);
+        assert_eq!(page_cursor(2, 5, 1, 1), 3);
     }
 
     /// Presses `keys` in order on the Markers submode of `map_state`.

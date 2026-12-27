@@ -98,15 +98,24 @@ Each gap needs a known `owner_bead` and a resolved disposition:
 - `scored` — use an exact scorecard scenario or list the covering `scorecard_rows` as `family: scenario` strings.
 - `alias` — identify the covering `scorecard_rows` and explain the shared behavior in the gap evidence.
   Name one of those rows in `alias_sample`. That row must come from a paired trial of this feature's own content.
-  A static claim that two features share a mechanism does not close a gap. Record the claim and keep the gap open until the sample exists.
+  A static claim that two features share a mechanism does not close a gap. Record the claim and keep the gap open until the sample exists, or chart the gap as below.
 - `excluded` — record the reason and supporting evidence for excluding the candidate from the census.
 
-One state is neither resolved nor survey work:
+Two states are neither resolved nor survey work:
 
 - `retail-only` — the reference response needs server input that only a retail server can supply.
   Record in `reason` the exact input that is unknown and the retail capture that would supply it.
   First rule out the [synthetic provider](synthetic-provider.md): a packet or event with known content can drive both clients.
   The gate counts these gaps apart from open gaps and does not fail on them. Reopen the gap when a capture exists.
+- `charted` — a static reading of the pinned binary and data settled what the reference does, and no trial compared the clients.
+  The `SUMMARY` counts charted gaps apart. They are never matched, and the project goal still needs their paired trial.
+  [Charting a gap](../.agents/skills/bead-cycle/references/survey.md#charting-a-gap) gives the method and says which gaps qualify. The gate requires these fields:
+  - `chart` — the file under `docs/` that holds the rule, with an optional `#section`.
+  - `chart_game` — the game version that was read. The gap counts as open again when `reference/baseline.json` names another version.
+  - `chart_unknowns` — a list with at least one entry: what the reading did not settle.
+  - `chart_kuluu` — `same`, `differs` or `unknown`, from reading Kuluu after the chart was written.
+  When a trial later scores the gap, keep `chart` and set `chart_held`: `true` when the trial confirmed the chart, else `false`.
+  The `SUMMARY` reports that hit rate. Stop charting and tell the user when it falls below 8 in 10 over 10 or more trials.
 
 Use exact scenario links when a gap spans multiple rows. The legacy `existing_row` field can point to a nearby scenario.
 Open or partly scored entries still require survey work even when they have an owner.

@@ -2785,6 +2785,43 @@
    "bead": "kuluu-next-haqjw",
    "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Fast Blade kill. Both clients play one ded0 at the death status, 0.04 s apart.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse for a monster loaded after it died: corpse pose with no collapse",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): both clients first draw the hare in cor0, no ded0.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse after a respawn or a raise of the same actor: one collapse per life",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: respawned hare and raised player each play one ded0 per death on both clients.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dead actor with HP restored while the death status stays: corpse pose held",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps cor0 until the animation byte leaves death; Kuluu plays idl0 from HP alone. GM-made state only so far.",
+   "bead": "kuluu-next-gyh8.5",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
   }
  ]
 }

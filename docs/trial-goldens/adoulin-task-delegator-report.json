@@ -1,0 +1,16 @@
+{
+ "name": "adoulin-task-delegator-report",
+ "specs": [
+  "cursor.title",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798393398,
+ "ref": {
+  "cursor.title": "query",
+  "cursor.row": 0
+ },
+ "ref_missing": []
+}

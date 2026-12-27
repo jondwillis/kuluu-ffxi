@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -412,6 +413,141 @@ class SharedCase(StoreCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         store.init_tier('first')
+
+
+class OpenHandles(unittest.TestCase):
+    HUNG = ("lsof: WARNING: can't stat() smbfs file system /Volumes/Kuluu\n"
+            '      Output information may be incomplete.\n      assuming "dev=36000032" from mount table\n')
+
+    def handles(self, stdout, stderr):
+        result = store.lsof_deadline.Result(stdout, stderr, 1)
+        with patch.object(store.lsof_deadline, 'lsof', lambda *a, **k: result), patch.object(store.time, 'sleep'):
+            return store.open_handles(Path('/local'))
+
+    def test_a_hung_share_warning_does_not_hide_the_answer(self):
+        self.assertIsNone(self.handles('', self.HUNG))
+        self.assertEqual(self.handles('COMMAND PID\ntail 42 x\n', self.HUNG), 'tail pid 42')
+
+    def test_any_other_warning_still_refuses(self):
+        with self.assertRaisesRegex(RuntimeError, 'permission'):
+            self.handles('', self.HUNG + 'lsof: permission denied\n')
+
+
+class SshUpload(SharedCase):
+    """The first tier has an ssh host; a local shell stands in for the remote one."""
+
+    def setUp(self):
+        super().setUp()
+        config = store.load_config()
+        config['tiers'][0]['ssh'] = 'mini'
+        store.save_config(config)
+        self.commands, self.cut = [], []
+        self.enterContext(patch.object(store, 'remote', self.remote))
+        self.enterContext(patch.object(store, 'UPLOAD_RETRY_SECONDS', 0))
+        self.enterContext(patch.object(store, 'OUTBOX_RESERVE', 0))
+
+    def remote(self, host, command, stdin=subprocess.DEVNULL):
+        self.commands.append(command)
+        if 'cat >> ' in command and self.cut:
+            limit = self.cut.pop(0)
+            subprocess.run(['sh', '-c', command], input=os.read(stdin.fileno(), limit), check=True)
+            return subprocess.CompletedProcess(command, 255, b'', b'connection lost')
+        return subprocess.run(['sh', '-c', command], stdin=stdin, capture_output=True)
+
+    def outbox(self):
+        return sorted(p.name for p in (self.artifacts / '.index' / 'outbox').iterdir())
+
+    def stored(self):
+        return sorted(p.name for p in self.root.iterdir() if p.name.startswith('case'))
+
+    def test_archive_resumes_after_lost_connections_and_round_trips(self):
+        directory = self.make()
+        before = store.manifest_of(directory)
+        self.cut = [40, 30]
+        entry = store.archive('case', 'first')
+        self.assertEqual(sum('cat >> ' in c for c in self.commands), 3)
+        self.assertEqual(entry['archive_sha256'], store.hash_file(self.root / 'case.tar.zst'))
+        self.assertEqual((self.stored(), self.outbox()), (['case.tar.zst'], []))
+        store.fetch('case')
+        self.assertEqual(store.comparable(store.manifest_of(directory)), store.comparable(before))
+
+    def test_a_stalled_upload_keeps_the_source_and_the_next_run_resumes_it(self):
+        directory = self.make()
+        self.cut = [40] + [0] * 20
+        with self.assertRaisesRegex(RuntimeError, 'stalled at 40 of'):
+            store.archive('case', 'first')
+        self.assertFalse(directory.is_symlink())
+        self.assertEqual(self.outbox(), ['case.tar.zst'])
+        self.cut = []
+        with patch.object(store, 'pack', side_effect=AssertionError('packed again')):
+            store.archive('case', 'first')
+        self.assertTrue(directory.is_symlink())
+        self.assertEqual((self.stored(), self.outbox()), (['case.tar.zst'], []))
+
+    def test_a_corrupt_upload_is_refused_and_the_source_stays(self):
+        directory = self.make()
+        real = self.remote
+
+        def corrupt(host, command, stdin=subprocess.DEVNULL):
+            result = real(host, command, stdin)
+            if 'cat >> ' in command:
+                partial = next(self.root.glob('case*' + store.PARTIAL))
+                partial.write_bytes(b'?' + partial.read_bytes()[1:])
+            return result
+        with patch.object(store, 'remote', corrupt):
+            with self.assertRaisesRegex(RuntimeError, 'hash mismatch'):
+                store.archive('case', 'first')
+        self.assertFalse(directory.is_symlink())
+        self.assertEqual(self.stored(), [])
+
+    def test_a_host_without_the_marker_receives_nothing(self):
+        self.make()
+        real = self.remote
+
+        def unmounted(host, command, stdin=subprocess.DEVNULL):
+            return real(host, command.replace(store.MARKER, 'absent'), stdin)
+        with patch.object(store, 'remote', unmounted):
+            with self.assertRaisesRegex(RuntimeError, 'marker does not match'):
+                store.archive('case', 'first')
+        self.assertEqual(self.stored(), [])
+
+    def test_archive_and_publish_work_while_the_mount_is_gone(self):
+        directory = self.make()
+        self.make('other')
+        self.volumes['first'] = False
+        with patch.object(store, 'tier_available', side_effect=AssertionError('used the mount')):
+            store.archive('case', 'first')
+            store.publish('other')
+        self.assertTrue(directory.is_symlink())
+        self.volumes['first'] = True
+        self.assertTrue(store.shared_has('case') and store.shared_has('other'))
+        self.assertFalse((self.root / '.index' / 'share.lock.owner').exists())
+        store.fetch('case')
+        self.assertFalse(directory.is_symlink())
+
+    def test_archive_retires_a_published_match_and_keeps_a_changed_directory(self):
+        directory = self.make()
+        store.publish('case')
+        self.commands.clear()
+        store.archive('case', 'first')
+        self.assertTrue(directory.is_symlink())
+        self.assertFalse(any('cat >> ' in c for c in self.commands))
+        changed = self.make('changed')
+        store.publish('changed')
+        old = time.time() - 30 * 86400
+        (changed / 'late').write_text('new')
+        for path in (changed / 'late', changed):
+            os.utime(path, (old, old))
+        with self.assertRaisesRegex(RuntimeError, 'differs from its published archive'):
+            store.archive('changed', 'first')
+        self.assertFalse(changed.is_symlink())
+
+    def test_publish_uploads_and_keeps_the_local_copy(self):
+        directory = self.make()
+        store.publish('case')
+        self.assertTrue(any('cat >> ' in c for c in self.commands))
+        self.assertFalse(directory.is_symlink())
+        self.assertTrue(store.shared_has('case'))
 
 
 class SharedIndex(SharedCase, ArtifactStore):

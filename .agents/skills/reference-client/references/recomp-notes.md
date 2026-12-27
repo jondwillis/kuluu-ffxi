@@ -17,6 +17,7 @@ A wrong build identity gives silent garbage, so check it first.
 - On the MacBook, `reference/xi-on-anything/generated` is the 2026-09-03 image. Its addresses do not match the baseline.
   On the mini, `build/reference-november` is absent and `reference/xi-on-anything/generated` is the November image (2026-12-12).
   `reference_readback.py` and `run-reference.py` pick the baseline tree when it exists and fall back to the submodule.
+  `scripts/reference_function.py` picks the tree by the game build in `reference/baseline.json` and refuses any other.
   September addresses read garbage in live observers (`zdd.29.35` lost a day to this; `survey-ep1` hit it again).
 
 ## Isolated reference variants on the Mac mini

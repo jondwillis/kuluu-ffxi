@@ -408,12 +408,21 @@
    "owner_bead": "kuluu-next-f6s0.21.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json"
+   "evidence": "docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "chart": "docs/charts/quests-roe-hold-to-confirm.md#objective-remove-hold",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The packet source of the list at 0x1048173c; that it holds the Vana'Bout objectives is inferred",
+    "The gamepad path",
+    "Whether confirm auto-repeat reaches the dialog during a hold",
+    "How the gauge looks and how the sounds sound"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "quests-roe",

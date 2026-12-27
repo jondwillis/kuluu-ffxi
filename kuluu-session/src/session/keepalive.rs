@@ -940,6 +940,7 @@ impl<'a> Keepalive<'a> {
         self.tick_trailing_own_request(&mut payload);
         self.tick_partial_actor_requests(&mut payload);
         self.tick_held_packets(&mut payload);
+        self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
         self.send_tick_payload(
             payload,
@@ -1362,6 +1363,21 @@ impl<'a> Keepalive<'a> {
             &mut self.sub_seq,
             self.self_char_id,
             self.ctx.self_act_index.unwrap_or(0),
+            payload,
+        );
+    }
+
+    /// Adds the delivery box's queued requests to the periodic datagram. A
+    /// participant load replaces that datagram, so they wait for the load to end.
+    fn tick_delivery(&mut self, payload: &mut Vec<u8>) {
+        if self.event_actor_load.is_some() {
+            return;
+        }
+        write_delivery_datagram(
+            &mut self.dbox,
+            &self.send_cadence,
+            std::time::Instant::now(),
+            &mut self.sub_seq,
             payload,
         );
     }
@@ -2623,6 +2639,58 @@ mod mog_exit_tests {
         let sent = pending.take_request(confirm + black(), &SendCadence::default());
         assert_eq!(sent, Some(KIND));
         assert!(!pending.abandoned(confirm + MOG_EXIT_PENDING_LIMIT));
+    }
+}
+
+#[cfg(test)]
+mod delivery_pacing_tests {
+    use std::time::{Duration, Instant};
+
+    use super::{send_cadence::SendCadence, write_delivery_datagram};
+    use crate::delivery_box::DeliveryBoxSession;
+    use crate::state::{DeliveryBoxNo, DeliveryBoxOp};
+
+    #[test]
+    fn each_periodic_send_carries_one_queued_datagram() {
+        let box_no = DeliveryBoxNo::Incoming;
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        cadence.sent(start, 1);
+        let mut dbox = DeliveryBoxSession::default();
+        dbox.queue(vec![
+            vec![
+                DeliveryBoxOp::Work { box_no },
+                DeliveryBoxOp::Check { box_no },
+            ],
+            vec![DeliveryBoxOp::Recv { slot: 0 }],
+        ]);
+
+        let mut sub_seq = 7;
+        let mut payload = Vec::new();
+        let early = start + Duration::from_millis(100);
+        write_delivery_datagram(&mut dbox, &cadence, early, &mut sub_seq, &mut payload);
+        assert!(payload.is_empty(), "no datagram of its own");
+
+        let due = start + cadence.interval();
+        write_delivery_datagram(&mut dbox, &cadence, due, &mut sub_seq, &mut payload);
+        let mut expected = super::build_subpacket_pbx(7, &DeliveryBoxOp::Work { box_no });
+        expected.extend(super::build_subpacket_pbx(
+            8,
+            &DeliveryBoxOp::Check { box_no },
+        ));
+        assert_eq!(payload, expected, "Work and Check share one datagram");
+        cadence.sent(due, 1);
+
+        payload.clear();
+        write_delivery_datagram(&mut dbox, &cadence, due, &mut sub_seq, &mut payload);
+        assert!(payload.is_empty(), "the Recv waits for the next send");
+
+        let next = due + cadence.interval();
+        write_delivery_datagram(&mut dbox, &cadence, next, &mut sub_seq, &mut payload);
+        assert_eq!(
+            payload,
+            super::build_subpacket_pbx(9, &DeliveryBoxOp::Recv { slot: 0 })
+        );
     }
 }
 

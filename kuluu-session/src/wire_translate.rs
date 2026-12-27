@@ -1386,6 +1386,7 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
                 nation_rank: p.rank,
                 seeking: p.has_flag(player_flag::SEEKING_PARTY),
                 auto_party: p.has_flag(player_flag::AUTO_PARTY),
+                mentor: p.has_flag(player_flag::MENTOR),
                 away: p.has_flag(player_flag::AWAY),
                 languages: p.languages,
                 id: p.id,

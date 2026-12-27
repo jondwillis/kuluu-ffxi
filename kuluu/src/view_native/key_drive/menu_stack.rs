@@ -4,10 +4,12 @@
 use kuluu_render::hud::config_submenu::{
     ColorEditor, ConfigListCursors, ConfigListId, EditorFocus,
 };
+use kuluu_render::hud::death_prompt::DeathPromptSelection;
 use kuluu_render::hud::gm_tell::GmTellQueue;
 use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
 use kuluu_render::ui_font::drawable_text;
+use kuluu_render::SceneState;
 use kuluu_snapshot::DialogState;
 
 use super::world_input::input_mode_name;
@@ -203,7 +205,7 @@ pub(super) fn reading(
     mode: Option<&InputMode>,
     controls: &HostControlRequests,
     unity: bool,
-    dialog: Option<&DialogState>,
+    scene: Option<&SceneState>,
 ) -> serde_json::Value {
     if unity {
         return super::unity_info::reading(mode, controls);
@@ -217,7 +219,7 @@ pub(super) fn reading(
         controls.menu.as_deref(),
         dlss_supported,
         controls.config_cursors.as_deref(),
-        dialog,
+        scene.and_then(|scene| scene.snapshot.dialog.as_ref()),
     );
     if let Some(level) = gm_tell_level(mode, controls.gm_tell.as_deref()) {
         reading["status"] = "ok".into();
@@ -226,6 +228,7 @@ pub(super) fn reading(
             levels.push(level);
         }
     }
+    push_monster_ko_level(&mut reading, mode, scene, controls.death_prompt.as_deref());
     reading
 }
 
@@ -243,6 +246,34 @@ fn gm_tell_level(
         "length": prompt.choices.len(), "prompt": drawable_text(&prompt.title),
         "queued": queue?.len(),
     }))
+}
+
+/// Adds the monipulator's K.O. window, which is drawn in world input, as the
+/// reference's `mp_dead` level under its "K.O." title.
+fn push_monster_ko_level(
+    reading: &mut serde_json::Value,
+    mode: Option<&InputMode>,
+    scene: Option<&SceneState>,
+    prompt: Option<&DeathPromptSelection>,
+) {
+    let (Some(InputMode::World), Some(scene), Some(prompt)) = (mode, scene, prompt) else {
+        return;
+    };
+    if prompt.offer().is_some()
+        || !scene.snapshot.is_monipulator()
+        || !kuluu_render::hud::death_prompt::is_dead(scene)
+    {
+        return;
+    }
+    let level = serde_json::json!({
+        "depth": 0, "kind": "DeathPrompt", "title": "mp_dead", "cursor": prompt.monster_row(),
+        "label": kuluu_render::hud::death_prompt::KO_TITLE, "length": 2,
+    });
+    reading["status"] = "ok".into();
+    reading["top"] = level.clone();
+    if let Some(levels) = reading["levels"].as_array_mut() {
+        levels.push(level);
+    }
 }
 
 /// Sets the top level's cursor to row 0. The Equipment item list keeps a second remembered row

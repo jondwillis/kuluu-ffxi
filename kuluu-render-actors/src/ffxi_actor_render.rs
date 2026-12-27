@@ -3389,6 +3389,10 @@ impl FfxiRenderActor {
     pub fn begin_work_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.begin_fitted_motion(clip_id, motion);
         self.hold_event_motion_end();
+        // The held last frame keeps the previous stroke selected, so an equal clip needs a new
+        // request to play again.
+        self.baseline_motion.requested = None;
+        self.current_clip = None;
     }
 
     /// Lets the clip of a work routine that was stopped end with its own last frame.

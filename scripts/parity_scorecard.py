@@ -16,10 +16,13 @@ Only rows that went stale after the last automated review are listed. The review
 With --check-census, also check the census gap register next to the scorecard.
 Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
 A `retail-only` gap waits for input that only a retail server can supply. It is counted apart and is not survey work.
+A `charted` gap has its reference rule read from the pinned binary and data, and no trial. It is counted apart, is not
+survey work, and is never matched. It counts as open again when the pinned game version changes.
 The command exits nonzero while an ERROR or an open census gap remains.
 The SUMMARY block at the end holds the authoritative totals. --summary prints only that block.
 """
 import collections
+import functools
 import json
 import os
 from pathlib import Path
@@ -250,6 +253,10 @@ RESOLVED_GAP_STATES = ('scored', 'alias', 'excluded')
 # The reference response needs server input that only a retail server can supply, and no synthetic input can stand in.
 # Such a gap is not resolved and is not survey work. It reopens when a retail capture exists.
 RETAIL_ONLY = 'retail-only'
+# Static reading of the pinned game settled what the reference does, and no trial compared the clients.
+# Such a gap is not survey work and is not resolved. A trial that reaches its fixture later turns it into `scored`.
+CHARTED = 'charted'
+CHART_KULUU = ('same', 'differs', 'unknown')
 # The first word of a gap `state` names its disposition. Any other first word is a register defect and counts as open.
 GAP_STATES = {
     'open': 'No paired trial yet. Needs survey work.',
@@ -258,6 +265,7 @@ GAP_STATES = {
     'alias': 'Covered by the scorecard rows of an equivalent feature, with one paired sample.',
     'excluded': 'Out of scope, with a reason.',
     RETAIL_ONLY: 'Needs server input that only a retail server supplies. Parked; not survey work.',
+    CHARTED: 'Reference rule read statically, no trial. Not survey work and not matched.',
 }
 UNRECOGNIZED = 'unrecognized'
 
@@ -285,13 +293,64 @@ def well_formed(gap):
 
 
 def open_gaps(gaps):
-    """Return the well-formed gaps that still need survey work: any state that is not resolved or retail-only."""
+    """Return the well-formed gaps that still need survey work: not resolved, retail-only or charted on this game."""
     return [gap for gap in gaps if well_formed(gap)
-            and gap_disposition(gap) not in RESOLVED_GAP_STATES + (RETAIL_ONLY,)]
+            and gap_disposition(gap) not in RESOLVED_GAP_STATES + (RETAIL_ONLY,) and not chart_is_current(gap)]
 
 
 def retail_only_gaps(gaps):
     return [gap for gap in gaps if well_formed(gap) and gap_disposition(gap) == RETAIL_ONLY]
+
+
+@functools.cache
+def baseline_game():
+    """Return the pinned game version, or None when the baseline file is unreadable."""
+    try:
+        return json.loads((census_wait.ROOT / 'reference/baseline.json').read_text())['game_version']
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def chart_is_current(gap):
+    """Report whether a gap is charted from the pinned game. A chart of another game version has to be read again."""
+    return gap_disposition(gap) == CHARTED and gap.get('chart_game') == baseline_game()
+
+
+def charted_gaps(gaps):
+    return [gap for gap in gaps if well_formed(gap) and chart_is_current(gap)]
+
+
+def chart_errors(scenario, gap):
+    """Return the defects of a chart. A chart without its unknowns reads as more certain than static reading is."""
+    errors = []
+    chart = str(gap.get('chart') or '')
+    if not chart.startswith('docs/') or not (census_wait.ROOT / chart.split('#')[0]).is_file():
+        errors.append(f'{scenario}: charted census gap needs chart, a file under docs/ ({chart!r})')
+    if not gap.get('chart_game'):
+        errors.append(f'{scenario}: charted census gap needs chart_game, the game version that was read')
+    unknowns = gap.get('chart_unknowns')
+    if (not isinstance(unknowns, list) or not unknowns
+            or any(not isinstance(item, str) or not item.strip() for item in unknowns)):
+        errors.append(f'{scenario}: charted census gap needs chart_unknowns, a list of what the reading did not settle')
+    if gap.get('chart_kuluu') not in CHART_KULUU:
+        errors.append(f"{scenario}: charted census gap needs chart_kuluu, one of {', '.join(CHART_KULUU)}")
+    return errors
+
+
+def chart_warnings(gaps):
+    return [f"{gap['family']}: {gap['scenario']}: charted from game {gap.get('chart_game')}, not the pinned "
+            f'{baseline_game()}; it counts as open until it is read again' for gap in gaps
+            if well_formed(gap) and gap_disposition(gap) == CHARTED and not chart_is_current(gap)]
+
+
+def chart_summary(gaps):
+    """Return the summary line of the charts: Kuluu verdicts, and how many charts later trials confirmed."""
+    kuluu = collections.Counter(gap.get('chart_kuluu') for gap in charted_gaps(gaps))
+    paired = [gap['chart_held'] for gap in gaps
+              if well_formed(gap) and gap_disposition(gap) == 'scored' and isinstance(gap.get('chart_held'), bool)]
+    return (f'  charted, not matched: {sum(kuluu.values())} (Kuluu '
+            + ', '.join(f'{name} {kuluu[name]}' for name in CHART_KULUU)
+            + f'); charts a later trial confirmed: {sum(paired)} of {len(paired)}')
 
 
 def fixture_group(gap):
@@ -330,6 +389,8 @@ def census_errors(gaps, rows, states):
         if disposition in ('excluded', RETAIL_ONLY):
             if not str(gap.get('reason') or '').strip():
                 errors.append(f'{scenario}: {disposition} census gap needs a reason')
+        elif disposition == CHARTED:
+            errors.extend(chart_errors(scenario, gap))
         elif disposition in ('scored', 'alias'):
             links = gap.get('scorecard_rows', [scenario] if disposition == 'scored' else [])
             if not isinstance(links, list) or not links or any(
@@ -337,6 +398,8 @@ def census_errors(gaps, rows, states):
             ):
                 errors.append(f'{scenario}: {disposition} census gap needs scorecard_rows')
                 continue
+            if disposition == 'scored' and gap.get('chart') and not isinstance(gap.get('chart_held'), bool):
+                errors.append(f'{scenario}: a scored gap with a chart needs chart_held, true when the trial confirmed it')
             if disposition == 'alias' and gap.get('alias_sample') not in links:
                 errors.append(f'{scenario}: alias census gap needs alias_sample, '
                               'one of its scorecard_rows from a paired trial of this feature')
@@ -567,7 +630,7 @@ def main(argv):
         errors.extend(census_errors(gaps, doc['rows'], states))
         unresolved = open_gaps(gaps)
         warnings = census_wait.census_warnings(gaps, unresolved, records, census_wait.load_bundles())
-        warnings += unrecognized_warnings(gaps)
+        warnings += unrecognized_warnings(gaps) + chart_warnings(gaps)
         dangling = census_wait.dangling_residual_warnings(gaps)
         warnings += dangling
     totals = collections.Counter()
@@ -626,7 +689,8 @@ def main(argv):
             period = f' (scored since {since} {scored}, split {split})'
         print(f'  census: {len(gaps)} gaps; open {len(unresolved)}{period}, '
               + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES)
-              + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
+              + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}, {CHARTED} {len(charted_gaps(gaps))}')
+        print(chart_summary(gaps))
         if unresolved:
             _, _, _, residual = open_breakdown(unresolved, records)
             counts = census_wait.wait_counts(unresolved, records, census_wait.load_bundles(),

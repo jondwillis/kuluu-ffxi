@@ -323,12 +323,11 @@
   {
    "family": "bazaar",
    "scenario": "Another player's bazaar open (Purchase merchandise): compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the compass and clock while the wares list is open; Kuluu draws both.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/survey-b64a-w30/d3/wares_aegg_ref.png, wares_aegg_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   }
  ]
 }
