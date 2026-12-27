@@ -78,7 +78,7 @@ OPEN_HANDLES_WAIT = 120.0
 HUNG_SHARE_WARNING = re.compile(r"can't stat\(\) smbfs file system|^\s*Output information may be incomplete\.$"
                                 r'|^\s*assuming "dev=[0-9a-f]+" from mount table$')
 OUTBOX = 'outbox'  # artifacts/.index/outbox holds packed archives until their upload ends
-OUTBOX_RESERVE = 1 << 30
+OUTBOX_RESERVE = 15 << 30  # local space that packing leaves free for builds and trials
 SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=5',
        '-o', 'ServerAliveCountMax=4']
 UPLOAD_STALLS = 6
@@ -627,7 +627,7 @@ class SshTier:
         self.check(f'n=0; until (set -C; echo {token} > {lock}) 2>/dev/null; do n=$((n+1)); '
                    f'find {lock} -mmin +{stale} -delete 2>/dev/null; '
                    f'[ $n -lt {INDEX_LOCK_TRIES} ] || {{ echo "another host holds the shared index lock" >&2; exit 5; }}; sleep 1; done; '
-                   f'{" && ".join(sent)}; status=$?; rm -f {lock}; exit $status')
+                   f'{" && ".join(sent)}; rc=$?; rm -f {lock}; exit $rc')
 
     def store(self, source, destination, before, started):
         """Pack source locally, upload it, and return its size and SHA-256."""
