@@ -12157,8 +12157,8 @@
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Stone structure appears from 1 yalm right: likely parallax; not confirmed against a reference frame.",
+   "reason_class": "needs-fix",
+   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
    "bead": "kuluu-next-fk50.224",
    "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
    "identity": "d433-w256-e5344e35b"
