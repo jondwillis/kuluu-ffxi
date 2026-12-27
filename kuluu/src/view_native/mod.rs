@@ -382,7 +382,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         primary_window: Some(Window {
             title: window_title(format!("kuluu — {}", args.server)),
             name: Some(app_icon::APP_ID.into()),
-            resolution: resolution.into(),
+            resolution: crate::platform::defaults::initial_resolution(&profile, resolution),
             mode: window_mode,
             // Lets gamescope surface the Steam Deck's on-screen keyboard when a
             // text field gains focus (off by default, so it never appeared).

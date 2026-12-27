@@ -1,5 +1,6 @@
 //! Defaults that depend on the form factor. Saved user settings always win.
 
+use bevy::window::WindowResolution;
 use kuluu_render::graphics_settings::GraphicsSettings;
 
 use super::{FormFactor, PlatformProfile};
@@ -16,6 +17,18 @@ pub fn default_window_size(profile: &PlatformProfile) -> (u32, u32) {
     match profile.form_factor {
         FormFactor::SteamDeck => DECK_WINDOW_SIZE,
         FormFactor::Desktop | FormFactor::Handheld => DESKTOP_WINDOW_SIZE,
+    }
+}
+
+/// The initial window, one pixel per unit under gamescope. Gamescope reports a
+/// display 100 x 150 mm in size whatever the panel is. winit then derives a scale
+/// near 2.6 and opens a 3307 x 2067 window on a 1280 x 800 screen.
+pub fn initial_resolution(profile: &PlatformProfile, size: (u32, u32)) -> WindowResolution {
+    let resolution = WindowResolution::new(size.0, size.1);
+    if profile.gamescope {
+        resolution.with_scale_factor_override(1.0)
+    } else {
+        resolution
     }
 }
 
@@ -50,6 +63,20 @@ mod tests {
         apply_form_factor_defaults(&deck(), false, &mut settings);
         assert!(settings.fullscreen && settings.windowed_fullscreen);
         assert_eq!(default_window_size(&deck()), (1280, 800));
+    }
+
+    #[test]
+    fn gamescope_does_not_scale_the_window_up() {
+        let game_mode = PlatformProfile {
+            gamescope: true,
+            ..deck()
+        };
+        let mut resolution = initial_resolution(&game_mode, (1280, 800));
+        resolution.set_scale_factor(2.5833);
+        assert_eq!(resolution.physical_width(), 1280);
+        assert_eq!(resolution.physical_height(), 800);
+        let desktop_mode = initial_resolution(&deck(), (1280, 800));
+        assert_eq!(desktop_mode.scale_factor_override(), None);
     }
 
     #[test]
