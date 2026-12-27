@@ -1541,21 +1541,19 @@
   {
    "family": "transport",
    "scenario": "Selbina ferry arrival: chat log rows at the start of the docking shots",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-26 (w163) two paired ferry voyages: Kuluu prints Humilitie's ship-ready line, the reference does not. Cause: Kuluu sends c2s 0x015 during arrival event 202 and the reference sends none until it ends, so LSB spawns Humilitie to Kuluu before the 0x02A arrives (both after c2s 0x00C). Other rows match.",
+   "status": "matched",
+   "reason": "w166 stage 28 (cdd19fb3c): Kuluu sends no 0x015 during arrival event 202 and the log from the Area line to control shows no Humilitie ship-ready line, as in the w163 reference voyage.",
    "bead": "kuluu-next-yxn4.131",
-   "evidence": "docs/selbina-ferry-arrival-paired-implement-d433-w163-20261226.json",
+   "evidence": "docs/event-position-hold-check-implement-d433-w166-20261226.json",
    "identity": "november"
   },
   {
    "family": "transport",
    "scenario": "Ferry departure cutscene: deck fly-over shot",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "w73 16:00 departure: same camera route as the reference, masts and sails drawn, one near-black Kuluu frame. The w64 24:00 cut through the cabin did not recur; probable cause is ship-to-event phase, unproven. Re-check the 24:00 departure.",
+   "status": "matched",
+   "reason": "w166 24:00 and w73 16:00 departures: same camera route, camera above the cabin, masts and sails in view, no cut. At equal camera eye the ship differs 0.1 to 2.8 px in the side and distant shots, 52 px at the closest deck moment (ship clock phase about 0.27 s; the reference ran at 29.1 fps).",
    "bead": "kuluu-next-yxn4.11.8",
-   "evidence": "docs/ferry-departure-flyover-paired-implement-d433-w73-20261225.json",
+   "evidence": "docs/ferry-departure-flyover-2400-paired-implement-d433-w166-20261226.json",
    "identity": "november"
   },
   {
@@ -1606,6 +1604,16 @@
    "evidence": "docs/event-window-zone-line-trial-implement-d433-w156-20261227.json",
    "identity": "november",
    "intent": "reference-defect"
+  },
+  {
+   "family": "transport",
+   "scenario": "Silver Sea ferry docked at Whitegate: ship drawn from the boarding area",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "w166 paired: the reference draws the docked ship overhead for the whole docked time; Kuluu draws foam only, with the same transport pose.",
+   "bead": "kuluu-next-yxn4.11.9",
+   "evidence": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json",
+   "identity": "november"
   }
  ]
 }

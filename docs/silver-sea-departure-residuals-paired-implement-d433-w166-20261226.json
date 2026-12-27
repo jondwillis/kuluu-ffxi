@@ -1,0 +1,37 @@
+{
+ "title": "Silver Sea ferry departure from Whitegate: quay nameplate, wake trail and stray frame, plus the docked ship",
+ "bead": "kuluu-next-yxn4.11.3",
+ "identity": {
+  "kuluu": "kuluu-stage27c (sha256 bf99124562e9), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing, build /Volumes/Kuluu/src/xi-ref-fog (draw log)",
+  "server": "local slot 0, --why transport --from trial",
+  "characters": "Surveyfour (reference) and Surveyfoun (Kuluu), private copies, Silver Sea ticket",
+  "host": "Mac mini, other pairs and builds running, 1-minute load 10 to 23",
+  "pacing": "during the event: reference game 17.1 fps (0 to 30 s) and 26.6 fps (30 to 46 s); Kuluu 2 to 9 fps; window capture 10.5 fps reference, 4.3 fps Kuluu",
+  "actor": "implement-d433-w166",
+  "date": "2026-12-26"
+ },
+ "method": "One departure, both clients in the boarding area (!pos 20 2 152 50). Times are seconds from each client's s2c 0x032. Wake numbers: pixels of luma above 60 of 255 in the water below the hull, and the thickness of the bright band in 9 px columns, 1280x748 window frames.",
+ "quay_shot_nameplate": {"reference": "present", "kuluu": "present", "detail": "At 4, 9 and 12 s both draw the NPC name at the pier and one small far NPC name on the right wall."},
+ "wake_trail": {
+  "reference": "present: a long trail and foam below the hull",
+  "kuluu": "not present: foam at the hull end only",
+  "equal_event_time": [
+   {"t_s": 19, "bright_px": {"reference": 15165, "kuluu": 0}, "band_px_x400_500": {"reference": [42, 26], "kuluu": [0, 0]}},
+   {"t_s": 22, "bright_px": {"reference": 19172, "kuluu": 3880}, "band_px_x400_500": {"reference": [66, 38], "kuluu": [17, 10]}},
+   {"t_s": 31, "bright_px": {"reference": 47796, "kuluu": 1281}, "band_px_x850_1000_1150": {"reference": [77, 93, 52], "kuluu": [0, 0, 0]}}
+  ],
+  "equal_ship_pose": {"reference_t_s": 31, "kuluu_t_s": 28, "bright_px": {"reference": 47796, "kuluu": 3886}, "band_px_x850_1000_1150": {"reference": [77, 93, 52], "kuluu": [0, 0, 1]}},
+  "limit": "Kuluu ran at 2 to 9 fps. The effect of that rate on the particle count is not known, so the row is not rescored."
+ },
+ "stray_frame_after_black": {"reference": "not seen (black 44.6 to 52.3 s)", "kuluu": "not seen (black 43.8 to 50.6 s)", "limit": "Kuluu capture was 4.7 fps there with gaps to 1 s; a single frame is not excluded."},
+ "ship_phase": "At equal event time the Kuluu ship leads the reference by 1.1 s at 5 s and 3.7 s at 40 s. Not judged: both clients were far below their frame rates.",
+ "docked_ship": {
+  "reference": "draws the ship above the boarding area for the whole docked time",
+  "kuluu": "does not draw it (foam only) from 200 s before the departure to the event start, although transport_pose gives the same pose (x 20.73, y 154.23)",
+  "result": "different"
+ },
+ "also_seen": "At 1.0 s after the event start Kuluu still draws the own character, its name and the status icons; the reference has removed them by 0.5 s.",
+ "golden": "none: drawn shots are not state paths",
+ "evidence": "artifacts/implement-d433-w166/dep2/ (cap/, draws/, kpoll.jsonl, hook*.json, s2a-s2d.png, wake.png, quay.png, np.png, tail.png, s2.py, wake.py)"
+}

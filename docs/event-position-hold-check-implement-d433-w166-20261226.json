@@ -1,0 +1,38 @@
+{
+ "id": "event-position-hold-check-implement-d433-w166-20261226",
+ "beads": ["kuluu-next-yxn4.131"],
+ "author": "implement-d433-w166",
+ "date": "2026-12-26",
+ "identity": {
+  "kuluu": "kuluu-stage28 (sha256 eae364b97879, code 70a5f969c on branch implement-d433-w63, change cdd19fb3c), baseline menu profile, --timing, RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x05B,0x016",
+  "reference": "stored only: artifacts/implement-d433-w18/r1_tap.json and docs/selbina-ferry-arrival-paired-implement-d433-w163-20261226.json",
+  "server": "local slot 0, --why transport; released",
+  "host": "Mac mini, other pairs and builds running, 1-minute load 17 to 50"
+ },
+ "measurement_limit": "Empty datagrams carry no subpacket, so the client log does not time them. Datagram numbers show that they ran. Gaps are those between server datagrams received by Kuluu.",
+ "checks": {
+  "1_menu_event": {
+   "result": "pass",
+   "events": "Home Point #1, Southern San d'Oria, menu closed by Escape",
+   "c2s_015_in_event": 0,
+   "event_1": "24.05 s open to close; last 0x015 at -0.18 s, 0x01A -0.05 s, 0x05B +0.66 s and +24.05 s, next 0x015 0.27 s after the final 0x05B; datagram numbers 101 to 164; 10 server datagrams, largest gap 3.20 s",
+   "event_2": "13.60 s; 0 0x015; next 0x015 0.36 s after the final 0x05B; datagram numbers 285 to 321; 6 server datagrams, largest gap 3.28 s; a GM !time reply arrived in the chat log while the menu was open",
+   "server": "no disconnect and no timeout"
+  },
+  "2_controls_returned_in_event": {"result": "not run", "reason": "context budget; the coordinator allowed checks 1 and 4 only in that case"},
+  "3_after_event": {
+   "result": "pass",
+   "observed": "walked 6.3 yalm with no position snap after 8 s; talked to Home Point #1 again; changed zone to Mhaura with 12 entities loaded"
+  },
+  "4_selbina_arrival": {
+   "result": "pass",
+   "event_202": "20.19 s from zone-in 0x00A to the final 0x05B; 0 0x015 in that span; the next 0x015 left with the 0x05B datagram pair (+0.01 s)",
+   "datagrams": "numbers 1 to 59 before the 0x05B; 44 server datagrams, largest gap 0.81 s",
+   "log": "Area line to control: only 'You have undertaken the limited-time Records of Eminence challenge Vanquish Vermin.', as in the w163 reference voyage 2. No 'Humilitie : Attention, passengers!' line."
+  }
+ },
+ "procedure_note": "One run ended with FFXI-4001: the last server datagram came 8 ms after a single large !addtime jump sent during the voyage (the case scripts/vana_step.py warns about). The arrival was repeated with vana_step.py. It is not attributed to the change.",
+ "result": "Matched for the arrival log against the recorded reference.",
+ "golden": "none: packet order, not a state path",
+ "evidence": "artifacts/implement-d433-w166/stage28/ (k28.log, k28b.log, arr_state.json)"
+}
