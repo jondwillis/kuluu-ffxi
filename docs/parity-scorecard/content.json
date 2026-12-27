@@ -3783,12 +3783,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu (255,209,77), reference (255,255,177).",
+   "status": "matched",
+   "reason": "(255,255,177) as the reference.",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/mon3_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "content",
