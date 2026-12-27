@@ -41,9 +41,9 @@
    "scenario": "Western Adoulin coalition hall at (-84, 18) beside the east wall: camera seat and look direction after a placement",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu looks east out through the wall (compass E up, eye 0.08 yalm from the player); the reference looks west into the hall. The two headings were not confirmed equal (176b6a6db and fec83f0f7).",
+   "reason": "Equal headings, 3 runs each (fec83f0f7). West: the reference looks west from 0.2 yalm behind the player into the hall; Kuluu looks east from 0.08 yalm, so its yaw is turned by pi. East: camera numbers agree within 0.12 yalm, but the reference frame is a wall face and Kuluu shows sky.",
    "bead": "kuluu-next-dwfc.27",
-   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json side_observations; artifacts/survey-b64a-w31/void-fec83_kuluu.png",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json; artifacts/survey-b64a-w42/dwfc27b_cam.jsonl",
    "identity": "november"
   }
  ]
