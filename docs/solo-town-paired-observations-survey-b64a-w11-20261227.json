@@ -55,6 +55,17 @@
    ],
    "frames": "artifacts/survey-b64a-w11/fame/{talk1,line2}_{ref,kuluu}.png",
    "golden": "docs/trial-goldens/namonutice-fame2.json"
+  },
+  "self_target_ring": {
+   "bead": "kuluu-next-2rzb",
+   "inputs": [
+    "!pos 17.752 -14.5586 59.993 248 (recorded stair-lip pose), F1",
+    "!pos -110 0 -55 230 (flat paving), F1",
+    "!pos 16.65 -14.284 54.0 248, F1 (camera against the slope, ground not visible, not used)"
+   ],
+   "observed": "Neither client draws a ground ring under the self target at either visible pose. Both draw the overhead arrow above the name at the same height and the Target window with the own name. Kuluu baseline omits TargetRingPlugin's ring.",
+   "not_scored": "Arrow colour pulses; single samples do not compare the pulse.",
+   "frames": "artifacts/survey-b64a-w11/ring/{lip,town}_{ref,kuluu}.png"
   }
  }
 }
