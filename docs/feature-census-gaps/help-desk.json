@@ -76,12 +76,16 @@
    "owner_bead": "kuluu-next-zdd.111",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w72)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/help-desk-paired-observations-20261201.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "help-desk: Help Desk Config: Cancel New Adventurer Status answered Yes: request, chat lines and nameplate marker",
+    "help-desk: Help Desk Config: the Cancel New Adventurer row greys on the open page after Yes"
+   ]
   },
   {
    "family": "help-desk",
@@ -91,12 +95,32 @@
    "owner_bead": "kuluu-next-zdd.111",
    "priority": 3,
    "confidence": "exists",
+   "state": "scored 2026-12-27 (survey-b64a-w72)",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "xi-trial"
+   },
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "help-desk: Adventuring Primer page view: movement keys pan the page and the character stays",
+    "help-desk: Adventuring Primer page view: the mouse wheel does not move the page"
+   ]
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view moved with the pad left or right stick",
+   "basis": "survey-b64a-w72 2026-12-27: wheel, arrows and movement keys run; no pad was connected.",
+   "reachability": "Reference with run-reference.py --virtual-gamepad, Kuluu with pair_drive.py pad; open a primer page, move each stick, compare the page and the character.",
+   "owner_bead": "kuluu-next-zdd.111",
+   "priority": 3,
+   "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "xi-trial"
    },
-   "evidence": "docs/help-desk-paired-observations-20261201.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "residual_of": "Adventuring Primer page view scrolled with the pad right or left stick and with the mouse wheel"
   }
  ]
 }

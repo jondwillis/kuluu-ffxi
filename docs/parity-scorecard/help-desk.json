@@ -191,6 +191,52 @@
    "bead": "kuluu-next-1gsb.1",
    "evidence": "docs/ui-check-batch12a-record-implement-084c-w243-20261225.json; artifacts/implement-084c-w243/helpdesk_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk Config: Cancel New Adventurer Status answered Yes: request, chat lines and nameplate marker",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.111",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk Config: the Cancel New Adventurer row greys on the open page after Yes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference greys the row once the server word arrives and ignores Enter; Kuluu keeps it active until the menu is entered again.",
+   "bead": "kuluu-next-zdd.154",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: movement keys pan the page and the character stays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference pans the page with numpad 2/4/6/8; Kuluu walks the character behind the page.",
+   "bead": "kuluu-next-zdd.155",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: page scale and framing",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference draws the page about twice as large and pans; Kuluu fits the page width.",
+   "bead": "kuluu-next-zdd.155",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: the mouse wheel does not move the page",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.111",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
   }
  ]
 }

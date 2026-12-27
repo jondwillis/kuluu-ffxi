@@ -987,26 +987,34 @@
   {
    "family": "communication",
    "scenario": "Search > Area region and zone lists: mouse selection",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w72)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
    "residual_of": "communication: Search > Area region list: scrolling down and up past the visible rows and mouse selection",
    "basis": "survey-b64a-w40 2026-12-27: scrolling scored; mouse not run.",
    "reachability": "Open Search > Area in both clients. Click a visible region row, then a zone row (reference through pointer_window.py with the window-edge correction; Kuluu key-drive button events). Compare the selected row and what opens.",
    "confidence": "exists",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "communication: Search > Area region list: mouse hover and click open the region's zone list",
+    "communication: Search > Area zone list: a mouse click runs the search"
+   ]
   },
   {
    "family": "communication",
    "scenario": "Current Region from the Ra'Kaznar region (zone 277) and the long Current Region request bytes",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w72); long request bytes are replayed by kuluu-next-zdd.7.17",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
    "residual_of": "communication: Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
    "basis": "survey-b64a-w40 2026-12-27: 156 and 282 omitted by the reference, results only; 277 not tried; bytes not captured.",
    "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
    "confidence": "exists",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "communication: Current Region search from zone 274 leaves out a player in zone 277",
+    "communication: Current Region search from zone 277 lists the region without the searcher's zone"
+   ]
   },
   {
    "family": "communication",
