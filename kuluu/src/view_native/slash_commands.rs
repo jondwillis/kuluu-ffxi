@@ -10233,6 +10233,7 @@ pub(crate) mod tests {
             "Total time played is: 3 days, 5 hours, 28 minutes and 8 seconds.".to_owned(),
         ));
         assert_eq!(line("/playtime"), play);
+        assert_eq!(line("/playtime abc"), play);
         assert_eq!(line("/playlog"), play);
         let chat = Some((157, "(chatmode : /say )".to_owned()));
         assert_eq!(line("/chatmode"), chat);
@@ -10307,8 +10308,10 @@ pub(crate) mod tests {
             out,
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
         ));
-        let bare = parse_info("/recast", &surface, facts);
-        assert!(is_command_error(&bare, "/recast"), "{bare:?}");
+        for line in ["/recast", "/recast abc", "/recast magic"] {
+            let out = parse_info(line, &surface, facts);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
     }
 
     #[test]
@@ -10349,6 +10352,39 @@ pub(crate) mod tests {
             is_command_error(&with_argument, "/magic Zzzqq"),
             "{with_argument:?}"
         );
+    }
+
+    #[test]
+    fn check_with_an_unmatched_name_checks_the_targeted_player() {
+        let entities = vec![
+            ent(7, "Me", EntityKind::Pc, 0.0, 0.0),
+            ent(8, "Friend", EntityKind::Pc, 1.0, 0.0),
+            ent(9, "Mob", EntityKind::Mob, 2.0, 0.0),
+        ];
+        let run =
+            |line: &str, target| parse_slash_as(line, &entities, target, Some(7), &[], None, None);
+        for line in ["/check Nobody", "/c Nobody"] {
+            let out = run(line, Some(8));
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Command(AgentCommand::CheckTarget {
+                        target_id: 8,
+                        kind: CheckKind::Check,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        for (line, target) in [
+            ("/check Nobody", Some(9)),
+            ("/check Nobody", None),
+            ("/checkname Nobody", Some(8)),
+        ] {
+            let out = run(line, target);
+            assert!(is_command_error(&out, line), "{line} {target:?}: {out:?}");
+        }
     }
 
     /// Aliases come from the install's table, so a command answers to every
