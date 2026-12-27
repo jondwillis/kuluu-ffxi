@@ -1617,14 +1617,14 @@
    "family": "npc",
    "scenario": "Event opcode 0xB2 mode 1 delivery readiness while a blocking menu or pending target selection is open (zone 9 npc 446 event 7): whether the event waits",
    "basis": "implement-3471-w73/w75 2026-12-20: source and DAT census only; neither client observed.",
-   "reachability": "Zone 9 npc 446 event 7 on its non-default path, with a menu open, then closed; compare the event hold. No reachable path is confirmed yet.",
+   "reachability": "No event input reaches 0xB2 in game 30261102_0. Zone 9 npc 446 event 7 is a false lead: the bytes b2 01 at offset 0x1a8 are the else-target 0x01b2 of the IF at 0x1a2, so no event parameter reaches the opcode. scripts/event_dat_opcode_scan.py walked 217392 entries of 334 event files (zones 0-299, overlay, shared) and found no 0xB2 instruction of mode 0 or 1; 51 walks were cut short. A paired trial needs injected bytecode, which neither client has a mechanism for. Coordinator decision: exclude the gap, or keep it for a client build that uses the opcode (survey-b64a-w19, 2026-12-27).",
    "owner_bead": "kuluu-next-f6s0.18.11.17",
    "priority": 4,
    "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "packet-handlers",
-    "provider": "unconfirmed: event path not reached"
+    "provider": "none: no event of the pinned build executes the opcode"
    },
    "evidence": "docs/event-delivery-clock-readiness-providers-20261220.md"
   },
