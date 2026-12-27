@@ -988,7 +988,7 @@
    "family": "activities",
    "scenario": "Mog Garden furrow, grove and vein harvest results: result events 1033-1040 and 1057-1064, obtained lines and item delta",
    "basis": "survey-485f-h18 2026-12-01: not producible by the current overlay; neither client compared.",
-   "reachability": "Zone 280 synthetic provider; extend the overlay with onEventFinish awards as the coastal net catch did, then harvest in both clients.",
+   "reachability": "Zone 280 overlays; groves and veins chain the result event. Furrows have no result event and harvest by update option 18. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section D.",
    "owner_bead": "kuluu-next-f6s0.24.15",
    "priority": 3,
    "confidence": "exists",
@@ -997,8 +997,7 @@
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
    },
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json",
-   "needs": "kuluu-next-f6s0.24.15.2"
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json"
   },
   {
    "family": "activities",
@@ -1033,7 +1032,7 @@
    "family": "activities",
    "scenario": "Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes",
    "basis": "survey-a0a0-w2 2026-12-04 paired events 421 to 428 only; docs/chocobo-races-research-20261202.md holds the static flow.",
-   "reachability": "Zone 70 at (-499.454,0,-371.542) with the scripted 0x05C overlay; drive free run and official race in both clients.",
+   "reachability": "Zone 70 Alangriche with the scripted 0x05C overlay; synE 427. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section A.",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "priority": 3,
    "confidence": "exists",
@@ -1042,14 +1041,13 @@
     "fixture_group": "transport-schedules",
     "provider": "synthetic provider overlay with scripted replies"
    },
-   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json",
-   "needs": "kuluu-next-f6s0.27.8.7"
+   "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json"
   },
   {
    "family": "activities",
    "scenario": "Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus",
    "basis": "docs/chocobo-races-research-20261202.md lists the actors; neither client observed.",
-   "reachability": "Zone 70 veteran desks 17063942, 17063944 and 17063946; talk in both clients with a synthetic event overlay.",
+   "reachability": "Zone 70 desks 17063942, 17063944 and 17063946 with overlay chocobo-veteran-desks-473-499. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section B.",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "priority": 3,
    "confidence": "exists",
@@ -1058,8 +1056,7 @@
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay"
    },
-   "evidence": "docs/chocobo-races-research-20261202.md",
-   "needs": "kuluu-next-f6s0.27.8.7"
+   "evidence": "docs/chocobo-races-research-20261202.md"
   },
   {
    "family": "activities",
@@ -1103,12 +1100,11 @@
    "family": "activities",
    "scenario": "Chocobet cash-in announcement: clerk event 232 and message 9482",
    "basis": "docs/chocobet-research-20261202.md: event 232 prints message 9482. LSB 73e01519 betting.lua never starts it. Neither client observed.",
-   "reachability": "Synthetic overlay that starts event 232 on clerk 17064070.",
+   "reachability": "Zone 70 clerk 17064070 with synCash 1 starts event 232. docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md section C.",
    "owner_bead": "kuluu-next-f6s0.27.6.1",
    "priority": 4,
    "confidence": "exists",
    "state": "open",
-   "needs": "kuluu-next-f6s0.27.8.7",
    "residual_of": "activities: Chocobet remaining lines: dispose of a losing or expired ticket, explanation pages 9470-9478 and the event 232 cash-in announcement",
    "triage": {
     "fixture_group": "transport-schedules",

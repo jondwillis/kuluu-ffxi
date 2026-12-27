@@ -4,7 +4,13 @@
 --  NPC: Mineral Vein, actors 17924145 and 17924146 (published by data/zones/mog_garden/npcs.yaml)
 -- The image has no handler for this actor. This overlay starts original client event ids
 -- on the published actor with parameters chosen by the trial driver. No dialogue, eligibility,
--- trade validation, reward or persistence is implemented. Event ids come from ROM/303/28.DAT (zone 280 events).
+-- trade validation or persistence is implemented. Event ids come from ROM/303/28.DAT (zone 280 events).
+-- Harvest (kuluu-next-f6s0.24.15.2): a harvest choice in the Talk event sends an update. With synU at 0
+-- the reply p0 = depleted-node mask and p1 = 1 marks the node depleted. The finish then gives synReward
+-- (default 642) and starts the actor's result event (1057..1064: Talk event + 16), which prints nothing.
+-- Its p0 is the same mask, written to bits 4-7 of the client's depleted-node words; synR overrides it.
+-- A weed removal also counts as a harvest.
+-- The award and its item are synthetic.
 -- Parameters are named in the registry entry. Selectors are per-player local variables set with
 -- GM chat, for example !exec player:setLocalVar('synS', 1). Talk uses preset synS, Trade uses synT,
 -- and an update reply uses synU. With a selector at 0, synE/synTE and synP0..synP7 give a free probe.
@@ -55,7 +61,23 @@ local function pick(player, npc, list, selector, eventVar, useSpecial)
     return ev, p
 end
 
+-- Two actors share each node name; the node index 0..3 counts pairs from the first actor of the kind.
+local function depleted(player, npc)
+    local mask = player:getLocalVar('synR')
+    if mask == 0 then
+        mask = math.floor(2 ^ math.floor((npc:getID() - 17924139) / 2))
+    end
+    return mask
+end
+
+local function talkEvent(npc)
+    return talk[1].e + npc:getID() - first
+end
+
 entity.onTrigger = function(player, npc)
+    if player:getLocalVar('synHarvest') ~= 0 then
+        player:setLocalVar('synHarvest', 0)
+    end
     local ev, p = pick(player, npc, talk, 'synS', 'synE', true)
     player:startEvent(ev, p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])
 end
@@ -69,9 +91,16 @@ entity.onTrade = function(player, npc, trade)
 end
 
 -- Reply to a client event update with eight parameters: preset synU, or synU0..synU7 when synU is 99.
--- With synU at 0 no reply is sent.
+-- With synU at 0 only the harvest update is answered.
 entity.onEventUpdate = function(player, csid, option, npc)
     local s = player:getLocalVar('synU')
+    if csid == talkEvent(npc) then
+        player:setLocalVar('synHarvest', 1)
+        if s == 0 then
+            player:updateEvent(depleted(player, npc), 1, 0, 0, 0, 0, 0, 0)
+            return
+        end
+    end
     local p = nil
     if s == 99 then
         p = {}
@@ -85,6 +114,16 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    if csid ~= talkEvent(npc) or player:getLocalVar('synHarvest') == 0 then
+        return
+    end
+    player:setLocalVar('synHarvest', 0)
+    local reward = player:getLocalVar('synReward')
+    if reward == 0 then
+        reward = 642
+    end
+    npcUtil.giveItem(player, reward)
+    player:startEvent(csid + 16, depleted(player, npc), 0, 0, 0, 0, 0, 0, 0)
 end
 
 return entity
