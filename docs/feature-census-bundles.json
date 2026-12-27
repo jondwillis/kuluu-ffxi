@@ -215,7 +215,7 @@
     "kuluu-next-dwfc.5.5",
     "kuluu-next-dwfc.5.6"
    ],
-   "acceptance_met": null
+   "acceptance_met": "2026-12-26 (survey-b64a): all members closed and all bundle gaps scored from paired trials by 2026-12-06; the wata spray has no time or weather gate (docs/sgqb-spray-gate-research-20261203.md)"
   },
   "kuluu-next-vw15": {
    "acceptance": "Scenarios from at least two tracked Beads are paired and commented in one hold.",
