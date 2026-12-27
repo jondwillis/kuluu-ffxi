@@ -804,6 +804,16 @@
    "bead": "kuluu-next-rvly.18",
    "evidence": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json",
    "identity": "implement-084c-w816-fec83f0f7"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
   }
  ]
 }
