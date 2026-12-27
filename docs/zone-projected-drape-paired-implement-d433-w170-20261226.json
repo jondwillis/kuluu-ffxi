@@ -1,0 +1,26 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.21",
+ "recorded": "2026-12-26",
+ "actor": "implement-d433-w170",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_commit": "eef1af17b", "kuluu_sha256_prefix": "0e6cf400d599"},
+ "conditions": "Local lock server slot 0 (--why inject), both clients --timing, baseline profiles, one Mac mini with a second pair and builds running (load 13 to 23). Element: !exec player:injectActionPacket(player:getID(),4,12,0,0,0,0,0) on the reference character (Raise 12). Both characters on one spot.",
+ "camera": {"chase_distance": 4.0, "chase_pitch_rad": 0.359, "chase_yaw_rad": {"slope": -4.688, "flat_and_step": -4.712}, "focal": 350, "note": "Kuluu key-drive values. The reference uses its own zone-in chase view; preflight reads focal 350 in both and pre-cast frames align. Reference pitch and yaw were not read back separately."},
+ "method": "capture_windows.py, lit pixel = mean RGB lift over 30 against the pre-send median, frames at 640x374 of the window capture, same age after effect onset (2.9 s). Area counts are for a box around the disc and can include a little of the light column.",
+ "cases": {
+  "slope": {"zone": 100, "pos": [-214.4, -55.28, 252.6], "lit_px": {"reference": 3222, "kuluu": 3017}, "left_tip": {"reference": [219, 246], "kuluu": [221, 245]}, "right_tip": {"reference": [415, 289], "kuluu": [413, 287]}, "outline": "Both follow the slope, with the same bend; edges within 3 px.", "decision": "match"},
+  "step": {"zone": 231, "pos": [-11.8, 0, 42.2], "step_height_yalms": 0.5, "lit_px": {"reference": 12280, "kuluu": 9431}, "riser_only_in_reference_px": 4006, "riser_share_of_view_percent": 1.7, "outline": "Both light the upper pavement and the lower pavement with the same outline. The reference also lights the riser; Kuluu leaves it dark.", "decision": "ground matches, riser differs"},
+  "flat": {"zone": 100, "pos": [-133.44, -62, 272.85], "lit_px": {"reference": 8982, "kuluu": 7653}, "outline": "Same ground disc by frame. The count difference includes the wall foot in the box.", "wall_only_in_reference_px": 11979, "wall_share_of_view_percent": 5.2, "decision": "ground matches; the reference smears a tall column up the gate door beside the actor"},
+  "step_not_crossed": {"zone": 231, "pos": [-10.6, 0.5, 42.2], "lit_px": {"reference": 8764, "kuluu": 8541}, "overlap": 0.91}
+ },
+ "square_cut": "Not exercised: the Raise disc is smaller than the 10 by 10 yalm square.",
+ "frame_cost": {
+  "tool": "FFXI_PERF_TRACE, per-frame dt, 10 s before the send against 0 to 7 s after it",
+  "slope_with_capture_ms": {"before": {"mean": 62.7, "max": 148.9}, "cast": {"mean": 61.5, "max": 163.1}},
+  "slope_without_capture_ms": [{"before": {"mean": 67.6, "max": 133.0}, "cast": {"mean": 70.3, "max": 142.8}}, {"before": {"mean": 71.9, "max": 166.6}, "cast": {"mean": 78.0, "max": 143.9}}, {"before": {"mean": 80.3, "max": 294.0}, "cast": {"mean": 100.1, "max": 220.4}}],
+  "over_50_ms": "Yes, many frames, both before and during every cast. The host load holds the client far under 30 fps.",
+  "conclusion": "No cost is separable from host load. A clipping cost of a few milliseconds is not excluded."
+ },
+ "vertical_faces_bead": "kuluu-next-xoyp0",
+ "evidence": "artifacts/implement-d433-w170/drape/ (slope, flat, step2, step3: frames, series.json, pair_2.9.png, overlay.png; perf1 to perf3 and kuluu-perf-trace.log)"
+}
