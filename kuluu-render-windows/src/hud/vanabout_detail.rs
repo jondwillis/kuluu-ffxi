@@ -292,6 +292,7 @@ fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
 fn spawn_surface(commands: &mut Commands, key: DrawKey) {
     let detail = key.detail.clone();
     let cursor = key.cursor;
+    let at_bottom = asks_at_bottom(&detail);
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
@@ -301,6 +302,11 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
                 position_type: PositionType::Absolute,
                 left: space::MARGIN.val(),
                 top: space::BELOW_TOP_ROW.val(),
+                bottom: if at_bottom {
+                    space::MARGIN.val()
+                } else {
+                    Val::Auto
+                },
                 width: PANE_WIDTH.val(),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexEnd,
@@ -315,6 +321,12 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
                 spawn_question(surface, &detail, cursor);
             }
         });
+}
+
+/// Whether the question stands at the bottom of the screen. The reference puts
+/// the reset warning there and every other question under the detail.
+fn asks_at_bottom(detail: &VanaboutDetail) -> bool {
+    detail.prompt && detail.question == DetailQuestion::Reset
 }
 
 fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail) {
@@ -490,6 +502,9 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
         }),
     );
     menu_list::shape_question_box(&mut node);
+    if asks_at_bottom(detail) {
+        node.margin.top = Val::Auto;
+    }
     surface
         .spawn((
             WindowIdentity::new("quests-detail-question"),
@@ -953,6 +968,16 @@ mod tests {
             app.update();
             assert_eq!(surfaces(&mut app), drawn);
         }
+    }
+
+    #[test]
+    fn only_the_reset_warning_stands_at_the_bottom() {
+        let mut detail = sample(false);
+        assert!(!asks_at_bottom(&detail));
+        detail.question = DetailQuestion::Reset;
+        assert!(asks_at_bottom(&detail));
+        detail.prompt = false;
+        assert!(!asks_at_bottom(&detail));
     }
 
     #[test]

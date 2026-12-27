@@ -1,9 +1,8 @@
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::ecs::message::MessageCursor;
 use bevy::picking::events::{PointerClick, PointerPress};
 use bevy::picking::hover::Hovered;
-use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
@@ -1927,18 +1926,6 @@ fn role_value(
     }
 }
 
-fn pointer_moved(
-    events: Option<&Messages<PointerInput>>,
-    cursor: &mut MessageCursor<PointerInput>,
-) -> bool {
-    let Some(events) = events else { return false };
-    cursor.read(events).fold(false, |moved, event| {
-        moved
-            | (event.pointer_id == PointerId::Mouse
-                && matches!(event.action, PointerAction::Move { delta } if delta.is_finite() && delta != Vec2::ZERO))
-    })
-}
-
 /// Pointer movement transfers pane focus; layout-driven hover changes cannot override the keyboard.
 pub(crate) fn item_row_mouse_hover_system(
     mut mode: ResMut<InputMode>,
@@ -1947,13 +1934,13 @@ pub(crate) fn item_row_mouse_hover_system(
     sort: Res<SortOptions>,
     active_bag: Res<ItemScreenContainer>,
     mut focus: ResMut<ItemMenuFocus>,
-    rows: Query<(&Hovered, &ItemListRow)>,
-    pointer_events: Option<Res<Messages<PointerInput>>>,
-    mut pointer_cursor: Local<MessageCursor<PointerInput>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &ItemListRow)>,
 ) {
-    if !pointer_moved(pointer_events.as_deref(), &mut pointer_cursor) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
+    let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
         return;
-    }
+    };
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };
@@ -1968,18 +1955,13 @@ pub(crate) fn item_row_mouse_hover_system(
     let Some(level) = stack.current_mut() else {
         return;
     };
-    for (interaction, row) in &rows {
-        if !interaction.0 {
-            continue;
+    let list_idx = start + row.0;
+    if list_idx < total {
+        if focus.sort_focused() {
+            focus.exit_sort();
         }
-        let list_idx = start + row.0;
-        if list_idx < total {
-            if focus.sort_focused() {
-                focus.exit_sort();
-            }
-            if level.cursor != list_idx {
-                level.cursor = list_idx;
-            }
+        if level.cursor != list_idx {
+            level.cursor = list_idx;
         }
     }
 }
@@ -2029,14 +2011,13 @@ pub(crate) fn sort_option_mouse_system(
     mut focus: ResMut<ItemMenuFocus>,
     mut active_bag: ResMut<ItemScreenContainer>,
     mut sort_req: MessageWriter<item_detail::InventorySortRequested>,
-    rows: Query<(&Hovered, &ItemOptionsAction)>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &ItemOptionsAction)>,
     targets: Query<&ItemOptionsAction>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
-    pointer_events: Option<Res<Messages<PointerInput>>>,
-    mut pointer_cursor: Local<MessageCursor<PointerInput>>,
 ) {
-    let moved = pointer_moved(pointer_events.as_deref(), &mut pointer_cursor);
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
     if !matches!(*mode, InputMode::Menu(_)) {
         return;
@@ -2047,11 +2028,8 @@ pub(crate) fn sort_option_mouse_system(
     }
     // The open Auto prompt keeps the pointer off the option rows.
     let prompt_open = matches!(*focus, ItemMenuFocus::SortConfirm { .. });
-    for (interaction, action) in &rows {
-        let ItemOptionsAction::Sort(id) = action else {
-            continue;
-        };
-        if moved && interaction.0 && !prompt_open {
+    if let Some((_, _, ItemOptionsAction::Sort(id))) = pointed.and_then(|row| rows.get(row).ok()) {
+        if !prompt_open {
             sort.cursor = *id;
             focus.enter_sort(*id);
         }
