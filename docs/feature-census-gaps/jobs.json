@@ -270,12 +270,29 @@
   {
    "family": "jobs",
    "scenario": "Charge and Next times with charge-time reductions (merits, job points, 0x119 Calc2)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w75): SCH job point gift, COR and BST merits paired, different needs-fix kuluu-next-zdd.153; plain SCH99 matched. COR job point gift not client-visible (Calc2 0)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "confidence": "exists",
    "basis": "Static read: the reference hardcodes charges and full times and adds the signed 0x119 Calc2 to the full time; LSB sends Calc2 as -(reduction x charges); neither client observed with a reduction",
-   "reachability": "Trial server: cases S1-B2 of docs/runsheets/charge-time-reductions-survey-b64a-w51.md (masterJob for the SCH gift, Merit Points for Quick Draw and Sic recast)"
+   "reachability": "Trial server: cases S1-B2 of docs/runsheets/charge-time-reductions-survey-b64a-w51.md (masterJob for the SCH gift, Merit Points for Quick Draw and Sic recast)",
+   "scorecard_rows": [
+    "jobs: Scholar stratagems with the job point charge-time gift: Charge and Next rows (SCH99, 0x119 Calc2)",
+    "jobs: Corsair Quick Draw with Quick Draw Recast merits: Charge and Next rows (COR75, 0x119 Calc2)",
+    "jobs: Beastmaster Ready with Sic Recast merits: Charge and Next rows (BST75, 0x119 Calc2)"
+   ],
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ready Charge row with Beastmaster as support job",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-zdd.29.65.1",
+   "confidence": "exists",
+   "basis": "2026-12-27 (survey-b64a-w75): reference draws Charge 2 Next 0:25 for WAR99/BST49; Kuluu fec83f0f7 predates zdd.143, whose table counts the support job and was not observed with one",
+   "reachability": "Trial server: !changejob WAR 99, !changesjob BST 49, !exec player:spawnPet(xi.petId.HARE_FAMILIAR); Kuluu build with zdd.143; Pet Command > Ready",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json"
   }
  ]
 }
