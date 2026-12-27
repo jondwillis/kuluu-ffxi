@@ -793,11 +793,19 @@
   {
    "family": "vendor",
    "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.163",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/shop-picker_kuluu.png, shop-count_kuluu.png vs ref-boytz_ref.png, ref-shopans_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "NPC shop Buy list and item card placement",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
-   "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/npc-shop.png vs artifacts/implement-084c-w749/rshop_ref.png",
+   "reason": "List 8 px taller; card 8 to 10 px right and lower",
+   "bead": "kuluu-next-zqlo.31.175",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/shop-buy_kuluu.png vs ref-shopbuy_ref.png",
    "identity": "november"
   }
  ]

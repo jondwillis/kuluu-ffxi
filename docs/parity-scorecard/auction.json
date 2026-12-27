@@ -559,29 +559,35 @@
    "scenario": "Auction dock and confirm rows draw pills",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "reason": "fec83f0f7: dock pills match; Sell confirm pills drawn. Bid confirm not reached (no listing), so it is unchecked",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/rshop_ref.png, rbazaar_ref.png; artifacts/implement-084c-w575/h14_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-root_kuluu.png, ah-sell-confirm_kuluu.png",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction item detail card: size, text and icon layout",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Now the shared item card at the list width; committed on implement-084c-w749, not compiled or checked live",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.164",
-   "evidence": "artifacts/implement-084c-w749/ah-item.png vs artifacts/implement-084c-w575/h13_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-item3_kuluu.png, ah-sell-cesti_kuluu.png vs artifacts/implement-084c-w575/h13_ref.png",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction Bid item list: row pitch and panel size",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.165",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-list_kuluu.png vs artifacts/implement-084c-w575/h13_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction price history empty line: text size and face",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Now the shared list box, 18 pt rows, 366 pt wide; not compiled or checked live",
-   "bead": "kuluu-next-zqlo.31.165",
-   "evidence": "artifacts/implement-084c-w749/ah-list.png",
+   "reason": "Cap 9 px against 11 px, thin fixed-pitch face",
+   "bead": "kuluu-next-zqlo.31.174",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/ah-history_kuluu.png vs artifacts/implement-084c-w575/h4_ref.png",
    "identity": "november"
   }
  ]

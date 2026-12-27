@@ -990,21 +990,17 @@
   {
    "family": "ui",
    "scenario": "Key Items and Emote List cursor: pink text and no bar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew an orange bar; fix committed, not compiled",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/w-key-items.png, emotelist.png vs rkeycat_ref.png, remote_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/keyitem-cat_kuluu.png, emotelist_kuluu.png vs artifacts/implement-084c-w749/rkeycat_ref.png, remote_ref.png",
    "identity": "november"
   },
   {
    "family": "ui",
    "scenario": "Menu list cursor bar colour in Wide Scan, Search area and Linkshell lists",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Now the dim red-brown band with plain text; not compiled or checked live",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.166",
-   "evidence": "artifacts/implement-084c-w749/map-markers.png vs artifacts/implement-084c-w749/rwidescan_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/widescan_kuluu.png, search-area_kuluu.png, linkshell_kuluu.png",
    "identity": "november"
   },
   {
@@ -1020,11 +1016,49 @@
   {
    "family": "ui",
    "scenario": "Linkshell list: row pitch, text size and name face",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.168",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/linkshell_kuluu.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Menu list cursor bar spans the whole row in Search area and Linkshell lists",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Now 18 pt rows at item size in the menu face; not compiled or checked live",
-   "bead": "kuluu-next-zqlo.31.168",
-   "evidence": "artifacts/implement-084c-w749/w-linkshell.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
+   "reason": "Kuluu band stops before the right column",
+   "bead": "kuluu-next-zqlo.31.166",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/search-area_kuluu.png, linkshell_kuluu.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Side pill menus (Communication, Bazaar, Linkshell item): width, title and help",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 217 px wide against 111 px; Communication title and help do not follow the row",
+   "bead": "kuluu-next-zqlo.31.170",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/communication_kuluu.png vs ref-communication_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Dismount question: Yes and No answer rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Plain rows for pills, box x133..420 y644..703 against x133..381 y563..645, empty help bar",
+   "bead": "kuluu-next-zqlo.31.172",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/dismount_kuluu.png vs dismount_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Search area list: right column text and row indent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Tiny grey right column at the far edge; labels 14 px left of the reference",
+   "bead": "kuluu-next-zqlo.31.173",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/search-area_kuluu.png vs artifacts/implement-084c-w749/rsearcharea_ref.png",
    "identity": "november"
   }
  ]
