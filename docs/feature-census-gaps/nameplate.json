@@ -432,7 +432,7 @@
    "owner_bead": "kuluu-next-f6s0.114",
    "confidence": "likely",
    "basis": "Two paired runs: the reference name is grey while the get-up plays, the Kuluu name is already blue (artifacts/survey-b64a-w10/raise/, artifacts/survey-b64a-w4/ko/). Packet times were not recorded.",
-   "reachability": "scripts/ko_revive_fixture.py with sendRaise(3); per frame record the name colour, the 0x037 status byte and the get-up clip on both clients.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D2",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
