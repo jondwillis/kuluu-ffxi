@@ -1718,6 +1718,13 @@
    "bead": "kuluu-next-29v",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a1/chat.png and ref-c2s-acc.json; Kuluu build at 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Unity line colour in the log bar on a freshly created character, received and own lines",
+   "status": "matched",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/f6/",
+   "identity": "b64a-w30-176b6a6db"
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w30",
+  "runsheet": "docs/runsheets/gap-two-client-survey-b64a-w14-20261227.md",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline, --timing", "character": "Trialadr"},
+  "kuluu": {"commit": "176b6a6db", "profile": "baseline, --timing", "character": "Trialadk"},
+  "server": "shared xi-trial, Southern San d'Oria (230)",
+  "host": "laptop, load 20 to 35 on 10 cores",
+  "evidence": "artifacts/survey-b64a-w30/",
+  "fixture": "Fresh pair tp30ref1227/tp30nat1227 (charids 102, 103). char_profile.unity_leader 0 -> 1 before first login. !delitem freed slots; !additem 1488 and 16385; !setgil 100000.",
+  "cases": [
+    {
+      "id": "unity-colour-fresh",
+      "inputs": "Both in Unity 1, Unity chat filter at the fresh-account default (OFF). /unity from Kuluu, then from the reference. One-line log bar.",
+      "reference": "Both lines pale yellow; bright-pixel medians (255,255,182) received and (255,255,195) own.",
+      "kuluu": "Both lines pale yellow; (255,255,191) received and (255,255,186) own.",
+      "result": "matched",
+      "frames": "artifacts/survey-b64a-w30/f6/",
+      "note": "The near-white line of 2026-12-02 (case B of kuluu-next-1yjl.73) did not repeat on a fresh account."
+    },
+    {
+      "id": "bazaar-set-prices-card",
+      "inputs": "Commands > Bazaar > Set Prices; focus A Egg (item flag 0x0010), then Cesti.",
+      "reference": "A Egg card: Alt badge at the top right, also on the Sell/Cancel card. Cesti card: type, DMG and level lines, no badge.",
+      "kuluu": "A Egg card: no badge. Cesti card: type, DMG and level lines, no badge.",
+      "result": "different (badge)"
+    },
+    {
+      "id": "bazaar-browse-card",
+      "inputs": "Each side targets the other, Check, View Wares; focus A Egg, then Down to Cesti. Both priced at 3 gil.",
+      "reference": "Rows A Egg, Cesti. A Egg card: Alt badge. Cesti card: '(Hand-to-Hand)All Races', DMG line, 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/RNG/DNC'.",
+      "kuluu": "Same rows. A Egg card: no badge. Cesti card: name and DMG line only.",
+      "result": "different",
+      "frames": "artifacts/survey-b64a-w30/d3/"
+    },
+    {
+      "id": "bazaar-set-prices-paging",
+      "inputs": "Set Prices list of 35 rows: Right, Right, then Down nine times.",
+      "reference": "Moved two pages; the cursor ended on row 30.",
+      "kuluu": "Right did nothing; the cursor ended on row 10.",
+      "result": "different"
+    },
+    {
+      "id": "bazaar-set-prices-order",
+      "inputs": "!delitem two low slots, !additem 1488 and 16385 (they took slots 30 and 31), open Set Prices.",
+      "reference": "... Wolf Hide, Willow Fish. Rod, Little Worm, Rabbit Hide, A Egg, Cesti (new items last).",
+      "kuluu": "... Bronze Bullet, A Egg, Cesti, Wolf Hide, Willow Fish. Rod, Little Worm (slot order).",
+      "result": "different"
+    }
+  ]
+}

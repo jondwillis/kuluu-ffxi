@@ -335,11 +335,14 @@
    "owner_bead": "kuluu-next-f6s0.28.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w30)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable"
-   }
+   },
+   "scorecard_rows": [
+    "bazaar: Bazaar Set Prices and View Wares detail cards: Alt badge on a flag 0x0010 item"
+   ]
   }
  ]
 }
