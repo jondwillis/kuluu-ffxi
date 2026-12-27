@@ -1,0 +1,9 @@
+# Survey survey-b64a-w6, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Run once, first, right after both first logins. No input before it. See docs/runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md.
+{"do": "note", "text": "L1 two-fragment 0x04D notice: joined text, line breaks, print count 1"}
+{"do": "sleep", "s": 10}
+{"do": "capture", "name": "L1-login", "out": "OUT", "expect_change": false}
+{"do": "state", "name": "L1-state"}
+{"do": "sleep", "s": 30}
+{"do": "capture", "name": "L1-login-40s", "out": "OUT", "expect_change": false}
