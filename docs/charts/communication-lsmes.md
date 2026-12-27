@@ -33,16 +33,14 @@ Which UTC offset does the date line use while the current date is in daylight ti
 - Time zone setup `f_103215fd`: `TZ` first, else `GetTimeZoneInformation`.
 - Daylight test `f_10321884` and `f_103218a5`: transition dates computed for the year of the converted time.
 
-### Not charted
+### Conflict with a recorded observation
 
-The gap stays open. The rule contradicts the observation that the reference applies today's offset to every date.
-The reference host explains that observation, but only a user or a Windows run can settle which one Kuluu follows.
+A trial in December 2026 saw today's offset on every date, and Kuluu copies that.
+The reference host causes it: its `GetTimeZoneInformation` (`runtime/portable/k32_io.c`) returns one bias and no transition dates.
+The rule above is the original code's rule, so Kuluu follows it.
+A reference trial cannot test a date on the other side of a transition.
 
 ### Unknowns
 
-- The reference host does not run this rule. Its `GetTimeZoneInformation` (`runtime/portable/k32_io.c`)
-  returns one bias that already includes today's daylight time, and no transition dates.
-  It therefore applies today's offset to every message date. A reference trial cannot test this rule
-  for a message dated on the other side of a transition.
 - No Windows run of the original client was observed.
 - With `TZ` set, the runtime uses fixed US transition rules; the exact days were not read.
