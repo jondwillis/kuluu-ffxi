@@ -68,6 +68,12 @@ Fixture `promyvion-fellow-talk-53-58`, local server only.
 - Which actor and event the retail server starts is inferred. If the unnamed actor cannot be targeted, record that and stop at P1.
 - Compare: `menu`, `cursor.row`, rows, default row, `chat`, c2s `0x05B`. Golden `fellow-battle-submenu`, `fellow-quests`, `fellow-promyvion`.
 
+Live notes, survey-b64a-w24, 2026-12-27:
+
+- Kuluu `/targetnpc` picked the A.M.A.N. Liaison or Linkshell Concierge. Tab to target id 17723650.
+- The reference needs `reference_target.py --name "Rendezvous Point"` before each Talk.
+- Paired: F1-F6, Q1, K1, one C1 topic. Not run: Q2, Q3, P1-P5.
+
 ### 1b. Adoulin, two gaps (`kuluu-next-f6s0.27.59.2`), zone 256
 - `coalition-task-delegator-2007`: Task Delegator 17825848 at (-86.6, 3.324, 18.0). Params are all zero; set registered params in the overlay.
 - `delve-forri-porri-7600` at (59.3, -0.75, -68.5) and `skirmish-ornery-dhole-7599` at (72.5, -0.75, -82.5); same change for eligible params.
@@ -75,6 +81,9 @@ Fixture `promyvion-fellow-talk-53-58`, local server only.
 - Compare: `menu`, `cursor.row`, header balance, rows. `!addcurrency mweya_plasm 4567`, `obsidian_fragment 3456`, `imprimaturs 7` first.
 - Golden `adoulin-task-delegator`, `adoulin-forri`, `adoulin-dhole`.
 - Expect: the reference header shows the balance. Unchecked: whether the balance arrives by event param or by `0x113`.
+
+Live notes, survey-b64a-w24: `!addkeyitem PIONEERS_BADGE` opens the Forri-Porri exchange; the overlay alternates 7600 and 7548 per Talk.
+Item rows stay empty with zero parameters. The badge alone does not register the player at the Task Delegator.
 
 ### 1c. Einherjar, two gaps
 - Chamber list (`kuluu-next-f6s0.27.69.2`): run the commands of `einherjar-runtime-enable` (zone 78, gate 17097343 at (486, -227.6, -20)),
