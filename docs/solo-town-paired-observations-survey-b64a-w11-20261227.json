@@ -82,6 +82,27 @@
    ],
    "not_run": "Decline and insufficient funds at rank 1 (paired at rank 0 before).",
    "frames": "artifacts/survey-b64a-w11/craft/"
+  },
+  "sigil_bonus": {
+   "bead": "kuluu-next-f6s0.35.11",
+   "inputs": [
+    "!addkeyitem 924; !addcurrency allied_notes 5000; !pos 107 1 -31 80",
+    "Miliart 17105519: The Allied Sigil > bonus prompt > Escape",
+    "again: Regen > No; then talk again with the effect active"
+   ],
+   "observed": "Both: greeting, 'What do you require?' rows, 'Choose an option for 50 Allied Notes?' No/Regen/Refresh. Escape leaves the event with 5000 notes and no grant. Regen then 'Add another option for 50 Allied Notes?' (Start over, Refresh, Increased meal duration, No); No prints the preparation line and 'You have received the Allied Sigil!', debits 50 (4950 on both characters) and shows the 3h icon. With the effect active the first menu adds 'Duration of the Allied Sigil'; a second accept without a bonus grants again with no debit.",
+   "not_scored": "The repeat accept ran one key apart on the two sides, so its prompts were compared only at the first menu and by the debit. The Duration row was not opened.",
+   "frames": "artifacts/survey-b64a-w11/sigil/"
+  },
+  "held_run_15fps": {
+   "bead": "kuluu-next-0cy.30",
+   "inputs": [
+    "!pos 142.849 0 140.075 231",
+    "numpad8 held 3 s, numpad4 and numpad6 held 2 s, two runs each, both clients at 15 FPS"
+   ],
+   "observed": "End points agree within 0.17 yalm for forward and left and 0.37 for right; 0.33 yalm is one frame of run travel at 15 FPS. End headings differ and the reference heading readback was not stable between identical forward runs, so heading is not scored. The survey-b64a-w1 report of clearly different end positions did not reproduce.",
+   "not_run": "Normal-rate control, injected stalls, wall contact, per-update step length.",
+   "data": "artifacts/survey-b64a-w11/held-fps15.json"
   }
  }
 }
