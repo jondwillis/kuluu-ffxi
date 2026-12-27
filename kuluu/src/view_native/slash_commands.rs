@@ -1676,8 +1676,8 @@ fn return_trust(c: &SlashCtx) -> SlashOutcome {
         }
     };
     match args.first().map(String::as_str) {
-        // Engaged, the reference printed nothing for the bare command. Seen in
-        // a party of two without Trusts; solo is unobserved.
+        // Engaged, the reference printed nothing for the bare command, solo and
+        // in a party of two without Trusts.
         None if c.facts.attack_stance => SILENT,
         None => command_error(c),
         Some("all") => {
