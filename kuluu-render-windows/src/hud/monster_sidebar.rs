@@ -26,14 +26,15 @@ fn monster_level(snap: &SceneSnapshot, record_level: u8) -> u8 {
         .unwrap_or(record_level)
 }
 
-/// Turns the job sidebar into the monster one. A player who is not a
-/// monipulator, or whose species is not yet known, keeps the job sidebar.
+/// Turns the job sidebar into the monster one. A window that did not open as
+/// a monipulator's, or whose species is not yet known, keeps the job sidebar.
 pub(super) fn apply_monster(
     model: &mut StatusSidebarModel,
     snap: &SceneSnapshot,
+    monipulator: bool,
     species_name: impl FnOnce(u16) -> Option<String>,
 ) {
-    let Some(monster) = snap.self_monster.filter(|_| snap.is_monipulator()) else {
+    let Some(monster) = snap.self_monster.filter(|_| monipulator) else {
         return;
     };
     let Some(name) = species_name(monster.species) else {
@@ -74,7 +75,9 @@ mod tests {
         };
         let text = StatusText::default();
         let mut model = status_sidebar_model(&snap, &text);
-        apply_monster(&mut model, &snap, |_| Some("Rabbit".into()));
+        apply_monster(&mut model, &snap, snap.is_monipulator(), |_| {
+            Some("Rabbit".into())
+        });
         assert_eq!(model.name, "Rabbit");
         assert_eq!(model.job, "Lv99");
         let labels: Vec<_> = model.lines.iter().map(|(label, _)| *label).collect();
@@ -112,13 +115,26 @@ mod tests {
             sub_level: 99,
         });
         let mut model = status_sidebar_model(&variant, &text);
-        apply_monster(&mut model, &variant, |_| Some("Lapinion".into()));
+        apply_monster(&mut model, &variant, variant.is_monipulator(), |_| {
+            Some("Lapinion".into())
+        });
         assert_eq!(model.job, "Lv99");
 
+        // A login word of zero with another job is the normal panel.
         snap.main_job = 1;
+        snap.received_self_login_form = Some(0);
         let jobbed = status_sidebar_model(&snap, &text);
         let mut model = jobbed.clone();
-        apply_monster(&mut model, &snap, |_| Some("Rabbit".into()));
+        apply_monster(&mut model, &snap, snap.is_monipulator(), |_| {
+            Some("Rabbit".into())
+        });
+        assert_eq!(model, jobbed);
+
+        // A window opened before the change to job 23 keeps the normal panel.
+        snap.main_job = kuluu_snapshot::MONSTROSITY_JOB;
+        let jobbed = status_sidebar_model(&snap, &text);
+        let mut model = jobbed.clone();
+        apply_monster(&mut model, &snap, false, |_| Some("Rabbit".into()));
         assert_eq!(model, jobbed);
     }
 }

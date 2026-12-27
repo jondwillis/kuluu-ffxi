@@ -149,7 +149,9 @@ fn confirm_status_row(
     let Some(entry) = STATUS_ENTRIES.get(cursor) else {
         return;
     };
-    if status_entry_dimmed(entry, &scene_state.snapshot) {
+    let live = scene_state.snapshot.is_monipulator();
+    let monipulator = stack.window_monipulator(MenuKind::Status, live);
+    if status_entry_dimmed(entry, &scene_state.snapshot, monipulator) {
         return;
     }
     match entry.kind {

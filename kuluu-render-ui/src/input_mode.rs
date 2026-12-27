@@ -256,6 +256,14 @@ impl InputMode {
         parent.pop().then_some(parent)
     }
 
+    /// [`MenuStack::window_monipulator`] for the menu on screen, else `live`.
+    pub fn window_monipulator(&self, kind: MenuKind, live: bool) -> bool {
+        match self.menu_presentation() {
+            Self::Menu(stack) => stack.window_monipulator(kind, live),
+            _ => live,
+        }
+    }
+
     pub fn menu_presentation(&self) -> &Self {
         match self {
             Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
@@ -1035,6 +1043,9 @@ pub struct MenuStack {
     /// Depth and kind of each level that Right opened beside its parent list.
     /// The kind makes a mark void when other code replaces that level.
     side_levels: Vec<(usize, MenuKind)>,
+    /// Depth, kind and monster variant of each level as it opened. See
+    /// [`MenuStack::latch_monipulator`].
+    window_variants: Vec<(usize, MenuKind, bool)>,
     pub active_pane: Pane,
     pub equipment_container: u8,
     /// Item-list row remembered until Equipment closes.
@@ -1094,6 +1105,33 @@ pub struct MenuStack {
 }
 
 impl MenuStack {
+    /// Records `live` for each level that has no record yet, and drops the
+    /// records of closed levels. The reference picks a window's monster or
+    /// normal variant when it opens the window, and a job change leaves the
+    /// open window as it is
+    /// (docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json).
+    pub fn latch_monipulator(&mut self, live: bool) {
+        let levels = &self.levels;
+        self.window_variants
+            .retain(|&(depth, kind, _)| levels.get(depth).is_some_and(|level| level.kind == kind));
+        for (depth, level) in levels.iter().enumerate() {
+            if !self.window_variants.iter().any(|&(at, ..)| at == depth) {
+                self.window_variants.push((depth, level.kind, live));
+            }
+        }
+    }
+
+    /// The variant the open window of `kind` was opened with, or `live` when no
+    /// such window is recorded.
+    pub fn window_monipulator(&self, kind: MenuKind, live: bool) -> bool {
+        self.window_variants
+            .iter()
+            .find(|&&(depth, recorded, _)| {
+                recorded == kind && self.levels.get(depth).is_some_and(|l| l.kind == kind)
+            })
+            .map_or(live, |&(.., variant)| variant)
+    }
+
     /// Whether only the main menu's Commands page is open.
     pub fn is_main_menu(&self) -> bool {
         matches!(self.levels.as_slice(), [level] if level.kind == MenuKind::Root)
@@ -1158,6 +1196,7 @@ impl MenuStack {
                 cursor: 0,
             }],
             side_levels: Vec::new(),
+            window_variants: Vec::new(),
             active_pane: Pane::Right,
             equipment_container: 0,
             equipment_cursor: 0,
@@ -1861,6 +1900,37 @@ mod side_level_tests {
             cursor: 0,
         });
         assert!(!stack.current_is_side());
+    }
+}
+
+#[cfg(test)]
+mod window_variant_tests {
+    use super::*;
+
+    #[test]
+    fn an_open_window_keeps_the_variant_it_opened_with() {
+        let mut stack = MenuStack::root();
+        stack.latch_monipulator(false);
+        stack.push(MenuKind::Status);
+        stack.latch_monipulator(false);
+        // A job change while the window is open.
+        stack.latch_monipulator(true);
+        assert!(!stack.window_monipulator(MenuKind::Status, true));
+        assert!(!stack.window_monipulator(MenuKind::Root, true));
+
+        // Closed and opened again, it takes the variant in force then.
+        stack.levels.pop();
+        stack.latch_monipulator(true);
+        assert!(!stack.window_monipulator(MenuKind::Root, true));
+        stack.push(MenuKind::Status);
+        assert!(stack.window_monipulator(MenuKind::Status, true));
+        stack.latch_monipulator(true);
+        assert!(stack.window_monipulator(MenuKind::Status, false));
+
+        // A zone-in closes every menu, so nothing carries over.
+        let fresh = MenuStack::direct(MenuKind::Status);
+        assert!(!fresh.window_monipulator(MenuKind::Status, false));
+        assert!(!InputMode::World.window_monipulator(MenuKind::Status, false));
     }
 }
 

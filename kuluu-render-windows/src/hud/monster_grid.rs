@@ -13,7 +13,6 @@ use super::combat_readout::{combat_line, load_resist_icons, spawn_resist_rows};
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use super::item_ui::set_icon;
-use super::progression_panel::ProgressionPanelView;
 use super::style::{self, space, theme};
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -61,13 +60,12 @@ impl MonsterGridModel {
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct MonsterGrid(pub Option<MonsterGridModel>);
 
-/// The panel is part of the status panel's row, so it shows only beside it.
-pub(super) fn equip_panel_shown(
-    grid: &MonsterGrid,
-    mode: Option<&InputMode>,
-    progression: Option<&ProgressionPanelView>,
-) -> bool {
-    grid.0.is_some() && super::status_sidebar::sidebar_is_shown(mode, progression)
+/// The Customization windows draw the panel beside the status panel. The
+/// Status list draws the status panel alone, in a field zone and in the
+/// Feretory (docs/monstrosity-menu-window-lifetime-implement-d433-w214-20261227.json,
+/// docs/monstrosity-paired-observations-20261202.json step 4).
+pub(super) fn equip_panel_shown(grid: &MonsterGrid, mode: Option<&InputMode>) -> bool {
+    grid.0.is_some() && mode.is_some_and(super::status_sidebar::customization_is_open)
 }
 
 #[derive(Component)]
@@ -178,7 +176,6 @@ fn set_text(text: &mut Mut<Text>, want: String) {
 fn update_equip_panel(
     grid: Res<MonsterGrid>,
     mode: Option<Res<InputMode>>,
-    progression: Option<Res<ProgressionPanelView>>,
     dat_root: Option<Res<ItemDatRoot>>,
     images: Option<ResMut<Assets<Image>>>,
     mut cache: ResMut<ItemIconCache>,
@@ -188,7 +185,7 @@ fn update_equip_panel(
     mut resists: Query<(&ResistText, &mut Text), Without<CombatText>>,
     mut cells: Query<(&GridCell, &mut BackgroundColor, &mut BorderColor)>,
 ) {
-    let display = if equip_panel_shown(&grid, mode.as_deref(), progression.as_deref()) {
+    let display = if equip_panel_shown(&grid, mode.as_deref()) {
         Display::Flex
     } else {
         Display::None
@@ -284,6 +281,10 @@ mod tests {
         });
         app.update();
         assert_eq!(panel(&mut app), Display::None, "no status panel");
+
+        app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Status)));
+        app.update();
+        assert_eq!(panel(&mut app), Display::None, "Status list");
 
         app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Provided {
             route: MenuRoute::Customization,
