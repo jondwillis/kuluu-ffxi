@@ -504,6 +504,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map_or("", |row| row.help)
             .to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Communication => {
+            communication_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+        }
         MenuKind::ConfigCategories => {
             config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
         }
@@ -594,6 +597,15 @@ fn status_help(text: Option<&crate::hud::status_text::StatusText>, cursor: usize
     match text {
         Some(text) => text.help(entry.kind),
         None => crate::hud::status_text::default_help(entry.kind),
+    }
+}
+
+/// The Communication rows' help: entries 330 and 928 of the menu help table.
+fn communication_entry_help(label: &str) -> &'static str {
+    match label {
+        menu::COMM_FRIEND_LIST => "Use the PlayOnline viewer's Friend List functions.",
+        menu::COMM_EMOTE_LIST => "Display the Emote List.",
+        _ => "",
     }
 }
 
@@ -947,6 +959,18 @@ pub fn update_menu_help_bar(
         InputMode::Menu(_) if page_view.as_ref().is_some_and(|view| view.is_open()) => {
             (None, false)
         }
+        // The reference hides the help bar behind the Dismount question.
+        InputMode::Menu(stack)
+            if stack.active_level().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
+                        page: crate::hud::world_commands::DISMOUNT_CONFIRM,
+                    }
+            }) =>
+        {
+            (None, false)
+        }
         // A Remove All prompt hides the help bar while it is open.
         InputMode::Menu(stack) if remove_all::open(stack, &sources) => (None, false),
         // The reference hides the help bar while a spend question shows.
@@ -1093,6 +1117,10 @@ pub fn update_menu_help_bar(
                                         crate::hud::blue_spell_editor::title_text(view)
                                     })
                                     .to_string()
+                            } else if l.kind == MenuKind::Communication {
+                                // The reference titles this side menu's bar
+                                // with the row under the cursor.
+                                menu::entry_label(l.kind, l.cursor, &dynamic).to_string()
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
@@ -1757,6 +1785,8 @@ mod monipulator_tests;
 mod pick_fade_tests;
 #[cfg(test)]
 mod search_tests;
+#[cfg(test)]
+mod side_menu_tests;
 #[cfg(test)]
 mod tests {
     #[test]

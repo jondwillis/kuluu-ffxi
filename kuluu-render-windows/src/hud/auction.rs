@@ -1666,8 +1666,8 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                             },
                         ))
                         .with_children(|row| {
-                            spawn_text(row, Role::HistRow(i), 12.0, theme::TEXT);
-                            spawn_text(row, Role::HistRowPrice(i), 12.0, theme::TEXT);
+                            spawn_history_text(row, Role::HistRow(i));
+                            spawn_history_text(row, Role::HistRowPrice(i));
                         });
                     }
                 });
@@ -1788,6 +1788,19 @@ pub const CURRENT_GIL_LABEL: &str = "Current Gil";
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
     style::spawn_text(p, AhText(role), size, color);
+}
+
+/// A part of a sale line, or the line that says there are none, in the list text role. Its
+/// line pitch is its size, which keeps the Price Set box near its ten-line height.
+fn spawn_history_text(p: &mut ChildSpawnerCommands, role: Role) {
+    p.spawn((
+        AhText(role),
+        Text::new(""),
+        list_view::list_row_text_style(),
+        bevy::text::LineHeight::Px(style::text_size::LIST.pt()),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+    ));
 }
 
 /// One row of the item list. The list draws every row; a row without an

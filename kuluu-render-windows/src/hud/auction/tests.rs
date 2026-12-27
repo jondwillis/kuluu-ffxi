@@ -397,6 +397,26 @@ fn sell_dates_use_the_local_calendar_day() {
 }
 
 #[test]
+fn history_lines_draw_in_the_list_text_role() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut world = World::new();
+    world
+        .run_system_once(|mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|p| spawn_history_text(p, Role::HistRow(0)));
+        })
+        .unwrap();
+    let (font, face) = world
+        .query_filtered::<(&TextFont, Has<crate::hud::typography::ProportionalFace>), With<AhText>>(
+        )
+        .single(&world)
+        .unwrap();
+    assert!(face);
+    assert_eq!(font.font_size, style::text_size::LIST.into());
+}
+
+#[test]
 fn history_rows_ellipsize_names() {
     let sale = AhSaleView {
         price: 4_000,

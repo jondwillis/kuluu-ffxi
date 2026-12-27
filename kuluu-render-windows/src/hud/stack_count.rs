@@ -160,8 +160,6 @@ pub enum StackCountPart {
     One,
 }
 
-const LABEL_TEXT_PX: f32 = 10.0;
-const VALUE_TEXT_PX: f32 = 13.0;
 const ARROW: Color = Color::srgb(0.93, 0.42, 0.55);
 /// Orange of the price control's cursor digit, sampled from the reference
 /// frame (docs/bazaar-observations.md).
@@ -271,7 +269,7 @@ fn spawn_with<M: Component>(
             BackgroundColor(Color::NONE),
         )
     };
-    // The count's captions: the reference draws them in the slanted menu face.
+    // The captions of both controls: the reference draws them in the slanted menu face.
     let caption = |part: StackCountPart, size: style::Length, tracking: f32| {
         (
             text(part, size.into()),
@@ -320,16 +318,12 @@ fn spawn_with<M: Component>(
                                 StackCountPart::Cursor,
                                 StackCountPart::Tail,
                             ] {
-                                if cap_below {
-                                    field.spawn(text(part, VALUE_TEXT_PX.into()));
-                                } else {
-                                    field.spawn(caption(part, text_size::TITLE, 0.0));
-                                }
+                                field.spawn(caption(part, text_size::TITLE, 0.0));
                             }
                         });
                     if cap_below {
                         number.spawn((
-                            text(StackCountPart::Unit, VALUE_TEXT_PX.into()),
+                            caption(StackCountPart::Unit, text_size::TITLE, 0.0),
                             Node {
                                 margin: UiRect::left(space::GUTTER.val()),
                                 ..default()
@@ -356,7 +350,11 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|label| {
-                    label.spawn(text(StackCountPart::All, LABEL_TEXT_PX.into()));
+                    label.spawn(caption(
+                        StackCountPart::All,
+                        text_size::RULE_TITLE,
+                        text_size::RULE_TITLE_TRACKING_PX,
+                    ));
                 });
                 row.spawn(Node {
                     align_self: AlignSelf::Center,
@@ -385,9 +383,9 @@ fn spawn_with<M: Component>(
                         })
                         .with_children(|line| {
                             spawn_side_arrow(line, false);
-                            line.spawn(text(StackCountPart::One, LABEL_TEXT_PX.into()));
+                            line.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
                         });
-                    right.spawn(text(StackCountPart::Max, LABEL_TEXT_PX.into()));
+                    right.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
                 });
             });
         return;
@@ -656,6 +654,27 @@ mod tests {
         ] {
             assert_eq!(of(part), (true, text_size::TITLE.into()), "{part:?}");
         }
+    }
+
+    #[test]
+    fn the_price_control_takes_the_same_caption_face() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Component)]
+        struct Part;
+
+        let mut world = World::new();
+        world
+            .run_system_once(|mut commands: Commands| {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|parent| spawn_cap_below(parent, |_| Part));
+            })
+            .unwrap();
+        let faces: Vec<bool> = world
+            .query_filtered::<Has<MenuLabelFace>, With<Part>>()
+            .iter(&world)
+            .collect();
+        assert!(!faces.is_empty() && faces.iter().all(|menu| *menu));
     }
 
     #[test]
