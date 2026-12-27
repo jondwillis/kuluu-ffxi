@@ -1069,11 +1069,15 @@
    "owner_bead": "kuluu-next-nvjp6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78): reference draws ON/OFF state marks, Kuluu U+FFFD",
    "triage": {
     "fixture_group": "event-dialogue",
     "provider": "synthetic"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Zone 50 event list: symbol codes EF 29 and EF 2A draw the ON and OFF state marks after each preference item (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a"
   },
   {
    "family": "chat",
