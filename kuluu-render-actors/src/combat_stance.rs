@@ -4744,6 +4744,7 @@ mod tests {
         for mounted in [false, true] {
             let mover = Mover::Client { mounted };
             prediction.observe_moved_by(7, Vec3::ZERO, 0, 16, 16, mover);
+            advance_prediction(prediction.by_id.get_mut(&7).unwrap(), 1.0 / 60.0, true);
             prediction.observe_moved_by(7, Vec3::X * 100.0, 0, 16, 16, mover);
             let sample = prediction.by_id.get_mut(&7).unwrap();
             let (position, _) = advance_prediction(sample, 1.0 / 60.0, true);

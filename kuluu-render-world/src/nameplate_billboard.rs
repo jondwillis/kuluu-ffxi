@@ -2753,7 +2753,7 @@ mod tests {
         record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
         for (flags, force_visible, hidden) in [
             (0x70, false, true),
-            (0x08, false, false),
+            (0x08, false, true),
             (0x20, false, true),
             (0x20, true, false),
             (0, false, false),

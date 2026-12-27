@@ -223,6 +223,7 @@ fn held_line_pick_system(
         match held_line_key(&key, shift, &bindings, state, &ents) {
             HeldKey::Stay => {}
             HeldKey::Cancel => {
+                *armed = false;
                 if let Some(tokens) = slash_writers.text_tokens.as_deref_mut() {
                     tokens.held = None;
                 }
@@ -230,6 +231,7 @@ fn held_line_pick_system(
                 return;
             }
             HeldKey::Confirm(id) => {
+                *armed = false;
                 let Some(line) = slash_writers.text_tokens.as_deref_mut().and_then(|tokens| {
                     tokens.pick = Some(id);
                     tokens.last_sub_target = Some((scene_state.snapshot.zone_id, id));
