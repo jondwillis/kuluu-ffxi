@@ -7,6 +7,10 @@
 //! items of one slot after Enter on that slot. It drew an item that another
 //! mannequin wears, or that this race cannot wear, dim. Enter on the worn item
 //! takes it off.
+//!
+//! The worn marks and the item card show the server's item state, never the
+//! request just sent: a request the server ignores leaves them unchanged
+//! (docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json).
 
 use kuluu_snapshot::{
     MannequinFrame, MannequinRow, MannequinRowState, MogHouseMenuLevel, MANNEQUIN_CELLS as CELLS,
@@ -16,7 +20,7 @@ use kuluu_snapshot::{
 use super::{mog_level, Action, Advance, LocalMenuSession, Menu, CONFIRM_NO_ROW, CONFIRM_YES_ROW};
 use crate::delivery_box::item_name;
 use crate::furnishing::{DressKind, MannequinDress, MANNEQUIN_SLOTS};
-use crate::state::{DialogGrid, DialogGridCell};
+use crate::state::{DialogGrid, DialogGridCell, DialogState};
 
 pub const UNEQUIP_ALL_ROW: &str = "Unequip All";
 
@@ -135,15 +139,65 @@ impl LocalMenuSession {
         }
     }
 
-    /// Sends `dress` and draws the grid again with the new gear, on `choice`.
+    /// Sends `dress` and draws the grid again on `choice`. It keeps the gear it
+    /// had until [`Self::refresh_mannequin`] sees the server's answer.
     fn dress(&mut self, doll: Doll, dress: MannequinDress, choice: u32) -> Advance {
-        self.furniture.apply_dress(dress);
         let mut menu = self.equip_menu(doll);
         menu.view.default_choice = Some(choice);
         Advance::Dress {
             dress,
             frame: self.replace_top(menu),
         }
+    }
+
+    /// Draws the open mannequin level again from the server's item state.
+    /// `None` when no such level is drawn or it shows that state already.
+    pub fn refresh_mannequin(&mut self) -> Option<DialogState> {
+        if self.suspended {
+            return None;
+        }
+        let depth = self.levels.len().checked_sub(1)?;
+        let open = &self.levels[depth];
+        let level = open.level?;
+        if !matches!(
+            level,
+            MogHouseMenuLevel::MannequinEquip
+                | MogHouseMenuLevel::MannequinPick
+                | MogHouseMenuLevel::MannequinUnequipAll
+        ) {
+            return None;
+        }
+        let shown = MannequinFrame::from_nums(&open.view.nums)?;
+        let (race, _) = self.furniture.mannequin(shown.container, shown.slot)?;
+        let doll = Doll {
+            container: shown.container,
+            slot: shown.slot,
+            item: shown.item,
+            race,
+        };
+        let mut menu = match level {
+            MogHouseMenuLevel::MannequinPick => {
+                let cell = CELLS
+                    .iter()
+                    .position(|&(_, slot)| slot.is_some() && slot == shown.focus)?;
+                self.pick_menu(doll, cell as u8)
+            }
+            MogHouseMenuLevel::MannequinEquip => self.equip_menu(doll),
+            // The question keeps the grid and list drawn behind it.
+            _ => {
+                let mut ask = unequip_all_menu(doll);
+                ask.view.nums = self.equip_menu(doll).view.nums;
+                ask
+            }
+        };
+        if menu.view.nums == open.view.nums {
+            return None;
+        }
+        menu.view.default_choice = open.view.default_choice;
+        self.levels[depth] = menu;
+        let mut frame = super::frame(&self.levels[depth]);
+        frame.query_serial = depth as u32;
+        Some(frame)
     }
 
     fn redraw(&self) -> Advance {
@@ -372,6 +426,13 @@ mod tests {
         s
     }
 
+    /// The server's item state of the mannequin in slot 11, with `head` and
+    /// `main` as the Storage slots it wears, and the redraw it causes.
+    fn server_wears(s: &mut LocalMenuSession, head: u8, main: u8) -> Option<Frame> {
+        s.furnishings_mut().apply_attr(&mannequin(11, head, main));
+        s.refresh_mannequin()
+    }
+
     fn pick(s: &mut LocalMenuSession, frame: &Frame, label: &str) -> Advance {
         let row = frame
             .choices
@@ -521,6 +582,7 @@ mod tests {
         );
 
         let (dress, grid) = dressed(s.advance(Some(1)));
+        assert_eq!(rows(&grid)[1], (CLUB, State::Free), "not answered yet");
         assert_eq!(
             dress,
             MannequinDress {
@@ -532,15 +594,41 @@ mod tests {
             }
         );
         assert_eq!(grid.default_choice, Some(0));
+        assert_eq!(grid.grid.as_ref().unwrap().cells[0].item_no, None);
+        let grid = server_wears(&mut s, 0, 2).expect("the answer redraws the grid");
+        assert_eq!(grid.default_choice, Some(0));
         assert_eq!(grid.grid.as_ref().unwrap().cells[0].item_no, Some(CLUB));
         assert_eq!(rows(&grid)[1], (CLUB, State::Worn));
+        assert!(server_wears(&mut s, 0, 2).is_none(), "nothing changed");
 
         let list = drawn(s.advance(Some(0)));
         assert_eq!(list.default_choice, Some(1), "on the worn item");
         let (dress, grid) = dressed(s.advance(Some(1)));
         assert_eq!(dress.kind, DressKind::Unequip);
         assert_eq!(dress.storage_slot, 2);
+        assert_eq!(grid.grid.unwrap().cells[0].item_no, Some(CLUB));
+        let grid = server_wears(&mut s, 0, 0).expect("the answer redraws the grid");
         assert_eq!(grid.grid.unwrap().cells[0].item_no, None);
+    }
+
+    /// The server drops a second change that comes too soon. The request still
+    /// leaves, and the menu keeps what the server stored.
+    #[test]
+    fn a_second_change_the_server_drops_never_shows_as_worn() {
+        let mut s = session();
+        let grid = grid(&mut s);
+        drawn(pick(&mut s, &grid, "Main"));
+        let (first, grid) = dressed(s.advance(Some(1)));
+        drawn(pick(&mut s, &grid, "Head"));
+        let (second, _) = dressed(s.advance(Some(0)));
+        assert_eq!((first.storage_slot, second.storage_slot), (2, 3));
+        assert_eq!(second.kind, DressKind::Equip);
+
+        let grid = server_wears(&mut s, 0, 2).expect("only the first is stored");
+        let cells = &grid.grid.as_ref().unwrap().cells;
+        assert_eq!(cells[0].item_no, Some(CLUB));
+        assert_eq!(cells[4].item_no, None);
+        assert_eq!(rows(&grid)[2], (MASK, State::Free));
     }
 
     #[test]

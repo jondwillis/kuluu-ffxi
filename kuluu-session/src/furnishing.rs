@@ -316,25 +316,6 @@ impl SafeFurnishings {
             .any(|(&key, item)| key != (container, slot) && item.worn.contains(&storage_slot))
     }
 
-    /// Records `dress` as the client sends it. The s2c 0x020 reply replaces
-    /// it with what the server stored.
-    pub fn apply_dress(&mut self, dress: MannequinDress) {
-        let Some(item) = self.slots.get_mut(&(dress.container, dress.slot)) else {
-            return;
-        };
-        if dress.kind == DressKind::UnequipAll {
-            item.worn = [0; MANNEQUIN_SLOTS];
-            return;
-        }
-        if let Some(worn) = item.worn.get_mut(usize::from(dress.equip_slot)) {
-            *worn = if dress.kind == DressKind::Equip {
-                dress.storage_slot
-            } else {
-                0
-            };
-        }
-    }
-
     /// Records the Gardening kind of each new item, from `item_type`, its
     /// DAT item type.
     pub fn classify(&mut self, mut item_type: impl FnMut(u16) -> Option<u8>) {
