@@ -437,6 +437,12 @@ impl OptionConsumers<'_> {
                 .scene
                 .as_mut()
                 .map(|scene| &mut scene.bypass_change_detection().cursor_ignores.other_pets),
+            Switch::IgnoreAlterEgos => self.scene.as_mut().map(|scene| {
+                &mut scene
+                    .bypass_change_detection()
+                    .cursor_ignores
+                    .other_alter_egos
+            }),
             Switch::BlockHelp => self
                 .call_for_help
                 .as_mut()
@@ -492,7 +498,7 @@ impl OptionConsumers<'_> {
                     music.set_changed();
                 }
             }
-            Switch::IgnorePets => {
+            Switch::IgnorePets | Switch::IgnoreAlterEgos => {
                 if let Some(scene) = self.scene.as_mut() {
                     scene.set_changed();
                 }
@@ -1512,6 +1518,23 @@ mod tests {
                 .resource::<SceneState>()
                 .cursor_ignores
                 .other_pets
+        );
+    }
+
+    #[test]
+    fn ignoretrust_writes_the_cursor_filter() {
+        let mut app = app();
+        app.init_resource::<SceneState>();
+        send(
+            &mut app,
+            OptionCommand::Switch(Switch::IgnoreAlterEgos),
+            "/ignoretrust on",
+        );
+        assert!(
+            app.world()
+                .resource::<SceneState>()
+                .cursor_ignores
+                .other_alter_egos
         );
     }
 
