@@ -447,27 +447,47 @@
    "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lobby-session-paired-observations-20261201.json"
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "chart": "docs/charts/lobby-rename-required.md#rename-required-name-entry-submit",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Character set and case filtering of the system text field",
+    "Wording of string (8, 0xDA), of the confirm box and of the error box text beside the number",
+    "Screen after the -2 exit from character select",
+    "Bytes after offset 0x34 of command 0x28",
+    "Box rules assume a lobby error reply (command 4)"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "lobby",
    "scenario": "Lobby server failure during the rename step (code 305): refusal box, any FFXI-3115 follow-up box and the screen after OK",
    "basis": "Reference 2026-12-02: rename prompt, FFXI-3305 box, return to the character list. Kuluu run inconclusive (staging mismatch). Static note expects FFXI-3115.",
    "reachability": "lobby_provider.py rename-required.json, new name Worlddown gets 305. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 3.",
-   "owner_bead": "kuluu-next-f6s0.32.12",
+   "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json"
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json",
+   "chart": "docs/charts/lobby-rename-required.md#lobby-server-failure-during-the-rename-step",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Character set and case filtering of the system text field",
+    "Wording of string (8, 0xDA), of the confirm box and of the error box text beside the number",
+    "Screen after the -2 exit from character select",
+    "Bytes after offset 0x34 of command 0x28",
+    "Box rules assume a lobby error reply (command 4)"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
