@@ -279,7 +279,10 @@ camera_view.py kuluu --port K --pitch 0 --look-rot 64                      # key
 Launch the reference with `FFXI_MOTIONLOG=<file>` and pass `--motionlog` for closed-loop correction and a measured result.
 `!pos` resets the camera, so run the tool after it. This server's `!pos` takes `x y z zone [player]`; it sets no rotation, so use `--motionlog` and leave `--start-rot` out.
 Verified live 2026-12-02 (kuluu-next-xjqd): Arrow Right raises the rotation byte, motion-log pitch is negative looking down, and the right-drag works through `SDL_PushEvent(ffi.cast('void*', e))`. Cast the event pointer: another `lua` caller's `XgEv*` cdef stays bound for the session.
-A held arrow turns about 4 frames past key-up and a bare tap turns 0.11 rad. Pitch gain is 0.0075 to 0.0099 rad per px, so the closed loop makes the last correction.
+A held arrow turns about 4 frames past key-up and a bare tap turns 0.11 rad.
+The pitch gain is near 0.0075 to 0.0099 rad per px, but it can vary 2 to 3 times and change sign. The closed loop re-estimates it at each pass.
+A closed loop that ends outside tolerance prints `converged: false` and `final_error`, and exits 2. Do not use that view.
+Kuluu clamps chase pitch to +/-1.521. The `kuluu` output states it as `kuluu_pitch_clamp`.
 Result at La Theine 397.6 311.2: reference pitch -0.013 and look rotation 1.61 rad (target 1.571); Kuluu pitch 0.000 and yaw -3.1416. The scene matches at the horizon.
 Give the Kuluu chase rig 1.5 s to ease before the readback.
 
