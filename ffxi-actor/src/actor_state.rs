@@ -283,7 +283,9 @@ pub struct ActorAnimInputs {
 
     pub owner_is_none: bool,
 
-    pub mount_pose_type: Option<u8>,
+    /// The digit the mount puts on its rider's clip names; 0 keeps the plain names
+    /// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+    pub mount_pose: u8,
 
     pub has_dft_idle: bool,
     pub rest: RestKind,
@@ -340,7 +342,7 @@ impl Default for ActorAnimInputs {
             engage_state: EngageAnimationState::NotEngaged,
             dead: false,
             owner_is_none: true,
-            mount_pose_type: None,
+            mount_pose: 0,
             has_dft_idle: false,
             rest: RestKind::None,
             mount_or_chocobo: false,
@@ -413,11 +415,7 @@ pub fn animation_mode_variant(default_id: DatId, mode: u8, variant_template: &st
 
 pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
     if inputs.mount_or_chocobo {
-        return vec![DatId::from_str("chi?")];
-    }
-
-    if let Some(pose_type) = inputs.mount_pose_type {
-        return vec![DatId::from_str(&format!("{}un?", pose_type))];
+        return animation_mode_variant(DatId::from_str("chi?"), inputs.mount_pose, "hi");
     }
 
     if inputs.static_npc && inputs.has_dft_idle {
@@ -455,6 +453,7 @@ pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
     let run_of = |inputs: &ActorAnimInputs| movement_animation(inputs, Direction::Forward)[0];
     let own = ActorAnimInputs {
         mount_or_chocobo: inputs.mount_or_chocobo,
+        mount_pose: inputs.mount_pose,
         static_npc: inputs.static_npc,
         has_dft_idle: inputs.has_dft_idle,
         idle_mode: inputs.idle_mode,
@@ -550,11 +549,15 @@ pub fn movement_direction_toward(
 /// from the classifier at RVA 0xA80D0, whose 2/3/4 exits test x87 C0 (`fnstsw` then
 /// `and eax, 0x100`), the less-than flag, so all four exits are live.
 pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<DatId> {
+    let mode = |own: u8| match inputs.mount_pose {
+        0 => own,
+        pose => pose,
+    };
     match travel {
         Direction::Backward => vec![DatId::from_str("mvb?")],
         _ if inputs.walking && inputs.variant_two => vec![DatId::from_str("ark?")],
         _ if inputs.walking => {
-            animation_mode_variant(DatId::from_str("wlk?"), inputs.walking_mode, "lk")
+            animation_mode_variant(DatId::from_str("wlk?"), mode(inputs.walking_mode), "lk")
         }
         Direction::Left => vec![DatId::from_str("mvl?")],
         Direction::Right => vec![DatId::from_str("mvr?")],
@@ -562,7 +565,7 @@ pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<Da
             vec![DatId::from_str("shr?")]
         }
         Direction::None | Direction::Forward => {
-            animation_mode_variant(DatId::from_str("run?"), inputs.running_mode, "un")
+            animation_mode_variant(DatId::from_str("run?"), mode(inputs.running_mode), "un")
         }
     }
 }
@@ -809,19 +812,20 @@ mod tests {
     }
 
     #[test]
-    fn rider_uses_pose_type_un_branch() {
-        let i = ActorAnimInputs {
-            mount_pose_type: Some(3),
-            ..Default::default()
-        };
-        assert_eq!(idstr(idle_animation_id(&i)[0]), "3un?");
-
-        let i = ActorAnimInputs {
-            mount_or_chocobo: true,
-            mount_pose_type: Some(3),
-            ..Default::default()
-        };
-        assert_eq!(idstr(idle_animation_id(&i)[0]), "chi?");
+    fn a_rider_takes_the_clips_its_mount_names() {
+        for (mount_pose, idle, run) in [
+            (0, "chi?", "run?"),
+            (3, "3hi?", "3un?"),
+            (6, "6hi?", "6un?"),
+        ] {
+            let i = ActorAnimInputs {
+                mount_or_chocobo: true,
+                mount_pose,
+                ..Default::default()
+            };
+            assert_eq!(idstr(idle_animation_id(&i)[0]), idle);
+            assert_eq!(idstr(movement_animation(&i, Direction::Forward)[0]), run);
+        }
     }
 
     #[test]
@@ -1331,10 +1335,6 @@ mod tests {
         i.mount_or_chocobo = true;
         assert!(!corpse_pose_selected(&i));
         i.mount_or_chocobo = false;
-
-        i.mount_pose_type = Some(2);
-        assert!(!corpse_pose_selected(&i));
-        i.mount_pose_type = None;
 
         i.static_npc = true;
         i.has_dft_idle = true;

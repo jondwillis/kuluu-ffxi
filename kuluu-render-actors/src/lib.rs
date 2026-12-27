@@ -66,6 +66,7 @@ pub mod melee_swing;
 pub mod model_slot_visibility;
 pub mod motion_facing;
 pub mod mount_departure;
+pub mod mount_scale;
 pub mod near_camera_fade;
 pub mod npc_arrival_timing;
 #[cfg(not(target_arch = "wasm32"))]

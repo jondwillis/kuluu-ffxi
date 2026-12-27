@@ -1499,6 +1499,7 @@ mod tests {
             anchor_joint: Some(41),
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
         };
         let model = Transform {
             translation: Vec3::new(1.0, 0.0, 1.0),

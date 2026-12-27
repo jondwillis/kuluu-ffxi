@@ -11958,9 +11958,9 @@
    "scenario": "Chocobo mount size under a Galka rider (own and remote)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference chocobo is about 1.3 times wider and taller than Kuluu's.",
+   "reason": "Reference scale 1.20 (chocobo 1.25 for the race x rider 0.96); Kuluu fec83f0f7 drew 1.0. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-wg4z6",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-chocobo.png, artifacts/implement-084c-w786/seat/pair-remote-chocobo.png",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
   },
   {
@@ -11968,9 +11968,9 @@
    "scenario": "Raptor rider seat height, Galka rider (own)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu's rider head is about 60 px lower than the reference at 720p.",
+   "reason": "The reference rests rider point 107 on the mount's seat point, with rider and raptor at 0.96; Kuluu fec83f0f7 pinned the hip. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-q1fov",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-raptor.png",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
   }
  ]

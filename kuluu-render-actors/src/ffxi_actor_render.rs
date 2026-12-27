@@ -126,6 +126,12 @@ pub enum ActorSubject {
     /// tail, legs and feet. A chocobo look carries them in its head to feet words
     /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
     Mount { race: u8, models: [u16; 5] },
+
+    /// Either kind of mount model under a rider, who decides its size.
+    Ridden {
+        mount: Box<ActorSubject>,
+        rider: crate::mount_scale::MountRider,
+    },
 }
 
 #[derive(Message, Debug, Clone)]
@@ -519,6 +525,9 @@ pub struct LoadedActor {
     /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
     chocobo_race: Option<u8>,
 
+    /// How each race sits on this model, when it is a mount.
+    mount_seats: Option<ffxi_dat::cib::MountSeats>,
+
     /// The model's Info, merged over every Info chunk of its primary DAT
     /// ([`ResourceDir::merged_cib`]); `None` when the DAT carries none. Mounts are None on
     /// purpose: their Info layout is the `mount` variant, whose +0x0A byte is a pose type, not a
@@ -888,6 +897,10 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+    Ridden {
+        mount: Box<ActorPrepKey>,
+        rider: crate::mount_scale::MountRider,
+    },
     Pc {
         race: u8,
         graph_size: u8,
@@ -983,7 +996,6 @@ impl ActorPrepKey {
 fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     if let ActorSubject::Pc {
         scale_percent: Some(percent),
-        mounted: false,
         ..
     }
     | ActorSubject::Npc {
@@ -1000,23 +1012,40 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     let graph_size = match subject {
         ActorSubject::Npc { graph_size, .. }
         | ActorSubject::InitializedNpc { graph_size, .. }
-        | ActorSubject::Pc {
-            graph_size,
-            mounted: false,
-            ..
-        } => *graph_size,
-        ActorSubject::Pc { mounted: true, .. } | ActorSubject::Mount { .. } => return 1.0,
+        | ActorSubject::Pc { graph_size, .. } => *graph_size,
+        ActorSubject::Mount { .. } | ActorSubject::Ridden { .. } => return 1.0,
     };
     cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
+}
+
+/// The scale of a loaded model: a ridden mount's comes from its rider, any other from its own size.
+fn prepared_model_scale(
+    root: &DatRoot,
+    subject: &ActorSubject,
+    cib: Option<Cib>,
+    rider: Option<crate::mount_scale::MountRider>,
+) -> f32 {
+    let Some(rider) = rider else {
+        return actor_model_scale(subject, cib);
+    };
+    let mount = match subject {
+        ActorSubject::Mount { race, .. } => race_info(root, *race),
+        _ => cib,
+    };
+    crate::mount_scale::ridden_mount_scale(mount, race_info(root, rider.race), rider.graph_size)
 }
 
 /// The scale the race skeleton's CIB authors for a lobby size class (0 S, 1 M,
 /// 2 L). 1.0 when the install cannot tell.
 pub fn pc_size_scale(root: &DatRoot, race: u8, size: u8) -> f32 {
+    race_info(root, race).map_or(1.0, |cib| cib.scale_factor(size))
+}
+
+/// The Info record of a race's config DAT, for the playable races and the chocobo races.
+pub(crate) fn race_info(root: &DatRoot, race: u8) -> Option<Cib> {
     skeleton_file_id_for_race(main_dll_for_root(root.root()).as_deref(), race)
         .and_then(|file_id| read_dat(root, file_id))
         .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
-        .map_or(1.0, |cib| cib.scale_factor(size))
 }
 
 fn prep_key(
@@ -1045,6 +1074,10 @@ fn prep_key(
             scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
+        },
+        ActorSubject::Ridden { mount, rider } => ActorPrepKey::Ridden {
+            mount: Box::new(prep_key(mount, q)),
+            rider: *rider,
         },
         ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
@@ -1176,7 +1209,7 @@ fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
         .map(|c| c.range_type.to_u8())
 }
 
-fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
+pub(crate) fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
     let loc = root.resolve(file_id).ok()?;
     fs::read(loc.path_under(root)).ok()
 }
@@ -1346,6 +1379,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         chocobo_race: Some(race),
+        mount_seats: None,
         // The mount's own Info chunk uses the `mount` layout (rotation/poseType at +0x02/+0x0A,
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so none is read. Its rider camera
@@ -1752,9 +1786,8 @@ pub fn load_pc_with_sub_model(
             None => warn!("load_pc race={race}: no mount-pose DAT — rider will not sit"),
         }
         // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
-        // mount-pose DAT carries a shorter `coff` without the dismount clips. Which mounts
-        // retail gives which DAT is unobserved, and the model is not keyed on the mount, so
-        // every rider carries both.
+        // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
+        // keyed on the mount, so every rider carries both.
         match action_anim_dat(
             root,
             dll.as_deref(),
@@ -1937,6 +1970,7 @@ pub fn load_pc_with_sub_model(
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         chocobo_race: None,
+        mount_seats: None,
         cib: race_cib,
         body_waist: Some(body_waist),
         fixed_light: None,
@@ -2315,6 +2349,12 @@ pub struct FfxiRenderActor {
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
     chocobo_race: Option<u8>,
+
+    /// How each race sits on this model, when it is a mount.
+    mount_seats: Option<ffxi_dat::cib::MountSeats>,
+
+    /// Whether a mount other than a chocobo holds this rider at its seat.
+    on_mount_seat: bool,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -4816,6 +4856,8 @@ pub fn make_render_actor(
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
         chocobo_race: loaded.chocobo_race,
+        mount_seats: loaded.mount_seats,
+        on_mount_seat: false,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -4928,6 +4970,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_routines: Vec::new(),
         model_dat: String::new(),
         chocobo_race: None,
+        mount_seats: None,
         cib,
         body_waist: None,
         fixed_light: None,
@@ -5110,6 +5153,16 @@ pub fn track_joint_nameplate_offsets(
         let Ok(actor) = actors.get(root.0) else {
             continue;
         };
+        let seat_shift = actor
+            .world_pose()
+            .first()
+            .filter(|_| actor.on_mount_seat)
+            .map_or(Vec3::ZERO, |root| {
+                Vec3::new(root.w_axis.x, -root.w_axis.y, -root.w_axis.z)
+            });
+        if seat_shift.is_finite() && locator.seat_shift != seat_shift {
+            locator.seat_shift = seat_shift;
+        }
         if let Some(mut reference) = locator.plate_reference {
             if let Some(pose) = actor.world_pose().get(reference.joint) {
                 let p = pose.transform_point3(reference.local);
@@ -7898,8 +7951,13 @@ pub fn kick_load_actor_tasks(
         let root_arc = actor_root.0.clone();
         let task = AsyncComputeTaskPool::get().spawn(async move {
             let root = resolve_actor_root(root_arc)?;
+            let (subject, rider) = match subject {
+                ActorSubject::Ridden { mount, rider } => (*mount, Some(rider)),
+                other => (other, None),
+            };
             let scale_subject = subject.clone();
             let mut loaded = match subject {
+                ActorSubject::Ridden { .. } => Err("a mount cannot ride a mount".to_string()),
                 ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
@@ -7935,7 +7993,7 @@ pub fn kick_load_actor_tasks(
                     loaded
                 }),
             }?;
-            let scale = actor_model_scale(&scale_subject, loaded.cib);
+            let scale = prepared_model_scale(&root, &scale_subject, loaded.cib, rider);
             // The parts read which texture is the environment one, so they come before the take.
             let mut parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, scale);
             let (texture_names, images) =
@@ -8709,12 +8767,15 @@ fn saddle_joint_index(race: u8) -> Option<usize> {
         .then(|| SADDLE_JOINT_BASE + usize::from(race - 1))
 }
 
-/// The nudge xim applies on top of a joint-derived seat, marked in its source as
-/// an unexplained fudge (research/xim resource/SkeletonInstance.kt,
-/// applyMountAttachTransform).
-const SADDLE_JOINT_NUDGE: Vec3 = Vec3::new(0.0, -0.1, 0.0);
+/// How a rider sits on a mount that holds it.
+#[derive(Clone, Copy)]
+struct RiderSeat {
+    attach: MountAttach,
+    /// The digit on the rider's clip names.
+    pose: u8,
+}
 
-/// Where the rider's hip joint is pinned on the mount it is riding, in the
+/// Where the rider's seat point rests on the mount it is riding, in the
 /// mount's skeleton space. Both actors share a world transform, so the mount's
 /// own pose needs no reframing to be read as the rider's.
 ///
@@ -8732,8 +8793,7 @@ pub fn mount_seat_local(
         return None;
     }
     let joint = saddle_joint_index(rider_race)?;
-    let seat = standard_joint_world_position(mount_pose, mount_skeleton, joint)?;
-    Some(seat + SADDLE_JOINT_NUDGE)
+    standard_joint_world_position(mount_pose, mount_skeleton, joint)
 }
 
 // Clone only (not Copy): `name` is a String.
@@ -8848,7 +8908,7 @@ pub struct FrameScratch {
     /// Each talking actor's listener point in world space, keyed by the talker's id
     /// (`crate::event_head_look`).
     event_listener_point: HashMap<u32, Vec3>,
-    mount_attach: HashMap<u32, MountAttach>,
+    mount_attach: HashMap<u32, RiderSeat>,
     /// The entity hp_pct last observed per entity id. A 0 -> >0 transition on the next snapshot
     /// is a Raise and clears that entity's Defeated latch (DeadFromAction).
     prev_dead: HashMap<u32, bool>,
@@ -9725,17 +9785,21 @@ pub fn tick_live_ffxi_actors(
         ) {
             mount_attach_scratch.insert(
                 rider_id,
-                MountAttach {
-                    mount_joint_world: seat,
-                    // Heading lives on the entity Transform here, not in the pose
-                    // frame, so the rider only takes the mount's own seat rotation.
-                    facing_dir: 0.0,
-                    rider_rotation: 0.0,
+                RiderSeat {
+                    attach: MountAttach {
+                        seat,
+                        turn: a
+                            .mount_seats
+                            .map_or(0.0, |seats| seats.turn(mount_state.rider_race)),
+                    },
+                    pose: a
+                        .mount_seats
+                        .map_or(0, |seats| seats.pose(mount_state.rider_race)),
                 },
             );
         }
     }
-    let mount_attach_by_rider: &HashMap<u32, MountAttach> = mount_attach_scratch;
+    let mount_attach_by_rider: &HashMap<u32, RiderSeat> = mount_attach_scratch;
 
     // World ids whose running routine currently holds an AnimationLock (scheduler_runtime.rs
     // is_locked_now): while locked the pose pass does not release the routine's Motion clip - a
@@ -10176,6 +10240,9 @@ pub fn tick_live_ffxi_actors(
                     snap.is_some_and(|s| s.mount_or_chocobo),
                     actor.chocobo_race,
                 ),
+                mount_pose: mount_attach_by_rider
+                    .get(&world_id)
+                    .map_or(0, |seat| seat.pose),
                 battle_mode: modes.battle,
                 idle_mode: modes.idle,
                 walking_mode: modes.walking,
@@ -10273,7 +10340,10 @@ pub fn tick_live_ffxi_actors(
                 actor.end_cast_pose_on_move();
             }
 
-            let mount_attach = mount_attach_by_rider.get(&world_id).copied();
+            let mount_attach = mount_attach_by_rider
+                .get(&world_id)
+                .map(|seat| seat.attach);
+            actor.on_mount_seat = mount_attach.is_some();
 
             // Owned pose time comes only from published gameplay frames, including every catchup step.
             // An empty owned buffer holds pose; unrelated actors retain the host clock.
@@ -11330,6 +11400,7 @@ mod actor_texture_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
+            mount_seats: None,
             cib: None,
             body_waist: None,
             fixed_light: None,
@@ -11466,7 +11537,7 @@ mod actor_texture_tests {
             let subject = pc(size, false);
             assert!((actor_model_scale(&subject, Some(cib)) - expected).abs() < 1e-6);
             assert_eq!(actor_model_scale(&subject, None), 1.0);
-            assert_eq!(actor_model_scale(&pc(size, true), Some(cib)), 1.0);
+            assert!((actor_model_scale(&pc(size, true), Some(cib)) - expected).abs() < 1e-6);
             for other in 0..=2 {
                 assert_eq!(
                     prep_key(&subject, quality) == prep_key(&pc(other, false), quality),
@@ -11482,7 +11553,7 @@ mod actor_texture_tests {
             subject
         };
         assert!((actor_model_scale(&event_sized(false), Some(cib)) - 0.87).abs() < 1e-6);
-        assert_eq!(actor_model_scale(&event_sized(true), Some(cib)), 1.0);
+        assert!((actor_model_scale(&event_sized(true), Some(cib)) - 0.87).abs() < 1e-6);
         assert!(
             prep_key(&event_sized(false), quality) != prep_key(&pc(0, false), quality),
             "an event scale is a separate prepared appearance"
@@ -12043,6 +12114,7 @@ mod mesh_dedup_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
+            mount_seats: None,
             cib: None,
             body_waist: None,
             fixed_light: None,

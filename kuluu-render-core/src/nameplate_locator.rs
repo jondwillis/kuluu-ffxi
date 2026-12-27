@@ -57,6 +57,9 @@ pub struct NameplateLocator {
     /// [`offset`](Self::offset).
     pub plate_reference: Option<PlateReferenceAnchor>,
     pub model_scale: f32,
+    /// How far a mount's seat moves its rider from the actor root, in the model's own axes; the
+    /// name moves along (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+    pub seat_shift: Vec3,
 }
 
 impl NameplateLocator {
@@ -106,6 +109,7 @@ impl NameplateLocator {
                 .reference_at(ffxi_dat::skel::standard_position::ABOVE_HEAD)
                 .is_some_and(|r| r.index == 0),
             model_scale,
+            seat_shift: Vec3::ZERO,
         }
     }
 }
@@ -146,8 +150,9 @@ pub fn plate_anchor(
     }
 }
 
-// research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp::GetElem,
-// root-bone chocobo branch. Other mount/chair policies remain separate parity work.
+/// The rise of a rider's name on a chocobo, and on a mount whose rider pose is 0 or 6. The
+/// reference uses less for the other poses, which Kuluu does not yet draw
+/// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
 pub const MOUNTED_ANCHOR_RISE: f32 = 1.3;
 
 pub fn nameplate_anchor(
@@ -163,7 +168,7 @@ pub fn nameplate_anchor(
     if locator.anchor_joint.is_some() {
         return Some(model.translation + model.rotation * (offset * model.scale));
     }
-    Some(model.translation + offset * model.scale)
+    Some(model.translation + (offset + model.rotation * locator.seat_shift) * model.scale)
 }
 
 /// Retail's chase-camera pivot-height law (`FFXiMain.dll retail-2026-09`, RVAs

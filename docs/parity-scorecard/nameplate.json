@@ -480,9 +480,9 @@
    "family": "nameplate",
    "scenario": "Chocobo rider nameplate height, remote and own, at a matched camera",
    "status": "different",
-   "reason": "Galka M: the own plate is about 30 px higher in Kuluu fec83f0f7 at 720p. The earlier match used a Hume rider.",
+   "reason": "The reference name takes the rider's own scale while riding (Galka M 0.96, about 0.16 yalm lower); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-wg4z6",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-chocobo.png",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -491,9 +491,9 @@
    "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Galka M: Kuluu fec83f0f7 rider head is about 25 px higher at 720p, on a smaller chocobo (kuluu-next-wg4z6). Hume not re-checked with the w761 fix.",
+   "reason": "The reference keeps the rider's own scale while riding (Galka M 0.96, hip 2.20); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-mthoy",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-chocobo.png",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
   },
   {
@@ -557,9 +557,9 @@
    "scenario": "Own nameplate height on a Raptor, Galka rider",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu's plate is about 108 px higher than the reference at 720p.",
+   "reason": "The reference name moves with the seat (0.43 to 0.49 yalm lower) and takes the rider scale; Kuluu fec83f0f7 did neither. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-q1fov",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-raptor.png",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
   }
  ]
