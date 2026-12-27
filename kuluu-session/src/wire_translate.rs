@@ -131,6 +131,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         mastery_rank: s.job_info.map(|j| j.mastery_rank),
         mentor_rank: s.job_info.map_or(0, |j| j.mentor_rank),
         can_thumbs_up_mentor: s.job_info.map_or(0, |j| j.can_thumbs_up_mentor),
+        job_mastery_flags: s.job_info.map_or(0, |j| j.job_mastery_flags),
+        job_mastery_levels: s
+            .job_info
+            .map(|j| j.job_mastery_levels.to_vec())
+            .unwrap_or_default(),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -1921,6 +1926,8 @@ mod tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -2911,6 +2918,8 @@ mod tests {
                     mastery_rank: 0,
                     can_thumbs_up_mentor: 0,
                     mentor_rank: 0,
+                    job_mastery_flags: 0,
+                    job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()

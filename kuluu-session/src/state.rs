@@ -539,6 +539,12 @@ pub struct JobInfoState {
     /// The mentor rank behind the Assist rank icon; zero when not sent.
     #[serde(default)]
     pub mentor_rank: u8,
+    /// Bit N set = the Master Levels window lists JOBTYPE N.
+    #[serde(default)]
+    pub job_mastery_flags: u32,
+    /// Master level per JOBTYPE.
+    #[serde(default)]
+    pub job_mastery_levels: [u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -553,6 +559,8 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             mastery_rank: j.mastery_rank,
             can_thumbs_up_mentor: j.can_thumbs_up_mentor,
             mentor_rank: j.mentor_rank,
+            job_mastery_flags: j.job_mastery_flags,
+            job_mastery_levels: j.job_mastery_levels,
         }
     }
 }

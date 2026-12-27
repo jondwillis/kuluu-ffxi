@@ -415,6 +415,8 @@ fn job_info_and_2f_unlock_fold() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -451,6 +453,8 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -517,6 +521,8 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     };
     let marked = |s: &SessionState, id| {
@@ -6835,6 +6841,8 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     });
     assert_eq!(
@@ -7444,6 +7452,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     mastery_rank: 0,
                     can_thumbs_up_mentor: 0,
                     mentor_rank: 0,
+                    job_mastery_flags: 0,
+                    job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -8193,6 +8203,8 @@ mod automaton_tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);

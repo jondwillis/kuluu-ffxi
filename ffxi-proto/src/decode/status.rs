@@ -510,6 +510,11 @@ pub struct JobInfo {
     /// The mentor rank behind the Assist rank icon. Zero when the body ends
     /// before it.
     pub mentor_rank: u8,
+    /// Bit N set = the Master Levels window lists JOBTYPE N. Zero when the
+    /// body ends before it.
+    pub job_mastery_flags: u32,
+    /// Master level per JOBTYPE. Zero past the end of a short body.
+    pub job_mastery_levels: [u8; Self::MAX_JOBTYPE],
 }
 
 impl JobInfo {
@@ -528,6 +533,8 @@ impl JobInfo {
     pub(crate) const CAN_THUMBS_UP_MENTOR_OFFSET: usize = 0x60;
     pub(crate) const MENTOR_RANK_OFFSET: usize = 0x61;
     pub(crate) const MASTERY_RANK_OFFSET: usize = 0x62;
+    pub(crate) const JOB_MASTERY_FLAGS_OFFSET: usize = 0x64;
+    pub(crate) const JOB_MASTERY_LEVELS_OFFSET: usize = 0x68;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::MIN_LEN {
@@ -543,6 +550,16 @@ impl JobInfo {
         job_levels.copy_from_slice(
             &body[Self::JOB_LEVELS_OFFSET..Self::JOB_LEVELS_OFFSET + Self::MAX_JOBTYPE],
         );
+        let job_mastery_flags = body
+            .get(Self::JOB_MASTERY_FLAGS_OFFSET..Self::JOB_MASTERY_FLAGS_OFFSET + 4)
+            .map_or(0, |b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+        let mut job_mastery_levels = [0u8; Self::MAX_JOBTYPE];
+        for (job, level) in job_mastery_levels.iter_mut().enumerate() {
+            *level = body
+                .get(Self::JOB_MASTERY_LEVELS_OFFSET + job)
+                .copied()
+                .unwrap_or(0);
+        }
         Ok(Self {
             mjob_no: body[Self::MJOB_NO_OFFSET],
             sjob_no: body[Self::SJOB_NO_OFFSET],
@@ -561,6 +578,8 @@ impl JobInfo {
                 .copied()
                 .unwrap_or(0),
             mentor_rank: body.get(Self::MENTOR_RANK_OFFSET).copied().unwrap_or(0),
+            job_mastery_flags,
+            job_mastery_levels,
         })
     }
 }
@@ -862,6 +881,29 @@ mod job_info_tests {
             info.job_levels[22], 66,
             "RUN — beyond the legacy 16-job array"
         );
+    }
+
+    /// The Master Levels probe of
+    /// docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json
+    /// case M: flags 0x0040001e with WAR 10, MNK 20, WHM 0, BLM 50, RUN 1 in
+    /// a 128-byte body.
+    #[test]
+    fn job_info_decodes_the_mastery_flags_and_levels() {
+        assert_eq!(JobInfo::JOB_MASTERY_FLAGS_OFFSET, 0x64);
+        assert_eq!(JobInfo::JOB_MASTERY_LEVELS_OFFSET, 0x68);
+        let mut buf = vec![0u8; 0x80];
+        buf[0x64..0x68].copy_from_slice(&0x0040_001eu32.to_le_bytes());
+        for (job, level) in [(1, 10), (2, 20), (3, 0), (4, 50), (22, 1)] {
+            buf[0x68 + job] = level;
+        }
+        let info = JobInfo::decode(&buf).unwrap();
+        assert_eq!(info.job_mastery_flags, 0x0040_001e);
+        assert_eq!(info.job_mastery_levels[1], 10);
+        assert_eq!(info.job_mastery_levels[4], 50);
+        assert_eq!(info.job_mastery_levels[22], 1);
+        let short = JobInfo::decode(&buf[..JobInfo::MIN_LEN]).unwrap();
+        assert_eq!(short.job_mastery_flags, 0);
+        assert_eq!(short.job_mastery_levels, [0; JobInfo::MAX_JOBTYPE]);
     }
 
     #[test]
