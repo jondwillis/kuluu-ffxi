@@ -5050,6 +5050,14 @@
    "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section A5.",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-iu3jg",
+   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
   }
  ]
 }
