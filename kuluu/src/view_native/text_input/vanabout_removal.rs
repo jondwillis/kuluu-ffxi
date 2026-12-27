@@ -19,6 +19,10 @@
 //! cannot be removed (slots 53 to 62, Domain Invasion among them) open the
 //! detail with no prompt and no level; Enter on them does nothing.
 //!
+//! The start of an interaction lock closes the detail and sends nothing. The
+//! end of one closes only the hold gauge: the prompt stays, and Yes does not
+//! fill until the cursor moves on to it again.
+//!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
 //! only for a row whose count is below its required count; a completed row
@@ -34,6 +38,9 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::window::WindowFocused;
 use kuluu_render::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
+use kuluu_render::hud::interaction_lock::{
+    InteractionLock, InteractionLockPlugin, InteractionLockSet,
+};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPresentation, MenuProviderRow,
     MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
@@ -117,6 +124,9 @@ struct Removal {
     held_by_mouse: bool,
     /// Frames in a row the pointer has been off Yes during a mouse hold.
     off_yes: u8,
+    /// A lock ended with the cursor on Yes: Yes takes no hold until the
+    /// cursor has left it.
+    yes_stale: bool,
 }
 
 impl Removal {
@@ -135,6 +145,9 @@ pub struct VanaboutRemovalPlugin;
 
 impl Plugin for VanaboutRemovalPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<InteractionLockPlugin>() {
+            app.add_plugins(InteractionLockPlugin);
+        }
         app.init_resource::<Removal>()
             .init_resource::<VanaboutDetailView>()
             .add_message::<ProviderMenuAction>()
@@ -148,6 +161,7 @@ impl Plugin for VanaboutRemovalPlugin {
                     publish_detail.in_set(MenuNavigationSet::Providers),
                     (apply_actions, tick_hold, send_removal, validate)
                         .chain()
+                        .after(InteractionLockSet)
                         .in_set(NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
@@ -254,7 +268,7 @@ fn apply_actions(
                             level.cursor = NO_CURSOR;
                         }
                     }
-                    (YES, Stage::Hold) => {
+                    (YES, Stage::Hold) if !removal.yes_stale => {
                         removal.held = Some(Duration::ZERO);
                         removal.held_by_mouse = false;
                     }
@@ -320,6 +334,7 @@ impl HoldInput<'_, '_> {
 /// and sends nothing; a full hold requests the removal and closes the detail.
 fn tick_hold(
     time: Res<Time>,
+    lock: Res<InteractionLock>,
     mut input: HoldInput,
     mut mode: ResMut<InputMode>,
     mut removal: ResMut<Removal>,
@@ -327,9 +342,27 @@ fn tick_hold(
     mut cues: Cues,
 ) {
     let focus_lost = input.focus_lost();
+    if lock.started && removal.target.is_some() {
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
+        }
+        removal.clear();
+        return;
+    }
+    let cursor_left = matches!(&*mode, InputMode::Menu(stack)
+        if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
+    if lock.ended && removal.stage == Stage::Hold {
+        removal.held = None;
+        removal.mouse_lead = None;
+        removal.yes_stale = !cursor_left;
+        return;
+    }
+    if cursor_left {
+        removal.yes_stale = false;
+    }
     if removal.stage != Stage::Hold {
         removal.mouse_lead = None;
-    } else if removal.held.is_none() && input.pressed_on_yes() {
+    } else if removal.held.is_none() && !removal.yes_stale && input.pressed_on_yes() {
         removal.mouse_lead = Some(Duration::ZERO);
         removal.off_yes = 0;
         if let InputMode::Menu(stack) = &mut *mode {
@@ -348,8 +381,6 @@ fn tick_hold(
             removal.off_yes.saturating_add(1)
         };
     }
-    let cursor_left = matches!(&*mode, InputMode::Menu(stack)
-        if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
     let lost = (by_mouse && removal.off_yes >= OFF_YES_FRAMES) || focus_lost || cursor_left;
     if let Some(lead) = removal.mouse_lead {
         if !input.mouse_held() || lost {
@@ -510,6 +541,7 @@ fn detail_of(
             DetailQuestion::Remove
         },
         hold: removal.hold_fraction(),
+        gauge_closed: removal.yes_stale,
     })
 }
 
@@ -613,6 +645,7 @@ mod tests {
             .init_state::<AppPhase>()
             .insert_resource(ProviderMenuInputAvailable)
             .insert_resource(SceneState::default())
+            .insert_resource(kuluu_render::EventLog::default())
             .insert_resource(InputMode::World)
             .insert_resource(ButtonInput::<KeyCode>::default())
             .insert_resource(ButtonInput::<MouseButton>::default())
@@ -878,6 +911,79 @@ mod tests {
         assert_eq!(cues(&mut app), [3]);
         assert_eq!(top(&app), (DETAIL_LEVEL, NO_CURSOR));
         assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_lock_start_drops_a_held_yes_and_closes_the_prompt() {
+        let locks: [fn(&mut App); 4] = [
+            |app| {
+                app.world_mut()
+                    .resource_mut::<kuluu_render::EventLog>()
+                    .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 1 });
+            },
+            |app| scene(app).self_frozen = true,
+            |app| scene(app).self_charmed = true,
+            |app| scene(app).self_server_status = 6,
+        ];
+        for lock in locks {
+            let mut app = hold_prompt();
+            hold_enter(&mut app, 0);
+            answer(&mut app, YES);
+            app.update();
+            assert!(gauge(&app) > 0.0);
+            lock(&mut app);
+            assert!(run_frames(&mut app, 40).is_empty());
+            assert_eq!(top(&app).0, LIST_LEVEL);
+            assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
+        }
+    }
+
+    #[test]
+    fn a_lock_end_keeps_the_prompt_and_yes_waits_for_the_cursor_to_return() {
+        let mut app = app();
+        scene(&mut app).self_frozen = true;
+        app.update();
+        enter_list_row(&mut app, 44);
+        answer(&mut app, YES);
+        set_cursor(&mut app, YES_CURSOR);
+        app.update();
+        scene(&mut app).self_frozen = false;
+        app.update();
+        app.update();
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
+        let detail = |app: &App| app.world().resource::<VanaboutDetailView>().0.clone();
+        assert!(detail(&app).unwrap().gauge_closed);
+        hold_enter(&mut app, 0);
+        answer(&mut app, YES);
+        assert!(run_frames(&mut app, 40).is_empty());
+        assert_eq!(gauge(&app), 0.0);
+        release_enter(&mut app);
+        set_cursor(&mut app, NO_CURSOR);
+        app.update();
+        app.update();
+        assert!(!detail(&app).unwrap().gauge_closed);
+        hold_enter(&mut app, 0);
+        answer(&mut app, YES);
+        assert_eq!(run_frames(&mut app, 40).len(), 1);
+    }
+
+    /// The removal requests of `frames` updates, read each frame before the
+    /// message buffer drops them.
+    fn run_frames(app: &mut App, frames: usize) -> Vec<RemoveObjectiveRequested> {
+        let mut sent = Vec::new();
+        for _ in 0..frames {
+            app.update();
+            sent.extend(requests(app));
+        }
+        sent
+    }
+
+    fn scene(app: &mut App) -> &mut kuluu_snapshot::SceneSnapshot {
+        &mut app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .into_inner()
+            .snapshot
     }
 
     fn hold_enter(app: &mut App, frames: usize) {

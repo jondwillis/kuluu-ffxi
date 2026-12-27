@@ -260,6 +260,7 @@ pub(super) fn publish_detail(
             prompt: target.prompt.is_some(),
             question: target.prompt.unwrap_or(DetailQuestion::Set),
             hold: 0.0,
+            gauge_closed: false,
         };
         Some(QuestsDetailOverlayView {
             detail,
