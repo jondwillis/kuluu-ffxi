@@ -239,6 +239,7 @@ pub use kuluu_render_world::cursor;
 pub use kuluu_render_world::cutscene;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_world::elevators;
+pub use kuluu_render_world::environment;
 pub use kuluu_render_world::event_target;
 pub use kuluu_render_world::first_person_aim;
 pub use kuluu_render_world::fishing_spot;
@@ -444,10 +445,11 @@ impl PluginGroup for WorldPresentationPlugins {
 
 /// Self-contained viewer features that read shared scene state and that no
 /// other system needs: the gameplay gamma pass, lens flare, the scheduler
-/// afterimage, and on native also the objective fence, camera rumble, the DAT celestial particles,
-/// weather particles, zone clouds and retail character ground shadows. Disable
-/// a member to omit it; the zone particle, zone sound and debug chat owners
-/// stay in [`ViewerCorePlugin`] because the native teardown resets their state.
+/// afterimage, and on native also the objective fence, camera rumble and retail
+/// character ground shadows. Sky, weather and lighting consumers are in
+/// [`environment::EnvironmentPlugins`]. Disable a member to omit it; the zone
+/// particle, zone sound and debug chat owners stay in [`ViewerCorePlugin`]
+/// because the native teardown resets their state.
 pub struct ViewerFeaturePlugins;
 
 impl PluginGroup for ViewerFeaturePlugins {
@@ -462,9 +464,6 @@ impl PluginGroup for ViewerFeaturePlugins {
             .add(objective_fence::ObjectiveFencePlugin)
             .add(rumble::RumblePlugin)
             .add(camera_shake::CameraShakePlugin)
-            .add(celestial_particles::CelestialParticlesPlugin)
-            .add(weather_particles::WeatherParticlesPlugin)
-            .add(zone_clouds::ZoneCloudsPlugin)
             .add(zone_vegetation_sway::ZoneVegetationSwayPlugin)
             .add(character_shadow::CharacterShadowPlugin);
         group
@@ -500,6 +499,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(scheduler_runtime::BaselineRoutineClockPlugin)
             .add_group(WorldPresentationPlugins)
             .add_group(ViewerFeaturePlugins)
+            .add_group(environment::EnvironmentPlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -761,7 +761,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<audio::AudioMuteState>();
 
-        app.add_plugins((weather::WeatherPlugin, sun_moon::SceneLightPlugin));
+        app.add_plugins((
+            environment::EnvironmentSamplePlugin,
+            sun_moon::SceneLightPlugin,
+        ));
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
 
@@ -778,8 +781,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             scheduler_runtime::GeoIndiAuraPlugin,
         ));
 
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(skybox::SkyboxPlugin);
         app.add_plugins(moon_material::MoonMaterialPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -806,10 +807,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_sfx::ZoneSfxPlugin);
-
-        // The DAT celestial set is native-only, so wasm keeps the hand-authored discs.
-        #[cfg(target_arch = "wasm32")]
-        app.add_plugins(sun_moon::ProceduralCelestialDiscsPlugin);
 
         app.add_plugins(cutscene::CutscenePlugins);
 
@@ -873,41 +870,22 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 Update,
                 (
                     (
-                        (
-                            (
-                                sync_entities_system,
-                                kuluu_render_actors::riding_camera::sync_riding_camera_span,
-                            )
-                                .chain(),
-                            scene::apply_invis_flag_system,
-                            sync_entity_looks_system,
-                            scene::ensure_self_lookcomp_system,
-                            scene::ensure_self_render_pos_system,
-                            process_entity_look_changes,
-                            camera_transition_system,
-                            sync_aggro_system,
-                            nameplate::update_nameplates_system,
-                            sync_zone_lines_system,
-                            atmosphere::apply_zone_atmosphere_system,
-                        )
-                            .chain(),
-                        (
-                            weather_fx::sync_current_weather_from_snapshot,
-                            weather_fx::update_weather_modifier_system,
-                            weather_fx::apply_weather_to_ambient_and_fog_system,
-                            atmosphere::suppress_distance_fog_when_overridden,
-                            weather_fx::apply_weather_to_sun_system,
-                        ),
+                        sync_entities_system,
+                        kuluu_render_actors::riding_camera::sync_riding_camera_span,
                     )
-                        .chain()
-                        .run_if(resource_exists::<EntityMesh>),
-                    // The launcher views zone geometry before the session creates actor meshes.
-                    sun_moon::sun_moon_system
-                        .after(ActorPresentationSet::Camera)
-                        .after(atmosphere::apply_zone_atmosphere_system)
-                        .before(weather_fx::apply_weather_to_sun_system)
-                        .run_if(any_with_component::<weather::ZoneViewCamera>),
-                ),
+                        .chain(),
+                    scene::apply_invis_flag_system,
+                    sync_entity_looks_system,
+                    scene::ensure_self_lookcomp_system,
+                    scene::ensure_self_render_pos_system,
+                    process_entity_look_changes,
+                    camera_transition_system,
+                    sync_aggro_system,
+                    nameplate::update_nameplates_system,
+                    sync_zone_lines_system,
+                )
+                    .chain()
+                    .run_if(resource_exists::<EntityMesh>),
             )
             .add_systems(
                 bevy::prelude::RunFixedMainLoop,
@@ -925,13 +903,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .after(process_entity_look_changes)
                 .before(camera_transition_system)
                 .run_if(resource_exists::<EntityMesh>),
-        );
-
-        app.configure_sets(
-            Update,
-            weather::WeatherSampleSet
-                .before(sun_moon::sun_moon_system)
-                .after(weather_fx::sync_current_weather_from_snapshot),
         );
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -1281,12 +1252,11 @@ mod world_presentation_tests {
         assert!(group.enabled::<afterimage::AfterimagePlugin>());
         #[cfg(not(target_arch = "wasm32"))]
         {
-            assert!(group.enabled::<zone_clouds::ZoneCloudsPlugin>());
             assert!(group.enabled::<objective_fence::ObjectiveFencePlugin>());
             let without = ViewerFeaturePlugins
                 .build()
-                .disable::<weather_particles::WeatherParticlesPlugin>();
-            assert!(!without.enabled::<weather_particles::WeatherParticlesPlugin>());
+                .disable::<objective_fence::ObjectiveFencePlugin>();
+            assert!(!without.enabled::<objective_fence::ObjectiveFencePlugin>());
             assert!(without.enabled::<character_shadow::CharacterShadowPlugin>());
         }
     }

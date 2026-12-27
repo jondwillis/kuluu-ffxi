@@ -59,6 +59,7 @@ pub fn run() {
         kuluu_render::entity_typography::EntityTypographyPlugin::default(),
         kuluu_render::WorldPresentationPlugins,
         kuluu_render::ViewerFeaturePlugins,
+        kuluu_render::environment::EnvironmentPlugins,
         HudPlugins,
         MousePlugin,
     ));

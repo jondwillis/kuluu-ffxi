@@ -7655,6 +7655,59 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn attack_st_holds_for_the_cursor_and_the_pick_is_attacked() {
+        let mut mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
+        mob.act_index = 17;
+        let parse = |line, current_target, attack_stance, sub_target_pick| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                std::slice::from_ref(&mob),
+                origin(),
+                current_target,
+                None,
+                Some(7),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    attack_stance,
+                    sub_target_pick,
+                    ..Default::default()
+                },
+            )
+        };
+        // With no main target the line still waits for the cursor.
+        for current_target in [None, Some(42)] {
+            for attack_stance in [false, true] {
+                for line in ["/attack <st>", "/attack <ST>"] {
+                    assert!(
+                        matches!(
+                            parse(line, current_target, attack_stance, None),
+                            SlashOutcome::HoldForSubTarget { narrow: None }
+                        ),
+                        "{line}"
+                    );
+                }
+            }
+        }
+        assert!(matches!(
+            parse("/attack <st>", None, false, Some(42)),
+            SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+        ));
+        assert!(matches!(
+            parse("/attack <st>", None, true, Some(42)),
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: 42,
+                target_index: 17,
+                kind: ActionKind::ChangeTarget,
+            })
+        ));
+    }
+
+    #[test]
     fn attack_and_lockon_refuse_while_a_sub_target_is_open() {
         let mob = ent(42, "Wild Sheep", EntityKind::Mob, 5.0, 0.0);
         let parse = |line, sub_target_open| {
