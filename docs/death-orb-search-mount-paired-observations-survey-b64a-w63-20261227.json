@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w63",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 30 FPS (--timing)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing",
+  "server": "shared xi-trial (Mac mini)"
+ },
+ "cases": {
+  "gyh8.4": {
+   "bead": "kuluu-next-gyh8.4",
+   "fixture": "Shadecheck (reference) and Shadenative (Kuluu), West Ronfaure, Forest Hare 17186880 pinned with auto-attack off",
+   "method": "Late loading: corpse held with DESPAWN_TIME_REDUCTION -600, both characters far away, hare killed by setHP(0), then both !pos to it; motion_trace on the hare on both clients. Respawn: corpse despawned, hare spawned again (same id) and killed. PC: !hp 0 on Shadenative, player:sendRaise(1), accepted on Kuluu, !hp 0 again; motion_trace on id 8 on both clients. GM state: m:setHP(max) on the dead hare, then setAnimation(0).",
+   "observed": {
+    "late_loading": "Both clients first draw the hare in cor0. Neither plays ded0.",
+    "respawn_kill": "One ded0 then cor0 on each client.",
+    "pc_death_raise_redeath": "On each client: one ded0 then cor0, std0 on the raise, one ded0 then cor0 on the second death. Starts agree within 0.1 s after a clock offset of the traces' shared t_mono.",
+    "hp_restored_while_dead": "Server HP 62, animation 3 (GM-made state). Reference keeps cor0; Kuluu plays idl0 about 3 s after the command. Reference stands only when the animation byte is 0. Bug kuluu-next-gyh8.5."
+   },
+   "result": "matched for late loading, respawn and player raise; different for the GM-made HP-restored state",
+   "golden": "none: the deciding paths are clip traces, which pair_drive has no path for",
+   "limits": "One run each. A mob revival without respawn has no server path other than GM scripting.",
+   "evidence": [
+    "artifacts/survey-b64a-w63/death/"
+   ]
+  }
+ }
+}
