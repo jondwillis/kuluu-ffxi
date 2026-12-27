@@ -50,7 +50,7 @@
     "kuluu-render-effects": 2,
     "kuluu-render-gfx": 1,
     "kuluu-render-ui": 2,
-    "kuluu-render-windows": 2,
+    "kuluu-render-windows": 3,
     "kuluu-render-world": 1,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
@@ -69,6 +69,7 @@
     "kuluu-render-ui/src/catalogue_art.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 1,
     "kuluu-render-windows/src/hud/menu.rs": 1,
+    "kuluu-render-windows/src/hud/menu_help_bar.rs": 1,
     "kuluu-render-world/src/nameplate_billboard.rs": 1,
     "kuluu-session/src/event_dialog.rs": 1,
     "kuluu-session/src/session/mod.rs": 1,
@@ -494,7 +495,7 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 7
+    "kuluu-render-windows": 6
    },
    "files": {
     "kuluu-render-windows/src/hud/check_view.rs": 1,
@@ -502,7 +503,6 @@
     "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
     "kuluu-render-windows/src/hud/event_item_help.rs": 1,
     "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
-    "kuluu-render-windows/src/hud/own_bazaar.rs": 1,
     "kuluu-render-windows/src/hud/synthesis.rs": 1
    }
   },

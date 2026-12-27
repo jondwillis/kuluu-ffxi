@@ -624,6 +624,31 @@ pub fn scrollbar_dock() -> (Pickable, Node) {
     )
 }
 
+/// Room between an item list box and the row of boxes under it, as the reference shop and bazaar
+/// draw them at 1280x720.
+pub(crate) const UNDER_LIST_ROW_GAP: crate::hud::style::Length =
+    crate::hud::style::space::GUTTER.times(2.0);
+/// Room between the gil box and the card beside it.
+pub(crate) const UNDER_LIST_COLUMN_GAP: crate::hud::style::Length =
+    crate::hud::style::space::GUTTER;
+
+/// [`spawn_scrollbar`] in a rail that keeps its room while the list fits, so the row values stay
+/// in place.
+pub(crate) fn spawn_railed_scrollbar(
+    parent: &mut ChildSpawnerCommands,
+    track: impl Bundle,
+    thumb: impl Bundle,
+) {
+    parent
+        .spawn(Node {
+            width: SCROLLBAR_WIDTH,
+            align_self: AlignSelf::Stretch,
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|rail| spawn_scrollbar(rail, track, thumb));
+}
+
 /// Track + thumb for a list that outgrows its page. Each caller tags its own
 /// pair so two windows' scrollbars do not answer one query.
 pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, thumb: impl Bundle) {

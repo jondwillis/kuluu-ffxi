@@ -1782,6 +1782,8 @@ mod pick_fade_tests;
 #[cfg(test)]
 mod search_tests;
 #[cfg(test)]
+mod side_menu_tests;
+#[cfg(test)]
 mod tests {
     #[test]
     fn storage_options_help_numbers_the_later_wardrobes_with_ordinals() {
@@ -2995,41 +2997,6 @@ mod tests {
             .iter(world)
             .map(|text| text.0.clone())
             .collect()
-    }
-
-    #[test]
-    fn the_dismount_question_hides_the_bar() {
-        let mut app = ordinary_help_fixture();
-        app.update();
-        app.insert_resource(InputMode::Menu(
-            kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Provided {
-                route: crate::hud::menu_navigation::MenuRoute::WorldCommands,
-                page: crate::hud::world_commands::DISMOUNT_CONFIRM,
-            }),
-        ));
-        app.update();
-        let world = app.world_mut();
-        let bar = world
-            .query_filtered::<&Node, With<MenuHelpBar>>()
-            .single(world)
-            .unwrap();
-        assert_eq!(bar.display, Display::None);
-    }
-
-    #[test]
-    fn the_communication_bar_follows_the_highlighted_row() {
-        let mut app = ordinary_help_fixture();
-        app.insert_resource(InputMode::Menu(
-            kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Communication),
-        ));
-        app.update();
-        app.update();
-        let texts = help_texts(app.world_mut());
-        assert!(texts.iter().any(|t| t == "Emote List"), "{texts:?}");
-        assert!(
-            texts.iter().any(|t| t == "Display the Emote List."),
-            "{texts:?}"
-        );
     }
 
     /// A provider page writes its title and help into the bar's own text
