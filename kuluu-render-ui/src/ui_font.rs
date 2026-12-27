@@ -1,6 +1,7 @@
 use std::sync::OnceLock;
 
 use ab_glyph::{Font as _, FontArc, PxScale};
+use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource, TextFont};
 
@@ -453,6 +454,11 @@ pub struct TypedText;
 
 /// Folds every drawn [`Text`] and [`TextSpan`] through [`drawable_text`], so no
 /// window draws game table text that the bundled faces cannot.
+///
+/// An owner compares its source string with the folded [`Text`], so it writes
+/// the source again on every run. A write of the same source that was folded
+/// last time is not reported as a change after this system, so layout does not
+/// run again for it. An owner needs no fold of its own.
 pub struct GameTextFoldPlugin;
 
 impl Plugin for GameTextFoldPlugin {
@@ -464,6 +470,11 @@ impl Plugin for GameTextFoldPlugin {
     }
 }
 
+/// The source that [`fold_game_text`] rewrote on this entity. It is empty while
+/// the entity holds text that needs no fold.
+#[derive(Component)]
+struct FoldSource(String);
+
 /// The folded form of `text`, when it differs.
 fn folded(text: &str) -> Option<String> {
     match drawable_text(text) {
@@ -472,23 +483,77 @@ fn folded(text: &str) -> Option<String> {
     }
 }
 
+fn fold_one<T>(
+    commands: &mut Commands,
+    entity: Entity,
+    mut text: Mut<T>,
+    source: Option<Mut<FoldSource>>,
+) where
+    T: Component<Mutability = Mutable> + std::ops::DerefMut<Target = String>,
+{
+    let Some(drawn) = folded(&text) else {
+        if let Some(mut source) = source {
+            source.0.clear();
+        }
+        return;
+    };
+    let repeated = match source {
+        Some(mut source) => {
+            let repeated = !text.is_added() && source.0 == **text;
+            if !repeated {
+                source.0.clone_from(&**text);
+            }
+            repeated
+        }
+        None => {
+            commands
+                .entity(entity)
+                .try_insert(FoldSource(text.to_string()));
+            false
+        }
+    };
+    **text = drawn;
+    if repeated {
+        // Layout ran after this system's last run, so that tick reads as
+        // unchanged to it.
+        let seen = text.last_run();
+        text.set_last_changed(seen);
+    }
+}
+
+type FoldedTexts<'w, 's> = Query<
+    'w,
+    's,
+    (Entity, &'static mut Text, Option<&'static mut FoldSource>),
+    (Changed<Text>, Without<TypedText>),
+>;
+
+type FoldedSpans<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static mut TextSpan,
+        Option<&'static mut FoldSource>,
+        Option<&'static ChildOf>,
+    ),
+    (Changed<TextSpan>, Without<TypedText>),
+>;
+
 fn fold_game_text(
-    mut texts: Query<&mut Text, (Changed<Text>, Without<TypedText>)>,
-    mut spans: Query<(&mut TextSpan, Option<&ChildOf>), (Changed<TextSpan>, Without<TypedText>)>,
+    mut commands: Commands,
+    mut texts: FoldedTexts,
+    mut spans: FoldedSpans,
     typed: Query<(), With<TypedText>>,
 ) {
-    for mut text in &mut texts {
-        if let Some(drawn) = folded(&text.0) {
-            text.0 = drawn;
-        }
+    for (entity, text, source) in &mut texts {
+        fold_one(&mut commands, entity, text, source);
     }
-    for (mut span, parent) in &mut spans {
+    for (entity, span, source, parent) in &mut spans {
         if parent.is_some_and(|parent| typed.contains(parent.parent())) {
             continue;
         }
-        if let Some(drawn) = folded(&span.0) {
-            span.0 = drawn;
-        }
+        fold_one(&mut commands, entity, span, source);
     }
 }
 
@@ -889,6 +954,66 @@ mod tests {
         app.world_mut().get_mut::<Text>(shown).unwrap().0 = RAW.into();
         app.update();
         assert_eq!(app.world().get::<Text>(shown).unwrap().0, DRAWN);
+    }
+
+    /// An owner that compares its source with the folded text writes the source
+    /// again on every run. Layout must see one change for each new source.
+    #[test]
+    fn a_repeated_source_is_not_a_change_after_the_fold() {
+        #[derive(Resource)]
+        struct Source(&'static str);
+        #[derive(Resource, Default)]
+        struct Seen {
+            texts: usize,
+            spans: usize,
+        }
+        fn write(
+            source: Res<Source>,
+            mut texts: Query<&mut Text>,
+            mut spans: Query<&mut TextSpan>,
+        ) {
+            for mut text in &mut texts {
+                text.0 = source.0.into();
+            }
+            for mut span in &mut spans {
+                if span.0 != source.0 {
+                    span.0 = source.0.into();
+                }
+            }
+        }
+        fn count(
+            mut seen: ResMut<Seen>,
+            texts: Query<(), Changed<Text>>,
+            spans: Query<(), Changed<TextSpan>>,
+        ) {
+            seen.texts += texts.iter().count();
+            seen.spans += spans.iter().count();
+        }
+        let mut app = App::new();
+        app.add_plugins(GameTextFoldPlugin)
+            .insert_resource(Source("a\u{3000}b"))
+            .init_resource::<Seen>()
+            .add_systems(Update, write)
+            .add_systems(Last, count);
+        let root = app.world_mut().spawn(Text::new("")).id();
+        app.world_mut().spawn((TextSpan::new(""), ChildOf(root)));
+        let mut changes_after = |source: &'static str| {
+            app.world_mut().resource_mut::<Source>().0 = source;
+            *app.world_mut().resource_mut::<Seen>() = Seen::default();
+            for _ in 0..3 {
+                app.update();
+            }
+            let seen = app.world().resource::<Seen>();
+            (seen.texts, seen.spans)
+        };
+        assert_eq!(changes_after("a\u{3000}b"), (1, 1));
+        assert_eq!(changes_after("a\u{3000}b"), (0, 0));
+        assert_eq!(changes_after("c\u{3000}d"), (1, 1));
+        // A plain source between two equal folded ones is drawn, so the second
+        // folded one is a change again. The plain text itself is not folded, so
+        // each of its unconditional writes stays a change.
+        assert_eq!(changes_after("plain"), (3, 1));
+        assert_eq!(changes_after("c\u{3000}d"), (1, 1));
     }
 
     #[test]
