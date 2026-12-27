@@ -277,7 +277,7 @@ fn clear_campaign_view(
     view.cleared_at = Some(held);
 }
 
-/// The top panel of a Region Info map, Conquest included, stands on the side
+/// The top panel of a Besieged, Campaign or Colonization map stands on the side
 /// opposite the map cursor's half of the window. `cursor_x` is in viewport
 /// heights, so the window is `aspect` wide.
 pub(super) fn panel_region(cursor_x: f32, aspect: f32) -> HudRegion {
