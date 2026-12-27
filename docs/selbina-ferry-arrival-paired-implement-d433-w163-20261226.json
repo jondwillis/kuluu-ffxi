@@ -1,0 +1,32 @@
+{
+  "id": "selbina-ferry-arrival-paired-implement-d433-w163-20261226",
+  "beads": ["kuluu-next-yxn4.131"],
+  "author": "implement-d433-w163",
+  "date": "2026-12-26",
+  "identity": {
+    "kuluu": "kuluu-stage27c (sha256 bf99124562e9, branch implement-d433-w63, commits 7d2b06e3e and d32e25ebe), baseline menu profile, --timing, character Surveyfoun",
+    "reference": "pin 4cb22de1, game 30261102_0, --timing, character Surveyfour",
+    "server": "local slot 0, --why transport --from trial --zones 248,249,220,227; released",
+    "host": "Mac mini"
+  },
+  "method": "Both clients held a ferry ticket and stood in the Mhaura boarding area. !addtime ran the schedule (vana_time.py ferry selbina_mhaura legs 0, 1, 2), so one ship carried both to Selbina at about Vana 14:37. Two voyages. Reference packets from a Lua packet_in/packet_out hook; Kuluu from the map_packet trace. Rows from the chat log readback and one paired frame.",
+  "rows_from_area_line_to_control": {
+    "voyage_1": {"reference": [], "kuluu": [["142", "Humilitie : Attention, passengers! The ship to Mhaura is here and ready to board!"]]},
+    "voyage_2": {"reference": [["121", "Records of Eminence: Vanquish Vermin"]], "kuluu": [["121", "Records of Eminence: Vanquish Vermin"], ["142", "Humilitie : Attention, passengers! The ship to Mhaura is here and ready to board!"]]}
+  },
+  "packets_seconds_after_c2s_00c": {
+    "voyage_1": {
+      "reference": {"s2c_02a": 5.71, "datagram_02a": 13, "first_00e_humilitie": 9.65, "datagram_00e": 21},
+      "kuluu": {"first_00e_humilitie": 3.95, "datagram_00e": 13, "s2c_02a": 6.81, "datagram_02a": 20, "c2s_015_before_05b": 41}
+    },
+    "voyage_2": {
+      "reference": {"s2c_02a": 6.66, "datagram_02a": 16, "c2s_016": 9.61, "first_00e_humilitie": 9.66, "datagram_00e": 23, "c2s_015_before_05b": 0, "first_c2s_015": 26.71, "c2s_05b": 26.71},
+      "kuluu": {"first_00e_humilitie": 4.36, "datagram_00e": 13, "s2c_02a": 8.45, "datagram_02a": 23, "c2s_015_before_05b": 39}
+    }
+  },
+  "phase": "Both clients received the 0x02A after c2s 0x00C.",
+  "cause": "The speaker rule agrees in both clients. Kuluu sends c2s 0x015 about every 400 ms from 0.1 s after c2s 0x00C, through arrival event 202. The reference sends no 0x015 until it sends 0x05B at the event end. LSB spawns NPCs in its 0x015 handler (src/map/packets/c2s/0x015_pos.cpp, SpawnNPCs), so Kuluu has Humilitie before the line and the reference does not.",
+  "not_checked": "Whether the reference also sends no 0x015 during events other than this zone-in event. The reference c2s 0x015 was tapped in voyage 2 only. The arrival event was not dropped by the reference in either voyage.",
+  "result": "Different. The reference prints no Humilitie line; Kuluu prints it. Reason class needs-fix.",
+  "evidence": "artifacts/implement-d433-w163/arrival/ and arrival2/ (ref_hook.json, kuluu_arrival.log, state_*.json, f01/pair_*.png), ferry.py, hook.py"
+}

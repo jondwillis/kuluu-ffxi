@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "actor": "implement-d433-w168",
+ "date": "2026-12-26",
+ "beads": ["kuluu-next-f9jx", "kuluu-next-cv60c"],
+ "identity": {
+  "kuluu": "code 70a5f969c, stage28 binary sha256 eae364b97879, baseline, minimal-ui, 15 FPS, 1280x720",
+  "reference": "not launched; stored frames artifacts/implement-d433-w159 (pin 4cb22de1)",
+  "server": "shared xi-trial, Surveyfivn (charid 18)"
+ },
+ "evidence_dir": "artifacts/implement-d433-w168",
+ "item_charge_line": {
+  "surfaces": ["Equipment card", "Items card"],
+  "states": [
+   {"state": "empty 0/1, Warp Ring", "text": "<0/1 0:00/[10:00, 0:08]>", "kuluu_rgb": [255, 166, 143], "reference_rgb": [255, 166, 143], "surfaces_seen": "Equipment and Items", "result": "matched"},
+   {"state": "partial 2/3, Caliber Ring used", "text": "<2/3 mm:ss/[15:00, 0:05]>", "kuluu_rgb": [232, 235, 242], "note": "Kuluu plain text colour, the same as the other card rows; the reference draws this line white, its plain text colour", "surfaces_seen": "Equipment and Items", "result": "matched"},
+   {"state": "full 1/1, Echad Ring", "text": "<1/1 0:00/[2:00:00, 0:05]>", "kuluu_rgb": [166, 255, 255], "reference_rgb": [166, 255, 255], "surfaces_seen": "Equipment and Items", "result": "matched"}
+  ],
+  "other_card_rows": "Name, type, description, level/job rows and Rare/Ex badges read as in the stored reference Warp Ring card; charge line right aligned"
+ },
+ "palette_pointer": {
+  "setup": "!exec player:countdown(900), Ctrl held, pointer stepped over the ten cells",
+  "kuluu_px": {"width": 13, "height": 9, "tip_x_from_cell_left_edge": -1, "centre_y_below_cell_top": 9, "translucent": true, "x_range_cell1": [136, 148], "x_range_cells2_to_10": "cell edge - 13 to cell edge - 1", "y_range": [54, 62]},
+  "reference_px": {"width": 15, "height": 10, "x_range_cell1": [135, 149]},
+  "timer_digits_right_edge_px": {"kuluu": 137, "reference": 127},
+  "result": "pointer size, place and translucency matched; its faint tail dot still overlaps the last digit by 1-2 px because the Kuluu countdown box draws its digits about 10 px further right",
+  "frames": ["pal0_kuluu.png .. pal9_kuluu.png", "zoom_pal0b.png (Kuluu above, reference below)"]
+ }
+}

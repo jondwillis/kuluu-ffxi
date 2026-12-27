@@ -2221,6 +2221,7 @@ mod tests {
             let page = CardPage {
                 rows: vec![String::new(); 3],
                 charge: Some(1),
+                charge_color: theme::TIMER,
                 summary: Some(2),
                 summary_capped: true,
                 ..Default::default()

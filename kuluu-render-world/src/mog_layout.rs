@@ -363,11 +363,21 @@ fn sync_layout_cursor(
                 .and_then(|dialog| dialog.layout_item())
                 .map(|item| (item.container, item.slot));
             let listed = |id: &(u8, u8)| idle.objects.iter().any(|(other, _)| other == id);
-            idle.object = object_under_cursor(
-                &idle.objects,
-                &cursor.objects,
-                [idle.confirmed, item, previous],
-            );
+            // A piece carried out of storage was the selection, so Escape
+            // leaves the furnishing nearest to where it was.
+            let cancelled = cursor
+                .edit
+                .filter(|edit| edit.from.is_none())
+                .filter(|edit| idle.confirmed != Some((edit.container, edit.slot)))
+                .and(cursor.marker());
+            idle.object = match cancelled {
+                Some(at) => nearest_object(&idle.objects, at),
+                None => object_under_cursor(
+                    &idle.objects,
+                    &cursor.objects,
+                    [idle.confirmed, item, previous],
+                ),
+            };
             idle.focus = idle
                 .objects
                 .iter()
@@ -499,6 +509,22 @@ fn room_view(centre: Vec3, floor: u8) -> Vec3 {
         centre.y,
         centre.z.clamp(-depth, depth),
     )
+}
+
+/// The furnishing nearest to `at`, a Bevy position, across the floor; the
+/// first in container and slot order of equally near ones (`FFXiMain.dll`
+/// 30261102_0 VA 0x101D72A0, which VA 0x101D6710 calls when the selected
+/// furnishing is removed).
+fn nearest_object(objects: &[((u8, u8), CursorObject)], at: Vec3) -> Option<(u8, u8)> {
+    let distance = |object: &CursorObject| {
+        let [x, _, z] = object.position;
+        // DAT z grows north; Bevy north is -Z.
+        Vec2::new(x - at.x, z + at.z).length_squared()
+    };
+    objects
+        .iter()
+        .min_by(|a, b| distance(&a.1).total_cmp(&distance(&b.1)))
+        .map(|(id, _)| *id)
 }
 
 /// The furnishing the object cursor stands on. `confirmed`, the one whose new
@@ -1240,6 +1266,27 @@ fn pulse_selected_mannequin(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The reference's Escape from a carried Maple Table selected the armor box
+    /// under it, not the bed that was selected before.
+    #[test]
+    fn a_cancelled_carry_selects_the_furnishing_nearest_to_it() {
+        let at = |x: f32, z: f32| CursorObject {
+            position: [x, 0.0, z],
+            wall_rotation: None,
+            half: [0.0, 0.0],
+            level: 0,
+            carries: false,
+        };
+        let objects = [((1, 2), at(-4.0, -2.0)), ((1, 10), at(1.0, 1.0))];
+        let carried = Vec3::new(0.8, 2.0, -1.2);
+        assert_eq!(nearest_object(&objects, carried), Some((1, 10)));
+        assert_eq!(
+            nearest_object(&objects, Vec3::new(-3.0, 2.0, 2.0)),
+            Some((1, 2))
+        );
+        assert_eq!(nearest_object(&[], carried), None);
+    }
 
     const BED: Footprint = Footprint {
         column: 8,

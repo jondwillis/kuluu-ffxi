@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "actor": "implement-d433-w168",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-pe82u",
+  "kuluu-next-dpc04",
+  "kuluu-next-l6svy",
+  "kuluu-next-6dcx6"
+ ],
+ "identity": {
+  "kuluu": "code 70a5f969c, stage28 binary sha256 eae364b97879, baseline, --timing, 1280x720",
+  "server": "local slot 1 (--why db), artifacts/implement-d433-w148/stage.sql, Surveyfivn (charid 18)",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, Surveyfivr (charid 17), local slot 1; launched only for the two cases below"
+ },
+ "evidence_dir": "artifacts/implement-d433-w168",
+ "list_row_after_cancel": {
+  "bead": "kuluu-next-pe82u",
+  "steps": "Layout, Mog Safe list, row 1 (Maple Table), Enter, Escape the carry, reopen the Mog Safe list",
+  "kuluu_row": 0,
+  "reference_row": 0,
+  "reference_source": "implement-d433-w161 list5_ref.png",
+  "result": "matched",
+  "frames": [
+   "pe-row1_kuluu.png",
+   "pe-carry_kuluu.png",
+   "pe-after-esc_kuluu.png",
+   "pe-reopen_kuluu.png"
+  ]
+ },
+ "layout_exit": {
+  "bead": "kuluu-next-dpc04",
+  "method": "chase camera turned about 107 degrees, Layout entered, Escape during capture_keydrive --burst; 180 of 180 frames written",
+  "rate": "5.1 fps achieved, not 30 (host load 32); client frame numbers are consecutive (3124..3134 around the exit), so no rendered frame was skipped",
+  "exit_frames": {
+   "last_layout": "dpburst/f000010.png",
+   "first_chase": "dpburst/f000011.png"
+  },
+  "old_view_after_exit": false,
+  "first_chase_frame_note": "same camera distance as the settled frames, about 5 px higher, with no compass and no player shadow yet; one frame",
+  "eye_after_exit": [
+   0.0,
+   2.65,
+   4.0
+  ],
+  "result": "matched",
+  "not_observed": "whether the reference keeps a turned camera yaw across Layout; Kuluu comes out facing north"
+ },
+ "equip_view_facing": {
+  "bead": "kuluu-next-l6svy",
+  "method": "Galka mannequin, same stage rows in both; one Equip Enter; capture_windows of both for 16 s; time from the first changed frame of each client",
+  "frames": [
+   "eq9/ref",
+   "eq9/kuluu",
+   "eq9_ref.png",
+   "eq9_kuluu.png",
+   "eq9_open.png"
+  ],
+  "turns": {
+   "reference": true,
+   "kuluu": true
+  },
+  "direction_seen_from_above": {
+   "reference": "clockwise",
+   "kuluu": "clockwise"
+  },
+  "period_s": {
+   "reference": 4.1,
+   "kuluu": 8.0
+  },
+  "start_heading_deg_from_facing_camera_clockwise": {
+   "reference": 160,
+   "kuluu": 15,
+   "uncertainty": 20,
+   "note": "reference opens showing the back; Kuluu opens showing the front"
+  },
+  "note": "implement-1462-w84 read 8.16 s at a 15 FPS launch and 7.5 s from timed captures; this 30 FPS reference launch turns in about half of 8.16 s, which fits a fixed step per rendered frame of about 2.9 degrees (inference)",
+  "result": "different"
+ },
+ "moogle_ground_shadow": {
+  "bead": "kuluu-next-6dcx6",
+  "mog_house_layout_view": {
+   "reference_under": [
+    33,
+    22,
+    14
+   ],
+   "reference_beside": [
+    101,
+    67,
+    41
+   ],
+   "kuluu_under": [
+    103,
+    68,
+    43
+   ],
+   "kuluu_beside": [
+    101,
+    67,
+    41
+   ],
+   "frames": [
+    "lay_ref.png",
+    "lay_kuluu.png"
+   ]
+  },
+  "mog_house_chase_45_deg_down_over_rug": {
+   "reference_under": [
+    29,
+    19,
+    12
+   ],
+   "reference_beside": [
+    98,
+    69,
+    44
+   ],
+   "kuluu_under": [
+    106,
+    64,
+    40
+   ],
+   "kuluu_beside": [
+    93,
+    72,
+    45
+   ],
+   "kuluu_pitch_rad": 0.804,
+   "frames": [
+    "ch1_ref.png",
+    "ch1_kuluu.png"
+   ]
+  },
+  "kuluu_bare_floor_town": {
+   "actor": "Repairer Moogle, Southern San d'Oria",
+   "under": [
+    18,
+    17,
+    18
+   ],
+   "beside": [
+    62,
+    56,
+    63
+   ],
+   "round_shadow": true,
+   "frames": [
+    "t2_kuluu.png"
+   ]
+  },
+  "conclusion": "Kuluu makes the flat shadow for a Moogle; in the Mog House over the rug it is not visible at any observed angle, so it is hidden there, not missing",
+  "result": "different"
+ }
+}

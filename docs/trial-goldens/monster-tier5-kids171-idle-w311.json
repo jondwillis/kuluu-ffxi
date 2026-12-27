@@ -7,18 +7,11 @@
  ],
  "loose": false,
  "tol": 0.0,
- "note": "survey-131d-w311 kids171 idle state, synthetic provider",
- "recorded_at": 1796654317,
+ "note": "survey-131d-w311 kids171 idle state, synthetic provider; re-recorded by implement-d433-w164 on local slot 2",
+ "recorded_at": 1798334015,
  "ref": {
   "entities[name=Synmob].model.look": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
+   171
   ],
   "entities[name=Synmob].anim": "idl",
   "entities[name=Synmob].anim_set": [

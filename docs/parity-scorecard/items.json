@@ -1018,22 +1018,20 @@
   {
    "family": "items",
    "scenario": "Enchanted item charge line colour with partial charges (Caliber Ring 2/3)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws <2/3 ...> white; Kuluu draws it pale blue. Text and alignment match. Equipment and Items.",
+   "status": "matched",
+   "reason": "Plain text colour in Equipment and Items, as the reference",
    "bead": "kuluu-next-f9jx",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-cal-used_ref.png artifacts/implement-d433-w159/eq-cal-used_kuluu.png artifacts/implement-d433-w159/items-cal_ref.png artifacts/implement-d433-w159/items-cal_kuluu.png",
-   "identity": "d433-w159-021ad327d"
+   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-70a5f969c"
   },
   {
    "family": "items",
    "scenario": "Enchanted item charge line colour with no charges (Warp Ring 0/1)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws <0/1 0:00/[10:00, 0:08]> orange; Kuluu draws it pale blue. Text and alignment match.",
+   "status": "matched",
+   "reason": "Salmon 255,166,143 in Equipment and Items, as the reference",
    "bead": "kuluu-next-f9jx",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-warp-empty_ref.png artifacts/implement-d433-w159/eq-warp-empty_kuluu.png artifacts/implement-d433-w159/items-warp_ref.png artifacts/implement-d433-w159/s15-warp_kuluu.png",
-   "identity": "d433-w159-021ad327d"
+   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-70a5f969c"
   }
  ]
 }

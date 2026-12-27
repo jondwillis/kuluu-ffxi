@@ -1,0 +1,15 @@
+{
+ "bead": "kuluu-next-f6s0.80",
+ "label": "synthetic provider via synmob (local slot 2; synthetic provider, not LSB-produced behaviour)",
+ "kuluu_code_commit": "d32e25ebe",
+ "kuluu_executable_sha256_prefix": "bf99124562e9",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "golden": "docs/trial-goldens/monster-tier5-kids171-idle-w311.json",
+ "paths": ["entities[name=Synmob].model.look", "entities[name=Synmob].anim", "entities[name=Synmob].anim_set"],
+ "recorded_model_look": [171],
+ "previous_model_look": [0, 0, 0, 0, 0, 0, 0, 0],
+ "paired_record_match": true,
+ "kuluu_only_require_match": true,
+ "frames": "artifacts/implement-d433-w164/kids171_ref.png, kids171_kuluu.png: the mob is in view in neither client, so this check covers state only",
+ "not_covered": "Player model.look and dynamic mob pos.z still differ in meaning between the adapters (kuluu-next-f6s0.112)."
+}

@@ -1,0 +1,151 @@
+{
+ "title": "Reisenjima rp01 pose: which layer is weak in the waterR box",
+ "bead": "kuluu-next-fk50.15.3",
+ "identity": {
+  "kuluu": "kuluu-stage28 (sha256 eae364b97879, code 70a5f969c), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing, draw-log build /Volumes/Kuluu/src/xi-ref-fog at 7dc1469",
+  "server": "local slot 0, --why time --from trial",
+  "host": "Mac mini, another pair and builds running (load about 23; Kuluu about 5 fps)",
+  "actor": "implement-d433-w169",
+  "date": "2026-12-26"
+ },
+ "pose": "!pos -577.31 -40.2 -99.55 291, Vana 10:00 to 11:10, focal 350; reference zone-in camera (eye -580.31, -41.73, -99.55, down-positive), Kuluu chase distance 3, pitch -0.1147",
+ "means": {
+  "pairs": 16,
+  "boxes": {
+   "waterL": [
+    100,
+    480,
+    360,
+    600
+   ],
+   "waterR": [
+    850,
+    430,
+    1100,
+    560
+   ],
+   "front": [
+    450,
+    600,
+    850,
+    700
+   ],
+   "farR": [
+    880,
+    385,
+    1050,
+    420
+   ],
+   "bank": [
+    50,
+    200,
+    250,
+    300
+   ]
+  },
+  "reference": {
+   "waterL": [
+    78.14,
+    86.11,
+    90.54
+   ],
+   "waterR": [
+    60.01,
+    68.69,
+    75.11
+   ],
+   "front": [
+    65.46,
+    73.54,
+    79.79
+   ],
+   "farR": [
+    53.09,
+    63.92,
+    68.76
+   ],
+   "bank": [
+    125.94,
+    127.59,
+    99.56
+   ]
+  },
+  "kuluu": {
+   "waterL": [
+    72.92,
+    80.65,
+    85.2
+   ],
+   "waterR": [
+    56.61,
+    65.17,
+    71.5
+   ],
+   "front": [
+    59.41,
+    67.32,
+    73.69
+   ],
+   "farR": [
+    51.37,
+    62.06,
+    66.85
+   ],
+   "bank": [
+    127.71,
+    128.77,
+    100.61
+   ]
+  },
+  "ratio": {
+   "waterL": 0.937,
+   "waterR": 0.948,
+   "front": 0.916,
+   "farR": 0.97,
+   "bank": 1.011
+  }
+ },
+ "reference_layers_at_waterR": {
+  "order": [
+   "zone opaque tiles and terrain under the water",
+   "rdb1 (blend srcalpha/invsrcalpha, texture 32x32, 2 elements, TEXTUREFACTOR 263546 with alpha oscillating)",
+   "rd21 (additive, texture 128x256, 4da2acb5, V scroll twice rd01)",
+   "rd01 (additive, texture 128x256, 42a2acb5)"
+  ],
+  "box_mean_rgb_after_each_one_frame": {
+   "before_rdb1": [
+    21.93,
+    23.27,
+    21.4
+   ],
+   "after_rdb1": [
+    32.33,
+    39.19,
+    44.24
+   ],
+   "after_rd21": [
+    56.06,
+    63.55,
+    68.71
+   ],
+   "after_rd01": [
+    70.03,
+    78.47,
+    84.32
+   ]
+  },
+  "not_drawn": "ridw r031 and rp01 (both behind the camera: origins -586.9 and -583.1, radius 3.6 and 2.2)",
+  "elsewhere": "rs02 (rist) draws above the box"
+ },
+ "kuluu_layers": "particle_census: ridw rdb1 2 elements (factor .149 .208 .275, alpha .036+.180 then .115+.089), rd01 1 (alpha .259), rd21 1 (alpha .304), r031 and rp01 live but behind the camera. Factors, world origins (-587,-32.2,-100), axes and the 2:1 scroll ratio equal the reference.",
+ "difference": {
+  "layer": "ridw rdb1 blend sheet",
+  "statement": "The reference draws rdb1 before the additive rd21 and rd01. Kuluu orders it after them, so its alpha (about 0.2) attenuates both.",
+  "dat": "ROM/342/73.DAT generators, all pinned (render_state 0x0040): rdb1 sort offset 1000, rd01 900, rd21 900, r031 800, rp01 800; rist rs02 900. Chunk order: rs02 < rdb1 < r031 < rd01 < rd21 < rp01.",
+  "kuluu_code": "kuluu-render-core/src/element_sort.rs PINNED_OFFSET_MAX = 512 clamps all of these to one key, and equal keys draw in reverse chunk order: rp01, rd21, rd01, r031, rdb1, rs02.",
+  "limit": "Kuluu's order is derived from the DAT values and the code. No per-draw capture of a Kuluu frame was made.",
+  "size_check": "From the reference frame, moving rdb1 after rd21 and rd01 removes about alpha x 38 = up to 7 of 255 per channel at full texture; observed Kuluu minus reference is -3.5 (waterR), -5.3 (waterL), -6.1 (front), -1.8 (farR), +1.3 (bank, no water sheet)."
+ },
+ "evidence": "artifacts/implement-d433-w169/river/ (p01..p16 frames, ref_draws.txt, ref_draws2.txt, draw.log.403/404/409/410.bin target dumps, kuluu_census*.json, mean.py, draws.py, contrib.py)"
+}

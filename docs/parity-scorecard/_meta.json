@@ -24,7 +24,17 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
-  "084c-w743-bbd6f612c": {"reference_commit": "4cb22de", "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "reference_profile": "baseline, 15 FPS", "kuluu_commit": "bbd6f612c", "kuluu_profile": "run-client.py baseline", "server": "local lazy LSB slot", "host": "laptop", "date": "2026-12-26"},
+  "084c-w743-bbd6f612c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "bbd6f612c",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "local lazy LSB slot",
+   "host": "laptop",
+   "date": "2026-12-26"
+  },
   "084c-w692-tell-names": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -1857,6 +1867,59 @@
    "kuluu_profile": "run-client.py baseline, minimal-ui, 15 FPS; kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 turn wait and zone-line hold",
    "server": "shared xi-trial",
    "host": "mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w165-bf99124562e9": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "6886df0da",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c sha256 bf99124562e9",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-27"
+  },
+  "d433-w164-d32e25ebe": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "d32e25ebe",
+   "kuluu_profile": "run-client.py baseline menu profile, --timing; kuluu-stage27c",
+   "server": "synthetic_provider.py local slot 2, --why other",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w161-7c76f0c14": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "7c76f0c14",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "synthetic_provider.py local slot 1, --why db",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w168-70a5f969c": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames, no new reference launch",
+   "kuluu_commit": "70a5f969c",
+   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-26"
+  },
+  "d433-w168-local": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference halves of the w155 and w161 records",
+   "kuluu_commit": "70a5f969c",
+   "kuluu_profile": "run-client.py baseline; stage28 binary sha256 eae364b97879",
+   "server": "local synthetic provider slot 1 (--why db)",
+   "host": "Mac mini",
    "date": "2026-12-26"
   }
  },
