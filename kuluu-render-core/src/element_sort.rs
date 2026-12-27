@@ -63,25 +63,26 @@ pub fn transparent_sort_bias(def: &ParticleGeneratorDef, dat_offset: usize) -> f
 /// The reference draws the largest key first, and a pinned element's key is its offset alone, so
 /// a depth-sorted element nearer than that offset draws over it. Port Jeuno's water sheet `col1`
 /// (offset 10) then lies under the neck-depth ripple ring. An offset past the table ceiling
-/// clamps to it, so those sheets draw first, the last DAT chunk first: Valkurm's wide surf sheets
+/// clamps to it, so those sheets draw first: Valkurm's wide surf sheets
 /// (offsets 4000 to 10000) then lie under the `ums2` foam line (offset 300). `None` for an offset of 0,
 /// which keeps [`transparent_sort_bias`]. A material depth bias cannot express this key, because
 /// Bevy adds the mesh centre's view z; the owner of the material overrides the phase item
 /// instead ([`constant_key_distance`]).
 /// Reference observations: `docs/water-ring-draw-order-implement-1462-w49-20261222.json`,
-/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json` and
-/// `docs/selbina-water-draw-order-implement-c399-w47-20261224.json`.
+/// `docs/valkurm-surf-draw-order-implement-3417-w26-20261223.json`,
+/// `docs/selbina-water-draw-order-implement-c399-w47-20261224.json` and
+/// `docs/particle-equal-key-draw-order-static-read-implement-d433-w171-20261226.json`.
 pub fn constant_order_key(def: &ParticleGeneratorDef) -> Option<f32> {
     let offset = def.sort_offset;
     (def.draw_priority == DrawPriority::Pinned && offset > 0.0)
         .then_some(offset.min(PINNED_OFFSET_MAX))
 }
 
-/// The sort distance of a [`constant_order_key`] element. `chunk_rank` is the rank of its
-/// generator chunk among the live constant-key generators. Equal keys draw in reverse DAT order,
-/// as the reference does: the higher rank draws first.
-pub fn constant_key_distance(key: f32, chunk_rank: usize) -> f32 {
-    -key - chunk_rank as f32 * CONSTANT_KEY_ORDER_STEP
+/// The sort distance of a [`constant_order_key`] element. `birth_rank` is the age rank of its
+/// generator's newest element among the live constant-key draws. Equal keys draw the newest
+/// element first, as the reference does: the higher rank draws first.
+pub fn constant_key_distance(key: f32, birth_rank: usize) -> f32 {
+    -key - birth_rank as f32 * CONSTANT_KEY_ORDER_STEP
 }
 
 // The view depth from which an element's offset no longer moves its near plane.
@@ -120,10 +121,10 @@ mod tests {
 
     /// The distance Bevy sorts an element by, smallest first, with its mesh centre
     /// `view_depth` yalms ahead.
-    fn distance(def: &ParticleGeneratorDef, chunk_rank: usize, view_depth: f32) -> f32 {
+    fn distance(def: &ParticleGeneratorDef, rank: usize, view_depth: f32) -> f32 {
         match constant_order_key(def) {
-            Some(key) => constant_key_distance(key, chunk_rank),
-            None => transparent_sort_bias(def, chunk_rank * 16) - view_depth,
+            Some(key) => constant_key_distance(key, rank),
+            None => transparent_sort_bias(def, rank * 16) - view_depth,
         }
     }
 
@@ -133,7 +134,7 @@ mod tests {
     }
 
     /// The Jeuno sea group with the ripple ring `ring_depth` yalms ahead: `down` (low priority),
-    /// then `col1`, `sea2` and `sea1` (all pinned) in chunk order.
+    /// then `col1`, `sea2` and `sea1` (all pinned), born in that order.
     fn sea_group(ring_depth: f32) -> Vec<&'static str> {
         draw_order(vec![
             ("sea1", distance(&def(DrawPriority::Pinned, 1.0), 3, 20.0)),
@@ -161,7 +162,7 @@ mod tests {
     }
 
     #[test]
-    fn equal_constant_keys_draw_in_reverse_chunk_order_up_to_the_table_ceiling() {
+    fn equal_constant_keys_draw_the_higher_rank_first_up_to_the_table_ceiling() {
         for key in [1.0, 511.0, PINNED_OFFSET_MAX] {
             assert!(constant_key_distance(key, 3) < constant_key_distance(key, 2));
         }
@@ -175,7 +176,7 @@ mod tests {
     }
 
     #[test]
-    fn surf_sheets_past_the_table_ceiling_draw_first_in_reverse_dat_order() {
+    fn surf_sheets_past_the_table_ceiling_draw_first_newest_first() {
         let pinned = |offset| def(DrawPriority::Pinned, offset);
         let order = draw_order(vec![
             ("ums2", distance(&pinned(300.0), 0, 20.0)),
