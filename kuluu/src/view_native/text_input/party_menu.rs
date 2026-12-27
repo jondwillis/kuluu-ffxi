@@ -557,7 +557,12 @@ fn member_name(snapshot: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::view_native::command_feedback::CommandFeedbackPlugin;
+    use bevy::picking::events::PointerPress;
+    use kuluu_render::hud::party_frame::{PartyFramePlugin, PartyRowTarget};
+    use kuluu_render::hud::party_menu::PartyMenuPlugin;
     use kuluu_render::input_mode::MenuStack;
+    use kuluu_render::nameplate_color::NameColorTable;
     use kuluu_snapshot::PartyMember;
 
     fn member(id: u32, leader: bool) -> PartyMember {
@@ -630,6 +635,54 @@ mod tests {
             .drain()
             .map(|CommandFeedbackEmitted(feedback)| feedback)
             .collect()
+    }
+
+    /// The roster windows, their Party menu upkeep and the chat presenter run
+    /// on their own resources, with no [`PartyMenuActionsPlugin`] to supply
+    /// any. A chosen Party row then stays on the stack and sends nothing.
+    #[test]
+    fn without_the_actions_owner_the_roster_and_chat_run_and_party_rows_are_inert() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_plugins((
+            PartyFramePlugin::new(Startup),
+            PartyMenuPlugin,
+            CommandFeedbackPlugin,
+        ))
+        .add_message::<PointerPress>()
+        .init_resource::<NameColorTable>()
+        .init_resource::<Time>()
+        .insert_resource(CommandTx(tx));
+        let mut scene = kuluu_render::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![member(1, true), member(2, false)];
+        let role = PartyRole::of(&scene.snapshot);
+        app.insert_resource(scene);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(role));
+        stack.party_request = Some(PartyIntent::Leave);
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut()
+            .write_message(CommandFeedbackEmitted(CommandFeedback::Echo(
+                "roster check".into(),
+            )));
+        app.update();
+
+        let mut rows = app.world_mut().query::<&PartyRowTarget>();
+        let mut drawn: Vec<u32> = rows.iter(app.world()).map(|row| row.0).collect();
+        drawn.sort_unstable();
+        assert_eq!(drawn, [1, 2]);
+        let chat = &app
+            .world()
+            .resource::<kuluu_render::SceneState>()
+            .local_toasts;
+        assert!(chat.iter().any(|line| line.text == "roster check"));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(stack) if stack.party_request == Some(PartyIntent::Leave)
+        ));
+        assert_eq!(top(&app), MenuKind::Party(role));
+        assert!(rx.try_recv().is_err());
     }
 
     #[test]
