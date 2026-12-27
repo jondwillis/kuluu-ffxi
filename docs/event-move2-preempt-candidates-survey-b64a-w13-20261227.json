@@ -1,0 +1,174 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.11.8.8.1",
+ "actor": "survey-b64a-w13",
+ "date": "2026-12-27",
+ "scope": "Events in which a more urgent request can reach an actor during a MOVE2 (0x5A) leg. Static scan. No client was run.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "unpacked_ffximain_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "generated_source": "build/reference-november/generated. The generated C under reference/xi-on-anything/generated is game build 2026-09-03, so it was not used."
+ },
+ "command": "python3 scripts/event_dat_preempt_scan.py --game build/game-installs/30261102_0 --widths build/<actor>/widths.json --output build/<actor>/preempt.json",
+ "width_table": {
+  "from": "build/implement-084c-w570/widths.json (ffxi-event event-op-widths, 2026-12-25)",
+  "sha256": "81175a127b168c854e0be3b2635630a3219c928661ba3aa1a48a97d3cd451d5e"
+ },
+ "test": "A task that contains a MOVE2 leg is requested without a wait, and a request with a lower priority value then goes to the same actor. The lowest value runs (docs/event-request-slot-order-implement-0013-w38-20261212.json).",
+ "known_positive": "With --walk 0x1f, zone 82 event 200 gives actors 853 and 854, the two preempted MOVE legs that docs/event-npc-move-provider-live-implement-846d-r46-20261221.json observed live.",
+ "coverage": {
+  "files": 334,
+  "events": 33905,
+  "events_with_walk_task": 220,
+  "walk_tasks": 637,
+  "zones": "0 to 299 without 286, which is not installed; shared areas 1000 and 1001; overlay areas 2000 to 2032.",
+  "incomplete_paths": {
+   "pc outside the event data": 352,
+   "opcode 0xff outside the table": 78,
+   "opcode 0xf0 outside the table": 38,
+   "no width for 0x5a sub 128": 5,
+   "no width for 0x7e sub 128": 4,
+   "state limit": 41,
+   "no width for 0x5c sub 176": 8,
+   "no width for 0xb2 sub 128": 4,
+   "no width for 0x59 sub 129": 2,
+   "opcode 0xe2 outside the table": 2,
+   "no width for 0x31 sub 49": 2,
+   "no width for 0x31 sub 29": 2,
+   "opcode 0xf8 outside the table": 7,
+   "opcode 0xee outside the table": 2,
+   "no width for 0x31 sub 2": 2,
+   "opcode 0xf1 outside the table": 2,
+   "opcode 0xf5 outside the table": 3,
+   "opcode 0xf3 outside the table": 7,
+   "no width for 0x31 sub 56": 7,
+   "no width for 0x75 sub 130": 1,
+   "unparsed file": 337
+  },
+  "limit": "Paths stop at these places, so the candidate list can miss events. Requests to party-member selectors are not resolved. Unparsed files are ids in the shared and overlay bands that are not event files."
+ },
+ "best": {
+  "zone": 23,
+  "zone_name": "Spire of Vahzl",
+  "event": 20,
+  "walker_index": 167,
+  "walker": 16871591,
+  "read_directly": [
+   "The walker is placed at (239.385, -0.999, -231.885), x, height, z.",
+   "Its MOVE2 leg goes to (239.385, 0.070, -241.151) with SPEED 13, at priority 11.",
+   "The director waits 10 and then 120 units, then sends a priority 8 request to the same actor. That task sets SPEED 40 and ends.",
+   "No wait for the leg and no dialog is between the two requests."
+  ],
+  "inferred": [
+   "The leg is 9.33 yalms, or 7.2 s at 1.3 yalms per second. The request comes about 2.2 s after the start, so the leg is unfinished.",
+   "The leg stops for one step, then continues to the same goal at 4.0 yalms per second. The matching MOVE case behaved this way live.",
+   "The server has no NPC row for the walker, as for the event-spawned walkers in zones 82 and 104 that did move. Confirm that it appears before you score."
+  ],
+  "trial": [
+   "!zone 23, then `!exec player:startEvent(20)` with a fresh client. Local server or a zone lease is not needed.",
+   "Per frame, read the walker task slot, priority, latched goal, speed and position from the event start to arrival. Compare height at the request, path, arrival point and speed in both clients."
+  ]
+ },
+ "second": {
+  "zone": 116,
+  "zone_name": "East Sarutabaruta",
+  "event": 48,
+  "walker": "local player",
+  "read_directly": [
+   "The walk task sets a start of (259.737, -12.851, -470.654), then a MOVE2 leg to (259.843, -16.449, -463.421), SPEED 13, priority 11.",
+   "The director waits 60 units, then sends a priority 8 request to the player and waits for it."
+  ],
+  "inferred": [
+   "The leg is 8.1 yalms, or 6.2 s. The request comes about 1 s after the start. The height change is 3.6 yalms.",
+   "The start operand order follows the MOVE2 order."
+  ]
+ },
+ "user_paced": "Zone 237 event 859 has a message wait between the two requests and a leg of about 1.4 s, so it needs a fast Enter.",
+ "sequential_events": [
+  [
+   23,
+   20
+  ],
+  [
+   25,
+   13
+  ],
+  [
+   104,
+   31
+  ],
+  [
+   116,
+   48
+  ],
+  [
+   170,
+   32001
+  ],
+  [
+   179,
+   17
+  ],
+  [
+   233,
+   32
+  ],
+  [
+   233,
+   87
+  ],
+  [
+   233,
+   537
+  ],
+  [
+   237,
+   859
+  ],
+  [
+   239,
+   469
+  ],
+  [
+   249,
+   322
+  ],
+  [
+   257,
+   1547
+  ]
+ ],
+ "concurrent_only_events": [
+  [
+   8,
+   32000
+  ],
+  [
+   8,
+   32001
+  ],
+  [
+   26,
+   143
+  ],
+  [
+   26,
+   560
+  ],
+  [
+   111,
+   206
+  ],
+  [
+   230,
+   734
+  ],
+  [
+   245,
+   10040
+  ]
+ ],
+ "sequential_note": "One task sends both requests with no wait for the leg between them. Except for the events above, the timing was not established. In zone 104 event 31 a prior live run saw no preemption of actor 682.",
+ "concurrent_note": "The urgent request comes from another task of the same event. Order was not established."
+}
