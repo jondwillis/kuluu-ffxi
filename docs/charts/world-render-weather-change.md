@@ -20,7 +20,8 @@ s2c 0x057 (payload after the 4-byte header: u32 start time, u16 weather id, u16 
 - While an event is active, the client holds the packet. The last one held applies after the event ends.
 - The offset is the fade length in Vana'diel minutes: offset x 2.4 s. Offset 0 switches at once.
 - LSB sends a random offset of 4 to 27, so its fades last 9.6 s to 64.8 s.
-- A packet whose id equals the last requested id changes nothing. Its offset does not shorten or restart a running fade.
+- A packet whose directory name equals the recorded name of the newest weather changes nothing. Its offset does not shorten or restart a running fade.
+- The recorded name is the directory that was found, which can be `suny` (below).
 
 The fade:
 
@@ -41,7 +42,8 @@ Weather directory:
 
 - The id indexes this list of directory names, from 0: `fine suny clod mist dryw heat rain squl dust sand wind stom snow bliz thdr bolt aura ligt fogd dark`.
 - The client looks for the name under the zone area's `weat` directory.
-- When the name is missing, it draws `suny`. It still records the requested id as the current request.
+- When the name is missing, it draws `suny` and records `suny` as the name of the new weather.
+- So a later `suny` request changes nothing, and a repeat of the missing id starts a new `suny` weather.
 - When `suny` is also missing, no new weather starts, and the drawn weather stays.
 - The client repeats the lookup for each child area of the zone, each against its own directory.
 
