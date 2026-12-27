@@ -1289,6 +1289,15 @@
    "bead": "kuluu-next-f6s0.30.19",
    "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
    "identity": "d433-w190-shared"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own run and walk clip rate under Gravity",
+   "status": "matched",
+   "reason": "2026-12-27: run0 1.463 against 1.42 cycles/s under GRAVITY 50; wlk0 1.219 against 1.165 at speed 25 under WEIGHT 50.",
+   "bead": "kuluu-next-fk50.21",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
   }
  ]
 }
