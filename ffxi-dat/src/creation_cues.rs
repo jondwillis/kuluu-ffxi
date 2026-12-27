@@ -82,8 +82,8 @@ impl CreationCues {
     }
 
     /// The sounds the movie passes while it runs from `from` to `to` seconds.
-    /// `to` may lie past the end of a loop of `duration` seconds, and the
-    /// sounds at the start of the next loop then follow.
+    /// `to` may lie past the end of a loop of `duration` seconds: the sounds on
+    /// the last frame play, and those at the start of the next loop follow.
     pub fn due(&self, from: f32, to: f32, duration: f32) -> impl Iterator<Item = u32> + '_ {
         let passed = move |start: f32, end: f32| {
             self.cues
@@ -91,7 +91,8 @@ impl CreationCues {
                 .filter(move |cue| cue.seconds >= start && cue.seconds < end)
                 .map(|cue| cue.se_id)
         };
-        passed(from, to.min(duration)).chain(passed(0.0, (to - duration).min(from)))
+        let end = if to < duration { to } else { f32::INFINITY };
+        passed(from, end).chain(passed(0.0, (to - duration).min(from)))
     }
 }
 
@@ -150,6 +151,15 @@ mod tests {
     }
 
     #[test]
+    fn a_cue_on_the_last_frame_plays_once_as_the_loop_ends() {
+        let cues = cues();
+        let due = |from, to| cues.due(from, to, 2.0).collect::<Vec<_>>();
+        assert_eq!(due(1.9, 1.95), [] as [u32; 0]);
+        assert_eq!(due(1.95, 2.05), [24_017]);
+        assert_eq!(due(0.05, 0.08), [] as [u32; 0]);
+    }
+
+    #[test]
     fn each_race_has_its_own_song() {
         assert_eq!(creation_music_track(1), Some(133));
         assert_eq!(creation_music_track(8), Some(165));
@@ -175,7 +185,7 @@ mod tests {
                 .unwrap()
                 .duration();
             assert_eq!(cues.cues.len(), count, "race {race}");
-            assert!(cues.cues.iter().all(|cue| cue.seconds < duration));
+            assert!(cues.cues.iter().all(|cue| cue.seconds <= duration));
         }
     }
 }

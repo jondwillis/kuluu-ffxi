@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// Longer than the hold of every battle start.
+const SETTLED_SECS: f32 = 1.0;
+
 #[test]
 fn self_only_battle_music_ignores_a_party_claim_and_keeps_the_own_engagement() {
     let mut app = App::new();
@@ -20,7 +23,7 @@ fn self_only_battle_music_ignores_a_party_claim_and_keeps_the_own_engagement() {
         app.update();
         app.world_mut()
             .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(PARTY_RETURN_LAG_SECS));
+            .advance_by(std::time::Duration::from_secs_f32(SETTLED_SECS));
         app.update();
         app.world().resource::<BgmPlaybackState>().engaged_party
     };
