@@ -52,3 +52,4 @@ A push that arrives while a request waits is taken as the reply.
 - How the blanked map looks before the reply.
 - Whether a zone change clears a request that never got a reply (`f_10093720` clears the mark; its callers were not followed).
 - The chat lines a tally-end sends are separate server messages and were not charted.
+- Whether anything else sends 0x05A, for example at zone-in. The constant scan found the one sender above.

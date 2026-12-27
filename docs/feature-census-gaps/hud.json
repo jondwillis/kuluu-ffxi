@@ -306,13 +306,23 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map after a GM tally-end that resends unchanged data",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.23.12",
    "residual_of": "hud: Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
    "confidence": "unknown",
    "basis": "Seen once 2026-12-27: after !updateconquest 1 the reference map kept the old markers and Kuluu showed new ones.",
-   "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both."
+   "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both.",
+   "chart": "docs/charts/hud-region-info.md#conquest-map-after-a-tally-end-resend",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which window event calls f_101e95d0, which zeroes the 120 s stamp and asks again",
+    "how the blanked map looks before the reply",
+    "whether a zone change clears a request that never got a reply",
+    "the chat lines of a tally-end are separate server messages, not charted",
+    "whether another sender asks with 0x05A at zone-in"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "hud",
