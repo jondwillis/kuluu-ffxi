@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w44",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline --timing"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "executable": "build/implement-084c-stage38/bin/kuluu-fec83f0f7",
+  "profile": "baseline --timing"
+ },
+ "server": "shared xi-trial, zone 146 lease",
+ "host_load": "50-65 on 10 cores; no time values scored",
+ "fixture": "Surveythrr (13, reference) and Surveythrn (14, Kuluu), solo, Cloudy Orb 1551, Burning Circle 17375822 at Balga's Dais",
+ "cases": [
+  {
+   "case": "C1 win exit",
+   "bead": "kuluu-next-f6s0.27.11",
+   "steps": "Trade orb, enter Charming Trio, mobs killed/!exec setStatus(WON) (reference also had a mob setHP(0)), exit event, setPos back to circle without re-zoning, trade the now cracked orb through the trade window",
+   "reference": "trade admitted at the first try: 'There is a crack in the cloudy orb. It no longer contains a monster.'",
+   "kuluu": "the same line at the first try; no InEvent refusal",
+   "verdict": "matched",
+   "limit": "cracked orb only; the entry menu with a fresh orb after the exit was not opened, since rare orb could not be replaced in that login"
+  },
+  {
+   "case": "entry event",
+   "bead": "kuluu-next-yxn4.145",
+   "reference": "entry menu, choice, warp, no error",
+   "kuluu": "same entry menu and rows; 'Cutscene error: event 32000 in zone 146 stalled at 0x00 (offset 1, animation never finished); cancelled.' on 2 of 2 entry events; first attempt did not enter, second entered",
+   "verdict": "different"
+  },
+  {
+   "case": "trade window",
+   "reference": "cursor stays on the filled slot; four Right presses reach OK",
+   "kuluu": "the same",
+   "verdict": "matched"
+  }
+ ],
+ "not_run": [
+  "C1 loss exit",
+  "A2 gyh8.4",
+  "A3 f6s0.35.13",
+  "haqjw",
+  "A5 rvly.37",
+  "D3 w7r7"
+ ],
+ "evidence": "artifacts/survey-b64a-w44/ (c1-kuluu-event-log.txt, c1-kul-*.png, c1-ref-*/, c1-after-win*/)"
+}
