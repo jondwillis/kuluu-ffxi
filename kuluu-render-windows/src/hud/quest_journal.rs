@@ -27,7 +27,7 @@ use super::menu_navigation::{
 };
 use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
-use super::vanabout_list::{row_mark, spawn_header, CURSOR_ROW, ORB_IN_LOG};
+use super::vanabout_list::{bead_mark, spawn_header, CURSOR_ROW};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
@@ -230,7 +230,6 @@ const ROOT_TOP_PADDING: Length = space::GUTTER.times(3.0);
 const HEADING_INSET: Length = Length::points(20.0);
 const NAME_INSET: Length = Length::points(56.0);
 const ORB_LEFT: Length = Length::points(40.0);
-const ORB: Length = Length::points(8.0);
 const NO_INDENT: Length = Length::points(0.0);
 const INDENT_STEP: Length = Length::points(12.0);
 
@@ -592,9 +591,37 @@ fn spawn_list(
             },
         ));
     }
-    for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
-        spawn_row(panel, row, cursor, ROW_HEIGHT, None, Some(NO_INDENT));
-    }
+    panel
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            row_gap: space::GUTTER.val(),
+            ..default()
+        })
+        .with_children(|list| {
+            for row in rows.iter().skip(first).take(VISIBLE_ROWS) {
+                spawn_row(list, row, cursor, ROW_HEIGHT, None, Some(NO_INDENT));
+            }
+            spawn_scroll_bar(list, first, rows.len());
+        });
+}
+
+/// The page bar over the right edge of a column of rows, drawn only when they overflow.
+fn spawn_scroll_bar(list: &mut ChildSpawnerCommands, first: usize, total: usize) {
+    list_view::spawn_still_page_scrollbar(
+        list,
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::ZERO,
+            top: Val::ZERO,
+            bottom: Val::ZERO,
+            width: space::SCROLL_BAR_WIDTH.val(),
+            ..default()
+        },
+        (Color::NONE, theme::TEXT),
+        first,
+        total,
+        VISIBLE_ROWS,
+    );
 }
 
 /// A plain line at the inset of a section heading.
@@ -655,27 +682,13 @@ fn spawn_missions(
                     }
                 }
             }
-            list_view::spawn_still_page_scrollbar(
-                list,
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: Val::ZERO,
-                    top: Val::ZERO,
-                    bottom: Val::ZERO,
-                    width: space::SCROLL_BAR_WIDTH.val(),
-                    ..default()
-                },
-                (Color::NONE, theme::TEXT),
-                first,
-                total,
-                VISIBLE_ROWS,
-            );
+            spawn_scroll_bar(list, first, total);
         });
 }
 
-/// The round bullet before a row or a card's name.
+/// The bead before a row or a card's name.
 fn orb(row_height: Length) -> impl Bundle {
-    row_mark(ORB_LEFT, row_height, ORB, ORB_IN_LOG)
+    bead_mark(ORB_LEFT, row_height)
 }
 
 fn spawn_card(panel: &mut ChildSpawnerCommands, name: &str, lines: &[String]) {
@@ -1191,5 +1204,38 @@ mod tests {
             list_view::drawn_bar_width(app.world_mut(), theme::TEXT),
             Some(space::SCROLL_BAR_WIDTH.val())
         );
+    }
+
+    #[test]
+    fn a_quest_list_takes_the_scroll_bar_only_past_one_page() {
+        for (count, bar) in [
+            (VISIBLE_ROWS, None),
+            (VISIBLE_ROWS + 1, Some(space::SCROLL_BAR_WIDTH.val())),
+        ] {
+            let mut app = App::new();
+            app.add_systems(Startup, move |mut commands: Commands| {
+                let projection = MenuProjectionKey {
+                    route: MenuRoute::Quests,
+                    page: MenuPageId::ROOT,
+                    generation: MenuProjectionGeneration::new(1),
+                };
+                let rows: Vec<_> = (0..count as u64)
+                    .map(|id| {
+                        let row = MenuRowId(id);
+                        let selection = MenuRowSelection { projection, row };
+                        (id as usize, selection, format!("Quest {id}"), true)
+                    })
+                    .collect();
+                commands.spawn(Node::default()).with_children(|panel| {
+                    spawn_list(panel, "Quests", "", &rows, 0, 0);
+                });
+            });
+            app.update();
+            assert_eq!(
+                list_view::drawn_bar_width(app.world_mut(), theme::TEXT),
+                bar,
+                "{count} rows"
+            );
+        }
     }
 }

@@ -35,7 +35,9 @@ use super::style::{self, theme, Length};
 use super::typography::{MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
-pub(super) use row_art::{bead, LeadingArt, BEAD_SIZE};
+#[cfg(test)]
+pub(super) use row_art::RowBead;
+pub(super) use row_art::{bead, bead_in, LeadingArt, BEAD_SIZE};
 #[cfg(test)]
 pub(super) use row_badge::BADGE_SIZE;
 

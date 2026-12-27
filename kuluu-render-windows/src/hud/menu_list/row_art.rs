@@ -90,22 +90,34 @@ impl LeadingArt {
     }
 }
 
-/// The bead as a node of its own, placed by `margin`, for a window that lays out its own rows.
-pub(in crate::hud) fn bead(margin: UiRect) -> impl Bundle {
+/// Marks a bead a window places among its own nodes.
+#[derive(Component)]
+pub(in crate::hud) struct RowBead;
+
+/// The bead drawn on `node`, for a window that places its own row marks.
+pub(in crate::hud) fn bead_in(node: Node) -> impl Bundle {
     let (rim_width, rim_color) = LeadingArt::Bead.rim();
     (
+        RowBead,
         Node {
-            margin,
             width: BEAD_SIZE.val(),
             height: BEAD_SIZE.val(),
             border: UiRect::all(rim_width),
-            flex_shrink: 0.0,
             border_radius: BorderRadius::MAX,
-            ..default()
+            ..node
         },
         LeadingArt::Bead.fill(),
         BorderColor::all(rim_color),
     )
+}
+
+/// [`bead_in`] a node of a window's own row, placed by `margin`.
+pub(in crate::hud) fn bead(margin: UiRect) -> impl Bundle {
+    bead_in(Node {
+        margin,
+        flex_shrink: 0.0,
+        ..default()
+    })
 }
 
 /// A white face lit from above, shading to a pale green rim.
