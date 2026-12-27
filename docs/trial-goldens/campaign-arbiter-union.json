@@ -1,0 +1,23 @@
+{
+ "name": "campaign-arbiter-union",
+ "specs": [
+  "menu_stack.open",
+  "top.row",
+  "top.length",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798399642,
+ "ref": {
+  "menu_stack.open": false,
+  "top.row": null,
+  "top.length": null,
+  "chat[-1].text": "Cordell, C.A. : Your steadfast efforts have earned you a claim to share in your union's spoils of war.\nBy resigning from your union, you will relinquish this right.\nIt is not my place to question your decision, but I suggest you pay the matter due heed."
+ },
+ "ref_missing": [
+  "top.row",
+  "top.length"
+ ]
+}

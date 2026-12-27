@@ -3857,6 +3857,43 @@
    "bead": "kuluu-next-f6s0.27.69.2",
    "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Arbiter event 457: information topic pages, return to the submenu, Nothing end and every main-menu row (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired page by page; menu rows and option 0 equal.",
+   "bead": "kuluu-next-f6s0.27.61.5",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; F1-*, F2-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union pick, transfer and resign at the Arbiter (event 457) and the officer (event 460): rows, default No, warnings and option values (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Rows, default rows, warning text and c2s 0x05B EndPara values equal.",
+   "bead": "kuluu-next-f6s0.27.61.5",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; F3-* to F5-*, G1-* to G3-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints ' : ' before the warning; Kuluu prints the text alone.",
+   "bead": "kuluu-next-f6s0.67.130",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; G3-transfer-warning, G3-resign-warning in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zones 243 and 50: combat-style, headwear and fashion sub-menus, return to the top menu, bye line and option order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Rows, lines and ten c2s 0x05B option values equal in both zones.",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; z243-*, z50-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
   }
  ]
 }

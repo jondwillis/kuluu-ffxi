@@ -1,0 +1,23 @@
+{
+ "name": "campaign-union-officer",
+ "specs": [
+  "menu_stack.open",
+  "top.row",
+  "top.length",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798400531,
+ "ref": {
+  "menu_stack.open": false,
+  "top.row": null,
+  "top.length": null,
+  "chat[-1].text": "Surveythrr : !exec player:setLocalVar('synP0',1)"
+ },
+ "ref_missing": [
+  "top.row",
+  "top.length"
+ ]
+}
