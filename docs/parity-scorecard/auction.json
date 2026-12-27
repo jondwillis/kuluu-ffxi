@@ -557,12 +557,12 @@
   {
    "family": "auction",
    "scenario": "Auction dock and confirm rows draw pills",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "reason": "Kuluu 136c7ef4d: dock rows and the Bid confirm Yes/No draw side-by-side pills, No preselected, with the reference question text. h11_ref is not on this host; chrome judged against the recorded pill description.",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/rshop_ref.png, rbazaar_ref.png; artifacts/implement-084c-w575/h14_ref.png",
-   "identity": "november"
+   "evidence": "docs/ui-style-recheck-implement-084c-w749-20261226.json; docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case bid-confirm; artifacts/implement-d433-w222/confirm_kuluu.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
@@ -587,12 +587,12 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: By Level order on the Body list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference lists level 99 first; Kuluu lists level 1 first.",
+   "reason": "Kuluu 136c7ef4d: level 99 first (Dux Scale Mail, Dux Sc. Mail +1, Chelona Blazer), level 1 rows last in the reference order, as recorded.",
    "bead": "kuluu-next-56mk.18",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-level",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case sort-level; artifacts/implement-d433-w222/m18a.png, artifacts/implement-d433-w222/m18b.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
@@ -611,52 +611,52 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: By Defense order on the Body list",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu ranks Arke Corazza rows in the top three; the reference does not show them there.",
+   "reason": "Kuluu 136c7ef4d: the first ten rows equal the recorded reference rows; no Arke Corazza in the first two pages. Reference page two rows were not recorded.",
    "bead": "kuluu-next-56mk.21",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-defense",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case sort-defense; artifacts/implement-d433-w222/m21.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
    "scenario": "Auction Sort: second sort order after a first in the same category",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps Defense primary after By Resistance; Kuluu replaces the key.",
+   "reason": "Kuluu 136c7ef4d: By Resistance after By Defense keeps the Defense order, Back and Body keeps it, Reset List restores the default.",
    "bead": "kuluu-next-56mk.19",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-second-key",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case sort-second-key; artifacts/implement-d433-w222/m19.png, artifacts/implement-d433-w222/m19b.png, artifacts/implement-d433-w222/m19c.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
    "scenario": "Auction Sort: third item menu row in a category without an equipment sort menu",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference toggles Sort and Reset List in place; Kuluu opens a two-row menu.",
+   "reason": "Kuluu 136c7ef4d: on Food > Ingredients, Sort sorts by name at once with no second menu and the row reads Reset List, also after re-entry; Reset List restores the order.",
    "bead": "kuluu-next-56mk.20",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case sort-nonequipment",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case sort-nonequipment; artifacts/implement-d433-w222/sorted_kuluu.png, artifacts/implement-d433-w222/sortedm_kuluu.png, artifacts/implement-d433-w222/ing_rem_kuluu.png, artifacts/implement-d433-w222/ing_resetm_kuluu.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
    "scenario": "Auction category menu cursor row after the screen is closed and opened again",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the category row; Kuluu starts on Weapons.",
+   "reason": "Kuluu 136c7ef4d: after a close and reopen the category menu is on Armor and Down gives Scrolls, as in the reference. The reference submenu row was not observed.",
    "bead": "kuluu-next-56mk.22",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case category-cursor-after-close",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case category-cursor; artifacts/implement-d433-w222/m22b.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
    "scenario": "Auction Bid item list: Up on the first row and page keys",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu wraps to the last item and centres the view; the reference does neither.",
+   "reason": "Kuluu 136c7ef4d: all ten inputs of the w221 reference table give the recorded result.",
    "bead": "kuluu-next-56mk.23",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case list-up-from-top",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/auction-list-cursor-rule-implement-d433-w221-20261227.json; docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case list-cursor; artifacts/implement-d433-w222/m23a.png, artifacts/implement-d433-w222/m23b.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "auction",
