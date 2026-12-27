@@ -2417,8 +2417,12 @@ impl<'a> Keepalive<'a> {
         }
 
         let answered = self.map.login_answered();
-        let limit = crate::net_health::silence_limit(answered);
-        if self.receive.elapsed() > limit {
+        let exceeded = crate::net_health::silence_exceeded(
+            answered,
+            self.receive.elapsed(),
+            self.map.login_wait(),
+        );
+        if let Some(limit) = exceeded {
             let seconds = limit.as_secs();
             let reason = if answered {
                 format!("no server packets for {seconds}s")

@@ -177,8 +177,8 @@ impl Data {
     }
 
     /// The request a confirm on `id` sends. Choosing the spell already in the slot removes
-    /// it. A spell above the job's level sends nothing. The reference also sent the
-    /// assignment of a spell another slot holds.
+    /// it. The assignment of a spell another slot holds leaves without a check. A spell above
+    /// the job's level or over the point budget sends nothing.
     pub fn confirm(&self, slot: usize, id: u16) -> Option<Edit> {
         let index = relative_index(id)?;
         if slot >= self.slots.min(SLOT_MAX) {
@@ -188,23 +188,19 @@ impl Data {
         if self.selected[slot] == index {
             return Some(Edit::Remove { slot: wire_slot });
         }
+        if self.slot_of(id).is_some() {
+            return Some(Edit::Duplicate {
+                slot: wire_slot,
+                index,
+            });
+        }
         let above_level = self
             .learned
             .iter()
             .any(|choice| choice.id == id && choice.above_level);
-        if above_level || !self.fits(slot, index) {
-            return None;
-        }
-        Some(if self.slot_of(id).is_some() {
-            Edit::Duplicate {
-                slot: wire_slot,
-                index,
-            }
-        } else {
-            Edit::Assign {
-                slot: wire_slot,
-                index,
-            }
+        (!above_level && self.fits(slot, index)).then_some(Edit::Assign {
+            slot: wire_slot,
+            index,
         })
     }
 
@@ -631,7 +627,10 @@ mod tests {
             choice.above_level = true;
         }
         assert_eq!(data.confirm(1, 514), None);
-        assert_eq!(data.confirm(1, 513), None);
+        assert_eq!(
+            data.confirm(1, 513),
+            Some(Edit::Duplicate { slot: 1, index: 1 })
+        );
         assert_eq!(data.confirm(0, 513), Some(Edit::Remove { slot: 0 }));
     }
 
