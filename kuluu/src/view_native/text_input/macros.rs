@@ -517,6 +517,13 @@ fn step_macro_set(
     crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, None, Some(next));
 }
 
+/// Whether a macro's later lines run over what a line opened. A sub-target
+/// cursor or chat line takes input the later lines would override, also when a
+/// menu is open under it; no reference reading covers a macro past one.
+fn macro_runs_over(opened: &InputMode) -> bool {
+    matches!(opened, InputMode::Menu(_))
+}
+
 /// Runs the macro's ready lines as typed chat lines. The player's input mode
 /// is kept unless a line opens its own window. That window stays open and the
 /// later lines run over it, as `/echo` after `/map` does in the reference. Holds
@@ -569,11 +576,7 @@ pub(super) fn macro_run_system(
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
-            // A sub-target cursor or chat line takes input the later lines would
-            // override; no reference reading covers a macro past one.
-            if !matches!(mode.menu_presentation(), InputMode::Menu(_))
-                && !mode.equipment_window_open()
-            {
+            if !macro_runs_over(&mode) {
                 run.lines.clear();
                 return;
             }
@@ -2018,6 +2021,15 @@ mod tests {
             app.world().resource::<InputMode>(),
             InputMode::Menu(_)
         ));
+    }
+
+    #[test]
+    fn a_macro_stops_at_a_sub_target_cursor_over_a_menu() {
+        use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
+        let menu = InputMode::Menu(MenuStack::root());
+        assert!(macro_runs_over(&menu));
+        let cursor = SubTargetState::open(SubTargetAction::TypedAttack, 0, menu);
+        assert!(!macro_runs_over(&InputMode::SubTarget(cursor)));
     }
 
     #[test]
