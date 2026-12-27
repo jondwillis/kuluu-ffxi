@@ -19,7 +19,7 @@ Does it start a sound? Which sound ids, from which directory, and what silences 
 - The two sound entries are only in the common file `ROM/0/0.DAT`, directory `syst/acti`. All races share them.
 - The routine runs on the first entity of the packet. The second entity is its target.
 - Stage order: common routine `hwso`, clip `sf0?` (`lc02`: `sh0?`), the sound generator, then clip `sf1?` (`sh1?`).
-- `hwso` changes which actor parts are drawn. It starts no sound.
+- `hwso` holds only stage 0x75, which names no sound generator and no sound entry.
 - A name that no searched file holds starts nothing.
 
 The packet starts nothing, so there is no sound and no clip, when one of these holds:
@@ -58,5 +58,5 @@ This packet passes no action context.
 - Whether the generator finds its sound entry by the same directory search. The entry exists only in the common file.
 - The path from the generator to the audio output, with its volume and distance rules.
 - The meaning of the flag bits and global state words that stop the packet.
-- The delay before each stage, and what stage 0x89 changes on the actor.
+- The delay before each stage, and what stages 0x75 and 0x89 change on the actor.
 - What the server content is that sends these names.
