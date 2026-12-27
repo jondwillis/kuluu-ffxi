@@ -1442,6 +1442,70 @@ impl MesBasicResolver {
     }
 }
 
+/// The species a monipulator wears, which its own defeat line names in place of the character.
+pub(super) struct OwnMonster {
+    root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
+    table: Option<Option<ffxi_dat::monipulator::MonipulatorTable>>,
+    species: Option<u16>,
+}
+
+impl OwnMonster {
+    pub(super) fn new(root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) -> Self {
+        Self {
+            root,
+            table: None,
+            species: None,
+        }
+    }
+
+    /// Takes the species of an s2c 0x063 monster profile block.
+    pub(super) fn note_species(&mut self, species: u16) {
+        self.species = Some(species);
+    }
+
+    /// The own name cache for a defeat line: `name_cache` with the species name in place of the
+    /// character's own. None while the main job is not Monstrosity or the species is unknown,
+    /// and for any other message or target.
+    pub(super) fn defeat_names(
+        &mut self,
+        message_num: u16,
+        target_id: u32,
+        self_id: u32,
+        main_job: Option<u8>,
+        name_cache: &std::collections::HashMap<u32, String>,
+    ) -> Option<std::collections::HashMap<u32, String>> {
+        if message_num != battle_log_mode::MSG_FALLS_TO_GROUND
+            || target_id != self_id
+            || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB)
+        {
+            return None;
+        }
+        let species = self.species?;
+        let root = self.root.as_ref();
+        let name = self
+            .table
+            .get_or_insert_with(|| {
+                root.and_then(|r| ffxi_dat::monipulator::MonipulatorTable::open(r))
+            })
+            .as_ref()?
+            .species(species)?
+            .name;
+        let mut names = name_cache.clone();
+        names.insert(self_id, name);
+        Some(names)
+    }
+
+    /// A table already read, for a test without an install.
+    #[cfg(test)]
+    pub(super) fn with_table(table: ffxi_dat::monipulator::MonipulatorTable) -> Self {
+        Self {
+            root: None,
+            table: Some(Some(table)),
+            species: None,
+        }
+    }
+}
+
 pub(super) fn fallback_template(message_num: u16) -> Option<std::borrow::Cow<'static, str>> {
     for &(id, template) in FALLBACK_TEMPLATES {
         if id == message_num {

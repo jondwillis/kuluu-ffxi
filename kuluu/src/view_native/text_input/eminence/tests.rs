@@ -515,6 +515,34 @@ fn remove_opens_on_no_and_no_sends_nothing_and_keeps_the_selection() {
 }
 
 #[test]
+fn removing_an_objective_with_progress_asks_again_and_opens_on_no() {
+    let mut app = base_app(true);
+    app.world_mut().resource_mut::<RoeObjectives>().0 =
+        RoeObjectiveTable::from_objectives([objective(FIRST_STEP, "First Step Forward", 200)]);
+    set_log(&mut app, &[(0, FIRST_STEP, 1)]);
+    open(&mut app, &[CURRENT_PAGE]);
+    select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
+    for _ in 0..2 {
+        select(&mut app, DETAIL_PAGE, YES);
+        assert!(requests(&mut app).is_empty(), "the first Yes sends nothing");
+        assert_eq!((top(&app).0, top(&app).1), (prompt_kind(), NO_CURSOR));
+        app.update();
+        assert_eq!(overlay_question(&app), Some((true, DetailQuestion::Reset)));
+        select(&mut app, DETAIL_PAGE, NO);
+        assert!(requests(&mut app).is_empty());
+        assert_ne!(top(&app).0, prompt_kind(), "No closes the prompt");
+        select(&mut app, CURRENT_PAGE, FIRST_STEP_ROW);
+        app.update();
+        assert_eq!(overlay_question(&app), Some((true, DetailQuestion::Remove)));
+    }
+    select(&mut app, DETAIL_PAGE, YES);
+    select(&mut app, DETAIL_PAGE, YES);
+    assert_eq!(requests(&mut app), [EminenceRequest::Remove(FIRST_STEP)]);
+    app.update();
+    assert_eq!(overlay_question(&app), None, "Yes closes the detail");
+}
+
+#[test]
 fn a_completable_objective_asks_to_claim_and_yes_closes_the_detail() {
     let mut app = base_app(true);
     set_log(&mut app, &[(0, FIRST_STEP, 1)]);

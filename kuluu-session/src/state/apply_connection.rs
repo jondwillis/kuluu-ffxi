@@ -1559,26 +1559,9 @@ fn linkshell_message_log_mode(slot: u8) -> u8 {
 }
 
 /// The two linkshell message lines: the header with the equipped slot, shell
-/// name and poster, then the message, two spaces in, with its post time in
-/// local time.
+/// name and poster, then the message, two spaces in, with its post time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
-    use chrono::{Datelike, TimeZone, Timelike};
-    let when = chrono::Local
-        .timestamp_opt(i64::from(message.posted_unix), 0)
-        .single();
-    let stamp = when.map_or_else(String::new, |t| {
-        // The reference spells "Nov." and "Dec."; other months are unobserved.
-        let month = t.format("%b");
-        format!(
-            " ({}, {}. {} {}:{:02}:{:02})",
-            t.year(),
-            month,
-            t.day(),
-            t.hour(),
-            t.minute(),
-            t.second()
-        )
-    });
+    let stamp = linkshell_post_stamp(message.posted_unix, *chrono::Local::now().offset());
     [
         format!(
             "[{}]< {}: {} >",
@@ -1588,6 +1571,16 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
         ),
         format!("  {}{}", message.message, stamp),
     ]
+}
+
+/// " (date)" for a post time. `offset` is the host's offset now, which the reference applies to
+/// every date, so a post from the other side of a daylight-saving change shows the clock of
+/// today's offset.
+fn linkshell_post_stamp(posted_unix: u32, offset: chrono::FixedOffset) -> String {
+    chrono::DateTime::from_timestamp(i64::from(posted_unix), 0).map_or_else(String::new, |t| {
+        let shown = t.with_timezone(&offset).naive_local();
+        format!(" ({})", crate::event_dialog::earth_time_string(&shown))
+    })
 }
 
 /// Carries BallistaInfo and the team word over a rebuild of the flag words.
@@ -1602,4 +1595,22 @@ fn with_team_state(
     flags.team_word = previous.team_word;
     flags.level_sync = previous.level_sync;
     Some(flags)
+}
+
+#[cfg(test)]
+mod linkshell_stamp_tests {
+    use super::linkshell_post_stamp;
+
+    #[test]
+    fn every_date_takes_the_offset_given_and_may_has_no_period() {
+        let offset = chrono::FixedOffset::west_opt(8 * 3600).unwrap();
+        // 12:00 UTC on the 15th of January, May and July 2026.
+        for (posted, want) in [
+            (1_768_478_400, " (2026, Jan. 15 4:00:00)"),
+            (1_778_846_400, " (2026, May 15 4:00:00)"),
+            (1_784_116_800, " (2026, Jul. 15 4:00:00)"),
+        ] {
+            assert_eq!(linkshell_post_stamp(posted, offset), want);
+        }
+    }
 }

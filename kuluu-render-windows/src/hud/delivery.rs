@@ -1733,11 +1733,12 @@ fn in_recipient_pane(focus: DeliveryFocus) -> bool {
     )
 }
 
-/// The Send slot the grid keeps tinted while the cursor is in the Recipient
-/// pane or in the item list.
+/// The slot the grid keeps tinted while the cursor is elsewhere: on the Send
+/// box, in the Recipient pane or the item list; on the Receive box, on the
+/// buttons acting on the parcel.
 fn resting_slot(screen: &DeliveryScreenState, outgoing: bool) -> Option<usize> {
     if !outgoing {
-        return None;
+        return focused_slot(screen);
     }
     if matches!(screen.focus, DeliveryFocus::InvRow(_)) {
         return screen.pick_slot;

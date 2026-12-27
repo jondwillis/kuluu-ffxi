@@ -82,14 +82,15 @@ pub struct RoutineTasks {
 }
 
 impl RoutineTasks {
-    /// Builds the graph from `main`, or `None` when the graph needs a feature this executor does
-    /// not model; the caller then keeps the flatten. Control-flow routines are switches the
-    /// flatten already handles, and a missing `main` has nothing to run.
-    pub fn from_main(lookup: &RoutineLookup) -> Option<Self> {
+    #[cfg(test)]
+    fn from_main(lookup: &RoutineLookup) -> Option<Self> {
         Self::from_root(lookup, *b"main")
     }
 
-    fn from_root(lookup: &RoutineLookup, root: [u8; 4]) -> Option<Self> {
+    /// Builds the graph from `root`, or `None` when the graph needs a feature this executor does
+    /// not model; the caller then keeps the flatten. Control-flow routines are switches the
+    /// flatten already handles, and a missing `root` has nothing to run.
+    pub fn from_root(lookup: &RoutineLookup, root: [u8; 4]) -> Option<Self> {
         let program = prepare_program(lookup, root)?;
         Some(Self::new(Arc::new(program), root))
     }

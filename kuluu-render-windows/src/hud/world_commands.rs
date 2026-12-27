@@ -273,8 +273,10 @@ const OUT_OF_RANGE: &str = kuluu_snapshot::prompt_text::TARGET_OUT_OF_RANGE;
 ///
 /// docs/quick-commands-observations.json records the reference lists. The
 /// lists for another player, a door and fishing are not observed there and
-/// keep the rows this client had. The same holds for a rider with a target
-/// other than the rider or an enemy.
+/// keep the rows this client had. A paired trial on a mount with no Dig row
+/// showed a rider with another player targeted: Chat, Dismount, Check. A
+/// rider with a door, a pet or an NPC targeted, or engaged with an enemy, is
+/// not observed.
 pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
     use CommandsTargetKind as Kind;
     use WorldCommand as C;
@@ -301,6 +303,11 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
             Kind::SelfPc => return riding(C::Chat, C::Dismount),
             Kind::None if context.target.is_none() => return riding(C::Chat, C::Dismount),
             Kind::Mob if !context.engaged => return riding(C::Attack, C::Check),
+            Kind::Pc => {
+                let mut rows: Vec<CommandRow> = riding(C::Chat, C::Dismount);
+                rows.push(row(C::Check));
+                return rows;
+            }
             _ => {}
         }
     }
@@ -355,6 +362,11 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         .map(row)
         .to_vec(),
     };
+    // The monipulator's list on an enemy, engaged or not
+    // (docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json).
+    if context.monipulator && context.target_kind == Kind::Mob {
+        rows.retain(|row| !matches!(row.command, C::Trust | C::Items));
+    }
     // While the pool holds items the reference lists Treasure after Items,
     // and after Trade when Trade follows Items: "Items, Treasure, Check" on
     // an enemy and "Items, Trade, Treasure, Check" on a party member. The
@@ -650,6 +662,30 @@ mod tests {
     }
 
     #[test]
+    fn a_monipulator_lists_neither_trust_nor_items_on_an_enemy() {
+        use WorldCommand as C;
+        let monster = |engaged| CommandsContext {
+            monipulator: true,
+            engaged,
+            ..context(CommandsTargetKind::Mob)
+        };
+        assert_eq!(
+            commands_of(&monster(false)),
+            [C::Attack, C::Magic, C::Abilities, C::Check]
+        );
+        assert_eq!(
+            commands_of(&monster(true)),
+            [
+                C::SwitchTarget,
+                C::Magic,
+                C::Abilities,
+                C::Disengage,
+                C::Check
+            ]
+        );
+    }
+
+    #[test]
     fn a_pet_target_lists_no_chat_row() {
         use WorldCommand as C;
         let pet = CommandsContext {
@@ -801,10 +837,18 @@ mod tests {
             C::Attack.help(&context(Kind::Mob)),
             Some(WorldCommandsHelp::Attack)
         );
-        // Unobserved targets keep the rows they have on foot.
+        assert_eq!(
+            commands_of(&riding(Kind::Pc, false)),
+            [C::Chat, C::Dismount, C::Check]
+        );
         assert_eq!(
             commands_of(&riding(Kind::Pc, true)),
-            commands_of(&context(Kind::Pc))
+            [C::Chat, C::Dig, C::Dismount, C::Check]
+        );
+        // Unobserved targets keep the rows they have on foot.
+        assert_eq!(
+            commands_of(&riding(Kind::Door, true)),
+            commands_of(&context(Kind::Door))
         );
     }
 

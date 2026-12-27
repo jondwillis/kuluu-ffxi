@@ -19,7 +19,8 @@
 //!
 //! A Records of Eminence objective opens the same pane through
 //! [`QuestsDetailOverlay`], with the `Set objective?`, `Remove objective?` or
-//! `Receive rewards?` question (docs/roe-observations.json).
+//! `Receive rewards?` question (docs/roe-observations.json). Yes to the remove
+//! question of an objective with progress asks a second one.
 //!
 //! The pane follows the reference's order and grouping. Layout is flexbox
 //! with the shared spacing tokens; no reference pixel positions are used.
@@ -44,6 +45,10 @@ pub const VANABOUT_DETAIL_PAGE: MenuPageId = MenuPageId(5);
 pub const REMOVE_QUESTION: &str = "Remove objective?";
 /// The question before a Records of Eminence objective is set.
 pub const SET_QUESTION: &str = "Set objective?";
+/// The second question before a Records of Eminence objective with progress is
+/// removed, after Yes to [`REMOVE_QUESTION`].
+pub const RESET_QUESTION: &str =
+    "Your progress will be reset if you cancel this objective. Are you sure?";
 /// The question before a completed objective's rewards are claimed.
 pub const CLAIM_QUESTION: &str = "Receive rewards?";
 /// The hold question (77.DAT entry 525).
@@ -92,6 +97,8 @@ pub enum DetailQuestion {
     /// The Vana'Bout hold question, drawn with its gauge.
     Hold,
     Claim,
+    /// Removing a Records of Eminence objective discards its progress.
+    Reset,
 }
 
 /// Where the objective stands, which sets the title colour.
@@ -138,6 +145,7 @@ impl VanaboutDetail {
             DetailQuestion::Remove => REMOVE_QUESTION,
             DetailQuestion::Hold => HOLD_QUESTION,
             DetailQuestion::Claim => CLAIM_QUESTION,
+            DetailQuestion::Reset => RESET_QUESTION,
         }
     }
 
@@ -954,6 +962,10 @@ mod tests {
             (DetailQuestion::Set, "Set objective?"),
             (DetailQuestion::Remove, "Remove objective?"),
             (DetailQuestion::Claim, "Receive rewards?"),
+            (
+                DetailQuestion::Reset,
+                "Your progress will be reset if you cancel this objective. Are you sure?",
+            ),
         ] {
             detail.question = question;
             assert_eq!(detail.question(), text);
