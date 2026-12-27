@@ -11818,6 +11818,16 @@
    "bead": "kuluu-next-sj1qx",
    "evidence": "docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json",
    "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine (zone 102) in fog weather: distance fog on the same surface at the screen centre and at the screen edge",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu bc9a25b94, 2026-12-26, fog end 153.5 in both. At view depth 94 to 95 the reference fog fraction is 0.62 at the centre and 0.61 at the edge; Kuluu has 0.66 and 0.81. The reference fogs by view depth, Kuluu by radial distance. The fix is uncompiled.",
+   "bead": "kuluu-next-hzulm",
+   "evidence": "docs/fog-view-depth-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/fog/",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,127 @@
+{
+ "schema": "paired-observations",
+ "id": "fog-view-depth-implement-084c-w735-20261226",
+ "date": "2026-12-26",
+ "observer": "implement-084c-w735",
+ "beads": [
+  "kuluu-next-hzulm"
+ ],
+ "identity": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "reference_build": "build/implement-084c-w532/xi-ref-drawlog, baseline",
+  "kuluu": "bc9a25b94, baseline profile (radial fog, before the fix)",
+  "server": "private local slot 4, --why weather; not shared-server behaviour",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu)"
+ },
+ "answer": "The reference fogs by view depth. Kuluu fogged by radial distance, so it fogs a surface at the screen edge too much.",
+ "earlier_decision": "None found. The radial distance entered with the first shader import (2021d91d5) and d121c64b5 states that it left the distance metric unchanged. No matched row was scored on the metric. The fog rows compare range ends, or ratios within one client.",
+ "reference_rule_by_class": {
+  "source": "Render states of every draw in 5 logs of this actor (zones 102 and 260) and the implement-084c-w532 logs. All fogged draws in all logs: FOGTABLEMODE 3 (linear), FOGVERTEXMODE 0, RANGEFOGENABLE 0. The pixel fog input of the port is clip w, the view depth.",
+  "zone_tiles_opaque_and_blended": "fog on, table linear, range fog off, landscape end",
+  "actors": "fog on, table linear, range fog off, entity end; shadow and silhouette passes have fog off",
+  "particles": "fog bit per generator; on: table linear, range fog off, landscape end. Some additive elements use fog colour 0 (black)",
+  "water_sheets": "generator sheets with fog on: as particles",
+  "sky_layers": "dome, stars and sun glow: fog off. Canopy sheets: fog bit per generator. Yahse cld1 and cld2 off. La Theine weather 3: first sheet on, second sheet off. A fogged sheet uses table linear, range fog off",
+  "limit": "Pixels were measured for zone tiles only. For the other classes the depth follows from the same states and the same fog code path."
+ },
+ "sky_sheet_distance": {
+  "finding": "La Theine's fogged sheet (draws 701 and 702, 256x256) has world scale 5, 4, 5, its centre on the eye and a rim at 355 and 602 yalms, with fog end 153.5. The reference does not push it out.",
+  "meaning": "The authored distance inferred in docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json is confirmed. That fix used the radial authored distance; the reference uses the authored view depth. Kuluu pushes the sheet uniformly about the camera, so uv_offset.w now scales the view depth.",
+  "limit": "The Ru'Aun sheet itself was not logged."
+ },
+ "paired_reading": {
+  "inputs": "Zone 102, setPos(57.3,18.3,170.7,205,102), weather 3 (fog), Vana 14.3, pitch -0.36, distance 4, focal 350. Fog start 0 and end 153.5 in both clients. Five camera yaws (rotation byte 205, 196, 173, 219, 228).",
+  "method": "World points from the drawn opaque triangles that show in two yaws, so the same surface moves from centre to edge. The surface colour minus the fog colour scales with one minus the fog fraction, and the unknown surface colour cancels.",
+  "law_weight": {
+   "meaning": "0 is radial distance, 1 is view depth",
+   "reference": [
+    0.99,
+    0.02
+   ],
+   "kuluu": [
+    -0.04,
+    0.05
+   ],
+   "note": "value and standard error; 783 and 784 pairs of 350 points"
+  },
+  "equal_view_depth_fog_fraction": [
+   {
+    "where": "centre",
+    "view_depth": 95,
+    "radial": 101,
+    "reference": 0.624,
+    "kuluu": 0.663,
+    "n": 720
+   },
+   {
+    "where": "edge",
+    "view_depth": 94,
+    "radial": 124,
+    "reference": 0.609,
+    "kuluu": 0.814,
+    "n": 59
+   },
+   {
+    "where": "centre",
+    "view_depth": 89,
+    "radial": 93,
+    "reference": 0.577,
+    "kuluu": 0.599,
+    "n": 70
+   },
+   {
+    "where": "edge",
+    "view_depth": 79,
+    "radial": 103,
+    "reference": 0.511,
+    "kuluu": 0.68,
+    "n": 254
+   }
+  ],
+  "size": "At the 16:9 default field of view the edge depth is 0.73 of the radial distance, so Kuluu's fog fraction there is up to 0.27 too high in the middle rows and about 0.32 in the corners. The largest error is at the fog end."
+ },
+ "fix": {
+  "state": "uncompiled, no test run, not checked live",
+  "commits": [
+   "7f65ab2b8",
+   "645672cc9 (merge that applies it to the sky sheets)"
+  ],
+  "change": "fog_view_depth in stored_fog.wesl serves the zone, actor and particle shaders.",
+  "cpu": "No CPU code computes the fog fraction. The placement cull (radial limit and far plane) and the generator distance fades follow their own recorded reference rules and stay."
+ },
+ "rows_at_risk": [
+  "La Theine: Distant fog under overcast weather 2 versus clear weather 1",
+  "La Theine: Fog end difference between clouds and sunshine on the far cliff",
+  "La Theine: whole frame brightness at 11:00",
+  "La Theine: luma trend by weather id",
+  "La Theine overcast (weather 2) sky brightness",
+  "La Theine pond from the rim pose, rain and fine",
+  "Northern San d'Oria: Night street lamps and distance haze",
+  "Northern San d'Oria: updater 0x48 fog sheets",
+  "Selbina: far sea colour from the pier",
+  "Selbina: sky just above the sea horizon",
+  "Selbina: far water tiles extent",
+  "Selbina: sheet water brightness",
+  "Selbina: upper sky and sea colour by hour",
+  "Selbina: sky band near the horizon",
+  "Selbina: daytime mist",
+  "Selbina: character ground shadow on shallow water",
+  "Valkurm: night far water brightness",
+  "Valkurm: surf and beach edge",
+  "Zone 44: terrain colour",
+  "Nashmau: far water and skyline",
+  "Al'Taieu: far mountains and skyline",
+  "Al'Taieu: horizon haze band",
+  "Zone 291: distant dome hill and water",
+  "Kazham: sea surface sheets",
+  "North Gustaberg: waterfall and river tiles",
+  "Harbour water colour",
+  "West Ronfaure: ground texture shimmer",
+  "Bibiki Bay: clod sky grid",
+  "Riverne B01: night star points",
+  "Riverne B01: vortex and dark ring",
+  "Mount Zhayolm: sky brightness at dawn and dusk"
+ ],
+ "evidence": "artifacts/implement-084c-w735/fog/ (readings.txt, r0 to r4 reference, k0 to k4 Kuluu, m*.json cameras, draws_yaw4.txt.gz, scripts)"
+}
