@@ -15,7 +15,9 @@ use bevy::image::ImageFilterMode;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 
-use kuluu_render_actors::ffxi_actor_render::FfxiActorMeshChild;
+use kuluu_render_actors::actor_arrival::HiddenBodyShadow;
+use kuluu_render_actors::actor_visibility::ActorVisibility;
+use kuluu_render_actors::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderRoot};
 use kuluu_render_gfx::dat_mzb::MzbCollisionGeometry;
 
 use super::{
@@ -445,6 +447,34 @@ pub(super) fn draw_silhouette_slots(
     }
 }
 
+/// Marks the ground mesh of a translucent body's silhouette, so it draws after that body, and
+/// unmarks a mesh whose holder is no longer translucent.
+pub(super) fn mark_hidden_body_shadows(
+    mut commands: Commands,
+    pool: Res<SilhouettePool>,
+    holders: Query<(&ActorVisibility, &FfxiRenderRoot)>,
+    marked: Query<&HiddenBodyShadow>,
+) {
+    for slot in &pool.slots {
+        let Some(draw) = &slot.draw else {
+            continue;
+        };
+        let wanted = slot
+            .holder
+            .and_then(|holder| holders.get(holder).ok())
+            .filter(|(visibility, _)| visibility.translucent())
+            .map(|(_, root)| HiddenBodyShadow { actor_root: root.0 });
+        if marked.get(draw.entity).ok().copied() == wanted {
+            continue;
+        }
+        let mut mesh = commands.entity(draw.entity);
+        match wanted {
+            Some(marker) => mesh.try_insert(marker),
+            None => mesh.try_remove::<HiddenBodyShadow>(),
+        };
+    }
+}
+
 /// Puts the meshes of each casting actor on its slot's layer as well as the world layer, and
 /// takes every other actor's meshes off the slot layers.
 pub(super) fn tag_silhouette_meshes(
@@ -476,6 +506,7 @@ pub(super) fn tag_silhouette_meshes(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
     use kuluu_render_actors::scene::box_corners;
     use kuluu_render_gfx::dat_mzb::MzbCollisionBlock;
 
@@ -713,5 +744,38 @@ mod tests {
         ];
         assert!(taken.iter().all(|layer| *layer < FIRST_SLOT_LAYER));
         assert!(slot_layer(SILHOUETTE_SLOT_LIMIT - 1) < u64::BITS as usize);
+    }
+
+    #[test]
+    fn only_the_silhouette_of_a_translucent_body_is_marked_to_draw_after_it() {
+        let geom = tiled_floor();
+        let mut world = World::new();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<Assets<CharacterShadowMaterial>>();
+        world.init_resource::<SilhouettePool>();
+        let root = world.spawn_empty().id();
+        let holder = world
+            .spawn((ActorVisibility::SelfTranslucent, FfxiRenderRoot(root)))
+            .id();
+        world
+            .resource_mut::<SilhouettePool>()
+            .hold(vec![request(&geom, holder, 1.0)]);
+        world.run_system_once(spawn_silhouette_slots).unwrap();
+        let mesh = world.resource::<SilhouettePool>().slots[0]
+            .draw
+            .as_ref()
+            .unwrap()
+            .entity;
+
+        world.run_system_once(mark_hidden_body_shadows).unwrap();
+        assert_eq!(
+            world.get::<HiddenBodyShadow>(mesh),
+            Some(&HiddenBodyShadow { actor_root: root })
+        );
+
+        world.entity_mut(holder).insert(ActorVisibility::Shown);
+        world.run_system_once(mark_hidden_body_shadows).unwrap();
+        assert_eq!(world.get::<HiddenBodyShadow>(mesh), None);
     }
 }
