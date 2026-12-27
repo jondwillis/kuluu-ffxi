@@ -642,11 +642,10 @@
    "family": "auction",
    "scenario": "Auction category menu cursor row after the screen is closed and opened again",
    "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d: after a close and reopen the category menu is on Armor and Down gives Scrolls, as in the reference. The reference submenu row was not observed.",
+   "reason": "Both keep the category row and each subcategory menu's row (Armor, Weapons) after close and reopen. Category and Armor submenu in Kuluu from implement-d433-w222; Weapons and the reference submenus this run.",
    "bead": "kuluu-next-56mk.22",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case category-cursor; artifacts/implement-d433-w222/m22b.png",
-   "identity": "d433-w222-136c7ef4d"
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case auction-subcategory-cursor",
+   "identity": "d433-w229-aceff6ba2"
   },
   {
    "family": "auction",

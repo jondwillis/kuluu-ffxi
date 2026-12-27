@@ -776,6 +776,25 @@
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Map > Change Map list: arrows at the first and last row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stops at both ends for held and tapped arrows; Kuluu wraps.",
+   "bead": "kuluu-next-g5xrn",
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case map-list-arrows",
+   "identity": "d433-w229-aceff6ba2"
+  },
+  {
+   "family": "map",
+   "scenario": "Map > Markers list: tapped arrow at the first and last row wraps",
+   "status": "matched",
+   "reason": "Both wrap a tap from row 0 to row 9 and back. Held repeat in Kuluu is unread (key-drive sends no repeat).",
+   "bead": "kuluu-next-g5xrn",
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case map-list-arrows",
+   "identity": "d433-w229-aceff6ba2"
   }
  ]
 }
