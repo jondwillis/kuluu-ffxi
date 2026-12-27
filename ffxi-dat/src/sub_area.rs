@@ -408,8 +408,18 @@ mod tests {
     #[test]
     fn a_walk_out_of_an_interior_keeps_it_until_another_trigger() {
         let triggers = [
-            trigger(357, [27.243, -2.545, 6.761], 0.7854, [13.0, 5.0, 10.0]),
-            trigger(356, [-39.138, -2.517, 35.983], 3.1416, [13.0, 5.0, 10.0]),
+            trigger(
+                357,
+                [27.243, -2.545, 6.761],
+                std::f32::consts::FRAC_PI_4,
+                [13.0, 5.0, 10.0],
+            ),
+            trigger(
+                356,
+                [-39.138, -2.517, 35.983],
+                std::f32::consts::PI,
+                [13.0, 5.0, 10.0],
+            ),
         ];
         let mut latch = SubAreaLatch::new(&triggers, Vec::new());
         walk(&mut latch, -1.0, &BASTOK_WALK);
