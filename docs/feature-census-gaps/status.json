@@ -698,6 +698,17 @@
    "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
    "basis": "inside paired 2026-12-26; outside not run",
    "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
+  },
+  {
+   "family": "status",
+   "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.35.11",
+   "residual_of": "status: Signet: guard NPC grants the effect and icon",
+   "confidence": "exists",
+   "basis": "survey-b64a 2026-12-27: the Sanction and Sigil guards are paired; no LSB script runs the ordinary Ionis guard event",
+   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server"
   }
  ]
 }
