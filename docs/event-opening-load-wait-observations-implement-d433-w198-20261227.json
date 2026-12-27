@@ -1,0 +1,22 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-5s0fi"],
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w198",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu_commit": "67d49150a"},
+ "conditions": "Zone 243 !cs 10188, shared server, both --timing, Mac mini under load. Kuluu ran at 4 to 25 fps, so no Kuluu duration from these runs is evidence.",
+ "reference_only": {
+  "method": "scripts/reference_event_trace.py. Seconds from the first task of the event (the player's) to the first task of actor 17772839, which runs the event script.",
+  "runs": [
+   {"run": "first after zone-in", "seconds": 13.34, "reference_fps_first_10s": 17.5},
+   {"run": "second in the same zone", "seconds": 0.16, "reference_fps_first_10s": 27.8},
+   {"run": "after a zone out and back", "seconds": 3.87, "reference_fps_first_10s": 21.9},
+   {"run": "next in the same zone", "seconds": 6.99, "reference_fps_first_10s": 22.1}
+  ],
+  "result": "The event actors get their tasks one at a time and hold at offset 0 until the last one has its task. The wait varies from 0.16 to 13.34 s for the same event."
+ },
+ "kuluu_structure": "All event actor tasks started in the same trace instant, with no wait at offset 0.",
+ "inference": "The 5.5 s lead of docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json is probably this load wait. Kuluu also ran at 14 to 27 fps in the first 25 s of that run. Not established by a paired trace at a full frame rate.",
+ "proposed_reason_class": "intentional (port-addition): Kuluu does not copy the reference's load time. Decide after the paired trace.",
+ "evidence": "artifacts/implement-d433-w198/e10188_{cold,warm,cold2,warm2}/"
+}
