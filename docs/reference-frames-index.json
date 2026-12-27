@@ -1,5 +1,8 @@
 {
  "surfaces": {
+  "abilities/job-traits": [
+   {"path": "artifacts/implement-084c-w749/rabil_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Job Traits list"}
+  ],
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],
@@ -9,6 +12,9 @@
   ],
   "auction/price-history": [
    {"path": "artifacts/implement-084c-w575/h4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "Price History with no entries keeps a fixed-height box"}
+  ],
+  "bazaar/set-prices": [
+   {"path": "artifacts/implement-084c-w749/rbazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Set Prices list with the side pills"}
   ],
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
@@ -112,6 +118,9 @@
   "effects/meteor-night": [
    {"path": "artifacts/implement-d433-w129/night1.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, focal 350", "date": "2026-12-26", "record": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json", "note": "Sheet: reference rows R over Kuluu rows K, times from the action packet."}
   ],
+  "emote/list": [
+   {"path": "artifacts/implement-084c-w749/remote_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Emote List and Option box"}
+  ],
   "equip-set/edit": [
    {"path": "artifacts/implement-084c-w115/equipset_edit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Edit Equip. Set: item list with its \"Storage Options\" header row"}
   ],
@@ -163,11 +172,17 @@
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
+  "friend-list/root": [
+   {"path": "artifacts/implement-084c-w749/rfriend_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Friend List root pills"}
+  ],
   "help-bar/friend-list": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/friendlist_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Friend list handle box with two lines"}
   ],
   "help-bar/recycle-bin": [
    {"path": "artifacts/implement-084c-w302/item8_help_titles/recycle_open_00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Help title Recycling Bin scrolling, 0/10 counter overlaps"}
+  ],
+  "help-desk/root": [
+   {"path": "artifacts/implement-084c-w749/rhelp_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Help Desk root"}
   ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
@@ -255,6 +270,12 @@
   "items/window-moghouse": [
    {"path": "artifacts/implement-084c-w469/ref/items_open_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Items window in the own Mog House, Inventory"},
    {"path": "artifacts/implement-084c-w469/ref/plus1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "Numpad+ in Mog House Items: focus on Options, Auto-sort, Inventory page stays"}
+  ],
+  "key-item/categories": [
+   {"path": "artifacts/implement-084c-w749/rkeycat_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Key Items categories, cursor on Temporary"}
+  ],
+  "key-item/empty-category": [
+   {"path": "artifacts/implement-084c-w749/rkeyitems_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Temporary Key Items, empty"}
   ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
@@ -380,6 +401,12 @@
   ],
   "magic/list": [
    {"path": "artifacts/implement-084c-w87/magic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Magic list"}
+  ],
+  "magic/spell-list": [
+   {"path": "artifacts/implement-084c-w749/rmagic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "White Magic spell list, MP Cost box, Options"}
+  ],
+  "map/wide-scan": [
+   {"path": "artifacts/implement-084c-w749/rwidescan_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Wide Scan list on the map"}
   ],
   "menu/main": [
    {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}
@@ -507,6 +534,9 @@
   "roe/trust-ascension": [
    {"path": "artifacts/implement-084c-w667/q4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-f6s0.27.2.5.5: two subcategories with objectives 1 and 4044 completed"}
   ],
+  "search/area-list": [
+   {"path": "artifacts/implement-084c-w749/rsearcharea_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Search area list"}
+  ],
   "search/comment": [
    {"path": "artifacts/implement-084c-w302/item7_search/comment_list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Search Comment category list"}
   ],
@@ -554,8 +584,14 @@
   "shop/buy-answer": [
    {"path": "artifacts/implement-084c-w540/m6_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Regular shop Buy prompt: Current Gil hidden, item detail box keeps its x"}
   ],
+  "shop/buy-list": [
+   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"}
+  ],
   "shop/buy-ranks": [
    {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
+  ],
+  "shop/root": [
+   {"path": "artifacts/implement-084c-w749/rshop_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy and Sell pills, Arlenne"}
   ],
   "status/combat-skills": [
    {"path": "artifacts/implement-084c-w113/combat_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Combat Skills page"}

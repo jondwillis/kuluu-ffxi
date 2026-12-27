@@ -553,6 +553,36 @@
    "bead": "kuluu-next-56mk.15",
    "evidence": "artifacts/implement-084c-w615/b4.png, d4.png against artifacts/implement-084c-w575/h11_ref.png",
    "identity": "084c-w615-fb1488e79"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction dock and confirm rows draw pills",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "bead": "kuluu-next-zqlo.31.163",
+   "evidence": "artifacts/implement-084c-w749/rshop_ref.png, rbazaar_ref.png; artifacts/implement-084c-w575/h14_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction item detail card: size, text and icon layout",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Card height 1.40 and text width 0.84 of the reference; own builder",
+   "bead": "kuluu-next-zqlo.31.164",
+   "evidence": "artifacts/implement-084c-w749/ah-item.png vs artifacts/implement-084c-w575/h13_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: row pitch and panel size",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Row pitch 1.11, width 0.93, height 1.14 of the reference",
+   "bead": "kuluu-next-zqlo.31.165",
+   "evidence": "artifacts/implement-084c-w749/ah-list.png",
+   "identity": "november"
   }
  ]
 }

@@ -2491,7 +2491,7 @@ fn dock_list(dock: &DockView) -> MenuList {
             .enumerate()
             .map(|(index, label)| MenuListRow {
                 enabled: !dock.disabled.contains(&index),
-                ..MenuListRow::new(label)
+                ..MenuListRow::pill(label)
             })
             .collect(),
         cursor: dock.cursor.or(dock.active_tab),
@@ -2502,7 +2502,7 @@ fn dock_list(dock: &DockView) -> MenuList {
 fn confirm_list(confirm: &ConfirmModel) -> MenuList {
     MenuList {
         question: (!confirm.text.is_empty()).then(|| confirm.text.clone()),
-        rows: confirm.labels.into_iter().map(MenuListRow::new).collect(),
+        rows: confirm.labels.into_iter().map(MenuListRow::pill).collect(),
         cursor: Some(match confirm.cursor {
             YesNo::Yes => 0,
             YesNo::No => 1,

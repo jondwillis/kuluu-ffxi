@@ -209,6 +209,10 @@ fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
     assert_eq!(list.cursor, Some(1));
     assert!(!list.focused);
     assert_eq!(list.rows.len(), 2);
+    assert!(
+        list.rows.iter().all(|row| row.pill),
+        "the reference draws the auction rows as pills"
+    );
 
     let focused = dock_list(&DockView {
         cursor: Some(0),
@@ -236,6 +240,10 @@ fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
     });
     assert_eq!(plain.question, None);
     assert_eq!(plain.cursor, Some(0));
+    assert!(
+        asking.rows.iter().chain(&plain.rows).all(|row| row.pill),
+        "the answers are pills"
+    );
 }
 
 #[test]
