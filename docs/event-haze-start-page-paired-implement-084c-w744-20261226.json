@@ -1,0 +1,281 @@
+{
+ "title": "Zone 31 !cs 15: page and delay of the gds0 haze start with one Enter schedule",
+ "actor": "implement-084c-w744",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-f6s0.18.117"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage35/bin/kuluu-bbd6f612c, baseline menu, --timing",
+  "server": "local slot 3"
+ },
+ "setup": "Both clients at once: `!zone 31`, 30 s, `!cs 15`, then Enter 2.0 s after each new event line (chat modes 150 to 152, repeats of one text counted once). Poll of particle_census gds0 about every 0.25 s. Times are seconds after the `!cs 15` send of that client. Driver: artifacts/implement-084c-w744/cs15.py (the file holds its last state).",
+ "runs": {
+  "run2": {
+   "ref": {
+    "page_shows": {
+     "1": 14.92,
+     "2": 17.53,
+     "3": 22.01,
+     "4": 25.94,
+     "5": 28.79
+    },
+    "enters": {
+     "1": 17.32,
+     "2": 20.16,
+     "3": 24.64,
+     "4": 28.58,
+     "5": 31.42
+    },
+    "haze": [
+     {
+      "t": 37.0,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.58
+     }
+    ]
+   },
+   "kuluu": {
+    "page_shows": {
+     "1": 14.29,
+     "2": 16.93,
+     "3": 21.44,
+     "4": 25.12,
+     "5": 27.99
+    },
+    "enters": {
+     "1": 16.72,
+     "2": 19.34,
+     "3": 23.82,
+     "4": 27.5,
+     "5": 30.4
+    },
+    "haze": [
+     {
+      "t": 9.69,
+      "state": "on",
+      "page": 0,
+      "after_enter_of_page": null
+     },
+     {
+      "t": 33.95,
+      "state": "off",
+      "page": 5,
+      "after_enter_of_page": 3.55
+     },
+     {
+      "t": 36.38,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.98
+     }
+    ]
+   }
+  },
+  "run3": {
+   "ref": {
+    "page_shows": {
+     "1": 15.12,
+     "2": 17.75,
+     "3": 22.23,
+     "4": 25.92,
+     "5": 29.03
+    },
+    "enters": {
+     "1": 17.55,
+     "2": 20.39,
+     "3": 24.63,
+     "4": 28.55,
+     "5": 31.66
+    },
+    "haze": [
+     {
+      "t": 37.31,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.65
+     }
+    ]
+   },
+   "kuluu": {
+    "page_shows": {
+     "1": 14.09,
+     "2": 16.73,
+     "3": 21.02,
+     "4": 24.76,
+     "5": 27.91
+    },
+    "enters": {
+     "1": 16.51,
+     "2": 19.19,
+     "3": 23.45,
+     "4": 27.16,
+     "5": 30.35
+    },
+    "haze": [
+     {
+      "t": 9.52,
+      "state": "on",
+      "page": 0,
+      "after_enter_of_page": null
+     },
+     {
+      "t": 33.91,
+      "state": "off",
+      "page": 5,
+      "after_enter_of_page": 3.56
+     },
+     {
+      "t": 36.12,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.77
+     }
+    ]
+   }
+  },
+  "run4": {
+   "ref": {
+    "page_shows": {
+     "1": 14.4,
+     "2": 17.0,
+     "3": 21.48,
+     "4": 25.14,
+     "5": 28.25
+    },
+    "enters": {
+     "1": 16.79,
+     "2": 19.63,
+     "3": 24.11,
+     "4": 27.77,
+     "5": 30.88
+    },
+    "haze": [
+     {
+      "t": 36.69,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.81
+     }
+    ]
+   },
+   "kuluu": {
+    "page_shows": {
+     "1": 13.99,
+     "2": 16.64,
+     "3": 21.19,
+     "4": 24.87,
+     "5": 27.71
+    },
+    "enters": {
+     "1": 16.42,
+     "2": 19.08,
+     "3": 23.57,
+     "4": 27.23,
+     "5": 30.12
+    },
+    "haze": [
+     {
+      "t": 9.58,
+      "state": "on",
+      "page": 0,
+      "after_enter_of_page": null
+     },
+     {
+      "t": 34.07,
+      "state": "off",
+      "page": 5,
+      "after_enter_of_page": 3.95
+     },
+     {
+      "t": 36.4,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 6.28
+     }
+    ]
+   }
+  },
+  "run5": {
+   "ref": {
+    "page_shows": {
+     "1": 14.13,
+     "2": 16.73,
+     "3": 21.27,
+     "4": 24.97,
+     "5": 27.88
+    },
+    "enters": {
+     "1": 16.53,
+     "2": 19.36,
+     "3": 23.91,
+     "4": 27.4,
+     "5": 30.27
+    },
+    "haze": [
+     {
+      "t": 36.22,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.95
+     }
+    ]
+   },
+   "kuluu": {
+    "page_shows": {
+     "1": 14.06,
+     "2": 16.68,
+     "3": 21.03,
+     "4": 24.82,
+     "5": 27.94
+    },
+    "enters": {
+     "1": 16.46,
+     "2": 19.11,
+     "3": 23.23,
+     "4": 27.15,
+     "5": 30.15
+    },
+    "haze": [
+     {
+      "t": 9.46,
+      "state": "on",
+      "page": 0,
+      "after_enter_of_page": null
+     },
+     {
+      "t": 34.09,
+      "state": "off",
+      "page": 5,
+      "after_enter_of_page": 3.94
+     },
+     {
+      "t": 36.12,
+      "state": "on",
+      "page": 5,
+      "after_enter_of_page": 5.97
+     }
+    ]
+   }
+  }
+ },
+ "result": "different. The page times agree within 1.2 s. The second haze start agrees: 5.58, 5.65, 5.81 and 5.95 s after the Enter on page 5 in the reference, and 5.98, 5.77, 6.28 and 5.97 s in Kuluu (runs 2 to 5); the per-run gap is 0.02 to 0.47 s. Kuluu also draws the haze from about 9.6 s, before page 1, until about 34 s. The reference draws none in that span.",
+ "cause_reading": {
+  "trace": "artifacts/implement-084c-w744/ref-tasks-5.json (reference_actor_flags_trace --event-tasks, actor 16904370, run 5). Seconds after the first event task frame.",
+  "observed": [
+   "Kuluu runs str0 (directory gef2, caster 16904370) at the same script time as the reference runs it (about 9.7 s after the send).",
+   "The reference actor model has skeleton 1 and no missing files from 8.83 s, so a missing model at the routine start is not supported.",
+   "The reference caster has effect_block false at 9.72 s.",
+   "The reference census has no gds0 node at the polls before 10.34 s, then a gds0 node with 0 instances until the model respawn near 33 s.",
+   "Both clients drop the haze or node at the model respawn (incomplete spawn at 33.19 s in the trace; Kuluu haze off at 33.9 s)."
+  ],
+  "open": "Why the first str0 starts no gds0 generator in the reference is not known. One candidate: the gds0 resource is not resident when the routine starts the generator. This is not observed.",
+  "next_check": "Sample particle_census gds0 (nodes and instances) and the routine list every frame from 8 s to 11 s after `!cs 15` with a read-only reference frame listener, and record when the gds0 node appears against the str0 task."
+ },
+ "limits": [
+  "Run 1 is not used: the reference lost its server connection, and the driver was then corrected.",
+  "Only the simulator census was read in Kuluu. No frame was captured."
+ ]
+}
