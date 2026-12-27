@@ -368,11 +368,14 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w25 (docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json): event 178 menus and subject 1 matched; subjects 2 to 9 split to a residual.",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
-   }
+   },
+   "scorecard_rows": [
+    "instances: Brenner instruction: Afdeen event 178 intro, main menu, 'What is Brenner?' lines, subject menu rows and Basic rules last line (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "instances",
@@ -383,6 +386,18 @@
    "residual_of": "instances: Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
    "basis": "HUD scoreboard 'x 3'/'x 0' matches and may be the widget; party and target windows show no column; /sea all and /blist not opened",
    "reachability": "Zone 104 local hold: petra3 inject, then /sea all and /blist in both clients; or identify widget 0x101ffc27 statically"
+  },
+  {
+   "family": "instances",
+   "scenario": "Brenner instruction subjects 2 to 9 and the Return and Quit paths",
+   "state": "open",
+   "priority": 3,
+   "residual_of": "instances: Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
+   "owner_bead": "kuluu-next-f6s0.27.12",
+   "confidence": "exists",
+   "basis": "Residual of the Brenner subject gap; runsheet steps E4 rows 2 to 9, E5 and E6 not run.",
+   "reachability": "Zone 244 Afdeen with synBrenner 1; event 178; runsheet section E.",
+   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json"
   }
  ]
 }
