@@ -1395,15 +1395,19 @@ fn carry_placed_furnishing(
         .or(cursor.confirmed);
     let targets: Vec<(u8, u8)> = target.into_iter().chain(cursor.rider_ids()).collect();
     carried.0.retain(|old| {
+        // Once the server has moved it, the cell it was taken from is no
+        // longer its home.
+        let Ok((_, furniture, mut transform)) = drawn.get_mut(old.entity) else {
+            return false;
+        };
+        if furniture.0 != old.placement {
+            return false;
+        }
         if targets.contains(&(old.placement.container, old.placement.slot)) {
             return true;
         }
-        if let Ok((_, furniture, mut transform)) = drawn.get_mut(old.entity) {
-            if furniture.0 == old.placement {
-                *transform = old.home;
-                move_plant(&mut plants, &old.placement, old.home);
-            }
-        }
+        *transform = old.home;
+        move_plant(&mut plants, &old.placement, old.home);
         false
     });
     let moved: Vec<FurnishingPlacement> = cursor_placement(&cursor)
@@ -1980,6 +1984,44 @@ mod tests {
         app.insert_resource(MogLayoutCursor::default());
         app.update();
         assert_eq!(at(&app), home, "the view closed with no answer");
+    }
+
+    /// A second Rearrange of the same furnishing, right after the first one,
+    /// returns to the cell the server moved it to.
+    #[test]
+    fn a_cancel_after_a_move_returns_to_the_moved_cell() {
+        let mut app = App::new();
+        app.init_resource::<CarriedFurnishing>()
+            .insert_resource(FurnishingTableSource::Ready(Some(std::sync::Arc::new(
+                mannequin_table(),
+            ))))
+            .insert_resource(rearranging(9))
+            .add_systems(Update, carry_placed_furnishing);
+        let entity = app
+            .world_mut()
+            .spawn((PlacedFurniture(placed_mannequin()), mannequin_pose(4)))
+            .id();
+        app.update();
+        app.insert_resource(MogLayoutCursor {
+            confirmed: Some((1, 11)),
+            ..Default::default()
+        });
+        app.update();
+        let moved = FurnishingPlacement {
+            column: 9,
+            ..placed_mannequin()
+        };
+        app.world_mut()
+            .entity_mut(entity)
+            .insert((PlacedFurniture(moved), mannequin_pose(9)));
+        app.insert_resource(rearranging(12));
+        app.update();
+        let at = |app: &App| *app.world().get::<Transform>(entity).unwrap();
+        assert_eq!(at(&app), mannequin_pose(12));
+
+        app.insert_resource(MogLayoutCursor::default());
+        app.update();
+        assert_eq!(at(&app), mannequin_pose(9), "cancel");
     }
 
     /// A furnishing that is no mannequin moves itself too, with its plant.

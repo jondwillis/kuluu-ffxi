@@ -39,6 +39,11 @@ impl CursorIgnores {
             .map(|e| e.id)
     }
 
+    /// Whether `/hidetrust` keeps the actor `id` from being drawn.
+    pub fn hides(self, id: Option<u32>, snapshot: &SceneSnapshot) -> bool {
+        self.hidden_ids(snapshot).any(|hidden| Some(hidden) == id)
+    }
+
     /// The snapshot's actors without the ones the cursor passes over.
     pub fn filter(self, snapshot: &SceneSnapshot) -> Cow<'_, [SceneEntity]> {
         if self == Self::default() {
@@ -199,5 +204,7 @@ mod tests {
         };
         assert_eq!(hide.hidden_ids(&snapshot).collect::<Vec<_>>(), [8]);
         assert_eq!(hide.filter(&snapshot).len(), 2);
+        assert!(hide.hides(Some(8), &snapshot));
+        assert!(!hide.hides(Some(7), &snapshot) && !hide.hides(None, &snapshot));
     }
 }
