@@ -9,6 +9,7 @@
 //!   Commands list it came from comes back, without its Treasure row once the
 //!   pool is empty.
 
+use crate::hud::list_hover::ListHover;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -219,9 +220,11 @@ fn present_decision_window(
 
 fn decision_hover(
     mut mode: ResMut<InputMode>,
-    rows: Query<(&Hovered, &TreasureDecisionRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &TreasureDecisionRow)>,
 ) {
-    let Some((_, row)) = rows.iter().find(|(hovered, _)| hovered.0) else {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
+    let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
         return;
     };
     let InputMode::Menu(stack) = &mut *mode else {

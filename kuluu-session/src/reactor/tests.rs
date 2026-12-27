@@ -2320,6 +2320,21 @@ fn unanswered_engage_times_out_to_idle() {
     assert!(emits_idle_goal(&out.derived_events));
 }
 
+/// A slow server's accept still starts the fight.
+#[test]
+fn an_accept_after_five_seconds_engages() {
+    let mut r = reactor_with_mob_99();
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    let ticks = Duration::from_secs(5).as_nanos() / ReactorConfig::default().tick.as_nanos();
+    for _ in 0..ticks {
+        r.tick();
+    }
+    let derived = r.observe_event(&AgentEvent::TargetChanged {
+        target_id: Some(99),
+    });
+    assert!(engaged_goal_event(&derived, 99));
+}
+
 /// The timeout is for the pending goal only; once accepted, the engage
 /// stands for as long as the server keeps it.
 #[test]

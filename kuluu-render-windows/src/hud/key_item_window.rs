@@ -10,6 +10,7 @@
 //! prompt with its Yes and No rows, and the item's name and description,
 //! replace the list inside this same window, as in the reference.
 
+use crate::hud::list_hover::ListHover;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
@@ -563,22 +564,22 @@ fn key_item_window_hover(
     scene: Res<SceneState>,
     texts: Option<Res<KeyItemDescriptions>>,
     viewport: Res<KeyItemViewport>,
-    rows: Query<(&Hovered, &KeyItemWindowRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &KeyItemWindowRow)>,
 ) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
-    for (hovered, row) in &rows {
-        if !hovered.0 {
-            continue;
-        }
-        let Some(index) = pointed_index(stack, &viewport, row.0, &scene.snapshot, texts.as_deref())
-        else {
-            continue;
-        };
-        if let Some(level) = stack.current_mut().filter(|level| level.cursor != index) {
-            level.cursor = index;
-        }
+    let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
+        return;
+    };
+    let Some(index) = pointed_index(stack, &viewport, row.0, &scene.snapshot, texts.as_deref())
+    else {
+        return;
+    };
+    if let Some(level) = stack.current_mut().filter(|level| level.cursor != index) {
+        level.cursor = index;
     }
 }
 

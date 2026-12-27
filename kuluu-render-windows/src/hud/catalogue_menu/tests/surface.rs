@@ -282,6 +282,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
         .add_message::<MenuProviderHovered>()
         .add_message::<MenuRowActivated>()
         .add_message::<CatalogueSortRequested>()
+        .add_message::<bevy::picking::pointer::PointerInput>()
         .add_systems(Update, (update_is_hovered, pointer_intents).chain());
     let spawn = |app: &mut App, slot, row, inactive| {
         app.world_mut()
@@ -310,6 +311,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
         app.world_mut()
             .resource_mut::<HoverMap>()
             .insert(PointerId::Mouse, hits);
+        crate::hud::list_hover::test_pointer::move_mouse(app);
         app.update();
         app.world_mut()
             .resource_mut::<Messages<MenuProviderHovered>>()

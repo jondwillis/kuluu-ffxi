@@ -10,7 +10,7 @@ use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot, UiElementQuad};
-use kuluu_snapshot::{EntityKind, PartyMember};
+use kuluu_snapshot::{EntityKind, EntityLook, PartyMember};
 
 #[derive(Component)]
 pub struct CompassPanel;
@@ -507,6 +507,22 @@ impl CompassMobLatch {
     }
 }
 
+/// The object model of an NPC that is part of the scenery, such as an auction
+/// counter. It can be targeted, but the reference Compass draws no dot for it.
+const RADAR_OMITTED_NPC_MODEL: u16 = 0x32;
+
+fn omitted_from_radar(kind: EntityKind, look: Option<&EntityLook>) -> bool {
+    kind == EntityKind::Npc
+        && matches!(
+            look,
+            Some(
+                EntityLook::Standard { modelid }
+                    | EntityLook::Appearance { modelid }
+                    | EntityLook::InitializedAppearance { modelid }
+            ) if *modelid == RADAR_OMITTED_NPC_MODEL
+        )
+}
+
 /// A dead monster stays on the Compass, dimmed, though it is no longer targetable.
 fn dead_monster(kind: EntityKind, record: &kuluu_render_core::entity_table::EntityRecord) -> bool {
     kind == EntityKind::Mob && record.is_dead()
@@ -589,6 +605,7 @@ pub(super) fn update_compass_dots(
                 || record.invis_flag()
                 || record.name_hidden()
                 || !(record.entity.is_targetable() || dead_monster(entity.kind, record))
+                || omitted_from_radar(entity.kind, record.entity.look.as_ref())
             {
                 continue;
             }

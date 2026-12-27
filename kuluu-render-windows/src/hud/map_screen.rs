@@ -33,11 +33,11 @@ use std::collections::HashMap;
 use bevy::prelude::*;
 use kuluu_render_ui::list_cursor::ListViewport;
 
+mod list_scroll;
 mod widescan_dots;
-mod widescan_scroll;
 use kuluu_snapshot::SceneSnapshot;
+pub use list_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, WidescanRow};
 pub(crate) use widescan_dots::update_map_widescan_dots;
-pub use widescan_scroll::{widescan_rows, MapScrollThumb, MapScrollTrack, WidescanRow};
 
 use crate::hud::layout::{HudPlace, HudRegion};
 pub use crate::hud::map_change::{
@@ -90,8 +90,8 @@ impl Plugin for MapScreenPresentationPlugin {
         app.add_systems(
             Update,
             (
-                widescan_scroll::drag_widescan_grip,
-                widescan_scroll::update_widescan_scrollbar,
+                list_scroll::drag_list_grip,
+                list_scroll::update_list_scrollbar,
             )
                 .chain()
                 .before(update_map_panel),
@@ -209,6 +209,13 @@ pub fn visible_rows(mode: MapSubMode) -> usize {
         _ => PANEL_ROWS,
     }
 }
+
+/// Whether the submode list scrolls and so has a scroll bar. The others fit
+/// their page.
+fn scrolls(mode: MapSubMode) -> bool {
+    matches!(mode, MapSubMode::WideScan | MapSubMode::ChangeMap)
+}
+
 /// Marker slots the reference Markers list shows on one page.
 pub const MARKER_SLOT_ROWS: usize = 10;
 /// Marker pages. The reference turns between them with left and right.
@@ -456,8 +463,8 @@ pub struct MapScreenState {
     /// The player's map zoom while an event view overrides it. The event view
     /// ends by restoring it.
     pub zoom_before_event: Option<MapZoom>,
-    /// The first row of the Wide Scan list, which scrolls only when the cursor
-    /// leaves the page.
+    /// The first row of the Wide Scan or Change Map list, which scrolls only
+    /// when the cursor leaves the page.
     pub list_view: ListViewport,
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
@@ -940,15 +947,6 @@ pub(crate) fn publish_stop_tracking_prompt(
             }
         }
     }
-}
-
-/// First pooled row index of the scroll window: the cursor never sits lower
-/// than the window's middle row, so it cannot scroll under the fixed panel's
-/// clipped bottom edge even when wrapped two-line rows shrink how many of the
-/// `PANEL_ROWS` actually fit (kuluu-pfpt). The list end shows fewer trailing
-/// rows instead of pinning a full window.
-fn panel_scroll_start(cursor: usize, visible: usize) -> usize {
-    cursor.saturating_sub(visible / 2)
 }
 
 /// A rendered panel row: text, color, and whether the cursor is on it.
@@ -1788,10 +1786,10 @@ pub(super) fn update_map_panel(
         let slots = map_markers.listed(zone, map_state.event_view);
         let rows = panel_rows(&map_state, snap, &slots, &catalog, &party.pins);
         let visible = visible_rows(map_state.mode);
-        let start = if map_state.mode == MapSubMode::WideScan {
+        let start = if scrolls(map_state.mode) {
             map_state.list_view.start
         } else {
-            panel_scroll_start(map_state.cursor, visible)
+            0
         };
         panel_list(&map_state, &rows, start, visible)
     });
@@ -2126,22 +2124,6 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(widescan_rows(&snap)[0].label, "E9");
-    }
-
-    #[test]
-    fn panel_scroll_keeps_the_cursor_at_or_above_the_window_middle() {
-        // A cursor at the very end of a long list must stay at visual row
-        // PANEL_ROWS/2, never drift toward the clipped bottom (kuluu-pfpt).
-        let last = 40;
-        assert_eq!(last - panel_scroll_start(last, PANEL_ROWS), PANEL_ROWS / 2);
-        assert_eq!(
-            panel_scroll_start(3, PANEL_ROWS),
-            0,
-            "short lists start at the top"
-        );
-        let visible = visible_rows(MapSubMode::WideScan);
-        assert_eq!(visible, 10);
-        assert_eq!(last - panel_scroll_start(last, visible), visible / 2);
     }
 
     #[test]
