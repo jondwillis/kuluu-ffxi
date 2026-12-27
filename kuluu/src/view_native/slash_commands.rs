@@ -2710,10 +2710,12 @@ fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
     ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
 
-/// Commands the reference refuses with the healing line when typed bare while
-/// resting. It reads the player's status before the arguments. Forms with
-/// arguments are unobserved, so they keep their own answers.
-const REFUSED_BARE_WHILE_HEALING: &[&str] = &[
+/// Commands the reference refuses with the healing line while resting, bare or
+/// with arguments, before it reads the arguments, the target or the battle state.
+/// Read with arguments: `/item`, `/magic`, `/jobability`, `/weaponskill` and
+/// `/pet`. `/monsterskill`, `/ninjutsu`, `/song` and `/bstpet` were read bare only;
+/// their argument forms follow the same rule unobserved.
+const REFUSED_WHILE_HEALING: &[&str] = &[
     "item",
     "magic",
     "weaponskill",
@@ -2725,8 +2727,8 @@ const REFUSED_BARE_WHILE_HEALING: &[&str] = &[
     "bstpet",
 ];
 
-fn refused_bare_while_healing(word: &str, ctx: &SlashCtx) -> bool {
-    ctx.facts.healing && ctx.rest.trim().is_empty() && REFUSED_BARE_WHILE_HEALING.contains(&word)
+fn refused_while_healing(word: &str, ctx: &SlashCtx) -> bool {
+    ctx.facts.healing && REFUSED_WHILE_HEALING.contains(&word)
 }
 
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
@@ -2736,7 +2738,7 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
         if refused_during_event(word, ctx) {
             return not_at_this_time();
         }
-        if refused_bare_while_healing(word, ctx) {
+        if refused_while_healing(word, ctx) {
             return status_menus::while_healing();
         }
         return (command.handler)(ctx);
@@ -10318,13 +10320,13 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn bare_action_commands_are_refused_while_resting() {
+    fn action_commands_are_refused_while_resting_whatever_their_arguments() {
         let surface = test_surface();
         let resting = SlashFacts {
             healing: true,
             ..Default::default()
         };
-        for word in [
+        for line in [
             "/item",
             "/magic",
             "/ma",
@@ -10337,8 +10339,21 @@ pub(crate) mod tests {
             "/ja",
             "/pet",
             "/bstpet",
+            "/item \"Potion\" <me>",
+            "/magic \"Cure\" <me>",
+            "/magic \"Cure\" <st>",
+            "/jobability \"Convert\" <me>",
+            "/weaponskill \"Fast Blade\"",
+            "/weaponskill \"Fast Blade\" <t>",
+            "/weaponskill \"Fast Blade\" <me>",
+            "/pet \"Fight\" <t>",
+            "/pet \"Fight\" <me>",
+            "/monsterskill Zzzqq",
+            "/ninjutsu Zzzqq",
+            "/song Zzzqq",
+            "/bstpet 1 <me>",
         ] {
-            let out = parse_info(word, &surface, resting);
+            let out = parse_info(line, &surface, resting);
             assert!(
                 matches!(
                     out,
@@ -10347,14 +10362,9 @@ pub(crate) mod tests {
                         ..
                     })
                 ),
-                "{word}: {out:?}"
+                "{line}: {out:?}"
             );
         }
-        let with_argument = parse_info("/magic Zzzqq", &surface, resting);
-        assert!(
-            is_command_error(&with_argument, "/magic Zzzqq"),
-            "{with_argument:?}"
-        );
     }
 
     #[test]
