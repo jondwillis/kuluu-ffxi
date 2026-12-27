@@ -36,8 +36,8 @@ impl SortKey {
             Self::Level => s::SORT_LEVEL_DESC as u8,
             Self::Damage => s::SORT_DAMAGE_DESC as u8,
             Self::Delay => s::SORT_DELAY_DESC as u8,
-            Self::Defense => 7,
-            Self::Resistance => 8,
+            Self::Defense => s::SORT_DEFENSE_DESC as u8,
+            Self::Resistance => s::SORT_RESISTANCE_DESC as u8,
             Self::Name => s::SORT_NAME as u8,
         }
     }
