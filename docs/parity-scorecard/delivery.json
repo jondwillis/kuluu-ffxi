@@ -469,6 +469,15 @@
    "bead": "kuluu-next-f6s0.28.32",
    "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box grid: a single stackable item icon carries the count 1 and an unstackable icon none",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 shows 1 on one A Egg and no number on a Bronze Sword, as the recorded reference observation does.",
+   "bead": "kuluu-next-f6s0.28.31",
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   }
  ]
 }

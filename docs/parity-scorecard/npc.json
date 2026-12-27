@@ -5247,12 +5247,11 @@
   {
    "family": "npc",
    "scenario": "Event walk end: a 1 yalm one-step move on flat ground keeps the idle clip (zone 14 event 155)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference moves the player 1.0 yalm and stays idle; Kuluu draws the run clip for 0.38 s.",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-rk6au",
-   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
-   "identity": "d433-w219-61316ac48"
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
   },
   {
    "family": "npc",

@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w226",
+ "title": "Kuluu-only on-screen checks of the stage 37 fixes against stored reference records",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "note": "stored records and frames; no reference launch"
+  },
+  "game": "30261102_0",
+  "kuluu_commit": "aceff6ba2",
+  "kuluu_binary_sha256_prefix": "8de2b873e996",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "host": "mini, load 14 to 57",
+  "character": "Trialmk 65"
+ },
+ "frames_dir": "artifacts/implement-d433-w226/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.117",
+   "result": "matches stored",
+   "setup": "East Ronfaure, two held Forest Hares, /attack, Switch Target, Tab",
+   "kuluu": "Commands list with Switch Target lit, help bar, no compass or clock, plain marker on the locked hare and violet on the pick; confirm moves target and lock and keeps the list; Escape keeps the old target",
+   "reference_stored": "artifacts/survey-b64a-w35/frames/cursor_B_ref.png (cursor open only)",
+   "frames": [
+    "switch2_kuluu.png",
+    "confirm_kuluu.png",
+    "cancel_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-p9lu",
+   "result": "matches stored",
+   "kuluu": "held hare target and marker kept at Buy/Sell; Target window and marker hidden in the Buy list; both drawn in the first capture about 1 s after close. Cletae talk: merchant not targeted. Delivery Box from the Moogle: no target (cannot be told apart from the talk release)",
+   "reference_stored": "artifacts/survey-b64a-w36/h2.jpg to h5.jpg",
+   "frames": [
+    "shop-buysell_kuluu.png",
+    "shop-buylist_kuluu.png",
+    "shop-closed0_kuluu.png",
+    "npc_shop_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.118",
+   "result": "9 of 11 windows match stored",
+   "kuluu": "compass and clock hidden with Key Items, Status box and Profile page, Currencies, Blacklist, Friend To List and Messages, Blue Magic set editor, Automaton, Check (self), equip set grid and piece list; drawn after close and on the set list, its Options, the Friend chooser and the Master/Automaton chooser",
+   "not_checked": [
+    "Monstrosity species and instinct window (no unlocked character)",
+    "another player's bazaar (headless partner never appeared to Kuluu)"
+   ],
+   "frames": [
+    "keyitems_kuluu.png",
+    "status_kuluu.png",
+    "statuspage_kuluu.png",
+    "currencies_kuluu.png",
+    "blacklist_kuluu.png",
+    "friend_tolist_kuluu.png",
+    "friend_msg_kuluu.png",
+    "bluedit_kuluu.png",
+    "automaton_kuluu.png",
+    "checkself_kuluu.png",
+    "setgrid_kuluu.png",
+    "setpiece_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.48",
+   "result": "matches stored",
+   "kuluu": "San d'Orian Flag wall placement: Ctrl and Alt with Left and with Right keep the slot; plain and Shift arrows change wall",
+   "reference_stored": "artifacts/survey-b64a-w36/wall-chords3.jpg",
+   "frames": [
+    "place0_kuluu.png",
+    "place_ctrl_kuluu.png",
+    "place_alt_kuluu.png",
+    "place_plain_kuluu.png",
+    "place_shift_kuluu.png",
+    "place_leftmods_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.31",
+   "result": "matches stored observation",
+   "kuluu": "delivery grid: A Egg shows 1, Bronze Sword shows no number",
+   "reference_stored": "observation text on the Bead (survey-b64a-w40 cap8_ref.png not found on this host)",
+   "frames": [
+    "dgrid_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.143",
+   "result": "matches stored",
+   "kuluu": "SCH40 Charge 2, after Penury Charge 1 and the other rows enabled; SCH75 Charge 4; COR75 Quick Draw Charge 2; BST75 Ready Charge 3",
+   "not_observed": "Charge row while Ready is selected in the Pet Command list is drawn by Kuluu; the reference was not observed there",
+   "frames": [
+    "sch40_list_kuluu.png",
+    "sch40_after_kuluu.png",
+    "sch75_list_kuluu.png",
+    "cor_qd_kuluu.png",
+    "bst_ready_kuluu.png",
+    "bst_pet_ready_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.144",
+   "result": "matches stored",
+   "kuluu": "numpad+ in the SCH75 Stratagems list focuses Manual; Enter shows 'Select an ability to move.'; a move swaps Penury and Celerity",
+   "frames": [
+    "sort1_kuluu.png",
+    "sort2_kuluu.png",
+    "sort3_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.145",
+   "result": "matches stored",
+   "kuluu": "BST75 with Hare Familiar: Job Abil. lists no pet command; Pet Command lists Fight Heel Leave Stay Snarl Ready",
+   "frames": [
+    "bst_jobabil_kuluu.png",
+    "bst_pet_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.20.36",
+   "result": "matches stored",
+   "seconds_from_00B": {
+    "last_old_frame": [
+     0.53,
+     0.54,
+     0.56
+    ],
+    "first_black": [
+     0.69,
+     0.66,
+     0.73
+    ],
+    "loading_text": [
+     0.98,
+     0.99,
+     0.98
+    ]
+   },
+   "reference_stored_text_s": [
+    0.88,
+    0.99
+   ],
+   "client_fps_summary": [
+    [
+     "28.4",
+     "28.4",
+     "27.8"
+    ],
+    [
+     "16.9",
+     "20.1",
+     "27.6"
+    ],
+    [
+     "24.6",
+     "24.2",
+     "26.7"
+    ]
+   ],
+   "frames": [
+    "dep1/",
+    "dep2/",
+    "dep3/"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rk6au",
+   "result": "matches stored",
+   "kuluu": "zone 14 event 155: no run clip in either run; walk 74.34 to 75.14 s (run 1) and 69.4 to 70.1 s (run 2), then idle",
+   "limit": "the 1.0 yalm placement itself was not position-sampled",
+   "frames": [
+    "e14/",
+    "e14b/"
+   ]
+  },
+  {
+   "bead": "kuluu-next-umu25",
+   "result": "popup present; time not measured",
+   "setup": "East Ronfaure, Forest Hares 17190995/6 and Orcish Fodder 17190987 with !exec GetMobByID(17190987):addImmunity(xi.immunity.DARK_SLEEP), BLM75 Sleepga",
+   "kuluu": "light-green Miss! over the Fodder only; chat lines as the reference. At 6 to 8 fps the popup frame came about 4.2 s after the finish 0x028 receive log line; this is not a valid timing",
+   "reference_stored": "artifacts/implement-d433-w217/sleepga.json",
+   "frames": [
+    "umu_miss_kuluu.jpg",
+    "umu_effects_kuluu.jpg",
+    "umu1/"
+   ]
+  },
+  {
+   "bead": "kuluu-next-lzfe9",
+   "result": "not run",
+   "why": "host load 57 held clients under 25 fps"
+  }
+ ]
+}
