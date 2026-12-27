@@ -4362,6 +4362,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfHideFlagUpdated { .. } => (),
         AgentEvent::SelfCostumeUpdated { .. } => (),
         AgentEvent::SelfChocoboIndex { .. } => (),
+        AgentEvent::SelfNobleChocobo { .. } => (),
         AgentEvent::SelfStatusEffectsReceived { .. } => (),
         AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),

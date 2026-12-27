@@ -949,6 +949,10 @@ pub struct SessionState {
     #[serde(default)]
     pub self_chocobo_index: u8,
 
+    /// The Noble Chocobo mark of the own 0x067 record, read with `self_chocobo_index`.
+    #[serde(default)]
+    pub self_noble_chocobo: bool,
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -3143,6 +3147,7 @@ impl SessionState {
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfChocoboIndex { .. }
+            | AgentEvent::SelfNobleChocobo { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
@@ -4392,6 +4397,9 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags0.HideFlag`.
     SelfHideFlagUpdated {
         hide: bool,
+    },
+    SelfNobleChocobo {
+        noble: bool,
     },
     /// The chocobo index of the own s2c 0x037, which the `/dig` rule reads.
     SelfChocoboIndex {

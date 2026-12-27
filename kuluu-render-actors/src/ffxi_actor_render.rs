@@ -516,6 +516,9 @@ pub struct LoadedActor {
     /// CLIP_WARN line's `model=` field.
     model_dat: String,
 
+    /// The rider fields of a mount DAT; `None` for every other model.
+    moun: Option<ffxi_dat::cib::Moun>,
+
     /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
     chocobo_race: Option<u8>,
 
@@ -1352,6 +1355,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         // lift is unset in every chocobo file
         // (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
         cib: None,
+        moun: None,
         body_waist: None,
         fixed_light: None,
         outline: None,
@@ -1680,7 +1684,6 @@ pub fn load_pc_with_sub_model(
     }
     let skel_file_id = skeleton_file_id_for_race(dll.as_deref(), race)
         .ok_or_else(|| format!("unsupported race {race}"))?;
-
     let skel_bytes =
         read_dat(root, skel_file_id).ok_or_else(|| format!("read skel dat {skel_file_id}"))?;
     let skeleton = first_skeleton(&skel_bytes)
@@ -1938,6 +1941,7 @@ pub fn load_pc_with_sub_model(
         model_dat: model_dat_label(root, skel_file_id),
         chocobo_race: None,
         cib: race_cib,
+        moun: None,
         body_waist: Some(body_waist),
         fixed_light: None,
         outline: None,
@@ -2315,6 +2319,7 @@ pub struct FfxiRenderActor {
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
     chocobo_race: Option<u8>,
+    moun: Option<ffxi_dat::cib::Moun>,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -4772,6 +4777,7 @@ pub fn make_render_actor(
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
         chocobo_race: loaded.chocobo_race,
+        moun: loaded.moun,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -4885,6 +4891,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         model_dat: String::new(),
         chocobo_race: None,
         cib,
+        moun: None,
         body_waist: None,
         fixed_light: None,
         outline: None,
@@ -8839,6 +8846,8 @@ pub struct FrameScratch {
     /// (`crate::event_head_look`).
     event_listener_point: HashMap<u32, Vec3>,
     mount_attach: HashMap<u32, MountAttach>,
+    /// Each rider's mount pose number, keyed by the rider (`ActorAnimInputs::rider_pose`).
+    rider_pose: HashMap<u32, u8>,
     /// The entity hp_pct last observed per entity id. A 0 -> >0 transition on the next snapshot
     /// is a Raise and clears that entity's Defeated latch (DeadFromAction).
     prev_dead: HashMap<u32, bool>,
@@ -9658,6 +9667,7 @@ pub fn tick_live_ffxi_actors(
     let frame_scratch = &mut *frame_scratch;
     let neck_look_scratch = &mut frame_scratch.neck_look_point;
     let mount_attach_scratch = &mut frame_scratch.mount_attach;
+    let rider_pose_scratch = &mut frame_scratch.rider_pose;
 
     // The look-at point is the target's own attach 3 off its posed skeleton, which also puts it at
     // rendered (grounded) height: wire Y for a pathing NPC is a flat reference and diverges from the
@@ -9713,6 +9723,7 @@ pub fn tick_live_ffxi_actors(
     // the two actors are posed in the same pass and a frame of lag on a seat is
     // not visible.
     mount_attach_scratch.clear();
+    rider_pose_scratch.clear();
     for (_, a, _, _, _) in &q_actors {
         let Some(rider_id) = crate::scene::mount_actor_rider(a.world_id) else {
             continue;
@@ -9727,6 +9738,12 @@ pub fn tick_live_ffxi_actors(
             .is_some_and(|rider| rider.mount_or_chocobo)
         {
             continue;
+        }
+        if let Some(pose) = a
+            .moun
+            .and_then(|moun| moun.rider_pose(mount_state.rider_race))
+        {
+            rider_pose_scratch.insert(rider_id, pose);
         }
         if let Some(seat) = mount_seat_local(
             &a.world_pose,
@@ -10191,6 +10208,7 @@ pub fn tick_live_ffxi_actors(
                 idle_mode: modes.idle,
                 walking_mode: modes.walking,
                 running_mode: modes.running,
+                rider_pose: rider_pose_scratch.get(&world_id).copied(),
                 ..Default::default()
             };
             actor.wire_animation = if drives_from_self_input {
@@ -11369,6 +11387,7 @@ mod actor_texture_tests {
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
             cib: None,
+            moun: None,
             body_waist: None,
             fixed_light: None,
             outline: None,
@@ -12082,6 +12101,7 @@ mod mesh_dedup_tests {
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
             cib: None,
+            moun: None,
             body_waist: None,
             fixed_light: None,
             outline: None,

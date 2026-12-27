@@ -5188,6 +5188,19 @@
    "bead": "kuluu-next-rk6au",
    "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
    "identity": "d433-w197-67d49150a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Personal chocobo mount: colour and parts from the custom properties",
+   "needs": [
+    "One own and one remote personal chocobo with a non-yellow colour in both clients"
+   ],
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Static reading: the reference decodes colour and parts from CustomProperties[0]; Kuluu draws plain yellow. Not observed live.",
+   "bead": "kuluu-next-f6s0.30.26",
+   "evidence": "kuluu-next-f6s0.30.25 notes",
+   "identity": "november"
   }
  ]
 }

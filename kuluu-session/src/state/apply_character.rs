@@ -511,6 +511,9 @@ impl SessionState {
                 std::mem::replace(&mut self.self_hide_flag, *hide) != *hide
             }
             AgentEvent::SelfCostumeUpdated { model } => self.set_self_costume(*model),
+            AgentEvent::SelfNobleChocobo { noble } => {
+                std::mem::replace(&mut self.self_noble_chocobo, *noble) != *noble
+            }
             AgentEvent::SelfChocoboIndex { index } => {
                 std::mem::replace(&mut self.self_chocobo_index, *index) != *index
             }

@@ -472,12 +472,12 @@ pub struct CharFlags {
 /// model — so the split is carried across the wire rather than re-derived.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Mount {
-    /// `MOUNT_CHOCOBO` or `MOUNT_NOBLE_CHOCOBO`, with the colour the server sent.
+    /// `MOUNT_CHOCOBO`, with the colour the server sent.
     Chocobo { colour: ChocoboColour },
     /// Any other `MOUNTTYPE`, carried verbatim.
     Other { mount_id: u8 },
-    /// A chocobo that a running event put its rider on. The event names the
-    /// race config and the head, body, hands, legs and feet models.
+    /// A chocobo with chosen parts: the race config and the head, body, hands, legs and feet
+    /// models. A running event names them, and the Noble Chocobo has fixed ones.
     EventChocobo { race: u8, models: [u16; 5] },
 }
 

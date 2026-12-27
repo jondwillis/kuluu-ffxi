@@ -54,6 +54,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
         cib: dir.merged_cib(),
+        moun: dir.moun(),
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
@@ -359,6 +360,7 @@ fn compose_npc(
         ),
         chocobo_race: None,
         cib: base.merged_cib(),
+        moun: None,
         body_waist: None,
         fixed_light: base
             .first_fixed_light()

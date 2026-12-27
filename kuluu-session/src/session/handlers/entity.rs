@@ -101,6 +101,7 @@ pub(super) fn handle(
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
                     send_sync_marks(event_tx, &sync);
+                    send_self_chocobo_look(event_tx, &sync, self_char_id);
                     // The 2F bit is meaningful only on the SELF sync
                     // (vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket).
                     if sync.id == self_char_id {
@@ -124,6 +125,7 @@ pub(super) fn handle(
                     .inspect_err(|e| warn_decode_err(sub.opcode, e))
                 {
                     send_sync_marks(event_tx, &sync);
+                    send_self_chocobo_look(event_tx, &sync, self_char_id);
                 }
             } else if let Ok(pet) =
                 decode::PetSync::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -389,6 +391,12 @@ fn publish_motion_message(
         let _ = event_tx.send(AgentEvent::ChatLine {
             line: emote_chat_line(m, me, name_cache, kind_cache, emote_text),
         });
+    }
+}
+
+fn send_self_chocobo_look(event_tx: &EventSender, sync: &decode::CharSync, self_char_id: u32) {
+    if let Some(noble) = sync.noble_chocobo.filter(|_| sync.id == self_char_id) {
+        let _ = event_tx.send(AgentEvent::SelfNobleChocobo { noble });
     }
 }
 

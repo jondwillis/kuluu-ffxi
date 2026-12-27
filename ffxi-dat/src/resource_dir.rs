@@ -119,6 +119,17 @@ impl ResourceDir {
         merged_cib(&self.tree())
     }
 
+    /// The rider fields of a mount DAT ([`crate::cib::Moun`]); `None` for any other model.
+    pub fn moun(&self) -> Option<crate::cib::Moun> {
+        let mut found = None;
+        collect(&self.tree(), ChunkKind::Cib as u8, &mut |node| {
+            if node.chunk.name == crate::cib::MOUNT_CHUNK_NAME {
+                found = found.or_else(|| crate::cib::Moun::parse(node.chunk.data));
+            }
+        });
+        found
+    }
+
     /// Whether the model carries a kind 0x5E chunk, also one that holds no outline or light rule.
     pub fn has_blur_chunk(&self) -> bool {
         let mut found = false;
