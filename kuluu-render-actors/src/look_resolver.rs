@@ -486,7 +486,8 @@ pub fn dispatch_mount_models(
                     models: crate::ffxi_actor_render::RIDDEN_CHOCOBO_MODELS,
                 }
             }
-            kuluu_snapshot::Mount::EventChocobo { race, models } => {
+            kuluu_snapshot::Mount::EventChocobo { race, models }
+            | kuluu_snapshot::Mount::PersonalChocobo { race, models } => {
                 crate::ffxi_actor_render::ActorSubject::Mount { race, models }
             }
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one

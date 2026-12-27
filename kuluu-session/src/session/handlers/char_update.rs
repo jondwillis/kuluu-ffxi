@@ -227,6 +227,10 @@ pub(super) fn handle(
                     }
                 }
 
+                // Ahead of the record, so a new rider is published with its parts.
+                if op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0 {
+                    send_chocobo_mount(event_tx, head.unique_no, sub.data);
+                }
                 let pos_present = send_flag & UPDATE_POS != 0;
                 let _ = event_tx.send(AgentEvent::EntityUpserted {
                     entity: Entity {
@@ -316,6 +320,19 @@ fn update_look(op: u16, body: &[u8], send_flag: u8) -> Option<decode::LookData> 
                 | decode::LookData::InitializedAppearance { .. }
         ) || decode::PosHead::marks_char_npc_look(send_flag)
     })
+}
+
+/// Publishes the personal chocobo parts of a CHAR_PC General block. A block with no chocobo
+/// index says nothing, so a dismounting rider's chocobo leaves with the parts it had.
+fn send_chocobo_mount(event_tx: &crate::event_bus::EventSender, id: u32, body: &[u8]) {
+    let Some(words) = decode::PosHead::pc_chocobo_words(body).filter(|words| words.index != 0)
+    else {
+        return;
+    };
+    let _ = event_tx.send(AgentEvent::ActorChocoboMountUpdated {
+        id,
+        mount: crate::wire_translate::personal_chocobo_mount(words),
+    });
 }
 
 /// Publishes what a CHAR_PC update carries beside the entity record itself.

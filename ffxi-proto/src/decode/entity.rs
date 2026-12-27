@@ -120,6 +120,23 @@ impl PosHead {
 
     const COSTUME_ID_OFFSET: usize = 0x2C;
 
+    const FLAGS1_OFFSET: usize = 0x1C;
+    const CHOCOBO_INDEX_SHIFT: u32 = 5;
+    const CHOCOBO_INDEX_MASK: u32 = 0x7;
+    const CUSTOM_PROPERTIES_OFFSET: usize = 0x30;
+
+    /// The chocobo words of a CHAR_PC: `Flags1.ChocoboIndex` and the two custom property words
+    /// (vendor/server/src/map/packets/char_update.cpp `GP_SERV_CHAR_PC`). Only meaningful on an
+    /// update with the General block. `None` when the packet stops short of them.
+    pub fn pc_chocobo_words(body: &[u8]) -> Option<ChocoboWords> {
+        let flags1 = body.get(Self::FLAGS1_OFFSET..Self::FLAGS1_OFFSET + 4)?;
+        let flags1 = u32::from_le_bytes(flags1.try_into().ok()?);
+        Some(ChocoboWords {
+            index: ((flags1 >> Self::CHOCOBO_INDEX_SHIFT) & Self::CHOCOBO_INDEX_MASK) as u8,
+            properties: chocobo_properties(body, Self::CUSTOM_PROPERTIES_OFFSET)?,
+        })
+    }
+
     /// The Gate Breach bit of the General block (packet byte 0x27 bit 0), which the reference
     /// copies into the actor (docs/ballista-brenner-match-research-20261202.md section 2.3).
     pub fn gate_breach(&self) -> bool {
@@ -1181,6 +1198,52 @@ pub(super) fn read_name_slot(slot: &[u8]) -> Option<String> {
     Some(String::from_utf8_lossy(bytes).into_owned())
 }
 
+fn chocobo_properties(body: &[u8], offset: usize) -> Option<[u32; 2]> {
+    let words = body.get(offset..offset + 8)?;
+    Some([
+        u32::from_le_bytes(words[..4].try_into().ok()?),
+        u32::from_le_bytes(words[4..].try_into().ok()?),
+    ])
+}
+
+/// What a rider's packets say about its chocobo: the index of 0x00D or 0x037 and the custom
+/// property words of 0x00D or the 0x067 type-2 record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ChocoboWords {
+    pub index: u8,
+    pub properties: [u32; 2],
+}
+
+/// The race config and the head, body, hands, legs and feet models of a chocobo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChocoboParts {
+    pub race: u8,
+    pub models: [u16; 5],
+}
+
+impl ChocoboWords {
+    /// The parts of a personal chocobo, or `None` for one that keeps its default look. The rule
+    /// is a static reading of FFXiMain.dll 30261102_0, VA 0x1009AAF0 to 0x1009ABEE: index 2, 3
+    /// or 4 with bit 0 of the second word clear. That bit marks the Noble Chocobo, whose parts
+    /// are not decoded here. The server packs the first word as `ChocoboCustomProperties`
+    /// (vendor/server/src/map/utils/mountutils.h): beak, talons, tail and colour.
+    pub fn personal_parts(self) -> Option<ChocoboParts> {
+        const PERSONAL_INDICES: std::ops::RangeInclusive<u8> = 2..=4;
+        const NOBLE_BIT: u32 = 1;
+        const YELLOW_RACE: u8 = 32;
+        const PERSONAL_BODY: u16 = 7;
+        let [looks, marks] = self.properties;
+        if !PERSONAL_INDICES.contains(&self.index) || marks & NOBLE_BIT != 0 {
+            return None;
+        }
+        let field = |shift: u32| ((looks >> shift) & 0x7) as u16;
+        Some(ChocoboParts {
+            race: YELLOW_RACE + field(9) as u8,
+            models: [field(0), PERSONAL_BODY, field(6), 0, field(3)],
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct CharSync {
     pub targid: u16,
@@ -1198,6 +1261,9 @@ pub struct CharSync {
     /// The Level Sync icon bit of body 0x0C (vendor/server/src/map/packets/char_sync.cpp
     /// CCharSyncPacket::CCharSyncPacket). `None` when the record stops short of it.
     pub level_sync: Option<bool>,
+    /// The actor's custom property words (body 0x14), zero while it is not mounted. `None`
+    /// when the record stops short of them.
+    pub chocobo_properties: Option<[u32; 2]>,
 }
 
 impl CharSync {
@@ -1209,6 +1275,7 @@ impl CharSync {
     const TEAM_WORD_OFFSET: usize = 0x10;
     const STATUS_BITS_OFFSET: usize = 0x0C;
     const LEVEL_SYNC_BIT: u8 = 0x04;
+    const CHOCOBO_PROPERTIES_OFFSET: usize = 0x14;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::SIZE {
@@ -1225,6 +1292,7 @@ impl CharSync {
             level_sync: body
                 .get(Self::STATUS_BITS_OFFSET)
                 .map(|&b| b & Self::LEVEL_SYNC_BIT != 0),
+            chocobo_properties: chocobo_properties(body, Self::CHOCOBO_PROPERTIES_OFFSET),
         })
     }
 }
@@ -2402,6 +2470,40 @@ mod char_sync_tests {
     #[test]
     fn char_sync_2f_flag_sits_at_lsb_packet_byte_0x27() {
         assert_eq!(CharSync::MH_2F_UNLOCKED_OFFSET, 0x27 - 4);
+    }
+
+    #[test]
+    fn a_personal_chocobo_takes_its_colour_and_parts_from_the_server_bit_fields() {
+        // `ChocoboCustomProperties`: largeBeak bit 0, largeTalons bit 3, fullTail bit 6 and
+        // colour from bit 9.
+        const GREEN: u32 = 4;
+        let looks = 1 | 1 << 3 | 1 << 6 | GREEN << 9 | 80 << 12;
+        let mut body = vec![0u8; 0x38];
+        body[0x1C..0x20].copy_from_slice(&(2u32 << 5).to_le_bytes());
+        body[0x30..0x34].copy_from_slice(&looks.to_le_bytes());
+        let words = PosHead::pc_chocobo_words(&body).unwrap();
+        assert_eq!(
+            words,
+            ChocoboWords {
+                index: 2,
+                properties: [looks, 0]
+            }
+        );
+        assert_eq!(
+            words.personal_parts(),
+            Some(ChocoboParts {
+                race: 36,
+                models: [1, 7, 1, 0, 1]
+            })
+        );
+        // A rented chocobo (index 1) and the Noble Chocobo's bit keep their own look.
+        assert_eq!(ChocoboWords { index: 1, ..words }.personal_parts(), None);
+        let noble = ChocoboWords {
+            index: 4,
+            properties: [0, 1],
+        };
+        assert_eq!(noble.personal_parts(), None);
+        assert_eq!(PosHead::pc_chocobo_words(&body[..0x37]), None);
     }
 
     #[test]

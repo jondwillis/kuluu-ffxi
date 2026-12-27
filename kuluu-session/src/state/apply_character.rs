@@ -512,7 +512,15 @@ impl SessionState {
             }
             AgentEvent::SelfCostumeUpdated { model } => self.set_self_costume(*model),
             AgentEvent::SelfChocoboIndex { index } => {
+                if *index != 0 {
+                    self.self_ridden_chocobo_index = *index;
+                }
                 std::mem::replace(&mut self.self_chocobo_index, *index) != *index
+            }
+            AgentEvent::SelfChocoboPropertiesReceived { properties } => {
+                *properties != [0; 2]
+                    && std::mem::replace(&mut self.self_chocobo_properties, *properties)
+                        != *properties
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
                 let scoped = self.char_id.is_some_and(|id| id != 0)

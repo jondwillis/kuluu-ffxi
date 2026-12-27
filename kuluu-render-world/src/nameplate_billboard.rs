@@ -14,6 +14,7 @@ use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
 use crate::nameplate_icons::REFERENCE_LETTER;
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{InGameEntity, Nameplate, WorldEntity};
+use kuluu_render_core::nameplate_locator::chair_name_anchor;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_effects::scheduler_runtime::RETAIL_FPS;
 pub use kuluu_render_ui::entity_typography::BillboardFont;
@@ -548,11 +549,6 @@ impl Plugin for NameplateBillboardPlugin {
     }
 }
 
-/// How far a character seated on a chair carries its name above the standing
-/// anchor. The reference raises the plate by this for chairs 0, 1, 3, 5 and 9
-/// (docs/sitchair-camera-observations-20261222.json; a Hume male).
-const CHAIR_PLATE_RISE: f32 = 0.5;
-
 /// Each entity's animation byte. The local character's own status byte decides
 /// for it.
 fn seated_status(snapshot: &SceneSnapshot) -> std::collections::HashMap<u32, u8> {
@@ -568,14 +564,6 @@ fn seated_status(snapshot: &SceneSnapshot) -> std::collections::HashMap<u32, u8>
             (entity.id, status)
         })
         .collect()
-}
-
-fn seated_anchor(anchor: Vec3, animation: u8) -> Vec3 {
-    if ffxi_proto::decode::animation::chair_index(animation).is_some() {
-        anchor + Vec3::Y * CHAIR_PLATE_RISE
-    } else {
-        anchor
-    }
 }
 
 /// Drives every nameplate billboard each frame. Plate existence is owned
@@ -730,9 +718,10 @@ pub fn update_nameplate_billboards_system(
                 anchor = ?anchor, below_root = placement.translation.y - anchor.y,
                 "plate anchored at its reference point");
         }
+        let status = seated.get(&w.id).copied().unwrap_or(0);
         pos_by_id.insert(
             w.id,
-            anchor.map(|anchor| seated_anchor(anchor, seated.get(&w.id).copied().unwrap_or(0))),
+            anchor.map(|anchor| chair_name_anchor(anchor, locator, status)),
         );
         if sequence.is_some_and(|sequence| !sequence.phase.draws_nameplate()) {
             sequence_ended.insert(w.id);
@@ -2270,17 +2259,6 @@ mod icon_raster_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_plate_rises_only_over_a_chair() {
-        let anchor = Vec3::new(1.0, 2.0, 3.0);
-        let chair = ffxi_proto::decode::animation::SITCHAIR_FIRST;
-        assert_eq!(
-            seated_anchor(anchor, chair),
-            anchor + Vec3::Y * CHAIR_PLATE_RISE
-        );
-        assert_eq!(seated_anchor(anchor, 0), anchor);
-    }
 
     #[test]
     fn a_name_behind_a_loaded_scene_maps_default_camera_is_withheld() {

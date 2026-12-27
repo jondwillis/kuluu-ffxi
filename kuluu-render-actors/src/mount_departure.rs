@@ -277,7 +277,9 @@ fn track_mount_departures(
                     let left = departures.last_mount.get(&entity.id).copied();
                     // Only a server dismount plays the departure. The chocobo
                     // of an event goes with its event.
-                    let server_chocobo = |mount: &Mount| matches!(mount, Mount::Chocobo { .. });
+                    let server_chocobo = |mount: &Mount| {
+                        matches!(mount, Mount::Chocobo { .. } | Mount::PersonalChocobo { .. })
+                    };
                     if let Some(mount) = left.filter(server_chocobo) {
                         departures.begin(entity.id, mount);
                         started = true;

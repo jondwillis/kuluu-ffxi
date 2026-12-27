@@ -479,13 +479,18 @@ pub enum Mount {
     /// A chocobo that a running event put its rider on. The event names the
     /// race config and the head, body, hands, legs and feet models.
     EventChocobo { race: u8, models: [u16; 5] },
+    /// A ridden personal chocobo, with the parts its rider's words name.
+    PersonalChocobo { race: u8, models: [u16; 5] },
 }
 
 impl Mount {
     /// Whether this mount's model comes from the PC race-config family rather
     /// than the NPC mount block.
     pub fn is_chocobo(self) -> bool {
-        matches!(self, Mount::Chocobo { .. } | Mount::EventChocobo { .. })
+        matches!(
+            self,
+            Mount::Chocobo { .. } | Mount::EventChocobo { .. } | Mount::PersonalChocobo { .. }
+        )
     }
 }
 

@@ -208,7 +208,13 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_hide_flag: s.self_hide_flag,
         control_lock: s.control_lock,
 
-        self_mount: mount_to_wire(s.presented_server_status(), s.self_mount_id),
+        self_mount: with_personal_parts(
+            mount_to_wire(s.presented_server_status(), s.self_mount_id),
+            personal_chocobo_mount(ffxi_proto::decode::ChocoboWords {
+                index: s.self_ridden_chocobo_index,
+                properties: s.self_chocobo_properties,
+            }),
+        ),
 
         event_ko_deferred: s.event_ko_deferred(),
 
@@ -1037,6 +1043,29 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
+/// The mount of a rider whose chocobo words name a personal chocobo's parts.
+pub(crate) fn personal_chocobo_mount(
+    words: ffxi_proto::decode::ChocoboWords,
+) -> Option<wire::Mount> {
+    words
+        .personal_parts()
+        .map(|parts| wire::Mount::PersonalChocobo {
+            race: parts.race,
+            models: parts.models,
+        })
+}
+
+/// Puts `parts` on a rider the status byte has on a chocobo.
+fn with_personal_parts(
+    mount: Option<wire::Mount>,
+    parts: Option<wire::Mount>,
+) -> Option<wire::Mount> {
+    match (mount, parts) {
+        (Some(wire::Mount::Chocobo { .. }), Some(parts)) => Some(parts),
+        (mount, _) => mount,
+    }
+}
+
 /// The mount an event status write puts an NPC on. A status 5 write without
 /// part words gives the yellow chocobo with its default parts.
 pub(crate) fn event_mount_to_wire(status: u8, mount_id: Option<u16>) -> Option<wire::Mount> {
@@ -1087,6 +1116,7 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     if let Some(&look) = s.event_looks.get(&e.id) {
         wire.look = Some(look_to_wire(look));
     }
+    wire.mount = with_personal_parts(wire.mount, s.chocobo_mounts.get(&e.id).copied());
     if let Some(&mount) = s.event_mounts.get(&e.id) {
         wire.mount = mount;
     }
@@ -1728,6 +1758,29 @@ mod tests {
                 Some(wire::Mount::Other { mount_id: index })
             );
         }
+    }
+
+    #[test]
+    fn a_personal_chocobo_wears_its_parts_only_while_the_status_says_chocobo() {
+        use ffxi_proto::decode::animation;
+
+        let parts = personal_chocobo_mount(ffxi_proto::decode::ChocoboWords {
+            index: 2,
+            properties: [1 << 9 | 1, 0],
+        });
+        assert_eq!(
+            parts,
+            Some(wire::Mount::PersonalChocobo {
+                race: 33,
+                models: [1, 7, 0, 0, 0],
+            })
+        );
+        let chocobo = mount_to_wire(animation::CHOCOBO, 0);
+        assert_eq!(with_personal_parts(chocobo, parts), parts);
+        assert_eq!(with_personal_parts(chocobo, None), chocobo);
+        assert_eq!(with_personal_parts(None, parts), None);
+        let other = mount_to_wire(animation::MOUNT, 2);
+        assert_eq!(with_personal_parts(other, parts), other);
     }
 
     #[test]

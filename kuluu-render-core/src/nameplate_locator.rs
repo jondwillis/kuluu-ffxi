@@ -165,6 +165,20 @@ pub fn name_anchor(
     raised_anchor(model, locator, mounted.then_some(rise))
 }
 
+/// The rise of a chair sitter's name, in yalms at model scale 1
+/// (docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json).
+pub const CHAIR_NAME_RISE: f32 = 0.5;
+
+/// `anchor` raised for a character that its status byte seats on a chair. The reference tests
+/// the chair run alone, FFXiMain.dll 30261102_0 VA 0x10095790 reached from VA 0x100D4764, so
+/// `/sit` raises nothing.
+pub fn chair_name_anchor(anchor: Vec3, locator: Option<&NameplateLocator>, animation: u8) -> Vec3 {
+    if ffxi_proto::decode::animation::chair_index(animation).is_none() {
+        return anchor;
+    }
+    anchor + Vec3::Y * CHAIR_NAME_RISE * locator.map_or(1.0, |locator| locator.model_scale)
+}
+
 /// The rise of a rider's anchor on a chocobo, and of its name on a mount whose rider pose is 0
 /// or 6 (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json). The target arrow and
 /// popups use it on every mount.
@@ -361,6 +375,29 @@ mod tests {
             "plate height {}",
             offset.y
         );
+    }
+
+    #[test]
+    fn only_a_chair_status_raises_a_sitters_name_by_the_riders_scale() {
+        use ffxi_proto::decode::animation::{HEALING, NONE, SIT, SITCHAIR_FIRST, SITCHAIR_LAST};
+        const SCALE: f32 = 0.5;
+        let locator = NameplateLocator {
+            offset: None,
+            root_attached: true,
+            anchor_joint: None,
+            plate_reference: None,
+            model_scale: SCALE,
+            seat_shift: Vec3::ZERO,
+            name_rise: MOUNTED_ANCHOR_RISE,
+        };
+        let anchor = Vec3::new(1.0, 2.0, 3.0);
+        let raised = anchor + Vec3::Y * CHAIR_NAME_RISE * SCALE;
+        for chair in [SITCHAIR_FIRST, SITCHAIR_LAST] {
+            assert_eq!(chair_name_anchor(anchor, Some(&locator), chair), raised);
+        }
+        for standing in [NONE, SIT, HEALING, SITCHAIR_FIRST - 1, SITCHAIR_LAST + 1] {
+            assert_eq!(chair_name_anchor(anchor, Some(&locator), standing), anchor);
+        }
     }
 
     #[test]
