@@ -1,0 +1,16 @@
+{
+ "name": "npcev-D15-gift-p1",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367302,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Abyssea Campaign : Now that you have all the gifts, it's time to put them to use in Abyssea!"
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,16 @@
+{
+ "name": "npcev-D5-gift-p1",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367211,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Abyssea Campaign : Gift 2:\nOne lunar abyssite!\n*Characters who already possess all three will be given 100,000 cruor."
+ },
+ "ref_missing": []
+}

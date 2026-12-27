@@ -2424,12 +2424,17 @@
    "owner_bead": "kuluu-next-f6s0.27.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Rendezvous Point zones 236 and 238: call prompt, greeting pages, top rows, combat styles, headwear, fashion rows and option order (synthetic provider, not LSB-produced behaviour)",
+    "content: Rendezvous Point zones 243 and 50: call prompt, greeting pages and top-menu rows (synthetic provider, not LSB-produced behaviour)",
+    "chat-log: Log window reopened by a message during a long NPC menu event shows the same lines (zone 236 fellow menu) (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2686,12 +2691,17 @@
    "owner_bead": "kuluu-next-f6s0.27.25",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Phantom gems Box event 3002: gem list and count, confirmation default No, No returns to the list, Yes options, cancel and held-gem row hidden (synthetic provider, not LSB-produced behaviour)",
+    "content: Phantom gems Box event 3002: key item name colour in the confirmation title (synthetic provider, not LSB-produced behaviour)",
+    "npc: NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2701,11 +2711,15 @@
    "owner_bead": "kuluu-next-f6s0.27.26",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
-   }
+   },
+   "scorecard_rows": [
+    "content: Abyssea campaign chest event 362: intro lines, query default, reduced and empty gift lists, and No thanks (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json"
   },
   {
    "family": "content",
@@ -2761,12 +2775,15 @@
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/campaign-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign Arbiter event 457: greeting, main menu first rows in two row sets, information submenu opening and first page (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2776,12 +2793,15 @@
    "owner_bead": "kuluu-next-f6s0.27.61.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w15): docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/campaign-research-20261202.md"
+   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
+   "scorecard_rows": [
+    "content: Campaign Arbiter event 457: union registration prompt, default No and union list with member counts (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2811,6 +2831,42 @@
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    }
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point combat-style, headwear and fashion sub-menus in Windurst Woods (10069) and Aht Urhgan Whitegate (966)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.15.2",
+   "basis": "Zones 236 and 238 walked the sub-menus 2026-12-27; 243 and 50 compared to the top menu only.",
+   "reachability": "Runsheet npc-event-overlays section C, rpScen 1, full script in zones 243 and 50."
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest open and close animation during event 362",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.26",
+   "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",
+   "reachability": "Section D from a spot where both follow cameras frame the chest."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Arbiter information topics after the first page, and the menu rows below the third",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "basis": "2026-12-27 paired the first page of the first topic and the rows in view only.",
+   "reachability": "npc-event-overlays runsheet section F, script F; do not use Escape on information pages."
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union pick, transfer and resign confirmations at the Arbiter and the union officer (event 460)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.61.5",
+   "basis": "2026-12-27 paired the Arbiter registration prompt and list only; section G not run.",
+   "reachability": "npc-event-overlays runsheet F4, F5 and section G with their scripts."
   }
  ]
 }

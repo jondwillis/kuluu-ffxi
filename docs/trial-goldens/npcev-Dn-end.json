@@ -1,0 +1,16 @@
+{
+ "name": "npcev-Dn-end",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367338,
+ "ref": {
+  "menu_stack.open": false,
+  "chat[-1].text": "Abyssea Campaign : Anyway, do you want your Abyssea and Atma Axtravaganza gifts or not?"
+ },
+ "ref_missing": []
+}
