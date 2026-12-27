@@ -315,6 +315,11 @@ impl ClientOptions {
     pub fn subtarget_step(&self) -> u32 {
         self.subtarget_step
     }
+
+    #[cfg(test)]
+    pub(crate) fn set_for_test(&mut self, switch: Switch, on: bool) {
+        self.switches[switch as usize] = on;
+    }
 }
 
 /// The record the session's zone-in burst reads the job master display flag
