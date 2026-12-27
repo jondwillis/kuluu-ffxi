@@ -53,6 +53,44 @@
     "golden": "docs/trial-goldens/chocobet-explanation-9470-9478.json"
    },
    "note": "The reference chat_log repeats each event line (modes 150 and 152) and returns U+FFFD for curly quotes; both frames draw the same text once."
+  },
+  "B-veteran-desks-70": {
+   "actors": "Lafaurelle 17063942, Zagied 17063944 (overlay chocobo-veteran-desks-473-499)",
+   "first_visit_473_482": {
+    "result": "matched",
+    "detail": "Four greeting and refusal lines and the query 'Which would you like to hear about?' equal on both desks.",
+    "frames": [
+     "b-laf-473-ref.png",
+     "b-laf-473-kuluu.png"
+    ]
+   },
+   "topics_473": {
+    "result": "matched",
+    "detail": "Lafaurelle topics rationale, register, prepare, chocobucks, race types and racing teams print equal lines; Quit sends the same 0x05B option. The opponents page printed on the reference only in the dump and was not compared."
+   },
+   "follow_up_474_481_483_490": {
+    "result": "matched",
+    "detail": "Lines equal apart from the character name. 'Join this team?' and 'Register ?' queries show Yes. / No. with default No. Events 474, 481, 483 and 488 print nothing on both.",
+    "frames": [
+     "b-laf-475-q-ref.png",
+     "b-laf-475-q-kuluu.png",
+     "b-laf-478-q-ref.png",
+     "b-laf-478-q-kuluu.png"
+    ]
+   },
+   "desk_menu_479_488": {
+    "result": "matched",
+    "detail": "'(You have 500 chocobucks.)' with rows Chocobo confirmation, Item confirmation, Official race (3 chocobucks), Rule confirmation, Nothing; no free run row. Bottom rows compared on Lafaurelle; top rows on both desks.",
+    "frames": [
+     "b-laf-479desk-ref.png",
+     "b-laf-479desk-kuluu.png",
+     "b-laf-479desk-bottom-ref.png",
+     "b-laf-479desk-bottom-kuluu.png",
+     "b-Zagied-488desk-ref.png",
+     "b-Zagied-488desk-kuluu.png"
+    ]
+   },
+   "not_run": "Chualulu (events 491 to 499); race desk steps A12 to A18."
   }
  }
 }

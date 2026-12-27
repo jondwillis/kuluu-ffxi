@@ -1079,12 +1079,30 @@
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored: paired 2026-12-27 (survey-b64a-w60, section B); Chualulu and one page split to a residual",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay"
    },
-   "evidence": "docs/chocobo-races-research-20261202.md"
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json",
+   "scorecard_rows": [
+    "activities: Chocobo veteran desk first visit: refusal lines and topic menu (events 473 and 482, synthetic provider)",
+    "activities: Chocobo veteran desk topics: six information pages and Quit (event 473, synthetic provider)",
+    "activities: Chocobo veteran desk follow-up events: team change, items, registration and prize lines (synthetic provider)",
+    "activities: Chocobo veteran desk service menu without free run (events 479 and 488, synthetic provider)"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo veteran desk Chualulu (events 491 to 499) and the opponents topic page",
+   "state": "open",
+   "priority": 3,
+   "residual_of": "activities: Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus",
+   "owner_bead": "kuluu-next-f6s0.27.8.5",
+   "confidence": "exists",
+   "basis": "Residual of the veteran desk gap; not run in survey-b64a-w60.",
+   "reachability": "Zone 70 Chualulu 17063946 at !pos -138.5 -0.99 -537.48 70 with overlay chocobo-veteran-desks-473-499; synE 497 for the service menu; topic row 7 is opponents.",
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json"
   },
   {
    "family": "activities",
