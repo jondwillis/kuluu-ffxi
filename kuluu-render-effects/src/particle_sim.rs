@@ -6729,7 +6729,8 @@ fn generator_bounds(
     let axial = is_axial_camera_billboard(g);
     let mut lo = Vec3::splat(f32::INFINITY);
     let mut hi = Vec3::splat(f32::NEG_INFINITY);
-    let model_fit = g.model_fit.abs().max_element() * g.footprint.map_or(1.0, |f| f.reach());
+    let model_fit =
+        g.model_fit.abs().max_element() * g.footprint.as_ref().map_or(1.0, |f| f.reach());
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
         let sz = depth_scale(g, axial, &draw);
@@ -6741,11 +6742,14 @@ fn generator_bounds(
         let r =
             g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
                 + cloud_reach;
-        let drop = g
+        let drops = g
             .footprint
-            .map_or(Vec3::ZERO, |f| f.centre_drop(&g.entity_world, draw.world));
-        lo = lo.min(draw.world - r).min(draw.world + drop - r);
-        hi = hi.max(draw.world + r).max(draw.world + drop + r);
+            .as_ref()
+            .map_or([Vec3::ZERO; 2], |f| f.drops(&g.entity_world, draw.world));
+        for centre in [draw.world, draw.world + drops[0], draw.world + drops[1]] {
+            lo = lo.min(centre - r);
+            hi = hi.max(centre + r);
+        }
     }
     Some(bevy::camera::primitives::Aabb::from_min_max(lo, hi))
 }
@@ -7071,7 +7075,10 @@ fn rebuild_mesh_shifted(
     let mut factors = Vec::with_capacity(n * verts_per);
     let mut indices = Vec::with_capacity(n * g.template.indices.len());
     // Each vertex's place in its element's ground square.
-    let mut squares = g.footprint.map(|_| Vec::with_capacity(n * verts_per));
+    let mut squares = g
+        .footprint
+        .as_ref()
+        .map(|_| Vec::with_capacity(n * verts_per));
     // The specular layer reads the vertex normal in the element's mesh frame.
     let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
     let axial = is_axial_camera_billboard(g);
@@ -7132,11 +7139,11 @@ fn rebuild_mesh_shifted(
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
                 let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
-                if let Some(footprint) = g.footprint {
+                if let Some(footprint) = &g.footprint {
                     if let Some(squares) = squares.as_mut() {
                         squares.push(footprint.square(&g.entity_world, oriented).to_array());
                     }
-                    oriented = footprint.offset(&g.entity_world, centre, oriented);
+                    oriented = footprint.offset(&g.entity_world, oriented);
                 }
                 let point = if g.camera_space {
                     haze::mesh_view_point(centre.z, centre + oriented, g.element_xy_scale)
@@ -7160,6 +7167,26 @@ fn rebuild_mesh_shifted(
                 factors.push(draw.factor_rgb.extend(alpha).to_array());
             }
             indices.extend(tpl.indices.iter().map(|&idx| base + idx));
+            if let Some(footprint) = &g.footprint {
+                let first = indices.len() - tpl.indices.len();
+                if let Some((vertices, draped)) =
+                    footprint.drape(&g.entity_world, centre, &positions, &indices[first..])
+                {
+                    indices.truncate(first);
+                    redraw(base, &vertices, &mut uvs);
+                    redraw(base, &vertices, &mut colors);
+                    redraw(base, &vertices, &mut factors);
+                    if let Some(squares) = squares.as_mut() {
+                        redraw(base, &vertices, squares);
+                    }
+                    if let Some(normals) = normals.as_mut() {
+                        redraw(base, &vertices, normals);
+                    }
+                    positions.truncate(base as usize);
+                    positions.extend(vertices.iter().map(|v| v.point.to_array()));
+                    indices.extend(draped.iter().map(|&i| base + i));
+                }
+            }
         }
     }
 
@@ -7186,6 +7213,14 @@ fn rebuild_mesh_shifted(
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
     mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, factors);
     mesh.insert_indices(Indices::U32(indices));
+}
+
+/// Replaces one attribute of the flat element at `base` with its values on the draped vertices.
+fn redraw<const N: usize>(base: u32, vertices: &[projected::Draped], values: &mut Vec<[f32; N]>) {
+    let mut out = Vec::with_capacity(vertices.len());
+    projected::blend(vertices, values, &mut out);
+    values.truncate(base as usize);
+    values.extend(out);
 }
 
 /// The mesh normal a lit element hands to the lights. The reference transforms it by the

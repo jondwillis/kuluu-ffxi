@@ -1,0 +1,12 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wxysh",
+ "recorded": "2026-12-26",
+ "method": "static reading of the recompiled C of game 30261102_0 (FFXiMain.dll, baseline.json); no live run",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "variant_value": "0x10087DC0: +0x12C bits 20-21 while bit 0x80000 (event model mode) is set, else +0x124 bits 13-14. 0x1009BE4A writes bits 13-14 from CHAR_NPC Flags3 bits 16-17 only when Flags1 bit 0 (monster) and Flags3 bit 26 (pet) are clear; otherwise those bits go to +0x124 bits 1-3.",
+ "rule": "0x1008A1A0 with variant 2 sets the actor's own names: +0x1A4 and +0x1A8 'dft ', +0x1AC 'df1 ', +0x1B0 'ark ', +0x1B4 'shr '. It skips the sit/chair/kind-2/7 choices of its other branch. 0x1008A2F0 copies +0x1A4, +0x1B0 and +0x1B4 to the motion object's idle, walk and run names (+0x7C8, +0x7CC, +0x7D0).",
+ "unchanged": "The chooser 0x100C8BB0 still replaces the idle name by status (engaged, dead, rest, seated) and names mvl/mvb/mvr/wlk literals on the side and back paths.",
+ "missing_clip": "0x100CD920 returns 1 and starts nothing when no motion set holds the name. The chooser then leaves its last-played name (+0x7D8), so the previous motion goes on and the pick is retried. Only 'df1 ' falls back ('dft0'), and 'id1 ' to 'idl '. 'dft ', 'ark ' and 'shr ' have no fallback.",
+ "not_established": "What a freshly built model shows when it lacks the first renamed clip. Kuluu plays its idl fallback there."
+}

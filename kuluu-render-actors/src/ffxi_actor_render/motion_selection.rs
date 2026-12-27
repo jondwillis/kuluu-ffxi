@@ -988,7 +988,9 @@ pub(super) fn select_motion(
                 } else {
                     inputs.moving || inputs.engage_state.is_battle_idle()
                 };
-                keeps && is_gait_clip(held) && usable(&sets.matches(held_battle, held))
+                // A variant-2 name the model lacks starts nothing, so the clip before it goes on.
+                (inputs.variant_two || (keeps && is_gait_clip(held)))
+                    && usable(&sets.matches(held_battle, held))
             });
 
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
@@ -998,7 +1000,11 @@ pub(super) fn select_motion(
     let (id, is_idle, tier) = match (chosen, held_gait) {
         (Some(c), _) => c,
         // The reference plays a corpse's held gait at the authored rate, as it plays an idle.
-        (None, Some((held, _))) => (held, inputs.dead, PoseTier::Locomotion),
+        (None, Some((held, _))) => (
+            held,
+            inputs.dead || !is_gait_clip(held),
+            PoseTier::Locomotion,
+        ),
         (None, None) => {
             let fallback = fallback_idle_id(inputs, |id| usable(&resolve(id)));
             clip_warn_once(
@@ -1061,6 +1067,7 @@ fn is_gait_clip(id: DatId) -> bool {
     name.get(1..3)
         .is_some_and(|stem| matches!(stem, "lk" | "un"))
         || name.starts_with("mv")
+        || matches!(name.get(..3), Some("ark" | "shr"))
 }
 
 /// The clip an actor keeps when its chosen locomotion clip is missing: the first idle of its
