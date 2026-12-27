@@ -12423,7 +12423,28 @@ fn conquest_packet_emits_only_complete_semantic_receipts() {
     body[25] = 4;
     body[136] = 146;
     body[140..144].copy_from_slice(&12345_u32.to_le_bytes());
-    let events = sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut ctx = MapConnectionContext::for_test(tx, 0);
+    let mut events_of = |ctx: &mut MapConnectionContext, data: &[u8]| {
+        handle_sub_packet(
+            &framing::SubPacket {
+                opcode: ffxi_proto::map::s2c::CONQUEST,
+                sequence: 0,
+                data,
+            },
+            ctx,
+            &Default::default(),
+            &mut ChatReceiptScope::new(false),
+        );
+        std::iter::from_fn(|| rx.try_recv().ok()).collect::<Vec<_>>()
+    };
+    ctx.conquest_awaiting = true;
+    assert!(events_of(&mut ctx, &body[..175]).is_empty());
+    assert!(
+        ctx.conquest_awaiting,
+        "a short packet does not answer the request"
+    );
+    let events = events_of(&mut ctx, &body);
     assert!(
         matches!(events.as_slice(), [AgentEvent::ConquestUpdated { data }]
         if data.ranks == [1, 2, 3]
@@ -12431,7 +12452,120 @@ fn conquest_packet_emits_only_complete_semantic_receipts() {
             && data.points == 12345
             && data.tally_days == 146)
     );
-    assert!(sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body[..175]).is_empty());
+    assert!(
+        events_of(&mut ctx, &body).is_empty(),
+        "an unasked push is dropped"
+    );
+}
+
+/// A whole session: a 0x05E before the request and one after its reply change nothing, so the
+/// Region Info receipt that times the 120 s hold advances once.
+#[tokio::test]
+async fn only_the_reply_to_an_own_region_info_request_is_applied() {
+    use ffxi_proto::map::{c2s, s2c};
+
+    const POINTS_OFFSET: usize = 140;
+    let conquest = |points: u32| {
+        let mut body = [0_u8; 176];
+        body[POINTS_OFFSET..POINTS_OFFSET + 4].copy_from_slice(&points.to_le_bytes());
+        fixture_packet(s2c::CONQUEST, &body)
+    };
+    let mut zone_in = fixture_packet(
+        s2c::LOGIN,
+        &login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION),
+    );
+    zone_in.extend(conquest(1));
+    let mut answer = conquest(2);
+    answer.extend(conquest(3));
+    let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = server.local_addr().unwrap();
+    let (commands, mut command_rx) = mpsc::channel(8);
+    commands.send(AgentCommand::RequestConquest).await.unwrap();
+    let fake = tokio::spawn(async move {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let mut peer: Option<MapClient> = None;
+        let mut count = 0;
+        let mut taken = 0;
+        loop {
+            let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
+            count += 1;
+            if count == 1 {
+                let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                connected.send_encrypted(&zone_in, 1, 0).await.unwrap();
+                peer = Some(connected);
+            }
+            if count <= BOOTSTRAP_DATAGRAMS {
+                continue;
+            }
+            let peer = peer.as_ref().unwrap();
+            let datagram = peer
+                .decode_datagram(bytes[..size].to_vec(), client)
+                .unwrap();
+            let asked = server_takes(&datagram, &mut taken)
+                .iter()
+                .any(|sub| sub.opcode == c2s::CONQUEST);
+            if asked {
+                peer.send_encrypted(&answer, count as u16, taken)
+                    .await
+                    .unwrap();
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                commands.send(AgentCommand::Disconnect).await.unwrap();
+            } else {
+                peer.send_encrypted(&[], count as u16, taken).await.unwrap();
+            }
+        }
+    });
+    let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+        .await
+        .unwrap();
+    let cfg = fixture_config();
+    let bootstrap = fixture_bootstrap();
+    let (events, mut event_rx) = crate::event_bus::EventSender::channel(256);
+    let outcome = tokio::time::timeout(
+        FIXTURE_CASE_TIMEOUT,
+        run_map_session(
+            MapSessionArgs {
+                cfg: &cfg,
+                bootstrap: &bootstrap,
+                cert_sha256: None,
+                iteration: 1,
+                world_name: "",
+                login: Default::default(),
+                spawn_fallback: None,
+                event_tx: &events,
+                spell_table: None,
+                spell_metadata: SpellMetadata::Missing,
+                event_work: Default::default(),
+                emote_files: Default::default(),
+            },
+            &mut map,
+            &mut command_rx,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
+        ),
+    )
+    .await;
+    fake.abort();
+    assert!(
+        fake.await.unwrap_err().is_cancelled(),
+        "fake map server panicked"
+    );
+    assert!(outcome.expect("the session ends on Disconnect").is_ok());
+    let mut state = crate::state::SessionState::default();
+    while let Ok(event) = event_rx.try_recv() {
+        if matches!(event, AgentEvent::ConquestUpdated { .. }) {
+            state.apply_event(&event);
+        }
+    }
+    assert_eq!(
+        state.conquest_points.map(|p| (p.value, p.receipt)),
+        Some((2, 1))
+    );
 }
 
 #[test]

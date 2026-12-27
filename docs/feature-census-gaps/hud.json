@@ -322,7 +322,7 @@
     "the chat lines of a tally-end are separate server messages, not charted",
     "whether another sender asks with 0x05A at zone-in"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "hud",

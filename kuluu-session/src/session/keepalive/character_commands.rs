@@ -708,7 +708,7 @@ impl Keepalive<'_> {
             AgentCommand::RequestConquest => {
                 let payload = build_subpacket_conquest(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(error) = self
+                match self
                     .map
                     .send_encrypted(
                         &payload,
@@ -717,7 +717,8 @@ impl Keepalive<'_> {
                     )
                     .await
                 {
-                    tracing::warn!(%error, "conquest request send failed");
+                    Ok(()) => self.ctx.conquest_awaiting = true,
+                    Err(error) => tracing::warn!(%error, "conquest request send failed"),
                 }
             }
             AgentCommand::RequestCurrencies { page } => {

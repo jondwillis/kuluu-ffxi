@@ -884,6 +884,7 @@ async fn run_map_session(
         current_zone_id,
         current_zone_sub_no: None,
         zone_songs: Default::default(),
+        conquest_awaiting: false,
         deferred_zone_lines: None,
         self_pos,
         self_pos_seeded,
@@ -1476,12 +1477,14 @@ fn handle_sub_packet(
         pending_linkshell_requests,
         self_server_status,
         pending_actor_requests,
+        conquest_awaiting,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
     if sub.opcode == s2c::LOGIN {
         pending_actor_requests.clear();
+        *conquest_awaiting = false;
     }
     track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);

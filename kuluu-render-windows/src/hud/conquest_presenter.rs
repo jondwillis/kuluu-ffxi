@@ -24,6 +24,7 @@ use super::conquest_map::{
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
+use super::region_maps::RegionInfoRequested;
 use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 use crate::hud::window_effect::WindowIdentity;
@@ -72,6 +73,25 @@ struct OpenMap {
 #[derive(Resource, Default)]
 struct ConquestView(Option<OpenMap>);
 
+/// The receipt of the data a Region Info request left behind. The map draws none of that
+/// data while the request waits (docs/charts/hud-region-info.md).
+#[derive(Resource, Default)]
+struct ConquestReplyAwaited(Option<u64>);
+
+fn await_conquest_reply(
+    mut requests: MessageReader<RegionInfoRequested>,
+    scene: Option<Res<SceneState>>,
+    mut awaited: ResMut<ConquestReplyAwaited>,
+) {
+    if requests.read().count() == 0 {
+        return;
+    }
+    awaited.0 = scene
+        .as_deref()
+        .and_then(|scene| scene.snapshot.conquest_world.as_ref())
+        .map(|world| world.receipt);
+}
+
 /// What the spawned surface shows. The surface respawns when it changes.
 #[derive(Clone, PartialEq)]
 struct SurfaceKey {
@@ -104,9 +124,12 @@ impl Plugin for ConquestPresentationPlugin {
         app.init_resource::<ConquestPresentationReady>()
             .init_resource::<ConquestHelp>()
             .init_resource::<ConquestView>()
+            .init_resource::<ConquestReplyAwaited>()
+            .add_message::<RegionInfoRequested>()
             .add_systems(
                 Update,
-                sync_surface
+                (await_conquest_reply, sync_surface)
+                    .chain()
                     .after(MenuNavigationSet::Presentation)
                     .before(chrome::apply_panel_chrome),
             );
@@ -277,6 +300,7 @@ struct MapSources<'w, 's> {
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     time: Option<Res<'w, Time>>,
     keys: Option<Res<'w, ButtonInput<KeyCode>>>,
+    awaited: Res<'w, ConquestReplyAwaited>,
 }
 
 /// What the presenter publishes and keeps between frames.
@@ -307,6 +331,7 @@ fn sync_surface(
         windows,
         time,
         keys,
+        awaited,
     } = sources;
     let MapOutputs {
         mut ready,
@@ -352,12 +377,18 @@ fn sync_surface(
     let map_view = &mut open_map.map;
     map_view.advance(&locations, direction, seconds, aspect);
 
-    let world = snapshot.conquest_world.as_ref();
+    let world = snapshot
+        .conquest_world
+        .as_ref()
+        .filter(|world| Some(world.receipt) != awaited.0);
     let selected = map_view.cursor.unique_candidate().filter(|_| !intro);
     help.set_if_neq(ConquestHelp(help_for(selected, world)));
     let key = SurfaceKey {
         world: world.cloned(),
-        points: snapshot.conquest_points.clone(),
+        points: snapshot
+            .conquest_points
+            .clone()
+            .filter(|points| Some(points.receipt) != awaited.0),
         image,
         selected,
         current: snapshot
@@ -1758,6 +1789,64 @@ mod tests {
         assert_eq!(held_direction(&keys), Vec2::new(1.0, -1.0));
         keys.press(KeyCode::ArrowLeft);
         assert_eq!(held_direction(&keys), Vec2::new(0.0, -1.0));
+    }
+
+    #[test]
+    fn a_sent_request_blanks_the_map_data_until_its_reply() {
+        let Some(root) = super::super::conquest_map::install_with_localities() else {
+            return;
+        };
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.zone_id = Some(232);
+        scene.snapshot.conquest_world = Some(world());
+        scene.snapshot.conquest_points = Some(ConquestPoints {
+            value: 7,
+            receipt: world().receipt,
+        });
+        app.insert_resource(page(CONQUEST_PAGE))
+            .insert_resource(scene)
+            .insert_resource(UiElementDatRoot(Some(Arc::new(root))))
+            .init_resource::<ConquestMapContent>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Time>()
+            .add_plugins(ConquestPresentationPlugin);
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            PrimaryWindow,
+        ));
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(RANKING_INTRO_SECONDS));
+        app.update();
+        let shows = |app: &mut App| -> (bool, bool) {
+            let help = !app.world().resource::<ConquestHelp>().0.is_empty();
+            let points = app
+                .world_mut()
+                .query::<&Text>()
+                .iter(app.world())
+                .any(|text| text.0 == "7");
+            (help, points)
+        };
+        assert_eq!(shows(&mut app), (true, true));
+        app.world_mut().write_message(RegionInfoRequested);
+        app.update();
+        assert_eq!(shows(&mut app), (false, false), "the request waits");
+        app.update();
+        assert_eq!(shows(&mut app), (false, false), "and still waits");
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let receipt = world().receipt + 1;
+            scene.snapshot.conquest_world = Some(ConquestWorld { receipt, ..world() });
+            scene.snapshot.conquest_points = Some(ConquestPoints { value: 7, receipt });
+        }
+        app.update();
+        assert_eq!(shows(&mut app), (true, true), "equal data repaints");
     }
 
     #[test]
