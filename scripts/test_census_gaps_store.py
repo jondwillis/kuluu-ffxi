@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -29,6 +30,45 @@ def snapshot(docs):
 
 def by_key(gaps):
     return {cgs.key_of(g): g for g in gaps}
+
+
+def git(root, *args, check=True):
+    return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', *args],
+                          cwd=root, check=check, capture_output=True)
+
+
+def commit(root, *gaps):
+    cgs.save({'bead': 'b-0', 'gaps': list(gaps)}, root=root)
+    git(root, 'add', '-A')
+    git(root, 'commit', '-q', '-m', 'x')
+
+
+class ResolveMergeTest(unittest.TestCase):
+    def merge(self, tmp, ours, theirs):
+        git(tmp, 'init', '-q', '-b', 'main')
+        commit(tmp, gap('a', '1'), gap('a', '2'))
+        git(tmp, 'checkout', '-q', '-b', 'worker')
+        commit(tmp, *theirs)
+        git(tmp, 'checkout', '-q', 'main')
+        commit(tmp, *ours)
+        self.assertNotEqual(git(tmp, 'merge', 'worker', check=False).returncode, 0)
+
+    def test_gaps_that_both_sides_append_are_both_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.merge(tmp, [gap('a', '1'), gap('a', '2'), gap('a', 'ours')],
+                       [gap('a', '1', state='scored'), gap('a', '2'), gap('a', 'theirs')])
+            self.assertEqual(cgs.resolve_merge(root=tmp)[1], [])
+            merged = by_key(cgs.load_gaps(root=tmp))
+            self.assertEqual(sorted(merged), ['a: 1', 'a: 2', 'a: ours', 'a: theirs'])
+            self.assertEqual(merged['a: 1']['state'], 'scored')
+
+    def test_a_gap_that_both_sides_changed_needs_a_side(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.merge(tmp, [gap('a', '1', state='excluded'), gap('a', '2')],
+                       [gap('a', '1', state='scored'), gap('a', '2')])
+            self.assertEqual(cgs.resolve_merge(root=tmp), ([], [('a', '1')]))
+            cgs.resolve_merge(root=tmp, take='theirs')
+            self.assertEqual(by_key(cgs.load_gaps(root=tmp))['a: 1']['state'], 'scored')
 
 
 class CensusGapsStoreTest(unittest.TestCase):
