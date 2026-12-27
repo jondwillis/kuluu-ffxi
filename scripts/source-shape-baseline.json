@@ -514,7 +514,7 @@
    "crates": {
     "ffxi-actor": 2,
     "ffxi-dat": 25,
-    "ffxi-event": 10,
+    "ffxi-event": 9,
     "ffxi-proto": 17,
     "kuluu": 141,
     "kuluu-render": 3,
@@ -548,7 +548,6 @@
     "ffxi-dat/tests/maze_items.rs": 1,
     "ffxi-dat/tests/trust_message.rs": 1,
     "ffxi-event/src/dialog_text.rs": 1,
-    "ffxi-event/src/runner.rs": 1,
     "ffxi-event/src/vm.rs": 3,
     "ffxi-event/src/vm/chocobet.rs": 1,
     "ffxi-event/tests/event_end_presentation.rs": 2,
