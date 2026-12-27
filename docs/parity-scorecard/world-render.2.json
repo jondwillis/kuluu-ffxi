@@ -12116,6 +12116,24 @@
    "bead": "kuluu-next-fk50.220",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_236_lamps",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hume male, armour model 1 in all five slots with a gun: no ranged prop standing or running",
+   "status": "matched",
+   "reason": "Neither draws a prop; body complete. Rear view.",
+   "bead": "kuluu-next-djvk",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Hume male, armour model 7 in all five slots with a gun: no ranged prop standing or running",
+   "status": "matched",
+   "reason": "Neither draws a prop; body complete. Rear view.",
+   "bead": "kuluu-next-djvk",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,117 @@
+{
+ "actor": "survey-b64a-w59",
+ "date": "2026-12-27",
+ "identity": {
+  "kuluu": "fec83f0f7 (build/implement-084c-stage38), baseline menu profile",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile",
+  "server": "shared xi-trial",
+  "characters": "Trialbr (reference), Trialbk (Kuluu); Hume male NIN99/THF",
+  "host": "load 35 to 135; no time result is scored"
+ },
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.20.10",
+   "steps": [
+    "Zone 289; all 15 portal bits added by !exec",
+    "At Portal #2 with item 9148: menu, droplet row, destination #3, No at the confirm, then Yes",
+    "At Portal #15: droplet row, destination #1, Yes",
+    "At Portal #1 without the item"
+   ],
+   "golden": {
+    "no_at_confirm": "returns to the destination list with #3 selected; droplet kept",
+    "destination_from_2": "Eschan Portal #3 only",
+    "destination_from_15": "Eschan Portal #1 only",
+    "after_wrap": "silt destination list #2, #5, ...; no droplet branch"
+   },
+   "result": "match, except the Kuluu choice window: 'droplets.' runs past the right border",
+   "evidence": [
+    "artifacts/survey-b64a-w59/a3_ref.png",
+    "artifacts/survey-b64a-w59/a3_kuluu.png",
+    "artifacts/survey-b64a-w59/a5_ref.png",
+    "artifacts/survey-b64a-w59/a5_kuluu.png",
+    "artifacts/survey-b64a-w59/a6_ref.png",
+    "artifacts/survey-b64a-w59/a6_kuluu.png",
+    "artifacts/survey-b64a-w59/a9_ref.png",
+    "artifacts/survey-b64a-w59/a9_kuluu.png",
+    "artifacts/survey-b64a-w59/b6_ref.png",
+    "artifacts/survey-b64a-w59/b6_kuluu.png",
+    "artifacts/survey-b64a-w59/b8_ref.png",
+    "artifacts/survey-b64a-w59/b8_kuluu.png",
+    "artifacts/survey-b64a-w59/b9_ref.png",
+    "artifacts/survey-b64a-w59/b9_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-djvk",
+   "steps": [
+    "Bastok Mines; equip 11493,12568,10324,12824,11419 (model 1) and Troll Gun 21272 (look 143)",
+    "stand, then run; same camera distance behind",
+    "equip 10412,10496,10546,10577,10643 (model 7); repeat"
+   ],
+   "golden": {
+    "ranged_prop": "none drawn, standing or running",
+    "body": "complete in both sets"
+   },
+   "result": "match",
+   "evidence": [
+    "artifacts/survey-b64a-w59/d2_ref.png",
+    "artifacts/survey-b64a-w59/d2_kuluu.png",
+    "artifacts/survey-b64a-w59/m1s_ref.png",
+    "artifacts/survey-b64a-w59/m1s_kuluu.png",
+    "artifacts/survey-b64a-w59/m1r_ref.png",
+    "artifacts/survey-b64a-w59/m1r_kuluu_run.jpg",
+    "artifacts/survey-b64a-w59/m7s_ref.png",
+    "artifacts/survey-b64a-w59/m7s_kuluu.png",
+    "artifacts/survey-b64a-w59/m7r_ref_run.jpg",
+    "artifacts/survey-b64a-w59/m7r_kuluu_run.jpg"
+   ],
+   "limit": "rear view only; matrices are not read on either live client"
+  },
+  {
+   "bead": "kuluu-next-rvly.37",
+   "steps": [
+    "Bastok Mines: each character targets the other",
+    "North Gustaberg: hold a mob near both, /targetnpc (Tunnel Worm)"
+   ],
+   "golden": {
+    "targeted_pc_dot": "keeps the PC tint",
+    "targeted_mob_dot": "keeps the mob tint",
+    "mob_dot_rgb_reference": [
+     233,
+     127,
+     123
+    ],
+    "mob_dot_rgb_kuluu": [
+     245,
+     60,
+     51
+    ],
+    "pc_dot_rgb_reference": [
+     133,
+     151,
+     222
+    ],
+    "pc_dot_rgb_kuluu": [
+     125,
+     155,
+     241
+    ]
+   },
+   "result": "targeting matches; mob dot colour differs",
+   "evidence": [
+    "artifacts/survey-b64a-w59/e1_ref.png",
+    "artifacts/survey-b64a-w59/e1_kuluu.png",
+    "artifacts/survey-b64a-w59/g2_ref.png",
+    "artifacts/survey-b64a-w59/g2_kuluu.png",
+    "artifacts/survey-b64a-w59/g3_ref.png",
+    "artifacts/survey-b64a-w59/g3_kuluu.png"
+   ],
+   "not_run": "pet dot; mob dot range as NIN"
+  }
+ ],
+ "not_run": [
+  "kuluu-next-jyaae: number echo on a dark background (runsheet B1)",
+  "kuluu-next-f6s0.24.41: Mog House 2F event 3535"
+ ],
+ "fixture_changes": "charids 42 and 43 keep the eleven added gear items, equipped model 7 set and gun, inventory size 50 (was 30). Position and eschan_portals restored by UPDATE. Held mobs 17211398 and 17211414 killed to respawn."
+}

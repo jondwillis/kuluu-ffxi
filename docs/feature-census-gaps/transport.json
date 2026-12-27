@@ -811,12 +811,18 @@
    "owner_bead": "kuluu-next-f6s0.20.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "LSB eschan_portals.lua"
    },
-   "evidence": "docs/npc-service-paired-observations-20261130.json"
+   "evidence": "docs/npc-service-paired-observations-20261130.json",
+   "scorecard_rows": [
+    "transport: Ru'Aun droplet: No at the travel confirm returns to the destination list and keeps the droplet",
+    "transport: Ru'Aun droplet travel from Portal #2 offers and reaches Portal #3",
+    "transport: Ru'Aun droplet travel wraps from Portal #15 to Portal #1",
+    "npc: Event choice window holds a long item name inside its border"
+   ]
   },
   {
    "family": "transport",
