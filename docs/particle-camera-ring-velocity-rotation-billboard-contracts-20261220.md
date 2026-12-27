@@ -132,9 +132,27 @@ The recorded projection has -1 in its w term, so the view looks along its negati
 | Xarcabard [S] `fir1`, single | 0x4001 | 17.9 degrees | (0.287, 0, 0), (0, -0.546, 0), (0, 0, -0.404) |
 | Xarcabard [S] `fir1`, single | 0x4001 | level | (0.133, 0, 0), (0, -0.331, 0), (0, 0, -0.24) |
 | Western Altepa `in10`, single | 0x4000 | 17.9 degrees | (0.924, 0, 0), (0, -1.142, 0.369), (0, 0, 0.4) |
+| Home point crystal `nak0`, authored turn y +30 degrees | 0x4000 | 26.6 degrees down | (0.866, 0, -0.5), (0, -0.894, -0.447), (0.5, 0, 0.866) |
+| Home point crystal `nak1`, authored turn y +150 degrees | 0x4000 | 26.6 degrees down | (-0.866, 0, -0.5), (0, -0.894, -0.447), (0.5, 0, -0.866) |
+| Cloud band `wsm7`, authored turn x +90 degrees, scale (80, 20, 60) | 0x4000 | 20.6 degrees down | (80, 0, 0), (0, 0, 20), (0, 56.2, 21.1) |
+| Planar Rift `sin0`, first of four elements | 0x4000 | 20.6 degrees down | (0.074, 0, 0), (0, -0.2, -0.075), (0, 0, 0.074) |
 
 `fir1` has no tilt at either pitch. The `in10` Y row is 1.2 times the view image of world Y (0, -0.951, 0.308), and X and Z stay on the view axes.
-A West Ronfaure Planar Rift log has the same upright form at -20.6 degrees, for an element whose word was not read.
+
+Sign of local Z for word 0x4000, checked again on 2026-12-26. Every stored draw log was searched for draws with this sheared basis.
+26 different draws from 6 effects were found. All of them mirror the element, which only local Z back at the viewer gives with positive scales.
+The generators of 21 of them were identified by mesh, scale and colour, and hold word 0x4000.
+The other 5 were not traced to a generator: 4 of a flat Barfire sheet, and 1 drawn at the `in10` position.
+`nak0`, `nak1` and `wsm7` also fix the sign without the mirror test: the opposite sign needs the opposite authored turn.
+No log holds a draw with word 0x0008 or dword 0x20000. For these two the rule is a static read.
+Word 0x0008 multiplies the element by a constant identity matrix, and dword 0x20000 copies the element matrix unchanged.
+Both write the matrix that the 0x4000 draws above were recorded from, and the common draw step reads it as a view-space matrix.
+
+Under these three bases local Z moves a vertex in depth only, so its sign shows only through perspective and depth order.
+Of the 7092 static meshes with 0x4000, 4197 are flat in depth, 978 are symmetric, 1581 are not, and 336 have no mesh in their own file.
+The count for 676 of them uses the bounding box of the mesh.
+The clearest stored pair is the Leviathan arrival swirl (`lev_/ras0`, `lev_/ras1`, mesh `hyun`, a three-band helix).
+Its near bands fall from upper left to lower right in the reference, and rose to the upper right in Kuluu while local Z ran away from the viewer.
 
 Corrections to earlier readings of the same logs:
 
@@ -254,7 +272,7 @@ Examples:
 | Draw alpha: colour alpha x min(1, +0x138 x +0x134), no life fade | `particle_draw` alpha, distance fade in `rebuild_mesh` | matches; Kuluu's comment that +0x134 is never written is inaccurate (show/hide switch) |
 | Billboard field: u16 at op 0x01 payload +0 | `ParticleBillboard::from_flags` | matches |
 | Type 3 aim: local +X onto eye - position, applied after own Euler | `axial_camera_rotation` (numerically equal basis) | matches; frame-local eye uses the entity frame, not the attach frame; undecided |
-| Basis 0x4000 (+0xD50), no frame rotation | `xz_billboard_basis` | X and Y match (kuluu-next-fk50.22); local Z pointed away from the viewer, now corrected in code; no paired check of Z yet |
+| Basis 0x4000 (+0xD50), no frame rotation | `xz_billboard_basis` | X and Y match (kuluu-next-fk50.22); local Z pointed away from the viewer, now corrected in code; the stored Leviathan pair shows the old sign was wrong; no paired check of the corrected build yet |
 | 0x4001 draws as screen, batched or not | `ParticleBillboard::from_flags` tests 0x0001 before 0x4000 | code follows the rule; no paired check of a batched one yet |
 | Batched sheet with neither 0x0001 nor a type nor a basis bit: world-fixed quads | `particle_orientation` | code follows the rule; no paired check yet |
 | Screen: local matrix x Rx(pi) in view space | `rebuild_mesh` screen branch | matches in the paired hit1 g010 row; sign of x and z angles under the basis flip not pinned; undecided |

@@ -7825,6 +7825,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
     mod weighted_colour;
