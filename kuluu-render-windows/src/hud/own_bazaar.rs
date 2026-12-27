@@ -442,9 +442,10 @@ fn row_price(row: &PriceRow) -> String {
     }
 }
 
-/// The first list row drawn, which follows the provider's cursor.
+/// The first list row drawn. It follows the provider's cursor, and the route
+/// owner moves it with the cursor on a page key.
 #[derive(Resource, Default)]
-struct PricesViewport(ListViewport);
+pub struct PricesViewport(pub ListViewport);
 
 /// The item names, icons and cards. Each part is optional, so a headless app
 /// still draws the rows.
