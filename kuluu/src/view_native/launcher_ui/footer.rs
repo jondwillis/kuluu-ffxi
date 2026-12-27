@@ -45,15 +45,22 @@ const FOOTER_LINK_HOVER_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.10);
 
 const VERSION_SEP: &str = " | ";
 
-// `[profile.dist]` inherits release, so dist and release both stamp "release".
+// `[profile.dist]` inherits release, so dist and release both stamp "optimized". The word
+// "release" would read as the published version.
 // Intended: cargo's `PROFILE` is unreliable for custom profiles, and the useful
 // distinction here is optimized-vs-not.
 const BUILD_PROFILE: &str = if cfg!(debug_assertions) {
     "debug"
 } else {
-    "release"
+    "optimized"
 };
 const TARGET_TRIPLE: &str = env!("KULUU_TARGET_TRIPLE");
+
+/// What `build.rs` knows of the source: [`RELEASE_SOURCE`], a short commit with an optional
+/// [`DIRTY_SUFFIX`], or nothing.
+const BUILD_SOURCE: &str = env!("KULUU_BUILD_SOURCE");
+const RELEASE_SOURCE: &str = "release";
+const DIRTY_SUFFIX: &str = "-dirty";
 
 struct BrandLink {
     label: &'static str,
@@ -131,12 +138,30 @@ fn link_label(text: &'static str, tint: Color) -> impl Bundle {
     )
 }
 
-fn version_line(version: &str, profile: &str, target: &str) -> String {
-    format!("v{version}{VERSION_SEP}{profile}{VERSION_SEP}{target}")
+/// The published version shows alone. Any other build says that it is a development build, because
+/// its version number is that of the last release.
+fn version_line(version: &str, source: &str, profile: &str, target: &str) -> String {
+    let build = match source {
+        RELEASE_SOURCE => String::new(),
+        "" => format!("{VERSION_SEP}development build ({profile})"),
+        source => {
+            let (commit, changes) = match source.strip_suffix(DIRTY_SUFFIX) {
+                Some(commit) => (commit, " with uncommitted changes"),
+                None => (source, ""),
+            };
+            format!("{VERSION_SEP}development build {commit}{changes} ({profile})")
+        }
+    };
+    format!("v{version}{build}{VERSION_SEP}{target}")
 }
 
 fn footer_version_text() -> String {
-    version_line(env!("CARGO_PKG_VERSION"), BUILD_PROFILE, TARGET_TRIPLE)
+    version_line(
+        env!("CARGO_PKG_VERSION"),
+        BUILD_SOURCE,
+        BUILD_PROFILE,
+        TARGET_TRIPLE,
+    )
 }
 
 fn decode_brand_icon(png: &[u8]) -> Result<Image, TextureError> {
@@ -328,10 +353,20 @@ mod tests {
     const BRAND_ICON_SOURCE_PX: u32 = 48;
 
     #[test]
-    fn version_line_formats_all_three_fields() {
+    fn only_the_published_version_shows_without_a_development_label() {
+        let line = |source, profile| version_line("0.8.0", source, profile, "x86_64-linux");
+        assert_eq!(line("release", "optimized"), "v0.8.0 | x86_64-linux");
         assert_eq!(
-            version_line("0.4.0", "debug", "aarch64-apple-darwin"),
-            "v0.4.0 | debug | aarch64-apple-darwin",
+            line("52aaaa536", "optimized"),
+            "v0.8.0 | development build 52aaaa536 (optimized) | x86_64-linux"
+        );
+        assert_eq!(
+            line("52aaaa536-dirty", "debug"),
+            "v0.8.0 | development build 52aaaa536 with uncommitted changes (debug) | x86_64-linux"
+        );
+        assert_eq!(
+            line("", "debug"),
+            "v0.8.0 | development build (debug) | x86_64-linux"
         );
     }
 
@@ -367,7 +402,7 @@ mod tests {
             TARGET_TRIPLE.matches('-').count() >= 2,
             "not a target triple: {TARGET_TRIPLE:?}",
         );
-        assert!(matches!(BUILD_PROFILE, "debug" | "release"));
+        assert!(matches!(BUILD_PROFILE, "debug" | "optimized"));
     }
 
     #[test]

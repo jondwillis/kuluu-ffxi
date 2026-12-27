@@ -93,6 +93,9 @@ jobs:
           cache-key: release-linux
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -129,6 +132,9 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_check_glibc_floor.py
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package AppImage and check the glibc floor
@@ -159,6 +165,9 @@ jobs:
           cache-key: release-linux-arm
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -201,6 +210,9 @@ jobs:
           cache-key: release-macos
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -249,6 +261,9 @@ jobs:
           cache-key: release-windows
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -298,6 +313,9 @@ jobs:
           cache-key: release-windows-arm
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package

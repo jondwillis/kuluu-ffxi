@@ -74,6 +74,16 @@ echo ">> [2/4] building amd64 toolchain image ($IMAGE, rust $RUST_TOOLCHAIN)..."
 docker build --platform "$PLATFORM" --build-arg "RUST_TOOLCHAIN=$RUST_TOOLCHAIN" --build-arg "BASE_IMAGE=$BASE_IMAGE" \
     -f "$REPO/docker/Dockerfile.linux-build" -t "$IMAGE" "$REPO/docker"
 
+# The stage has no .git, so kuluu/build.rs cannot name the source for the launcher footer.
+if [ -z "${KULUU_BUILD_SOURCE:-}" ] && COMMIT="$(git -C "$REPO" rev-parse --short=9 HEAD 2>/dev/null)"; then
+    KULUU_BUILD_SOURCE="$COMMIT"
+    if [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then
+        KULUU_BUILD_SOURCE="$COMMIT-dirty"
+    elif git -C "$REPO" describe --exact-match --tags --match 'v*' HEAD >/dev/null 2>&1; then
+        KULUU_BUILD_SOURCE="release"
+    fi
+fi
+
 echo ">> [3/4] cargo ${CARGO_ARGS[*]}  (x86_64 under Rosetta)"
 docker run --rm -t --platform "$PLATFORM" \
     -v "$STAGE":/src:ro \
@@ -82,6 +92,7 @@ docker run --rm -t --platform "$PLATFORM" \
     -e CARGO_TARGET_DIR=/target \
     -e CXXFLAGS= \
     -e CXX=g++ \
+    -e KULUU_BUILD_SOURCE="${KULUU_BUILD_SOURCE:-}" \
     -w /src \
     "$IMAGE" \
     bash -euo pipefail -c 'cargo "$@"; strip -s /target/release/kuluu -o /target/kuluu.stripped; ls -lh /target/release/kuluu /target/kuluu.stripped' _ "${CARGO_ARGS[@]}"
