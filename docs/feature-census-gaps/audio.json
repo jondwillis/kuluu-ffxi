@@ -588,12 +588,15 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: the voyage cabin track is scored by the audio row (GM zoned); open: track at dock, boarding and arrival of a natural crossing and the transitions between them (runsheet docs/runsheets/gap-open-transport-survey-b64a-w9-20261227.md)",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "lsb"
    },
-   "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json"
+   "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json",
+   "scorecard_rows": [
+    "audio: Ferry and airship cabin zone music"
+   ]
   },
   {
    "family": "audio",

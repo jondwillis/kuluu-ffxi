@@ -997,7 +997,8 @@
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay needed"
    },
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json"
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-5ef9-w89-20261204.json",
+   "needs": "kuluu-next-f6s0.24.15.2"
   },
   {
    "family": "activities",
@@ -1011,8 +1012,7 @@
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB chocobo racing"
-   },
-   "needs": "kuluu-next-f6s0.27.5.5"
+   }
   },
   {
    "family": "activities",
@@ -1022,7 +1022,7 @@
    "owner_bead": "kuluu-next-f6s0.27.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open: dispose of a losing or expired ticket and explanation pages 9470-9478; the event 232 announcement is the residual gap \"Chocobet cash-in announcement\"",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB betting.lua; synthetic provider for event 232"
@@ -1043,7 +1043,7 @@
     "provider": "synthetic provider overlay with scripted replies"
    },
    "evidence": "docs/lock-bundle-9mxi-legG-paired-observations-20261204.json",
-   "needs": "kuluu-next-f6s0.27.8.4"
+   "needs": "kuluu-next-f6s0.27.8.7"
   },
   {
    "family": "activities",
@@ -1058,7 +1058,8 @@
     "fixture_group": "world-zones",
     "provider": "synthetic provider overlay"
    },
-   "evidence": "docs/chocobo-races-research-20261202.md"
+   "evidence": "docs/chocobo-races-research-20261202.md",
+   "needs": "kuluu-next-f6s0.27.8.7"
   },
   {
    "family": "activities",
@@ -1097,6 +1098,22 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.5",
    "basis": "implement-084c-w696 5434f66d7: Kuluu frames draw mirrored-looking letters; no stored reference frame."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet cash-in announcement: clerk event 232 and message 9482",
+   "basis": "docs/chocobet-research-20261202.md: event 232 prints message 9482. LSB 73e01519 betting.lua never starts it. Neither client observed.",
+   "reachability": "Synthetic overlay that starts event 232 on clerk 17064070.",
+   "owner_bead": "kuluu-next-f6s0.27.6.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "needs": "kuluu-next-f6s0.27.8.7",
+   "residual_of": "activities: Chocobet remaining lines: dispose of a losing or expired ticket, explanation pages 9470-9478 and the event 232 cash-in announcement",
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "synthetic provider overlay needed"
+   }
   }
  ]
 }

@@ -4528,7 +4528,9 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "needs": "kuluu-next-7r2t.1",
+   "blocker_note": "The undeclared placeholder links of the installed zones are not listed yet."
   },
   {
    "family": "world-render",
@@ -4542,7 +4544,9 @@
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
-   }
+   },
+   "needs": "kuluu-next-16kj.1",
+   "blocker_note": "The file-id domain of the rewrite is not identified."
   },
   {
    "family": "world-render",
@@ -4577,8 +4581,8 @@
   {
    "family": "world-render",
    "scenario": "Surfaces drawn from textures with IMGINFO flag 0x80 or 0x81: colour and transparency",
-   "basis": "Not observed; Kuluu routes both through the palettized decoder.",
-   "reachability": "Scan the installed DATs for the two flags, pick a visible asset for each and compare frames in both clients.",
+   "basis": "2026-12-27 desk scan: no installed Img chunk has flag 0x80; 0x81 is in 32 files, among them actor models 1-3, 5-7 and 417. Not observed in either client. Kuluu routes both flags through the palettized decoder.",
+   "reachability": "!costume 1 and !costume 417 on the shared server (unchecked that both draw); runsheet block A5.",
    "owner_bead": "kuluu-next-dr9d",
    "priority": 3,
    "confidence": "exists",
@@ -4586,7 +4590,8 @@
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/imginfo-flag-scan-survey-b64a-w9-20261227.json"
   },
   {
    "family": "world-render",
