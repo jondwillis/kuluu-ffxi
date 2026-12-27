@@ -10,7 +10,8 @@ use bevy::prelude::*;
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DeadFromAction {
     /// Set once the snapshot has caught up (hp_pct 0); the latch is released when the snapshot
-    /// then reports the entity alive again (a Raise), so a revived actor stands back up.
+    /// then reports the entity alive again (a Raise) and its status byte is no longer death, so
+    /// a revived actor stands back up.
     pub snapshot_confirmed: bool,
 }
 
@@ -27,7 +28,9 @@ pub fn settle_dead_from_action(
         let Some(snap) = state.snapshot.entities.iter().find(|e| e.id == world.id) else {
             continue;
         };
-        match (snap.is_dead(), latch.snapshot_confirmed) {
+        let held = state.snapshot.self_char_id != Some(snap.id)
+            && kuluu_render_core::snapshot::holds_corpse(latch.snapshot_confirmed, snap.animation);
+        match (snap.is_dead() || held, latch.snapshot_confirmed) {
             (true, false) => latch.snapshot_confirmed = true,
             (false, true) => {
                 commands.entity(child).remove::<DeadFromAction>();
