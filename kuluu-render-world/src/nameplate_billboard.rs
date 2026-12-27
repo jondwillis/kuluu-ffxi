@@ -466,18 +466,25 @@ fn other_name_withheld(
         .map_or_else(server_rule, |shown| !shown)
 }
 
-/// Whether the running event withholds the local player's own name. The name
-/// goes with the model when the event hides the player (0x4E). The Mhaura
-/// ferry departure hides the player for its ship shots, and the reference
-/// draws the player's name on the dock before the event and none in the shots
+/// Whether the local player's own name is withheld. While an event runs, the
+/// event's show or hide (0x4E) of the player decides it. The Mhaura ferry
+/// departure hides the player for its ship shots, and the reference draws the
+/// player's name on the dock before the event and none in the shots
 /// (docs/trial-goldens/ferry-selbina-arrival-timeline-implement-6da8-w20-20261211.json,
-/// departure_observations). The server hidden and name-hide flags stay out of
-/// this rule, because the server does not hide players on them.
-fn self_name_withheld_by_event(
+/// departure_observations). Otherwise the server's own hide flag withholds it,
+/// even while the model is still drawn: a zone-in event sets the flag before
+/// its script starts, and the reference then draws the player without a name
+/// (docs/own-name-server-hide-reference-implement-084c-w750-20261226.json).
+/// The server's name-hide and status flags stay out of this rule.
+fn self_name_withheld(
     record: &kuluu_render_core::entity_table::EntityRecord,
     event_loaded: bool,
+    server_hidden: bool,
 ) -> bool {
-    event_loaded && record.event_shown() == Some(false)
+    match record.event_shown() {
+        Some(shown) if event_loaded => !shown,
+        _ => server_hidden,
+    }
 }
 
 /// The `/names` switch: whether any overhead name is drawn. The reference
@@ -833,7 +840,7 @@ pub fn update_nameplate_billboards_system(
 
         if table.get(np.entity_id).is_some_and(|r| {
             visibility_withheld.contains(&np.entity_id)
-                || (is_self && self_name_withheld_by_event(r, event_loaded))
+                || (is_self && self_name_withheld(r, event_loaded, state.snapshot.self_hide_flag))
                 || (!is_self
                     && other_name_withheld(
                         r,
@@ -2880,6 +2887,59 @@ mod tests {
         });
         check(&mut app, Visibility::Visible, "the event ended");
         shown(&mut app, None);
+    }
+
+    /// The server's own hide flag withholds the local player's name until the
+    /// event's script shows the player.
+    #[test]
+    fn the_server_hide_flag_withholds_the_own_name_until_the_event_shows_the_player() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.kind = EntityKind::Pc;
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&record);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .set_self_id(Some(1));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(1);
+        let check = |app: &mut App, expected: Visibility, why: &str| {
+            advance_one_frame(app);
+            advance_one_frame(app);
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{why}"
+            );
+        };
+        let hide = |app: &mut App, hidden: bool| {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_hide_flag = hidden;
+        };
+        check(&mut app, Visibility::Visible, "no flag");
+        hide(&mut app, true);
+        check(&mut app, Visibility::Hidden, "before the event loads");
+        app.insert_resource(crate::cutscene::EventNameplates { event_loaded: true });
+        check(&mut app, Visibility::Hidden, "the script has not shown");
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .set_cutscene_shown(1, true);
+        check(&mut app, Visibility::Visible, "the script shows the player");
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .clear_cutscene_shown();
+        app.insert_resource(crate::cutscene::EventNameplates {
+            event_loaded: false,
+        });
+        check(&mut app, Visibility::Hidden, "the server still hides");
+        hide(&mut app, false);
+        check(&mut app, Visibility::Visible, "the server clears the flag");
     }
 
     /// The local player's event withholds another player's name, not the

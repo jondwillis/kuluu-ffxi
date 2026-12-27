@@ -5121,30 +5121,39 @@
    "scenario": "Opening events 305 and 531 first shot: own nameplate",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the own nameplate through the shot; the reference draws none, except during the 305 fade-in.",
+   "reason": "Kuluu bbd6f612c draws the own nameplate under the server own-hide flag; the reference draws none while that flag is set, model drawn or not. Fix committed uncompiled; needs a build and check.",
    "bead": "kuluu-next-f6s0.67.128",
-   "evidence": "docs/own-nameplate-gate-static-implement-084c-w750-20261226.json; docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
-   "identity": "084c-w741-bbd6f612c"
+   "evidence": "docs/own-name-server-hide-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/c240/; artifacts/implement-084c-w750/c238/",
+   "identity": "084c-w750-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Opening event 367: own name label in the first ground shot",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu shows the own name label through the first ground shot; the reference hides it.",
+   "reason": "Kuluu bbd6f612c draws the own nameplate under the server own-hide flag; the reference draws none while that flag is set, model drawn or not. Fix committed uncompiled; needs a build and check.",
    "bead": "kuluu-next-f6s0.67.129",
-   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; artifacts/implement-084c-w739/c1-first-shot.jpg",
-   "identity": "084c-w739-bbd6f612c"
+   "evidence": "docs/own-name-server-hide-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/c241/",
+   "identity": "084c-w750-bbd6f612c"
   },
   {
    "family": "npc",
    "scenario": "Event message timed segment (7F 36 NN): the chat log prompt marker shows while the line waits",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference shows the log marker on the timed first segment. Kuluu names no held line when the frame advances on its own (event_query.rs publish_prompt_line; read in code, not launched). The 7F 34 narration shows no marker in the reference.",
+   "reason": "Kuluu bbd6f612c marks neither the timed segment nor the appended one in event 6013; the reference marks each in turn. Fix committed uncompiled; needs a build and check.",
    "bead": "kuluu-next-zdd.34",
-   "evidence": "docs/event-prompt-codes-paired-observations-20261202.json; docs/event-prompt-codes-research-20261202.md",
-   "identity": "november"
+   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/seg6013d/",
+   "identity": "084c-w750-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice menu with more rows than the window: scrollbar presence, extents, thumb movement and end caps",
+   "status": "matched",
+   "reason": "Same presence, extents, colours, thumb size and movement on the four-row Home Point menu. Kuluu ends the bar flat where the reference has small round caps, inside the tolerance.",
+   "bead": "kuluu-next-zdd.34",
+   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json; artifacts/implement-084c-w750/hp/s.jpg",
+   "identity": "084c-w750-bbd6f612c"
   }
  ]
 }
