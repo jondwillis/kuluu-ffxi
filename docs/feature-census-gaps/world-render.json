@@ -4693,12 +4693,15 @@
    "owner_bead": "kuluu-next-f6s0.30.21",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
    },
-   "evidence": "docs/transport-portal-event-cause-specs-implement-8d80-w13-20261223.json"
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
+   "scorecard_rows": [
+    "transport: Docked Selbina ferry after a late zone-in: wake foam during the first 40 seconds"
+   ]
   },
   {
    "family": "world-render",

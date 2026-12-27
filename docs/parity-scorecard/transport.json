@@ -1639,6 +1639,33 @@
    "bead": "kuluu-next-f6s0.20.3",
    "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case runic-portal-refusals; artifacts/survey-b64a-w48/rp_*.png",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Docked Selbina ferry after a late zone-in: wake foam during the first 40 seconds",
+   "status": "matched",
+   "reason": "Zone-in about 55 s after docking, same pose and framing: neither client draws foam under the pier or over the hull.",
+   "bead": "kuluu-next-f6s0.30.21",
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
+   "identity": "survey-b64a-w46-fec83f0f7"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina ferry ticket counter: fare prompt, decline, re-entry, accept, gil and key item",
+   "status": "matched",
+   "reason": "Same lines, question, rows, walk end position, gil 1000 to 900 and Ferry Ticket.",
+   "bead": "kuluu-next-f6s0.15",
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
+   "identity": "survey-b64a-w46-fec83f0f7"
+  },
+  {
+   "family": "transport",
+   "scenario": "Missed boarding at the Selbina pier: player position and the attendant's next-trip reply",
+   "status": "matched",
+   "reason": "Both stay ashore, the ship leaves, and Humilitie gives the same reply with the inline advance indicator.",
+   "bead": "kuluu-next-f6s0.15",
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
+   "identity": "survey-b64a-w46-fec83f0f7"
   }
  ]
 }
