@@ -693,6 +693,15 @@
    "bead": "kuluu-next-zdd.23.10",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Party box rows: no job icon on solo, leader or member rows",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: neither client draws a job icon on solo, leader or member party-box rows. The old Kuluu placeholder slot is gone (commit adbd6cc4d). Job text exists only in the member-list/pick columns.",
+   "bead": "kuluu-next-ucg3.14",
+   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c1",
+   "identity": "survey-b64a-w29-176b6a6db"
   }
  ]
 }
