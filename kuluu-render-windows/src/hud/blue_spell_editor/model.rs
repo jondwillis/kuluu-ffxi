@@ -45,6 +45,8 @@ pub struct Choice {
     pub cost: Option<u8>,
     /// One-based position in [`FAMILIES`], or `None` while the cost resource is unavailable.
     pub family: Option<u8>,
+    /// The spell's Blue Mage level is above the bound job's level.
+    pub above_level: bool,
 }
 
 /// Monster families in the order of the Type window. The set-cost resource's family byte is
@@ -95,8 +97,18 @@ pub enum Row {
 /// received selection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edit {
-    Assign { slot: u8, index: u8 },
-    Remove { slot: u8 },
+    Assign {
+        slot: u8,
+        index: u8,
+    },
+    /// Assigns a spell another slot holds. The request leaves, and the set stays as it was.
+    Duplicate {
+        slot: u8,
+        index: u8,
+    },
+    Remove {
+        slot: u8,
+    },
     RemoveAll,
 }
 
@@ -148,12 +160,11 @@ impl Data {
         if slot >= self.slots.min(SLOT_MAX) {
             return false;
         }
-        if self.selected[slot] == index {
-            return true;
-        }
-        if self.slot_of(id).is_some() {
-            return false;
-        }
+        self.selected[slot] == index || (self.slot_of(id).is_none() && self.fits(slot, index))
+    }
+
+    /// Whether the spell at `index` has a cost that fits the budget in place of `slot`.
+    fn fits(&self, slot: usize, index: u8) -> bool {
         let Some(cost) = self.cost_of(index) else {
             return false;
         };
@@ -165,17 +176,35 @@ impl Data {
         u16::from(cost) <= budget
     }
 
-    /// Choosing the spell already in the slot removes it; any other selectable spell is set.
+    /// The request a confirm on `id` sends. Choosing the spell already in the slot removes
+    /// it. A spell above the job's level sends nothing. The reference also sent the
+    /// assignment of a spell another slot holds.
     pub fn confirm(&self, slot: usize, id: u16) -> Option<Edit> {
-        if !self.selectable(slot, id) {
+        let index = relative_index(id)?;
+        if slot >= self.slots.min(SLOT_MAX) {
             return None;
         }
-        let index = relative_index(id)?;
-        let slot = u8::try_from(slot).ok()?;
-        Some(if self.selected[usize::from(slot)] == index {
-            Edit::Remove { slot }
+        let wire_slot = u8::try_from(slot).ok()?;
+        if self.selected[slot] == index {
+            return Some(Edit::Remove { slot: wire_slot });
+        }
+        let above_level = self
+            .learned
+            .iter()
+            .any(|choice| choice.id == id && choice.above_level);
+        if above_level || !self.fits(slot, index) {
+            return None;
+        }
+        Some(if self.slot_of(id).is_some() {
+            Edit::Duplicate {
+                slot: wire_slot,
+                index,
+            }
         } else {
-            Edit::Assign { slot, index }
+            Edit::Assign {
+                slot: wire_slot,
+                index,
+            }
         })
     }
 
@@ -398,6 +427,7 @@ mod tests {
                     id: SPELL_ID_BASE + index,
                     cost: Some(if index == 1 { 3 } else { 1 }),
                     family: Some(if index % 2 == 0 { 2 } else { 1 }),
+                    above_level: false,
                 })
                 .collect(),
             filter: None,
@@ -569,8 +599,12 @@ mod tests {
             data.confirm(0, 514),
             Some(Edit::Assign { slot: 0, index: 2 })
         );
-        // Another slot cannot take a spell the set already holds.
-        assert_eq!(data.confirm(1, 513), None);
+        // A spell another slot holds is still requested, though the row is not selectable.
+        assert_eq!(
+            data.confirm(1, 513),
+            Some(Edit::Duplicate { slot: 1, index: 1 })
+        );
+        assert!(!data.selectable(1, 513));
         assert_eq!(data.confirm(40, 514), None);
         assert_eq!(data.confirm(0, 9999), None);
     }
@@ -588,6 +622,17 @@ mod tests {
         // Stored slots past the visible count use no points.
         let hidden = self::data(6, 10, &[(10, 1)]);
         assert_eq!(hidden.used(), 0);
+    }
+
+    #[test]
+    fn a_spell_above_the_level_is_not_requested_but_still_removes() {
+        let mut data = data(6, 10, &[(0, 1)]);
+        for choice in &mut data.learned {
+            choice.above_level = true;
+        }
+        assert_eq!(data.confirm(1, 514), None);
+        assert_eq!(data.confirm(1, 513), None);
+        assert_eq!(data.confirm(0, 513), Some(Edit::Remove { slot: 0 }));
     }
 
     #[test]
