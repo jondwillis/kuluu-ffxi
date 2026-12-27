@@ -7,6 +7,7 @@
 //! while a page is open, and turns pointer presses into row activation. Rows
 //! keep their provider identity, so a stale projection cannot activate.
 
+use crate::hud::list_hover::ListHover;
 use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
@@ -765,19 +766,19 @@ fn pointer_intents(
     mut presses: MessageReader<PointerPress>,
     list: OpenList,
     rows: Query<&Row>,
-    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    mut pointing: ListHover,
+    hovered: Query<(Entity, &Row, &Hovered)>,
     parents: Query<&ChildOf>,
     mut hover: MessageWriter<MenuProviderHovered>,
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
+    let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
     let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
     if list.current().is_none() {
         return;
     }
-    for (row, state) in &hovered {
-        if state.0 {
-            hover.write(MenuProviderHovered(row.selection));
-        }
+    if let Some((_, row, _)) = pointed.and_then(|row| hovered.get(row).ok()) {
+        hover.write(MenuProviderHovered(row.selection));
     }
     for row in pressed {
         activate.write(MenuRowActivated {

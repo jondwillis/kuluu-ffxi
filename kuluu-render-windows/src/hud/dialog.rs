@@ -1,3 +1,4 @@
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -581,13 +582,15 @@ pub(super) fn update_dialog_options_system(
 
 pub fn dialog_mouse_hover_system(
     mut mode: ResMut<InputMode>,
-    q: Query<(&Hovered, &DialogChoiceButton), Changed<Hovered>>,
+    mut hover: ListHover,
+    q: Query<(Entity, &Hovered, &DialogChoiceButton)>,
 ) {
+    let pointed = hover.take(q.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let InputMode::Dialog(cursor) = &mut *mode else {
         return;
     };
-    for (interaction, btn) in &q {
-        if interaction.0 && cursor.cursor != btn.choice {
+    if let Some((_, _, btn)) = pointed.and_then(|row| q.get(row).ok()) {
+        if cursor.cursor != btn.choice {
             cursor.cursor = btn.choice;
         }
     }

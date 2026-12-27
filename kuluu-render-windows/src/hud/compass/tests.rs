@@ -440,6 +440,19 @@ fn radar_removes_stale_out_of_range_hidden_and_missing_self_dots() {
 }
 
 #[test]
+fn a_scenery_object_npc_has_no_dot_and_other_models_keep_theirs() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
+    for (modelid, drawn) in [(0x32, false), (0x34, true), (0x32, false)] {
+        let mut npc = wire_entity(NPC_ID, EntityKind::Npc);
+        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
+        world.resource_mut::<EntityTable>().upsert(&npc);
+        world.run_system_once(update_compass_dots).unwrap();
+        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "model {modelid}");
+    }
+}
+
+#[test]
 fn logout_despawns_radar_children_and_next_login_recreates_them() {
     let (mut world, _) = fixture();
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
