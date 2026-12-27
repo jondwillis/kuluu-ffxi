@@ -1611,10 +1611,10 @@
    "scenario": "Mog House: mannequin reload after a gear change in the Equip view",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference hides the mannequin for about 0.8 s and fades it in; Kuluu swaps it at once.",
-   "bead": "kuluu-next-lgacm",
-   "evidence": "docs/mog-house-shadow-equip-turn-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
-   "identity": "d433-w174-local"
+   "reason": "The 15-step 0.5 s fade matches. Kuluu drops to the chase camera for about 0.1 s while the new mannequin loads (4 of 5 changes); the reference camera stays.",
+   "bead": "kuluu-next-u1u8e",
+   "evidence": "docs/mog-house-mannequin-fade-check-implement-d433-w187-20261226.json; artifacts/implement-d433-w187/",
+   "identity": "d433-w187-local"
   }
  ]
 }
