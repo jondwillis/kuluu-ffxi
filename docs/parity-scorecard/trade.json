@@ -231,10 +231,10 @@
   {
    "family": "trade",
    "scenario": "NPC trade: target cursor hidden while the trade window is open",
-   "status": "unverified",
-   "reason": "The reference was seen in a player trade only, where it draws no overhead cursor. Kuluu drops its arrow in both trade windows, which share InputMode::Trade (unit test). No paired trial of an NPC trade exists.",
+   "status": "matched",
+   "reason": "Reference, NPC trade at the East Ronfaure Logging Point (2026-12-22): the overhead cursor shows with the point targeted and is gone while the trade window is open. Kuluu after its fix, NPC trade with Rumoie in Southern San d'Oria (2026-12-22): the arrow shows before, is gone while the window is open and returns on cancel. Two different NPCs; the rule is the same.",
    "bead": "kuluu-next-f6s0.29.24",
-   "evidence": "artifacts/implement-1462-w22/kuluu-trade-nocursor.png",
+   "evidence": "artifacts/implement-1462-w16/target-cursor-during-trade.png (tgt_ref, offer2_ref); artifacts/implement-1462-w30/kuluu-npc-1target.png, kuluu-npc-2trade.png, kuluu-npc-3closed.png",
    "identity": "november"
   },
   {
