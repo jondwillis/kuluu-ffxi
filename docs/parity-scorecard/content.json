@@ -3801,12 +3801,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference opens the 5-row menu by itself. Kuluu engages but opens no menu when the server's accept comes late: the pending fight had been dropped (client log: status 1, reactor goal idle). Third attempt kept the goal.",
+   "reason": "Typed /attack with a reply 8.7 s late opened the engaged menu (normal form); monstrosity form opened it in d433-w250.",
    "bead": "kuluu-next-f6s0.27.103",
-   "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "content",
