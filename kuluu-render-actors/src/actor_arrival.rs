@@ -76,8 +76,9 @@ const COMPOSITE_FRAMES: u32 = 15;
 const COMPOSITE_ALPHA_STEP: u32 = 8;
 /// Absorbs float error in accumulated frame deltas at exact frame boundaries.
 const FRAME_EPSILON: f32 = 1e-3;
-/// Sort distance that places an actor's depth draws before its colour draws.
-const DEPTH_FIRST_BIAS: f32 = -1e-3;
+/// Sort distance that places an actor's depth draws before its colour draws. It stays above
+/// the f32 resolution at `ACTOR_COMPOSITE_SORT_BIAS` (about 1e-3).
+const DEPTH_FIRST_BIAS: f32 = -1e-2;
 
 /// Registers both arrival owners. Omit a member to remove that owner.
 pub struct ActorArrivalPlugins;

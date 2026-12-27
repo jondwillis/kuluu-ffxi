@@ -42,7 +42,8 @@ pub const SKY_SORT_ADDITIVE_OFFSET: f32 = -SKY_LAYER_SORT_STEP / 4.0;
 /// op 0x30 offset (20000 in every weather of Bibiki Bay, zone 4) sorts them behind the dome,
 /// so the canopy covered the glow. The reference draws such a set after the canopy sheets,
 /// additive 5/2 (xi-ref-fog dumps c209/c973 then c40/c140). The element's own view depth (up to
-/// `SUN_DISTANCE`) adds to this, and two steps keep the sum behind every world transparent.
+/// `SUN_DISTANCE`) adds to this, and two steps keep the sum behind
+/// every generator element that draws over the sky.
 pub const SKY_SORT_DEPTH_CELESTIAL: f32 = SKY_SORT_DEPTH_CLOUDS + 2.0 * SKY_LAYER_SORT_STEP;
 
 /// A sun or moon whose generator follows the canopy generators in its weather set draws before
@@ -201,13 +202,21 @@ mod frustum_shell_tests {
         }
     }
 
-    /// A celestial element in view is at least half the sun distance ahead of the camera.
+    /// The sun adds up to `SUN_DISTANCE` (1000) of view depth either way to its bias.
     #[test]
-    fn blended_zone_tiles_sort_after_a_celestial_layer_in_view() {
-        use kuluu_render_core::element_sort::ZONE_TILE_SORT_BIAS;
-        let far_tile = ZONE_TILE_SORT_BIAS - 600.0;
-        for authored in [0.0, -19342.643, -19351.652] {
-            assert!(celestial_sort_bias(authored) - 500.0 < far_tile);
+    fn every_sky_layer_sorts_after_the_ground_shadows_and_the_under_sky_sheets() {
+        use kuluu_render_core::element_sort::{
+            constant_key_distance, GROUND_SHADOW_SORT_BIAS, UNDER_SKY_KEY, ZONE_TILE_SORT_BIAS,
+        };
+        const { assert!(ZONE_TILE_SORT_BIAS < GROUND_SHADOW_SORT_BIAS) };
+        let sheet = constant_key_distance(UNDER_SKY_KEY, 0);
+        assert!(GROUND_SHADOW_SORT_BIAS < sheet);
+        for lowest in [
+            under_canopy_sort_bias(-20000.0) - 1000.0,
+            SKY_SORT_DEPTH_STARS,
+            SKY_SORT_DEPTH_FOGGED_CLOUDS + SKY_SORT_ADDITIVE_OFFSET,
+        ] {
+            assert!(sheet < lowest);
         }
     }
 }
