@@ -607,6 +607,53 @@ fn flat_cells_mark_focus_until_their_art_loads() {
     );
 }
 
+#[test]
+fn the_parcel_actions_keep_the_chosen_slot_lit() {
+    let mut app = delivery_app();
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .delivery_box = Some(DeliveryBoxState {
+        box_no: DeliveryBoxNo::Incoming,
+        slots: vec![None; GRID_SLOTS],
+        ..Default::default()
+    });
+    app.world_mut().run_schedule(EnterGame);
+    app.update();
+
+    let lit_cells = |app: &mut App, focus: DeliveryFocus| {
+        let mut screen = app.world_mut().resource_mut::<DeliveryScreenState>();
+        screen.last_in_slot = 2;
+        screen.focus = focus;
+        app.world_mut()
+            .run_system_cached(update_delivery_screen)
+            .unwrap();
+        let world = app.world_mut();
+        let mut frames = world.query::<(&DeliveryFrame, &MenuCellFocus)>();
+        frames
+            .iter(world)
+            .filter(|(frame, focus)| matches!(frame.0, FrameId::Cell(_)) && focus.0)
+            .map(|(frame, _)| frame.0)
+            .collect::<Vec<_>>()
+    };
+    for button in [
+        DeliveryFocus::TakeBtn,
+        DeliveryFocus::DropBtn,
+        DeliveryFocus::RejectBtn,
+    ] {
+        assert_eq!(
+            lit_cells(&mut app, button),
+            [FrameId::Cell(2)],
+            "{button:?}"
+        );
+    }
+    // The actions close back onto the grid, where only the cursor cell is lit.
+    assert_eq!(
+        lit_cells(&mut app, DeliveryFocus::Slot(5)),
+        [FrameId::Cell(5)]
+    );
+}
+
 /// The cursor's pointer follows focus, and the resting slot has none.
 #[test]
 fn the_pointer_kind_follows_the_focused_control() {
