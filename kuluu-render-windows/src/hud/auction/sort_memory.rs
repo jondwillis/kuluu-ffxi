@@ -1,13 +1,17 @@
 //! The list order a player chose for each auction category. The game kept it
 //! per character and category, restored it on every entry to the category, and
-//! dropped it on Reset. Job and Race were not kept
+//! dropped it on Reset. A later choice ordered within the earlier ones. Job and
+//! Race were not kept
 //! (docs/auction-sort-and-tell-name-files-implement-084c-w680-20261226.md).
 
 use std::collections::BTreeMap;
 
 use ffxi_proto::search as s;
 
-use super::{ClientSort, SortChoice};
+use super::SortChoice;
+
+/// The most keys one category holds, in the file and in one search request.
+pub const MAX_KEYS: usize = 20;
 
 /// An order that is kept. The number is the one the search request and the
 /// character's file both use.
@@ -35,7 +39,7 @@ impl SortKey {
         match self {
             Self::Level => s::SORT_LEVEL_DESC as u8,
             Self::Damage => s::SORT_DAMAGE_DESC as u8,
-            Self::Delay => s::SORT_DELAY_DESC as u8,
+            Self::Delay => s::SORT_DELAY as u8,
             Self::Defense => s::SORT_DEFENSE_DESC as u8,
             Self::Resistance => s::SORT_RESISTANCE_DESC as u8,
             Self::Name => s::SORT_NAME as u8,
@@ -50,17 +54,7 @@ impl SortKey {
     pub fn of(choice: SortChoice) -> Option<Self> {
         match choice {
             SortChoice::Param(param) => Self::from_id(u8::try_from(param).ok()?),
-            SortChoice::Client(ClientSort::Defense) => Some(Self::Defense),
-            SortChoice::Client(ClientSort::Resistance) => Some(Self::Resistance),
             SortChoice::Reset | SortChoice::JobFilter | SortChoice::RaceFilter => None,
-        }
-    }
-
-    fn client(self) -> Option<ClientSort> {
-        match self {
-            Self::Defense => Some(ClientSort::Defense),
-            Self::Resistance => Some(ClientSort::Resistance),
-            Self::Level | Self::Damage | Self::Delay | Self::Name => None,
         }
     }
 }
@@ -108,10 +102,12 @@ impl AuctionSortMemory {
         self.keys.iter().map(|(id, keys)| (*id, keys.as_slice()))
     }
 
-    /// Keeps `key` as the category's order, in place of any other.
+    /// Adds `key` after the category's other keys. A key chosen again stays
+    /// where it first came.
     pub fn choose(&mut self, category: u8, key: SortKey) {
-        if self.keys.get(&category).map(Vec::as_slice) != Some(&[key][..]) {
-            self.keys.insert(category, vec![key]);
+        let keys = self.keys.entry(category).or_default();
+        if keys.len() < MAX_KEYS {
+            keys.push(key);
             self.dirty = true;
         }
     }
@@ -122,20 +118,21 @@ impl AuctionSortMemory {
         }
     }
 
-    /// The search parameters and the client-side order to enter `category`
-    /// with. A file the game wrote can hold several keys: the search server
-    /// gets the ones it orders by, and a last key it does not know orders the
-    /// received list.
-    pub fn request(&self, category: u8) -> (Vec<u32>, Option<ClientSort>) {
-        let keys: &[SortKey] = self.keys.get(&category).map_or(&[], |keys| keys.as_slice());
+    pub fn has_order(&self, category: u8) -> bool {
+        self.keys.contains_key(&category)
+    }
+
+    /// The search parameters to enter `category` with: each key once, the main
+    /// order first.
+    pub fn request(&self, category: u8) -> Vec<u32> {
         let mut params: Vec<u32> = Vec::new();
-        for key in keys.iter().filter(|key| key.client().is_none()) {
+        for key in self.keys.get(&category).into_iter().flatten() {
             let param = u32::from(key.id());
             if !params.contains(&param) {
                 params.push(param);
             }
         }
-        (params, keys.last().and_then(|key| key.client()))
+        params
     }
 }
 
@@ -167,20 +164,30 @@ mod tests {
     #[test]
     fn each_category_has_its_own_order() {
         let mut memory = AuctionSortMemory::loaded(26, BTreeMap::new());
-        memory.choose(BODY, SortKey::Resistance);
+        memory.choose(BODY, SortKey::Defense);
         memory.choose(DAGGER, SortKey::Delay);
+        assert_eq!(memory.request(BODY), [s::SORT_DEFENSE_DESC]);
+        assert_eq!(memory.request(DAGGER), [s::SORT_DELAY]);
+        assert!(memory.request(FOOD).is_empty());
+        assert!(!memory.has_order(FOOD));
+
+        memory.clear(DAGGER);
+        assert!(memory.request(DAGGER).is_empty());
+        assert_eq!(memory.request(BODY), [s::SORT_DEFENSE_DESC]);
+    }
+
+    #[test]
+    fn a_second_order_goes_after_the_first_and_reset_clears_both() {
+        let mut memory = AuctionSortMemory::loaded(26, BTreeMap::new());
+        memory.choose(BODY, SortKey::Defense);
+        memory.choose(BODY, SortKey::Resistance);
+        memory.choose(BODY, SortKey::Defense);
         assert_eq!(
             memory.request(BODY),
-            (Vec::new(), Some(ClientSort::Resistance))
+            [s::SORT_DEFENSE_DESC, s::SORT_RESISTANCE_DESC]
         );
-        assert_eq!(memory.request(DAGGER), (vec![s::SORT_DELAY_DESC], None));
-        assert_eq!(memory.request(FOOD), (Vec::new(), None));
-
-        memory.choose(DAGGER, SortKey::Damage);
-        assert_eq!(memory.request(DAGGER), (vec![s::SORT_DAMAGE_DESC], None));
-        memory.clear(DAGGER);
-        assert_eq!(memory.request(DAGGER), (Vec::new(), None));
-        assert_eq!(memory.request(BODY).1, Some(ClientSort::Resistance));
+        memory.clear(BODY);
+        assert!(memory.request(BODY).is_empty());
     }
 
     #[test]
@@ -190,10 +197,20 @@ mod tests {
         assert!(!memory.dirty);
         memory.choose(BODY, SortKey::Level);
         assert!(std::mem::take(&mut memory.dirty));
-        memory.choose(BODY, SortKey::Level);
-        assert!(!memory.dirty);
         memory.clear(BODY);
         assert!(memory.dirty);
+    }
+
+    #[test]
+    fn a_category_holds_no_more_keys_than_the_file_does() {
+        let mut memory = AuctionSortMemory::loaded(26, BTreeMap::new());
+        for _ in 0..MAX_KEYS {
+            memory.choose(BODY, SortKey::Level);
+        }
+        memory.dirty = false;
+        memory.choose(BODY, SortKey::Defense);
+        assert!(!memory.dirty);
+        assert_eq!(memory.request(BODY), [s::SORT_LEVEL_DESC]);
     }
 
     #[test]
@@ -202,7 +219,7 @@ mod tests {
         let memory = AuctionSortMemory::loaded(26, BTreeMap::from([(DAGGER, keys)]));
         assert_eq!(
             memory.request(DAGGER),
-            (vec![s::SORT_DAMAGE_DESC, s::SORT_LEVEL_DESC], None)
+            [s::SORT_DAMAGE_DESC, s::SORT_LEVEL_DESC]
         );
     }
 }

@@ -44,16 +44,12 @@ pub const AH_LIST_CATEGORY_OFFSET: usize = 0x16;
 pub const AH_LIST_PARAMS_OFFSET: usize = 0x18;
 pub const AH_LIST_PARAM_STRIDE: usize = 8;
 
-// vendor/server/src/search/search_handler.cpp SearchHandler::HandleAuctionHouseRequest — the only sort ids the
-// server acts on (3=race, 4=job, 7=defense, 8=resistance are listed but ignored)
-pub const SORT_LEVEL_DESC: u32 = 2;
-pub const SORT_DAMAGE_DESC: u32 = 5;
-pub const SORT_DELAY_DESC: u32 = 6;
-pub const SORT_NAME: u32 = 9;
-/// The defense and resistance sort ids the server lists but ignores; the client still keeps them
-/// in its per-category sort file (docs/auction-sort-and-tell-name-files-implement-084c-w680-20261226.md).
-pub const SORT_DEFENSE_DESC: u32 = 7;
-pub const SORT_RESISTANCE_DESC: u32 = 8;
+mod auction_sort;
+use auction_sort::sort_flags;
+pub use auction_sort::{
+    AH_LIST_PARAM_DESCENDING, SORT_DAMAGE_DESC, SORT_DEFENSE_DESC, SORT_DELAY, SORT_LEVEL_DESC,
+    SORT_NAME, SORT_RESISTANCE_DESC,
+};
 
 // vendor/server/src/search/search_handler.cpp SearchHandler::HandleAuctionHouseHistory ItemID
 pub const AH_HISTORY_ITEM_ID_OFFSET: usize = 0x12;
@@ -303,6 +299,7 @@ impl SearchCrypto {
             for (i, sort) in sorts.iter().enumerate() {
                 let off = AH_LIST_PARAMS_OFFSET + AH_LIST_PARAM_STRIDE * i;
                 frame[off..off + 4].copy_from_slice(&sort.to_le_bytes());
+                frame[off + 4..off + 8].copy_from_slice(&sort_flags(*sort).to_le_bytes());
             }
         })
     }

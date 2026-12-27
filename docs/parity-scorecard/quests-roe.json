@@ -734,6 +734,25 @@
    "bead": "kuluu-next-i8s67",
    "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg against artifacts/implement-084c-w737/roe/ref_claim_transition.png",
    "identity": "084c-w822-30935b64b"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence Current row and detail with nonzero progress after kills and after relog",
+   "status": "matched",
+   "reason": "1/200 after one kill and 3/200 after relaunch, in row and detail, in both.",
+   "bead": "kuluu-next-5syp",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a3/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: Remove objective with nonzero progress asks a second confirmation",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference asks 'Your progress will be reset ... Are you sure?' with No focused. Kuluu removes at once.",
+   "bead": "kuluu-next-f6s0.122",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a3/remove_confirm_ref.png | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
   }
  ]
 }

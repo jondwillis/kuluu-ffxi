@@ -12155,6 +12155,24 @@
    "reason": "Both clients draw costume models 1 and 417 with the same colour and alpha edges from the default rear camera. No installed Img chunk carries flag 0x80.",
    "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/cosz.png, artifacts/survey-b64a-w27/m417.png",
    "identity": "survey-b64a-w27-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected shadow of one actor on another actor's model, Shadows High, evening sun",
+   "status": "matched",
+   "reason": "Neither client darkens the receiving character at 0.55 yalm; view from behind, no draw log.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a4/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mounted remote player after the observer zones out and back, each client as observer",
+   "status": "matched",
+   "reason": "Rider with mount index 2 after /mount: both observers draw rider, mount and nameplate after the re-spawn. Kuluu load time not scored (host load).",
+   "bead": "kuluu-next-fk50.214",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a5/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
   }
  ]
 }

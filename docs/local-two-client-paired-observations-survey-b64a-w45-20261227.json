@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w45",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline"},
+  "kuluu": {"commit": "fec83f0f7", "menu_profile": "baseline", "viewport": "1280x720 logical"},
+  "server": "local lock-server copy slot 1 (--why db), host laptop, time zone America/Los_Angeles; Surveyref (reference) and Surveynat (Kuluu) both in a Southern San d'Oria Mog House",
+  "cases": [
+    {
+      "bead": "kuluu-next-1yjl.83",
+      "case": "/lsmes date line with messagetime on the 15th, 12:00 UTC, of January to October",
+      "reference": "'Survey message (2026, <Mon> 15 4:00:00)' for all ten months; Jan. Feb. Mar. Apr. May Jun. Jul. Aug. Sep. Oct. (May has no period)",
+      "kuluu": "Same month words except 'May.'; hour 4:00 for January and February, 5:00 for March to October",
+      "result": "different",
+      "bug": "kuluu-next-1yjl.134",
+      "golden": "docs/trial-goldens/lsmes-month-05.json"
+    },
+    {
+      "bead": "kuluu-next-zdd.23.12",
+      "case": "Real weekly tally (!updateconquest 0) that moves Ronfaure to Bastok, then the same influences again (no change); /rmap after each",
+      "reference": "Lines in mode 161: 'Tallying conquest results...', 'Conquest results tallied.', 'Global balance of power:\\n1st: San d'Oria\\n2nd: Bastok\\n3rd: Windurst', 'Bastok and Windurst have formed an alliance.'; map shows the Bastok marker on Ronfaure and the others unchanged",
+      "kuluu": "Same lines in the same order and the same markers, in both runs",
+      "result": "matched",
+      "golden": "docs/trial-goldens/conquest-tally-lines.json"
+    },
+    {
+      "bead": "kuluu-next-zdd.23.12",
+      "case": "Map sheet brightness on every /rmap frame",
+      "reference": "background samples about (105-118, 79-97, 36-55)",
+      "kuluu": "about (149-179, 110-146, 47-85)",
+      "result": "different",
+      "bug": "kuluu-next-zdd.148",
+      "limit": "Seen only from a Mog House"
+    },
+    {
+      "bead": "kuluu-next-zdd.23.12",
+      "case": "GM tally-end (!updateconquest 1) with unchanged DB, first use after login; /rmap",
+      "reference": "Lines matched; the map kept the pre-tally markers",
+      "kuluu": "Lines matched; the map showed every region under San d'Oria. After a later !updateconquest 1 the reference showed the same",
+      "result": "unexplained, seen once, not scored"
+    }
+  ],
+  "evidence": "artifacts/survey-b64a-w45/ (lsmes-*.json, lsmes-may_*.png, rmap-*.png, tally-*.png, control-*.png, goldens)",
+  "not_run": ["kuluu-next-f6s0.28.23 D4", "kuluu-next-zdd.7.4 F2"]
+}

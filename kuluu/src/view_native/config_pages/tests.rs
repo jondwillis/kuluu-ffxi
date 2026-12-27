@@ -44,6 +44,7 @@ fn app_on(page: ConfigPageId) -> App {
                 config_page_pointer_system,
                 apply_config_edits,
                 sync_config_store,
+                apply_audio_volumes,
                 apply_macro_palette_layout,
                 apply_window_pattern,
                 apply_icon_presentation_style,
@@ -249,6 +250,43 @@ fn unowned_fields_are_kept_per_character_across_a_restart() {
     assert_eq!(run(&[]), 1, "the next session restores Sort ON");
     let saved = ConfigStore::new(&path).load_for(18).unwrap();
     assert!(saved.is_empty(), "another character keeps its own values");
+}
+
+/// An older build's client-wide volume reaches each character that has none of
+/// its own, once; from then on each keeps its own.
+#[test]
+fn each_character_keeps_its_own_volumes_after_taking_the_old_ones() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = ConfigStore::new(dir.path().join("client-config.json"));
+    let old = BTreeMap::from([(ConfigKey::EFFECTS_VOLUME, 92)]);
+    let mut app = app();
+    app.insert_resource(ConfigStoreRes::new(Some(store.clone())).inheriting(old));
+    let login = |app: &mut App, id| {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        // The load frame applies the values; the next one saves them.
+        app.update();
+        app.update();
+        app.world().resource::<AudioMuteState>().effects
+    };
+    assert_eq!(login(&mut app, 17), 0.92);
+    assert_eq!(store.load_for(17).unwrap()[&ConfigKey::EFFECTS_VOLUME], 92);
+    app.world_mut().write_message(ConfigFieldEdited {
+        key: ConfigKey::EFFECTS_VOLUME,
+        value: 40,
+    });
+    app.update();
+    assert_eq!(app.world().resource::<AudioMuteState>().effects, 0.4);
+    assert_eq!(login(&mut app, 18), 0.92);
+    assert_eq!(login(&mut app, 17), 0.4);
+
+    app.world_mut()
+        .run_system_cached(leave_character)
+        .expect("leave the world");
+    assert_eq!(app.world().resource::<AudioMuteState>().effects, 1.0);
+    assert_eq!(login(&mut app, 17), 0.4, "a second login reads it again");
 }
 
 #[test]
@@ -1457,8 +1495,6 @@ fn persisted(dir: &std::path::Path) -> BTreeMap<String, String> {
 fn owned_setting(key: ConfigKey) -> String {
     let option = |name: &str| format!("client-options.json/chars/{ISOLATION_CHAR}/{name}");
     match key {
-        ConfigKey::EFFECTS_VOLUME => "audio.json/effects".into(),
-        ConfigKey::MUSIC_VOLUME => "audio.json/music".into(),
         MULTI_WINDOW => "graphics.json/chat_layout".into(),
         ConfigKey::KEYBOARD_SIZE => "keybinds.json/".into(),
         CHAT_TIMESTAMP => option("timestamp"),

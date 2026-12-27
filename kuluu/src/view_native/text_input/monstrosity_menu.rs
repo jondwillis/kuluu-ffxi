@@ -115,7 +115,9 @@ impl Plugin for MonstrosityCustomizationPlugin {
             .add_systems(
                 Update,
                 (
-                    project_root_rows.in_set(CommandMenuContextSet),
+                    (latch_window_variants, project_root_rows)
+                        .chain()
+                        .in_set(CommandMenuContextSet),
                     publish.in_set(MenuNavigationSet::Providers),
                     (
                         project_grid,
@@ -724,8 +726,24 @@ fn reset(
     }
 }
 
-fn project_root_rows(scene: Option<Res<SceneState>>, mut dynamic: ResMut<DynamicMenu>) {
-    let monipulator = scene.is_some_and(|scene| scene.snapshot.is_monipulator());
+/// Fixes each open menu window on the variant it opened with.
+fn latch_window_variants(scene: Option<Res<SceneState>>, mode: Option<ResMut<InputMode>>) {
+    let (Some(scene), Some(mut mode)) = (scene, mode) else {
+        return;
+    };
+    // The record is not shown state, so it must not wake change detection.
+    if let InputMode::Menu(stack) = mode.bypass_change_detection() {
+        stack.latch_monipulator(scene.snapshot.is_monipulator());
+    }
+}
+
+fn project_root_rows(
+    scene: Option<Res<SceneState>>,
+    mode: Option<Res<InputMode>>,
+    mut dynamic: ResMut<DynamicMenu>,
+) {
+    let live = scene.is_some_and(|scene| scene.snapshot.is_monipulator());
+    let monipulator = mode.map_or(live, |mode| mode.window_monipulator(MenuKind::Root, live));
     if dynamic.has_monipulator_root() != monipulator {
         dynamic.set_monipulator_root(monipulator);
     }

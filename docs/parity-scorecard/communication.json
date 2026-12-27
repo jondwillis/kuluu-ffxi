@@ -1869,22 +1869,22 @@
   {
    "family": "communication",
    "scenario": "Search > Name editor: a new edit starts empty and Escape during editing leaves it empty",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference clears the field on each edit; Kuluu keeps the stored text, also on Escape.",
+   "reason": "Kuluu ec633e95d: a new edit starts empty, and Escape leaves it empty when nothing was typed, as in the reference. Escape after typing keeps the typed text in both.",
    "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
    "scenario": "Search > Name editor: accepted characters are letters only",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference drops digits, space and punctuation; Kuluu also accepts digits and space.",
+   "reason": "Kuluu ec633e95d: digits, space and punctuation are dropped, letters are kept, as in the reference.",
    "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1961,6 +1961,119 @@
    "bead": "kuluu-next-zdd.7.16",
    "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
    "identity": "d433-w199-ec633e95d"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area list: scrolling down and up past the five visible rows",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area list: menu pointer stays on the list row after Up and Down",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu often draws the pointer on the Search level's Area row after a cursor move.",
+   "bead": "kuluu-next-zdd.146",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from a region with more than 14 zones",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference returns the region's players; Kuluu closes the list and shows nothing.",
+   "bead": "kuluu-next-zdd.7.17",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search leaves out zones 156 and 282",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference omits players there; Kuluu sends every zone of the region and lists the player in 156.",
+   "bead": "kuluu-next-zdd.7.17",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results zone column for a player in another [S] zone (137, 156)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference names ThroneRm_S; Kuluu's column is blank.",
+   "bead": "kuluu-next-zdd.7.18",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results 'E' mark on the anonymous Trialad rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws E on rows where Kuluu draws none; cause unknown.",
+   "bead": "kuluu-next-zdd.7.19",
+   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu on a No.2 list for a Pearlsack holder seen by the shell holder: dim To Pearl and Kick",
+   "status": "unverified",
+   "reason": "Reference observed; the Kuluu shell-holder side was not run.",
+   "bead": "kuluu-next-mwmc.3.9",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/m1_ref.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List job column for a member with no support job, and level padding",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference [WAR01/      ]; Kuluu [WAR1/---0].",
+   "bead": "kuluu-next-f6s0.121",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/list_ref.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message date line month abbreviation (January to October)",
+   "needs": [
+    "kuluu-next-1yjl.134"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Nine months match; Kuluu prints 'May.' where the reference prints 'May'.",
+   "bead": "kuluu-next-1yjl.134",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell message date line hour for a date on the other side of a daylight-saving change",
+   "needs": [
+    "kuluu-next-1yjl.134"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "In December, March to October dates print 4:00 on the reference (current UTC offset) and 5:00 on Kuluu (offset of the date).",
+   "bead": "kuluu-next-1yjl.134",
+   "evidence": "docs/local-two-client-paired-observations-survey-b64a-w45-20261227.json; artifacts/survey-b64a-w45/",
+   "identity": "survey-b64a-w45-fec83f0f7"
   }
  ]
 }

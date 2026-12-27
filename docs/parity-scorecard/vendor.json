@@ -805,6 +805,16 @@
    "bead": "kuluu-next-zqlo.31.175",
    "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png. Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
    "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Held mob target while an NPC shop window is open and after it closes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the target; Kuluu clears it at shop open",
+   "bead": "kuluu-next-p9lu",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/h2.jpg",
+   "identity": "november"
   }
  ]
 }

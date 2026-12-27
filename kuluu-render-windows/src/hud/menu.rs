@@ -2479,7 +2479,12 @@ pub(super) fn update_main_menu(
                     && super::status_panel::STATUS_ENTRIES
                         .get(list_idx)
                         .is_some_and(|e| {
-                            super::status_panel::status_entry_dimmed(e, &scene.snapshot)
+                            let live = scene.snapshot.is_monipulator();
+                            super::status_panel::status_entry_dimmed(
+                                e,
+                                &scene.snapshot,
+                                mode.window_monipulator(MenuKind::Status, live),
+                            )
                         }));
             if view.cursor == list_idx && !empty_key_items {
                 want.cursor = Some(list_idx - viewport_start);

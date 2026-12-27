@@ -942,6 +942,53 @@
    "bead": "kuluu-next-zdd.142",
    "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/kuluu-conq-right_kuluu.png",
    "identity": "d433-w199-ec633e95d"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Job ability group child list: the sort key opens Manual Sort",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu ignores the sort key in the child list",
+   "bead": "kuluu-next-zdd.144",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json; artifacts/survey-b64a-w36/so1.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu with a door targeted: numpad minus rows",
+   "status": "matched",
+   "reason": "Same 12 rows in order.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/door/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu rows while mounted: numpad minus with no target or another target",
+   "status": "matched",
+   "reason": "Same 12 rows in order.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands list while mounted with self targeted: Chat and Dismount",
+   "status": "matched",
+   "reason": "Same two rows.",
+   "bead": "kuluu-next-zdd.104",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands list while mounted with another player targeted: Chat, Dismount, Check",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu lists the on-foot rows without Dismount.",
+   "bead": "kuluu-next-zdd.147",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
+   "identity": "survey-b64a-w38-fec83f0f7"
   }
  ]
 }

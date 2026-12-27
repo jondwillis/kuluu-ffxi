@@ -192,11 +192,15 @@
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w36): reference offers Manual only; persistence of a saved order not observed",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "menus-level-2: Job ability group child list: the sort key opens Manual Sort"
+   ],
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
   },
   {
    "family": "menus-level-2",
@@ -225,12 +229,29 @@
    "owner_bead": "kuluu-next-zdd.104",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w38)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/quick-commands-observations.json"
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json",
+   "scorecard_rows": [
+    "menus-level-2: Commands menu with a door targeted: numpad minus rows",
+    "menus-level-2: Commands menu rows while mounted: numpad minus with no target or another target",
+    "menus-level-2: Commands list while mounted with self targeted: Chat and Dismount",
+    "menus-level-2: Commands list while mounted with another player targeted: Chat, Dismount, Check",
+    "targeting: Enter out of range: refusal line colour and chat mode for a door and a town NPC"
+   ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Commands menu under repeated target switching: one Kuluu dispatch per input, pointer activation, and the list with the chat log visible",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-zdd.104",
+   "residual_of": "menus-level-2: Commands menu rows with an NPC, a door and another player targeted, including while mounted",
+   "basis": "survey-b64a-w38 recorded rows only",
+   "reachability": "Alternate Tab and numpad minus 20 times on both, compare menu_stack after each; then click a row in each client"
   }
  ]
 }

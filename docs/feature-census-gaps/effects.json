@@ -102,12 +102,16 @@
    "owner_bead": "kuluu-next-f6s0.20.39",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w41)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "LSB Survival Guide"
    },
-   "evidence": "docs/effect-scheduler-opcodes-20-b2-56-20261221.json"
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "scorecard_rows": [
+    "effects: Survival Guide departure: the departing character keeps its body colour and fades out by alpha",
+    "effects: Survival Guide departure seen by a nearby player: no effect or colour change on the departing character"
+   ]
   },
   {
    "family": "effects",

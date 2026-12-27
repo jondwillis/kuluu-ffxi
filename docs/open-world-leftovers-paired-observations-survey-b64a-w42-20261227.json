@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w42",
+  "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline", "character": "Surveyref"},
+  "kuluu": {"commit": "fec83f0f7", "menu_profile": "baseline", "character": "Surveynat"},
+  "server": "shared xi-trial",
+  "evidence": "artifacts/survey-b64a-w42/",
+  "cases": [
+    {
+      "bead": "kuluu-next-dwfc.27",
+      "setup": "Zone 256. Away pose (-84.6, 16) heading 64, then pair_drive face to (-84, 18, height 2.85), heading 0 (east) or 128 (west). No camera input. 3 runs each.",
+      "readings": "Reference eye and view forward from reference_readback build_sun_code. Kuluu from the key-drive world_input query. Script artifacts/survey-b64a-w42/cam.py.",
+      "east": {"runs": 3, "reference_eye_minus_player_x": -0.2, "kuluu_eye_minus_player_x": -0.08, "eye_height_over_feet": 1.14, "reference_look": "east", "kuluu_look": "east", "frame": "differs: the reference frame is filled by a wall face; Kuluu shows sky and smoke"},
+      "west": {"runs": 3, "reference_eye_minus_player_x": 0.2, "kuluu_eye_minus_player_x": -0.08, "eye_height_over_feet": 1.14, "reference_look": "west", "kuluu_look": "east", "frame": "differs: the reference shows the hall and the player's party; Kuluu looks out through the wall"},
+      "result": "different",
+      "golden": "none: camera eye and look are not pair_drive state paths"
+    },
+    {
+      "bead": "kuluu-next-dwfc.27",
+      "side_observation": "Away pose (-84.6, 16) heading 64: horizontal eye standoff reference 4.0, Kuluu 3.45 to 3.48, 6 runs. No frame compared."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.4.5",
+      "setup": "Zone 230, !pos 107.2 4 56. Mystrix 17719641. Kuluu character first completed the intro talk.",
+      "observed": "Both clients showed the same greeting, the 3-row query and the dial query. The tally in the title is per character (reference 60, Kuluu 50). Default row of the dial query (cold feet) ended the event. Treasure Coffer 17719642 idle tag stayed idl in 12 samples on both.",
+      "not_established": "Event id was not read. The idle tag does not show a drawn motion, and the coffer was not framed after EXECEND.",
+      "result": "gap stays open"
+    }
+  ],
+  "not_run": ["kuluu-next-7r2t", "kuluu-next-f6s0.20.3", "kuluu-next-fk50.21", "kuluu-next-n3hr"],
+  "host": "load 37 to 65 on 10 CPUs"
+}

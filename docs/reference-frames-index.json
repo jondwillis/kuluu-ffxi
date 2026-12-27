@@ -6,6 +6,9 @@
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],
+  "auction/body-list": [
+   {"path": "artifacts/implement-d433-w221/c4_left.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/auction-list-cursor-rule-implement-d433-w221-20261227.json", "note": "Body list paging from the end keeps the view row"}
+  ],
   "auction/item-menu": [
    {"path": "artifacts/implement-084c-w575/h13_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.13: item menu reopens on Bid after a bid"},
    {"path": "artifacts/implement-084c-w575/h14_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.14: menu reopens on Sort after a cursor move and Escape"}
@@ -483,6 +486,12 @@
   "monster/yilbegan-corpse": [
    {"path": "artifacts/implement-084c-w671/w7r7167/dead_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "Yilbegan 17207711 settled corpse at setPos(-701,-17,116,128)"}
   ],
+  "monstrosity/engaged-action-menu": [
+   {"path": "artifacts/implement-d433-w221/r19.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json", "note": "mp_pmode engaged: Switch Target, Magic, Abilities, Disengage, Check"}
+  ],
+  "monstrosity/main-menu": [
+   {"path": "artifacts/implement-d433-w221/r4_mainmenu_mon.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json", "note": "MON main menu reopened after !changejob without zoning"}
+  ],
   "mount/commands": [
    {"path": "artifacts/implement-084c-w785/ui/cmd-mounted_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Mounted self target: Chat and Dismount"}
   ],
@@ -548,6 +557,9 @@
    {"path": "artifacts/implement-084c-w336/roe_set_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Set objective?\" box, Yes and No pills"},
    {"path": "artifacts/implement-084c-w336/roe_claim_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Receive rewards?\" box"},
    {"path": "artifacts/implement-084c-w336/roe_remove_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/roe-quests-stack-count-kuluu-check-implement-084c-w395-20261225.json", "note": "\"Remove objective?\" box"}
+  ],
+  "quests/roe-remove-progress-confirm": [
+   {"path": "artifacts/survey-b64a-w37/a3/remove_confirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json", "note": "RoE Remove objective with progress: second confirmation, cursor on No"}
   ],
   "quests/roe-root": [
    {"path": "artifacts/implement-084c-w667/q7_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "Quests root: Number Completed 1 with objectives 1 and 4044 completed"}
@@ -673,6 +685,9 @@
   "target/npc-tab-ring": [
    {"path": "artifacts/implement-084c-w667/u1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-n2df.29: zone 230 (-2,-2,56) Tab from Ephauge picks Gizel"}
   ],
+  "target/self-after-item-use": [
+   {"path": "artifacts/survey-b64a-w41/e-target/ref-after-use.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-27", "record": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json", "note": "Own character targeted after a typed /item <me> use: overhead arrow and Target window"}
+  ],
   "targeting/subtarget-stnpc-typed": [
    {"path": "artifacts/implement-084c-w540/c8_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Typed <stnpc> command while not engaged: sub-target cursor sequence"}
   ],
@@ -731,11 +746,11 @@
   "world/oztroja-torch-stand": [
    {"path": "artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 151, routine eva1 on the Torch Stand"}
   ],
-  "world/ruaun-cloud-sea": [
-   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
-   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
+  ],
+  "world/ruaun-cloud-sea": [
+   {"path": "artifacts/implement-084c-w735/s37b/ru0_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(0.1,0,0.1,0,130), default camera, weather 0, Vana 18.53"}
   ],
   "world/selbina-pier-sea-0357": [
    {"path": "artifacts/implement-d433-w108/sel_0357_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json", "note": "248 setPos(17.981,-14.5586,60,64)"}
@@ -757,6 +772,9 @@
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
   ],
+  "world/valkurm-cliff-shallows": [
+   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
+  ],
   "world/valkurm-night-water": [
    {"path": "artifacts/implement-084c-w735/s38/npR/npR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 103, Vana 23.5, weather 1; first of 26 frames"}
   ],
@@ -766,9 +784,6 @@
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
-   ],
-  "world/valkurm-cliff-shallows": [
-   {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],
   "world/yahse-surf": [
    {"path": "artifacts/implement-084c-w735/s38/ypR/ypR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 260 zone-in camera, Vana 9.6, weather 0; first of 30 frames"}

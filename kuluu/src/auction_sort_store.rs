@@ -175,7 +175,6 @@ impl Plugin for AuctionSortStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::hud::auction::ClientSort;
 
     const BODY: u8 = 18;
     const DAGGER: u8 = 2;
@@ -218,12 +217,12 @@ mod tests {
 
         let mut restarted = AuctionSortMemory::default();
         opened(root.path(), &mut restarted, 26);
-        assert_eq!(restarted.request(BODY).1, Some(ClientSort::Defense));
+        assert_eq!(restarted.request(BODY), [u32::from(SortKey::Defense.id())]);
 
         restarted.clear(BODY);
         settle(root.path(), &mut restarted, 26);
         opened(root.path(), &mut memory, 26);
-        assert_eq!(memory.request(BODY), (Vec::new(), None));
+        assert!(memory.request(BODY).is_empty());
     }
 
     #[test]
@@ -235,13 +234,13 @@ mod tests {
         memory.choose(DAGGER, SortKey::Delay);
         opened(root.path(), &mut memory, 27);
         assert_eq!(memory.owner, Some(27));
-        assert_eq!(memory.request(DAGGER), (Vec::new(), None));
+        assert!(memory.request(DAGGER).is_empty());
         assert!(!crate::macro_store::user_dir(root.path(), 27)
             .join(FILE_NAME)
             .exists());
 
         opened(root.path(), &mut memory, 26);
-        assert_eq!(memory.request(DAGGER).0.len(), 1);
+        assert_eq!(memory.request(DAGGER).len(), 1);
     }
 
     #[test]
@@ -255,11 +254,11 @@ mod tests {
         memory.choose(DAGGER, SortKey::Delay);
         settle(root.path(), &mut memory, 26);
         opened(root.path(), &mut memory, 26);
-        assert_eq!(memory.request(DAGGER).0.len(), 1);
+        assert_eq!(memory.request(DAGGER).len(), 1);
 
         std::fs::remove_dir(dir.join(FILE_NAME)).unwrap();
         opened(root.path(), &mut memory, 26);
-        assert_eq!(load(&dir, 26).request(DAGGER).0.len(), 1);
+        assert_eq!(load(&dir, 26).request(DAGGER).len(), 1);
     }
 
     #[test]
@@ -269,10 +268,10 @@ mod tests {
         memory.choose(DAGGER, SortKey::Delay);
         memory.stale = true;
         refresh(&mut memory, true, Some(26), |_| None);
-        assert_eq!(memory.request(DAGGER).0.len(), 1);
+        assert_eq!(memory.request(DAGGER).len(), 1);
         memory.stale = true;
         refresh(&mut memory, true, Some(27), |_| None);
-        assert_eq!(memory.request(DAGGER), (Vec::new(), None));
+        assert!(memory.request(DAGGER).is_empty());
     }
 
     #[test]
@@ -289,7 +288,7 @@ mod tests {
             crate::atomic_file::write_atomically(&path, &damaged).unwrap();
             let mut memory = AuctionSortMemory::default();
             opened(root.path(), &mut memory, 26);
-            assert_eq!(memory.request(BODY), (Vec::new(), None));
+            assert!(memory.request(BODY).is_empty());
             assert_eq!(
                 std::fs::read(&path).unwrap(),
                 damaged,

@@ -2140,6 +2140,17 @@ impl<'a> Keepalive<'a> {
             }
         }
 
+        if matches!(
+            sub.opcode,
+            ffxi_proto::map::s2c::ITEM_LIST
+                | ffxi_proto::map::s2c::ITEM_ATTR
+                | ffxi_proto::map::s2c::ITEM_NUM
+        ) {
+            if let Some(dialog) = self.local_menu.refresh_mannequin() {
+                let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+            }
+        }
+
         if sub.opcode == ffxi_proto::map::s2c::LOGIN {
             if let Ok(login) = decode::ServerLogin::decode(sub.data) {
                 self.cursor_target_index = 0;
