@@ -6,9 +6,10 @@
 //! name, stepping through six frames at 15 per second. It jumps between
 //! targets without a transition and keeps its colour when engaged. While an
 //! action asks for a sub-target, the same cursor moves to the candidate and is
-//! tinted blue in range or red out of range, without blinking. While a typed `<st>` line waits for
-//! its pick, the main-target cursor stays on the current target beside the blue sub-target arrow
-//! (kuluu-next-1yjl.31).
+//! tinted blue in range or red out of range, without blinking. While a typed `<st>` line or
+//! Switch Target waits for its pick, the main-target cursor stays on the current target beside the
+//! blue sub-target arrow (kuluu-next-1yjl.31,
+//! docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).
 
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
@@ -18,6 +19,7 @@ use crate::camera::{nameplate_anchor, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{MountedRider, WorldEntity};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
+use kuluu_render_core::target_state::TargetMarksHidden;
 use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
 use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
 use kuluu_render_ui::ui_element_atlas::{
@@ -530,15 +532,16 @@ pub fn cursor_subject(
 }
 
 /// The current target the beside cursor keeps marking while a typed line
-/// waits for its `<st>` pick: the reference leaves the main-target cursor on
-/// it next to the sub-target arrow.
+/// waits for its `<st>` pick or Switch Target for its mob: the reference leaves
+/// the main-target cursor on it next to the sub-target arrow.
 fn beside_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
         Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st))
-            if st.action == kuluu_render_ui::input_mode::SubTargetAction::HeldLine =>
+            if st.action == kuluu_render_ui::input_mode::SubTargetAction::HeldLine
+                || st.action.switches_battle_target() =>
         {
             target.id.map(|id| (id, LinearRgba::WHITE))
         }
@@ -549,7 +552,10 @@ fn beside_subject(
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn place_target_cursor(
     target: Res<Target>,
-    mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
+    (mode, hidden): (
+        Option<Res<kuluu_render_ui::input_mode::InputMode>>,
+        Option<Res<TargetMarksHidden>>,
+    ),
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
     time: Res<Time>,
     settings: Option<Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>>,
@@ -598,6 +604,8 @@ fn place_target_cursor(
     let marker = view.and_then(|view| view.cursor_mark);
     let subject = if layout {
         marker.map(|_| (0, LinearRgba::WHITE))
+    } else if hidden.is_some_and(|hidden| hidden.0) {
+        None
     } else {
         cursor_subject(mode.as_deref(), &target, |id| {
             Some(self_pos?.distance(position(id)?))
@@ -967,26 +975,25 @@ mod tests {
     }
 
     #[test]
-    fn a_held_line_keeps_the_main_cursor_beside_the_sub_target_arrow() {
+    fn a_held_line_and_switch_target_keep_the_main_cursor_beside_the_sub_target_arrow() {
         use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
         let target = Target { id: Some(7) };
-        let mut held = SubTargetState::open(
-            SubTargetAction::HeldLine,
-            0,
-            kuluu_render_ui::input_mode::InputMode::World,
-        );
-        held.candidate = Some(9);
-        let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(held);
-        assert_eq!(
-            cursor_subject(Some(&mode), &target, |_| Some(3.0)),
-            Some((9, SUB_TARGET_IN_RANGE))
-        );
-        assert_eq!(
-            beside_subject(Some(&mode), &target),
-            Some((7, LinearRgba::WHITE)),
-            "the main target keeps its untinted cursor"
-        );
-        assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        for action in [SubTargetAction::HeldLine, SubTargetAction::PickSub] {
+            let mut held =
+                SubTargetState::open(action, 0, kuluu_render_ui::input_mode::InputMode::World);
+            held.candidate = Some(9);
+            let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(held);
+            assert_eq!(
+                cursor_subject(Some(&mode), &target, |_| Some(3.0)),
+                Some((9, SUB_TARGET_IN_RANGE))
+            );
+            assert_eq!(
+                beside_subject(Some(&mode), &target),
+                Some((7, LinearRgba::WHITE)),
+                "the main target keeps its untinted cursor"
+            );
+            assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
+        }
         assert_eq!(beside_subject(None, &target), None);
         let menu_pick = kuluu_render_ui::input_mode::InputMode::SubTarget(SubTargetState::open(
             SubTargetAction::Ranged,

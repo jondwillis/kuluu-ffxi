@@ -1079,6 +1079,16 @@
    "bead": "kuluu-next-f6s0.117",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json; artifacts/survey-b64a-w35/",
    "identity": "survey-b64a-w35-30935b64b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Switch Target sub-target cursor on another mob: the main target keeps its own cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference frame cursor_B_ref.png draws the white marker over the locked hare and the violet one over the pick; Kuluu 30935b64b draws only the pick's.",
+   "bead": "kuluu-next-f6s0.117",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json",
+   "identity": "november"
   }
  ]
 }
