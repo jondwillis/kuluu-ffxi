@@ -1,0 +1,15 @@
+{
+  "bead": "kuluu-next-mthoy",
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, motion_trace.py reference joint reader, shared xi-trial, La Theine Plateau",
+  "units": "yalms; hip height is -(joint 2 world Y) minus the drawn actor Y; clip and bind values are unscaled",
+  "chocobo": {
+    "galka_male": {"race_scale": 0.96, "idle": {"clip": "chi0", "joint1_offset_y": [-2.31, -2.286], "hip_height": [2.19, 2.22]}, "run": {"clip": "run0", "joint1_offset_y": [-2.48, -2.24], "hip_height": [2.15, 2.38]}, "dat_file_39179": {"chi0_joint1_ty": [-1.101, -1.077], "run0_joint1_ty": [-1.27, -1.021], "bind_joint1_y": -1.189}},
+    "tarutaru_female": {"race_scale": 0.87, "idle": {"clip": "chi0", "joint1_offset_y": -0.3, "joint2_offset_y": [-1.4, -1.381], "hip_height": [1.462, 1.479]}, "run": {"clip": "run0", "joint2_offset_y": [-1.54, -1.324], "hip_height": [1.412, 1.6]}, "dat_file_38987": {"chi0_joint2_ty": [-1.4, -1.381], "run0_joint2_ty": [-1.542, -1.314]}},
+    "rule": "The hip is race scale times the bind chain plus the rider clip translation. The mount supplies no seat joint. The height follows the clip frame."
+  },
+  "raptor": {
+    "galka_male": {"clips": ["6hi0", "6un0"], "joint1_offset_y": [-2.31, -2.286], "idle_hip_height": [1.718, 1.772], "run_hip_height": [1.718, 2.094]},
+    "rule": "The hip height does not equal the scaled local offset, so the mount places the hip. This is a different rule from the chocobo."
+  },
+  "not_checked": "Kuluu's raptor hip height against these readings; remote rider joints (the same rule is assumed from the matching pixel offset sign)."
+}
