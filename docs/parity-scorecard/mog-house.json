@@ -1618,12 +1618,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference marks only the change the server accepted; Kuluu marks the dropped second item as worn, also after a reopen.",
+   "reason": "Kuluu 136c7ef4d: only the accepted first change is marked worn and shown, also after a reopen; a single change marks without reopening.",
    "bead": "kuluu-next-17wcy",
-   "evidence": "docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json, artifacts/implement-d433-w211/ (m12, m13, mm-ref-*)",
-   "identity": "november"
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mannequin-rapid-change; docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json; artifacts/implement-d433-w222/mh6_kuluu.png, artifacts/implement-d433-w222/mh9_kuluu.png, artifacts/implement-d433-w222/mh11_kuluu.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "mog-house",

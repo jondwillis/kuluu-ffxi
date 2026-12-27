@@ -491,6 +491,25 @@
    "bead": "kuluu-next-wws.36",
    "evidence": "docs/first-person-eye-trail-paired-implement-d433-w217-20261227.json",
    "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "camera",
+   "scenario": "Engaged lock with the target straight ahead, engage then lock from the reset view: settled eye and pitch",
+   "status": "matched",
+   "reason": "Three runs each at 26 to 30 FPS: eye height within 0.002 yalm, pitch within 0.05 degree.",
+   "bead": "kuluu-next-rlxx8",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a1/ | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Server position set while engaged and locked: settled locked-camera eye and pitch",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After setPos to the same spot, the reference settles at pitch -11.1 and eye height 52.206. Kuluu keeps -16.1 and 52.755 (3 runs).",
+   "bead": "kuluu-next-rlxx8",
+   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a1/hist.txt | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
+   "identity": "november"
   }
  ]
 }

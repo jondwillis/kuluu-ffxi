@@ -1087,6 +1087,26 @@
    "bead": "kuluu-next-f6s0.117",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter out of range: refusal line colour and chat mode for a door and a town NPC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference mode 121 pale yellow; Kuluu mode 123 pink.",
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/door/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Self target after a typed /item \"<name>\" <me> use with no target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps the own character targeted after the use (3 of 3); Kuluu keeps no target (3 of 3).",
+   "bead": "kuluu-next-f6s0.38.13",
+   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+   "identity": "november"
   }
  ]
 }

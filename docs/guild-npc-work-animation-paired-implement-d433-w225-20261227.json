@@ -1,0 +1,73 @@
+{
+ "record": "Guild NPC work animation: which clips Ramua plays and what starts them (kuluu-next-8d5kj)",
+ "actor": "implement-d433-w225",
+ "date": "2026-12-27",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing 30 FPS",
+  "kuluu": "commit 136c7ef4d (kuluu-stage36, sha256 97b20c78c7d0), --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "host": "JonathaMini8044, one build running",
+  "characters": "Shadecheck charid 7 (reference), Shadenative charid 8 (Kuluu); positions restored by UPDATE"
+ },
+ "packet": {
+  "id": "s2c 0x00E",
+  "animation_offset": "0x1F, value 0",
+  "animationsub_offset": "0x2A (reference tap, values 0 to 3 on Drangord)",
+  "server_data": "Ramua 17723430, Ulycille 17723428, Amarefice 17723429: standard models 204, 207, 201, animation_sub 3, status normal"
+ },
+ "dat": {
+  "model_file_id": "model + 1300",
+  "ramua": "ROM/4/50.DAT: @scd starts one of m000, m001, m002 at random (random block 0x3D/0x3E, blocking link 0x3B), then m100. m000/m001/m002 run l000 3, 4 and 5 times. l000 plays motion g00? and sounds 8092. m100 plays motion g01?.",
+  "amarefice": "ROM/4/47.DAT: same structure; l000 starts noko and plays g10?; m100 plays g11?"
+ },
+ "reference_motion": {
+  "window_s": 76.6,
+  "Ramua": "slots 0-1 g000/g001 (31 frames) and g010/g011 (23 frames), loop limit 1. g000 3 to 5 times then g010 once, repeating. Instance period g000 3.55 s mean (3.37 to 3.80), g010 2.65 s (2.48 to 2.79).",
+  "Amarefice": "g100-g102 (16 frames) 1.27 s mean, g110-g112 (37 frames) 4.62 s mean",
+  "Ulycille": "g000-g002 (60 frames) 4.43 s and g010-g012 (34 frames) 4.30 s, alternating",
+  "props": "hammer in Ramua's hand, saw with wood chips and dust at Amarefice, feather held by Ulycille"
+ },
+ "kuluu_motion": {
+  "all three": "idl0/idl1 loop only (with eye3 blink) for 101.8 s",
+  "props": "no hammer visible; saw held at rest with no chips; the feather lies on the floor beside Ulycille"
+ },
+ "trigger_probe": {
+  "actor": "Drangord 17735692, Bastok Mines, model 148 (@scd -> m000 -> l000 -> motion hor?), zone:234 lease, !animatesubnpc, value restored to 0",
+  "sub 0 at actor creation": "idl0",
+  "sub 1 at actor creation": "idl0",
+  "sub 2 at actor creation": "dft0",
+  "sub 3 at actor creation": "hor0, restarted continuously (two separate re-creations)",
+  "live change 0 to 3, actor kept 45 s": "idl0; @scd does not start",
+  "live change 3 to 0": "hor0 stops in the first seconds, then idl0"
+ },
+ "rule": "Observed: a standard-model NPC created with animationsub 3 (stance 3) runs its model DAT routine @scd and restarts it when it ends. Values 0, 1 and 2 do not. A live change away from 3 stops it.",
+ "not_observed": [
+  "sub values above 3 (spawn flag)",
+  "equipped-look NPC models and monsters",
+  "interaction with talk, events, engage and death",
+  "audio of sound 8092 (reference audio was off)",
+  "live change to 3 starting @scd on a later update"
+ ],
+ "kuluu_owner_inferred": [
+  "kuluu-render-actors/src/ffxi_actor_render.rs, the snapshot pass that calls next_special_pose and fills special_routines: start @scd for stance 3 at actor creation, restart on completion, stop when the stance changes",
+  "ffxi-actor/src/actor_state.rs SpecialPose.stance",
+  "kuluu-render-effects/src/scheduler_runtime.rs and ffxi-dat/src/scheduler.rs already parse opcodes 0x3D and 0x3B"
+ ],
+ "artifacts": [
+  "artifacts/implement-d433-w225/ramua1_ref.png",
+  "artifacts/implement-d433-w225/ramua2_ref.png",
+  "artifacts/implement-d433-w225/ramua2_kuluu.png",
+  "artifacts/implement-d433-w225/ulycille2_ref.png",
+  "artifacts/implement-d433-w225/ulycille1_kuluu.png",
+  "artifacts/implement-d433-w225/r_motion.json",
+  "artifacts/implement-d433-w225/k_motion.json",
+  "artifacts/implement-d433-w225/r_drang3b.json",
+  "artifacts/implement-d433-w225/r_drang_live0.json",
+  "artifacts/implement-d433-w225/r_drang_s0.json",
+  "artifacts/implement-d433-w225/r_drang_s1.json",
+  "artifacts/implement-d433-w225/r_drang_s2.json",
+  "artifacts/implement-d433-w225/tap_sub0.json",
+  "artifacts/implement-d433-w225/dat204.txt",
+  "artifacts/implement-d433-w225/dat2.txt"
+ ]
+}

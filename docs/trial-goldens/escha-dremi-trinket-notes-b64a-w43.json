@@ -1,0 +1,26 @@
+{
+ "name": "escha-dremi-trinket-notes-b64a-w43",
+ "specs": [
+  {
+   "name": "required",
+   "path": "chat",
+   "contains": "requires the following items"
+  },
+  {
+   "name": "item",
+   "path": "chat",
+   "contains": "cehuetzi pelt"
+  },
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798387106,
+ "ref": {
+  "required": true,
+  "item": true,
+  "menu_stack.top.length": 3
+ },
+ "ref_missing": []
+}
