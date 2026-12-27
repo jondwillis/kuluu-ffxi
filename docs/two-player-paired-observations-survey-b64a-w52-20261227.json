@@ -30,6 +30,26 @@
     "ls/l3_kuluu.png"
    ],
    "result": "different (kuluu-next-mwmc.9)"
+  },
+  "mount_idle": {
+   "inputs": "Both clients relaunched with --timing. West Ronfaure (-440,-50.06,405) and (-438,-50.06,409), heading 0; !addallmounts; /mount Tiger, Morbol, Fenrir on both (/dismount and 65 s between). burst_capture.py 15 s at 6.9 fps, 640x376 per window. The idle period is the fold period that minimises the mean frame difference in the mount region (step 0.01 s).",
+   "reference": "Every mount animates while standing; own view and the other player's view repeat at the same period. Tiger 2.01 to 2.03 s, morbol 1.95 s, fenrir 1.50 s.",
+   "kuluu": "Every mount animates, own and other. Tiger 2.01 to 2.03 s, morbol 2.08 to 2.09 s, fenrir 1.56 to 1.57 s.",
+   "compare": "Period ratios Kuluu/reference 1.00, 1.07, 1.04; all inside the 0.9 tolerance. Host load was about 50, so smaller period differences are not judged. Clip names were not read: the reference trace has no mount actor.",
+   "golden": "docs/trial-goldens/mount-idle-rider.json (player.status while mounted). No state path exposes the mount clip.",
+   "rider_pose": "Not re-scored; the existing rider-pose rows cover it. Morbol rider is hidden behind the mount in Kuluu and leans into view in the reference (pose 2 row).",
+   "frames": [
+    "mount/idle_tiger/",
+    "mount/idle_morbol/",
+    "mount/idle_fenrir/",
+    "mount/sheet_tiger.jpg",
+    "mount/sheet_morbol.jpg",
+    "mount/sheet_fenrir.jpg"
+   ],
+   "result": "matched"
   }
- }
+ },
+ "side_observations": [
+  "The reference in zone did not list the Kuluu character after both used !exec setPos in the same zone; one short walk on Kuluu made it appear."
+ ]
 }
