@@ -513,6 +513,24 @@
    "bead": "kuluu-next-5wrru",
    "evidence": "docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json; artifacts/implement-084c-w767/e367b/",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name of another player under one yalm of view depth (first person, facing)",
+   "status": "matched",
+   "reason": "Both draw the name at view depth about 1.07 yalm and hide it at about 0.93 yalm.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w770/dwfc/f107_ref.png, f107_kuluu.png, f093_ref.png, f093_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name colour of a far actor in zone fog (Korroloka Tunnel, entity fog end 64)",
+   "status": "matched",
+   "reason": "Neither client dims far monster names with fog. Brightest fill near/far: reference 255,255,194 / 253,253,192; Kuluu 234,235,183 / 225,225,171.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w770/dwfc/h5_ref.png, h5_kuluu.png, h5_far.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
   }
  ]
 }
