@@ -714,13 +714,16 @@ pub fn apply_bgm_system(
     let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
     let (slot, track_id) = (due.slot, due.track_id);
     *pending = None;
-    let Some(DecodedBgm { mut pcm, frames }) = decoded else {
+    let Some(DecodedBgm {
+        mut pcm,
+        frames,
+        loop_frame,
+    }) = decoded
+    else {
         slots.stream.failed = slots.active;
         return;
     };
     let (sr, ch) = (pcm.sample_rate, pcm.channels);
-    let file_loop_sample = pcm.loop_start_sample;
-
     if pcm.loop_start_sample.is_none() {
         pcm = pcm.with_loop(Some(0));
     }
@@ -749,8 +752,8 @@ pub fn apply_bgm_system(
     }
     slots.active_entity = Some(entity);
     info!(
-        "audio: bgm {track_id} started ({} frames @ {}Hz {}ch, loop_sample={:?})",
-        frames, sr, ch, file_loop_sample
+        "audio: bgm {track_id} started ({} frames @ {}Hz {}ch, loop_frame={:?})",
+        frames, sr, ch, loop_frame
     );
 
     toasts.write(now_playing_toast(slot, track_id));

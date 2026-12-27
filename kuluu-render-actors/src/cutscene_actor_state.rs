@@ -688,7 +688,6 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<kuluu_render_core::entity_table::EntityTable>()
             .init_resource::<TrackedEntities>()
-            .insert_resource(crate::scene::tests::dummy_materials())
             .add_systems(Update, apply_invis_flag_system);
         let mut spawn = |id| {
             let entity = app
