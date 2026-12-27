@@ -2879,6 +2879,25 @@ impl FfxiRenderActor {
         self.current_clip = None;
     }
 
+    /// Names the routine that started the action in flight, which is the key a stop cue uses.
+    pub fn tag_action_routine(&mut self, routine: [u8; 4]) {
+        if let Some(action) = self.action.as_mut() {
+            action.routine = Some(routine);
+        }
+    }
+
+    /// Releases the pose for a stop cue on `key` (`None` stops every routine). The pose of a
+    /// routine under another key stays: the camera routines that event 10188 stops on the
+    /// player of zone 243 leave the `sha0` kneel.
+    pub fn stop_cutscene_action(&mut self, key: Option<[u8; 4]>) {
+        let other_routine = key
+            .zip(self.action.and_then(|a| a.routine))
+            .is_some_and(|(key, routine)| key != routine);
+        if !other_routine {
+            self.clear_cutscene_action();
+        }
+    }
+
     /// A scheduler Motion stage's action is in flight on this model.
     pub fn has_action(&self) -> bool {
         self.action.is_some()
@@ -3666,6 +3685,7 @@ impl FfxiRenderActor {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
         });
     }
 
@@ -4242,6 +4262,10 @@ struct ActionPlayback {
 
     /// Whether a turn routine started this playback ([`FfxiRenderActor::begin_turn_motion`]).
     turn: bool,
+
+    /// The running routine whose Motion stage started this playback
+    /// ([`FfxiRenderActor::tag_action_routine`]). `None` when no routine did.
+    routine: Option<[u8; 4]>,
 }
 
 /// One later Motion stage of a routine that plays several clips in a row.
@@ -10611,6 +10635,7 @@ pub fn dispatch_action_overlay(
                     yields_to_pick: false,
                     holds_through_replay: false,
                     turn: false,
+                    routine: None,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 });
@@ -17589,6 +17614,7 @@ mod pose_resolution_tests {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         });
@@ -17642,6 +17668,7 @@ mod pose_resolution_tests {
             yields_to_pick: false,
             holds_through_replay: false,
             turn: false,
+            routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
         };
@@ -20085,10 +20112,8 @@ mod pose_resolution_tests {
         );
     }
 
-    // The runtime releases a finished routine queue per ACTOR (scheduler_runtime's
-    // stop path calls clear_cutscene_action on the render child), so held-motion
-    // ownership does not need per-motion tracking: this pins that clearing drops
-    // the held cast and the pose pass falls back to idle.
+    // A stop-all cue and the event end clear the render child's action: this pins that clearing
+    // drops the held cast and the pose pass falls back to idle.
     #[test]
     fn clearing_the_held_scheduler_motion_falls_back_to_idle() {
         let Some(loaded) = load_hume_m() else { return };

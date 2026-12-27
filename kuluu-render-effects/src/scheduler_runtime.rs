@@ -2072,6 +2072,12 @@ pub fn dispatch_motion_stages(
             .get(ev.actor)
             .is_ok_and(|s| s.runs_melee_swing(ev.identity.routine_instance));
         let event_motion = event_routine();
+        let routine_name = q_scheds.get(ev.actor).ok().and_then(|s| {
+            s.routines
+                .iter()
+                .find(|r| r.instance == ev.identity.routine_instance)
+                .map(|r| r.name)
+        });
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
         let corpse_motion = ev.scheduler == actor_state::death_routine_id().0
@@ -2158,6 +2164,9 @@ pub fn dispatch_motion_stages(
                     actor.begin_completion_motion(clip, motion);
                 }
                 actor.speed_up_action(speed);
+                if let Some(routine) = routine_name {
+                    actor.tag_action_routine(routine);
+                }
             }
         }
     }
@@ -4177,12 +4186,12 @@ pub fn apply_cutscene_actor_cues(
                 };
                 // The killed routine's Motion stage owns the caster's pose
                 // (the gate guard's Signet arm-raise, research/XiEvents/OpCodes/0x0073.md):
-                // dropping the queue entry leaves the held action, so clear it on the
+                // dropping the queue entry leaves the held action, so release it on the
                 // render actor and let the pose path fall back to idle.
                 if let Ok(children) = q_children.get(entity) {
                     for &child in children {
                         if let Ok(mut render) = q_actors.get_mut(child) {
-                            render.clear_cutscene_action();
+                            render.stop_cutscene_action(key);
                         }
                     }
                 }
@@ -11108,6 +11117,102 @@ mod tests {
             &mut actor, 1.0, false,
         );
         assert!(actor.is_pose_idle(), "one pose pass after the stop is idle");
+    }
+
+    /// Zone 243 event 10188: Hume male kneels with `sha0` of the 0x66 package file, and the script
+    /// then stops camera routines such as `j106` on the player. Only a stop of `sha0` or of every
+    /// routine ends the kneel.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn stop_action_cue_for_another_routine_keeps_the_event_kneel() {
+        const PLAYER_ID: u32 = 0x0001_0F00;
+        const HUME_M_KNEEL_FILE: u32 = 32721;
+        const KNEEL: [u8; 4] = *b"sha0";
+        const CAMERA_KEY: [u8; 4] = *b"j106";
+        // sm0 lasts 0x68 routine frames before the looping sm1 stage starts.
+        const PAST_THE_KNEEL_DOWN_TICKS: u32 = 120;
+
+        let (Some(actor_bytes), Some(kneel_bytes)) = (
+            read_dat(ffxi_dat::file_ids::HUME_M_SKELETON_FILE),
+            read_dat(HUME_M_KNEEL_FILE),
+        ) else {
+            return;
+        };
+        let (_, actor_assets, _) = parse_action_bytes(&actor_bytes);
+        let (schedulers, kneel_assets, _) = parse_action_bytes(&kneel_bytes);
+        let mut active =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&schedulers), &KNEEL)
+                .expect("the package holds sha0");
+        active.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::LocalPlayer);
+
+        let mut app = actor_cue_app();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, dispatch_motion_stages).chain(),
+            );
+        let child = app
+            .world_mut()
+            .spawn(
+                kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+                    PLAYER_ID,
+                    actor_assets.animations.clone(),
+                ),
+            )
+            .id();
+        let parent = app
+            .world_mut()
+            .spawn((
+                kuluu_render_core::components::WorldEntity {
+                    id: PLAYER_ID,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                Transform::default(),
+                ActiveSchedulers::one(active),
+                kneel_assets,
+                ActionTarget(None),
+            ))
+            .id();
+        app.world_mut().entity_mut(child).insert(ChildOf(parent));
+        app.world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
+            .by_id
+            .insert(PLAYER_ID, parent);
+
+        let frame = std::time::Duration::from_secs_f32(
+            1.0 / kuluu_render_actors::ffxi_actor_render::FRAME_RATE,
+        );
+        for _ in 0..PAST_THE_KNEEL_DOWN_TICKS {
+            app.world_mut().resource_mut::<Time>().advance_by(frame);
+            app.update();
+        }
+        let kneels = |app: &App| {
+            app.world()
+                .entity(child)
+                .get::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>()
+                .unwrap()
+                .holds_unlimited_motion()
+        };
+        assert!(kneels(&app), "sha0 holds its looping sm1 stage");
+
+        for (key, held) in [(Some(CAMERA_KEY), true), (Some(KNEEL), false)] {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::ActorStopAction {
+                        actor: kuluu_snapshot::CutsceneActor::Entity {
+                            server_id: PLAYER_ID,
+                        },
+                        key,
+                    },
+                });
+            app.world_mut().resource_mut::<Time>().advance_by(frame);
+            app.update();
+            assert_eq!(kneels(&app), held, "stop of {key:?}");
+        }
     }
 
     /// The flattened routine's AnimationLock span, for the failure message.

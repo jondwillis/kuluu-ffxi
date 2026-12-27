@@ -5107,6 +5107,16 @@
    "bead": "kuluu-next-f6s0.67.127",
    "evidence": "docs/windurst-opening-367-paired-implement-084c-w708-20261226.json",
    "identity": "084c-w708-3e710153b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 243 event 10188: the player character kneels at Kam'lanaut's prompts",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu player stood: the stop of camera routine j106 cleared the sha0 kneel. Fixed in code, paired frame pending.",
+   "bead": "kuluu-next-kpagi",
+   "evidence": "artifacts/implement-d433-w170/wxysh/adv11_ref.png, adv11_kuluu.png",
+   "identity": "d433-w170-eef1af17b"
   }
  ]
 }
