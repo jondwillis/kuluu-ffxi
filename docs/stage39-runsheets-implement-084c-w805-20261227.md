@@ -1,19 +1,26 @@
-# Stage 39 live checks: five runsheets
+# Stage 39 live checks: nine runsheets
 
 Written 2026-12-27 by implement-084c-w805 from the Bead notes and stored records. Nothing here ran live.
+Extended the same day for the work that joined `implement-084c-stage39` up to `3bfd8ee77`.
 Reference pin `4cb22de1`, game `30261102_0`, baseline profile, 1280x720.
-Each sheet is one session. The cases that can block landing come first in each sheet, and sheet 1 goes first.
+Each sheet is one session, and sheets 2 and 5 are two sessions each (A and B).
+The cases that can block landing come first in each sheet, and sheet 1 goes first.
+Sheets are split to stay near 60 minutes of client time. That split is a judgement; no sheet was timed.
 
 ## Contents
 
 - [Before dispatch](#before-dispatch)
 - [Allocation](#allocation)
 - [Common setup](#common-setup)
-- [Sheet 1: sign-in, creation, private-hold cases](#sheet-1-sign-in-creation-private-hold-cases)
+- [Sheet 1: sign-in and creation](#sheet-1-sign-in-and-creation)
 - [Sheet 2: combat, movement, mounts](#sheet-2-combat-movement-mounts)
 - [Sheet 3: events, event windows, macros](#sheet-3-events-event-windows-macros)
 - [Sheet 4: towns: windows, targeting, map, camera](#sheet-4-towns-windows-targeting-map-camera)
 - [Sheet 5: world render, weather, Mog Garden](#sheet-5-world-render-weather-mog-garden)
+- [Sheet 6: injected windows](#sheet-6-injected-windows)
+- [Sheet 7: private-hold windows and events](#sheet-7-private-hold-windows-and-events)
+- [Sheet 8: shared additions](#sheet-8-shared-additions)
+- [Sheet 9: weighted meshes, ships and door textures](#sheet-9-weighted-meshes-ships-and-door-textures)
 - [Cases that need a quiet host](#cases-that-need-a-quiet-host)
 - [Cases that need focus or a person](#cases-that-need-focus-or-a-person)
 - [Cases that no fixture can produce yet](#cases-that-no-fixture-can-produce-yet)
@@ -24,25 +31,31 @@ Each sheet is one session. The cases that can block landing come first in each s
 
 The coordinator does these steps once. The workers run no Cargo command.
 
-1. Merge this runsheet's branch into `implement-084c-stage39`.
+1. Merge this runsheet's branch into `implement-084c-stage39` (written against `3bfd8ee77`).
 2. Run the tests that the Bead notes list, then `cargo.py check --workspace --tests`, Clippy and the wasm viewer build.
    Much of stage 39 was committed uncompiled.
 3. Build one `kuluu` executable. Give its path to each worker as `<BIN>`, and hold its `build:` lease.
 4. Keep `build/implement-084c-stage38/bin/kuluu-fec83f0f7`. Sheet 5 and the quiet-host list use it as `<OLD>`.
-5. Dispatch sheet 1. Dispatch the others after case 1.1 passes.
-6. Check `python3 scripts/host_capacity.py`. All five sheets at once need 5 Kuluu, up to 5 reference and 1 headless client.
+   Mount `/Volumes/Kuluu` if it can be mounted; several sheet 9 reference halves are stored only there.
+5. Dispatch sheet 1. Dispatch the others after case 1.1 passes, in this order: 2A, 2B, 3, 4, 8, 5A, 5B, 9, 6, 7.
+6. Check `python3 scripts/host_capacity.py`. Do not assume that all sheets fit at once; each needs one Kuluu and one reference.
 
 ## Allocation
 
 | Sheet | Server | Characters (Kuluu / reference / other) | Zones | Cases |
 | --- | --- | --- | --- | --- |
-| 1 | local A, `--why overlay` | Trialkk and Surveythrn / Surveythrr / Shadenative, Shadecheck | lobby, 230, 231, 236, 100 | 8 |
-| 2 | local B, `--why restart --zones 100,102,173` | Trialdk / Trialdr / Trialfk | 100, 102, 173 | 10 |
-| 3 | shared `xi-trial` | Trialak / Trialar / none | 102, 230, 231, 261, 284 | 6 |
+| 1 | local A, `--why overlay` | Trialkk and `Nobody` / none / headless Trialkk | lobby, 230 | 4 |
+| 2 (A, B) | local B, `--why restart --zones 100,102,173` | Trialdk / Trialdr / Trialfk | 100, 102, 173 | 11 |
+| 3 | shared `xi-trial` | Trialak / Trialar / none | 102, 112, 230, 231, 261, 284 | 7 |
 | 4 | shared `xi-trial` | Surveysixn / Surveysixr / none | 106, 230, 231, 234, 248 | 10 |
-| 5 | local C, `--why inject --full` | Surveyfivn and Shadenative / Surveyfivr and Shadecheck / none | 100, 103, 104, 118, 125, 151, 260, 280 | 7 |
+| 5 (A, B) | local C, `--why inject --full` | Surveyfivn and Shadenative / Surveyfivr and Shadecheck / none | 100, 103, 104, 118, 125, 151, 260, 280 | 7 |
+| 6 | local D, `--why inject` | Surveythrn / Surveythrr / none | 104, 230 | 4 |
+| 7 | local E, `--why overlay` | Surveythrn and Shadenative / Surveythrr / none | 100, 230, 231, 236 | 4 |
+| 8 | shared `xi-trial` | Surveythrn / Surveythrr / none | 70, 102, 230 | 4 |
+| 9 | local F, `--why transport` | Surveyfivn / Surveyfivr / none | 3, 7, 24, 29, 30, 46, 47, 58, 59, 151, 160, 179, 195, 205 | 5 |
 
-Sheets 1 and 5 both use the Shade pair, each on a private database copy. Sheets 3 and 4 hold account leases.
+Local holds have private database copies, so two sheets can use one character name. Shared sheets hold account leases.
+Sheets 7 and 8 use the same names, one on a private copy. Local slots are limited; a launcher exit 75 means queue.
 
 ## Common setup
 
@@ -77,10 +90,9 @@ BEADS_ACTOR=<A> python3 scripts/run-reference.py --credentials <CRED> --characte
   `host_capacity.py release --actor <A>`.
 - Tolerance where a case gives none: same content, order and placement; sizes within 0.9 to 1.1 of the reference.
 
-## Sheet 1: sign-in, creation, private-hold cases
+## Sheet 1: sign-in and creation
 
-`local any lock acquire --why overlay --from trial`. The hold stages the overlays and takes database edits.
-Restore: none. The release drops the database.
+`local any lock acquire --why overlay --from trial`. No reference. Restore: none. The release drops the database.
 
 ### Smoke
 
@@ -135,58 +147,13 @@ Same Bead. `Kuluu only`. Log in as Trialkk in the window client, then `PD --side
 - Race-03 colours matched on stage 38 within 8 levels. Re-check only the Hume male race stage against
   `artifacts/implement-084c-w221/ref/race-03.png`. The other races at equal movie times stay open and need a reference capture.
 
-### 1.5 Mog Safe title with a two-digit count
-
-`kuluu-next-0ox52`, row `Mog House Layout list title with a two-digit count (10 or more furnishings)`. `paired`. Character Surveythrn (charid 14) and Surveythrr, in the Mog House, zone 230.
-
-- While offline, put 11 furnishings in the safe (`location=1`, free slots), as in stage 38 case 1c.
-  Items 21, 91, 103, 102, 139 and 2 can repeat. Set `moghouse=14,pos_zone=230` in `chars`.
-- Open Layout at Mog Safe in both clients. Capture the help bar for 5 s with `capture_keydrive.py --fps 8 --seconds 5`.
-- Pass: `Mog Safe` is whole beside `11/50` and does not scroll. If the reference scrolls it, record that instead.
-- No stored frame has a two-digit count. `artifacts/implement-084c-w87/items_ref.png` shows only the counter position.
-
-### 1.6 Auction Bid confirm (needs a listing)
-
-`kuluu-next-zqlo.31.163`, row `Auction dock and confirm rows draw pills`. `Kuluu only`. Surveythrn.
-
-- `local <N> sql "INSERT INTO auction_house (itemid,stack,seller,seller_name,date,price) VALUES (16385,0,13,'Surveythrr',UNIX_TIMESTAMP(),1)"`
-- `!gotoname Auction_Counter`, open it, Bid, Weapons, Hand-to-Hand, Cesti, Bid, price 1. Capture the confirm. Answer No.
-- Pass: pill rows as in `artifacts/implement-084c-w575/h11_ref.png`. The dock and Sell halves already matched.
-
-### 1.7 Phantom Gems query title colour
-
-`kuluu-next-f6s0.27.100`, row `Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)`. `Kuluu only`. Synthetic provider.
-
-```
-!pos 27.7 -0.199 88.35 231
-!exec player:setLocalVar('synP0',7)
-!exec player:setLocalVar('synP1',3)
-```
-
-- `PD --side kuluu slash '/target "Phantom gems Box"'`, Enter to talk, then Enter on row 0. Capture the `Receive the ...?` query.
-- Pass: the key item name in the title is in the key item colour, without its article, as in `artifacts/survey-b64a-w15/E1-confirm_ref.png`.
-- Answer No, then Escape. Full step file: `docs/runsheet-scripts/npc-event-overlays-E-phantom-gems-survey-b64a-w3.jsonl`.
-
-### 1.8 Ancestry Moogle exit
-
-`kuluu-next-w97nj`, row `Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in`. `Kuluu only`. Shadenative. Zone 236.
-
-```
-!exec player:setPos(53.2,8.5,-222.8,128,236)
-!exec player:setLocalVar('synS',4)
-```
-
-- Talk to the Ancestry Moogle, preview another look, choose Exit. Capture 25 s at 4 fps from the Exit key.
-- Pass: the own model changes back 14.1 to 17.3 s after Exit (reference 15.78 and 15.65 s, 10 percent).
-  Stage 38 already held this fix unchecked.
-- Reference half: `docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json`.
-- Golden after the change back: `PD --side kuluu golden ancestry-moogle-832-exit-restore-look --check`.
-
 ## Sheet 2: combat, movement, mounts
 
 `local any lock acquire --why restart --zones 100,102,173 --from trial`. Before any login:
 `local <N> synmob --zone 100 --model 376`. Trialdk (Kuluu), Trialdr (reference), Trialfk (headless), all leased to this slot.
 Restore: none (private database). Spawn with `!synmob hold`; despawn with `!synmob off`.
+
+Session 2A is the smoke part and cases 2.1 to 2.7. Session 2B is cases 2.8 to 2.11, with the same hold command.
 
 ### Smoke
 
@@ -327,6 +294,15 @@ Rows: `Chocobo mount size under a Galka rider (own and remote)`, `Chocobo rider 
 - Pass: the name height agrees within 0.1 yalm. Also read the turn of `!mount 3` with the female rider.
 - Static values: `docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json`.
 
+### 2.11 Name height on a chair
+
+`kuluu-next-f6s0.116`, row `Chair sitter: nameplate height above the standing anchor, scaled by the rider's size`. `paired`. Trialdk and Trialdr are Galka M.
+
+- Stand both in zone 100, camera level on the other character. Run `/sitchair` on one (not `/sit`), capture both, then stand.
+  Swap the characters and repeat.
+- Pass: the name height above the standing anchor agrees within 0.1 yalm with the reference. The rise is scaled by the rider size.
+- Only a static read exists, so there is no stored reference half. Matched rows at risk: `/sitchair` own view and observer view.
+
 ## Sheet 3: events, event windows, macros
 
 Shared server, Trialak (41, Kuluu) and Trialar (40, reference), leased. Record both positions first and restore them.
@@ -412,6 +388,19 @@ mkdir -p build/<A>/kuser/29 && cp <M>/artifacts/implement-084c-w768/macro-fixtur
 - `!pos -183.75 11 252 231`, talk to Ramua (17723430), Information on synthesis materials, Recruit.
 - Pass: the whole question, with its `?`, draws inside the window, as `artifacts/survey-b64a-w11/craft/rec_ref.png`.
   A short query keeps width 366.
+
+### 3.7 Event 68 branch on the background aspect step (optional)
+
+`kuluu-next-v9i9`, row `Event opcode 0xDA: event scripts read the Background Aspect Ratio step (zone 112 event 68 branches on it)`. `paired`. Zone 112.
+
+```
+!zone 112
+!cs 68
+```
+
+- Run it in both clients at 1280x720, with the reference on its 16:9 setting. Actor 17236375 branches on the step.
+- Pass: both clients take the same branch: same lines and same shots in order. Then Escape or finish the event.
+- Kuluu takes the step nearest the window aspect. That mapping is a design choice, listed for review.
 
 ## Sheet 4: towns: windows, targeting, map, camera
 
@@ -527,6 +516,8 @@ Also open a quest region list and a mission list. A list over 8 rows has a bar a
 
 ## Sheet 5: world render, weather, Mog Garden
 
+Session 5A is the smoke part and cases 5.1 and 5.2. Session 5B is cases 5.3 to 5.7, with the same hold command.
+
 `local any lock acquire --why inject --full --from trial`. Surveyfivn (18) and Surveyfivr (17); Shade pair for 5.6.
 Surf moves, so sample a whole 31 s wave. Never score one frame. Wait 60 s after `!setweather`.
 
@@ -629,6 +620,293 @@ python3 scripts/capture_keydrive.py --port <K> --burst --fps 30 --seconds 30 --o
 - Repeat until both zone 130 scenes are captured; the log names each. Pass: no face changes A-B-A on still geometry.
 - A clean result on a loaded host is weak. Prefer the quiet hold of the frame-time case.
 
+## Sheet 6: injected windows
+
+`local any lock acquire --why inject --from trial`. Private database; Surveythrn (Kuluu) and Surveythrr (reference).
+The method and step files are in [the batch 2 packet runsheet](runsheets/packet-inject-batch2-survey-b64a-w6-20261226.md).
+These are synthetic-provider rows, not LSB-produced behaviour. Restore: none; the release drops the database.
+
+Before the first login, both characters offline:
+
+```sh
+BEADS_ACTOR=<A> python3 scripts/synthetic_provider.py local <N> sql \
+  "UPDATE chars SET pos_zone=230, moghouse=charid WHERE charname IN ('Surveythrr','Surveythrn');"
+```
+
+Launch Kuluu with `KULUU_TRACE_OUT_IDS=0x0C1,0x0C2,0x01A`. Install the reference tap:
+`python3 scripts/reference_packet_tap.py --port <R> install --direction c2s --ids 0x0C1,0x0C2,0x01A --payload`.
+
+### Smoke
+
+Both zone in to the Mog House and `!inject synthetic/trust-ascension-points-0x08e.bin` draws nothing wrong and does not crash.
+
+### 6.1 Alter Ego Points as a monipulator (A2)
+
+`kuluu-next-f6s0.27.70.9`, row `Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)`. `Kuluu only`.
+
+- Staging from each client, 2 s apart: `!addkeyitem 3361`, `!addkeyitem 3375`, `!changejob WAR 99`.
+  If a character leaves the Mog House, repeat the SQL with the clients stopped.
+- `!inject synthetic/trust-ascension-points-0x08e.bin` (Points 50, Max HP 3 of 60, cost 4).
+- `local <N> render master-level-locked-0x061 --set 12:u8=23 --set 13:u8=99 --name mon-0x061`.
+- Open Status first (the client then asks the server for the job). With Status open, `!inject synthetic/mon-0x061.bin`.
+  Then open Trust Ascension, Alter Ego Points, the first group. On the reference, control-port `lua`
+  `xi.memory.read_uint8(0x104867f0)` must read 23.
+- Pass: rows are dim with no NEXT. Enter on Max HP prints `That command cannot be used outside of your Mog House.`, with no question.
+- Reference half: `artifacts/survey-b64a-w8/A/A2e-cat2_ref.png`, `A2e-enter_ref.png`,
+  `docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json`.
+
+### 6.2 Alter Ego Points windows as a human (A1)
+
+`kuluu-next-f6s0.27.70.10`, row `Alter Ego Points windows: title, help-bar line, points header, balance and description boxes, submenu (synthetic provider, not LSB-produced behaviour)`. `Kuluu only`.
+
+- Close all menus and open Status again, so the server restores the real job. If Kuluu keeps job 23, change one equipment piece.
+- Open Alter Ego Points. Capture the category list and the first group.
+- Pass: title `Categories`, a two-line help bar, the `Alter Ego Points` header on the category list, a headed balance box
+  beside the name-and-description box under the list, and the submenu at the right with the cursor on Alter Ego Points.
+  No title clips the window above. The balance title fits its 112 pt box.
+- Enter on Max HP. Pass: `Use 4 alter ego points to raise your "Max HP" by one level?`, default No. Enter on No sends no 0x0C1.
+- Reference half: `artifacts/survey-b64a-w8/A/A1-cat_ref.png`, `A1-cat2_ref.png`, `A1-ask_ref.png`.
+
+### 6.3 Master Levels rows
+
+`kuluu-next-f6s0.113`, row `Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)`. `Kuluu only`.
+
+```
+!changejob MNK 99
+!changejob WHM 99
+!changejob BLM 99
+!changejob RUN 99
+!changejob WAR 99
+!zone 231
+!zone 230
+```
+
+```sh
+BEADS_ACTOR=<A> python3 scripts/synthetic_provider.py local <N> render master-levels-0x01b-probe \
+  --base "$(cat <M>/artifacts/survey-b64a-w8/M/reference-0x01b-base.hex)" --set 104:u32=0 --name ml-flags0
+BEADS_ACTOR=<A> python3 scripts/synthetic_provider.py local <N> render master-levels-0x01b-probe \
+  --base "$(cat <M>/artifacts/survey-b64a-w8/M/reference-0x01b-base.hex)" --set 104:u32=0x0040001e --name ml-flags1
+```
+
+- With Status closed, per variant: `!inject synthetic/master-level-unlocked-0x061.bin`, `!inject synthetic/ml-flags0.bin`,
+  open Status, Master Levels, capture, close. Repeat with `ml-flags1.bin`. Then inject `ml-flags1` with the window open.
+- Pass: flags0 draws an empty body. flags1 draws `Warrior 10 | Monk 20`, `White Mage 0 | Black Mage 50`, `Rune Fencer 1`,
+  with the current job name yellow. The open window redraws on each new 0x01B.
+- Reference half: `artifacts/survey-b64a-w8/M/M1-flags0_ref.png`, `M2-flags1_ref.png`, `M3-open-flags0_ref.png`,
+  `M4-open-flags1_ref.png`.
+- Restore: zone once.
+
+### 6.4 Ballista self menu and the Quarry request
+
+`kuluu-next-f6s0.27.2.40`, row `Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)`. Menu `Kuluu only`; the Quarry packet `paired`. Run last.
+
+```
+!pos -594 -7.76 -442 104
+!changejob WAR 99
+```
+
+- Form a party of the two characters. Do not zone after this; allegiance resets.
+- `!setallegiance 3`, `!inject synthetic/ballista-0x0e6-mode2-petra3.bin` in each client, `/target <me>`, Enter. Capture.
+- Pass, petra 3: Chat, Magic, Abilities, Trust, Items, Quarry, Scout, Check. Quarry help: `Search the area at your feet for a Petra.`
+- `!inject synthetic/ballista-0x0e6-mode2-petra0.bin`. Pass: Sprint is in Scout's place, help `Temporarily increases movement speed.`
+- `!setallegiance 0`. Pass: the list ends Items, Trade, Check. Then `!setallegiance 1`.
+- Enter on Sprint sends c2s 0x01A action 0x16; Scout sends 0x17.
+- Enter on Quarry, and then type `/quarry`, in the reference with the tap. Record the action id of each; it is predicted as 0x15
+  and was never recorded. Kuluu `/quarry` still refuses in a match.
+- Step files: `docs/runsheet-scripts/packet-inject-batch2-B-ballista-petra3-survey-b64a-w6.jsonl` and `...-petra0-...`.
+- Reference half: `artifacts/survey-b64a-w8/B/B3-self_ref.png`, `B0-self_ref.png`, `B0-quarry_ref.png`, `B0-sprint_ref.png`,
+  `Bctl2_ref.png`.
+
+## Sheet 7: private-hold windows and events
+
+`local any lock acquire --why overlay --from trial`. The hold stages the overlays and takes database edits.
+These cases were on sheet 1 before the extension. Restore: none. The release drops the database.
+
+### Smoke
+
+Zone both characters in to 230. Pass: no crash, and `!inject` or `!exec` lines get a reply.
+
+### 7.1 Mog Safe title with a two-digit count
+
+`kuluu-next-0ox52`, row `Mog House Layout list title with a two-digit count (10 or more furnishings)`. `paired`. Character Surveythrn (charid 14) and Surveythrr, in the Mog House, zone 230.
+
+- While offline, put 11 furnishings in the safe (`location=1`, free slots), as in stage 38 case 1c.
+  Items 21, 91, 103, 102, 139 and 2 can repeat. Set `moghouse=14,pos_zone=230` in `chars`.
+- Open Layout at Mog Safe in both clients. Capture the help bar for 5 s with `capture_keydrive.py --fps 8 --seconds 5`.
+- Pass: `Mog Safe` is whole beside `11/50` and does not scroll. If the reference scrolls it, record that instead.
+- No stored frame has a two-digit count. `artifacts/implement-084c-w87/items_ref.png` shows only the counter position.
+
+### 7.2 Auction Bid confirm (needs a listing)
+
+`kuluu-next-zqlo.31.163`, row `Auction dock and confirm rows draw pills`. `Kuluu only`. Surveythrn.
+
+- `local <N> sql "INSERT INTO auction_house (itemid,stack,seller,seller_name,date,price) VALUES (16385,0,13,'Surveythrr',UNIX_TIMESTAMP(),1)"`
+- `!gotoname Auction_Counter`, open it, Bid, Weapons, Hand-to-Hand, Cesti, Bid, price 1. Capture the confirm. Answer No.
+- Pass: pill rows as in `artifacts/implement-084c-w575/h11_ref.png`. The dock and Sell halves already matched.
+
+### 7.3 Phantom Gems query title colour
+
+`kuluu-next-f6s0.27.100`, row `Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)`. `Kuluu only`. Synthetic provider.
+
+```
+!pos 27.7 -0.199 88.35 231
+!exec player:setLocalVar('synP0',7)
+!exec player:setLocalVar('synP1',3)
+```
+
+- `PD --side kuluu slash '/target "Phantom gems Box"'`, Enter to talk, then Enter on row 0. Capture the `Receive the ...?` query.
+- Pass: the key item name in the title is in the key item colour, without its article, as in `artifacts/survey-b64a-w15/E1-confirm_ref.png`.
+- Answer No, then Escape. Full step file: `docs/runsheet-scripts/npc-event-overlays-E-phantom-gems-survey-b64a-w3.jsonl`.
+
+### 7.4 Ancestry Moogle exit
+
+`kuluu-next-w97nj`, row `Ancestry Moogle exit: own model keeps the previewed appearance briefly after the fade in`. `Kuluu only`. Shadenative. Zone 236.
+
+```
+!exec player:setPos(53.2,8.5,-222.8,128,236)
+!exec player:setLocalVar('synS',4)
+```
+
+- Talk to the Ancestry Moogle, preview another look, choose Exit. Capture 25 s at 4 fps from the Exit key.
+- Pass: the own model changes back 14.1 to 17.3 s after Exit (reference 15.78 and 15.65 s, 10 percent).
+  Stage 38 already held this fix unchecked.
+- Reference half: `docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json`.
+- Golden after the change back: `PD --side kuluu golden ancestry-moogle-832-exit-restore-look --check`.
+
+## Sheet 8: shared additions
+
+Shared server, Surveythrn (Kuluu) and Surveythrr (reference), leased. Record job and position, and restore them.
+
+### Smoke
+
+`!zone 102`, `!zone 230`, open Region Info, Conquest, then Escape. Pass: no crash, the map opens and closes.
+
+### 8.1 Conquest map cursor stops and pan end
+
+`kuluu-next-zdd.23.10`, rows `Region Info Conquest map: cursor clamps where the map starts scrolling (left, right, upper, lower)` and `Region Info Conquest map: the scroll stops with the sheet covering the window`. `Kuluu only`.
+
+- Open Region Info, Conquest map. `PD --side kuluu key numpad6 --hold 1.5`, then `--hold 2` and `--hold 12`; capture after each.
+  Repeat from the opening view with `numpad2`, `numpad4` and `numpad8`.
+- Pass: the cursor box centre clamps at x 100 and 1130 and y 104 and 430 of 1280x720, within 10 px.
+  The map scrolls while the cursor is at a clamp and stops with the sheet covering the window.
+- Reference half: `artifacts/survey-b64a-w1/cq_numpad60_ref_s.png`, `cq_numpad61_ref_s.png`, `cq_numpad62_ref_s.png`, and the
+  `numpad2x`, `4x` and `8x` frames of the same folder. Record: `docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json`.
+- Arrow keys moving the cursor is a decided port addition. Do not change that row.
+- Then open the Besieged and Colonization maps, which share the code. Pass: each opens, the cursor moves, the panel draws.
+  Matched rows at risk: `Region Info > Colonization map with Coalition Rank and Bayld boxes`,
+  `Region Info > Besieged map and status panel`, `Besieged Region Info stronghold hover panel: layout and labels`.
+
+### 8.2 Root menu help lines
+
+`kuluu-next-zdd.125`, row `Main menu Root help lines read from the menu help table (Map and the greyed rows included)`. `paired`.
+
+- Open the root menu in both clients. Capture the help bar on Map, Trade, Search, Config and one greyed row.
+- Pass: the same text on each. Map reads `View a map of the current area.`
+
+### 8.3 Personal chocobo colour and parts
+
+`kuluu-next-f6s0.30.26`, row `Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider`. `paired`. Fixture:
+[the personal chocobo note](personal-chocobo-fixture-note-implement-084c-w802-20261227.md). Zone 102, both together.
+
+```
+!chocobo green head tail feet
+/dismount
+!deleffect 252
+!mount 0
+```
+
+- Compare the own view and the other client's view after the first line. Then swap which character mounts.
+- Pass: green chocobo with enlarged beak, tail and talons, the same in both clients. After `/dismount` the green one runs off.
+  After `!mount 0` both views show the plain yellow chocobo. `!chocobo black` checks colour alone.
+- The command writes the chocobo to the character save.
+
+### 8.4 Chocobo Circuit runners in event 210
+
+`kuluu-next-f6s0.27.5.4`, row `Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6`. `paired`. Zone 70. A race starts every 15 minutes, so plan the wait.
+
+```
+!pos -60 -15 -120 70
+!exec player:setPos(-60,-15,-120,64,70)
+```
+
+- Method: `docs/chocobo-grandstand-paired-implement-084c-w734-20261226.json` (it puts the Kuluu character 2 yalms aside).
+  Turn each camera to the track, off the behind-the-player view.
+- When the announcer prints the entry notice, start `capture_keydrive.py --fps 2 --seconds 250` and the same for the reference.
+- Pass: each runner chocobo has the same colour, beak, feet and tail at matched seconds. Random camera cuts are not a difference.
+- Matched row at risk: `Chocobo race scene, zone 70 event 210: chocobos under the riders and names in the announcer rows`.
+
+## Sheet 9: weighted meshes, ships and door textures
+
+`local any lock acquire --why transport --from trial`. It runs a full server with ships. Surveyfivn and Surveyfivr.
+Ships run on their timetable, so check effects from `!zone` or `!pos` without waiting for a voyage.
+
+### Smoke
+
+`!zone 58`, `!zone 179`, `!zone 151`. Pass: no crash, no `wgsl` or shader error, no missing zone.
+
+### 9.1 Birds on the Silver Sea route
+
+`kuluu-next-fk50.215`, row `Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58`. `paired`.
+
+- `!zone 58`, `!pos 0 -2.1 0 58`. Watch for 120 s and record at 2 frames per second. Turn the camera to the sea and sky.
+- Pass: where the reference draws birds, Kuluu draws them with the same shape, motion and place. If neither draws, record that
+  and leave the row `unverified`.
+- Glance at zones 59, 46, 3 and 24 the same way; they gained the same routine-started meshes (no row).
+
+### 9.2 Stellar Fulcrum weighted-mesh clouds
+
+`kuluu-next-fk50.215`, row `Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5`. `paired`.
+
+```
+!zone 179
+!cs 17
+!cs 6
+```
+
+- Pass: event 17 draws the clouds `mkw1` to `mkw8` and `mkb2` to `mkb5` as the reference does.
+- Event 6 uses `mph1` and `mph2`. It has no row; add one with `--add` if it differs.
+- Record: `docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json`.
+
+### 9.3 Riverne warp points
+
+`kuluu-next-8y7r` and `kuluu-next-0a3l`, both matched. `paired`: the stored frames are not on this host.
+
+```
+!pos -612.8 1.75 693.19 29
+!setweather 1
+!pos 572.51 1.72 307.52 30
+```
+
+- Zone 29 by night: swirl hue and extent, and the green streamer from the swirl to the ground. Zone 30: swirl hue and extent.
+- Pass: as the reference. Mean RGB over the warp within 0.9 to 1.2 of the reference (it read 1.06 to 1.17 before).
+- Records: `docs/riverne-warp-morph-sky-implement-1462-w86-20261223.json`,
+  `docs/riverne-warp-streamer-star-view-implement-1462-w86-20261223.json`.
+
+### 9.4 Matched transport and Lufaise rows
+
+`kuluu-next-fk50.215` re-check. `Kuluu only` if `/Volumes/Kuluu` is mounted, else `paired`.
+
+| Inputs | Matched row |
+| --- | --- |
+| `!zone 58`, on deck and in the cabin | `Silver Sea ferry: docked ship drawn at the Whitegate berth`; `Silver Sea ferry cabin: lamp-lit interior lighting and shadow` |
+| `!pos 0.345 -8.0 -0.5 47`, open the `_1b0` door | `Cargo Ship _1b0 placement: camera views the hold`; `Cargo Ship Door _1b0 (zone 47) opens on target and Enter, then closes by itself` |
+| `!zone 3` | `Manaclipper Sunset Docks to Purgonorgo Isle: boarding, ride lines and arrival` (ride view only) |
+| `!zone 24` | `Promathia zones draw: Carpenters' Landing, Tavnazian Safehold, Bibiki Bay, Lufaise Meadows` |
+
+- Pass: no new geometry that the reference does not draw, and nothing that drew before is gone.
+- A row stays `matched` unless a difference shows. Do not wait for a boarding or an arrival.
+
+### 9.5 Door effect textures
+
+`kuluu-next-fk50.212` and `kuluu-next-fk50.211` (stage-table rule). No row for these doors. `paired`.
+
+- Zones in order: 151 (torches `_47j` and others), 195 (`_5fu`), 205 (`_5p0`), 160 (`_4ge`), 7 (`_07n`).
+  `!zone <zone>`, then `printf '{"query":"entities"}\n' | nc 127.0.0.1 <K>` and `!pos` to the door with that name.
+- Operate the door, or for a torch send `!exec GetNPCByID(<id>):entityAnimationPacket('eva1')`.
+- Pass: each effect draws with its texture and soft edges as the reference, with no flat or white squares.
+- Full list: `artifacts/implement-084c-w801/door_inherited.json` (551 generators in 24 zones) and `table_change.json`.
+  Spot-check zones 57, 72 and 175 if time remains. Record a difference as a new row with `--add`.
+
 ## Cases that need a quiet host
 
 Take `host_capacity.py quiet --actor <A> --ttl 20m`, and end it with `quiet --end`.
@@ -661,7 +939,8 @@ Also better on a quiet host: 2.2 (engage delays), 5.7 (30 fps burst), 2.4 (burst
 | Spell death on a magic-burst drain or instant death (`gyh8.4.1`) | No popup, so Kuluu holds nothing; no fixture forces either. |
 | Flinch through a 0x09 link (`2sv12`) | No installed action file reaches it. Ranged finishes start no routine. |
 | Actor limit of 130 under a mode flag (`6456g`) | The trigger of the flag is not identified. |
-| Name rise on a chair (`f6s0.115`) | Kuluu does not apply it. |
+| Alter Ego list before any 0x08E (`f6s0.27.70.8`) | LSB sends 0x08E at each zone-in; the pair needs a derived server image. |
+| lc00, lc01, lc02 sounds (`.66.27`) | Needs the patched silent-sound reference (batch 2 runsheet, section S); not a stage 39 change. |
 | Celestite slot window, quest and mission lists (`zqlo.31.179`) | No stored reference frame. A live capture can produce the lists. |
 | Key item description mark (`zqlo.31.178`) | The stored frames are on the unmounted `/Volumes/Kuluu`. |
 | Creation movie, other races at equal movie times (`7m8.27.1.9`) | No reference capture at matched times; needs a creation walk in the reference. |
@@ -670,6 +949,8 @@ Also better on a quiet host: 2.2 (engage delays), 5.7 (30 fps burst), 2.4 (burst
 
 - Checked on a stage 38 build with nothing relevant changed: `8lzur`, `fozq`, `5wrru`, `zqlo.31.168`, `f6s0.32.1.9`,
   `1yjl.20` (except above), `dwfc.9.3`, `dwfc.7.3` (its remainder is 2.9), `f6s0.27.69.3`.
+- Missing work animation with no fix, so no build check: `8d5kj` (Ramua, zone 231).
+- Committed with a new row but not asked for here: `f6s0.27.15.5` event 779 camera route (see its Bead for the check).
 - Observation or survey only, no stage 39 code to check: `f6s0.37.9`, `zdd.104`, `dwfc.7.2`, `f6s0.27.15.3`, `f6s0.27.30`.
 - Event overlay survey cases with their own runsheet, not build checks: `f6s0.27.54`, `.55`, `28.17.1`, `28.19`
   (`docs/runsheets/event-overlay-batch-implement-084c-w782-20261227.md`).
@@ -680,6 +961,7 @@ Also better on a quiet host: 2.2 (engage delays), 5.7 (30 fps burst), 2.4 (burst
 
 - `iu3jg` says "replay Ceizak event 30". The actors and clips are those of `!cs 36`; `event30/` is a w182 folder name. 3.1 uses 36.
 - `iu3jg` first gave loop lengths of 0.8 and 0.7 s; its own correction says 1.6 and 1.4 s.
+- The `f6s0.116` change applies the chair name rise; an earlier version of this file said that Kuluu did not.
 - `y8lyn` says Ramua is in zone 230. Id 17723430 and the w16 runsheet put Ramua in zone 231. 3.6 uses 231.
 - `zqlo.31.172`: `docs/quick-commands-observations.json` keeps an empty help bar frame; the w785 frame has none. 4.1 follows w785.
 - `fk50.198` rows are `matched` from a build that used a draw-order rule no longer in the tree. 5.1 re-checks them.
