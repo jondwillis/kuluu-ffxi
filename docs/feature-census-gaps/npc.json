@@ -1745,7 +1745,9 @@
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "scorecard_rows": "[\"npc: Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws\"]"
+   "scorecard_rows": [
+    "npc: Home Point crystal lower base: transparency and occlusion by wall and floor from three yaws"
+   ]
   },
   {
    "family": "npc",
