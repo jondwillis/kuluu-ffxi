@@ -996,27 +996,13 @@ pub(super) fn select_motion(
     let holds_base_pick =
         step_motion_slot(motion_slot, *wire_animation, chosen, routines, animations);
 
-    // An engaged actor that stops asks for `btl?`. Reference observation
-    // (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps
-    // the gait clip it last played, at that clip's last rate, until the engage ends. A mover whose
-    // side or back step is missing keeps its gait too; the reference keeps the old clip after any
-    // failed pick, but that case is inferred, not observed.
     let held_gait =
         chosen
             .is_none()
             .then_some(*current_clip)
             .flatten()
             .filter(|&(held, held_battle)| {
-                // A model with no death clip fails the corpse pick at death too, so the gait
-                // it dies in plays on (docs/death-held-gait-implement-b978-w29-20261222.json).
-                let keeps = if inputs.dead {
-                    !inputs.ships_death_routine
-                } else {
-                    inputs.moving || inputs.engage_state.is_battle_idle()
-                };
-                // A variant-2 name the model lacks starts nothing, so the clip before it goes on.
-                (inputs.variant_two || (keeps && is_gait_clip(held)))
-                    && usable(&sets.matches(held_battle, held))
+                keeps_after_failed_pick(inputs, held) && usable(&sets.matches(held_battle, held))
             });
 
     // Terminal fallback: even the lowest tier resolved to nothing, so fall back to the idle family
@@ -1075,6 +1061,25 @@ pub(super) fn select_motion(
         holds_base_pick,
         turn_over_draw,
     }
+}
+
+/// Whether the last clip goes on after a pick that the model cannot play.
+///
+/// An engaged actor that stops asks for `btl?`. Reference observation
+/// (docs/engaged-stop-held-gait-20261221.json): when the model cannot play it, the actor keeps the
+/// gait clip it last played, at that clip's last rate, until the engage ends. A mover whose side
+/// or back step is missing keeps its gait too; the reference keeps the old clip after any failed
+/// pick, but that case is inferred, not observed.
+fn keeps_after_failed_pick(inputs: &actor_state::ActorAnimInputs, held: DatId) -> bool {
+    // A model with no death clip fails the corpse pick at death too, so the gait it dies in plays
+    // on (docs/death-held-gait-implement-b978-w29-20261222.json).
+    let keeps = if inputs.dead {
+        !inputs.ships_death_routine
+    } else {
+        inputs.moving || inputs.engage_state.is_battle_idle()
+    };
+    // A variant-2 name the model lacks starts nothing, so the clip before it goes on.
+    inputs.variant_two || (keeps && is_gait_clip(held))
 }
 
 /// The other straight-gait family of a walk or run pick, or `None` for any other clip. A model
