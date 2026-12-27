@@ -1591,12 +1591,20 @@
    "owner_bead": "kuluu-next-f6s0.18.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start (inference)"
    },
-   "evidence": "docs/event-deferred-opcode-verification.json"
+   "evidence": "docs/event-deferred-opcode-verification.json",
+   "chart": "docs/charts/npc-event-deferred-request.md#opcode-0x7a-case-4-deferred-request",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial saw the peer; work value 962 at event end comes from the two actors' code only",
+    "When the client sends the event end packet relative to the cleanup wait",
+    "The input that can also start the end state in f_10096640"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",
