@@ -1,4 +1,4 @@
-//! The send interval of the rest and sit requests, c2s 0x0E8 and 0x0EA.
+//! The send interval of the rest, sit and jump requests, c2s 0x0E8, 0x0EA and 0x11D.
 //!
 //! The reference refuses a packet id that it accepted 1000 ms ago or less. The rule is by time
 //! only and covers every sender: the keys, the typed commands and the movement stand-up
