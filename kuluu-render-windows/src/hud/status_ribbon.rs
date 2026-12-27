@@ -300,16 +300,20 @@ pub mod baseline_timer {
     /// The reference never prints more than "99h"; longer timers clamp to it.
     const MAX_HOURS_SHOWN: u32 = 99;
 
+    /// The reference still counts a full hour this many seconds after it began: it reads "6h" on
+    /// a fresh Signet (21599 s left) and turns from "2h" to "1h" at about 7196 s.
+    const HOUR_SLACK_SECS: u32 = 3;
+
     /// Seconds, then minutes, then whole hours with an `h` suffix. Hours and
-    /// minutes round down: the reference reads "1h" from 7199 s left, and
-    /// shows "99h" on its longest timers.
+    /// minutes round down, apart from [`HOUR_SLACK_SECS`]. The reference shows
+    /// "99h" on its longest timers.
     pub fn timer_label(remaining_secs: u32) -> String {
         if SECONDS_RANGE.contains(&remaining_secs) {
             remaining_secs.to_string()
         } else if MINUTES_RANGE.contains(&remaining_secs) {
             format!("{}m", remaining_secs / 60)
         } else if remaining_secs >= SECS_PER_HOUR {
-            let hours = remaining_secs / SECS_PER_HOUR;
+            let hours = remaining_secs.saturating_add(HOUR_SLACK_SECS) / SECS_PER_HOUR;
             format!("{}h", hours.min(MAX_HOURS_SHOWN))
         } else {
             String::new()
@@ -436,9 +440,10 @@ pub mod baseline_timer {
             assert_eq!(timer_label(3599), "59m");
             assert_eq!(timer_label(3600), "1h");
             assert_eq!(timer_label(5400), "1h");
-            assert_eq!(timer_label(7199), "1h");
+            assert_eq!(timer_label(7196), "1h");
+            assert_eq!(timer_label(7197), "2h");
             assert_eq!(timer_label(7200), "2h");
-            assert_eq!(timer_label(21_599), "5h");
+            assert_eq!(timer_label(21_599), "6h", "a fresh Signet");
             assert_eq!(timer_label(356_400), "99h");
             assert_eq!(
                 timer_label(kuluu_snapshot::MAX_STATUS_TIMER_SECS),
