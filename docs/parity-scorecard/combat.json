@@ -2592,19 +2592,18 @@
    "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db and reference 4cb22de play dbi6 from behind and dfi0 on the mob. A 3 point hit (reaction level 0) flinches in Kuluu and not in the reference. Fix committed uncompiled. Casting not tried.",
+   "reason": "Kuluu 30935b64b live 2026-12-27: idle PC from behind plays dbi6 on 87 to 207 point hits and none on 0 and 1 point hits, as the reference rule. Not tried in this build: the monster side, a PC hit from the front, casting and swinging.",
    "bead": "kuluu-next-dwfc.7.4",
-   "evidence": "artifacts/implement-084c-w775/rear_ref2.json, artifacts/implement-084c-w775/rear_kul.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "evidence": "artifacts/implement-084c-w828/case2.3/, artifacts/implement-084c-w775/rear_ref2.json, docs/knockback-self-heading-paired-observations-20261226.json",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Knockback and stand-up motion clips when knocked back from front and from behind",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Front: bf0?/bf1? in both. Behind: reference plays bb0?/bb1? and keeps the heading; Kuluu 176b6a6db turns the player to the source and plays bf0?. Fix committed uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b live 2026-12-27: front bf00/bf10 (upper bf01/bf11), behind bb00/bb10 (bb01/bb11), heading unchanged in both (0 and 128). Same clip families and heading rule as the stored reference.",
    "bead": "kuluu-next-dwfc.7.4",
-   "evidence": "artifacts/implement-084c-w775/kb_rear_ref_reftr.json, artifacts/implement-084c-w775/kb_rear2_kultr.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "evidence": "artifacts/implement-084c-w828/case2.3/front1-motion.json, artifacts/implement-084c-w828/case2.3/rear1-motion.json, docs/knockback-self-heading-paired-observations-20261226.json",
    "identity": "november"
   },
   {
@@ -2694,11 +2693,10 @@
   {
    "family": "combat",
    "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26, 3 of 3 runs: Kuluu collapses at the death status, returns to idle and collapses again; the reference collapses once, about 4 s later.",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b live 2026-12-27: 4 Stone kills and Stonega on two mobs, one ded0 each, 4.47 to 4.77 s after the spell finish 0x028 and 1.70 to 1.95 s after the Defeated line (reference 4.5 s and 1.5 to 2.0 s). Melee kill after a Cure collapses at the death status.",
    "bead": "kuluu-next-gyh8.4.1",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "evidence": "artifacts/implement-084c-w828/case2.1/, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
    "identity": "november"
   },
   {
