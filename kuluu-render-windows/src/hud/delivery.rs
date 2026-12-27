@@ -1650,10 +1650,10 @@ fn text_value(
                 .get(i)
                 .and_then(|c| c.as_ref())
                 // A gil cell carries no count; the field above the grid totals it.
-                .filter(|it| it.quantity > 1 && it.item_no != GIL_ITEM_NO)
-                .map(|it| it.quantity);
+                .filter(|it| it.item_no != GIL_ITEM_NO)
+                .and_then(|it| crate::hud::item_screen::stack_count_label(it.item_no, it.quantity));
             match qty {
-                Some(q) => (q.to_string(), theme::TEXT, true),
+                Some(q) => (q, theme::TEXT, true),
                 None => (String::new(), theme::MUTED, false),
             }
         }
