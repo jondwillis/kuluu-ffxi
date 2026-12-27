@@ -490,6 +490,7 @@ pub(super) fn publish_magic_pages(
                 .is_some_and(|jobs| blue_spell_unavailable(snapshot, id, jobs));
             dim.push(
                 unavailable
+                    || spell_refused_for_job(snapshot, Some(catalog), id)
                     || cost
                         .zip(self_mp(snapshot))
                         .is_some_and(|(cost, mp)| mp < u32::from(cost))
