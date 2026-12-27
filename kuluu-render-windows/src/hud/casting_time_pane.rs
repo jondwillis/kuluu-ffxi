@@ -82,9 +82,6 @@ fn update_pane(
 /// (docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json).
 fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
     let (mut node, background, border) = super::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = Val::ZERO;
-    node.top = Val::ZERO;
     node.width = PANE_WIDTH.val();
     node.height = PANE_HEIGHT.val();
     node.flex_direction = FlexDirection::Row;
@@ -95,7 +92,7 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             CastingTimePane,
-            HudPlace::at(HudRegion::LeftStack),
+            HudPlace::at(HudRegion::OnWindows),
             node,
             background,
             border,
@@ -153,14 +150,11 @@ mod tests {
     }
 
     #[test]
-    fn the_pane_takes_no_room_from_the_windows_of_its_region() {
+    fn the_pane_lies_on_the_windows_and_not_in_their_row() {
         let mut world = World::new();
         spawn_pane(&mut world.commands(), 36.0, "36%");
         world.flush();
-        let mut panes = world.query_filtered::<(&Node, &HudPlace), With<CastingTimePane>>();
-        let (node, place) = panes.single(&world).unwrap();
-        assert_eq!(node.position_type, PositionType::Absolute);
-        assert_eq!((node.left, node.top), (Val::ZERO, Val::ZERO));
-        assert_eq!(place.region, HudRegion::LeftStack);
+        let mut panes = world.query_filtered::<&HudPlace, With<CastingTimePane>>();
+        assert_eq!(panes.single(&world).unwrap().region, HudRegion::OnWindows);
     }
 }
