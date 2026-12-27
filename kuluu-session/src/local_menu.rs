@@ -1242,7 +1242,13 @@ impl LocalMenuSession {
             Action::ObjectSelect => Advance::Frame(self.object_select()),
             Action::Gardening(action) => self.gardening(action, choice),
             Action::Mannequin(action) => self.mannequin(action),
-            Action::OpenRemodel => Advance::Frame(self.push(remodel_menu(self.patio_plan))),
+            // The reference reopens the style list on No changes. Only this
+            // entry names the row, so No on the question keeps the style.
+            Action::OpenRemodel => {
+                let mut list = self.push(remodel_menu(self.patio_plan));
+                list.default_choice = Some(0);
+                Advance::Frame(list)
+            }
             Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
             Action::AskRemodel(style) => {
                 Advance::Frame(self.push(remodel_confirm_menu(style, self.patio_plan)))
