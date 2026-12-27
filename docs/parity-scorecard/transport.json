@@ -1666,6 +1666,33 @@
    "bead": "kuluu-next-f6s0.15",
    "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
    "identity": "survey-b64a-w46-fec83f0f7"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun droplet: No at the travel confirm returns to the destination list and keeps the droplet",
+   "status": "matched",
+   "reason": "Both return to the list with #3 selected and keep the item.",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun droplet travel from Portal #2 offers and reaches Portal #3",
+   "status": "matched",
+   "reason": "Same menus and arrival.",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun droplet travel wraps from Portal #15 to Portal #1",
+   "status": "matched",
+   "reason": "Same menus and arrival; the droplet is consumed.",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
   }
  ]
 }

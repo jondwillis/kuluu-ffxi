@@ -761,6 +761,34 @@
    "bead": "kuluu-next-rvly.47",
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of a targeted player keeps the PC tint",
+   "status": "matched",
+   "reason": "Targeting changes no dot colour in either.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of a targeted mob keeps the mob tint",
+   "status": "matched",
+   "reason": "Targeting changes no dot colour in either.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass mob dot colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference (233,127,123), Kuluu (245,60,51).",
+   "bead": "kuluu-next-rvly.49",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -5272,6 +5272,16 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice window holds a long item name inside its border",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's droplet row runs past the right border; the reference fits.",
+   "bead": "kuluu-next-yxn4.146",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
   }
  ]
 }
