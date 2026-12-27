@@ -3702,6 +3702,36 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-ornery-dhole-D1-D7; artifacts/survey-b64a-w31/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the ordinary K.O. window.",
+   "bead": "kuluu-next-f6s0.27.23.11",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Cancel on the defeat prompt leaves monster form",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends 0x01A 0x0B param 1 and reloads the zone; Kuluu's Back to Home Point left the character K.O.",
+   "bead": "kuluu-next-f6s0.27.23.11",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
+   "identity": "survey-b64a-w38-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: own defeat line names the species",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 'Rabbit falls to the ground.'; Kuluu names the character.",
+   "bead": "kuluu-next-f6s0.27.23.22",
+   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/ko_ref.png",
+   "identity": "survey-b64a-w38-fec83f0f7"
   }
  ]
 }

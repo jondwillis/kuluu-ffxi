@@ -1,0 +1,21 @@
+{
+ "name": "item-use-self-target-f6s0-38-13",
+ "specs": [
+  "target.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu vocabulary: after /item \"Little Comet\" <me> with no target the own character (Surveysixn, id 21) is the target, as the reference holds it.",
+ "recorded_at": 1798329600,
+ "ref": {
+  "target.id": 21
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ }
+}

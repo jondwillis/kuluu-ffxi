@@ -2219,6 +2219,17 @@
    "host": "Mac mini",
    "date": "2026-12-27"
   },
+  "survey-b64a-w38-fec83f0f7": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline 1280x720, --timing",
+   "kuluu_commit": "fec83f0f7",
+   "kuluu_profile": "run-client.py --menu-profile baseline --timing; stage 38 build",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-27"
+  },
   "survey-b64a-w29-176b6a6db": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
