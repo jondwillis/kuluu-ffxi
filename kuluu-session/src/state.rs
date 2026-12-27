@@ -2046,9 +2046,9 @@ pub enum CutsceneCue {
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
 /// (vendor/server/data/enums/music_slot.yaml `MusicSlot`, ZoneDay..Fishing).
-/// The 0x5D event opcode sets retail's single master music volume, so it is
-/// carried as the same volume on every slot.
-/// That retail has one master volume is unverified.
+/// A slot volume is the level a track starts at. The 0x5D event opcode names
+/// no slot: it changes the stream that plays
+/// ([`kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT`]).
 pub const MUSIC_SLOT_COUNT: u8 = 8;
 
 /// Wares an NPC shop can hold. The reference client's shop table is a fixed

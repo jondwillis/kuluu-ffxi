@@ -3399,13 +3399,11 @@ impl CutsceneScope {
                 fade_frames,
             } => {
                 tracing::debug!(volume, fade_frames, "event script set music volume (0x5D)");
-                for slot in 0..crate::state::MUSIC_SLOT_COUNT {
-                    let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
-                        slot,
-                        volume,
-                        fade_frames,
-                    });
-                }
+                let _ = event_tx.send(AgentEvent::MusicVolumeChanged {
+                    slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+                    volume,
+                    fade_frames,
+                });
             }
             ResolvedCue::MusicSong {
                 slot,
@@ -12872,40 +12870,31 @@ pub(crate) mod tests {
         )));
     }
 
-    /// 0x5D is a master volume, so it rides the existing music-volume event on
-    /// every slot rather than a cue of its own.
     #[test]
-    fn music_volume_rides_the_music_event_on_every_slot() {
+    fn an_event_music_volume_reaches_the_viewer_for_the_playing_stream_only() {
         const VOLUME: u8 = 40;
+        const FRAMES: u16 = 30;
         let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
         let mut scope = CutsceneScope::default();
         scope.start(1, &tx);
-        scope.push(
-            ResolvedCue::MusicVolume {
-                volume: VOLUME,
-                fade_frames: 30,
-            },
-            &tx,
-        );
-        let slots: Vec<u8> = drain(&mut rx)
+        drain(&mut rx);
+        let cue = EventCue::MusicVolume {
+            volume: VOLUME,
+            fade_frames: FRAMES,
+        };
+        scope.push(resolve_cue(cue, 0x010E_80C8, 232, 1), &tx);
+        let sent: Vec<_> = drain(&mut rx)
             .into_iter()
-            .filter_map(|ev| match ev {
-                AgentEvent::MusicVolumeChanged {
-                    slot,
-                    volume,
-                    fade_frames,
-                } => {
-                    assert_eq!(volume, VOLUME);
-                    assert_eq!(fade_frames, 30);
-                    Some(slot)
-                }
-                _ => None,
-            })
+            .filter_map(crate::wire_translate::event_to_viewer_event)
             .collect();
-        assert_eq!(
-            slots,
-            (0..crate::state::MUSIC_SLOT_COUNT).collect::<Vec<_>>()
-        );
+        assert!(matches!(
+            sent.as_slice(),
+            [kuluu_snapshot::ViewerEvent::MusicVolumeChanged {
+                slot: kuluu_snapshot::MUSIC_LIVE_STREAM_SLOT,
+                volume: VOLUME,
+                fade_frames: FRAMES,
+            }]
+        ));
     }
 
     #[test]
