@@ -10984,12 +10984,11 @@
   {
    "family": "world-render",
    "scenario": "Yahse Hunting Grounds (zone 260): pale wavy band on the sea below the horizon, facing east",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu bc9a25b94, 2026-12-26: the 1enq crest darkens green equally at its own draw (reference -6.2, Kuluu -6.6 with the canopy hidden). The reference then draws the cloud canopy over it and Kuluu draws it over the canopy, so the final frame differs (w733: reference -1.67, Kuluu -7.38). Fix 91ff8da48 is uncompiled and not checked live.",
+   "status": "matched",
+   "reason": "By day over the full 1enq cycle, band level Kuluu/reference 0.98 to 1.00 with a clear sky and 0.97 to 1.04 under the cloud canopy; crest term -2.9 against -3.5 (clear). Night not checked on this build.",
    "bead": "kuluu-next-fk50.195",
-   "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/yahse/; docs/brazier-acceptance-and-yahse-sheet-contribution-implement-084c-w733-20261226.json",
-   "identity": "november"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/yahse_crest_pair.png; artifacts/implement-084c-w735/s37b/ser0/result.txt; artifacts/implement-084c-w735/s37b/ser2/result.txt",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "world-render",
@@ -11813,12 +11812,11 @@
   {
    "family": "world-render",
    "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At a matched camera on the baseline profile (bbd6f612c, 18:30) the reference draws a mottled cloud sea (136,106,82, stddev 6,5,4) and Kuluu the flat sky ring 0 (196,166,123, stddev 0). Kuluu dropped the X half turn of weat cld1. Fix committed, not built; needs a paired re-trial.",
+   "status": "matched",
+   "reason": "Live pair, weather 0, Vana 18.53 to 18.59, matched camera: mean RGB ratio 0.99 to 1.02 in two boxes, with equal mottling (stddev 7.3,4.7,4.1 and 7.0,4.7,4.1).",
    "bead": "kuluu-next-sj1qx",
-   "evidence": "docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json",
-   "identity": "084c-w717-f901c428c"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/ru0_r.png; artifacts/implement-084c-w735/s37b/ru0_k.png",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "world-render",
@@ -11894,6 +11892,15 @@
    "bead": "kuluu-next-fk50.151",
    "evidence": "artifacts/build-implement-e757-w42/dl/in10_up.log, fir137_a.log, fir137_b.log; docs/particle-camera-ring-velocity-rotation-billboard-contracts-20261220.md",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (zone 248, 17.981 -14.5586 60): two tones and a straight seam in the character's ground shadow",
+   "status": "matched",
+   "reason": "Paired at Vana 11.98, weather 1: both clients show the two tones with the seam at row 509. Reference 63 and 126, Kuluu 66 and 132, ground 254 and 253.",
+   "bead": "kuluu-next-0yx5w",
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/z4.png",
+   "identity": "084c-w735-176b6a6db"
   }
  ]
 }
