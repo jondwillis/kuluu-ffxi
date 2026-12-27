@@ -203,8 +203,9 @@ impl ParticleSimulator {
         }
     }
 
-    /// The birth number of the newest live element of each zone or weather generator, by the
-    /// generator's draw entity. Effect and child generators are absent.
+    /// The birth number of the newest live element of each zone, weather or routine-started
+    /// generator, by the generator's draw entity. Actor auto-run and child generators are
+    /// absent.
     pub(crate) fn constant_order_births(&self) -> impl Iterator<Item = (Entity, u64)> + '_ {
         self.generators
             .iter()
@@ -2914,6 +2915,7 @@ pub fn spawn_particle_generators(
             setup_position: Vec3::from_array(def.base_position),
             orientation: particle_orientation(&def),
             start_stage: Some(message.id),
+            birth_ordered: true,
             ..LiveGenerator::new(
                 def,
                 GeneratorTracks::resolve(&def, def_dir, assets, None).with_point_spawn(
@@ -17157,6 +17159,27 @@ mod tests {
     }
 
     const FRAME_TOLERANCE: f32 = 1e-4;
+
+    // The zone routines of Valkurm Dunes start the `umk2` sheets; they draw before the
+    // older zone-static water sheets, which then lie over them.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_routine_started_element_takes_its_place_by_birth() {
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut app = particle_app();
+        let caster = spawn_turned_actor(&mut app, &skeleton, &pose, Vec3::ZERO, Quat::IDENTITY);
+        fire_synthetic_stage(&mut app, synthetic_attached_def(), caster, caster);
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        advance_simulator(&mut sim, 1.0);
+        let routine = sim.generators[0].entity;
+        assert_eq!(
+            sim.constant_order_births()
+                .map(|(entity, _)| entity)
+                .collect::<Vec<_>>(),
+            [routine]
+        );
+    }
 
     // Zone 9 `pkid` gives `pah5` a duration of -224 and the reference never lists it, while its
     // zero-duration neighbours do emit (docs/negative-delay-routines-survey-131d-w543-20261209.json).
