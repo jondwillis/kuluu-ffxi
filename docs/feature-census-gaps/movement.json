@@ -637,6 +637,18 @@
     "Which entity states delay a rebuild"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: hand-back of an event actor at event end, blend or cut into idle or walk",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "residual_of": "movement: Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
+   "basis": "docs/charts/movement-actor-first-pose.md charts the look change and zone entry; the event-end branch was not read.",
+   "reachability": "Two --timing clients; an event that moves a patrolling NPC and gives it back; motion_trace.py over the last 2 s of the event and 3 s after it. Or read the event-end release of the actor motion slot.",
+   "confidence": "exists",
+   "evidence": "docs/charts/movement-actor-first-pose.md"
   }
  ]
 }
