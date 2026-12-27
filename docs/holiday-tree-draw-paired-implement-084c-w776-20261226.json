@@ -1,0 +1,31 @@
+{
+ "record": "Northern San d'Oria holiday trees: which trees each client draws",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w776",
+ "beads": [
+  "kuluu-next-6456g"
+ ],
+ "identity": {
+  "kuluu": "176b6a6db (build/implement-084c-stage37b/bin/kuluu-176b6a6db), --timing, baseline profile",
+  "reference": "pin 4cb22de1, --timing, normal pinned client",
+  "server": "shared trial server",
+  "host": "MacBook, load 21 to 33"
+ },
+ "evidence": "artifacts/implement-084c-w776/tree",
+ "entities": "Model 1243 at (0, 29), (0, 40), (0, 51); model 1244 at other points. Each 1243 model holds two trees near x -12 and +12 and is 31 yalms wide. Both clients draw the roots of 17725440 and 17725441 at height -0.5, so placement and scale agree.",
+ "near_view": {
+  "pose": "setPos(-11.8,0,42.2,64,231), more than 30 s after zone-in",
+  "frames": "t30_r.png, t30_k.png",
+  "observed": "The reference draws the tree of 17725441 around the camera. Kuluu does not, so the tree of the next row and a bare stone pedestal show. That is the smaller and higher tree of the report.",
+  "cause": "The middle of the model is about 4 yalms left of the view. The left plane of ViewTest had no allowance for a large body; the top and bottom planes have one.",
+  "confidence": "The rule is read from code and geometry. The submitted flag was not read at this pose.",
+  "fix": "The left plane takes the same allowance. Uncompiled."
+ },
+ "far_view": {
+  "pose": "setPos(-24,0,66,48,231), entered from the same zone and from zone 100",
+  "frames": "far_r.png, far_k.png, fresh_r.png, fresh_k.png",
+  "observed": "The reference also draws 17725441 (35.4 yalms), 17725440 (44.1) and 17725449 (43.2). Kuluu submits none of them; model_draws reports submitted false.",
+  "cause": "Kuluu gives no NPC beyond 35 yalms a body (NPC_ACTOR_RADIUS). The reference does not apply that limit to these NPCs, also after a fresh entry, so it is not a create and keep distance.",
+  "open": "What exempts them. The server spawns them as dynamic entities with entityFlags 2075. Neither a flag nor the model size was tested. Not fixed."
+ }
+}

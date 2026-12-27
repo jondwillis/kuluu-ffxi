@@ -1261,6 +1261,25 @@
    "bead": "kuluu-next-ze5qx",
    "evidence": "docs/silver-sea-floor-choice-paired-implement-d433-w172-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote running player with uneven position reports: run, walk and idle clip changes at each long gap (paired trace, headless and window runner)",
+   "status": "matched",
+   "reason": "Both clients change run0, wlk0 and idl0 at the same report gaps.",
+   "bead": "kuluu-next-f6s0.67.86.10",
+   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/r2",
+   "identity": "084c-w776-176b6a6db"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote player whose position report lies more than 12 yalms away is placed there with the idle clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db runs the player there. Fix uncompiled.",
+   "bead": "kuluu-next-f6s0.67.86.10",
+   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/w1",
+   "identity": "084c-w776-176b6a6db"
   }
  ]
 }

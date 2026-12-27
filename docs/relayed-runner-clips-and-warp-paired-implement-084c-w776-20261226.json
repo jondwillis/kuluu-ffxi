@@ -1,0 +1,45 @@
+{
+ "record": "Relayed runner: clip changes at report gaps, and the 12 yalm placement",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w776",
+ "beads": [
+  "kuluu-next-f6s0.67.86.10"
+ ],
+ "identity": {
+  "kuluu": "176b6a6db (build/implement-084c-stage37b/bin/kuluu-176b6a6db), --timing, baseline profile",
+  "reference": "pin 4cb22de1, --timing, normal pinned client",
+  "server": "shared trial server",
+  "host": "MacBook, load 21 to 33"
+ },
+ "evidence": "artifacts/implement-084c-w776 (h1 to h4, r1 to r3, w1, p1; show.py prints each timeline)",
+ "setup": "West Ronfaure (100), runner Trialbk along x at y 368 from x -419.5, 5 yalms/s. Trialar (reference) and Trialak (Kuluu) at (-400, 360) traced it at the same time.",
+ "clip_sequence": {
+  "runs": {
+   "h1": "headless, 8 s",
+   "h2, h3": "headless, 8 s, server delay of about 3 s",
+   "h4": "headless, 8 s, reversal at 4 s",
+   "r1, r3": "Kuluu window client, 8 s",
+   "r2": "Kuluu window client, 8 s, reversal at 4 s"
+  },
+  "sender": "The runner sends 0x015 every 0.40 to 0.41 s, up to 0.5 s when a datagram is unacknowledged (h1, r1 to r3). In h2 to h4 the interval grew to 1.1 s.",
+  "arrival": "0x00D reaches the observers 0.32 to 0.89 s apart in h1 and r1. Each observer receives its own set of reports.",
+  "result": "Both clients change run0 to wlk0 to idl0 at each long gap and start again at the next report. In r1 the reference did so at the 0.89, 0.78 and 0.65 s gaps; Kuluu had no gap above 0.52 s there and kept run0 except for short walks.",
+  "r2_reference_clips": "0.82 wlk 0.92 run 1.12 wlk 1.26 run 2.50 wlk 2.67 idl 2.77 wlk 2.84 run 3.18 wlk 3.35 idl 3.56 wlk 3.59 run 4.07 wlk 4.21 idl 4.31 wlk 4.35 run 4.75 wlk 4.86 run 6.54 wlk 6.71 idl 6.84 wlk 6.88 run 7.39 wlk 7.50 idl 7.60 wlk 7.63 run 9.07 wlk 9.24 idl",
+  "r2_kuluu_clips": "0.73 wlk 0.89 run 1.05 wlk 1.23 run 2.01 wlk 2.14 run 2.51 wlk 2.68 idl 2.84 wlk 2.91 run 3.26 wlk 3.43 idl 3.59 wlk 3.67 run 4.11 wlk 4.25 idl 4.35 wlk 4.44 run 4.82 wlk 4.95 run 6.65 wlk 6.69 idl 6.87 wlk 6.91 run 7.74 wlk 7.88 idl 7.98 wlk 8.02 run 9.08 wlk 9.25 idl",
+  "rule_check": "The rule of docs/remote-pc-gait-observations.json, run on each client's own report times, gives the traced clip in 87 to 99 percent of frames in both clients. The check has no 12 yalm placement, which lowers the reference share in h2 to h4.",
+  "inferred_cause_of_gaps": "The server samples positions on its 400 ms tick and the observer collects them with its own datagrams, so a 408 ms sender misses slots. Server load makes the gaps longer. Read from server source, not measured."
+ },
+ "placement": {
+  "method": "One jump of a standing runner, 6 s apart (w1); one jump after 0.6 yalm reports each 0.41 s (p1).",
+  "reference": {
+   "8, 11, 11.8": "ramps over 4 frames, run0 about 0.7 s, then wlk0, idl0",
+   "9.2 after short reports": "ramps",
+   "12.2, 13.5, 20": "placed in the next frame, idl0 stays",
+   "13.5 to 17.5 in delayed runs": "placed, no gait clip"
+  },
+  "kuluu_176b6a6db": "Ramps and runs at every distance up to 20 yalms.",
+  "rule": "A report more than 12 yalms from the report position places the player. The threshold lies between 11.8 and 12.2.",
+  "fix": "RELAY_WARP_YALMS in combat_stance.rs. Uncompiled.",
+  "not_observed": "A mounted runner, and a jump that is large only in height."
+ }
+}
