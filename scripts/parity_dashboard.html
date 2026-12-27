@@ -9,10 +9,10 @@
   color-scheme: light;
   --page: #f4f3f0; --surface: #fcfcfb; --line: #e3e2dd; --track: #eceae5;
   --text: #0b0b0b; --text-2: #52514e; --text-3: #7d7c77;
-  --matched: #0ca30c; --intentional: #2a78d6; --different: #fab219; --missing: #d03b3b; --unverified: #8a8984; --excluded: #c9c7c0;
+  --matched: #0ca30c; --intentional: #2a78d6; --different: #fab219; --missing: #d03b3b; --unverified: #8a8984; --charted: #1a9e9e; --excluded: #c9c7c0;
   --series-1: #2a78d6; --series-2: #eb6834; --accent: #2a78d6;
-  --g-open: #eb6834; --g-partial: #fab219; --g-scored: #0ca30c; --g-alias: #7fc77f; --g-excluded: #c9c7c0; --g-retail-only: #8a8984; --g-charted: #2a78d6; --g-unrecognized: #c2389a;
-  --w-reachable: #0ca30c; --w-lock-bundle: #2a78d6; --w-survey-resource: #8c5bd6; --w-implementation: #fab219; --w-unknown-blocker: #d03b3b; --w-other: #8a8984;
+  --g-open: #eb6834; --g-partial: #fab219; --g-scored: #0ca30c; --g-alias: #7fc77f; --g-excluded: #c9c7c0; --g-retail-only: #8a8984; --g-charted: var(--charted); --g-unrecognized: #c2389a;
+  --w-reachable: #0ca30c; --w-held: #7fc77f; --w-lock-bundle: #2a78d6; --w-survey-resource: #8c5bd6; --w-implementation: #fab219; --w-unknown-blocker: #d03b3b; --w-other: #8a8984;
   --b-closed: var(--series-1); --b-open: var(--series-2); --b-ready: var(--series-2); --b-in_progress: #8c5bd6; --b-blocked: #d03b3b; --b-deferred: var(--unverified);
 }
 @media (prefers-color-scheme: dark) {
@@ -20,7 +20,7 @@
     color-scheme: dark;
     --page: #121211; --surface: #1a1a19; --line: #32322f; --track: #2a2a28;
     --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
-    --unverified: #8f8e86; --excluded: #4b4b47; --intentional: #3987e5;
+    --unverified: #8f8e86; --charted: #2fb5b5; --excluded: #4b4b47; --intentional: #3987e5;
     --series-1: #3987e5; --series-2: #d95926; --accent: #3987e5; --b-in_progress: #9d72e0;
   }
 }
@@ -33,6 +33,7 @@ h3 { font-size: 13px; margin: 16px 0 6px; color: var(--text-2); font-weight: 600
 .headline { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 10px; color: var(--text-2); }
 .headline .n { font-size: 32px; font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
 .uncharted { background: repeating-linear-gradient(135deg, var(--unverified) 0 2px, var(--track) 2px 5px) !important; }
+.charted { background: repeating-linear-gradient(45deg, var(--charted) 0 3px, var(--track) 3px 5px) !important; }
 .work { display: grid; grid-template-columns: 210px 1fr 60px; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
 .work:hover { background: var(--track); } .work .what { color: var(--text-2); font-size: 12px; }
 .work .tot { text-align: right; font-variant-numeric: tabular-nums; }
@@ -110,7 +111,7 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 
 <section>
   <h2>Where parity stands</h2>
-  <p class="sub">Known scope is every in-scope scorecard row plus every census gap that still needs a survey. The goal is all of it settled: matched, or different by decision.</p>
+  <p class="sub">Known scope is every in-scope scorecard row, every charted gap, and every census gap that still needs a survey. The goal is all of it settled: matched, or different by decision. A charted gap has a reference rule read from the game code but no trial, so it is not settled.</p>
   <div class="headline"><span class="n" id="settled-share"></span><span id="settled-text"></span></div>
   <div class="bar big" id="overall"></div>
   <div class="legend" id="legend"></div>
@@ -211,7 +212,7 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 
 <section id="gaps-section">
   <h2>Census gaps</h2>
-  <p class="sub">Each gap is one behaviour from the feature census. The first word of its <span class="mono">state</span> is its disposition. Open and partial gaps are survey work; the rest are resolved or parked.</p>
+  <p class="sub">Each gap is one behaviour from the feature census. The first word of its <span class="mono">state</span> is its disposition. Open and partial gaps are survey work; the rest are resolved or parked. A charted gap is implementable from its chart and still needs a trial to become matched. <span id="chart-summary"></span></p>
   <div class="grid2" style="margin-top:0">
     <div><h3>What each state means</h3><table class="defs" id="gap-defs"></table></div>
     <div><h3>Gap states over time</h3>
@@ -253,9 +254,9 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 const DATA = /*DATA*/null;
 // Display states. An intentional row is observed as different but settled by decision, so it sits beside matched.
 const STATUSES = ['matched', 'intentional', 'different', 'missing', 'unverified', 'excluded'];
-// Layers of known scope, settled first. "uncharted" is the open census gaps.
-const SCOPE = ['matched', 'intentional', 'different', 'missing', 'unverified', 'uncharted'];
-const LABEL = { matched: 'Matched', intentional: 'Intentional', different: 'Different', missing: 'Missing', unverified: 'Unverified', excluded: 'Excluded', uncharted: 'Uncharted gaps' };
+// Layers of known scope, settled first. "charted" gaps have a statically read rule and no trial; "uncharted" is the open census gaps.
+const SCOPE = ['matched', 'intentional', 'different', 'missing', 'unverified', 'charted', 'uncharted'];
+const LABEL = { matched: 'Matched', intentional: 'Intentional', different: 'Different', missing: 'Missing', unverified: 'Unverified', excluded: 'Excluded', charted: 'Charted gaps', uncharted: 'Uncharted gaps' };
 const BEAD_STATES = ['closed', 'in_progress', 'ready', 'blocked', 'deferred'];
 const BEAD_LABEL = { closed: 'Closed', in_progress: 'In progress', ready: 'Ready', blocked: 'Blocked', deferred: 'Deferred' };
 const $ = (id) => document.getElementById(id);
@@ -263,9 +264,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const count = (items, key) => items.reduce((m, x) => { const k = key(x); m[k] = (m[k] || 0) + 1; return m; }, {});
 const sum = (o, keys) => keys.reduce((n, k) => n + (o[k] || 0), 0);
 const pct = (a, b) => b ? `${(100 * a / b).toFixed(1)}%` : '—';
-// Uncharted gaps use a hatch instead of a hue: they are unknown work, not an observed status.
-const paint = (s) => s === 'uncharted' ? 'class="uncharted" style="' : `style="background:var(--${s});`;
-const sw = (s) => s === 'uncharted' ? '<i class="sw uncharted"></i>' : `<i class="sw" style="background:var(--${s})"></i>`;
+// Both gap layers use a hatch, in opposite directions: no trial observed them, unlike the solid statuses.
+const HATCHED = { charted: 'hatch-charted', uncharted: 'hatch' };
+const paint = (s) => HATCHED[s] ? `class="${s}" style="` : `style="background:var(--${s});`;
+const sw = (s) => HATCHED[s] ? `<i class="sw ${s}"></i>` : `<i class="sw" style="background:var(--${s})"></i>`;
 const signed = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
 const today = DATA.generated.slice(0, 10);
 
@@ -295,10 +297,11 @@ const waitingKuluu = (r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !l
 const waitingTrial = (r) => r.status === 'unverified' || awaitingRetrial(r) || awaitingCheck(r);
 const OWNER_VIEWS = { 'awaiting a Kuluu check': awaitingCheck, 'awaiting re-trial': awaitingRetrial, 'waiting for Kuluu': waitingKuluu, 'waiting for a trial': waitingTrial };
 
-// Known-scope counts for a snapshot: status counts plus open census gaps as "uncharted".
-const scopeOf = (h) => ({ ...h.counts, uncharted: h.open_gaps || 0 });
+const chartedGaps = DATA.gaps.filter((g) => g.kind === 'charted' && !g.open);
+// Known-scope counts for a snapshot: status counts plus the charted and the open census gaps.
+const scopeOf = (h) => ({ ...h.counts, charted: h.charted_gaps || 0, uncharted: h.open_gaps || 0 });
 const settledOf = (c) => (c.matched || 0) + (c.intentional || 0);
-const current = { ...count(rows, (r) => r.status), uncharted: DATA.open_gaps };
+const current = { ...count(rows, (r) => r.status), charted: chartedGaps.length, uncharted: DATA.open_gaps };
 // Compare with the last snapshot of an earlier day, so same-day commits do not hide the change.
 const baseline = [...DATA.history].reverse().find((h) => h.label < today && /^\d{4}-/.test(h.label));
 const base = baseline && scopeOf(baseline);
@@ -346,7 +349,7 @@ function areaChart(el, points, keys, color, { share = false, aria, tipText, W = 
     const upper = base.slice();
     const d = upper.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('') +
       lower.map((v, i) => i).reverse().map((i) => `L${x(i).toFixed(1)},${y(lower[i]).toFixed(1)}`).join('') + 'Z';
-    const paint = k === 'uncharted' ? 'url(#hatch)' : color(k);
+    const paint = HATCHED[k] ? `url(#${HATCHED[k]})` : color(k);
     return `<path d="${d}" fill="${paint}" stroke="var(--surface)" stroke-width="1"/>`;
   }).join('');
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
@@ -358,7 +361,9 @@ function areaChart(el, points, keys, color, { share = false, aria, tipText, W = 
   }).join('');
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(aria)}">
     <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="5" height="5" fill="var(--track)"/><rect width="2" height="5" fill="var(--unverified)"/></pattern></defs>
+      <rect width="5" height="5" fill="var(--track)"/><rect width="2" height="5" fill="var(--unverified)"/></pattern>
+      <pattern id="hatch-charted" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="5" height="5" fill="var(--track)"/><rect width="3" height="5" fill="var(--charted)"/></pattern></defs>
     ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}${share ? '%' : ''}</text>`).join('')}
     ${areas}${labels}
     <line class="xh" y1="${T}" y2="${H - B}" stroke="var(--text)" stroke-dasharray="3 3" visibility="hidden"/>
@@ -385,8 +390,9 @@ function renderHeader() {
     ['different', 'present, behaves differently'],
     ['missing', 'absent in Kuluu'],
     ['unverified', 'no paired trial yet'],
+    ['charted', 'rule read from code, no trial'],
     ['uncharted', 'census gaps still to survey'],
-  ].map(([s, d]) => `<button class="tile" ${s === 'uncharted' ? 'data-jump="gaps"' : `data-status="${s}"`}><div class="l">${sw(s)}${LABEL[s]}</div><div class="n">${current[s] || 0}</div><div class="d">${d}</div>${delta(s)}</button>`);
+  ].map(([s, d]) => `<button class="tile" ${HATCHED[s] ? `data-jump="gaps" data-gap-state="${s === 'charted' ? s : NEEDS_SURVEY}"` : `data-status="${s}"`}><div class="l">${sw(s)}${LABEL[s]}</div><div class="n">${current[s] || 0}</div><div class="d">${d}</div>${delta(s)}</button>`);
   $('tiles').innerHTML = tiles.join('');
   tiles.length = 0;
   const landed = DATA.landed || [];
@@ -457,27 +463,30 @@ function renderWaits() {
   const kuluu = rows.filter(waitingKuluu), trial = rows.filter(waitingTrial);
   const noOwner = rows.filter((r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !r.beadStatus).length;
   const implGaps = openGaps.filter((g) => g.wait === 'implementation').length;
-  const line = (label, n, owner, s, tip) => `<div class="work"${owner ? ` data-owner="${esc(owner)}"` : ' data-jump="gaps"'}><div><div>${label}</div><div class="what">${tip}</div></div>
+  const chartDiffers = chartedGaps.filter((g) => g.chart_kuluu === 'differs').length;
+  const line = (label, n, owner, s, tip) => `<div class="work"${owner ? ` data-owner="${esc(owner)}"` : ` data-jump="gaps" data-layer="${s}"`}><div><div>${label}</div><div class="what">${tip}</div></div>
     <div class="tot" style="grid-column:span 2">${n}</div></div>`;
   const byState = count(kuluu, (r) => r.beadStatus);
   const card = (title, n, what, body) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
     <div class="headline"><span class="n">${n}</span><span>${title}</span></div><p class="sub">${what}</p>${body}</div>`;
-  $('wait-split').innerHTML = card('waiting for Kuluu', kuluu.length + implGaps,
+  $('wait-split').innerHTML = card('waiting for Kuluu', kuluu.length + chartDiffers + implGaps,
     'Kuluu behaviour must change first. Work: implement sessions. A trial now would only re-observe the difference.',
     line('Rows to fix', kuluu.length, 'waiting for Kuluu', 'different', 'needs-fix, owning Bead open, no landed commit: ' +
       (Object.entries(byState).map(([k, v]) => `${v} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ') || 'none')) +
+    line('Charted, Kuluu differs', chartDiffers, '', 'charted', 'the chart contradicts Kuluu; fix from the chart, then trial') +
     line('Census gaps blocked on Kuluu', implGaps, '', 'uncharted', 'cannot be surveyed until an implementation Bead closes') +
     (noOwner ? `<p class="warn">${noOwner} needs-fix rows name no owning Bead, so nothing tracks their fix.</p>` : '')) +
-  card('waiting for a paired trial', trial.length,
+  card('waiting for a paired trial', trial.length + chartedGaps.length - chartDiffers,
     'Nothing to build. Kuluu may already be right; a paired comparison with the reference decides. Work: trial workers and re-trial queues.',
     line('Never trialled', current.unverified || 0, '', 'unverified', 'unverified rows').replace(' data-jump="gaps"', ' data-status="unverified"') +
+    line('Charted, no difference known', chartedGaps.length - chartDiffers, '', 'charted', 'Kuluu follows the chart, or was not compared; pair it when a launch already has the fixture') +
     line('Fix landed, Bead still open', rows.filter(awaitingCheck).length, 'awaiting a Kuluu check', 'different', `${landedIds.size} Beads cited by a recent client commit; check the build, then re-trial`) +
     line('Fix landed, re-trial due', rows.filter(awaitingRetrial).length, 'awaiting re-trial', 'intentional', 'owning Bead closed, row still holds the old observation'));
   $('wait-split').onclick = (e) => {
     const w = e.target.closest('.work'); if (!w) return;
     if (w.dataset.status) apply({ status: w.dataset.status, owner: '', reason: '' }, true);
     else if (w.dataset.owner) apply({ owner: w.dataset.owner, status: '', reason: '' }, true);
-    else { gapApply({ wait: 'implementation', state: NEEDS_SURVEY }); $('gaps-section').scrollIntoView({ behavior: 'smooth' }); }
+    else showGaps(w.dataset.layer === 'charted' ? { state: 'charted' } : { wait: 'implementation', state: NEEDS_SURVEY });
   };
 }
 
@@ -517,6 +526,7 @@ function renderStanding() {
     ['Needs a fix', 'different or missing, reason class needs-fix', needsFix.length, { reason: 'needs-fix' }, 'different'],
     ['Needs a ruling', 'reason class undecided', rows.filter((r) => isOpenRow(r) && r.reason_class === 'undecided').length, { reason: 'undecided' }, 'missing'],
     ['Needs a paired trial', 'unverified rows', current.unverified || 0, { status: 'unverified' }, 'unverified'],
+    ['Needs a trial of its chart', 'charted gaps; Kuluu can be changed before the trial', chartedGaps.length, null, 'charted'],
     ['Needs a survey', 'open census gaps; can overlap partial rows', DATA.open_gaps, null, 'uncharted'],
     ['…of which re-trial only', 'owning Bead closed, row waits for a paired re-trial', rows.filter(awaitingRetrial).length, { owner: 'awaiting re-trial' }, 'intentional'],
   ];
@@ -527,9 +537,9 @@ function renderStanding() {
       <div class="tot">${n}</div></div>`).join('');
   $('remaining').onclick = (e) => {
     const w = e.target.closest('.work'); if (!w) return;
-    const patch = work[w.dataset.i][3];
+    const [, , , patch, s] = work[w.dataset.i];
     if (patch) apply({ status: '', reason: '', owner: '', ...patch }, true);
-    else $('gaps-section').scrollIntoView({ behavior: 'smooth' });
+    else showGaps({ state: s === 'charted' ? s : NEEDS_SURVEY });
   };
 }
 
@@ -602,7 +612,7 @@ function renderHistoryTable() {
   if (baseline) {
     const now = sum(current, SCOPE), then = sum(base, SCOPE);
     $('since').textContent = `Since ${baseline.label}: known scope ${then} → ${now}, settled ${settledOf(base)} → ${settledOf(current)}, ` +
-      `uncharted gaps ${baseline.open_gaps ?? '—'} → ${DATA.open_gaps}. New rows that differ are survey progress, not regression.`;
+      `uncharted gaps ${baseline.open_gaps ?? '—'} → ${DATA.open_gaps}, charted ${base.charted} → ${current.charted}. New rows that differ are survey progress, not regression.`;
   } else $('since').textContent = 'New rows that differ are survey progress, not regression.';
   const cols = [...SCOPE, 'excluded'];
   $('score-history').innerHTML = '<thead><tr><th>Snapshot</th><th class="num">Settled</th>' +
@@ -621,6 +631,7 @@ function renderFamilies() {
   const add = (name, s) => { const f = (fam[name] ||= {}); f[s] = (f[s] || 0) + 1; };
   for (const r of rows) add(r.family, r.status);
   for (const g of openGaps) add(g.family, 'uncharted');
+  for (const g of chartedGaps) add(g.family, 'charted');
   const list = Object.entries(fam).map(([name, c]) => {
     const scope = sum(c, SCOPE);
     return { name, c, scope, left: scope - settledOf(c) };
@@ -773,7 +784,7 @@ const GAP_KINDS = ['open', 'partial', 'unrecognized', 'retail-only', 'charted', 
 const OPEN_KINDS = ['open', 'partial', 'unrecognized'];
 const WAITS = Object.keys(DATA.wait_classes);
 const cssKey = (s) => s.replace(/\s+/g, '-');
-const gsw = (k) => `<i class="sw" style="background:var(--g-${k})"></i>`;
+const gsw = (k) => HATCHED[k] ? sw(k) : `<i class="sw" style="background:var(--g-${k})"></i>`;
 const wsw = (k) => `<i class="sw" style="background:var(--w-${cssKey(k)})"></i>`;
 const gfilter = { state: NEEDS_SURVEY, wait: '', family: '', needs: '', q: '' };
 const gapCounts = count(DATA.gaps, (g) => g.kind);
@@ -827,10 +838,26 @@ function gapMatches(g) {
   if (gfilter.family && g.family !== gfilter.family) return false;
   if (gfilter.needs && g.needs !== gfilter.needs) return false;
   if (gfilter.q) {
-    const hay = `${g.scenario} ${g.state} ${g.owner_bead} ${g.needs || ''} ${g.bundle || ''} ${g.family}`.toLowerCase();
+    const hay = `${g.scenario} ${g.state} ${g.owner_bead} ${g.needs || ''} ${g.bundle || ''} ${g.family} ${g.chart || ''} ${g.chart_kuluu ? `kuluu ${g.chart_kuluu}` : ''} ${(g.chart_unknowns || []).join(' ')}`.toLowerCase();
     if (!gfilter.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
   }
   return true;
+}
+
+// What a chart says: the Kuluu verdict, where the rule is, and what static reading left open. A scored gap shows whether the trial confirmed it.
+const CHART_VERDICT = { same: 'Kuluu follows the rule', differs: 'Kuluu differs from the rule', unknown: 'Kuluu not compared' };
+function chartCell(g) {
+  if (!g.chart) return '';
+  const stale = g.kind === 'charted' && g.open ? `<div class="warn">read from game ${esc(g.chart_game)}, not the pinned one; read it again</div>` : '';
+  const held = typeof g.chart_held === 'boolean' ? `<div>${g.chart_held ? 'trial confirmed the chart' : 'trial contradicted the chart'}</div>` : '';
+  const unknowns = g.chart_unknowns || [];
+  return `<div><b>${esc(CHART_VERDICT[g.chart_kuluu] || 'no Kuluu verdict')}</b></div>${held}${stale}<div class="mono muted" style="overflow-wrap:anywhere">${esc(g.chart)}</div>` +
+    (unknowns.length ? `<details class="statetext"><summary>${unknowns.length} unknown${unknowns.length > 1 ? 's' : ''}</summary>${unknowns.map((u) => `<div>${esc(u)}</div>`).join('')}</details>` : '');
+}
+function renderChartSummary() {
+  const c = count(chartedGaps, (g) => g.chart_kuluu), tried = DATA.gaps.filter((g) => g.kind === 'scored' && typeof g.chart_held === 'boolean');
+  $('chart-summary').textContent = `${chartedGaps.length} charted: Kuluu follows ${c.same || 0}, differs in ${c.differs || 0}, not compared ${c.unknown || 0}. ` +
+    `Later trials confirmed ${tried.filter((g) => g.chart_held).length} of ${tried.length} charts.`;
 }
 
 function renderGaps() {
@@ -839,16 +866,17 @@ function renderGaps() {
   options($('g-family'), 'Any family', [...new Set(DATA.gaps.map((g) => g.family))].sort(), gfilter.family);
   const hit = DATA.gaps.filter(gapMatches);
   $('g-count').textContent = `${hit.length} of ${DATA.gaps.length} gaps${gfilter.needs ? ` waiting for ${gfilter.needs}` : ''}`;
-  $('gaps').innerHTML = `<tr><th>State</th><th>Family</th><th>Behaviour</th><th>Waits for</th><th>Owner Bead</th><th class="num">P</th><th>State text</th></tr>` +
+  $('gaps').innerHTML = `<tr><th>State</th><th>Family</th><th>Behaviour</th><th>Waits for</th><th>Owner Bead</th><th class="num">P</th><th>State text and chart</th></tr>` +
     hit.slice(0, 400).map((g) => `<tr><td><span class="pill">${gsw(g.kind)}${esc(g.kind)}</span>${g.kind === 'unrecognized' ? `<div class="warn mono">${esc(g.disposition)}</div>` : ''}${g.wait ? `<div class="muted">${wsw(g.wait)} ${esc(g.wait)}</div>` : ''}</td>
       <td>${esc(g.family)}</td><td>${esc(g.scenario)}${g.residual_of ? `<div class="muted">residual of: ${esc(g.residual_of)}</div>` : ''}<div class="reason muted">${esc(g.reachability || '')}</div></td>
       <td class="chain">${g.needs ? `${beadRef(g.needs)}<div class="muted">${esc(beadLine(g.needs))}</div>` : ''}${g.bundle ? `<div>bundle ${beadRef(g.bundle)} <span class="muted">${esc(beadLine(g.bundle))}</span></div>` : ''}${g.blocker_note ? `<div class="muted">${esc(g.blocker_note)}</div>` : ''}</td>
       <td>${beadRef(g.owner_bead)}<div class="muted">${esc(beadLine(g.owner_bead))}</div></td><td class="num">${esc(g.priority)}</td>
-      <td><details class="statetext"><summary>${esc(String(g.state || '').slice(0, 80))}${String(g.state || '').length > 80 ? '…' : ''}</summary>${esc(g.state)}${g.reason ? `<div><b>Reason:</b> ${esc(g.reason)}</div>` : ''}</details></td></tr>`).join('') +
+      <td><details class="statetext"><summary>${esc(String(g.state || '').slice(0, 80))}${String(g.state || '').length > 80 ? '…' : ''}</summary>${esc(g.state)}${g.reason ? `<div><b>Reason:</b> ${esc(g.reason)}</div>` : ''}</details>${chartCell(g)}</td></tr>`).join('') +
     (hit.length > 400 ? `<tr><td colspan="7" class="muted">${hit.length - 400} more; narrow the filters.</td></tr>` : '');
   renderGapDefs(); renderGapWaits(); renderGapBlockers();
 }
 const gapApply = (patch) => { Object.assign(gfilter, patch); renderGaps(); };
+const showGaps = (patch) => { gapApply({ wait: '', family: '', needs: '', ...patch }); $('gaps-section').scrollIntoView({ behavior: 'smooth' }); };
 
 function renderBlocked() {
   const blocked = DATA.beads.filter((b) => b.state === 'blocked');
@@ -887,7 +915,8 @@ const toggle = (key, value) => apply({ [key]: filter[key] === value ? '' : value
 
 for (const id of ['tiles', 'tiles-wait']) $(id).addEventListener('click', (e) => {
   const t = e.target.closest('.tile'); if (!t) return;
-  if (t.dataset.jump) $(`${t.dataset.jump}-section`).scrollIntoView({ behavior: 'smooth' });
+  if (t.dataset.gapState) showGaps({ state: t.dataset.gapState });
+  else if (t.dataset.jump) $(`${t.dataset.jump}-section`).scrollIntoView({ behavior: 'smooth' });
   else if (t.dataset.status) toggle('status', t.dataset.status);
   else if (t.dataset.reason) toggle('reason', t.dataset.reason);
   else toggle('owner', t.dataset.owner);
@@ -914,7 +943,7 @@ $('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
 renderHeader(); renderFlow(); renderStanding(); renderWaits(); renderDecisions(); renderHistory(); renderPool(); renderHistoryTable(); renderFamilies(); renderBeads();
-renderEpics(); renderOwners(); renderCoverage(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
+renderEpics(); renderOwners(); renderCoverage(); renderRows(); renderGaps(); renderChartSummary(); renderGapHistory(); renderBlocked();
 
 // scripts/goal rebuilds this file every 15 minutes. Reload only while nobody reads below the summary, so filters and scroll survive.
 const loaded = Date.now();
