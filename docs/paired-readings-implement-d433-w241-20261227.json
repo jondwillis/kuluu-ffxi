@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w241",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, xi-ref-vpad build (virtual-gamepad patch), baseline profile, --controller-trial-seed, game 30261102_0, 15 FPS",
+  "kuluu": "1507a25b5, kuluu-stage40 (sha256 739e68fea1c7), baseline menu profile, minimal-ui, 15 FPS",
+  "characters": "Surveyfivr charid 17 (reference), Surveyfivn charid 18 (Kuluu), gmlevel 5",
+  "server": "shared xi-trial; host JonathaMini8044, loaded (tests and another client running)"
+ },
+ "evidence": "artifacts/implement-d433-w241/",
+ "cases": [
+  {
+   "id": "gamepad-main-menu-button",
+   "bead": "kuluu-next-kva4.20",
+   "inputs": "Virtual pad. From the world, then with the root menu open on page 1 and page 2, then inside the Party submenu: the pad button that opens the menu (West), and numpad minus.",
+   "reference": "West opens the main menu from the world (South targets, East cancels, North opens the full log). West on root page 1 or 2 flips to the other page and keeps the screen row, as numpad minus (row 7 Party <-> Config, row 5 Synthesis <-> Bazaar). In the Party submenu West and numpad minus do nothing; East returns to root; South confirms.",
+   "kuluu": "West opens the menu from the world. West with root page 1 or 2 open does nothing. Numpad minus flips and keeps the row. In the submenu West and minus do nothing.",
+   "result": "different: West does not flip the root page",
+   "owner": "kuluu/src/view_native/gamepad_input.rs pad_action_effect(PadAction::MainMenu, false)",
+   "frames": "pad/"
+  },
+  {
+   "id": "resting-argument-forms",
+   "bead": "kuluu-next-1yjl.135",
+   "inputs": "Both at Port Bastok near (-14,-77.3), RDM99; /heal, then each line with status 33 checked before and after: /item \"Potion\" <me>; /magic \"Cure\" <me>; /jobability \"Convert\" <me>; /weaponskill \"Fast Blade\" <me>, bare and <t>; /pet \"Fight\" <t> and <me>.",
+   "reference": "Every line prints one line, mode 123, 'You cannot use that command while healing.'; stays resting; nothing consumed. Standing, /weaponskill forms print 'You can only use that command during battle.'.",
+   "kuluu": "/item: mode 122 'Unable to use item.'; /magic and /jobability: no line; /weaponskill: mode 123 'You can only use that command during battle.'; /pet: mode 157 '>> /pet ...' and '...A command error occurred.'. Standing matches the reference.",
+   "result": "different",
+   "owner": "the slash-command dispatch owner in kuluu-next-1yjl.135 (being fixed by implement-d433-w242)"
+  },
+  {
+   "id": "check-unmatched-no-target",
+   "bead": "kuluu-next-1yjl.136",
+   "inputs": "No target on either side; '/check Nobody', '/c Nobody', '/check'.",
+   "reference": "'>> <line>' and '...A command error occurred.', mode 157; no window.",
+   "kuluu": "Same two lines, mode 157.",
+   "result": "matched"
+  },
+  {
+   "id": "returnfaith-returntrust-engaged",
+   "bead": "kuluu-next-1yjl.137",
+   "inputs": "Bare /returnfaith and /returntrust engaged in South Gustaberg, solo and in a party of two without Trusts; /playtime as a control that sends are processed.",
+   "reference": "Nothing is printed while status is 1 (solo: 2 sends each; party: 1 send each). At status 0 both print '>> <line>' and '...A command error occurred.' (mode 157).",
+   "kuluu": "Engaged, solo and party: '>> <line>' and '...A command error occurred.' (mode 157).",
+   "result": "different",
+   "owner": "the slash-command owner fixed by implement-d433-w242"
+  },
+  {
+   "id": "chatlog-hide-after-zone",
+   "bead": "kuluu-next-zdd.151",
+   "inputs": "Fresh isolated settings, no --chat-keep-visible. Log hidden in West Ronfaure (140 s idle), then !pos to Bastok Mines (234); captures at about 55, 66, 106, 146 and 197 s.",
+   "reference": "Log shows 5 lines at 55 s, 3 at 66 s, hidden from 146 s (and at 197 s).",
+   "kuluu": "Log shows 6 lines at 55 s including lines from the earlier zones, 3 at 66 s, hidden at 106, 146 and 197 s.",
+   "result": "matched; not reproduced",
+   "not_covered": "The original report had Assist Channel notice lines (mode 121); none were printed in this run.",
+   "frames": "chatlog/"
+  },
+  {
+   "id": "own-translucent-body",
+   "bead": "kuluu-next-fk50.218",
+   "inputs": "Port Bastok, !pos -14 7.36 -77.3, focal 350 on both, Vana 22:56 to 0:06. Visible, then !hide, two character headings; then Invisible from a Prism Powder. Mean RGB of fixed torso and leg boxes (hide/px.py).",
+   "reference": {
+    "visible_torso": [
+     13.1,
+     13.3,
+     18.6
+    ],
+    "hidden_torso_pose1": [
+     7.0,
+     7.1,
+     9.2
+    ],
+    "hidden_torso_pose2": [
+     8.9,
+     8.9,
+     11.2
+    ],
+    "invisible_torso": [
+     7.7,
+     7.8,
+     9.9
+    ]
+   },
+   "kuluu": {
+    "visible_torso": [
+     13.5,
+     13.2,
+     18.1
+    ],
+    "hidden_torso_pose1": [
+     34.4,
+     34.7,
+     51.5
+    ],
+    "hidden_torso_pose2": [
+     32.2,
+     33.5,
+     48.4
+    ],
+    "invisible_torso": [
+     27.0,
+     29.2,
+     39.2
+    ]
+   },
+   "result": "different: visible bodies match within 1 level; translucent bodies are 3 to 5 times brighter than the reference and brighter than Kuluu's own opaque body",
+   "owner": "kuluu-render-actors/src/actor_visibility.rs (SelfTranslucent) and the whole-actor composite in kuluu-render-actors/src/actor_arrival.rs",
+   "frames": "hide/"
+  }
+ ]
+}

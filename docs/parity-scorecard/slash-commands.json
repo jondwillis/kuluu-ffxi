@@ -2885,6 +2885,35 @@
    "bead": "kuluu-next-1yjl.136",
    "evidence": "docs/solo-commands-paired-observations-survey-b64a-w50-20261227.json",
    "identity": "survey-b64a-w50-fec83f0f7"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed combat commands with arguments while resting print the healing refusal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You cannot use that command while healing.' (mode 123) for /item, /magic, /jobability, /weaponskill and /pet with arguments; Kuluu 1507a25b5 prints 'Unable to use item.', nothing, the battle refusal, or a command error.",
+   "bead": "kuluu-next-1yjl.135",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/rest.jsonl",
+   "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/check with an unmatched name and no target prints the command error",
+   "status": "matched",
+   "reason": "'/check Nobody', '/c Nobody' and bare '/check' print the typed line and '...A command error occurred.' (mode 157) in both clients.",
+   "bead": "kuluu-next-1yjl.136",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json",
+   "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/returnfaith and /returntrust while engaged print nothing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Engaged, solo and in a party of two, the reference prints nothing; Kuluu 1507a25b5 prints the typed line and '...A command error occurred.'.",
+   "bead": "kuluu-next-1yjl.137",
+   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/trust.jsonl",
+   "identity": "d433-w241-1507a25b5"
   }
  ]
 }
