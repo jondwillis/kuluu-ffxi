@@ -2784,7 +2784,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.5",
    "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_update_reply and line_8059",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Covers an updateEvent reply sent from the overlay's onEventUpdate: neither client printed line 8059. A later paired run that sent updateEvent by GM command during event 3 printed the line in both clients; the row 'Einherjar key item line 8059 after event 3 Yes' holds that case."
   },
   {
    "family": "content",
