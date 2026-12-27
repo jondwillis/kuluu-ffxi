@@ -267,11 +267,19 @@
   {
    "family": "bazaar",
    "scenario": "Own bazaar side rows and Sell answers draw pills",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.163",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/bazaar-root_kuluu.png, bazaar-answers_kuluu.png vs ref-bazaar_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Own bazaar Set Prices item card and price box",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
-   "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/w-bazaar.png vs artifacts/implement-084c-w749/rbazaar_ref.png",
+   "reason": "302 px against 365 px wide, thin fixed-pitch text",
+   "bead": "kuluu-next-zqlo.31.171",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/bazaar-price-entry_kuluu.png vs ref-bazaar-price_ref.png",
    "identity": "november"
   }
  ]

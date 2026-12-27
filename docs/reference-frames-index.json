@@ -13,8 +13,14 @@
   "auction/price-history": [
    {"path": "artifacts/implement-084c-w575/h4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "Price History with no entries keeps a fixed-height box"}
   ],
+  "bazaar/price-entry": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-bazaar-price_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Set Prices price box at card width"}
+  ],
   "bazaar/set-prices": [
    {"path": "artifacts/implement-084c-w749/rbazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Set Prices list with the side pills"}
+  ],
+  "bazaar/side-menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-bazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Set Prices and Edit Comment pills, 111 px"}
   ],
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
@@ -45,6 +51,9 @@
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
+  ],
+  "communication/menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-communication_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Friend List and Emote List, title and help follow the row"}
   ],
   "config/chatfilters": [
    {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
@@ -285,6 +294,9 @@
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
   ],
+  "linkshell/item-menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-lsitem_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Link List, Unequip, Create Pearl"}
+  ],
   "linkshell/list": [
    {"path": "artifacts/implement-084c-w109/linkshell-ref-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Linkshell list"}
   ],
@@ -471,6 +483,12 @@
   "monster/yilbegan-corpse": [
    {"path": "artifacts/implement-084c-w671/w7r7167/dead_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/w671-observations-implement-084c-w671-20261226.json", "note": "Yilbegan 17207711 settled corpse at setPos(-701,-17,116,128)"}
   ],
+  "mount/commands": [
+   {"path": "artifacts/implement-084c-w785/ui/cmd-mounted_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Mounted self target: Chat and Dismount"}
+  ],
+  "mount/dismount-question": [
+   {"path": "artifacts/implement-084c-w785/ui/dismount_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Dismount question, pill Yes and No, cursor No, no help bar"}
+  ],
   "nameplate/moghouse-moogle": [
    {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
   ],
@@ -598,8 +616,12 @@
   "shop/buy-answer": [
    {"path": "artifacts/implement-084c-w540/m6_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Regular shop Buy prompt: Current Gil hidden, item detail box keeps its x"}
   ],
+  "shop/buy-answers": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-shopans_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Buy and Cancel pills"}
+  ],
   "shop/buy-list": [
-   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"}
+   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"},
+   {"path": "artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Boytz Buy list with the blank tenth row"}
   ],
   "shop/buy-ranks": [
    {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
