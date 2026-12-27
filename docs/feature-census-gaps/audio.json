@@ -606,15 +606,26 @@
    "scenario": "Music level and position when the zone track returns after battle: ramp and restart versus continue",
    "basis": "Matched row covers only the track change on engage and after the kill. Ramp and resume position not compared.",
    "reachability": "Zone 230 recipe in the research doc with silent sound logs; engage and disengage on both clients.",
-   "owner_bead": "kuluu-next-zm81.27",
+   "owner_bead": "kuluu-next-zm81.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/event-music-research-20261202.md"
+   "evidence": "docs/event-music-research-20261202.md",
+   "chart": "docs/charts/audio-battle-music-return.md#return-of-the-zone-track-after-battle",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "How far the saved decoder position is ahead of the audible position",
+    "Fade and silence timing on screen; how it sounds",
+    "When the client changes its own status after a disengage",
+    "Battle hold flag when the value behind 0x10457bd8 is 0x60",
+    "Which party members decide slot 2 or 3",
+    "Why one zone-change log reads a fade-in from -4351"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
