@@ -12051,6 +12051,7 @@ fn layout_place_requests_match_the_observed_bytes() {
                 slot,
                 item,
                 column,
+                level: 0,
                 row,
                 rotation: 0,
             },
@@ -12069,6 +12070,28 @@ fn layout_place_requests_match_the_observed_bytes() {
         hex(place(0x08e6, 23, 2, 2, 10)),
         "fa08e608170002010002000a00000000"
     );
+}
+
+/// The reference put a Blue Pitcher on a Desk on the second floor: the level
+/// byte holds the desk's height in level steps
+/// (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
+#[test]
+fn a_stacked_placement_carries_its_level() {
+    let bytes = codec::build_subpacket_layout_place(
+        0x0204,
+        crate::furnishing::LayoutPlacement {
+            floor: 1,
+            container: 1,
+            slot: 12,
+            item: 91,
+            column: 4,
+            level: 5,
+            row: 12,
+            rotation: 0,
+        },
+    );
+    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, "fa0804025b000c010104050c00000000");
 }
 
 /// The Layout Remove and Remove All requests the reference sent.

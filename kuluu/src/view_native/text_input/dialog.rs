@@ -484,7 +484,12 @@ fn layout_placing_key(
         let Some((container, slot)) = layout.selected() else {
             return false;
         };
-        let _ = cmd_tx.try_send(AgentCommand::SelectFurniture { container, slot });
+        let carrying = layout.carries(container, slot);
+        let _ = cmd_tx.try_send(AgentCommand::SelectFurniture {
+            container,
+            slot,
+            carrying,
+        });
         return true;
     }
     if let Some(cell) = layout.target() {
@@ -493,6 +498,8 @@ fn layout_placing_key(
             column: cell.column,
             row: cell.row,
             rotation: cell.rotation,
+            level: layout.level(),
+            riders: layout.rider_ids(),
         });
     }
     true

@@ -623,10 +623,18 @@ impl LocalMenuSession {
         self.layout_floor = floor;
     }
 
-    /// Enter on the placement grid at `cell`. The viewer checks the cell
-    /// first. Returns the placement to send and the view with no menu, or
-    /// `None` when the grid is not open.
-    pub fn place(&mut self, cell: LayoutCell) -> Option<(LayoutPlacement, DialogState)> {
+    /// Enter on the placement grid at `cell` and `level`. The viewer checks
+    /// the cell first. `riders` are the furnishings standing on the moved one.
+    /// Returns the placements to send, in the reference's order of the riders
+    /// and then the moved one
+    /// (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json),
+    /// and the view with no menu. `None` when the grid is not open.
+    pub fn place(
+        &mut self,
+        cell: LayoutCell,
+        level: i8,
+        riders: &[(u8, u8)],
+    ) -> Option<(Vec<LayoutPlacement>, DialogState)> {
         if self.suspended {
             return None;
         }
@@ -641,16 +649,24 @@ impl LocalMenuSession {
             slot: edit.slot,
             item: edit.item,
             column: cell.column,
+            level,
             row: cell.row,
             rotation: cell.rotation,
         };
-        Some((placement, self.object_select()))
+        let mut placements = self.rider_placements(edit.from, cell, riders);
+        placements.push(placement);
+        Some((placements, self.object_select()))
     }
 
     /// Enter in the view with no menu, on the furnishing in `container` and
     /// `slot`: its menu. `None` when that view is not open or the furnishing
     /// does not stand on this floor.
-    pub fn select_placed(&mut self, container: u8, slot: u8) -> Option<DialogState> {
+    pub fn select_placed(
+        &mut self,
+        container: u8,
+        slot: u8,
+        carrying: bool,
+    ) -> Option<DialogState> {
         if self.suspended || self.levels.last()?.level != Some(MogHouseMenuLevel::LayoutPlace) {
             return None;
         }
@@ -659,13 +675,13 @@ impl LocalMenuSession {
             .placed(self.layout_floor)
             .into_iter()
             .find(|placed| (placed.container, placed.slot) == (container, slot))?;
-        let menu = self.item_menu(placed);
+        let menu = self.item_menu(placed, carrying);
         Some(self.push(menu))
     }
 
     /// The menu of `placed`, on the row last chosen.
-    fn item_menu(&self, placed: FurnishingPlacement) -> Menu {
-        let mut menu = placed_item_menu(placed, self.furniture.storage_holds_items());
+    fn item_menu(&self, placed: FurnishingPlacement, carrying: bool) -> Menu {
+        let mut menu = placed_item_menu(placed, self.furniture.storage_holds_items(), carrying);
         menu.view.default_choice = self.item_rows_chosen[usize::from(placed.mannequin.is_some())]
             .as_ref()
             .and_then(|last| menu.rows.iter().position(|(label, _)| label == last))
@@ -1202,7 +1218,7 @@ impl LocalMenuSession {
                 // furnishing in slot order, where the cursor starts.
                 match self.furniture.placed(self.layout_floor).first() {
                     Some(placed) => {
-                        let menu = self.item_menu(*placed);
+                        let menu = self.item_menu(*placed, false);
                         Advance::Frame(self.push(menu))
                     }
                     None => {
@@ -1730,7 +1746,11 @@ mod tests {
         }
     }
 
-    fn pick(session: &mut LocalMenuSession, frame: &DialogState, label: &str) -> Advance {
+    pub(super) fn pick(
+        session: &mut LocalMenuSession,
+        frame: &DialogState,
+        label: &str,
+    ) -> Advance {
         let idx = frame
             .choices
             .iter()
@@ -2034,7 +2054,7 @@ mod tests {
 
     /// A Layout session over a Mog Safe of a bed, a table and Herb Seeds,
     /// opened on its safe chooser.
-    fn layout_safe_chooser() -> (LocalMenuSession, DialogState) {
+    pub(super) fn layout_safe_chooser() -> (LocalMenuSession, DialogState) {
         use crate::furnishing::tests::attr;
         let mut s = LocalMenuSession::new();
         s.set_house(true, false);
@@ -2125,7 +2145,7 @@ mod tests {
             row: 0,
             rotation: 0,
         };
-        assert!(s.place(cell).is_none(), "the grid closed");
+        assert!(s.place(cell, 0, &[]).is_none(), "the grid closed");
     }
 
     #[test]
@@ -2144,21 +2164,22 @@ mod tests {
             row: 9,
             rotation: 0,
         };
-        let (placement, frame) = s.place(cell).expect("the grid is open");
+        let (placements, frame) = s.place(cell, 0, &[]).expect("the grid is open");
         assert_eq!(
-            placement,
-            LayoutPlacement {
+            placements,
+            [LayoutPlacement {
                 floor: 0,
                 container: 1,
                 slot: 1,
                 item: 2,
                 column: 0,
+                level: 0,
                 row: 9,
                 rotation: 0,
-            }
+            }]
         );
         assert_eq!(layout_level(&frame), Some(MogHouseMenuLevel::LayoutPlace));
-        assert!(s.place(cell).is_none(), "the grid closed");
+        assert!(s.place(cell, 0, &[]).is_none(), "the grid closed");
         assert!(matches!(s.back(), Back::LayoutLeft(_)));
     }
 
@@ -2173,9 +2194,9 @@ mod tests {
             other => panic!("{other:?}"),
         };
         assert_eq!(layout_level(&place), Some(MogHouseMenuLevel::LayoutPlace));
-        assert_eq!(s.select_placed(1, 9), None);
+        assert_eq!(s.select_placed(1, 9, false), None);
         let chosen = s
-            .select_placed(1, 1)
+            .select_placed(1, 1, false)
             .expect("the object cursor's furnishing");
         assert_eq!(layout_level(&chosen), Some(MogHouseMenuLevel::LayoutItem));
         assert!(matches!(s.back(), Back::Frame(_)));
@@ -2225,7 +2246,9 @@ mod tests {
         }
 
         // The next furnishing's menu starts on the row last chosen.
-        let again = s.select_placed(1, 1).expect("the furnishing still stands");
+        let again = s
+            .select_placed(1, 1, false)
+            .expect("the furnishing still stands");
         assert_eq!(again.default_choice, Some(1));
     }
 

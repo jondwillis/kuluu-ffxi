@@ -64,20 +64,28 @@ impl Keepalive<'_> {
                 column,
                 row,
                 rotation,
+                level,
+                riders,
             } => {
                 let cell = kuluu_snapshot::LayoutCell {
                     column,
                     row,
                     rotation,
                 };
-                if let Some((placement, dialog)) = self.local_menu.place(cell) {
-                    let payload = build_subpacket_layout_place(self.sub_seq, placement);
-                    self.send_layout_request(&payload).await;
+                if let Some((placements, dialog)) = self.local_menu.place(cell, level, &riders) {
+                    for placement in placements {
+                        let payload = build_subpacket_layout_place(self.sub_seq, placement);
+                        self.send_layout_request(&payload).await;
+                    }
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
-            AgentCommand::SelectFurniture { container, slot } => {
-                if let Some(dialog) = self.local_menu.select_placed(container, slot) {
+            AgentCommand::SelectFurniture {
+                container,
+                slot,
+                carrying,
+            } => {
+                if let Some(dialog) = self.local_menu.select_placed(container, slot, carrying) {
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
