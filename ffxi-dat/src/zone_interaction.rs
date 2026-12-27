@@ -162,13 +162,11 @@ impl ZoneInteraction {
                 || self.source_id.starts_with(MOG_HOUSE_PREFIX_WOTG))
     }
 
-    /// A trigger volume that latches a sub-area. `RidManager::InitSubModels`
-    /// (research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp RidManager::InitSubModels)
-    /// keeps the `m`-prefixed rects whose dest fourcc is non-zero, and
-    /// `RidManager::Add` hit-checks the `m`-rects only in class
-    /// [`RECT_CLASS_HIT_CHECKED`].
+    /// A trigger volume that latches a sub-area: an `m` or `M` rect of class
+    /// [`RECT_CLASS_HIT_CHECKED`]. The dest fourcc plays no part.
     pub fn is_sub_area_trigger(&self) -> bool {
-        self.is_sub_area() && self.dest_id.is_some() && self.rect_class == RECT_CLASS_HIT_CHECKED
+        (self.is_sub_area() || self.source_id.starts_with("M"))
+            && self.rect_class == RECT_CLASS_HIT_CHECKED
     }
 
     /// The `m`-rects of the other classes: coarse sub-map regions rather than

@@ -1099,6 +1099,13 @@ impl SessionState {
         }
     }
 
+    /// The server's zone-in sub-area serves one zone-in: an event's map load or return
+    /// leaves none. Returns whether the value changed.
+    fn spend_zone_in_sub_area(&mut self) -> bool {
+        let none = self.sub_area.map(|_| ffxi_proto::map::submap::NO_SUB_AREA);
+        std::mem::replace(&mut self.sub_area, none) != none
+    }
+
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1175,12 +1182,14 @@ impl SessionState {
                     false
                 }
                 CutsceneCue::SceneMapLoad { map } => {
+                    let spent = self.spend_zone_in_sub_area();
                     let sub_area = self.event_scene_sub_area.take().is_some();
-                    self.event_scene_zone.replace(*map) != Some(*map) || sub_area
+                    self.event_scene_zone.replace(*map) != Some(*map) || sub_area || spent
                 }
                 CutsceneCue::SceneMapRestore => {
+                    let spent = self.spend_zone_in_sub_area();
                     let sub_area = self.event_scene_sub_area.take().is_some();
-                    self.event_scene_zone.take().is_some() || sub_area
+                    self.event_scene_zone.take().is_some() || sub_area || spent
                 }
                 CutsceneCue::SceneSubArea { sub_area } => {
                     self.event_scene_sub_area.replace(*sub_area) != Some(*sub_area)
