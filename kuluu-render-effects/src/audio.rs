@@ -489,9 +489,9 @@ pub fn derive_bgm_playback_state(
     let battle = settle.step(raw_cause, time.elapsed_secs());
     let in_party = snap.party.len() > 1;
 
-    // snapshot.myroom is atomic with the MH 0x00A zone-in; the party-attr
-    // moghouse flag arrives later and is cleared with the party on zone change.
-    let in_mog_house = snap.myroom.is_some();
+    // From the 0x00A zone-in; the party-attr moghouse flag arrives later and is cleared with
+    // the party on zone change.
+    let in_mog_house = snap.mog_house_music;
 
     let icons = &snap.status_icons;
     // The same K.O. state poses the self and starts its `dead` routine and death voice

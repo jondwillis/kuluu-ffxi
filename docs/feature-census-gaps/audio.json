@@ -676,7 +676,8 @@
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/event-music-research-20261202.md"
+   "evidence": "docs/event-music-research-20261202.md",
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",

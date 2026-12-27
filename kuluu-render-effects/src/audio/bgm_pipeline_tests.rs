@@ -340,3 +340,48 @@ fn bgm_pipeline_end_to_end_with_real_install() {
         "the spawned entity should carry an AudioPlayer<PcmAudio> component"
     );
 }
+
+/// The zone-in flag, not the Mog House area, picks the Mog House song.
+#[test]
+fn the_mog_house_song_follows_the_zone_in_flag() {
+    let room = kuluu_snapshot::MyRoom {
+        model: 724,
+        sub_map: 0,
+    };
+    for (myroom, flag, expected) in [
+        (None, true, (MOG_HOUSE_SLOT, MOG_HOUSE_BGM)),
+        (Some(room), false, (ZONE_DAY_SLOT, ZONE_DAY_TRACK)),
+    ] {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<BgmSlots>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<Time>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(
+                Update,
+                (drain_music_events_system, derive_bgm_playback_state).chain(),
+            );
+        {
+            let mut scene = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+            scene.snapshot.myroom = myroom;
+            scene.snapshot.mog_house_music = flag;
+        }
+        change_music(&mut app, ZONE_DAY_TRACK);
+        app.update();
+        let world = app.world();
+        assert_eq!(
+            resolve_audible_slot(
+                world.resource::<BgmSlots>(),
+                world.resource::<BgmPlaybackState>()
+            ),
+            Some(expected),
+            "flag {flag}"
+        );
+    }
+}

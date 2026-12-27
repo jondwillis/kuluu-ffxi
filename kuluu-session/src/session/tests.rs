@@ -8239,6 +8239,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -8388,6 +8389,7 @@ pub(super) fn login_race_recovers_through_the_resend() {
                         spell_metadata: SpellMetadata::Missing,
                         event_work: Default::default(),
                         emote_files: Default::default(),
+                        main_job: Default::default(),
                     },
                     &mut map,
                     &mut command_rx,
@@ -8557,6 +8559,7 @@ async fn enterzone_in_gameok_reply() {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -8759,6 +8762,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -10072,6 +10076,7 @@ async fn key_item_late_table_scenario() {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -10227,6 +10232,7 @@ async fn rest_request_burst_scenario(status: u8, packets_of_each: usize) {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -10344,6 +10350,7 @@ async fn a_held_zone_in_event_keeps_the_periodic_datagram() {
                 spell_table: None,
                 spell_metadata: SpellMetadata::Missing,
                 emote_files: Default::default(),
+                main_job: Default::default(),
                 event_work: Default::default(),
             },
             &mut map,
@@ -12542,6 +12549,7 @@ async fn only_the_reply_to_an_own_region_info_request_is_applied() {
                 spell_metadata: SpellMetadata::Missing,
                 event_work: Default::default(),
                 emote_files: Default::default(),
+                main_job: Default::default(),
             },
             &mut map,
             &mut command_rx,
@@ -14819,5 +14827,75 @@ fn a_monipulators_own_defeat_line_names_the_species() {
         assert!(own
             .defeat_names(message, target, SELF_ID, job, &names)
             .is_none());
+    }
+}
+
+/// The zone-in conditions of docs/charts/audio-event-and-zone-in-music.md, from a 0x00A body
+/// and the last 0x061 main job to the requested songs and the snapshot.
+#[test]
+fn a_zone_in_applies_the_charted_music_overrides() {
+    use crate::wire_translate::state_to_snapshot;
+    use ffxi_proto::monstrosity::MONSTROSITY_JOB;
+
+    const LOGIN_STATE: usize = 0x7C;
+    const MYROOM_MAP_NUMBER: usize = 0xA6;
+    const MUSIC_NUM: usize = 0x52;
+    const SERVER_SONGS: [u16; 5] = [109, 110, 101, 103, 212];
+    const MONSTER_SONGS: [u16; 5] = [109, 110, 70, 70, 212];
+    let login = |login_state: u32, map_number: u16, form: u16, main_job: u8| {
+        let mut body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+        body.resize(0xAC, 0);
+        body[LOGIN_STATE..LOGIN_STATE + 4].copy_from_slice(&login_state.to_le_bytes());
+        body[MYROOM_MAP_NUMBER..MYROOM_MAP_NUMBER + 2].copy_from_slice(&map_number.to_le_bytes());
+        let form_at = decode::ServerLogin::SELF_LOGIN_FORM_OFFSET;
+        body[form_at..form_at + 2].copy_from_slice(&form.to_le_bytes());
+        for (index, song) in SERVER_SONGS.iter().enumerate() {
+            let at = MUSIC_NUM + index * 2;
+            body[at..at + 2].copy_from_slice(&song.to_le_bytes());
+        }
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+        let mut ctx = MapConnectionContext::for_test(tx, 0);
+        ctx.main_job
+            .store(main_job, std::sync::atomic::Ordering::Relaxed);
+        handle_sub_packet(
+            &framing::SubPacket {
+                opcode: ffxi_proto::map::s2c::LOGIN,
+                sequence: 0,
+                data: &body,
+            },
+            &mut ctx,
+            &Default::default(),
+            &mut ChatReceiptScope::new(false),
+        );
+        let mut state = crate::state::SessionState::default();
+        let mut songs = [0; 5];
+        while let Ok(event) = rx.try_recv() {
+            if let AgentEvent::MusicChanged { slot, track_id } = event {
+                songs[usize::from(slot)] = track_id;
+            }
+            state.apply_event(&event);
+        }
+        (songs, state_to_snapshot(&state).mog_house_music)
+    };
+    let game = decode::ServerLoginMyroom::LOGIN_STATE_GAME;
+    let room = decode::ServerLoginMyroom::LOGIN_STATE_MYROOM;
+    let none = 0x01FF;
+    let feretory = 0x02D9;
+
+    assert_eq!(login(game, none, 0, 1), (SERVER_SONGS, false));
+    assert_eq!(login(game, none, 31, 1), (MONSTER_SONGS, false));
+    assert_eq!(
+        login(game, none, 0, MONSTROSITY_JOB),
+        (MONSTER_SONGS, false)
+    );
+    assert_eq!(login(room, feretory, 0, 1), (SERVER_SONGS, true));
+    for state in [
+        room,
+        decode::ServerLoginMyroom::LOGIN_STATE_JOBEXIT,
+        decode::ServerLoginMyroom::LOGIN_STATE_POLEXIT_MYROOM,
+    ] {
+        assert_eq!(login(state, 617, 0, 1), (SERVER_SONGS, true), "{state}");
+        let own = decode::ServerLoginMyroom::MYROOM_OWN_MUSIC;
+        assert_eq!(login(state, own, 0, 1), (SERVER_SONGS, false), "{state}");
     }
 }

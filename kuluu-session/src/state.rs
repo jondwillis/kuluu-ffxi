@@ -1108,6 +1108,9 @@ pub struct SessionState {
     /// Feretory). Cleared by a zone change.
     #[serde(default)]
     pub room_login: bool,
+    /// [`kuluu_snapshot::SceneSnapshot::mog_house_music`].
+    #[serde(default)]
+    pub mog_house_music: bool,
 
     #[serde(default)]
     pub job_info: Option<JobInfoState>,
@@ -2829,6 +2832,7 @@ impl SessionState {
         let changed = self.clear_event_actor_overrides() | changed;
         let changed = self.clear_pet_ownership() | changed;
         let changed = std::mem::take(&mut self.room_login) | changed;
+        let changed = std::mem::take(&mut self.mog_house_music) | changed;
         self.control_lock_kept = false;
         let changed = (std::mem::take(&mut self.control_lock) != Default::default()) | changed;
         let changed = self.event_wind.take().is_some()
@@ -3086,6 +3090,7 @@ impl SessionState {
             | AgentEvent::ReactorGoalChanged { .. }
             | AgentEvent::VoyageSynced { .. }
             | AgentEvent::RoomLogin
+            | AgentEvent::MogHouseMusic
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
@@ -3467,6 +3472,9 @@ pub enum AgentEvent {
     /// The 0x00A LOGIN carried the MYROOM login state, emitted right after the
     /// [`AgentEvent::ZoneChanged`] that clears it.
     RoomLogin,
+    /// The 0x00A LOGIN asks for the Mog House song, emitted after the
+    /// [`AgentEvent::ZoneChanged`] that clears it.
+    MogHouseMusic,
     /// `SubMapNumber` out of 0x00A LOGIN, emitted right after the
     /// [`AgentEvent::ZoneChanged`] that clears it.
     SubAreaSynced {
