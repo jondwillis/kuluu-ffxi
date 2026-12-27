@@ -11880,6 +11880,15 @@
    "bead": "kuluu-next-f6s0.67.122",
    "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins",
+   "status": "matched",
+   "reason": "Three zone-ins: every reference draw position is a Kuluu drawn position (255); inside the view cone both sets have 204 positions. Kuluu 2434 LOD entries, 778 drawn (not frustum culled), stable. The reference loaded set has no probe.",
+   "bead": "kuluu-next-f6s0.67.96",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/draws1.txt artifacts/implement-d433-w159/draws2.txt artifacts/implement-d433-w159/draws3.txt artifacts/implement-d433-w159/kuluu-lod1.json artifacts/implement-d433-w159/zin2_ref.png artifacts/implement-d433-w159/zin2_kuluu.png",
+   "identity": "d433-w159-021ad327d"
   }
  ]
 }
