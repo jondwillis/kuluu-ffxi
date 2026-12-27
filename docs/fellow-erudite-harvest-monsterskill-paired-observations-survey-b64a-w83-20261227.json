@@ -43,7 +43,19 @@
    "inputs": "!exec player:messageSpecial(7401) on each client. synthetic provider (not LSB-produced behaviour): LSB harvest_festivals.lua compares player:getZoneName() (a string) with numeric zone ids, so the pitchfork hint branch never runs.",
    "result": "matched: line 7401 drawn with the same text on both.",
    "golden": "docs/trial-goldens/harvest-pitchfork-hint-7401.json"
+  },
+  {
+   "id": "S1",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "kind": "static DAT read, no trial",
+   "source": "game 30261102_0 event DAT file id 5838 (ROM3/0/84.DAT), block of actor 16851311, event 54; instruction widths from ffxi-event/src/opcode_meta.rs",
+   "result": "Offset 36: opcode 0x13 (random below) stores work[1] in 0..2 (operand References[6]=2, highest result). The work[11]==1 block then prints References[7], [8] or [9] (dialog ids 7276, 7288, 7300) for work[1] = 0, 1, 2 (opcodes 0x02 and 0x1D at offsets 41-97). Later blocks repeat this with other ids. A random opcode picks the first line; work[11] picks the group. Where work[11] is written (calls at offsets 30 and 33) was not read.",
+   "open": "The reference printed one line five times of five, which does not fit a uniform draw. Ten repeats per client were not run."
   }
  ],
- "frames": "artifacts/survey-b64a-w83/"
+ "frames": "artifacts/survey-b64a-w83/",
+ "not_run": [
+  "kuluu-next-f6s0.27.15.9: ten repeats of event 54 per client, events 55 to 58 in Holla or Mea",
+  "kuluu-next-1yjl.11.5: /monsterskill as a Monstrosity character"
+ ]
 }
