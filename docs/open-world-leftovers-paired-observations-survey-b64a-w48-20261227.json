@@ -36,6 +36,44 @@
    ],
    "result": "matched",
    "golden": "docs/trial-goldens/runic-wrong-orders.json (matched; also covers the no-permit line)"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "subarea-walk-out",
+   "setup": "Zone 231, sub-area trigger 357 at (27.24, 6.76). Both at (21,13) by !pos, walked with scripts/waypoint_walk.py along the diagonal to the door (31,3) and back out. Characters walked one at a time.",
+   "method": "chars.boundary and position in the server database after each waypoint (both clients send c2s 0x0F2 on a swap and the server saves at once). The waypoint values bound the swap; they are not the exact swap frame. Door opened with GetNPCByID(17723545):openDoor(60) under lease zone:231 for the visual read.",
+   "readings": {
+    "enter": "Both change 0 to 357 between (23.4,11.1) and (24.5,9.9).",
+    "leave_kuluu": "357 at (19.6,14.0), 0 at (18.2,15.9); log 'sub-area: left the interior'.",
+    "leave_reference": "357 at (18.4,15.8), (15,19), (8.9,25.3), (2.8,30.0). No clear observed.",
+    "visual": "Door open, both at (21,13): reference shows the lit interior, Kuluu the dark shell."
+   },
+   "frames": [
+    "sa_back21b_ref.png",
+    "sa_back21b_kuluu.png",
+    "sa_open21_ref.png",
+    "sa_open21_kuluu.png"
+   ],
+   "result": "different",
+   "bug": "kuluu-next-fk50.217",
+   "golden": "none: the deciding path is server chars.boundary, not a pair_drive state path"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "consulate-door",
+   "setup": "Zone 231, actor 17723545 Door:Bastokan Consul, server animation 9.",
+   "readings": {
+    "reference": "Closed wooden double door drawn from (21,13), from the doorway, and after zone-in.",
+    "kuluu": "No leaf in any of those views; collision stops the walker at (30.9,3.45)."
+   },
+   "frames": [
+    "sa_back21b_ref.png",
+    "sa_back21b_kuluu.png",
+    "sa_door_ref.png",
+    "sa_door_kuluu.png"
+   ],
+   "result": "different",
+   "bug": "kuluu-next-fk50.216"
   }
  ]
 }

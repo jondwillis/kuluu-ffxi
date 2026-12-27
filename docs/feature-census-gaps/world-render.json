@@ -4510,11 +4510,15 @@
    "owner_bead": "kuluu-next-7r2t",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Sub-area interior after walking out of the Bastokan Consulate (231): position of the swap back to the shell"
+   ],
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json"
   },
   {
    "family": "world-render",
