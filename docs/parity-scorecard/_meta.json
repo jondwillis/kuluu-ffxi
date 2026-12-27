@@ -2285,7 +2285,8 @@
    "host": "laptop",
    "date": "2026-12-27"
   },
-  "survey-b64a-w28-176b6a6db": {
+  "survey-b64a-w50-fec83f0f7": {"reference_commit": "4cb22de", "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "reference_profile": "baseline 15 FPS", "kuluu_commit": "fec83f0f7", "kuluu_profile": "run-client.py --menu-profile baseline", "server": "shared xi-trial", "host": "laptop", "date": "2026-12-27"},
+    "survey-b64a-w28-176b6a6db": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "game": "30261102_0",
