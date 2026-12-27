@@ -475,6 +475,15 @@
    "bead": "kuluu-next-fozq",
    "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/hare_ref.png, hare_kuluu.png (Kuluu bbd6f612c)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Player nameplate behind a tree trunk is covered by it, West Ronfaure",
+   "status": "matched",
+   "reason": "Both depth-test the nameplate against the trunk. Reference: a player fully behind the trunk shows no plate. Kuluu: a trunk covers part of an alter ego plate.",
+   "bead": "kuluu-next-ptu4.22",
+   "evidence": "artifacts/implement-084c-w762/tree1/pair_ref.png, artifacts/implement-084c-w762/hidetrust-on2/pair_kuluu.png",
+   "identity": "november"
   }
  ]
 }

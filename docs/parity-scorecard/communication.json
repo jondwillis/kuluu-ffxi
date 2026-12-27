@@ -1848,6 +1848,15 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt",
    "identity": "084c-w724-d6955c7a0"
+  },
+  {
+   "family": "communication",
+   "scenario": "/help with /blockhelp on, not engaged",
+   "status": "matched",
+   "reason": "Both answer 'You cannot call for help at this time.' with the block on and off.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/implement-084c-w762/blockhelp/pair_ref.png, artifacts/implement-084c-w762/blockhelp/pair_kuluu.png",
+   "identity": "november"
   }
  ]
 }

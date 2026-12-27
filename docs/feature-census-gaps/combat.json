@@ -1171,7 +1171,7 @@
   {
    "family": "combat",
    "scenario": "Damage popup behind scenery (tree trunk): covered or drawn on top",
-   "basis": "Reference spell2 frames show a trunk covering a popup; Kuluu depth test against scenery not paired at this scene (2026-12-22 partial)",
+   "basis": "Nameplate half observed 2026-12-26: both clients cover plates with a trunk. Popup half still unpaired: the reference character is WAR (no Cure) and Kuluu chat refuses /item",
    "reachability": "West Ronfaure, place a held mob behind a tree trunk and deal damage, frame both clients at the same camera",
    "owner_bead": "kuluu-next-ptu4.22",
    "priority": 3,
@@ -1209,6 +1209,15 @@
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "combat",
+   "scenario": "/help while engaged with /blockhelp on",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-1yjl.20",
+   "basis": "Unobserved: the test mob died before the command; reading says the menu Call for Help action is refused with notice 247",
+   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
   }
  ]
 }
