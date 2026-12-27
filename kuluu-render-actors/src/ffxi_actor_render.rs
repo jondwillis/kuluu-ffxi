@@ -8689,6 +8689,8 @@ pub struct SnapshotActorState {
     // UniqueNo), which only turns the head mid-combat and lives in a different
     // id-space — see vendor/server char_update.cpp Flags0.facetarget.
     face_target: u16,
+    /// The record's own model variant 2; a PC record authors none.
+    motion_variant_two: bool,
     // Engaged combat stance is the server's animation byte (ANIMATION_ATTACK),
     // set on every entity at engage and broadcast in the General block — see LSB
     // CBattleEntity::OnEngage, vendor/server/src/map/entities/battle_entity.h. The
@@ -8746,6 +8748,7 @@ impl SnapshotActorState {
             name: None,
             animation: ffxi_proto::decode::animation::NONE,
             face_target: 0,
+            motion_variant_two: false,
             engaged: false,
             dead: false,
             disappeared: false,
@@ -9266,6 +9269,8 @@ pub fn tick_live_ffxi_actors(
                     name: e.name.clone(),
                     animation: e.animation,
                     face_target: e.face_target,
+                    motion_variant_two: e.kind != kuluu_snapshot::EntityKind::Pc
+                        && e.char_flags.motion_variant_two,
                     engaged: e.animation == ffxi_proto::decode::animation::ATTACK,
                     dead: reads_dead,
                     disappeared: e.status == kuluu_snapshot::status_type::DISAPPEAR,
@@ -9308,6 +9313,7 @@ pub fn tick_live_ffxi_actors(
                         name: None,
                         animation: e.animation,
                         face_target: 0,
+                        motion_variant_two: false,
                         engaged: false,
                         dead: false,
                         disappeared: false,
@@ -10081,7 +10087,19 @@ pub fn tick_live_ffxi_actors(
             actor.ground.yaw = heading.x.atan2(heading.z);
             actor.locked_on = drives_from_self_input && !self_reactor_driven && self_move_locked;
             let modes = actor.anim_modes;
+            // An event variant replaces the record's own, which only a non-PC record authors.
+            let variant_two = context
+                .cutscene
+                .as_ref()
+                .and_then(|cutscene| cutscene.event_model_variant(world_id))
+                .map_or_else(
+                    || {
+                        snap.is_some_and(|s| s.motion_variant_two)
+                    },
+                    |variant| variant == 2,
+                );
             actor.inputs = ActorAnimInputs {
+                variant_two,
                 moving: moving_flag,
                 walking,
                 playback_rate,

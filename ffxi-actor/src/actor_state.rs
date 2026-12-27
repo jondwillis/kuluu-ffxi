@@ -290,6 +290,10 @@ pub struct ActorAnimInputs {
     pub mount_or_chocobo: bool,
     pub static_npc: bool,
 
+    /// Model variant 2 names the actor's own idle, walk and run `dft `, `ark ` and `shr `, and its
+    /// second idle `df1 ` (docs/model-variant-two-motion-names-static-implement-d433-w162-20261226.json).
+    pub variant_two: bool,
+
     pub idle_mode: u8,
 
     pub battle_mode: u8,
@@ -341,6 +345,7 @@ impl Default for ActorAnimInputs {
             rest: RestKind::None,
             mount_or_chocobo: false,
             static_npc: false,
+            variant_two: false,
             idle_mode: 0,
             battle_mode: 0,
             walking_mode: 0,
@@ -427,6 +432,10 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
         return animation_mode_variant(DatId::from_str("btl?"), inputs.battle_mode, "tl");
     }
 
+    if inputs.variant_two {
+        return vec![DatId::from_str("dft?")];
+    }
+
     animation_mode_variant(DatId::from_str("idl?"), inputs.idle_mode, "dl")
 }
 
@@ -449,6 +458,7 @@ pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
         static_npc: inputs.static_npc,
         has_dft_idle: inputs.has_dft_idle,
         idle_mode: inputs.idle_mode,
+        variant_two: inputs.variant_two,
         walking_mode: inputs.walking_mode,
         running_mode: inputs.running_mode,
         ..plain
@@ -457,6 +467,11 @@ pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
         rest_animation_id_phase(rest, RestPhase::Loop).expect("a resting kind has a loop clip")
     };
     let idle = idle_animation_id(&own)[0];
+    let second_idle = if inputs.variant_two {
+        DatId::from_str("df1?")
+    } else {
+        idle
+    };
     [
         idle_animation_id(&plain)[0],
         loop_of(RestKind::Sit),
@@ -465,7 +480,7 @@ pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
         loop_of(RestKind::Chair),
         idle,
         idle,
-        idle,
+        second_idle,
         walk_of(&own),
         run_of(&own),
     ]
@@ -537,11 +552,15 @@ pub fn movement_direction_toward(
 pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<DatId> {
     match travel {
         Direction::Backward => vec![DatId::from_str("mvb?")],
+        _ if inputs.walking && inputs.variant_two => vec![DatId::from_str("ark?")],
         _ if inputs.walking => {
             animation_mode_variant(DatId::from_str("wlk?"), inputs.walking_mode, "lk")
         }
         Direction::Left => vec![DatId::from_str("mvl?")],
         Direction::Right => vec![DatId::from_str("mvr?")],
+        Direction::None | Direction::Forward if inputs.variant_two => {
+            vec![DatId::from_str("shr?")]
+        }
         Direction::None | Direction::Forward => {
             animation_mode_variant(DatId::from_str("run?"), inputs.running_mode, "un")
         }
@@ -1167,6 +1186,39 @@ mod tests {
         };
         assert_eq!(names(&mode)[0], "idl?");
         assert_eq!(names(&mode)[5], "1dl?");
+    }
+
+    #[test]
+    fn model_variant_two_renames_the_actors_own_motions() {
+        let still = ActorAnimInputs {
+            variant_two: true,
+            idle_mode: 1,
+            walking_mode: 5,
+            running_mode: 4,
+            ..Default::default()
+        };
+        assert_eq!(idle_animation_id(&still), vec![DatId::from_str("dft?")]);
+        let gait = |walking, forward_vel| {
+            let inputs = ActorAnimInputs {
+                moving: true,
+                walking,
+                forward_vel,
+                ..still
+            };
+            movement_animation(&inputs, inputs.travel())
+        };
+        assert_eq!(gait(true, 1.0), vec![DatId::from_str("ark?")]);
+        assert_eq!(gait(false, 1.0), vec![DatId::from_str("shr?")]);
+        assert_eq!(gait(false, -1.0), vec![DatId::from_str("mvb?")]);
+        assert_eq!(
+            motion_name_table(&still).map(|id| id.as_str()),
+            ["idl?", "si1?", "wlk?", "run?", "ci1?", "dft?", "dft?", "df1?", "ark?", "shr?"]
+        );
+        let engaged = ActorAnimInputs {
+            engage_state: EngageAnimationState::Engaged,
+            ..still
+        };
+        assert_eq!(idstr(idle_animation_id(&engaged)[0]), "btl?");
     }
 
     #[test]
