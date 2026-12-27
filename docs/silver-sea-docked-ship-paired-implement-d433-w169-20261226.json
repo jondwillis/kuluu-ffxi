@@ -1,0 +1,151 @@
+{
+ "title": "Silver Sea ferry docked at Whitegate seen from the boarding area: ship drawing and player height",
+ "bead": "kuluu-next-yxn4.11.9",
+ "identity": {
+  "kuluu": "kuluu-stage28 (sha256 eae364b97879, code 70a5f969c), baseline menu profile, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, --timing, draw-log build /Volumes/Kuluu/src/xi-ref-fog at 7dc1469",
+  "server": "local slot 0, --why transport --from trial",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu), private copies",
+  "host": "Mac mini",
+  "actor": "implement-d433-w169",
+  "date": "2026-12-26"
+ },
+ "method": "Both clients !pos 20 2 152 50, then !addtime to Vana 13:30 and a zone hop. Frames at about 14:23 with the ship docked. Camera: pair_drive preflight --match-focal, then camera_view.py on both sides.",
+ "camera": {
+  "focal": {
+   "reference": 350,
+   "kuluu": 350
+  },
+  "reference": {
+   "pitch_up_rad": 0.3127,
+   "yaw_rot": 0,
+   "eye_ffxi": [
+    17.0,
+    1.119,
+    152.0
+   ],
+   "look_at": [
+    20.0,
+    0.149,
+    152.0
+   ],
+   "view_matrix_d3d_row_vector": [
+    0,
+    -0.308,
+    -0.951,
+    0,
+    0,
+    -0.951,
+    0.308,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    152.0,
+    6.295,
+    15.831,
+    1
+   ],
+   "projection_p0_p5": [
+    1.0814,
+    1.8229
+   ]
+  },
+  "kuluu": {
+   "chase_pitch": -0.3128,
+   "chase_yaw": -1.5708,
+   "chase_distance": 3.0,
+   "eye_ffxi": [
+    17.0,
+    3.193,
+    152.0
+   ],
+   "view_translation_bevy": [
+    17.0,
+    -3.193,
+    -152.0
+   ]
+  },
+  "note": "FFXI heights are down-positive. The eyes differ by 2.074 in height only, the same as the players."
+ },
+ "ship": {
+  "reference": "drawn",
+  "kuluu": "drawn (hull, stern doors, wings, masts, sails)",
+  "ship_origin": {
+   "reference_world_matrix_translation": [
+    20.726,
+    3.389,
+    154.231
+   ],
+   "kuluu_transport_pose": [
+    20.7266,
+    3.3889,
+    154.231
+   ]
+  },
+  "ship_heading": {
+   "reference_world_matrix": "pi (all 14 ship draws)",
+   "kuluu_transport_pose_yaw": 3.1041,
+   "gap_rad": 0.0375
+  },
+  "hull_points_px_1280x720": {
+   "left_door_emblem": {
+    "reference": [
+     460,
+     193
+    ],
+    "kuluu": [
+     453,
+     100
+    ]
+   },
+   "right_door_emblem": {
+    "reference": [
+     534,
+     193
+    ],
+    "kuluu": [
+     526,
+     100
+    ]
+   },
+   "door_bottom_left": {
+    "reference": [
+     418,
+     285
+    ],
+    "kuluu": [
+     407,
+     184
+    ]
+   },
+   "door_bottom_right": {
+    "reference": [
+     571,
+     287
+    ],
+    "kuluu": [
+     565,
+     185
+    ]
+   }
+  },
+  "eye_height_correction": "tri.py solves one world point from both frames. Static tower points at depth 51: residual 0.0 to 0.8 px. Ship points at depth 12: vertical residual 0.2 to 1.4 px, horizontal residual Kuluu 4.7 to 11.5 px left of the prediction.",
+  "result": "Kuluu draws the docked ship. The outline agrees within 12 px of 1280 (under 1 percent). The horizontal offset is real against the static geometry; the 0.0375 rad heading gap is a candidate cause, not proved."
+ },
+ "player_height_ffxi_down_positive": {
+  "sent_y": 2.0,
+  "sea_surface_draws": 3.36,
+  "Surveyfour_reference_client_own": 1.289,
+  "Surveyfoun_in_reference_client": 3.363,
+  "Surveyfoun_kuluu_client_own": 3.363,
+  "Surveyfour_in_kuluu_client": 1.289,
+  "stands_on": {
+   "kuluu": "sea surface height; the character casts a shadow there",
+   "reference": "not read; no visible surface, about 2 yalms above the water"
+  },
+  "bead": "kuluu-next-ze5qx"
+ },
+ "evidence": "artifacts/implement-d433-w169/ship/ (c_ref.png, c_kuluu.png, c_draws.txt, c_motion.log, tri.py)"
+}
