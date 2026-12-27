@@ -515,11 +515,21 @@
    "owner_bead": "kuluu-next-f6s0.66.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
-   }
+   },
+   "chart": "docs/charts/audio-server-routine-lc01-lc02.md#server-routines-lc01-and-lc02",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which actor field holds the race base file of a player",
+    "Whether the generator finds its sound entry by the directory search",
+    "Audio output path, volume and distance",
+    "Meaning of the flag bits that stop the packet",
+    "Stage delays and stage 0x89"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
