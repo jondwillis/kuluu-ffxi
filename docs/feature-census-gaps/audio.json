@@ -721,16 +721,26 @@
   {
    "family": "audio",
    "scenario": "Footsteps of a Large movement-type model, and Orc step cadence",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0.111",
+   "owner_bead": "kuluu-next-f6s0.129",
    "confidence": "exists",
    "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
    "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/audio-large-model-footsteps.md#footsteps-by-model-movement-type-and-orc-step-cadence",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Orc walk and run clip frames at which the reference points cross, so the steps per second",
+    "Which skeleton bones reference points 8 to 11 are",
+    "Why a moving actor behind the camera made no step in the w62 reference trial",
+    "Which actor kinds reach the footstep handler",
+    "Actor byte +0x17C, zone flag +0x1CF and actor word +0xB2 meanings"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
