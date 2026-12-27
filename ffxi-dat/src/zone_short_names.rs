@@ -1,7 +1,7 @@
-//! Zone short names ("NSandOria", "RuLudeGard"): the abbreviations the party
-//! list shows beside an out-of-zone member. Stored in file id 66
-//! (ROM/97/54.DAT) as an [`XiStringTable`] whose entry number is the zone id;
-//! entry 0 is the table's "unknown".
+//! Zone names and short names ("NSandOria", "RuLudeGard"). File id 66
+//! (ROM/97/54.DAT) holds short names as an [`XiStringTable`] whose entry
+//! number is the zone id; entry 0 is the table's "unknown". The HUD's player
+//! rows read the short area-name table ([`AREA_SHORT_NAMES_SUB_PATH`]).
 
 use crate::archive::DatRoot;
 use crate::ftable::SubPath;
