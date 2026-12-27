@@ -77,9 +77,10 @@ pub struct Target {
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TargetMarksHidden(pub bool);
 
-/// The NPC whose talk released the target. The reference drops the target
-/// when a talk starts, and the next confirm with no target selects that NPC
-/// again without talking; a later confirm talks.
+/// The NPC whose talk released the target. A locked treasure casket's event takes it back as the
+/// target. A confirm with no target does not read it: the reference then picks the nearest actor
+/// ahead, whoever was talked to
+/// (docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json).
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LastTalkTarget(pub Option<u32>);
 
@@ -91,15 +92,6 @@ impl LastTalkTarget {
         self.0 = Some(npc);
         target.id = None;
         lock_on.target_id = None;
-    }
-
-    /// Takes the remembered NPC while it is still in the scene and targetable.
-    pub fn take_reselect(&mut self, entities: &[kuluu_snapshot::Entity]) -> Option<u32> {
-        let id = self.0.take()?;
-        entities
-            .iter()
-            .any(|e| e.id == id && e.is_targetable())
-            .then_some(id)
     }
 }
 

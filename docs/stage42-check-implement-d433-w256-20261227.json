@@ -1,0 +1,108 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w256",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "note": "Stored readings only; the reference was not launched."
+ },
+ "kuluu": {
+  "commit": "e5344e35b",
+  "sha256_prefix": "8ced8d051cc3",
+  "profile": "run-client.py baseline, --timing"
+ },
+ "server": "local slot 1 (--why transport, full), released",
+ "evidence_root": "artifacts/implement-d433-w256",
+ "cases": [
+  {
+   "bead": "kuluu-next-fk50.220",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Zone 236 !pos 142.002 4.969 -2.008, Vana 0:52-0:55, focal 350, pitch 0.359, heading 0, crop x100-300 y450-600: (114,87,50) against stored reference (124,89,34), was (77,64,45). Ratios R 0.92, G 0.98, B 1.47: warm pools now draw (gtlt lihe and lb0x lita resolve to D3m); blue is outside 0.9. Reference frames are not on this host. Sun (zone 224 flight, DAT 324 suny) and the airship model draw with nothing wrong seen. Mog House ltcu lamp not reached.",
+   "evidence": [
+    "artifacts/implement-d433-w256/l3_kuluu.png",
+    "artifacts/implement-d433-w256/l4_kuluu.png",
+    "artifacts/implement-d433-w256/sunF_kuluu.png",
+    "artifacts/implement-d433-w256/sunG_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.223",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Docked at Vana 0:20 (after watching the arrival) and 6:24/6:27 (entered while docked): the particle census has no g000, g00a, g04a or g04b row at all, and no hiku row. Both door lamps still draw flame and star halo. No census row projects within 60 px of either lamp; the nearest rows by screen are splt spl1 (actor) for the left lamp and zone wind ch24 (more than 200 yalms away) for the right. So the particle simulator does not draw them; the owner is elsewhere (not identified).",
+   "evidence": [
+    "artifacts/implement-d433-w256/a1_kuluu.png",
+    "artifacts/implement-d433-w256/a3_kuluu.png",
+    "artifacts/implement-d433-w256/a4_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.224",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "At the recorded spot and 1 yalm left the door shows sky and the far wall only. 1 yalm and 2.5 yalms right (south) a tall stone structure with a stepped edge appears at the left door edge. Parallax is likely; crossed timbers were not identified and no reference yaw or frame is on this host, so the row stays different.",
+   "evidence": [
+    "artifacts/implement-d433-w256/p_left_kuluu.png",
+    "artifacts/implement-d433-w256/p_right_kuluu.png",
+    "artifacts/implement-d433-w256/p_right2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.217",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 231: walk from (21,13) into 357, back and out to (2.473,29.24): chars.boundary stays 357; at (20.5,12.7) with door 17723545 opened the lit interior draws. Zone 232 along y 44: x 9.8 369, 5.8 369, 2.7 0, 3.5 0 (the walk back east stopped at x 3.4-3.5), and 369 at (9,44) placed by same-zone player:setPos. The interior draws there. Stored reference frame sa_open21 is not on this host; compared with its recorded description.",
+   "evidence": [
+    "artifacts/implement-d433-w256/open21_kuluu.png",
+    "artifacts/implement-d433-w256/w232_kuluu.png",
+    "artifacts/implement-d433-w256/w232b_kuluu.png",
+    "artifacts/implement-d433-w256/w_out.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.216",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Closed wooden double door drawn from (21,13); doors _6f8 and _6f7 drawn closed. Compared with the recorded reference description; sa_back21b and sa_door frames are not on this host.",
+   "evidence": [
+    "artifacts/implement-d433-w256/d5_kuluu.png",
+    "artifacts/implement-d433-w256/d7_kuluu.png",
+    "artifacts/implement-d433-w256/d9_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.29.27",
+   "result": "no hold seen; timing not scored",
+   "ready_to_close": "no",
+   "reading": "motion_trace of 17723429, 40 s: g110 end and g100 start fall on the same frame in all 3 cycles. g110 lasts 4.4-4.9 s (reference 4.57). Frame rate 13.5 fps under host load 17-20, below 28, so timing is not scored.",
+   "evidence": [
+    "artifacts/implement-d433-w256/amarefice.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.103",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Map server of the local slot paused at Enter. Typed /attack <t>, reply (0x058) 8.7 s after Enter: the engaged menu opened by itself. Agent-chat /attack <t>, reply about 5 s late: opened. One typed run with a reply 10.9 s late (past the 10 s limit): no menu. Normal form, not Monstrosity form; reference behaviour from the stored record.",
+   "evidence": [
+    "artifacts/implement-d433-w256/atk_kuluu.png",
+    "artifacts/implement-d433-w256/atk3_kuluu.png",
+    "artifacts/implement-d433-w256/atk5_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.124",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Zone 280, input_trace=debug. In-zone !pos -12 -1.5 0.9: self z goes to -1.5 and stays (10 s), although 'Ground seed clears on a floor' logs wire z -1.5, floor_z 0.5, waited_secs 0, deck_pending false, and no 'holding self placement'. So no deck wait, no floorless hold, and the reposition was seen: the grounded 0.5 does not persist. From zone 236 (!pos -12 -1.5 0.9 280) and at login: -1.5 briefly, then settles at 0.5 (same log line). Talk action on 17924131 (GM setStatus 0, agent action talk) 0.4 s after a warp landed: z -1.5 during the talk. 8 s after a warp: z -1.5 during the talk. The grove event opened a cutscene session with no dialog UI and did not end.",
+   "evidence": [
+    "artifacts/implement-d433-w256/talk3_kuluu.png",
+    "artifacts/implement-d433-w256/talk4_kuluu.png",
+    "artifacts/implement-d433-w256/client2.log",
+    "artifacts/implement-d433-w256/client3.log"
+   ]
+  }
+ ]
+}

@@ -581,21 +581,30 @@ pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text:
     );
 }
 
-/// Copies outlined text to its stroke siblings when it changes.
+/// Copies outlined text to its stroke siblings when it changes, and picks the smoothing of all
+/// layers again, because a label can spawn empty and take a name with an underscore later.
 pub fn sync_title_strokes(
-    titles: Query<(&Text, &ChildOf), (Changed<Text>, Without<OutlineStroke>)>,
+    mut titles: Query<(&Text, &mut TextFont, &ChildOf), (Changed<Text>, Without<OutlineStroke>)>,
     children: Query<&Children>,
-    mut strokes: Query<&mut Text, With<OutlineStroke>>,
+    mut strokes: Query<(&mut Text, &mut TextFont), With<OutlineStroke>>,
 ) {
-    for (text, parent) in &titles {
+    for (text, mut font, parent) in &mut titles {
+        let smoothing = outlined_smoothing(&text.0);
         let Ok(siblings) = children.get(parent.parent()) else {
             continue;
         };
         for sibling in siblings.iter() {
-            if let Ok(mut stroke) = strokes.get_mut(sibling) {
-                if stroke.0 != text.0 {
-                    stroke.0 = text.0.clone();
-                }
+            let Ok((mut stroke, mut stroke_font)) = strokes.get_mut(sibling) else {
+                continue;
+            };
+            if stroke.0 != text.0 {
+                stroke.0 = text.0.clone();
+            }
+            if stroke_font.font_smoothing != smoothing {
+                stroke_font.font_smoothing = smoothing;
+            }
+            if font.font_smoothing != smoothing {
+                font.font_smoothing = smoothing;
             }
         }
     }
@@ -1325,5 +1334,20 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         assert_eq!(strokes, vec!["Party"; OUTLINE_OFFSETS.len()]);
+
+        for (text, smoothing) in [
+            ("Carbu_ncle", bevy::text::FontSmoothing::AntiAliased),
+            ("Carbuncle", bevy::text::FontSmoothing::None),
+        ] {
+            app.world_mut().get_mut::<Text>(title).unwrap().0 = text.into();
+            app.update();
+            let world = app.world_mut();
+            let layers: Vec<_> = world
+                .query::<(&Text, &TextFont)>()
+                .iter(world)
+                .map(|(_, font)| font.font_smoothing)
+                .collect();
+            assert_eq!(layers, vec![smoothing; OUTLINE_OFFSETS.len() + 1], "{text}");
+        }
     }
 }

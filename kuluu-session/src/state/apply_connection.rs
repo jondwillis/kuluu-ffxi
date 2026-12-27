@@ -174,6 +174,7 @@ impl SessionState {
                 self.self_casting = None;
                 self.self_server_status = 0;
                 (self.self_frozen, self.self_hide_flag) = (false, false);
+                self.self_charmed = false;
                 self.received_self_server_status = None;
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();
@@ -1561,7 +1562,7 @@ fn linkshell_message_log_mode(slot: u8) -> u8 {
 /// The two linkshell message lines: the header with the equipped slot, shell
 /// name and poster, then the message, two spaces in, with its post time.
 fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [String; 2] {
-    let stamp = linkshell_post_stamp(message.posted_unix, *chrono::Local::now().offset());
+    let stamp = linkshell_post_stamp(message.posted_unix, &chrono::Local);
     [
         format!(
             "[{}]< {}: {} >",
@@ -1573,12 +1574,12 @@ fn linkshell_message_lines(message: &ffxi_proto::decode::LinkshellMessage) -> [S
     ]
 }
 
-/// " (date)" for a post time. `offset` is the host's offset now, which the reference applies to
-/// every date, so a post from the other side of a daylight-saving change shows the clock of
-/// today's offset.
-fn linkshell_post_stamp(posted_unix: u32, offset: chrono::FixedOffset) -> String {
+/// " (date)" for a post time, on the clock that `zone` kept at that time: the original takes
+/// daylight time from the post's own date. The recompiled reference applies today's offset to
+/// every date, because its host layer reports no daylight-time dates.
+fn linkshell_post_stamp(posted_unix: u32, zone: &impl chrono::TimeZone) -> String {
     chrono::DateTime::from_timestamp(i64::from(posted_unix), 0).map_or_else(String::new, |t| {
-        let shown = t.with_timezone(&offset).naive_local();
+        let shown = t.with_timezone(zone).naive_local();
         format!(" ({})", crate::event_dialog::earth_time_string(&shown))
     })
 }
@@ -1600,17 +1601,50 @@ fn with_team_state(
 #[cfg(test)]
 mod linkshell_stamp_tests {
     use super::linkshell_post_stamp;
+    use chrono::{Datelike, FixedOffset, LocalResult, NaiveDate, NaiveDateTime, TimeZone};
+
+    /// Eight hours behind UTC, and seven from April to October.
+    #[derive(Clone)]
+    struct SummerTime;
+
+    fn offset_in(month: u32) -> FixedOffset {
+        let hours = if (4..=10).contains(&month) { 7 } else { 8 };
+        FixedOffset::west_opt(hours * 3600).unwrap()
+    }
+
+    impl TimeZone for SummerTime {
+        type Offset = FixedOffset;
+
+        fn from_offset(_: &FixedOffset) -> Self {
+            Self
+        }
+
+        fn offset_from_local_date(&self, local: &NaiveDate) -> LocalResult<FixedOffset> {
+            LocalResult::Single(offset_in(local.month()))
+        }
+
+        fn offset_from_local_datetime(&self, local: &NaiveDateTime) -> LocalResult<FixedOffset> {
+            LocalResult::Single(offset_in(local.month()))
+        }
+
+        fn offset_from_utc_date(&self, utc: &NaiveDate) -> FixedOffset {
+            offset_in(utc.month())
+        }
+
+        fn offset_from_utc_datetime(&self, utc: &NaiveDateTime) -> FixedOffset {
+            offset_in(utc.month())
+        }
+    }
 
     #[test]
-    fn every_date_takes_the_offset_given_and_may_has_no_period() {
-        let offset = chrono::FixedOffset::west_opt(8 * 3600).unwrap();
+    fn each_date_takes_the_offset_of_its_own_day_and_may_has_no_period() {
         // 12:00 UTC on the 15th of January, May and July 2026.
         for (posted, want) in [
             (1_768_478_400, " (2026, Jan. 15 4:00:00)"),
-            (1_778_846_400, " (2026, May 15 4:00:00)"),
-            (1_784_116_800, " (2026, Jul. 15 4:00:00)"),
+            (1_778_846_400, " (2026, May 15 5:00:00)"),
+            (1_784_116_800, " (2026, Jul. 15 5:00:00)"),
         ] {
-            assert_eq!(linkshell_post_stamp(posted, offset), want);
+            assert_eq!(linkshell_post_stamp(posted, &SummerTime), want);
         }
     }
 }

@@ -5277,10 +5277,10 @@
    "scenario": "Talk event: height of the local player when the server height is above the floor",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Mog Garden, !pos to height -1.5 (floor 0.5), Talk Arboreal Grove 17924131: published and entity z stay -1.5 before and during the event and read 0.5 after it (2 runs). Kuluu does not ground the warped player in the world, so the fix's 'where it stood' is the server height. The stored reference stays on the floor before, during and after.",
+   "reason": "After an in-zone warp the grounded height does not persist; Kuluu draws the server height.",
    "bead": "kuluu-next-f6s0.124",
-   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/g2_before_kuluu.png; artifacts/implement-d433-w254/g2_during_kuluu.png",
-   "identity": "d433-w254-e5344e35b"
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "npc",

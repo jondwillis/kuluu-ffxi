@@ -10,7 +10,7 @@ pub use tell_chime::TellChimePlugin;
 
 use bevy::prelude::*;
 
-use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
+use kuluu_render_core::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
 use kuluu_render_effects::audio::{
     fire_combat_sfx_events, fire_system_sfx_events, footstep, weapon_draw, AudioPlugin, AudioSet,
     CombatSoundPlugin, MusicPlugin, SystemSfxCursor, ZoneAmbiencePlugin,
@@ -147,15 +147,21 @@ pub fn observe_ui_mode_transitions(
     table: Res<SystemSfxTable>,
     mut writer: MessageWriter<SfxEvent>,
     mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
+    claim: Option<ResMut<MenuCueClaimed>>,
 ) {
+    let claimed = claim.is_some_and(|mut claim| std::mem::take(&mut claim.0));
     let new_kind = InputModeKind::of(&mode);
     let new_menu_depth = match &*mode {
         kuluu_render_ui::input_mode::InputMode::Menu(stack) => stack.levels.len(),
         _ => 0,
     };
     let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
-    let sounds = sub_target_sounds(&table, prev.0, new_kind)
-        .unwrap_or_else(|| menu_sound(&table, *prev, new).into_iter().collect());
+    let sounds = sub_target_sounds(&table, prev.0, new_kind).unwrap_or_else(|| {
+        menu_sound(&table, *prev, new)
+            .filter(|_| !claimed)
+            .into_iter()
+            .collect()
+    });
     for se_id in sounds {
         writer.write(SfxEvent::new(se_id));
     }
@@ -177,6 +183,7 @@ pub struct SystemSoundPlugin;
 impl Plugin for SystemSoundPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<MenuCueClaimed>()
             .init_resource::<SystemSfxCursor>()
             .add_systems(
                 Update,
@@ -307,6 +314,36 @@ mod tests {
             &|m| *m = kuluu_render_ui::input_mode::InputMode::World,
         ]);
         assert_eq!(heard, vec![14, 1, 1, 2, 3, 3]);
+    }
+
+    #[test]
+    fn a_claimed_cue_silences_one_menu_change_only() {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<MenuCueClaimed>()
+            .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
+            .add_systems(Update, observe_ui_mode_transitions);
+        app.update();
+        let heard = |app: &mut App, claimed: bool, open: bool| -> Vec<u32> {
+            app.world_mut().resource_mut::<MenuCueClaimed>().0 = claimed;
+            *app.world_mut()
+                .resource_mut::<kuluu_render_ui::input_mode::InputMode>() = if open {
+                kuluu_render_ui::input_mode::InputMode::Menu(
+                    kuluu_render_ui::input_mode::MenuStack::root(),
+                )
+            } else {
+                kuluu_render_ui::input_mode::InputMode::World
+            };
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect()
+        };
+        assert!(heard(&mut app, true, true).is_empty());
+        assert_eq!(heard(&mut app, false, false), vec![3]);
     }
 
     #[test]
