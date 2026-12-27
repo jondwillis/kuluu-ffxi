@@ -888,6 +888,9 @@ pub struct SessionState {
     pub received_self_server_status: Option<u8>,
     /// 0x037's freeze flag; false after each zone-in until the server sets it.
     pub self_frozen: bool,
+    /// 0x037's charm flag; false after each zone-in until the server sets it.
+    #[serde(default)]
+    pub self_charmed: bool,
     /// 0x037's own hide flag; false after each zone-in until the server sets it.
     #[serde(default)]
     pub self_hide_flag: bool,
@@ -3223,6 +3226,7 @@ impl SessionState {
             | AgentEvent::SelfCliStatusMainJobReceived { .. }
             | AgentEvent::SelfServerStatus { .. }
             | AgentEvent::SelfFrozenUpdated { .. }
+            | AgentEvent::SelfCharmedUpdated { .. }
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfChocoboIndex { .. }
@@ -4479,6 +4483,10 @@ pub enum AgentEvent {
     /// Self 0x037 `Flags1.FreezeFlag`.
     SelfFrozenUpdated {
         frozen: bool,
+    },
+    /// Self 0x037 `Flags1.CharmFlag`.
+    SelfCharmedUpdated {
+        charmed: bool,
     },
     /// Self 0x037 `Flags0.HideFlag`.
     SelfHideFlagUpdated {

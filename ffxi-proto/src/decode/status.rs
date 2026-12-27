@@ -25,6 +25,9 @@ pub struct CharStatus {
     /// while a treasure chest opens. The reference closes open menus and
     /// ignores the menu and movement keys while it is set.
     pub frozen: bool,
+    /// `Flags1.CharmFlag`: the server has charmed the player
+    /// (vendor/server/src/map/packets/char_status.cpp).
+    pub charmed: bool,
     /// `Flags1.InvisFlag`: the own character is GM hidden or under an
     /// Invisible effect (vendor/server/src/map/packets/char_status.cpp).
     /// Self never receives its own 0x0D, so this is the only channel for it.
@@ -127,6 +130,8 @@ impl CharStatus {
     pub(crate) const FREEZE_BIT: u32 = 1 << 13;
     /// `flags1_t.InvisFlag`, after `FreezeFlag` and the one-bit field that follows it.
     pub(crate) const INVIS_BIT: u32 = 1 << 15;
+    /// `flags1_t.CharmFlag`, the bit below `GmIconFlag`.
+    pub(crate) const CHARM_BIT: u32 = 1 << 30;
     pub(crate) const SERVER_STATUS_OFFSET: usize = 0x2C;
     pub(crate) const DEAD_COUNTER1_OFFSET: usize = 0x38;
     pub(crate) const DEAD_COUNTER2_OFFSET: usize = 0x3C;
@@ -192,6 +197,7 @@ impl CharStatus {
                 & Self::SPEED_MASK,
             frozen: rd(Self::FLAGS1_OFFSET) & Self::FREEZE_BIT != 0,
             invis: rd(Self::FLAGS1_OFFSET) & Self::INVIS_BIT != 0,
+            charmed: rd(Self::FLAGS1_OFFSET) & Self::CHARM_BIT != 0,
             hide_flag: flags0 & Self::HIDE_BIT != 0,
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
@@ -980,6 +986,7 @@ mod char_status_tests {
                 fishing_timer: 0,
                 speed: 0,
                 frozen: false,
+                charmed: false,
                 invis: false,
                 hide_flag: false,
                 mount_id: 0,
@@ -1120,6 +1127,16 @@ mod char_status_tests {
     }
 
     /// The two Flags1 words the pinned reference received with GM hide on and off.
+    #[test]
+    fn char_status_decodes_the_self_charm_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        for (bit, charmed) in [(30u32, true), (29, false), (31, false)] {
+            body[CharStatus::FLAGS1_OFFSET..CharStatus::FLAGS1_OFFSET + 4]
+                .copy_from_slice(&(1u32 << bit).to_le_bytes());
+            assert_eq!(CharStatus::decode(&body).unwrap().charmed, charmed, "{bit}");
+        }
+    }
+
     #[test]
     fn char_status_decodes_the_self_invisible_flag() {
         let mut body = vec![0u8; CharStatus::MIN_LEN];

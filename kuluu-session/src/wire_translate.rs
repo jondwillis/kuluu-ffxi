@@ -205,6 +205,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         self_server_status: s.presented_server_status(),
         self_frozen: s.self_frozen,
+        self_charmed: s.self_charmed,
         self_hide_flag: s.self_hide_flag,
         control_lock: s.control_lock,
 

@@ -5,25 +5,24 @@ use crate::view_native::AppPhase;
 
 use super::{text_input_system, InputMode};
 
-/// Owns the menu side of the server freeze flag.
+/// Owns the menu side of the server lock.
 pub(crate) struct FrozenMenusPlugin;
 
 impl Plugin for FrozenMenusPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             Update,
-            close_menus_while_frozen
+            close_menus_while_locked
                 .after(text_input_system)
                 .run_if(in_state(AppPhase::InGame)),
         );
     }
 }
 
-/// While 0x037's freeze flag is set the reference closes open menus and its
-/// menu key opens none, as observed around a treasure chest trade
-/// (kuluu-next-f6s0.40.1).
-pub(crate) fn close_menus_while_frozen(scene: Res<SceneState>, mut mode: ResMut<InputMode>) {
-    if scene.snapshot.self_frozen && matches!(*mode, InputMode::Menu(_)) {
+/// While the server locks the player the reference closes open menus and its
+/// menu key opens none, as observed around a treasure chest trade.
+pub(crate) fn close_menus_while_locked(scene: Res<SceneState>, mut mode: ResMut<InputMode>) {
+    if scene.snapshot.self_server_locked() && matches!(*mode, InputMode::Menu(_)) {
         *mode = InputMode::World;
     }
 }
@@ -38,7 +37,7 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
             .init_resource::<SceneState>()
-            .add_systems(Update, close_menus_while_frozen);
+            .add_systems(Update, close_menus_while_locked);
         app.update();
         assert!(matches!(
             app.world().resource::<InputMode>(),
