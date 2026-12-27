@@ -348,6 +348,72 @@
    "bead": "kuluu-next-fk50.205",
    "evidence": "docs/stage25-kuluu-checks-implement-084c-w674-20261226.json fk50_205_mounted_pivot",
    "identity": "084c-w674-01b8d8a1f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on camera swing with H: settled eye, yaw, pitch and settle time",
+   "status": "matched",
+   "reason": "Three Kuluu runs at 28 fps against the reference: eye within 0.07 yalm, yaw within 0.6 deg, settle times within 0.04 s; focal 350 unchanged.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Engage with /attack: camera swing onto the engaged mob",
+   "status": "matched",
+   "reason": "Three paired runs: eye within 0.07 yalm, yaw within 0.6 deg, settle times within 0.03 s; both clients lock on engage.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Disengage with /attack off while locked: camera looks back at the player, eye stays",
+   "status": "matched",
+   "reason": "Three paired runs: eye unmoved on both, yaw settle 0.27 to 0.32 s on both; final yaw differs 0.2, 1.04 and 0.4 deg, inherited from the engaged eye position.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Unlock with H: camera looks back at the player, eye stays",
+   "status": "matched",
+   "reason": "Three paired runs at 22 to 29 fps: eye unmoved on both, yaw settle within 0.05 s; absolute pose inherited from the preceding lock.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Switch Target sub-target cursor off the locked mob: camera releases",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference looks back at the player (yaw 131.35 to 114.74); Kuluu keeps the lock view.",
+   "bead": "kuluu-next-wws.35",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Target switch from one locked mob to a second: settled camera and settle time",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Two runs: settled yaw within 1.0 deg, eye 0.12 to 0.16 yalm apart; the start poses were not matched.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Loss of the locked target (despawn): camera release delay and return",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "Reference returns to the player; the Kuluu windows ran below 20 fps and are discarded.",
+   "bead": "kuluu-next-wws.1",
+   "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
+   "identity": "d433-w181-5c889a81d"
   }
  ]
 }

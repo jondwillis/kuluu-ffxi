@@ -1,0 +1,1232 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-wws.1",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "kuluu_commit": "5c889a81d",
+  "kuluu_binary_sha256_prefix": "58d55cd1968c",
+  "profile": "baseline, --timing, 1280x720",
+  "host": "Mac mini, loaded (load 8 to 22)",
+  "zone": "West Ronfaure (100), shared xi-trial"
+ },
+ "setup": {
+  "player": "!pos -202 -50.3 195, heading north, camera reset: eye 4.0 behind, 2.64 above the feet, pitch -20.55, focal 350 on both",
+  "mob_a": "Carrion Worm pinned at (-207.2,198)",
+  "mob_b": "Wild Rabbit pinned at (-202.5,201.5)"
+ },
+ "method": "Per-frame camera of both clients: reference view and projection matrices from a frame listener; Kuluu camera_trace at TRACE level. Eye is player-relative (x east, y north, height above the feet), yaw and pitch in degrees. delay_s is from the command send and includes input transport: Kuluu typed commands are slower to send than the reference ones.",
+ "tolerance": {
+  "final_eye_yalm": 0.1,
+  "final_angle_deg": 1.0,
+  "time": "0.1 s or 10 %, whichever is larger (t99 minus delay)",
+  "min_fps": 20
+ },
+ "observed": {
+  "focal": "350 before and after every transition on both clients; no FOV change at engage, lock, unlock or disengage",
+  "shape": "Lock and engage: the eye moves round to the lock position without a yaw overshoot (eye overshoot 0.02 yalm) in about 0.4 s. Unlock and disengage: the eye stays; the look direction returns to the player in about 0.3 s.",
+  "switch_target_selector": "Reference only: with the sub-target cursor on another mob, the locked camera looks back at the player (yaw 131.35 to 114.74). Kuluu keeps the lock view.",
+  "no_retarget_while_engaged": "With the engaged target locked or unlocked, Tab and set_target_index did not move the main target on either client."
+ },
+ "enhancements": "graphics.json camera_leash_yalms 0 (off) is the baseline default. camera_spring is on by default; it eases only a wall pull-in, and no wall was involved. No measured difference comes from leash, spring or the FOV setting.",
+ "frame_rate_note": "Kuluu lock-on runs below 20 fps ended 0.2 to 0.35 yalm from the reference eye position and are discarded. Runs at 27 to 29 fps are within 0.07 yalm. Whether the reference end pose also depends on frame rate is not established.",
+ "not_run": [
+  "target switch at matched start poses (third repeat)",
+  "target loss at 20 fps or more; one run suggests Kuluu releases the lock about 2 s before the reference (2.34 s against 4.6 s after the despawn command), unverified",
+  "V pressed again or zoom held during an unfinished first/third person transition while moving"
+ ],
+ "suspected_reference_defects": [],
+ "scenarios": [
+  {
+   "name": "lock_on",
+   "action": "H key",
+   "status": "matched",
+   "runs": {
+    "lockh5": {
+     "ref": {
+      "fps": 29.2,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.404,
+        -3.045,
+        2.112
+       ],
+       "delay_s": 0.262,
+       "t90_s": 0.467,
+       "t99_s": 0.638,
+       "overshoot": 0.017
+      },
+      "yaw": {
+       "initial": [
+        89.99
+       ],
+       "final": [
+        131.38
+       ],
+       "delay_s": 0.262,
+       "t90_s": 0.297,
+       "t99_s": 0.433,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.552
+       ],
+       "final": [
+        -16.154
+       ],
+       "delay_s": 0.262,
+       "t90_s": 0.262,
+       "t99_s": 0.366,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 28.4,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.36,
+        -3.086,
+        2.134
+       ],
+       "delay_s": 0.173,
+       "t90_s": 0.37,
+       "t99_s": 0.545,
+       "overshoot": 0.013
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        130.812
+       ],
+       "delay_s": 0.173,
+       "t90_s": 0.2,
+       "t99_s": 0.347,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.551
+       ],
+       "final": [
+        -16.061
+       ],
+       "delay_s": 0.173,
+       "t90_s": 0.173,
+       "t99_s": 0.305,
+       "overshoot": 0.0
+      }
+     }
+    },
+    "lockh6": {
+     "kuluu": {
+      "fps": 28.5,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.356,
+        -3.093,
+        2.141
+       ],
+       "delay_s": 0.183,
+       "t90_s": 0.384,
+       "t99_s": 0.57,
+       "overshoot": 0.014
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        130.733
+       ],
+       "delay_s": 0.183,
+       "t90_s": 0.209,
+       "t99_s": 0.344,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.551
+       ],
+       "final": [
+        -15.986
+       ],
+       "delay_s": 0.183,
+       "t90_s": 0.183,
+       "t99_s": 0.31,
+       "overshoot": 0.0
+      }
+     }
+    },
+    "lockh7": {
+     "kuluu": {
+      "fps": 28.4,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.378,
+        -3.075,
+        2.133
+       ],
+       "delay_s": 0.248,
+       "t90_s": 0.455,
+       "t99_s": 0.599,
+       "overshoot": 0.017
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        131.003
+       ],
+       "delay_s": 0.248,
+       "t90_s": 0.283,
+       "t99_s": 0.418,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.552
+       ],
+       "final": [
+        -15.967
+       ],
+       "delay_s": 0.248,
+       "t90_s": 0.248,
+       "t99_s": 0.389,
+       "overshoot": 0.0
+      }
+     }
+    }
+   },
+   "note": "The reference entries of lockh6 and lockh7 are dropped: the recording began with the reference already locked. Reference runs lockh1 to lockh5 all end at eye (1.403..1.407, -3.043..-3.054, 2.112..2.129)."
+  },
+  {
+   "name": "engage",
+   "action": "/attack on with the worm targeted; engaging also locks in both",
+   "status": "matched",
+   "runs": {
+    "engage1": {
+     "ref": {
+      "fps": 29.2,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.406,
+        -3.047,
+        2.113
+       ],
+       "delay_s": 1.02,
+       "t90_s": 1.226,
+       "t99_s": 1.399,
+       "overshoot": 0.018
+      },
+      "yaw": {
+       "initial": [
+        89.99
+       ],
+       "final": [
+        131.377
+       ],
+       "delay_s": 1.02,
+       "t90_s": 1.054,
+       "t99_s": 1.192,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.552
+       ],
+       "final": [
+        -16.128
+       ],
+       "delay_s": 1.02,
+       "t90_s": 1.02,
+       "t99_s": 1.121,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 28.3,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.412,
+        -3.038,
+        2.11
+       ],
+       "delay_s": 1.093,
+       "t90_s": 1.278,
+       "t99_s": 1.452,
+       "overshoot": 0.018
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        131.483
+       ],
+       "delay_s": 1.093,
+       "t90_s": 1.123,
+       "t99_s": 1.242,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.551
+       ],
+       "final": [
+        -16.145
+       ],
+       "delay_s": 1.093,
+       "t90_s": 1.093,
+       "t99_s": 1.172,
+       "overshoot": 0.0
+      }
+     }
+    },
+    "engage2": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.405,
+        -3.051,
+        2.126
+       ],
+       "delay_s": 0.233,
+       "t90_s": 0.441,
+       "t99_s": 0.615,
+       "overshoot": 0.021
+      },
+      "yaw": {
+       "initial": [
+        89.99
+       ],
+       "final": [
+        131.348
+       ],
+       "delay_s": 0.233,
+       "t90_s": 0.268,
+       "t99_s": 0.408,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.552
+       ],
+       "final": [
+        -15.894
+       ],
+       "delay_s": 0.233,
+       "t90_s": 0.233,
+       "t99_s": 0.37,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 28.5,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.453,
+        -3.008,
+        2.104
+       ],
+       "delay_s": 1.001,
+       "t90_s": 1.214,
+       "t99_s": 1.362,
+       "overshoot": 0.026
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        131.956
+       ],
+       "delay_s": 1.001,
+       "t90_s": 1.037,
+       "t99_s": 1.182,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.551
+       ],
+       "final": [
+        -15.977
+       ],
+       "delay_s": 1.001,
+       "t90_s": 1.001,
+       "t99_s": 1.111,
+       "overshoot": 0.0
+      }
+     }
+    },
+    "engage3": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.407,
+        -3.054,
+        2.128
+       ],
+       "delay_s": 1.279,
+       "t90_s": 1.486,
+       "t99_s": 1.656,
+       "overshoot": 0.023
+      },
+      "yaw": {
+       "initial": [
+        89.99
+       ],
+       "final": [
+        131.344
+       ],
+       "delay_s": 1.279,
+       "t90_s": 1.314,
+       "t99_s": 1.45,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.552
+       ],
+       "final": [
+        -15.862
+       ],
+       "delay_s": 1.279,
+       "t90_s": 1.279,
+       "t99_s": 1.419,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 27.4,
+      "eye": {
+       "initial": [
+        -0.001,
+        -4.0,
+        2.64
+       ],
+       "final": [
+        1.424,
+        -3.04,
+        2.123
+       ],
+       "delay_s": 1.177,
+       "t90_s": 1.39,
+       "t99_s": 1.562,
+       "overshoot": 0.026
+      },
+      "yaw": {
+       "initial": [
+        89.989
+       ],
+       "final": [
+        131.557
+       ],
+       "delay_s": 1.177,
+       "t90_s": 1.199,
+       "t99_s": 1.359,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -20.551
+       ],
+       "final": [
+        -15.823
+       ],
+       "delay_s": 1.177,
+       "t90_s": 1.177,
+       "t99_s": 1.316,
+       "overshoot": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "disengage",
+   "action": "/attack off",
+   "status": "matched",
+   "runs": {
+    "diseng1": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        1.406,
+        -3.047,
+        2.113
+       ],
+       "final": [
+        1.404,
+        -3.046,
+        2.118
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.377
+       ],
+       "final": [
+        114.752
+       ],
+       "delay_s": 0.636,
+       "t90_s": 0.773,
+       "t99_s": 0.945,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.128
+       ],
+       "final": [
+        -16.258
+       ]
+      }
+     },
+     "kuluu": {
+      "fps": 28.1,
+      "eye": {
+       "initial": [
+        1.412,
+        -3.038,
+        2.11
+       ],
+       "final": [
+        1.412,
+        -3.038,
+        2.11
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.483
+       ],
+       "final": [
+        114.933
+       ],
+       "delay_s": 0.94,
+       "t90_s": 1.076,
+       "t99_s": 1.213,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.145
+       ],
+       "final": [
+        -16.156
+       ]
+      }
+     }
+    },
+    "diseng2": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        1.405,
+        -3.051,
+        2.126
+       ],
+       "final": [
+        1.406,
+        -3.053,
+        2.13
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.348
+       ],
+       "final": [
+        114.736
+       ],
+       "delay_s": 0.591,
+       "t90_s": 0.728,
+       "t99_s": 0.899,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.894
+       ],
+       "final": [
+        -16.411
+       ],
+       "delay_s": 0.591,
+       "t90_s": 0.899,
+       "t99_s": 1.001,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 28.5,
+      "eye": {
+       "initial": [
+        1.453,
+        -3.008,
+        2.104
+       ],
+       "final": [
+        1.453,
+        -3.008,
+        2.104
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.956
+       ],
+       "final": [
+        115.779
+       ],
+       "delay_s": 0.951,
+       "t90_s": 1.085,
+       "t99_s": 1.226,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.977
+       ],
+       "final": [
+        -16.102
+       ]
+      }
+     }
+    },
+    "diseng3": {
+     "ref": {
+      "fps": 29.2,
+      "eye": {
+       "initial": [
+        1.407,
+        -3.054,
+        2.128
+       ],
+       "final": [
+        1.407,
+        -3.054,
+        2.132
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.344
+       ],
+       "final": [
+        114.734
+       ],
+       "delay_s": 0.843,
+       "t90_s": 0.982,
+       "t99_s": 1.158,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.862
+       ],
+       "final": [
+        -16.432
+       ],
+       "delay_s": 0.843,
+       "t90_s": 1.158,
+       "t99_s": 1.255,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 27.9,
+      "eye": {
+       "initial": [
+        1.424,
+        -3.04,
+        2.123
+       ],
+       "final": [
+        1.424,
+        -3.04,
+        2.123
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.557
+       ],
+       "final": [
+        115.108
+       ],
+       "delay_s": 1.03,
+       "t90_s": 1.162,
+       "t99_s": 1.303,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.823
+       ],
+       "final": [
+        -16.328
+       ],
+       "delay_s": 1.03,
+       "t90_s": 1.101,
+       "t99_s": 1.198,
+       "overshoot": 0.006
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "unlock",
+   "action": "H key",
+   "status": "matched",
+   "runs": {
+    "unlockh3": {
+     "ref": {
+      "fps": 29.0,
+      "eye": {
+       "initial": [
+        1.405,
+        -3.047,
+        2.117
+       ],
+       "final": [
+        1.404,
+        -3.047,
+        2.121
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.37
+       ],
+       "final": [
+        114.749
+       ],
+       "delay_s": 0.733,
+       "t90_s": 0.87,
+       "t99_s": 1.044,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.072
+       ],
+       "final": [
+        -16.295
+       ]
+      }
+     },
+     "kuluu": {
+      "fps": 26.5,
+      "eye": {
+       "initial": [
+        1.229,
+        -3.188,
+        2.171
+       ],
+       "final": [
+        1.229,
+        -3.188,
+        2.171
+       ]
+      },
+      "yaw": {
+       "initial": [
+        129.244
+       ],
+       "final": [
+        111.088
+       ],
+       "delay_s": 0.228,
+       "t90_s": 0.409,
+       "t99_s": 0.564,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.275
+       ],
+       "final": [
+        -16.794
+       ],
+       "delay_s": 0.228,
+       "t90_s": 0.268,
+       "t99_s": 0.509,
+       "overshoot": 0.023
+      }
+     }
+    },
+    "unlockh4": {
+     "ref": {
+      "fps": 28.8,
+      "eye": {
+       "initial": [
+        1.405,
+        -3.046,
+        2.113
+       ],
+       "final": [
+        1.404,
+        -3.045,
+        2.117
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.379
+       ],
+       "final": [
+        114.753
+       ],
+       "delay_s": 0.766,
+       "t90_s": 0.926,
+       "t99_s": 1.082,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.144
+       ],
+       "final": [
+        -16.247
+       ]
+      }
+     },
+     "kuluu": {
+      "fps": 21.9,
+      "eye": {
+       "initial": [
+        1.197,
+        -3.211,
+        2.18
+       ],
+       "final": [
+        1.197,
+        -3.211,
+        2.18
+       ]
+      },
+      "yaw": {
+       "initial": [
+        128.865
+       ],
+       "final": [
+        110.438
+       ],
+       "delay_s": 0.256,
+       "t90_s": 0.404,
+       "t99_s": 0.576,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.357
+       ],
+       "final": [
+        -16.889
+       ],
+       "delay_s": 0.256,
+       "t90_s": 0.294,
+       "t99_s": 0.522,
+       "overshoot": 0.024
+      }
+     }
+    },
+    "unlockh7": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        1.405,
+        -3.047,
+        2.115
+       ],
+       "final": [
+        1.405,
+        -3.047,
+        2.119
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.373
+       ],
+       "final": [
+        114.751
+       ],
+       "delay_s": 0.178,
+       "t90_s": 0.315,
+       "t99_s": 0.452,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.099
+       ],
+       "final": [
+        -16.278
+       ]
+      }
+     },
+     "kuluu": {
+      "fps": 28.5,
+      "eye": {
+       "initial": [
+        1.378,
+        -3.075,
+        2.133
+       ],
+       "final": [
+        1.378,
+        -3.075,
+        2.133
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.003
+       ],
+       "final": [
+        114.13
+       ],
+       "delay_s": 0.203,
+       "t90_s": 0.336,
+       "t99_s": 0.48,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.967
+       ],
+       "final": [
+        -16.426
+       ]
+      }
+     }
+    }
+   },
+   "note": "The eye does not move at unlock, so its absolute value is inherited from the preceding lock; in unlockh3 and unlockh4 that lock ran below 27 fps."
+  },
+  {
+   "name": "target_switch",
+   "action": "Enter on the Switch Target sub-target (second mob); reference starts the two runs from a released or re-easing lock",
+   "status": "unverified",
+   "runs": {
+    "switch3": {
+     "ref": {
+      "fps": 29.0,
+      "eye": {
+       "initial": [
+        1.407,
+        -3.054,
+        2.131
+       ],
+       "final": [
+        1.045,
+        -3.039,
+        1.861
+       ],
+       "delay_s": 0.21,
+       "t90_s": 1.194,
+       "t99_s": 1.369,
+       "overshoot": 0.0
+      },
+      "yaw": {
+       "initial": [
+        114.735
+       ],
+       "final": [
+        101.638
+       ],
+       "delay_s": 0.21,
+       "t90_s": 1.122,
+       "t99_s": 1.263,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.425
+       ],
+       "final": [
+        -11.929
+       ],
+       "delay_s": 0.21,
+       "t90_s": 1.055,
+       "t99_s": 1.194,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 27.8,
+      "eye": {
+       "initial": [
+        1.39,
+        -3.058,
+        2.119
+       ],
+       "final": [
+        1.148,
+        -2.993,
+        1.97
+       ],
+       "delay_s": 0.678,
+       "t90_s": 0.968,
+       "t99_s": 1.035,
+       "overshoot": 0.0
+      },
+      "yaw": {
+       "initial": [
+        131.2
+       ],
+       "final": [
+        102.624
+       ],
+       "delay_s": 0.678,
+       "t90_s": 0.742,
+       "t99_s": 0.968,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -16.134
+       ],
+       "final": [
+        -12.873
+       ],
+       "delay_s": 0.678,
+       "t90_s": 0.742,
+       "t99_s": 0.968,
+       "overshoot": 0.0
+      }
+     }
+    },
+    "switch4": {
+     "ref": {
+      "fps": 29.1,
+      "eye": {
+       "initial": [
+        1.681,
+        -3.215,
+        2.171
+       ],
+       "final": [
+        1.045,
+        -3.043,
+        1.858
+       ],
+       "delay_s": 0.031,
+       "t90_s": 0.689,
+       "t99_s": 0.824,
+       "overshoot": 0.001
+      },
+      "yaw": {
+       "initial": [
+        131.762
+       ],
+       "final": [
+        101.629
+       ],
+       "delay_s": 0.031,
+       "t90_s": 0.588,
+       "t99_s": 0.721,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.621
+       ],
+       "final": [
+        -11.869
+       ],
+       "delay_s": 0.484,
+       "t90_s": 0.588,
+       "t99_s": 0.721,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 28.4,
+      "eye": {
+       "initial": [
+        1.433,
+        -3.03,
+        2.118
+       ],
+       "final": [
+        0.93,
+        -3.064,
+        1.848
+       ],
+       "delay_s": 0.738,
+       "t90_s": 0.936,
+       "t99_s": 1.117,
+       "overshoot": 0.0
+      },
+      "yaw": {
+       "initial": [
+        131.68
+       ],
+       "final": [
+        100.588
+       ],
+       "delay_s": 0.738,
+       "t90_s": 0.828,
+       "t99_s": 0.976,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.861
+       ],
+       "final": [
+        -11.842
+       ],
+       "delay_s": 0.738,
+       "t90_s": 0.828,
+       "t99_s": 0.976,
+       "overshoot": 0.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "target_loss",
+   "action": "!exec DespawnMob on the locked mob; Kuluu 8 fps, its window is discarded",
+   "status": "unverified",
+   "runs": {
+    "loss1": {
+     "ref": {
+      "fps": 28.4,
+      "eye": {
+       "initial": [
+        1.405,
+        -3.051,
+        2.127
+       ],
+       "final": [
+        1.407,
+        -3.054,
+        2.13
+       ]
+      },
+      "yaw": {
+       "initial": [
+        131.347
+       ],
+       "final": [
+        114.737
+       ],
+       "delay_s": 4.599,
+       "t90_s": 4.742,
+       "t99_s": 4.854,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.892
+       ],
+       "final": [
+        -16.412
+       ],
+       "delay_s": 4.599,
+       "t90_s": 4.887,
+       "t99_s": 5.01,
+       "overshoot": 0.0
+      }
+     },
+     "kuluu": {
+      "fps": 8.3,
+      "eye": {
+       "initial": [
+        1.497,
+        -2.982,
+        2.101
+       ],
+       "final": [
+        1.497,
+        -2.982,
+        2.101
+       ]
+      },
+      "yaw": {
+       "initial": [
+        132.427
+       ],
+       "final": [
+        116.65
+       ],
+       "delay_s": 2.34,
+       "t90_s": 2.426,
+       "t99_s": 2.426,
+       "overshoot": 0.0
+      },
+      "pitch": {
+       "initial": [
+        -15.63
+       ],
+       "final": [
+        -16.075
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "frame_pairs": "Only the target-switch end pair (sw_end) was captured at a transition end; lock, engage, unlock and disengage have readback only."
+}
