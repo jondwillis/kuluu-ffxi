@@ -23,6 +23,28 @@
    "evidence": [
     "artifacts/survey-b64a-w63/death/"
    ]
+  },
+  "f6s0.37.16": {
+   "bead": "kuluu-next-f6s0.37.16",
+   "fixture": "Southern San d'Oria. A = Rumoie 17719605, B = Fulchia 17719323. Start pose 151.4,-2,154.1 facing A (A 3.0 y, B 13.0 y behind the body). One client at a time; the other parked 60 y away.",
+   "method": "Real keys only: Enter, Escape, Tab, numpad2 walk, Right arrow camera turn (body unchanged). Walk pose: numpad2 1.5 s then Right 1.8 s. Target read after each Enter (reference Target window through reference_target.py, Kuluu state target). Scripts and logs: artifacts/survey-b64a-w63/target/.",
+   "observed": {
+    "c1_no_talk_walk": "B nearer and ahead (B 5.7, A 10.3 behind): both select B.",
+    "c2_camera_only": "Camera turned toward B, body still faces A: both select A on three Enters.",
+    "c3_talk_walk": "Reference selects B; Kuluu selects A (42 s and 11 s after the talk).",
+    "c4_talk_tab_escape": "Tab selects B on both, Escape, Enter: reference B (34 s), Kuluu A.",
+    "c5_talk_enter_escape_enter": "First Enter: reference B, Kuluu A. Second Enter: both B.",
+    "c6_talk_wait": "About 60 s after the talk, walk pose: reference B, Kuluu A.",
+    "c9_talk_step": "Short step (0.3 s), A 4.7 y behind, B 11 y ahead: reference B, Kuluu A, then B.",
+    "c7_c8_talk_standing": "Enter right after the talk, or 20 s later with the camera turned: both select A, which is also the nearest ahead.",
+    "c10_actor_behind_camera": "Walk toward B with no camera turn: B is behind the camera. Neither selects it. The reference opens the Commands menu (playermo); Kuluu opens no menu."
+   },
+   "user_symptom": "Kuluu selects the talked NPC once after any movement or selection (c3 to c6, c9). The same actor on every Enter happens only while the body faces it (c2), and the reference does the same.",
+   "limits": "The reference never reselected an actor that the nearest-ahead rule would not pick, so a talk memory was not shown at all. Which event would drop it could not be separated: every test with a different nearest actor needed movement. One run per case per client.",
+   "golden": "none: pair_drive has no reference target id path (its reference target field is a sentinel)",
+   "evidence": [
+    "artifacts/survey-b64a-w63/target/"
+   ]
   }
  }
 }

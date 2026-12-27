@@ -1117,6 +1117,73 @@
    "bead": "kuluu-next-f6s0.38.13",
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a walk picks the nearest actor ahead (no talk)",
+   "status": "matched",
+   "reason": "Both select the nearer actor ahead of the body.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after only a camera turn keeps the body-heading pick",
+   "status": "matched",
+   "reason": "Both select the actor the body faces, three times.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk and a move away picks the nearest actor ahead",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk, another selection and Escape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk, a move and a 60 second wait",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target right after a talk, standing, selects the talked NPC",
+   "status": "matched",
+   "reason": "Both select it; it is also the nearest actor ahead.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target and no actor in view opens the Commands menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Commands menu; Kuluu shows none.",
+   "bead": "kuluu-next-f6s0.37.17",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
   }
  ]
 }
