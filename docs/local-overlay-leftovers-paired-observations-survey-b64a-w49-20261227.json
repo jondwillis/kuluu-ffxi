@@ -35,6 +35,18 @@
    },
    "difference": "Kuluu keeps every event line in the log box (up to 10 rows) while the reference drops older rows during the same event; already filed as kuluu-next-f6s0.27.102, no new row",
    "verdict": "matched apart from the known log-row difference"
+  },
+  {
+   "id": "geas-no-and-order",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "actor_npc": "??? 17957437, zone 288, event 9200, gfMask 5, gfPost 1",
+   "evidence": "artifacts/survey-b64a-w49/geas/",
+   "observed": {
+    "menu": "Proffer which item? with None of these./Wepwawet's tooth./Aglaophotis bud. and Commence battle? Yes./No. default No, same on both",
+    "no": "No at Commence battle? reopens the Proffer list with the cursor on the chosen row; no c2s 0x05B for No, on both",
+    "packet_order": "c2s 0x05B: 0x00770002 at the row pick (level 119), then at Yes 0x0b4f0001 (key item 2895), then end 0x00000001; payload bytes equal apart from sequence and UniqueNo on both"
+   },
+   "verdict": "matched"
   }
  ]
 }
