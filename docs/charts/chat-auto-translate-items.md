@@ -27,8 +27,6 @@ What adds an item:
 - An auction category list: each name cell that the list draws loads its item. A row that is never drawn adds nothing.
 - The treasure pool window: each pool entry that it draws loads its item. The lot menu of an entry also loads it.
 - A game message whose text names an item through the message item macro looks the item up.
-- An inventory change or a pool packet alone adds nothing. No packet handler for them looks an item up
-  within five direct calls. The item is added when a line, message or window later needs its name or record.
 
 A full record that the client still holds from an earlier load is not read again.
 Drawing it does not put it back in the list after the list has dropped it. A name lookup does.
@@ -72,6 +70,9 @@ Lifetime:
 
 ### Unknowns
 
+- Whether an inventory change alone adds an item. No packet handler for `0x1D`, `0x1E`, `0x1F`, `0x20`, `0xD2` or `0xD3`
+  reaches an item lookup within five direct calls. Virtual calls and queued messages were not followed.
+  Which login step looks up the bag contents is also open.
 - Which message the treasure drop line uses, and whether it names the item through the macro that looks it up.
 - Whether the drawn row range of a list is exactly the visible page.
 - Whether the client code is unloaded on a logout to the launcher. If it is, the list starts empty after that.
