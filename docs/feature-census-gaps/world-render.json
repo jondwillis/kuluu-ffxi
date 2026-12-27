@@ -4698,11 +4698,14 @@
    "owner_bead": "kuluu-next-f6s0.67.96",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins"
+   ]
   },
   {
    "family": "world-render",

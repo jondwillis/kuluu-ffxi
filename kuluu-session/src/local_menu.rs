@@ -492,10 +492,9 @@ pub struct LocalMenuSession {
     /// The pot menu rows last chosen, for empty and for sown pots. The
     /// reference starts each pot menu on its row until the session ends.
     garden_rows: [u32; PotMenu::COUNT],
-    /// The row last chosen on a placed furnishing's menu. The reference starts
-    /// the next such menu on it
-    /// (docs/mog-house-layout-cursor-paired-implement-1462-w88-20261223.json).
-    item_row: Option<String>,
+    /// The row last chosen in a furnishing's menu and in a mannequin's, which
+    /// are two menus with a row memory each.
+    item_rows_chosen: [Option<String>; 2],
 }
 
 impl LocalMenuSession {
@@ -667,8 +666,7 @@ impl LocalMenuSession {
     /// The menu of `placed`, on the row last chosen.
     fn item_menu(&self, placed: FurnishingPlacement) -> Menu {
         let mut menu = placed_item_menu(placed, self.furniture.storage_holds_items());
-        menu.view.default_choice = self
-            .item_row
+        menu.view.default_choice = self.item_rows_chosen[usize::from(placed.mannequin.is_some())]
             .as_ref()
             .and_then(|last| menu.rows.iter().position(|(label, _)| label == last))
             .map(|row| row as u32);
@@ -1036,7 +1034,8 @@ impl LocalMenuSession {
         let action = match choice.and_then(|c| menu.rows.get(c as usize)) {
             Some((label, action)) => {
                 if menu.level == Some(MogHouseMenuLevel::LayoutItem) {
-                    self.item_row = Some(label.clone());
+                    let mannequin = menu.rows.iter().any(|(row, _)| row == EQUIP_ROW);
+                    self.item_rows_chosen[usize::from(mannequin)] = Some(label.clone());
                 }
                 action.clone()
             }

@@ -1005,6 +1005,35 @@
    "bead": "kuluu-next-zdd.140",
    "evidence": "docs/evolith-name-colour-verify-implement-084c-w716-20261226.json",
    "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge line with a recast over one hour (h:mm:ss)",
+   "status": "matched",
+   "reason": "Echad Ring after use: <1/1 1:58:52/[2:00:00, 0:05]> (reference) and 1:59:00 (Kuluu), pale blue and right aligned in both.",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-echad-used_ref.png artifacts/implement-d433-w159/eq-echad-used_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge line colour with partial charges (Caliber Ring 2/3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws <2/3 ...> white; Kuluu draws it pale blue. Text and alignment match. Equipment and Items.",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-cal-used_ref.png artifacts/implement-d433-w159/eq-cal-used_kuluu.png artifacts/implement-d433-w159/items-cal_ref.png artifacts/implement-d433-w159/items-cal_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge line colour with no charges (Warp Ring 0/1)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws <0/1 0:00/[10:00, 0:08]> orange; Kuluu draws it pale blue. Text and alignment match.",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-warp-empty_ref.png artifacts/implement-d433-w159/eq-warp-empty_kuluu.png artifacts/implement-d433-w159/items-warp_ref.png artifacts/implement-d433-w159/s15-warp_kuluu.png",
+   "identity": "d433-w159-021ad327d"
   }
  ]
 }

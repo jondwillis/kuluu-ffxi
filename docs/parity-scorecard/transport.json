@@ -1543,9 +1543,9 @@
    "scenario": "Selbina ferry arrival: chat log rows at the start of the docking shots",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-21 (implement-846d-w53): Kuluu adds the weather forecast and Humilitie's ship-ready line at the shot start; stored reference arrivals log neither.",
+   "reason": "2026-12-26 (w160) local injection, zone 248, after 0x00C: with a named 0x02A and its speaker's 0x00E in one datagram, both clients drop the line when 0x02A is first and print it when 0x00E is first; a speaker loaded earlier prints in both. Kuluu build with the uncommitted drop_lines_before_their_speaker. Before 0x00C the reference prints no line (w156); Kuluu could not be put in that window. The ferry arrival itself was not re-run.",
    "bead": "kuluu-next-yxn4.131",
-   "evidence": "Bead kuluu-next-yxn4.131 description and notes",
+   "evidence": "docs/event-window-zone-line-order-trial-implement-d433-w160-20261226.json",
    "identity": "november"
   },
   {
@@ -1595,6 +1595,17 @@
    "bead": "kuluu-next-dwfc.26",
    "evidence": "artifacts/implement-084c-w671/dwfc26/result.txt",
    "identity": "084c-w671-2b0a693c4-local"
+  },
+  {
+   "family": "transport",
+   "scenario": "Event start (s2c 0x032) received after s2c 0x00A and before c2s 0x00C: whether the event runs",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Reference: no handler is registered yet, so the start is dropped and never replayed; status stays 4 and no 0x05B follows until GM !release (observed over 70 s, and twice on the ferry). Kuluu queues it and runs it after ENTERZONE (unit test zone_in_flood_event_is_queued_for_the_event_vm; LSB cannot deliver it inside Kuluu's window). Kept, because the reference leaves the player held.",
+   "bead": "kuluu-next-yxn4.132",
+   "evidence": "docs/event-window-zone-line-trial-implement-d433-w156-20261227.json",
+   "identity": "november",
+   "intent": "reference-defect"
   }
  ]
 }

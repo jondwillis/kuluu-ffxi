@@ -1,0 +1,132 @@
+{
+ "schema_version": 1,
+ "actor": "implement-d433-w159",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-ucg3.4.1",
+  "kuluu-next-f9jx",
+  "kuluu-next-f6s0.67.96",
+  "kuluu-next-f6s0.80"
+ ],
+ "identity": {
+  "kuluu": "stage27 binary from implement-d433-w63, sha256 2e3268a03211, baseline, minimal-ui, 15 FPS, 1280x720",
+  "reference": "pin 4cb22de1, baseline, 15 FPS, 1280x720",
+  "server": "shared xi-trial; Kuluu Shadenative (charid 8), reference Shadecheck (charid 7)"
+ },
+ "evidence_dir": "artifacts/implement-d433-w159",
+ "macro_palette_countdown": {
+  "setting": "Macro Palette Position Dynamic, Size Full, both clients (already set)",
+  "not_engaged": true,
+  "left_edge_px": {
+   "no_box": {
+    "ref": 17,
+    "kuluu": 17
+   },
+   "box": {
+    "ref": 147,
+    "kuluu": 147
+   }
+  },
+  "right_edge_px": {
+   "no_box": 877,
+   "box": 1007
+  },
+  "ctrl_and_alt": "same numbers",
+  "box_gap_px": "about 2 in both",
+  "cursor": {
+   "ref_x": [
+    135,
+    150
+   ],
+   "kuluu_x": [
+    122,
+    150
+   ],
+   "timer_digits_x": [
+    100,
+    137
+   ],
+   "finding": "Kuluu cursor hand covers the last digit; reference does not",
+   "bead": "kuluu-next-cv60c"
+  },
+  "frames": [
+   "box-ctrl",
+   "box-alt",
+   "nobox-ctrl",
+   "nobox-alt"
+  ]
+ },
+ "item_charge_line": {
+  "surfaces": [
+   "Equipment card",
+   "Items card"
+  ],
+  "states": [
+   {
+    "state": "ready, 1/1 and 3/3",
+    "text": "<1/1 0:00/[2:00:00, 0:05]> (Echad), <3/3 0:00/[15:00, 0:05]> (Caliber)",
+    "ref": "pale blue, right",
+    "kuluu": "pale blue, right",
+    "result": "matched"
+   },
+   {
+    "state": "recast over one hour, 1/1 (Echad used)",
+    "ref": "<1/1 1:58:52/[2:00:00, 0:05]> pale blue",
+    "kuluu": "<1/1 1:59:00/[2:00:00, 0:05]> pale blue",
+    "result": "matched"
+   },
+   {
+    "state": "partial 2/3 recasting (Caliber used)",
+    "ref": "<2/3 14:06/[15:00, 0:05]> white",
+    "kuluu": "<2/3 14:23/[15:00, 0:05]> pale blue",
+    "result": "different"
+   },
+   {
+    "state": "empty 0/1 (Warp Ring, charges byte set to 0 by GM)",
+    "ref": "<0/1 0:00/[10:00, 0:08]> orange",
+    "kuluu": "same text, pale blue",
+    "result": "different"
+   }
+  ],
+  "kuluu_ui_scale_1_5": "Equipment and Items cards with 0/1 and 2/3 lines: no clipped text (s15-*.png)",
+  "note": "The server does not decrement the charge of a one-charge ring on use; the empty state was staged with item:setExDataRaw({[1]=0})."
+ },
+ "zone_placements": {
+  "pose": "!pos 383 41.718 272 102, three zone-ins",
+  "kuluu": {
+   "zone_lod_entries_per_mesh_variant": 2434,
+   "drawn_entries": 778,
+   "distinct_loaded_positions": 1389,
+   "distinct_drawn_positions": 762,
+   "note": "drawn means the LOD variant is selected; it is not frustum culled"
+  },
+  "reference": {
+   "meaning": "one frame of the draw log: distinct world translations of draws that equal a Kuluu placement position; frustum culled. The reference loaded set has no probe.",
+   "matched_positions": [
+    255,
+    255,
+    255
+   ],
+   "draws_in_frame": [
+    1010,
+    1005,
+    964
+   ]
+  },
+  "comparison": {
+   "ref_positions_not_drawn_by_kuluu": 0,
+   "inside_horizontal_view_cone": {
+    "kuluu_drawn": 204,
+    "ref_drawn": 204
+   },
+   "kuluu_drawn_inside_85pct_cone_under_150_yalms_missing_in_ref": 0,
+   "screens": "zin1-3 pairs show the same geometry",
+   "result": "matched"
+  },
+  "unit_test": "kuluu-render-gfx/src/dat_mmb.rs an_arrival_gates_placements_before_the_player_entity_exists (present; not run here, no build)"
+ },
+ "golden_kids171": {
+  "status": "not run",
+  "reason": "context budget; !synmob needs a local server slot (skill: lock-server-only)"
+ }
+}

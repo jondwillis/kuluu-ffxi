@@ -11,6 +11,8 @@ pub use kuluu_render_core::rest_stance::{RestExit, RestKind, RestStance};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityKind;
 
+use crate::npc_presentation_motion::filter_fraction;
+
 #[cfg(not(target_arch = "wasm32"))]
 use crate::leg_floor_fit::LegFloor;
 
@@ -886,14 +888,19 @@ pub fn track_entity_motion_system(
 /// (`docs/remote-pc-motion-observations.json`).
 const RELAY_BASIS_FPS: f32 = 30.0;
 
-/// How long a relayed player's report position takes to reach a new report: four frames at
-/// [`RELAY_BASIS_FPS`]. Whether the reference counts these as frames or as time is not
-/// observed; time is assumed.
-const RELAY_RAMP_SECS: f32 = 4.0 / RELAY_BASIS_FPS;
+/// How long a relayed player's report position takes to reach a new report, in reference frames
+/// of 1/[`RELAY_BASIS_FPS`] s. Kuluu counts them as time, so the trail does not change with the
+/// frame rate.
+const RELAY_RAMP_FRAMES: f32 = 4.0;
 
-/// The share of the gap between the drawn player and its report position that stays open
-/// after one frame at [`RELAY_BASIS_FPS`].
-const RELAY_GAP_KEPT_PER_FRAME: f32 = 0.765_625;
+const RELAY_RAMP_SECS: f32 = RELAY_RAMP_FRAMES / RELAY_BASIS_FPS;
+
+/// The age of a report after which the drawn point's goal is the report itself: the goal is one
+/// reference frame behind the report position.
+const RELAY_SETTLED_SECS: f32 = (RELAY_RAMP_FRAMES + 1.0) / RELAY_BASIS_FPS;
+
+/// Fraction of a reference frame under which a frame time counts as on the frame boundary.
+const RELAY_FRAME_EPSILON: f32 = 0.001;
 
 /// The drawn player takes its report's place inside this distance, once the ramp has ended.
 /// An engineering bound that lets the chase end; the observation does not give one.
@@ -1197,7 +1204,7 @@ impl PredictSample {
         PredictSample {
             mover,
             relay_from: server_pos,
-            relay_elapsed: RELAY_RAMP_SECS,
+            relay_elapsed: RELAY_SETTLED_SECS,
             rendered_pos: server_pos,
             server_pos,
             target_heading: heading,
@@ -1270,7 +1277,12 @@ impl PredictSample {
 
     /// A relayed player's report position, which moves in a straight line to each report.
     fn relay_position(&self) -> Vec3 {
-        let ramp = (self.relay_elapsed / RELAY_RAMP_SECS).min(1.0);
+        self.relay_position_at(self.relay_elapsed)
+    }
+
+    /// The report position `elapsed` seconds after the latest report arrived.
+    fn relay_position_at(&self, elapsed: f32) -> Vec3 {
+        let ramp = (elapsed / RELAY_RAMP_SECS).min(1.0);
         self.relay_from.lerp(self.server_pos, ramp)
     }
 
@@ -1279,17 +1291,32 @@ impl PredictSample {
         matches!(self.mover, Mover::Client { .. }).then(|| self.relay_position())
     }
 
-    /// Draws a relayed player one frame on: the report position moves to the latest report,
-    /// and the drawn point closes a fixed share of the gap to it, so the player surges and
-    /// settles once for each report. Height comes from the report itself.
+    /// Draws a relayed player `dt` on. The report position moves to the latest report, and the
+    /// drawn point closes a fixed share of its gap to where that position was on the previous
+    /// reference frame, so the player surges and settles once for each report
+    /// (docs/remote-pc-paired-observations-implement-d433-w144-20261226.json). A frame that
+    /// crosses a reference frame takes each part with its own goal. Height comes from the report
+    /// itself.
     fn advance_relayed(&mut self, dt: f32) {
-        self.relay_elapsed = (self.relay_elapsed + dt).min(RELAY_RAMP_SECS);
-        let report = self.relay_position();
-        let kept = RELAY_GAP_KEPT_PER_FRAME.powf(dt * RELAY_BASIS_FPS);
-        self.rendered_pos.x = report.x + (self.rendered_pos.x - report.x) * kept;
-        self.rendered_pos.z = report.z + (self.rendered_pos.z - report.z) * kept;
-        let left = self.server_pos.xz() - self.rendered_pos.xz();
-        if self.relay_elapsed >= RELAY_RAMP_SECS && left.length() < RELAY_ARRIVED_YALMS {
+        let mut left = dt;
+        while left > 0.0 {
+            let frame = (self.relay_elapsed * RELAY_BASIS_FPS + RELAY_FRAME_EPSILON).floor();
+            let step = if frame >= RELAY_RAMP_FRAMES {
+                left
+            } else {
+                left.min((frame + 1.0) / RELAY_BASIS_FPS - self.relay_elapsed)
+            };
+            let goal = self.relay_position_at(frame / RELAY_BASIS_FPS);
+            let closed = filter_fraction(step * NPC_ARRIVAL_TICKS_PER_SECOND);
+            self.rendered_pos.x += (goal.x - self.rendered_pos.x) * closed;
+            self.rendered_pos.z += (goal.z - self.rendered_pos.z) * closed;
+            self.relay_elapsed = (self.relay_elapsed + step).min(RELAY_SETTLED_SECS);
+            left -= step;
+        }
+        let gap = self.server_pos.xz() - self.rendered_pos.xz();
+        let goal_is_report =
+            self.relay_elapsed * RELAY_BASIS_FPS > RELAY_RAMP_FRAMES + RELAY_FRAME_EPSILON;
+        if goal_is_report && gap.length() < RELAY_ARRIVED_YALMS {
             self.rendered_pos.x = self.server_pos.x;
             self.rendered_pos.z = self.server_pos.z;
         }
@@ -4317,7 +4344,8 @@ mod tests {
         (confirmed - previous) * 0.125 + RELAY_ARRIVED_YALMS + 1e-4
     }
 
-    /// The reference's per-frame rule at 30 FPS: four ramp frames, then the ease alone.
+    /// The reference's per-frame rule at 30 FPS: the drawn point closes on the previous frame's
+    /// report position, which ramps to a new report in four frames.
     #[test]
     fn a_relayed_player_ramps_to_a_report_in_four_frames_and_eases_after_it() {
         let dt = 1.0 / RELAY_BASIS_FPS;
@@ -4327,10 +4355,13 @@ mod tests {
         advance_prediction(prediction.by_id.get_mut(&7).unwrap(), 0.4, true);
         prediction.observe_moved_by(7, Vec3::X * 2.0, 0, 50, 50, mover);
         let sample = prediction.by_id.get_mut(&7).unwrap();
+        const KEPT_PER_FRAME: f32 = 0.765_625;
         let mut drawn = 0.0;
-        for frame in 1..=8 {
+        let mut previous = 0.0;
+        for frame in 1..=9 {
             let report = 2.0 * (frame as f32 / 4.0).min(1.0);
-            drawn = report + (drawn - report) * RELAY_GAP_KEPT_PER_FRAME;
+            drawn = previous + (drawn - previous) * KEPT_PER_FRAME;
+            previous = report;
             let (position, _) = advance_prediction(sample, dt, true);
             assert!(
                 (position.x - drawn).abs() < 1e-4,
@@ -4349,41 +4380,216 @@ mod tests {
         assert!(!sample.is_chasing());
     }
 
-    /// Replays a run reported at the cadence and hop sizes of the observed trial. The
-    /// reference drew 0.11 to 2.67 times the mean speed and trailed the newest report by a
-    /// median 0.85 yalms and a 90th percentile of 2.16.
+    /// Replays the report timelines that the reference received from a steady mover
+    /// (docs/remote-pc-paired-observations-implement-d433-w144-20261226.json, `report_cadence`):
+    /// each entry is the reference frames since the last report and the yalms it moved. The
+    /// trail and the drawn speed over the mover's speed are read once per reference frame, from
+    /// one second into a run to its last report. The record gives the trail's median and the
+    /// speed ratio's 95th percentile.
+    // A recorded hop of 3.14 yalms is not pi.
+    #[allow(clippy::approx_constant)]
     #[test]
-    fn a_relayed_run_surges_and_trails_like_the_reference() {
-        const INTERVAL_FRAMES: [usize; 8] = [12, 9, 15, 12, 13, 12, 9, 15];
-        const YALMS_PER_FRAME: f32 = 5.0 / RELAY_BASIS_FPS;
-        let dt = 1.0 / RELAY_BASIS_FPS;
-        let mover = Mover::Client { mounted: false };
-        let mut prediction = EntityPrediction::default();
-        prediction.observe_moved_by(7, Vec3::ZERO, 0, 50, 50, mover);
-        let (mut confirmed, mut previous) = (0.0, 0.0);
-        let (mut steps, mut trails) = (Vec::new(), Vec::new());
-        for (report, &frames) in INTERVAL_FRAMES.iter().cycle().take(40).enumerate() {
-            confirmed += frames as f32 * YALMS_PER_FRAME;
-            prediction.observe_moved_by(7, Vec3::X * confirmed, 0, 50, 50, mover);
-            for _ in 0..frames {
-                let sample = prediction.by_id.get_mut(&7).unwrap();
-                let (position, _) = advance_prediction(sample, dt, true);
-                if report >= 8 {
-                    steps.push((position.x - previous) / YALMS_PER_FRAME);
-                    trails.push(confirmed - position.x);
+    fn a_steady_relayed_mover_trails_by_the_recorded_median_at_any_frame_rate() {
+        const ON_FOOT: &[&[(usize, f32)]] = &[
+            &[
+                (0, 2.01),
+                (24, 2.02),
+                (12, 2.00),
+                (12, 1.98),
+                (12, 4.02),
+                (12, 1.99),
+                (17, 1.99),
+                (8, 0.99),
+            ],
+            &[
+                (0, 1.52),
+                (12, 1.99),
+                (12, 1.99),
+                (12, 2.00),
+                (11, 2.04),
+                (12, 2.13),
+                (27, 4.03),
+            ],
+            &[
+                (0, 1.33),
+                (12, 2.05),
+                (16, 3.99),
+                (12, 1.96),
+                (12, 2.02),
+                (11, 2.02),
+                (12, 2.00),
+                (13, 1.63),
+            ],
+            &[
+                (0, 0.87),
+                (12, 2.01),
+                (12, 1.96),
+                (12, 2.04),
+                (12, 1.99),
+                (10, 1.97),
+                (10, 2.02),
+                (13, 2.03),
+                (11, 2.00),
+                (12, 0.12),
+            ],
+            &[
+                (0, 0.36),
+                (12, 1.98),
+                (12, 2.03),
+                (12, 1.98),
+                (12, 2.01),
+                (12, 1.98),
+                (12, 2.00),
+                (12, 2.01),
+                (12, 2.01),
+                (12, 0.64),
+            ],
+            &[
+                (0, 0.20),
+                (12, 1.99),
+                (20, 4.03),
+                (11, 1.97),
+                (14, 2.01),
+                (14, 2.00),
+                (9, 1.99),
+                (14, 2.01),
+                (10, 0.79),
+            ],
+            &[
+                (0, 1.68),
+                (12, 2.03),
+                (12, 1.99),
+                (12, 2.00),
+                (12, 1.97),
+                (12, 2.01),
+                (12, 2.01),
+                (12, 1.98),
+                (12, 1.32),
+            ],
+            &[
+                (0, 1.05),
+                (12, 1.98),
+                (12, 1.99),
+                (12, 2.02),
+                (12, 1.98),
+                (12, 2.03),
+                (12, 2.12),
+                (12, 2.04),
+                (12, 1.79),
+            ],
+        ];
+        const MOUNTED: &[&[(usize, f32)]] = &[
+            &[
+                (0, 0.58),
+                (12, 3.22),
+                (8, 3.20),
+                (15, 3.21),
+                (9, 3.17),
+                (14, 3.22),
+                (12, 3.18),
+                (12, 3.24),
+                (10, 1.00),
+            ],
+            &[
+                (0, 2.95),
+                (12, 3.19),
+                (12, 3.19),
+                (11, 3.27),
+                (23, 6.38),
+                (24, 3.42),
+                (12, 1.59),
+            ],
+            &[
+                (0, 2.73),
+                (12, 3.15),
+                (14, 6.41),
+                (11, 3.24),
+                (12, 3.43),
+                (12, 3.20),
+                (11, 1.84),
+            ],
+            &[
+                (0, 2.74),
+                (13, 6.38),
+                (12, 3.19),
+                (12, 3.21),
+                (11, 3.18),
+                (12, 3.20),
+                (12, 2.10),
+            ],
+            &[
+                (0, 2.14),
+                (11, 3.23),
+                (14, 3.50),
+                (10, 3.20),
+                (11, 3.14),
+                (12, 3.50),
+                (12, 3.20),
+                (12, 2.09),
+            ],
+            &[
+                (0, 1.89),
+                (12, 2.98),
+                (11, 3.17),
+                (14, 3.44),
+                (10, 2.94),
+                (14, 3.47),
+                (12, 2.98),
+                (10, 3.12),
+            ],
+        ];
+        for (runs, mounted, speed, recorded_trail, recorded_surge) in [
+            (ON_FOOT, false, 50, 0.659, 2.05),
+            (MOUNTED, true, 40, 1.051, 2.09),
+        ] {
+            for per_reference_frame in [1, 2, 4] {
+                let dt = 1.0 / (RELAY_BASIS_FPS * per_reference_frame as f32);
+                let mover = Mover::Client { mounted };
+                let (mut trails, mut surges) = (Vec::new(), Vec::new());
+                let mover_step =
+                    kuluu_snapshot::speed::move_speed_yps(speed, mounted) / RELAY_BASIS_FPS;
+                for run in runs {
+                    let mut prediction = EntityPrediction::default();
+                    prediction.observe_moved_by(7, Vec3::ZERO, 0, speed, speed, mover);
+                    let (mut confirmed, mut frame, mut previous) = (0.0, 0, 0.0);
+                    for (index, &(_, hop)) in run.iter().enumerate() {
+                        confirmed += hop;
+                        let report = Vec3::X * confirmed;
+                        prediction.observe_moved_by(7, report, 0, speed, speed, mover);
+                        let sample = prediction.by_id.get_mut(&7).unwrap();
+                        let until_next = run.get(index + 1).map_or(0, |next| next.0);
+                        for _ in 0..until_next {
+                            for _ in 0..per_reference_frame {
+                                advance_prediction(sample, dt, true);
+                            }
+                            if frame >= RELAY_BASIS_FPS as usize {
+                                trails.push(confirmed - sample.rendered_pos.x);
+                                surges.push((sample.rendered_pos.x - previous) / mover_step);
+                            }
+                            previous = sample.rendered_pos.x;
+                            frame += 1;
+                        }
+                    }
+                    let sample = prediction.by_id.get_mut(&7).unwrap();
+                    for _ in 0..60 * per_reference_frame {
+                        advance_prediction(sample, dt, true);
+                    }
+                    assert_eq!(sample.rendered_pos.x, confirmed);
                 }
-                previous = position.x;
+                trails.sort_by(f32::total_cmp);
+                surges.sort_by(f32::total_cmp);
+                for (what, drawn, recorded) in [
+                    ("median trail", trails[trails.len() / 2], recorded_trail),
+                    ("surge", surges[surges.len() * 19 / 20], recorded_surge),
+                ] {
+                    assert!(
+                        (drawn / recorded - 1.0_f32).abs() < 0.1,
+                        "mounted={mounted} frames per reference frame={per_reference_frame}: \
+                         {what} {drawn}, recorded {recorded}"
+                    );
+                }
             }
         }
-        let slowest = steps.iter().copied().fold(f32::MAX, f32::min);
-        let fastest = steps.iter().copied().fold(0.0, f32::max);
-        trails.sort_by(f32::total_cmp);
-        let median = trails[trails.len() / 2];
-        let high = trails[trails.len() * 9 / 10];
-        assert!((0.05..0.4).contains(&slowest), "slowest {slowest}");
-        assert!((2.0..2.9).contains(&fastest), "fastest {fastest}");
-        assert!((0.4..1.0).contains(&median), "median trail {median}");
-        assert!((1.6..2.4).contains(&high), "90th percentile trail {high}");
     }
 
     #[test]

@@ -1,0 +1,16 @@
+{
+ "name": "mog-layout-mannequin-menu-keeps-rearrange",
+ "specs": [
+  "menu_stack.top.row",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798330459,
+ "ref": {
+  "menu_stack.top.row": 1,
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

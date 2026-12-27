@@ -17,12 +17,43 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use kuluu_render_actors::scene::{NameplateLocator, Target};
 use kuluu_render_core::components::{MountedRider, WorldEntity};
+use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
 use kuluu_render_ui::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 use kuluu_render_ui::ui_font::HudCursorArt;
 use kuluu_render_ui::ui_style::{theme, Length};
 
 const CURSOR_GROUP: &str = "anc     anc_l   ";
+
+/// The Layout view's arrow is the same sprite group, drawn as it stands and
+/// stepped every three routine frames (`FFXiMain.dll` 30261102_0 VA
+/// 0x101D5590).
+const LAYOUT_FRAME_SECS: f32 = 3.0 / ROUTINE_FPS;
+
+/// The mean body colour of each of the sprite's six frames, as (left half,
+/// right half): RGB and the DXT3 alpha of `anc     anc_l   ` in UI DAT 39542's
+/// sheet. The owned arrow takes them over the Layout view's furnishing
+/// (docs/mog-house-layout-live-check-implement-d433-w148-20261226.json).
+const LAYOUT_FRAMES: [[[u8; 4]; 2]; POINTER_FRAMES] = [
+    [[209, 160, 116, 81], [207, 153, 106, 78]],
+    [[213, 175, 140, 84], [209, 163, 121, 82]],
+    [[218, 183, 152, 88], [211, 175, 142, 85]],
+    [[218, 187, 159, 89], [220, 186, 157, 89]],
+    [[192, 138, 90, 74], [196, 138, 88, 75]],
+    [[199, 139, 90, 75], [216, 183, 156, 88]],
+];
+/// The same frames' dark rim.
+const LAYOUT_EDGE: [u8; 4] = [70, 44, 27, 39];
+
+/// The UI pass doubles the sheet's alpha, and it blends stored bytes. Bevy UI
+/// blends linear light, where this exponent gives about the same bright mark
+/// over the dark floor. It is computed, not fitted on a frame pair.
+const LAYOUT_ALPHA_EXPONENT: f32 = 1.7;
+
+fn layout_colour([r, g, b, alpha]: [u8; 4]) -> Color {
+    let stored = (f32::from(alpha) * 2.0 / 255.0).min(1.0);
+    Color::srgba_u8(r, g, b, 0).with_alpha(stored.powf(LAYOUT_ALPHA_EXPONENT))
+}
 
 /// Sub-target tints. The reference sets the quad's vertex colour to ff4040d0
 /// (in range) or ffd04040 (out of range) and modulates the texel by twice that
@@ -96,6 +127,25 @@ enum OwnedLayer {
 
 #[derive(Component)]
 struct TargetCursorFrame(usize, CursorRole);
+
+/// How far an owned arrow's frame rises over its resting tip on a target.
+#[derive(Component)]
+struct OwnedBob(f32);
+
+fn owned_frame_top(bob: f32) -> Val {
+    Length::points(-bob - OWNED_GAP).val()
+}
+
+/// The owned arrow's left, right and outline colours at `step` over the Layout
+/// view's furnishing, else under the target's `tint`.
+fn owned_layer_colours(layout: bool, step: usize, tint: LinearRgba) -> [Color; 3] {
+    if layout {
+        let [left, right] = LAYOUT_FRAMES[step].map(layout_colour);
+        return [left, right, layout_colour(LAYOUT_EDGE)];
+    }
+    let (left, right) = owned_colors(tint);
+    [left, right, theme::TARGET_ARROW_EDGE]
+}
 
 /// One sprite quad of a frame, with the element's own colour.
 #[derive(Component)]
@@ -228,9 +278,10 @@ fn spawn_owned_arrow(
                 TargetCursorFrame(step, role),
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Length::points(-bob - OWNED_GAP).val(),
+                    top: owned_frame_top(bob),
                     ..default()
                 },
+                OwnedBob(bob),
                 Visibility::Hidden,
             ))
             .with_children(|frame| {
@@ -449,7 +500,14 @@ fn place_target_cursor(
         Option<&TargetCursorAnchor>,
     )>,
     mut cursors: Query<(&TargetCursor, &mut Node, &mut Visibility)>,
-    mut frames: Query<(&TargetCursorFrame, &mut Visibility), Without<TargetCursor>>,
+    mut frames: Query<
+        (
+            &TargetCursorFrame,
+            &mut Visibility,
+            Option<(&mut Node, &OwnedBob)>,
+        ),
+        Without<TargetCursor>,
+    >,
     mut quads: Query<(&TargetCursorQuad, &mut ImageNode), Without<TargetCursorOwnedPart>>,
     mut owned: Query<(&TargetCursorOwnedPart, &mut ImageNode), Without<TargetCursorQuad>>,
 ) {
@@ -509,7 +567,12 @@ fn place_target_cursor(
         let anchor = nameplate_anchor(&placement, locator, mounted)?;
         cursor_tip(camera, cam_t, anchor, viewport_to_window, lettering)
     };
-    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    let frame_secs = if layout {
+        LAYOUT_FRAME_SECS
+    } else {
+        POINTER_FRAME_SECS
+    };
+    let step = (time.elapsed_secs() / frame_secs) as usize % POINTER_FRAMES;
     for (cursor, mut node, mut shown) in &mut cursors {
         let role = cursor.0;
         let subject = match role {
@@ -524,8 +587,15 @@ fn place_target_cursor(
         node.left = Val::Px(tip.x);
         node.top = Val::Px(tip.y);
         shown.set_if_neq(Visibility::Inherited);
-        for (frame, mut vis) in &mut frames {
+        for (frame, mut vis, owned_frame) in &mut frames {
             if frame.1 == role {
+                // The owned art bobs on a target only.
+                if let Some((mut frame_node, bob)) = owned_frame {
+                    let top = owned_frame_top(if layout { 0.0 } else { bob.0 });
+                    if frame_node.top != top {
+                        frame_node.top = top;
+                    }
+                }
                 vis.set_if_neq(if frame.0 == step {
                     Visibility::Inherited
                 } else {
@@ -533,12 +603,12 @@ fn place_target_cursor(
                 });
             }
         }
-        let (left, right) = owned_colors(tint);
+        let [left, right, edge] = owned_layer_colours(layout, step, tint);
         for (part, mut image) in &mut owned {
             let want = match part.layer {
                 OwnedLayer::Left => left,
                 OwnedLayer::Right => right,
-                OwnedLayer::Outline => continue,
+                OwnedLayer::Outline => edge,
             };
             if part.role == role && image.color != want {
                 image.color = want;
@@ -581,6 +651,24 @@ mod tests {
             camera,
             Transform::from_translation(eye).looking_at(look, Vec3::Y),
         )
+    }
+
+    #[test]
+    fn the_layout_arrow_is_translucent_and_cycles_the_sprites_colours() {
+        let steps: Vec<_> = (0..POINTER_FRAMES)
+            .map(|step| owned_layer_colours(true, step, LinearRgba::WHITE))
+            .collect();
+        for colours in &steps {
+            assert!(
+                colours.iter().all(|colour| colour.alpha() < 0.65),
+                "{colours:?}"
+            );
+        }
+        assert_eq!(steps[0][0].to_srgba().to_u8_array()[..3], [209, 160, 116]);
+        assert_eq!(steps[3][1].to_srgba().to_u8_array()[..3], [220, 186, 157]);
+        assert_ne!(steps[0], steps[3]);
+        let [.., edge] = owned_layer_colours(false, 0, LinearRgba::WHITE);
+        assert_eq!(edge, theme::TARGET_ARROW_EDGE);
     }
 
     #[test]
