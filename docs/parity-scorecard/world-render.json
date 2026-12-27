@@ -3924,7 +3924,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
+   "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
    "status": "matched",
    "bead": "kuluu-next-vxne.6.14",
    "evidence": "docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json (survey-131d-w365 2026-12-08; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/debug/kuluu at 16efc9ecf plus later main, xi-trial; scripts/reference_model_draws.py, key-drive model_draws; scratch build/survey-131d-w365/)",
