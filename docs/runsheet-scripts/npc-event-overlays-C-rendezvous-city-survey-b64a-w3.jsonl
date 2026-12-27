@@ -4,6 +4,8 @@
 # One run per city actor (236, 238, 243, 50). The runner replaces TAG by z236, z238, z243 or z50 before each run.
 {"do": "chat", "line": "!exec player:setLocalVar('rpScen',1)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "TAG-call", "out": "OUT", "expect_change": false}
@@ -13,6 +15,8 @@
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "TAG-greet", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
