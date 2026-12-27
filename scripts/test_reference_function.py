@@ -89,6 +89,11 @@ class ReferenceFunction(unittest.TestCase):
         self.assertEqual(rf.table_entries(self.image(), 0x1000abcd), [0x10001000])
         self.assertEqual(rf.table_entries(self.image(), 0x1000abce), [])
 
+    def test_a_text_is_found_from_any_part_with_the_address_of_its_start(self):
+        image = self.image().replace(b'\x10Kuluu', b'\x00Kuluu')
+        self.assertEqual(rf.strings(image, 'uluu'), [(0x10001004, 'Kuluu')])
+        self.assertEqual(rf.strings(self.image(), 'absent'), [])
+
     def test_an_address_inside_a_function_names_it_and_the_index_follows_a_new_tree(self):
         tree = self.tree('build/ref', '2026-11-02')
 

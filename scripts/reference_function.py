@@ -9,6 +9,7 @@ Kuluu or a document.
     reference_function.py 1014d240 --callers    functions that name it
     reference_function.py 0x5e --refs -C 2      instructions that hold the constant or address
     reference_function.py 1032b1c0 --data 32    bytes of the image: a table, vtable or string
+    reference_function.py casttime --string     addresses of a text, and the code and data that name each one
 """
 import argparse
 import bisect
@@ -103,6 +104,20 @@ def table_entries(image, value):
     return found
 
 
+def strings(image, text):
+    """Return (loaded address of the whole string, string) for each stored string that holds the text."""
+    needle, found = text.encode('cp932'), []
+    for start, size, at in sections(image):
+        place = image.find(needle, at, at + size)
+        while place >= 0:
+            first = image.rfind(b'\0', at, place) + 1 or at
+            last = image.find(b'\0', place, at + size)
+            last = at + size if last < 0 else last
+            found.append((start + first - at, image[first:last].decode('cp932', 'replace')))
+            place = image.find(needle, last, at + size)
+    return found
+
+
 def function_index(tree, store):
     """Return {name: [[file, offset, length], ...]}, kept in `store` until the translation changes."""
     files = sorted((tree / 'all').glob('funcs_*.c'))
@@ -137,11 +152,12 @@ def bodies(tree, places):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('address', nargs='+', help='function start, with or without f_ or 0x')
+    parser.add_argument('address', nargs='+', help='address with or without f_ or 0x, or the text for --string')
     parser.add_argument('--callers', action='store_true', help='print the functions and data tables that name each address')
     parser.add_argument('--refs', action='store_true', help='read each argument as a hex constant and list its uses')
     parser.add_argument('-C', '--context', type=int, default=0, help='instructions kept around each --refs use')
-    parser.add_argument('--data', type=int, metavar='BYTES', help='print this many bytes of the image at each address')
+    parser.add_argument('--string', action='store_true', help='find each argument as text in the image')
+    parser.add_argument('--data', type=lambda text: int(text, 0), metavar='BYTES', help='print this many bytes of the image at each address')
     args = parser.parse_args(argv)
     tree, build = baseline_tree(build_storage.PRIMARY)
     print(f'# {tree} (game build {build})')
@@ -154,6 +170,22 @@ def main(argv=None):
             print(f'== {address}' + ('' if lines else ': no data stored in the image'))
             print('\n'.join(lines))
         return 0 if all(rows.values()) else 1
+    if args.string:
+        image, missing = image_path.read_bytes(), False
+        found = {text: strings(image, text) for text in args.address}
+        uses = {address: table_entries(image, address) for hits in found.values() for address, _ in hits}
+        code = {address: [] for address in uses}
+        for name, body in functions(tree):
+            for address in code:
+                if references(body, address):
+                    code[address].append(name)
+        for text, hits in found.items():
+            print(f'== {text!r}' + ('' if hits else ': not found'))
+            missing = missing or not hits
+            for address, whole in hits:
+                named = code[address] + [f'data {place:08x}' for place in uses[address]]
+                print(f'{address:08x}  {whole[:80]!r}  named by: {", ".join(named) or "nothing found"}')
+        return 1 if missing else 0
     names = ['f_' + re.sub(r'^(f_|0x)', '', a.lower()).zfill(8) for a in args.address]
     if args.refs or args.callers:
         uses = {name: [] for name in names}
@@ -191,4 +223,7 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
