@@ -705,23 +705,6 @@ impl Keepalive<'_> {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::plays_job_change_effect;
-
-    const PICKED_JOB: u8 = 1;
-
-    #[test]
-    fn only_a_main_job_pick_at_home_plays_the_job_change_effect() {
-        assert!(plays_job_change_effect(true, Some(PICKED_JOB)));
-        assert!(!plays_job_change_effect(true, None), "a Support Job pick");
-        assert!(
-            !plays_job_change_effect(false, Some(PICKED_JOB)),
-            "a Nomad Moogle pick"
-        );
-    }
-}
-
 /// The c2s 0x0FA requests of one Enter as the subpackets of one datagram, in
 /// the order given. The reference gave the riders and the moved surface one
 /// sync (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
@@ -734,7 +717,19 @@ fn layout_place_bundle(sync: u16, edits: &[crate::furnishing::LayoutPlacement]) 
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{layout_place_bundle, plays_job_change_effect};
+
+    const PICKED_JOB: u8 = 1;
+
+    #[test]
+    fn only_a_main_job_pick_at_home_plays_the_job_change_effect() {
+        assert!(plays_job_change_effect(true, Some(PICKED_JOB)));
+        assert!(!plays_job_change_effect(true, None), "a Support Job pick");
+        assert!(
+            !plays_job_change_effect(false, Some(PICKED_JOB)),
+            "a Nomad Moogle pick"
+        );
+    }
 
     /// A desk carried with a pitcher and a bowl on it left the reference as
     /// one bundle, the two riders first.
