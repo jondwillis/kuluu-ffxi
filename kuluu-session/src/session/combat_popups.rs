@@ -22,6 +22,7 @@ use kuluu_snapshot::{
     BattlePacketKind, BattleResultMeta, BattleResultSlot, CombatPopupResult, CombatPopupText,
 };
 
+use super::battle_text::{BATTLE2_MAX_RESULTS, BATTLE2_MAX_TARGETS};
 use super::BattleBitReader;
 
 // Message numbers of the battle-message table (vendor/server/scripts/enum/msg.lua names).
@@ -113,10 +114,10 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
     let _info = br.read(32)?;
 
     let mut results = Vec::new();
-    for _ in 0..trg_sum.min(15) {
+    for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let target_id = br.read(32)? as u32;
         let result_sum = br.read(4)? as usize;
-        for _ in 0..result_sum.min(8) {
+        for _ in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3).
             for bits in [3, 2, 12, 5, 2, 3] {
                 br.read(bits)?;

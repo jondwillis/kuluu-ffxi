@@ -479,9 +479,26 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
     })
 }
 
-/// Every target of an s2c 0x028 with its first result, in packet order, or `None` for an action
-/// on one target. The packet's 6-bit target count is the only cap. A target whose results are cut
-/// off is left out with the ones after it.
+/// The finishes whose effect routine the pinned reference runs for each entry of the action
+/// (FFXiMain.dll 30261102_0, category table VA 0x1009E6E4).
+const EFFECT_FINISHES: [u8; 8] = {
+    use ffxi_proto::melee::*;
+    [
+        CATEGORY_SKILL_FINISH,
+        CATEGORY_MAGIC_FINISH,
+        CATEGORY_ITEM_FINISH,
+        CATEGORY_ABILITY_FINISH,
+        CATEGORY_MOB_SKILL_FINISH,
+        CATEGORY_PET_SKILL_FINISH,
+        CATEGORY_DANCE_FINISH,
+        CATEGORY_RUN_FINISH,
+    ]
+};
+
+/// The entries of an s2c 0x028 in packet order, or `None` for an action with one. An action on
+/// several targets has one entry per target, with its first result. An effect finish on one target
+/// has one entry per result. The packet's 6-bit target count is the only cap on targets. A target
+/// whose results are cut off is left out with the ones after it.
 pub(super) fn decode_battle2_targets(
     data: &[u8],
 ) -> Option<(u32, Vec<kuluu_snapshot::ActionTargetResult>)> {
@@ -489,37 +506,48 @@ pub(super) fn decode_battle2_targets(
     let actor_id = br.read(32)? as u32;
     let target_count = br.read(6)?;
     let _res_sum = br.read(4)?;
-    let _cmd_no = br.read(4)?;
+    let category = br.read(4)? as u8;
     let _cmd_arg = br.read(32)?;
     let _info = br.read(32)?;
+    let kept = if target_count == 1 && EFFECT_FINISHES.contains(&category) {
+        BATTLE2_MAX_RESULTS
+    } else {
+        1
+    };
     let mut target = || {
-        let mut target = kuluu_snapshot::ActionTargetResult {
+        let empty = kuluu_snapshot::ActionTargetResult {
             target_id: br.read(32)? as u32,
             ..Default::default()
         };
-        let results = br.read(4)?;
-        if results > 0 {
-            let mut first = br.clone();
-            target.resolution = first.read(3)? as u8;
-            let _kind = first.read(2)?;
-            let _animation = first.read(12)?;
-            target.info = first.read(5)? as u8;
-            target.hit_distortion = first.read(2)? as u8;
-            let _knockback = first.read(3)?;
-            target.value = first.read(17)? as u32;
-        }
-        for _ in 0..results {
+        let results = br.read(4)? as usize;
+        let mut entries = vec![empty; results.clamp(1, kept)];
+        for index in 0..results {
+            if let Some(entry) = entries.get_mut(index) {
+                let mut result = br.clone();
+                entry.resolution = result.read(3)? as u8;
+                let _kind = result.read(2)?;
+                let _animation = result.read(12)?;
+                entry.info = result.read(5)? as u8;
+                entry.hit_distortion = result.read(2)? as u8;
+                let _knockback = result.read(3)?;
+                entry.value = result.read(17)? as u32;
+            }
             skip_battle2_result(&mut br)?;
         }
-        Some(target)
+        Some(entries)
     };
-    let targets: Vec<_> = (0..target_count).map_while(|_| target()).collect();
-    (targets.len() > 1).then_some((actor_id, targets))
+    let entries: Vec<_> = (0..target_count)
+        .map_while(|_| target())
+        .flatten()
+        .collect();
+    (entries.len() > 1).then_some((actor_id, entries))
 }
 
-/// Targets and results per target that the 0x028 walks read, at most.
-const BATTLE2_MAX_TARGETS: usize = 15;
-const BATTLE2_MAX_RESULTS: usize = 8;
+/// The most targets a 0x028 names in its 6-bit count. The pinned reference reads them all (VA
+/// 0x1018E0B4).
+pub(super) const BATTLE2_MAX_TARGETS: usize = 63;
+/// The results per target that the 0x028 walks read, at most.
+pub(super) const BATTLE2_MAX_RESULTS: usize = 8;
 // Field widths of one result block, its optional proc block and its optional
 // react block, in write order
 // (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
@@ -769,10 +797,10 @@ pub(super) fn decode_battle2_knockbacks(
     let _info = br.read(32)?;
 
     let mut hits = Vec::new();
-    for _t in 0..trg_sum.min(15) {
+    for _t in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let target_id = br.read(32)? as u32;
         let result_sum = br.read(4)? as usize;
-        for _r in 0..result_sum.min(8) {
+        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let resolution = br.read(3)? as u8;
             let _kind = br.read(2)?;
             let _animation = br.read(12)?;
@@ -826,7 +854,7 @@ pub(super) fn decode_battle2_follow_up_swings(
     let target_id = br.read(32)? as u32;
     let result_sum = br.read(4)? as usize;
     let mut swings = Vec::new();
-    for index in 0..result_sum.min(8) {
+    for index in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
         let resolution = br.read(3)? as u8;
         let _kind = br.read(2)?;
         let animation = br.read(12)? as u16;
@@ -876,7 +904,7 @@ pub(super) fn decode_battle2_result_reactions(
     let _target_id = br.read(32)?;
     let result_sum = br.read(4)? as usize;
     let mut swings = Vec::new();
-    for _ in 0..result_sum.min(8) {
+    for _ in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
         // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3),
         // value(17), message(10), modifier(31).
         for bits in [3, 2, 12, 5, 2, 3, 17, 10, 31] {

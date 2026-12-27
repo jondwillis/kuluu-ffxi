@@ -5095,10 +5095,10 @@ fn battle2_single_result_body() -> Vec<u8> {
     w.into_bytes()
 }
 
-/// Three targets: a hit with two results, a resist with an add-effect block, and one without a
-/// result.
+/// Three targets carry their first result: a hit with two results, a resist with an add-effect
+/// block, and one without a result. One target carries each result of a finish.
 #[test]
-fn battle2_targets_carry_the_first_result_of_each() {
+fn battle2_targets_carry_one_entry_per_target_or_per_result() {
     const ACTOR: u32 = 0xCAFE;
     fn write_result(w: &mut BattleBitWriter, resolution: u64, value: u64, added_effect: bool) {
         let (kind, animation, info, hit_distortion, knockback) = (0, 987, 4, 2, 1);
@@ -5123,12 +5123,13 @@ fn battle2_targets_carry_the_first_result_of_each() {
         }
         w.write(0, 1);
     }
-    let body = |targets: &[(u32, &[(u64, u64, bool)])]| {
+    use ffxi_proto::melee::{CATEGORY_BASIC_ATTACK, CATEGORY_SKILL_FINISH};
+    let action = |category: u8, targets: &[(u32, &[(u64, u64, bool)])]| {
         let mut w = BattleBitWriter::new(8);
         w.write(u64::from(ACTOR), 32);
         w.write(targets.len() as u64, 6);
-        for bits in [4, 4, 32, 32] {
-            w.write(0, bits);
+        for (field, bits) in [(0, 4), (u64::from(category), 4), (0, 32), (0, 32)] {
+            w.write(field, bits);
         }
         for (target, results) in targets {
             w.write(u64::from(*target), 32);
@@ -5139,6 +5140,7 @@ fn battle2_targets_carry_the_first_result_of_each() {
         }
         w.into_bytes()
     };
+    let body = |targets: &[(u32, &[(u64, u64, bool)])]| action(CATEGORY_SKILL_FINISH, targets);
     let hit: (u32, &[_]) = (1, &[(0, 100, false), (1, 7, false)]);
     let first_of = |target_id, resolution, value| kuluu_snapshot::ActionTargetResult {
         target_id,
@@ -5170,10 +5172,27 @@ fn battle2_targets_carry_the_first_result_of_each() {
         Some(kuluu_snapshot::ViewerEvent::ActionTargets { actor_id: ACTOR, targets: sent })
             if sent == targets
     ));
-    assert_eq!(decode_battle2_targets(&body(&[hit])), None);
+    let one_hit: (u32, &[_]) = (1, &[(0, 100, false)]);
+    assert_eq!(decode_battle2_targets(&body(&[one_hit])), None);
+    assert_eq!(
+        decode_battle2_targets(&body(&[hit])),
+        Some((ACTOR, vec![first_of(1, 0, 100), first_of(1, 1, 7)]))
+    );
+    let swings = action(CATEGORY_BASIC_ATTACK, &[hit]);
+    assert_eq!(decode_battle2_targets(&swings), None);
+    let on_second_only = body(&[one_hit, (2, &[(0, 50, true)])]);
+    assert!(decode_battle2_additional_effect(&on_second_only).is_none());
     let ids: Vec<u32> = (1..=18).collect();
     let (_, all) = decode_battle2_targets(&battle2_body(ACTOR, &ids)).unwrap();
-    assert!(all.iter().map(|t| t.target_id).eq(ids), "18 targets");
+    assert!(all.iter().map(|t| t.target_id).eq(ids.iter().copied()));
+    let (_, walked) = battle2_actor_and_targets(&battle2_body(ACTOR, &ids)).unwrap();
+    assert_eq!(walked, ids);
+    let struck: Vec<_> = ids.iter().map(|id| (*id, one_hit.1)).collect();
+    let (_, knocked) = decode_battle2_knockbacks(&body(&struck)).unwrap();
+    assert!(
+        knocked.iter().map(|hit| hit.target_id).eq(ids),
+        "18 targets"
+    );
 }
 
 #[test]

@@ -952,11 +952,12 @@ fn apply_action_dispatch(
         .try_insert_if_new(ActionTarget(target_entity));
 }
 
-/// The further targets of a 0x028. Empty for an action on one target.
+/// The entries of a 0x028 with several targets, or with several results on one target. Empty for
+/// an action with one entry.
 #[cfg(not(target_arch = "wasm32"))]
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 struct AreaRequest {
-    /// Every target of the packet, the first included.
+    /// Every entry of the packet, the first included.
     targets: Vec<kuluu_snapshot::ActionTargetResult>,
     /// Whether the routine runs at the area action clock.
     shortens_time: bool,
