@@ -2708,12 +2708,13 @@
    "owner_bead": "kuluu-next-f6s0.27.30",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "retail-only",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json"
+   "evidence": "docs/runsheets/npc-event-overlays-survey-b64a-w3-20261226.md section 1",
+   "reason": "Events 451 to 453 are identical: each plays the open animation, sends one update and ends, with no parameter and no text. Prompts, reward and already-used lines are server messages whose ids and order are unknown. A retail capture of one chest opened with a Shami's Key, and of a second try, would supply them."
   },
   {
    "family": "content",

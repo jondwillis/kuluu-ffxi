@@ -33483,6 +33483,14 @@
       "route": "Local lock slot with the staged Mog House row. Section 5 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
       "fixture": "event-vm-moghouse-menu-z230-1",
       "limits": "The menu rows were already paired (row mog-house: Mog House menu: rows and help text, matched). This trial adds the event-owned path and looks for the second state that opens the layout menu; that state is not yet identified."
+    },
+    {
+      "scenario": "Event text {ChocoboName:0} and {ChocoboName:1} for a character who owns a named chocobo (Bastok Mines debug header line)",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.48",
+      "fixture_group": "chocobo-raising",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The unnamed case is paired. The client field that holds the chocobo name, and the packet that fills it, are not identified; find them by static reading before a fixture is written."
     }
   ]
 }
