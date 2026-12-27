@@ -67,5 +67,10 @@
  },
  "side_observations": [
   "The reference in zone did not list the Kuluu character after both used !exec setPos in the same zone; one short walk on Kuluu made it appear."
- ]
+ ],
+ "not_run": {
+  "kuluu-next-vxne.6.12": "Not started (worker context budget). zone:100 was held by another worker; East Ronfaure mob_spawn_points returned no rows from the shared database, so pick a mob from the client entity list.",
+  "kuluu-next-f6s0.27.28": "Not started (worker context budget)."
+ },
+ "restore": "Characters 40 and 41: position, key items and settings restored by UPDATE after logout. Linkshell items stay (see docs/trial-characters.json)."
 }
