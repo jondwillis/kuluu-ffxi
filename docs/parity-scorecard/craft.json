@@ -1276,6 +1276,16 @@
    "bead": "kuluu-next-zdd.23.5.12",
    "evidence": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json; artifacts/implement-084c-w540/y2_ref.png",
    "identity": "084c-w540-540f623d1"
+  },
+  {
+   "family": "craft",
+   "scenario": "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db kept the fixed window width and cut the final '?'. Widening fix written, not compiled; needs a paired re-check.",
+   "bead": "kuluu-next-y8lyn",
+   "evidence": "artifacts/survey-b64a-w11/craft/rec_ref.png vs rec_kuluu.png; reference pin 4cb22de1 baseline",
+   "identity": "november"
   }
  ]
 }

@@ -4487,6 +4487,11 @@ pub struct DialogState {
     /// The tabula the event shows view only, or `None` when no view is open.
     #[serde(default)]
     pub maze_view: Option<MazeTabulaView>,
+    /// The runs of [`DialogState::prompt`] drawn in a text colour other than
+    /// the default: its key-item names and the runs `{SetColor:n}` marks. The
+    /// query window draws them in its title.
+    #[serde(default)]
+    pub prompt_colors: Vec<ChoiceColorRun>,
 }
 
 /// A message position: a value of 0 or more is in UI pixels from the window

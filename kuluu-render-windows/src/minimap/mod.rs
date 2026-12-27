@@ -722,7 +722,7 @@ mod tests {
     }
 
     #[test]
-    fn world_to_grid_spans_a_to_o_and_1_to_15_inside_the_border() {
+    fn world_to_grid_counts_from_the_border_and_does_not_clamp_past_the_grid() {
         let aabb = MinimapAabb {
             min: Vec2::ZERO,
             max: Vec2::splat(512.0),
@@ -732,10 +732,11 @@ mod tests {
         assert_eq!(aabb.world_to_grid(Vec3::new(47.0, 0.0, 47.0)), ('A', 1));
         assert_eq!(aabb.world_to_grid(Vec3::new(49.0, 0.0, 49.0)), ('B', 2));
         assert_eq!(aabb.world_to_grid(Vec3::new(256.0, 0.0, 256.0)), ('H', 8));
-        assert_eq!(aabb.world_to_grid(Vec3::new(512.0, 0.0, 512.0)), ('O', 15));
+        assert_eq!(aabb.world_to_grid(Vec3::new(495.0, 0.0, 495.0)), ('O', 15));
+        assert_eq!(aabb.world_to_grid(Vec3::new(512.0, 0.0, 512.0)), ('P', 16));
         assert_eq!(
             aabb.world_to_grid(Vec3::new(9999.0, 0.0, 9999.0)),
-            ('O', 15)
+            ('Z', 312)
         );
     }
 

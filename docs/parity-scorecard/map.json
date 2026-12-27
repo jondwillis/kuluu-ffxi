@@ -785,6 +785,16 @@
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell label for a position off the map sheet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "bead": "kuluu-next-l05qz",
+   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
+   "identity": "november"
   }
  ]
 }

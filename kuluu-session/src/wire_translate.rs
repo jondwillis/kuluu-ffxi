@@ -590,6 +590,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         choice_item_tags: d.choice_item_tags.clone(),
         prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),
+        prompt_colors: d.prompt_colors.clone(),
         map_rows: d
             .map_rows
             .iter()
