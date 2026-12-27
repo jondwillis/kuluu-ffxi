@@ -524,10 +524,11 @@ fn macro_runs_over(opened: &InputMode) -> bool {
     matches!(opened, InputMode::Menu(_))
 }
 
-/// Runs the macro's ready lines as typed chat lines. The player's input mode
-/// is kept unless a line opens its own window. That window stays open and the
-/// later lines run over it, as `/echo` after `/map` does in the reference. Holds
-/// while the chat line is open; an event dialogue does not hold it.
+/// Runs the macro's ready lines as typed chat lines. A submitted line returns to
+/// the mode it ran from, an open event dialogue and its cursor included, unless
+/// it opens its own window. That window stays open and the later lines run over
+/// it, as `/echo` after `/map` does in the reference. Holds while the chat line
+/// is open; an event dialogue does not hold it.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
@@ -572,7 +573,9 @@ pub(super) fn macro_run_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        if matches!(*mode, InputMode::World) || (window_open && gear_window_open(&mode)) {
+        // A closed line answers Dialog while an event frame is up, on a fresh cursor.
+        let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
+        if closed || (window_open && gear_window_open(&mode)) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
@@ -2077,12 +2080,29 @@ mod tests {
                 choices: vec!["Yes".into(), "No".into()],
                 ..Default::default()
             });
+        app.update();
+        app.insert_resource(InputMode::Dialog(kuluu_render::input_mode::DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        }));
         app.world_mut()
             .resource_mut::<MacroRun>()
-            .start(&["/echo during".to_string()]);
+            .start(&lines(&["/echo a1", "/echo a2", "/wait 0", "/echo a3"]));
+        let on_second_row = |app: &App| {
+            matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::Dialog(cursor) if cursor.cursor == 1
+            )
+        };
         app.update();
 
-        assert_eq!(printed(&app), ["during"]);
+        assert_eq!(printed(&app), ["a1", "a2"]);
+        assert!(on_second_row(&app));
+
+        app.update();
+
+        assert_eq!(printed(&app), ["a1", "a2", "a3"]);
+        assert!(on_second_row(&app));
     }
 
     /// Enter on Prev or Next saves the draft and opens the neighbour; the
