@@ -22,9 +22,9 @@
 //! the chat lines; popups are then unfiltered.
 
 use bevy::prelude::*;
+pub use ffxi_vocab::battle_message_class::MessageDisplayClass;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, ChatChannel, ChatLine};
 
-use crate::battle_tables::ELIGIBILITY_CLASSES;
 use crate::config_values::{ConfigFieldValues, ConfigKey};
 
 pub const DAMAGE_DISPLAY: ConfigKey = ConfigKey::new("damage_display");
@@ -36,41 +36,6 @@ pub const DAMAGE_DISPLAY_INITIAL: u16 = 1;
 /// 32, 33, 40, 41), the player's HP recovery (31) and another player's (43,
 /// docs/party-battle-modes-implement-1462-w22-20261222.json).
 const SCREEN_HIDDEN_MODES: [u8; 12] = [20, 21, 25, 26, 28, 29, 31, 32, 33, 40, 41, 43];
-
-/// The reference eligibility class of a battle message id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MessageDisplayClass {
-    /// Class 0: never a popup, always logged.
-    None,
-    /// Class 1: damage.
-    Damage,
-    /// Class 2: HP recovery.
-    Recovery,
-    /// Class 3: miss or evade.
-    Miss,
-}
-
-impl MessageDisplayClass {
-    /// The class of `message_id` from the eligibility table at VA `0x1035dae0`.
-    /// Ids outside the 10-bit result message field read as [`Self::None`].
-    pub fn of(message_id: u16) -> Self {
-        match ELIGIBILITY_CLASSES
-            .get(message_id as usize)
-            .copied()
-            .unwrap_or(0)
-        {
-            1 => Self::Damage,
-            2 => Self::Recovery,
-            3 => Self::Miss,
-            _ => Self::None,
-        }
-    }
-
-    /// Whether the reference treats the message as a battle result.
-    pub const fn is_eligible(self) -> bool {
-        !matches!(self, Self::None)
-    }
-}
 
 /// Where a combat result shows. The default is the reference's: both.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -213,13 +178,6 @@ mod tests {
             assert_eq!(
                 MessageDisplayClass::of(id),
                 MessageDisplayClass::None,
-                "id {id}"
-            );
-        }
-        for id in 0..1024u16 {
-            assert_eq!(
-                ELIGIBILITY_CLASSES[id as usize] != 0,
-                MessageDisplayClass::of(id).is_eligible(),
                 "id {id}"
             );
         }
