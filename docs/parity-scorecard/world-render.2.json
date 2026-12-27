@@ -11953,10 +11953,12 @@
   {
    "family": "world-render",
    "scenario": "Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.54",
+   "status": "unverified",
+   "bead": "kuluu-next-qefrj",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a5/mount_side.png, gm_side.png, swap4_side.png; Kuluu build at 176b6a6db",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Two trials of 2026-12-27 disagree. In the first the reference drew the rider, the mount and the nameplate at once. In the second its observer drew nothing after a GM !mount and no rider body after /mount. The cause is not known."
   },
   {
    "family": "world-render",
