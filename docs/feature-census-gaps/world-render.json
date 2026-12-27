@@ -5077,10 +5077,22 @@
   {
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
-   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
+   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded.",
+   "chart": "docs/charts/world-render-motion-stage.md#motion-stage-duration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the action context count is, and which starters pass an action context or a requested length",
+    "Whether the death, swing and event starters run at time scale 1.0",
+    "Whether the end of a routine stops a clip before its pass ends",
+    "How a blend into the next motion changes what is seen",
+    "The clip looked up when the routine file and the actor both lack the id",
+    "The measured rate on screen",
+    "How Kuluu behaves at run time: the difference was read from code, not run"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
