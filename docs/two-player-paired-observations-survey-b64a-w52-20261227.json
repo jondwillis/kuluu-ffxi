@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w52",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "launcher baseline, 1280x720"
+ },
+ "kuluu": "commit fec83f0f7 executable (build/implement-084c-stage38), --menu-profile baseline",
+ "server": "xi-trial (shared)",
+ "host": "MacBook",
+ "pair": "Trialar (reference, charid 40, Linkshell 5 owner item 513 staged offline) and Trialak (Kuluu, charid 41, Linkpearl 515)",
+ "evidence_root": "artifacts/survey-b64a-w52/",
+ "notes": "Host load was 40 to 60. The link to the Mac mini lost packets during the run; every colour was read from a list that had arrived.",
+ "cases": {
+  "link_list_name_colour": {
+   "inputs": "Commands > Linkshell > shell row > Link List on both clients, reopened after each change: none in a party; /pcmd add + /join (Trialar leader); /pcmd leader Trialak; /pcmd breakup, /away on Trialar, /invite on Trialak. Surveysixn and Surveysixr (another session, anonymous, in their own party) were in the list.",
+   "reference": "Name colour by the member's party state (bright-pixel mean in l2_ref.png): no party white (200,200,208); in a party cyan (186,245,246); party leader yellow (246,246,187). Leadership transfer swapped Trialak and Trialar. The other pair's party was coloured the same way, so the viewer's party does not matter. Anonymous, away and seek-party flags change nothing. Own row and cursor row follow the same rule.",
+   "kuluu": "All names white in every state. The cursor row name is yellow.",
+   "compare": "Paired capture per state: ls/l0 (no party), l1 (Trialar leader), l2 (Trialak leader), l3 (no party, away and seek).",
+   "golden": "Not recorded: neither client's state readback exposes a row colour; the pixel values above are the reference values.",
+   "frames": [
+    "ls/l0_ref.png",
+    "ls/l0_kuluu.png",
+    "ls/l1_ref.png",
+    "ls/l1_kuluu.png",
+    "ls/l2_ref.png",
+    "ls/l2_kuluu.png",
+    "ls/l3_ref.png",
+    "ls/l3_kuluu.png"
+   ],
+   "result": "different (kuluu-next-mwmc.9)"
+  }
+ }
+}
