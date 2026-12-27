@@ -1,0 +1,64 @@
+{
+  "record": "Stage 37b live checks: Selbina pier shadow, height-only reports, Ru'Aun cloud sea, Yahse crest",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w735",
+  "beads": ["kuluu-next-0yx5w", "kuluu-next-f6s0.67.86.6", "kuluu-next-sj1qx", "kuluu-next-fk50.195"],
+  "clients": {
+    "kuluu": "176b6a6db (binary kuluu-176b6a6db), --timing, focal 350, baseline profile",
+    "reference": "pin 4cb22de1, draw-log clone, game 30261102_0, baseline, 1280x720",
+    "server": "one local server for both clients, so the clock and the forced weather are equal"
+  },
+  "evidence": "artifacts/implement-084c-w735/s37b",
+  "selbina_pier_shadow": {
+    "pose": "setPos(17.981,-14.5586,60,64,248), weather 1, Vana 11.98",
+    "measured": {
+      "reference_levels": {"dark": 63, "light": 126, "ground": 254},
+      "kuluu_levels": {"dark": 66, "light": 132, "ground": 253},
+      "seam_row": "about 509 in both clients"
+    },
+    "result": "The two tones and the straight seam are in the reference too. This is not a defect.",
+    "inferred_cause": "Overlapping collision triangles each take the shadow, so the darkening applies twice there.",
+    "uneven_ground": "Step (zone 231, -11.8 0 42.2, Vana 8.14) and slope (zone 100, -214.4 -55.28 252.6, Vana 8.35): same outline, direction and tone in both clients, compared by eye."
+  },
+  "height_only_reports": {
+    "pose": "zone 100, headless partner at (135.7, 118), vertical -50.3 and -50.1 in turn",
+    "measured": {
+      "kuluu_176b6a6db": "0 wlk0 starts in 8 of 8 changes, two runs; the second run confirmed each height by position readback",
+      "kuluu_0e76686ff_control": "wlk0 at 7 of 8 changes on the same server",
+      "slope_run": "run0 plays on a slope of about 2 yalms, in both builds"
+    },
+    "reference": "Not observed again. The recorded observation on the Bead shows no clip change.",
+    "side_finding": "A relayed headless runner alternates run0, wlk0 and idl0 several times in a 5 s run, on level ground too and in the control build. The cause is not established. Host load was 23 to 34."
+  },
+  "ruaun_cloud_sea": {
+    "pose": "setPos(0.1,0,0.1,0,130), camera pitch -0.359, distance 4, weather 0",
+    "boxes": [[140, 345, 350, 520], [720, 340, 1050, 520]],
+    "measured": [
+      {"vana": 18.53, "ratio_rgb": [[1.01, 1.02, 1.02], [0.99, 1.0, 1.0]], "stddev_reference": [[6.0, 4.2, 3.6], [7.3, 4.7, 4.1]], "stddev_kuluu": [[6.2, 3.7, 3.3], [7.0, 4.7, 4.1]]},
+      {"vana": 18.57, "ratio_rgb": [[1.02, 1.02, 1.02], [0.99, 1.0, 1.0]]},
+      {"vana": 18.59, "ratio_rgb": [[1.01, 1.01, 1.02], [1.0, 1.01, 1.01]]},
+      {"vana": "18.72 to 18.78, earlier Vana day", "ratio_rgb_range": [0.99, 1.05]}
+    ],
+    "result": "Same cloud layer, colour and texture."
+  },
+  "yahse_crest": {
+    "pose": "setPos(361,4,-211,0,260), eye x 357.0 in both, pitch 0.208, distance 4; horizon row 499",
+    "method": "60 paired samples per state over the 600-frame 1enq cycle, green in rows 488 to 498 and three column ranges. Kuluu does not report the element age, so its phase is fitted to the reference series.",
+    "clear_sky": {
+      "state": "weather 0, Vana 13.7 to 14.4, no cloud canopy drawn",
+      "phase_fit": {"r": 0.91, "offset_frames": 220},
+      "level_ratio_all_ages": [0.981, 0.995],
+      "level_at_age_200": {"reference": 236.4, "kuluu": 234.0},
+      "crest_age_150_260_minus_faint": {"reference": -3.45, "kuluu": -2.88}
+    },
+    "cloud_canopy": {
+      "state": "weather 2, Vana 15.4 to 16.1, canopy drawn over the crest in the reference",
+      "level_ratio_all_ages": [0.970, 1.036],
+      "mean_rows_490_498": {"reference": 173.1, "kuluu": 172.5},
+      "kuluu_crest_on_minus_skipped_rows_490_498": -1.1,
+      "limit": "The clouds move, so the phase fit is weak (r 0.62) and the crest term alone is not separated from the clouds."
+    },
+    "surf_below_horizon": "Clear sky, rows 510 to 558: mean and 5 to 95 percent range agree within 2 and 4 levels.",
+    "not_checked": "Night. Both clients lost the local server at once (FFXI-4001) before the night sample."
+  }
+}
