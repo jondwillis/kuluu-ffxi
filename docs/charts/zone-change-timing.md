@@ -12,7 +12,8 @@ Before s2c 0x00B (zone line or Mog House door):
 
 1. The player frame update finds a zone line under the player, or a Mog House door command names line `zmrq`.
 2. The client starts routine `fdo0` (fade out) and a 60-unit timer.
-3. It sends c2s 0x05E only after the timer has run out. The fade out therefore precedes the request and the reply.
+3. It queues c2s 0x05E only after the timer has run out. The request then leaves with the next outgoing datagram.
+   The fade out therefore precedes the request and the reply.
 
 After s2c 0x00B (state not 1, 4 or 8):
 
@@ -67,6 +68,9 @@ After s2c 0x00A:
   The client's own timers are 60 units.
 - Whether the screen stays black after `fdo0` is stopped, and what is drawn while the zone is absent.
 - The base send interval and the interval on a new connection.
-- The game modes between teardown and the new connection (mode 7 onward), and any wait in them.
+- The game modes between teardown and the new connection (7: `0x10013F10`, 8: `0x10014030`), and any wait in them.
+  Recorded trials measured about 3.2 s from 0x00B to 0x00A. The waits above do not account for that time.
 - Zone load time. The load path looked synchronous; this was not checked in full.
+- The drawn length of the Mog House fade in was measured at 0.86 to 0.95 s
+  (`docs/mog-house-transition-stage-times-paired-implement-d433-w62-20261225.json`). Other arrivals were not measured.
 - A fade from other code on a server-ordered change (event, spell or warp animation).
