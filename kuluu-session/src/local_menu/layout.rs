@@ -179,6 +179,11 @@ impl LocalMenuSession {
         let Some(from) = from else {
             return Vec::new();
         };
+        // The agent's cell is not range-checked here, so an extreme one must not overflow.
+        let (dc, dr) = (
+            cell.column.saturating_sub(from.column),
+            cell.row.saturating_sub(from.row),
+        );
         let standing = self.furniture.placed(self.layout_floor);
         riders
             .iter()
@@ -192,9 +197,9 @@ impl LocalMenuSession {
                 container: placed.container,
                 slot: placed.slot,
                 item: placed.item,
-                column: placed.column.saturating_add(cell.column - from.column),
+                column: placed.column.saturating_add(dc),
                 level: placed.level,
-                row: placed.row.saturating_add(cell.row - from.row),
+                row: placed.row.saturating_add(dr),
                 rotation: placed.rotation,
             })
             .collect()

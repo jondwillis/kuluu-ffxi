@@ -23,7 +23,7 @@ use crate::view_native::AppPhase;
 
 pub const FILE_NAME: &str = "acq.dat";
 
-/// A name this long or longer is refused at the command.
+/// The longest name a Tell takes; a longer one is refused at the command.
 pub const NAME_MAX_LEN: usize = 15;
 
 const CAPACITY: usize = 8;
