@@ -55,12 +55,15 @@ class FakeRef(pd.Reference):
 
 
 class FakeKuluu(pd.Kuluu):
-    def __init__(self, zone=230, focal=242.0, hour=16.5, clipping=25, status="ok"):
+    def __init__(self, zone=230, focal=242.0, hour=16.5, clipping=25, status="ok", effects=0x3FFFF):
         super().__init__(None, None)
+        options = {key: effects >> bit & 1 for bit, key in enumerate(pd.KULUU_EFFECT_KEYS)}
         self.replies = {
-            "world_input": {"status": status, "zone_id": zone, "camera": {"view_focal": focal}},
+            "world_input": {"status": status, "zone_id": zone, "self_char_id": 7, "camera": {"view_focal": focal}},
             "sun_screen": {"status": "ok", "hour": hour},
-            "config": {"status": "ok", "options": {"clipping_plane": clipping}},
+            "config": {"status": "ok", "options": {"clipping_plane": clipping, **options}},
+            "clock_hold": {"status": "ok", "weekday": "Iceday"},
+            "entities": {"status": "ok", "entities": [{"id": 3, "anonymous": False}, {"id": 7, "anonymous": True}]},
         }
 
     def query(self, name, **fields):
@@ -94,10 +97,27 @@ class PreflightTests(unittest.TestCase):
             self.assertEqual(rows[name]["status"], "match", name)
         self.assertEqual(rows["focal"]["ref"], 242.0)
         self.assertEqual(rows["vana_hour"]["ref"], 16.5)
-        for name in ("weekday", "effects", "anon"):
+        for name in ("weekday", "anon"):
             self.assertEqual(rows[name]["status"], "unavailable", name)
-        self.assertTrue(rows["effects"]["kuluu"].startswith("unavailable"))
-        self.assertEqual(rows["effects"]["ref"], 0x3FFFF)
+            self.assertTrue(rows[name]["ref"].startswith("unavailable"), name)
+        self.assertEqual((rows["weekday"]["kuluu"], rows["anon"]["kuluu"]), ("Iceday", True))
+        self.assertEqual((rows["effects"]["status"], rows["effects"]["ref"], rows["effects"]["kuluu"]),
+                         ("match", 0x3FFFF, 0x3FFFF))
+
+    def test_an_effects_row_difference_fails(self):
+        result = self.run_pair(FakeRef(effects=1 << 17), FakeKuluu(effects=1))
+        self.assertEqual(result["failed"], ["effects"])
+        row = by_field(result["rows"])["effects"]
+        self.assertEqual((row["ref"], row["kuluu"]), (1 << 17, 1))
+
+    def test_an_older_kuluu_reports_the_new_fields_unavailable(self):
+        kuluu = FakeKuluu()
+        kuluu.replies["clock_hold"] = {"status": "ok"}
+        kuluu.replies["entities"] = {"status": "ok", "entities": [{"id": 7}]}
+        kuluu.replies["config"] = {"status": "ok", "options": {"clipping_plane": 25}}
+        rows = by_field(self.run_pair(FakeRef(), kuluu)["rows"])
+        for name in ("weekday", "anon", "effects"):
+            self.assertTrue(rows[name]["kuluu"].startswith("unavailable"), name)
 
     def test_clipping_plane_difference_fails(self):
         result = self.run_pair(FakeRef(clipping=13), FakeKuluu())
