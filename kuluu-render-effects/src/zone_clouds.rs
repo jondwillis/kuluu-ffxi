@@ -104,8 +104,8 @@ struct CloudLayer {
     tfactor_alpha: f32,
     // research/xim TextureCoordinateUpdater: per-frame UV-translate wind velocity.
     uv_scroll: Vec2,
-    /// The generator's 0x09 yaw and 0x0B yaw spin (radians per 60 Hz frame).
-    yaw: CanopyYaw,
+    /// The generator's 0x09 rotation and 0x0B spin (radians per 60 Hz frame).
+    turn: SheetTurn,
     /// `Time::elapsed_secs` when the layer spawned or its set last restarted; the spin
     /// phase starts there. The UV scroll runs on the global clock and does not restart.
     spawned_at: f32,
@@ -116,29 +116,34 @@ struct CloudLayer {
     star: bool,
 }
 
-/// A canopy generator's rotation about the vertical axis: the DAT start yaw and its
-/// per-frame spin. The reference spins `cld1` and starts `cld2` at a fixed yaw.
+/// A sky sheet's rotation: the DAT start angles, their per-frame spin and their order.
+///
+/// The reference turns a sheet like any other element. Ru'Aun Gardens' `cld1` starts half a
+/// turn about X, so its dome hangs below the camera as the cloud sea.
 #[derive(Clone, Copy, Default)]
-struct CanopyYaw {
-    start: f32,
-    per_frame: f32,
+struct SheetTurn {
+    start: Vec3,
+    per_frame: Vec3,
+    zyx: bool,
 }
 
-impl CanopyYaw {
+impl SheetTurn {
     fn from_stages(stages: &ParticleGeneratorDef) -> Self {
         Self {
-            start: stages.init_rotation[1],
-            per_frame: stages.spin().map_or(0.0, |spin| spin[1]),
+            start: Vec3::from_array(stages.init_rotation),
+            per_frame: stages.spin().map_or(Vec3::ZERO, Vec3::from_array),
+            zyx: stages.euler_zyx,
         }
     }
 
-    /// The yaw `secs` after the layer spawned.
-    fn at(self, secs: f32) -> f32 {
+    /// The angles `secs` after the layer spawned.
+    fn at(self, secs: f32) -> Vec3 {
         self.start + self.per_frame * secs * ROUTINE_FPS
     }
 
     fn rotation(self, secs: f32) -> Quat {
-        ffxi_to_bevy_basis() * Quat::from_rotation_y(self.at(secs))
+        let a = self.at(secs);
+        ffxi_to_bevy_basis() * crate::particle_sim::euler_in_order(self.zyx, a.x, a.y, a.z)
     }
 }
 
@@ -154,7 +159,7 @@ struct CloudLayerBuild {
     placement: CloudPlacement,
     tfactor_alpha: f32,
     uv_scroll: Vec2,
-    yaw: CanopyYaw,
+    turn: SheetTurn,
     tracks: CloudColorTracks,
 }
 
@@ -425,7 +430,7 @@ fn build_cloud_layers(
             placement,
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
-            yaw: CanopyYaw::from_stages(&stages),
+            turn: SheetTurn::from_stages(&stages),
             tracks: resolve_color_tracks(parent, &def, stages.init_color),
         });
     }
@@ -443,7 +448,7 @@ fn build_cloud_layers(
 
 /// The TEXTUREFACTOR rgb of a star generator is its initial colour and its alpha is the
 /// initial alpha times the `ksta` track, so the canopy tint carries both unchanged.
-/// A star generator draws like an additive canopy layer: fixed at its yaw, offset by
+/// A star generator draws like an additive canopy layer: fixed at its rotation, offset by
 /// `base_position`, one mesh per model of its linked Mmb so a textureless glow model
 /// is not drawn under the star texture. A generator that links no mesh (`pole`, a
 /// sprite sheet) draws nothing here.
@@ -510,9 +515,9 @@ fn build_star_generator(
             placement: placement.clone(),
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::ZERO,
-            yaw: CanopyYaw {
-                start: stages.init_rotation[1],
-                per_frame: 0.0,
+            turn: SheetTurn {
+                per_frame: Vec3::ZERO,
+                ..SheetTurn::from_stages(&stages)
             },
             tracks: tracks.clone(),
         });
@@ -540,8 +545,7 @@ struct CloudPlacement {
 }
 
 impl CloudPlacement {
-    // Returns (scale, base offset) at a Vana'diel day fraction.
-    fn at(&self, day_fraction: f32) -> (Vec3, Vec3) {
+    fn at(&self, day_fraction: f32) -> PlacedLayer {
         let mut scale = self.scale;
         for (axis, track) in self.scale_tracks.iter().enumerate() {
             if let Some(track) = track {
@@ -557,15 +561,28 @@ impl CloudPlacement {
 // depth-occludes them. The base offset grows by the same factor: the layer then scales about
 // the camera, and every part of it keeps the elevation the authored placement gives it.
 // Selbina's fine cld2 sits 40 below the camera; an unscaled offset lifted it ~4 degrees.
-// Returns (scale, base offset).
-fn layer_placement(authored: Vec3, base_position: Vec3, half_xz: f32) -> (Vec3, Vec3) {
+// The push moves the sheet through the fog range, so the result also carries the factor that
+// gives the authored distance back.
+fn layer_placement(authored: Vec3, base_position: Vec3, half_xz: f32) -> PlacedLayer {
     let rim = half_xz * authored.x.max(authored.z);
     let factor = if rim > 1.0 {
         (CLOUD_MIN_RIM / rim).max(1.0)
     } else {
         1.0
     };
-    (authored * factor, base_position * factor)
+    PlacedLayer {
+        scale: authored * factor,
+        base_position: base_position * factor,
+        fog_distance_scale: factor.recip(),
+    }
+}
+
+/// A sky sheet's drawn placement about the camera.
+struct PlacedLayer {
+    scale: Vec3,
+    base_position: Vec3,
+    /// Multiplies a fragment's camera distance to give the distance the reference fogs it at.
+    fog_distance_scale: f32,
 }
 
 fn id_str(id: [u8; 4]) -> String {
@@ -621,7 +638,7 @@ fn cloud_material(
             flags: Vec4::new(has_texture, 1.0, zone_fog_flag(fog_enabled), 0.0),
         },
         Vec4::ONE,
-        Vec4::ZERO,
+        Vec4::W,
         alpha_mode,
         kuluu_render_gfx::ffxi_zone_material::FfxiZoneMaterialKey {
             sky_canopy,
@@ -753,7 +770,7 @@ fn spawn_cloud_layers(
     layers
         .into_iter()
         .map(|layer| {
-            let (scale, _) = layer.placement.at(0.0);
+            let scale = layer.placement.at(0.0).scale;
             commands
                 .spawn((
                     InGameEntity,
@@ -763,7 +780,7 @@ fn spawn_cloud_layers(
                         placement: layer.placement,
                         tfactor_alpha: layer.tfactor_alpha,
                         uv_scroll: layer.uv_scroll,
-                        yaw: layer.yaw,
+                        turn: layer.turn,
                         spawned_at: now_secs,
                         tracks: layer.tracks,
                         name: layer.name,
@@ -771,7 +788,7 @@ fn spawn_cloud_layers(
                     },
                     Mesh3d(layer.mesh),
                     MeshMaterial3d(layer.material),
-                    Transform::from_rotation(layer.yaw.rotation(0.0)).with_scale(scale),
+                    Transform::from_rotation(layer.turn.rotation(0.0)).with_scale(scale),
                     Visibility::Inherited,
                     bevy::light::NotShadowCaster,
                     bevy::light::NotShadowReceiver,
@@ -863,10 +880,10 @@ fn drive_zone_clouds(
         } else {
             Visibility::Hidden
         });
-        let (scale, base_position) = layer.placement.at(day_fraction);
-        xf.rotation = layer.yaw.rotation(now - layer.spawned_at);
-        xf.scale = scale;
-        xf.translation = cam_pos + basis * base_position;
+        let placed = layer.placement.at(day_fraction);
+        xf.rotation = layer.turn.rotation(now - layer.spawned_at);
+        xf.scale = placed.scale;
+        xf.translation = cam_pos + basis * placed.base_position;
 
         // get_mut_untracked: tint/uv flow to the GPU through the persistent
         // buffers in upload_zone_material_buffers; marking the asset Modified
@@ -879,7 +896,7 @@ fn drive_zone_clouds(
             material.tint = cloud_tint(layer, day_fraction, weight);
             // TextureCoordinateUpdater integrates UV velocity over elapsed frames.
             let uv = layer.uv_scroll * frames;
-            material.uv_offset = Vec4::new(uv.x, uv.y, 0.0, 0.0);
+            material.uv_offset = Vec4::new(uv.x, uv.y, 0.0, placed.fog_distance_scale);
             touched.mark(mat.0.id());
         }
     }
@@ -1031,11 +1048,11 @@ mod tests {
             return;
         };
         let sta1 = layers.iter().find(|l| l.name == *b"sta1").unwrap();
-        assert!((sta1.yaw.start + 0.873).abs() < 0.01);
-        assert_eq!(sta1.yaw.per_frame, 0.0);
+        assert!((sta1.turn.start.y + 0.873).abs() < 0.01);
+        assert_eq!(sta1.turn.per_frame, Vec3::ZERO);
         assert_eq!(sta1.placement.base_position, Vec3::new(0.0, -174.0, 0.0));
         let star = layers.iter().find(|l| l.name == *b"star").unwrap();
-        assert!((star.yaw.start + 0.785).abs() < 0.01);
+        assert!((star.turn.start.y + 0.785).abs() < 0.01);
         assert_eq!(star.placement.base_position, Vec3::new(0.0, -144.0, 0.0));
         let tint = tint_from_tracks(&sta1.tracks, sta1.tfactor_alpha, 0.5, 1.0, true);
         assert_eq!((tint.x * 255.0).round(), 98.0);
@@ -1066,11 +1083,11 @@ mod tests {
 
     #[test]
     fn star_sheet_yaw_is_fixed_for_all_time() {
-        let yaw = CanopyYaw {
-            start: -0.873,
-            per_frame: 0.0,
+        let turn = SheetTurn {
+            start: Vec3::Y * -0.873,
+            ..default()
         };
-        assert_eq!(yaw.at(0.0), yaw.at(5000.0));
+        assert_eq!(turn.at(0.0), turn.at(5000.0));
     }
 
     #[test]
@@ -1279,7 +1296,11 @@ mod tests {
             fog_enabled: false,
         };
         let half_xz = 39.85;
-        let (scale, base) = layer_placement(
+        let PlacedLayer {
+            scale,
+            base_position: base,
+            fog_distance_scale,
+        } = layer_placement(
             Vec3::from_array(def.scale),
             Vec3::from_array(def.base_position),
             half_xz,
@@ -1301,6 +1322,13 @@ mod tests {
             let want = elevation(authored.0, authored.1, r, y);
             let got = elevation(scale, base, r, y);
             assert!((got - want).abs() < 1e-3, "r {r}: {got} vs authored {want}");
+            let distance = |scale: Vec3, base: Vec3| (Vec3::new(r, y, 0.0) * scale + base).length();
+            let fogged_at = distance(scale, base) * fog_distance_scale;
+            let want = distance(authored.0, authored.1);
+            assert!(
+                (fogged_at - want).abs() < 0.05,
+                "r {r}: fogged at {fogged_at}, not {want}"
+            );
         }
     }
 
@@ -1536,7 +1564,7 @@ mod tests {
             },
             tfactor_alpha: TFACTOR_ALPHA,
             uv_scroll: Vec2::ZERO,
-            yaw: CanopyYaw::default(),
+            turn: SheetTurn::default(),
             spawned_at: 0.0,
             tracks: CloudColorTracks::default(),
             name: *b"cld1",
@@ -1603,7 +1631,7 @@ mod tests {
             },
             tfactor_alpha: 1.0,
             uv_scroll: Vec2::ZERO,
-            yaw: CanopyYaw::default(),
+            turn: SheetTurn::default(),
             spawned_at: 0.0,
             tracks: CloudColorTracks::default(),
             name: *b"cld2",
@@ -1651,21 +1679,87 @@ mod tests {
     // cld2 starts at yaw -0.698 with no spin (docs/sky-canopy-tfactor-drawlog-implement-e757-w8-20261219.json).
     #[test]
     fn canopy_yaw_starts_at_the_dat_yaw_and_spins_per_60hz_frame() {
-        let cld1 = CanopyYaw {
-            start: 0.0,
-            per_frame: 0.000_174_53,
+        let cld1 = SheetTurn {
+            per_frame: Vec3::Y * 0.000_174_53,
+            ..default()
         };
-        let cld2 = CanopyYaw {
-            start: -0.698,
-            per_frame: 0.0,
+        let cld2 = SheetTurn {
+            start: Vec3::Y * -0.698,
+            ..default()
         };
-        assert_eq!(cld1.at(0.0), 0.0);
-        assert!((cld1.at(1.0) - 0.010_472).abs() < 1e-5);
-        assert!((cld1.at(10.0) - 0.1047).abs() < 1e-4);
-        assert_eq!(cld2.at(0.0), -0.698);
-        assert_eq!(cld2.at(10.0), -0.698);
+        assert_eq!(cld1.at(0.0), Vec3::ZERO);
+        assert!((cld1.at(1.0).y - 0.010_472).abs() < 1e-5);
+        assert!((cld1.at(10.0).y - 0.1047).abs() < 1e-4);
+        assert_eq!(cld2.at(0.0).y, -0.698);
+        assert_eq!(cld2.at(10.0).y, -0.698);
         let turned = cld2.rotation(0.0) * Vec3::X;
         let expected = ffxi_to_bevy_basis() * Quat::from_rotation_y(-0.698) * Vec3::X;
         assert!(turned.abs_diff_eq(expected, 1e-6));
+    }
+
+    /// Riverne's cloud banks set the X-first order. A tilt and a yaw give different
+    /// directions in the two orders.
+    #[test]
+    fn a_tilted_sheet_turns_in_its_dat_axis_order() {
+        let turn = |zyx| SheetTurn {
+            start: Vec3::new(-0.436, 1.571, 0.0),
+            per_frame: Vec3::ZERO,
+            zyx,
+        };
+        let (tilt, yaw) = (Quat::from_rotation_x(-0.436), Quat::from_rotation_y(1.571));
+        let basis = ffxi_to_bevy_basis();
+        let up = |q: Quat| q * Vec3::NEG_Y;
+        assert!(up(turn(true).rotation(0.0)).abs_diff_eq(up(basis * yaw * tilt), 1e-5));
+        assert!(up(turn(false).rotation(0.0)).abs_diff_eq(up(basis * tilt * yaw), 1e-5));
+    }
+
+    /// Ru'Aun Gardens' `fine` `cld1` dome hangs below the camera; its `cld2` ring keeps to
+    /// the sky above it.
+    #[test]
+    fn real_dat_ruaun_cloud_sea_hangs_below_the_camera() {
+        const RUAUN_GARDENS: u16 = 130;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(RUAUN_GARDENS), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = find_weat_set(&tree, *b"fine").expect("fine");
+        let mut meshes = Assets::<Mesh>::default();
+        let layers = build_cloud_layers(
+            set,
+            &mut meshes,
+            &mut Assets::default(),
+            &mut Assets::default(),
+        );
+        // Mean height over the camera, in drawn units.
+        let mean_height = |name: &[u8; 4]| {
+            let layer = layers.iter().find(|l| &l.name == name).expect("layer");
+            let placed = layer.placement.at(0.0);
+            let mesh = meshes.get(&layer.mesh).expect("mesh");
+            let points = mesh
+                .attribute(Mesh::ATTRIBUTE_POSITION)
+                .and_then(|a| a.as_float3())
+                .expect("positions");
+            let place = Transform::from_translation(ffxi_to_bevy_basis() * placed.base_position)
+                .with_rotation(layer.turn.rotation(0.0))
+                .with_scale(placed.scale);
+            points
+                .iter()
+                .map(|&p| place.transform_point(Vec3::from_array(p)).y)
+                .sum::<f32>()
+                / points.len() as f32
+        };
+        assert!(
+            mean_height(b"cld1") < 0.0,
+            "the cloud sea is over the camera"
+        );
+        assert!(
+            mean_height(b"cld2") > 0.0,
+            "the cloud ring is under the camera"
+        );
     }
 }

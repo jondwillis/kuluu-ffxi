@@ -221,8 +221,12 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     let fog_params = fog_with_range(stored_fog_params(view_bindings::fog), lighting.fog_range);
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
-    @if(DISTANCE_FOG)
+    @if(DISTANCE_FOG && !FFXI_SKY_CANOPY_CHAIN)
     let dist = length(world_pos - view_bindings::view.world_position);
+    // A sky sheet is pushed out to the dome; `uv_offset.w` gives its authored distance back,
+    // which is the distance the reference fogs it at.
+    @if(DISTANCE_FOG && FFXI_SKY_CANOPY_CHAIN)
+    let dist = length(world_pos - view_bindings::view.world_position) * uv_offset.w;
     @if(DISTANCE_FOG)
     let scattering = vec3<f32>(0.0);
     @if(DISTANCE_FOG)

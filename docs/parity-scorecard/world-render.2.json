@@ -11814,9 +11814,9 @@
    "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a mottled cloud sea; Kuluu draws a flat light colour.",
+   "reason": "At a matched camera on the baseline profile (bbd6f612c, 18:30) the reference draws a mottled cloud sea (136,106,82, stddev 6,5,4) and Kuluu the flat sky ring 0 (196,166,123, stddev 0). Kuluu dropped the X half turn of weat cld1. Fix committed, not built; needs a paired re-trial.",
    "bead": "kuluu-next-sj1qx",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "evidence": "docs/ruaun-cloud-sea-cause-implement-084c-w740-20261226.json",
    "identity": "084c-w717-f901c428c"
   }
  ]
