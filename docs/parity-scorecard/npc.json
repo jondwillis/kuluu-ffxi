@@ -4958,6 +4958,15 @@
    "bead": "kuluu-next-uwpkc",
    "evidence": "docs/relayed-trail-event-trace-actor128-check-implement-d433-w152-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
+   "status": "matched",
+   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
+   "bead": "kuluu-next-c18e4",
+   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
+   "identity": "november"
   }
  ]
 }
