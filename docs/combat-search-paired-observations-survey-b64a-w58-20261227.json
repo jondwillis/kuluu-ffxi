@@ -53,5 +53,10 @@
     "artifacts/survey-b64a-w58/a2/k2_tap.json"
    ]
   }
+ },
+ "restore": {
+  "zone 100 hare 17186880": "despawned to respawn; spawn point set to -473.4,-57.3,426.7 until the next map restart (original point not recorded)",
+  "Trialwr": "RDM99, zone 230; Bronze Sword left in inventory",
+  "Trialwk": "zone 230"
  }
 }
