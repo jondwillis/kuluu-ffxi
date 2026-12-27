@@ -1043,12 +1043,12 @@
   {
    "family": "targeting",
    "scenario": "Enter on an NPC within 6 yalms that the last frame did not draw prints Target out of range",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference, Greubaque in Northern San d'Oria: Enter talks at 5.0 yalms ahead and at 5.0 beside the eye. It is refused at 5.0 off screen to the side and at 5.9 behind the eye. Kuluu tested only the distance. The fix is committed but not compiled or checked live.",
+   "reason": "Greubaque: Enter talks facing it and beside the eye, and is refused off screen to the side and at 5.9 behind the eye.",
    "bead": "kuluu-next-f6s0.31.17",
-   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; artifacts/implement-084c-w732/live/; artifacts/implement-084c-w732/npc/",
-   "identity": "november"
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d"
   }
  ]
 }

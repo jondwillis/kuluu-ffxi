@@ -2513,11 +2513,11 @@
   {
    "family": "slash-commands",
    "scenario": "/invite and /autogroup with no argument and a mob targeted",
-   "status": "different",
-   "reason": "Solo the reference switches the flag for any target; Kuluu bbd6f612c prints a command error. Fix written, uncompiled.",
+   "status": "matched",
+   "reason": "Solo with a Wild Rabbit targeted, the bare forms switch the flags and print no line (flags read from chars.settings).",
    "bead": "kuluu-next-5431e",
-   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json",
-   "identity": "084c-w743-bbd6f612c",
+   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d",
    "reason_class": "needs-fix"
   },
   {
@@ -2807,12 +2807,12 @@
   {
    "family": "slash-commands",
    "scenario": "/invite and /autogroup while in a party, or with alter egos out",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference refuses every form: the command error in a party, the authorization line with only alter egos. Kuluu bbd6f612c switches the flag except for the bare form with a monster targeted. Fix written, uncompiled.",
+   "reason": "Every form prints the command error in a party and the authorization line with an alter ego out; the flags do not change.",
    "bead": "kuluu-next-5431e",
-   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json",
-   "identity": "084c-w743-bbd6f612c"
+   "evidence": "docs/party-flag-command-gate-observations-implement-084c-w743-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/trust.jpg, party-flags.jpg",
+   "identity": "084c-w755-2f425ea6d"
   }
  ]
 }

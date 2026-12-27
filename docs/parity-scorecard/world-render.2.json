@@ -11776,20 +11776,20 @@
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "The earlier reading was a stale draw log: an occluded window draws no view. The haze runs without a screenshot; a visible window is not checked.",
+   "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
    "bead": "kuluu-next-f6s0.18.115",
-   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json",
-   "identity": "084c-w736-bc9a25b94"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d"
   },
   {
    "family": "world-render",
    "scenario": "Event haze generator after the event is released or the zone changes (zone 31 !cs 15 gds0)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference drops the haze within 0.5 s of !release; Kuluu bc9a25b94 kept 10 elements. Fixed on the branch, not compiled.",
+   "reason": "gds0 census is 0 after !release with a clean frame, and 0 within 1.3 s of !zone 230.",
    "bead": "kuluu-next-f6s0.18.116",
-   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json",
-   "identity": "084c-w736-bc9a25b94"
+   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
+   "identity": "084c-w755-2f425ea6d"
   },
   {
    "family": "world-render",
@@ -11802,12 +11802,12 @@
   {
    "family": "world-render",
    "scenario": "Lever reach: Elevator Lever pulls within 6 yalms in 3D while it is drawn, and prints Target out of range otherwise",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.16",
-   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w732/live/",
-   "identity": "november",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/lev3.log, up2.log",
+   "identity": "084c-w755-2f425ea6d",
    "reason_class": "needs-fix",
-   "reason": "Reference: Enter pulls at 6.0 yalms or less (5.87 pulls, 6.02 refuses) if the last drawn frame showed the lever. A lever off screen, behind the eye or at the near plane is refused at 4.51 and 5.10. Kuluu refused beyond 4.0 and had no drawn test. The fix is committed but not compiled or checked live."
+   "reason": "Lower lever seven cases and upper lever 5.87 pull, 6.02 refuse: each result equals the reference reading."
   },
   {
    "family": "world-render",

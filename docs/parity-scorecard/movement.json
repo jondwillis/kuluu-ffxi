@@ -1193,11 +1193,11 @@
   {
    "family": "movement",
    "scenario": "Door reach: distance at which Enter on a door stops working",
-   "status": "different",
-   "reason": "Reference, Blacksmiths' Guild door in Northern San d'Oria, 3 repeats each: Enter opens it at 5.80 yalms and refuses at 6.20 straight ahead, and refuses at 5.00 while it is off screen. Kuluu refused beyond 4.0. The fix is committed but not compiled or checked live.",
+   "status": "matched",
+   "reason": "Guild door 17723540: Enter opens at 5.80 yalms, refuses at 6.20, and refuses at 5.00 while off screen, as the reference does.",
    "bead": "kuluu-next-f6s0.31.14",
-   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; artifacts/implement-084c-w732/live/",
-   "identity": "november",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/door.log",
+   "identity": "084c-w755-2f425ea6d",
    "reason_class": "needs-fix"
   },
   {
