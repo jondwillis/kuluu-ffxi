@@ -7,8 +7,8 @@ use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
 pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
 pub use prop::{
-    colour_prop_actors, spawn_prop_actors, tick_prop_actors, PropActor, PropActorColour,
-    PropActorLoad,
+    colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
+    PropActorArrives, PropActorColour, PropActorLoad,
 };
 
 use crate::actor_visibility::{actor_colour_blend_alpha, linear_blend_alpha};

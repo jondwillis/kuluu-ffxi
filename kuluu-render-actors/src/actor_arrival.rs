@@ -808,6 +808,7 @@ mod tests {
     use bevy::render::view::{ExtractedView, RetainedViewEntity};
 
     use super::*;
+    use crate::ffxi_actor_render::{publish_prop_arrivals, PropActorArrives};
     use kuluu_render_core::config_values::ConfigFieldValues;
     use kuluu_render_gfx::outline_pass::{ActorOutlines, BLUR_EFFECT};
     use kuluu_render_gfx::skinned_ffxi_material::FfxiInstance;
@@ -1704,6 +1705,45 @@ mod tests {
             assert_eq!(gain(&mut app, slot), composite_gain(8));
         }
         assert_eq!(depth_draws(&mut app), parts);
+    }
+
+    /// Draws a built prop actor under a new owner, as the prop spawn does, and runs that frame.
+    fn draw_prop(app: &mut App) -> (Entity, Vec<(Entity, u32)>) {
+        let (root, parts) = spawn_actor(app);
+        let owner = app
+            .world_mut()
+            .spawn((PropActorArrives, FfxiRenderRoot(root)))
+            .add_child(root)
+            .id();
+        app.update();
+        (owner, parts)
+    }
+
+    /// A mannequin's gear change despawns its owner and builds another one.
+    #[test]
+    fn a_prop_actor_fades_in_and_a_rebuild_during_the_fade_restarts_it() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        app.add_systems(Update, publish_prop_arrivals.before(ActorArrivalSystems));
+        let (old, old_parts) = draw_prop(&mut app);
+        for _ in 0..5 {
+            next_frame(&mut app);
+        }
+        assert_eq!(gain(&mut app, old_parts[0].1), composite_gain(48));
+
+        app.world_mut().entity_mut(old).despawn();
+        let (new, parts) = draw_prop(&mut app);
+        for frame in 0..15u8 {
+            if frame > 0 {
+                next_frame(&mut app);
+            }
+            for &(part, slot) in &parts {
+                assert_eq!(gain(&mut app, slot), composite_gain(8 * (frame + 1)));
+                assert!(blended(&app, part));
+            }
+        }
+        next_frame(&mut app);
+        assert!(app.world().get::<WholeActorFade>(new).is_none());
+        assert_opaque(&mut app, &parts);
     }
 
     #[test]
