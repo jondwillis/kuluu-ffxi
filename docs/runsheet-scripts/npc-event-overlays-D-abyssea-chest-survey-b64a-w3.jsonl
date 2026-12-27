@@ -7,6 +7,8 @@
 {"do": "sleep", "s": 2}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "D0-intro-p1", "out": "OUT", "expect_change": false}
@@ -42,6 +44,8 @@
 {"do": "sleep", "s": 2}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',5)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "D5-intro-p1", "out": "OUT", "expect_change": false}
@@ -71,6 +75,8 @@
 {"do": "sleep", "s": 2}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',15)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "D15-intro-p1", "out": "OUT", "expect_change": false}
@@ -92,6 +98,8 @@
 {"do": "note", "text": "D no-thanks: expect the event to end with no gift line"}
 {"do": "chat", "line": "!exec player:setLocalVar('synP0',0)"}
 {"do": "sleep", "s": 2}
+{"do": "chat", "line": "/targetnpc"}
+{"do": "sleep", "s": 1.5}
 {"do": "key", "keys": ["enter"]}
 {"do": "sleep", "s": 3}
 {"do": "capture", "name": "Dn-intro-p1", "out": "OUT", "expect_change": false}

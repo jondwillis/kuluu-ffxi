@@ -2439,12 +2439,19 @@
    "owner_bead": "kuluu-next-f6s0.27.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w5)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
    },
-   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json"
+   "evidence": "docs/lock-bundle-43ya-paired-observations-survey-a0a0-w17-20261204.json",
+   "scorecard_rows": [
+    "content: Rendezvous Point zone 231: top-menu hide mask and combat-style hide mask (synthetic provider)",
+    "content: Rendezvous Point zone 231: headwear kept, fashion 'None.' and 'I'm not really sure.' branches (synthetic provider)",
+    "content: Rendezvous Point zone 231: level report lines and two event updates across level, style and personality presets (synthetic provider)",
+    "content: Rendezvous Point zone 231: two greeting pages, top-menu rows and the 'I need a signal pearl.' item row (synthetic provider)",
+    "content: Rendezvous Point zone 231: event camera after Yes on the call prompt (synthetic provider)"
+   ]
   },
   {
    "family": "content",
