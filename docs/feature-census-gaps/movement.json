@@ -608,9 +608,9 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1.4",
    "confidence": "exists",
    "basis": "Split from the walk entry gap. The chart gives the spawn rule; whether a look change, zone entry or event end takes it was not followed.",
    "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
@@ -618,7 +618,17 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/movement-actor-first-pose.md#first-pose-after-a-look-change-zone-entry-and-event-end",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Event end: motion layer and blend-out of an event motion, blend or cut",
+    "Whether a ready actor can lack its idle motion file, which would show the rest pose",
+    "Whether the first clip advances before its first draw",
+    "Load duration and whether a patrol moves during it at zone entry",
+    "Which entity states delay a rebuild"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
