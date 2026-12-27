@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w22",
+ "runsheet": "docs/runsheets/gap-effects-survey-b64a-w14-20261227.md",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "flags": "--timing",
+  "root": "build/reference-november"
+ },
+ "kuluu": {
+  "commit": "176b6a6db",
+  "profile": "baseline",
+  "flags": "--timing"
+ },
+ "host": "laptop, load 25 to 45 on 10 cores",
+ "evidence_dir": "artifacts/survey-b64a-w22",
+ "cases": {
+  "A1_blureffect_atomos": {
+   "bead": "kuluu-next-3fzl",
+   "fixture": "local server (--from trial), Cirdas Caverns 270, !synmob hold 2325 (synthetic provider, not LSB behaviour), player at -223 30.25 111, rotation 0",
+   "inputs": [
+    "/localsettings blureffect off",
+    "/localsettings blureffect on"
+   ],
+   "chat_both": [
+    "Blurring has been disabled.",
+    "Blurring has been enabled."
+   ],
+   "on": {
+    "both": "purple outline ring around the model"
+   },
+   "off": {
+    "both": "no outline; darker body"
+   },
+   "body_patch_mean_rgb": {
+    "ref_on": [
+     24.2,
+     20.2,
+     21.0
+    ],
+    "kuluu_on": [
+     22.0,
+     18.6,
+     19.1
+    ],
+    "ref_off": [
+     17.4,
+     15.3,
+     16.1
+    ],
+    "kuluu_off": [
+     17.2,
+     15.0,
+     15.8
+    ],
+    "ref_on_again": [
+     22.0,
+     18.5,
+     19.2
+    ],
+    "kuluu_on_again": [
+     22.6,
+     19.1,
+     19.5
+    ]
+   },
+   "frames": "artifacts/survey-b64a-w22/a1-atomos-blur-{on3,off}_{ref,kuluu}.jpg",
+   "verdict": "matched"
+  },
+  "A2_cutout_shadow_high": {
+   "bead": "kuluu-next-ctw2.3.1.5",
+   "fixture": "same server; Config > Misc. Shadows High on both; !synmob hold 388; view from south, camera pitched down, Vana 18:04",
+   "reference": "canopy casts solid quads with straight edges; a few large bright gaps between cards",
+   "kuluu": "same outline and large gaps, plus many small holes and a frayed edge",
+   "frames": "artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg, a2-treeshadow-high_{ref,kuluu}.jpg",
+   "verdict": "different, needs-fix",
+   "note": "The recorded static prediction (reference solid, Kuluu holes) holds."
+  },
+  "A3_routine_colour_clor": {
+   "bead": "kuluu-next-dwfc.15",
+   "fixture": "same local server; Trialar at -223 30.25 111, Trialak at -223 30.25 114; cursor target the partner; !injectaction 11 1456 (injected packet, not a server mob skill)",
+   "routine": "both run mjn_ cst1/main, then tgt1 and clor on the caster 1.95 s after cst1 for 0.8 s",
+   "clor_rgb": [
+    3,
+    2,
+    7
+   ],
+   "actor_warm_pixel_top40pct_rgb": {
+    "ref_before": [
+     170,
+     141,
+     110
+    ],
+    "ref_during_clor": [
+     174,
+     147,
+     115
+    ],
+    "ref_after": [
+     170,
+     142,
+     110
+    ],
+    "kuluu_before": [
+     180,
+     135,
+     99
+    ],
+    "kuluu_during": [
+     188,
+     145,
+     105
+    ],
+    "kuluu_after": [
+     180,
+     136,
+     99
+    ]
+   },
+   "frames": "artifacts/survey-b64a-w22/a3-actor-{ref,kuluu}-grid.jpg",
+   "ref_routines": "artifacts/survey-b64a-w22/a3-ref-routines.txt",
+   "verdict": "matched: no visible tint on the player caster under dim cave ambient, during or after",
+   "unpaired": "a monster caster under strong scene ambient; a shaded-side measure (the clothing is near black)"
+  }
+ }
+}

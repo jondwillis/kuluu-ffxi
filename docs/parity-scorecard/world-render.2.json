@@ -11949,6 +11949,16 @@
    "bead": "kuluu-next-f6s0.30.8",
    "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
    "identity": "d433-w190-shared"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the canopy cards solid with straight edges. Kuluu shows many small holes and a frayed edge from texture coverage. Larger gaps between cards show in both. Synthetic mob. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-ctw2.3.1.5",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
+   "identity": "november"
   }
  ]
 }
