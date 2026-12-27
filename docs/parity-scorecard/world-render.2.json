@@ -11931,6 +11931,16 @@
    "bead": "kuluu-next-7ox.1",
    "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu drops a tree whose model middle is left of the view (fix uncompiled) and the trees beyond 35 yalms (rule open).",
+   "bead": "kuluu-next-6456g",
+   "evidence": "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/tree",
+   "identity": "084c-w776-176b6a6db"
   }
  ]
 }

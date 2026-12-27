@@ -231,7 +231,8 @@ impl ViewTest {
         let top = (t * depth - up) / norm;
         let bottom = (t * depth + up) / norm;
         let left = self.half_tan_x.is_none_or(|tx| {
-            (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt() >= -ACTOR_LEFT_MARGIN
+            (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt()
+                >= -(ACTOR_LEFT_MARGIN + reach)
         });
         top >= -(ACTOR_TOP_MARGIN + reach) && bottom >= -(ACTOR_BOTTOM_MARGIN + reach) && left
     }
@@ -721,6 +722,18 @@ mod tests {
         assert!(!at(-(bottom + 0.1)));
         let behind = Vec3::new(0.0, 0.0, 0.2);
         assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
+    }
+
+    /// The San d'Oria holiday tree model holds two trees 24 yalms apart, so its middle can lie left of
+    /// the view while one tree fills it
+    /// (docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json).
+    #[test]
+    fn a_wide_body_with_its_middle_left_of_the_view_still_draws() {
+        let test = unit_view();
+        let c = Vec3::new(-14.0, 0.0, -6.0);
+        assert!(!test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5)));
+        let half = Vec3::new(15.5, 10.3, 5.0);
+        assert!(test.admits(c - half, c + half));
     }
 
     #[test]
