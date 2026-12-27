@@ -1034,6 +1034,8 @@ pub struct LocalPlayerPrediction {
     teleported: bool,
     /// Where the server placed the player; the next movement tick restarts there.
     server_reposition: Option<(Vec3, u8)>,
+    /// The pending placement moves the player and leaves the camera pose alone.
+    keep_camera: bool,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
     event_walk: Option<EventWalk>,
@@ -2630,6 +2632,7 @@ pub fn dispatch_movement_system(
 
     let snap_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
     let server_reposition = prediction.server_reposition.take();
+    let keep_camera = std::mem::take(&mut prediction.keep_camera);
     let snap_pos = server_reposition.map_or(snap_pos, |(pos, _)| pos);
     let basis_pos = if !prediction.initialized
         || server_reposition.is_some()
@@ -2648,7 +2651,7 @@ pub fn dispatch_movement_system(
         locals.floorless_hold = false;
         locals.grounding_failure = None;
         prediction.teleported = true;
-        if let Some((_, heading)) = server_reposition {
+        if let Some((_, heading)) = server_reposition.filter(|_| !keep_camera) {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
             let behind = kuluu_render::yaw_for_server_heading(heading);
@@ -3399,18 +3402,23 @@ pub fn note_server_reposition_system(
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
-    let placed = events
-        .recent
-        .iter()
-        .rev()
-        .take(new_count)
-        .find_map(|event| match event {
-            kuluu_snapshot::ViewerEvent::SelfRepositioned { pos, heading } => {
-                Some((Vec3::new(pos.x, pos.y, pos.z), *heading))
-            }
-            _ => None,
-        });
+    let mut placed = None;
+    let mut reseat = false;
+    for event in events.recent.iter().rev().take(new_count) {
+        if let kuluu_snapshot::ViewerEvent::SelfRepositioned {
+            pos,
+            heading,
+            reseat_camera,
+        } = event
+        {
+            placed.get_or_insert((Vec3::new(pos.x, pos.y, pos.z), *heading));
+            reseat |= *reseat_camera;
+        }
+    }
     if placed.is_some() {
+        // A seat still owed by an earlier placement survives a later one that keeps the camera.
+        let owed = prediction.server_reposition.is_some() && !prediction.keep_camera;
+        prediction.keep_camera = !(reseat || owed);
         prediction.server_reposition = placed;
     }
 }
@@ -4005,6 +4013,7 @@ mod tests {
                     z: 0.0,
                 },
                 heading: PLACED_HEADING,
+                reseat_camera: true,
             });
         app.update();
         assert_eq!(
@@ -4084,6 +4093,7 @@ mod tests {
                         z: 0.0,
                     },
                     heading: 64,
+                    reseat_camera: true,
                 });
             app.update();
             let chase = app.world().resource::<ChaseCamera>();
@@ -4092,6 +4102,81 @@ mod tests {
                 (chase.distance * chase.pitch.tan() - 1.5).abs() < 1e-5,
                 "{myroom:?} {room_login}"
             );
+        }
+    }
+
+    /// s2c 0x05B through the decoder and the viewer translation: every placing mode moves the
+    /// player, and POP and MATERIALIZE leave the chase camera where it was.
+    #[test]
+    fn a_pop_or_materialize_position_keeps_the_chase_camera() {
+        const PLACED_X: f32 = 1.5;
+        const HEADING: u8 = 64;
+        const POSE: (f32, f32, f32) = (1.0, 0.25, 7.0);
+        for (mode, reseats) in [(0u8, true), (3, false), (5, true), (6, false)] {
+            let (mut app, _commands) = movement_app();
+            app.init_resource::<kuluu_render::snapshot::EventLog>();
+            app.add_systems(
+                Update,
+                note_server_reposition_system.before(dispatch_movement_system),
+            );
+            app.update();
+            {
+                let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+                (chase.yaw, chase.pitch, chase.distance) = POSE;
+                chase.snap_to_anchor = false;
+                chase.snap_in_zone = false;
+            }
+
+            let mut body = [0u8; 24];
+            body[0..4].copy_from_slice(&PLACED_X.to_le_bytes());
+            body[18] = mode;
+            body[19] = HEADING;
+            let packet = ffxi_proto::decode::ForcedMove::decode(&body).expect("decode");
+            let event = kuluu_session::wire_translate::event_to_viewer_event(
+                kuluu_session::state::AgentEvent::ForcedMove {
+                    mode: packet.raw_mode,
+                    target: kuluu_session::state::Position {
+                        pos: kuluu_session::state::Vec3 {
+                            x: packet.x,
+                            y: packet.y,
+                            z: packet.z,
+                        },
+                        heading: packet.heading,
+                        ..Default::default()
+                    },
+                    duration_ms: 1000,
+                },
+            )
+            .expect("a viewer event");
+            app.world_mut()
+                .resource_mut::<kuluu_render::snapshot::EventLog>()
+                .push(event);
+            app.update();
+
+            let prediction = app.world().resource::<LocalPlayerPrediction>();
+            assert_eq!(prediction.pos.x, PLACED_X, "mode {mode}");
+            assert!(prediction.teleported, "mode {mode}");
+            let chase = app.world().resource::<ChaseCamera>();
+            if reseats {
+                assert_eq!(
+                    chase.yaw,
+                    kuluu_render::yaw_for_server_heading(HEADING),
+                    "mode {mode}"
+                );
+                assert_eq!(
+                    (chase.distance, chase.pitch),
+                    ChaseCamera::zone_in_seat(false),
+                    "mode {mode}"
+                );
+                assert!(chase.snap_to_anchor, "mode {mode}");
+            } else {
+                assert_eq!(
+                    (chase.yaw, chase.pitch, chase.distance),
+                    POSE,
+                    "mode {mode}"
+                );
+                assert!(!chase.snap_to_anchor, "mode {mode}");
+            }
         }
     }
 

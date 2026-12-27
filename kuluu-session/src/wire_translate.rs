@@ -730,9 +730,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         AgentEvent::SkillLevelUp { skill_id, level } => {
             Some(wire::ViewerEvent::SkillLevelUp { skill_id, level })
         }
-        AgentEvent::ForcedMove { target, .. } => Some(wire::ViewerEvent::SelfRepositioned {
+        AgentEvent::ForcedMove { mode, target, .. } => Some(wire::ViewerEvent::SelfRepositioned {
             pos: position_to_wire(target).pos,
             heading: target.heading,
+            reseat_camera: ffxi_proto::decode::PosMode::raw_reseats_camera(mode),
         }),
         AgentEvent::ZoneLineEntered { line_id } => {
             Some(wire::ViewerEvent::ZoneLineEntered { line_id })
@@ -1620,7 +1621,7 @@ mod tests {
         });
         assert!(matches!(
             event,
-            Some(wire::ViewerEvent::SelfRepositioned { pos, heading })
+            Some(wire::ViewerEvent::SelfRepositioned { pos, heading, reseat_camera: true })
                 if pos.x == 10.19 && pos.y == -117.2 && heading == target_heading
         ));
     }

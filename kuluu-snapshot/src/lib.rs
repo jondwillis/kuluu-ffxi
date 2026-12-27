@@ -5438,6 +5438,8 @@ pub enum ViewerEvent {
     SelfRepositioned {
         pos: Vec3,
         heading: u8,
+        /// The camera also takes its seat behind `heading`; otherwise it keeps its pose.
+        reseat_camera: bool,
     },
 
     /// The local player crossed a zone line's trigger. The client holds the
