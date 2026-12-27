@@ -1142,7 +1142,7 @@ fn start_cutscene_camera_tasks(
     target_entity: Option<Entity>,
     self_attach: Transform,
     q_attach: &Query<
-        (&Transform, Option<&BakedActor>),
+        &Transform,
         (
             With<kuluu_render_core::components::WorldEntity>,
             Without<OperatorCamera>,
@@ -1215,7 +1215,7 @@ fn start_camera_route(
     tasks: &mut ResMut<CutsceneCameraTasks>,
     self_attach: Transform,
     q_attach: &Query<
-        (&Transform, Option<&BakedActor>),
+        &Transform,
         (
             With<kuluu_render_core::components::WorldEntity>,
             Without<OperatorCamera>,
@@ -1285,16 +1285,16 @@ fn start_camera_route(
     let mut attach = None;
     if let Some(frame) = attach_frame {
         let resolved = frame.matrix(|at| {
-            let (xform, baked) = q_attach.get(at.actor).map_err(|_| AttachMiss::ActorGone)?;
+            let xform = q_attach.get(at.actor).map_err(|_| AttachMiss::ActorGone)?;
             let render = q_children
                 .get(at.actor)
                 .ok()
                 .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()));
-            let point = crate::cutscene_camera::eid_model_point(at.locator, baked, render)
+            let point = crate::cutscene_camera::eid_model_point(at.locator, render)
                 .ok_or(AttachMiss::LocatorUnresolved)?;
-            // The local player's rendered Transform lags its pose, and a
-            // zero-interp attach freezes the matrix at start, so the player
-            // attaches at `self_attach` instead (see self_attach_transform).
+            // The local player's rendered Transform lags its pose, and a route
+            // of two or more points with zero interp freezes the matrix at start,
+            // so the player attaches at `self_attach` instead (see self_attach_transform).
             let xform = if q_self.get(at.actor).is_ok() {
                 self_attach
             } else {
@@ -1376,7 +1376,7 @@ pub fn fire_queued_camera_routes(
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
     q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
     q_attach: Query<
-        (&Transform, Option<&BakedActor>),
+        &Transform,
         (
             With<kuluu_render_core::components::WorldEntity>,
             Without<OperatorCamera>,
@@ -1570,7 +1570,7 @@ pub fn poll_action_dat_tasks(
     q_cam: Query<(&Transform, &Projection), With<OperatorCamera>>,
     q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
     q_attach: Query<
-        (&Transform, Option<&BakedActor>),
+        &Transform,
         (
             With<kuluu_render_core::components::WorldEntity>,
             Without<OperatorCamera>,
@@ -13906,7 +13906,7 @@ mod tests {
 
         // The route's authored eye/target (bevy space) for a player at `player`
         // with identity yaw: the point's model-frame coords out through the same
-        // attach the runtime builds (EID_BODY_CENTER at the fallback height).
+        // attach the runtime builds (the body-center locator of a player with no model).
         let authored = |routine: &[u8; 4], player: Vec3| -> (Vec3, Vec3, f32) {
             let name = String::from_utf8_lossy(routine);
             let active = ActiveScheduler::from_routine(&lookup, routine)
@@ -13921,7 +13921,7 @@ mod tests {
                 .get(&cam_id)
                 .unwrap_or_else(|| panic!("routine {name} names no camera chunk"));
             let pt = &cam.points[0];
-            let model_point = crate::cutscene_camera::eid_model_point(21, None, None)
+            let model_point = crate::cutscene_camera::eid_model_point(21, None)
                 .expect("the body-center locator resolves without a model");
             let to_bevy = |p: [f32; 3]| {
                 kuluu_render_core::coords::mzb_to_bevy(kuluu_snapshot::Vec3 {

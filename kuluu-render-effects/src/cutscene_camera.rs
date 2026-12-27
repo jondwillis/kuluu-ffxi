@@ -15,7 +15,6 @@ use kuluu_render_actors::scene::BakedActor;
 use kuluu_render_core::coords::ffxi_to_bevy_basis;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
 use kuluu_render_core::graphics_settings::{GraphicsSettings, RETAIL_PROJECTION_HALF_HEIGHT};
-use kuluu_render_core::nameplate_locator::FALLBACK_ACTOR_HEIGHT;
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_core::view_camera::OperatorCamera;
 
@@ -221,7 +220,8 @@ pub struct AttachStart {
     pub frame: AttachFrame,
 
     /// The resource's InterpFactor scaled to 0..=1: how fast the smoothed matrix chases the
-    /// live one (0 freezes the start-time matrix).
+    /// live one (0 freezes the start-time matrix). A route with one effective point does not
+    /// use it: it follows the live matrix.
     pub interp: f32,
 
     /// The attach matrix at task start, Bevy space, column-vector convention.
@@ -414,8 +414,10 @@ impl CutsceneCameraTask {
     /// Advance the task by `dt_secs` and output this frame's camera state; None once the scaled
     /// duration has run out. The last frame is still emitted: retail's OnMove applies the path
     /// before it checks RemainingDuration. `live_attach` is the attach matrix recomputed from
-    /// the actor's current state; a world-space route ignores it, and a zero interp factor
-    /// keeps the smoothed matrix at its start value (CameraTask.cpp OnMove).
+    /// the actor's current state; a world-space route ignores it. A route with one effective
+    /// point applies its point through the live matrix each frame. Any other route uses the
+    /// smoothed matrix, which a zero interp factor keeps at its start value (static reading,
+    /// docs/camera-route-one-point-live-attach-implement-084c-w821-20261227.json).
     pub fn advance(&mut self, dt_secs: f32, live_attach: Option<Mat4>) -> Option<CameraFrame> {
         if self.done {
             return None;
@@ -458,13 +460,17 @@ impl CutsceneCameraTask {
         };
 
         let frame = if let Some(attach) = self.attach.as_mut() {
-            if attach.interp > 0.0 {
-                if let Some(live) = live_attach {
+            let one_point = self.resource.path_mode() == CameraPathMode::Locked
+                && !self.resource.points.is_empty();
+            match live_attach {
+                Some(live) if one_point => attach.smoothed = live,
+                Some(live) if attach.interp > 0.0 => {
                     attach.smoothed = lerp_matrix(attach.smoothed, live, attach.interp);
                 }
+                _ => {}
             }
-            // The path points are local to the attach actor; the smoothed matrix carries the
-            // evaluated eye/at out to world (CameraTask.cpp OnMove's VirtProcessor15 pair).
+            // The path points are local to the attach actor; the matrix carries the evaluated
+            // eye/at out to world (CameraTask.cpp OnMove's VirtProcessor15 pair).
             CameraFrame {
                 eye: attach.smoothed.transform_point3(frame.eye),
                 target: attach.smoothed.transform_point3(frame.target),
@@ -527,30 +533,31 @@ pub fn toward_matrix(origin: Vec3, facing: Vec3) -> Mat4 {
         * Mat4::from_quat(Quat::from_rotation_y(yaw) * Quat::from_rotation_z(pitch))
 }
 
-/// research/XIClient include/World/Actor/EID_INDEX.h - the locator's point in the actor's
-/// model frame: the skeleton's EID reference table when the actor has a loaded model, else a
-/// fraction of the actor's height on the model's up axis. The special locators (EID_GROUND
-/// and up) need collision or a nearest-actor search and stay unresolvable.
+/// The locator's point in the actor's model frame, or None for the special locators
+/// ([`ffxi_dat::camera::EID_NORMAL_MAX`] and up), which need collision or a nearest-actor search.
+/// The above-head locator is the static table offset times the model scale: no pose moves it.
+/// Every other locator is the posed skeleton reference. An actor with no loaded model, or a
+/// locator its table lacks, gives the actor's position
+/// (docs/camera-route-one-point-live-attach-implement-084c-w821-20261227.json).
 pub fn eid_model_point(
     locator: u32,
-    baked: Option<&BakedActor>,
     render: Option<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
 ) -> Option<Vec3> {
     if locator >= ffxi_dat::camera::EID_NORMAL_MAX {
         return None;
     }
-    if let Some(render) = render {
-        let point = ffxi_actor::skeleton_instance::standard_joint_world_position(
-            render.world_pose(),
-            &render.skeleton,
-            locator as usize,
-        );
-        if point.is_some_and(Vec3::is_finite) {
-            return point;
+    let locator = locator as usize;
+    let point = render.and_then(|render| {
+        if locator == ffxi_dat::skel::standard_position::ABOVE_HEAD {
+            ffxi_actor::skeleton_instance::nameplate_locator_offset(
+                &render.skeleton,
+                Vec3::splat(render.scale),
+            )
+        } else {
+            render.standard_point(locator).filter(|p| p.is_finite())
         }
-    }
-    let height = baked.map_or(FALLBACK_ACTOR_HEIGHT, |b| b.actor_height);
-    locator_height_fraction(locator).map(|frac| Vec3::new(0.0, height * frac, 0.0))
+    });
+    Some(point.unwrap_or(Vec3::ZERO))
 }
 
 // The skeleton references a camera actor supplies the view from, and the view that a full matrix
@@ -594,49 +601,6 @@ fn actor_camera_frame(
         },
         roll: ACTOR_CAMERA_FULL_ROLL_DEGREES.to_radians() * axis(lens.x_axis).z,
         focal_length: ACTOR_CAMERA_FULL_FOCAL_LENGTH * axis(lens.y_axis).y,
-    })
-}
-
-// research/XIClient include/World/Actor/EID_INDEX.h - the named body point indices; the
-// height fractions below stand in for the skeleton reference table when the model did not
-// load.
-const EID_CURRENT: u32 = 0;
-const EID_WAIST: u32 = 1;
-const EID_NAME: u32 = 2;
-const EID_NECK: u32 = 3;
-const EID_LOOK_AT: u32 = 4;
-const EID_HEAD_TOP: u32 = 5;
-const EID_EYE_CENTER: u32 = 6;
-const EID_CHEST: u32 = 7;
-const EID_R_FOOT: u32 = 8;
-const EID_L_FOOT: u32 = 9;
-const EID_R_HAND: u32 = 10;
-const EID_L_HAND: u32 = 11;
-const EID_HEIGHT: u32 = 12;
-const EID_BODY_CENTER: u32 = 21;
-const EID_HEAD_CENTER: u32 = 22;
-const EID_MAGIC0: u32 = 23;
-const EID_REACH_H: u32 = 32;
-const EID_R_EYE0: u32 = 33;
-const EID_CAMERA3: u32 = 42;
-
-fn locator_height_fraction(locator: u32) -> Option<f32> {
-    Some(match locator {
-        EID_CURRENT => 0.0,
-        EID_WAIST => 0.45,
-        EID_NAME => 1.05,
-        EID_NECK => 0.85,
-        EID_LOOK_AT => 0.75,
-        EID_HEAD_TOP => 1.0,
-        EID_EYE_CENTER => 0.9,
-        EID_CHEST => 0.6,
-        EID_R_FOOT | EID_L_FOOT => 0.05,
-        EID_R_HAND | EID_L_HAND => 0.65,
-        EID_HEIGHT..=EID_BODY_CENTER => 0.5,
-        EID_HEAD_CENTER => 0.95,
-        EID_MAGIC0..=EID_REACH_H => 0.7,
-        EID_R_EYE0..=EID_CAMERA3 => 0.5,
-        _ => return None,
     })
 }
 
@@ -809,7 +773,7 @@ impl CutsceneCameraTasks {
     fn live_attach_matrix(
         &self,
         q_attach: &Query<
-            (&Transform, Option<&BakedActor>),
+            &Transform,
             (
                 With<kuluu_render_core::components::WorldEntity>,
                 Without<OperatorCamera>,
@@ -824,12 +788,12 @@ impl CutsceneCameraTasks {
         attach
             .frame
             .matrix(|at| {
-                let (xform, baked) = q_attach.get(at.actor).map_err(|_| ())?;
+                let xform = q_attach.get(at.actor).map_err(|_| ())?;
                 let render = q_children
                     .get(at.actor)
                     .ok()
                     .and_then(|children| children.iter().find_map(|c| q_render.get(c).ok()));
-                let point = eid_model_point(at.locator, baked, render).ok_or(())?;
+                let point = eid_model_point(at.locator, render).ok_or(())?;
                 let xform = match self_attach {
                     Some(self_attach) if q_self.contains(at.actor) => self_attach,
                     _ => *xform,
@@ -940,7 +904,7 @@ pub fn advance_cutscene_camera_task(
     mut logged_start: Local<bool>,
     mut q_cam: Query<(&mut Transform, &mut Projection), With<OperatorCamera>>,
     q_attach: Query<
-        (&Transform, Option<&BakedActor>),
+        &Transform,
         (
             With<kuluu_render_core::components::WorldEntity>,
             Without<OperatorCamera>,
@@ -1034,7 +998,7 @@ pub fn advance_cutscene_camera_task(
     let dt = crate::scheduler_runtime::routine_delta_secs(&time, routine_clock.as_deref());
     let route = tasks.advance(dt, live);
     let actor_frame = tasks.actor_camera().and_then(|actor| {
-        let (xform, _) = q_attach.get(actor).ok()?;
+        let xform = q_attach.get(actor).ok()?;
         let render = q_children
             .get(actor)
             .ok()?
@@ -1519,12 +1483,12 @@ mod tests {
     }
 
     #[test]
-    fn a_zero_interp_freezes_the_start_matrix() {
+    fn a_zero_interp_freezes_the_start_matrix_of_a_two_point_route() {
         let mut task = CutsceneCameraTask::start(
             &resource(
                 CameraSmoothType::Linear,
                 0,
-                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0)],
+                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0); 2],
             ),
             60.0,
             current_state(),
@@ -1549,6 +1513,48 @@ mod tests {
         }
     }
 
+    /// The chocobo card scene of zone 70 event 427: camera `cho0` has one point, a zero interp
+    /// factor and attach mode 3. The chocobo and the marker start on one spot, so the start
+    /// matrix looks straight down; the view must recover when the chocobo walks away.
+    #[test]
+    fn a_one_point_route_follows_the_live_matrix_with_a_zero_interp() {
+        let marker = Vec3::ZERO;
+        let above_head = Vec3::new(0.0, 2.5, 0.0);
+        let mut task = CutsceneCameraTask::start(
+            &resource(
+                CameraSmoothType::Linear,
+                0,
+                vec![point(
+                    [-2.934, 2.788, -0.047],
+                    350.266,
+                    [0.0, 1.731, 0.0],
+                    0.0,
+                )],
+            ),
+            600.0,
+            current_state(),
+            default_chase(),
+            Some(attach_start(
+                Entity::PLACEHOLDER,
+                2,
+                0.0,
+                toward_matrix(above_head, marker),
+            )),
+        );
+        let step = 1.0 / crate::scheduler_runtime::ROUTINE_FPS;
+
+        for walked in [Vec3::new(5.3, 0.0, 0.0), Vec3::new(-4.3, 0.0, 5.0)] {
+            let live = toward_matrix(walked + above_head, marker);
+            let frame = task.advance(step, Some(live)).unwrap();
+            assert!(
+                (frame.target - live.transform_point3(Vec3::new(0.0, -1.731, 0.0))).length() < 1e-4
+            );
+            assert!((frame.eye - frame.target).length() < 3.2);
+            let view = (frame.target - frame.eye).normalize();
+            assert!(view.y.abs() < 0.2, "the view is not level: {view:?}");
+        }
+    }
+
     #[test]
     fn the_interp_factor_steps_the_smoothed_matrix_toward_the_live_one() {
         let start = Mat4::IDENTITY;
@@ -1559,7 +1565,7 @@ mod tests {
             &resource(
                 CameraSmoothType::Linear,
                 0,
-                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0)],
+                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0); 2],
             ),
             60.0,
             current_state(),
@@ -1576,7 +1582,7 @@ mod tests {
             &resource(
                 CameraSmoothType::Linear,
                 0,
-                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0)],
+                vec![point([0.0; 3], 280.0, [0.0; 3], 0.0); 2],
             ),
             60.0,
             current_state(),
@@ -1614,33 +1620,14 @@ mod tests {
         );
     }
 
-    /// EID_NAME stands above the head, EID_BODY_CENTER at half height, EID_CURRENT on the
-    /// ground; the special locators and untabled empties stay unresolvable, and without a
-    /// baked actor the fallback height stands in.
     #[test]
-    fn the_eid_fallback_reads_the_named_points_off_the_actor_height() {
-        let baked = BakedActor {
-            min_mesh_y: 0.0,
-            actor_height: 2.0,
-            skeleton_span: None,
-            riding_span: None,
-        };
-        assert!(
-            (eid_model_point(2, Some(&baked), None).unwrap() - Vec3::new(0.0, 2.1, 0.0)).length()
-                < 1e-5
-        );
-        assert!(
-            (eid_model_point(21, Some(&baked), None).unwrap() - Vec3::new(0.0, 1.0, 0.0)).length()
-                < 1e-5
-        );
-        assert_eq!(eid_model_point(0, Some(&baked), None), Some(Vec3::ZERO));
-        assert!(eid_model_point(48, Some(&baked), None).is_none());
-        assert!(eid_model_point(44, Some(&baked), None).is_none());
-        assert!(
-            (eid_model_point(2, None, None).unwrap()
-                - Vec3::new(0.0, 1.05 * FALLBACK_ACTOR_HEIGHT, 0.0))
-            .length()
-                < 1e-5
+    fn a_locator_of_an_actor_without_a_model_is_the_actor_position() {
+        for locator in [0, 2, 21, ffxi_dat::camera::EID_NORMAL_MAX - 1] {
+            assert_eq!(eid_model_point(locator, None), Some(Vec3::ZERO));
+        }
+        assert_eq!(
+            eid_model_point(ffxi_dat::camera::EID_NORMAL_MAX, None),
+            None
         );
     }
 
@@ -1663,17 +1650,16 @@ mod tests {
             bounding_boxes: Vec::new(),
             look_at_limits: Vec::new(),
         };
-        let pose = ffxi_actor::skeleton_instance::pose_world(
-            &skeleton,
-            |_| None,
-            ffxi_actor::skeleton_instance::RootTransform::identity(),
-            &[],
-        );
+        // A pose that lifts the joint by one: the above-head locator does not follow it.
+        let pose = vec![Mat4::from_translation(Vec3::NEG_Y)];
         let render = kuluu_render_actors::ffxi_actor_render::render_actor_for_test(skeleton, pose);
-        assert!(
-            (eid_model_point(7, None, Some(&render)).unwrap() - Vec3::new(0.0, 7.0, 0.0)).length()
-                < 1e-4
-        );
+        for (locator, height) in [(7, 6.0), (2, 2.0)] {
+            assert!(
+                (eid_model_point(locator, Some(&render)).unwrap() - Vec3::new(0.0, height, 0.0))
+                    .length()
+                    < 1e-4
+            );
+        }
     }
 
     #[test]
@@ -2151,9 +2137,8 @@ mod tests {
     }
 
     /// An attached route re-resolves the attach matrix from the actor's wire transform each
-    /// frame; a full interp follows every move. EID_BODY_CENTER is half the actor's height in
-    /// the model frame; mzb_to_bevy maps the model's up to Bevy -Y, so the eye parks one unit
-    /// below the actor's origin.
+    /// frame; a route with one point follows every move. The actor has no model, so its
+    /// locator is its position.
     #[test]
     fn an_attached_route_tracks_the_actor_as_it_moves() {
         let mut app = hold_app();
@@ -2166,12 +2151,6 @@ mod tests {
                     kind: kuluu_snapshot::EntityKind::Mob,
                 },
                 Transform::from_xyz(10.0, 0.0, 0.0),
-                BakedActor {
-                    min_mesh_y: 0.0,
-                    actor_height: 2.0,
-                    skeleton_span: None,
-                    riding_span: None,
-                },
             ))
             .with_children(|parent| {
                 parent.spawn(kuluu_render_core::components::InGameEntity);
@@ -2189,11 +2168,8 @@ mod tests {
             Some(attach_start(
                 actor,
                 21,
-                1.0,
-                attach_matrix(
-                    &Transform::from_xyz(10.0, 0.0, 0.0),
-                    Vec3::new(0.0, 1.0, 0.0),
-                ),
+                0.0,
+                attach_matrix(&Transform::from_xyz(10.0, 0.0, 0.0), Vec3::ZERO),
             )),
         );
         app.world_mut()
@@ -2203,7 +2179,7 @@ mod tests {
         hold_step(&mut app, 2);
         let (eye, _) = hold_cam(&mut app);
         assert!(
-            (eye - Vec3::new(10.0, -1.0, 0.0)).length() < 1e-3,
+            (eye - Vec3::new(10.0, 0.0, 0.0)).length() < 1e-3,
             "parked: {eye:?}"
         );
 
@@ -2215,7 +2191,7 @@ mod tests {
         hold_step(&mut app, 2);
         let (eye, _) = hold_cam(&mut app);
         assert!(
-            (eye - Vec3::new(30.0, -1.0, 0.0)).length() < 1e-3,
+            (eye - Vec3::new(30.0, 0.0, 0.0)).length() < 1e-3,
             "tracked: {eye:?}"
         );
     }
@@ -2397,12 +2373,6 @@ mod tests {
     fn an_attached_route_on_the_local_player_follows_the_snapshot_pose() {
         let mut app = hold_app();
         app.init_resource::<kuluu_render_core::snapshot::SceneState>();
-        let baked = BakedActor {
-            min_mesh_y: 0.0,
-            actor_height: 2.0,
-            skeleton_span: None,
-            riding_span: None,
-        };
         let player = app
             .world_mut()
             .spawn((
@@ -2413,7 +2383,6 @@ mod tests {
                 },
                 kuluu_render_core::components::IsSelf,
                 Transform::from_xyz(10.0, 0.0, 0.0),
-                baked,
             ))
             .id();
         let pose = kuluu_snapshot::Position {
@@ -2430,7 +2399,8 @@ mod tests {
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot
             .self_pos = pose;
-        let body = eid_model_point(EID_BODY_CENTER, Some(&baked), None).expect("body center");
+        const BODY_CENTER: u32 = 21;
+        let body = eid_model_point(BODY_CENTER, None).expect("body center");
         let task = CutsceneCameraTask::start(
             &resource(
                 CameraSmoothType::Linear,
@@ -2442,7 +2412,7 @@ mod tests {
             default_chase(),
             Some(attach_start(
                 player,
-                EID_BODY_CENTER,
+                BODY_CENTER,
                 1.0,
                 attach_matrix(&Transform::from_xyz(10.0, 0.0, 0.0), body),
             )),
