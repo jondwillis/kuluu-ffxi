@@ -1688,9 +1688,10 @@ mod tests {
             }),
             0,
         );
-        assert!(
-            marked_lines(&mut app).is_empty(),
-            "a line that advances on its own clock shows no marker"
+        assert_eq!(
+            marked_lines(&mut app),
+            [HELD],
+            "a line that advances on its own clock keeps the marker"
         );
 
         show(&mut app, Some(message(HELD)), 0);
