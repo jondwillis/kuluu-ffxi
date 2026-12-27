@@ -140,7 +140,7 @@ Ornery Dhole: `synDholeEvent` 7547, `synDholeP3` 3456, `synDholeP2` 255.
 Live notes, survey-b64a-w31, 2026-12-27 (1b paired in full, 1f and 1a not run):
 
 - Stand at (-84.6, 3.324, 16) for the Task Delegator, (59.3, -0.75, -71) for Forri-Porri, (72.5, -0.75, -85.6) for Ornery Dhole (`pair_drive.py face`).
-- At (-84, 18) Kuluu draws only sky (`kuluu-next-dwfc.27`).
+- At (-84, 18), beside the east wall, Kuluu looks out through the wall (`kuluu-next-dwfc.27`).
 - Kuluu targets the NPC with `/targetnpc` from those spots; Tab can cycle past it.
 - After each dialog line wait about 8 s on a loaded host, or one client lags one press behind the other.
 

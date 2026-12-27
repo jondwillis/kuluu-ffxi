@@ -38,10 +38,10 @@
   },
   {
    "family": "render",
-   "scenario": "Western Adoulin coalition hall at (-84, 18) facing west: the chase view draws the hall and actors",
+   "scenario": "Western Adoulin coalition hall at (-84, 18) beside the east wall: camera seat and look direction after a placement",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws only sky; the reference draws the hall (176b6a6db and fec83f0f7)",
+   "reason": "Kuluu looks east out through the wall (compass E up, eye 0.08 yalm from the player); the reference looks west into the hall. The two headings were not confirmed equal (176b6a6db and fec83f0f7).",
    "bead": "kuluu-next-dwfc.27",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json side_observations; artifacts/survey-b64a-w31/void-fec83_kuluu.png",
    "identity": "november"
