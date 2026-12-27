@@ -248,7 +248,6 @@
    "family": "camera",
    "scenario": "Chase camera seat after a same-zone !pos in a Mog House and a !zone out of it",
    "status": "matched",
-   "reason_class": "needs-fix",
    "reason": "2026-12-24 implement-084c-w234, Kuluu 6078dbc7d: seat 4.0 after !pos inside the Mog House and after !zone 231 from it; goldens camera-seat-room-reposition-w192 and camera-seat-game-arrival-w192 match the reference half. The door-menu exit keeps 3.0 (golden camera-seat-mog-door-exit-8mtd7).",
    "bead": "kuluu-next-8mtd7",
    "evidence": "docs/batch11-zone-check-implement-084c-w234-20261224.json; docs/camera-seat-and-concierge-cancel-paired-implement-084c-w192-20261224.json; docs/trial-goldens/camera-seat-room-reposition-w192.json; docs/trial-goldens/camera-seat-game-arrival-w192.json",
@@ -316,7 +315,6 @@
    "family": "camera",
    "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
    "status": "matched",
-   "reason_class": "needs-fix",
    "reason": "Kuluu 91c4d761c, 2026-12-25: from zone 118, chase pitch 0.3588, character and waterfall in view, as the stored reference frame.",
    "bead": "kuluu-next-u4uws",
    "evidence": "artifacts/implement-084c-w590/u4uws/y115_kuluu.png; artifacts/implement-084c-w555/sheet-takm.jpg",
@@ -436,42 +434,38 @@
   {
    "family": "camera",
    "scenario": "Switch Target sub-target cursor starting actor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference starts on the current target; Kuluu starts on the other mob.",
+   "status": "matched",
+   "reason": "Both start on the current target and keep the lock; Enter at once sends one category 15.",
    "bead": "kuluu-next-28kl7",
-   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
-   "identity": "d433-w193-67d49150a"
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w201/st_open_kuluu.png",
+   "identity": "d433-w201-3bbed8891"
   },
   {
    "family": "camera",
    "scenario": "Lock-on key with the command menu open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference toggles the lock; Kuluu stays locked.",
+   "status": "matched",
+   "reason": "Both toggle the lock with the command menu open, engaged.",
    "bead": "kuluu-next-d315r",
-   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
-   "identity": "d433-w193-67d49150a"
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w201/engaged_cmd_kuluu.png",
+   "identity": "d433-w201-3bbed8891"
   },
   {
    "family": "camera",
    "scenario": "H with a command menu, main menu or list open and a mob targeted toggles lock-on",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference toggles the lock in every case, engaged or not; Kuluu does nothing while a menu is open.",
+   "status": "matched",
+   "reason": "Both toggle in the command menu, main menu, Items and Party lists, engaged and not.",
    "bead": "kuluu-next-d315r",
-   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
-   "identity": "d433-w197-67d49150a"
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w201/d315r_unengaged.json; artifacts/implement-d433-w201/d315r_engaged.json",
+   "identity": "d433-w201-3bbed8891"
   },
   {
    "family": "camera",
    "scenario": "H with the main menu open and no target starts resting",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference rests (status 33) with the menu open; Kuluu does nothing.",
+   "status": "matched",
+   "reason": "Both rest (status 33) and stand on a second H with the main menu or Party list open.",
    "bead": "kuluu-next-d315r",
-   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
-   "identity": "d433-w197-67d49150a"
+   "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; artifacts/implement-d433-w201/d315r_notarget.json",
+   "identity": "d433-w201-3bbed8891"
   }
  ]
 }

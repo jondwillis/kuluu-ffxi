@@ -725,6 +725,63 @@ mod tests {
         assert!(rx.try_recv().is_err());
     }
 
+    /// Confirming Switch Target sends one target change and gives the engaged list back on its
+    /// first row, on the same enemy or another one
+    /// (docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json).
+    #[test]
+    fn confirming_switch_target_sends_once_and_keeps_the_list() {
+        const OTHER: u32 = 11;
+        for picked in [MOB, OTHER] {
+            let (mut app, mut rx) = commands_app();
+            app.add_systems(
+                Update,
+                crate::view_native::input::dispatch_target_change_system
+                    .after(super::super::text_input_system),
+            );
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities
+                .push(super::super::sub_target_pick_tests::ent(
+                    OTHER,
+                    kuluu_snapshot::EntityKind::Mob,
+                    3.0,
+                ));
+            engage(&mut app, MOB);
+            open_on(&mut app, Some(MOB));
+            app.update();
+            while rx.try_recv().is_ok() {}
+            choose(&mut app, C::SwitchTarget);
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::SubTarget(pick) = &mut *mode else {
+                panic!("expected the target cursor");
+            };
+            pick.candidate = Some(picked);
+            key(&mut app, Key::Enter);
+            app.world_mut().resource_mut::<Target>().id = Some(picked);
+            engage(&mut app, picked);
+            app.update();
+            app.update();
+            let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+            assert!(
+                matches!(
+                    sent[..],
+                    [AgentCommand::Action {
+                        target_id,
+                        kind: ActionKind::ChangeTarget,
+                        ..
+                    }] if target_id == picked
+                ),
+                "{sent:?}"
+            );
+            assert_eq!(context(&app).target, Some(picked));
+            assert_eq!(
+                command_rows(&context(&app))[cursor(&app)].command,
+                C::SwitchTarget
+            );
+        }
+    }
+
     #[test]
     fn confirming_the_current_enemy_without_a_commands_owner_sends_once() {
         let (mut app, mut rx) = slash_app(false, true);
