@@ -947,12 +947,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Commands list while mounted with another player targeted: Chat, Dismount, Check",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists the on-foot rows without Dismount.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-zdd.147",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mount/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   }
  ]
 }

@@ -463,12 +463,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery box selected slot highlight while Take, Drop and Return are open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the slot lit; Kuluu does not.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.28.32",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
   },
   {
    "family": "delivery",
