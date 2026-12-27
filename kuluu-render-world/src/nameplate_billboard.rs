@@ -418,6 +418,8 @@ pub struct RasterInputs<'w> {
     pub enhanced_owners:
         Option<Res<'w, kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
     pub hud: Res<'w, kuluu_render_core::hud_settings::HudSettings>,
+    /// Set between an event's scene-map load and its next camera move.
+    pub scene_load: Option<Res<'w, kuluu_render_core::view_camera::SceneLoadEye>>,
 }
 
 impl RasterInputs<'_> {
@@ -485,6 +487,18 @@ fn self_name_withheld(
         Some(shown) if event_loaded => !shown,
         _ => server_hidden,
     }
+}
+
+/// Whether a name falls behind the default camera of a freshly loaded scene map. Until the event
+/// moves the camera, the screen keeps the earlier view, but the reference places names with that
+/// default camera: at `scene_eye`, facing -Z. In the Windurst opening's water shot it draws Jack of
+/// Spades and no name
+/// (docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json).
+///
+/// Unverified: where the reference puts the name of an actor in front of that camera. Kuluu keeps
+/// it over the actor. Check: a scene-map load that leaves a named actor at +Z of the origin.
+fn behind_scene_load_camera(scene_eye: Option<Vec3>, anchor: Vec3) -> bool {
+    scene_eye.is_some_and(|eye| (anchor - eye).dot(Vec3::NEG_Z) < MIN_VIEW_DEPTH_YALMS)
 }
 
 /// The `/names` switch: whether any overhead name is drawn. The reference
@@ -865,6 +879,12 @@ pub fn update_nameplate_billboards_system(
             *vis = Visibility::Hidden;
             continue;
         };
+        let scene_eye = raster.scene_load.as_deref().and_then(|eye| eye.0);
+        if behind_scene_load_camera(scene_eye, head_pos) {
+            hidden_depth += 1;
+            *vis = Visibility::Hidden;
+            continue;
+        }
         let view_depth = (head_pos - cam_pos).dot(cam_forward);
         let legible = legibility_scale_for_view_depth(view_depth);
         let mut on_screen = false;
@@ -2261,6 +2281,16 @@ mod tests {
             anchor + Vec3::Y * CHAIR_PLATE_RISE
         );
         assert_eq!(seated_anchor(anchor, 0), anchor);
+    }
+
+    #[test]
+    fn a_name_behind_a_loaded_scene_maps_default_camera_is_withheld() {
+        let eye = Some(Vec3::new(0.0, 1.7, 0.0));
+        let behind = Vec3::new(-9.6, -2.75, 61.08);
+        let ahead = Vec3::new(-9.6, -2.75, -61.08);
+        assert!(behind_scene_load_camera(eye, behind));
+        assert!(!behind_scene_load_camera(eye, ahead));
+        assert!(!behind_scene_load_camera(None, behind));
     }
 
     fn keyed_entity(status: u8, hp_pct: Option<u8>) -> kuluu_snapshot::Entity {

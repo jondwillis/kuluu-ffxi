@@ -1,0 +1,24 @@
+{
+  "schema": "kuluu.paired-observation.v1",
+  "date": "2026-12-26",
+  "actor": "implement-084c-w767",
+  "bead": "kuluu-next-5wrru",
+  "identity": "reference pin 4cb22de1, game 30261102_0, build/reference-november, baseline, --timing; local lazy slot 0; reference only",
+  "evidence": "artifacts/implement-084c-w767/e367b/",
+  "method": "Read-only frame listener, every tenth frame: the view and projection matrices the name position test reads, the camera object eye, and index 171. Static reading of build/reference-november/generated as evidence only.",
+  "test_order": "The name position is the actor position through the view matrix. It must be in front (view z < 0), at least 1 yalm away (clip w >= 1), and within the name depth fade. A failed test draws no name.",
+  "flat_fill_shot": {
+    "span": "about 5 s between the load of map 239 and the first camera route",
+    "camera_eye": [0, -1.7, 0],
+    "view": "the default camera of the loaded map, facing +z in reference coordinates",
+    "jack_position": [-9.6, 2.75, -61.08],
+    "jack_view_z": 61.08,
+    "result": "Behind the camera: no name. The screen still shows the earlier view, so the model is drawn."
+  },
+  "other_shots": {
+    "first_ground_shot": "view z of Jack -42.0, eye (34, -0.64, -40): the view matches the screen. The own name is absent there by the server hide flag, a separate rule.",
+    "dialog_shots": "p_d0 and p_d2 draw Nanaa Mihgo and the own name; Nanaa Mihgo view z is -7.2 and -4.5. In a later static dialog shot the matrices put the own actor at x 482 px of 1280 against its drawn name at about 500 px."
+  },
+  "rule": "From an event's scene-map load until its next camera move, names are placed with the loaded map's default camera, not the view on screen. A name behind that camera is not drawn.",
+  "unverified": "Where an actor in front of the default camera gets its name in that span. Kuluu keeps it over the actor."
+}
