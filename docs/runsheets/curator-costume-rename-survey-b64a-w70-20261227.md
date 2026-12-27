@@ -1,6 +1,6 @@
 # Curator trade, Harvest costume looks, rename replies (survey-b64a-w70, 2026-12-27)
 
-Beads: `kuluu-next-f6s0.28.33`, `f6s0.27.105`, `f6s0.32.12`, `f6s0.32.6`. No client has run any step below.
+Beads: `kuluu-next-f6s0.28.33`, `f6s0.27.105`, `f6s0.32.12`, `f6s0.32.6`. No client has run sections 3 and 4.
 
 ## Common setup
 
@@ -11,6 +11,9 @@ Beads: `kuluu-next-f6s0.28.33`, `f6s0.27.105`, `f6s0.32.12`, `f6s0.32.6`. No cli
 - A lock hold mounts every overlay and stages every packet, so no `--settings` is needed.
 - Label sections 1 and 2 `synthetic provider (not LSB-produced behaviour)`.
 - Section 3 and 4 use `scripts/lobby_provider.py` on the shared trial relay. They write nothing to the database.
+
+Run by survey-b64a-w77 2026-12-27: section 1, and section 2 for models 46 and 48.
+See `docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json`.
 
 ## 1. Curator Moogle offers
 
@@ -27,19 +30,21 @@ A trade that matches no offer starts event 1061 again. A full bag gets the LSB t
 
 Commands, typed in each client, 2 s apart:
 
-1. `!additem 1449 3`, `!additem 897 3`, `!additem 930 1` (if `!additem` gives one item only, repeat it).
+1. `!exec player:changeContainerSize(0,10)` first (the copied bags are full), then `!additem 1449 3`, `!additem 897 3`, `!additem 930 1`.
+   A trade uses up the items, so add the 930 again before step 1a.
 
 Inputs, in order, in both clients. Target the actor, Commands > Trade, fill the slots, OK.
 
 | Step | Trade | Expect | Compare |
 | --- | --- | --- | --- |
-| 1a | 1449 x1 + 930 x1 (no offer) | event 1061 greeting and list; bag unchanged | lines, list, bag |
+| 1a | 897 x1 + 930 x1 (no offer; 1449+930 is offer 2, reward 5902) | event 1061 greeting and list; bag unchanged | lines, list, bag |
 | 1b | 1449 x1 only | same | bag |
 | 1c | 1449 x1 + 897 x1 | `Obtained:` shadescale talon, then 11537; both items gone | line order, speaker, bag |
 | 1d | fill the bag, then 1449 x1 + 897 x1 | `You cannot obtain the ... Try trading again after sorting your inventory.` | line, bag unchanged |
 
 For 1d, fill the bag after 1c: `!exec for i=1,player:getFreeSlotsCount() do player:addItem(4096) end`.
 Check that no slot stays free before the trade.
+With 40 items, drive the reference list by `menu_stack` rows; `reference_trade.py --slot` missed. Kuluu's route is Tab to the actor, then the same menu.
 
 Goldens: `curator-trade-reward` (1c), `curator-trade-refusals` (1a, 1b, 1d).
 Restore: `!exec player:delItem(5900,1)`, delete the added crystals, or release the hold.
@@ -60,6 +65,9 @@ Steps at each stand, in both clients:
 1. Wait for the NPCs, turn the camera to them, capture the normal look.
 2. Type each inject line. Wait 5 s. Capture the same view.
 3. Target each actor. Record name, nameplate, and Talk reply.
+
+Seen: models 46 and 48 draw nothing in the reference. Stand at `!exec player:setPos(74.5,2,-2.5,128)` to see Apairemant and Phamelise past your character.
+`synthetic_provider.py local N render <fixture> --set 50:u16=2361` makes a drawable control.
 
 Compare: model drawn, size, facing, idle motion, name kept, target ring, any fade on the swap, weapons removed.
 Read `entities[].look` in the state of both clients after the inject.

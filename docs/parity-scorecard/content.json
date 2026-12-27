@@ -3893,6 +3893,58 @@
    "bead": "kuluu-next-f6s0.27.15.2",
    "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; z243-*, z50-* in artifacts/survey-b64a-w62/",
    "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami: both item pages, rows, order, prices and colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.5",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json forri-porri-area-item-lists",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator Report flow: starred assignment-type rows, area list, report and referendum lines, vote menu and end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.4",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json adoulin-task-delegator-report-type-rows",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Rendezvous Point quest topics 1, 5 and 14, the Emptiness entry lines and the chat topics",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference '...a serving of icecap rolanberry', Kuluu '...A serving'.",
+   "bead": "kuluu-next-f6s0.27.15.7",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Dem fellow arrival line, two return menus and end options",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws nameplate 'Feliz'; the reference draws none.",
+   "bead": "kuluu-next-f6s0.27.15.8",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
   }
  ]
 }

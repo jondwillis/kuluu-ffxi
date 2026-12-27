@@ -2730,6 +2730,16 @@
    "bead": "kuluu-next-gyh8.5",
    "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/death_strip.png",
    "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "combat",
+   "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
+   "bead": "kuluu-next-2j8rv",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
+   "identity": "november"
   }
  ]
 }

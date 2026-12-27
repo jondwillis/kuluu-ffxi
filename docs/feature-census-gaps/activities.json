@@ -1158,35 +1158,48 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk official race, re-run, wait and error stages and place results",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): official race, re-run, four entry errors, refused poll and the place results matched; race-run camera and keep-polling wait split to a residual",
    "priority": 3,
    "residual_of": "activities: Chocobo race desk race run from event 427: race card 8995-9010, paddock 9012, orders, equipment, wait errors, skip prompt 9447, place 9448 and prizes",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "confidence": "exists",
    "basis": "Residual of the event 427 race run gap; runsheet steps A12 to A18 not run.",
    "reachability": "Zone 70 Alangriche with synE 427; docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md steps A12 to A18.",
-   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json"
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json",
+   "scorecard_rows": [
+    "activities: Chocobo race desk official race: preparations, paddock, race commentary lines and victory line (event 427, synthetic provider)",
+    "activities: Chocobo race desk re-run: intro lines, race list, Return (event 427, synthetic provider)",
+    "activities: Chocobo race desk entry errors and refused poll: lines and return to preparations (event 427, synthetic provider)",
+    "activities: Chocobo race desk results: skip prompt, third place, CRA Classic and no-prize lines (event 427, synthetic provider)"
+   ]
   },
   {
    "family": "activities",
    "scenario": "Chocobo veteran desk Chualulu (events 491 to 499) and the opponents topic page",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched",
    "priority": 3,
    "residual_of": "activities: Chocobo race veteran service desks (Lafaurelle, Zagied, Chualulu; events 473-499): lines and menus",
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "confidence": "exists",
    "basis": "Residual of the veteran desk gap; not run in survey-b64a-w60.",
    "reachability": "Zone 70 Chualulu 17063946 at !pos -138.5 -0.99 -537.48 70 with overlay chocobo-veteran-desks-473-499; synE 497 for the service menu; topic row 7 is opponents.",
-   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json"
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json",
+   "scorecard_rows": [
+    "activities: Chocobo veteran desk Chualulu: events 491 to 499, seven topic pages and service menu (synthetic provider)"
+   ]
   },
   {
    "family": "activities",
    "scenario": "Chocobet ticket traded while its race is undecided (event 221 status 4, message 9488)",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched with a status 4 overlay",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.6.1",
    "basis": "docs/chocobet-research-20261202.md open question 5: the LSB server never reaches status 4; no paired frame.",
-   "reachability": "Local server overlay that returns status 4 in the event 221 reply, runsheet section C fixture; compare the line, the query if any, and whether ticket 2479 stays."
+   "reachability": "Local server overlay that returns status 4 in the event 221 reply, runsheet section C fixture; compare the line, the query if any, and whether ticket 2479 stays.",
+   "scorecard_rows": [
+    "activities: Chocobet ticket traded while its race is undecided: event 221 status 4 lines and kept ticket (synthetic provider)"
+   ],
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json"
   },
   {
    "family": "activities",
@@ -1211,12 +1224,37 @@
    "owner_bead": "kuluu-next-f6s0.27.105",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w77 (46 and 48; rest split)",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "scorecard_rows": [
+    "npc: Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
+    "npc: Look update from an equipped NPC to a drawable standard model (2361) (synthetic provider (not LSB-produced behaviour))"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.8.5",
+   "confidence": "exists",
+   "residual_of": "activities: Chocobo race desk official race, re-run, wait and error stages and place results",
+   "basis": "Residual of the official race gap: lines and order of a full race run matched; frames during the running race were not compared, and synPoll 3 (p7 -4) was not run.",
+   "reachability": "Zone 70 Alangriche with synE 427; official race start shows the race with no skip prompt; synPoll 3 keeps polling.",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival costumed town NPC models 47, 49 and 50, targeting and Talk on the swapped actors, and the 17719306 wire look",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.105",
+   "basis": "survey-b64a-w77 2026-12-27 ran models 46 and 48 and a 2361 control only.",
+   "reachability": "docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2 and its open server question."
   }
  ]
 }

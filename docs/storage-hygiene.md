@@ -244,7 +244,7 @@ Set `"ssh": "<host>"` on the tier in that host's `artifacts/.index/config.json`.
   Through the mount, the same checks read each archive back twice over the network.
 - A lost connection resumes at the last byte that arrived. After six attempts without progress the run fails and keeps the packed archive; the next run continues it.
 - Every remote command first checks the tier marker, so an unmounted volume on the host receives nothing.
-- Packing needs local free space for the directory plus 1 GiB. A directory that does not fit is reported and stays.
+- Packing needs local free space for the directory plus 15 GiB. A directory that does not fit is reported and stays.
 - After `archive`, the link at `artifacts/NAME` dangles until the share is mounted.
 
 ### Shared index and publishing

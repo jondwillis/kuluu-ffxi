@@ -839,6 +839,33 @@
    "bead": "kuluu-next-f6s0.28.20",
    "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case S1; artifacts/survey-b64a-w57/shami-h10-obtain_ref.jpg; commit fec83f0f7",
    "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle accepted offer trade: obtained line, thanks line, traded items removed and reward added (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Offers 1449+897 and 1449+930: same lines, order, log mode and bag change.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle offer list of 14 rows with item help, and the requirement lines after a choice (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Same rows, order, window and help; the Popper choice prints the same requirement lines. Earlier-line retention belongs to kuluu-next-f6s0.27.102.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle offer trade with a full bag: refusal lines, bag unchanged, Commands menu stays on Trade (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Same two lines and menu state through the trade window on both clients.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
   }
  ]
 }

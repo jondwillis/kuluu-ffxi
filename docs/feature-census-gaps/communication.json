@@ -900,12 +900,21 @@
    "owner_bead": "kuluu-next-zdd.7.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/implement-b978-w58-observations-20261223.json"
+   "evidence": "docs/implement-b978-w58-observations-20261223.json",
+   "chart": "docs/charts/communication-search-comment.md#comment-reply-after-the-options-box-closes",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "how long a reply may take before a failure, and whether a lost reply leaves the client busy",
+    "whether a zone change or logout clears a pending request",
+    "per-line text conversion before printing, which can append ...",
+    "chat channel and colour of the lines, and which sound plays on a refused request"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "communication",

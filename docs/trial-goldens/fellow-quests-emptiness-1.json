@@ -1,0 +1,14 @@
+{
+ "name": "fellow-quests-emptiness-1",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798404761,
+ "ref": {
+  "chat[-1].text": "Beatrice : Actually, I've been requested to carry out an investigation of the Emptiness.\nWould you like to help me out?"
+ },
+ "ref_missing": []
+}

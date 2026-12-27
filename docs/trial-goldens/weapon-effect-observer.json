@@ -1,0 +1,14 @@
+{
+ "name": "weapon-effect-observer",
+ "specs": [
+  "config.weapon_effect"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "observer toggles restored ON",
+ "recorded_at": 1798400455,
+ "ref": {
+  "config.weapon_effect": 1
+ },
+ "ref_missing": []
+}
