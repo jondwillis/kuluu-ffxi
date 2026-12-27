@@ -195,3 +195,17 @@ LSB never produces masks `0x800` or `0x000`; the Odin rows are a client-only pro
 ## 7. Cleanup
 
 As section 6 of the NPC event overlays runsheet. The release removes the database, so no row restore is needed.
+
+## 8. Run log (survey-b64a-w23, 2026-12-27)
+
+A, B and C are paired; D to I were not run. See `docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json`.
+
+Fixes found live, for the next hold:
+
+- Local vars clear on every `!pos`. Send `!pos` before the `setLocalVar` lines.
+- Kuluu `/target <name>` takes players only. Talk with agent `{"cmd":"action","target_id":I,"target_index":N,"kind":{"kind":"talk"}}`.
+- Reference: run `reference_target.py --name`, then `/target <name>`, then Enter.
+- Kuluu at Grimslight: use `!pos -492.8 -0.1 136.76 288`; the sheet position puts it on top of the cleft.
+- `pair_drive.py script` `wait menu==query` did not match and ran to its timeout. Use a `sleep` step.
+- Loaded host: run captures outside the script; a stall stops the script.
+- Start Kuluu with `RUST_LOG=info,map_packet=trace` or `KULUU_TRACE_OUT_IDS` records nothing.

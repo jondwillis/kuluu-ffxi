@@ -1255,6 +1255,16 @@
    "bead": "kuluu-next-f6s0.30.19",
    "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json | artifacts/implement-d433-w190/side artifacts/implement-d433-w190/q3 and sheets artifacts/implement-d433-w190/*.png",
    "identity": "d433-w190-shared"
+  },
+  {
+   "family": "movement",
+   "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
+   "bead": "kuluu-next-dwfc.5.61",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
   }
  ]
 }
