@@ -571,10 +571,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
-   "status": "matched",
-   "evidence": "reference artifacts/parity-survey-61fc/u1/notes.md; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/05-out-of-range-fixed.png (Trail Markings, about 30 yalms)",
-   "reason": "Both print 'Target out of range.' and open no menu when Enter confirms a distant NPC.",
-   "identity": "november"
+   "status": "different",
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case out-of-range-mode",
+   "reason": "Same text and no menu, but the reference prints chat mode 121 (pale yellow) and Kuluu mode 123 (pink): door, town NPC and Ambuscade Tome.",
+   "identity": "d433-w229-aceff6ba2",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.120"
   },
   {
    "family": "menus-level-2",

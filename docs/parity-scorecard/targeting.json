@@ -119,11 +119,12 @@
   {
    "family": "targeting",
    "scenario": "Door: Enter out of range prints a chat line",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "docs/door-direct-open-paired-observations-20261214.json; reference 4cb22de game 30261102_0 baseline, Kuluu worktree build baseline profile, local slot 2, implement-6f5f-w50 2026-12-14",
-   "reason": "Kuluu prints 'Target out of range.' in the chat log and opens nothing, as the Bead's recorded reference does.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case out-of-range-mode",
+   "reason": "Same text and no menu, but the reference prints chat mode 121 (pale yellow) and Kuluu mode 123 (pink): door, town NPC and Ambuscade Tome.",
+   "identity": "d433-w229-aceff6ba2",
+   "reason_class": "needs-fix"
   },
   {
    "family": "targeting",

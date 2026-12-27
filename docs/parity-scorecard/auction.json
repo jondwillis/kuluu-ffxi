@@ -641,12 +641,11 @@
   {
    "family": "auction",
    "scenario": "Auction category menu cursor row after the screen is closed and opened again",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the category row; Kuluu starts on Weapons.",
+   "status": "matched",
+   "reason": "Both keep the category row and each subcategory menu's row (Armor, Weapons) after close and reopen. Category and Armor submenu in Kuluu from implement-d433-w222; Weapons and the reference submenus this run.",
    "bead": "kuluu-next-56mk.22",
-   "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case category-cursor-after-close",
-   "identity": "b64a-w21-176b6a6db"
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case auction-subcategory-cursor",
+   "identity": "d433-w229-aceff6ba2"
   },
   {
    "family": "auction",
