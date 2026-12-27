@@ -63,7 +63,8 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 ## Charting a gap
 
 Charting lets implementation start before a trial slot is free. It needs no slot, server, or client.
-The first live worker charted three gaps in 15 minutes for 167K tokens, so the saving is slots and time, not tokens.
+The first two live workers charted five gaps in 41 minutes for 366K tokens, so the saving is slots and time, not tokens.
+Give one worker two gaps. It starts a new gap only below 60K tokens used.
 It is cheap where the handler is known and dear where the entry point is not; choose gaps of the first kind.
 A blind test on 2026-12-27 got 14 of 16 verdicts right but often missed details. So a chart settles a rule, never a match.
 
@@ -90,19 +91,22 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    Do not open Kuluu source, `docs/*observations*`, the Bead's notes, or the gap's `basis`, `evidence` and `reachability` yet. They repeat earlier conclusions.
    Where the path calls Windows, read the host's version in `runtime/` too. The rule states what the original does; a different host result is an unknown.
    With no handler, menu, or opcode entry point after about 30K tokens, stop. Leave the gap open and record what you searched on the Bead.
+   At 70K tokens on one gap, chart what you followed and list the rest as unknowns.
+   For an event scenario, decode the scripts of the named actors too. The rule of an opcode alone does not say what the scene shows.
 2. Write the chart in `docs/charts/<family>-<topic>.md`, one `##` section for each gap. Commit it before the next step.
    Give the question, the rule in observable terms, its inputs, where you read it, and the unknowns.
    Name function addresses, file ids and offsets. Never paste generated C or disassembly.
    State a rule only when you followed it from the input to the visible result. A step that you inferred is an unknown.
    The input is the action that the scenario names. How the player reaches that screen is an unknown, unless the scenario asks it.
 3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
+   Set `differs` when any stated point differs, and list each point on the Bead. Say that the difference was read from code, not run.
    `same` covers the stated rule only. You may add an unknown here. Change a rule only for new reference evidence.
    If the rule contradicts a recorded observation, look for the cause in the host. With a cause, chart it and name the cause.
    Without one, leave the gap open and note the conflict on the gap and the Bead.
 4. Set the state:
    `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
    `<section>` is the heading in lower case with hyphens: `## Enter before s2c 0x08E` is `#enter-before-s2c-0x08e`.
-5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation.
+5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
    Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
    When the fix lands, set `chart_kuluu=same`. The gap stays `charted` until a trial scores it.
 
