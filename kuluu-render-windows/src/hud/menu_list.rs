@@ -198,16 +198,16 @@ pub(super) enum RowText {
     /// The command face at the item list size, each row at the picture row pitch, and the note
     /// as a second name column, as Linkshell rows draw.
     Named,
-    /// The command face, and the note as a second column in the label's face and size, as the
-    /// Search Area list draws its scope tags.
+    /// The command face at the item list size, and the note as a second column in the label's
+    /// face and size, as the Search Area list draws its scope tags.
     Tagged,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
-            Self::Menu | Self::Tagged => LABEL_SIZE,
-            Self::List | Self::Item | Self::Named => style::text_size::LIST,
+            Self::Menu => LABEL_SIZE,
+            Self::List | Self::Item | Self::Named | Self::Tagged => style::text_size::LIST,
         }
     }
 
@@ -228,8 +228,7 @@ impl RowText {
         match self {
             Self::Menu => NOTE_SIZE,
             Self::List | Self::Item => style::text_size::VALUE,
-            Self::Named => style::text_size::LIST,
-            Self::Tagged => LABEL_SIZE,
+            Self::Named | Self::Tagged => style::text_size::LIST,
         }
     }
 }
