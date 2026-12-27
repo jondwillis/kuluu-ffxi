@@ -1,0 +1,152 @@
+{
+ "id": "shared-server-leftovers-paired-observations-survey-b64a-w47-20261227",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w47",
+ "beads": [
+  "kuluu-next-f6s0.38.13",
+  "kuluu-next-zdd.104",
+  "kuluu-next-rvly.37"
+ ],
+ "kuluu": "fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing, Shadenative",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "character": "Shadecheck"
+ },
+ "server": "shared xi-trial, one login of both clients",
+ "evidence_root": "artifacts/survey-b64a-w47/",
+ "cases": {
+  "self_target_after_ja_ma": {
+   "inputs": "West Ronfaure !pos -143.343 -59.835 233.347 100, no target (Escape). Typed /ja \"Warcry\" <me>, then Escape, then typed /ma \"Cure\" <me>, on both clients.",
+   "reference": "After each use the own character is the target: Target window and overhead arrow (window targetwi present).",
+   "kuluu": "No target after either use (target.id null).",
+   "verdict": "different, needs-fix (kuluu-next-f6s0.38.13)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c1/ja_after_ref.png",
+    "artifacts/survey-b64a-w47/c1/ja_after_kuluu.png",
+    "artifacts/survey-b64a-w47/c1/ma_after_ref.png",
+    "artifacts/survey-b64a-w47/c1/ma_after_kuluu.png"
+   ]
+  },
+  "quick_menu_keys": {
+   "inputs": "Single left click on empty ground opens the quick Commands menu; then F1, Tab, Tab, F1, Escape. 10 rounds of Tab, numpad minus, Escape.",
+   "both": "The quick menu ignores F1 and Tab (menu and rows stay, no target). Escape closes. Each numpad minus opens the main menu once; each Escape closes it once.",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c2/q0_ref.png",
+    "artifacts/survey-b64a-w47/c2/q0_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/q1_ref.png",
+    "artifacts/survey-b64a-w47/c2/q1_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/q2_ref.png",
+    "artifacts/survey-b64a-w47/c2/q2_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/q3_ref.png",
+    "artifacts/survey-b64a-w47/c2/q3_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/q4_ref.png",
+    "artifacts/survey-b64a-w47/c2/q4_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/q5_ref.png",
+    "artifacts/survey-b64a-w47/c2/q5_kuluu.png"
+   ]
+  },
+  "quick_menu_target_switching": {
+   "inputs": "F1, Enter, Escape, Tab, Enter, Escape, F1, Enter, Escape, Tab, Enter.",
+   "both": "Self target lists Chat, Magic, Abilities, Trust, Items, Trade, Check; an enemy lists Attack and five more. Escape closes and keeps the target.",
+   "verdict": "matched",
+   "note": "Tab order from self differed with the partner standing on the same spot; the cycle of three targets was the same. Not scored.",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c2/w1_ref.png",
+    "artifacts/survey-b64a-w47/c2/w1_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/w5_ref.png",
+    "artifacts/survey-b64a-w47/c2/w5_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/w7_ref.png",
+    "artifacts/survey-b64a-w47/c2/w7_kuluu.png"
+   ]
+  },
+  "pointer_activation": {
+   "inputs": "Click on the Magic and Items rows of the quick menu; click on Chat in Kuluu; then Escape.",
+   "both": "One click opens one list or input; one Escape returns to the clicked row.",
+   "verdict": "matched",
+   "note": "Reference pointer rows were calibrated by hover readback (menu_stack.top.row).",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c2/i1_ref.png",
+    "artifacts/survey-b64a-w47/c2/i1_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/i2_ref.png",
+    "artifacts/survey-b64a-w47/c2/i2_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/p3_ref.png",
+    "artifacts/survey-b64a-w47/c2/p3_kuluu.png"
+   ]
+  },
+  "quick_menu_with_chat_log": {
+   "inputs": "/echo a line, click empty ground while the log shows.",
+   "both": "The panel sits above the newest log line.",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c2/h1_ref.png",
+    "artifacts/survey-b64a-w47/c2/h1_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/g1_ref.png",
+    "artifacts/survey-b64a-w47/c2/g1_kuluu.png"
+   ]
+  },
+  "list_opened_under_stationary_pointer": {
+   "inputs": "Quick menu open, pointer parked at (75,600), Down, Enter on Magic. Also a click on Magic with the pointer left in place.",
+   "reference": "Magic list opens focused on Cure (row 0).",
+   "kuluu": "Magic list opens focused on the row under the pointer (Curaga II, row 5; Paralyna, row 8 after a click at y 642).",
+   "verdict": "different, needs-fix (kuluu-next-zdd.150)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c2/k1_ref.png",
+    "artifacts/survey-b64a-w47/c2/k1_kuluu.png",
+    "artifacts/survey-b64a-w47/c2/p1_ref.png",
+    "artifacts/survey-b64a-w47/c2/p1_kuluu.png"
+   ]
+  },
+  "compass_vertical_gate": {
+   "inputs": "Bastok Mines: !pos -27 0 -68 234 (Gawful and Hound Nose 3 yalm above), then !pos -18 -3 -52 234 (Sodragamm 3 yalm below, 14.6 away).",
+   "both": "The NPC dots 3 yalm above and 3 yalm below draw at the same places.",
+   "verdict": "matched",
+   "note": "npcs.yaml pair Gawful (-22.4,-3,-56) and Sodragamm (-24.7,0,-65), 9 yalm apart across.",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/v3_ref.png",
+    "artifacts/survey-b64a-w47/c3/v3_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png"
+   ]
+  },
+  "compass_auction_counter": {
+   "inputs": "!pos -18 -3 -52 234.",
+   "reference": "3 green dots; no dot at the three Auction Counters in range. The Target window can select a counter.",
+   "kuluu": "6 green dots; the three extra are the Auction Counters.",
+   "verdict": "different, needs-fix (kuluu-next-rvly.47)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/t3_ref.png",
+    "artifacts/survey-b64a-w47/c3/t3_kuluu.png"
+   ]
+  },
+  "compass_target_npc": {
+   "inputs": "Reference targets Gawful; Kuluu targets Hound Nose by Tab.",
+   "both": "The targeted NPC's dot keeps the NPC green.",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/t4_ref.png",
+    "artifacts/survey-b64a-w47/c3/t4_kuluu.png"
+   ]
+  },
+  "chat_log_after_zone_change": {
+   "reference": "Hidden 2 minutes after zone-in.",
+   "kuluu": "Still open over 8 minutes after zone-in with lines from the previous zone.",
+   "verdict": "different, needs-fix (kuluu-next-zdd.151)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/v3_ref.png",
+    "artifacts/survey-b64a-w47/c3/v3_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png"
+   ]
+  }
+ },
+ "not_run": {
+  "kuluu-next-rvly.37": "pet dot, targeted mob or PC dot, NIN mob range (runsheet A5): reservation and context budget",
+  "kuluu-next-jyaae": "runsheet B1: context budget",
+  "kuluu-next-f6s0.27.23.13": "walking motion: context budget"
+ }
+}

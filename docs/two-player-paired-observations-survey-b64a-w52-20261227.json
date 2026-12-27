@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w52",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "launcher baseline, 1280x720"
+ },
+ "kuluu": "commit fec83f0f7 executable (build/implement-084c-stage38), --menu-profile baseline",
+ "server": "xi-trial (shared)",
+ "host": "MacBook",
+ "pair": "Trialar (reference, charid 40, Linkshell 5 owner item 513 staged offline) and Trialak (Kuluu, charid 41, Linkpearl 515)",
+ "evidence_root": "artifacts/survey-b64a-w52/",
+ "notes": "Host load was 40 to 60. The link to the Mac mini lost packets during the run; every colour was read from a list that had arrived.",
+ "cases": {
+  "link_list_name_colour": {
+   "inputs": "Commands > Linkshell > shell row > Link List on both clients, reopened after each change: none in a party; /pcmd add + /join (Trialar leader); /pcmd leader Trialak; /pcmd breakup, /away on Trialar, /invite on Trialak. Surveysixn and Surveysixr (another session, anonymous, in their own party) were in the list.",
+   "reference": "Name colour by the member's party state (bright-pixel mean in l2_ref.png): no party white (200,200,208); in a party cyan (186,245,246); party leader yellow (246,246,187). Leadership transfer swapped Trialak and Trialar. The other pair's party was coloured the same way, so the viewer's party does not matter. Anonymous, away and seek-party flags change nothing. Own row and cursor row follow the same rule.",
+   "kuluu": "All names white in every state. The cursor row name is yellow.",
+   "compare": "Paired capture per state: ls/l0 (no party), l1 (Trialar leader), l2 (Trialak leader), l3 (no party, away and seek).",
+   "golden": "Not recorded: neither client's state readback exposes a row colour; the pixel values above are the reference values.",
+   "frames": [
+    "ls/l0_ref.png",
+    "ls/l0_kuluu.png",
+    "ls/l1_ref.png",
+    "ls/l1_kuluu.png",
+    "ls/l2_ref.png",
+    "ls/l2_kuluu.png",
+    "ls/l3_ref.png",
+    "ls/l3_kuluu.png"
+   ],
+   "result": "different (kuluu-next-mwmc.9)"
+  },
+  "mount_idle": {
+   "inputs": "Both clients relaunched with --timing. West Ronfaure (-440,-50.06,405) and (-438,-50.06,409), heading 0; !addallmounts; /mount Tiger, Morbol, Fenrir on both (/dismount and 65 s between). burst_capture.py 15 s at 6.9 fps, 640x376 per window. The idle period is the fold period that minimises the mean frame difference in the mount region (step 0.01 s).",
+   "reference": "Every mount animates while standing; own view and the other player's view repeat at the same period. Tiger 2.01 to 2.03 s, morbol 1.95 s, fenrir 1.50 s.",
+   "kuluu": "Every mount animates, own and other. Tiger 2.01 to 2.03 s, morbol 2.08 to 2.09 s, fenrir 1.56 to 1.57 s.",
+   "compare": "Period ratios Kuluu/reference 1.00, 1.07, 1.04; all inside the 0.9 tolerance. Host load was about 50, so smaller period differences are not judged. Clip names were not read: the reference trace has no mount actor.",
+   "golden": "docs/trial-goldens/mount-idle-rider.json (player.status while mounted). No state path exposes the mount clip.",
+   "rider_pose": "Not re-scored; the existing rider-pose rows cover it. Morbol rider is hidden behind the mount in Kuluu and leans into view in the reference (pose 2 row).",
+   "frames": [
+    "mount/idle_tiger/",
+    "mount/idle_morbol/",
+    "mount/idle_fenrir/",
+    "mount/sheet_tiger.jpg",
+    "mount/sheet_morbol.jpg",
+    "mount/sheet_fenrir.jpg"
+   ],
+   "result": "matched"
+  },
+  "little_comet_observer": {
+   "inputs": "--timing clients. Characters 4 yalms apart, facing each other, both in view (Trialar at -440,-50.06,405 heading 0; Trialak at -436 heading 128). !additem 4169 2 each. /item \"Little Comet\" <me> typed by one client, burst_capture.py 8 fps on both windows. Two uses by each character.",
+   "reference": "As observer of the Kuluu user: the user bends, raises the right arm, the burst opens at the hand, sparks fall and linger, arm lowers. Burst 1.11 and 1.12 s after the motion starts. Log 'Trialak uses a Little Comet.'",
+   "kuluu": "As observer of the reference user: the same phases in the same order, burst 2.83 and 3.45 s after the motion starts. Log 'Trialar uses a Little Comet.'",
+   "compare": "The length difference follows the user, not the observer: in the same capture each user's own view and the other client's observer view start the motion and burst together (kuse3 own/observer bend 5.8 and burst 6.8; ruse3 bend 5.4 and burst 8.9). item_usable activation is 1 s; why the reference user's use takes about 3 s is not established and is not scored.",
+   "golden": "docs/trial-goldens/comet-observer-line.json (the observer log line, matched).",
+   "frames": [
+    "comet/kuse2/",
+    "comet/kuse3/",
+    "comet/ruse/",
+    "comet/ruse3/",
+    "comet/sheet_kuluu_uses_ref_view.jpg",
+    "comet/sheet_ref_uses_kuluu_view.jpg"
+   ],
+   "result": "matched"
+  }
+ },
+ "side_observations": [
+  "The reference in zone did not list the Kuluu character after both used !exec setPos in the same zone; one short walk on Kuluu made it appear."
+ ],
+ "not_run": {
+  "kuluu-next-vxne.6.12": "Not started (worker context budget). zone:100 was held by another worker; East Ronfaure mob_spawn_points returned no rows from the shared database, so pick a mob from the client entity list.",
+  "kuluu-next-f6s0.27.28": "Not started (worker context budget)."
+ },
+ "restore": "Characters 40 and 41: position, key items and settings restored by UPDATE after logout. Linkshell items stay (see docs/trial-characters.json)."
+}

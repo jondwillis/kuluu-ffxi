@@ -85,8 +85,8 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: cast or hold timer window open when an event or fishing lock ends (window closes or stays)",
-   "basis": "docs/census/interaction-pairs.json pair.ref.lock-end.timer-windows, unresolved: casttime and holdtime close at lock end, drawn element not identified; neither client observed",
-   "reachability": "Identify the casttime and holdtime windows in the reference, raise one during an event lock, end the lock and compare both clients",
+   "basis": "Static read: casttime (0x1012d5d0) is the cast and item-use bar, holdtime (0x1012de90) the hold-to-confirm bar; both close at lock end by the window table; neither client observed",
+   "reachability": "Cases D and E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: delayed freeze during a Teleport-Holla cast, and during a held Records of Eminence cancel confirm; injection only, no normal play path found",
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",
@@ -100,8 +100,8 @@
   {
    "family": "ui",
    "scenario": "Interaction pair: menu open when another lock trigger starts (server status 6, 38-43 or 50-53, or the two s2c 0x037 lock flags)",
-   "basis": "docs/census/interaction-pairs.json pair.ref.lock-begin.other-triggers, unresolved: player-facing states not identified; neither client observed",
-   "reachability": "Open the main menu, set each status or 0x037 flag with a synthetic update, compare which windows close",
+   "basis": "Static read of the lock predicate 0x10087070: 0x037 FreezeFlag and CharmFlag bits and the old fishing statuses lock like an event; neither client observed",
+   "reachability": "Cases A to C of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md. Freeze flag (chest opening) and charm flag are normal play; statuses 6, 38-43 and 50-53 only by GM !animation",
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",

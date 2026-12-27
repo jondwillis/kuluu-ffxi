@@ -199,10 +199,10 @@ A reservation holds client slots for one worker actor, so its later launches do 
   Exit 3 means something remains: a client, a failed server stop, or a lease recorded on another host. Run it there.
 - After the lease reap, reap the claims. Run the dry run first, then add `--apply`:
   `python3 scripts/claim_reap.py claims --owner-prefix <coordinator>-w`.
-- `scripts/goal` prunes merged worktrees each hour. Do not ask the user for it.
+- `claim_reap.py tidy` prunes merged worktrees each hour, from the storage LaunchAgent and from `scripts/goal`. Do not ask the user for it.
   The prune moves a worktree's ignored files, such as scratch frames and logs, to `build/worktree-archive/<branch>` first.
   It also removes worktrees whose commits main holds as equal patches, and clean unmerged ones idle for 7 days. Their branches stay.
-  It keeps dirty, locked, busy, leased, and recently used worktrees. `python3 scripts/claim_reap.py worktrees` reports them.
+  It keeps dirty, locked, busy, leased, and recently used worktrees. A merged one with its own commits goes after 1 h idle, a new one after 2 h. `python3 scripts/claim_reap.py worktrees` reports them.
   - `claims` returns an `in_progress` Bead to open when its worker actor (`*-w<digits>`) has no live lease, client, or process.
     It also needs no Bead update within `--grace` (default 2 h). It never touches a human, a session actor, or an unassigned claim.
   - Liveness covers this host only. On a multi-host hub, dry-run on each host or raise `--grace` before `--apply`.

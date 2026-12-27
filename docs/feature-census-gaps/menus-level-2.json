@@ -246,12 +246,19 @@
   {
    "family": "menus-level-2",
    "scenario": "Commands menu under repeated target switching: one Kuluu dispatch per input, pointer activation, and the list with the chat log visible",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w47)",
    "priority": 4,
    "owner_bead": "kuluu-next-zdd.104",
    "residual_of": "menus-level-2: Commands menu rows with an NPC, a door and another player targeted, including while mounted",
    "basis": "survey-b64a-w38 recorded rows only",
-   "reachability": "Alternate Tab and numpad minus 20 times on both, compare menu_stack after each; then click a row in each client"
+   "reachability": "Alternate Tab and numpad minus 20 times on both, compare menu_stack after each; then click a row in each client",
+   "scorecard_rows": [
+    "menus-level-2: Quick Commands menu: F1 and Tab change no target while it is open, and Escape closes it",
+    "menus-level-2: Quick Commands menu after repeated target switching: self and enemy rows",
+    "menus-level-2: Quick Commands menu pointer activation: one click opens one list, one Escape returns to the row",
+    "menus-level-2: Quick Commands menu sits above a visible chat log line",
+    "menus-level-2: A menu list opened under a stationary pointer keeps its first row focused"
+   ]
   }
  ]
 }

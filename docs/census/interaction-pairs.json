@@ -12,10 +12,10 @@
   "pairs": 19,
   "dispositions": {
    "excluded": 1,
-   "gap": 7,
+   "gap": 9,
    "observed": 5,
    "shared-mechanism": 3,
-   "unresolved": 3
+   "unresolved": 1
   }
  },
  "interrupts": [
@@ -457,7 +457,7 @@
     "holdtime"
    ],
    "count": 2,
-   "note": "Registered with the global byte (0xff) and the lock-end bit. Player-facing meaning not identified."
+   "note": "Registered with the global byte (0xff) and the lock-end bit. casttime: cast and item-use bar. holdtime: hold-to-confirm bar."
   },
   {
    "id": "target-select",
@@ -790,11 +790,17 @@
    "interrupt": "lock_end",
    "window_class": "timer-windows",
    "reaction": "close",
-   "disposition": "unresolved",
-   "confidence": "low",
-   "links": [],
-   "evidence": "casttime and holdtime close at lock end; which on-screen element they draw is not identified.",
-   "owner_bead": "kuluu-next-f6s0.72.33",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "ui: Interaction pair: cast or hold timer window open when an event or fishing lock ends (window closes or stays)",
+     "owner_bead": "kuluu-next-f6s0.72.34"
+    }
+   ],
+   "evidence": "casttime is the cast and item-use bar; holdtime is the hold-to-confirm bar, used by the Records of Eminence cancel dialog. Static read, not observed. docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md.",
+   "owner_bead": "kuluu-next-f6s0.72.34",
    "label": "Lock ends with the cast or hold timer window open"
   },
   {
@@ -1052,11 +1058,17 @@
    "interrupt": "lock_begin",
    "window_class": "all",
    "reaction": "as lock_begin",
-   "disposition": "unresolved",
-   "confidence": "low",
-   "links": [],
-   "evidence": "Status 6, 38-43 and 50-53 and the two s2c 0x037 flag bits also set the lock; their player-facing states are not identified.",
-   "owner_bead": "kuluu-next-f6s0.72.33",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "ui: Interaction pair: menu open when another lock trigger starts (server status 6, 38-43 or 50-53, or the two s2c 0x037 lock flags)",
+     "owner_bead": "kuluu-next-f6s0.72.34"
+    }
+   ],
+   "evidence": "Statuses 6, 38-43 and 50-53 are the old fishing states (no normal play on the server). The 0x037 bits are FreezeFlag (chest opening) and CharmFlag (charm). Static read, not observed.",
+   "owner_bead": "kuluu-next-f6s0.72.34",
    "label": "Other lock triggers (statuses 6, 38-43, 50-53; s2c 0x037 flag bits)"
   }
  ],

@@ -1011,12 +1011,16 @@
   {
    "family": "communication",
    "scenario": "Link List member name colours by member state (cyan, yellow, white)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w52)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.32.22",
    "residual_of": "communication: Linkshell Link List row of a member with no support job: job, level and race text",
    "basis": "2026-12-27 ls/list_ref.png: Surveyfoun cyan and Surveyfour yellow on the reference, white on Kuluu; their state was not read",
-   "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists"
+   "reachability": "Shared server, linkshell pair; read the two members' flags (anon, party, seacom) from the database, stage each on a leased member and compare both lists",
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json",
+   "scorecard_rows": [
+    "communication: Link List member name colour by party state (none, in a party, party leader)"
+   ]
   },
   {
    "family": "communication",
@@ -1028,6 +1032,17 @@
    "confidence": "exists",
    "basis": "Observed only with the host clock in December (standard time).",
    "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date."
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List name colour for an alliance member or leader, a mentor and a disconnecting member",
+   "basis": "2026-12-27 survey-b64a-w52 paired white, party cyan and leader yellow; these states were not staged",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-mwmc.10",
+   "residual_of": "communication: Link List member name colours by member state (cyan, yellow, white)",
+   "reachability": "Shared server, two linkshell characters. Form an alliance, set the mentor flag, then end one client uncleanly; open Link List on both and read the name colours",
+   "confidence": "exists"
   }
  ]
 }
