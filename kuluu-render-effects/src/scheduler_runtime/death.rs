@@ -271,11 +271,11 @@ pub(super) fn dispatch_death_transitions(
         .lives
         .retain(|entity, _| q_world.get(*entity).is_ok());
     for (entity, world) in &q_world {
-        let held = status_bytes.get(&world.id).is_some_and(|&animation| {
+        let corpse_held = status_bytes.get(&world.id).is_some_and(|&animation| {
             let was_dead = transitions.lives.get(&entity).is_some_and(Life::is_corpse);
             kuluu_render_core::snapshot::holds_corpse(was_dead, animation)
         });
-        let dead = if held {
+        let dead = if corpse_held {
             Some(true)
         } else {
             health.get(&world.id).copied().flatten()
@@ -508,6 +508,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
             .init_resource::<Time>()
             .add_message::<super::super::SchedulerStageEvent>()
             .add_systems(Update, dispatch_death_transitions);
