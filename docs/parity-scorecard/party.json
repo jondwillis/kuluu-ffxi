@@ -677,6 +677,34 @@
    "bead": "kuluu-next-fozq",
    "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/party_ref.png, party_kuluu.png (Kuluu bbd6f612c)",
    "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Chg. Leader and Rmv. Member: member pick, request sent, list and party window after it",
+   "status": "matched",
+   "reason": "Paired pick of a headless member: same request effect, same menu landing and row states.",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
+   "identity": "084c-w773-176b6a6db"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Autogroup row when solo: toggle, row label and flag",
+   "status": "matched",
+   "reason": "Paired: both relabel row 5 to Play Solo, stay open and restore on the second Enter.",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
+   "identity": "084c-w773-176b6a6db"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu in an alliance: Disband dim, and the Dissolve row of a leader that does not lead the alliance",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db kept Disband enabled and by source had no Dissolve row. Fix written, not compiled.",
+   "bead": "kuluu-next-zdd.6",
+   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
+   "identity": "084c-w773-176b6a6db"
   }
  ]
 }
