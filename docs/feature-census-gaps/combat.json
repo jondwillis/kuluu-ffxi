@@ -1278,6 +1278,24 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Unobserved: the test mob died before the command; reading says the menu Call for Help action is refused with notice 247",
    "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
+  },
+  {
+   "family": "combat",
+   "scenario": "Counter and retaliation damage numbers: shown or not, and the time from the swing to the number",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-haqjw",
+   "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
+   "reachability": "GM pair, West Ronfaure with zone:100: a Monk or a counter effect, and one retaliation; capture both clients at 28 fps or more with the 0x028 log."
+  },
+  {
+   "family": "combat",
+   "scenario": "Drain numbers and recovery on the player: fill colour, trailing copy colour and rest height",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-haqjw",
+   "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
+   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height."
   }
  ]
 }
