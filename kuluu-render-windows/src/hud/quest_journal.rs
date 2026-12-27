@@ -29,6 +29,7 @@ use super::style::{self, space, text_size, theme, Length};
 use super::typography::list_row_face;
 use super::vanabout_list::{row_mark, spawn_header, CURSOR_ROW, ORB_IN_LOG};
 use super::{chrome, item_screen::CoversCompassClock, list_view, menu_list};
+use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The areas the region arrows step through, in the order of the s2c 0x056
@@ -416,6 +417,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     commands
         .spawn((
             kuluu_render_core::components::InGameEntity,
+            WindowIdentity::page("quest-journal", key.projection.route, key.projection.page.0),
             Surface(key),
             CoversCompassClock,
             node,

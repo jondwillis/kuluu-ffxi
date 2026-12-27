@@ -4,9 +4,14 @@ mod equipment_detail;
 mod pet_ownership;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+
+/// The longest the local player keeps an ended event's look without a model
+/// update. A safety limit, not an observed value: the observed update came about
+/// 5 s after the event end.
+const SELF_PREVIEW_HOLD_LIMIT: Duration = Duration::from_secs(30);
 
 pub fn process_monotonic_ms() -> u64 {
     static ANCHOR: OnceLock<Instant> = OnceLock::new();
@@ -1034,9 +1039,16 @@ pub struct SessionState {
 
     /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
     /// 0x16), by server id. The snapshot draws each in place of the
-    /// server's look until the event ends or the zone changes.
+    /// server's look until the event ends or the zone changes. The local
+    /// player's lasts longer ([`Self::held_self_preview_until`]).
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
+
+    /// Set while the local player keeps an ended event's look and scale in
+    /// [`Self::event_looks`] and [`Self::event_scales`]: the time the hold is
+    /// given up.
+    #[serde(skip)]
+    pub held_self_preview_until: Option<Instant>,
 
     /// Mounts a running event put its actors on (opcode 0x7E), by server id.
     /// `None` holds the actor off its server mount. Same lifetime as
@@ -2841,7 +2853,60 @@ impl SessionState {
         self.event_looks.clear();
         self.event_mounts.clear();
         self.event_scales.clear();
+        self.held_self_preview_until = None;
         changed
+    }
+
+    /// Ends an event's actor overrides, except that the local player keeps an
+    /// event look, with its scale, until the server next sends its model.
+    ///
+    /// Inferred from timing only: after the Ancestry Moogle Exit the reference
+    /// drew the previewed model until just after the next own 0x00D with the
+    /// model block, in two runs, and no run withheld that packet
+    /// (docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json).
+    fn end_event_actor_overrides(&mut self, now: Instant) -> bool {
+        let held = self.char_id.and_then(|id| {
+            let look = self.event_looks.remove(&id)?;
+            Some((id, look, self.event_scales.remove(&id)))
+        });
+        let until = self.held_self_preview_until;
+        let changed = self.clear_event_actor_overrides();
+        if let Some((id, look, scale)) = held {
+            self.event_looks.insert(id, look);
+            if let Some(scale) = scale {
+                self.event_scales.insert(id, scale);
+            }
+            self.held_self_preview_until = Some(until.unwrap_or(now + SELF_PREVIEW_HOLD_LIMIT));
+        }
+        changed
+    }
+
+    /// Drops the look and scale held over from an ended event.
+    fn release_self_preview(&mut self) -> bool {
+        if self.held_self_preview_until.take().is_none() {
+            return false;
+        }
+        let Some(id) = self.char_id else {
+            return false;
+        };
+        let look = self.event_looks.remove(&id).is_some();
+        let scale = self.event_scales.remove(&id).is_some();
+        look || scale
+    }
+
+    /// Ends the hold when `event` is the local player's next model update, or
+    /// when the limit has passed at `now`.
+    fn settle_self_preview(&mut self, event: &AgentEvent, now: Instant) -> bool {
+        let Some(until) = self.held_self_preview_until else {
+            return false;
+        };
+        // A look is present only when the update carries the model block.
+        let own_model = matches!(
+            event,
+            AgentEvent::EntityUpserted { entity, .. }
+                if Some(entity.id) == self.char_id && entity.look.is_some()
+        );
+        (own_model || now >= until) && self.release_self_preview()
     }
 
     /// Whether the server's own status puts the entity on a mount.
@@ -2972,9 +3037,11 @@ impl SessionState {
     }
 
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
+        let settled = self.held_self_preview_until.is_some()
+            && self.settle_self_preview(event, Instant::now());
         let chat_changed = self.fold_chat_sources(event);
         let blue_changed = self.fold_blue_magic_sources(event);
-        self.apply_base_event(event) || chat_changed || blue_changed
+        self.apply_base_event(event) || chat_changed || blue_changed || settled
     }
 
     fn apply_base_event(&mut self, event: &AgentEvent) -> bool {
