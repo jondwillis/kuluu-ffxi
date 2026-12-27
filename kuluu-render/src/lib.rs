@@ -111,6 +111,7 @@ pub use kuluu_render_core::cutscene_mode;
 pub use kuluu_render_core::damage_display;
 pub use kuluu_render_core::dat_root;
 pub use kuluu_render_core::debug_panels;
+pub use kuluu_render_core::drawn_view;
 pub use kuluu_render_core::effect_filter;
 pub use kuluu_render_core::element_sort;
 pub use kuluu_render_core::entity_table;

@@ -1184,11 +1184,12 @@
   {
    "family": "movement",
    "scenario": "Door reach: distance at which Enter on a door stops working",
-   "status": "unverified",
-   "reason": "No door was bracketed. The levers, which share the Kuluu 4.0 gate, reach about 6 yalms in the reference when ahead.",
+   "status": "different",
+   "reason": "Reference, Blacksmiths' Guild door in Northern San d'Oria, 3 repeats each: Enter opens it at 5.80 yalms and refuses at 6.20 straight ahead, and refuses at 5.00 while it is off screen. Kuluu refused beyond 4.0. The fix is committed but not compiled or checked live.",
    "bead": "kuluu-next-f6s0.31.14",
-   "evidence": "docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w726/",
-   "identity": "november"
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; artifacts/implement-084c-w732/live/",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

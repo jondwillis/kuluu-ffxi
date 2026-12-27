@@ -11,6 +11,8 @@ use kuluu_snapshot::EntityKind;
 use crate::camera::CameraMode;
 use kuluu_render_actors::scene::{BakedActor, Target};
 use kuluu_render_core::components::{IsSelf, Nameplate, WorldEntity};
+use kuluu_render_core::drawn_view::DrawnView;
+use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_ui::input_mode::InputMode;
 
 pub use kuluu_render_actors::scene::HitboxAssets;
@@ -442,6 +444,7 @@ pub fn click_to_target_system(
     hover_map: Res<HoverMap>,
     bridge: Res<PickBridgePointer>,
     ui_nodes: Query<(), With<bevy::ui::ComputedNode>>,
+    operator_camera: Query<(&Camera, &GlobalTransform), With<OperatorCamera>>,
     mut target: ResMut<Target>,
     mut input_mode: ResMut<InputMode>,
 ) {
@@ -522,8 +525,13 @@ pub fn click_to_target_system(
                 engaged,
                 fishing_spot.0.is_ready(),
             );
+            let view = operator_camera
+                .single()
+                .ok()
+                .and_then(|(camera, eye)| DrawnView::of_camera(camera, eye));
             // The Commands session closes a list that has no rows.
             if let Some(context) = context {
+                let context = context.seen_from(&scene.snapshot, view.as_ref());
                 *input_mode =
                     InputMode::Menu(kuluu_render_ui::input_mode::MenuStack::commands(context));
             }

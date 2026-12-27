@@ -271,13 +271,13 @@
   },
   {
    "family": "world-render",
-   "scenario": "Lever reach: Elevator Lever pulls within about 4 yalms and prints Target out of range beyond",
+   "scenario": "Lever reach: Elevator Lever pulls within 6 yalms in 3D while it is drawn, and prints Target out of range otherwise",
    "status": "different",
    "bead": "kuluu-next-f6s0.31.16",
-   "evidence": "docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w726/",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json; docs/lever-reach-tab-lift-paired-observations-implement-084c-w726-20261226.json; artifacts/implement-084c-w732/live/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "With the lever ahead the reference pulls from 5.87 yalms and refuses at 6.02. Kuluu refuses beyond 4.0: upper lever from (4.5, 98.5), 4.37 yalms, reference rides, Kuluu prints Target out of range and sends nothing. Behind the player the reference rule is not established."
+   "reason": "Reference: Enter pulls at 6.0 yalms or less (5.87 pulls, 6.02 refuses) if the last drawn frame showed the lever. A lever off screen, behind the eye or at the near plane is refused at 4.51 and 5.10. Kuluu refused beyond 4.0 and had no drawn test. The fix is committed but not compiled or checked live."
   },
   {
    "family": "world-render",
