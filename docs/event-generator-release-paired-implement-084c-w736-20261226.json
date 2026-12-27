@@ -1,0 +1,44 @@
+{
+ "title": "Event haze gds0 after an event release and a zone change; haze draw log in an occluded window",
+ "actor": "implement-084c-w736",
+ "date": "2026-12-26",
+ "beads": [
+  "kuluu-next-f6s0.18.116",
+  "kuluu-next-f6s0.18.115"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "commit bc9a25b94, baseline menu, --timing",
+  "server": "local slot 4"
+ },
+ "setup": "Each client: zone 31, `!cs 15`, wait, Enter to pages with the haze, `!release`, then `!zone 230`. Polls about every 0.5 s. The Enter times differ between the clients. One run per client.",
+ "actor_of_the_haze": "NPC 16904370 (zone 31 index 178). Only the event shows it; the Kuluu log lists it under 'removing event-spawned actor models' at the release.",
+ "release": {
+  "reference": "gds0 census 1 generator and 10 elements at the release poll, 0 and 0 at the 0.5 s poll. It stayed 0 until the zone change and was absent after it.",
+  "kuluu_bc9a25b94": "gds0 stayed at 10 or 11 elements in every poll after the release. A later screenshot shows the haze copies (s3.png)."
+ },
+ "zone_change": {
+  "reference": "The haze was already gone before the zone change.",
+  "kuluu_bc9a25b94": "gds0 elements fell from 10 to 0 between 2.1 s and 3.7 s after `!zone 230`. The draw log kept its 10 old copies, but the screenshot (s4.png) shows no haze."
+ },
+ "rule": "The release of an actor that only the event showed ends its generators and their elements at once. A zone change leaves nothing of the old zone. The second part is a requirement; no reference run changed zone with the haze alive.",
+ "haze_without_a_screenshot": {
+  "kuluu_bc9a25b94": "In the occluded window gds0 had simulator elements from 10.0 s after `!cs 15`, while screen_copy_draw_seq stayed 0. Each screenshot raised it by 2 (0, 2, 4, 6) and then listed 10 copies.",
+  "reading": "The haze runs without a screenshot. The draw log fills only when the operator view draws, and an occluded window draws it only for a capture. That occlusion is the reason comes from the source; no occlusion event was logged in this run."
+ },
+ "open_difference": "Kuluu had gds0 elements from 10.0 s to 39.2 s and again from 41.9 s. The reference listed the template with 0 generators from 10.6 s and its first element at 36.9 s. The cause is not known.",
+ "limits": [
+  "The fixes are not compiled and not checked live.",
+  "Kuluu was not observed in a visible window."
+ ],
+ "evidence": [
+  "artifacts/implement-084c-w736/k.jsonl",
+  "artifacts/implement-084c-w736/r.jsonl",
+  "artifacts/implement-084c-w736/s1.png",
+  "artifacts/implement-084c-w736/s3.png",
+  "artifacts/implement-084c-w736/s4.png",
+  "artifacts/implement-084c-w736/r1.png",
+  "artifacts/implement-084c-w736/r2.png",
+  "artifacts/implement-084c-w736/release_sheet.jpg"
+ ]
+}
