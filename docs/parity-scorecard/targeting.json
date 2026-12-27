@@ -1116,6 +1116,16 @@
    "bead": "kuluu-next-f6s0.38.13",
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Talk event: target arrow during lines and menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no target arrow; Kuluu keeps drawing it.",
+   "bead": "kuluu-next-f6s0.125",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
   }
  ]
 }
