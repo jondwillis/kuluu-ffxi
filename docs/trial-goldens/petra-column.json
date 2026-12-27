@@ -1,0 +1,16 @@
+{
+ "name": "petra-column",
+ "specs": [
+  "menu_stack.open",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798408468,
+ "ref": {
+  "menu_stack.open": true,
+  "cursor.row": 0
+ },
+ "ref_missing": []
+}

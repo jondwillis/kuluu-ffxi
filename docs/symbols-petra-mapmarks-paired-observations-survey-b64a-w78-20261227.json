@@ -29,6 +29,16 @@
    "frames": "artifacts/survey-b64a-w78/rvly.51/",
    "detail": "/map in Windurst Walls (239) and Fort Ghelsba (141) with the zone map key items. Reference draws a blue segmented ring with a centre dot at the category 5 position (0, 140) and teal up and down arrows at the category 7 (0.8, 98) and 8 (19.5, 98) positions. All are steady over 4 to 6 captures. Kuluu draws none. The player mark and the home point mark pulse on both.",
    "prerequisite": "Both characters first got the zone map key item. Without it both print 'You do not possess a map of ...' (covered by the rows of kuluu-next-rvly.2)."
+  },
+  "petra-lists": {
+   "result": "equal (no Petra column in any list)",
+   "golden": "docs/trial-goldens/petra-column.json",
+   "frames": "artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "detail": "Zone 104, party of two, !setallegiance 3, injected ballista-0x0e6-mode2-petra3 then petra0. Party window, /sea all (both counts) and /blist (count 3) show no Petra column or count on either client; the HUD scoreboard 'x 3' / 'x 0' is the only Petra count. The reference reaches a local slot's search server only through a forward from 127.0.0.1:54002.",
+   "side_observations": [
+    "/sea all: the reference shortens a 10-letter name with an ellipsis, Kuluu does not (row added, bead kuluu-next-5szd9).",
+    "/blist: Kuluu fec83f0f7 keeps the compass; the fix 57a2aa5a8 (kuluu-next-f6s0.118) is not in this build."
+   ]
   }
  }
 }
