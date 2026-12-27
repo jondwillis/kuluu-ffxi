@@ -5,7 +5,7 @@ use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::chat_panel::DismissLogRow;
 use kuluu_render::hud::party_frame;
 use kuluu_render::hud::party_menu::{drawn_party_rows, PartyRowOrder};
-use kuluu_render::{Action, InputMode, LastTalkTarget, LockOn, OperatorCamera, SceneState, Target};
+use kuluu_render::{Action, InputMode, LockOn, OperatorCamera, SceneState, Target};
 use kuluu_snapshot::ReactorGoal;
 
 use crate::view_native::input::{KeyActionSources, WorldInputClaim};
@@ -28,7 +28,6 @@ pub(crate) fn map_target_input_system(
     lock_on: Res<LockOn>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
     world_claim: Res<WorldInputClaim>,
-    mut last_talk: Option<ResMut<LastTalkTarget>>,
     mut requests: MessageWriter<TargetRequest>,
     mut dismiss_log: MessageWriter<DismissLogRow>,
 ) {
@@ -57,19 +56,9 @@ pub(crate) fn map_target_input_system(
 
     let tab = just(Action::CycleTarget);
     let tab_back = bindings.just_pressed_with_shift(Action::CycleTarget, keys);
-    let mut enter_acquire = just(Action::ConfirmAction)
+    let enter_acquire = just(Action::ConfirmAction)
         && target.id.is_none()
         && !kuluu_render::hud::death_prompt::is_dead(&state);
-    // After a talk released the target, confirm selects that NPC again.
-    if enter_acquire && !target_pinned {
-        let reselect = last_talk
-            .as_deref_mut()
-            .and_then(|last| last.take_reselect(&state.snapshot.entities));
-        if let Some(npc) = reselect {
-            requests.write(TargetRequest::Select(npc));
-            enter_acquire = false;
-        }
-    }
     if (tab || tab_back) && !target_pinned {
         requests.write(TargetRequest::Cycle(if tab_back {
             CycleDirection::Backward
@@ -118,7 +107,6 @@ pub(crate) fn apply_target_request_system(
         let before = target.id;
         match request {
             TargetRequest::Clear => target.id = None,
-            TargetRequest::Select(id) => target.id = Some(*id),
             TargetRequest::Cycle(direction) => {
                 if let Ok((camera, cam_t)) = cam_q.single() {
                     let snapshot = &state.snapshot;
