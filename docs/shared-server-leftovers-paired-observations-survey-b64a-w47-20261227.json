@@ -4,7 +4,8 @@
  "actor": "survey-b64a-w47",
  "beads": [
   "kuluu-next-f6s0.38.13",
-  "kuluu-next-zdd.104"
+  "kuluu-next-zdd.104",
+  "kuluu-next-rvly.37"
  ],
  "kuluu": "fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing, Shadenative",
  "reference": {
@@ -97,6 +98,55 @@
     "artifacts/survey-b64a-w47/c2/p1_ref.png",
     "artifacts/survey-b64a-w47/c2/p1_kuluu.png"
    ]
+  },
+  "compass_vertical_gate": {
+   "inputs": "Bastok Mines: !pos -27 0 -68 234 (Gawful and Hound Nose 3 yalm above), then !pos -18 -3 -52 234 (Sodragamm 3 yalm below, 14.6 away).",
+   "both": "The NPC dots 3 yalm above and 3 yalm below draw at the same places.",
+   "verdict": "matched",
+   "note": "npcs.yaml pair Gawful (-22.4,-3,-56) and Sodragamm (-24.7,0,-65), 9 yalm apart across.",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/v3_ref.png",
+    "artifacts/survey-b64a-w47/c3/v3_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png"
+   ]
+  },
+  "compass_auction_counter": {
+   "inputs": "!pos -18 -3 -52 234.",
+   "reference": "3 green dots; no dot at the three Auction Counters in range. The Target window can select a counter.",
+   "kuluu": "6 green dots; the three extra are the Auction Counters.",
+   "verdict": "different, needs-fix (kuluu-next-rvly.47)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/t3_ref.png",
+    "artifacts/survey-b64a-w47/c3/t3_kuluu.png"
+   ]
+  },
+  "compass_target_npc": {
+   "inputs": "Reference targets Gawful; Kuluu targets Hound Nose by Tab.",
+   "both": "The targeted NPC's dot keeps the NPC green.",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/t4_ref.png",
+    "artifacts/survey-b64a-w47/c3/t4_kuluu.png"
+   ]
+  },
+  "chat_log_after_zone_change": {
+   "reference": "Hidden 2 minutes after zone-in.",
+   "kuluu": "Still open over 8 minutes after zone-in with lines from the previous zone.",
+   "verdict": "different, needs-fix (kuluu-next-zdd.151)",
+   "evidence": [
+    "artifacts/survey-b64a-w47/c3/v3_ref.png",
+    "artifacts/survey-b64a-w47/c3/v3_kuluu.png",
+    "artifacts/survey-b64a-w47/c3/d2_ref.png",
+    "artifacts/survey-b64a-w47/c3/d2_kuluu.png"
+   ]
   }
+ },
+ "not_run": {
+  "kuluu-next-rvly.37": "pet dot, targeted mob or PC dot, NIN mob range (runsheet A5): reservation and context budget",
+  "kuluu-next-jyaae": "runsheet B1: context budget",
+  "kuluu-next-f6s0.27.23.13": "walking motion: context budget"
  }
 }

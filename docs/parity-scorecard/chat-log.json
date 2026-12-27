@@ -25,6 +25,16 @@
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "chat-log",
+   "scenario": "Chat log idle shrink continues after a zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference log hid 2 minutes after zone-in; the Kuluu log stayed open over 8 minutes.",
+   "bead": "kuluu-next-zdd.151",
+   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "identity": "november"
   }
  ]
 }
