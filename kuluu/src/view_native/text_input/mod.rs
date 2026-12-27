@@ -1606,6 +1606,8 @@ fn self_state_facts<'a>(
     let snapshot = &scene_state.snapshot;
     crate::view_native::slash_commands::SlashFacts {
         sub_target_open: scene_state.sub_target_open,
+        #[cfg(feature = "enhanced-targetname")]
+        cursor_ignores: Some((scene_state.cursor_ignores, snapshot)),
         attack_stance: snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
         mounted: snapshot.self_mount.is_some(),
         healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,
