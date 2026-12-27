@@ -902,9 +902,13 @@ impl LobbyClient {
             mut view,
             mut wire,
             create_content_id,
+            server_caps,
             ..
         } = self.open(auth).await?;
         tracing::debug!("create_character: lobby open complete");
+        // The flag shares the 0x21 world number's low byte, so only a server that advertises it
+        // gets it.
+        let skip_intro_cs = spec.skip_intro_cs & u8::from(server_caps & CAP_SKIP_INTRO_CS != 0);
 
         let name_check = build_view_name_check(create_content_id, spec, &mut wire);
         view.write_all(&name_check).await?;
@@ -916,7 +920,7 @@ impl LobbyClient {
         wire.on_key_advancing_reply();
 
         let register_char =
-            build_view_register_char(create_content_id, spec, spec.skip_intro_cs, &mut wire);
+            build_view_register_char(create_content_id, spec, skip_intro_cs, &mut wire);
         view.write_all(&register_char).await?;
         view.flush().await?;
         tracing::debug!(
@@ -925,7 +929,7 @@ impl LobbyClient {
             nation = spec.nation,
             size = spec.size,
             face = spec.face,
-            skip_intro_cs = spec.skip_intro_cs != 0,
+            skip_intro_cs = skip_intro_cs != 0,
             "create_character: 0x21 register sent"
         );
         read_create_reply(&mut view, "register character")
