@@ -1,0 +1,14 @@
+{
+ "rows": [
+  {
+   "family": "event",
+   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "0x70 wait exists (was 0 s): Kuluu 0.271/0.272 s vs reference 0.310/0.317 s (ratio 0.87); span pc 3109-2401 0.577/0.578 vs 0.579 s; the 37 ms sits in 0x6F",
+   "bead": "kuluu-next-c18e4",
+   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
+   "identity": "november"
+  }
+ ]
+}
