@@ -355,6 +355,11 @@ pub fn command_rows(context: &CommandsContext) -> Vec<CommandRow> {
         .map(row)
         .to_vec(),
     };
+    // The monipulator's list on an enemy, engaged or not
+    // (docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json).
+    if context.monipulator && context.target_kind == Kind::Mob {
+        rows.retain(|row| !matches!(row.command, C::Trust | C::Items));
+    }
     // While the pool holds items the reference lists Treasure after Items,
     // and after Trade when Trade follows Items: "Items, Treasure, Check" on
     // an enemy and "Items, Trade, Treasure, Check" on a party member. The
@@ -646,6 +651,30 @@ mod tests {
         assert_eq!(
             commands_of(&other),
             commands_of(&context(CommandsTargetKind::Pc))
+        );
+    }
+
+    #[test]
+    fn a_monipulator_lists_neither_trust_nor_items_on_an_enemy() {
+        use WorldCommand as C;
+        let monster = |engaged| CommandsContext {
+            monipulator: true,
+            engaged,
+            ..context(CommandsTargetKind::Mob)
+        };
+        assert_eq!(
+            commands_of(&monster(false)),
+            [C::Attack, C::Magic, C::Abilities, C::Check]
+        );
+        assert_eq!(
+            commands_of(&monster(true)),
+            [
+                C::SwitchTarget,
+                C::Magic,
+                C::Abilities,
+                C::Disengage,
+                C::Check
+            ]
         );
     }
 
