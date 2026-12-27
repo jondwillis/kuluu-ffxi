@@ -9655,6 +9655,7 @@ mod tests {
         let mesh = ffxi_dat::d3m::D3m {
             name: MESH,
             num_triangles: 1,
+            material_count: 1,
             texture_name: [b' '; 16],
             vertices: vec![
                 ffxi_dat::d3m::D3mVertex {
@@ -12349,6 +12350,7 @@ mod tests {
             ffxi_dat::d3m::D3m {
                 name: MESH,
                 num_triangles: 0,
+                material_count: 1,
                 texture_name: *texture,
                 vertices: Vec::new(),
             }

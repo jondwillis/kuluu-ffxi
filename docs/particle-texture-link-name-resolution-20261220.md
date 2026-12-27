@@ -113,7 +113,7 @@ Kuluu paths:
 | Tier 2 candidates | DAT 0 `syst/effe` direct Imgs, and zone-load textures | own DAT by local, then DAT 0 by pair and by local | fixed in Kuluu: kuluu-next-dwfc.4.36 |
 | Tier 2 compare | 8 local bytes, first registered | trimmed local token, last inserted | fixed in Kuluu: kuluu-next-dwfc.4.36 |
 | Truncated chunk-id tier | none | D3m only, last tier | fixed in Kuluu: kuluu-next-dwfc.4.36 |
-| Miss | no texture | no texture (untextured draw path) | matches |
+| Miss | no texture; the stage table stays the textured one and the texel is white | the same (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json) | matches |
 | Blank name | compared, never matches in shipped data | skipped | matches |
 | High-byte names in tier 1 | never match (sign quirk) | never match, the quirk is matched (coordinator decision, kuluu-next-dwfc.4.35) | matches |
 | D3m materials 2..n | each resolved | ignored | undecided: the per-material draw contract is not recorded |

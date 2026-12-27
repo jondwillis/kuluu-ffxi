@@ -120,6 +120,7 @@ mod tests {
         D3m {
             name: *b"d3m0",
             num_triangles,
+            material_count: 1,
             texture_name: *b"flame_a\0\0\0\0\0\0\0\0\0",
             vertices: verts,
         }

@@ -28,6 +28,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
         ffxi_dat::d3m::D3m {
             name: MESH,
             num_triangles: 1,
+            material_count: 0,
             texture_name: [0; 16],
             vertices: [Vec3::NEG_X, Vec3::X, Vec3::Y]
                 .into_iter()

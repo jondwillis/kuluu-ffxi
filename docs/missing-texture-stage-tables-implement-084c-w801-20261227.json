@@ -1,0 +1,99 @@
+{
+ "schema": "reference-observation",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w801",
+ "beads": [
+  "kuluu-next-fk50.211",
+  "kuluu-next-fk50.212"
+ ],
+ "scope": "Which stage table a particle element draws with when a texture its mesh lists does not resolve, and which texture a door-directory generator draws with when its mesh lies in the zone effect directory. Behaviour in prose and numbers only.",
+ "identity": {
+  "reference": "pin 4cb22de1, build/reference-november, game 30261102_0",
+  "kuluu_before": "82eebaa7a"
+ },
+ "method": "Static reading of the instruction comments and stage-state lists of the pinned build, the stored draw log artifacts/implement-084c-w586/summon/slab/draws.txt, and a census of all 52957 DATs. No client ran and nothing was compiled in this lane.",
+ "evidence": {
+  "scripts_and_lists": "artifacts/implement-084c-w801 (dat.py, rng.py, census.py, census2.py, doors.py, table_change.json, door_inherited.json)",
+  "frames": "artifacts/implement-084c-w735/s38"
+ },
+ "one_cause": "No. The Leviathan texture exists nowhere, so the reference also draws without it. The torch textures exist, and Kuluu lost them.",
+ "rule_1_stage_table": {
+  "d3m": "The count of listed materials picks the table. Count 0: one stage, colour 2 D F, alpha 4 D F (2 D F at blend byte 0x44). Count 1 or more: the two-stage textured table, also when the texture did not resolve. (0x10040220 tests payload byte +4 only.)",
+  "sprite_sheet": "Always the two-stage textured table. The only choice is the ignore-texture-alpha bit. (0x1003E910, 0x1003E9A0)",
+  "weighted_mesh": "Always its one two-stage textured list. (0x1003F440)",
+  "unresolved_texture": "The stage gets no texture. The pinned graphics layer starts each stage with a white texel, colour and alpha 1, and replaces it only when a texture is bound. So the total is colour 2 min(1, 2 D) F and alpha 4 min(1, 2 Da) Fa.",
+  "blend_states": "The blend byte sets the blend state without regard to the texture, so 0x42, 0x43, 0x49 and 0x62 keep their textured states.",
+  "proof": {
+   "proven": [
+    "Table choice: static reading, and draws #452, #455, #458 and #564 of the stored log, where the three Leviathan meshes siln, hyun and nmen have a null texture handle and both textured stages",
+    "White texel: source of the pinned graphics layer",
+    "lev_pop nami is in no Img of the arrival DAT or of DAT 0 syst/effe"
+   ],
+   "inferred": [
+    "That this explains the whole difference of the box: at vertex 0x80 and TEXTUREFACTOR 6086848e the reference stage result is colour 1.0, alpha 1.0; the table Kuluu used gives colour 0.52 to 0.56 and alpha 0.38. A paired frame must confirm it."
+   ]
+  }
+ },
+ "rule_2_door_texture_link": {
+  "reference": "A mesh link widens from the generator folder to the enclosing folders. The texture link belongs to the mesh and resolves in the folder of the mesh (docs/particle-texture-link-name-resolution-20261220.md).",
+  "data": "d_oz/door/_m70/eva1 kem and kem2 link sheet kem1; hs and hs2 link sheet h_c. Both sheets are in d_oz/effe, and each names a texture of the same folder that exists.",
+  "kuluu_cause": "A door directory inherits the D3m and sheet maps of the zone, but not the texture links that the lookup reads. Every inherited mesh therefore drew with no texture.",
+  "proof": {
+   "proven": [
+    "The DAT data and the code path"
+   ],
+   "inferred": [
+    "That the squares in the paired frame are these two generators; the colours and the generator list agree"
+   ]
+  }
+ },
+ "reach_rule_1": {
+  "census": "73 D3m, sheet and weighted chunks list a texture that nothing resolves, 10 of them in zone DATs; table_change.json has the list. No generator links the 10 zone chunks. The Port Bastok lamps, the ship mesh h_li and the suns meshes of zones 223 to 226 have an empty name, but their D3m marker is 3, which Kuluu does not decode, so they do not change.",
+  "elements_that_change": [
+   "file 3404 lev_: ras1 (hyun), sil2 (siln), nam0 and nam1 (nmen, projected)",
+   "file 4680 whm_: ic11 (specular)",
+   "file 4962 uchi: sen1, sen2",
+   "files 5035 and 5094 mao2: g000",
+   "file 5069 kam_: ki00 (sheet)",
+   "files 50522 ybm_ and 50531 nyb_: km00",
+   "file 51359 bh_s: kn00",
+   "file 51404 at_i: rh00",
+   "file 52614 aslt: lit0, lit1",
+   "weighted: file 2963 ston lm00, file 3071 brak dis0, files 3742 and 51054 ac_l laz0"
+  ],
+  "no_visible_change": "Weighted and D3m elements with setup bit 0x100000 (files 2860 to 2865, 2913, 3017, 3055, 3058, 3068, 4985, 87350, 102477, 102478) are distortion models; Kuluu never draws their mesh."
+ },
+ "reach_rule_2": {
+  "census": "599 generators in the door directories of 24 zones inherit a D3m or sheet. 551 gain a texture; 48 link a mesh that lists no material and do not change. No name has two different copies in reach.",
+  "zones_with_gained_textures": {
+   "3": 7,
+   "5": 7,
+   "7": 8,
+   "51": 11,
+   "57": 24,
+   "72": 36,
+   "73": 36,
+   "74": 36,
+   "75": 36,
+   "76": 36,
+   "77": 36,
+   "79": 4,
+   "151": 40,
+   "160": 49,
+   "170": 7,
+   "175": 28,
+   "179": 53,
+   "192": 6,
+   "194": 6,
+   "195": 28,
+   "205": 42,
+   "215": 8,
+   "251": 3,
+   "253": 4
+  }
+ },
+ "open": [
+  "29 door generators in zones 29, 30 and 179 link a weighted mesh of the zone effect directory. A door directory does not inherit weighted meshes, so they draw nothing. Not changed here.",
+  "The table of an MMB that names an unresolved texture was not read."
+ ]
+}
