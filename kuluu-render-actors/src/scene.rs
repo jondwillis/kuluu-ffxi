@@ -1766,7 +1766,10 @@ pub(crate) mod tests {
     fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
         let mut last = LastTalkTarget::default();
         let mut target = Target { id: Some(8) };
-        let mut lock_on = kuluu_render_core::lock_on::LockOn { target_id: Some(8) };
+        let mut lock_on = kuluu_render_core::lock_on::LockOn {
+            target_id: Some(8),
+            ..Default::default()
+        };
         last.release_for_talk(8, &mut target, &mut lock_on);
         assert_eq!((target.id, lock_on.target_id), (None, None));
         assert_eq!(last, LastTalkTarget(Some(8)));
@@ -2641,6 +2644,7 @@ mod lock_on_tests {
             world.insert_resource(Target { id: Some(42) });
             world.insert_resource(LockOn {
                 target_id: Some(42),
+                ..Default::default()
             });
             world.run_system_once(auto_clear_target_system).unwrap();
             assert_eq!(world.resource::<Target>().id, None);
@@ -2679,6 +2683,7 @@ mod lock_on_tests {
         world.insert_resource(Target { id: Some(42) });
         world.insert_resource(LockOn {
             target_id: Some(42),
+            ..Default::default()
         });
         world.run_system_once(auto_clear_target_system).unwrap();
         assert_eq!(world.resource::<Target>().id, None);
