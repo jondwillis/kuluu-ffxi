@@ -2480,9 +2480,14 @@ fn element_stage_note(outcome: ffxi_dat::particle_gen::ElementOutcome) -> &'stat
     }
 }
 
+/// Marks an entity whose routines belong to the zone. The reference draws their elements among
+/// the zone's own, so equal draw keys order them by their start.
+#[derive(Component, Debug, Default)]
+pub struct ZoneRoutineOwner;
+
 pub fn spawn_particle_generators(
     mut events: MessageReader<SchedulerStageEvent>,
-    q_actors: Query<(&Transform, Option<&ActionAssets>)>,
+    q_actors: Query<(&Transform, Option<&ActionAssets>, Has<ZoneRoutineOwner>)>,
     q_scheds: Query<&crate::scheduler_runtime::ActiveSchedulers>,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
     attach: AttachQueries,
@@ -2527,7 +2532,7 @@ pub fn spawn_particle_generators(
             entity: q_action_target.get(ev.actor).ok().and_then(|t| t.0),
             height: ev.stage.stage.target_height,
         };
-        let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {
+        let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
             continue;
         };
         // Stage 0x3F starts its replacement only when it took elements over; it never stands for
@@ -2843,10 +2848,12 @@ pub fn spawn_particle_generators(
             global.as_deref().map(|g| &g.assets),
             &mut images,
         );
-        let mat = mats.add(
-            FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path)
-                .with_specular(specular),
-        );
+        let mut material = FfxiParticleMaterial::for_def(&def, tex, NO_DAT_ORDER, draw_path)
+            .with_specular(specular);
+        if zone_routine {
+            material = material.with_start_order(&def, message.id);
+        }
+        let mat = mats.add(material);
         let mesh = meshes.add(empty_mesh());
 
         let entity = commands
@@ -7817,6 +7824,7 @@ mod tests {
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
+    mod surf_draw_order;
     mod voyage_frame;
     mod wall_wash_capture;
     mod weighted_colour;

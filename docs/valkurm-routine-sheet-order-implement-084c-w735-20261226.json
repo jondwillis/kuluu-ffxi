@@ -1,0 +1,32 @@
+{
+"schema": "cause-record",
+"bead": "kuluu-next-fk50.198",
+"actor": "implement-084c-w735",
+"date": "2026-12-26",
+"identity": {"reference": "pin 4cb22de1, game 30261102_0; one whole frame stored by implement-084c-w12 (read-only breakpoint at the host draw call), Vana about 12, weather 1", "dat": "ROM/0/102.DAT (file 203), f_ki/effe/umi3", "kuluu": "source at 5c563fb71; frames of 0e76686ff and 2f425ea6d"},
+"answer": "Draw order. The reference draws the wave sheets that the surf routine starts before the canopy and before the lasting sea sheets, so the teal uma1 covers the grey umk2. Kuluu gives a routine-started sheet no order among equal keys, and it draws after them.",
+"reference_draw_order": [
+{"draw": 887, "sheet": "umk2", "factor_argb": "434e4e4e"},
+{"draw": 888, "sheet": "uma2", "factor_argb": "11808080"},
+{"draw": 893, "sheet": "umk3", "factor_argb": "014e4e4e"},
+{"draw": 894, "sheet": "uma3", "factor_argb": "00808080"},
+{"draw": "899 to 902", "sheet": "cloud canopy", "factor_argb": "4491908f"},
+{"draw": "904, 905", "sheet": "ukro", "factor_argb": "ff568756"},
+{"draw": 906, "sheet": "umc2", "factor_argb": "336c6c6c"},
+{"draw": "907 to 910", "sheet": "umf2 and umf1", "factor_argb": "80568756"},
+{"draw": "911, 912", "sheet": "uma1", "factor_argb": "3c568756"},
+{"draw": 913, "sheet": "umc1", "factor_argb": "41767676"},
+{"draw": "918, 919", "sheet": "ums3 and ums2 (offsets 400 and 300)", "factor_argb": "00808080, 2c808080"}
+],
+"state_of_these_draws": "SRCALPHA / INVSRCALPHA, add. No depth write except ukro. Fog on except the canopy.",
+"identification": "By element colour, draw vertex count and authored offset. The wave sheets have two more marks: the umk2 census of the same capture, and the start ticks below.",
+"newest_first": {"routine_start_ticks": {"uma2": 0, "umk2": 110, "uma3": 1000, "umk3": 1120, "cycle": 1800}, "captured_tick": "about 970 to 990", "newest_first_order": ["umk2", "uma2", "umk3", "uma3"], "reading": "The reference order equals the newest-first order. Reverse file order would put umk2 after uma2. The lasting sheets all start at load in file order, and newest first gives their reverse file order, as drawn."},
+"suspects_ruled_out": {
+"11a89421f": "Relight needs sec2 0x91 and sec3 0x69. No umi3 sheet has either, or 0x90.",
+"2bfb4062a": "It changes the blend bytes 0x43, 0x47, 0x49 and 0x62 and the fixed alpha of 0x62, 0x64 and 0x68. Every umi3 sheet authors the word 0x0044 except sbc1, which authors 0x0048."
+},
+"colour_inputs": "Element colour from sec2 0x16; vertex colour from the mesh; umk2 has no texture (docs/valkurm-umk2-sheet-readings-implement-084c-w12-20261223.json, where its factor equals Kuluu's); time-of-day alpha from sec2 0x63 on ums2, ums3, umk2, umc1 and umc2; time-of-day colour from sec2 0x60 to 0x62 on uma1, umf1, umf2 and ukro.",
+"age_of_the_fault": "Routine-started sheets have had no order since at least 46053c2ea (2026-12-19). Stored noon frames of 9b08a54a8 show the same grey. Its ten night frames read green minus red 17 to 20 against 19 to 22; stage 37 reads 14 to 19. The further night change since then is not explained.",
+"fix": {"state": "uncompiled, no test run, not checked live", "rule": "An element that a zone routine starts takes its start order among equal constant keys, above every file offset. The finite-life rule then puts it under the sky layers.", "also_touches": ["Every pinned sheet with an offset above 0 that a zone routine starts, in every zone.", "Not touched: elements of actor routines, and generators that a sec2 0x3C link starts."]},
+"limit": "One reference frame of one zone."
+}

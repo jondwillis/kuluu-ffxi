@@ -239,8 +239,9 @@ pub struct FfxiParticleMaterial {
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
-    // The constant key and the generator chunk offset of an element that sorts at a fixed
-    // distance (element_sort::chunk_order_key); it replaces `sort_bias` in the phase item.
+    // The constant key of an element that sorts at a fixed distance, and its place among equal
+    // keys: the generator chunk offset, or the start order of a zone routine's element
+    // (element_sort::chunk_order_key). It replaces `sort_bias` in the phase item.
     constant_key: Option<(f32, usize)>,
     pub depth_write: bool,
     lamp_glow: bool,
@@ -436,8 +437,22 @@ impl FfxiParticleMaterial {
 
     /// The constant sort key and chunk offset. A sky-pass layer has none: it sorts in the sky
     /// band.
-    fn constant_key(&self) -> Option<(f32, usize)> {
+    pub(crate) fn constant_key(&self) -> Option<(f32, usize)> {
         self.constant_key.filter(|_| !self.sky_sorted)
+    }
+
+    /// Orders the element of a zone routine among equal constant keys by its start: `start`
+    /// grows with each generator that a routine starts, and the newest draws first. The zone's
+    /// own generators all start at load, before any routine element, so their chunk offsets rank
+    /// below every start. An element without a constant key keeps its order.
+    /// Reference observation:
+    /// `docs/valkurm-routine-sheet-order-implement-084c-w735-20261226.json`.
+    pub(crate) fn with_start_order(mut self, def: &ParticleGeneratorDef, start: usize) -> Self {
+        let order = ROUTINE_START_ORDER.saturating_add(start);
+        if self.constant_key.is_some() {
+            self.constant_key = chunk_order_key(def, order).map(|key| (key, order));
+        }
+        self
     }
 
     /// Adds the specular-element layer: an environment texture over the base stages.
@@ -688,6 +703,19 @@ fn update_lamp_glow_blending(
     }
 }
 
+/// Above the byte offset of every chunk in a DAT.
+const ROUTINE_START_ORDER: usize = 1 << 31;
+
+/// The sort distance of each element from its constant key and its order among equal keys.
+pub(crate) fn constant_sort_distances<T>(keyed: Vec<(T, (f32, usize))>) -> Vec<(T, f32)> {
+    let orders: BTreeSet<usize> = keyed.iter().map(|(_, (_, order))| *order).collect();
+    let ranks: HashMap<usize, usize> = orders.into_iter().zip(0..).collect();
+    keyed
+        .into_iter()
+        .map(|(element, (key, order))| (element, constant_key_distance(key, ranks[&order])))
+        .collect()
+}
+
 /// Render-world sort distances of the elements that sort at a constant key.
 #[derive(Resource, Default)]
 struct ConstantSortKeys(HashMap<MainEntity, f32>);
@@ -703,17 +731,12 @@ fn extract_constant_sort_keys(
             Some((entity, materials.get(&material.0)?.constant_key()?))
         })
         .collect();
-    let chunks: BTreeSet<usize> = keyed.iter().map(|(_, (_, chunk))| *chunk).collect();
-    let ranks: HashMap<usize, usize> = chunks.into_iter().zip(0..).collect();
     distances.0.clear();
-    distances
-        .0
-        .extend(keyed.into_iter().map(|(entity, (key, chunk))| {
-            (
-                MainEntity::from(entity),
-                constant_key_distance(key, ranks[&chunk]),
-            )
-        }));
+    distances.0.extend(
+        constant_sort_distances(keyed)
+            .into_iter()
+            .map(|(entity, distance)| (MainEntity::from(entity), distance)),
+    );
 }
 
 /// Places each constant-key element at its distance, whatever the depth of its mesh.
