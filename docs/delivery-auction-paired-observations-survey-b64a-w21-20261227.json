@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-27",
+  "actor": "survey-b64a-w21",
+  "runsheet": "docs/runsheets/gap-two-client-survey-b64a-w14-20261227.md",
+  "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline", "character": "Surveyfour", "job": "GEO99/WAR49"},
+  "kuluu": {"commit": "176b6a6db", "profile": "baseline", "character": "Surveyfoun", "job": "GEO99 for the trial (restored to PUP99 after)"},
+  "server": "shared xi-trial, Southern San d'Oria (230), auction counter 17719413",
+  "host": "laptop, load 30 to 40 on 10 cores; no timing was scored",
+  "evidence": "artifacts/survey-b64a-w21/",
+  "cases": [
+    {"id": "sort-level", "inputs": "Bid > Armor > Body > item menu > Sort > By Level", "reference": "Highest level first (Dux Scale Mail, Dux Sc. Mail +1, Chelona Blazer ...); the list ends with level 1 rows (Skeleton Robe, Bronze Harness, Robe, Bronze Harness +1, Robe +1, Onion Harness, Vgd. Tunica, Fsh. Tunica, Choc. Jack Coat, Field Tunica, I.R. Jack Coat, Fourth Tunica, Cobra Tunica, Pilgrim Tunica).", "kuluu": "Lowest level first: the same level 1 rows in the same order at the top; level 99 rows at the bottom.", "result": "different"},
+    {"id": "sort-level-reentry", "inputs": "Back, Body again", "reference": "Order kept, cursor on the first row.", "kuluu": "Order kept, cursor on the first row.", "result": "matched"},
+    {"id": "sort-job", "inputs": "Reset List, then Sort > Job with both characters on GEO", "reference": "Chelona Blazer, Chelona Blazer +1, Praeco Doublet, Sweven Coat, Sweven Coat +1, Magavan Frock, Pharmakeia Robe, Spolia Saio, Opima Saio, Mrgn. Cotehardie. After Back and Body the list is unfiltered.", "kuluu": "The same ten rows; unfiltered after Back and Body.", "result": "matched"},
+    {"id": "sort-defense", "inputs": "Reset List, then Sort > By Defense", "reference": "Ratri Plate +1 (DEF 166), Ratri Plate, Ken. Samue +1 (150), Wildheitbrust (144), Gefechtbrust, Foppish Tunica +1 (134), Foppish Tunica, Sombra Harn. +1, Sombra Harness, Wretched Coat +1. Arke Corazza is not in the first ten rows or the pages sampled.", "kuluu": "Arke Corazza +1, Ratri Plate +1, Arke Corazza (DEF 159), Ratri Plate, Tu. Harness +1, Ken. Samue +1, Oshosi Vest +1, He. Harness +1, Rav. Breastplate +1, Pinga Tunic +1.", "result": "different", "note": "Where the reference places Arke Corazza was not found."},
+    {"id": "sort-second-key", "inputs": "By Defense, then Sort > By Resistance", "reference": "The top ten rows stay in the Defense order (the first key stays primary).", "kuluu": "Resistance becomes the only key: Jurfu Cloak, Scp. Harness +1, Mavros Haubert, Scorpion Harness, Assault Brstplate ...", "result": "different"},
+    {"id": "sort-nonequipment", "inputs": "Bid > Food > Ingredients > item menu > third row", "reference": "The third row is one switch: choosing Sort sorts the list by name at once; the row then reads Reset List.", "kuluu": "The third row Sort opens a second menu with the rows Reset List and Alphabetical. The sorted order is the same.", "result": "different"},
+    {"id": "category-cursor-after-close", "inputs": "Close the auction screen with Escape, open it again, press Down on the category menu", "reference": "The category menu keeps its row (it was on Armor, so Down opens Scrolls).", "kuluu": "The category menu starts on Weapons (Down opens Armor).", "result": "different"},
+    {"id": "list-up-from-top", "inputs": "Up on the first row of the Body list; page Right and Left", "reference": "Up on the first row does nothing. Right moves the view by ten rows and keeps the cursor row.", "kuluu": "Up on the first row goes to the last item. Right moves the cursor ten items and the view follows, with the cursor on the sixth row.", "result": "different"},
+    {"id": "bid-result-paired-item", "inputs": "Cesti listed at 100 gil by the other character; bid 50, then bid 100. Run in both roles.", "reference": "Question: Make a bid of 50 gil for the pair of cesti? Lines: You were unable to buy the cesti for 50 gil. / You buy the cesti for 100 gil.", "kuluu": "The same question and the same two lines.", "result": "matched"}
+  ],
+  "fixture": {"staged": "gil 100000 on both; two auction_house rows for item 16385 (ids 9065, 9066)", "repair": "Deleted empty char_inventory rows (itemId 0, quantity 0) of charid 16; one made the server reject the purchase with a duplicate key.", "restored": "gil 4384 and 4484, bought cesti deleted, sale parcels and listings deleted, job PUP99, both characters back in zone 234"},
+  "not_run": ["E1 auction open and Sales Status timing", "D1 delivery packet order", "D2 delivery gil clamp", "D3 bazaar card badges", "F3 region search", "F6 Unity line colour"]
+}

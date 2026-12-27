@@ -413,11 +413,15 @@
    "owner_bead": "kuluu-next-2rzb",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "targeting: Self target (F1): no ground ring on a stair lip or flat ground; overhead arrow and Target window present"
+   ],
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json"
   },
   {
    "family": "targeting",

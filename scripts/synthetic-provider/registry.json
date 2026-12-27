@@ -32156,6 +32156,46 @@
         "!exec player:setLocalVar('rpReveal',1), Talk on the Rendezvous Point again, then target index 367 (scripts/reference_target.py --index 367; Holla 335, Mea 380) and Talk",
         "!exec player:setLocalVar('rpProm',53) for the arrival line; 54..58 for the two menus; ('rpWord',12305) for personality 12"
       ]
+    },
+    {
+      "id": "ionis-guard-fleuricette-1200-1201",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon"
+      ],
+      "owner_bead": "kuluu-next-f6s0.35.11",
+      "zone": {
+        "id": 256,
+        "name": "Western Adoulin"
+      },
+      "actor": {
+        "id": 17826164,
+        "name": "Fleuricette",
+        "script": "Fleuricette",
+        "source": "vendor/server data/zones/western_adoulin/npcs.yaml (actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/ionis-guard-fleuricette-1200-1201/Fleuricette.lua",
+        "mount": "/server/scripts/zones/Western_Adoulin/npcs/Fleuricette.lua"
+      },
+      "events": {
+        "trigger": "1201 on Talk; 1200 with synNoBadge 1",
+        "params": "1201: p0 = shown bayld, p1..p6 = coalition expansion bits (synP1..synP6). 1200: none"
+      },
+      "layout_source": "Events 1200 and 1201 for actor key 17826164 in ROM9/5/53.DAT block 269, game 30261102_0; branches and parameter use read from a static walk (survey-b64a-w26 2026-12-27).",
+      "staging": {
+        "zone": 256,
+        "pos": [
+          -152.5,
+          4.0,
+          -17.0,
+          128
+        ],
+        "note": "2 yalms from Fleuricette at (-154.5, 4, -17). !addcurrency bayld sets the real balance."
+      },
+      "limits": "Event choice, debit, 9000 s duration (the LSB Ruth.lua value) and the optional grant line are trial values. No key item, coalition or effect-power state is read or written.",
+      "trials": [],
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [
@@ -33752,6 +33792,16 @@
       "fixture_group": "chocobo-raising",
       "fixture_kind": "not-yet-producible",
       "reason": "The unnamed case is paired. The client field that holds the chocobo name, and the packet that fills it, are not identified; find them by static reading before a fixture is written."
+    },
+    {
+      "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
+      "family": "status",
+      "owner_bead": "kuluu-next-f6s0.35.11",
+      "fixture_group": "solo-town",
+      "fixture_kind": "event-overlay",
+      "fixture": "ionis-guard-fleuricette-1200-1201",
+      "route": "Local server, docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md Hold 1, section 1f.",
+      "limits": "Static decode; no client has run it."
     }
   ]
 }

@@ -20,6 +20,9 @@ When servers, hosts, limits, or harnesses change, update this file and leave the
 - In a session started another way, take `python3 scripts/lease.py acquire active:$BEADS_ACTOR --ttl 8h` and renew it.
 - Without either lease, claims look abandoned after 36 hours, and `backlog_hygiene.py --apply` resets them.
 - Worker command form: `BEADS_ACTOR=survey-f8a8-w7 python3 scripts/lease.py acquire --pool pair --note <bead>`.
+- A `bd` claim lease lasts 5 minutes. After that, `bd update --assignee` lets another actor take a Bead whose worker still runs.
+  While workers run, the coordinator keeps `python3 scripts/claim_heartbeat.py --owner-prefix <coordinator>-w --for 3h` in the background.
+- Before you reassign an `in_progress` Bead, check `lease.py list` for a live lease of its worker or its session. An expired claim alone does not prove a dead worker.
 
 ## Leases
 

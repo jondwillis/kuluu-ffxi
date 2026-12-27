@@ -12119,6 +12119,35 @@
    "bead": "kuluu-next-fk50.215",
    "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
+   "status": "unverified",
+   "bead": "kuluu-next-qefrj",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a5/mount_side.png, gm_side.png, swap4_side.png; Kuluu build at 176b6a6db",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "Two trials of 2026-12-27 disagree. In the first the reference drew the rider, the mount and the nameplate at once. In the second its observer drew nothing after a GM !mount and no rider body after /mount. The cause is not known."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Southern San d'Oria plaza at (58,-0.5): ground beyond the stone edge drawn as one flat time-of-day colour",
+   "status": "matched",
+   "reason": "Both clients (pin 4cb22de1, Kuluu 176b6a6db) show the same flat colour and edge after login and after a zone change.",
+   "bead": "kuluu-next-fk50.210",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the canopy cards solid with straight edges. Kuluu shows many small holes and a frayed edge from texture coverage. Larger gaps between cards show in both. Synthetic mob. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-ctw2.3.1.5",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w20",
+ "host": "MacBook, load 35-45",
+ "server": "xi-trial (shared)",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "character": "Surveyfivr"
+ },
+ "kuluu": {
+  "commit": "176b6a6db",
+  "menu_profile": "baseline",
+  "window": "1280x720 logical, 2x capture downscaled",
+  "character": "Surveyfivn"
+ },
+ "observations": [
+  {
+   "id": "A2-overlap",
+   "bead": "kuluu-next-fk50.87",
+   "zone": 230,
+   "frames": [
+    "artifacts/survey-b64a-w20/a2/c5_ref.png",
+    "artifacts/survey-b64a-w20/a2/k2_kuluu.png"
+   ],
+   "result": "Both draw the nearer other player's name over the farther NPC name (Fulchia).",
+   "status": "matched",
+   "limits": "One side view per client; untargeted only. A targeted overlap was not run."
+  },
+  {
+   "id": "A3-remote-lettering",
+   "bead": "kuluu-next-r023",
+   "zone": 230,
+   "frames": [
+    "artifacts/survey-b64a-w20/a3/u3_ref.png",
+    "artifacts/survey-b64a-w20/a3/u3_kuluu.png",
+    "artifacts/survey-b64a-w20/a3/t3_ref.png",
+    "artifacts/survey-b64a-w20/a3/t3_kuluu.png",
+    "artifacts/survey-b64a-w20/a3/u10_ref.png",
+    "artifacts/survey-b64a-w20/a3/m10b_kuluu.png",
+    "artifacts/survey-b64a-w20/a2/c5_ref.png",
+    "artifacts/survey-b64a-w20/a2/k2_kuluu.png"
+   ],
+   "result": {
+    "cap_height_px": {
+     "3_yalms": {
+      "reference": 13,
+      "kuluu": 12.5
+     },
+     "10_yalms": {
+      "reference": 7,
+      "kuluu": 7
+     }
+    },
+    "width_ratio_kuluu_over_reference": {
+     "3_yalms": 0.8,
+     "10_yalms": 0.86,
+     "same_string_third_player": 0.88,
+     "own_name": 0.91
+    },
+    "targeted": "Target selection changes neither size nor colour in either client; a cursor appears above the head in both.",
+    "pulse": "Kuluu target name brightness varies across six frames. The reference pulse was not sampled."
+   },
+   "limits": "Cap heights were read from enlarged crops, not from ink_metrics. Widths compare names that differ in the last letter except the third-player pair. 25 and 40 yalms were occluded. The third-player pair had different camera pitch."
+  },
+  {
+   "id": "A5-remote-mount",
+   "bead": "kuluu-next-fk50.54",
+   "zone": 100,
+   "frames": [
+    "artifacts/survey-b64a-w20/a5/mount_side.png",
+    "artifacts/survey-b64a-w20/a5/mountup_ref.png",
+    "artifacts/survey-b64a-w20/a5/gm_side.png",
+    "artifacts/survey-b64a-w20/a5/swap4_side.png"
+   ],
+   "packets": "artifacts/survey-b64a-w20/a5/ref-00d.json",
+   "result": "The reference observer draws rider, mount and nameplate in the first capture (about 9 to 14 s) after /mount Raptor and after GM !mount 2, with no respawn. Kuluu as observer draws the same after GM !mount 2.",
+   "status": "matched",
+   "limits": "Re-spawn after mounting was not run. /mount was not run with Kuluu as observer (reference rider below level 20). Kuluu's mounted name sits higher above the mount than the reference's (seen, not measured at matched pose; kuluu-next-dwfc.7.3 owns it)."
+  },
+  {
+   "id": "A1-long-and-non-ascii-say",
+   "bead": "kuluu-next-29v",
+   "zone": 100,
+   "frames": [
+    "artifacts/survey-b64a-w20/a1/chat.png",
+    "artifacts/survey-b64a-w20/a1/again_ref.png"
+   ],
+   "packets": [
+    "artifacts/survey-b64a-w20/a1/ref-c2s-ascii.json",
+    "artifacts/survey-b64a-w20/a1/ref-s2c-ascii-k.json",
+    "artifacts/survey-b64a-w20/a1/ref-c2s-acc.json",
+    "artifacts/survey-b64a-w20/a1/ref-s2c-acc-k.json",
+    "artifacts/survey-b64a-w20/a1/ref-c2s-kana.json",
+    "artifacts/survey-b64a-w20/a1/ref-s2c-kana-k.json"
+   ],
+   "result": {
+    "limit": "150 typed ASCII characters send 120 bytes in both.",
+    "e_acute_euro": "'a \u00e9 \u20ac z' is sent as 61 20 85 c8 20 3f 20 7a by both; both chat logs draw 'a \u00e9 ? z'.",
+    "kana": "40 hiragana are sent as 40 0x3f bytes by both through the SDL text and key-drive text routes."
+   },
+   "status": "matched",
+   "limits": "Kuluu bytes were read as the server relayed them to the reference (s2c 0x017). No Japanese IME composition route was run in either client."
+  }
+ ],
+ "not_run": {
+  "A6": "host load 35-45; the Bead needs an unloaded host",
+  "B1,B2,C1,C2,C3,C4,A8": "worker context budget"
+ }
+}

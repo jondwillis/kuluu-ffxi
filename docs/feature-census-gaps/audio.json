@@ -529,12 +529,15 @@
    "owner_bead": "kuluu-next-f6s0.111",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27: Orc id and volume matched; Large model and cadence split to a residual gap",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json"
+   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
+   "scorecard_rows": [
+    "audio: Orc footstep step sound id and volume index against distance"
+   ]
   },
   {
    "family": "audio",
@@ -672,6 +675,20 @@
     "provider": "lsb"
    },
    "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Footsteps of a Large movement-type model, and Orc step cadence",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.111",
+   "confidence": "exists",
+   "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
+   "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
+   "triage": {
+    "fixture_group": "solo-field",
+    "provider": "lsb"
+   }
   }
  ]
 }

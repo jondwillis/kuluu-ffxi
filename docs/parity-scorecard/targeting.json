@@ -1099,6 +1099,15 @@
    "bead": "kuluu-next-5gx.2",
    "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_ref.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Self target (F1): no ground ring on a stair lip or flat ground; overhead arrow and Target window present",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 at Selbina 248 and Southern San d'Oria: no ring in either client; arrow and Target window in both.",
+   "bead": "kuluu-next-2rzb",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

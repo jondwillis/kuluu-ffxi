@@ -458,12 +458,15 @@
    "owner_bead": "kuluu-next-f6s0.52",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "reachable"
    },
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json"
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "scorecard_rows": [
+    "quests-roe: Namonutice fame level 2 dialogue: greeting and the low-fame line"
+   ]
   }
  ]
 }

@@ -4554,12 +4554,15 @@
    "owner_bead": "kuluu-next-ctw2.3.1.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w22)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json"
+   "evidence": "docs/ground-shadow-kinds-static-implement-084c-w386-20261225.json",
+   "scorecard_rows": [
+    "world-render: Shadows High: ground silhouette of a mob with cut-out textures (Walking Tree, model 388) is solid"
+   ]
   },
   {
    "family": "world-render",
@@ -4752,16 +4755,20 @@
   {
    "family": "world-render",
    "scenario": "Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
-   "basis": "implement-6500-r6 2026-11-28: reference 4cb22de1 drew nothing for a GM-mounted rider; Kuluu draws it at once; a survey-8409-a reference frame shows the rider; /mount Raptor not issued",
-   "reachability": "Two characters in West Ronfaure with the mount key item; reference as observer; rider uses /mount Raptor, then !mount 2; log 0x00D mask, byte 0x1F and dword 0x44 on the observer",
-   "owner_bead": "kuluu-next-fk50.54",
+   "basis": "Two trials on 2026-12-27 disagree. survey-b64a-w20 saw the reference draw the rider after /mount Raptor and a later GM !mount 2; implement-084c-w795 saw nothing drawn after GM !mount 2. Likely cause: GM !mount sends 0x00D MountIndex 0 unless a client /mount set it earlier (LSB char_update.cpp:436). Not confirmed by a trial.",
+   "reachability": "Two characters in West Ronfaure, reference as observer, one fresh login: GM !mount 2; dismount, /mount Raptor; dismount, GM !mount 2. Read MountIndex from the 0x00D tap each time.",
+   "owner_bead": "kuluu-next-qefrj",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once"
+   ],
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   },
   {
    "family": "world-render",
@@ -5017,7 +5024,7 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria plaza ground at (58,-0.5,2): flat pale colour in the reference, textured stone in Kuluu",
-   "state": "open",
+   "state": "scored",
    "priority": "3",
    "owner_bead": "kuluu-next-fk50.210",
    "confidence": "likely",
@@ -5026,7 +5033,23 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria plaza at (58,-0.5): ground beyond the stone edge drawn as one flat time-of-day colour"
+   ],
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A mounted remote player after the observer re-spawns them, and /mount seen by Kuluu",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.214",
+   "confidence": "exists",
+   "residual_of": "world-render: Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
+   "basis": "survey-b64a-w20 2026-12-27: only the before-respawn branch was run",
+   "reachability": "Two characters in West Ronfaure; rider level 20 or higher for /mount",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
   }
  ]
 }

@@ -2742,6 +2742,26 @@
    "bead": "kuluu-next-j5ca5",
    "evidence": "docs/lock-key-switch-target-menu-answer-kuluu-check-implement-d433-w201-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w201/c2s_01a.log",
    "identity": "d433-w201-3bbed8891"
+  },
+  {
+   "family": "combat",
+   "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference runs damv dam0 and dam1 with each critical hit. Kuluu runs hit1 but no damv routine and no dam0 or dam1 generator. Synthetic mob, real server hits. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-dam-sampler.py",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Server melee miss by a player on a mob runs misv (damv mis0, mis1)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "On a miss the reference runs misv with mis0 and mis1. Kuluu runs only the evasion sway and no misv or mis generator. Synthetic mob, real server misses. Kuluu 176b6a6db.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
+   "identity": "november"
   }
  ]
 }

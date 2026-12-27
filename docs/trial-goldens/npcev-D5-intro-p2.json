@@ -1,0 +1,16 @@
+{
+ "name": "npcev-D5-intro-p2",
+ "specs": [
+  "menu_stack.open",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798367162,
+ "ref": {
+  "menu_stack.open": true,
+  "chat[-1].text": "Abyssea Campaign : You can claim it anytime you want during the campaign, but don't wait too long. You can't claim squat after the campaign ends."
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,14 @@
+{
+ "name": "namonutice-fame2",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798365070,
+ "ref": {
+  "chat[-1].text": "Namonutice : You are not famous yet. Keep your nose to the grindstone and work for the people. Soon, they will know you better!"
+ },
+ "ref_missing": []
+}

@@ -1702,6 +1702,22 @@
    "evidence": "docs/event-vm-opcode-paired-implement-c399-w19-20261223.json",
    "identity": "november",
    "bead": "kuluu-next-03q"
+  },
+  {
+   "family": "chat",
+   "scenario": "Typed /say line over the byte limit truncates at 120 bytes",
+   "status": "matched",
+   "bead": "kuluu-next-29v",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a1/chat.png and ref-c2s-ascii.json; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Typed e-acute, euro sign and kana: sent bytes and both logs",
+   "status": "matched",
+   "bead": "kuluu-next-29v",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a1/chat.png and ref-c2s-acc.json; Kuluu build at 176b6a6db",
+   "identity": "november"
   }
  ]
 }
