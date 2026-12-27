@@ -26,6 +26,23 @@
     "docs/trial-goldens/erudite-stack-yes-list.json",
     "docs/trial-goldens/erudite-stack-end-reply.json"
    ]
+  },
+  {
+   "id": "H1",
+   "bead": "kuluu-next-f6s0.27.104",
+   "zone": 230,
+   "fixture": "harvest-festival-2005-settings",
+   "inputs": "Trick Staff (17565) equipped with /equip on both; 12 Acorn Cookies; bag size +20; actor 17719306 Apairemant at (69.6, 2, -2.2). Reference: Trade window; Kuluu: agent npc_trade. Repeat until the server roll gives the reward.",
+   "result": "matched: 'Here, take this...' then 'Obtained: Treat staff.' on both (reference on the first trade, Kuluu on the third). The reference chat_log appends a '1' to the message text; its window does not draw it.",
+   "golden": "docs/trial-goldens/harvest-treat-staff-upgrade.json"
+  },
+  {
+   "id": "H2",
+   "bead": "kuluu-next-f6s0.27.104",
+   "zone": 230,
+   "inputs": "!exec player:messageSpecial(7401) on each client. synthetic provider (not LSB-produced behaviour): LSB harvest_festivals.lua compares player:getZoneName() (a string) with numeric zone ids, so the pitchfork hint branch never runs.",
+   "result": "matched: line 7401 drawn with the same text on both.",
+   "golden": "docs/trial-goldens/harvest-pitchfork-hint-7401.json"
   }
  ],
  "frames": "artifacts/survey-b64a-w83/"

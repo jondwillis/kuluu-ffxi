@@ -1,0 +1,18 @@
+{
+ "name": "harvest-pitchfork-hint-7401",
+ "specs": [
+  {
+   "name": "hint",
+   "path": "chat",
+   "contains": "If you put this on and walk around, something...unexpected might happen..."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798409605,
+ "ref": {
+  "hint": true
+ },
+ "ref_missing": []
+}
