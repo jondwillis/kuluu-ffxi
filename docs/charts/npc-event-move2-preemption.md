@@ -46,7 +46,8 @@ Release of the slot:
 
 - Opcode `00` or the last return of opcode `1B` frees the slot and yields for that frame. The older routine resumes next frame.
 - The free does not zero the target. The next `5A 00` in that slot writes it again.
-- A request for a tag that already holds a slot is refused, so it does not restart the leg.
+- A request for a tag that already holds a slot is dropped and its script goes on. It does not restart the leg.
+- A request that finds no free slot is tried again in a later frame.
 
 Zone 23 event 20, actor 16871591 (director is actor 16871590):
 
@@ -75,7 +76,7 @@ Jugner Forest event 31, actor 17203882 (director 2147483632):
 ### Where it was read
 
 - Opcode table in `f_100bc280`. `5A` is `f_100b31f0`; `1F` is `f_100b2ea0`; `37` is `f_100b5dd0`; `32` is `f_100b5a10` (operand / 10).
-- Scheduler `f_100bcd10` and run loop `f_100bccd0`; request insert `f_100b39a0` and `f_100b3720`.
+- Scheduler `f_100bcd10` and run loop `f_100bccd0`; request opcode `27` `f_100b3930`, insert `f_100b39a0` and `f_100b3720`.
 - Slot: 16 entries of 0x20 bytes from event object +0x24: priority +0, code offset +2, target +4 (x, height, z), tag +0x16.
 - Actor event block (event object +0x260): position +0x140, facing +0x154, speed +0x168.
 - Frame delta `f_10014cf0` (at least 1). Constants at 0x1032c160 (1/60) and 0x1032b22c (0.001).
