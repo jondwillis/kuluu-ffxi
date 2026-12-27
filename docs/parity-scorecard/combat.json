@@ -2724,12 +2724,12 @@
   {
    "family": "combat",
    "scenario": "Dead actor with HP restored while the death status stays: corpse pose held",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps cor0 until the animation byte leaves death; Kuluu plays idl0 from HP alone. GM-made state only so far.",
+   "reason": "Wild Rabbit setHP(0), then setHP(max) with animation 3 and hp 33 read back: the corpse stays lying with the grey name, as the stored reference holds cor0.",
    "bead": "kuluu-next-gyh8.5",
-   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/death_strip.png",
+   "identity": "d433-w254-e5344e35b"
   }
  ]
 }
