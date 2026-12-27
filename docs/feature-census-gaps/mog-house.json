@@ -301,12 +301,16 @@
    "owner_bead": "kuluu-next-f6s0.24.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w28): paired in Mhaura",
    "triage": {
     "fixture_group": "item-storage",
     "provider": "LSB Nomad_Moogle.lua"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/mog-house-joblist-paired-observations-survey-b64a-w28-20261227.json",
+   "scorecard_rows": [
+    "mog-house: Nomad Moogle Change Jobs: rows, job list, support job change and return",
+    "mog-house: Nomad Moogle Delivery Box: Receive and Send, receive window and Escape return"
+   ]
   },
   {
    "family": "mog-house",
@@ -364,12 +368,22 @@
    "owner_bead": "kuluu-next-f6s0.24.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w28): all five points paired",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "client-local plus LSB house flags"
    },
-   "residual_of": "mog-house: Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen, c2s 0x0CB Param1 and the row without the second floor"
+   "residual_of": "mog-house: Mog House Remodel list: No changes, No at Make changes?, the row while the house is open, cursor on reopen, c2s 0x0CB Param1 and the row without the second floor",
+   "evidence": "docs/mog-house-joblist-paired-observations-survey-b64a-w28-20261227.json",
+   "scorecard_rows": [
+    "mog-house: Mog House Remodel list: No changes returns to the Moogle menu",
+    "mog-house: Mog House Remodel: No at Make changes? returns to the list on the chosen style",
+    "mog-house: Mog House Remodel: open house dims the row and Enter does nothing",
+    "mog-house: Mog House Remodel list: cursor on reopen",
+    "mog-house: Mog House Remodel: c2s 0x0CB Param1",
+    "mog-house: Mog House Remodel: Help window while Make changes? is open",
+    "mog-house: Mog House Moogle menu: Up on the first row wraps to the last row"
+   ]
   },
   {
    "family": "mog-house",
@@ -393,11 +407,17 @@
    "owner_bead": "kuluu-next-f6s0.107",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w28): Escape and the Remove All questions paired; the Yes branch after the plant question is split",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/mog-house-joblist-paired-observations-survey-b64a-w28-20261227.json",
+   "scorecard_rows": [
+    "mog-house: Mog House Layout menu (Rearrange, Remove, Layout, Remove All): Escape returns to the Layout view",
+    "mog-house: Mog House Remove All: Clear away all furniture? question and default No",
+    "mog-house: Mog House Remove All with a growing plant asks before disposing of it"
+   ]
   },
   {
    "family": "mog-house",
@@ -497,6 +517,16 @@
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
    }
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Remove All: Yes at Dispose of what is currently growing?, and Remove All with no planted pot (what is removed, c2s 0x0FA, camera after removal)",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-f6s0.107",
+   "basis": "The reference asked about the growing plant; only the No branch was run. Kuluu jumps the view to the room centre after removal; the reference view after removal is unobserved.",
+   "reachability": "Own house with furnishings, planted and unplanted pot, Layout > Enter > Remove All; record rows first and restore with UPDATE.",
+   "residual_of": "mog-house: Mog House menu opened by event 3636: Escape closes it, and a confirmed Remove All removes the placed furnishings"
   }
  ]
 }
