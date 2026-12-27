@@ -11778,7 +11778,7 @@
    "family": "world-render",
    "scenario": "Particle newborn elements: first presented age and position",
    "status": "matched",
-   "reason": "hos2, 2026-12-26: first presented age 2 in both. First radius mean 0.707 yalm (reference, 7 casts, 84 elements) and 0.692 (Kuluu bc9a25b94, 6 casts, 72 elements), difference -0.015, se 0.021; same 12-slot ring and radial motion. The spawn is random, so the comparison is of distributions.",
+   "reason": "hos2, 2026-12-26: first presented age 2 in both, except one cast with a short Kuluu step (1.42). First radius mean 0.707 yalm (reference, 7 casts, 84 elements) and 0.692 (Kuluu bc9a25b94, 6 casts, 72 elements), difference -0.015, se 0.021; same 12-slot ring and radial motion. The spawn is random, so the comparison is of distributions.",
    "bead": "kuluu-next-fk50.200",
    "evidence": "docs/yahse-crest-draw-order-and-hos2-first-position-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/hos2/; artifacts/implement-084c-w681/newborn",
    "identity": "november"
