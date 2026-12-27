@@ -1,0 +1,24 @@
+{
+ "name": "death-collapse-ws",
+ "specs": [
+  {
+   "name": "ws",
+   "path": "chat",
+   "contains": "uses Fast Blade"
+  },
+  {
+   "name": "defeat",
+   "path": "chat",
+   "contains": "defeats the Forest Hare"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798397315,
+ "ref": {
+  "ws": true,
+  "defeat": true
+ },
+ "ref_missing": []
+}

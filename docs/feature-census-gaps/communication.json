@@ -1025,13 +1025,21 @@
   {
    "family": "communication",
    "scenario": "/lsmes date line hour while the current date is in daylight time",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.83",
    "residual_of": "communication: /lsmes date line month abbreviation for January to October",
    "confidence": "exists",
    "basis": "Observed only with the host clock in December (standard time).",
-   "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date."
+   "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date.",
+   "chart": "docs/charts/communication-lsmes.md#date-line-hour-in-daylight-time",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No Windows run of the original was observed",
+    "The exact transition days with TZ set were not read",
+    "The reference host cannot show the rule: it returns one offset for every date"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "communication",

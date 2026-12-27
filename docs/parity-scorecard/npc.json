@@ -5281,6 +5281,16 @@
    "bead": "kuluu-next-f6s0.124",
    "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
    "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice window holds a long item name inside its border",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's droplet row runs past the right border; the reference fits.",
+   "bead": "kuluu-next-yxn4.146",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
   }
  ]
 }

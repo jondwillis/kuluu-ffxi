@@ -1,0 +1,173 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w250",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720"
+ },
+ "kuluu": {
+  "commit": "09449686f",
+  "sha256_prefix": "f76820e14168",
+  "profile": "run-client.py baseline, --chat-keep-visible"
+ },
+ "server": "shared xi-trial",
+ "evidence_root": "artifacts/implement-d433-w250",
+ "cases": [
+  {
+   "bead": "kuluu-next-rvly.48",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Seven maps. On the last row the list keeps Ronfaure .. The Norvallen Front with a scroll bar; Up from the last row keeps the window. Matches the stored reference half.",
+   "evidence": [
+    "artifacts/implement-d433-w250/cm5.png",
+    "artifacts/implement-d433-w250/cm6.png",
+    "artifacts/implement-d433-w250/cm_up.png",
+    "artifacts/implement-d433-w229/maplist/ml_m.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.148",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Mog House sheet against stored mh_ref: texel ratios R .986-1.006, G .984-1.013, B .968-1.065; 225 patches mean R1.002 G1.003 B1.018. Outdoor live pair: patch mean R.997 G.999 B1.045. Stored outdoor out_ref reads blue 1.13-1.23 low against Kuluu on several texels; the live reference read 4-5 levels above out_ref.",
+   "evidence": [
+    "artifacts/implement-d433-w250/rmap_mh_kuluu.png",
+    "artifacts/implement-d433-w250/rmap_sd_ref.png",
+    "artifacts/implement-d433-w250/rmap_sd_kuluu.png",
+    "artifacts/implement-d433-w229/mh_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.149",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Beastmen crest dark red on grey-blue; neutral orb about 13 px against 14-15 px at 720 lines, flat near-white against speckled grey; labels clear.",
+   "evidence": [
+    "artifacts/implement-d433-w250/rmap_sd_ref.png",
+    "artifacts/implement-d433-w250/rmap_sd_kuluu.png",
+    "artifacts/implement-d433-w229/rmap/out_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.152",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Reset warning box Kuluu x130-381 y606-703; stored reference y617-703; bottom edge identical.",
+   "evidence": [
+    "artifacts/implement-d433-w250/roe2.png",
+    "artifacts/implement-d433-w238/sec_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.150",
+   "result": "matched for menu lists",
+   "ready_to_close": "yes",
+   "reading": "Key-drive cursor [75,428] rests over row 5; White Magic opened by keyboard keeps row 0 Cure; a 1 px move gives Cure VI. NPC Trade window: the cell under the resting cursor takes focus on open; the reference half is not observed (kuluu-next-zqlo.31.182).",
+   "evidence": [
+    "artifacts/implement-d433-w250/sp4.png",
+    "artifacts/implement-d433-w250/tr1.png",
+    "artifacts/implement-d433-w250/tr2.png",
+    "artifacts/implement-d433-w250/tr4.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-mwmc.9",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Leader yellow (reference 255,255,190; Kuluu 249,249,189), member cyan, solo white. Name face within tolerance (cap 9/9, width 1.05). Offline job field [ / ] in both. Visible job field is 1.5-1.65x wider in Kuluu (kuluu-next-mwmc.11).",
+   "evidence": [
+    "artifacts/implement-d433-w250/linklist_sheet.png",
+    "artifacts/implement-d433-w250/ls3_sheet.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.7.20",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Both read (ThroneRm_S); Kuluu underscore is a faint 1 px line at y=673.",
+   "evidence": [
+    "artifacts/implement-d433-w250/p156_k.png",
+    "artifacts/implement-d433-w250/p156_r.png",
+    "artifacts/implement-d433-w250/p156_sheet.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.47",
+   "result": "recorded pose matched; other poses differ",
+   "ready_to_close": "no",
+   "reading": "Pose -18,-3,-52 (234): 3 dots in Kuluu as recorded. Door pose 4,-1,-20: reference 2 dots, Kuluu 5; extras Door:House 17735847 (same height, 8.8 yalm, position-word bit 0x8000) and two actors 8 yalm above (Echo Hawk, Pavvke). NPC 17736008 is not in the reference entity list.",
+   "evidence": [
+    "artifacts/implement-d433-w250/c0_kuluu.png",
+    "artifacts/implement-d433-w250/c2d_ref.png",
+    "artifacts/implement-d433-w250/c2d_kuluu.png",
+    "artifacts/implement-d433-w250/c3_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.135",
+   "result": "bare forms matched",
+   "ready_to_close": "no",
+   "reading": "/item /magic /weaponskill /monsterskill /ninjutsu /song /jobability /pet /bstpet while resting print only mode 123 \"You cannot use that command while healing.\" Argument forms are stage 42.",
+   "evidence": []
+  },
+  {
+   "bead": "kuluu-next-1yjl.136",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "/recast abc, /recast magic, /playtime abc and /check Nobody match. /playtime zero-day wording differs (kuluu-next-1yjl.140).",
+   "evidence": [
+    "artifacts/implement-d433-w250/chk_k.png",
+    "artifacts/implement-d433-w250/chk_r.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.103",
+   "result": "menu opened once; delayed reply not exercised",
+   "ready_to_close": "no",
+   "reading": "One typed /attack <t> opened the 5-row engaged menu by itself, as stored reference eng2_ref. A reply later than 2 s was not exercised on screen.",
+   "evidence": [
+    "artifacts/implement-d433-w250/m4.png",
+    "artifacts/implement-d433-w238/eng2_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "result": "Disengage arrow matched; Remove All colour differs",
+   "ready_to_close": "no",
+   "reading": "Disengage has no submenu arrow, Magic has one, as reference. (Remove All) is (255,209,77) in Kuluu and (255,255,177) in the reference. Walking motion not read.",
+   "evidence": [
+    "artifacts/implement-d433-w250/m4.png",
+    "artifacts/implement-d433-w250/m7.png",
+    "artifacts/implement-d433-w250/removeall_sheet.png",
+    "artifacts/implement-d433-w238/fac_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.216",
+   "result": "closed and open leaf matched at (30.9,3.45)",
+   "ready_to_close": "no",
+   "reading": "Closed leaf drawn in both; openDoor(45) on 17723545 opens it in both. From (21,13) the closed leaf was not read (the frame after the open shows a lit doorway in both, door state unknown). Manor doors _6f7 and _6f8 not viewed. The shared map server restarted during the check.",
+   "evidence": [
+    "artifacts/implement-d433-w250/d1_k.png",
+    "artifacts/implement-d433-w250/d1_r.png",
+    "artifacts/implement-d433-w250/d4_k.png",
+    "artifacts/implement-d433-w250/d4_r.png",
+    "artifacts/implement-d433-w250/d5_sheet.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.218",
+   "result": "not run",
+   "ready_to_close": "no",
+   "reading": "Time limit. Drawlog capture and torso reading remain.",
+   "evidence": []
+  }
+ ],
+ "golden_values": {
+  "menu-list": "Cure",
+  "refused": "You cannot use that command while healing.",
+  "recast": "...A command error occurred."
+ }
+}

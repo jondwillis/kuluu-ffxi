@@ -1,0 +1,58 @@
+{
+ "record": "Paired observations: Campaign Arbiter and union (event 457/460), Rendezvous Point sub-menus and Promyvion fellow talk",
+ "actor": "survey-b64a-w62",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server, lazy, --why overlay",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), private accounts"
+ },
+ "method": "pair_drive scripts with compare and golden steps over menu_stack.open and chat[-1].text, plus frames; c2s 0x05B EndPara from the reference packet tap and the Kuluu map_packet trace (retransmits of one sequence removed). Frames in artifacts/survey-b64a-w62/.",
+ "sections": {
+  "F-arbiter-87": {
+   "matched": [
+    "main menu all six rows (synP1 29) and four rows (synP1 13)",
+    "information submenu; all pages of performance (6), tags (4), temporary items (5) and unions (6); return to submenu; Nothing ends with option 0",
+    "union registration pick Bison: options 111 then 102",
+    "transfer: menu, confirm default No, list, None: 109",
+    "resign with claim: warning, confirm default No, Yes: 106"
+   ],
+   "frames": "F1-*, F2-*, F3-*, F4-*, F5-*"
+  },
+  "G-union-82": {
+   "matched": [
+    "register prompt default No (999); list Adder 5, Bison 12; Adder pick 1",
+    "member menu; transfer confirm; list None 999",
+    "claim holder: transfer warning, default No 999; resign warning, confirm, Yes 6"
+   ],
+   "differs": [
+    "claim warning lines of the empty-named officer: reference prefixes ' : ', Kuluu prints no prefix (G3-transfer-warning, G3-resign-warning; kuluu-next-f6s0.67.130)"
+   ],
+   "staging": "setStatus NORMAL then setUntargetable(false) on actor 17113845; despawn zone mobs and do not use !hide (the reference refuses Talk while invisible)",
+   "frames": "G1-*, G2-*, G3-*"
+  },
+  "C-243": {
+   "matched": [
+    "event 10069 sub-menus: combat styles list, style acknowledgement, headwear list and keep, fashion list and not sure, return to the top menu, bye line",
+    "ten c2s 0x05B option values in the same order"
+   ],
+   "not_new": [
+    "Kuluu keeps older event lines in the log (kuluu-next-f6s0.27.102)"
+   ],
+   "frames": "z243-*"
+  },
+  "C-50": {
+   "matched": [
+    "event 966 sub-menus: combat styles list, style acknowledgement, headwear list and keep, fashion list and not sure, return to the top menu, bye line",
+    "ten c2s 0x05B option values in the same order"
+   ],
+   "not_new": [
+    "Kuluu keeps older event lines in the log (kuluu-next-f6s0.27.102)"
+   ],
+   "frames": "z50-*",
+   "note": "cases 243 and 50 ran compare steps and frames, no golden step"
+  }
+ }
+}

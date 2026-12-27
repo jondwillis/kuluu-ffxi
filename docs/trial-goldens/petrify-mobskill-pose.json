@@ -1,0 +1,28 @@
+{
+ "name": "petrify-mobskill-pose",
+ "specs": [
+  "entities[id=84].anim",
+  "entities[id=85].anim",
+  {
+   "name": "petrified",
+   "path": "chat",
+   "contains": "Trialwk is petrified"
+  },
+  {
+   "name": "uses",
+   "path": "chat",
+   "contains": "uses Petro Eyes"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798396323,
+ "ref": {
+  "entities[id=84].anim": "idl",
+  "entities[id=85].anim": "idl",
+  "petrified": true,
+  "uses": true
+ },
+ "ref_missing": []
+}

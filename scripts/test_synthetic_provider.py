@@ -740,6 +740,35 @@ class ContentFixtures(unittest.TestCase):
         self.assertNotIn('del:303', out)
         self.assertEqual(state, '0\t0')
 
+    def curator_trade_run(self, traded, free_slots):
+        lua = require_lua(self)
+        script = provider.PROVIDER / 'fixtures/curator-moogle-talk-1061/Curator_Moogle.lua'
+        mock_lua = (
+            "unpack=unpack or table.unpack local out={} "
+            "npcUtil={tradeHasExactly=function(trade,items) local need,have={},{} "
+            "for _,v in pairs(items) do need[v[1]]=(need[v[1]] or 0)+v[2] end "
+            "for _,i in ipairs(trade) do have[i]=(have[i] or 0)+1 end "
+            "for i,n in pairs(need) do if have[i]~=n then return false end end "
+            "for i,n in pairs(have) do if need[i]~=n then return false end end return true end, "
+            f"giveItem=function(_,item,p) if {free_slots}<1 then out[#out+1]='full:'..item..':'..tostring(p.fromTrade) return false end "
+            "out[#out+1]='give:'..item return true end} "
+            "local player={tradeComplete=function() out[#out+1]='take' end,"
+            "showText=function(_,_,id) out[#out+1]='text:'..id end,"
+            "startEvent=function(_,e) out[#out+1]='ev:'..e end} "
+            f"local e=dofile('{script}') e.onTrade(player,{{}},{{{traded}}}) print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_curator_offer_takes_the_items_after_the_grant(self):
+        self.assertEqual(self.curator_trade_run('897,1449', 5), ['give:5900', 'take', 'text:11537'])
+        self.assertEqual(self.curator_trade_run('20665,188,4706,4707,4298', 5), ['give:20655', 'take', 'text:11537'])
+
+    def test_curator_refuses_a_full_bag_and_an_unlisted_trade(self):
+        self.assertEqual(self.curator_trade_run('1449,897', 0), ['full:5900:true'])
+        for traded in ('1449', '1449,930,897', '1449,897,897', '4096'):
+            self.assertEqual(self.curator_trade_run(traded, 5), ['ev:1061'], traded)
+
     def test_faulpie_escutcheon_order_fixture(self):
         registry = provider.load_registry()
         item = provider.fixture(registry, 'faulpie-escutcheon-order-3581')
@@ -878,6 +907,20 @@ class SeasonalEventFixtures(unittest.TestCase):
             self.assertEqual(int.from_bytes(packet[26:28], 'little'), 0x8000 + index)
         packet = provider.encode_packet(provider.fixture(provider.load_registry(), 'zone-msg-elite-trap-15264')['packet'])
         self.assertEqual([int.from_bytes(packet[o:o + 4], 'little') for o in (8, 12, 16)], [3, 10, 30])
+
+    def test_harvest_costume_packets_send_a_standard_look_alone(self):
+        registry = provider.load_registry()
+        items = [f for f in registry['fixtures'] if f['id'].startswith('harvest-costume-0x00e-')]
+        self.assertEqual(len(items), 5)
+        for item, (unique_no, model) in zip(items, ((17719303, 47), (17719304, 50), (17719305, 48),
+                                                    (17719306, 46), (17719493, 49))):
+            data = provider.encode_packet(item['packet'])
+            self.assertEqual((len(data), data[0] | (data[1] & 1) << 8), (72, 0x00E))
+            self.assertEqual(int.from_bytes(data[4:8], 'little'), unique_no)
+            self.assertEqual(int.from_bytes(data[8:10], 'little'), unique_no & 0xFFF)
+            self.assertEqual(data[10], 0x10)
+            self.assertEqual(data[48:52], (0).to_bytes(2, 'little') + model.to_bytes(2, 'little'))
+            self.assertEqual(data[11:48] + data[52:], bytes(57))
 
     def test_overlays_start_only_events_of_the_pinned_actor_blocks(self):
         expected = {

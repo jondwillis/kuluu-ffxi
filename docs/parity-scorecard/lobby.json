@@ -1277,6 +1277,16 @@
    "bead": "kuluu-next-7m8.27.29",
    "evidence": "docs/lobby-progress-bar-fill-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 30935b64b draws the title beach scene behind the notice; the reference keeps the chosen nation's city and shows its crest at the top right.",
+   "bead": "kuluu-next-q1jfv",
+   "evidence": "artifacts/implement-084c-w336/registered_ref.png, artifacts/implement-084c-w822/14-registered-notice.jpg",
+   "identity": "november"
   }
  ]
 }

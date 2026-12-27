@@ -1,0 +1,23 @@
+{
+ "name": "campaign-union-resign",
+ "specs": [
+  "menu_stack.open",
+  "top.row",
+  "top.length",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798400684,
+ "ref": {
+  "menu_stack.open": false,
+  "top.row": null,
+  "top.length": null,
+  "chat[-1].text": "The War Smilodon misses Surveythrr.1"
+ },
+ "ref_missing": [
+  "top.row",
+  "top.length"
+ ]
+}

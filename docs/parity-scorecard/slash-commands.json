@@ -2914,6 +2914,34 @@
    "bead": "kuluu-next-1yjl.137",
    "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/trust.jsonl",
    "identity": "d433-w241-1507a25b5"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Bare /item /magic /weaponskill /monsterskill /ninjutsu /song /jobability /pet /bstpet while resting",
+   "status": "matched",
+   "reason": "One refusal line, no echo, as the stored reference.",
+   "bead": "kuluu-next-1yjl.135",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/recast, /playtime and /check with an unmatched argument",
+   "status": "matched",
+   "reason": "Same lines and check window as the reference.",
+   "bead": "kuluu-next-1yjl.136",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/playtime line with less than one day played",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints \"0 days,\"; the reference omits it.",
+   "bead": "kuluu-next-1yjl.140",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }

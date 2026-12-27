@@ -248,6 +248,25 @@
    "bead": "kuluu-next-39np",
    "evidence": "artifacts/implement-084c-w636/a1/{k_self,r_self,k_oth,r_oth}.png, a1/mounted/{k_choco,r_choco}.png",
    "identity": "084c-w636-39d42d10d"
+  },
+  {
+   "family": "zone",
+   "scenario": "Hazhalm Testing Grounds (zone 78) scene tint and geometry at the Entry Gate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu is browner and draws rock geometry at the top of the frame where the reference shows grey floor; preflight equal.",
+   "bead": "kuluu-next-f6s0.27.69.9",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone arrival sample: area line, weather, sky and arrival frame after !pos in zones 15, 16, 24, 26, 27, 45, 50, 51, 61, 68, 80, 81, 90, 115, 123, 125, 130, 171, 174, 177, 193, 243, 256, 260, 261, 268 and 288",
+   "status": "matched",
+   "reason": "Paired frames at the same pose agree; music was not observed.",
+   "bead": "kuluu-next-f6s0.73",
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json case zone_sample; artifacts/survey-b64a-w56/zones/",
+   "identity": "november"
   }
  ]
 }

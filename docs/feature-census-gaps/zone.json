@@ -124,11 +124,17 @@
    "owner_bead": "kuluu-next-f6s0.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json",
+   "scorecard_rows": [
+    "zone: Zone arrival sample: area line, weather, sky and arrival frame after !pos in zones 15, 16, 24, 26, 27, 45, 50, 51, 61, 68, 80, 81, 90, 115, 123, 125, 130, 171, 174, 177, 193, 243, 256, 260, 261, 268 and 288",
+    "world-render: Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
+    "camera: Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input"
+   ]
   },
   {
    "family": "zone",
@@ -162,6 +168,15 @@
     "provider": "xi-trial"
    },
    "evidence": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json"
+  },
+  {
+   "family": "zone",
+   "scenario": "Music per zone in the stratified zone sample (reference track opens)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.123",
+   "basis": "Residual of the zone sample: no reference sound log in this run",
+   "reachability": "Instrumented audio root with FFXI_SOUND_LOG and --silent-audio; run the w51 runsheet"
   }
  ]
 }

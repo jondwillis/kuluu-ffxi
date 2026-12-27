@@ -189,6 +189,34 @@ class CensusTests(unittest.TestCase):
         self.assertEqual([g['scenario'] for g in SCORECARD['open_gaps'](gaps)], ['b', 'c'])
         self.assertEqual([g['scenario'] for g in SCORECARD['retail_only_gaps'](gaps)], ['a'])
 
+    def charted(self, **over):
+        return {'state': 'charted 2026-12-27', 'chart': 'docs/feature-census.md#completion-audit',
+                'chart_game': SCORECARD['baseline_game'](), 'chart_unknowns': ['fade length'], 'chart_kuluu': 'same', **over}
+
+    def test_a_charted_gap_needs_its_chart_game_unknowns_and_kuluu_verdict(self):
+        self.assertEqual(self.errors(**self.charted()), [])
+        for field, bad in (('chart', None), ('chart', 'docs/no-such-chart.md'), ('chart', 'build/x.md'),
+                           ('chart_game', None), ('chart_unknowns', []), ('chart_unknowns', [' ']),
+                           ('chart_unknowns', 'fade length'), ('chart_kuluu', 'matched')):
+            with self.subTest(field=field, bad=bad):
+                self.assertIn(f'needs {field}', self.errors(**self.charted(**{field: bad}))[0])
+
+    def test_a_charted_gap_leaves_the_survey_list_until_the_pinned_game_changes(self):
+        now = {'family': 'f', 'scenario': 'now', **self.charted(chart_kuluu='differs')}
+        old = {'family': 'f', 'scenario': 'old', **self.charted(chart_game='30250101_0')}
+        self.assertEqual(SCORECARD['open_gaps']([now, old]), [old])
+        self.assertEqual(SCORECARD['charted_gaps']([now, old]), [now])
+        self.assertEqual(len(SCORECARD['chart_warnings']([now, old])), 1)
+        self.assertNotIn('charted', SCORECARD['RESOLVED_GAP_STATES'])
+        self.assertIn('not matched: 1 (Kuluu same 0, differs 1, unknown 0)', SCORECARD['chart_summary']([now, old]))
+
+    def test_a_trial_of_a_charted_gap_records_whether_the_chart_held(self):
+        self.assertIn('needs chart_held', self.errors(**self.charted(state='scored 2026-12-28'))[0])
+        self.assertEqual(self.errors(**self.charted(state='scored 2026-12-28', chart_held=False)), [])
+        gaps = [{'family': 'f', 'scenario': str(n), 'state': 'scored', 'chart_held': held}
+                for n, held in enumerate((True, True, False))]
+        self.assertTrue(SCORECARD['chart_summary'](gaps).endswith('confirmed: 2 of 3'))
+
     def test_needs_names_a_known_bead(self):
         self.assertEqual(self.errors(state='open', needs='coverage'), [])
         self.assertIn('needs must name a known Bead', self.errors(state='open', needs='gone')[0])
