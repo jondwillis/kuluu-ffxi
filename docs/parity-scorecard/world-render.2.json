@@ -11880,6 +11880,15 @@
    "bead": "kuluu-next-f6s0.67.122",
    "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, zone 243 !cs 10188 actor index 9 (model 62): both clients play dft0 (15 frames), then sit0, mou4, tlk0, tl10; ordinary NPCs keep idl0. Walk (ark), run (shr) and second idle (df1) have no paired observation: no variant-2 actor moves in this event. Those rest on the static record and unit tests.",
+   "bead": "kuluu-next-wxysh",
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/wxysh/; Kuluu eef1af17b",
+   "identity": "november"
   }
  ]
 }
