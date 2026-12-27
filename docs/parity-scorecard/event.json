@@ -1,0 +1,13 @@
+{
+ "rows": [
+  {
+   "family": "event",
+   "scenario": "Al Zahbi cs 5: black hold between the first shots, fade-out end to fade-in start in event ticks",
+   "status": "matched",
+   "reason": "Reference 46 ticks, Kuluu 47, same event ops, paired run with both clients --timing on Kuluu 0e76686ff.",
+   "bead": "kuluu-next-f6s0.67.87",
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json; artifacts/implement-084c-w767/cs5/",
+   "identity": "november"
+  }
+ ]
+}
