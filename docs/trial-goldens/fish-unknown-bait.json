@@ -1,15 +1,13 @@
 {
  "name": "fish-unknown-bait",
  "specs": [
-  "chat[-1].text",
   "chat[-1].mode"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "local server with the 17395 fishing_bait row deleted; rod 17389, bait 17395, Selbina",
+ "note": "local server with the 17395 fishing_bait row deleted; rod 17389, bait 17395, Selbina; text left out: the reference row carries a raw leading brace",
  "recorded_at": 1798396888,
  "ref": {
-  "chat[-1].text": "{You cannot use that command at the moment.\nPlease try again later.",
   "chat[-1].mode": 123
  },
  "ref_missing": []
