@@ -89,6 +89,18 @@ class ReferenceFunction(unittest.TestCase):
         self.assertEqual(rf.table_entries(self.image(), 0x1000abcd), [0x10001000])
         self.assertEqual(rf.table_entries(self.image(), 0x1000abce), [])
 
+    def test_a_text_is_found_from_any_part_with_the_address_of_its_start(self):
+        image = self.image().replace(b'\x10Kuluu', b'\x00Kuluu')
+        self.assertEqual(rf.strings(image, 'uluu'), [(0x10001004, 'Kuluu')])
+        self.assertEqual(rf.strings(self.image(), 'absent'), [])
+
+    def test_the_constant_index_finds_the_functions_that_a_scan_finds(self):
+        tree = self.tree('build/ref', '2026-11-02')
+        index = rf.function_index(tree, self.root / 'functions.json')
+        constants = rf.constant_index(tree, self.root / 'constants.json')
+        self.assertEqual([name for name, _ in rf.users(tree, index, constants, 0x1000b000)], ['f_1000abcd'])
+        self.assertEqual(list(rf.users(tree, index, constants, 0x1000)), [])
+
     def test_an_address_inside_a_function_names_it_and_the_index_follows_a_new_tree(self):
         tree = self.tree('build/ref', '2026-11-02')
 

@@ -1090,6 +1090,22 @@
    "bead": "kuluu-next-f6s0.27.6.1",
    "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: trade a treat wearing the Trick Staff for the Treat Staff: 'Here, take this...' and obtain line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.104",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H1; artifacts/survey-b64a-w83/harvest-reference-staff.png, harvest-kuluu-staff.png",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: pitchfork-costume hint line 7401 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.104",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H2; artifacts/survey-b64a-w83/harvest-hint-7401.png",
+   "identity": "november"
   }
  ]
 }
