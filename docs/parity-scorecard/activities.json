@@ -927,6 +927,14 @@
    "bead": "kuluu-next-f6s0.27.8.9",
    "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/R4",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Fishing /fish with a bait the rod table does not know (Lugworm row removed): refusal text, channel, idle release and bait count (modified local server, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.29.12",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
   }
  ]
 }

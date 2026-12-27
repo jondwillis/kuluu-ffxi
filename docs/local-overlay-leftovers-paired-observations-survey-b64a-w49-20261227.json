@@ -72,6 +72,19 @@
    },
    "verdict": "matched",
    "difference": "Zone 78 scene at the same pose: Kuluu is browner and draws rock geometry at the top of the frame where the reference shows grey floor (preflight zone, focal, hour and fine weather equal). Filed as a bug with a needs-fix row."
+  },
+  {
+   "id": "fishing-unknown-bait",
+   "bead": "kuluu-next-f6s0.29.12",
+   "setup": "local server only: fishing_bait row 17395 deleted, map restarted; zone 248 !pos 46 1.04 -47.5; rod 17389, bait 17395 x12",
+   "evidence": "artifacts/survey-b64a-w49/fish/",
+   "observed": {
+    "control": "Little Worm (17396) on the same spot starts fishing",
+    "refusal": "/fish with Lugworm prints 'You cannot use that command at the moment. Please try again later.' in chat mode 123 (same colour) on both; player status stays idle (0) and the bait count stays 12 on both",
+    "golden": "docs/trial-goldens/fish-unknown-bait.json",
+    "also": "the actor shadow includes the sheathed rod in Kuluu and not in the reference (not scored; one view)"
+   },
+   "verdict": "matched"
   }
  ]
 }
