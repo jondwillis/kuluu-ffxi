@@ -6,6 +6,9 @@
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],
+  "auction/body-list": [
+   {"path": "artifacts/implement-d433-w221/c4_left.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/auction-list-cursor-rule-implement-d433-w221-20261227.json", "note": "Body list paging from the end keeps the view row"}
+  ],
   "auction/item-menu": [
    {"path": "artifacts/implement-084c-w575/h13_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.13: item menu reopens on Bid after a bid"},
    {"path": "artifacts/implement-084c-w575/h14_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.14: menu reopens on Sort after a cursor move and Escape"}
