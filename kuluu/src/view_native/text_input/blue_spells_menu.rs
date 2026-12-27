@@ -21,22 +21,20 @@ use std::sync::Arc;
 
 /// Action id of the Set Spells row on the Blue Magic Options page.
 pub(super) const SET_SPELLS_ACTION: u64 = 2;
-/// Seconds before an unanswered request is sent again. The reference re-sent the identical
-/// request every 35 to 65 frames; the exact cadence was not measured further.
-const RESEND_SECS: f32 = 1.0;
-const MAX_SENDS: u8 = 10;
 /// Original job code of Blue Mage.
 const BLUE_JOB: u8 = ffxi_proto::self_blue_magic::BLUE_MAGE_JOB;
 
-/// Owns the Blue Magic Set Spells editor keys, its pending request and its published view.
+/// Owns the Blue Magic Set Spells editor keys and its published view.
 ///
 /// `MagicMenuPlugin` registers these systems so one plugin owns the Blue Magic Options page
-/// and the editor opened from it. The editor never edits locally: every edit is a request
-/// whose effect shows only once the received selection changes.
+/// and the editor opened from it. The editor never edits locally: every edit is one request
+/// whose effect shows only once the received selection changes. The editor does not wait for
+/// that answer and does not send the request again; the map transport repeats a datagram that
+/// the server has not acknowledged
+/// (docs/blue-set-request-retry-static-read-implement-084c-w829-20261227.json).
 #[derive(Resource, Default)]
 pub(super) struct BlueSpellsState {
     cursor: Cursor,
-    pending: Option<Pending>,
     costs: CostSource,
 }
 
@@ -45,15 +43,6 @@ struct CostSource {
     root: Option<Arc<ffxi_dat::DatRoot>>,
     costs: Option<Arc<BlueMagicSetCosts>>,
     descriptions: Option<Arc<BlueMagicDescriptions>>,
-}
-
-/// A request awaiting the server's reply, which the received selection reveals.
-struct Pending {
-    before: [u8; editor::SLOT_MAX],
-    command: AgentCommand,
-    edit: Edit,
-    sent_at: f32,
-    sends: u8,
 }
 
 /// The job the editor binds: main Blue Mage selects the Main table, otherwise sub Blue Mage
@@ -197,13 +186,7 @@ struct KeyResult {
 
 /// One key on the editor. An unused cancel leaves the editor to the shared menu, which pops
 /// it; the received selection is never reverted because no edit is staged locally.
-fn editor_key(
-    key: &Key,
-    bindings: &Bindings,
-    cursor: &mut Cursor,
-    data: &Data,
-    pending: bool,
-) -> KeyResult {
+fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) -> KeyResult {
     let rows = data.rows();
     let pressed = |action| bindings.matches_logical(action, key);
     let used = KeyResult {
@@ -258,9 +241,6 @@ fn editor_key(
     if !pressed(Action::NavConfirm) {
         return KeyResult::default();
     }
-    if pending {
-        return used;
-    }
     match cursor.focus {
         Focus::Slots => {
             if data.slots > 0 {
@@ -284,8 +264,7 @@ fn editor_key(
             (None, Some(Row::Type)) => cursor.open_families(),
             (None, Some(Row::Spell(id))) => {
                 let edit = data.confirm(cursor.slot, id);
-                // No changed selection will arrive to close the list.
-                if matches!(edit, Some(Edit::Duplicate { .. })) {
+                if edit.is_some() {
                     cursor.close_choices();
                 }
                 return KeyResult { used: true, edit };
@@ -324,11 +303,10 @@ fn editor_open(mode: Option<Res<InputMode>>) -> bool {
     mode.is_some_and(|mode| editor_is_open(&mode))
 }
 
-/// Drops the cursor's open state, any pending request and the published view.
+/// Drops the cursor's open state and the published view.
 fn reset_when_closed(mut state: ResMut<BlueSpellsState>, mut view: ResMut<BlueSpellView>) {
-    if state.pending.is_some() || state.cursor != state.cursor.closed() {
+    if state.cursor != state.cursor.closed() {
         state.cursor = state.cursor.closed();
-        state.pending = None;
     }
     if view.0.is_some() {
         view.0 = None;
@@ -372,7 +350,6 @@ pub(super) struct EditorData<'w> {
     dat_root: Option<Res<'w, ItemDatRoot>>,
     view: ResMut<'w, BlueSpellView>,
     cmd_tx: Res<'w, CommandTx>,
-    time: Res<'w, Time>,
     status_text: Option<Res<'w, StatusText>>,
 }
 
@@ -395,7 +372,7 @@ fn load_costs(source: &mut CostSource, dat_root: Option<&ItemDatRoot>) {
     source.descriptions = root.map(|root| Arc::new(BlueMagicDescriptions::open(root)));
 }
 
-/// Reads the editor keys, answers pending requests and publishes the view.
+/// Reads the editor keys, sends the edits they ask for and publishes the view.
 pub(super) fn editor_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,
@@ -411,7 +388,6 @@ pub(super) fn editor_system(
         dat_root,
         view,
         cmd_tx,
-        time,
         status_text,
     } = &mut data;
     // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
@@ -446,61 +422,17 @@ pub(super) fn editor_system(
             stack.pop();
         }
         state.cursor = state.cursor.closed();
-        state.pending = None;
         view.0 = None;
         return;
     };
-    let now = time.elapsed_secs();
-    if let Some(pending) = &mut state.pending {
-        if pending.before != data.selected {
-            if pending.edit != Edit::RemoveAll {
-                state.cursor.close_choices();
-            }
-            state.pending = None;
-        } else if now - pending.sent_at >= RESEND_SECS {
-            if pending.sends >= MAX_SENDS {
-                state.pending = None;
-            } else {
-                // A receipt that left this selection alone can still have moved the
-                // record's revision, which the session would refuse.
-                if let AgentCommand::EditBlueMagicSet {
-                    source,
-                    table: sent_table,
-                    ..
-                } = &mut pending.command
-                {
-                    if usize::from(*sent_table) == table {
-                        *source = source_id;
-                    }
-                }
-                let _ = cmd_tx.0.try_send(pending.command.clone());
-                pending.sent_at = now;
-                pending.sends += 1;
-            }
-        }
-    }
     state.cursor.clamp(data.slots, data.rows().len());
     for key in keys {
-        let result = editor_key(
-            &key,
-            &bindings,
-            &mut state.cursor,
-            &data,
-            state.pending.is_some(),
-        );
-        if let Some(edit) = result.edit {
-            if let Some(command) = edit_command(&data, source_id, table, prefix, edit) {
-                let _ = cmd_tx.0.try_send(command.clone());
-                if !matches!(edit, Edit::Duplicate { .. }) {
-                    state.pending = Some(Pending {
-                        before: data.selected,
-                        command,
-                        edit,
-                        sent_at: now,
-                        sends: 1,
-                    });
-                }
-            }
+        let result = editor_key(&key, &bindings, &mut state.cursor, &data);
+        let command = result
+            .edit
+            .and_then(|edit| edit_command(&data, source_id, table, prefix, edit));
+        if let Some(command) = command {
+            let _ = cmd_tx.0.try_send(command);
         }
         if result.used {
             claims.claim(&key);
@@ -710,8 +642,8 @@ mod tests {
         }
     }
 
-    fn press(cursor: &mut Cursor, data: &Data, key: Key, pending: bool) -> KeyResult {
-        editor_key(&key, &Bindings::default(), cursor, data, pending)
+    fn press(cursor: &mut Cursor, data: &Data, key: Key) -> KeyResult {
+        editor_key(&key, &Bindings::default(), cursor, data)
     }
 
     #[test]
@@ -738,27 +670,26 @@ mod tests {
     }
 
     #[test]
-    fn enter_on_a_spell_asks_for_one_assignment_and_confirm_does_not_move_focus() {
+    fn enter_on_a_spell_asks_for_one_assignment_and_returns_to_the_slots() {
         let data = data(&[]);
         let mut cursor = Cursor::default();
-        assert!(press(&mut cursor, &data, Key::Enter, false).used);
+        assert!(press(&mut cursor, &data, Key::Enter).used);
         assert_eq!(cursor.focus, Focus::Choices);
         // Type header first, then Remove All, then Venom Shell's row.
-        press(&mut cursor, &data, Key::ArrowDown, false);
-        press(&mut cursor, &data, Key::ArrowDown, false);
-        let result = press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::ArrowDown);
+        press(&mut cursor, &data, Key::ArrowDown);
+        let result = press(&mut cursor, &data, Key::Enter);
         assert_eq!(result.edit, Some(Edit::Assign { slot: 0, index: 1 }));
-        // The display waits for the server reply.
-        assert_eq!(cursor.focus, Focus::Choices);
+        assert_eq!((cursor.focus, cursor.slot), (Focus::Slots, 0));
     }
 
     #[test]
     fn selecting_the_set_spell_again_removes_it() {
         let data = data(&[(0, 1)]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(cursor.row, 2);
-        let result = press(&mut cursor, &data, Key::Enter, false);
+        let result = press(&mut cursor, &data, Key::Enter);
         assert_eq!(result.edit, Some(Edit::Remove { slot: 0 }));
     }
 
@@ -766,47 +697,51 @@ mod tests {
     fn enter_on_a_spell_set_in_another_slot_requests_it_and_closes_the_list() {
         let data = data(&[(0, 1)]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::ArrowDown, false);
-        press(&mut cursor, &data, Key::Enter, false);
-        press(&mut cursor, &data, Key::ArrowDown, false);
-        press(&mut cursor, &data, Key::ArrowDown, false);
+        press(&mut cursor, &data, Key::ArrowDown);
+        press(&mut cursor, &data, Key::Enter);
+        press(&mut cursor, &data, Key::ArrowDown);
+        press(&mut cursor, &data, Key::ArrowDown);
         assert_eq!(data.rows().get(cursor.row), Some(&Row::Spell(513)));
-        let result = press(&mut cursor, &data, Key::Enter, false);
+        let result = press(&mut cursor, &data, Key::Enter);
         assert_eq!(result.edit, Some(Edit::Duplicate { slot: 1, index: 1 }));
         assert_eq!((cursor.focus, cursor.slot), (Focus::Slots, 1));
     }
 
     #[test]
-    fn a_pending_request_blocks_further_confirms_but_not_navigation() {
-        let data = data(&[]);
+    fn a_spell_over_the_point_budget_sends_nothing_and_keeps_the_list_open() {
+        let mut data = data(&[(0, 2)]);
+        data.max_points = 3;
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
-        press(&mut cursor, &data, Key::ArrowDown, true);
-        press(&mut cursor, &data, Key::ArrowDown, true);
-        assert_eq!(cursor.row, 2);
-        assert_eq!(press(&mut cursor, &data, Key::Enter, true).edit, None);
+        press(&mut cursor, &data, Key::ArrowDown);
+        press(&mut cursor, &data, Key::Enter);
+        press(&mut cursor, &data, Key::ArrowDown);
+        press(&mut cursor, &data, Key::ArrowDown);
+        assert_eq!(data.rows().get(cursor.row), Some(&Row::Spell(513)));
+        let result = press(&mut cursor, &data, Key::Enter);
+        assert!(result.used && result.edit.is_none());
+        assert_eq!(cursor.focus, Focus::Choices);
     }
 
     #[test]
     fn remove_all_confirmation_defaults_to_no_and_yes_asks_for_one_request() {
         let data = data(&[(0, 5), (4, 2)]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         cursor.row = 1;
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(cursor.prompt, Some(false));
         // Enter on No closes the prompt without a request.
-        assert_eq!(press(&mut cursor, &data, Key::Enter, false).edit, None);
+        assert_eq!(press(&mut cursor, &data, Key::Enter).edit, None);
         assert_eq!(cursor.prompt, None);
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         // Escape closes the prompt, keeps the list open and sends nothing.
-        let escape = press(&mut cursor, &data, Key::Escape, false);
+        let escape = press(&mut cursor, &data, Key::Escape);
         assert!(escape.used && escape.edit.is_none());
         assert_eq!((cursor.prompt, cursor.focus), (None, Focus::Choices));
-        press(&mut cursor, &data, Key::Enter, false);
-        press(&mut cursor, &data, Key::ArrowLeft, false);
+        press(&mut cursor, &data, Key::Enter);
+        press(&mut cursor, &data, Key::ArrowLeft);
         assert_eq!(cursor.prompt, Some(true));
-        let yes = press(&mut cursor, &data, Key::Enter, false);
+        let yes = press(&mut cursor, &data, Key::Enter);
         assert_eq!(yes.edit, Some(Edit::RemoveAll));
         assert_eq!(cursor.focus, Focus::Choices);
     }
@@ -815,9 +750,9 @@ mod tests {
     fn remove_all_with_nothing_set_opens_no_prompt() {
         let data = data(&[]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         cursor.row = 1;
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(cursor.prompt, None);
     }
 
@@ -825,28 +760,28 @@ mod tests {
     fn escape_steps_back_from_choices_to_slots_then_leaves_to_the_shared_menu() {
         let data = data(&[(0, 1)]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
-        assert!(press(&mut cursor, &data, Key::Escape, false).used);
+        press(&mut cursor, &data, Key::Enter);
+        assert!(press(&mut cursor, &data, Key::Escape).used);
         assert_eq!(cursor.focus, Focus::Slots);
-        assert!(!press(&mut cursor, &data, Key::Escape, false).used);
+        assert!(!press(&mut cursor, &data, Key::Escape).used);
     }
 
     #[test]
     fn type_window_opens_from_the_header_applies_a_family_and_escape_keeps_the_filter() {
         let mut data = data(&[]);
         let mut cursor = Cursor::default();
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         // Enter on the Type header opens the window on the first family.
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(cursor.families, Some(0));
-        press(&mut cursor, &data, Key::ArrowDown, false);
+        press(&mut cursor, &data, Key::ArrowDown);
         assert_eq!(cursor.families, Some(1));
-        assert!(press(&mut cursor, &data, Key::Escape, false).used);
+        assert!(press(&mut cursor, &data, Key::Escape).used);
         assert_eq!((cursor.families, cursor.filter), (None, None));
         assert_eq!(cursor.focus, Focus::Choices);
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(cursor.families, Some(1));
-        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::Enter);
         assert_eq!(
             (cursor.families, cursor.filter, cursor.row),
             (None, Some(2), 0)
@@ -860,13 +795,13 @@ mod tests {
         let data = data(&[]);
         let mut cursor = Cursor::default();
         for _ in 0..25 {
-            press(&mut cursor, &data, Key::ArrowDown, false);
+            press(&mut cursor, &data, Key::ArrowDown);
         }
         assert_eq!(cursor.slot, 19);
-        press(&mut cursor, &data, Key::ArrowLeft, false);
+        press(&mut cursor, &data, Key::ArrowLeft);
         assert_eq!(cursor.slot, 9);
-        press(&mut cursor, &data, Key::ArrowRight, false);
-        press(&mut cursor, &data, Key::ArrowRight, false);
+        press(&mut cursor, &data, Key::ArrowRight);
+        press(&mut cursor, &data, Key::ArrowRight);
         assert_eq!(cursor.slot, 19);
     }
 
