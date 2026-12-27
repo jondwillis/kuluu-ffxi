@@ -3574,6 +3574,14 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-task-delegator-T1-T10; artifacts/survey-b64a-w31/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri exchange at start parameters 7548: balance header, material and equipment pages, prices, short balance, confirm and end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-forri-porri-X1-X8; artifacts/survey-b64a-w31/",
+   "identity": "november"
   }
  ]
 }

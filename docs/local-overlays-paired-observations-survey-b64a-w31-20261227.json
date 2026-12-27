@@ -15,11 +15,16 @@
   "1b-task-delegator-T1-T10": {
    "result": "equal",
    "detail": "T1 refusal lines (parameters 0), end 0x40000000. T2 (synTdP0 121) header '(7 imprimaturs)', rows Undertake / Check imprimatur distribution time / Hear an explanation / End. T3 types Procure materials / Clear the way / None of the above, no star. T4 list 'Procure: Ceizak Battlegrounds.' / Cancel. T5 back through Cancel, None of the above, End: 0x40000000. T6 (3705) both lists have the nine rows Ceizak, Hennetiel, Morimar, Yorcia, Marjami, Kamihr, Cirdas Caverns, Outer Ra'Kaznar, Cancel. T7 accept lines, 'How many will you use? (Total: 7).', default 'No way.', 'You used 1 imprimatur, and currently have a stock of 6.', end option 0x00091400. T8 (synTdP1 1) Cancel row present; cancel type menu shows Procure materials and None of the above. T9 distribution time line (7 seconds unset, 3600 with synTdTime 3600), update option 3. T10 (113) first-visit explanation lines equal, then the menu with 7. Every c2s 0x05B payload equal."
+  },
+  "1b-forri-porri-X1-X8": {
+   "result": "equal",
+   "detail": "synForriEvent 7548. X1 line and menu '(Corpuscles: 4567)' Nothing / Proceed / Ask. X2 two mweya plasm lines, menu keeps cursor on Ask, Nothing ends 0x40000000. X3 Materials page None / Airlixir 500 / +1 2500 / +2 100000 / Next page. X4 quantity 1., 500-corpuscle line with item card (same icon; the reference draws a slot box behind it), Yes/No default No, Yes ends 0x0100000A. X5 balance 100: 'You do not have enough mweya plasm corpuscles!', item page again, Escape 0x40000000. X6 price table 1500 / 7500 (third row not scrolled into view). X7 area list, Ceizak items Mikinaak helm 17500 and Manibozho boots 15000, default No, Yes prints the arcane glyptic line, end 0x0100000B (16 items and Next page not scrolled). X8 (synForriP1 0) None and Next page only. Every c2s payload equal."
   }
  },
  "side_observations": [
   "Kuluu 176b6a6db drew only sky, clouds and four smoke plumes (no zone, no actors) at Western Adoulin (-84, 18, 3.3) facing west, on a fresh login and after !pos; the reference drew the coalition hall. At (-84.6, 16) and (-80, 18) Kuluu drew normally. artifacts/survey-b64a-w31/a5*.png. Not repeated on a newer build.",
   "The Kuluu log window keeps earlier event lines where the reference shows only the newest (kuluu-next-f6s0.27.102).",
-  "The sheet said synTdTime 0 gets no reply; with the variable unset the overlay answered 7 seconds."
+  "The sheet said synTdTime 0 gets no reply; with the variable unset the overlay answered 7 seconds.",
+  "Query titles that reach the frame width lose the last glyph under the scrollbar in Kuluu ('(Corpuscles: 45670)', '(7 imprimaturs)'): the mono face of kuluu-next-4x80e, whose fix bc6982d76 was not in either build."
  ]
 }
