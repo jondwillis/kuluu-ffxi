@@ -1034,6 +1034,54 @@
    "bead": "kuluu-next-f6s0.27.8.5",
    "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section B; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour)",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk official race: preparations, paddock, race commentary lines and victory line (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk re-run: intro lines, race list, Return (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk entry errors and refused poll: lines and return to preparations (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk results: skip prompt, third place, CRA Classic and no-prize lines (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo veteran desk Chualulu: events 491 to 499, seven topic pages and service menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet ticket traded while its race is undecided: event 221 status 4 lines and kept ticket (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
   }
  ]
 }
