@@ -1,0 +1,35 @@
+{
+  "id": "event-window-zone-line-trial-implement-d433-w156-20261227",
+  "beads": ["kuluu-next-yxn4.132", "kuluu-next-yxn4.131"],
+  "build": "Kuluu kuluu-stage27 (sha256 2e3268a03211): 021ad327d plus the uncommitted 0x70 wait and hold_zone_line",
+  "pin": "reference 4cb22de1, game 30261102_0",
+  "server": "local slot, --why inject (lazy). Zone 248, Humilitie 17793084. Removed after the trial.",
+  "method": "artifacts/implement-d433-w156/zone-hook-timer.lua in Selbina onZoneIn: a 100 ms timer injects 0x02A 7031 (speaker shown), Humilitie's captured 0x00E, 0x02A 7033|0x8000 (name hidden), then startEvent(202). A 0.9 s busy loop after it makes the timer overdue, so the next server tick queues the packets before the client's 0x011 arrives. Reference: hook.py records packets and the gate words per frame.",
+  "reference_in_window": {
+    "times_s": {"c2s_00a": 962166.795, "s2c_00a": 962167.760, "c2s_011": 962167.795, "s2c_02a_named": 962167.829, "s2c_00e": 962167.829, "s2c_02a_hidden": 962167.829, "s2c_032": 962167.829, "handlers_registered": 962168.356, "c2s_00c": 962169.397},
+    "gates_at_receipt": {"slot_0x032": 0, "slot_0x02a": 0, "busy_0x10488FF8": 0, "mode_0x10457B34": "0x70", "network_flags": "0x1", "speaker_entity_slot": 0},
+    "named_line": "not printed",
+    "hidden_line": "not printed",
+    "event": "not run: busy stays 0, stored event number unchanged",
+    "status": "4 until GM !release (over 70 s), then 0",
+    "c2s_05b": "none before the release",
+    "control_after_release": "0x02A 7031 and 7033|0x8000 both printed",
+    "which_gate": "No registered handler (static candidate A). The dispatcher slots were empty and were filled 0.53 s later; nothing was replayed. The mode word was also not 0x60, but the empty slot is tested first."
+  },
+  "reference_after_00c": {
+    "times_s": {"c2s_00c": 961942.862, "s2c_02a_02a_032": 961942.896, "s2c_00e": 961948.230, "c2s_05b": 961964.045},
+    "named_line": "not printed (speaker not loaded)",
+    "hidden_line": "printed",
+    "event": "accepted on the next frame (busy 1), 0x05B after 21.1 s"
+  },
+  "kuluu_window": {
+    "reached": false,
+    "cause": "Kuluu sends no datagram between s2c 0x00A and c2s 0x00C (0x011 follows 0x00C), and LSB sends only in reply to a datagram. A packet queued after 0x00A therefore arrives after 0x00C. The reference sends 0x011 34 ms after 0x00A, before 0x00C."
+  },
+  "kuluu_after_00c": {
+    "run1_no_00e": {"c2s_00c": "00:11:08.396", "s2c_02a_02a_032": "00:11:08.409", "named_line": "not printed", "hidden_line": "printed", "event": "202 ran", "c2s_05b_after_s": 18.6},
+    "run2_00e_in_same_datagram": {"c2s_00c": "00:15:20.439", "s2c_02a_00e_02a_032": "00:15:20.444", "named_line": "printed", "hidden_line": "printed", "event": "202 ran", "c2s_05b_after_s": 18.0, "note": "The keepalive loop applies battle_log_mode::log_order, which moves 0x02A behind the 0x00E of the same datagram before the speaker check. The reference half of this order after 0x00C is not observed."}
+  },
+  "not_checked": "The uncommitted hold_zone_line change: its case (speaker 0x00E later in the zone-in drain) was not reached with LSB. Only its unit test covers it.",
+  "evidence": "artifacts/implement-d433-w156/ (ref_try1.json, ref_try2.json, ref_try2_stuck.json, ref_control.json, kuluu_try1.txt, kuluu_try2.log, kuluu_try2_05b.txt, kuluu_nat.log)"
+}
