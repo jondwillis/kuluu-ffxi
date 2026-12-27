@@ -1,0 +1,204 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 288, ??? 17957437 targeted by both, after !gfclear go. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "chat", "line": "!exec player:setLocalVar('gfNone',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfMask',5)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfPost',1)"}
+{"do": "sleep", "s": 2}
+{"do": "note", "text": "E2: gfRefuse 2, line 7689, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',2)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E2-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E2-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E2-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E3: gfRefuse 3, line 7690, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',3)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E3-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E3-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E3-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E4: gfRefuse 4, line 7691, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',4)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E4-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E4-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E4-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E5: gfRefuse 5, line 7692, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',5)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E5-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E5-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E5-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E6: gfRefuse 6, line 7693, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',6)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E6-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E6-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E6-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E7: gfRefuse 7, line 7694, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',7)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E7-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E7-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E7-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E8: gfRefuse 8, line 7695, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',8)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E8-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E8-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E8-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E9: gfRefuse 9, line 7696, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',9)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E9-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E9-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E9-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "note", "text": "E10: gfRefuse 10, line 7718, menu reopens, Escape"}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',10)"}
+{"do": "sleep", "s": 2}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E10-menu", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["down"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E10-confirm", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["up"]}
+{"do": "sleep", "s": 0.6}
+{"do": "key", "keys": ["enter"]}
+{"do": "sleep", "s": 3}
+{"do": "wait", "side": "ref", "expr": "menu==query", "timeout": 20}
+{"do": "capture", "name": "E10-refused", "out": "OUT", "expect_change": false}
+{"do": "key", "keys": ["escape"]}
+{"do": "sleep", "s": 3}
+{"do": "chat", "line": "!exec player:setLocalVar('gfRefuse',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfMask',0)"}
+{"do": "sleep", "s": 2}
+{"do": "chat", "line": "!exec player:setLocalVar('gfPost',0)"}
+{"do": "sleep", "s": 2}

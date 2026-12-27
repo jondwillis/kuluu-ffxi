@@ -7,12 +7,29 @@
 -- Set it with GM chat after !zone 78: !exec player:setLocalVar('synEin3', 1). Clear it with 0. Local vars reset on zoning.
 -- synEin3 2 replies p7 2 (line 8069) and 3 replies p7 3 (line 8081); the p7 map comes from the event 3 decode.
 -- With synEin3 at 0 or unset the script behaves exactly like stock LSB.
+-- Chamber list branch (kuluu-next-f6s0.27.69.2), per-player local vars, both 0 = stock:
+--   synMask  event 2 and 3 chamber hide mask p5 (bit n hides row n). 0x1000 shows all eleven chambers.
+--   synReg   registration result for any chamber pick: 4 accepted, 3 refused.
+-- With either var set, the Smoldering Lamp trade skips the stock enable and requirement checks. With synReg set,
+-- no chamber, Glowing Lamp or re-entry lockout is created, and the traded lamp is released at the event end.
 -- Warning probe 8075 needs no overlay: !exec player:messageSpecial(zones[78].text.TIMEOUT_WARNING_SECONDS, 30)
 -----------------------------------
 local ID = zones[xi.zone.HAZHALM_TESTING_GROUNDS]
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
+
+local function synthetic(player)
+    return player:getLocalVar('synMask') ~= 0 or player:getLocalVar('synReg') ~= 0
+end
+
+local function chamberMask(player)
+    local mask = player:getLocalVar('synMask')
+    if mask ~= 0 then
+        return mask
+    end
+    return xi.einherjar.getChambersMenu(player)
+end
 
 local function releaseLamp(player)
     local tradeContainer = player:getTrade()
@@ -24,12 +41,12 @@ local function releaseLamp(player)
 end
 
 entity.onTrade = function(player, npc, trade)
-    if not xi.einherjar.settings.EINHERJAR_ENABLED then
+    if not xi.einherjar.settings.EINHERJAR_ENABLED and not synthetic(player) then
         return
     end
 
     if npcUtil.tradeHasExactly(trade, { xi.item.SMOLDERING_LAMP }) then
-        if not xi.einherjar.meetsRequirementsForReservation(player) then
+        if not synthetic(player) and not xi.einherjar.meetsRequirementsForReservation(player) then
             releaseLamp(player)
             return
         end
@@ -40,7 +57,7 @@ entity.onTrade = function(player, npc, trade)
                 xi.einherjar.settings.EINHERJAR_KO_EXPEL_TIME,
                 xi.einherjar.settings.EINHERJAR_REENTRY_TIME,
                 0, -- Unknown
-                xi.einherjar.getChambersMenu(player),
+                chamberMask(player),
                 xi.item.SMOLDERING_LAMP,
                 xi.item.GLOWING_LAMP
         )
@@ -73,7 +90,7 @@ entity.onTrade = function(player, npc, trade)
                 xi.einherjar.settings.EINHERJAR_KO_EXPEL_TIME,
                 xi.einherjar.settings.EINHERJAR_REENTRY_TIME,
                 0, -- Unknown
-                xi.einherjar.getChambersMenu(player),
+                chamberMask(player),
                 xi.item.SMOLDERING_LAMP,
                 xi.item.GLOWING_LAMP
         )
@@ -101,6 +118,21 @@ entity.onEventUpdate = function(player, csid, option, npc)
             local p0 = variant == 1 and 39 or 0
             player:updateEvent(p0, 0, 0, 0, 0, 0, 0, variant)
         end
+        return
+    end
+
+    local result = player:getLocalVar('synReg')
+    if csid == 2 and result ~= 0 and option >= 1 and option <= 11 then
+        player:updateEvent(0,
+            10,
+            xi.einherjar.settings.EINHERJAR_KO_EXPEL_TIME,
+            xi.einherjar.settings.EINHERJAR_REENTRY_TIME,
+            0,
+            chamberMask(player),
+            xi.item.SMOLDERING_LAMP,
+            xi.item.GLOWING_LAMP
+        )
+        player:instanceEntry(npc, result)
         return
     end
 
@@ -156,7 +188,9 @@ end
 
 entity.onEventFinish = function(player, csid, option)
     -- Player has registered their lamp
-    if csid == 2 then
+    if csid == 2 and player:getLocalVar('synReg') ~= 0 then
+        releaseLamp(player)
+    elseif csid == 2 then
         if option >= 65 and option <= 74 then -- > Rossweisse's Chamber < to < Odin's Chamber
             player:messageSpecial(ID.text.GLOWING_LAMP_OBTAINED, xi.item.GLOWING_LAMP)
             player:messageSpecial(ID.text.CLAIM_RELINQUISH, xi.item.GLOWING_LAMP, xi.einherjar.settings.EINHERJAR_RESERVATION_TIMEOUT)

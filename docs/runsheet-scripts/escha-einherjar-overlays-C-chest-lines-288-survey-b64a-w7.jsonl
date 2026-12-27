@@ -1,0 +1,69 @@
+# Survey survey-b64a-w7, 2026-12-26. Local server, synthetic provider (not LSB-produced behaviour).
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script FILE  (replace OUT with a directory under artifacts/<actor>/).
+# Precondition and zone: zone 288, any position, no menu open. See docs/runsheets/escha-einherjar-overlays-survey-b64a-w7-20261226.md.
+{"do": "chat", "line": "!exec player:messageSpecial(7626)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7626", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7628,4112)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7628", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7630)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7630", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7632,5)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7632", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7633,2)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7633", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7730)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7730", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7731)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7731", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7732,45,0)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7732a", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7732,45,1)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7732b", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7733)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7733", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7734,57)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7734", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7735)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7735", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7736,1)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7736", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7737,0)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7737", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7738,20,80)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7738", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7739,60)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7739", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7740,30)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7740", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7741,7)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7741", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7742,3,4,5)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7742", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7743,1,2,3)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7743", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7744)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7744", "out": "OUT", "expect_change": false}
+{"do": "chat", "line": "!exec player:messageSpecial(7746)"}
+{"do": "sleep", "s": 2}
+{"do": "capture", "name": "C-7746", "out": "OUT", "expect_change": false}
