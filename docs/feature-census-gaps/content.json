@@ -2522,7 +2522,10 @@
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/escha-vorseal-research-20261202.md"
+   "evidence": "docs/escha-vorseal-research-20261202.md",
+   "scorecard_rows": [
+    "content: Escha Ru'Aun Dremi grisly trinket notes: note rows over two pages, required-item line, item list and item line with card (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
@@ -2978,7 +2981,10 @@
    "confidence": "exists",
    "basis": "Only the Zi'Tah 7685 window is paired.",
    "reachability": "Local overlay hold, zones 289 and 291: event 9708 on the Register of Deeds with staged rdP values.",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json"
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w32-20261227.json",
+   "scorecard_rows": [
+    "content: Register of Deeds Victory tallies (Ru'Aun event 9708): monster, notorious, Naga Raja and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "content",
