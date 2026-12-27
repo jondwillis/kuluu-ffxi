@@ -309,6 +309,9 @@ pub struct ActorAnimInputs {
     /// second idle `df1 ` (docs/model-variant-two-motion-names-static-implement-d433-w162-20261226.json).
     pub variant_two: bool,
 
+    /// The actor's idle timer picked the second idle, which only a variant 2 table names apart.
+    pub second_idle: bool,
+
     pub idle_mode: u8,
 
     pub battle_mode: u8,
@@ -361,6 +364,7 @@ impl Default for ActorAnimInputs {
             mount_or_chocobo: false,
             static_npc: false,
             variant_two: false,
+            second_idle: false,
             idle_mode: 0,
             battle_mode: 0,
             walking_mode: 0,
@@ -443,8 +447,18 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
         return vec![DatId::from_str("chi?")];
     }
 
+    // A model without `df1 ` keeps `dft `.
+    let variant_two_idle = || {
+        let first = DatId::from_str("dft?");
+        if inputs.variant_two && inputs.second_idle {
+            vec![DatId::from_str("df1?"), first]
+        } else {
+            vec![first]
+        }
+    };
+
     if inputs.static_npc && inputs.has_dft_idle {
-        return vec![DatId::from_str("dft?")];
+        return variant_two_idle();
     }
 
     if let Some(corpse) = corpse_idle(inputs) {
@@ -456,7 +470,7 @@ pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
     }
 
     if inputs.variant_two {
-        return vec![DatId::from_str("dft?")];
+        return variant_two_idle();
     }
 
     animation_mode_variant(DatId::from_str("idl?"), inputs.idle_mode, "dl")
@@ -797,6 +811,31 @@ pub fn selected_animation(inputs: &ActorAnimInputs, travel: Direction) -> Select
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_second_idle_of_variant_two_falls_back_to_the_first() {
+        for static_npc in [false, true] {
+            let inputs = ActorAnimInputs {
+                variant_two: true,
+                second_idle: true,
+                static_npc,
+                has_dft_idle: static_npc,
+                ..Default::default()
+            };
+            assert_eq!(
+                idle_animation_id(&inputs),
+                [DatId::from_str("df1?"), DatId::from_str("dft?")]
+            );
+        }
+        let plain = ActorAnimInputs {
+            second_idle: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            idle_animation_id(&plain),
+            idle_animation_id(&ActorAnimInputs::default())
+        );
+    }
 
     fn idstr(id: DatId) -> String {
         id.as_str()
