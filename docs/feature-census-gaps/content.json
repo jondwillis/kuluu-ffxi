@@ -2517,7 +2517,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w43 (docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json): matched; item help body size under the reopened list differs (kuluu-next-zqlo.31.181)",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider (event-overlay)"
@@ -2972,7 +2972,7 @@
   {
    "family": "content",
    "scenario": "Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w43 (docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json): Ru'Aun matched; Reisenjima in the residual gap",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
    "confidence": "exists",
@@ -3011,6 +3011,15 @@
    "basis": "2026-12-27 (survey-b64a-w31): X3 and X7 did not select Next page or a second area; synDholeP4 1 was not walked",
    "reachability": "Same overlays on a local server (synForriEvent 7548, synDholeEvent 7547, synDholeP4 1)",
    "residual_of": "content: Adoulin Forri-Porri item rows and balance with eligible event parameters, and the Ornery Dhole (7599) exchange menu"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss name and counts",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.18.3",
+   "residual_of": "content: Register of Deeds Victory tallies in Ru'Aun and Reisenjima (7804, 7831): boss names and counts",
+   "next_check": "local overlay hold, !pos -502 -19.4 -484 291, Register 17969978, rdP0 458752 rdP2 123 rdP3 1053699 rdP5 2 rdP4 0, Talk, row Victory tallies, compare"
   }
  ]
 }
