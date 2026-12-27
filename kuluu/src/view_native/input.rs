@@ -52,6 +52,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
     /// A crossed zone line awaiting the server's answer holds the player.
     pub zone_line_hold: Option<Res<'w, kuluu_render::zone_line_hold::ZoneLineHold>>,
+    /// An open primer page takes the walk keys to pan itself.
+    pub primer_page: Option<Res<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     /// A Mog House exit fade holds the player from its confirm to the zone change.
     pub mog_house_exit_hold: Option<Res<'w, kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
     /// The wire entity's link to its actor root: FfxiRenderActor lives on the
@@ -2093,6 +2095,10 @@ pub fn dispatch_movement_system(
         || dialog_driven
         || dismounting
         || map_page_takes_walk_keys(&mode)
+        || env
+            .primer_page
+            .as_deref()
+            .is_some_and(|page| page.is_open())
     {
         &no_keys
     } else {
@@ -4919,6 +4925,34 @@ mod tests {
                 "numpad8 must walk in {mode:?}"
             );
         }
+    }
+
+    #[test]
+    fn an_open_primer_page_holds_the_character() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
+        let mut page = kuluu_render::hud::help_desk_page::PrimerPageView::default();
+        page.show(1, 1);
+        drive.app.insert_resource(page);
+        drive.press(KeyCode::Numpad8);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks"),
+            held.first().expect("ticks"),
+            "numpad8 walked behind an open primer page"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::help_desk_page::PrimerPageView>()
+            .close();
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            free.first().expect("ticks").1
+        );
     }
 
     /// A rider's held keys and auto-run do nothing until its chocobo has left.
