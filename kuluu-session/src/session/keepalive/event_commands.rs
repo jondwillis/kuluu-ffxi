@@ -73,10 +73,8 @@ impl Keepalive<'_> {
                     rotation,
                 };
                 if let Some((placements, dialog)) = self.local_menu.place(cell, level, &riders) {
-                    for placement in placements {
-                        let payload = build_subpacket_layout_place(self.sub_seq, placement);
-                        self.send_layout_request(&payload).await;
-                    }
+                    let payload = layout_place_bundle(self.sub_seq, &placements);
+                    self.send_layout_request(&payload).await;
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
@@ -720,6 +718,50 @@ mod tests {
         assert!(
             !plays_job_change_effect(false, Some(PICKED_JOB)),
             "a Nomad Moogle pick"
+        );
+    }
+}
+
+/// The c2s 0x0FA requests of one Enter as the subpackets of one datagram, in
+/// the order given. The reference gave the riders and the moved surface one
+/// sync (docs/mog-house-stacking-reference-implement-084c-w764-20261226.json).
+fn layout_place_bundle(sync: u16, edits: &[crate::furnishing::LayoutPlacement]) -> Vec<u8> {
+    edits
+        .iter()
+        .flat_map(|&edit| build_subpacket_layout_place(sync, edit))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A desk carried with a pitcher and a bowl on it left the reference as
+    /// one bundle, the two riders first.
+    #[test]
+    fn a_carry_bundle_matches_the_observed_bytes() {
+        let edit = |slot, item, column, level| crate::furnishing::LayoutPlacement {
+            floor: 1,
+            container: 1,
+            slot,
+            item,
+            column,
+            level,
+            row: 11,
+            rotation: 0,
+        };
+        let bytes = layout_place_bundle(
+            0x050f,
+            &[edit(12, 91, 7, 5), edit(13, 103, 8, 5), edit(16, 21, 7, 0)],
+        );
+        let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+        assert_eq!(
+            hex,
+            concat!(
+                "fa080f055b000c010107050b00000000",
+                "fa080f0567000d010108050b00000000",
+                "fa080f05150010010107000b00000000",
+            )
         );
     }
 }
