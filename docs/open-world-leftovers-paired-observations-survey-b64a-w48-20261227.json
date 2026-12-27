@@ -74,6 +74,25 @@
    ],
    "result": "different",
    "bug": "kuluu-next-fk50.216"
+  },
+  {
+   "bead": "kuluu-next-7r2t",
+   "case": "undeclared-shell-236",
+   "setup": "Port Bastok 236, link 315 (desk scan survey-b64a-w13). !pos -40 9 -77.3, walk east to x -14 on z -77.3 with scripts/waypoint_walk.py; also !pos -20 7.2 -77.3.",
+   "readings": {
+    "both": "Neither client draws the placeholder shell. Both walk the line with no contact, floor height 9.129, sub-area boundary stays 0. !pos -20 7.2 shows the same open harbour in both.",
+    "side_observation": "From (-40,-77.3) at Vana 1:10, Kuluu drew a halo on the two door-side lamps and the reference frame did not. One frame each; not repeated."
+   },
+   "frames": [
+    "ph_out_ref.png",
+    "ph_out_kuluu.png",
+    "ph_in_ref.png",
+    "ph_in_kuluu.png",
+    "ph_walk_ref.png",
+    "ph_walk_kuluu.png"
+   ],
+   "result": "matched",
+   "golden": "none: the reads are frames and walker positions"
   }
  ]
 }

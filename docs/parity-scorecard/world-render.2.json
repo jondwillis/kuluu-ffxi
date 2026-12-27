@@ -12060,6 +12060,15 @@
    "bead": "kuluu-next-fk50.217",
    "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case subarea-walk-out; artifacts/survey-b64a-w48/sa_open21_*.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Undeclared placeholder shell link (Port Bastok 236, link 315): drawn geometry and walk-through contact",
+   "status": "matched",
+   "reason": "Neither client draws the placeholder shell and both walk through it on the same line at the same floor height.",
+   "bead": "kuluu-next-7r2t",
+   "evidence": "docs/open-world-leftovers-paired-observations-survey-b64a-w48-20261227.json case undeclared-shell-236; artifacts/survey-b64a-w48/ph_*.png",
+   "identity": "november"
   }
  ]
 }
