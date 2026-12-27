@@ -324,6 +324,7 @@ For frame-rate trials above 60 FPS, set `KULUU_UNFOCUSED_CONTINUOUS=1`. The wind
 With `--graphics-profile saved` and no `KULUU_UNFOCUSED_CONTINUOUS=1`, window capture can show a stale zone-entry frame that is not blank. Set `KULUU_UNFOCUSED_CONTINUOUS=1` for saved-profile captures (survey-fx4).
 `KULUU_COMPUTE_THREADS=<n>` sets the compute pool size. The default is at most 2; change it only for performance comparisons.
 Main schedules run on Bevy's single-threaded executor. `KULUU_SCHEDULE_EXECUTOR=multi` restores the multi-threaded one for comparisons.
+`KULUU_ACTOR_LIMIT=on` adds the optional actor limit of 50; a number sets another count. Neither profile has a limit without it.
 To find per-frame change sources, build with `--features native-window,change-trace`.
 It logs, under target `perf`, the source lines that change image, mesh, and UI layout data, and UI node counts.
 Measure CPU and energy on a `--release` build, and on the reference's optimized build. The dev profile adds about 20% CPU.

@@ -295,6 +295,37 @@ fn select_motion_producer(
     }
 }
 
+/// The actor places `KULUU_ACTOR_LIMIT` asks for: `on` takes the reference's 50, a number takes
+/// that many, and `None` leaves every entity with an actor.
+fn actor_limit_places(value: Option<&str>) -> Result<Option<usize>, String> {
+    match value.map(str::trim) {
+        None | Some("" | "off") => Ok(None),
+        Some("on") => Ok(Some(
+            kuluu_render::actor_limit::ActorLimitPlugin::default().places,
+        )),
+        Some(other) => other
+            .parse::<usize>()
+            .ok()
+            .filter(|&places| places > 0)
+            .map(Some)
+            .ok_or_else(|| {
+                format!("KULUU_ACTOR_LIMIT must be on, off or a count above 0, not {other:?}")
+            }),
+    }
+}
+
+/// Port addition: the actor limit joins the viewer only when asked for. Neither profile selects
+/// it.
+fn with_actor_limit(
+    viewer: bevy::app::PluginGroupBuilder,
+    places: Option<usize>,
+) -> bevy::app::PluginGroupBuilder {
+    match places {
+        Some(places) => viewer.add(kuluu_render::actor_limit::ActorLimitPlugin { places }),
+        None => viewer,
+    }
+}
+
 /// Builds and runs the native app.
 ///
 /// The DLSS project-id resource is inserted before DefaultPlugins: Bevy's
@@ -324,6 +355,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         menu_profile,
     )
     .map_err(anyhow::Error::msg)?;
+    let actor_limit = actor_limit_places(std::env::var("KULUU_ACTOR_LIMIT").ok().as_deref())
+        .map_err(anyhow::Error::msg)?;
     // Comparison selection: KULUU_HUD_ART=client-dat draws supported chrome from client art.
     let client_dat_art = match std::env::var("KULUU_HUD_ART").as_deref() {
         Err(_) | Ok("owned") => false,
@@ -784,7 +817,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     }
     .with_motion_producer(motion_producer)
     .build();
-    app.add_plugins(viewer_presentation_for(viewer, menu_profile));
+    app.add_plugins(with_actor_limit(
+        viewer_presentation_for(viewer, menu_profile),
+        actor_limit,
+    ));
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
@@ -1205,6 +1241,22 @@ mod dat_root_wiring_tests {
             Ok(Baseline)
         );
         assert!(super::select_motion_producer(Some("x"), Base).is_err());
+    }
+
+    #[test]
+    fn the_actor_limit_is_off_unless_asked_for() {
+        assert_eq!(super::actor_limit_places(None), Ok(None));
+        assert_eq!(super::actor_limit_places(Some("off")), Ok(None));
+        assert_eq!(super::actor_limit_places(Some("on")), Ok(Some(50)));
+        assert_eq!(super::actor_limit_places(Some("130")), Ok(Some(130)));
+        assert!(super::actor_limit_places(Some("0")).is_err());
+        assert!(super::actor_limit_places(Some("many")).is_err());
+
+        use bevy::app::PluginGroup;
+        use kuluu_render::actor_limit::ActorLimitPlugin;
+        let viewer = || kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
+        assert!(!super::with_actor_limit(viewer(), None).contains::<ActorLimitPlugin>());
+        assert!(super::with_actor_limit(viewer(), Some(50)).enabled::<ActorLimitPlugin>());
     }
 
     #[test]

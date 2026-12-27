@@ -50,6 +50,8 @@ pub use kuluu_render_world::combat_popup;
 #[cfg(test)]
 mod composition_tests;
 #[cfg(not(target_arch = "wasm32"))]
+pub use kuluu_render_actors::actor_limit;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::actor_outline;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::chair_seat;

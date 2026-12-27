@@ -31,6 +31,9 @@ pub struct EntityRecord {
     released: bool,
     /// An option keeps this actor from being drawn; see [`EntityTable::set_withheld`].
     withheld: bool,
+    /// The optional actor limit left this record without a place; see
+    /// [`EntityTable::set_over_actor_limit`].
+    over_limit: bool,
 }
 
 impl EntityRecord {
@@ -43,6 +46,7 @@ impl EntityRecord {
             event_scene: false,
             released: false,
             withheld: false,
+            over_limit: false,
         }
     }
 
@@ -87,12 +91,29 @@ impl EntityRecord {
     /// A living mob that the server removes with `DISAPPEAR` and no despawn keeps
     /// its entity record in the reference, with no actor and no nameplate
     /// (kuluu-next-w7r7.119).
+    ///
+    /// A record that the optional actor limit left without a place is not revealed either.
     pub fn is_revealed(&self) -> bool {
+        !self.over_limit && self.revealed_by_status_or_event()
+    }
+
+    fn revealed_by_status_or_event(&self) -> bool {
         self.cutscene_shown.unwrap_or(
             !self.left_out_by_scene_map()
                 && self.revealed
                 && !self.is_disappeared_npc_or_living_mob(),
         )
+    }
+
+    /// Whether the optional actor limit left this record without an actor.
+    pub fn over_actor_limit(&self) -> bool {
+        self.over_limit
+    }
+
+    /// [`Self::is_invisible`] without the actor limit: whether the server, an event or a
+    /// player option hides this record.
+    pub fn hidden_apart_from_actor_limit(&self) -> bool {
+        self.withheld || self.entity.is_invisible() || !self.revealed_by_status_or_event()
     }
 
     /// Whether an event end removed this spawn's model. The reference frees the
@@ -250,6 +271,21 @@ impl EntityTable {
         changed
     }
 
+    /// Leaves exactly the records in `ids` without an actor for the actor limit. Returns the
+    /// ids whose state changed.
+    pub fn set_over_actor_limit(&mut self, ids: &HashSet<u32>) -> Vec<u32> {
+        let mut changed = Vec::new();
+        for (&id, record) in &mut self.records {
+            let over = ids.contains(&id);
+            if record.over_limit != over {
+                record.over_limit = over;
+                record.dirty = true;
+                changed.push(id);
+            }
+        }
+        changed
+    }
+
     /// Records whether a running event draws its own scene map (opcode 0x34).
     ///
     /// The map load hides no character. The reference draws Jack of Spades, a
@@ -321,6 +357,7 @@ impl EntityTable {
                 record.revealed |= previous.revealed;
                 record.cutscene_shown = previous.cutscene_shown;
                 record.released = previous.released;
+                record.over_limit = previous.over_limit;
             }
             records.insert(e.id, record);
             live.push(e.id);
@@ -826,6 +863,27 @@ mod tests {
         t.set_event_scene(false);
         assert!(!t.get(2).unwrap().is_invisible());
         assert!(!t.get(3).unwrap().is_invisible());
+    }
+
+    #[test]
+    fn a_record_over_the_actor_limit_is_not_drawn_until_it_has_a_place() {
+        let mut t = EntityTable::default();
+        t.upsert(&ent(1, 0.0));
+        t.changed_ids();
+        let over = HashSet::from([1]);
+        assert_eq!(t.set_over_actor_limit(&over), vec![1]);
+        assert!(t.set_over_actor_limit(&over).is_empty());
+        assert!(t.get(1).unwrap().is_invisible());
+        assert!(!t.get(1).unwrap().hidden_apart_from_actor_limit());
+        assert_eq!(t.changed_ids(), vec![1], "consumers must see the change");
+
+        t.apply_snapshot(&snap_of(&[1]));
+        assert!(
+            t.get(1).unwrap().over_actor_limit(),
+            "a full snapshot keeps it"
+        );
+        assert_eq!(t.set_over_actor_limit(&HashSet::new()), vec![1]);
+        assert!(!t.get(1).unwrap().is_invisible());
     }
 
     #[test]

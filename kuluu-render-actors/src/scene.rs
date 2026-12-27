@@ -781,6 +781,8 @@ pub fn sync_entities_system(
 /// The same hide applies to a player character, the own one included, while the running event
 /// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
 ///
+/// An actor that the optional actor limit left without a place is hidden, its mount with it.
+///
 /// The mount of a rider that the running cutscene hides is hidden with it. The
 /// mount can spawn after the hide cue, so this pass reads the rider's marker.
 ///
@@ -837,7 +839,10 @@ pub fn apply_invis_flag_system(
         let rider_hidden = mount_actor_rider(ent.id)
             .and_then(|rider| tracked.as_deref()?.by_id.get(&rider))
             .is_some_and(|&rider| cutscene_hidden.contains(rider));
-        let decision = if look_absent || rider_hidden {
+        let over_limit = table
+            .get(mount_actor_rider(ent.id).unwrap_or(ent.id))
+            .is_some_and(|r| r.over_actor_limit());
+        let decision = if look_absent || rider_hidden || over_limit {
             ActorVisibility::Hidden
         } else {
             ActorVisibility::decide(is_self, invis, event_hide, self_participant)
