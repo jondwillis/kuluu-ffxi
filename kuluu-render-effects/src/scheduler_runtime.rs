@@ -70,6 +70,8 @@ mod caster_link_tests;
 mod equipment_motion_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod swingless_tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod unready_actor_tests;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::routine_colour;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -3425,8 +3427,11 @@ pub fn dispatch_cutscene_motion(
         };
         match cue {
             // The SCHEDULOR cue (ffxi-event/src/cue.rs): the routine is in the actor's own
-            // model DAT. Every path that cannot start it reports done immediately: the
-            // session's pending hold must not wait for a finish that does not come.
+            // model DAT. A model that is still loading holds no routines, so the cue is dropped
+            // and not played late, as in the reference
+            // (docs/routine-start-unready-actor-static-read-implement-084c-w826-20261227.json).
+            // Every path that cannot start it reports done immediately: the session's pending
+            // hold must not wait for a finish that does not come.
             CutsceneCue::ActorMotion {
                 actor,
                 partner,
@@ -3436,7 +3441,11 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
-                let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+                // The reference starts nothing unless both actors are present, and does not try
+                // again later.
+                let (Some(&actor_entity), Some(&partner_entity)) =
+                    (tracked.by_id.get(&actor_id), tracked.by_id.get(&partner_id))
+                else {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
@@ -3464,7 +3473,7 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 active.cutscene_motion_actor = Some(actor);
-                let target_entity = tracked.by_id.get(&partner_id).copied();
+                let target_entity = Some(partner_entity);
                 if queue_active_scheduler(
                     actor_entity,
                     active.with_target(target_entity),

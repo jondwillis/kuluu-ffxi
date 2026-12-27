@@ -1,7 +1,7 @@
 //! Config > Misc. > Damage Display: where combat results show, as a semantic policy.
 //!
 //! The reference gate reads the option live for every decoded result. It looks up the
-//! result's message id in the eligibility table at VA `0x1035dae0` ([`MessageDisplayClass`]):
+//! result's message id in a table of display classes ([`MessageDisplayClass`]):
 //! - Class 0 (not eligible) never draws a popup and is always logged.
 //! - Classes 1, 2 and 3 draw a popup except in Log, and their log line is dropped in Screen.
 //!   The rule covers results of 0x028, 0x029 and 0x02D.
@@ -24,8 +24,8 @@
 use bevy::prelude::*;
 use kuluu_snapshot::{BattlePacketKind, BattleResultMeta, ChatChannel, ChatLine};
 
-use crate::battle_tables::ELIGIBILITY_CLASSES;
 use crate::config_values::{ConfigFieldValues, ConfigKey};
+pub use ffxi_vocab::message_display::MessageDisplayClass;
 
 pub const DAMAGE_DISPLAY: ConfigKey = ConfigKey::new("damage_display");
 /// The Misc. page opens on Both.
@@ -36,41 +36,6 @@ pub const DAMAGE_DISPLAY_INITIAL: u16 = 1;
 /// 32, 33, 40, 41), the player's HP recovery (31) and another player's (43,
 /// docs/party-battle-modes-implement-1462-w22-20261222.json).
 const SCREEN_HIDDEN_MODES: [u8; 12] = [20, 21, 25, 26, 28, 29, 31, 32, 33, 40, 41, 43];
-
-/// The reference eligibility class of a battle message id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MessageDisplayClass {
-    /// Class 0: never a popup, always logged.
-    None,
-    /// Class 1: damage.
-    Damage,
-    /// Class 2: HP recovery.
-    Recovery,
-    /// Class 3: miss or evade.
-    Miss,
-}
-
-impl MessageDisplayClass {
-    /// The class of `message_id` from the eligibility table at VA `0x1035dae0`.
-    /// Ids outside the 10-bit result message field read as [`Self::None`].
-    pub fn of(message_id: u16) -> Self {
-        match ELIGIBILITY_CLASSES
-            .get(message_id as usize)
-            .copied()
-            .unwrap_or(0)
-        {
-            1 => Self::Damage,
-            2 => Self::Recovery,
-            3 => Self::Miss,
-            _ => Self::None,
-        }
-    }
-
-    /// Whether the reference treats the message as a battle result.
-    pub const fn is_eligible(self) -> bool {
-        !matches!(self, Self::None)
-    }
-}
 
 /// Where a combat result shows. The default is the reference's: both.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -165,6 +130,7 @@ fn publish_damage_display_policy(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::battle_tables::ELIGIBILITY_CLASSES;
     use kuluu_snapshot::BattleResultSlot;
 
     fn line(log_mode: Option<u8>) -> ChatLine {

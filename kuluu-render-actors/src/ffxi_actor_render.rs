@@ -1693,6 +1693,22 @@ fn load_equipment_meshes(
     idle
 }
 
+/// The waist-slot clips of the waist/cloth blocks: the battle stance's own `btl2` and the swings' waist parts
+/// (at02/at12/at22, and al02/al12/al22 for the off hand). Race-wide 9672 carries btl0/btl1 only. Their keyed bones
+/// take precedence over lower base layers.
+fn waist_slot_clips(
+    root: &DatRoot,
+    blocks: combat_stance::BattleMotionBlocks,
+) -> Vec<SkeletonAnimation> {
+    [blocks.skirt_battle, blocks.skirt_off_hand]
+        .into_iter()
+        .flatten()
+        .filter_map(|file| read_dat(root, file))
+        .flat_map(|bytes| ResourceDir::from_bytes(bytes).collect_animations())
+        .filter(|clip| clip.id.final_digit() == Some(WAIST_SLOT))
+        .collect()
+}
+
 /// A PC's model and motion sets. `sub_model` is the look's sub slot word, which decides dual wield ([`pc_dual_wields`]).
 #[allow(clippy::too_many_arguments)]
 pub fn load_pc_with_sub_model(
@@ -1759,7 +1775,12 @@ pub fn load_pc_with_sub_model(
     };
     let is_shield = cib_byte(sub_weapon, |c| c.is_shield);
     let body_waist = cib_byte(body, |c| c.body_armour_waist);
-    let waist_type = body_waist.max(WAIST_TYPE_MIN);
+    // The byte is signed, so an unset one is below the minimum.
+    let waist_type = if (body_waist as i8) < 1 {
+        WAIST_TYPE_MIN
+    } else {
+        body_waist
+    };
 
     let mut motion_dirs = Vec::new();
     for offset in [
@@ -1881,24 +1902,12 @@ pub fn load_pc_with_sub_model(
             weapon_anim_type,
             sub_weapon_anim_type,
             dual_wield,
+            body_waist,
         );
         let stance_block = blocks.map(|blocks| blocks.main);
-        // The waist/cloth block's waist-slot clips join it: the battle stance's own `btl2` and the swings'
-        // waist parts (files 9928/9929/9930 carry `btl2` next to at02/at12/at22 where race-wide 9672 carries
-        // btl0/btl1 only). Only waist-slot clips are taken. Their keyed bones take precedence over lower base layers.
-        if weapon_anim_type != CIB_MOTION_INDEX_NONE {
-            if let Some(dir) = blocks
-                .and_then(|blocks| blocks.skirt_battle)
-                .and_then(|file| read_dat(root, file))
-                .map(ResourceDir::from_bytes)
-            {
-                waist_battle_clips = dir
-                    .collect_animations()
-                    .into_iter()
-                    .filter(|clip| clip.id.final_digit() == Some(WAIST_SLOT))
-                    .collect();
-            }
-        }
+        waist_battle_clips = blocks
+            .map(|blocks| waist_slot_clips(root, blocks))
+            .unwrap_or_default();
         if weapon_anim_type != 0 && weapon_anim_type != CIB_MOTION_INDEX_NONE {
             let file = stance_block.unwrap_or(base + u32::from(weapon_anim_type));
             if let Some(dir) = read_dat(root, file)
