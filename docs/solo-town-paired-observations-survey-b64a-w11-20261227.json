@@ -66,6 +66,22 @@
    "observed": "Neither client draws a ground ring under the self target at either visible pose. Both draw the overhead arrow above the name at the same height and the Target window with the own name. Kuluu baseline omits TargetRingPlugin's ring.",
    "not_scored": "Arrow colour pulses; single samples do not compare the pulse.",
    "frames": "artifacts/survey-b64a-w11/ring/{lip,town}_{ref,kuluu}.png"
+  },
+  "guild_advice_recruit": {
+   "bead": "kuluu-next-f6s0.29.9",
+   "inputs": [
+    "!setcraftrank woodworking 1; !setskill woodworking 12; !setgil 5000; Guild_Member 2",
+    "!pos -183.75 11 252 231; Ramua: Information on synthesis materials > Recruit > first Ash staves",
+    "!pos -183.32 10 266 231; Ulycille: Advanced synthesis image support > quote > Accept"
+   ],
+   "observed": "Both: Request...? rows with default Nothing; rank rows Never mind/Amateur/Recruit; recipe list None/Ash staves/Ash staves (green); ash staff lines (Woodworking, Wind crystal, 1 x woodworking kit 10) and the chocobo hint; quote 'Image support: 60 gil.' Accept/Decline default Decline; accept line, gil 5000 -> 4940, 'Your woodworking skills went up a little.', support icon 7m.",
+   "differences": [
+    "Recipe query prompt clipped in Kuluu (kuluu-next-y8lyn).",
+    "Ramua's hammering animation and prop absent in Kuluu (kuluu-next-8d5kj).",
+    "At the 'Necessary items:' line the reference message window shows four lines, Kuluu five (see the event message window gap)."
+   ],
+   "not_run": "Decline and insufficient funds at rank 1 (paired at rank 0 before).",
+   "frames": "artifacts/survey-b64a-w11/craft/"
   }
  }
 }
