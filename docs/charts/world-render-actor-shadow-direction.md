@@ -52,13 +52,14 @@ Own character and other actors:
 ### Zone 238 at the test position
 
 - The zone has 49 lamp generators, all named `LT..`, and the zone data names all 49.
-- Two are in range. `LT24` at (-42.4, -8.569, 246.57) is 3.62 away. `LT26` at (-37.23, -8.584, 246.212) is 3.65 away.
+- Two are in range of a point at y -7.64. `LT24` at (-42.4, -8.569, 246.57) is 3.62 away. `LT26` at (-37.23, -8.584, 246.212) is 3.65 away.
   Both have range 5 and authored strength 5. The next lamps are over 10 away.
-- If the floor lists `LT24`, it wins. Toward the lamp is (-2.40, -0.93, 2.54), 15 degrees up, raised to 40.9 degrees.
-  The shadow then points toward (+x, -z), at (0.69, -0.73) on the ground.
-- If the floor lists `LT26` and not `LT24`, the shadow points toward (-x, -z), at (-0.79, -0.62).
-- With no listed lamp, the moon gives it at 22:00: elevation 60 degrees toward +x, so the shadow points toward -x.
-  22:00 is exactly at the 60 degree limit. Before it, the axis is drawn at 40.9 degrees.
+- At (-40.6, 244.035), the pose of the paired frames, the collision floor is at y -5.0 (object `0x2ECCD8`, cell 69,161). The next surface is overhead at -12.9.
+  A `!pos` to y -7.64 therefore lands at -5.0. The matched camera of the paired frames looks about 1.15 above that floor.
+- That floor lists `LT27`, `LT26`, `LT25` and `LT24`, in this order.
+- From y -5.0, only `LT24` is in range: 4.73 away, weight 0.22. `LT26` is 5.38 away.
+  Toward the lamp is raised to 40.9 degrees, so the shadow points toward (+x, -z), at (0.69, -0.73) on the ground.
+  Kuluu reads the same floor list and picks the same lamp.
 
 ### Inputs
 
@@ -79,7 +80,7 @@ Own character and other actors:
 
 ### Unknowns
 
-- Which lamps the floor cell at the test position lists. The zone's floor grid was not decoded.
+- Which light the reference gives the own character at this pose. Its paired shadow does not look like the `LT24` one.
 - That the shadow falls on the side away from the light. The two draw functions were not followed.
 - The lamps' live strength factor at 22:00, and whether they are on by day.
 - That time of day 0 is 00:00, and which compass direction +x is.
