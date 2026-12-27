@@ -79,6 +79,7 @@
   "effect_filter": "core",
   "element_sort": "core",
   "elevators": "world",
+  "environment": "world",
   "entity_table": "core",
   "entity_typography": "ui",
   "env_flags": "core",
