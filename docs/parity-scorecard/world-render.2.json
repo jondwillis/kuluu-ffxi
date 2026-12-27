@@ -11975,6 +11975,16 @@
    "bead": "kuluu-next-f6s0.18.116",
    "evidence": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json",
    "identity": "084c-w716-f901c428c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes cliff view: shallow water colour and caustic lines in sunshine",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Shallow box Kuluu/reference 0.84 (5c889a81d) and 0.76 (the build before it): Kuluu water is grey-green, the reference bright turquoise.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
+   "identity": "d433-w179-5c889a81d"
   }
  ]
 }

@@ -1539,13 +1539,12 @@
   },
   {
    "family": "world-render",
-   "status": "different",
-   "identity": "november",
+   "status": "matched",
+   "identity": "d433-w179-5c889a81d",
    "scenario": "Reisenjima river rp01 pose: water surface colour",
    "bead": "kuluu-next-fk50.15.3",
-   "evidence": "docs/reisenjima-rp01-water-layers-paired-implement-d433-w169-20261226.json",
-   "reason": "Kuluu 70a5f969c 2026-12-26, 16 pairs at Vana 10-11: water box means Kuluu/reference waterL 0.937, waterR 0.948, front 0.916, farR 0.970, bank 1.011. No layer is missing; Kuluu orders the rdb1 blend sheet after the additive rd21/rd01 sheets, the reference draws it before them.",
-   "reason_class": "needs-fix"
+   "evidence": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json",
+   "reason": "Kuluu 5c889a81d 2026-12-26, 32 pairs at Vana 10-13: water box means Kuluu/reference waterL 1.019, waterR 1.032, front 1.001, farR 1.036, bank 1.004; unchanged within 0.02 after a weather change."
   },
   {
    "family": "world-render",
