@@ -2571,11 +2571,11 @@
    "family": "combat",
    "scenario": "Delay from a command to the own character's engage and cast clip",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws 0.0 to 0.05 s after input; the reference 0.73 to 1.03 s. Send timing not measured from packets.",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): Kuluu starts ink0 26-56 ms after s2c 0x058, before the 0x037 engaged status; the reference starts it 0.09-0.71 s after 0x037. 0x058 precedes 0x037 by 2.2-3.4 s here.",
    "bead": "kuluu-next-f6s0.67.86.7",
-   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
-   "identity": "084c-w746-bbd6f612c"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -2584,6 +2584,48 @@
    "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): neither client draws a second figure in K.O. or raise frames.",
    "bead": "kuluu-next-zm81.22",
    "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26, 3 of 3 runs: Kuluu collapses at the death status, returns to idle and collapses again; the reference collapses once, about 4 s later.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a ranged attack kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own character death collapse: one collapse at the K.O. status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7.170",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
    "identity": "november"
   }
  ]

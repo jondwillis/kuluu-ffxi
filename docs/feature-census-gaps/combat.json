@@ -1119,11 +1119,16 @@
    "owner_bead": "kuluu-next-gyh8.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Death collapse on a spell kill: one collapse, held until the spell routine ends",
+    "combat: Death collapse on a ranged attack kill: one collapse at the death status"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json (spell and ranged; the weapon skill branch moved to its own gap)"
   },
   {
    "family": "combat",
@@ -1133,11 +1138,16 @@
    "owner_bead": "kuluu-next-gyh8.4",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
+    "combat: Own character death collapse: one collapse at the K.O. status"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json"
   },
   {
    "family": "combat",
@@ -1217,12 +1227,30 @@
   {
    "family": "combat",
    "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-w7r7.170",
    "confidence": "likely",
    "basis": "Kuluu 176b6a6db draws the columns; the reference frames of the same run show none, but its ground is flat and pale there and the cameras differ (artifacts/survey-b64a-w4/ko/).",
    "reachability": "scripts/ko_revive_fixture.py with sendRaise(3), one camera, dark background, both clients.",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [
+    "combat: Raise III get-up effect: pale vertical light columns around the standing character"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "state": "open",
+   "priority": "2",
+   "owner_bead": "kuluu-next-gyh8.4",
+   "confidence": "exists",
+   "basis": "survey-b64a-w10: not paired; auto-attacks killed the 46 HP hare before the weapon skill, and /ws was refused without a learned skill",
+   "reachability": "Held mob with more HP than the auto-attacks remove, WAR 99 with a learned Fast Blade, send /ws once the server status is engaged, then motion_trace ded0 against the death status on both clients",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
