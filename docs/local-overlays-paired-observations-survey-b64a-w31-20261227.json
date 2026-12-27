@@ -26,7 +26,7 @@
   }
  },
  "side_observations": [
-  "Kuluu 176b6a6db drew only sky, clouds and four smoke plumes (no zone, no actors) at Western Adoulin (-84, 18, 3.3) facing west, on a fresh login and after !pos; the reference drew the coalition hall. At (-84.6, 16) and (-80, 18) Kuluu drew normally. artifacts/survey-b64a-w31/a5*.png. Not repeated on a newer build.",
+  "Kuluu 176b6a6db and fec83f0f7 draw only sky, clouds and four smoke plumes at Western Adoulin (-84, 18, 3.324) facing west; the reference draws the coalition hall. Both draw normally at (-84.6, 16). artifacts/survey-b64a-w31/void-fec83_{kuluu,ref}.png.",
   "The Kuluu log window keeps earlier event lines where the reference shows only the newest (kuluu-next-f6s0.27.102).",
   "The sheet said synTdTime 0 gets no reply; with the variable unset the overlay answered 7 seconds.",
   "Query titles that reach the frame width lose the last glyph under the scrollbar in Kuluu ('(Corpuscles: 45670)', '(7 imprimaturs)'): the mono face of kuluu-next-4x80e, whose fix bc6982d76 was not in either build."
