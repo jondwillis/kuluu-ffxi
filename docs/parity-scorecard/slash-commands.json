@@ -590,12 +590,11 @@
   {
    "family": "slash-commands",
    "scenario": "/autogroup with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-d2lh7",
-   "evidence": "docs/seek-party-invite-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/cysvf/tap-invite.json",
-   "identity": "084c-w710-d601a0203",
-   "reason_class": "needs-fix",
-   "reason": "The reference sends c2s 0x0DC (0x8000) and toggles the automatic party flag; Kuluu d601a0203 sends nothing. Both print nothing."
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "identity": "084c-w729-bc9a25b94",
+   "reason": "Both flip flag 0x8000, bare, on and off, with no chat line."
   },
   {
    "family": "slash-commands",
@@ -2514,11 +2513,12 @@
   {
    "family": "slash-commands",
    "scenario": "/invite and /autogroup with no argument and a mob targeted",
-   "status": "matched",
-   "reason": "Kuluu 2ddb5046f prints the command error, not engaged and engaged; with no target both stay silent.",
-   "bead": "kuluu-next-1yjl.110",
-   "evidence": "artifacts/implement-0e8f-w89/results.json; docs/command-sweep-targetpc-resting-engaged-paired-observations-implement-0e8f-w80-20261225.json",
-   "identity": "0e8f-w89-2ddb5046f"
+   "status": "different",
+   "reason": "Reference solo toggles the flag with no line; Kuluu prints a command error. The earlier matched reading had a reference party.",
+   "bead": "kuluu-next-5431e",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "identity": "084c-w729-bc9a25b94",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",

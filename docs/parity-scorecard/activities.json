@@ -894,12 +894,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo race scene banners 'Chocobo Races!' and 'START!!': letter orientation",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws camera-space banner and countdown elements mirrored top to bottom, and places DAT -y below the centre. A fix is committed, not built or checked.",
+   "status": "matched",
+   "reason": "Title, 3, 2, 1, START and emblem upright at the reference heights.",
    "bead": "kuluu-next-f6s0.27.5.6",
-   "evidence": "docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json; artifacts/implement-084c-w712/reference_banner_sheet.png; artifacts/implement-084c-w712/s24_start_banner.png",
-   "identity": "084c-w712-f901c428c"
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/race/g2.png",
+   "identity": "084c-w729-bc9a25b94"
   }
  ]
 }

@@ -11943,12 +11943,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): vertical side of each element about the screen centre",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws census (DAT) +y below the screen centre; Kuluu a32ee3516 drew it above. Fixed on the branch, not built.",
+   "status": "matched",
+   "reason": "Field centres mean view y -0.0105 against reference DAT y +0.0109.",
    "bead": "kuluu-next-f6s0.27.5.6",
-   "evidence": "docs/camera-space-haze-basis-observations-implement-084c-w712-20261226.json; artifacts/implement-084c-w712/",
-   "identity": "084c-w712-a32ee3516"
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "identity": "084c-w729-bc9a25b94"
   }
  ]
 }
