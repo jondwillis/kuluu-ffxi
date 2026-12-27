@@ -18,6 +18,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{ChatSpanKind, DialogState};
 
 use crate::hud::detail_badges::DetailBadges;
+use crate::hud::event_query::BORDER_PX;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{detail_columns_frame, detail_text_style};
 use crate::hud::item_ui::{self, set_icon};
@@ -155,13 +156,16 @@ fn longest_name_run(label: &str, names: impl IntoIterator<Item = String>) -> Opt
 }
 
 /// Spawns the hidden help window inside the query window `window`. Its insets are the item card's,
-/// so a description breaks its lines alike in both.
+/// and its outer edges stand on the query window's, so a description breaks its lines alike in
+/// both.
 pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut node, fill, chrome) = detail_columns_frame();
     node.position_type = PositionType::Absolute;
-    node.left = Val::ZERO;
+    // An absolute child is placed inside the parent's border.
+    node.left = style::Length::points(-BORDER_PX).val();
+    node.right = style::Length::points(-BORDER_PX).val();
     node.bottom = Val::Percent(100.0);
-    node.width = Val::Percent(100.0);
+    node.width = Val::Auto;
     node.margin = UiRect::bottom(style::space::GUTTER.val());
     node.align_items = AlignItems::FlexStart;
     window
@@ -423,6 +427,28 @@ mod tests {
 
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         assert_eq!(card_display(&mut app), Display::None, "the event ended");
+    }
+
+    #[test]
+    fn the_help_window_is_as_wide_as_the_query_window_with_its_border() {
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventItemHelp>>()
+            .single(app.world())
+            .expect("one help window");
+        let edge = style::Length::points(-BORDER_PX).val();
+        assert_eq!((node.left, node.right, node.width), (edge, edge, Val::Auto));
     }
 
     #[test]
