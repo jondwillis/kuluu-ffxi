@@ -2603,11 +2603,12 @@ fn handle_sub_target_key(
             return Some(InputMode::World);
         }
         // A confirmed ability becomes the main target when none was set.
-        // The reference keeps the own character targeted after Afflatus
-        // Solace (docs/abilities-menu-level99-observations.json).
+        // A use on the own character waits for its start receipt, in
+        // [`crate::view_native::auto_target::self_use_target_system`].
         if submitted == DynamicActionSubmission::Submitted
             && matches!(state.action, SubTargetAction::Ability(_))
             && target.id.is_none()
+            && scene_state.snapshot.self_char_id != Some(id)
         {
             target.id = Some(id);
         }
@@ -5750,17 +5751,16 @@ mod sub_target_pick_tests {
         assert_eq!(st.candidate, Some(PARTY_ID));
     }
 
-    /// The confirmed ability becomes the main target when none was set. The
-    /// reference keeps the own character targeted after Afflatus Solace
-    /// (docs/abilities-menu-level99-observations.json). An earlier target
-    /// stays, and Escape leaves the target alone.
+    /// The confirmed ability becomes the main target when none was set. An
+    /// earlier target stays, and Escape leaves the target alone. A use on the
+    /// own character sets nothing here; its start receipt does.
     #[test]
     fn confirmed_ability_sets_the_target_only_when_none_was_set() {
-        const AFFLATUS_SOLACE: u16 = 245;
-        let confirm = |prior: Option<u32>, key: Key| {
+        const PROVOKE: u16 = 35;
+        let confirm = |picked: u32, prior: Option<u32>, key: Key| {
             let mut scene = battle_scene();
             let mode = open_sub_target(
-                SubTargetAction::Ability(AFFLATUS_SOLACE),
+                SubTargetAction::Ability(PROVOKE),
                 None,
                 &mut scene,
                 InputMode::World,
@@ -5769,7 +5769,7 @@ mod sub_target_pick_tests {
             let InputMode::SubTarget(mut st) = mode else {
                 panic!("expected the sub-target picker");
             };
-            st.candidate = Some(SELF_ID);
+            st.candidate = Some(picked);
             let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
             let entities = scene.snapshot.entities.clone();
             let mut target = Target { id: prior };
@@ -5787,14 +5787,17 @@ mod sub_target_pick_tests {
             );
             (next, target.id, confirmed)
         };
-        let (next, id, confirmed) = confirm(None, Key::Enter);
+        let (next, id, confirmed) = confirm(MOB_ID, None, Key::Enter);
         assert!(confirmed);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
-        assert_eq!(id, Some(SELF_ID));
-        let (next, id, _) = confirm(Some(MOB_ID), Key::Enter);
+        assert_eq!(id, Some(MOB_ID));
+        let (next, id, _) = confirm(MOB_ID, Some(MOB2_ID), Key::Enter);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
-        assert_eq!(id, Some(MOB_ID), "an earlier target stays");
-        let (next, id, confirmed) = confirm(None, Key::Escape);
+        assert_eq!(id, Some(MOB2_ID), "an earlier target stays");
+        let (_, id, confirmed) = confirm(SELF_ID, None, Key::Enter);
+        assert!(confirmed);
+        assert_eq!(id, None, "a send sets no self target");
+        let (next, id, confirmed) = confirm(MOB_ID, None, Key::Escape);
         assert!(!confirmed, "a cancel plays no confirm cue");
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, None, "cancel leaves the target unset");
