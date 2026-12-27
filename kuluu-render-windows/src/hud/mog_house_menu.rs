@@ -551,12 +551,12 @@ fn presentation(
             )),
             ..Presentation::default()
         },
-        // The style list stays behind the question, and the help bar is blank.
+        // The style list stays behind the question, and the reference draws no
+        // help bar.
         MogHouseMenuLevel::RemodelConfirm => Presentation {
             lower: Some(remodel_rows(REMODEL_ROWS.into_iter(), None, |row| {
                 row == PATIO_ROW && !patio_plan
             })),
-            help: Some((String::new(), String::new())),
             ..Presentation::default()
         },
     }
@@ -877,6 +877,23 @@ mod tests {
             .map(|row| row.enabled)
             .collect();
         assert_eq!(enabled, [false, true, true]);
+    }
+
+    #[test]
+    fn the_remodel_question_has_no_help_bar() {
+        let question = presentation(
+            MogHouseMenuLevel::RemodelConfirm,
+            &["Yes".to_string(), "No".to_string()],
+            &[],
+            Some(1),
+            true,
+            None,
+            ["", ""],
+            |_| None,
+            false,
+        );
+        assert!(question.help.is_none());
+        assert!(question.lower.is_some(), "the style list stays");
     }
 
     #[test]
