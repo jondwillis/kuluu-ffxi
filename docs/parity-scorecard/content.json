@@ -3702,6 +3702,32 @@
    "bead": "kuluu-next-f6s0.27.59.2",
    "evidence": "docs/local-overlays-paired-observations-survey-b64a-w31-20261227.json section 1b-ornery-dhole-D1-D7; artifacts/survey-b64a-w31/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun Dremi grisly trinket notes: note rows over two pages, required-item line, item list and item line with card (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17.2",
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1, G2",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies (Ru'Aun event 9708): monster, notorious, Naga Raja and Mireu counts with singular form, and Go back (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json R1-R3",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the body fixed-pitch at cap 9 px against 11 px, with other line breaks.",
+   "bead": "kuluu-next-zqlo.31.181",
+   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1",
+   "identity": "november"
   }
  ]
 }
