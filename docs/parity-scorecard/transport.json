@@ -1608,11 +1608,10 @@
   {
    "family": "transport",
    "scenario": "Silver Sea ferry docked at Whitegate: ship drawn from the boarding area",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Not decided: Kuluu's camera looked 20.6 degrees down, so the hull was above its frame. Repeat with equal camera pitch.",
+   "status": "matched",
+   "reason": "Equal pitch 17.9 degrees up and focal 350: both clients draw the docked ship; hull points agree within 12 px of 1280 after the eye-height correction.",
    "bead": "kuluu-next-yxn4.11.9",
-   "evidence": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json",
+   "evidence": "docs/silver-sea-docked-ship-paired-implement-d433-w169-20261226.json",
    "identity": "november"
   }
  ]
