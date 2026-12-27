@@ -471,7 +471,11 @@ fn macro_bar_input_system(
     for ev in pressed {
         let confirmed = bindings.matches_logical(Action::NavConfirm, &ev.logical_key);
         if let Some(slot) = digit_slot(ev.key_code).or(confirmed.then_some(bar.cursor)) {
-            if let Some(m) = library.active_macro(row.base() + usize::from(slot)) {
+            // The reference runs a held key's macro once; a repeat restarts nothing.
+            if let Some(m) = library
+                .active_macro(row.base() + usize::from(slot))
+                .filter(|_| !ev.repeat)
+            {
                 run.start(&m.lines);
             }
         } else {
@@ -514,8 +518,9 @@ fn step_macro_set(
 }
 
 /// Runs the macro's ready lines as typed chat lines. The player's input mode
-/// is kept unless a line opens its own window. Holds while the chat line is
-/// open; an event dialogue does not hold it.
+/// is kept unless a line opens its own window. That window stays open and the
+/// later lines run over it, as `/echo` after `/map` does in the reference. Holds
+/// while the chat line is open; an event dialogue does not hold it.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
@@ -564,8 +569,14 @@ pub(super) fn macro_run_system(
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
-            run.lines.clear();
-            return;
+            // A sub-target cursor or chat line takes input the later lines would
+            // override; no reference reading covers a macro past one.
+            if !matches!(mode.menu_presentation(), InputMode::Menu(_))
+                && !mode.equipment_window_open()
+            {
+                run.lines.clear();
+                return;
+            }
         }
     }
 }
@@ -1992,6 +2003,55 @@ mod tests {
         app.update();
 
         assert_eq!(printed(&app), ["second"]);
+    }
+
+    #[test]
+    fn a_line_after_one_that_opens_a_window_runs_over_it() {
+        let mut app = in_game_app();
+        app.world_mut()
+            .resource_mut::<MacroRun>()
+            .start(&["/echo a", "/map", "/echo b"].map(str::to_string));
+        app.update();
+
+        assert_eq!(printed(&app), ["a", "b"]);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(_)
+        ));
+    }
+
+    #[test]
+    fn a_key_repeat_does_not_restart_a_held_macro() {
+        let mut app = in_game_app();
+        let mut set = vec![Macro::default(); MACROS_PER_SET];
+        set[0].lines[0] = "/echo once".to_string();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(0, set);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ControlLeft);
+
+        for (key_code, logical_key) in [
+            (KeyCode::Enter, Key::Enter),
+            (KeyCode::Digit1, Key::Character("1".into())),
+        ] {
+            app.world_mut()
+                .resource_mut::<Messages<KeyboardInput>>()
+                .write(KeyboardInput {
+                    key_code,
+                    logical_key,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: true,
+                    window: Entity::PLACEHOLDER,
+                });
+            app.update();
+        }
+        app.update();
+
+        assert!(printed(&app).is_empty(), "{:?}", printed(&app));
     }
 
     #[test]

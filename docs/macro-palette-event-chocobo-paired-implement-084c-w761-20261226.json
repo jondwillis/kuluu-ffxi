@@ -57,5 +57,14 @@
    "frames": "i4/a1_ref.png..a6_ref.png, b1_kuluu.png..b5_kuluu.png, lref_ref.png, lkul_kuluu.png"
   }
  },
- "not_observed": ["a macro line falling due during a plain message page rather than a choice menu", "the edit window reopen field after leaving from a line or the name", "the Line Edit box row after reopen", "gamepad confirm on the held palette and on Prev and Next"]
+ "not_observed": ["a macro line falling due during a plain message page rather than a choice menu", "the edit window reopen field after leaving from a line or the name", "the Line Edit box row after reopen", "gamepad confirm on the held palette and on Prev and Next"],
+ "follow_up_readings": {
+   "reference": "Trialfr, La Theine Plateau, xi-on-anything 4cb22de1, shared xi-trial",
+   "hold-enter": "Ctrl held, Enter held 2.0 s on /echo 1, /wait 2, /echo 2: line 1 printed once. Ctrl+1 held 2.0 s: once. A held Right arrow did repeat across the palette, so the injected hold reaches the key repeat.",
+   "window-line": "/echo a, /wait 4, /map, /echo b: the map opens and b still prints.",
+   "window-line-in-event": "Same macro, with !cs 205 before the wait ends: /map answers 'You cannot use that command at this time.' and b prints.",
+   "cursor-after-relog": "Cursor on Ctrl4, /logout, log in again in the same process: the cursor is on Ctrl4. Kuluu keeps it too.",
+   "kuluu": "Code reading: a key repeat restarted the macro, and a line that opened a window dropped the later lines. Both fixed, uncompiled.",
+   "not_read": "A macro past a line that opens a sub-target cursor or the chat line."
+ }
 }
