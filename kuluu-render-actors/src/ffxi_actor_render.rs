@@ -9265,6 +9265,14 @@ fn has_animation_lock_effect(icons: &[u16]) -> bool {
         .any(|icon| ANIMATION_LOCK_EFFECTS.contains(icon))
 }
 
+/// Whether an accepted engage still waits for the own status. The 0x058 accept sets the published byte to
+/// ATTACK while the last 0x037 reports another one, and the reference starts its draw on the 0x037
+/// (docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json).
+fn draw_awaits_status(published: u8, received: Option<u8>) -> bool {
+    let attack = ffxi_proto::decode::animation::ATTACK;
+    published == attack && received.is_some_and(|status| status != attack)
+}
+
 /// Whether self's weapon is drawn: the server's own ATTACK byte AND (an active
 /// main target OR an animation-locked status). The weapon does not go out with
 /// no target to swing at; an animation-locked character is the exception, holding
@@ -9896,9 +9904,9 @@ pub fn tick_live_ffxi_actors(
         .map(|(id, _)| *id)
         .collect();
 
-    // Self's combat stance is the server's own animation byte: it flips to
-    // ATTACK on an accepted engage (the 0x058 push — the server never sends its
-    // own 0x0E) and back to NONE on a disengage. The reactor goal only predicts
+    // Self's combat stance is the server's own animation byte: the draw starts
+    // once 0x037 reports ATTACK ([`draw_awaits_status`]), and a disengage (the
+    // 0x058 clear or a 0x037) puts it back to NONE. The reactor goal only predicts
     // on send, so it can't be the source of truth: a "wait longer" rejection
     // must not draw the weapon. The byte is additionally gated on an active
     // main target: the weapon is never out with no target to swing at, so a
@@ -9930,6 +9938,11 @@ pub fn tick_live_ffxi_actors(
             self_animation_locked,
         ),
     };
+    let self_server_engaged = self_server_engaged
+        && !draw_awaits_status(
+            state.snapshot.self_server_status,
+            state.snapshot.received_self_server_status,
+        );
     log_self_server_status_change(state.snapshot.self_server_status, self_server_engaged);
     let self_reactor_driven = self_pose_follows_reactor(state.snapshot.current_goal.as_ref());
 

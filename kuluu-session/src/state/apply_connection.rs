@@ -991,7 +991,7 @@ impl SessionState {
             // behind m_nextUpdateTimer. A refused engage sends neither. The
             // write is gated on our own pending or standing engage goal
             // because battleutils::assistTarget pushes the same packet for
-            // /assist.
+            // /assist. The own weapon draw alone still waits for the 0x037.
             AgentEvent::TargetChanged { target_id } => {
                 let engaged = matches!(
                     self.current_goal,
