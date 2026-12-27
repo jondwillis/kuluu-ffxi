@@ -11240,11 +11240,11 @@
   {
    "family": "world-render",
    "scenario": "Idle pose of equipped Elvaan male NPCs: posed chest height",
-   "status": "unverified",
-   "reason": "Desk reading of the Bead text on 2026-12-25, not a new trial. Recorded observation: Kuluu's posed chest anchor on Guilerme, Anieuvansand and Phairupegiont is 0.021 to 0.030 yalm above position-matched reference captures (2026-11-04). Female NPCs and a Phantom gems Box agree. Needs a paired trial on a current build.",
+   "status": "matched",
+   "reason": "Lock-on samples of Guilerme, Anieuvansand and control Anilla agree within 0.0015 yalm mean, lateral miss 0.0002; same idl0-2 clips.",
    "bead": "kuluu-next-wws.16.3.1",
-   "evidence": "artifacts/first-person-pose-20261103/target-anchor-bone-reference; target-anchor-native/anchor-comparison.json",
-   "identity": "october"
+   "evidence": "docs/elvaan-male-npc-chest-height-paired-implement-d433-w178-20261226.json",
+   "identity": "november"
   },
   {
    "family": "world-render",

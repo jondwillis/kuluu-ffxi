@@ -570,7 +570,8 @@
    {"path": "artifacts/implement-084c-w113/job-levels_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Job Levels page"}
   ],
   "status/profile": [
-   {"path": "artifacts/implement-084c-w113/profile_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Status Profile page"}
+   {"path": "artifacts/implement-084c-w113/profile_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-style-reference-currencies-status-implement-084c-w113-20261224.json", "note": "Status Profile page"},
+   {"path": "artifacts/implement-d433-w178/p1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-26", "record": "docs/status-profile-art-paired-implement-d433-w178-20261226.json", "note": "Status Profile page with Mentor flag on, San d'Oria rank 1"}
   ],
   "status/window": [
    {"path": "artifacts/implement-084c-w87/status_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Status menu and Status window"}
@@ -617,12 +618,12 @@
    {"path": "artifacts/implement-084c-w443/e04-esc1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape: focus on Cancel"},
    {"path": "artifacts/implement-084c-w443/e09-esc-from-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Trade window after Escape from the item list: focus back on the slot"}
   ],
+  "transport/docked-ship": [
+   {"path": "artifacts/implement-d433-w166/ref_whitegate_docked.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json", "note": "Whitegate boarding area, docked Silver Sea ship overhead"}
+  ],
   "weather/flat-background": [
    {"path": "artifacts/implement-084c-w667/r190b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-dwfc.8.11: zone 190 clouds Vana 17:23, background (188,178,154)"},
    {"path": "artifacts/implement-084c-w667/r72b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-dwfc.8.11: zone 72 12:18, sky gradient above, flat (27,35,46) below"}
-  ],
-  "transport/docked-ship": [
-   {"path": "artifacts/implement-d433-w166/ref_whitegate_docked.jpg", "pin": "4cb22de", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/silver-sea-departure-residuals-paired-implement-d433-w166-20261226.json", "note": "Whitegate boarding area, docked Silver Sea ship overhead"}
   ],
   "windows/shared": [
    {"path": "artifacts/implement-084c-w115/windows_shared_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Shared settings page"}

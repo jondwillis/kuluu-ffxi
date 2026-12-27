@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-d433-w178",
+ "host": "Mac mini",
+ "server": "shared xi-trial",
+ "kuluu": {
+  "clips": "idl0+idl1+idl2 in the first sample (place.drawn still 0,0,0), then 40-67 ms later sf10+sf11 (sh10+sh11) on slots 0 and 1 while idl2 stays on slot 2 to the end of the trace (about 30 s)."
+ },
+ "reference": {
+  "clips": "sf10+sf11 (Jufaue), sh10+sh11 (Durogg) from the first frame with a layer; no layer 2 afterwards."
+ },
+ "launch": "both --timing (30 FPS target); one launch of each client; characters Trialmk (Kuluu) and Trialmr (reference)",
+ "evidence_dir": "artifacts/implement-d433-w178/",
+ "bead": "kuluu-next-uwpkc",
+ "zone": 231,
+ "npcs": "Jufaue (17723644) and Durogg (17723657), LSB npcs.yaml animation_34 (0x22).",
+ "method": "motion_trace.py on both clients, installed in zone 230, then !pos into zone 231. Two zone-ins per client, same result.",
+ "frames": "z2cap_ref.png and z2cap_kuluu.png: both musicians hold the same instrument pose by eye. Whether the retained idl2 moves any joint was not isolated.",
+ "minor": "Kuluu loops_completed stays 0 while the sf1/sh1 frames wrap; the reference counts loops.",
+ "frame_pacing": "Kuluu per-minute mean 12.8-27 FPS during the zone-ins.",
+ "verdict": "different: the first clip and the slot set differ; the visible seated/playing pose agrees."
+}

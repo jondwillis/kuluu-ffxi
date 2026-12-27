@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-d433-w178",
+ "host": "Mac mini",
+ "server": "shared xi-trial",
+ "kuluu": {
+  "commit": "5c889a81d",
+  "executable_sha256_prefix": "58d55cd1968c"
+ },
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline"
+ },
+ "launch": "both --timing (30 FPS target); one launch of each client; characters Trialmk (Kuluu) and Trialmr (reference)",
+ "evidence_dir": "artifacts/implement-d433-w178/",
+ "bead": "kuluu-next-q8f1e.7",
+ "fixture": "Nation San d'Oria, rank 1, rank points 0 on both; !setmentor 1 and /mentor. Restored by UPDATE: mentor 0, settings 134217728, zone 230 (-84.4,-7,91.1).",
+ "frames": "p1_ref.png, p1_kuluu.png (1280x720); crops c-mentor.png, c-nation.png, c-gauge.png, c-panel.png",
+ "items": {
+  "mentor_flag": {
+   "reference": "tan shaded pennant with dark outline, about 15x15 px",
+   "kuluu": "orange rectangle on a pale pole, about 11x12 px",
+   "verdict": "inside tolerance",
+   "reason": "Same slot after 'Mentor:', same orange-tan family, reads as a flag; 3-4 px smaller."
+  },
+  "nation_crest": {
+   "reference": "red square with a dark and gold emblem, about 16x16 px",
+   "kuluu": "red rectangle with pale frame and yellow centre, about 14x11 px",
+   "verdict": "inside tolerance (marginal)",
+   "reason": "Same slot and red family, nation name printed beside it; 2 px narrower, 5 px shorter, emblem not drawn."
+  },
+  "rank_gauge_end_caps": {
+   "reference": "dim olive half-dots, about 4x8 px",
+   "kuluu": "bright green bars, about 2x8 px",
+   "verdict": "inside tolerance",
+   "reason": "Same height and ends within 2 px, green family; Kuluu slightly brighter."
+  }
+ },
+ "verdict": "matched: within tolerance for all three."
+}
