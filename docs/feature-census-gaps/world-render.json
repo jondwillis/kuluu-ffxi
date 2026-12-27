@@ -5183,12 +5183,16 @@
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle: idle loop of mount ids other than tiger, morbol and fenrir",
    "basis": "2026-12-27 survey-b64a-w52 paired ids 3, 8 and 10 only",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w72 (own view; other viewer is a residual gap)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "residual_of": "world-render: Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
    "reachability": "Two --timing clients, !addallmounts, /mount <name> (restore chars.keyitems), burst_capture.py 15 s, fold frame differences for the period",
-   "confidence": "exists"
+   "confidence": "exists",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "world-render: Mount idle standing, own view, the other mount ids (1, 2, 4 to 7, 9, 11 to 33, 35 to 37): the mount animates in a loop and the rider pose"
+   ]
   },
   {
    "family": "world-render",
