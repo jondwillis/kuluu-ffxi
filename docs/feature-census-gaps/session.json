@@ -194,12 +194,15 @@
    "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): matched",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json"
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case L",
+   "scorecard_rows": [
+    "session: Login-time 0x04D server message in two fragments: joined once after login (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "session",

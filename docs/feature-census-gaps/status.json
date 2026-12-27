@@ -579,7 +579,8 @@
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (packet-injection)"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case A3 (reference half only). Paired half needs a derived server image (shim) that omits the 0x08E push in src/map/packets/c2s/0x00c_gameok.cpp."
   },
   {
    "family": "status",
@@ -589,11 +590,16 @@
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): inside the Mog House paired (spend differs, type editor matches); outside is the residual gap",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (packet-injection)"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json cases A2, A2b",
+   "scorecard_rows": [
+    "status: Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)",
+    "status: Status > Trust Ascension type editor as a monipulator inside the Mog House: a pick is refused (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
@@ -650,11 +656,15 @@
    "owner_bead": "kuluu-next-f6s0.78",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w8): different",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic"
-   }
+   },
+   "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case M",
+   "scorecard_rows": [
+    "status: Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",
@@ -670,6 +680,16 @@
     "provider": "xi-trial"
    },
    "evidence": "docs/menu-beads-audit-implement-084c-w225-20261224.json"
+  },
+  {
+   "family": "status",
+   "scenario": "Alter Ego Points as a monipulator outside the Mog House",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.27.70.8",
+   "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
+   "basis": "inside paired 2026-12-26; outside not run",
+   "reachability": "Synthetic provider: open Status first, then inject the job-23 0x061, then AEP > HP/MP > Enter outside the Mog House"
   }
  ]
 }
