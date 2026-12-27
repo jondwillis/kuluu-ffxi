@@ -634,7 +634,6 @@ pub(super) fn canonical_a_group_list_takes_the_sort_key_and_a_manual_move_reorde
     root(&mut app, "Abilities");
     sort_key(&mut app, Key::Enter, KeyCode::Enter);
     sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
-    sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
     sort_key(&mut app, Key::Enter, KeyCode::Enter);
     sort_key(&mut app, Key::Enter, KeyCode::Enter);
     let group = group_page(223);
