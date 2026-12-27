@@ -150,6 +150,10 @@ pub struct HudCaptureParams<'w> {
     pub screenshot: Option<ResMut<'w, Messages<super::player_screenshot::PlayerScreenshotRequest>>>,
 }
 
+/// The reference runs from a movement stick deflected past this share of its travel and walks
+/// below it.
+const LIGHT_STICK_MAX: f32 = 0.9;
+
 /// The reference's camera axis merge: a held camera key wins over the stick,
 /// and they never add (docs/virtual-gamepad-paired-observations-20261202.json).
 fn key_or_stick(key: f32, stick: f32) -> f32 {
@@ -2619,7 +2623,16 @@ pub fn dispatch_movement_system(
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
-    let speed_yps = run_yps * walk_mode.scale();
+    let light_stick = env.pad.movement != Vec2::ZERO
+        && pad_move != Vec2::ZERO
+        && pad_move.length() <= LIGHT_STICK_MAX
+        && !move_actions.iter().any(|a| bindings.pressed(*a, keys));
+    let walk_scale = if light_stick {
+        kuluu_snapshot::speed::WALK_SPEED_SCALE
+    } else {
+        walk_mode.scale()
+    };
+    let speed_yps = run_yps * walk_scale;
 
     let self_present = state
         .snapshot
@@ -2969,6 +2982,7 @@ pub fn dispatch_movement_system(
         forward: intent_forward,
         strafe: intent_strafe,
         locked,
+        light_stick,
         ..default()
     };
 
@@ -3057,7 +3071,7 @@ pub fn dispatch_movement_system(
     // above picks the scaling here; a target the snapshot has dropped leaves
     // the last aimed heading, still the frame we move along.
     let locked_dir = locked.then(|| move_vec_dir_id(travel_forward, travel_strafe));
-    let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_mode.scale(), mounted);
+    let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_scale, mounted);
     let step = step_yps * time.delta_secs();
     let ground_pace_yps = ground_merge_pace_yps(speed_yps, step_yps);
     let mut x = basis_pos.x;
@@ -8262,6 +8276,40 @@ mod tests {
     /// emitted Move back into the snapshot the way the session mirrors our own
     /// commands, and reporting the resulting heading and position per tick.
     /// The retail tick rate is unverified.
+    #[test]
+    fn a_light_stick_walks_at_a_third_of_the_run() {
+        use super::super::gamepad_input::PadStickIntent;
+        use kuluu_render::combat_stance::SelfMoveIntent;
+        const TICKS: usize = 30;
+        let travel = |deflection: f32| {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .movement = Vec2::new(0.0, deflection);
+            let start = drive.tick().1;
+            let mut end = start;
+            for _ in 0..TICKS {
+                end = drive.tick().1;
+            }
+            let walking = drive
+                .app
+                .world()
+                .resource::<SelfMoveIntent>()
+                .walking(false);
+            (start.distance(end), walking)
+        };
+        let (full, running) = travel(1.0);
+        let (light, walking) = travel(0.5);
+        assert!(!running && walking);
+        assert!(full > 0.0);
+        assert!(
+            (light / full - kuluu_snapshot::speed::WALK_SPEED_SCALE).abs() < 0.05,
+            "light {light} full {full}"
+        );
+    }
+
     struct MoveDrive {
         app: App,
         commands: mpsc::Receiver<AgentCommand>,
