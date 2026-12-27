@@ -1755,11 +1755,12 @@
    "owner_bead": "kuluu-next-zdd.34",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
-   }
+   },
+   "evidence": "docs/event-timed-prompt-marker-reference-implement-084c-w750-20261226.json"
   },
   {
    "family": "npc",
