@@ -12097,6 +12097,16 @@
    "bead": "kuluu-next-fk50.218",
    "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the lit lamp glass but almost no light pool (floor 77,64,45 against 124,89,34).",
+   "bead": "kuluu-next-fk50.220",
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_236_lamps",
+   "identity": "november"
   }
  ]
 }
