@@ -1230,12 +1230,11 @@
   {
    "family": "movement",
    "scenario": "Standing relayed player whose position report changes only height plays no walk clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 0e76686ff still plays wlk0 at 8 of 8 height changes; the presentation speed filter read 3D travel. Fix 8fdc5b3f0 is uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu 176b6a6db plays no wlk0 at 8 of 8 height changes in two runs; the recorded reference observation shows no clip change. Control 0e76686ff: wlk0 at 7 of 8.",
    "bead": "kuluu-next-f6s0.67.86.6",
-   "evidence": "artifacts/implement-084c-w758/h.json",
-   "identity": "084c-w746-bbd6f612c"
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/h.json",
+   "identity": "084c-w735-176b6a6db"
   },
   {
    "family": "movement",
