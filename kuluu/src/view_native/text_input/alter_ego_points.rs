@@ -4,15 +4,15 @@
 //!
 //! The reference flows are in docs/trust-ascension-spend-research-20261202.md
 //! and docs/survey-131d-w109-lock-trials-20261205.json. Names, descriptions,
-//! caps, the NEXT label and the question come from the install; the balance,
-//! levels and costs from s2c 0x08E.
+//! caps, the NEXT label, the help lines and the question come from the install;
+//! the balance, levels and costs from s2c 0x08E.
 
 use bevy::prelude::*;
 use ffxi_dat::alter_ego::{spend_question, AlterEgoCategory, AlterEgoGroup, AlterEgoTables};
 use kuluu_render::audio_state::{SfxEvent, SystemSfxTable};
 use kuluu_render::dat_root::SharedDatRoot;
 use kuluu_render::hud::alter_ego_panel::{
-    AlterEgoPanelSystems, AlterEgoPanelView, AlterEgoRow, Cell, CellTone,
+    AlterEgoPanelSystems, AlterEgoPanelView, AlterEgoRow, Cell, CellTone, RowDetail,
 };
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -20,6 +20,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::status_panel::trust_ascension_open;
+use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
@@ -38,6 +39,14 @@ const OWNER: MenuProviderId = MenuProviderId("native-alter-ego");
 pub const ALTER_EGO_GROUPS: MenuPageId = MenuPageId(2);
 const CATEGORY_PAGE_BASE: u64 = 10;
 const PROMPT_PAGE_BASE: u64 = 100;
+
+/// The help bar's title on both lists.
+const LISTS_TITLE: &str = "Categories";
+/// The title of the category list and of the balance box.
+const POINTS_TITLE: &str = "Alter Ego Points";
+/// 75.DAT help lines of the group list and of a category list.
+const GROUPS_HELP: u16 = 1097;
+const CATEGORIES_HELP: u16 = 1098;
 
 /// The balance's fixed denominator, and the balance that highlights it.
 const POINTS_MAX: u16 = 1000;
@@ -269,17 +278,20 @@ fn row(
 /// A page whose list the alter ego panel draws.
 fn owned_page(rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
-        title: "Alter Ego Points".into(),
+        title: LISTS_TITLE.into(),
         rows,
         vertical: MenuVerticalPolicy::Clamp,
         presentation: MenuPresentation {
             surface: MenuSurface::FeatureOwned,
+            // Trust Ascension's rows stay drawn beside these windows.
+            retain_route_root: true,
             ..default()
         },
     }
 }
 
-fn group_page(tables: &AlterEgoTables) -> MenuPageContent {
+/// One help line serves every row of a list; the description box names the row.
+fn group_page(tables: &AlterEgoTables, help: &str) -> MenuPageContent {
     owned_page(
         tables
             .groups
@@ -289,7 +301,7 @@ fn group_page(tables: &AlterEgoTables) -> MenuPageContent {
                 row(
                     u64::from(group.id),
                     group.name.as_str(),
-                    group.description.as_str(),
+                    help,
                     true,
                     MenuRowAction::Domain(Action::OpenGroup(i).id()),
                 )
@@ -299,7 +311,7 @@ fn group_page(tables: &AlterEgoTables) -> MenuPageContent {
 }
 
 /// Every category row takes Enter; [`step`] decides what it does.
-fn categories_page(group: &AlterEgoGroup) -> MenuPageContent {
+fn categories_page(group: &AlterEgoGroup, help: &str) -> MenuPageContent {
     owned_page(
         group
             .categories
@@ -308,7 +320,7 @@ fn categories_page(group: &AlterEgoGroup) -> MenuPageContent {
                 row(
                     u64::from(category.id),
                     category.name.as_str(),
-                    category.description.as_str(),
+                    help,
                     true,
                     MenuRowAction::Domain(Action::Select(category.id).id()),
                 )
@@ -352,6 +364,7 @@ fn publish(
     tables: Res<Tables>,
     question: Res<OpenQuestion>,
     prompt: Option<Res<YesNoPrompt>>,
+    status_text: Option<Res<StatusText>>,
     mut providers: ResMut<MenuProviders>,
 ) {
     let open = scene.as_deref().is_some_and(|scene| {
@@ -362,11 +375,20 @@ fn publish(
         providers.clear_route(MenuRoute::AlterEgo);
         return;
     }
+    let help = |line| {
+        status_text
+            .as_deref()
+            .and_then(|text| text.help.get(line))
+            .unwrap_or_default()
+    };
     let mut pages = Vec::new();
     if let Some(tables) = &tables.0 {
-        pages.push((ALTER_EGO_GROUPS, group_page(tables)));
+        pages.push((ALTER_EGO_GROUPS, group_page(tables, help(GROUPS_HELP))));
         for (i, group) in tables.groups.iter().enumerate() {
-            pages.push((category_page(i), categories_page(group)));
+            pages.push((
+                category_page(i),
+                categories_page(group, help(CATEGORIES_HELP)),
+            ));
             for category in &group.categories {
                 let text = question.0.as_deref().unwrap_or_default();
                 pages.push((
@@ -570,37 +592,62 @@ fn view_for(stack: &MenuStack, snap: &SceneSnapshot, tables: &AlterEgoTables) ->
         else {
             return None;
         };
-        let rows: Vec<AlterEgoRow> = if page == ALTER_EGO_GROUPS {
-            tables
-                .groups
-                .iter()
-                .map(|group| AlterEgoRow {
-                    name: Cell {
-                        text: group.name.clone(),
-                        tone: CellTone::Normal,
-                    },
-                    ..default()
-                })
-                .collect()
+        let detail = |name: &str, description: &str| RowDetail {
+            name: name.into(),
+            description: description.into(),
+        };
+        let view = if page == ALTER_EGO_GROUPS {
+            AlterEgoPanelView {
+                rows: tables
+                    .groups
+                    .iter()
+                    .map(|group| AlterEgoRow {
+                        name: Cell {
+                            text: group.name.clone(),
+                            tone: CellTone::Normal,
+                        },
+                        ..default()
+                    })
+                    .collect(),
+                detail: tables
+                    .groups
+                    .get(level.cursor)
+                    .map(|group| detail(&group.name, &group.description))
+                    .unwrap_or_default(),
+                ..default()
+            }
         } else {
             let group = page.0.checked_sub(CATEGORY_PAGE_BASE)?;
-            tables
-                .groups
-                .get(usize::try_from(group).ok()?)?
-                .categories
-                .iter()
-                .map(|category| CategoryState::of(snap, category).row(category, &tables.next_label))
-                .collect()
+            let group = tables.groups.get(usize::try_from(group).ok()?)?;
+            AlterEgoPanelView {
+                rows: group
+                    .categories
+                    .iter()
+                    .map(|category| {
+                        CategoryState::of(snap, category).row(category, &tables.next_label)
+                    })
+                    .collect(),
+                heading: Some(POINTS_TITLE.into()),
+                detail: group
+                    .categories
+                    .get(level.cursor)
+                    .map(|category| detail(&category.name, &category.description))
+                    .unwrap_or_default(),
+                ..default()
+            }
         };
-        Some((rows, level.cursor))
+        Some(AlterEgoPanelView {
+            cursor: level.cursor,
+            ..view
+        })
     });
-    let Some((rows, cursor)) = list else {
+    let Some(view) = list else {
         return AlterEgoPanelView::default();
     };
     AlterEgoPanelView {
-        rows,
-        cursor,
+        balance_heading: POINTS_TITLE.into(),
         balance: balance(snap.progression.alter_ego),
+        ..view
     }
 }
 

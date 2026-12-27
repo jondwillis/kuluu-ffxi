@@ -1,8 +1,10 @@
 //! The alter ego point windows: the category list with its level, cap and cost
-//! columns (`fp_cat`, `fp_cat2`) and the balance box (`fp_info`). The owner
-//! fills [`AlterEgoPanelView`]; this plugin draws it and removes it when the
-//! view is empty. The reference windows are described in
-//! docs/trust-ascension-spend-research-20261202.md.
+//! columns (`fp_cat`, `fp_cat2`), and under it the balance box (`fp_info`)
+//! beside the box that describes the cursor row. The owner fills
+//! [`AlterEgoPanelView`]; this plugin draws it and removes it when the view is
+//! empty. The reference windows are described in
+//! docs/trust-ascension-spend-research-20261202.md; their grouping is the frames
+//! of docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json.
 
 use bevy::prelude::*;
 
@@ -21,6 +23,8 @@ const BALANCE_WIDTH: Length = Length::points(112.0);
 const LEVEL_WIDTH: Length = Length::points(32.0);
 const CAP_WIDTH: Length = Length::points(32.0);
 const COST_WIDTH: Length = Length::points(96.0);
+/// Indent of the description under its name.
+const DESCRIPTION_INDENT: Length = Length::points(12.0);
 
 /// How a cell is drawn.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -53,7 +57,18 @@ pub struct AlterEgoRow {
 pub struct AlterEgoPanelView {
     pub rows: Vec<AlterEgoRow>,
     pub cursor: usize,
+    /// The list window's title; the group list has none.
+    pub heading: Option<String>,
+    pub balance_heading: String,
     pub balance: Cell,
+    /// The cursor row's name and description.
+    pub detail: RowDetail,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RowDetail {
+    pub name: String,
+    pub description: String,
 }
 
 #[derive(Component)]
@@ -109,19 +124,6 @@ fn update_surface(
     let Some(view) = wanted else {
         return;
     };
-    let (mut list_node, list_background, list_border) = chrome::menu_frame();
-    list_node.width = LIST_WIDTH.val();
-    list_node.min_height = ROW_HEIGHT
-        .times(LIST_ROWS)
-        .plus(LIST_PADDING.times(2.0))
-        .val();
-    list_node.flex_direction = FlexDirection::Column;
-    list_node.row_gap = Val::ZERO;
-    list_node.padding = UiRect::all(LIST_PADDING.val());
-    let (mut balance_node, balance_background, balance_border) = chrome::menu_frame();
-    balance_node.min_width = BALANCE_WIDTH.val();
-    balance_node.justify_content = JustifyContent::FlexEnd;
-    balance_node.padding = UiRect::all(LIST_PADDING.val());
     commands
         .spawn((
             Surface(view.clone()),
@@ -130,36 +132,109 @@ fn update_surface(
                 position_type: PositionType::Absolute,
                 left: space::MARGIN.val(),
                 top: space::BELOW_TOP_ROW.val(),
-                flex_direction: FlexDirection::Row,
+                flex_direction: FlexDirection::Column,
                 align_items: AlignItems::FlexStart,
-                column_gap: space::GUTTER.val(),
+                row_gap: space::GUTTER.val(),
                 ..default()
             },
             GlobalZIndex(style::WINDOW_Z),
             kuluu_render_core::components::InGameEntity,
         ))
         .with_children(|root| {
-            root.spawn((
-                WindowIdentity::new("alter-ego-list"),
-                list_node,
-                list_background,
-                list_border,
-            ))
-            .with_children(|list| {
-                for (index, row) in view.rows.iter().enumerate() {
-                    spawn_row(list, row, index == view.cursor);
-                }
-            });
-            root.spawn((
-                WindowIdentity::new("alter-ego-balance"),
-                balance_node,
-                balance_background,
-                balance_border,
-            ))
-            .with_children(|balance| {
-                spawn_cell(balance, &view.balance, tone_color(view.balance.tone), None);
+            spawn_list(root, &view);
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|under| {
+                spawn_balance(under, &view);
+                spawn_detail(under, &view.detail);
             });
         });
+}
+
+/// A menu window body whose contents stack, with room for a title over it.
+fn window(width: Length) -> (Node, BackgroundColor, (BorderColor, chrome::PanelChrome)) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.width = width.val();
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = Val::ZERO;
+    node.padding = UiRect::all(LIST_PADDING.val());
+    chrome::clear_title(&mut node);
+    (node, background, border)
+}
+
+fn spawn_list(root: &mut ChildSpawnerCommands, view: &AlterEgoPanelView) {
+    let (mut node, background, border) = window(LIST_WIDTH);
+    node.min_height = ROW_HEIGHT
+        .times(LIST_ROWS)
+        .plus(LIST_PADDING.times(2.0))
+        .val();
+    root.spawn((
+        WindowIdentity::new("alter-ego-list"),
+        node,
+        background,
+        border,
+    ))
+    .with_children(|list| {
+        if let Some(heading) = &view.heading {
+            chrome::spawn_title_row(list, |row| style::spawn_title(row, (), heading));
+        }
+        for (index, row) in view.rows.iter().enumerate() {
+            spawn_row(list, row, index == view.cursor);
+        }
+    });
+}
+
+fn spawn_balance(under: &mut ChildSpawnerCommands, view: &AlterEgoPanelView) {
+    let (mut node, background, border) = window(BALANCE_WIDTH);
+    node.align_items = AlignItems::FlexEnd;
+    under
+        .spawn((
+            WindowIdentity::new("alter-ego-balance"),
+            node,
+            background,
+            border,
+        ))
+        .with_children(|balance| {
+            // The title nearly fills the box, so it takes no rule beside it.
+            chrome::spawn_title_row_at(balance, chrome::TitlePlace::Bare, |row| {
+                style::spawn_title(row, (), &view.balance_heading)
+            });
+            spawn_cell(balance, &view.balance, tone_color(view.balance.tone), None);
+        });
+}
+
+fn spawn_detail(under: &mut ChildSpawnerCommands, detail: &RowDetail) {
+    let (node, background, border) = window(LIST_WIDTH);
+    under
+        .spawn((
+            WindowIdentity::new("alter-ego-description"),
+            node,
+            background,
+            border,
+        ))
+        .with_children(|body| {
+            body.spawn(line_text(&detail.name, theme::TEXT));
+            body.spawn(Node {
+                padding: UiRect::left(DESCRIPTION_INDENT.val()),
+                ..default()
+            })
+            .with_children(|description| {
+                description.spawn(line_text(&detail.description, theme::TEXT));
+            });
+        });
+}
+
+fn line_text(value: &str, color: Color) -> impl Bundle {
+    (
+        Text::new(value.to_string()),
+        style::text_font(text_size::BODY),
+        style::text_outline(),
+        TextColor(color),
+    )
 }
 
 fn spawn_row(list: &mut ChildSpawnerCommands, row: &AlterEgoRow, cursor: bool) {
@@ -199,12 +274,7 @@ fn spawn_row(list: &mut ChildSpawnerCommands, row: &AlterEgoRow, cursor: bool) {
 }
 
 fn spawn_cell(parent: &mut ChildSpawnerCommands, cell: &Cell, color: Color, width: Option<Length>) {
-    let mut entity = parent.spawn((
-        Text::new(cell.text.clone()),
-        style::text_font(text_size::BODY),
-        style::text_outline(),
-        TextColor(color),
-    ));
+    let mut entity = parent.spawn(line_text(&cell.text, color));
     if let Some(width) = width {
         entity.insert((
             Node {
@@ -214,5 +284,50 @@ fn spawn_cell(parent: &mut ChildSpawnerCommands, cell: &Cell, color: Color, widt
             },
             TextLayout::justify(Justify::Right),
         ));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn texts(view: AlterEgoPanelView) -> Vec<String> {
+        let mut app = App::new();
+        app.add_plugins(AlterEgoPanelPlugin).insert_resource(view);
+        app.update();
+        app.world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect()
+    }
+
+    fn view(heading: Option<&str>) -> AlterEgoPanelView {
+        AlterEgoPanelView {
+            rows: vec![AlterEgoRow::default()],
+            heading: heading.map(Into::into),
+            balance_heading: "Points".into(),
+            balance: Cell {
+                text: "50/1000".into(),
+                tone: CellTone::Normal,
+            },
+            detail: RowDetail {
+                name: "Max HP".into(),
+                description: "Raises it.".into(),
+            },
+            ..default()
+        }
+    }
+
+    #[test]
+    fn the_boxes_under_the_list_hold_the_balance_and_the_row_description() {
+        let drawn = texts(view(None));
+        for wanted in ["Points", "50/1000", "Max HP", "Raises it."] {
+            assert!(drawn.iter().any(|text| text == wanted), "{wanted}");
+        }
+        assert!(!drawn.iter().any(|text| text == "Headed"));
+        assert!(texts(view(Some("Headed")))
+            .iter()
+            .any(|text| text == "Headed"));
     }
 }

@@ -128,6 +128,36 @@ fn outside_the_mog_house_or_before_the_table_every_column_is_dim_without_a_cost(
 }
 
 #[test]
+fn each_list_has_its_title_one_help_line_and_the_row_description() {
+    let tables = tables();
+    for page in [
+        group_page(&tables, "Pick a group."),
+        categories_page(&tables.groups[0], "Spend here."),
+    ] {
+        assert_eq!(page.title, "Categories");
+        assert!(page.presentation.retain_route_root);
+        let help = page.rows[0].help.as_str();
+        assert!(!help.is_empty());
+        assert!(page.rows.iter().all(|row| row.help == help));
+    }
+
+    let mut stack = MenuStack::root();
+    stack.push(kind(ALTER_EGO_GROUPS));
+    let groups = view_for(&stack, &snap(), &tables);
+    assert_eq!(groups.heading, None);
+    assert_eq!(groups.balance_heading, "Alter Ego Points");
+    assert_eq!(groups.detail.name, "HP/MP");
+    assert_eq!(groups.detail.description, "group");
+
+    stack.push(kind(category_page(0)));
+    stack.current_mut().unwrap().cursor = 1;
+    let categories = view_for(&stack, &snap(), &tables);
+    assert_eq!(categories.heading.as_deref(), Some("Alter Ego Points"));
+    assert_eq!(categories.detail.name, "Max MP");
+    assert_eq!(categories.detail.description, "about Max MP");
+}
+
+#[test]
 fn enter_asks_only_on_an_affordable_unmaxed_category_and_opens_on_no() {
     let mut stack = in_hp_mp();
     let mut question = OpenQuestion::default();
