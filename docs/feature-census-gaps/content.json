@@ -3007,8 +3007,8 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "confidence": "exists",
-   "basis": "2026-12-27 (survey-b64a-w31): the Report row stayed hidden with every tried start parameter",
-   "reachability": "Static walk of event 2007 for the Report row parameter, then overlay coalition-task-delegator-2007",
+   "basis": "Static walk of event 2007 block 81 (ROM9/5/53.DAT): p0 bits 0-2 = 2 opens the main menu with Report shown and Undertake and Cancel hidden; state 1 always hides Report; neither client observed for state 2",
+   "reachability": "Local server, overlay coalition-task-delegator-2007: set synTdP0 122 (state 2) and synTdP1 257, talk to Task_Delegator, choose Report on both clients",
    "residual_of": "content: Adoulin Task Delegator (event 2007) for a registered pioneer: explanation, main menu with imprimatur count and assignment-type menu with star rows"
   },
   {
