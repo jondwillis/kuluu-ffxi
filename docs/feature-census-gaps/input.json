@@ -372,11 +372,15 @@
    "owner_bead": "kuluu-next-n2df.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "input: Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks"
+   ],
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json"
   },
   {
    "family": "input",

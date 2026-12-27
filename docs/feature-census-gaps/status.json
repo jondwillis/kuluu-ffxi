@@ -556,12 +556,16 @@
    "owner_bead": "kuluu-next-f6s0.27.59.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-26 (survey-b64a-w1)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/adoulin-assignments-research-20261202.md"
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "scorecard_rows": [
+    "status: Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
+    "status: Status > Currencies 2: Left and Right page the list by 8 rows"
+   ]
   },
   {
    "family": "status",
