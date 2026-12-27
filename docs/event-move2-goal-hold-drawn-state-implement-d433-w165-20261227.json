@@ -1,0 +1,25 @@
+{
+ "id": "event-move2-goal-hold-drawn-state-implement-d433-w165-20261227",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w165",
+ "beads": ["kuluu-next-f6s0.18.11.8.13"],
+ "identity": {
+  "kuluu": "kuluu-stage27c, sha256 bf99124562e9 (code on kuluu-main 6886df0da), --timing, baseline",
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "server": "shared xi-trial; sv3ref1114 (Surveythrr) / sv3nat1114 (Surveythrn), one client at a time"
+ },
+ "method": "!pos -150 3.5 470 104, !exec player:startEvent(31), Enter about twice a second. Actor 17203882. motion_trace for the drawn clips and place; reference_event_trace; the implement-d433-w164 per-frame probe (work position, drawn model, task pc) in reference runs 3 to 5. Reference frames from run 5; a Kuluu frame from run k3.",
+ "reference_hold": {
+  "columns": "run, frames with work x and z at the goal and the walk task live (pc 55), walk clip start to idle blend s",
+  "rows": [[1, null, 5.39], [2, null, 5.38], [3, 142, 5.40], [4, 140, 5.36], [5, 137, 5.39]]
+ },
+ "drawn_state_in_the_hold": "The figure does not walk on the spot. The walk clip has ended with an idle blend; the figure then plays the next scripted motions (ta00, tlk0). Drawn height is 4.958 (floor) and does not move, while the work position stays at 4.9148. Frame artifacts/implement-d433-w165/ev31/f000.png (41.9 s, standing with hands together).",
+ "kuluu": {
+  "move2_task_s": {"k2": 5.37, "k3": 5.37},
+  "ta00_after_walk_clip_start_s": {"reference_run5": 5.80, "kuluu_k2": 5.79},
+  "pacing": "6 to 9 FPS, gaps to 0.66 s, host load 16 to 45; the Kuluu task time does not depend on it"
+ },
+ "answer": "The reference walk task outlives the drawn walk by about 4.5 s. Nothing drawn or scripted waits on it in this event. The drawn walk ends at 5.36 to 5.40 s; Kuluu ends it at 5.37 s. The row compares what is seen, so it is matched. Neither reference-defect nor needs-fix applies to the drawn result.",
+ "not_established": "An event whose script waits on such a task would show the delay. None is known.",
+ "evidence": "artifacts/implement-d433-w165/ev31/"
+}
