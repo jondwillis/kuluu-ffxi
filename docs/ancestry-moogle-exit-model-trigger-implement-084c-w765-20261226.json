@@ -1,0 +1,52 @@
+{
+ "date": "2026-12-26",
+ "actor": "implement-084c-w765",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": {
+  "build": "ec451ea9d (build/implement-084c-stage36b)",
+  "profile": "baseline, --timing"
+ },
+ "server": "one local lazy stack (slot 2, overlay ancestry-moogle-talk-479-480), Port Bastok; Shadecheck (reference), Shadenative (Kuluu)",
+ "bead": "kuluu-next-w97nj",
+ "scenario": "synS 4 (preview race 5), Character Race Change Service Menu, Exit with no edits; two runs per client",
+ "seconds_after_exit": {
+  "reference": {
+   "own_0x00D": [
+    15.69,
+    15.51
+   ],
+   "own_model_back_to_worn": [
+    15.78,
+    15.65
+   ]
+  },
+  "kuluu": {
+   "0x05B_out": [
+    10.06,
+    10.03
+   ],
+   "own_0x00D": [
+    15.21,
+    15.52
+   ],
+   "worn_model": "already from the first fade-in frame, about 10 to 11"
+  }
+ },
+ "reading": [
+  "The reference keeps the previewed model after the fade in. It changes to the worn model about 0.1 s after the own 0x00D (SendFlg 0x1f) arrives.",
+  "No 0x051 and no 0x00A came before the change. 0x052 and 0x037 arrive about 10.5 s after Exit and do not change the model.",
+  "Kuluu drops the preview at event end and does not wait for a packet.",
+  "Confidence: two runs, correlation in time. No run withheld or delayed the 0x00D. Kuluu cannot trace 0x00A inbound."
+ ],
+ "artifacts": [
+  "artifacts/implement-084c-w765/packet-times.json",
+  "artifacts/implement-084c-w765/moogle-ref-r1.jpg",
+  "artifacts/implement-084c-w765/moogle-ref-r2.jpg",
+  "artifacts/implement-084c-w765/moogle-kuluu-k1.jpg",
+  "artifacts/implement-084c-w765/moogle-kuluu-k2.jpg"
+ ]
+}

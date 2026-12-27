@@ -703,10 +703,23 @@
    "scenario": "Records of Eminence: delay before a claimed row leaves the Current list",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the claimed row, cursor on it, about 3.9 s after Yes; in Kuluu the row is gone when the list shows, about 0.5 s after Yes. The two claims used different servers. A static read shows both clients drop the row only on s2c 0x111 (docs/roe-data-sources-20261215.md, List refresh); packet times on one server are unmeasured.",
+   "reason": "On one local server the reference drops the row about 0.05 s after s2c 0x111 and Kuluu 0.43 to 0.51 s after it, because Kuluu replays the window open effect. The earlier 3.9 s reference delay was shared-server latency.",
    "bead": "kuluu-next-0v95g",
-   "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
-   "identity": "084c-w755-2f425ea6d"
+   "evidence": "docs/roe-list-refresh-paired-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/packet-times.json",
+   "identity": "084c-w765-ec451ea9d",
+   "needs": [
+    "kuluu-next-avite"
+   ]
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence list: a cursor move redraws the list in place",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu replays the window open effect on each cursor move in the Current list; the text is gone about 0.4 s. The reference moves the cursor in place.",
+   "bead": "kuluu-next-avite",
+   "evidence": "docs/roe-list-refresh-paired-implement-084c-w765-20261226.json; artifacts/implement-084c-w765/cursor-down-replay-kuluu.jpg",
+   "identity": "084c-w765-ec451ea9d"
   }
  ]
 }
