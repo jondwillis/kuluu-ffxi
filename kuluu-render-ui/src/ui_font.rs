@@ -537,7 +537,8 @@ type FoldedSpans<'w, 's> = Query<
         Option<&'static mut FoldSource>,
         Option<&'static ChildOf>,
     ),
-    (Changed<TextSpan>, Without<TypedText>),
+    // `Without<Text>` keeps this query's `FoldSource` access apart from [`FoldedTexts`].
+    (Changed<TextSpan>, Without<Text>, Without<TypedText>),
 >;
 
 fn fold_game_text(
