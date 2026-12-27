@@ -12132,12 +12132,11 @@
   {
    "family": "world-render",
    "scenario": "Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-qefrj",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a5/mount_side.png, gm_side.png, swap4_side.png; Kuluu build at 176b6a6db",
-   "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Two trials of 2026-12-27 disagree. In the first the reference drew the rider, the mount and the nameplate at once. In the second its observer drew nothing after a GM !mount and no rider body after /mount. The cause is not known."
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7",
+   "reason": "2026-12-27: with a mount index in 0x00D (after /mount) both clients draw rider, mount and nameplate at once, for /mount and GM !mount. The index 0 GM mount is a separate row."
   },
   {
    "family": "world-render",
@@ -12157,6 +12156,16 @@
    "bead": "kuluu-next-ctw2.3.1.5",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference draws nothing with mount index 0; a first /mount in the same spawn then drew no rider body. Kuluu draws rider, mount and nameplate. Proposed: intentional, reference-defect.",
+   "bead": "kuluu-next-qefrj",
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
   }
  ]
 }
