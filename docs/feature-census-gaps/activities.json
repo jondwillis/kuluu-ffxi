@@ -688,7 +688,7 @@
    "owner_bead": "kuluu-next-f6s0.27.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-02",
+   "state": "alias 2026-12-02 | 2026-12-27 implement-084c-w809 paired synthetic sample: docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; timed traps and energy not producible",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40225/detail.html; see kuluu-next-f6s0.27.33 for fixture and trial prerequisites.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -701,7 +701,10 @@
     "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
     "chat: Multi-line zone message lines after a newline start at the margin (synthetic provider)",
     "npc: NPC dialogue line text and continue marker",
-    "npc: Event choice menu placement above the chat log; log kept; no target box or marker"
+    "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
+    "activities: Elite Adventurer Training Program registration desk (events 694 and 695, synthetic provider): intro lines, the points query with its three rows, and the participate refusal",
+    "activities: Elite Adventurer Training Program prize list (15248, synthetic provider): prize rows, Back and the item help windows",
+    "npc: Event query window: a long item row stays inside the frame and clear of the scrollbar"
    ],
    "resolution_reason": "survey-e1c4-xg static, pin 4cb22de, game 30261102_0: Only event, zone-message and menu text reach the client; the timed traps are server logic.",
    "alias_sample": "activities: Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)"

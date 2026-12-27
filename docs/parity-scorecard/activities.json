@@ -102,10 +102,10 @@
    "family": "activities",
    "scenario": "Elite Adventurer Training: trap zone messages 15261, 15264 and 15271 print in the log (synthetic provider)",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.27.33",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_z3.png; reference chat_log lines seq 189, 191, 193",
-   "reason": "Both clients print 'The fire crystal responds! Target and /slap it to disarm!', 'Disarm successful! (30 left.) You receive 3 points for a total of 10.' and 'An Agent Moogle has spotted you!' with the item name highlighted in Kuluu. Timed traps, /stare and the energy bar are not producible.",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.27.54",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/trap_lines_state.json",
+   "reason": "Injected 0x02A lines read the same in both clients, chat mode 142, with the parameters substituted.",
+   "identity": "084c-w809-fec83f0f7"
   },
   {
    "family": "activities",
@@ -899,6 +899,24 @@
    "bead": "kuluu-next-f6s0.27.5.6",
    "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json; artifacts/implement-084c-w729/race/g2.png",
    "identity": "084c-w729-bc9a25b94"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program registration desk (events 694 and 695, synthetic provider): intro lines, the points query with its three rows, and the participate refusal",
+   "status": "matched",
+   "reason": "Same speakers and lines for event 694 (11 lines) and 695. synP0 3 shows \"Ask about which? (0 pt.)\" and synP0 1603 \"(100 pt.)\", same rows and default row 0. Participate prints the shaded moogle rod refusal. Actor 17740021 was placed, made targetable, shown and given model 82 by GM; with its own model 52 neither client drew it.",
+   "bead": "kuluu-next-f6s0.27.54",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/root_menu_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Elite Adventurer Training Program prize list (15248, synthetic provider): prize rows, Back and the item help windows",
+   "status": "matched",
+   "reason": "\"Purchase which? (100 pt.)\": the sampled rows 0-2, 3-5, 8-10 and Back match in text, order and item colour; 11 prizes and Back. Help windows match for rows 0, 5 and 10. The long-row overrun has its own row.",
+   "bead": "kuluu-next-f6s0.27.54",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p1..p4_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
   }
  ]
 }

@@ -504,11 +504,14 @@
    "owner_bead": "kuluu-next-f6s0.28.19",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "open | 2026-12-27 implement-084c-w809 paired synthetic sample: docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; unrelated-item trade matched, required-item trade not sent",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
-   }
+   },
+   "scorecard_rows": [
+    "vendor: Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)"
+   ]
   },
   {
    "family": "vendor",

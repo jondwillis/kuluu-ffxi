@@ -5261,6 +5261,28 @@
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "artifacts/survey-b64a-w15/z236-*; artifacts/survey-b64a-w11/fame/line2_*, craft/recipe2_*; docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
+   "needs": [
+    "kuluu-next-4x80e"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the longest prize row ends inside the frame. Kuluu: \"Pinch of pungent powder III x 12: 10 pt.\" runs past the frame and over the scrollbar.",
+   "bead": "kuluu-next-4x80e",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p2_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle: trade without a moogle iris (event 1058, p0 0): explanation lines and the first view of the weapon preview query (synthetic provider)",
+   "status": "matched",
+   "reason": "One Fire Crystal trade: the same lines in the same order up to \"Your reforged weapon will look something like this, kupo.\", then \"View which?\" with Ice brand., Flametongue., Dragon fangs. and the same help window on row 0. Later rows not sampled.",
+   "bead": "kuluu-next-f6s0.27.55",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6b/preview_{ref,kuluu}.jpg and {refS1,kS1,kS1b}.txt",
+   "identity": "084c-w809-fec83f0f7"
   }
  ]
 }
