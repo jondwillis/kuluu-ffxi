@@ -2746,8 +2746,12 @@ pub fn dispatch_movement_system(
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
             // rig then seats on the seed until the zone is in (`resolve_camera`).
-            if floor_z - basis_pos.z > SAME_PLACEMENT_YALMS {
-                chase.seat_rise = floor_z - basis_pos.z;
+            // A zone-in seed under the floor counts too, so a repeated zone-in tests the pose of
+            // that seed again and not one that stands on the floor.
+            let drop = floor_z - basis_pos.z;
+            if drop > SAME_PLACEMENT_YALMS || (drop < -SAME_PLACEMENT_YALMS && !chase.snap_in_zone)
+            {
+                chase.seat_rise = drop;
             }
             // Wire space has height in z; the contact kernel takes Bevy space.
             let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
@@ -3763,6 +3767,34 @@ mod tests {
         app.world_mut()
             .resource_mut::<LocalPlayerPrediction>()
             .initialized = false;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    }
+
+    /// Rala Waterways `!pos -267 -5 -380 258` (docs/charts/camera-ceiling-collision.md): the seed
+    /// lies 0.767 under the floor. A repeated zone-in seats the rig on that seed again.
+    #[test]
+    fn a_zone_in_seed_under_its_floor_keeps_the_rig_on_the_seed() {
+        const UNDER: f32 = 0.767;
+        let (mut app, _commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.z = UNDER;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(0.0, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, -UNDER);
+
+        // A placement inside the zone seats on the floor, as before.
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, UNDER), 0));
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
     }
