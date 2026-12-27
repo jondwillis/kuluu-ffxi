@@ -419,12 +419,20 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "chart": "docs/charts/input-mouse-camera-drags.md#window-focus-loss-during-a-right-drag",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "a focus gate inside the frame was not searched",
+    "Windows delivery of the release to an inactive window",
+    "SDL release on focus loss in the reference host"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",
@@ -434,12 +442,18 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "chart": "docs/charts/input-mouse-camera-drags.md#keyboard-size-compact-2-left-drag",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Compact 2 taken as keyboard config 0x42 = 2; no menu label read"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",

@@ -31,6 +31,7 @@ Question: what does a right-drag do in first person with the second mouse contro
 Rule:
 
 - First person (flag `0x10489130`) does not change which button starts the camera drag.
+- The first-person look reads only the two camera axes, so a walk drag does not turn the view (`0x10020ba0`).
 - The camera axes go to the first-person look (`0x10021110`, `0x10020ba0`). It changes view pitch and yaw, and the yaw is applied to the character's heading.
 - The view turns at a rate set by the offset from the anchor. A pointer held still away from the anchor keeps turning.
 - Config `0x8d` and `0x8e` invert the first-person horizontal and vertical directions.
@@ -60,7 +61,8 @@ Rule for the game:
 - Focus loss does not clear the held buttons. `WM_ACTIVATE` changes only the keyboard and pad devices (`0x100087d0`).
 - The game takes no mouse capture: the image names no `SetCapture` import.
 - The drag ends only when the game receives the release of that button, or a later press and release of it.
-- Until then the camera keeps turning at the offset of the last pointer position that the game received.
+- Until then, a frame that runs keeps turning the camera at the offset of the last pointer position received.
+- The message loop (`0x10001520`) runs frames with no activation test of its own.
 - In full screen, a lost DirectInput mouse gives no events (`0x100089d0`, `0x10005a40`). No release is made up.
 
 Host layer (`runtime/portable`), not the original:
@@ -74,5 +76,6 @@ Host layer (`runtime/portable`), not the original:
 - "Compact 2" is taken to be keyboard value 2, the third value of the setting. No menu label was read.
 - Walking with the walk drag in first person: the axes are read, but the first-person mover was not followed.
 - The first-person look has input conditions that were not named.
-- Whether the game loop keeps running while the window is inactive, and whether Windows delivers the release, need a run on the original.
+- A gate on focus inside the frame was not searched.
+- Whether Windows delivers the release to an inactive game window needs a run on the original.
 - Whether SDL delivers its own button release to the host on focus loss was not read.
