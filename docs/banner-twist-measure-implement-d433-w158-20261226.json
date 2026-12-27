@@ -1,0 +1,548 @@
+{
+ "beads": [
+  "kuluu-next-c739.1"
+ ],
+ "date": "2026-12-26",
+ "actor": "implement-d433-w158",
+ "host": "Mac mini",
+ "question": "Does the banner twist by the same amount in both clients, by a measure that does not depend on a mask size?",
+ "inputs": "Frames of docs/quiet-host-trials-implement-d433-w153-20261226.json: Kuluu 22fb8b4d0 1080 frames 38.5 s 28.0 fps (max gap 50 ms); stored w138 reference 1257 frames 45.0 s 27.9 fps (max gap 88 ms). Offline only; no client.",
+ "method": "artifacts/implement-d433-w158/: PLAN.md (measures and rules, written before the comparison), reg.py, stab.py, m2.py, m3.py, all.py, noise.py, noise2.py, all.json, noise.json. Time from each capture's timestamps, resampled to 20 Hz.",
+ "measures": {
+  "M1": "ECC affine registration of an emblem window (base half 14x22 px) to an aligned-mean template; twist = ln(sx/sy), also shear and angle",
+  "M2": "NCC sub-pixel tracks of 4 emblem features, affine fit (patch half 4, 6, 8)",
+  "M3": "M1 with base half 18x29, windows 0.91x, 1.3x, 1.69x of 14x22"
+ },
+ "stability_on_reference_alone": {
+  "rule": "twist SD changes less than 10% when the window changes 30%",
+  "M1_0.7_1.0_1.3": [
+   0.092,
+   0.076,
+   0.08
+  ],
+  "M2_4_6_8": [
+   0.058,
+   0.046,
+   0.03
+  ],
+  "M3_0.91_1.3_1.69": [
+   0.051,
+   0.08,
+   0.016
+  ],
+  "result": "all three fail. The 0.7x window cuts the emblem; the 1.69x window is mostly static background; the cloth does not move as one plane."
+ },
+ "noise_floor": {
+  "twist_ln_sx_sy_sd": {
+   "ref_synthetic_M1_0.7_1.0_1.3": [
+    0.009,
+    0.006,
+    0.004
+   ],
+   "kul_synthetic_M1_0.7_1.0_1.3": [
+    0.004,
+    0.003,
+    0.003
+   ],
+   "ref_static_rock": 0.003,
+   "kul_static_rock": 0.001
+  },
+  "result": "Twist is visible in both clients: M1 base-window SD 0.076 reference and 0.056 Kuluu, more than 10 times the floor. Only its amount cannot be decided.",
+  "translation_sd_px_M1_base": {
+   "ref": [
+    0.022398396853063322,
+    0.036918776893028464
+   ],
+   "kul": [
+    0.008278872337272411,
+    0.014383734732650734
+   ]
+  },
+  "red_dot_abs_error_px_p50_p90_p99_xy": {
+   "ref": [
+    [
+     0.7350333642566866,
+     0.6293917402466782
+    ],
+    [
+     1.8611257716681306,
+     1.6086012924879824
+    ],
+    [
+     25.94141588784445,
+     2.000296977895939
+    ]
+   ],
+   "kul": [
+    [
+     0.32039458388999975,
+     0.4033700048627651
+    ],
+    [
+     0.7462422952164232,
+     0.7703168793248835
+    ],
+    [
+     0.8613619829559053,
+     0.9128690900288531
+    ]
+   ]
+  },
+  "note": "The synthetic reference noise (rock temporal sigma 4.0 levels plus JPEG) is pessimistic for the red dot: its error SD then exceeds the measured reference vertical SD."
+ },
+ "ratios_kuluu_over_reference": {
+  "M1": {
+   "0.7": {
+    "tx": {
+     "ref_sd": 1.6039,
+     "kul_sd": 1.5453,
+     "sd_ratio": 0.96,
+     "ref_p2p": 5.861,
+     "kul_p2p": 5.407,
+     "p2p_ratio": 0.92,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.4246,
+     "kul_sd": 0.3263,
+     "sd_ratio": 0.77,
+     "ref_p2p": 1.407,
+     "kul_p2p": 1.205,
+     "p2p_ratio": 0.86,
+     "ref_period_s": 1.82,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0917,
+     "kul_sd": 0.0415,
+     "sd_ratio": 0.45,
+     "ref_p2p": 0.204,
+     "kul_p2p": 0.18,
+     "p2p_ratio": 0.88,
+     "ref_period_s": 3.33,
+     "kul_period_s": 2.35
+    },
+    "angle": {
+     "ref_sd": 4.5928,
+     "kul_sd": 3.2968,
+     "sd_ratio": 0.72,
+     "ref_p2p": 11.022,
+     "kul_p2p": 11.568,
+     "p2p_ratio": 1.05,
+     "ref_period_s": 4.0,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 4.0536,
+     "kul_sd": 3.8495,
+     "sd_ratio": 0.95,
+     "ref_p2p": 13.551,
+     "kul_p2p": 14.003,
+     "p2p_ratio": 1.03,
+     "ref_period_s": 3.33,
+     "kul_period_s": 2.35
+    }
+   },
+   "0.91": {
+    "tx": {
+     "ref_sd": 1.3977,
+     "kul_sd": 1.3892,
+     "sd_ratio": 0.99,
+     "ref_p2p": 5.21,
+     "kul_p2p": 4.828,
+     "p2p_ratio": 0.93,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.4045,
+     "kul_sd": 0.388,
+     "sd_ratio": 0.96,
+     "ref_p2p": 1.477,
+     "kul_p2p": 1.435,
+     "p2p_ratio": 0.97,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0508,
+     "kul_sd": 0.0462,
+     "sd_ratio": 0.91,
+     "ref_p2p": 0.221,
+     "kul_p2p": 0.172,
+     "p2p_ratio": 0.78,
+     "ref_period_s": 2.67,
+     "kul_period_s": 2.35
+    },
+    "angle": {
+     "ref_sd": 1.6243,
+     "kul_sd": 1.7614,
+     "sd_ratio": 1.08,
+     "ref_p2p": 5.811,
+     "kul_p2p": 6.004,
+     "p2p_ratio": 1.03,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 3.2258,
+     "kul_sd": 3.4174,
+     "sd_ratio": 1.06,
+     "ref_p2p": 13.355,
+     "kul_p2p": 11.982,
+     "p2p_ratio": 0.9,
+     "ref_period_s": 2.5,
+     "kul_period_s": 2.35
+    }
+   },
+   "1.0": {
+    "tx": {
+     "ref_sd": 1.3668,
+     "kul_sd": 1.3511,
+     "sd_ratio": 0.99,
+     "ref_p2p": 5.143,
+     "kul_p2p": 4.73,
+     "p2p_ratio": 0.92,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.5156,
+     "kul_sd": 0.4289,
+     "sd_ratio": 0.83,
+     "ref_p2p": 1.893,
+     "kul_p2p": 1.553,
+     "p2p_ratio": 0.82,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0762,
+     "kul_sd": 0.0564,
+     "sd_ratio": 0.74,
+     "ref_p2p": 0.288,
+     "kul_p2p": 0.214,
+     "p2p_ratio": 0.74,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "angle": {
+     "ref_sd": 1.1744,
+     "kul_sd": 1.5103,
+     "sd_ratio": 1.29,
+     "ref_p2p": 4.335,
+     "kul_p2p": 5.192,
+     "p2p_ratio": 1.2,
+     "ref_period_s": 2.0,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 6.3003,
+     "kul_sd": 3.5833,
+     "sd_ratio": 0.57,
+     "ref_p2p": 23.918,
+     "kul_p2p": 12.317,
+     "p2p_ratio": 0.51,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    }
+   },
+   "1.3": {
+    "tx": {
+     "ref_sd": 1.3227,
+     "kul_sd": 1.2138,
+     "sd_ratio": 0.92,
+     "ref_p2p": 4.973,
+     "kul_p2p": 4.477,
+     "p2p_ratio": 0.9,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.6091,
+     "kul_sd": 0.4086,
+     "sd_ratio": 0.67,
+     "ref_p2p": 2.101,
+     "kul_p2p": 1.415,
+     "p2p_ratio": 0.67,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0802,
+     "kul_sd": 0.0794,
+     "sd_ratio": 0.99,
+     "ref_p2p": 0.289,
+     "kul_p2p": 0.298,
+     "p2p_ratio": 1.03,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "angle": {
+     "ref_sd": 0.8531,
+     "kul_sd": 0.7994,
+     "sd_ratio": 0.94,
+     "ref_p2p": 2.949,
+     "kul_p2p": 2.833,
+     "p2p_ratio": 0.96,
+     "ref_period_s": 2.0,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 6.6797,
+     "kul_sd": 4.6723,
+     "sd_ratio": 0.7,
+     "ref_p2p": 22.269,
+     "kul_p2p": 16.972,
+     "p2p_ratio": 0.76,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    }
+   },
+   "1.69": {
+    "tx": {
+     "ref_sd": 0.4105,
+     "kul_sd": 0.3186,
+     "sd_ratio": 0.78,
+     "ref_p2p": 1.44,
+     "kul_p2p": 1.005,
+     "p2p_ratio": 0.7,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.1205,
+     "kul_sd": 0.1046,
+     "sd_ratio": 0.87,
+     "ref_p2p": 0.448,
+     "kul_p2p": 0.352,
+     "p2p_ratio": 0.79,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0165,
+     "kul_sd": 0.0083,
+     "sd_ratio": 0.5,
+     "ref_p2p": 0.056,
+     "kul_p2p": 0.027,
+     "p2p_ratio": 0.48,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.5
+    },
+    "angle": {
+     "ref_sd": 0.1373,
+     "kul_sd": 0.1465,
+     "sd_ratio": 1.07,
+     "ref_p2p": 0.483,
+     "kul_p2p": 0.482,
+     "p2p_ratio": 1.0,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.22
+    },
+    "shear": {
+     "ref_sd": 0.438,
+     "kul_sd": 0.2508,
+     "sd_ratio": 0.57,
+     "ref_p2p": 1.396,
+     "kul_p2p": 0.802,
+     "p2p_ratio": 0.57,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    }
+   }
+  },
+  "M2": {
+   "4": {
+    "tx": {
+     "ref_sd": 1.4937,
+     "kul_sd": 1.4434,
+     "sd_ratio": 0.97,
+     "ref_p2p": 5.42,
+     "kul_p2p": 5.699,
+     "p2p_ratio": 1.05,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.4106,
+     "kul_sd": 0.3008,
+     "sd_ratio": 0.73,
+     "ref_p2p": 1.57,
+     "kul_p2p": 1.217,
+     "p2p_ratio": 0.78,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.058,
+     "kul_sd": 0.1026,
+     "sd_ratio": 1.77,
+     "ref_p2p": 0.202,
+     "kul_p2p": 0.474,
+     "p2p_ratio": 2.34,
+     "ref_period_s": 2.11,
+     "kul_period_s": 5.0
+    },
+    "angle": {
+     "ref_sd": 2.8564,
+     "kul_sd": 3.4933,
+     "sd_ratio": 1.22,
+     "ref_p2p": 10.612,
+     "kul_p2p": 11.842,
+     "p2p_ratio": 1.12,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 4.6675,
+     "kul_sd": 4.8584,
+     "sd_ratio": 1.04,
+     "ref_p2p": 17.638,
+     "kul_p2p": 18.417,
+     "p2p_ratio": 1.04,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    }
+   },
+   "6": {
+    "tx": {
+     "ref_sd": 1.5072,
+     "kul_sd": 1.4169,
+     "sd_ratio": 0.94,
+     "ref_p2p": 5.681,
+     "kul_p2p": 4.831,
+     "p2p_ratio": 0.85,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.3972,
+     "kul_sd": 0.3392,
+     "sd_ratio": 0.85,
+     "ref_p2p": 1.469,
+     "kul_p2p": 1.329,
+     "p2p_ratio": 0.9,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0459,
+     "kul_sd": 0.0366,
+     "sd_ratio": 0.8,
+     "ref_p2p": 0.164,
+     "kul_p2p": 0.142,
+     "p2p_ratio": 0.87,
+     "ref_period_s": 2.11,
+     "kul_period_s": 2.5
+    },
+    "angle": {
+     "ref_sd": 2.6379,
+     "kul_sd": 2.7868,
+     "sd_ratio": 1.06,
+     "ref_p2p": 9.284,
+     "kul_p2p": 9.656,
+     "p2p_ratio": 1.04,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 4.1148,
+     "kul_sd": 3.7957,
+     "sd_ratio": 0.92,
+     "ref_p2p": 15.15,
+     "kul_p2p": 13.408,
+     "p2p_ratio": 0.89,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    }
+   },
+   "8": {
+    "tx": {
+     "ref_sd": 1.4924,
+     "kul_sd": 1.415,
+     "sd_ratio": 0.95,
+     "ref_p2p": 5.579,
+     "kul_p2p": 4.867,
+     "p2p_ratio": 0.87,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "ty": {
+     "ref_sd": 0.3553,
+     "kul_sd": 0.3224,
+     "sd_ratio": 0.91,
+     "ref_p2p": 1.305,
+     "kul_p2p": 1.218,
+     "p2p_ratio": 0.93,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "stretch": {
+     "ref_sd": 0.0304,
+     "kul_sd": 0.0313,
+     "sd_ratio": 1.03,
+     "ref_p2p": 0.116,
+     "kul_p2p": 0.118,
+     "p2p_ratio": 1.01,
+     "ref_period_s": 2.22,
+     "kul_period_s": 2.35
+    },
+    "angle": {
+     "ref_sd": 2.5782,
+     "kul_sd": 2.5451,
+     "sd_ratio": 0.99,
+     "ref_p2p": 8.905,
+     "kul_p2p": 8.946,
+     "p2p_ratio": 1.0,
+     "ref_period_s": 2.35,
+     "kul_period_s": 2.35
+    },
+    "shear": {
+     "ref_sd": 3.5989,
+     "kul_sd": 3.6513,
+     "sd_ratio": 1.01,
+     "ref_p2p": 12.908,
+     "kul_p2p": 12.633,
+     "p2p_ratio": 0.98,
+     "ref_period_s": 2.5,
+     "kul_period_s": 2.35
+    }
+   }
+  }
+ },
+ "horizontal": {
+  "red_dot_sd_ratio_px": 0.964,
+  "M1_tx_sd_ratio_0.7_to_1.3": [
+   0.92,
+   0.99
+  ],
+  "main_period_s": {
+   "reference": 2.35,
+   "kuluu": 2.35
+  },
+  "result": "within 0.9"
+ },
+ "vertical": {
+  "red_dot_sd_px": {
+   "reference": 0.5731362971164388,
+   "kuluu": 0.49803095152884264
+  },
+  "sd_ratio_px": 0.869,
+  "sd_ratio_flag_widths": 0.895,
+  "ci95_px_block_bootstrap_5s": [
+   0.78,
+   0.95
+  ],
+  "split_half_ratios_px": [
+   0.93,
+   0.87,
+   0.87,
+   0.81
+  ],
+  "sub_pixel_cross_checks": "M1 ty ratio 0.67 to 0.97 and M2 ty 0.73 to 0.91 by window; M1 ty SD itself fails the 10% window rule.",
+  "result": "Point estimate under 0.9 (0.87 px, 0.89 flag widths); the 95% interval includes 0.9. The signal is about 0.5 px, the size of the integer position step."
+ },
+ "row_decision": "different (needs-fix) stays: the paired trial does not show the banner inside 0.9. Vertical is 0.89 and twist amount is not measurable at this camera. Not a finding of a defect in twist."
+}
