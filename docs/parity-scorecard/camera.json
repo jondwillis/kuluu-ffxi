@@ -414,6 +414,35 @@
    "bead": "kuluu-next-wws.1",
    "evidence": "docs/camera-combat-transition-paired-implement-d433-w181-20261226.json",
    "identity": "d433-w181-5c889a81d"
+  },
+  {
+   "family": "camera",
+   "scenario": "Sub-target cursor moved off the locked target: the camera looks back at the player until the cursor closes",
+   "status": "unverified",
+   "reason": "Release, sticky release, cancel and confirm follow the reference. Released yaw is 1.6 degrees off at 7 FPS on a loaded host; repeat at 30 FPS.",
+   "bead": "kuluu-next-wws.35",
+   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
+   "identity": "d433-w193-67d49150a"
+  },
+  {
+   "family": "camera",
+   "scenario": "Switch Target sub-target cursor starting actor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts on the current target; Kuluu starts on the other mob.",
+   "bead": "kuluu-next-28kl7",
+   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
+   "identity": "d433-w193-67d49150a"
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on key with the command menu open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference toggles the lock; Kuluu stays locked.",
+   "bead": "kuluu-next-d315r",
+   "evidence": "docs/sub-target-cursor-camera-paired-implement-d433-w193-20261227.json",
+   "identity": "d433-w193-67d49150a"
   }
  ]
 }
