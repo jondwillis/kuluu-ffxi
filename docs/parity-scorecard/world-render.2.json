@@ -11810,6 +11810,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: Enter pulls at 6.0 yalms or less (5.87 pulls, 6.02 refuses) if the last drawn frame showed the lever. A lever off screen, behind the eye or at the near plane is refused at 4.51 and 5.10. Kuluu refused beyond 4.0 and had no drawn test. The fix is committed but not compiled or checked live."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ru'Aun Gardens: cloud sea below the floating islands",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a mottled cloud sea; Kuluu draws a flat light colour.",
+   "bead": "kuluu-next-sj1qx",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   }
  ]
 }

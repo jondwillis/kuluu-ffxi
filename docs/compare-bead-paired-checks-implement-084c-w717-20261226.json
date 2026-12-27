@@ -6,7 +6,8 @@
  "beads": [
   "kuluu-next-fk50.206",
   "kuluu-next-b3hg",
-  "kuluu-next-s03a"
+  "kuluu-next-s03a",
+  "kuluu-next-zf1e"
  ],
  "fk50.206": {
   "fixture": "West Ronfaure (100), local slot 3. Reference observer Surveythrr and Kuluu observer Surveythrn at (108,-50,115) (near-flat) and (114,-52,135) (hillside); headless Surveyfoun mounted at (113,-50,118) and (122,-53,138). Vana 11:00-15:00. /localsettings shadows high|normal on both.",
@@ -30,5 +31,17 @@
   "kuluu": "420 capture_burst frames (offscreen target, 12.8 fps readback). Same label set, overlaps and order. No single or double frame dip in the label pixel count.",
   "limits": "Reference sampling is below its frame rate, so a one-frame reference dropout could be missed. The original user movie scene is unknown (archive tier unavailable).",
   "evidence": "artifacts/implement-084c-w717/s03a"
+ },
+ "zf1e": {
+  "verdict": "not decided for the title screen; no flicker seen in-world",
+  "fixture": "Ru'Aun Gardens (130), local slot 0, saved graphics profile (Kuluu), --timing, in-world at (-1,-55,-600), Vana 20:43. Walk with numpad4, numpad8, numpad6 on each client.",
+  "reference": "98 window frames at about 12 fps: no flickering face seen on bridges or rock tops.",
+  "kuluu": "150 capture_burst frames: no flickering face; 60 static frames differ only at animated circle, grass and text.",
+  "not_checked": "The Kuluu title-screen scene in zone 130. The title loop loaded 16 other scenes in about 50 minutes and none in zone 130.",
+  "side_finding": {
+   "bead": "kuluu-next-sj1qx",
+   "text": "Below the islands the reference draws a mottled cloud sea (RGB mean 139,106,83); Kuluu draws a flat light colour (194,164,120)."
+  },
+  "evidence": "artifacts/implement-084c-w717/zf1e"
  }
 }
