@@ -28,6 +28,8 @@ Does the kind of routine change that?
 - Death routines in the DAT files use this stage: `dead` in `ROM9/0/58.DAT` plays `ded?` for 296 units, one pass.
   Its clip has 75 frames at speed 0.5, so its natural time is 296 units and the rate is 1.0.
   Melee routines there (`ati0`, 104 units, 27 frames at 0.5) also give 1.0.
+- Many stages are not at rate 1.0. `dead` in `ROM9/0/64.DAT` plays `ded?` for 163 units against a natural 197.8, so the rate is 1.21.
+  About one stage in five with its clip in the same file differs from natural time by 2% or more.
 
 ### Inputs
 
