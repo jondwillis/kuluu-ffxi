@@ -1,0 +1,19 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w27",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "launch": "run-reference.py --timing, baseline profile"},
+ "kuluu": {"commit": "176b6a6db", "launch": "run-client.py --timing, baseline menu profile"},
+ "host": "MacBook, shared xi-trial; Surveyref (reference) and Surveynat (Kuluu)",
+ "fixture_note": "Surveyref logged in with a persisted GM godmode (char_vars GodMode=1); it was turned off with !godmode and both re-zoned before the menu checks.",
+ "blue_magic_set_spells": {
+  "setup": "!changejob BLU 8, Southern San d'Oria, no spells set, maximum 10 points",
+  "set_spell": "Queasyshroom into slot 1: both set it, show 2/10 and return to the slot column",
+  "already_set": "slot 2, Enter on Queasyshroom: reference sends c2s 0x102 (spells[1]=0x57) and returns to the slot column; Kuluu stays in the list; server set list unchanged",
+  "over_level": "Bad Breath (Lv.61): both stay in the list; reference sends no 0x102",
+  "not_run": "over the points limit",
+  "options_title": "Set Spells row focused: reference title Blue Magic, Kuluu Set Spells",
+  "browse_dimming": "reference drew unset spells bright, Kuluu dim; contradicts a matched row, left unscored pending a fresh login (kuluu-next-xfr0.14)",
+  "evidence": ["artifacts/survey-b64a-w27/f2_pair.png", "artifacts/survey-b64a-w27/f3_pair.png", "artifacts/survey-b64a-w27/f7_pair.png", "artifacts/survey-b64a-w27/f8_pair.png", "artifacts/survey-b64a-w27/m7z.png", "artifacts/survey-b64a-w27/tap-already.json"]
+ }
+}
