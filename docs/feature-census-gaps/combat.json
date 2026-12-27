@@ -1327,6 +1327,14 @@
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "combat",
+   "scenario": "D-pad on a gamepad while K.O.: 'Return to Home Point?' cursor, and no target step",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-ppdv2",
+   "basis": "A user video of 2026-12-27 shows Kuluu's D-pad stepping targets in the K.O. confirm. The reference selects nothing with Tab while K.O. (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json); its D-pad there is not recorded."
   }
  ]
 }
