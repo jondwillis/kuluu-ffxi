@@ -4919,11 +4919,25 @@
    "owner_bead": "kuluu-next-uv3r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-behind-a-running-character",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "config id 63 as the Footstep Effects row and its on value",
+    "element update calls per client update, also out of view",
+    "fade, colour, size and rotation over life",
+    "whether actor scale reaches the drawn size",
+    "element pool limit",
+    "actor models with their own fmrk generator",
+    "run clip steps per second and the frame time that advances the clip",
+    "step suppression by actor word +0xB2 and flags +0x840",
+    "actor kinds that reach the handler"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",

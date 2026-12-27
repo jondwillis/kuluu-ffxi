@@ -86,5 +86,6 @@ eye distance, actor scale, and frame time.
 - Whether an element pool limit can refuse or remove a footmark.
 - Whether any actor model holds its own `fmrk` generator, with another life.
 - Steps per second of the run clip for each race, and so the live count of a running character.
+- Which frame time advances the run clip, and so the steps in one second of real time under load.
 - Actor word `+0xB2` and flags `0x300000` at `+0x840`, which can suppress one step.
 - Actor kinds that reach the footstep handler.
