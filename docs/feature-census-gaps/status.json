@@ -609,12 +609,16 @@
    "owner_bead": "kuluu-next-f6s0.35.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "reachable"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "scorecard_rows": [
+    "status: Miliart Allied Sigil bonus: prompt rows, cancel without debit, and Regen accept with the 50 Allied Notes debit and icon",
+    "status: Miliart while Allied Sigil is active: Duration row in the first menu and a free repeat grant"
+   ]
   },
   {
    "family": "status",

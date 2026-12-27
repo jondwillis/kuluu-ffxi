@@ -707,6 +707,15 @@
    "bead": "kuluu-next-f6s0.21.10",
    "evidence": "docs/roe-claim-remove-paired-implement-084c-w737-20261226.json (reference half) | artifacts/implement-084c-w755/ roe-claim2.jpg, roe-remove.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Namonutice fame level 2 dialogue: greeting and the low-fame line",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same two lines in both clients at fame level 2.",
+   "bead": "kuluu-next-f6s0.52",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

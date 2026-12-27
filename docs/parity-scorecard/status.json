@@ -1418,6 +1418,24 @@
    "bead": "kuluu-next-f6s0.49",
    "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
    "identity": "survey-b64a-w18-176b6a6db"
+  },
+  {
+   "family": "status",
+   "scenario": "Miliart Allied Sigil bonus: prompt rows, cancel without debit, and Regen accept with the 50 Allied Notes debit and icon",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: same rows, cancel result, lines, debit 5000 -> 4950 and icon.",
+   "bead": "kuluu-next-f6s0.35.11",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "status",
+   "scenario": "Miliart while Allied Sigil is active: Duration row in the first menu and a free repeat grant",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: both add the Duration row and grant again with no debit.",
+   "bead": "kuluu-next-f6s0.35.11",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }

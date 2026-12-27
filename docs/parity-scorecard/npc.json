@@ -5199,6 +5199,26 @@
    "bead": "kuluu-next-f6s0.27.101",
    "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: Kuluu 176b6a6db cuts the final '?' of the prompt; the reference shows it.",
+   "bead": "kuluu-next-y8lyn",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
+  },
+  {
+   "family": "npc",
+   "scenario": "Guild NPC Ramua plays her hammering animation with the hammer prop",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: reference hammers with a prop; Kuluu 176b6a6db stands still with none.",
+   "bead": "kuluu-next-8d5kj",
+   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
+   "identity": "b64a-w11-176b6a6db"
   }
  ]
 }
