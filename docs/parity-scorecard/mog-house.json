@@ -1614,6 +1614,16 @@
    "bead": "kuluu-next-u1u8e",
    "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/mog/",
    "identity": "d433-w192-67d49150a"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference marks only the change the server accepted; Kuluu marks the dropped second item as worn, also after a reopen.",
+   "bead": "kuluu-next-17wcy",
+   "evidence": "docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json, artifacts/implement-d433-w211/ (m12, m13, mm-ref-*)",
+   "identity": "november"
   }
  ]
 }

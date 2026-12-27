@@ -1,0 +1,25 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "recorded": "2026-12-27",
+ "actor": "implement-d433-w211",
+ "beads": ["kuluu-next-17wcy"],
+ "identity": {
+  "kuluu": "code bbbea5c5b, kuluu-stage34 sha256 fcaa305775f3, baseline, --timing",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing",
+  "server": "local slot 0 (--why db), artifacts/implement-d433-w211/stage17.sql (w148 stage plus Leather Vest 12568 and Bronze Harness 12576 in Storage slots 1 and 2); Surveyfivr (reference), Surveyfivn (Kuluu); removed after the trial"
+ },
+ "evidence_dir": "artifacts/implement-d433-w211",
+ "inputs": "Mog House menu > Layout, Right to the mannequin, Enter, Equip, Body cell; then in one batch of 6 keys 0.12 s apart: Enter, Down or Up, Enter, Enter, Up or Down, Enter",
+ "reference": {
+  "packets": "two c2s 0x03B leave, one per confirm, 0.83 to 0.85 s apart (mm-ref-tap2.json, mm-ref-tap3.json); the second names the other storage slot; nothing delays or refuses it client side",
+  "server": "keeps the first and drops the second (extdata)",
+  "menu_and_model": "the menu keeps showing the first item as worn and the model shows the first item; no message. The mannequin is hidden about 0.9 s after the first change and fades in once; the second request causes no rebuild (mm-ref-sheet.png)"
+ },
+ "kuluu": {
+  "server": "keeps the first",
+  "menu_and_model": "the menu marks the second item as worn, also after closing and reopening the mannequin menu; the model shows the first (m12_kuluu.png, m13_kuluu.png). Kuluu's outgoing packets were not counted"
+ },
+ "rule": "the worn marks and the item card come from the server's item state, not from the request that was sent; a request the server ignores leaves them unchanged",
+ "result": "different, needs-fix"
+}
