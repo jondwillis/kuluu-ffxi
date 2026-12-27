@@ -1,0 +1,16 @@
+{
+ "name": "adoulin-ionis-guard",
+ "specs": [
+  "chat[-1].text",
+  "chat[-1].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Western Adoulin Ionis guard, top query open (synthetic provider overlay)",
+ "recorded_at": 1798391126,
+ "ref": {
+  "chat[-1].text": "Fleuricette : My name is Fleuricette and it is my duty to make sure all pioneers are properly prepared to face the many terrifying dangers that wait in the wilds.\nMay I inquire as to your needs?",
+  "chat[-1].mode": 152
+ },
+ "ref_missing": []
+}

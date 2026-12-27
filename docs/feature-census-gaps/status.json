@@ -702,13 +702,16 @@
   {
    "family": "status",
    "scenario": "Ionis ordinary guard (Fleuricette, Western Adoulin): event dialogue, price, accept, refusal and effect icon",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.11",
    "residual_of": "status: Signet: guard NPC grants the effect and icon",
    "confidence": "exists",
    "basis": "survey-b64a 2026-12-27: the Sanction and Sigil guards are paired; no LSB script runs the ordinary Ionis guard event",
-   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server"
+   "reachability": "Test-only overlay that starts the guard event from the pinned zone 256 event DAT, on a local server",
+   "scorecard_rows": [
+    "status: Ionis guard Fleuricette events 1200 and 1201: guidance, menu, fee, refusal, coalition lines, Bayld debit, effect icon and end options (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "status",

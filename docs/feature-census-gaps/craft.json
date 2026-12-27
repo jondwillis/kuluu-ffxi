@@ -1135,12 +1135,15 @@
    "owner_bead": "kuluu-next-f6s0.29.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "triage": {
     "fixture_group": "fishing-gathering",
     "provider": "reachable"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/trial-staging-recipes-20261201.json",
+   "scorecard_rows": [
+    "activities: Fishing /fish with a bait the rod table does not know (Lugworm row removed): refusal text, channel, idle release and bait count (modified local server, not LSB-produced behaviour)"
+   ]
   }
  ]
 }
