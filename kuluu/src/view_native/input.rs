@@ -4044,6 +4044,7 @@ mod tests {
                 clock_window: None,
                 hand_off_to: None,
                 target_height: None,
+                routine_call: 0,
                 kind,
                 raw_type,
                 stage_words,

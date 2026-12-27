@@ -64,6 +64,7 @@ struct Task {
     holds: HashSet<TaskId>,
     ancestry: Vec<[u8; 4]>,
     lifecycle: Lifecycle,
+    scope: ProxyScope,
 }
 
 /// The running task graph of one completion routine instance.
@@ -120,6 +121,7 @@ impl RoutineTasks {
                 holds: HashSet::new(),
                 ancestry: Vec::new(),
                 lifecycle: Lifecycle::Running,
+                scope: ProxyScope::default(),
             }],
             next_id: 1,
             failed: false,
@@ -188,7 +190,7 @@ impl RoutineTasks {
 
     /// Creates a child of `caller`, or `None` when the routine does not resolve. An unresolved
     /// link takes the no-child path and holds nothing. Recursion and size bounds fail the graph.
-    fn spawn(&mut self, caller: TaskId, name: [u8; 4]) -> Option<TaskId> {
+    fn spawn(&mut self, caller: TaskId, name: [u8; 4], link: u8) -> Option<TaskId> {
         if !self.program.routines.contains_key(&name) {
             return None;
         }
@@ -204,6 +206,7 @@ impl RoutineTasks {
         }
         let mut ancestry = parent.ancestry.clone();
         ancestry.push(parent.name);
+        let scope = parent.scope.of_child(link, self.next_id as u32);
         let id = TaskId(self.next_id);
         self.next_id += 1;
         self.tasks.insert(
@@ -217,6 +220,7 @@ impl RoutineTasks {
                 holds: HashSet::new(),
                 ancestry,
                 lifecycle: Lifecycle::Running,
+                scope,
             },
         );
         Some(id)
@@ -254,7 +258,7 @@ impl RoutineTasks {
             let Some(task) = self.task_mut(id) else {
                 return;
             };
-            let Some(record) = program
+            let Some(mut record) = program
                 .routines
                 .get(&task.name)
                 .and_then(|stages| stages.get(task.cursor))
@@ -265,6 +269,7 @@ impl RoutineTasks {
                 return;
             };
             task.cursor += 1;
+            task.scope.stamp(&mut record.stage);
             task.countdown += f32::from(record.stage.delay_frames);
             if is_end_record(&record) {
                 task.lifecycle = Lifecycle::EndConsumed;
@@ -272,7 +277,7 @@ impl RoutineTasks {
             }
             match record.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                    if let Some(child) = self.spawn(id, record.stage.id) {
+                    if let Some(child) = self.spawn(id, record.stage.id, record.stage.raw_type) {
                         self.update(child, frames, budget, out);
                         if record.stage.kind == StageKind::BlockingSubRoutine
                             && self.alive(child)

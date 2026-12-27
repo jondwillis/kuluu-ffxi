@@ -50,6 +50,7 @@ fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
             clock_window: None,
             hand_off_to: None,
             target_height: None,
+            routine_call: 0,
             control_flow: None,
             random_group: None,
             local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
