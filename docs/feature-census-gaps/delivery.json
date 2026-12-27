@@ -305,12 +305,16 @@
    "owner_bead": "kuluu-next-f6s0.28.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w30)",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/delivery-capacity-observations-20261122.json"
+   "evidence": "docs/delivery-capacity-observations-20261122.json",
+   "scorecard_rows": [
+    "delivery: Delivery Box Send gil entry above 1,000,000 is accepted unclamped",
+    "delivery: Delivery Box Send: a second gil slot stages and the gil field shows the total"
+   ]
   },
   {
    "family": "delivery",
