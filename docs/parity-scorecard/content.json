@@ -2757,7 +2757,7 @@
    "scenario": "Einherjar key item line 8059 after event 3 Yes with p0 39 and p7 1: feathers consumed line (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.5",
-   "evidence": "docs/einherjar-survey-131d-w123-20261206.json (survey-131d-w123; local lock slot 1 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.key_item_8059",
+   "evidence": "artifacts/implement-084c-w770/kin/p3_ref.png, p3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, shared server, !cs 3 39 and updateEvent p7=1); docs/einherjar-survey-131d-w123-20261206.json",
    "identity": "november",
    "reason": "Text equal on both clients. Reference draws it in chat modes 151/190/190 and Kuluu in say: that difference is the row of kuluu-next-0v2r.4."
   },

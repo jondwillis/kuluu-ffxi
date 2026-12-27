@@ -1059,6 +1059,16 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "artifacts/implement-084c-w762/tab-base.png, artifacts/implement-084c-w762/tab-notrust.png, Kuluu target readbacks on the Bead",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <st> while not engaged opens the sub-target cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the arrow (on self with no target, on the targeted partner). Kuluu opens nothing. The red-distance threshold is not yet measured.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-084c-w770/dwfc/nt2_ref.png, nt2_kuluu.png, j3_ref.png, j3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
   }
  ]
 }

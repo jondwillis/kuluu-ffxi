@@ -767,6 +767,15 @@
    "bead": "kuluu-next-fozq",
    "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/widescan_ref_sname_ignored.png, widescan_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
+   "status": "matched",
+   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
+   "bead": "kuluu-next-zdd.141",
+   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
+   "identity": "november"
   }
  ]
 }
