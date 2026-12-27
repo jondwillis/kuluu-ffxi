@@ -1429,6 +1429,8 @@ pub fn linkshell_roster_to_wire(list: &crate::state::LinkshellRoster) -> wire::L
                     nation: m.nation,
                     nation_rank: m.rank,
                     linkshell_rank: m.linkshell_rank(*shell_id),
+                    in_party: m.has_flag(player_flag::IN_PARTY),
+                    party_leader: m.has_flag(player_flag::PARTY_LEADER),
                 })
                 .collect(),
         ),

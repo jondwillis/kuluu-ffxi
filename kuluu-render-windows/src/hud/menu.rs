@@ -1,3 +1,4 @@
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -2702,9 +2703,11 @@ pub fn menu_mouse_hover_system(
     mut mode: ResMut<InputMode>,
     settings: Res<GraphicsSettings>,
     dynamic: Res<DynamicMenu>,
-    rows: Query<(&Hovered, &MainMenuRow, Option<&ProviderMenuRow>), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &MainMenuRow, Option<&ProviderMenuRow>)>,
     mut provided: MessageWriter<MenuProviderHovered>,
 ) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _, _)| (row, hovered.0)));
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
@@ -2718,15 +2721,12 @@ pub fn menu_mouse_hover_system(
     if kind == MenuKind::EquipmentStorage {
         return;
     }
-    for (interaction, row, identity) in &rows {
-        if !interaction.0 {
-            continue;
-        }
+    if let Some((_, _, row, identity)) = pointed.and_then(|row| rows.get(row).ok()) {
         if matches!(kind, MenuKind::Provided { .. }) {
             if let Some(selection) = identity.and_then(|identity| identity.selection) {
                 provided.write(MenuProviderHovered(selection));
             }
-            continue;
+            return;
         }
         let cursor = stack.levels[level_idx].cursor;
         let (total, viewport_start) =
@@ -2734,7 +2734,7 @@ pub fn menu_mouse_hover_system(
         let window = visible_window(kind, total);
         let list_idx = viewport_start + row.slot;
         if list_idx >= total || row.slot >= window {
-            continue;
+            return;
         }
         if stack.levels[level_idx].cursor != list_idx {
             stack.levels[level_idx].cursor = list_idx;
@@ -3582,6 +3582,7 @@ mod tests {
         stack.push(kind);
         app.insert_resource(InputMode::Menu(stack));
         app.add_message::<MenuProviderHovered>()
+            .add_message::<bevy::picking::pointer::PointerInput>()
             .add_message::<MenuRowActivated>()
             .add_message::<PointerPress>()
             .add_systems(
@@ -3597,6 +3598,8 @@ mod tests {
             .map(|(entity, _)| entity)
             .unwrap();
         world.entity_mut(entity).insert(Hovered(true));
+        crate::hud::list_hover::test_pointer::move_mouse(&mut app);
+        let world = app.world_mut();
         world
             .resource_mut::<Messages<PointerPress>>()
             .write(PointerPress {

@@ -522,6 +522,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-g5xrn",
    "basis": "implement-084c-w816 2026-12-27, one reading: Up held 0.5 s on the first Change Map row left the reference cursor there; Kuluu wrapped to the last page (docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json, side_observation). A repeat and the Markers list are not observed."
+  },
+  {
+   "family": "map",
+   "scenario": "Plain Full Map markers of categories ZoneChange, Up and Down: icon, colour and whether they show",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.51",
+   "basis": "Kuluu draws none; the reference shows Up and Down as teal arrows in the Survival Guide preview, and Beginner on the plain map (2026-12-27)",
+   "reachability": "client-local: /map in Windurst Walls (239) and Fort Ghelsba (141), both clients"
   }
  ]
 }

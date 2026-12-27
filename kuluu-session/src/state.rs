@@ -1110,7 +1110,8 @@ pub struct SessionState {
     /// `SubMapNumber` the server reported in 0x00A LOGIN
     /// (`PChar->loc.boundary`): which sub-area interior the character is
     /// standing in on arrival. Cleared by a zone change, so it only ever
-    /// describes the zone currently loaded.
+    /// describes the zone currently loaded. An event's map load or return sets a
+    /// present value to none.
     #[serde(default)]
     pub sub_area: Option<u16>,
     #[serde(default)]

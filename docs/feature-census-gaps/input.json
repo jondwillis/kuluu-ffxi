@@ -352,17 +352,26 @@
   {
    "family": "input",
    "scenario": "Controller vibration when a skillchain lands on the fought monster: onset, duration and level",
-   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330).",
+   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330). Static chart docs/charts/input-controller-vibration.md: only 0x5F generators drive battle vibration; the skillchain effect files were not identified.",
    "reachability": "Local server with a virtual pad, two weapon skills that chain on a training mob; log rumble calls in both clients.",
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
    },
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json"
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
+   "chart": "docs/charts/input-controller-vibration.md#skillchain-vibration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Time of the generator stage inside each skillchain file main routine",
+    "When the weapon skill routine runs the add-effect command 0x80",
+    "That vtable slot 0x304 means the local player",
+    "Seconds per life tick and particle count per generator"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "input",
@@ -410,11 +419,23 @@
    "owner_bead": "kuluu-next-zdd.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The default row of each Options box menu definition; the DAT was not read.",
+    "Whether the focus callback of the Items box moves the cursor when its second row is disabled.",
+    "Which Items list type opens no box.",
+    "Whether the menu definitions route Cancel to the handlers.",
+    "Whether a keyboard-size setting rebinds action 0x11; compact layouts are recorded to use plain F.",
+    "The button for another pad type or a changed assignment; the numbering is for XInput.",
+    "A mouse or touch route into the box was not followed further."
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",
@@ -449,11 +470,22 @@
   {
    "family": "input",
    "scenario": "Held D-pad repeat rate in a menu at a low frame rate (30 to 40 FPS)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.21",
    "basis": "User report 2026-12-27 on a Steam Deck: Kuluu steps about 12 times a second. The matched D-pad repeat row was read at a high frame rate, about 70 ms a step.",
-   "reachability": "Virtual pad on both clients in the Items list; Kuluu with --fps-cap 30. Hold D-pad down 3 s and count steps in each client."
+   "reachability": "Virtual pad on both clients in the Items list; Kuluu with --fps-cap 30. Hold D-pad down 3 s and count steps in each client.",
+   "chart": "docs/charts/input-menu-repeat.md#held-direction-repeat",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a menu or list adds its own limit to the direction codes",
+    "Whether a menu that does not use f_101acdf0 reads direction with another rule",
+    "Whether a configuration path writes a threshold other than 16",
+    "That the D-pad is assigned to menu direction under the default pad configuration",
+    "Measured repeat times on screen, and frame time when the host frame rate is uncapped",
+    "How Kuluu behaves at run time: the difference was read from code, not run"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",

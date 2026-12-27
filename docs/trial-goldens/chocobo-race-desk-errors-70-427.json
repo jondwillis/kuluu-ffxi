@@ -1,0 +1,36 @@
+{
+ "name": "chocobo-race-desk-errors-70-427",
+ "specs": [
+  {
+   "name": "busy",
+   "path": "chat",
+   "contains": "Things are a little confusing now with all these entries"
+  },
+  {
+   "name": "gil",
+   "path": "chat",
+   "contains": "you do not possess enough gil to enter"
+  },
+  {
+   "name": "resting",
+   "path": "chat",
+   "contains": "The other chocobos have not finished resting"
+  },
+  {
+   "name": "bucks",
+   "path": "chat",
+   "contains": "you do not possess enough chocobucks"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798403428,
+ "ref": {
+  "busy": true,
+  "gil": true,
+  "resting": true,
+  "bucks": true
+ },
+ "ref_missing": []
+}

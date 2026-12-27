@@ -4596,7 +4596,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "17846783 now holds dft0 through script 0x14B1 (no turn step, traced alone). From the 2f425ea6d pair, not re-traced: 785 idles 0.25 s inside a run, 786 runs 0.2 s before its walk, one 0.1 s aa70 absent on 781, 780 abf0 while hidden; 781 abw0 is a reference 20 FPS walk floor effect.",
-   "bead": "kuluu-next-f6s0.67.86.9",
+   "bead": "kuluu-next-99h4j",
    "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/ev36-ref.json artifacts/implement-084c-w787/ev36-kuluu.json artifacts/implement-084c-w759/",
    "identity": "084c-w787-fec83f0f7"
   },
@@ -5336,6 +5336,44 @@
    "reason": "Kuluu's droplet row runs past the right border; the reference fits.",
    "bead": "kuluu-next-yxn4.146",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Talk event: height of the local player when the server height is above the floor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After an in-zone warp the grounded height does not persist; Kuluu draws the server height.",
+   "bead": "kuluu-next-f6s0.124",
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned",
+   "status": "matched",
+   "reason": "Paired at guild value 2: same rows, order, counts, lines, default and return path; the Kuluu item card wraps one line more.",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no body and no nameplate; Kuluu keeps the old body and nameplate.",
+   "bead": "kuluu-next-f6s0.27.107",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Look update from an equipped NPC to a drawable standard model (2361) (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Both draw the new model at the same place with the same name.",
+   "bead": "kuluu-next-f6s0.27.105",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
    "identity": "november"
   }
  ]

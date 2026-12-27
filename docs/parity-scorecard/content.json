@@ -3767,12 +3767,12 @@
   {
    "family": "content",
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1507a25b5: face and size match, but the reopened card is about 2 px narrower than the item card, so line 1 ends 'within' instead of 'within this'.",
+   "reason": "Dremi 9701, vsNotes 1052677, Cehuetzi pelt: the reopened card and the dialog card both end line 1 with 'within this' and break all 7 body lines alike. The stored reference frame is not on this host; the w43 record states the reference card does not change after confirm and matches the dialog card.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
-   "identity": "d433-w239-1507a25b5"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/d_after_kuluu.png; artifacts/implement-d433-w254/d_reopen_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
@@ -3805,10 +3805,10 @@
    "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "With nothing equipped the reference draws (Remove All) yellow; Kuluu draws it grey. monster_list.rs sets the WARN tint on label_tint, so a disabled row (enabled false) likely overrides it.",
+   "reason": "Kuluu (255,209,77), reference (255,255,177).",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "artifacts/implement-d433-w238/fac_ref.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "content",
@@ -3821,22 +3821,21 @@
   {
    "family": "content",
    "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference opens the 5-row mp_pmode (Switch Target ... Check) by itself. Kuluu, typed /attack in monster form, engages (status 1, hits) but opens no menu, and Enter then lists the 4 not-engaged rows (Attack, Magic, Abilities, Check). Attack chosen from the menu does give the 5 rows.",
-   "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "artifacts/implement-d433-w238/eng5_kuluu.png",
-   "identity": "d433-w238-561262f8c"
+   "reason": "Typed /attack with a reply 8.7 s late opened the engaged menu (normal form); monstrosity form opened it in d433-w250.",
+   "bead": "kuluu-next-f6s0.27.103",
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: Disengage row of the engaged action menu has no submenu arrow",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws Disengage without a submenu arrow; Kuluu draws one.",
+   "status": "matched",
+   "reason": "No arrow on Disengage in both.",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "artifacts/implement-d433-w238/k5_kuluu.png",
-   "identity": "d433-w238-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "content",
@@ -3899,12 +3898,12 @@
   {
    "family": "content",
    "scenario": "Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference prints ' : ' before the warning; Kuluu prints the text alone.",
+   "reason": "Event 460 synP0 65, resign warning: first line ' : Your steadfast efforts ...', continuation lines headerless. Golden event-empty-speaker-prefix-f6s0-67-130 passes. The transfer branch was not reached.",
    "bead": "kuluu-next-f6s0.67.130",
-   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; G3-transfer-warning, G3-resign-warning in artifacts/survey-b64a-w62/",
-   "identity": "survey-b64a-w62-fec83f0f7"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/j_warn_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
@@ -3914,6 +3913,58 @@
    "bead": "kuluu-next-f6s0.27.15.2",
    "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; z243-*, z50-* in artifacts/survey-b64a-w62/",
    "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami: both item pages, rows, order, prices and colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.5",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json forri-porri-area-item-lists",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator Report flow: starred assignment-type rows, area list, report and referendum lines, vote menu and end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.4",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json adoulin-task-delegator-report-type-rows",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Rendezvous Point quest topics 1, 5 and 14, the Emptiness entry lines and the chat topics",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference '...a serving of icecap rolanberry', Kuluu '...A serving'.",
+   "bead": "kuluu-next-f6s0.27.15.7",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Dem fellow arrival line, two return menus and end options",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws nameplate 'Feliz'; the reference draws none.",
+   "bead": "kuluu-next-f6s0.27.15.8",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
   }
  ]
 }

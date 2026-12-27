@@ -5080,10 +5080,22 @@
   {
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
-   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
+   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded.",
+   "chart": "docs/charts/world-render-motion-stage.md#motion-stage-duration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the action context count is, and which starters pass an action context or a requested length",
+    "Whether the death, swing and event starters run at time scale 1.0",
+    "Whether the end of a routine stops a clip before its pass ends",
+    "How a blend into the next motion changes what is seen",
+    "The clip looked up when the routine file and the actor both lack the id",
+    "The measured rate on screen",
+    "How Kuluu behaves at run time: the difference was read from code, not run"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -5132,11 +5144,22 @@
   {
    "family": "world-render",
    "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.222",
    "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
-   "reachability": "Zone 238 !pos -39.996 -7.64 244.035, night, three paired frames"
+   "reachability": "Zone 238. Two lamps are almost equally far from (-39.996, -7.64, 244.035), so stand at least 0.5 yalm toward one of them, for example x -40.6, on both clients; three paired frames. The hour does not matter while a lamp decides.",
+   "chart": "docs/charts/world-render-actor-shadow-direction.md#actor-shadow-direction",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which lamps the floor cell at the test position lists (LT24, LT26, both or neither)",
+    "that the shadow falls on the side away from the light (draw functions not followed)",
+    "the lamps live strength factor at 22:00 and by day",
+    "clock origin and compass direction of +x",
+    "whether zone 238 replaces the computed sun and moon direction",
+    "which actors the straight-overhead test matches"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

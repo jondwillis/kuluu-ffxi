@@ -1,0 +1,14 @@
+{
+ "name": "fellow-quests-topic-14",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798404717,
+ "ref": {
+  "chat[-1].text": "Beatrice : I doubt the Glass of All-Seeing will show anything more...\nIt's kind of sad."
+ },
+ "ref_missing": []
+}

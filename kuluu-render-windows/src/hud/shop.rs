@@ -17,6 +17,7 @@
 //! (docs/feature-census-menu-telemetry.json). Modelled here is the Buy/Sell picker
 //! parented over a ware list and a per-side confirm box.
 
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::input::mouse::MouseWheel;
@@ -1360,17 +1361,16 @@ pub(crate) fn record_shop_appraisals(state: Res<SceneState>, mut screen: ResMut<
 pub(crate) fn shop_mouse_hover_system(
     state: Res<SceneState>,
     mut screen: ResMut<ShopScreenState>,
-    hot: Query<(&Hovered, &ShopHotRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    hot: Query<(Entity, &Hovered, &ShopHotRow)>,
 ) {
+    let pointed = hover.take(hot.iter().map(|(row, hovered, _)| (row, hovered.0)));
     if !shop_open(&state, &screen) {
         return;
     }
     let len = screen_rows(&screen, &state.snapshot).len();
     let start = screen.viewport.start;
-    for (interaction, row) in &hot {
-        if !interaction.0 {
-            continue;
-        }
+    if let Some((_, _, row)) = pointed.and_then(|row| hot.get(row).ok()) {
         match (row.region, screen.focus) {
             (ShopRegion::Menu, ShopFocus::Menu) => {
                 screen.menu_cursor = row.slot.min(ShopMode::ROWS.len() - 1);

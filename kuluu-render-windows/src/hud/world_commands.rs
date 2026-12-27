@@ -267,10 +267,12 @@ impl WorldCommand {
     pub fn opens_sideways(self) -> bool {
         matches!(self, Self::Chat | Self::Magic)
     }
-    /// The row carries the side arrow. Right on Disengage opens no list: it
-    /// swaps the row for Call for Help unless `/blockhelp` is on.
-    pub fn shows_side_arrow(self) -> bool {
-        self.opens_sideways() || matches!(self, Self::Disengage | Self::CallForHelp)
+    /// The row carries the side arrow. Right on a player's Disengage opens no
+    /// list: it swaps the row for Call for Help unless `/blockhelp` is on. A
+    /// monipulator's Disengage has none.
+    pub fn shows_side_arrow(self, monipulator: bool) -> bool {
+        self.opens_sideways()
+            || (!monipulator && matches!(self, Self::Disengage | Self::CallForHelp))
     }
 }
 
@@ -549,9 +551,13 @@ pub(super) fn panes(
             .as_ref()
             .map(command_rows)
             .unwrap_or_default();
+        let monipulator = stack
+            .commands
+            .as_ref()
+            .is_some_and(|context| context.monipulator);
         let sideways: Vec<_> = WorldCommand::ALL
             .into_iter()
-            .filter(|command| command.shows_side_arrow())
+            .filter(|command| command.shows_side_arrow(monipulator))
             .map(WorldCommand::id)
             .collect();
         let notes: Vec<_> = rows
@@ -1024,7 +1030,7 @@ mod tests {
         assert_eq!(marks, [true, true, false, false, false]);
         let arrows: Vec<_> = WorldCommand::ALL
             .into_iter()
-            .filter(|command| command.shows_side_arrow())
+            .filter(|command| command.shows_side_arrow(false))
             .collect();
         assert_eq!(
             arrows,
@@ -1035,6 +1041,8 @@ mod tests {
                 WorldCommand::CallForHelp
             ]
         );
+        assert!(!WorldCommand::Disengage.shows_side_arrow(true));
+        assert!(WorldCommand::Magic.shows_side_arrow(true));
         assert!(pane
             .rows
             .iter()

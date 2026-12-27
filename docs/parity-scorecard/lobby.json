@@ -311,14 +311,11 @@
    "family": "lobby",
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.1.5",
+   "bead": "kuluu-next-f6s0.32.1.9",
    "evidence": "artifacts/implement-084c-w770/title/t47.png, g14.png (Kuluu 176b6a6db); artifacts/implement-3417-w17/lobby/r11-gamepad_ref.png; docs/title-config-music-reference-observations-20261224.md",
    "reason_class": "needs-fix",
-   "reason": "Gamepad opens the assignment window with the reference names and order, a change persists to gamepad.json, and Display opens the graphics screen; both return to their row (w770). Window is 0.95 of the reference height. Kuluu intentionally omits Background Aspect Ratio (kuluu-next-vxne.91). Open: title music and volume consumers (kuluu-next-f6s0.32.1.5).",
-   "identity": "november",
-   "needs": [
-    "kuluu-next-f6s0.32.1.5"
-   ]
+   "reason": "Gamepad opens the assignment window with the reference names and order, a change persists to gamepad.json, and Display opens the graphics screen; both return to their row (w770). Window is 0.95 of the reference height. Kuluu intentionally omits Background Aspect Ratio (kuluu-next-vxne.91). Title music and volume landed under kuluu-next-f6s0.32.1.5 (artifacts/implement-084c-w709/title/audio.log); score the whole row again once kuluu-next-f6s0.32.1.9 is on main.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -558,12 +555,10 @@
   {
    "family": "lobby",
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.19",
-   "evidence": "artifacts/implement-084c-w709/shots/ld2.png, artifacts/implement-084c-w709/shots/r2.png, artifacts/implement-b978-w50/settings-after.sha",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl, es*.dat and, on d601a0203, AUCSORT.DAT: after Save, change and Load the 1396-byte file has the saved hash and Body opens in resistance order. acq.dat has a SettingsFile kind (b4a1ec1ea); its live round trip is not checked (recent Tell names).",
-   "identity": "084c-w709-d601a0203"
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
+   "identity": "november"
   },
   {
    "family": "lobby",

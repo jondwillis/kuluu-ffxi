@@ -3382,7 +3382,9 @@ fn emit_event_speech_to_chat(
     // The reference joins the name to the whole message before it cuts the
     // message at its prompt codes, so only the first segment carries it
     // (docs/event-dialog-continuation-and-text-codes-implement-084c-w69-20261224.json).
-    if log_mode.is_none() && !sender.is_empty() && !dialog.continues_message {
+    // A speaker whose name is empty keeps the separator; a line with no speaker has none.
+    let has_speaker = !sender.is_empty() || dialog.speaker_index.is_some();
+    if log_mode.is_none() && has_speaker && !dialog.continues_message {
         let prefix = format!("{sender} : ");
         if let Some(first) = spans.first_mut() {
             if first.kind == crate::state::ChatSpanKind::Text {
@@ -3402,7 +3404,7 @@ fn emit_event_speech_to_chat(
     let _ = event_tx.send(AgentEvent::ChatLine {
         line: ChatLine {
             spans,
-            channel: event_speech_channel(log_mode, &sender),
+            channel: event_speech_channel(log_mode, has_speaker),
             sender,
             text,
             server_ts: 0,
@@ -3423,8 +3425,8 @@ const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
 /// type logs under it, so the line takes that type's colour and, like every
 /// game-table line, prints with no speaker prefix. Speech with a speaker is
 /// event dialogue, and speakerless speech with no mode is a Say line.
-fn event_speech_channel(log_mode: Option<u8>, speaker: &str) -> ChatChannel {
-    let log_mode = log_mode.or((!speaker.is_empty()).then_some(EVENT_DIALOGUE_LOG_MODE));
+fn event_speech_channel(log_mode: Option<u8>, has_speaker: bool) -> ChatChannel {
+    let log_mode = log_mode.or(has_speaker.then_some(EVENT_DIALOGUE_LOG_MODE));
     match log_mode {
         Some(_) => ChatChannel::GameMessage { log_mode },
         None => ChatChannel::Say,

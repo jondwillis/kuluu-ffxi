@@ -687,10 +687,8 @@ fn link_static_mesh(
             };
             match D3m::parse(tree.name(found.node), tree.data(found.node)) {
                 Ok(d3m) => return linked(link_d3m(scopes, found, d3m)),
-                // Kuluu decodes only D3m vertex-array markers 5 and 6. Some zone D3ms use
-                // marker 3, such as the Port Bastok lamp meshes `effe/ligh/lita` (DAT 336),
-                // which also ship an MMB of the same name. Until Kuluu decodes marker 3, draw
-                // the MMB that step 5 binds, as the earlier name-keyed lookup did.
+                // Kuluu decodes D3m markers 3, 5 and 6. A chunk with another marker keeps the
+                // MMB that step 5 binds, as the earlier name-keyed lookup did.
                 Err(_) => {
                     let Some(MeshLink::MmbFallback { upload, .. }) =
                         scopes.mmb_fallback(from, name)
@@ -1185,9 +1183,9 @@ mod tests {
     }
 
     // Port Bastok's lamp generators link `lita`, which their folder ships as a marker-3 D3m and
-    // as an MMB. The rule binds the D3m; Kuluu cannot decode it, so it keeps drawing the MMB.
+    // as an MMB of other colours. The rule binds the D3m.
     #[test]
-    fn real_dat_port_bastok_lamps_keep_the_mmb_for_an_undecodable_d3m() {
+    fn real_dat_port_bastok_lamps_draw_the_marker_3_d3m() {
         const PORT_BASTOK_DAT: u32 = 336;
         let Some(dat) = real_dat(PORT_BASTOK_DAT) else {
             return;
@@ -1198,14 +1196,15 @@ mod tests {
             panic!("{path} binds a D3m");
         };
         assert_eq!(dat.scopes().path(found), "t_ba/effe/ligh/lita");
-        assert!(D3m::parse(*b"lita", dat.zone.data(found.node)).is_err());
-
         let (_def, lookup) = dat.link(path);
         let ZoneMeshLookup::Linked(link) = lookup else {
             panic!("{path}: {}", lookup.describe());
         };
-        assert!(matches!(link.mesh, LinkedMesh::Mmb(_)));
-        assert_eq!(link.stand_in_for.as_deref(), Some("t_ba/effe/ligh/lita"));
+        let LinkedMesh::D3m(d3m) = &link.mesh else {
+            panic!("{path}: D3m mesh path");
+        };
+        assert_eq!(d3m.num_triangles, 30);
+        assert_eq!(link.stand_in_for, None);
     }
 
     // A bound MMB that Kuluu's mesh builder rejects keeps the name-keyed lookup, so these

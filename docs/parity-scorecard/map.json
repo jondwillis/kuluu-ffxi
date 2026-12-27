@@ -817,12 +817,21 @@
   {
    "family": "map",
    "scenario": "Map > Change Map list: five rows stay visible at the end of the list",
+   "status": "matched",
+   "reason": "Last row keeps five rows and the scroll bar, as the stored reference.",
+   "bead": "kuluu-next-rvly.48",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Beginner markers in Southern San d'Oria",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Cursor on the last of seven rows: reference keeps five rows, Kuluu draws three (four on the row before).",
-   "bead": "kuluu-next-rvly.48",
-   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/maplist/cm_end_sheet.png; artifacts/implement-d433-w229/maplist/ml_m.png",
-   "identity": "d433-w237-561262f8c"
+   "reason": "The reference draws three yellow-green leaves at the category 4 table positions; Kuluu draws none.",
+   "bead": "kuluu-next-rvly.50",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
   }
  ]
 }

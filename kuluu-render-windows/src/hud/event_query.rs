@@ -68,7 +68,7 @@ pub(crate) const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box.
 pub(crate) const CHAT_GAP_PX: f32 = 2.0;
 /// The window frame's edge; absolute children are placed inside it.
-const BORDER_PX: f32 = 1.0;
+pub(crate) const BORDER_PX: f32 = 1.0;
 
 /// Line box of the title and the rows, the chat log's size and pitch.
 const TEXT_PX: f32 = style::text_size::BODY.pt();

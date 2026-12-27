@@ -245,6 +245,16 @@
    "bead": "kuluu-next-zqlo.31.143",
    "evidence": "docs/trade-raise-heading-kuluu-check-implement-084c-w457-20261225.json; artifacts/implement-084c-w457/",
    "identity": "084c-w457-4ca91164f"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade window: the item list row when it is reopened on the next empty slot",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens at the last row; Kuluu at row 0.",
+   "bead": "kuluu-next-r5ksr",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
   }
  ]
 }

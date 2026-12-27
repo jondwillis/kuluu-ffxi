@@ -1331,12 +1331,11 @@
   {
    "family": "movement",
    "scenario": "Opening the Map while standing on a lift deck: refusal line and map window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses with 'You cannot view maps while riding on elevators.' and opens no map, moving or at rest. Kuluu at rest opens the map; while the deck moves it opens nothing and prints nothing.",
+   "status": "matched",
+   "reason": "golden lift-map-refusal --require-match passes: mode 123 line, no map window, menu kept on Map.",
    "bead": "kuluu-next-f6s0.30.28",
-   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json; artifacts/survey-b64a-w46/",
-   "identity": "survey-b64a-w46-fec83f0f7"
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/lift-rest_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
   }
  ]
 }

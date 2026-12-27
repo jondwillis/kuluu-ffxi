@@ -1347,6 +1347,12 @@ pub struct LinkshellRosterRow {
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     #[serde(default)]
     pub linkshell_rank: Option<u8>,
+    /// The member is in a party, of any leader.
+    #[serde(default)]
+    pub in_party: bool,
+    /// The member leads their party.
+    #[serde(default)]
+    pub party_leader: bool,
 }
 
 /// One character who asked to join the party, newest last.
@@ -1980,7 +1986,8 @@ pub struct SceneSnapshot {
 
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
-    /// renderer's sub-area latch seeds from. `None` until a login lands.
+    /// renderer's sub-area latch seeds from. `None` until a login lands. An
+    /// event's map load or return sets a present value to none.
     #[serde(default)]
     pub sub_area: Option<u16>,
     #[serde(default)]

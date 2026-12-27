@@ -1129,6 +1129,14 @@ impl ActiveScheduler {
             && self.tasks.as_ref().is_none_or(|tasks| tasks.is_empty())
     }
 
+    /// Whether the routine's own records are done. A task graph ends here while a routine it
+    /// started without blocking still runs; any other routine ends when it is [`Self::finished`].
+    pub fn root_ended(&self) -> bool {
+        self.tasks
+            .as_ref()
+            .map_or_else(|| self.finished(), |tasks| tasks.root_ended())
+    }
+
     /// Whether the clock of this routine has passed one of its Motion stages.
     pub fn has_played_motion(&self) -> bool {
         self.stages

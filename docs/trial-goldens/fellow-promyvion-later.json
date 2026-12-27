@@ -1,0 +1,14 @@
+{
+ "name": "fellow-promyvion-later",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798406343,
+ "ref": {
+  "chat[-1].text": "Beatrice : Later, then."
+ },
+ "ref_missing": []
+}

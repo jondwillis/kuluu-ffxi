@@ -1,0 +1,56 @@
+{
+ "actor": "survey-b64a-w71",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 0, lazy, --why overlay, --from trial, settings harvest-festival-2005-settings",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), private copies"
+ },
+ "method": "pair_drive compare and golden over chat[-1].text, menu_stack.open and cursor; frames; c2s 0x05B EndPara from the reference packet tap and the Kuluu map_packet trace.",
+ "cases": [
+  {
+   "id": "Q2",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "result": "matched: rpQuest 1, 5, 14 lines and return to the top menu; rpQuest 2 page 1. differs: rpQuest 2 page 2 article case (reference '...a serving', Kuluu '...A serving').",
+   "goldens": [
+    "docs/trial-goldens/fellow-quests-topic-5.json",
+    "docs/trial-goldens/fellow-quests-topic-14.json"
+   ]
+  },
+  {
+   "id": "Q3",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "result": "matched: two Emptiness entry lines, return to menu, c2s 6 then 15 (0x0A00000F).",
+   "goldens": [
+    "docs/trial-goldens/fellow-quests-emptiness-1.json",
+    "docs/trial-goldens/fellow-quests-emptiness-2.json"
+   ]
+  },
+  {
+   "id": "C1",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "result": "matched as a set: eight draws per side plus an earlier six; every topic line seen on both sides (two-page topics included). The draw order is random on each side."
+  },
+  {
+   "id": "P1-P4",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "zone": 18,
+   "result": "matched: event 53 bare END (c2s 0x0A000000, no line); arrival line (rpProm 53); rpProm 54 second line, query 'Head back?' default 'Not just yet.' (END 0); Yes path (c2s 0), 'Return to the entrance?' default 'Not yet.' (END 2), 'Yes.' then 'Later, then.' (END 1). differs: Kuluu draws nameplate 'Feliz' over the unnamed actor, the reference none.",
+   "note": "The first line of event 54 varies. Reference: 'Something from outside?' five of five; Kuluu: three different lines in five. Not scored; in the residual gap.",
+   "goldens": [
+    "docs/trial-goldens/fellow-promyvion-arrival.json",
+    "docs/trial-goldens/fellow-promyvion-yes.json",
+    "docs/trial-goldens/fellow-promyvion-later.json"
+   ]
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.28.17.2 (Erudite Moogle)",
+  "kuluu-next-f6s0.27.104 (Harvest Festival)",
+  "kuluu-next-1yjl.11.5 (/monsterskill)",
+  "Promyvion Holla and Mea, events 55-58, rpWord"
+ ],
+ "frames": "artifacts/survey-b64a-w71/"
+}

@@ -1676,6 +1676,9 @@ fn return_trust(c: &SlashCtx) -> SlashOutcome {
         }
     };
     match args.first().map(String::as_str) {
+        // Engaged, the reference printed nothing for the bare command, solo and
+        // in a party of two without Trusts.
+        None if c.facts.attack_stance => SILENT,
         None => command_error(c),
         Some("all") => {
             let commands: Vec<_> = others()
@@ -2707,12 +2710,36 @@ fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
     ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
 
+/// Commands the reference refuses with the healing line while resting, bare or
+/// with arguments, before it reads the arguments, the target or the battle state.
+/// Read with arguments: `/item`, `/magic`, `/jobability`, `/weaponskill` and
+/// `/pet`. `/monsterskill`, `/ninjutsu`, `/song` and `/bstpet` were read bare only;
+/// their argument forms follow the same rule unobserved.
+const REFUSED_WHILE_HEALING: &[&str] = &[
+    "item",
+    "magic",
+    "weaponskill",
+    "monsterskill",
+    "ninjutsu",
+    "song",
+    "jobability",
+    "pet",
+    "bstpet",
+];
+
+fn refused_while_healing(word: &str, ctx: &SlashCtx) -> bool {
+    ctx.facts.healing && REFUSED_WHILE_HEALING.contains(&word)
+}
+
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
     if let Some(command) =
         commands(ctx.registry).find(|c| c.set.is_retail() && c.names.contains(&word))
     {
         if refused_during_event(word, ctx) {
             return not_at_this_time();
+        }
+        if refused_while_healing(word, ctx) {
+            return status_menus::while_healing();
         }
         return (command.handler)(ctx);
     }
@@ -10264,6 +10291,7 @@ pub(crate) mod tests {
             "Total time played is: 3 days, 5 hours, 28 minutes and 8 seconds.".to_owned(),
         ));
         assert_eq!(line("/playtime"), play);
+        assert_eq!(line("/playtime abc"), play);
         assert_eq!(line("/playlog"), play);
         let chat = Some((157, "(chatmode : /say )".to_owned()));
         assert_eq!(line("/chatmode"), chat);
@@ -10338,8 +10366,109 @@ pub(crate) mod tests {
             out,
             SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
         ));
-        let bare = parse_info("/recast", &surface, facts);
-        assert!(is_command_error(&bare, "/recast"), "{bare:?}");
+        for line in ["/recast", "/recast abc", "/recast magic"] {
+            let out = parse_info(line, &surface, facts);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+    }
+
+    #[test]
+    fn action_commands_are_refused_while_resting_whatever_their_arguments() {
+        let surface = test_surface();
+        let resting = SlashFacts {
+            healing: true,
+            ..Default::default()
+        };
+        for line in [
+            "/item",
+            "/magic",
+            "/ma",
+            "/weaponskill",
+            "/ws",
+            "/monsterskill",
+            "/ninjutsu",
+            "/song",
+            "/jobability",
+            "/ja",
+            "/pet",
+            "/bstpet",
+            "/item \"Potion\" <me>",
+            "/magic \"Cure\" <me>",
+            "/magic \"Cure\" <st>",
+            "/jobability \"Convert\" <me>",
+            "/weaponskill \"Fast Blade\"",
+            "/weaponskill \"Fast Blade\" <t>",
+            "/weaponskill \"Fast Blade\" <me>",
+            "/pet \"Fight\" <t>",
+            "/pet \"Fight\" <me>",
+            "/monsterskill Zzzqq",
+            "/ninjutsu Zzzqq",
+            "/song Zzzqq",
+            "/bstpet 1 <me>",
+        ] {
+            let out = parse_info(line, &surface, resting);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        index: error_message::WHILE_HEALING,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn bare_trust_dismissal_is_silent_while_engaged() {
+        let surface = test_surface();
+        let engaged = SlashFacts {
+            attack_stance: true,
+            ..Default::default()
+        };
+        for word in ["/returnfaith", "/returntrust"] {
+            let out = parse_info(word, &surface, engaged);
+            assert!(
+                matches!(out, SlashOutcome::Feedback(CommandFeedback::Silent)),
+                "{word}: {out:?}"
+            );
+            let standing = parse_info(word, &surface, SlashFacts::default());
+            assert!(is_command_error(&standing, word), "{word}: {standing:?}");
+        }
+    }
+
+    #[test]
+    fn check_with_an_unmatched_name_checks_the_targeted_player() {
+        let entities = vec![
+            ent(7, "Me", EntityKind::Pc, 0.0, 0.0),
+            ent(8, "Friend", EntityKind::Pc, 1.0, 0.0),
+            ent(9, "Mob", EntityKind::Mob, 2.0, 0.0),
+        ];
+        let run =
+            |line: &str, target| parse_slash_as(line, &entities, target, Some(7), &[], None, None);
+        for line in ["/check Nobody", "/c Nobody"] {
+            let out = run(line, Some(8));
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Command(AgentCommand::CheckTarget {
+                        target_id: 8,
+                        kind: CheckKind::Check,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        for (line, target) in [
+            ("/check Nobody", Some(9)),
+            ("/check Nobody", None),
+            ("/checkname Nobody", Some(8)),
+        ] {
+            let out = run(line, target);
+            assert!(is_command_error(&out, line), "{line} {target:?}: {out:?}");
+        }
     }
 
     /// Aliases come from the install's table, so a command answers to every

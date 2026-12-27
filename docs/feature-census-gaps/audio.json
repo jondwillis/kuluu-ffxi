@@ -515,11 +515,21 @@
    "owner_bead": "kuluu-next-f6s0.66.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
-   }
+   },
+   "chart": "docs/charts/audio-server-routine-lc01-lc02.md#server-routines-lc01-and-lc02",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which actor field holds the race base file of a player",
+    "Whether the generator finds its sound entry by the directory search",
+    "Audio output path, volume and distance",
+    "Meaning of the flag bits that stop the packet",
+    "Stage delays and stage 0x89"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
@@ -547,11 +557,21 @@
    "owner_bead": "kuluu-next-f6s0.111",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
-   }
+   },
+   "chart": "docs/charts/audio-own-footstep-volume.md#own-character-footstep-volume",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Meaning of the actor value +0x824 that selects index 101",
+    "Meaning of the footstep handler early exits",
+    "Which sounds the voice-limit count includes and what raises it to 20",
+    "Sound effect scale from a saved configuration",
+    "Loudness at the output device; no trial"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
@@ -606,15 +626,26 @@
    "scenario": "Music level and position when the zone track returns after battle: ramp and restart versus continue",
    "basis": "Matched row covers only the track change on engage and after the kill. Ramp and resume position not compared.",
    "reachability": "Zone 230 recipe in the research doc with silent sound logs; engage and disengage on both clients.",
-   "owner_bead": "kuluu-next-zm81.27",
+   "owner_bead": "kuluu-next-zm81.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/event-music-research-20261202.md"
+   "evidence": "docs/event-music-research-20261202.md",
+   "chart": "docs/charts/audio-battle-music-return.md#return-of-the-zone-track-after-battle",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "How far the saved decoder position is ahead of the audible position",
+    "Fade and silence timing on screen; how it sounds",
+    "When the client changes its own status after a disengage",
+    "Battle hold flag when the value behind 0x10457bd8 is 0x60",
+    "Which party members decide slot 2 or 3",
+    "Why one zone-change log reads a fade-in from -4351"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
@@ -669,26 +700,47 @@
    "owner_bead": "kuluu-next-zm81.57",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "lsb"
    },
-   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json"
+   "evidence": "docs/orchestrion-spinet-commit-visitor-paired-observations-20261225.json",
+   "chart": "docs/charts/audio-missing-music-track.md#missing-track-file",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Nothing was run; silence and no on-screen message are static readings",
+    "The value at 0x103d4db8+0x20 that selects the install paths",
+    "Who calls the second path search f_10247ad0 and whether that entry stops the old track",
+    "Which player action reaches f_1024ee80 and f_1023ad30",
+    "Whether retail servers answer the furniture event the way LSB does",
+    "A present but damaged file"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "audio",
    "scenario": "Footsteps of a Large movement-type model, and Orc step cadence",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0.111",
+   "owner_bead": "kuluu-next-f6s0.129",
    "confidence": "exists",
    "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
    "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/audio-large-model-footsteps.md#footsteps-by-model-movement-type-and-orc-step-cadence",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Orc walk and run clip frames at which the reference points cross, so the steps per second",
+    "Which skeleton bones reference points 8 to 11 are",
+    "Why a moving actor behind the camera made no step in the w62 reference trial",
+    "Which actor kinds reach the footstep handler",
+    "Actor byte +0x17C, zone flag +0x1CF and actor word +0xB2 meanings"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

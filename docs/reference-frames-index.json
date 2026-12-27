@@ -210,6 +210,10 @@
    {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"},
    {"path": "artifacts/implement-084c-w647/e2rd/ref-append-hidden.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json", "note": "A new line slides into the idle-hidden log after a wrapped line: one row only"}
   ],
+  "hud/compass": [
+   {"path": "artifacts/survey-b64a-w68/compass/heights_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "own and another player's pet dots"},
+   {"path": "artifacts/survey-b64a-w68/compass/d30_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "NIN monster dot fading at 30 yalm"}
+  ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
    {"path": "artifacts/implement-d433-w74/menu800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Commands menu drawn over the Target panel"},
@@ -524,6 +528,9 @@
   ],
   "party/member-list": [
    {"path": "artifacts/implement-084c-w351/r19_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Party Member List: bracket, job column and name"}
+  ],
+  "popup/recovery-echo": [
+   {"path": "artifacts/survey-b64a-w68/jyaae/passC/ref/f000201.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "recovery echo over a near-black ceiling"}
   ],
   "question-box/home-point": [
    {"path": "artifacts/implement-084c-w412/05-homepoint-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Home Point question after KO: side-by-side Yes and No pills, cursor No"},

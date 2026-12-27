@@ -46,6 +46,10 @@ struct Life {
 }
 
 impl Life {
+    fn is_corpse(&self) -> bool {
+        matches!(self.phase, Some(Phase::Dead | Phase::UnnotifiedCorpse))
+    }
+
     fn observe(&mut self, dead: Option<bool>, defeated: bool) -> bool {
         let initial = self.phase.is_none();
         let revived = matches!(self.phase, Some(Phase::Dead | Phase::UnnotifiedCorpse))
@@ -256,11 +260,26 @@ pub(super) fn dispatch_death_transitions(
             )),
         );
     }
+    let status_bytes: HashMap<u32, u8> = state
+        .snapshot
+        .entities
+        .iter()
+        .filter(|entity| state.snapshot.self_char_id != Some(entity.id))
+        .map(|entity| (entity.id, entity.animation))
+        .collect();
     transitions
         .lives
         .retain(|entity, _| q_world.get(*entity).is_ok());
     for (entity, world) in &q_world {
-        let dead = health.get(&world.id).copied().flatten();
+        let held = status_bytes.get(&world.id).is_some_and(|&animation| {
+            let was_dead = transitions.lives.get(&entity).is_some_and(Life::is_corpse);
+            kuluu_render_core::snapshot::holds_corpse(was_dead, animation)
+        });
+        let dead = if held {
+            Some(true)
+        } else {
+            health.get(&world.id).copied().flatten()
+        };
         if dead == Some(true) || defeated.contains(&world.id) {
             cache.cancel_pending_item_actor(world.id);
         }
@@ -479,6 +498,59 @@ mod tests {
         assert!(!life.pending);
         life.observe(Some(true), false);
         assert!(life.pending);
+    }
+
+    /// A script can give a dead monster HP while its status byte stays death. Its life does
+    /// not revive until the byte clears.
+    #[test]
+    fn a_corpse_with_hp_again_stays_dead_until_the_status_byte_leaves_death() {
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<kuluu_render_core::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .add_message::<super::super::SchedulerStageEvent>()
+            .add_systems(Update, dispatch_death_transitions);
+        let actor = app
+            .world_mut()
+            .spawn(WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Mob,
+            })
+            .id();
+        let pends_item_after = |app: &mut App, hp: u8, animation: u8| {
+            let mut wire = wire_actor(1, hp);
+            wire.kind = kuluu_snapshot::EntityKind::Mob;
+            wire.animation = animation;
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .entities = vec![wire];
+            app.world_mut().resource_mut::<ActionDatCache>().pending = vec![(
+                4942,
+                PendingActionDispatch::Action {
+                    actor_id: 1,
+                    actor_entity: actor,
+                    target_id: None,
+                    executor: CompletionExecutor::ItemTasks,
+                    action_result: ActionResultFields::default(),
+                    area: super::super::AreaRequest::default(),
+                    blocks_swings: false,
+                },
+            )];
+            app.update();
+            !app.world().resource::<ActionDatCache>().pending.is_empty()
+        };
+        let death = ffxi_proto::decode::animation::DEATH;
+        assert!(pends_item_after(&mut app, 100, 0));
+        assert!(
+            pends_item_after(&mut app, 5, death),
+            "the byte alone kills nobody"
+        );
+        assert!(!pends_item_after(&mut app, 0, death));
+        assert!(!pends_item_after(&mut app, 100, death), "still a corpse");
+        assert!(pends_item_after(&mut app, 100, 0));
     }
 
     #[test]

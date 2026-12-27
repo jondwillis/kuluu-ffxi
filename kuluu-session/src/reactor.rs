@@ -190,11 +190,13 @@ fn snapshot_goal(goal: &Goal) -> ReactorGoalSnapshot {
 /// CCharEntity::PostTick behind m_nextUpdateTimer; the refusal as the 0x029
 /// from the same Engage. The packet validator
 /// (packets/c2s/0x01a_action.cpp, the Attack blockedBy set) drops a blocked
-/// Attack with no reply at all, which is the case this bounds.
+/// Attack with no reply at all, which is the case this bounds. A loaded
+/// server's accept can be seconds late, and a goal dropped by then leaves the
+/// player fighting with no engaged menu.
+const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(10);
+
 /// Chat-log mode of the line the reference prints when /follow ends.
 const FOLLOW_CANCEL_LOG_MODE: u8 = 121;
-
-const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Upper bound on the battle-end engage hold: the client's busy safety timer of
 /// 1800 ticks at 60 ticks per second.

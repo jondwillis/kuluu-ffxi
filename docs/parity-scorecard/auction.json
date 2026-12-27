@@ -671,12 +671,21 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: two stacked sort keys kept after category re-entry",
+   "status": "matched",
+   "reason": "By Defense then By Resistance, Back, Body: pages 3 and 5 equal the local search server order (Defense desc, Resistance desc, item id), checked by SQL; Defense-only differs (Black Cloak vs Heavy Cuirass position). The w30 record names tie positions that this server build does not give; the client keeps the order it receives.",
+   "bead": "kuluu-next-56mk.19",
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/u-p3_kuluu.png; artifacts/implement-d433-w249/t-p5_kuluu.png; artifacts/implement-d433-w249/ah-p5_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: scrollbar",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: after By Defense then By Resistance and Body re-entry, the reference keeps both keys (Defense first; ties differ from a Defense-only list); Kuluu keeps only Resistance.",
-   "bead": "kuluu-next-56mk.19",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/ah/",
-   "identity": "b64a-w30-176b6a6db"
+   "reason": "The reference draws a list scrollbar at the right edge; Kuluu draws none.",
+   "bead": "kuluu-next-77fb8",
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ah-body_kuluu.png; artifacts/implement-d433-w221/c4_left.png",
+   "identity": "d433-w249-1507a25b5"
   }
  ]
 }
