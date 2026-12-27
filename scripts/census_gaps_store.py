@@ -17,6 +17,7 @@ The legacy single file docs/feature-census-gaps.json is still read when present 
   python3 scripts/census_gaps_store.py compact
   python3 scripts/census_gaps_store.py set "<family>: <scenario>" field=text field=json:<value> field=json:null
   python3 scripts/census_gaps_store.py show "<family>: <scenario>" [--history]
+  python3 scripts/census_gaps_store.py merge [--take ours|theirs]   resolve a conflicted Git merge of the shards by gap
 """
 import argparse
 import json
@@ -387,6 +388,29 @@ def add_gap(gap_key, assignments, docs=None, root=None):
     return save(doc, docs)
 
 
+def resolve_merge(root=None, take=None):
+    """Resolve an in-progress Git merge of the shards by gap. Return (changed files, conflicts).
+
+    A gap that both sides changed differently stops the merge unless `take` is 'ours' or 'theirs'.
+    History files are append-only and stay with Git's own merge.
+    """
+    base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
+    base, ours, theirs = (load_at(rev, root) for rev in (base_rev, 'HEAD', 'MERGE_HEAD'))
+    gaps, conflicts = store.merge_rows(base['gaps'], ours['gaps'], theirs['gaps'])
+    metas = [{k: v for k, v in doc.items() if k != 'gaps'} for doc in (base, ours, theirs)]
+    meta, meta_conflicts = store.merge_meta(*metas, take == 'theirs')
+    reported = conflicts + [(META_NAME, path) for path in meta_conflicts]
+    if reported and take is None:
+        return [], reported
+    if conflicts and take == 'theirs':
+        their_map = {store._key(gap): gap for gap in theirs['gaps']}
+        gaps = [their_map.get(store._key(g)) if store._key(g) in conflicts else g for g in gaps]
+        gaps = [g for g in gaps if g is not None]
+        known = {store._key(g) for g in gaps}
+        gaps += [their_map[key] for key in conflicts if key not in known and key in their_map]
+    return save({**meta, 'gaps': gaps}, root=root), reported
+
+
 def _value(text):
     return json.loads(text[len('json:'):]) if text.startswith('json:') else text
 
@@ -408,7 +432,21 @@ def main(argv=None):
     show = sub.add_parser('show', help='print one gap')
     show.add_argument('gap')
     show.add_argument('--history', action='store_true')
+    merger = sub.add_parser('merge', help='resolve an in-progress Git merge of the shards by gap')
+    merger.add_argument('--take', choices=['ours', 'theirs'])
     args = parser.parse_args(argv)
+    if args.command == 'merge':
+        try:
+            changed, conflicts = resolve_merge(take=args.take)
+        except subprocess.CalledProcessError:
+            sys.exit('no merge is in progress')
+        for family, name in conflicts:
+            print(f'{"took " + args.take if args.take else "CONFLICT"} {family}: {name}')
+        if conflicts and not args.take:
+            print('both sides changed these gaps; compare them, then rerun with --take ours or --take theirs')
+            return 1
+        print(f'resolved: {", ".join(changed) or "no file changed"} - stage {SHARD_DIR}/ and commit')
+        return 0
     if args.command == 'migrate':
         legacy = ROOT / LEGACY_FILE
         before = json.loads(legacy.read_text(encoding='utf-8')) if legacy.exists() else None
