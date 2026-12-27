@@ -664,6 +664,16 @@
    "status": "matched",
    "evidence": "docs/delivery-auction-paired-observations-survey-b64a-w21-20261227.json case bid-result-paired-item",
    "identity": "b64a-w21-176b6a6db"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Sort: two stacked sort keys kept after category re-entry",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2026-12-27, Kuluu 176b6a6db: after By Defense then By Resistance and Body re-entry, the reference keeps both keys (Defense first; ties differ from a Defense-only list); Kuluu keeps only Resistance.",
+   "bead": "kuluu-next-56mk.19",
+   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/ah/",
+   "identity": "b64a-w30-176b6a6db"
   }
  ]
 }
