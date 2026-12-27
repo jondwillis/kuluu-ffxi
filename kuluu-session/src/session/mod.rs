@@ -4465,10 +4465,9 @@ pub(super) fn in_event(
     dialog.active_end().is_some() || !pending_event_end.is_empty()
 }
 
-/// The name every surface shows for an entity. Names on the wire and in the
-/// zone name tables join words with underscores ('Forest_Hare'); the
-/// reference shows 'Forest Hare' in the nameplate, Target box and pet box
-/// (kuluu-next-f6s0.22.3.1).
+/// The shown form of a zone-table name: underscores become spaces. A name the
+/// server sends is shown verbatim and does not go through here
+/// (docs/pet-and-wide-scan-name-observation-20261226.json).
 fn entity_display_name(raw: &str) -> String {
     raw.replace('_', " ")
 }

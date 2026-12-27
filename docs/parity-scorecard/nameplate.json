@@ -467,6 +467,14 @@
    "bead": "kuluu-next-s03a",
    "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
    "identity": "084c-w717-f901c428c"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Forest Hare nameplate and target box name (zone table name, server sends none)",
+   "status": "matched",
+   "bead": "kuluu-next-fozq",
+   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/hare_ref.png, hare_kuluu.png (Kuluu bbd6f612c)",
+   "identity": "november"
   }
  ]
 }

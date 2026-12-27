@@ -75,17 +75,15 @@ pub(super) fn handle(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 let mut entry = crate::state::WidescanEntry::from(e);
-                // An empty sName leaves the zone and ActIndex as lookup keys.
-                // Unverified lead (research/XiPackets world/server/0x00F4):
-                // does retail use a nonempty sName as a wide-scan override?
-                if entry.name.is_empty() && entry.kind != ffxi_proto::map::tracking::kind::CHAR {
+                // The reference lists the zone table's name over a wire sName
+                // (docs/pet-and-wide-scan-name-observation-20261226.json).
+                if entry.kind != ffxi_proto::map::tracking::kind::CHAR {
                     if let Some(name) = npc_name_resolver
                         .lookup(ffxi_dat::compose_id(*current_zone_id, entry.act_index))
                     {
-                        entry.name = name.to_string();
+                        entry.name = entity_display_name(name);
                     }
                 }
-                entry.name = entity_display_name(&entry.name);
                 let _ = event_tx.send(AgentEvent::WidescanEntryReceived { entry });
             }
         }
