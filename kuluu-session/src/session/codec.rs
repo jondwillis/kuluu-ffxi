@@ -917,6 +917,7 @@ pub fn build_subpacket_house_remodel(sync: u16, style: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(MYROOM_OPEN, 2, sync));
     buf[4] = myroom_remodel::KIND;
+    buf[5] = myroom_remodel::PARAM1;
     buf[6..8].copy_from_slice(&style.to_le_bytes());
     buf
 }
