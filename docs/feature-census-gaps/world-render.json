@@ -4631,12 +4631,20 @@
    "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/particle-scheduler-paired-w102-20261203.json"
+   "evidence": "docs/particle-scheduler-paired-w102-20261203.json",
+   "chart": "docs/charts/effects-position-proxy.md#command-0x23-position-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame or latches it at spawn",
+    "Whether the proxy updates before or after its actor in a frame",
+    "Whether every routine start that Kuluu treats as self-targeted fills the second slot; with an empty slot the reference makes no proxy"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -5157,6 +5165,27 @@
     "which actors the straight-overhead test matches"
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.5.63",
+   "confidence": "exists",
+   "chart": "docs/charts/effects-position-proxy.md#commands-0x9c-and-0x9d-fixed-height-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame",
+    "Which shipped routines use 0x9C"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "Static chart, survey-b64a-c18; difference read from Kuluu code, not run.",
+   "reachability": "Play a routine that holds 0x9D on an actor that turns, in both clients.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
   }
  ]
 }
