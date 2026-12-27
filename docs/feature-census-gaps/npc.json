@@ -1610,7 +1610,7 @@
    "family": "npc",
    "scenario": "Event MOVE2 (0x5A) leg preempted by a second request before arrival: height at preemption, resumed path, arrival and speed (Jugner Forest 104 event 31, actor 17203882)",
    "basis": "Not reachable by zone 104 event 31 (implement-d433-w164 2026-12-26). Static scan 2026-12-27 (survey-b64a-w13): zone 23 event 20 sends actor 16871591 a more urgent request about 2.2 s into a 7.2 s MOVE2 leg. No live check.",
-   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B1.",
+   "reachability": "Zone 23 event 20, actor 16871591: a speed 4.0 request arrives about 2.2 s into a 7.2 s leg, so the actor should arrive at about 3.8 s. Jugner event 31 never preempts its actor. Runsheet: docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B1.",
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
    "priority": 4,
    "confidence": "exists",
