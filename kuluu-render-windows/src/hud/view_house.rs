@@ -1,5 +1,6 @@
 //! Storage presentation consumes explicit native policy and never submits game commands.
 
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::ecs::schedule::InternedScheduleLabel;
 use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
@@ -1186,8 +1187,9 @@ fn pointer_intents(
     scene: Option<Res<SceneState>>,
     containers: Query<&ContainerRow>,
     storage: Query<&StorageRow>,
-    hovered_containers: Query<(&ContainerRow, &Hovered), Changed<Hovered>>,
-    hovered_storage: Query<(&StorageRow, &Hovered), Changed<Hovered>>,
+    mut pointing: ListHover,
+    hovered_containers: Query<(Entity, &ContainerRow, &Hovered)>,
+    hovered_storage: Query<(Entity, &StorageRow, &Hovered)>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
     mut container_hover: MessageWriter<MenuProviderHovered>,
@@ -1197,22 +1199,24 @@ fn pointer_intents(
 ) {
     // Drain every frame so a modal transition cannot replay an earlier press.
     let pressed: Vec<_> = presses.read().cloned().collect();
+    let pointed = pointing.take(
+        hovered_containers
+            .iter()
+            .map(|(row, _, over)| (row, over.0))
+            .chain(hovered_storage.iter().map(|(row, _, over)| (row, over.0))),
+    );
     if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
         return;
     }
     if screen.active.is_none() {
-        for (row, hover) in &hovered_containers {
-            if hover.0 {
-                if let Some(selection) = row.selection {
-                    container_hover.write(MenuProviderHovered(selection));
-                }
+        if let Some((_, row, _)) = pointed.and_then(|row| hovered_containers.get(row).ok()) {
+            if let Some(selection) = row.selection {
+                container_hover.write(MenuProviderHovered(selection));
             }
         }
     } else if let Some(scene) = &scene {
-        for (row, hover) in &hovered_storage {
-            if hover.0
-                && row.selection == selected_row(&screen, row.pane, row.slot, &scene.snapshot)
-            {
+        if let Some((_, row, _)) = pointed.and_then(|row| hovered_storage.get(row).ok()) {
+            if row.selection == selected_row(&screen, row.pane, row.slot, &scene.snapshot) {
                 if let Some(selection) = row.selection {
                     row_hover.write(ViewHouseRowHovered(selection));
                 }
@@ -1767,6 +1771,8 @@ mod tests {
                     }
                 }
                 app.world_mut().entity_mut(entity).insert(Hovered(true));
+                app.add_message::<bevy::picking::pointer::PointerInput>();
+                crate::hud::list_hover::test_pointer::move_mouse(&mut app);
                 app.world_mut().write_message(press(entity));
                 app.update();
                 let world = app.world_mut();

@@ -50,12 +50,13 @@ const INFLUENCE_TIERS: [(f32, &str); 4] = [
 const BADGE: Length = Length::points(12.0);
 /// A crest marker; the reference draws it larger than a plain square.
 const CREST: Length = Length::points(22.0);
-const DOT: Length = Length::points(8.0);
-/// The orb of a region with no controller. The reference draws it well under
-/// half a crest's width.
-const NEUTRAL_ORB: Length = Length::points(9.0);
-/// From a marker's middle to its label or to the cursor's hand.
-const LABEL_OFFSET: Length = Length::points(9.0);
+/// The orb of a zone, or of a region with no controller: 14 px across in a
+/// 720 line reference frame.
+const ORB: Length = Length::points(14.0);
+/// From a marker's edge to a label beside it.
+const LABEL_GAP: Length = Length::points(3.0);
+/// From a point's middle to the cursor's hand or a label with no marker.
+const POINT_OFFSET: Length = Length::points(9.0);
 
 /// How long the opening map shows the nation ranking alone, without markers,
 /// cursor or help, before it selects the current region. The reference held it
@@ -441,9 +442,29 @@ pub(super) fn side_box(side: LabelSide) -> Node {
     }
 }
 
-/// The margin that holds a `side_box` child clear of the marker.
+/// The margin that holds a `side_box` child clear of a bare point.
 pub(super) fn side_margin(side: LabelSide) -> UiRect {
-    let offset = LABEL_OFFSET.val();
+    side_margin_of(side, POINT_OFFSET)
+}
+
+/// The margin that holds a label clear of a marker of `size`. A label above or
+/// below needs no gap: its line height leaves one.
+fn label_margin(side: LabelSide, size: Length) -> UiRect {
+    if size == Length::points(0.0) {
+        return side_margin(side);
+    }
+    let edge = size.times(0.5);
+    side_margin_of(
+        side,
+        match side {
+            LabelSide::Above | LabelSide::Below => edge,
+            LabelSide::Left | LabelSide::Right => edge.plus(LABEL_GAP),
+        },
+    )
+}
+
+fn side_margin_of(side: LabelSide, offset: Length) -> UiRect {
+    let offset = offset.val();
     match side {
         LabelSide::Above => UiRect::bottom(offset),
         LabelSide::Below => UiRect::top(offset),
@@ -529,7 +550,7 @@ fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
 fn region_style(control: Option<ConquestControl>) -> MarkerStyle {
     let neutral = control == Some(ConquestControl::Neutral);
     MarkerStyle {
-        size: if neutral { NEUTRAL_ORB } else { CREST },
+        size: if neutral { ORB } else { CREST },
         round: neutral,
         color: if neutral {
             style::theme::TEXT
@@ -833,7 +854,7 @@ pub(super) fn spawn_marker(
                 },
                 Node {
                     flex_shrink: 0.0,
-                    margin: side_margin(side),
+                    margin: label_margin(side, marker.size),
                     ..default()
                 },
             ));
@@ -931,7 +952,7 @@ fn spawn_map(
                             &locality.name,
                             locality.label_side,
                             MarkerStyle {
-                                size: DOT,
+                                size: ORB,
                                 round: true,
                                 color,
                                 label: style::theme::TEXT,
@@ -1688,6 +1709,15 @@ mod tests {
         assert!(orb.size < region_style(Some(ConquestControl::SanDOria)).size);
         let color = orb.color.to_srgba();
         assert!(color.red > 0.85 && color.green > 0.85 && color.blue > 0.85);
+    }
+
+    #[test]
+    fn a_label_beside_a_marker_clears_its_edge() {
+        for size in [ORB, CREST] {
+            let clear = size.times(0.5).plus(LABEL_GAP).val();
+            assert_eq!(label_margin(LabelSide::Right, size).left, clear);
+            assert_eq!(label_margin(LabelSide::Left, size).right, clear);
+        }
     }
 
     #[test]

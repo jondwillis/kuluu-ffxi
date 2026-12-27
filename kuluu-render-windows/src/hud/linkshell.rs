@@ -77,6 +77,27 @@ fn link_job_field(job: u8, level: u8) -> String {
     format!("{}{level:02}", super::status_panel::job_abbrev(job))
 }
 
+/// The party state that colours a Link List name. The viewer's own party has no part in it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PartyStanding {
+    #[default]
+    Solo,
+    InParty,
+    Leader,
+}
+
+impl PartyStanding {
+    /// White, cyan and yellow, as the reference drew the three states. The yellow and cyan are
+    /// the shared name tokens of the search window, not samples of the Link List.
+    fn name_color(self) -> Color {
+        match self {
+            Self::Solo => style::theme::TEXT,
+            Self::InParty => style::theme::SEARCH_PARTY_NAME,
+            Self::Leader => style::theme::SEARCH_SELF_NAME,
+        }
+    }
+}
+
 /// One row of the Link List page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkshellMemberView {
@@ -90,6 +111,8 @@ pub struct LinkshellMemberView {
     pub zone: Option<u16>,
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     pub rank: Option<u8>,
+    /// Colours the name, on the cursor row too.
+    pub standing: PartyStanding,
 }
 
 impl LinkshellMemberView {
@@ -115,6 +138,11 @@ impl LinkshellMemberView {
             name: row.name.clone(),
             zone: row.zone.filter(|zone| Some(*zone) != own_zone),
             rank: row.linkshell_rank,
+            standing: match (row.party_leader, row.in_party) {
+                (true, _) => PartyStanding::Leader,
+                (false, true) => PartyStanding::InParty,
+                (false, false) => PartyStanding::Solo,
+            },
         }
     }
 }
@@ -1290,11 +1318,7 @@ fn update_member_cells(
                     }
                 }
                 if let Some(mut color) = color {
-                    let want = if cursor == Some(cell.row) {
-                        super::party_member_list::NAME_TINT
-                    } else {
-                        style::theme::TEXT
-                    };
+                    let want = member.standing.name_color();
                     if color.0 != want {
                         color.0 = want;
                     }
@@ -1365,6 +1389,59 @@ mod tests {
             same_zone.zone, None,
             "a member in the player's zone has a blank cell"
         );
+    }
+
+    #[test]
+    fn member_names_are_coloured_by_party_state_on_the_cursor_row_too() {
+        let states = [(false, false), (true, false), (true, true)];
+        let members: Vec<_> = states
+            .iter()
+            .map(|&(in_party, party_leader)| {
+                let row = kuluu_snapshot::LinkshellRosterRow {
+                    in_party,
+                    party_leader,
+                    ..roster_row("Surveytwor")
+                };
+                LinkshellMemberView::from_roster(&row, Some(100))
+            })
+            .collect();
+        let want = [
+            style::theme::TEXT,
+            style::theme::SEARCH_PARTY_NAME,
+            style::theme::SEARCH_SELF_NAME,
+        ];
+        let mut app = App::new();
+        app.insert_resource(LinkshellScreen {
+            items: Vec::new(),
+            members,
+        })
+        .insert_resource(InputMode::World)
+        .add_systems(Startup, |mut commands: Commands| {
+            for slot in 0..3 {
+                commands
+                    .spawn(Node::default())
+                    .with_children(|row| spawn_member_cells(row, slot));
+            }
+        })
+        .add_systems(Update, update_member_cells);
+        for cursor in 0..3 {
+            let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+            stack.push(LinkshellPage::Root.kind());
+            stack.push(LinkshellPage::Members(0).kind());
+            stack.current_mut().unwrap().cursor = cursor;
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+            let world = app.world_mut();
+            let mut names: Vec<(usize, Color)> = world
+                .query::<(&MemberCell, &TextColor)>()
+                .iter(world)
+                .filter(|(cell, _)| matches!(cell.part, MemberPart::Name))
+                .map(|(cell, color)| (cell.row, color.0))
+                .collect();
+            names.sort_by_key(|(row, _)| *row);
+            let colors: Vec<Color> = names.into_iter().map(|(_, color)| color).collect();
+            assert_eq!(colors, want, "cursor on row {cursor}");
+        }
     }
 
     #[test]

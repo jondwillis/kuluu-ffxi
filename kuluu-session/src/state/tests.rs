@@ -7884,6 +7884,38 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert_eq!(snap.party_member_list, Default::default());
 }
 
+/// The Link List rows carry the two party bits that colour a member's name.
+#[test]
+fn linkshell_roster_snapshot_carries_each_members_party_state() {
+    use ffxi_proto::search::{player_flag, SearchPlayer};
+    let member = |flags1| SearchPlayer {
+        flags1,
+        ..Default::default()
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::LinkshellRosterRequested {
+        shell_id: 9,
+        request: 1,
+    });
+    s.apply_event(&AgentEvent::LinkshellRosterResults {
+        shell_id: 9,
+        request: 1,
+        members: vec![
+            member(0),
+            member(player_flag::IN_PARTY),
+            member(player_flag::IN_PARTY | player_flag::PARTY_LEADER),
+        ],
+    });
+    let rows = crate::wire_translate::state_to_snapshot(&s)
+        .linkshell_roster
+        .rows;
+    let standing: Vec<_> = rows
+        .iter()
+        .map(|row| (row.in_party, row.party_leader))
+        .collect();
+    assert_eq!(standing, [(false, false), (true, false), (true, true)]);
+}
+
 /// The zone-in packet's visited set reaches the snapshot, and surviving a
 /// zone change is what lets the Search area list count regions after one.
 #[test]

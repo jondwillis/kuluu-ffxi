@@ -1339,6 +1339,12 @@ pub struct LinkshellRosterRow {
     /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
     #[serde(default)]
     pub linkshell_rank: Option<u8>,
+    /// The member is in a party, of any leader.
+    #[serde(default)]
+    pub in_party: bool,
+    /// The member leads their party.
+    #[serde(default)]
+    pub party_leader: bool,
 }
 
 /// One character who asked to join the party, newest last.

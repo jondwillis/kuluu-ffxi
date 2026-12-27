@@ -6,6 +6,7 @@
 //! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
 
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::events::PointerPress;
@@ -2810,15 +2811,14 @@ pub fn auction_mouse_hover_system(
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
     state: Res<SceneState>,
-    rows: Query<(&Hovered, &AhHotRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &AhHotRow)>,
 ) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     if !screen.active {
         return;
     }
-    for (interaction, row) in &rows {
-        if !interaction.0 {
-            continue;
-        }
+    if let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) {
         apply_hover(
             &mut screen,
             &state.snapshot,
