@@ -1038,12 +1038,18 @@
    "owner_bead": "kuluu-next-f6s0.27.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: dispose of a losing or expired ticket and explanation pages 9470-9478; the event 232 announcement is the residual gap \"Chocobet cash-in announcement\"",
+   "state": "scored: paired 2026-12-27 (survey-b64a-w60, section C)",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB betting.lua; synthetic provider for event 232"
    },
-   "evidence": "docs/chocobet-research-20261202.md"
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json",
+   "scorecard_rows": [
+    "activities: Chocobet expired ticket: grace-period line and processing",
+    "activities: Chocobet losing ticket: Not now keeps the ticket unchanged",
+    "activities: Chocobet ticket redeem: losing ticket results and processing",
+    "activities: Chocobet counter explanation: topic rows, ticket and winnings lines (9470 to 9478)"
+   ]
   },
   {
    "family": "activities",
@@ -1126,12 +1132,16 @@
    "owner_bead": "kuluu-next-f6s0.27.6.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored: paired 2026-12-27 (survey-b64a-w60, section C)",
    "residual_of": "activities: Chocobet remaining lines: dispose of a losing or expired ticket, explanation pages 9470-9478 and the event 232 cash-in announcement",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "synthetic provider overlay needed"
-   }
+   },
+   "scorecard_rows": [
+    "activities: Chocobet cash-in announcement: clerk event 232 and message 9482"
+   ],
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json"
   },
   {
    "family": "activities",

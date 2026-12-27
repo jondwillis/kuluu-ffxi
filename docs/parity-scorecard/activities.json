@@ -954,6 +954,42 @@
    "bead": "kuluu-next-f6s0.24.15",
    "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet cash-in announcement: clerk event 232 and message 9482",
+   "status": "matched",
+   "reason": "Synthetic overlay starts event 232; both print message 9482 from the clerk and end.",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section C; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour for event 232)",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet losing ticket: Not now keeps the ticket unchanged",
+   "status": "matched",
+   "reason": "Both show the same result lines and query; Not now sends end option 2 and keeps item 2479.",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section C; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour for event 232)",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet expired ticket: grace-period line and processing",
+   "status": "matched",
+   "reason": "Both print the one-week grace period line and the process query; Yes, please sends end option 3 and removes the ticket.",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section C; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour for event 232)",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet counter explanation: topic rows, ticket and winnings lines (9470 to 9478)",
+   "status": "matched",
+   "reason": "Same four topic rows, default and all eight lines; Return goes back to the counter menu. The prompt overflow is the separate query-window row (kuluu-next-y8lyn).",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section C; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour for event 232)",
+   "identity": "november"
   }
  ]
 }

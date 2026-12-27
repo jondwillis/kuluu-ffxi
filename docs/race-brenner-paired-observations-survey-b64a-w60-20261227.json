@@ -1,0 +1,58 @@
+{
+ "record": "Paired observations of docs/runsheets/race-garden-brenner-overlays-survey-b64a-w12-20261227.md sections B, C and E, plus Chocobet ticket and explanation cases",
+ "actor": "survey-b64a-w60",
+ "date": "2026-12-27",
+ "label": "synthetic provider, not LSB-produced behaviour (event overlays); the ticket and explanation cases run the stock LSB counter script",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7, --menu-profile baseline, 15 FPS",
+  "server": "local server slot, lazy, --why overlay",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu), private slot accounts"
+ },
+ "method": "A Python driver on pair_drive sent the same keys to both clients, dumped chat lines and menu state, and saved paired frames under artifacts/survey-b64a-w60/. c2s options from the reference packet tap and the Kuluu map_packet trace.",
+ "sections": {
+  "C-chocobet-counter-70": {
+   "actor": "Laujaquetemps 17064070",
+   "cash_in_232": {
+    "result": "matched",
+    "detail": "Talk with synCash 1 prints message 9482 and nothing else; same speaker, same line, same prompt mark.",
+    "frames": [
+     "c1-ref.png",
+     "c1-kuluu.png"
+    ],
+    "golden": "docs/trial-goldens/chocobet-cash-in-232.json"
+   },
+   "losing_ticket": {
+    "result": "matched",
+    "detail": "Ticket item 2479, raceId 149920, pair 1-2. Lines 9492, 9493 (No. 2 and No. 6), 9486/9494, query 9495 'Have your ticket processed?' with default 'Not now, thank you.'. Not now keeps the ticket on both; Yes, please removes it on both. c2s 0x05B: update 1, end 2 (keep) and end 3 (dispose) on both.",
+    "frames": [
+     "c2-loser-yesno-ref.png",
+     "c2-loser-yesno-kuluu.png"
+    ],
+    "golden": "docs/trial-goldens/chocobet-loser-ticket-9495.json"
+   },
+   "expired_ticket": {
+    "result": "matched",
+    "detail": "raceId 149200 (more than 672 races old). Inquiry line, 'The one-week grace period ... has expired', process query with the same rows and default; Yes, please removes the ticket on both; end option 3 on both.",
+    "frames": [
+     "c3-expired-query-ref.png",
+     "c3-expired-query-kuluu.png"
+    ],
+    "golden": "docs/trial-goldens/chocobet-expired-ticket-9487.json"
+   },
+   "explanation_9470_9478": {
+    "result": "lines matched; topic query prompt overflows the Kuluu window",
+    "detail": "Counter menu row 'Get an explanation.' then query 9470 with rows Chocobet tickets, Winnings, Quit, Return. Three ticket lines and five winnings lines equal in order and text. Return goes back to the counter menu. Escape sends end 0x40000000 on both. The prompt 'What topic would you like clarification on?' draws past the right edge of the Kuluu query window; the reference window holds it (kuluu-next-y8lyn).",
+    "frames": [
+     "c4-explain-q-ref.png",
+     "t-winnings-ref.png",
+     "t-winnings-kuluu.png",
+     "t-topics-bottom-ref.png",
+     "t-topics-bottom-kuluu.png"
+    ],
+    "golden": "docs/trial-goldens/chocobet-explanation-9470-9478.json"
+   },
+   "note": "The reference chat_log repeats each event line (modes 150 and 152) and returns U+FFFD for curly quotes; both frames draw the same text once."
+  }
+ }
+}

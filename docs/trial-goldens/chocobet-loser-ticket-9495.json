@@ -1,0 +1,24 @@
+{
+ "name": "chocobet-loser-ticket-9495",
+ "specs": [
+  {
+   "name": "line",
+   "path": "chat",
+   "contains": "Would you like me to process your chocobet ticket?"
+  },
+  {
+   "name": "losing",
+   "path": "chat",
+   "contains": "More specifically, the chocobos you selected"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798396690,
+ "ref": {
+  "line": true,
+  "losing": true
+ },
+ "ref_missing": []
+}
