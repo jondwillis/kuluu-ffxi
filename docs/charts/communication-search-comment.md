@@ -20,8 +20,9 @@ Do the comment lines print when the reply arrives after the Options box closed, 
 - While a reply is pending, opening the Options box on another result still opens it, plays the same sound, and sends no request.
 - A successful reply prints a header line and then three comment lines, each cut at 40 bytes with trailing spaces removed.
   An empty comment prints nothing, not even the header.
-- The header names the result that the request was for. It shows main and sub job with levels, the main job's master level form,
-  the name alone for one job (0x17), or `？　？　？` for an anonymous result. A reply for another character id gets the header `??????:`.
+- The header names the result that the request was for, with main job, sub job and their levels, or the main job alone.
+  A main job with a master level uses the master level form. A main job 0x17 prints the name alone, and an anonymous result prints `？　？　？`.
+  A reply for another character id, or a record without bit 0x40 in its first byte, gets the header `??????:`.
 - A failed reply prints nothing and ends the busy state.
 
 ### Inputs
