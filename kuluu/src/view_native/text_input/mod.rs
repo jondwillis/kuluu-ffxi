@@ -1986,20 +1986,23 @@ fn chat_return(dialog_return: Option<Box<DialogCursor>>, scene_state: &SceneStat
     }
 }
 
-/// Prints a refused target action in the command error mode, as the
-/// reference did for "Target out of range." (am1.png) and "You cannot use
-/// that command while mounted." (cl1.png).
+/// Prints a refused target action. The reference printed "Target out of range." in
+/// [`NOTICE_MESSAGE_CHAT_MODE`] for a door, a town NPC and an Ambuscade Tome
+/// (docs/paired-readings-implement-d433-w229-20261227.json), and "You cannot use that command
+/// while mounted." in the command error mode.
+///
+/// [`NOTICE_MESSAGE_CHAT_MODE`]: crate::view_native::command_surface::NOTICE_MESSAGE_CHAT_MODE
 fn publish_action_refusal(
     feedback: &mut MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
     refusal: target_action::ActionRefusal,
 ) {
     use crate::view_native::command_feedback::CommandFeedbackEmitted;
     use crate::view_native::command_surface::{
-        error_message, CommandFeedback, MessageResource, ERROR_MESSAGE_CHAT_MODE,
+        error_message, CommandFeedback, MessageResource, NOTICE_MESSAGE_CHAT_MODE,
     };
     let line = match refusal {
         target_action::ActionRefusal::OutOfRange => CommandFeedback::ModeLine {
-            log_mode: ERROR_MESSAGE_CHAT_MODE,
+            log_mode: NOTICE_MESSAGE_CHAT_MODE,
             text: kuluu_snapshot::prompt_text::TARGET_OUT_OF_RANGE.into(),
         },
         target_action::ActionRefusal::Mounted => {

@@ -909,7 +909,7 @@ fn spawn_map(
                 ImageNode {
                     image: key.image.clone(),
                     image_mode: NodeImageMode::Stretch,
-                    color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
+                    color: style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA),
                     ..default()
                 },
                 map_node,
@@ -1780,12 +1780,11 @@ mod tests {
         let mut map = app
             .world_mut()
             .query_filtered::<&ImageNode, With<MapNode>>();
-        let image_alpha = map
-            .single(app.world())
-            .expect("one map image")
-            .color
-            .alpha();
-        assert_eq!(image_alpha, MAP_IMAGE_ALPHA);
+        let sheet = map.single(app.world()).expect("one map image").color;
+        assert_eq!(
+            sheet,
+            style::theme::CONQUEST_SHEET_TINT.with_alpha(MAP_IMAGE_ALPHA)
+        );
         let mut scrim = app
             .world_mut()
             .query_filtered::<&BackgroundColor, With<Surface>>();

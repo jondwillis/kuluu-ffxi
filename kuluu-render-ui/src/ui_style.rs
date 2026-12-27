@@ -828,6 +828,10 @@ pub mod theme {
     pub const CONQUEST_TRACK: Color = Color::srgb_u8(64, 62, 92);
     pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
     pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
+    /// The reference draws the Region Info map sheet at a fixed two thirds of its stored
+    /// brightness, the same outdoors and in a Mog House; the markers and text keep theirs
+    /// (docs/paired-readings-implement-d433-w229-20261227.json).
+    pub const CONQUEST_SHEET_TINT: Color = Color::srgb_u8(171, 171, 171);
     /// The dark red emblem and grey-blue square of the beastmen's crest on the
     /// Conquest map.
     pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);

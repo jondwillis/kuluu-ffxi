@@ -1412,6 +1412,8 @@ pub struct PlayerSearchRow {
     #[serde(default)]
     pub auto_party: bool,
     #[serde(default)]
+    pub mentor: bool,
+    #[serde(default)]
     pub away: bool,
     /// The search entry's language bits: 1, 2, 4 and 8.
     #[serde(default)]
