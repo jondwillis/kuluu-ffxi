@@ -224,11 +224,12 @@
    "family": "help-desk",
    "scenario": "Adventuring Primer page view: page scale and framing",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Reference draws the page about twice as large and pans; Kuluu fits the page width.",
+   "reason_class": "intentional",
+   "reason": "Reference draws the page about twice as large, so its width does not fit and it pans both ways. Kuluu fits the page width to the window, so each line is whole and readable. Reaching the lower part of the page is the pan row.",
    "bead": "kuluu-next-zdd.155",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "identity": "november",
+   "intent": "remaster-presentation"
   },
   {
    "family": "help-desk",
@@ -236,6 +237,16 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.111",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: page brightness",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Blank paper is (187,181,150) in Kuluu and (125,121,103) in the reference, a ratio of 0.67 in each channel.",
+   "bead": "kuluu-next-zdd.157",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json; artifacts/survey-b64a-w72/q1b/page_ref.png; artifacts/survey-b64a-w72/q1b/page_kuluu.png",
    "identity": "november"
   }
  ]
