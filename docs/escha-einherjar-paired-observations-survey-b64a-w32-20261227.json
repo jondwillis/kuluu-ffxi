@@ -131,5 +131,16 @@
    "option_words": "reference packet tap and Kuluu map_packet trace"
   }
  ],
- "not_run": []
+ "not_run": [
+  "G1",
+  "G2",
+  "I1-I8",
+  "kuluu-next-f6s0.27.69.8",
+  "Register tallies in zones 289 and 291"
+ ],
+ "option_traces": [
+  "artifacts/survey-b64a-w32/ref-05B-tap.json",
+  "artifacts/survey-b64a-w32/kuluu-05B.log"
+ ],
+ "newer_binary": "kuluu-fec83f0f7 was announced during the hold; no row differed, so no step was repeated on it"
 }
