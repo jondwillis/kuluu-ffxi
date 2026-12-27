@@ -757,12 +757,15 @@
    "owner_bead": "kuluu-next-f6s0.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB Selbina/Mhaura ferry"
    },
-   "evidence": "docs/transport-paired-observations-20261128.json"
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
+   "scorecard_rows": [
+    "transport: Selbina ferry ticket counter: fare prompt, decline, re-entry, accept, gil and key item"
+   ]
   },
   {
    "family": "transport",
@@ -772,12 +775,15 @@
    "owner_bead": "kuluu-next-f6s0.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB Selbina ferry"
    },
-   "evidence": "docs/transport-paired-observations-20261128.json"
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
+   "scorecard_rows": [
+    "transport: Missed boarding at the Selbina pier: player position and the attendant's next-trip reply"
+   ]
   },
   {
    "family": "transport",
@@ -812,7 +818,7 @@
   {
    "family": "transport",
    "scenario": "Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame",
-   "basis": "implement-c399-w42 2026-12-24: Kuluu about 16 s on a loaded host against about 10 s in the stored 2026-11-28 reference half; not measured as a pair.",
+   "basis": "implement-c399-w42 2026-12-24: Kuluu about 16 s on a loaded host against about 10 s in the stored 2026-11-28 reference half; not measured as a pair. survey-b64a-w46 2026-12-27, one boarding each at load 45 to 57: ship shot 19.5 s after Kuluu's zone-in packet, 16.4 s after the reference's server insert; not scored.",
    "reachability": "Local transport server on a host with no builds queued: 2 Dhalmel Rock tour boardings per client with --timing; measure black from ride exit to ship shot.",
    "owner_bead": "kuluu-next-f6s0.30.22",
    "priority": 4,
@@ -821,7 +827,8 @@
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable"
-   }
+   },
+   "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json"
   },
   {
    "family": "transport",
