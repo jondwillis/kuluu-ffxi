@@ -1236,6 +1236,14 @@
    "bead": "kuluu-next-f6s0.67.86.6",
    "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
    "identity": "084c-w746-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player running, stopping and turning: idle gaps inside the run (one sender seen by both clients)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "identity": "084c-w752-bbd6f612c"
   }
  ]
 }

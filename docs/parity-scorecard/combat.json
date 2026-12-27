@@ -2572,10 +2572,10 @@
    "scenario": "Delay from a command to the own character's engage and cast clip",
    "status": "different",
    "reason_class": "undecided",
-   "reason": "Kuluu draws 0.0 to 0.05 s after input; the reference 0.73 to 1.03 s. Send timing not measured from packets.",
+   "reason": "Cast clip delay matches (median 0.726 s reference, 0.728 s Kuluu, n=9). Engage draw: median 1.205 s reference, 0.559 s Kuluu (n=7, wide spread). Kuluu sends 0x01A at once; the reference holds it for the next 0.41 s periodic send.",
    "bead": "kuluu-next-f6s0.67.86.7",
-   "evidence": "docs/play-sequence-animation-paired-implement-084c-w746-20261226.json",
-   "identity": "084c-w746-bbd6f612c"
+   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "identity": "084c-w752-bbd6f612c"
   }
  ]
 }
