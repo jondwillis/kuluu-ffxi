@@ -479,20 +479,21 @@
   {
    "family": "nameplate",
    "scenario": "Chocobo rider nameplate height, remote and own, at a matched camera",
-   "status": "matched",
-   "reason": "Name pixel rows are identical in both clients.",
-   "bead": "kuluu-next-dwfc.7.3",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "status": "different",
+   "reason": "Galka M: the own plate is about 30 px higher in Kuluu fec83f0f7 at 720p. The earlier match used a Hume rider.",
+   "bead": "kuluu-next-wg4z6",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-chocobo.png",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "nameplate",
    "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Fix uncompiled: the rider's own mounted clip now seats him; Kuluu pinned the hip to a calibrated height above the chocobo's back. Needs a paired capture of the rebuilt client.",
+   "reason": "Galka M: Kuluu fec83f0f7 rider head is about 25 px higher at 720p, on a smaller chocobo (kuluu-next-wg4z6). Hume not re-checked with the w761 fix.",
    "bead": "kuluu-next-mthoy",
-   "evidence": "docs/chocobo-rider-seat-observations-implement-084c-w761-20261226.json",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-chocobo.png",
    "identity": "november"
   },
   {
@@ -530,6 +531,16 @@
    "reason": "Neither client dims far monster names with fog. Brightest fill near/far: reference 255,255,194 / 253,253,192; Kuluu 234,235,183 / 225,225,171.",
    "bead": "kuluu-next-dwfc.9.3",
    "evidence": "artifacts/implement-084c-w770/dwfc/h5_ref.png, h5_kuluu.png, h5_far.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate height on a Raptor, Galka rider",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's plate is about 108 px higher than the reference at 720p.",
+   "bead": "kuluu-next-q1fov",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/seat/pair-own-raptor.png",
    "identity": "november"
   }
  ]

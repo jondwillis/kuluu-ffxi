@@ -1,0 +1,26 @@
+{
+  "bead": ["kuluu-next-mthoy", "kuluu-next-dwfc.7.3", "kuluu-next-1yjl.20", "kuluu-next-fozq", "kuluu-next-wg4z6", "kuluu-next-q1fov"],
+  "date": "2026-12-27",
+  "method": "Sheet 2 of docs/stage38-runsheets-implement-084c-w768-20261226.md on private local server slot 2 (--from trial). Kuluu Trialdk and reference Trialdr (both Galka M), headless Trialfk. Baseline profile, 1280x720, focal 350 in both. Still frames; frame timing not scored.",
+  "kuluu_build": "fec83f0f7 (stage 38)",
+  "reference_pin": "4cb22de1, game 30261102_0",
+  "frames": "artifacts/implement-084c-w786/",
+  "parts": {
+    "2a_relayed_players": {"result": "pass", "readings": "The observer played run0 on id 46 while the reference walked. Id 51 played only idl and eye clips at 8 of 8 height changes. The entities query read z -50.3 then -50. Drawn height stayed on the floor at 49.96.", "data": "height.json"},
+    "2b_chocobo_galka": {"result": "fail", "readings": "Own view, same pose: reference chocobo about 1.3 times wider and taller than Kuluu's. Rider head top y 130 reference, 105 Kuluu. Name row about 36 reference, about 5 Kuluu (720p). Remote view agrees.", "frames": ["seat/pair-own-chocobo.png", "seat/pair-remote-chocobo.png"]},
+    "2b_raptor_galka": {"result": "fail", "readings": "Own view: rider head top y 198 reference, 258 Kuluu. Name row 119 reference, 11 Kuluu.", "frames": ["seat/pair-own-raptor.png", "seat/rap1_kuluu.png"]},
+    "2c_hidetrust": {"result": "pass", "readings": "Kuluu stopped drawing only the other player's alter ego; the own one stayed. A held target and lock on the other alter ego dropped and did not return on off.", "frames": ["trust/pair-hidetrust.png", "trust/heldhidetrust_kuluu.png"]},
+    "2c_ignoretrust": {"result": "pass", "readings": "Kuluu Tab cycle off held alter egos 17188864 and 17188865; on held only the own 17188865. A held target and lock stayed."},
+    "2c_ignorepet": {"result": "pass", "readings": "Kuluu Tab cycle off held Mk.IV (other) and Carbu_ncle (own); on held Carbu_ncle and no Mk.IV. A held target and lock on Mk.IV stayed."},
+    "2c_battlebgm_self_only": {"result": "unverified", "readings": "Not run: no stored reference half and no instrumented reference in this session."},
+    "2c_click_on_hidden_alter_ego": {"result": "not run", "readings": "No click route: cmux-cua reported onboarding in progress."},
+    "2d_pet_name": {"result": "pass", "readings": "Kuluu nameplate, target box and pet gauge read Carbu_ncle, then Re_named after the injected 0x067.", "frames": ["pet/summon2_kuluu.png", "pet/rename2_kuluu.png"]},
+    "2d_wide_scan_name": {"result": "pass", "readings": "The row for ActIndex 294 with sName Scan_Mob reads Forest Hare.", "frames": ["pet/widescan_kuluu.png"]}
+  },
+  "limits": [
+    "The reference did not draw the Kuluu character's raptor, so the remote raptor was paired only on Kuluu's observer side.",
+    "The Hume chocobo seat of the w761 pairing was not re-checked with the fix.",
+    "The zone 70 race scene did not start from !cs 210 on this fixture, so its row was not re-checked.",
+    "Kuluu draws faint nameplates through the open map. No reference frame was compared."
+  ]
+}

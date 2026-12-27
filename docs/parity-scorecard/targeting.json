@@ -1054,11 +1054,11 @@
   {
    "family": "targeting",
    "scenario": "/ignoretrust on: Tab target cycle past another player's alter ego",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference Tab cycle skips the other player's alter ego and keeps the own one. Kuluu 2f425ea6d still selects it. Consumer f3404feac is committed uncompiled.",
+   "reason": "Tab skips the other player's alter ego and keeps the own one. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "artifacts/implement-084c-w762/tab-base.png, artifacts/implement-084c-w762/tab-notrust.png, Kuluu target readbacks on the Bead",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/tab-notrust.png",
    "identity": "november"
   },
   {
@@ -1074,21 +1074,21 @@
   {
    "family": "targeting",
    "scenario": "/ignorepet on: Tab target cycle past another player's pet",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference skips the other player's automaton and keeps the own Carbuncle. Kuluu 0e76686ff has no consumer (by code, not framed with the option on). 67fcd7e42 adds it, uncompiled.",
+   "reason": "Tab skips the other player's automaton and keeps the own Carbuncle. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "artifacts/implement-084c-w762/p-off.png, artifacts/implement-084c-w762/p-on.png",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/p-on.png",
    "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "/hidetrust on with the other alter ego targeted and locked",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference drops the target and the lock and does not restore them on off. Kuluu 0e76686ff has no consumer (by code, not framed). f2f586aa6 releases both, uncompiled.",
+   "reason": "Both clients drop the target and the lock and do not restore them on off. Kuluu fec83f0f7 against the w762 reference reading.",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "artifacts/implement-084c-w762/held_ht.png",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/heldhidetrust_kuluu.png, artifacts/implement-084c-w762/held_ht.png",
    "identity": "november"
   }
  ]
