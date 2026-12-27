@@ -26,8 +26,8 @@ No other length, letter or case test is in the submit path. The refused name is 
 
 ### Send and replies
 
-- The client writes the new name into the slot, then sends lobby command 0x2B (`10115e10`, builder `10116760`).
-  It is 0x44 bytes. Offset 0x1C holds the slot's character id, 0x24 the name.
+- The client writes the new name into the slot. Stage 0x16 (`100eecb0`) sends lobby command 0x28 (`10115d80`, builder `10116760`).
+  It is 0x44 bytes. Offset 0x1C holds the slot's content id, 0x24 the name.
 - On code 313 (also 322), one box `FFXI-3313` opens. No second box follows.
 - The client restores the old name in the slot and remembers the refused name and code.
 - OK returns to the character list, not to name entry. Selecting the slot again repeats the entry from the start.
@@ -61,6 +61,5 @@ A repeated name after a 305 is sent again; only codes 313 and 322 are remembered
 - The wording of string (8, 0xDA), of the confirm box, and the text the error box prints besides the number.
 - Lobby DAT `ROM/165/70.DAT` holds "unavailable" and "Unable to connect to world server" texts. Their use by these boxes was not followed.
 - Which screen follows the -2 exit from character select.
-- The meaning of the field at offset 0x20 and of the bytes after offset 0x34 in command 0x2B.
-- The LSB checkout handles a rename as command 0x28 and has no 0x2B handler body. No run shows what LSB answers to this client.
-- Code 305 and 115 box choices assume the server reply reaches the handler as a lobby error reply (command 4).
+- The bytes after offset 0x34 in command 0x28. Offset 0x20 holds a u16 from the roster entry.
+- The box rules assume the server answers with a lobby error reply (command 4).
