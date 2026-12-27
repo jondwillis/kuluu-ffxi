@@ -3065,24 +3065,41 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w64): docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.4",
    "confidence": "exists",
    "basis": "2026-12-27: only 'None of the above.' with synTdP1 257, 1, 65535 and 0",
    "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122; walk event 2007 block 81 for the row mask first.",
-   "residual_of": "content: Adoulin Task Delegator report row for a finished coalition assignment"
+   "residual_of": "content: Adoulin Task Delegator report row for a finished coalition assignment",
+   "scorecard_rows": [
+    "content: Adoulin Task Delegator Report flow: starred assignment-type rows, area list, report and referendum lines, vote menu and end option (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator report flow: Signboard and Emblem votes, area-list Cancel and a Clear the way report",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.59.6",
+   "confidence": "exists",
+   "basis": "2026-12-27: one Procure report with the Coalition flag vote was walked",
+   "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295.",
+   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow"
   },
   {
    "family": "content",
    "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w64): docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.5",
    "confidence": "exists",
    "basis": "2026-12-27: only the Kamihr Drifts pages were walked in full",
    "reachability": "Local server overlay, synForriEvent 7548, synForriP1 4294967295, synForriP2 4, synForriP3 4567.",
-   "residual_of": "content: Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)"
+   "residual_of": "content: Adoulin exchange pages not yet paired: Forri-Porri second material page and other five equipment areas, and the Ornery Dhole augmentation menu (12277)",
+   "scorecard_rows": [
+    "content: Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami: both item pages, rows, order, prices and colour (synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }
