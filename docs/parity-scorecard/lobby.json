@@ -1278,12 +1278,10 @@
   {
    "family": "lobby",
    "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 30935b64b draws the title beach scene behind the notice; the reference keeps the chosen nation's city and shows its crest at the top right.",
+   "status": "matched",
    "bead": "kuluu-next-q1jfv",
-   "evidence": "artifacts/implement-084c-w336/registered_ref.png, artifacts/implement-084c-w822/14-registered-notice.jpg",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png, artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png, artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "lobby",
@@ -1297,12 +1295,10 @@
   {
    "family": "lobby",
    "scenario": "Create Character: the nation scene stays behind the 'Player data registered.' notice",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a title beach scene behind the notice; the reference keeps the chosen nation's city and crest.",
+   "status": "matched",
    "bead": "kuluu-next-q1jfv",
-   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-registered-notice.jpg against artifacts/implement-084c-w336/registered_ref.png",
-   "identity": "084c-w822-30935b64b"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png, artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png, artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "lobby",
