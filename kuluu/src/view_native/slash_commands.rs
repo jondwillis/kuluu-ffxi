@@ -1350,7 +1350,8 @@ const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
             // `/jump` and `/help` answered with their own handlers' lines.
             "jump",
             "help",
-            // Canned emotes.
+            // Canned emotes. `/aim` with no ranged weapon prints its own line.
+            "aim",
             "laugh",
             "cry",
             "no",
@@ -10282,6 +10283,7 @@ pub(crate) mod tests {
             "/vote",
             "/jump",
             "/help",
+            "/aim",
             "/laugh",
             "/cry",
             "/no",
