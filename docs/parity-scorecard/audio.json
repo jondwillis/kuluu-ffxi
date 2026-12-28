@@ -819,12 +819,12 @@
   {
    "family": "audio",
    "scenario": "Music level and position when the zone track returns after battle: ramp and restart versus continue",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference continues 109 from the saved position at the set volume. Kuluu plays 109 again; its code starts from the beginning with a 1 s fade-in (position not observable in its log).",
+   "reason": "Paired 2026-12-28: the reference and Kuluu both continue 109 from the saved position at the set level, with no ramp.",
    "bead": "kuluu-next-zm81.27.1",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   },
   {
    "family": "audio",

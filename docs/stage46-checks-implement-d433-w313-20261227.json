@@ -1,0 +1,175 @@
+{
+ "schema": 1,
+ "date": "2026-12-28",
+ "actor": "implement-d433-w313",
+ "title": "Stage 46 on-screen checks, launch L2 (Kuluu only). L3 and L4 not run.",
+ "runsheet": "docs/runsheets/stage46-checks-implement-d433-w286-20261227.md",
+ "identities": {
+  "kuluu": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference readings only; no reference client run",
+   "kuluu_commit": "e4e3d7744",
+   "kuluu_profile": "run-client.py baseline, 15 FPS; build kuluu-stage46b sha256 5793a7fee6a7",
+   "server": "private local slot 0 (--why overlay, seeded from xi-trial)",
+   "host": "mini",
+   "date": "2026-12-28"
+  },
+  "reference": "no live reference; stored frames and records named per case"
+ },
+ "server": "private local slot 0 (--why overlay, seeded from xi-trial), released",
+ "evidence_root": "artifacts/implement-d433-w313",
+ "cases": [
+  {
+   "bead": "kuluu-next-q1jfv",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Register Yes for San d'Oria, Bastok and Windurst: the progress line and 'Player data registered.' notice show that nation's city and crest, with the country help line (reference frame artifacts/implement-084c-w336/registered_ref.png). Crest art is Kuluu-owned.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/reg_sandoria_a_kuluu.png",
+    "artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png",
+    "artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png",
+    "artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.107",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Synthetic provider. Models 46, 48 and 49 draw no body and no nameplate; 47 draws its body; 2361 draws the moogle; 50 draws nothing. Same results as artifacts/implement-d433-w287/. Phamelise (48 to 2361) redraws after a bodyless look.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/look/before_kuluu.png",
+    "artifacts/implement-d433-w313/l2/look/before-state.txt",
+    "artifacts/implement-d433-w313/l2/look/m46_48_kuluu.png",
+    "artifacts/implement-d433-w313/l2/look/m46_48-state.txt",
+    "artifacts/implement-d433-w313/l2/look/m49_47_kuluu.png",
+    "artifacts/implement-d433-w313/l2/look/m49_47-state.txt",
+    "artifacts/implement-d433-w313/l2/look/m2361_kuluu.png",
+    "artifacts/implement-d433-w313/l2/look/m2361-state.txt",
+    "artifacts/implement-d433-w313/l2/look/m50_kuluu.png",
+    "artifacts/implement-d433-w313/l2/look/m50-state.txt"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.34",
+   "result": "behaviour matches the w90 record; button look not compared",
+   "ready_to_close": "no",
+   "reading": "Sent slot: help title 'Cancel Delivery' and help text; a Cancel button replaces the recipient OK; Enter focuses it, Escape returns, Enter Enter cancels. artifacts/survey-b64a-w90/delivery/e8_side.png is not on this host. Observation: the title is wider than its box and scrolls in Kuluu; the reference behaviour for that is not recorded.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/dbox/slot1_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/cancel_focus_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/esc_back_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/cancelled_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.35",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "After the take-back the Recipient field is empty and the label reads 'Recipient'. Observation (not observed in the reference): reopening Send with a canceled parcel shows an empty focused field labelled '(canceled)'. One earlier take-back printed 'Your inventory is full.' and left the parcel; a second one succeeded. Cause not established.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/dbox/on_canceled_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/takeback2_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/reopen3_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.36",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "With a parcel staged and the item list open on an empty slot the label reads 'Recipient'; closed on the staged slot it reads 'Recipient (preparing)'.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/dbox/list2_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/slot2_closed_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/staged2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.37",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Sent icon over staged icon, median per channel on 396 pixels: 0.48, 0.47, 0.47 (stored reference ratio 0.5, artifacts/implement-0e8f-w93/dbox_sent_ref.png).",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/dbox/staged2_kuluu.png",
+    "artifacts/implement-d433-w313/l2/dbox/sent_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.38",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Delivery item list cursor row: white text on the pink bar. The auction, blacklist, shop and concierge rows were not opened.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/dbox/list1_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-wsj6g",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "NIN99, held Huge Hornet on a diagonal bearing, Vana 19:30. Red add over a no-mob frame divided by 255: 0.82 (23), 0.65 (26), 0.40 (30), 0.12 (34), none at 35.5 and 38. Peaks (255,86,91), (218,82,91), (159,75,88), (82,56,72) against stored (255,104,100), (203,70,72), (165,85,87), (86,51,58).",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/compass/bg_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d23_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d26_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d30_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d34_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d35.5_kuluu.png",
+    "artifacts/implement-d433-w313/s46/compass/d38_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.53",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Party dot adds (96,42,86), outsider PC dot (0,28,91); party minus PC (96,14,-5) against the w88 reference (92,16,0).",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/party/bg_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/above0_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/bgA_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.54",
+   "result": "static rule holds; paired acceptance not run",
+   "ready_to_close": "no",
+   "reading": "Slope near -265,145 in zone 100. Above by 2.75 and 3.4 yalm: add 0.70 and 0.33 of full; below by 2.76 and 3.57: 0.69 and 0.23; above and below by 6.5 or more: no dot. Pets not tested. L3 slope pair not run.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/party/bgA_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/above3_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/above6_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/bgB_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/below0_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/below3_kuluu.png",
+    "artifacts/implement-d433-w313/l2/party/below6_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.228",
+   "result": "readies and wears-off lines matched; uses line unpaired",
+   "ready_to_close": "no",
+   "reading": "Own monster: 'Rabbit's gestation effect wears off.' and 'Rabbit readies Foot Kick.'. The next lines read 'Surveythrn uses Foot Kick.', 'Surveythrn defeats the Carrion Worm.' and 'Surveythrn gains 240 experience points.'. The reference 'uses' line needs L3.",
+   "evidence": [
+    "artifacts/implement-d433-w313/l2/mon/m1_kuluu.png",
+    "artifacts/implement-d433-w313/l2/mon/kick_kuluu.png"
+   ]
+  }
+ ],
+ "compass_rows_at_risk": {
+  "reading": "Party member dot adds 0.99 of full at 16 yalm and 0.52 at 22; none detected at 28 or 30 (rule: 1.0, 0.53, 0.05, 0). Mob red (255,56,49) at full. Party dot turns to the PC tint after /pcmd kick. The row 'Compass dot range cutoff (about 22 yalm)' now differs in wording from the drawn 28.8 range; its status was not changed without a reference frame. Allied-party, pet, targeted-tint and NPC height rows were not re-run.",
+  "evidence": [
+   "artifacts/implement-d433-w313/l2/party/rbg_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/r16_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/r22_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/r28_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/r30_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/in_party_kuluu.png",
+   "artifacts/implement-d433-w313/l2/party/left_party_kuluu.png"
+  ]
+ },
+ "not_run": [
+  "L3 live pair: kuluu-next-yxn4.147, zm81.27.1, 0x8c.9.1, zdd.153, rvly.54, fk50.228 (uses line), w7r7.171, fk50.227, dwfc.5.63",
+  "L4: kuluu-next-0cy.30.1"
+ ]
+}

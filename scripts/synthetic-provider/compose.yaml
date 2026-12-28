@@ -30,7 +30,8 @@ x-server: &server
     XI_NETWORK_ZMQ_IP: world
     XI_NETWORK_HTTP_HOST: 0.0.0.0
     XI_NETWORK_MAP_PORT: "${XI_SURVEY_DATA_PORT:-59430}"
-    XI_NETWORK_SEARCH_PORT: "54002"
+    # The login reply gives this port to the client, so it is the host port. The search service overrides it.
+    XI_NETWORK_SEARCH_PORT: "${XI_SURVEY_SEARCH_PORT:-59002}"
     XI_LOGIN_VER_LOCK: "0"
     XI_MAIN_NEW_CHARACTER_CUTSCENE: "0"
   volumes: &meshes
@@ -80,6 +81,9 @@ services:
   search:
     <<: *server
     command: ["/server/xi_search"]
+    environment:
+      <<: *server-env
+      XI_NETWORK_SEARCH_PORT: "54002"
     ports:
       - ${XI_SURVEY_HOST:?}:${XI_SURVEY_SEARCH_PORT:-59002}:54002
 
