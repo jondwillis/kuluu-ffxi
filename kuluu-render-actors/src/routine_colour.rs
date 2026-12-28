@@ -8,6 +8,9 @@
 //! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
+//! Stage `0x88` locks an actor against the colour stages of other routines, and `0xB1`/`0xB2`
+//! write neutral to a defeated actor (docs/charts/effects-routine-colour-stage.md).
+//!
 //! The component sits on the wire entity, which survives a look publication that replaces
 //! the render root. A publication of another NPC model file ends it, because the reference
 //! keeps the colour on the model object and a new model starts neutral
@@ -26,7 +29,7 @@ use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::EntityKind;
 
 use crate::defeat_latch::DeadFromAction;
-use crate::ffxi_actor_render::{ActorLookPublished, FfxiRenderRoot};
+use crate::ffxi_actor_render::{ActorLookPublished, FfxiRenderActor, FfxiRenderRoot};
 use crate::routine_timeline::SchedulerStageEvent;
 use crate::scene::mount_actor_rider;
 use kuluu_render_core::components::WorldEntity;
@@ -158,6 +161,26 @@ impl RoutineActorColour {
     }
 }
 
+/// A running `0x88` stage, on its wire entity. The colour stages of every other routine do
+/// nothing to the actor while it lasts.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct RoutineColourLock {
+    pub routine_instance: u64,
+    pub remaining_frames: f32,
+}
+
+/// The server status of the actor, which the neutral reset reads.
+fn server_status(
+    table: Option<&EntityTable>,
+    world: &WorldEntity,
+    root: Option<&FfxiRenderRoot>,
+    actors: &Query<&FfxiRenderActor>,
+) -> Option<u8> {
+    root.and_then(|root| actors.get(root.0).ok())
+        .map(FfxiRenderActor::server_status)
+        .or_else(|| Some(table?.get(world.id)?.entity.animation))
+}
+
 /// Starts or replaces the colour task of each actor a routine stage names. First ends the task
 /// of each actor whose NPC model changed, so a stage of the same update starts from neutral.
 pub fn dispatch_routine_colour_stages(
@@ -166,6 +189,7 @@ pub fn dispatch_routine_colour_stages(
     table: Option<Res<EntityTable>>,
     worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
     current: Query<&RoutineActorColour>,
+    (locks, actors): (Query<&RoutineColourLock>, Query<&FfxiRenderActor>),
     latched: Query<(), With<DeadFromAction>>,
     published: Option<MessageReader<ActorLookPublished>>,
 ) {
@@ -174,25 +198,68 @@ pub fn dispatch_routine_colour_stages(
         for look in published.read().filter(|look| look.npc_model_changed) {
             commands
                 .entity(look.wire_entity)
-                .try_remove::<RoutineActorColour>();
+                .try_remove::<(RoutineActorColour, RoutineColourLock)>();
             replaced.insert(look.wire_entity);
         }
     }
     let mut started: HashMap<Entity, RoutineActorColour> = HashMap::new();
+    let mut locked: HashMap<Entity, RoutineColourLock> = HashMap::new();
     for ev in events.read() {
         let stage = &ev.stage.stage;
         let owner = match stage.kind {
-            StageKind::ActorFadeOnCaster => Some(ev.actor),
-            StageKind::ActorFadeOnTarget => ev.target,
+            StageKind::ActorFadeOnCaster
+            | StageKind::ActorColourLock
+            | StageKind::ActorColourResetCaster => Some(ev.actor),
+            StageKind::ActorFadeOnTarget | StageKind::ActorColourResetTarget => ev.target,
             _ => None,
         };
-        let (Some(owner), Some(to)) = (owner, stage.actor_fade) else {
+        let Some(owner) = owner else {
             continue;
         };
         let Ok((world, root)) = worlds.get(owner) else {
             continue;
         };
         if mount_actor_rider(world.id).is_some() {
+            continue;
+        }
+        let routine_instance = ev.identity.routine_instance;
+        match stage.kind {
+            StageKind::ActorColourLock => {
+                let lock = RoutineColourLock {
+                    routine_instance,
+                    remaining_frames: f32::from(stage.duration_u16()),
+                };
+                locked.insert(owner, lock);
+                continue;
+            }
+            StageKind::ActorColourResetCaster | StageKind::ActorColourResetTarget => {
+                let status = server_status(table.as_deref(), world, root, &actors);
+                if !status.is_some_and(ffxi_proto::decode::animation::is_defeated) {
+                    continue;
+                }
+                // A task that still runs writes its own colour over this on its next step.
+                let running = started
+                    .get(&owner)
+                    .or_else(|| current.get(owner).ok())
+                    .is_some_and(|task| task.elapsed_frames < f32::from(task.frames));
+                if !running {
+                    started.remove(&owner);
+                    commands.entity(owner).try_remove::<RoutineActorColour>();
+                    replaced.insert(owner);
+                }
+                continue;
+            }
+            _ => {}
+        }
+        let Some(to) = stage.actor_fade else {
+            continue;
+        };
+        let lock = locked.get(&owner).or_else(|| {
+            (!replaced.contains(&owner))
+                .then(|| locks.get(owner).ok())
+                .flatten()
+        });
+        if lock.is_some_and(|lock| lock.routine_instance != routine_instance) {
             continue;
         }
         let from = started
@@ -213,6 +280,9 @@ pub fn dispatch_routine_colour_stages(
     for (owner, task) in started {
         commands.entity(owner).try_insert(task);
     }
+    for (owner, lock) in locked {
+        commands.entity(owner).try_insert(lock);
+    }
 }
 
 /// The actor is dead by its death latch or by the entity table.
@@ -232,12 +302,31 @@ fn table_dead(table: Option<&EntityTable>, world: &WorldEntity) -> bool {
             .is_some_and(|record| record.entity.hp_pct == Some(0))
 }
 
-/// Advances every colour task by the frame time.
-pub fn tick_routine_colour(time: Res<Time>, mut tasks: Query<&mut RoutineActorColour>) {
+/// Advances every colour task and lock by the frame time. A lock that ends writes neutral.
+pub fn tick_routine_colour(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut tasks: Query<&mut RoutineActorColour>,
+    mut locks: Query<(Entity, &mut RoutineColourLock)>,
+) {
     let frames = time.delta_secs() * ROUTINE_FPS;
     for mut task in &mut tasks {
         if task.elapsed_frames < f32::from(task.frames) {
             task.elapsed_frames += frames;
+        }
+    }
+    for (owner, mut lock) in &mut locks {
+        lock.remaining_frames -= frames;
+        if lock.remaining_frames > 0.0 {
+            continue;
+        }
+        commands.entity(owner).remove::<RoutineColourLock>();
+        // A task that still runs writes its own colour over the neutral one.
+        let running = tasks
+            .get(owner)
+            .is_ok_and(|task| task.elapsed_frames < f32::from(task.frames));
+        if !running {
+            commands.entity(owner).try_remove::<RoutineActorColour>();
         }
     }
 }

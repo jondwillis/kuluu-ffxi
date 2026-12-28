@@ -81,6 +81,11 @@ const DEFEND_POSE_TARGET_OPCODE: u8 = 0x5B;
 const TRANSITION_TO_IDLE_OPCODE: u8 = 0x28;
 const ACTOR_FADE_CASTER_OPCODE: u8 = 0x29;
 const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
+// FFXiMain.dll 30261102_0 handlers 0x1005B1DE, 0x1005BDD8 and 0x1005BDF6
+// (docs/charts/effects-routine-colour-stage.md).
+const ACTOR_COLOUR_LOCK_OPCODE: u8 = 0x88;
+const ACTOR_COLOUR_RESET_CASTER_OPCODE: u8 = 0xB1;
+const ACTOR_COLOUR_RESET_TARGET_OPCODE: u8 = 0xB2;
 const KNOCKBACK_OPCODE: u8 = 0x5E;
 const KNOCKBACK_ALT_OPCODE: u8 = 0xBF;
 const STOP_ROUTINE_OPCODE: u8 = 0x5F;
@@ -1504,6 +1509,14 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
+    /// 0x88 - for `duration_frames`, a colour stage of another routine does nothing to the
+    /// routine's actor. Its colour returns to neutral when the lock ends.
+    ActorColourLock,
+
+    /// 0xB1 (caster) / 0xB2 (target) - write the neutral colour to a defeated actor.
+    ActorColourResetCaster,
+    ActorColourResetTarget,
+
     /// 0x54, or 0x40 which omits the record's trailing dword - attach the texture named by the
     /// stage's [`SchedulerStage::id`] to the routine's actor as its
     /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
@@ -1599,6 +1612,8 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | ADDITIONAL_EFFECT_OPCODE
             | BEARING_SWING_OPCODE
             | BLINK_HOLD_OPCODE
+            | ACTOR_COLOUR_RESET_CASTER_OPCODE
+            | ACTOR_COLOUR_RESET_TARGET_OPCODE
     )
 }
 
@@ -1741,6 +1756,9 @@ impl StageKind {
             // over `duration_frames` (SE `ActorColorDriveTask`).
             ACTOR_FADE_CASTER_OPCODE => Self::ActorFadeOnCaster,
             ACTOR_FADE_TARGET_OPCODE => Self::ActorFadeOnTarget,
+            ACTOR_COLOUR_LOCK_OPCODE => Self::ActorColourLock,
+            ACTOR_COLOUR_RESET_CASTER_OPCODE => Self::ActorColourResetCaster,
+            ACTOR_COLOUR_RESET_TARGET_OPCODE => Self::ActorColourResetTarget,
             // research/xim EffectRoutineParser.kt parseSection2 - KnockBackEffect (SE tag table);
             // the alternate opcode dispatches the same payload.
             KNOCKBACK_OPCODE | KNOCKBACK_ALT_OPCODE => Self::Knockback,
@@ -2145,6 +2163,7 @@ fn parse_stage_fields(
                 | StageKind::ActorCamera
                 | StageKind::ActorCameraRelease
                 | StageKind::ClockGate
+                | StageKind::ActorColourLock
         );
     let id = match payload {
         Some(bytes) if !non_id_payload => bytes,
@@ -3971,6 +3990,17 @@ mod tests {
             (BELL_SOUND_OPCODE, 8, StageKind::SoundOnCaster),
             (TRANSITION_TO_IDLE_OPCODE, 3, StageKind::TransitionToIdle),
             (ACTOR_FADE_TARGET_OPCODE, 4, StageKind::ActorFadeOnTarget),
+            (ACTOR_COLOUR_LOCK_OPCODE, 3, StageKind::ActorColourLock),
+            (
+                ACTOR_COLOUR_RESET_CASTER_OPCODE,
+                2,
+                StageKind::ActorColourResetCaster,
+            ),
+            (
+                ACTOR_COLOUR_RESET_TARGET_OPCODE,
+                2,
+                StageKind::ActorColourResetTarget,
+            ),
         ] {
             assert_eq!(
                 StageKind::from_stage(opcode, words),
@@ -3978,6 +4008,26 @@ mod tests {
                 "opcode {opcode:#x}"
             );
         }
+    }
+
+    #[test]
+    fn colour_lock_and_neutral_reset_decode_with_no_id() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(ACTOR_COLOUR_LOCK_OPCODE, 3, 0, 10));
+        body.extend_from_slice(&[1, 0, 0, 0]);
+        body.extend(timed_stage_bytes(ACTOR_COLOUR_RESET_TARGET_OPCODE, 2, 0, 0));
+        body.extend(timed_stage_bytes(END_ROUTINE_OPCODE, 2, 0, 0));
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let kinds: Vec<_> = s.stages.iter().map(|t| t.stage.kind).take(2).collect();
+        assert_eq!(
+            kinds,
+            [
+                StageKind::ActorColourLock,
+                StageKind::ActorColourResetTarget
+            ]
+        );
+        assert_eq!(s.stages[0].stage.duration_u16(), 10);
+        assert_eq!(s.stages[0].stage.id, NO_STAGE_ID);
     }
 
     // Effect DAT 3431 `main` ends `31 02 00 00 | 01 00 00 00`, a `tgt0` call, then
