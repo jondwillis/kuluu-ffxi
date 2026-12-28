@@ -20,6 +20,7 @@ different artifacts.
         --pin 4cb22de1 --game 30261102_0 --settings "baseline, 1280x720" \\
         --date 2026-12-25 --record docs/<record>.json --note "Cursor on Config"
     reference_frames.py check
+    reference_frames.py merge    # during a Git merge that conflicts in the index
 """
 import argparse
 import datetime
@@ -132,6 +133,33 @@ def check(surfaces, root):
     ]
 
 
+def merge(ours, theirs):
+    """Return ours plus each frame that only theirs lists under a surface.
+
+    When both sides list a frame, ours stays. A frame that one side removed comes back.
+    """
+    merged = {name: list(rows) for name, rows in ours.items()}
+    for name, rows in theirs.items():
+        kept = merged.setdefault(name, [])
+        known = {row["path"] for row in kept}
+        kept.extend(row for row in rows if row["path"] not in known)
+    return merged
+
+
+def merge_sides(index):
+    """Read both sides of an unresolved index from the Git stages."""
+    sides = []
+    for stage in (2, 3):
+        result = subprocess.run(
+            ["git", "-C", str(index.parent), "show", f":{stage}:./{index.name}"],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        if result.returncode != 0:
+            raise IndexError_(f"{index} has no merge conflict: {result.stderr.strip()}")
+        sides.append(json.loads(result.stdout)["surfaces"])
+    return sides
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX, help="index file")
@@ -144,12 +172,18 @@ def parse_args(argv):
         adder.add_argument(f"--{key}", required=True)
     checker = verbs.add_parser("check", help="warn about frames that this host does not have")
     checker.add_argument("--root", type=Path, help="checkout that holds artifacts/ (default: the main checkout)")
+    verbs.add_parser("merge", help="keep the frames of both sides of a conflicting Git merge")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
     try:
+        if args.verb == "merge":
+            surfaces = merge(*merge_sides(args.index.resolve()))
+            args.index.write_text(dump(surfaces), encoding="utf-8")
+            print(f"resolved: {args.index.name} - stage it and commit")
+            return 0
         surfaces = load(args.index)
         if args.verb == "find":
             found = find(surfaces, args.words)

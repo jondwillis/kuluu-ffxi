@@ -182,16 +182,25 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state",
-   "basis": "Reference not observed. Kuluu re-sends every 1 s up to 10 sends, an assumption.",
+   "basis": "Paired 2026-12-27 (survey-b64a-w111): editor state matched. Reference re-sends 0x102 27 times in 30 s at intervals growing 0.5 to 1.8 s and does not give up. Kuluu send times and give-up not observed (assumption: 1 s, 10 sends).",
    "reachability": "BLU main fixture; drop or delay the server reply with scripts/fault_proxy.py, set one spell, record c2s 0x102 times and the editor on both clients. Launch lines: docs/runsheets/gap-local-server-survey-b64a-w16-20261227.md, Hold 2.",
    "owner_bead": "kuluu-next-xfr0.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "\"charted 2026-12-27\"",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
-   }
+   },
+   "evidence": "artifacts/survey-b64a-w111/xfr-ref-c2s-0x102.json",
+   "chart": "docs/charts/session-unanswered-requests.md#blue-magic-set-with-no-reply",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Remove All and set-equipment callers past the sender",
+    "Any later set list refresh when the server acknowledges but never answers",
+    "Sent intervals in whole frames, not measured"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "jobs",
@@ -255,7 +264,7 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells: choosing a spell that would pass the points limit",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "basis": "Reference not observed. Already-set and above-level branches were paired 2026-12-27 (survey-b64a-w27).",
    "reachability": "BLU8: set Queasyshroom, Wild Oats, Sandspin, Foot Kick (9 of 10 points), then Enter on Sprout Smack in slot 5; compare list, points and c2s 0x102.",
@@ -265,7 +274,10 @@
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json"
+   "evidence": "artifacts/survey-b64a-w111/xfr-points-limit.png",
+   "scorecard_rows": [
+    "jobs: Blue Magic Set Spells editor: choosing a spell that would pass the points limit"
+   ]
   },
   {
    "family": "jobs",

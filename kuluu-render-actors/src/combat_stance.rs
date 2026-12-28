@@ -308,13 +308,16 @@ pub struct SelfMoveIntent {
     /// Horizontal displacement this tick requested before terrain resolution, in Bevy X/Z axes.
     /// Zero when no travel was requested. Body facing uses it to tell wall ejection from travel.
     pub travel: Vec2,
+    /// A partly deflected movement stick drives this tick, so the actor walks with the walk
+    /// toggle off.
+    pub light_stick: bool,
 }
 
 impl SelfMoveIntent {
     pub fn walking(&self, manual_walk: bool) -> bool {
         self.scripted_speed
             .map(infers_walk_gait)
-            .unwrap_or(manual_walk)
+            .unwrap_or(manual_walk || self.light_stick)
     }
 }
 

@@ -55,6 +55,10 @@ pub enum InputMode {
     Shop,
 }
 
+pub use crate::party_row_cursor::{
+    PartyRowCursor, PartyRowList, PartyRowSpot, ALLIANCE_ROWS, PARTY_ROWS,
+};
+
 /// The action pending behind a sub-target cursor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SubTargetAction {
@@ -171,6 +175,10 @@ pub struct SubTargetState {
     /// Entity currently under the sub-target cursor. None when no valid
     /// candidate exists in range (cursor parks on self only if SELF is valid).
     pub candidate: Option<u32>,
+
+    /// Set for `<stpt>` and `<stal>`: the cursor walks the party rows and
+    /// `candidate` stays `None`, so nothing in the world is marked.
+    pub party: Option<PartyRowCursor>,
 
     /// The pending spell lands on the ground, so Ctrl or Alt with an arrow moves its
     /// point instead of the camera. Set by the selection plugin once the cursor is up.
@@ -308,6 +316,7 @@ impl SubTargetState {
             candidate_filter: None,
             typed_spell: false,
             candidate: None,
+            party: None,
             ground_spell: false,
             ground: None,
             return_to: Box::new(return_to),

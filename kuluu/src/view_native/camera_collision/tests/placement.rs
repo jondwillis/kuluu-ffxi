@@ -81,20 +81,22 @@ fn a_seed_far_under_the_floor_does_not_fold_the_eye_onto_the_look_point() {
     }
 }
 
+/// A slab at `height` that reaches 8 yalms along x and 5 along z on each side of the origin.
+fn level_slab(height: f32) -> [[Vec3; 3]; 2] {
+    let corner = |x: f32, z: f32| Vec3::new(x, height, z);
+    [
+        [corner(-8.0, -5.0), corner(8.0, -5.0), corner(8.0, 5.0)],
+        [corner(-8.0, -5.0), corner(8.0, 5.0), corner(-8.0, 5.0)],
+    ]
+}
+
 /// Whitegate Silver Sea berth, `!pos 20 2 152 50`: the floor is 1.289 down, the sent point 0.711
 /// under it and a lower surface 3.363 down. The reference's first ray meets the floor from below
 /// and folds the eye beside the look point. The eye then comes out 3.0 back and rests on the
 /// floor's clearance (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json).
 #[test]
 fn a_seed_just_under_the_floor_folds_the_eye_as_the_reference_does() {
-    let floor = |height: f32| {
-        let corner = |x: f32, z: f32| Vec3::new(x, height, z);
-        [
-            [corner(-8.0, -5.0), corner(8.0, -5.0), corner(8.0, 5.0)],
-            [corner(-8.0, -5.0), corner(8.0, 5.0), corner(-8.0, 5.0)],
-        ]
-    };
-    let world = [floor(0.0), floor(-2.074)].concat();
+    let world = [level_slab(0.0), level_slab(-2.074)].concat();
     let [_, arrival, rest] = eyes_after_placement(-0.711, world);
     // The arrival solve runs the placement's frames at once, so the eye is still on its way out.
     for (eye, back) in [(arrival, 2.0..3.01), (rest, 2.95..3.01)] {
@@ -172,6 +174,110 @@ fn a_pull_in_during_the_placement_rise_pushes_back_out() {
     }
 }
 
+/// The camera triangles of `zone`, or `None` without a retail DAT.
+fn zone_camera_triangles(zone: u16) -> Option<Vec<[Vec3; 3]>> {
+    let root = ffxi_dat::archive::open_test_install()?;
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let file_id = zone_file(zone);
+    let (submeshes, instances) =
+        kuluu_render::dat_mzb::load_mzb_placed(&root, file_id, None).expect("load the zone");
+    let block =
+        kuluu_render::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id));
+    Some(kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(block).camera_triangles())
+}
+
+fn zone_file(zone: u16) -> u32 {
+    ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("the zone has a DAT")
+}
+
+const BASTOK_MINES: u16 = 234;
+const RALA_WATERWAYS: u16 = 258;
+
+/// The eye at rest after a `!pos` from Bastok Mines to `seed` in Rala Waterways, whose body settles
+/// on `feet`. The collision tree of Bastok Mines is still there when the camera seats, and `world`
+/// replaces it later. With `repeated`, a second zone-in seats the camera again once the body has
+/// landed.
+fn rest_after_a_zone_change(seed: Vec3, feet: Vec3, world: Vec<[Vec3; 3]>, repeated: bool) -> Vec3 {
+    let tree = |triangles: Vec<[Vec3; 3]>, zone: u16| {
+        let bvh = CollisionBvh::from_world_triangles(triangles).with_source_file(zone_file(zone));
+        ZoneCollisionBvh(Some(bvh))
+    };
+    let (mut app, player, camera) = lock_app(false, seed, Vec3::Z * 50.0);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .zone_id = Some(RALA_WATERWAYS);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * 2,
+    ));
+    app.insert_resource(tree(wall_behind(500.0, 0.0, 1.0).to_vec(), BASTOK_MINES));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: 1.9,
+        skeleton_span: Some(1.9),
+        riding_span: None,
+    });
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation = feet;
+    if repeated {
+        eye_after(&mut app, camera, 5);
+        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+        chase.seat_rise = seed.y - feet.y;
+        chase.snap_to_anchor = true;
+    }
+    eye_after(&mut app, camera, 45);
+    app.insert_resource(tree(world, RALA_WATERWAYS));
+    eye_after(&mut app, camera, 90)
+}
+
+/// The Rala Waterways corridor as two slabs
+/// (docs/charts/camera-ceiling-collision.md): the seed lies 0.767 under the floor and the ceiling
+/// 5.183 over it. The reference eye rests 3.0 back on the floor's clearance. From a seed on the
+/// floor that ceiling leaves the eye on its placement pose, and one 2.0 over the floor holds it on
+/// the ceiling's clearance.
+#[test]
+fn a_zone_change_settles_the_eye_from_the_seed_and_under_the_ceiling() {
+    for (ceiling, seed, reference) in [
+        (5.183, -0.767, Vec3::new(-3.0, EYE_CLEARANCE, 0.0)),
+        (5.183, 0.0, Vec3::new(-4.0, 2.64, 0.0)),
+        (2.0, 0.0, Vec3::new(-3.0, 2.0 - EYE_CLEARANCE, 0.0)),
+    ] {
+        for repeated in [false, true] {
+            let corridor = [level_slab(0.0), level_slab(ceiling)].concat();
+            let eye = rest_after_a_zone_change(Vec3::Y * seed, Vec3::ZERO, corridor, repeated);
+            assert!(
+                eye.distance(reference) < 0.05,
+                "{eye} from seed {seed} under a ceiling at {ceiling}, repeated {repeated}"
+            );
+        }
+    }
+}
+
+/// Rala Waterways `!pos -267 -5 -380 258` against the zone's own collision. The recorded reference
+/// eye rests at (-270, -5.9375, -380) (docs/charts/camera-ceiling-collision.md). Skips without a
+/// retail DAT.
+#[test]
+fn the_rala_waterways_corridor_rests_the_eye_where_the_reference_does() {
+    let Some(triangles) = zone_camera_triangles(RALA_WATERWAYS) else {
+        return;
+    };
+    let seed = from_ffxi(-267.0, -5.0, -380.0);
+    let feet = from_ffxi(-267.0, -5.7675, -380.0);
+    let reference = from_ffxi(-270.0, -5.9375, -380.0);
+    for repeated in [false, true] {
+        let eye = rest_after_a_zone_change(seed, feet, triangles.clone(), repeated);
+        assert!(
+            eye.distance(reference) < 0.15,
+            "{eye} against {reference}, repeated {repeated}"
+        );
+    }
+}
+
 /// Every recorded Ru'Lude Gardens placement, run through the camera against the zone's own
 /// collision, which arrives late (docs/camera-zone-in-collision-seat-observations-20261223.json).
 /// Index 7 is rotation 224, index 9 the overhang. Skips without a retail DAT.
@@ -179,17 +285,9 @@ fn a_pull_in_during_the_placement_rise_pushes_back_out() {
 fn late_collision_rests_the_eye_at_the_recorded_rulude_placements() {
     const RULUDE: u16 = 243;
     const LOOK_OVER_FEET: f32 = 1.14;
-    let Some(root) = ffxi_dat::archive::open_test_install() else {
+    let Some(triangles) = zone_camera_triangles(RULUDE) else {
         return;
     };
-    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
-    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(RULUDE).expect("zone 243");
-    let (submeshes, instances) =
-        kuluu_render::dat_mzb::load_mzb_placed(&root, file_id, None).expect("load zone 243");
-    let block =
-        kuluu_render::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id));
-    let triangles =
-        kuluu_render::dat_mzb::MzbCollisionGeometry::from_block(block).camera_triangles();
     let record: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../../docs/camera-zone-in-collision-seat-observations-20261223.json"
     ))

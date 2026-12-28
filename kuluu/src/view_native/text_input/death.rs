@@ -141,10 +141,9 @@ fn death_input_system(
             }
             // The side-by-side Yes/No moves on Left and Right only; Up and
             // Down do nothing (kuluu-next-ewrr.1).
-            let sideways = bindings.matches_logical(Action::NavLeft, key)
-                || bindings.matches_logical(Action::NavRight, key);
-            if sideways {
-                selection.toggle();
+            let yes = bindings.matches_logical(Action::NavLeft, key);
+            if yes || bindings.matches_logical(Action::NavRight, key) {
+                selection.choose(yes);
                 claims.claim(key);
             } else if toggles {
                 claims.claim(key);
@@ -359,6 +358,17 @@ mod plugin_tests {
         assert!(!app.world().resource::<DeathPromptSelection>().confirming());
 
         press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
+    /// A held Left repeats, so a second Left must not move back to No.
+    #[test]
+    fn a_repeated_left_in_the_homepoint_confirm_stays_on_yes() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::ArrowLeft);
         press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);

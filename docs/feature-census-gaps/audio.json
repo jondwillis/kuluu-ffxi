@@ -500,12 +500,15 @@
    "owner_bead": "kuluu-next-229m9",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "client-local"
    },
-   "evidence": "docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json"
+   "evidence": "docs/zone-sound-volume-track-reference-implement-084c-w511-20261225.json",
+   "scorecard_rows": [
+    "audio: Zone sound gain that follows the time-of-day volume track, zone 102 at Vana 00:00 and 12:00"
+   ]
   },
   {
    "family": "audio",
@@ -679,7 +682,7 @@
     "the loudness curve and real duration of the volume ramp",
     "whether a scene routine stage also changes music"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",
@@ -702,7 +705,7 @@
     "which Mog House uses model 724",
     "whether a job change without a zone change reapplies track 70"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",

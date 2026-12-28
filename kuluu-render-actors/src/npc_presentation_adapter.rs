@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
-use kuluu_snapshot::speed::{move_speed_yps, SPEED_TO_YPS};
+use kuluu_snapshot::speed::SPEED_TO_YPS;
 use kuluu_snapshot::Stage;
 
 use crate::combat_stance::{
@@ -103,7 +103,7 @@ fn collect_frames(
     wires: Query<(
         &WorldEntity,
         &Transform,
-        &FfxiRenderRoot,
+        Option<&FfxiRenderRoot>,
         Option<&crate::rotation_drives::ActorRotationDrives>,
         Option<&crate::rotation_drives::PendingTurn>,
     )>,
@@ -160,8 +160,12 @@ fn collect_frames(
         {
             continue;
         }
-        let Ok(render_actor) = roots.get(root.0) else {
-            continue;
+        let render_actor = match root {
+            Some(root) => match roots.get(root.0) {
+                Ok(render_actor) => render_actor,
+                Err(_) => continue,
+            },
+            None => None,
         };
         // A relayed player's filter follows the report position, not the drawn point, which has
         // already closed on it once. The filter reads ground travel only, so a report that only
@@ -184,7 +188,12 @@ fn collect_frames(
                 .by_id
                 .get(&world.id)
                 .is_some_and(|sample| sample.has_authored_npc_timing());
+        // Without a body only a paced actor gathers a gait, for its body to start from.
+        if root.is_none() && !drawn {
+            continue;
+        }
         let paced = drawn
+            && root.is_some()
             && policy
                 .as_ref()
                 .is_some_and(|policy| policy.paces_pose(entity))
@@ -195,7 +204,7 @@ fn collect_frames(
             && render_actor.is_none_or(|actor| actor.prepared_motions().is_none());
         let actor = ActorMotionIdentity {
             world_id: world.id,
-            incarnation: root.0.to_bits(),
+            incarnation: root.map_or(UNBUILT_INCARNATION, |root| root.0.to_bits()),
         };
         live.insert(world.id);
         let previous = feed.actors.insert(
@@ -207,11 +216,20 @@ fn collect_frames(
                 host_position,
             },
         );
+        let adopted = previous.as_ref().is_some_and(|previous| {
+            previous.identity.incarnation == UNBUILT_INCARNATION
+                && actor.incarnation != UNBUILT_INCARNATION
+        });
         let fresh = previous
             .as_ref()
-            .is_none_or(|previous| previous.identity != actor);
+            .is_none_or(|previous| previous.identity != actor && !adopted);
         if let Some(previous) = previous.as_ref() {
-            if fresh {
+            if adopted {
+                inputs.write(NpcMotionInput::Adopt {
+                    from: previous.identity,
+                    to: actor,
+                });
+            } else if fresh {
                 inputs.write(NpcMotionInput::Remove {
                     actor: previous.identity,
                 });
@@ -223,12 +241,7 @@ fn collect_frames(
             (((frame + 1) as u128 * 1_000_000_000 - previous_clock_units) as f64 / 30_000_000_000.0)
                 as f32
         };
-        // The server does not raise the speed bytes of a mounted player; the client doubles them.
-        let animation_base_speed = if relayed && entity.mount.is_some() {
-            move_speed_yps(entity.speed, true)
-        } else {
-            f32::from(entity.speed_base) * SPEED_TO_YPS
-        };
+        let animation_base_speed = gait_base_speed(entity, relayed);
         if !paced {
             let from = previous
                 .filter(|_| !fresh)
@@ -307,6 +320,26 @@ const RELEASED_LAG_YALMS: f32 = 0.01;
 
 /// Draws each filtered actor at its filtered point. When another owner takes the actor's origin,
 /// for example an event, the lag closes at the filter's rate, so the model does not jump.
+/// The incarnation of an actor that has no body. No entity has these bits.
+const UNBUILT_INCARNATION: u64 = 0;
+
+/// The server does not raise the speed bytes of a mounted player; the reference paces its gait
+/// from this share of the base speed.
+const MOUNTED_GAIT_BASE_SCALE: f32 = 1.6;
+
+/// The animation base speed, in yalms per second, that the gait filter divides the measured
+/// ground speed by. The current speed takes no part for a relayed player on foot or mounted: the
+/// reference keeps its walk and run at current speed 0
+/// (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+fn gait_base_speed(entity: &kuluu_snapshot::Entity, relayed: bool) -> f32 {
+    let scale = if relayed && entity.mount.is_some() {
+        MOUNTED_GAIT_BASE_SCALE
+    } else {
+        1.0
+    };
+    f32::from(entity.speed_base) * SPEED_TO_YPS * scale
+}
+
 fn apply_placement(
     mut commands: Commands,
     time: Res<Time>,
@@ -636,6 +669,114 @@ mod tests {
             assert_ne!(gait, Some(LocomotionGait::Walk), "frame {frame}");
             assert_ne!(gait, Some(LocomotionGait::Run), "frame {frame}");
         }
+    }
+
+    #[test]
+    fn a_patrol_that_moves_while_its_body_loads_starts_with_its_gait() {
+        for stride in [0.04, 0.0] {
+            let (mut app, wire, root) = setup(true);
+            app.world_mut().entity_mut(wire).remove::<FfxiRenderRoot>();
+            let mut x = 0.0;
+            for _ in 0..60 {
+                x += stride;
+                step(&mut app, wire, x, 1.0 / 30.0);
+            }
+            app.world_mut()
+                .entity_mut(wire)
+                .insert(FfxiRenderRoot(root));
+            step(&mut app, wire, x, 0.001);
+            let speed = app
+                .world()
+                .resource::<EntityMotion>()
+                .presentations
+                .gait(ActorMotionIdentity {
+                    world_id: 1,
+                    incarnation: root.to_bits(),
+                })
+                .map(|presentation| presentation.normalized_speed)
+                .expect("the new body has a gait on its first frame");
+            assert_eq!(speed > 0.0, stride > 0.0, "stride {stride}: {speed}");
+        }
+    }
+
+    /// The gait a watched player shows after moving at `yps` yalms per second.
+    fn watched_gait(
+        speed: u8,
+        yps: f32,
+        mount: Option<kuluu_snapshot::Mount>,
+    ) -> Option<LocomotionGait> {
+        const ID: u32 = 3;
+        const FRAME: Duration = Duration::from_nanos(33_333_334);
+        let (mut app, _, _) = setup(false);
+        app.add_systems(Update, predict_entities_system);
+        let mut player = npc();
+        player.id = ID;
+        player.act_index = ID as u16;
+        player.kind = EntityKind::Pc;
+        player.speed = speed;
+        player.speed_base = 50;
+        player.mount = mount;
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&player);
+        let root = app.world_mut().spawn(Transform::default()).id();
+        app.world_mut().spawn((
+            WorldEntity {
+                id: ID,
+                act_index: ID as u16,
+                kind: EntityKind::Pc,
+            },
+            Transform::default(),
+            FfxiRenderRoot(root),
+        ));
+        for frame in 0..90 {
+            app.world_mut()
+                .resource_mut::<EntityPrediction>()
+                .observe_moved_by(
+                    ID,
+                    Vec3::new(frame as f32 * yps / 30.0, 0.0, 0.0),
+                    0,
+                    speed,
+                    50,
+                    Mover::Client {
+                        mounted: mount.is_some(),
+                    },
+                );
+            app.world_mut().resource_mut::<Time>().advance_by(FRAME);
+            app.update();
+        }
+        app.world()
+            .resource::<EntityMotion>()
+            .presentations
+            .gait(ActorMotionIdentity {
+                world_id: ID,
+                incarnation: root.to_bits(),
+            })
+            .map(|presentation| presentation.gait)
+    }
+
+    #[test]
+    fn a_watched_player_with_no_current_speed_walks_and_runs_as_at_its_base_speed() {
+        for (yps, gait) in [(4.0, LocomotionGait::Run), (1.6, LocomotionGait::Walk)] {
+            for speed in [0, 50] {
+                assert_eq!(
+                    watched_gait(speed, yps, None),
+                    Some(gait),
+                    "speed {speed} at {yps}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_watched_mount_paces_from_its_base_speed() {
+        let mount = Some(kuluu_snapshot::Mount::Other { mount_id: 1 });
+        let mut rider = npc();
+        rider.speed = 75;
+        rider.speed_base = 50;
+        rider.mount = mount;
+        assert!((gait_base_speed(&rider, true) - 8.0).abs() < 1e-5);
+        assert_eq!(watched_gait(75, 6.0, mount), Some(LocomotionGait::Run));
     }
 
     #[test]

@@ -74,6 +74,11 @@ pub enum NpcMotionInput {
     Remove {
         actor: ActorMotionIdentity,
     },
+    /// Moves the filter value that `from` gathered without a body to the body `to`.
+    Adopt {
+        from: ActorMotionIdentity,
+        to: ActorMotionIdentity,
+    },
     Frame {
         zone_generation: u64,
         actor: ActorMotionIdentity,
@@ -319,6 +324,23 @@ fn publish_motion(
                     {
                         motion.by_id.remove(&actor.world_id);
                     }
+                }
+            }
+            NpcMotionInput::Adopt { from, to } => {
+                if let Some(entry) = history
+                    .actors
+                    .get_mut(&from.world_id)
+                    .filter(|(identity, _)| *identity == from)
+                {
+                    entry.0 = to;
+                }
+                if let Some(entry) = motion
+                    .presentations
+                    .gaits
+                    .get_mut(&from.world_id)
+                    .filter(|(identity, _)| *identity == from)
+                {
+                    entry.0 = to;
                 }
             }
             NpcMotionInput::ReleasePose { actor } => {

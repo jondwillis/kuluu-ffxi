@@ -13,6 +13,18 @@ const LEAF_THRESHOLD: usize = 16;
 #[derive(Resource, Default)]
 pub struct ZoneCollisionBvh(pub Option<CollisionBvh>);
 
+impl ZoneCollisionBvh {
+    /// The tree, unless it came from a DAT other than `file_id`, the one of the zone the player is
+    /// in. The previous zone's tree outlives a zone change by the quiet time before a build.
+    pub(crate) fn of_zone(&self, file_id: Option<u32>) -> Option<&CollisionBvh> {
+        self.0.as_ref().filter(|bvh| {
+            bvh.source_file_id
+                .zip(file_id)
+                .is_none_or(|(source, zone)| source == zone)
+        })
+    }
+}
+
 /// The closed RID door boxes of the loaded zone, which the camera tests beside
 /// [`ZoneCollisionBvh`].
 ///
@@ -137,6 +149,13 @@ pub struct CollisionBvh {
 impl CollisionBvh {
     pub(crate) fn source_file_id(&self) -> Option<u32> {
         self.source_file_id
+    }
+
+    /// This tree as if it was built from the DAT `file_id`.
+    #[cfg(test)]
+    pub(crate) fn with_source_file(mut self, file_id: u32) -> Self {
+        self.source_file_id = Some(file_id);
+        self
     }
 
     pub fn root_aabb(&self) -> Option<(Vec3, Vec3)> {

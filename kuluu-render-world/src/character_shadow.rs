@@ -50,8 +50,8 @@ use kuluu_render_gfx::sun_moon::{IsMoon, IsSun};
 use kuluu_render_gfx::weather::ZoneViewCamera;
 use kuluu_render_gfx::weather::{ZoneDirectionalLighting, ZoneWeather};
 use silhouette_pool::{
-    draw_silhouette_slots, own_silhouette_texels, spawn_silhouette_slots, tag_silhouette_meshes,
-    SilhouetteFrame, SilhouettePool, SilhouetteReach, SilhouetteRequest,
+    draw_silhouette_slots, mark_hidden_body_shadows, own_silhouette_texels, spawn_silhouette_slots,
+    tag_silhouette_meshes, SilhouetteFrame, SilhouettePool, SilhouetteReach, SilhouetteRequest,
 };
 
 #[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
@@ -153,6 +153,7 @@ impl Plugin for CharacterShadowPlugin {
                     light_actor_highlights,
                     spawn_silhouette_slots,
                     draw_silhouette_slots,
+                    mark_hidden_body_shadows,
                     tag_silhouette_meshes,
                 )
                     .chain()

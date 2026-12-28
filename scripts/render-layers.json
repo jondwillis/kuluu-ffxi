@@ -123,6 +123,7 @@
   "light_clustering": "gfx",
   "list_cursor": "ui",
   "pointer_marks": "ui",
+  "party_row_cursor": "ui",
   "local_mount_view_visibility": "world",
   "lock_on": "core",
   "lock_target_anchor": "actors",

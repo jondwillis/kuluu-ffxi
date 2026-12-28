@@ -1,0 +1,40 @@
+{
+ "date": "2026-12-27",
+ "build": "29fae3e3a",
+ "reference": "pin 4cb22de1, game 30261102_0",
+ "place": "zone 102 (-559,0,680), shared xi-trial, Hume M riders, focal 350",
+ "pose": "reference camera levelled with arrow keys; Kuluu chase pitch -0.05, distance 3.42 (standing figure 338 px in both)",
+ "equipment_model_fallback": {
+  "slot": "body",
+  "sent": {
+   "8": "both draw model 8",
+   "4000": "both draw the model 0 body",
+   "4104 (server adds 0x2000: 0x3008, hands nibble, model 8)": "both draw model 8",
+   "0": "restore"
+  }
+ },
+ "mounted_name_height_px": {
+  "method": "top.py: row of own name, 8 samples each, only the measuring client mounted",
+  "mount_37": {
+   "reference": 28.0,
+   "kuluu": 62.75
+  },
+  "mount_1": {
+   "reference": 21.8,
+   "kuluu": 65.1
+  },
+  "standing": {
+   "reference": 199,
+   "kuluu": 206
+  },
+  "px_per_yalm_estimate": 190,
+  "body_point_offset_kuluu_minus_reference": {
+   "mount_37_crab_spikes": "0 to +5",
+   "mount_1": "+10 to +15, idle bob"
+  },
+  "result": "Kuluu plate lower by about 0.14-0.16 yalm on mount 37 and 0.09-0.2 on mount 1"
+ },
+ "mount_29": "plate off screen at this camera distance; not measured",
+ "pose_3": "not run (needs a Hume or Elvaan female rider)",
+ "other_player_gm_mount": "Kuluu draws the other client's !mount 37 rider on a chocobo-like mount; the reference draws no rider, mount or plate"
+}

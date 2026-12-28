@@ -38,6 +38,7 @@ pub(super) fn handle(
         mog,
         vana_clock,
         own_monster,
+        main_job,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -68,6 +69,7 @@ pub(super) fn handle(
             if let Ok(cs) =
                 decode::CliStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                main_job.store(cs.mjob_no, std::sync::atomic::Ordering::Relaxed);
                 if self_char_id != 0 {
                     let _ = event_tx.send(AgentEvent::SelfCliStatusJobsReceived {
                         char_id: self_char_id,
