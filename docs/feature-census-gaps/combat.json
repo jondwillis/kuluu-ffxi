@@ -1333,11 +1333,14 @@
   {
    "family": "combat",
    "scenario": "/help while engaged with /blockhelp on",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Menu action observed: with the block on the reference does not offer Call for Help (no notice 247). Typed /help while engaged on a claimed mob is still unobserved",
-   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
+   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help",
+   "scorecard_rows": [
+    "combat: /help while engaged with /blockhelp on"
+   ]
   },
   {
    "family": "combat",
@@ -1414,12 +1417,15 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit during a melee swing",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.7.14",
+   "owner_bead": "kuluu-next-dwfc.7.17",
    "confidence": "exists",
    "basis": "survey-b64a-w109: one reference hit landed in a swing and flinched; no Kuluu hit landed in a swing.",
-   "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips."
+   "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips.",
+   "scorecard_rows": [
+    "combat: Flinch admission for a player hit during a melee swing"
+   ]
   },
   {
    "family": "combat",
