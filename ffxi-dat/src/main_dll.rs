@@ -79,10 +79,10 @@ pub const ACTION_ANIM_MOUNT_OFFSET: u16 = 0x05;
 pub const ACTION_ANIM_CHOCOBO_OFFSET: u16 = 0x00;
 
 /// A seated `/sitchair` actor's clips (`ci2?` sit down, `ci1?` seated, `ci0?` rise) and their
-/// `chi2`, `chi1` and `chi0` routines. The second file holds the waist clips (`ci?2`). Read from
-/// the retail-2026-11 install: race 1 action base 38603, chair DATs 38607 and 38639.
+/// `chi2`, `chi1` and `chi0` routines. Its waist clips (`ci?2`) are in its companion
+/// ([`action_anim_waist_offset`]). Read from the retail-2026-11 install: race 1 action base
+/// 38603, chair DAT 38607.
 pub const ACTION_ANIM_CHAIR_OFFSET: u16 = 0x04;
-pub const ACTION_ANIM_CHAIR_WAIST_OFFSET: u16 = 0x24;
 
 /// The fishing DAT, in the same block. It holds the `fsh0`..`fsh9` *routines*
 /// (each naming the `fh0?`..`fhd?` motion clips that live alongside them) plus
@@ -98,6 +98,23 @@ pub const ACTION_ANIM_FISHING_OFFSET: u16 = 0x01;
 pub const ACTION_ANIM_SECOND_FISHING_OFFSET: u16 = 0x02;
 
 pub const SECOND_FISHING_ROD_INDEX: u16 = 12;
+
+/// How far past an action animation file its waist-slot companion lies for a body whose Info
+/// waist byte is 1, and for one whose byte is larger.
+pub const ACTION_ANIM_WAIST_OFFSET: u16 = 0x20;
+pub const ACTION_ANIM_LONG_WAIST_OFFSET: u16 = 0x40;
+
+/// What to add to an action animation offset (mount, chocobo, chair, fishing) to reach the
+/// companion that holds the same motions' waist-slot clips (`fh?2`, `ci?2`, `run2`). `None` when
+/// the signed waist byte is not positive: such a body loads no companion (`FFXiMain.dll
+/// 30261102_0` `f_100d2800`, `f_100d2a10`, `f_100d2bc0`).
+pub fn action_anim_waist_offset(body_waist: u8) -> Option<u16> {
+    match body_waist as i8 {
+        ..=0 => None,
+        1 => Some(ACTION_ANIM_WAIST_OFFSET),
+        _ => Some(ACTION_ANIM_LONG_WAIST_OFFSET),
+    }
+}
 
 /// The action animation offset of the character fishing file for `rod_index`, the low 12 bits of
 /// the ranged look word.
@@ -873,6 +890,17 @@ mod tests {
     };
 
     const FALLBACK_WINDOW: Range<usize> = SCAN_START..SCAN_START + SCAN_WORDS * SCAN_STRIDE;
+
+    #[test]
+    fn the_waist_byte_picks_the_action_companion() {
+        assert_eq!(action_anim_waist_offset(0), None);
+        assert_eq!(action_anim_waist_offset(0xFF), None);
+        assert_eq!(action_anim_waist_offset(1), Some(ACTION_ANIM_WAIST_OFFSET));
+        assert_eq!(
+            action_anim_waist_offset(2),
+            Some(ACTION_ANIM_LONG_WAIST_OFFSET)
+        );
+    }
 
     #[test]
     fn only_rod_index_twelve_takes_the_second_fishing_file() {

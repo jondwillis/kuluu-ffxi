@@ -1478,6 +1478,26 @@ fn action_anim_dat(
     read_dat(root, u32::from(base + offset))
 }
 
+/// An action animation DAT and, for a body with waist motion, the companion that holds its
+/// waist-slot clips. Empty when the file itself does not load.
+fn action_anim_dirs(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    offset: u16,
+    body_waist: u8,
+) -> Vec<ResourceDir> {
+    let Some(main) = action_anim_dat(root, dll, race, offset) else {
+        return Vec::new();
+    };
+    let companion = ffxi_dat::main_dll::action_anim_waist_offset(body_waist)
+        .and_then(|waist| action_anim_dat(root, dll, race, offset + waist));
+    std::iter::once(main)
+        .chain(companion)
+        .map(ResourceDir::from_bytes)
+        .collect()
+}
+
 /// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
 /// any time, and an actor is built once, so the fishing DAT rides along for every PC. It is a
 /// quarter the size of the race base and carries the `fsh*` routines the pose selector resolves
@@ -1487,16 +1507,18 @@ fn push_fishing_clips(
     dll: Option<&ffxi_dat::main_dll::MainDll>,
     race: u8,
     ranged_model: Option<u16>,
+    body_waist: u8,
     anim_dirs: &mut Vec<ResourceDir>,
 ) {
     let rod_index = ranged_model.map_or(0, |word| {
         word & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK
     });
     let offset = ffxi_dat::main_dll::fishing_animation_offset(rod_index);
-    match action_anim_dat(root, dll, race, offset) {
-        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
+    let dirs = action_anim_dirs(root, dll, race, offset, body_waist);
+    if dirs.is_empty() {
+        warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable");
     }
+    anim_dirs.extend(dirs);
 }
 
 /// Any PC can take a chair at any time, so its clips load with every PC.
@@ -1504,17 +1526,15 @@ fn push_chair_clips(
     root: &DatRoot,
     dll: Option<&ffxi_dat::main_dll::MainDll>,
     race: u8,
+    body_waist: u8,
     anim_dirs: &mut Vec<ResourceDir>,
 ) {
-    for offset in [
-        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_OFFSET,
-        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_WAIST_OFFSET,
-    ] {
-        match action_anim_dat(root, dll, race, offset) {
-            Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no chair DAT {offset} — a chair seats no one"),
-        }
+    let offset = ffxi_dat::main_dll::ACTION_ANIM_CHAIR_OFFSET;
+    let dirs = action_anim_dirs(root, dll, race, offset, body_waist);
+    if dirs.is_empty() {
+        warn!("load_pc race={race}: no chair DAT — a chair seats no one");
     }
+    anim_dirs.extend(dirs);
 }
 
 /// One equipped weapon's re-parent: the handle joint its Info standard-joint byte names, and the bone of the hand that
@@ -1854,32 +1874,43 @@ pub fn load_pc_with_sub_model(
     // their own run/walk variants ship in one DAT off the race's action-animation
     // base, and only while riding does retail put it in the animation set.
     if mounted {
-        match action_anim_dat(
+        let seats = action_anim_dirs(
             root,
             dll.as_deref(),
             race,
             ffxi_dat::main_dll::ACTION_ANIM_MOUNT_OFFSET,
-        ) {
-            Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no mount-pose DAT — rider will not sit"),
+            body_waist,
+        );
+        if seats.is_empty() {
+            warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
         }
+        anim_dirs.splice(0..0, seats);
         // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
         // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
         // keyed on the mount, so every rider carries both.
-        match action_anim_dat(
+        let chocobo = action_anim_dirs(
             root,
             dll.as_deref(),
             race,
             ffxi_dat::main_dll::ACTION_ANIM_CHOCOBO_OFFSET,
-        ) {
-            Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no chocobo DAT — rider will not dismount"),
+            body_waist,
+        );
+        if chocobo.is_empty() {
+            warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
         }
+        anim_dirs.splice(0..0, chocobo);
     }
 
-    push_chair_clips(root, dll.as_deref(), race, &mut anim_dirs);
+    push_chair_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs);
 
-    push_fishing_clips(root, dll.as_deref(), race, ranged_model, &mut anim_dirs);
+    push_fishing_clips(
+        root,
+        dll.as_deref(),
+        race,
+        ranged_model,
+        body_waist,
+        &mut anim_dirs,
+    );
 
     let resolved_default;
     let equipment = if equipment.is_empty() {
@@ -16208,6 +16239,38 @@ mod pose_resolution_tests {
                 pinned.model_id
             );
         }
+    }
+
+    /// A body with waist motion also loads the waist-slot companions of the action animation
+    /// files, so a chair and a cast move all three layers.
+    #[test]
+    fn a_body_with_waist_motion_loads_the_action_companions() {
+        use crate::look_resolver::equipment_dat_id;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+        const HUME_M: u8 = 1;
+        const BODY_SLOT: u8 = 2;
+        let body = (1u16..512)
+            .filter_map(|model| equipment_dat_id(&dll, BODY_SLOT, model, HUME_M))
+            .find(|&file| {
+                read_dat(&root, file)
+                    .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
+                    .is_some_and(|cib| cib.body_armour_waist == 1)
+            })
+            .expect("a body with waist byte 1");
+        let load = |body: Option<u32>| {
+            load_pc(&root, HUME_M, false, &[], body, None, None).expect("load Hume M")
+        };
+        let has =
+            |actor: &LoadedActor, id: &str| actor.animations.iter().any(|c| c.id.as_str() == id);
+
+        let skirted = load(Some(body));
+        assert!(has(&skirted, "fh02"), "the cast's waist clip");
+        assert!(has(&skirted, "ci02"), "the chair's waist clip");
+        let bare = load(None);
+        assert!(!has(&bare, "fh02") && !has(&bare, "ci02"));
     }
 
     /// A dual wielder with main motion class 0 takes its main swing from the dual-wield block, whose
