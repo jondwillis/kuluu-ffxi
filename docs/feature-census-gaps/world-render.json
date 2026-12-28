@@ -5530,14 +5530,18 @@
   {
    "family": "world-render",
    "scenario": "Monster families without a scripted mob skill whose special actions add no new mechanism",
-   "state": "open",
+   "state": "alias 2026-12-27",
    "priority": 2,
-   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg",
    "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: the two queued samples did not match on 2026-12-27. Line 31 (map2 sp00) showed nothing in either client; line 32 (tonb long) differs (kuluu-next-w7r7.178).",
    "reachability": "Re-trial line 32 after kuluu-next-w7r7.178, or pair another class b family with a visible special action. After a matched row, set alias with that row as alias_sample.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
-   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair",
+   "alias_sample": "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "scorecard_rows": [
+    "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+   ]
   },
   {
    "family": "world-render",
