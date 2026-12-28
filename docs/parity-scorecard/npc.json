@@ -5452,6 +5452,34 @@
    "bead": "kuluu-next-f6s0.18.28",
    "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
    "identity": "b64a-w117-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x7A case 4 deferred request: peer NPC pose, motion and lines after the event ends (zone 230 event 4001, Treasure Coffer)",
+   "status": "matched",
+   "reason": "Paired cold-feet path: after the end the coffer stays idl0 and closed on both, no lines; both peer tasks end at pc 111. The reference restarts idl0 once (one-frame pose, no visible change).",
+   "bead": "kuluu-next-f6s0.18.4.5",
+   "evidence": "artifacts/survey-b64a-w124/f6s0.18.4.5-after.png",
+   "identity": "b64a-w124-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event NPC talk motion through a multi-line talk and query (zone 230 event 4001, Mystrix)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Motion trace: reference tlk0 0.7-6.5 and 17.5-28.7 s with idl0 between and after; Kuluu tlk0 0.65-40.9 s for the whole event.",
+   "bead": "kuluu-next-f6s0.67.131",
+   "evidence": "artifacts/survey-b64a-w124/f6s0.18.4.5-4001-transitions.json",
+   "identity": "b64a-w124-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event NPC MOVE2 leg with a speed change from a second request mid-leg (zone 23 event 20, actor 16871591)",
+   "status": "matched",
+   "reason": "Paired motion traces: walk 1.26 and 1.28 units/s, change to run at 2.36 and 2.25 s, run 3.89 and 3.98 units/s, walk start to arrival 4.67 and 4.58 s, same arrival point; height within 0.07. Ground had levelled before the change, so a height step at preemption was not exercised.",
+   "bead": "kuluu-next-f6s0.18.11.8.8",
+   "evidence": "artifacts/survey-b64a-w124/f6s0.18.11.8.8-event20-track.json",
+   "identity": "b64a-w124-29fae3e3a"
   }
  ]
 }
