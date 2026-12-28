@@ -112,7 +112,7 @@ class LoginProbe(unittest.TestCase):
             directory = Path(temporary)
             if credentials:
                 (directory / provider.PROBE_CREDENTIALS[0]).write_text(
-                    json.dumps({'user': 'probeuser', 'password': 'probe-secret'}))
+                    json.dumps({'user': 'probeuser', 'password': 'synthetic-secret'}))
             server = FakeAuth(directory, result)
             out = io.StringIO()
             try:
@@ -133,14 +133,14 @@ class LoginProbe(unittest.TestCase):
         self.assertEqual(requests[0]['command'], provider.AUTH_LOGIN_ATTEMPT)
         self.assertEqual(requests[0]['username'], provider.ACCOUNT_PREFIX + 'probeuser')
         self.assertEqual(requests[0]['version'], provider.XILOADER_VERSION)
-        self.assertNotIn('probe-secret', output)
+        self.assertNotIn('synthetic-secret', output)
         self.assertNotIn('probeuser', output)
 
     def test_a_rejected_login_fails_without_a_retry(self):
         passed, requests, output = self.probe(2)
         self.assertFalse(passed)
         self.assertEqual(len(requests), 1)
-        self.assertNotIn('probe-secret', output)
+        self.assertNotIn('synthetic-secret', output)
 
     def test_no_credential_file_fails(self):
         passed, requests, _ = self.probe(provider.AUTH_LOGIN_SUCCESS, credentials=False)
@@ -3604,6 +3604,7 @@ class LocalServer(unittest.TestCase):
         self.assertEqual(mode(why='db'), 'lazy')
         self.assertEqual(mode(why='transport'), 'full')
         self.assertEqual(mode(why='weather'), 'full')
+        self.assertEqual(mode(why='fishing'), 'full')
         self.assertEqual(mode(why='weather', lazy=True), 'lazy')
         self.assertEqual(mode(why='db', full=True), 'full')
         self.assertEqual(mode(why='db', zones='230'), 'subset')

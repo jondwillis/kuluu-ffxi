@@ -85,10 +85,10 @@
   {
    "family": "map",
    "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
-   "status": "different",
-   "evidence": "artifacts/survey-b64a-w115/marker/, artifacts/survey-b64a-w108/marker/",
-   "reason": "At Compact 2 on both, w a s d and numpad 8/4/6/2 move the reference cursor; in Kuluu they pan the map and only arrows move it. Arrows do not move the reference cursor. Enter and name entry matched (w108).",
-   "identity": "b64a-w108-29fae3e3a",
+   "status": "matched",
+   "evidence": "artifacts/implement-2d89/s55/checks/rvly.56/sheet.png; artifacts/survey-b64a-w115/marker/compact2_keys.png",
+   "reason": "Stage 56 at Compact 2: w a s d and numpad 8/4/6/2 move the placement cursor with the map fixed, arrows do nothing, and d stops the cursor at x 905, as in the reference. Enter and name entry matched before (w108).",
+   "identity": "implement-2d89-d5fd880d0",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-rvly.56"
   },

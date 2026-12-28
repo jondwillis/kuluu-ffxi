@@ -142,9 +142,10 @@ UNUSED_ZONE_PORT = 1
 SERVER_TIMES = 'server-times.jsonl'
 # Why a hold needs a private stack. The flow report counts these to show whether shared-first holds.
 LOCAL_REASONS = ('time', 'weather', 'transport', 'restart', 'overlay', 'inject', 'db', 'empty-zone', 'zone-busy',
-                 'other')
-# Causes that start every zone. A lazy map server runs no ships, and its weather is not checked.
-FULL_REASONS = ('weather', 'transport')
+                 'fishing', 'other')
+# Causes that start every zone. A lazy map server runs no ships, its weather is not checked, and it sends
+# fishing messages without the zone's base number (LSB reads the bases before any zone loads).
+FULL_REASONS = ('weather', 'transport', 'fishing')
 LOCAL_IDLE_MINUTES = 20
 # Saved slot databases live on this host, outside Git. Each holds the same three files as a baseline.
 SNAPSHOT_ROOT = Path(os.environ.get('XI_LOCAL_SNAPSHOTS', Path.home() / 'kuluu-local-snapshots'))
