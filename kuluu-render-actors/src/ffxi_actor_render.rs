@@ -8580,6 +8580,11 @@ impl CutsceneOpacity {
         }
     }
 
+    /// Whether the event hides the whole body.
+    pub fn hides_body(self) -> bool {
+        self.0 <= 0.0
+    }
+
     /// The display alpha of [`Self::fade_alpha`].
     pub fn blend_alpha(self) -> f32 {
         self.fade_alpha().stored_bytes
