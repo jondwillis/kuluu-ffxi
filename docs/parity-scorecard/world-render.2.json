@@ -13033,12 +13033,11 @@
   {
    "family": "world-render",
    "scenario": "Water Spirit (model 12) idle: drawn body",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws a translucent blue dome above the bubbles; Kuluu draws the bubbles only.",
+   "status": "matched",
+   "reason": "Kuluu draws the translucent blue dome on 5 of 5 summons and it stays; shape, colour and changing height agree with the reference.",
    "bead": "kuluu-next-fk50.230",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/water-spirit-dome-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
   },
   {
    "family": "world-render",
