@@ -63,6 +63,7 @@ pub fn entity_json(entity: &Entity) -> serde_json::Value {
         "heading": entity.heading,
         "act_index": entity.act_index,
         "claim_id": entity.claim_id,
+        "anonymous": entity.char_flags.anonymous,
         "status": entity.status,
     })
 }

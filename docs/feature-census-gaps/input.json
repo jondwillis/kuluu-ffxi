@@ -419,7 +419,7 @@
    "owner_bead": "kuluu-next-zdd.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
@@ -435,7 +435,14 @@
     "The button for another pad type or a changed assignment; the numbering is for XInput.",
     "A mouse or touch route into the box was not followed further."
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Gamepad: Y moves focus into and out of the Options box in Items and Magic List",
+    "input: Gamepad: D-pad directions inside the Items Options box keep the focus in the box",
+    "input: Gamepad: East in the Items Options box returns to the list and keeps the window"
+   ]
   },
   {
    "family": "input",
@@ -504,21 +511,54 @@
   {
    "family": "input",
    "scenario": "Gamepad West button pressed while the main menu is open",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.20",
    "basis": "User report 2026-12-27: Kuluu does nothing. The matched West row covers opening only; the reference with the menu open is not recorded.",
-   "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row."
+   "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row.",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json; docs/stage44-check-implement-d433-w263-20261227.json",
+   "scorecard_rows": [
+    "input: Gamepad: West with the main menu open flips the root page and does nothing in a submenu"
+   ]
   },
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-zqlo.31.182",
    "confidence": "exists",
    "basis": "Kuluu 09449686f gives focus to the cell under the resting pointer (artifacts/implement-d433-w250/tr1.png to tr4.png). The reference half is not observed.",
-   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test."
+   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test.",
+   "chart": "docs/charts/input-resting-pointer-focus.md#trade-window-opened-by-keyboard-over-a-resting-pointer",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Trade cells being ordinary window controls was not read from the menu resources or classes",
+    "Window-mode values of 0x10457c2c and the meaning of 0x10457da8 were not named",
+    "Length of the 18-unit delay in seconds was not timed",
+    "Window offset that the hit test adds but the pointer target omits",
+    "Wheel step in a windowed mode",
+    "Inputs behind 0x100a6240, 0x101f0670, 0x101b3fc0 and pad actions 0x89 and 0x8a",
+    "Behaviour during a button drag"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad Y on a Magic List with no rows: whether the Options box takes focus",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.99",
+   "confidence": "exists",
+   "basis": "survey-b64a-w101 2026-12-27: not run; the reference fixture has spells in every category.",
+   "reachability": "Virtual pad on a character with no spells of one category (addspell/delspell on a leased fixture, restore by addspell), compare after North.",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "none for this branch; the reading is not tried on an empty list"
+   ]
   }
  ]
 }

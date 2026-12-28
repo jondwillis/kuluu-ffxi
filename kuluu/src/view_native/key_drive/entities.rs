@@ -142,6 +142,7 @@ mod tests {
         assert!(list[0]["hp_pct"].is_null());
         assert_eq!(list[0]["heading"], 0);
         assert_eq!(list[0]["status"], 0);
+        assert_eq!(list[0]["anonymous"], false);
         assert_eq!(
             list[1]["model"],
             serde_json::json!({"race": 3, "look": [10, 11, 12, 13, 14, 15, 16, 17]})

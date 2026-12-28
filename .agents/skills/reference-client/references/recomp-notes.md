@@ -35,8 +35,9 @@ Pass the root with `--reference-root`. Build with `build/venv/bin/python`, becau
   - `silent-sound-volume-log.patch` (sha256 `8a543464...0e96c7`), which logs `volume buf=N playing=P vol=<hundredths dB>`.
 
   App sha256 `30aaa625...a52cdfe`, game `30261102_0`.
-  - Rebuild: clone the submodule, check out `4cb22de`, `git apply` both patches, and rsync `build/` and `generated/` from `reference/xi-on-anything`.
-    Then run `build/venv/bin/python tools/build_posix.py app --game build/game-installs/30261102_0`. The first build takes about 10 min; later builds are incremental.
+  - On the MacBook the same build is `build/reference-sound-log` in the main checkout, built 2026-12-27.
+  - Rebuild: clone the submodule, check out `4cb22de`, `git apply` both patches, and rsync `build/` and `generated/` from the `reference_root` that `reference/baseline.json` names.
+    Then run `<main checkout>/reference/xi-on-anything/build/venv/bin/python tools/build_posix.py app --game <main checkout>/build/game-installs/30261102_0`; the copied `build/` has no Python environment. The first build takes about 10 min; later builds are incremental.
   - Launch: `FFXI_SOUND_LOG=1 XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-audio --silent-audio --credentials <ref login> --character <name>`.
     Wait for `[run-reference] verified silent audio sink startup`.
   - Log format: `[sound] t=<epoch ms> open <file> handle=`, plus play and stop with an FNV hash, and volume.

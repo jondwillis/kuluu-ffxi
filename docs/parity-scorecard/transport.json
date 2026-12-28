@@ -1701,6 +1701,26 @@
    "bead": "kuluu-next-f6s0.48",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json chocobo-name-header; artifacts/survey-b64a-w78/f6s0.48/",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Selbina docked ferry: chase camera beside the ship after a GM warp",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the gangway and the ship; Kuluu's camera pitches to 0.82 and the ship is out of view (three warps; a walked approach was not tried).",
+   "bead": "kuluu-next-f6s0.30.30",
+   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "transport",
+   "scenario": "Port San d'Oria airship arrival: first ship shot after zone-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "One sample on a loaded host: 25 to 30 s after zone-in the reference shows the airship and Kuluu is black.",
+   "bead": "kuluu-next-f6s0.30.31",
+   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

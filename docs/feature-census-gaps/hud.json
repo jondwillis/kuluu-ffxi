@@ -369,11 +369,30 @@
   {
    "family": "hud",
    "scenario": "Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w88)",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
    "basis": "survey-b64a-w68 2026-12-27 paired own and other players' pet dots at one height, and the NIN monster dot. The reference once drew no dot for another player's pet far below; not isolated in Kuluu.",
-   "reachability": "Shared server: two characters, one with a pet in a party, on a slope with more than 4 yalms of height; then change the job."
+   "reachability": "Shared server: two characters, one with a pet in a party, on a slope with more than 4 yalms of height; then change the job.",
+   "scorecard_rows": [
+    "hud: Compass dot of a party member",
+    "hud: Compass dots of players and pets more than 4 yalms above or below"
+   ],
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass pet and party dots under the job and zone conditions",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.37",
+   "residual_of": "hud: Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
+   "basis": "survey-b64a-w88 observed pet and party dots in West Ronfaure with both characters Beastmaster only",
+   "reachability": "Shared server: the same pet and party pair in a town on flat ground, then an observer without a monster-dot job.",
+   "confidence": "exists",
+   "scorecard_rows": [
+    "hud: Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job"
+   ]
   }
  ]
 }

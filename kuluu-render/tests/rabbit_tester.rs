@@ -32,9 +32,7 @@ use kuluu_render::ffxi_actor_render::{
     poll_load_actor_tasks, tick_live_ffxi_actors, ActorLoadInFlight, ActorSubject, FfxiRenderActor,
     FfxiRenderRoot, LoadActorRequest, LoadedActor, SpellSuffixCache,
 };
-use kuluu_render::scene::{
-    apply_invis_flag_system, EntityMaterials, EntityMesh, Target, TrackedEntities,
-};
+use kuluu_render::scene::{apply_invis_flag_system, EntityMesh, Target, TrackedEntities};
 use kuluu_render::scheduler_runtime::{
     ActionDatRoot, ActiveSchedulers, GlobalEffectDir, SchedulerRuntimePlugin,
 };
@@ -239,18 +237,6 @@ fn build_app() -> App {
     // no reset system in place, a once-set Hidden would latch for the rest of the scenario here
     // (s12's resurface).
     app.init_resource::<EntityTable>();
-    app.insert_resource(EntityMaterials {
-        pc: Default::default(),
-        self_pc: Default::default(),
-        npc: Default::default(),
-        mob: Default::default(),
-        pet: Default::default(),
-        other: Default::default(),
-        aggro: Default::default(),
-        mob_claimed_self: Default::default(),
-        mob_claimed_other: Default::default(),
-        invis_orb: Default::default(),
-    });
     let deadline = Instant::now() + GLOBAL_EFFECT_LOAD_TIMEOUT;
     while !app.world().contains_resource::<GlobalEffectDir>() {
         assert!(

@@ -873,12 +873,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Quick Commands > Magic category submenu rows: capsule row background",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: reference draws blue/orange capsules on submenu rows; Kuluu 176b6a6db draws plain text.",
+   "reason": "Every Magic, Chat and Abilities submenu row has a capsule; Magic panes and pill x match the stored reference frame within 2 px (Kuluu 30935b64b).",
    "bead": "kuluu-next-wt9zl",
-   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
-   "identity": "b64a-w11-176b6a6db"
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json",
+   "identity": "084c-w822-30935b64b"
   },
   {
    "family": "menus-level-2",

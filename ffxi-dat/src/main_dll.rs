@@ -47,6 +47,9 @@ pub const BATTLE_DW_MAIN_ANIM_HINT: u32 = 0x6F9F_6F9F;
 pub const BATTLE_DW_OFF_ANIM_HINT: u32 = 0xEF9D_EF9D;
 pub const BATTLE_SKIRT_ANIM_HINT: u32 = 0x4826_C826;
 pub const BATTLE_SKIRT_DW_ANIM_HINT: u32 = 0xEF9F_6FA0;
+// The off hand's waist table opens with 40559 and 40687 (docs/skirt-motion-tables-static-read-implement-084c-w826-20261227.json).
+// Races 0 and 1 share the row, so the word occurs twice. The scan takes the first one, the table start.
+pub const BATTLE_SKIRT_OFF_ANIM_HINT: u32 = 0x6F9E_EF9E;
 // research/xim MainDll.kt equipmentLookupTableOffsetHint. Unlike the per-race u16
 // tables the marker is the table's own first `(file_id, count)` pair rather than a
 // repeated word: 0x1BA8 = 7080 is HumeM's face base, and the count's high half is 0.
@@ -303,6 +306,17 @@ impl PassageZone {
     }
 }
 
+/// Which waist/cloth battle-motion table to read. Each weapon in hand has its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BattleSkirtBlock {
+    SingleWield,
+    DualWieldMain,
+    DualWieldOff,
+}
+
+/// Files per race in a [`BattleSkirtBlock`] table.
+const BATTLE_SKIRT_COLUMNS: usize = 2;
+
 pub struct MainDll {
     bytes: Vec<u8>,
     weapon_skill_base: usize,
@@ -317,6 +331,7 @@ pub struct MainDll {
     battle_dw_off_anim_base: Option<usize>,
     battle_skirt_anim_base: Option<usize>,
     battle_skirt_dw_anim_base: Option<usize>,
+    battle_skirt_off_anim_base: Option<usize>,
     equipment_base: Option<usize>,
     fishing_rod_base: Option<usize>,
     command_table_base: Option<usize>,
@@ -348,6 +363,7 @@ impl MainDll {
         let battle_dw_off_anim_base = find_offset(&bytes, &window, BATTLE_DW_OFF_ANIM_HINT);
         let battle_skirt_anim_base = find_offset(&bytes, &window, BATTLE_SKIRT_ANIM_HINT);
         let battle_skirt_dw_anim_base = find_offset(&bytes, &window, BATTLE_SKIRT_DW_ANIM_HINT);
+        let battle_skirt_off_anim_base = find_offset(&bytes, &window, BATTLE_SKIRT_OFF_ANIM_HINT);
         let equipment_base = find_offset(&bytes, &window, EQUIPMENT_HINT);
         let fishing_rod_base = find_offset(&bytes, &window, FISHING_ROD_HINT);
         let command_table_base = find_command_table(&bytes, &window);
@@ -365,6 +381,7 @@ impl MainDll {
             battle_dw_off_anim_base,
             battle_skirt_anim_base,
             battle_skirt_dw_anim_base,
+            battle_skirt_off_anim_base,
             equipment_base,
             fishing_rod_base,
             command_table_base,
@@ -571,17 +588,22 @@ impl MainDll {
         self.read16(self.battle_dw_off_anim_base? + race_index as usize * 2)
     }
 
-    /// First file of the waist/cloth battle-motion block for this weapon pairing. The two variants
-    /// sit in one stride-4 table at an odd half-word, which is why the read is `+ index*4 + 2` and
-    /// not the plain per-race stride the other tables use (research/xim MainDll.kt
-    /// getBaseSkirtAnimationIndex).
-    pub fn base_skirt_animation_index(&self, race_index: u8, dual_wield: bool) -> Option<u16> {
-        let base = if dual_wield {
-            self.battle_skirt_dw_anim_base?
-        } else {
-            self.battle_skirt_anim_base?
+    /// First file of a waist/cloth battle-motion block. Each table holds two files per race: the
+    /// first for a body whose waist type is 1 or lower, the second for waist type 2.
+    /// `body_waist` is a signed byte, so an unset one also takes the first file.
+    pub fn base_skirt_animation_index(
+        &self,
+        race_index: u8,
+        block: BattleSkirtBlock,
+        body_waist: u8,
+    ) -> Option<u16> {
+        let base = match block {
+            BattleSkirtBlock::SingleWield => self.battle_skirt_anim_base?,
+            BattleSkirtBlock::DualWieldMain => self.battle_skirt_dw_anim_base?,
+            BattleSkirtBlock::DualWieldOff => self.battle_skirt_off_anim_base?,
         };
-        self.read16(base + race_index as usize * 4 + 2)
+        let column = usize::from(body_waist as i8 > 1);
+        self.read16(base + (race_index as usize * BATTLE_SKIRT_COLUMNS + column) * 2)
     }
 
     /// First file of the race's battle-animation block (the per-weapon-type
@@ -1096,6 +1118,27 @@ mod tests {
     }
 
     #[test]
+    fn battle_skirt_column_follows_the_signed_body_waist_type() {
+        let mut bytes = vec![0u8; 0x40];
+        for (i, file) in [1u16, 2, 3, 4].into_iter().enumerate() {
+            bytes[0x10 + i * 2..0x12 + i * 2].copy_from_slice(&file.to_le_bytes());
+        }
+        let dll = MainDll {
+            battle_skirt_off_anim_base: Some(0x10),
+            ..blank(bytes)
+        };
+        let file = |waist| dll.base_skirt_animation_index(1, BattleSkirtBlock::DualWieldOff, waist);
+        assert_eq!(file(0), Some(3));
+        assert_eq!(file(1), Some(3));
+        assert_eq!(file(2), Some(4));
+        assert_eq!(file(crate::cib::CIB_UNSET), Some(3));
+        assert_eq!(
+            dll.base_skirt_animation_index(1, BattleSkirtBlock::SingleWield, 1),
+            None
+        );
+    }
+
+    #[test]
     fn missing_emote_marker_yields_none() {
         let dll = blank(vec![0u8; 4]);
         assert_eq!(dll.base_emote_index(1), None);
@@ -1156,6 +1199,7 @@ mod tests {
             battle_dw_off_anim_base: None,
             battle_skirt_anim_base: None,
             battle_skirt_dw_anim_base: None,
+            battle_skirt_off_anim_base: None,
             equipment_base: None,
             fishing_rod_base: None,
             command_table_base: None,

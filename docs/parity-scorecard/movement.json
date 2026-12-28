@@ -1201,12 +1201,12 @@
   {
    "family": "movement",
    "scenario": "Camera rest distance after a wall stop in Selbina (22.9, 82.5)",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "undecided",
-   "reason": "Both clients end near or full at this stop. With the turn key held 2.6 s they agree: near in 2 of 3 reference runs and 3 of 4 Kuluu runs. With shorter holds (2.0 to 2.3 s) the reference was full in 3 of 3 and Kuluu near in 6 of 7. A 2026-12-27 attempt at 2.2 s under load 47-59 reached the stop in no run. Needs 5 stops per client at one hold time, on a quiet host.",
+   "reason": "Both clients end near or full at this stop, and the split into frames decides which. At one hold time (2.6 s) the reference rested near in 2 of 3 runs and Kuluu in 3 of 4. The charted rules replay all recorded rests of both clients (reference within 0.02 over frame splits, Kuluu within 0.011 on its own frames).",
    "bead": "kuluu-next-wws.34",
-   "evidence": "artifacts/implement-d433-w149/runs.json; docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json; Kuluu build 232c006cc",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "movement",
@@ -1336,6 +1336,15 @@
    "bead": "kuluu-next-f6s0.67.86.10",
    "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/w1",
    "identity": "084c-w776-176b6a6db"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own run and walk clip rate under Gravity",
+   "status": "matched",
+   "reason": "2026-12-27: run0 1.463 against 1.42 cycles/s under GRAVITY 50; wlk0 1.219 against 1.165 at speed 25 under WEIGHT 50.",
+   "bead": "kuluu-next-fk50.21",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
   }
  ]
 }

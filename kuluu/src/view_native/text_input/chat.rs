@@ -1307,7 +1307,8 @@ mod plugin_tests {
             };
             let mut data = super::super::help_desk_pages::HelpDeskData::default();
             data.primer = Some(PrimerTables::from_parts(vec![topic], vec![entry]));
-            app.add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
+            app.init_resource::<Time>()
+                .add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
             // The plugin's first frame reloads the data from the absent install.
             app.update();
             app.insert_resource(data);

@@ -1,0 +1,16 @@
+{
+ "name": "ko-home-point-prompt-cursor-default",
+ "specs": [
+  "cursor.row",
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798423625,
+ "ref": {
+  "cursor.row": 1,
+  "menu_stack.depth": 2
+ },
+ "ref_missing": []
+}

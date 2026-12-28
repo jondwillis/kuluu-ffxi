@@ -1,0 +1,44 @@
+{
+ "bead": "kuluu-next-dwfc.7.2",
+ "actor": "implement-084c-w826",
+ "date": "2026-12-27",
+ "question": "How does the reference resolve the attach references 49, 50 and 51 of a particle generator?",
+ "rule": [
+  "The generator attach code resolves a reference through a switch before it asks the skeleton's locator table. Numbers outside 48..60 go to the table unchanged.",
+  "49 and 50: the reference compares ring references 13 to 20 of the attached actor, each at its posed world position plus an optional offset that the caller passes, turned by the actor's facing, with the other actor's position. It keeps the ring entry with the smallest 3D distance. On a tie the lower number stays. 49 and 50 share one branch, so they do not differ here.",
+  "51: the same search, measured from the camera eye instead of the other actor.",
+  "48: the point where a ground trace below the actor hits, from 1 yalm above locator 0 to 6 yalms below it.",
+  "52 and 53: two points that the actor stores, its last floor contact and its last water surface point.",
+  "54 and 55: references 126 and 127 (the hands). 56 to 60: references 102 to 106 (the extra weapon locators).",
+  "49 and 50 with no other actor, or any reference with no attached actor, give the world origin."
+ ],
+ "confidence": "certain: the switch table and each branch were read, and one function serves every attach mode.",
+ "kuluu": "Matches. reference_point (kuluu-render-effects particle_sim.rs) passes the other actor for 49 and 50 and the camera eye for 51 to attach_joint_position, which picks the nearest of 13..=20 and keeps the first on a tie. resolve_reference_alias covers 54 to 60. Only the comments changed.",
+ "small_differences": [
+  "The reference adds the caller's optional offset before it measures; Kuluu measures the bare ring point. Which generators pass an offset was not read. The choice can differ only when the offset is large against the ring radius.",
+  "48 gives Kuluu the table entry (the actor root) instead of the ground hit. The two agree for an actor on the ground.",
+  "52 and 53 give Kuluu the actor root."
+ ],
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0"
+ },
+ "read": {
+  "generated": "build/reference-november/generated/all",
+  "functions": [
+   "f_1003ba20 (the switch and the ring search; jump table 0x1003bd50, 13 entries for 48..60)",
+   "f_1003be10 (attach modes, its only generator caller)",
+   "f_100d4560 (actor locator position, actor vtable +0x1c4)",
+   "f_100a4740 (actor position +0x5fc, vtable +0x1bc)",
+   "f_1002c400, f_1002a750 (locator table)",
+   "f_10015250 (camera object)"
+  ],
+  "platform": "reference/xi-on-anything/host/frame.c motion_log names the camera eye at +0x44",
+  "evidence": [
+   "artifacts/implement-084c-w775/cmp_side.jpg (paired: spark on the player from the side and rear quarter matched)"
+  ]
+ },
+ "live_check_only": [
+  "Player hits on a monster from the side. The rule is one code path for every actor, so no difference is expected."
+ ],
+ "paired_check": "Player melee on a held monster from its front, side and back at the same camera yaw. The hit1 spark stands on the side of the monster that faces the player in both clients."
+}

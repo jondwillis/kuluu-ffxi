@@ -1,8 +1,12 @@
 //! Skeletal matrix and root-motion selection for the existing actor pose systems.
 
 use crate::actor_motion::{
-    ActorMotionClockPlugin, MotionPublication, PlatformMotionClockPlugin, SharedMotionClock,
+    ActorMotionClockPlugin, ActorMotionSystems, MotionPublication, PlatformMotionClockPlugin,
+    SharedMotionClock,
 };
+use crate::combat_stance::{reconcile_self_rest_stance_system, track_entity_motion_system};
+use crate::ffxi_actor_render::{dispatch_action_overlay, tick_live_ffxi_actors, SpellSuffixCache};
+use crate::scene::apply_invis_flag_system;
 use bevy::app::PluginGroupBuilder;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -18,6 +22,31 @@ impl PluginGroup for ActorPosePlugins {
             .add(ActorMotionClockPlugin::default())
             .add(PlatformMotionClockPlugin)
             .disable::<PlatformMotionClockPlugin>()
+            .add(CombatPosePlugin)
+            .disable::<CombatPosePlugin>()
+    }
+}
+
+/// The one owner of the combat pose pipeline: the motion and rest stance feeds, the action overlay
+/// dispatch and the live pose advancement. It needs the world's actor resources, so
+/// [`ActorPosePlugins`] ships it disabled and the viewer enables it.
+pub struct CombatPosePlugin;
+
+impl Plugin for CombatPosePlugin {
+    fn build(&self, app: &mut App) {
+        // One lazily loaded copy of the zone-invariant spell DAT for the whole process, shared by
+        // the overlay dispatch and the scheduler's cast routines, so no session drain clears it.
+        app.init_resource::<SpellSuffixCache>().add_systems(
+            Update,
+            (
+                track_entity_motion_system.before(tick_live_ffxi_actors),
+                reconcile_self_rest_stance_system.before(tick_live_ffxi_actors),
+                dispatch_action_overlay.before(tick_live_ffxi_actors),
+                tick_live_ffxi_actors
+                    .in_set(ActorMotionSystems::Pose)
+                    .after(apply_invis_flag_system),
+            ),
+        );
     }
 }
 
@@ -285,5 +314,38 @@ mod tests {
             app.world().resource::<ActorPoseSettings>().role_admission,
             AnimationRoleAdmission::NativeEight
         );
+    }
+
+    #[test]
+    fn the_combat_pose_owner_is_a_selectable_constituent() {
+        const OWNED: [&str; 4] = [
+            "track_entity_motion_system",
+            "reconcile_self_rest_stance_system",
+            "dispatch_action_overlay",
+            "tick_live_ffxi_actors",
+        ];
+        for enabled in [false, true] {
+            let mut app = App::new();
+            app.init_schedule(Update);
+            let group = ActorPosePlugins.build();
+            let group = if enabled {
+                group.enable::<CombatPosePlugin>()
+            } else {
+                group
+            };
+            app.add_plugins(group);
+            assert!(app.world().contains_resource::<ActorPoseSettings>());
+            app.world_mut().schedule_scope(Update, |world, schedule| {
+                schedule.initialize(world).unwrap();
+                for name in OWNED {
+                    let found = schedule
+                        .systems()
+                        .unwrap()
+                        .filter(|(_, system)| system.name().as_string().ends_with(name))
+                        .count();
+                    assert_eq!(found, usize::from(enabled), "{name}");
+                }
+            });
+        }
     }
 }

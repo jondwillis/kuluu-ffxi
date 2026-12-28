@@ -1,0 +1,22 @@
+# zdd.155 and zdd.157. Kuluu only, 1280x720. --side kuluu.
+{"do":"chat","line":"/helpdesk"}
+{"do":"sleep","s":1}
+{"do":"key","keys":["down"]}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":2}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"open"}
+{"do":"key","keys":["numpad8"],"hold":0.5}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"pan_top"}
+{"do":"key","keys":["numpad2"],"hold":6.0}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"clamp_bottom"}
+{"do":"key","keys":["numpad4"],"hold":0.5}
+{"do":"key","keys":["pageup"],"hold":1.0}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"zoom_in"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"page2"}
+{"do":"key","keys":["pagedown"],"hold":6.0}
+{"do":"capture","out":"artifacts/WORKER/s46/primer","name":"fit"}
+{"do":"note","text":"then pad: kuluu_probe axis KD left_x 1 0.5, left_y -1 0.5, right_y -1 1; speed must read 0"}

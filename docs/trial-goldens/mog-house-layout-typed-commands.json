@@ -1,0 +1,24 @@
+{
+ "name": "mog-house-layout-typed-commands",
+ "specs": [
+  {
+   "name": "layout_refusal",
+   "path": "chat",
+   "contains": "while changing the layout of your room"
+  },
+  {
+   "name": "emote_runs",
+   "path": "chat",
+   "contains": "gives a triumphant cry"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798418016,
+ "ref": {
+  "layout_refusal": true,
+  "emote_runs": true
+ },
+ "ref_missing": []
+}

@@ -1735,6 +1735,26 @@
    "bead": "kuluu-next-nvjp6",
    "evidence": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a; artifacts/survey-b64a-w78/nvjp6/",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chocobo race commentary: Sakura's katakana lines in the chat log (event 427)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints empty boxes for the kana the reference draws.",
+   "bead": "kuluu-next-03q",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log window height on the black screen after the chocobo race (event 427)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows only the new event lines; Kuluu keeps the tall history block.",
+   "bead": "kuluu-next-5ezze",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/blackscreen-log-ref-kuluu.jpg",
+   "identity": "november"
   }
  ]
 }

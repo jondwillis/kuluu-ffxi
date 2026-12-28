@@ -118,8 +118,10 @@ const NAME_ADVANCES: [u8; 95] = [
 /// The reference drew names of up to 76 units whole and cut one of 80
 /// (docs/stage44-check-implement-d433-w263-20261227.json).
 const NAME_TEXT_SHARE: f32 = 0.8;
-/// Room a cut name leaves at the end of its text width before the ellipsis.
-const NAME_CUT_RESERVE: f32 = 6.0;
+/// Room a cut name leaves at the end of its text width before the ellipsis. In a narrower
+/// column the reference cut `Surveysixr`, of 72 units, and kept `Surveysix`, of 66, so the
+/// reserve is under 6; a cut `W` run at the full column puts it over 4.8.
+const NAME_CUT_RESERVE: f32 = 5.0;
 
 /// The advance of `glyph` in the reference name face; the widest for a glyph the table lacks.
 fn name_advance(glyph: char) -> f32 {
@@ -1896,7 +1898,8 @@ mod tests {
 
     #[test]
     fn a_result_name_is_cut_by_its_drawn_width() {
-        let narrow_column = Length::points(91.0);
+        // The reference's narrower column was not measured; 89 pt fits its cut.
+        let narrow_column = Length::points(89.0);
         let repeat =
             |first: char, rest: &str, count: usize| format!("{first}{}", rest.repeat(count - 1));
         for whole in [
