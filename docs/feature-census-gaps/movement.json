@@ -691,6 +691,28 @@
    "scorecard_rows": [
     "movement: Own walk clip rate with a light stick push (stick length 0.05 to 0.9)"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Gamepad auto-run steering in first person and while locked on, and the backward stick share that ends the run",
+   "state": "charted 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-kva4.25",
+   "confidence": "exists",
+   "basis": "2026-12-28: the third-person rule is measured and matched; first person, lock-on and the exact backward limit (between 0.83 and 0.91) are not.",
+   "reachability": "Virtual pad reference (build/reference-vpad-4cb22de1) and Kuluu, method of docs/autorun-stick-steer-reference-20261228.json. Client code decides it: chart first.",
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json",
+   "chart": "docs/charts/movement-gamepad-autorun-steering.md#auto-run-steering-by-view-and-lock",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The camera offset that let stick (0.4, 0.9) end the run 0.4 degrees outside the read limit",
+    "The third-person limit for a side key or full side stick: 66.4 degrees by the rule, 70 to 73 in the 2026-12-23 keyboard record",
+    "The camera yaw while locked, which sets the stick angle at the 0.3 limit",
+    "The pad button that holds strafe action 0x9c, and its default state",
+    "The setting that turns on the second input mode (0x1025F680)",
+    "The status, event and zone changes that also clear auto-run"
+   ]
   }
  ]
 }
