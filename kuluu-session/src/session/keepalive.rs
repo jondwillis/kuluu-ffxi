@@ -773,6 +773,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::DeliveryTake { .. } => self.delivery_command(cmd).await,
             AgentCommand::ReportSubArea { .. }
             | AgentCommand::CutsceneMotionDone { .. }
+            | AgentCommand::AdditionalEffectReached { .. }
             | AgentCommand::ZoneArrivalReady
             | AgentCommand::ZoneInPlacementRelease
             | AgentCommand::RequestZoneChange { .. }
@@ -983,6 +984,9 @@ impl<'a> Keepalive<'a> {
         self.ctx
             .treasure_pool
             .release_chat(std::time::Instant::now(), &self.event_tx);
+        self.ctx
+            .chain_lines
+            .release_expired(std::time::Instant::now(), &self.event_tx);
         if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
             let _ = self.event_tx.send(ev);
         }

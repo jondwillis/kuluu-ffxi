@@ -19,7 +19,7 @@ use super::BattleBitReader;
 /// Whether an additional-effect message reads "Skillchain: ...": the damage of a chain, or the HP
 /// it restores to a target that absorbs it (385 to 398, 769, 770). The client shows those after
 /// the chain effect.
-fn is_skillchain(message: u16) -> bool {
+pub(super) fn is_skillchain(message: u16) -> bool {
     matches!(message, 223 | 288..=302 | 385..=398 | 732 | 767..=770)
 }
 
