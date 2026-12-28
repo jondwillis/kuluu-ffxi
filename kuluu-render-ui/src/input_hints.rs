@@ -18,6 +18,8 @@ pub struct InputHints {
     pub pad: bool,
     /// Moves the focus to a window's Options box.
     pub window: Option<&'static str>,
+    /// Turns the page of the main menu.
+    pub menu_page: Option<&'static str>,
     pub confirm: Option<&'static str>,
     pub cancel: Option<&'static str>,
     /// The launcher screens' second function. It does not follow the key bindings.
@@ -29,6 +31,7 @@ impl Default for InputHints {
         Self {
             pad: false,
             window: Some("+"),
+            menu_page: Some("-"),
             confirm: Some("Enter"),
             cancel: Some("Esc"),
             launcher_second: Some("+"),
@@ -54,6 +57,7 @@ impl InputHints {
         Self {
             pad: true,
             window: name(PadAction::ActiveWindow),
+            menu_page: name(PadAction::MainMenu),
             confirm: name(PadAction::Confirm),
             cancel: name(PadAction::Cancel),
             launcher_second: (!taken).then(|| pad_button_label(second)),
@@ -62,10 +66,14 @@ impl InputHints {
 
     /// The window key's hint line: "+ :Sort", or the label alone when no input does it.
     pub fn window_line(&self, separator: &str, label: &str) -> String {
-        match self.window {
-            Some(name) => format!("{name}{separator}{label}"),
-            None => label.to_owned(),
-        }
+        named(self.window, separator, label)
+    }
+}
+
+fn named(name: Option<&str>, separator: &str, label: &str) -> String {
+    match name {
+        Some(name) => format!("{name}{separator}{label}"),
+        None => label.to_owned(),
     }
 }
 
@@ -76,6 +84,8 @@ pub enum HintText {
     Window(&'static str),
     /// The window key, " :" and the label.
     WindowTight(&'static str),
+    /// The input that turns the main menu's page, " : " and the label.
+    MenuPage(&'static str),
     /// The launcher's second function, " : " and the label.
     LauncherSecond(&'static str),
     /// The launcher's second function as "+ Key" or "Y Button".
@@ -89,13 +99,11 @@ pub enum HintText {
 
 impl HintText {
     pub fn line(self, hints: &InputHints) -> String {
-        let second = |separator: &str, label: &str| match hints.launcher_second {
-            Some(name) => format!("{name}{separator}{label}"),
-            None => label.to_owned(),
-        };
+        let second = |separator, label| named(hints.launcher_second, separator, label);
         match self {
             Self::Window(label) => hints.window_line(" : ", label),
             Self::WindowTight(label) => hints.window_line(" :", label),
+            Self::MenuPage(label) => named(hints.menu_page, " : ", label),
             Self::LauncherSecond(label) => second(" : ", label),
             Self::LauncherSecondName => second(" ", if hints.pad { "Button" } else { "Key" }),
             Self::LauncherForm {
@@ -247,6 +255,7 @@ mod tests {
             "+ : Settings Management"
         );
         assert_eq!(HintText::LauncherSecondName.fixed(), "+ Key");
+        assert_eq!(HintText::MenuPage("page").fixed(), "- : page");
     }
 
     #[test]

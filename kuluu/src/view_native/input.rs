@@ -307,7 +307,11 @@ const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 
 // A stick pulled this far toward the camera cancels autorun, like a tapped S;
 // gentler deflections only carve (retail autorun is steerable, unverified).
-const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
+const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.33;
+
+/// The backward share of an unlocked stick that ends auto-run. The reference keeps the run at 0.83
+/// and ends it at 0.91 (docs/autorun-stick-steer-reference-20261228.json).
+const PAD_BACK_CANCEL_SHARE: f32 = 0.87;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
 
@@ -881,6 +885,21 @@ fn advance_autorun_steer(
     Some(steer.unwrap_or(live_yaw) + input * ROTATE_KEY_RATE_RAD_PER_SEC * dt + turn)
 }
 
+/// A steer key turns the auto-run at the full rate. The stick turns it by its sideways share, and a
+/// light stick by a third of that; a stick straight ahead keeps the direction
+/// (docs/autorun-stick-steer-reference-20261228.json).
+fn autorun_steer_input(key: i32, stick: Vec2, light: bool) -> f32 {
+    if key != 0 {
+        return -(key as f32);
+    }
+    let scale = if light {
+        kuluu_snapshot::speed::WALK_SPEED_SCALE
+    } else {
+        1.0
+    };
+    -stick_share(stick).x * scale
+}
+
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
 /// source deflects further wins, ties to the keyboard
 /// (research/XIClient InputManager::GetAnalogKey).
@@ -900,10 +919,15 @@ struct FirstPersonDrive {
     turn: f32,
 }
 
+/// How a movement input splits between sideways (x) and forward (y).
+fn stick_share(input: Vec2) -> Vec2 {
+    input.normalize_or_zero()
+}
+
 /// The input has unit length, so a diagonal splits between running and turning
 /// (docs/first-person-turn-while-running-reference-20261228.json).
 fn first_person_drive(forward: f32, sideways: f32) -> FirstPersonDrive {
-    let unit = Vec2::new(sideways, forward).normalize_or_zero();
+    let unit = stick_share(Vec2::new(sideways, forward));
     FirstPersonDrive {
         forward: unit.y,
         turn: unit.x,
@@ -2149,6 +2173,7 @@ pub fn dispatch_movement_system(
             .as_deref()
             .map_or(Vec2::ZERO, |walk| walk.0)
     };
+    let pointer_walks = pad_move != Vec2::ZERO && env.pad.movement == Vec2::ZERO;
     let pad_cam = if dialog_driven || primer_open {
         Vec2::ZERO
     } else {
@@ -2156,7 +2181,8 @@ pub fn dispatch_movement_system(
     };
     let pad_move_started = pad_move != Vec2::ZERO && !locals.pad_edges.move_active;
     locals.pad_edges.move_active = pad_move != Vec2::ZERO;
-    let pad_back = pad_move.y < -PAD_BACK_CANCEL_DEFLECTION;
+    let pad_back = pad_move.y < -PAD_BACK_CANCEL_DEFLECTION
+        && (lock_on.held_target().is_some() || stick_share(pad_move).y < -PAD_BACK_CANCEL_SHARE);
     let pad_back_started = pad_back && !locals.pad_edges.back_active;
     locals.pad_edges.back_active = pad_back;
 
@@ -2460,11 +2486,12 @@ pub fn dispatch_movement_system(
         autorun.phantom_forward = false;
     }
 
-    // Neither turn family cancels auto-run: A/D steer its stored direction and Q/E turn it. A held
-    // strafe or stick deflection leaves the aimed run behind, so that cancels after a grace.
+    // Neither turn family cancels auto-run: A/D and the unlocked stick steer its stored direction
+    // and Q/E turn it. A held strafe, or the locked stick's, leaves the aimed run behind, so that
+    // cancels after a grace.
     let any_strafe = bindings.pressed(Action::StrafeLeft, keys)
         || bindings.pressed(Action::StrafeRight, keys)
-        || pad_move.x != 0.0;
+        || ((locked || pointer_walks) && pad_move.x != 0.0);
     if any_strafe {
         let now = Instant::now();
         let started = *autorun.strafe_held_since.get_or_insert(now);
@@ -2482,7 +2509,10 @@ pub fn dispatch_movement_system(
     let pad_steer_x = pad_move.x;
 
     // The press that ends auto-run this way moves as it would without auto-run, from this tick.
-    let steer_input = f32::from(i8::from(turn_left) - i8::from(turn_right));
+    let steer_input = match i8::from(turn_left) - i8::from(turn_right) {
+        0 => -pad_steer_x,
+        key => f32::from(key),
+    };
     if autorun.phantom_forward
         && locals
             .autorun_steer
@@ -2651,7 +2681,7 @@ pub fn dispatch_movement_system(
     }
     let walk_keys_held = bindings.pressed_except(Action::MoveForward, keys, reel_only)
         || bindings.pressed_except(Action::MoveBackward, keys, reel_only)
-        || pad_move != Vec2::ZERO;
+        || pointer_walks;
     let autorun_steers = autorun.phantom_forward && steer_in_chase && !walk_keys_held;
     if !autorun_steers || camera_panning {
         locals.autorun_steer = None;
@@ -2659,7 +2689,8 @@ pub fn dispatch_movement_system(
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
-    let walk_scale = if light_stick {
+    // A light stick steers an auto-run without slowing it.
+    let walk_scale = if light_stick && !autorun_steers {
         kuluu_snapshot::speed::WALK_SPEED_SCALE
     } else {
         walk_mode.scale()
@@ -3050,7 +3081,7 @@ pub fn dispatch_movement_system(
                 advance_autorun_steer(
                     locals.autorun_steer,
                     live_yaw,
-                    -(resolved.steer as f32),
+                    autorun_steer_input(resolved.steer, pad_move, light_stick),
                     qe,
                     time.delta_secs(),
                 )
@@ -4961,6 +4992,63 @@ mod tests {
                 free.first().expect("ticks").1,
                 "numpad8 must walk in {mode:?}"
             );
+        }
+    }
+
+    /// Runs on auto-run with `stick` held for half a second, which is past the strafe grace. Returns
+    /// whether auto-run is still on, the turn in degrees and the speed of the last tick.
+    fn autorun_stick_half_second(stick: Vec2) -> (bool, f32, f32) {
+        let mut drive = MoveDrive::new();
+        drive.engage_autorun();
+        drive.run(SETTLE_TICKS);
+        let (_, mut at) = drive.tick();
+        let (_, to) = drive.tick();
+        let start = (to - at).to_angle();
+        at = to;
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .movement = stick;
+        let ticks = RETAIL_MOVE_TICKS_PER_SEC as usize / 2;
+        let mut step = Vec2::ZERO;
+        for tick in 0..ticks {
+            if tick == ticks / 2 {
+                std::thread::sleep(Duration::from_millis(STRAFE_CANCEL_MS + 50));
+            }
+            let (_, to) = drive.tick();
+            step = to - at;
+            at = to;
+        }
+        let turned = wrap_signed_pi(step.to_angle() - start).to_degrees();
+        let speed = step.length() * RETAIL_MOVE_TICKS_PER_SEC;
+        (drive.autorun_engaged(), turned, speed)
+    }
+
+    #[test]
+    fn the_stick_steers_an_autorun_and_only_a_backward_push_ends_it() {
+        let (_, _, run) = autorun_stick_half_second(Vec2::ZERO);
+        for (stick, rate) in [
+            (Vec2::X, 120.0),
+            (Vec2::NEG_X, 120.0),
+            (Vec2::new(0.707, 0.707), 85.0),
+            (Vec2::new(0.707, -0.707), 85.0),
+            (Vec2::new(0.5, 0.0), 40.0),
+            (Vec2::Y, 0.0),
+        ] {
+            let (kept, turned, speed) = autorun_stick_half_second(stick);
+            assert!(kept, "{stick} ended the run");
+            assert!(
+                (turned.abs() - rate / 2.0).abs() < 4.0,
+                "{stick} turned {turned}, want {}",
+                rate / 2.0
+            );
+            assert!((speed - run).abs() < 0.2, "{stick}: {speed} of {run}");
+        }
+        let turned = |stick| autorun_stick_half_second(stick).1;
+        assert!(turned(Vec2::X) * turned(Vec2::NEG_X) < 0.0);
+        for stick in [Vec2::NEG_Y, Vec2::new(0.0, -0.4), Vec2::new(0.4, -0.9)] {
+            assert!(!autorun_stick_half_second(stick).0, "{stick} kept the run");
         }
     }
 

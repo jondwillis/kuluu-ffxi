@@ -1370,6 +1370,15 @@
    "bead": "kuluu-next-kva4.22",
    "evidence": "docs/first-person-turn-while-running-reference-20261228.json",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Gamepad auto-run: left bumper starts it only while moving, the stick steers it, and a backward push ends it",
+   "status": "matched",
+   "reason": "Virtual pad, third person. Kuluu turns 113 to 116 deg/s for a full side push, 80 to 86 on a diagonal and 39 for a light push; the reference rule gives 120, 85 and 40. Both keep 5 y/s, keep the run after release and end it on a backward push. First person and lock-on are not covered.",
+   "bead": "kuluu-next-kva4.24",
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json",
+   "identity": "november"
   }
  ]
 }
