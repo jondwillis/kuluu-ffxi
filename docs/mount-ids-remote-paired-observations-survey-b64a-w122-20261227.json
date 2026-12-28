@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w122",
+ "beads": [
+  "kuluu-next-f6s0.30.29"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-29fae3e3a (implement-084c-stage40), --timing",
+  "server": "shared xi-trial",
+  "host": "laptop, load about 20 on 10 cores"
+ },
+ "cases": [
+  {
+   "case": "remote mount idle, ids 1, 3, 8, 10, 18, 19",
+   "steps": "La Theine, Surveyref at !pos 381 41.7 276, Surveynat at 387 41.7 273.5. One client uses /mount <name> (Raptor, Tiger, Morbol, Fenrir, \"Spectral Chair\", Spheroid), the other watches; then roles swap. Motion traces on both clients and a 10 s capture by the watcher.",
+   "result": "Each watcher draws the same mount model and the rider in the same seated pose. Both traces name the same rider clip and length: 6hi (30 frames) for 1, 3, 10, 19; 2hi (15) for 8; 3hi (28) for 18. Frames of the mount region change in every capture. For 18 the chair back hides the rider in the reference view, so the pose there rests on the clip name.",
+   "not_covered": "Loop period (load), full reference view of 13, 14, 17, 21, 23, rider pose of 6, 12, 20, 22, 26.",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w122/mount-ids-1-3-pair.jpg",
+    "artifacts/survey-b64a-w122/mount-ids-8-10-pair.jpg",
+    "artifacts/survey-b64a-w122/mount-ids-18-19-pair.jpg",
+    "artifacts/survey-b64a-w122/mount-clips.log"
+   ]
+  }
+ ]
+}

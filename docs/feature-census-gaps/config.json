@@ -2590,7 +2590,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "config: Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "config",

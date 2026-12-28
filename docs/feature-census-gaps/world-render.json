@@ -4805,7 +4805,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Point lights applied to one actor model and one zone chunk beside two lamps at night"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -4954,7 +4955,7 @@
    "family": "world-render",
    "scenario": "Distant lamp halos at the report movie's opening vista: outline, quad edges, alpha and size at two distances",
    "basis": "User movie 2026-11-07 (Kuluu only, build and settings unknown) shows rectangular halos; reference not observed",
-   "reachability": "Both clients at the opening vista of the movie, hold the camera on the lamps, then from twice the distance",
+   "reachability": "Selbina, zone 248, shared server. Vana 16:50-17:10, clear sky. Start near !pos 36 -10.7 34.6 248 (map grid I-8), camera behind the north side looking south to south-southwest at the pier lamps past the dhalmel pen. Second distance: walk to half the range. Match the vista by eye with report.mov.",
    "owner_bead": "kuluu-next-lwfe",
    "priority": 2,
    "confidence": "exists",
@@ -5006,7 +5007,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Drawn weather at zone-in: the s2c 0x00A current weather draws at once (La Theine)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5532,14 +5534,18 @@
   {
    "family": "world-render",
    "scenario": "Monster families without a scripted mob skill whose special actions add no new mechanism",
-   "state": "open",
+   "state": "alias 2026-12-27",
    "priority": 2,
-   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg",
    "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: the two queued samples did not match on 2026-12-27. Line 31 (map2 sp00) showed nothing in either client; line 32 (tonb long) differs (kuluu-next-w7r7.178).",
    "reachability": "Re-trial line 32 after kuluu-next-w7r7.178, or pair another class b family with a visible special action. After a matched row, set alias with that row as alias_sample.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
-   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair",
+   "alias_sample": "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "scorecard_rows": [
+    "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+   ]
   },
   {
    "family": "world-render",
@@ -5574,13 +5580,17 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w122",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "confidence": "exists",
    "residual_of": "world-render: Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
    "basis": "survey-b64a-w106 paired 2 to 37 except these; loop period and rider clip rate were load bound.",
-   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name>, motion traces and a 15 s capture per view."
+   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name>, motion traces and a 15 s capture per view.",
+   "evidence": "docs/mount-ids-remote-paired-observations-survey-b64a-w122-20261227.json",
+   "scorecard_rows": [
+    "world-render: Remote mount idle: model and rider idle clip for mount ids 1, 3, 8, 10, 18 and 19 seen by another player"
+   ]
   },
   {
    "family": "world-render",
@@ -5647,6 +5657,17 @@
    "reachability": "Zone 18: read one named light's position in both clients over one period.",
    "confidence": "exists",
    "evidence": "docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "confidence": "exists",
+   "residual_of": "world-render: Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "basis": "survey-b64a-w122 paired ids 1, 3, 8, 10, 18 and 19; the rest were not run, and loop period needs a quiet host.",
+   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name> (75 s recast per character), motion traces and a 10 s capture per view."
   }
  ]
 }

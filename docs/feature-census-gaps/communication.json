@@ -914,7 +914,8 @@
     "per-line text conversion before printing, which can append ...",
     "chat channel and colour of the lines, and which sound plays on a refused request"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true
   },
   {
    "family": "communication",

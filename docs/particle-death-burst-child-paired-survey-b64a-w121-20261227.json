@@ -1,0 +1,18 @@
+{
+ "kuluu_commit": "29fae3e3a",
+ "reference": "4cb22de1 (build/reference-sound-log, --silent-audio)",
+ "game": "30261102_0",
+ "profile": "baseline, --timing (30 FPS), 1280x720",
+ "server": "synthetic provider local slot 0 --why db (not LSB-produced setup)",
+ "fixture": "Both characters UPDATE to Elvaan female NIN, shinobi-gatana; Blade: Ten on held hare 17186880 at 148.5 -49.7 115; Curaga as WHM99 on self",
+ "blade_ten": {
+  "g006_g007": "Burst positions equal the dying element's position. Colour 80444444 (Kuluu factor .267/.502) and z scale equal on both. Tilt axis equal. Yaw of child equals parent's yaw at death within one frame (10 deg/frame parent spin). Live windows agree within 0.04 s.",
+  "directory_census": "g000-g00c, g0bb, g0cc agree in count and scale except: g009 (reference 5 elements, scale 2.21, linked from g008 by op 0x3C) and g00z (reference 1 element) have no Kuluu generator row.",
+  "note": "Kuluu window capture froze (stale surface); frames are key-drive captures with unreliable timestamps."
+ },
+ "curaga": {
+  "jus1": "parent life 40; births-to-last-death span reference 45, Kuluu 46 frames (60 Hz)",
+  "jus2": "child lives 20..25; span reference 65, Kuluu 64 frames; counts after the last parent death agree within 2 frames"
+ },
+ "evidence": "artifacts/survey-b64a-w121/{ws,dir,cur}.jsonl, blade-ten-{reference,kuluu}.png"
+}
