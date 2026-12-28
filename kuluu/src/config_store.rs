@@ -65,11 +65,18 @@ impl ConfigStore {
         Ok(file)
     }
 
-    /// One character's values. Unknown keys and values the field cannot hold
-    /// are dropped.
+    /// One character's values, empty when nothing is stored for the character.
     pub fn load_for(&self, char_id: u32) -> Result<BTreeMap<ConfigKey, u16>> {
-        let saved = self.load_all()?.chars.remove(&char_id).unwrap_or_default();
-        Ok(saved
+        Ok(self.load_entry(char_id)?.unwrap_or_default())
+    }
+
+    /// One character's values, or `None` when nothing is stored for the
+    /// character. Unknown keys and values the field cannot hold are dropped.
+    pub fn load_entry(&self, char_id: u32) -> Result<Option<BTreeMap<ConfigKey, u16>>> {
+        let Some(saved) = self.load_all()?.chars.remove(&char_id) else {
+            return Ok(None);
+        };
+        let values = saved
             .into_iter()
             .filter_map(|(name, value)| {
                 if name == MAP_ZOOM.name() {
@@ -79,7 +86,8 @@ impl ConfigStore {
                 let key = ConfigKey::from_name(&name)?;
                 Some((key, key.admit(value)?))
             })
-            .collect())
+            .collect();
+        Ok(Some(values))
     }
 
     /// Replaces one character's values and rewrites the file atomically. An
