@@ -1843,6 +1843,16 @@
     "provider": "xi-trial (GM setup)"
    },
    "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535 right after a delivery-box session: Enter advances the first line",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.49",
+   "confidence": "lead",
+   "basis": "survey-b64a-w90 2026-12-27, seen once: Kuluu stayed on the first line through about 20 Enter presses after the delivery trial; after a relaunch the event ran to its end.",
+   "reachability": "Send and cancel one parcel at the delivery box, close it, start event 3535 and press Enter, twice in each client; then the same without the delivery session."
   }
  ]
 }
