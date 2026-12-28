@@ -19,17 +19,53 @@ use kuluu_render::hud::chrome;
 use super::logout_flow::{ResumeSignIn, SessionEndHold};
 use super::AppPhase;
 
-/// Lines of the notice, top to bottom.
-pub const NOTICE_LINES: [&str; 3] = [
-    "Error code: FFXI-4001",
-    "No response from the FINAL FANTASY XI server.\nConnection timed out.",
-    "Press OK to shut down.",
-];
+/// The error number the notice names. Both numbers carry the same sentences.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LostLink {
+    /// A map server that had answered fell silent.
+    #[default]
+    ServerSilent,
+    /// The map server never answered the login.
+    LoginUnanswered,
+}
+
+impl LostLink {
+    fn error_line(self) -> &'static str {
+        match self {
+            Self::ServerSilent => "Error code: FFXI-4001",
+            Self::LoginUnanswered => "Error code: FFXI-3001",
+        }
+    }
+
+    /// The notice text, one line break between its parts.
+    fn message(self) -> String {
+        format!("{}\n{NOTICE_BODY}", self.error_line())
+    }
+}
+
+/// The sentences under the error number.
+const NOTICE_BODY: &str = "No response from the FINAL FANTASY XI server.\n\
+     Connection timed out.\nPress OK to shut down.";
 
 /// Present while the notice owns the screen.
 #[derive(Resource, Debug, Default)]
 pub struct ConnectionLost {
+    link: LostLink,
     acknowledged: bool,
+}
+
+impl ConnectionLost {
+    pub(super) fn new(link: LostLink) -> Self {
+        Self {
+            link,
+            acknowledged: false,
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn link(&self) -> LostLink {
+        self.link
+    }
 }
 
 #[derive(Component)]
@@ -40,9 +76,11 @@ fn spawn_notice(
     lost: Option<Res<ConnectionLost>>,
     q: Query<(), With<ConnectionLostRoot>>,
 ) {
-    if lost.is_none() || !q.is_empty() {
+    let Some(lost) = lost else { return };
+    if !q.is_empty() {
         return;
     }
+    let message = lost.link.message();
     commands
         .spawn((
             ConnectionLostRoot,
@@ -61,7 +99,7 @@ fn spawn_notice(
             let (_, fill, border) = chrome::menu_frame();
             root.spawn((chrome::message_box_node(), fill, border))
                 .with_children(|panel| {
-                    chrome::spawn_message_text(panel, NOTICE_LINES.join("\n"));
+                    chrome::spawn_message_text(panel, message);
                     chrome::spawn_ok_button(
                         panel,
                         |_: On<Activate>, mut lost: ResMut<ConnectionLost>| {
@@ -158,7 +196,9 @@ mod tests {
             .query::<(&Node, &chrome::PanelChrome)>()
             .iter(world)
             .all(|(node, _)| node.width == Val::Vw(chrome::MESSAGE_BOX_WIDTH_VW)));
-        let message = NOTICE_LINES.join("\n");
+        let message = "Error code: FFXI-4001\n\
+             No response from the FINAL FANTASY XI server.\n\
+             Connection timed out.\nPress OK to shut down.";
         assert!(
             world
                 .query::<&Text>()
@@ -181,5 +221,16 @@ mod tests {
             *app.world().resource::<State<AppPhase>>().get(),
             AppPhase::Launcher
         );
+    }
+
+    #[test]
+    fn an_unanswered_login_names_its_own_number() {
+        let mut app = app();
+        app.insert_resource(ConnectionLost::new(LostLink::LoginUnanswered));
+        app.update();
+        let world = app.world_mut();
+        assert!(world.query::<&Text>().iter(world).any(|text| text
+            .0
+            .starts_with("Error code: FFXI-3001\nNo response from")));
     }
 }

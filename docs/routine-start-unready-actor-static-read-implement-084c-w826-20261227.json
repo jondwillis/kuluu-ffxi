@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-dwfc.4.2",
+ "actor": "implement-084c-w826",
+ "date": "2026-12-27",
+ "question": "When a routine start names an actor whose model is not ready, does the reference drop it or play it later?",
+ "answer": "It drops it. No start request is kept.",
+ "rule": [
+  "Event opcode 0x2C and s2c 0x038 start a routine only when both the actor and the partner are in the entity table with the expected server ids, and both have the ready bit (bit 9 at +0x120).",
+  "The ready bit says that the entity has a model actor object. The entity update sets it when it builds the actor for drawing, and clears it when it frees that actor. It does not say that the model files are loaded.",
+  "When a check fails, the event opcode steps to the next instruction and the packet handler returns. Neither stores the request or tries again.",
+  "With the ready bit set, the start searches the actor's own files. A file that is still loading is passed over, so its routines are not found. A player-class actor then searches the global tree. If nothing holds the name, nothing starts and nothing is kept.",
+  "A routine that is found starts at once. Its stages wait while its own file's textures load (docs/event-routine-start-second-pass-static-implement-084c-w630-20261226.json)."
+ ],
+ "confidence": "Certain that nothing is kept and that both actors are checked. High for the search passing over a loading file: the handle test before each search was read, but its load states were not traced.",
+ "kuluu_before": "dispatch_cutscene_motion dropped the cue when the actor was absent or, for a non-player, when its model was still loading. With an absent partner it started the routine with no target.",
+ "kuluu_after": "An absent partner drops the cue too, and the cue reports done so the event wait does not hang. s2c 0x038 already needed both actors, and an actor whose model is loading offers only the global tree, as in the reference.",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0"
+ },
+ "read": {
+  "generated": "build/reference-november/generated/all",
+  "functions": [
+   "f_100b4c20 (event opcode 0x2C)",
+   "f_1009dee0 (s2c 0x038)",
+   "f_100cee40 and f_100ce480 (routine start and search, actor vtable +0x298)",
+   "f_10071060 (file handle test)",
+   "f_1008f740 (sets the ready bit when it builds the actor)",
+   "f_10092900 (clears it when it frees the actor)"
+  ]
+ },
+ "live_check_only": [
+  "Whether a routine is lost in practice: Kuluu and the reference can take a different time to load the same model, so the same packet can fall inside the window in one client only."
+ ],
+ "paired_check": "Run sheet docs/runsheets/gap-effects-survey-b64a-w14-20261227.md I1. Inject one 0x00E spawn and one 0x038 with a routine of that model in the same datagram, with no delay. Both clients show no routine, then and after the model appears. Repeat the 0x038 after 5 s: both play it."
+}

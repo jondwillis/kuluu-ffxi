@@ -248,6 +248,26 @@
    "bead": "kuluu-next-zdd.157",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json; artifacts/survey-b64a-w72/q1b/page_ref.png; artifacts/survey-b64a-w72/q1b/page_kuluu.png",
    "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: the pad left stick pans the page and the character stays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference pans the page with the left stick (both axes) and the character stays; Kuluu leaves the page and walks or turns the character behind it.",
+   "bead": "kuluu-next-zdd.155",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Adventuring Primer page view: the pad right stick zooms the page and the camera stays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference zooms the page with the right stick vertical axis (down zooms out) and ignores the horizontal axis; Kuluu leaves the page and rotates the camera behind it.",
+   "bead": "kuluu-next-zdd.155",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
   }
  ]
 }

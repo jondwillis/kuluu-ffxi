@@ -867,7 +867,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
-   "bead": "kuluu-next-rvly.37",
+   "bead": "kuluu-next-rvly.53",
    "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
    "identity": "d433-w259-e5344e35b"
   },
@@ -878,6 +878,41 @@
    "bead": "kuluu-next-zdd.23.12",
    "evidence": "artifacts/implement-d433-w263/c3_ref.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of a party member",
+   "needs": [
+    "kuluu-next-rvly.53"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference (231,195,251) lavender; Kuluu (255,77,204) magenta.",
+   "bead": "kuluu-next-rvly.53",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots of players and pets more than 4 yalms above or below",
+   "needs": [
+    "kuluu-next-rvly.54"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no dot for a party member 5.6 yalms away in height or for that member's pet; Kuluu draws both.",
+   "bead": "kuluu-next-rvly.54",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job",
+   "status": "matched",
+   "reason": "Both draw the same three dots and no monster dot; the member tint difference is its own row.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/compass/",
+   "identity": "november"
   }
  ]
 }

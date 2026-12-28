@@ -16,6 +16,7 @@ use kuluu_render::snapshot::ToastEvent;
 pub(super) mod capture_burst;
 mod provenance;
 mod writer;
+pub(super) use writer::ScreenshotWriter;
 
 #[cfg(test)]
 mod burst_tests;

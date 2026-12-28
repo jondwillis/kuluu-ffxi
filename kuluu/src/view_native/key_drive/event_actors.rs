@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use kuluu_render::components::EventActorFields;
 
-/// The bits of a server id that are the actor's zone slot index.
+/// The bits of an NPC server id that are its zone slot index, for a leader that has no row.
 const TARGET_INDEX_MASK: u32 = 0xFFF;
 
 pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Value {
@@ -24,10 +24,13 @@ pub(super) fn reading(controls: &super::HostControlRequests) -> serde_json::Valu
         .filter_map(|actor| actor["id"].as_u64())
         .collect();
     response(
-        controls
-            .event_fields
-            .iter()
-            .map(|(entity, fields)| (entity.id, fields.copied().unwrap_or_default())),
+        controls.event_fields.iter().map(|(entity, fields)| {
+            (
+                entity.id,
+                entity.act_index,
+                fields.copied().unwrap_or_default(),
+            )
+        }),
         |id| drawn.contains(&u64::from(id)),
     )
 }
@@ -42,23 +45,34 @@ fn has_drawn_mesh(actor: &serde_json::Value) -> bool {
 }
 
 fn response(
-    actors: impl Iterator<Item = (u32, EventActorFields)>,
+    actors: impl Iterator<Item = (u32, u16, EventActorFields)>,
     drawn: impl Fn(u32) -> bool,
 ) -> serde_json::Value {
+    let actors: Vec<_> = actors.collect();
+    let indexes: BTreeMap<u32, u32> = actors
+        .iter()
+        .map(|&(id, act_index, _)| (id, u32::from(act_index)))
+        .collect();
     let rows: BTreeMap<u32, serde_json::Value> = actors
-        .map(|(id, fields)| {
+        .into_iter()
+        .map(|(id, act_index, fields)| {
             let tag = fields
                 .motion_tag
                 .map(|tag| String::from_utf8_lossy(&tag).into_owned());
             let row = serde_json::json!({
                 "id": id,
-                "index": id & TARGET_INDEX_MASK,
+                "index": act_index,
                 "name_colour": fields.name_colour,
                 "name_colour_default": fields.name_colour == EventActorFields::default().name_colour,
                 "motion_tag": tag,
                 "field_20c": fields.word_20c,
                 "drawn": drawn(id),
-                "link_index": fields.leader.map(|leader| leader & TARGET_INDEX_MASK),
+                "link_index": fields.leader.map(|leader| {
+                    indexes
+                        .get(&leader)
+                        .copied()
+                        .unwrap_or(leader & TARGET_INDEX_MASK)
+                }),
                 "rotation": rotation_words(fields.rotation),
                 "rotation_operand": fields.rotation,
             });
@@ -117,29 +131,30 @@ mod tests {
 
     #[test]
     fn rows_read_defaults_until_written_and_report_the_leader_index() {
+        // A PC id is its character id, so its low bits are not its slot index.
         let written = EventActorFields {
             name_colour: 0,
             motion_tag: Some(*b"kut4"),
             word_20c: 7,
-            leader: Some(0x0100_0001),
+            leader: Some(0x0000_0141),
             rotation: [0, 1024, 0],
         };
         let reply = response(
             [
-                (0x0100_0001, EventActorFields::default()),
-                (0x0100_0002, written),
+                (0x0000_0141, 0x400, EventActorFields::default()),
+                (0x0100_0141, 0x141, written),
             ]
             .into_iter(),
-            |id| id == 0x0100_0002,
+            |id| id == 0x0100_0141,
         );
         assert_eq!(
             reply["actors"],
             serde_json::json!([
-                {"id": 0x0100_0001, "index": 1, "name_colour": 23, "name_colour_default": true,
+                {"id": 0x0000_0141, "index": 0x400, "name_colour": 23, "name_colour_default": true,
                  "motion_tag": null, "field_20c": 0, "drawn": false, "link_index": null,
                  "rotation": [0.0, 0.0, 0.0, 1.0], "rotation_operand": [0, 0, 0]},
-                {"id": 0x0100_0002, "index": 2, "name_colour": 0, "name_colour_default": false,
-                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 1,
+                {"id": 0x0100_0141, "index": 0x141, "name_colour": 0, "name_colour_default": false,
+                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 0x400,
                  "rotation": [0.0, kuluu_render::scheduler_runtime::EVENT_ROTATION_TURN_RADIANS / 4.0, 0.0, 1.0],
                  "rotation_operand": [0, 1024, 0]},
             ])

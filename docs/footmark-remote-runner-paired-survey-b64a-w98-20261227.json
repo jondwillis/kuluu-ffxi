@@ -1,0 +1,27 @@
+{
+ "title": "Footstep Effects footmarks: own runner and another player's runner",
+ "actor": "survey-b64a-w98",
+ "date": "2026-12-27",
+ "beads": ["kuluu-next-uv3r", "kuluu-next-fk50.229"],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-dcaa04d5f (implement-084c-stage39), baseline menu, --timing",
+  "server": "xi-trial"
+ },
+ "setup": "Valkurm Dunes (103). Two level 99 Hume male characters about 1 yalm apart, each client drawing the other. Numpad 8 held 5 to 6 s. Reference census reference_particle_census fmrk with elements; Kuluu key-drive particle_census fmrk with elements; samples about each 0.2 s. Host load 35 to 54 on 10 cores; counts and element ages do not depend on wall-clock pacing for this comparison.",
+ "observed": {
+  "both_run": {"reference_peak": 14, "kuluu_peak": 7, "reference_max_age": 176, "kuluu_max_age": 178},
+  "only_reference_character_runs": {"reference_peak": 9, "kuluu_peak": 0},
+  "only_kuluu_character_runs": {"reference_peak": 4, "kuluu_peak": 9},
+  "ages": "One element per step; no element past 180 sixtieths in either client. Own-runner spacing is 20 in the reference and about 22 in Kuluu."
+ },
+ "rule": "The reference draws footmarks for another player who runs, not only for its own character. In the both-run case its count is the sum of two runners. This explains the 15 to 19 peak of the 2026-12-13 paired census.",
+ "chart": "docs/charts/effects-footmark-lifetime.md: lifetime, one element per step and live count held. Its unknown 'actor kinds that reach the handler' now includes remote players.",
+ "not_observed": "Material 8 (shallow water) fmrk, frame-time age clock under uneven frames, footstep group 0, NPC and mob runners, and the remote sand puff.",
+ "evidence": [
+  "artifacts/survey-b64a-w98/foot1.json",
+  "artifacts/survey-b64a-w98/foot_ref.json",
+  "artifacts/survey-b64a-w98/foot_kuluu.json",
+  "artifacts/survey-b64a-w98/foot.py"
+ ]
+}

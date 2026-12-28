@@ -1,0 +1,37 @@
+{
+ "actor": "survey-b64a-w99",
+ "date": "2026-12-27",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS)",
+  "kuluu": "commit dcaa04d5f (build/implement-084c-stage39/bin/kuluu-dcaa04d5f), --menu-profile baseline --timing",
+  "server": "case 1: shared xi-trial; case 2: local lock server from trial",
+  "host": "loaded (load average 36 to 56)"
+ },
+ "cases": {
+  "festive_moogle_guild": {
+   "bead": "kuluu-next-f6s0.27.106",
+   "fixture": "Port San d'Oria (232), Surveyref (9) and Surveynat (10). !exec player:changeContainerSize(0,5) because both bags were full, !additem 8714, trade one red Pell to Festive Moogle 17727622, Items. [GUILD]currentGuild absent (0), then !setplayervar <name> [GUILD]currentGuild 4.",
+   "guild_0": "Both clients: six pages with the same rows, order and counts. p1 five seal/crest rows (40), five IV rows (1), Next; p2 Ra'Kaznar visage IV, five Eudaemon rows, four slit stone +1 rows (12), Previous, Next; p3 tip, dim and orb stone +1 rows (12), Pulchridopt wing (6); p4 Lebondopt and Mellidopt wing (6), Cipher rows (1); p5 and p6 Cipher rows (1), last Kupofried's, then Previous.",
+   "guild_4": "The same six pages and rows as guild 0 in both clients.",
+   "guild_2": "survey-b64a-w61: two pages only, rows 0-19.",
+   "nothing": "Both print the returned-Pell line.",
+   "verdict": "same",
+   "also_seen": "Long rows (Cipher of D. Shantotto's alter ego. (1)) run past the query window frame in Kuluu, not in the reference: kuluu-next-4x80e.",
+   "restore": "!delitem 8714, changeContainerSize(0,-5), currentGuild 0, back at zone 230 (-110,0,-55); verified by query (storage 30 and 35, no 8714, no GUILD var).",
+   "evidence": "artifacts/survey-b64a-w99/festive-moogle/ (each sheet: reference left, Kuluu right)"
+  },
+  "flowerpot_glow": {
+   "bead": "kuluu-next-f6s0.24.31",
+   "status": "not decided",
+   "kuluu_census_route": "agent socket {\"cmd\":\"particle_census\",\"id\":\"effe\"} (docs/kuluu-agent-socket.md, Particle census). Not run.",
+   "fixture": "local slot from trial; offline chars.moghouse=20, pos_zone=230, pos 0,0,0 for Surveysixr (20); brass flowerpot 217 in Mog Safe slot 4; !exec player:findItem(217,1):setExData({step=10,kind=2}).",
+   "samples": [{"route": "fresh login into the Mog House", "count": "7 of 7 (kah1-3, fl00-03), one instance each", "camera": "default chase, not moved", "vana_time": "not recorded"}],
+   "route_problem": "!zone 230 leaves the Mog House and lands outdoors, so it is not a repeated zone-in. A relogin costs about 3 minutes per sample on this host.",
+   "evidence": "artifacts/survey-b64a-w99/flowerpot/ref-relogin-1.png"
+  }
+ },
+ "not_run": {
+  "flowerpot_sampling": {"bead": "kuluu-next-f6s0.24.31", "next_check": "Script a walk out of and into the Mog House door (no !zone), then 10 entries at each of two Vana hours with reference_particle_census.py --id effe."},
+  "charts": {"beads": ["kuluu-next-zm81.57", "kuluu-next-f6s0.21.8", "kuluu-next-f6s0.130"], "cause": "time; f6s0.21.8 is also fixed after the Kuluu build of this trial (stage 44, 8e8deb048)."}
+ }
+}

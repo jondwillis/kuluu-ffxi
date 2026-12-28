@@ -1,0 +1,24 @@
+{
+ "name": "chocobo-race-desk-synpoll3-70-427",
+ "specs": [
+  {
+   "name": "sorry",
+   "path": "chat",
+   "contains": "coming back a little later"
+  },
+  {
+   "name": "confirm",
+   "path": "chat",
+   "contains": "entries are confirmed with CRA headquarters"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798419878,
+ "ref": {
+  "sorry": true,
+  "confirm": true
+ },
+ "ref_missing": []
+}

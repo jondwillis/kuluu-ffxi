@@ -7,6 +7,7 @@ use ffxi_dat::DatRoot;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType, ItemSortValues, SortOptions};
 use kuluu_render::hud::item_ui;
+use kuluu_render::hud::menu::sort_by_display_order;
 use kuluu_render::hud::menu_help_bar::{MOVE_ITEM_HINT, SORT_CONFIRM_HINT};
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -459,12 +460,7 @@ fn storage_view(
         return None;
     }
     let mut inventory = items(snapshot, 0)?;
-    inventory.sort_by_key(|item| {
-        inventory_order
-            .iter()
-            .position(|slot| *slot == item.index)
-            .unwrap_or(usize::MAX)
-    });
+    sort_by_display_order(inventory_order, &mut inventory, |item| Some(item.index));
     Some(StorageView {
         container: container.id,
         caption: container.title.into(),

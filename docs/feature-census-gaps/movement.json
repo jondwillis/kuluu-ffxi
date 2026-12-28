@@ -487,11 +487,15 @@
    "owner_bead": "kuluu-next-fk50.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "scorecard_rows": [
+    "movement: Own run and walk clip rate under Gravity"
+   ]
   },
   {
    "family": "movement",

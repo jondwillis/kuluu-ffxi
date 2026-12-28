@@ -160,6 +160,7 @@ impl Harness {
             &self.map_view,
             &self.change_map_catalog,
             true,
+            Some(MapScreenKeys::default()),
             None,
         )
     }

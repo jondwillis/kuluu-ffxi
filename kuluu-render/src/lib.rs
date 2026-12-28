@@ -332,7 +332,7 @@ pub use picking::{
 pub use scene::{
     entity_visual_height, ffxi_to_bevy, process_entity_look_changes, setup_world,
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, Aggroing, BakedActor,
-    EntityMaterials, EntityMesh, LastTalkTarget, Target, TrackedEntities,
+    EntityMesh, LastTalkTarget, Target, TrackedEntities,
 };
 pub use schedule_sets::ActorPresentationSet;
 pub use snapshot::{
@@ -665,7 +665,8 @@ impl<S> ViewerCorePlugin<S> {
             .set(actor_motion::ActorMotionClockPlugin {
                 capped: clock.map(|value| value.0),
                 initial_timestamp: clock.map_or(0, |value| value.1),
-            });
+            })
+            .enable::<actor_pose::CombatPosePlugin>();
         if baseline {
             group.enable::<actor_motion::PlatformMotionClockPlugin>()
         } else {
@@ -961,42 +962,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins(scene::SelfFacingPlugin);
         add_rider_transform_systems(app);
+        // The other pose feeds and the advancement are `actor_pose::CombatPosePlugin`'s.
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
-            (
-                combat_stance::track_entity_motion_system,
-                ffxi_actor_render::feed_event_mouth,
-            )
-                .before(ffxi_actor_render::tick_live_ffxi_actors),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::tick_live_ffxi_actors
-                .in_set(actor_motion::ActorMotionSystems::Pose)
-                .after(scene::apply_invis_flag_system),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            combat_stance::reconcile_self_rest_stance_system
-                .before(ffxi_actor_render::tick_live_ffxi_actors),
-        );
-
-        // Process-wide: one lazily-loaded copy of the zone-invariant spell DAT
-        // (ROM/118/114.DAT), shared by dispatch_action_overlay and
-        // scheduler_runtime::dispatch_cast_routine_started; no session drain.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.init_resource::<ffxi_actor_render::SpellSuffixCache>();
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            ffxi_actor_render::dispatch_action_overlay
-                .before(ffxi_actor_render::tick_live_ffxi_actors),
+            ffxi_actor_render::feed_event_mouth.before(ffxi_actor_render::tick_live_ffxi_actors),
         );
 
         app.add_systems(

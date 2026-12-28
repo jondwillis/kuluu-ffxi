@@ -1,0 +1,21 @@
+# r5ksr. Start with a standing NPC targeted (Tab), at least 13 bag rows. --side kuluu.
+# Steps follow artifacts/implement-d433-w272 readings; rows are counted from 0 at the top of the list.
+{"do":"key","keys":["subtract"]}
+{"do":"menu_goto","label":"Trade"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["down","down","down","down","down","down","down","down","down","down","down","down"],"gap":0.2}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"key","keys":["right"]}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"capture","out":"artifacts/WORKER/s45/trade","name":"empty_slot_reopen"}
+{"do":"key","keys":["up","up","up","up","up","up"],"gap":0.2}
+{"do":"key","keys":["escape"]}
+{"do":"key","keys":["left"]}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"capture","out":"artifacts/WORKER/s45/trade","name":"filled_slot_reopen"}
+{"do":"note","text":"then Escape, Cancel the window, Trade again, Enter on slot 1: capture new_window (row 0)"}

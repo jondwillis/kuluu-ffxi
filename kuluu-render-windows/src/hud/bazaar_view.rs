@@ -19,9 +19,13 @@ use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
 use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail;
+use crate::hud::item_screen::{
+    add_detail_icon_plates, detail_card_text, detail_columns_frame, spawn_detail_columns,
+};
 use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS};
@@ -190,6 +194,9 @@ pub(crate) struct BazaarRowIcon(usize);
 pub(crate) struct BazaarDetailIcon;
 
 #[derive(Component)]
+pub(crate) struct BazaarBadges;
+
+#[derive(Component)]
 pub(crate) struct BazaarRowBar(usize);
 
 /// The Current Gil box, hidden while the Buy/Cancel menu answers a purchase.
@@ -212,8 +219,6 @@ const PRICE_COL_PX: f32 = 80.0;
 /// The Current Gil box width (reference wares frame, x 15..129).
 const GIL_BOX_PX: f32 = 114.0;
 const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
-/// The focused item's description panel width (reference wares frame, x 131..495).
-const DETAIL_WIDTH_PX: f32 = 360.0;
 /// The gap between the list window, its boxes, and the description panel.
 const LIST_GAP_PX: f32 = 2.0;
 
@@ -240,6 +245,7 @@ impl BazaarViewPresentationPlugin {
 impl Plugin for BazaarViewPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        add_detail_icon_plates(app);
         list_view::add_scroll_grip(app);
         app.add_systems(Update, drag_bazaar_grip.before(update_bazaar_view));
         app.add_systems(self.spawn_schedule, spawn_bazaar_view)
@@ -340,39 +346,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                     },
                 );
 
-                let (mut n, bg, bd) = menu_frame();
-                n.width = pt(DETAIL_WIDTH_PX);
-                n.flex_direction = FlexDirection::Row;
-                n.column_gap = pt(6.0);
-                under.spawn((n, bg, bd)).with_children(|d| {
-                    d.spawn((
-                        BazaarDetailIcon,
-                        Node {
-                            width: pt(32.0),
-                            height: pt(32.0),
-                            ..default()
-                        },
-                        ImageNode::new(placeholder.clone()),
-                    ));
-                    d.spawn(Node {
-                        flex_direction: FlexDirection::Column,
-                        ..default()
-                    })
-                    .with_children(|t| {
-                        t.spawn((
-                            BazaarText(BazaarRole::DetailName),
-                            Text::new(""),
-                            text_font(13.0),
-                            TextColor(theme::TITLE),
-                        ));
-                        t.spawn((
-                            BazaarText(BazaarRole::DetailBody),
-                            TintedText::default(),
-                            text_font(12.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    });
-                });
+                spawn_wares_card(under, placeholder.clone());
             });
         });
 
@@ -393,6 +367,30 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
         .with_children(|p| {
             menu_list::spawn_slots(p, 2, |_, _| {});
         });
+}
+
+/// The shared item card of the focused ware, with its badges.
+fn spawn_wares_card(under: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut card, fill, border) = detail_columns_frame();
+    card.display = Display::Flex;
+    under.spawn((card, fill, border)).with_children(|card| {
+        card.spawn((BazaarBadges, DetailBadges::node()));
+        spawn_detail_columns(
+            card,
+            (BazaarDetailIcon, ImageNode::new(placeholder)),
+            |lines| {
+                lines.spawn((
+                    detail_card_text(BazaarText(BazaarRole::DetailName)),
+                    TintedText::default(),
+                    TextLayout::no_wrap(),
+                ));
+                lines.spawn((
+                    detail_card_text(BazaarText(BazaarRole::DetailBody)),
+                    TintedText::default(),
+                ));
+            },
+        );
+    });
 }
 
 /// The Buy/Cancel menu, drawn only while a purchase awaits its answer.
@@ -489,6 +487,7 @@ struct BazaarWidgets<'w, 's> {
         ),
     >,
     bars: Query<'w, 's, (&'static BazaarRowBar, &'static mut Visibility)>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<BazaarBadges>>,
 }
 
 fn update_bazaar_view(
@@ -573,6 +572,24 @@ fn update_bazaar_view(
             .and_then(|t| item_detail::lookup_static(t, item_no))
     };
 
+    // The wares list carries no instance data, so the card and badges are the
+    // item DAT's: a seller's augments and remaining charges are not shown.
+    let card_rows = focused.map_or_else(Vec::new, |entry| {
+        item_ui::focus_event_card(entry.item_no, &dat_root, &mut icon_cache)
+            .1
+            .rows
+    });
+    let badge_input = item_ui::badge_input(
+        focused.map(|entry| entry.item_no),
+        &dat_root,
+        &mut icon_cache,
+    );
+    for mut badges in &mut widgets.badges {
+        if badges.input != badge_input {
+            badges.input = badge_input;
+        }
+    }
+
     for (tag, mut text, mut tinted, mut color, background) in widgets.text_q.iter_mut() {
         if let (Some(mut background), BazaarRole::Spinner(slot)) = (background, tag.0) {
             let bg = match screen.quantity.as_ref() {
@@ -619,14 +636,11 @@ fn update_bazaar_view(
             BazaarRole::DetailName => match focused {
                 Some(entry) => (
                     crate::hud::item_meta::ItemDisplayName::detail(table.as_deref(), entry.item_no),
-                    theme::TITLE,
+                    theme::TEXT,
                 ),
                 None => ("Nothing for sale.".to_string(), theme::MUTED),
             },
-            BazaarRole::DetailBody => match focused.and_then(|e| static_of(e.item_no)) {
-                Some(s) => (s.description.clone(), theme::TEXT),
-                None => (String::new(), theme::TEXT),
-            },
+            BazaarRole::DetailBody => (card_rows.join("\n"), theme::TEXT),
         };
         write_game_text(&mut text, tinted.as_mut(), want);
         if color.0 != want_color {
@@ -708,6 +722,24 @@ mod tests {
             price,
             tax_rate,
         }
+    }
+
+    #[test]
+    fn the_wares_card_carries_one_badge_row() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn_bazaar_view);
+        app.update();
+        let world = app.world_mut();
+        let card = world
+            .query_filtered::<&ChildOf, With<BazaarBadges>>()
+            .single(world)
+            .expect("one badge row")
+            .0;
+        assert_eq!(
+            world.get::<Node>(card).expect("card").width,
+            detail_columns_frame().0.width
+        );
     }
 
     #[test]

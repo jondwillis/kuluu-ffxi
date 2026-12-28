@@ -2,8 +2,9 @@
 //!
 //! One owner for the PrintScreen key and pad button. Input resolution writes a
 //! [`PlayerScreenshotRequest`]. This plugin admits it only while the windows
-//! are hidden, sends the rendered frame to the [`ScreenshotAlbumWriter`], and
-//! publishes a [`PlayerScreenshotResult`] after the disk write. Chat prints
+//! are hidden, sends the rendered frame to the [`ScreenshotAlbumWriter`] on the
+//! screenshot writer thread, and publishes a [`PlayerScreenshotResult`] after
+//! the disk write. Chat prints
 //! that result once. With windows visible the reference writes nothing and
 //! prints nothing, so the request is dropped.
 //!
@@ -11,6 +12,8 @@
 //! `CaptureFacilitiesPlugin` and are unaffected.
 
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::{Mutex, PoisonError};
 
 use bevy::camera::RenderTarget;
 use bevy::prelude::*;
@@ -20,7 +23,7 @@ use kuluu_render::SceneState;
 
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{CommandFeedback, ERROR_MESSAGE_CHAT_MODE, NOTICE_MESSAGE_CHAT_MODE};
-use super::screenshot::ScreenshotRequest;
+use super::screenshot::{ScreenshotRequest, ScreenshotWriter};
 use super::screenshot_album::{ScreenshotAlbumWriter, ALBUM_CAPACITY};
 use super::{AppPhase, DatRootRes};
 
@@ -89,6 +92,23 @@ fn admit_player_screenshot(
     }
 }
 
+/// Outcomes on their way back from the screenshot writer thread.
+#[derive(Resource)]
+struct AlbumResults {
+    sender: Sender<PlayerScreenshotResult>,
+    receiver: Mutex<Receiver<PlayerScreenshotResult>>,
+}
+
+impl Default for AlbumResults {
+    fn default() -> Self {
+        let (sender, receiver) = mpsc::channel();
+        Self {
+            sender,
+            receiver: Mutex::new(receiver),
+        }
+    }
+}
+
 /// Starts a capture whose frame goes to the album writer on completion.
 pub(super) fn spawn_album_capture(
     commands: &mut Commands,
@@ -97,19 +117,25 @@ pub(super) fn spawn_album_capture(
 ) {
     commands.spawn(Screenshot(target)).observe(
         move |event: On<ScreenshotCaptured>,
-              writer: Option<Res<ScreenshotAlbumWriter>>,
-              mut results: MessageWriter<PlayerScreenshotResult>| {
-            let result = writer
-                .as_deref()
-                .map_or(PlayerScreenshotResult::Failed, |writer| {
-                    commit_frame(
-                        writer,
-                        &character,
-                        chrono::Local::now().naive_local(),
-                        &event.image,
-                    )
+              album: Option<Res<ScreenshotAlbumWriter>>,
+              thread: Option<Res<ScreenshotWriter>>,
+              results: Res<AlbumResults>| {
+            let album = album.as_deref().cloned();
+            let character = character.clone();
+            let at = chrono::Local::now().naive_local();
+            let frame = event.image.clone();
+            let results = results.sender.clone();
+            let job = move || {
+                let result = album.map_or(PlayerScreenshotResult::Failed, |album| {
+                    commit_frame(&album, &character, at, frame)
                 });
-            results.write(result);
+                // The receiver is gone only while the client exits.
+                let _ = results.send(result);
+            };
+            match thread {
+                Some(thread) => thread.submit(job),
+                None => job(),
+            }
         },
     );
 }
@@ -118,10 +144,9 @@ fn commit_frame(
     writer: &ScreenshotAlbumWriter,
     character: &str,
     at: chrono::NaiveDateTime,
-    frame: &Image,
+    frame: Image,
 ) -> PlayerScreenshotResult {
     let outcome = frame
-        .clone()
         .try_into_dynamic()
         .map_err(|error| tracing::warn!(%error, "album capture frame is not encodable"))
         .ok()
@@ -134,6 +159,19 @@ fn commit_frame(
     outcome.map_or(PlayerScreenshotResult::Failed, |count| {
         PlayerScreenshotResult::Saved { count }
     })
+}
+
+/// Publishes each outcome after its file is complete. It runs outside a session
+/// too, so a file finished after a logout prints no line at the next login.
+fn collect_album_results(
+    outbox: Res<AlbumResults>,
+    mut results: MessageWriter<PlayerScreenshotResult>,
+) {
+    let receiver = outbox
+        .receiver
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    results.write_batch(receiver.try_iter());
 }
 
 fn present_result(
@@ -174,6 +212,8 @@ impl Plugin for PlayerScreenshotPlugin {
             .add_message::<PlayerScreenshotResult>()
             .add_message::<ScreenshotRequest>()
             .add_message::<CommandFeedbackEmitted>()
+            .init_resource::<AlbumResults>()
+            .add_systems(Update, collect_album_results.before(present_result))
             .add_systems(
                 Update,
                 (
@@ -192,6 +232,8 @@ impl Plugin for PlayerScreenshotPlugin {
 mod tests {
     use super::*;
     use crate::view_native::screenshot_album::AlbumError;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::window::WindowRef;
     use image::DynamicImage;
 
     fn line(result: PlayerScreenshotResult) -> (u8, String) {
@@ -267,7 +309,7 @@ mod tests {
         let at = chrono::NaiveDate::from_ymd_opt(2024, 1, 2)
             .and_then(|date| date.and_hms_opt(3, 4, 5))
             .unwrap();
-        let press = || commit_frame(&writer, "Surveyfivn", at, &frame());
+        let press = || commit_frame(&writer, "Surveyfivn", at, frame());
 
         // Missing folder: fails, and the folder is not created.
         assert_eq!(press(), PlayerScreenshotResult::Failed);
@@ -303,16 +345,16 @@ mod tests {
             std::fs::write(root.path().join(format!("old{n}.jpg")), b"x").unwrap();
         }
         assert_eq!(
-            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), frame()),
             PlayerScreenshotResult::Saved { count: 200 }
         );
         assert_eq!(
-            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), frame()),
             PlayerScreenshotResult::Failed
         );
         std::fs::remove_file(root.path().join("old0.jpg")).unwrap();
         assert_eq!(
-            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), &frame()),
+            commit_frame(&writer, "Sur", chrono::Local::now().naive_local(), frame()),
             PlayerScreenshotResult::Saved { count: 200 }
         );
         let _ = (AlbumError::Full, DynamicImage::new_rgb8(1, 1));
@@ -350,6 +392,72 @@ mod tests {
         let requests = admitted(&mut admission_app(true));
         assert_eq!(requests.len(), 1);
         assert!(requests[0].path.as_os_str().is_empty());
+    }
+
+    #[test]
+    fn results_follow_their_files_and_captures_keep_their_order() {
+        const DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
+        let root = tempfile::tempdir().unwrap();
+        let mut app = App::new();
+        app.init_resource::<ScreenshotWriter>()
+            .init_resource::<AlbumResults>()
+            .insert_resource(ScreenshotAlbumWriter::new(root.path().to_path_buf()))
+            .add_message::<PlayerScreenshotResult>()
+            .add_systems(Update, collect_album_results);
+        let (release, gate) = mpsc::channel::<()>();
+        app.world().resource::<ScreenshotWriter>().submit(move || {
+            let _ = gate.recv();
+        });
+        for _ in 0..2 {
+            app.world_mut()
+                .run_system_once(|mut commands: Commands| {
+                    spawn_album_capture(
+                        &mut commands,
+                        RenderTarget::Window(WindowRef::Primary),
+                        "Sur".to_owned(),
+                    );
+                })
+                .unwrap();
+        }
+        let captures: Vec<Entity> = app
+            .world_mut()
+            .query_filtered::<Entity, With<Screenshot>>()
+            .iter(app.world())
+            .collect();
+        for entity in captures {
+            app.world_mut().trigger(ScreenshotCaptured {
+                entity,
+                image: frame(),
+            });
+        }
+        app.update();
+        assert_eq!(written(root.path()), 0, "the frame loop must not write");
+        assert!(app
+            .world()
+            .resource::<Messages<PlayerScreenshotResult>>()
+            .is_empty());
+
+        release.send(()).unwrap();
+        let started = std::time::Instant::now();
+        let mut saved = Vec::new();
+        while saved.len() < 2 {
+            app.update();
+            saved.extend(
+                app.world_mut()
+                    .resource_mut::<Messages<PlayerScreenshotResult>>()
+                    .drain(),
+            );
+            assert!(started.elapsed() < DEADLINE, "no result");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        assert_eq!(
+            saved,
+            [
+                PlayerScreenshotResult::Saved { count: 1 },
+                PlayerScreenshotResult::Saved { count: 2 },
+            ]
+        );
+        assert_eq!(written(root.path()), 2);
     }
 
     #[test]

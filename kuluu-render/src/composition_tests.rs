@@ -125,6 +125,13 @@ fn the_reference_composition_owns_no_lever() {
 }
 
 #[test]
+fn the_viewer_selects_the_combat_pose_owner() {
+    let mut app = App::new();
+    app.add_plugins(crate::ViewerCorePlugin::<()>::default().actor_pose_plugins());
+    assert!(app.is_plugin_added::<crate::actor_pose::CombatPosePlugin>());
+}
+
+#[test]
 fn viewer_baseline_selection_composes_the_platform_clock() {
     let mut app = App::new();
     app.add_plugins(

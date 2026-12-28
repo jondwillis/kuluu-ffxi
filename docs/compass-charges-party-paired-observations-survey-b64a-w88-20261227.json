@@ -1,0 +1,54 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w88",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing",
+  "kuluu": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f, --menu-profile baseline --timing",
+  "server": "shared xi-trial",
+  "characters": "reference Shadecheck (7), Kuluu Shadenative (8)",
+  "host": "loaded (load average about 27 to 68)"
+ },
+ "cases": {
+  "ready_support_job": {
+   "bead": "kuluu-next-zdd.29.65.1",
+   "fixture": "Bastok Mines (234), both WAR99/BST49 with HareFamiliar, Pet Command > Ready. Uses staged by !exec player:addRecast(2,102,55) on both in one line.",
+   "after_use": "55 s added: reference Charge 1 Next 0:24. Later sample: reference Charge 2 Next 0:27, Kuluu Charge 2 Next 0:26. After expiry both Charge 3 Next 0:00. Matched.",
+   "before_use": "No recast 102 entry yet: reference Charge 0 Next 0:00, and Wild Carrot prints 'You must wait longer to use that ability.'. Kuluu Charge 3, opens target selection, server answers 'Unable to use job ability.'. Same Charge 0 against 3 as BST99 main after a zone-in.",
+   "golden": "none: neither side exposes the recast box text",
+   "evidence": "artifacts/survey-b64a-w88/ready/"
+  },
+  "party_and_battle_arguments": {
+   "bead": "kuluu-next-1yjl.139",
+   "limit": "Third member was Shantotto, summoned by !exec player:spawnTrust(896) on the reference leader; the paired slot had no third client.",
+   "party_same": [
+    "leader /pcmd add <member>: You cannot invite that person at this time.",
+    "non-leader /pcmd add <member>: You are not the party leader.",
+    "/pcmd leader <member>: no line, the yellow leader dot moves",
+    "/pcmd kick <member>: no line, the member leaves",
+    "non-leader /pcmd kick, leader, breakup and /breakup: no line",
+    "/echo <t> after /target <member>, <p1>"
+   ],
+   "not_compared": "Trust-target forms: roles differed. The reference owner's party window listed two rows with the trust summoned, while Kuluu (member, not owner) listed three; reference /echo <p2> printed <p2> literally and Kuluu printed Shantotto. Staged by !exec, so re-trial with a trust cast from the menu before any score.",
+   "battle": "Held Wild Rabbit 17186868 (zone:100 lease), both engaged in one party, both unarmed with Shortbow and Wooden Arrow. /ws \"Combo\" <t> prints '<name> readies Combo.' on both. /range <t> and /shoot <t> fire on both: each inventory lost the same arrow count. Matched.",
+   "golden": "docs/trial-goldens/slash-ws-combo-in-battle.json",
+   "evidence": "artifacts/survey-b64a-w88/party/"
+  },
+  "compass": {
+   "bead": "kuluu-next-rvly.37",
+   "fixture": "West Ronfaure (100), slope near -265,145, both BST99 with HareFamiliar, one party; positions by !exec setPos.",
+   "same": "At heights within 1 yalm both draw the partner dot and both pet dots. A PC outside the party draws blue: reference (139,179,251), Kuluu (120,153,234).",
+   "different": {
+    "party_tint": "reference (231,195,251), Kuluu (255,77,204): kuluu-next-rvly.53",
+    "height": "reference observer at -41 draws no dot for the member 5.6 yalms above or that member's pet 4.3 above, only its own pet; Kuluu observer draws the member 5.6 below and its pet: kuluu-next-rvly.54. A later sample showed the reference also omitting its own pet 4.5 yalms above."
+   },
+   "not_covered": "Job and zone conditions. Mob dots seen on Kuluu at the range edge were not compared.",
+   "golden": "none: neither side exposes compass dots as state",
+   "evidence": "artifacts/survey-b64a-w88/compass/"
+  },
+  "charted": {
+   "input_gamepad_options_box": "Numpad+, f and ctrl+f in the reference Items list moved no focus and showed no box; this character holds no extra bags. Not a test of the chart: implement-084c-w477 already saw the box with bags held. No row, no gap change.",
+   "not_run": "input-menu-repeat, communication-search-comment, communication-lsmes, quests-roe-hold-to-confirm: context budget."
+  }
+ },
+ "fixture_changes": "Jobs, job levels, positions and arrow stacks restored. Skill gains (club, archery, hand-to-hand, parrying) stay. Shadecheck keeps one extra stack of 12 Wooden Arrows."
+}

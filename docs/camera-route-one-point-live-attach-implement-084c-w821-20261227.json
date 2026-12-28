@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "beads": ["kuluu-next-f6s0.27.8.8"],
+  "status_scope": "Static reading of the camera route step for routes with one effective point, and of the locator point of an actor with no model. The stored paired frames agree with it. No new live run.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0"
+  },
+  "locators": {
+    "camera_task_step": "0x1003d220 (one effective point: 0x1003d347 to 0x1003d48d)",
+    "one_point_apply": "0x1003c970",
+    "smoothed_matrix_step": "0x1003d26f to 0x1003d2e3",
+    "locator_position": "0x1003ba20",
+    "actor_without_model": "0x10082100",
+    "model_locator": "0x100d4560, 0x1002c400"
+  },
+  "behavior": {
+    "one_point": "A route with one effective point builds the attach matrix again from its actors in each frame and applies the point through it. The interpolation byte has no effect.",
+    "two_or_more_points": "The smoothed matrix steps toward the live matrix by the interpolation byte over 255. A zero byte keeps the matrix of the route start.",
+    "locator_without_model": "A locator below 48 on an actor with no loaded skeleton is the position of the actor.",
+    "locator_two": "The above-head locator is the position plus the static table offset times the model scale. No pose and no facing moves it."
+  },
+  "scene": {
+    "event": "Zone 70 event 427, ROM4/0/75.DAT block 1, routines at 0x0926 (option 6) and 0x1966 (option 7)",
+    "actors": "Chocobo 0x0104602A and marker 0x01046028 start at one point of scene map 116. The chocobo walks between random points. The marker stays.",
+    "route": "Routine cho0 of file 30998 (ROM/174/22.DAT), chocobo as actor and marker as target, in a loop",
+    "camera": {
+      "attachment_info": "0x823 (mode 3, first locator 2, second locator 2)",
+      "interpolation_byte": 0,
+      "points": 1,
+      "eye": [-2.934, 2.788, -0.047],
+      "look_at": [0.0, 1.731, 0.0],
+      "focal": 350.266
+    },
+    "observed": "In the reference frames of docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json steps A2 and A7, the chocobo keeps its size near the centre while the background changes."
+  },
+  "other_users": "Event routine files 30704 to 31603 hold 53 routes of this shape in 5 files. 48 use mode 1 with locator 21, such as the chocobo rental file 30906.",
+  "open": [
+    "Paired frames of the two cards after the change.",
+    "Kuluu keeps the last matrix when an attach actor leaves during a route. The reference takes the identity matrix."
+  ]
+}

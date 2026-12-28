@@ -515,7 +515,7 @@
    "owner_bead": "kuluu-next-f6s0.66.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w97): different needs-fix kuluu-next-f6s0.66.27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
@@ -529,7 +529,11 @@
     "Meaning of the flag bits that stop the packet",
     "Stage delays and stage 0x89"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "audio: Server-triggered s2c 0x038 lc01 and lc02 on a player character: sound effect ids played or silence"
+   ],
+   "chart_held": true
   },
   {
    "family": "audio",
@@ -611,14 +615,17 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: the voyage cabin track is scored by the audio row (GM zoned); open: track at dock, boarding and arrival of a natural crossing and the transitions between them (runsheet docs/runsheets/gap-open-transport-survey-b64a-w9-20261227.md)",
+   "state": "scored 2026-12-27 (survey-b64a-w97): one airship crossing and two ferry departures with one arrival, paired silent sound logs",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "lsb"
    },
    "evidence": "docs/port-jeuno-airship-crossing-observations-20261122.json",
    "scorecard_rows": [
-    "audio: Ferry and airship cabin zone music"
+    "audio: Airship scheduled crossing music: Port Jeuno dock, boarding change, cabin and Port San d'Oria arrival (track ids and order)",
+    "audio: Ferry scheduled crossing music: Selbina dock, cabin at zone-in and Mhaura arrival (track ids and order)",
+    "audio: Ferry departure: Selbina field music at the end of the boarding event",
+    "audio: Ferry voyage music after its track ends (a track with no loop point)"
    ]
   },
   {
@@ -629,7 +636,7 @@
    "owner_bead": "kuluu-next-zm81.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w97): different needs-fix kuluu-next-zm81.27.1; solo battle, West Ronfaure",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
@@ -645,7 +652,11 @@
     "Which party members decide slot 2 or 3",
     "Why one zone-change log reads a fade-in from -4351"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "audio: Music level and position when the zone track returns after battle: ramp and restart versus continue"
+   ],
+   "chart_held": true
   },
   {
    "family": "audio",

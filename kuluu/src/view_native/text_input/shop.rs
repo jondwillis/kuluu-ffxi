@@ -24,7 +24,7 @@ impl Plugin for ShopUiPlugin {
                 (
                     (shop_mode_sync_system, shop_mouse_activate_system)
                         .chain()
-                        .after(super::event_map_sync_system)
+                        .after(super::MapInputSet::EventSync)
                         .before(handle_input_system)
                         // Reconcile first, so a list that a key opens keeps focus this frame.
                         .before(shop_input_system),

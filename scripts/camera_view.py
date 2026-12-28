@@ -16,8 +16,13 @@ Conventions (kuluu-next-xjqd):
            The zone-in view looks along the player heading. Kuluu yaw is -rot*tau/256 - pi/2.
 
 The reference side is open loop unless the reference runs with FFXI_MOTIONLOG=<file>. Then the
-tool reads the camera eye and look rows, reports the achieved pitch and yaw, and corrects up to
-three times; it also learns the sign of the arrow key from the first yaw move.
+tool reads the camera eye and look rows and corrects until both are within tolerance. Each pitch pass
+re-estimates the signed drag gain from the last readback, which varies 2 to 3 times and can change
+sign, and moves at most STEP_MAX_RAD. It also learns the sign of the arrow key from the first yaw move.
+A loop that ends outside tolerance prints its report with `final_error` and exits 2.
+
+Kuluu clamps chase pitch to KULUU_PITCH_CLAMP, short of vertical. Below chase pitch
+KULUU_FLOOR_PITCH the Kuluu eye is on its floor and closes in along the ground.
 Open loop takes the start pitch from --start-pitch, else from the reference view matrix
 (reference_readback.py pins), else it assumes the zone-in reset pitch and says so on stderr.
 
@@ -50,6 +55,12 @@ PITCH_LIMIT = 1.0  # the reference pitch stalls near 1.05; never aim past this
 PROBE_PX = 10  # first drag of a closed loop: small, so a wrong guess of the sign costs about 0.1 rad
 DAMP = 0.8  # fraction of the computed step sent per pass, so a nonlinear gain does not overshoot
 DRAG_MAX_PX = 150  # per-pass drag cap so one bad gain cannot slam the limit
+STEP_MAX_RAD = 0.3  # closed-loop pitch change aimed for in one pass, so a gain 3x too low stays under 0.9 rad
+CLOSED_LOOP_PASSES = 10
+GROWTH_LIMIT = 3  # wrong-way passes in a row; one reading of the wrong sign costs two, the move and the move back
+YAW_ACCEPT = math.radians(5)  # the yaw error a paired view may keep; an arrow tap can exceed YAW_TOL
+KULUU_PITCH_CLAMP = math.pi / 2 - 0.05  # +/- ChaseCamera::PITCH_MIN and PITCH_MAX
+KULUU_FLOOR_PITCH = -0.3151  # ChaseCamera::FLOOR_PITCH
 KEY_LATENCY_FRAMES = 4  # a held arrow keeps turning about this many frames after key-up (measured live, w37)
 STEP_PX = 12  # pointer travel per frame; the yaw limiter shows the rig rate-limits
 SETTLE_FRAMES = 30
@@ -299,12 +310,14 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=6, sleep=time.sleep, start_pitch=None, fps=ARROW_RATE_FPS):
+                  passes=CLOSED_LOOP_PASSES, sleep=time.sleep, start_pitch=None, fps=ARROW_RATE_FPS):
     """Turn the reference camera to pitch and look rotation.
 
     Closed loop (with a motionlog): the drag sign differs between reference launches and the gain is
-    nonlinear, so the first pitch pass is a small probe drag. Each pass then re-learns the signed gain
-    from the readback, sends a damped step, and aborts when the error grows twice in a row.
+    nonlinear and drifts, so the first pitch pass is a small probe drag. Each pass then re-learns the
+    signed gain from the readback and sends a damped, bounded step. The gain magnitude is the larger of
+    the last two readings, which undershoots rather than overshoots. It aborts when GROWTH_LIMIT passes
+    in a row move away from the target, and reports `converged` and `final_error`.
 
     Open loop starts from `start_pitch` (the pitch the view holds now), else from the zone-in reset
     pitch. A repeated or chained call must pass the previous report's `estimated_pitch`, or the
@@ -320,6 +333,7 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
     report = {"passes": []}
     pitch = max(-PITCH_LIMIT, min(PITCH_LIMIT, pitch))
     gain = None if motionlog else PITCH_RAD_PER_PX  # signed rad per px; None until probed
+    seen_magnitude = None
     grown = 0
     for i in range(passes if motionlog else 1):
         dyaw, dpitch = wrap(target_yaw - cur_yaw), pitch - cur_pitch
@@ -333,7 +347,8 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
                 probe = True
                 sent_dy = math.copysign(PROBE_PX, dpitch)  # assume positive raises; the readback decides
             else:
-                sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, dpitch / gain * (DAMP if motionlog else 1.0)))
+                step = max(-STEP_MAX_RAD, min(STEP_MAX_RAD, dpitch * DAMP)) if motionlog else dpitch
+                sent_dy = max(-DRAG_MAX_PX, min(DRAG_MAX_PX, step / gain))
             drag_dy(ctl, sent_dy)
         ctl.wait(SETTLE_FRAMES)
         entry = {"dyaw": dyaw, "dpitch": dpitch, "arrow_frames": frames, "key_for_positive": key_for_positive}
@@ -346,19 +361,24 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
                 raise CameraError(f"no camera rows in {motionlog}")
             moved = seen[0] - cur_pitch
             if abs(sent_dy) >= 3 and abs(moved) > 0.004:
-                gain = moved / sent_dy  # signed, so a flipped drag direction is learned here
-                entry["pitch_gain"] = gain
+                measured = moved / sent_dy  # signed, so a flipped drag direction is learned here
+                if gain is not None and measured * gain < 0:
+                    entry["flipped_sign"] = True
+                gain = math.copysign(max(abs(measured), seen_magnitude or 0.0), measured)
+                seen_magnitude = abs(measured)
+                entry["pitch_gain"] = measured
             elif probe:
                 gain = None  # the probe did not move the view; probe again, larger
                 entry["probe_stalled"] = True
             if abs(sent_dy) >= 3 and abs(moved) > 0.004 and moved * dpitch < 0:
                 entry["moved_away"] = True
             cur_pitch, cur_yaw = seen
-            new_err = abs(pitch - cur_pitch)
-            grown = grown + 1 if new_err > abs(dpitch) + 0.02 and not probe else 0
-            if grown >= 2:
+            # An overshoot is not counted: the bounded step and the pass limit hold it.
+            grown = grown + 1 if entry.get("moved_away") and not probe else 0
+            if grown >= GROWTH_LIMIT:
                 report["passes"].append(entry)
-                raise CameraError(f"pitch loop diverged (error {new_err:.3f} rad after {i + 1} passes); report {report}")
+                raise CameraError(f"pitch loop diverged (final pitch error {pitch - cur_pitch:+.3f} rad, yaw error "
+                                  f"{wrap(target_yaw - cur_yaw):+.3f} rad after {i + 1} passes); report {report}")
             err = abs(wrap(target_yaw - cur_yaw))
             if frames and err > abs(dyaw) + 0.2:
                 key_for_positive = {"left": "right", "right": "left"}[key_for_positive]
@@ -375,6 +395,9 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
     report["target"] = {"pitch": pitch, "look_rot_rad": target_yaw}
     if motionlog:
         report["pitch_within_tolerance"] = abs(pitch - cur_pitch) <= PITCH_TOL
+        report["final_error"] = {"pitch": pitch - cur_pitch, "yaw": wrap(target_yaw - cur_yaw)}
+        report["converged"] = (report["pitch_within_tolerance"]
+                               and abs(report["final_error"]["yaw"]) <= YAW_ACCEPT)
         if abs(cur_pitch) > PITCH_LIMIT + 0.02:
             raise CameraError(f"reference pitch {cur_pitch:.3f} is past the {PITCH_LIMIT} limit")
     return report
@@ -431,7 +454,8 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=Non
         out = {"requested": {}, "readback": {"pitch": got[0], "yaw": got[1]}}
     else:
         if got[0] is None or abs(got[0] - kp) > 0.02 or abs(wrap(got[1] - ky)) > 0.02:
-            raise CameraError(f"Kuluu camera readback {got} differs from requested {(kp, ky)}")
+            raise CameraError(f"Kuluu camera readback {got} differs from requested {(kp, ky)}; Kuluu clamps chase "
+                              f"pitch to +/-{KULUU_PITCH_CLAMP:.3f}")
         out = {"requested": {"pitch": kp, "yaw": ky}, "readback": {"pitch": got[0], "yaw": got[1]}}
     if want_distance is not None:
         seen = cam.get("chase_distance")
@@ -440,6 +464,8 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=Non
         out["requested"]["distance"] = distance
         out["readback"]["distance"] = seen
         out["clamped"] = want_distance != distance
+    out["kuluu_pitch_clamp"] = {"chase_pitch": [-KULUU_PITCH_CLAMP, KULUU_PITCH_CLAMP],
+                                "eye_on_floor_below": KULUU_FLOOR_PITCH}
     return out
 
 
@@ -505,6 +531,11 @@ def main(argv=None):
                     print(json.dumps(out))
                     raise CameraError("reference eye standoff is fixed (wheel changes focal length); "
                                       "use --distance equal to the readback (4.0 at zone-in)")
+            if args.motionlog and not out["converged"]:
+                print(json.dumps(out))
+                err = out["final_error"]
+                raise CameraError(f"did not converge after {len(out['passes'])} passes: pitch error "
+                                  f"{err['pitch']:+.3f} rad, yaw error {err['yaw']:+.3f} rad")
     except (CameraError, OSError, ConnectionError) as err:
         print(f"camera_view: {err}", file=sys.stderr)
         return 2

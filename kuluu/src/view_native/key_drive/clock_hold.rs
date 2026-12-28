@@ -1,11 +1,12 @@
-//! The `clock_hold` read-only query: whether the Vana'diel clock is held, who holds it and at what time.
+//! The `clock_hold` read-only query: the Vana'diel weekday, and whether the clock is held, who holds it
+//! and at what time.
 //!
 //! A cutscene `ClockHold` cue freezes the shared `VanaClock`; the HUD clock is hidden during events,
 //! so this reading is the only way to see the held hour. `override_ticks` counts 1/60 Vana-second
 //! since midnight and is -1 when the clock runs, the same convention as the reference readback's
 //! `clock_override_ticks`, so a pair compares one number. The reading reports state only.
 
-use kuluu_render::vana_time::{ClockHoldOrigin, VanaClock};
+use kuluu_render::vana_time::{ClockHoldOrigin, VanaClock, VanaDate};
 
 fn origin_name(origin: ClockHoldOrigin) -> &'static str {
     match origin {
@@ -28,6 +29,7 @@ pub(super) fn response(clock: Option<&VanaClock>) -> serde_json::Value {
     serde_json::json!({
         "query": "clock_hold",
         "status": "ok",
+        "weekday": VanaDate::from_earth_unix(clock.earth_unix_secs_now()).weekday.name(),
         "active": held.is_some(),
         "origin": clock.hold_origin().map(origin_name),
         "hour": held.map(|(hour, _, _)| hour),
@@ -53,6 +55,15 @@ mod tests {
     #[test]
     fn missing_clock_reports_unavailable() {
         assert_eq!(response(None)["status"], "resources_unavailable");
+    }
+
+    #[test]
+    fn weekday_follows_the_clock_the_scene_reads() {
+        let clock = VanaClock::frozen_at_unix(
+            kuluu_render::vana_time::EARTH_EPOCH_UNIX,
+            ClockHoldOrigin::DebugRow,
+        );
+        assert_eq!(response(Some(&clock))["weekday"], "Firesday");
     }
 
     #[test]

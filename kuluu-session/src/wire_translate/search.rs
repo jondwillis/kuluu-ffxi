@@ -116,6 +116,9 @@ pub(super) fn linkshell_roster_to_wire(
                     nation: m.nation,
                     nation_rank: m.rank,
                     linkshell_rank: m.linkshell_rank(*shell_id),
+                    worn_second: m
+                        .linkshells
+                        .is_some_and(|membership| membership.ids[1] == *shell_id),
                     in_party: m.has_flag(player_flag::IN_PARTY),
                     party_leader: m.has_flag(player_flag::PARTY_LEADER),
                 })

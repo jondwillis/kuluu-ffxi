@@ -1,0 +1,18 @@
+# ujbtu and dwfc.27. Kuluu only, default 15 FPS, no camera input. --side kuluu.
+# Read each "cam" note with kuluu_probe_implement-d433-w286.py cam KD, then continue.
+{"do":"chat","line":"!zone 230"}
+{"do":"sleep","s":10}
+{"do":"chat","line":"!pos 486 -227.6 -20 78"}
+{"do":"sleep","s":25}
+{"do":"chat","line":"!exec player:setPos(486,-227.6,-20,0)"}
+{"do":"sleep","s":10}
+{"do":"state","path":"camera"}
+{"do":"capture","out":"artifacts/WORKER/s46/cam","name":"z78_h0"}
+{"do":"chat","line":"!pos -84 2.85 18 256"}
+{"do":"sleep","s":25}
+{"do":"face","x":-84,"y":2.85,"z":18,"tx":-74,"tz":18}
+{"do":"sleep","s":25}
+{"do":"capture","out":"artifacts/WORKER/s46/cam","name":"z256_h0"}
+{"do":"face","x":-84,"y":2.85,"z":18,"tx":-94,"tz":18}
+{"do":"sleep","s":25}
+{"do":"capture","out":"artifacts/WORKER/s46/cam","name":"z256_h128"}

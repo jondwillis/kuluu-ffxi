@@ -252,12 +252,10 @@
   {
    "family": "zone",
    "scenario": "Hazhalm Testing Grounds (zone 78) scene tint and geometry at the Entry Gate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu is browner and draws rock geometry at the top of the frame where the reference shows grey floor; preflight equal.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.9",
-   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w277-20261227.json",
+   "identity": "d433-w277-a6301f049"
   },
   {
    "family": "zone",
@@ -267,6 +265,16 @@
    "bead": "kuluu-next-f6s0.73",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json case zone_sample; artifacts/survey-b64a-w56/zones/",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "2026-12-27: walked 230/100, reference 3.25-3.38 s and about 5.0-5.2 s black, Kuluu 2.14-2.41 s and about 4.0 s. Mog House entry 0x00B to 0x00A 4.06 s against 3.21 s. Needs the user's preference.",
+   "bead": "kuluu-next-yxn4.141",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
   }
  ]
 }

@@ -586,6 +586,40 @@ mod tests {
         }
     }
 
+    /// The Voidwatch Riftworn Pyxis (model 969) holds the flare D3ms `hika` and `pika` beside its
+    /// chest. Drawn as static alpha-tested parts they put an opaque black quad behind it.
+    #[test]
+    fn installed_riftworn_pyxis_969_draws_no_static_flare_quad() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded =
+            load_npc(&root, crate::look_resolver::npc_dat_id(969)).expect("installed model");
+        let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        assert!(!parts.skel_built.is_empty(), "the chest is drawn");
+        let mut meshes = Assets::<Mesh>::default();
+        assert_eq!(
+            add_part_meshes(&parts, &mut meshes).len(),
+            parts.skel_built.len(),
+            "every static part is a skeletal one"
+        );
+        for name in [*b"hika", *b"pika"] {
+            let d3m = loaded
+                .action_assets
+                .d3ms
+                .get(&name)
+                .unwrap_or_else(|| panic!("model 969 holds D3m {name:?}"));
+            let d3m_texture = d3m.texture_name_str();
+            assert!(
+                parts
+                    .skel_built
+                    .iter()
+                    .all(|part| part.texture_name != d3m_texture),
+                "{d3m_texture:?} is drawn as a static part"
+            );
+        }
+    }
+
     /// Kupipi's first Info chunk sets no scale, movement or footstep byte; later ones do. The
     /// Rarab model holds one Info chunk and keeps its scale.
     #[test]

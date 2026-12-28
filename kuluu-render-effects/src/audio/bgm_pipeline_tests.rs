@@ -116,6 +116,52 @@ fn a_track_decodes_on_a_task_and_then_starts() {
     std::fs::remove_dir_all(install).unwrap();
 }
 
+/// The next track decodes while the old one fades; a stop in that time drops it.
+#[test]
+fn a_stop_during_a_decode_starts_nothing() {
+    const NEXT_TRACK: u16 = 102;
+    const SILENCE: u16 = 0;
+    let past_the_start =
+        std::time::Duration::from_secs_f32(BGM_SWITCH_FADE_OUT_SECS + BGM_SWITCH_GAP_SECS + 0.5);
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-stop-{}", std::process::id()));
+    write_pcm_track(&install, ZONE_DAY_TRACK, &[0, i16::MAX]);
+    write_pcm_track(&install, NEXT_TRACK, &[0, i16::MIN]);
+    let mut app = bgm_app(install.clone());
+    change_music(&mut app, ZONE_DAY_TRACK);
+    await_bgm_entity(&mut app);
+
+    change_music(&mut app, NEXT_TRACK);
+    app.update();
+    assert!(app.world().resource::<BgmSlots>().active_entity.is_none());
+    change_music(&mut app, SILENCE);
+    let stopped = std::time::Instant::now();
+    while stopped.elapsed() < past_the_start {
+        app.update();
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+
+    let slots = app.world().resource::<BgmSlots>();
+    assert_eq!(slots.active, None);
+    assert!(slots.active_entity.is_none());
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+/// The started line reports the file's loop point in frames, not in interleaved samples.
+#[test]
+fn a_decoded_track_keeps_its_loop_frame() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let install = root.root();
+    let path = find_audio(install, AudioKind::Bgm, u32::from(ZONE_DAY_TRACK)).expect("track");
+    let file = decode_file(&path).expect("decode");
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+    let task = bgm_switch::decode_bgm_task(install.to_path_buf(), ZONE_DAY_TRACK);
+    let decoded = future::block_on(task).expect("decoded");
+    assert_eq!(decoded.loop_frame, file.loop_start_sample);
+    assert_eq!(decoded.frames, file.frames());
+}
+
 #[test]
 fn a_track_due_while_muted_starts_after_the_unmute() {
     let install = std::env::temp_dir().join(format!("kuluu-bgm-mute-{}", std::process::id()));

@@ -12210,6 +12210,16 @@ fn house_open_request_matches_the_observed_bytes() {
     );
 }
 
+/// The Remodel request the reference sent for the Bastokan style: Kind 5,
+/// Param1 1, style 616.
+#[test]
+fn house_remodel_request_matches_the_observed_bytes() {
+    assert_eq!(
+        codec::build_subpacket_house_remodel(0x0063, ffxi_proto::map::myroom_remodel::BASTOKAN),
+        [0xcb, 0x04, 0x63, 0x00, 0x05, 0x01, 0x68, 0x02]
+    );
+}
+
 /// The request the reference sent on leaving the Layout view
 /// (docs/mog-house-services-observations.json).
 #[test]

@@ -4027,7 +4027,7 @@ pub enum AgentEvent {
         event_actor: Option<CutsceneActor>,
     },
 
-    /// s2c 0x11E JUMP: the named character jumps once.
+    /// The named character jumps once: the player's own `/jump`, or s2c 0x11E JUMP.
     EntityJumped {
         actor_id: u32,
     },
