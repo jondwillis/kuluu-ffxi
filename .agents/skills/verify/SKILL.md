@@ -447,6 +447,7 @@ Coordinates are content pixels. Pass `--inset-top` for a title bar. `--dry-run` 
 python3 scripts/pointer_window.py check --pid P [--point x,y]
 python3 scripts/pointer_window.py move --pid P --to x,y [--steps N]
 python3 scripts/pointer_window.py edge --pid P --edge left|right|top|bottom --hold SECONDS
+python3 scripts/pointer_window.py drag --pid P --from x,y --to x,y [--out file.png]   # right-button drag; prints the OS pointer path
 python3 scripts/pointer_window.py capture --pid P --out file.png   # OS cursor composited
 ```
 
