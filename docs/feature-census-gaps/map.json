@@ -540,10 +540,10 @@
   {
    "family": "map",
    "scenario": "Change Map and Markers lists: held arrow at the first and last row, and repeat rate",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.132",
-   "basis": "implement-084c-w816 2026-12-27, one reading: Up held 0.5 s on the first Change Map row left the reference cursor there; Kuluu wrapped to the last page (docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json, side_observation). A repeat and the Markers list are not observed.",
+   "basis": "implement-2d89 2026-12-28: ends, wrap and page step match in both clients (docs/map-auction-menus-paired-implement-2d89-20261228.json). The repeat rate is the general menu repeat, kuluu-next-kva4.21.",
    "chart": "docs/charts/map-list-held-arrow.md#held-arrow-at-the-first-and-last-row",
    "chart_game": "30261102_0",
    "chart_unknowns": [

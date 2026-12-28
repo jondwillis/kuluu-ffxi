@@ -5305,7 +5305,7 @@
    "scenario": "Sub-area interior clear condition: what makes the reference drop an entered interior (beyond a 30 yalm walk away)",
    "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-fk50.234",
+   "owner_bead": "kuluu-next-fk50.244",
    "basis": "survey-b64a-w48 saw no clear on the reference along the walk to (2.8,30) from the Bastokan Consulate.",
    "reachability": "Zone 231, enter 357, walk farther or through another trigger, read chars.boundary.",
    "chart": "docs/charts/world-render-sub-area-interior.md#what-loads-and-what-drops-a-sub-area-interior",

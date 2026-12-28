@@ -1,0 +1,48 @@
+{
+ "actor": "implement-2d89",
+ "date": "2026-12-28",
+ "identities": {
+  "kuluu": "kuluu-stage53, commit 177e491ab, baseline, 30 FPS cap",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, 30 FPS",
+  "server": "local slot 0, zones 230 and 270; both characters hold all 134 MAP_OF key items (player:addKeyItem over xi.keyItem)"
+ },
+ "evidence": "artifacts/implement-2d89/s53/map/ (reference left, Kuluu right)",
+ "host": "Mac mini, unit test build running, so held-key counts are not evidence for the repeat rate",
+ "cases": [
+  {
+   "case": "Change Map region list with every map, all pages",
+   "frames": "full.png, full00..full09.png",
+   "result": "matched: all regions, order, [n] counts and page breaks, including The Adoulin Islands [4] after West Aht Urhgan [3] and Abyssea [9], East Ulbuka Territory [15], Ra'Kaznar [5], Escha [2], Far East [1] at the end. The panel title that only Kuluu shows is kuluu-next-rvly.58."
+  },
+  {
+   "case": "Left and Right page step with the cursor on row 2",
+   "frames": "row2.png",
+   "result": "matched: the list moves by five and the cursor keeps screen row 2, also at the last page and back"
+  },
+  {
+   "case": "Side menu row after close and reopen",
+   "frames": "reopen_change.png, reopen_scan.png, zoned.png, relog.png",
+   "result": "matched: Change Map and Wide Scan are kept, Wide Scan is kept over a zone change 230 to 270 in both clients; after a logout and login Kuluu starts on Markers, as the reference did in artifacts/survey-b64a-w108"
+  },
+  {
+   "case": "Held arrow at the ends of the Change Map list",
+   "frames": "held.png",
+   "result": "matched: Up on the first row and Down on the last row stop"
+  },
+  {
+   "case": "Up on the first and Down on the last Markers row",
+   "frames": "markers.png",
+   "result": "matched: both wrap; empty rows are selectable in both"
+  },
+  {
+   "case": "Rows moved by a held arrow in 1.0 s",
+   "frames": "held.png, markers.png",
+   "result": "not decided: reference 12, Kuluu 9 and 7 at a low frame rate on the loaded host. Repeat on a quiet host."
+  },
+  {
+   "case": "Auction Sales Status with no listings",
+   "frames": "ah2.png",
+   "result": "matched: the footer holds one empty item slot and no text"
+  }
+ ]
+}

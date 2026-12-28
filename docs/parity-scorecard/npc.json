@@ -5479,6 +5479,16 @@
    "bead": "kuluu-next-f6s0.18.11.8.8",
    "evidence": "artifacts/survey-b64a-w124/f6s0.18.11.8.8-event20-track.json",
    "identity": "b64a-w124-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 225 (zone 102): picture close, black hold, chat box return and scene fade-in",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu releases the fade at black: the picture shows again for a frame and the scene returns 3.2 s after the fade start, against 4.6 s in the reference.",
+   "bead": "kuluu-next-dwfc.3.21",
+   "evidence": "docs/event-picture-exit-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
   }
  ]
 }
