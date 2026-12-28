@@ -12243,7 +12243,7 @@
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Still flame and halo; no hiku generator in the particle census, so another producer draws them.",
+   "reason": "Kuluu still draws flame and halo on both door lamps; the reference draws dark lamps in the same paired frame at Vana 18:48 (artifacts/survey-b64a-w91/bastok/). No hiku generator in the particle census, so another producer draws them.",
    "bead": "kuluu-next-fk50.223",
    "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
    "identity": "d433-w256-e5344e35b"

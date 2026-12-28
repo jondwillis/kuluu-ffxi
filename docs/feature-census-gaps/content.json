@@ -2927,6 +2927,9 @@
    "family": "content",
    "scenario": "Abyssea campaign chest open and close animation during event 362",
    "state": "scored 2026-12-27 (survey-b64a-w91): docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json",
+   "scorecard_rows": [
+    "content: Abyssea campaign chest lid: closed, open and close animation during event 362 (synthetic provider, not LSB-produced behaviour)"
+   ],
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.26",
    "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",

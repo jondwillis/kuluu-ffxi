@@ -1742,7 +1742,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints empty boxes for the kana the reference draws.",
-   "bead": "kuluu-next-1ojlt",
+   "bead": "kuluu-next-03q",
    "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/kana-ref-kuluu.jpg",
    "identity": "november"
   },
