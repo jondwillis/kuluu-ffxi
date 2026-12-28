@@ -1514,10 +1514,16 @@
   {
    "family": "combat",
    "scenario": "Status change during a running action (rest, sit, engage): wait for the action's busy hold before the new pose",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.134",
-   "basis": "Static read 2026-12-28 of the status apply gate; docs/charts/audio-battle-music-return.md. Reference not observed."
+   "basis": "Static read 2026-12-28 of the status apply gate; docs/charts/audio-battle-music-return.md. Reference not observed.",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "scorecard_rows": [
+    "combat: Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
+    "combat: Rest kneel after /heal typed once a self-target Cure finishes, own and observed PC",
+    "combat: /heal typed during the killing swing: whether the command is sent"
+   ]
   },
   {
    "family": "combat",
@@ -1526,6 +1532,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.22.22",
    "basis": "Static: common ldad runs atpr, a switch on condition field 0x2F. Kuluu's ranged routine does not answer that field, so no add-effect spark plays. Not trialed."
+  },
+  {
+   "family": "combat",
+   "scenario": "Sit and engage typed during a running action: wait for the busy hold before the new pose",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.134",
+   "basis": "Split from the status wait gap by survey-b64a-w147: only /heal (rest) was trialed."
   }
  ]
 }

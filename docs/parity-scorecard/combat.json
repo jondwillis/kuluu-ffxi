@@ -3017,6 +3017,33 @@
    "bead": "kuluu-next-tbfg5",
    "evidence": "docs/pad-combat-reference-20261228.json",
    "identity": "deck-pad-494e8133a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
+   "status": "matched",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a self-target Cure finishes, own and observed PC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference kneels about 2.0-2.2 s after the finish; Kuluu about 5.2-5.6 s.",
+   "bead": "kuluu-next-f6s0.134",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "/heal typed during the killing swing: whether the command is sent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends nothing for /heal typed 0.6-1.0 s after the swing; Kuluu sends it.",
+   "bead": "kuluu-next-f6s0.138",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
   }
  ]
 }

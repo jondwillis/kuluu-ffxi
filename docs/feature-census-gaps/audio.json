@@ -876,10 +876,22 @@
   {
    "family": "audio",
    "scenario": "Cast sound when the caster or its target despawns mid-cast or the zone changes (actor freed)",
+   "state": "scored",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zm81.62",
+   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead.",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "scorecard_rows": [
+    "audio: Cast voice end when the caster is removed or dies mid-cast, or the listener zones"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Cast sound when the cast target despawns mid-cast",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-zm81.62",
-   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
+   "basis": "Split by survey-b64a-w147: caster removal, caster death and listener zone trialed; target despawn not run."
   }
  ]
 }
