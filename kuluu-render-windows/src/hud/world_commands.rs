@@ -268,8 +268,8 @@ impl WorldCommand {
         matches!(self, Self::Chat | Self::Magic)
     }
     /// The row carries the side arrow. Right on a player's Disengage opens no
-    /// list: it swaps the row for Call for Help unless `/blockhelp` is on. A
-    /// monipulator's Disengage has none.
+    /// list: it swaps the row for Call for Help and back unless `/blockhelp` is
+    /// on. A monipulator's Disengage has none.
     pub fn shows_side_arrow(self, monipulator: bool) -> bool {
         self.opens_sideways()
             || (!monipulator && matches!(self, Self::Disengage | Self::CallForHelp))

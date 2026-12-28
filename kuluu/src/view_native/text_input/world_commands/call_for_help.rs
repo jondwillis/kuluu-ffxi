@@ -1,5 +1,5 @@
-//! Right on the Disengage row swaps it for Call for Help, unless `/blockhelp`
-//! is on.
+//! Right on the Disengage row swaps it for Call for Help and back, unless
+//! `/blockhelp` is on.
 
 use super::*;
 use crate::view_native::client_options::Switch;
@@ -8,13 +8,13 @@ fn blocked(options: Option<&ClientOptions>) -> bool {
     options.is_some_and(|options| options.get(Switch::BlockHelp))
 }
 
-/// Right on Disengage.
+/// Right on Disengage or on the Call for Help row in its place.
 pub(super) fn swap(stack: &mut MenuStack, options: Option<&ClientOptions>) {
     if blocked(options) {
         return;
     }
     if let Some(context) = stack.commands.as_mut() {
-        context.call_for_help = true;
+        context.call_for_help = !context.call_for_help;
     }
 }
 
@@ -65,7 +65,7 @@ mod tests {
     }
 
     #[test]
-    fn right_on_disengage_swaps_in_call_for_help_and_confirm_sends_it_once() {
+    fn right_on_disengage_swaps_in_call_for_help_and_confirm_keeps_the_list_open() {
         let (mut app, mut rx) = commands_app();
         open_on_disengage(&mut app);
         key(&mut app, Key::ArrowRight);
@@ -81,11 +81,23 @@ mod tests {
             })
         ));
         assert!(rx.try_recv().is_err());
+        assert_eq!(row_at_cursor(&app), C::CallForHelp, "the list stays open");
         open_on(&mut app, Some(MOB));
         assert!(
             listed(&app).contains(&C::Disengage),
             "a new list is unswapped"
         );
+    }
+
+    #[test]
+    fn a_second_right_puts_disengage_back() {
+        let (mut app, mut rx) = commands_app();
+        open_on_disengage(&mut app);
+        for expected in [C::CallForHelp, C::Disengage, C::CallForHelp] {
+            key(&mut app, Key::ArrowRight);
+            assert_eq!(row_at_cursor(&app), expected);
+        }
+        assert!(rx.try_recv().is_err(), "the swap sends nothing");
     }
 
     #[test]
