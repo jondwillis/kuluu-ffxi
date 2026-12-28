@@ -212,10 +212,84 @@ fn follower(
     }
 }
 
+/// A spikes-block number: over `attacker`, from a result that struck `struck`.
+fn reaction(attacker: u32, struck: u32, value: u32, message_id: u16) -> CombatPopupResult {
+    CombatPopupResult {
+        target_id: attacker,
+        battle: BattleResultMeta {
+            slot: BattleResultSlot::Reaction,
+            ..meta(attacker, struck, message_id)
+        },
+        ..damage(attacker, value)
+    }
+}
+
 #[test]
-fn an_added_effect_and_spikes_follow_the_swing_that_carried_them() {
+fn a_counter_number_shows_at_the_struck_actors_release_stage_without_a_main_number() {
+    let counter = reaction(HARE, PLAYER, 24, 33);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[counter],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.hit(HARE, 0.5, &mut out);
+    pending.release_reaction(OTHER, Some(HARE), &mut out);
+    assert!(out.is_empty());
+    pending.release_reaction(PLAYER, None, &mut out);
+    assert_eq!(out, vec![counter]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn a_spikes_number_with_no_release_stage_is_dropped() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[reaction(HARE, PLAYER, 24, 33)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(REACTION_WAIT_SECS, &mut out);
+    assert!(out.is_empty());
+    assert!(pending.is_empty());
+}
+
+/// The one stage of a routine that releases result slot `slot`.
+fn release_stage(slot: u32) -> ffxi_dat::scheduler::TimedStage {
+    let mut body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+    body.extend([
+        ffxi_dat::scheduler::RESULT_RELEASE_OPCODE,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ]);
+    body.extend(slot.to_le_bytes());
+    ffxi_dat::scheduler::Scheduler::parse(*b"dcnt", &body)
+        .expect("routine")
+        .stages[0]
+}
+
+#[test]
+fn only_the_spikes_slot_of_the_release_stage_releases_a_spikes_number() {
+    use ffxi_dat::scheduler::RESULT_RELEASE_SPIKES_SLOT;
+    assert!(releases_reaction(
+        &release_stage(RESULT_RELEASE_SPIKES_SLOT).stage
+    ));
+    assert!(!releases_reaction(&release_stage(1).stage));
+}
+
+#[test]
+fn an_added_effect_follows_its_swing_and_spikes_wait_for_their_release_stage() {
     let added = follower(HARE, 1, 163, BattleResultSlot::AdditionalEffect);
-    let spikes = follower(PLAYER, 30, 44, BattleResultSlot::Reaction);
+    let spikes = reaction(PLAYER, HARE, 30, 44);
     let mut pending = PendingCombatPopups::default();
     pending.park(
         PLAYER,
@@ -232,7 +306,8 @@ fn an_added_effect_and_spikes_follow_the_swing_that_carried_them() {
     pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS, &mut out);
     assert_eq!(out, vec![added]);
     out.clear();
-    pending.expire(1.0 + SPIKES_DELAY_SECS, &mut out);
+    assert!(out.is_empty(), "the attacker's hit does not release spikes");
+    pending.release_reaction(HARE, Some(PLAYER), &mut out);
     assert_eq!(out, vec![spikes]);
     out.clear();
     pending.hit(PLAYER, 2.0, &mut out);

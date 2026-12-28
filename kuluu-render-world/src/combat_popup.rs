@@ -38,9 +38,12 @@
 //! - A result with several entries (several targets, or several results on one target) shows one
 //!   entry per damage callback. What the routine has not shown when it ends shows together
 //!   (docs/action-result-loop-implement-d433-w218-20261227.json).
-//! - An additional effect's number follows its hit's number by about 0.35 s, and the number for
-//!   spikes damage over the attacker by about 0.9 s
+//! - An additional effect's number follows its hit's number by about 0.35 s
 //!   (docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json).
+//! - The number of a spikes block (spikes, counter, retaliation) shows over the attacker when the
+//!   struck actor's `sb??` or `dcnt` routine reaches its release stage, with or without a main
+//!   number. Without that stage it shows nothing
+//!   (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
 //!
 //! docs/combat-popup-observations.md records the action-type and observer trials.
 //!
@@ -52,7 +55,9 @@ use std::collections::{HashMap, VecDeque};
 use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use ffxi_dat::scheduler::StageKind;
+use ffxi_dat::scheduler::{
+    SchedulerStage, StageKind, RESULT_RELEASE_OPCODE, RESULT_RELEASE_SPIKES_SLOT,
+};
 use ffxi_vocab::battle_message_class::is_transfer;
 use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
 
@@ -97,9 +102,8 @@ const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
 /// Delay from a hit's number to its additional-effect number (reference: 0.3 to 0.4 s).
 const ADDED_EFFECT_DELAY_SECS: f32 = 0.35;
-/// Delay from a hit's number to the spikes number over its attacker (reference: the hit about
-/// 0.5 s after the 0x028, the spikes number about 1.4 s).
-const SPIKES_DELAY_SECS: f32 = 0.9;
+/// How long a spikes-block number waits for its release stage before it is dropped.
+const REACTION_WAIT_SECS: f32 = 8.0;
 
 /// Horizontal stretch of the glyphs. A reference numeral is about as wide as it is tall: a
 /// two-digit number spans about 2.1 times its height, and "Miss!" four times.
@@ -427,10 +431,16 @@ struct PendingBatch {
 }
 
 /// A number that shows at its own time: a skillchain's, after the chain effect, or an
-/// additional effect's or spikes', after the hit that carried it.
+/// additional effect's, after the hit that carried it.
 struct PendingChain {
     result: CombatPopupResult,
     show_at: Option<f32>,
+    deadline: f32,
+}
+
+/// A spikes-block number. The struck actor's release stage shows it over the attacker.
+struct PendingReaction {
+    result: CombatPopupResult,
     deadline: f32,
 }
 
@@ -439,21 +449,35 @@ struct PendingChain {
 pub struct PendingCombatPopups {
     batches: HashMap<u32, VecDeque<PendingBatch>>,
     chains: HashMap<u32, Vec<PendingChain>>,
+    reactions: HashMap<u32, VecDeque<PendingReaction>>,
 }
 
 impl PendingCombatPopups {
     pub fn is_empty(&self) -> bool {
-        self.batches.is_empty() && self.chains.is_empty()
+        self.batches.is_empty() && self.chains.is_empty() && self.reactions.is_empty()
     }
 
     fn clear(&mut self) {
         self.batches.clear();
         self.chains.clear();
+        self.reactions.clear();
     }
 
     fn park(&mut self, actor_id: u32, action_kind: u8, results: &[CombatPopupResult], now: f32) {
-        let (chain, main): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) =
+        let (chain, rest): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) =
             results.iter().partition(|r| r.skillchain);
+        let (reactions, main): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) = rest
+            .into_iter()
+            .partition(|r| r.battle.slot == BattleResultSlot::Reaction);
+        if !reactions.is_empty() {
+            self.reactions
+                .entry(actor_id)
+                .or_default()
+                .extend(reactions.into_iter().map(|result| PendingReaction {
+                    result,
+                    deadline: now + REACTION_WAIT_SECS,
+                }));
+        }
         if !main.is_empty() {
             let swings = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
             let wait = callback_wait(action_kind);
@@ -507,6 +531,47 @@ impl PendingCombatPopups {
         self.release(actor_id, released, now, out);
     }
 
+    /// `struck_id`'s routine reached the release stage of a spikes block: the oldest such number
+    /// of a result that struck it shows. `attacker_id` is the routine's target, when it has one.
+    fn release_reaction(
+        &mut self,
+        struck_id: u32,
+        attacker_id: Option<u32>,
+        out: &mut Vec<CombatPopupResult>,
+    ) {
+        let struck = |held: &PendingReaction| held.result.battle.target_id == struck_id;
+        let key = attacker_id
+            .filter(|id| {
+                self.reactions
+                    .get(id)
+                    .is_some_and(|queue| queue.iter().any(struck))
+            })
+            .or_else(|| {
+                self.reactions
+                    .iter()
+                    .filter_map(|(&id, queue)| {
+                        queue
+                            .iter()
+                            .find(|held| struck(held))
+                            .map(|held| (id, held.deadline))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|(id, _)| id)
+            });
+        let Some(key) = key else {
+            return;
+        };
+        let Some(queue) = self.reactions.get_mut(&key) else {
+            return;
+        };
+        if let Some(held) = queue.iter().position(struck).and_then(|i| queue.remove(i)) {
+            out.push(held.result);
+        }
+        if queue.is_empty() {
+            self.reactions.remove(&key);
+        }
+    }
+
     /// The attacker's routine ran a stage: every batch already waiting is now in a routine.
     fn arm(&mut self, actor_id: u32) {
         for batch in self.batches.get_mut(&actor_id).into_iter().flatten() {
@@ -549,6 +614,7 @@ impl PendingCombatPopups {
     /// The attacker drew no swing: every waiting swing batch shows its main hits now. The reference
     /// applies no add-effect or spikes number for such a result ([`SwinglessRounds`]).
     fn flush_swings(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+        self.reactions.remove(&actor_id);
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
@@ -595,7 +661,8 @@ impl PendingCombatPopups {
         }
     }
 
-    /// Releases everything whose wait ran out, and held numbers whose delay passed.
+    /// Releases everything whose wait ran out, and held numbers whose delay passed. A spikes-block
+    /// number whose release stage never ran is dropped.
     fn expire(&mut self, now: f32, out: &mut Vec<CombatPopupResult>) {
         let mut expired: Vec<(u32, Vec<CombatPopupResult>)> = Vec::new();
         self.batches.retain(|&actor_id, queue| {
@@ -621,20 +688,18 @@ impl PendingCombatPopups {
             });
             !chains.is_empty()
         });
+        self.reactions.retain(|_, queue| {
+            queue.retain(|held| held.deadline > now);
+            !queue.is_empty()
+        });
     }
 }
 
 /// How long after its hit's number `result` shows, or `None` for a number that is the hit's own
 /// or waits for the chain effect.
 fn follow_delay(result: &CombatPopupResult) -> Option<f32> {
-    if result.skillchain {
-        return None;
-    }
-    match result.battle.slot {
-        BattleResultSlot::Main => None,
-        BattleResultSlot::AdditionalEffect => Some(ADDED_EFFECT_DELAY_SECS),
-        BattleResultSlot::Reaction => Some(SPIKES_DELAY_SECS),
-    }
+    (!result.skillchain && result.battle.slot == BattleResultSlot::AdditionalEffect)
+        .then_some(ADDED_EFFECT_DELAY_SECS)
 }
 
 /// How long a 0x028 of category `action_kind` waits for its attacker's damage callback before
@@ -690,6 +755,12 @@ pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
         ) && stage.id == kuluu_render_effects::scheduler_runtime::DADA_IMPACT_MARKER
 }
 
+/// Whether `stage` releases the number of a spikes block.
+fn releases_reaction(stage: &SchedulerStage) -> bool {
+    stage.raw_type == RESULT_RELEASE_OPCODE
+        && u32::from_le_bytes(stage.id) == RESULT_RELEASE_SPIKES_SLOT
+}
+
 fn release_combat_popups(
     time: Res<Time>,
     state: Res<SceneState>,
@@ -713,7 +784,13 @@ fn release_combat_popups(
             continue;
         };
         pending.arm(actor.id);
-        if is_damage_callback(ev) {
+        if releases_reaction(&ev.stage.stage) {
+            let attacker = ev
+                .target
+                .and_then(|target| q_id.get(target).ok())
+                .map(|(world, _)| world.id);
+            pending.release_reaction(actor.id, attacker, &mut due);
+        } else if is_damage_callback(ev) {
             pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {
             pending.chain_effect(actor.id, now);

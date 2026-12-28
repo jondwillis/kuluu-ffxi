@@ -37,10 +37,10 @@ fn popup_text(message: u16, value: u32) -> Option<CombatPopupText> {
 }
 
 /// Every popup-bearing result of one 0x028, in packet order, with the caster and the
-/// category. A result's additional-effect and spikes numbers directly follow its own main popup,
-/// which the popup plugin relies on to release them with that hit; without a main popup they are
-/// left out. A block without one is a counter or a retaliation; when the reference shows its number
-/// is not recorded. Walks the same bit layout as the battle-log decoder
+/// category. A result's additional-effect number directly follows its own main popup, which the
+/// popup plugin relies on to release it with that hit; without a main popup it is left out. A
+/// spikes-block number (spikes, counter, retaliation) needs no main popup: the struck actor's
+/// routine releases it. Walks the same bit layout as the battle-log decoder
 /// (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
 /// `None` when no result shows text, so the caller sends nothing.
 pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatPopupResult>)> {
@@ -107,8 +107,7 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                 let _spike_info = br.read(4)?;
                 let spike_value = br.read(14)? as u32;
                 let spike_message = br.read(10)? as u16;
-                let shown = popup_text(spike_message, spike_value).filter(|_| main.is_some());
-                if let Some(text) = shown {
+                if let Some(text) = popup_text(spike_message, spike_value) {
                     results.push(CombatPopupResult {
                         target_id: actor_id,
                         text,
@@ -579,6 +578,31 @@ mod tests {
         w.result(46, 317, None);
         let (_, _, results) = decode_battle2_popups(&w.bytes).expect("jump popup");
         assert_eq!(results[0].text, CombatPopupText::Damage(46));
+    }
+
+    #[test]
+    fn a_counter_shows_its_number_over_the_attacker_without_a_main_number() {
+        let mut w = Bits::header(HARE, 1, 1);
+        w.put(PC, 32);
+        w.put(1, 4);
+        for width in [3, 2, 12, 5, 2, 3] {
+            w.put(0, width);
+        }
+        w.put(0, 17);
+        w.put(0, 10);
+        w.put(0, 31);
+        w.put(0, 1);
+        w.put(1, 1);
+        w.put(63, 6);
+        w.put(0, 4);
+        w.put(24, 14);
+        w.put(33, 10);
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("counter popup");
+        assert_eq!(results.len(), 1, "{results:?}");
+        assert_eq!(results[0].target_id, HARE as u32);
+        assert_eq!(results[0].text, CombatPopupText::Damage(24));
+        assert_eq!(results[0].battle.target_id, PC as u32);
+        assert_eq!(results[0].battle.slot, BattleResultSlot::Reaction);
     }
 
     #[test]
