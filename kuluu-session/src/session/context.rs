@@ -137,6 +137,8 @@ pub(super) struct MapConnectionContext {
     pub(super) party_poll: super::party_poll::PartyPollState,
     /// Party-table records that still wait for a name.
     pub(super) party_names: super::party_names::PartyNames,
+    /// Chain lines that wait for the viewer to report their effect.
+    pub(super) chain_lines: super::chain_lines::ChainLines,
 }
 
 impl MapConnectionContext {
@@ -218,6 +220,7 @@ impl MapConnectionContext {
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
             party_names: Default::default(),
+            chain_lines: Default::default(),
             event_tx,
         }
     }

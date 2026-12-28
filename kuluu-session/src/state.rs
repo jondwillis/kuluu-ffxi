@@ -5124,6 +5124,12 @@ pub enum AgentCommand {
         key: ffxi_event::FourCc,
     },
 
+    /// The viewer ran the additional-effect stage of this actor's action routine: the chain
+    /// lines the session holds for that actor print now. No server traffic.
+    AdditionalEffectReached {
+        actor_id: u32,
+    },
+
     EndEvent,
 
     /// The viewer finished streaming the zone it just entered. A player-driven session holds the

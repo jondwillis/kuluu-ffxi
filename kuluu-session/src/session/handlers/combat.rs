@@ -31,6 +31,7 @@ pub(super) fn handle(
         mog,
         spell_recasts,
         own_monster,
+        chain_lines,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -156,7 +157,11 @@ pub(super) fn handle(
                 lines = decode_lines(&names);
             }
             chat_receipts.defeat_tags_mut().note_action(&lines);
-            for line in lines {
+            let now = std::time::Instant::now();
+            for line in lines
+                .into_iter()
+                .filter_map(|line| chain_lines.hold(line, now))
+            {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
             if let Some((actor_id, target_id, swings)) = decode_battle2_follow_up_swings(sub.data) {
