@@ -13,7 +13,7 @@ fn specular_def() -> ParticleGeneratorDef {
             texture: Some(*b"kori"),
             unknown_a: 10.0,
             unknown_b: 30.0,
-            color_bgra: [128, 128, 128, 255],
+            color_rgba: [128, 128, 128, 255],
             flags: 3,
         }),
         ..Default::default()
