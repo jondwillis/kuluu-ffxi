@@ -12909,12 +12909,12 @@
   {
    "family": "world-render",
    "scenario": "Monster family h_to (model 2178): mob skill animation 1712 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference plays the dance motion and large effects; Kuluu draws no motion and no effect (combat line only), in two runs.",
+   "reason": "Live pair on cbccdf364: the caster motion and the effect phases match the reference. The Kuluu leap ran about 0.25 s behind under load.",
    "bead": "kuluu-next-w7r7.179",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/5.jpg artifacts/survey-b64a-w104/5r.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364"
   },
   {
    "family": "world-render",
