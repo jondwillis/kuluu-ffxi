@@ -590,12 +590,12 @@
   {
    "family": "nameplate",
    "scenario": "Chair sitter: nameplate height above the standing anchor, scaled by the rider's size",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu already raised the name by 0.5 for the chair statuses; the rise now scales by the rider's model scale as the static read gives. No live height comparison of a scaled rider.",
+   "reason": "Within tolerance: matched camera, Galka /sitchair own view. Name rise from standing is 207 px in the reference and 203 px in Kuluu (under 0.05 yalm).",
    "bead": "kuluu-next-f6s0.116",
-   "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w306/chair/m.png, artifacts/implement-d433-w306/chair/r_stand_ref.png, artifacts/implement-d433-w306/chair/r_sit_ref.png, artifacts/implement-d433-w306/chair/k_stand_kuluu.png, artifacts/implement-d433-w306/chair/k_sit_kuluu.png",
+   "identity": "implement-d433-w306-8b6a342ba"
   },
   {
    "family": "nameplate",
