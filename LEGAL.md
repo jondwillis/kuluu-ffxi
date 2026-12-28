@@ -74,6 +74,7 @@ The root manifest patches three Rust packages to local copies:
 | `recastnavigation-rs` 0.1.0 | MPL-2.0; [LICENSE.txt](vendor/recastnavigation-rs/LICENSE.txt). |
 | Bundled Recast/Detour C++ | Separate [upstream notice](vendor/recastnavigation-rs/recastnavigation/License.txt). |
 | DejaVu Sans Mono, Oblique, and Condensed Bold Oblique | Embedded fonts; retain the complete [font notice](kuluu-render/assets/fonts/DejaVu-LICENSE.txt). |
+| Kuluu Japanese Sans, a subset of Noto Sans JP 2.004 | Embedded font, SIL OFL 1.1; retain the [license](kuluu-render/assets/fonts/NotoSansJP-LICENSE.txt) and the copyright in [SOURCES.md](kuluu-render/assets/fonts/SOURCES.md). |
 
 Local patches can differ from their original package sources.
 The inventory hashes their manifests and retained notices without certifying every modification's origin.

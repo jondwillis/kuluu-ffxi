@@ -21,6 +21,9 @@ ffxi-vocab = { path = "../ffxi-vocab" }
 serde = { workspace = true }
 tracing = { workspace = true }
 ab_glyph = "0.2"
+# The script fallback table of the text collection, which bevy_text does not re-export. The
+# features match bevy_text's, so system font discovery stays off.
+parley = { version = "0.11", default-features = false, features = ["std"] }
 kuluu-render-core = { path = "../kuluu-render-core" }
 
 [dev-dependencies]

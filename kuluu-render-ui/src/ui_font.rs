@@ -742,7 +742,13 @@ fn proportional_width_px(face: &FontArc, text: &str, font_size: f32) -> f32 {
         .expect("bundled proportional faces must declare units_per_em");
     let units: f32 = text
         .chars()
-        .map(|ch| face.h_advance_unscaled(face.glyph_id(ch)))
+        .map(|ch| {
+            let glyph = face.glyph_id(ch);
+            let fallback = (glyph.0 == 0)
+                .then(|| crate::japanese_font::advance_em(ch))
+                .flatten();
+            fallback.map_or_else(|| face.h_advance_unscaled(glyph), |em| em * upem)
+        })
         .sum();
     units / upem * font_size
 }

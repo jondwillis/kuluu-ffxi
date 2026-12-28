@@ -4527,6 +4527,7 @@ dependencies = [
  "ffxi-vocab",
  "kuluu-render-core",
  "kuluu-snapshot",
+ "parley",
  "serde",
  "serde_json",
  "tracing",
