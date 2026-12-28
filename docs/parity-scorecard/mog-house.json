@@ -1662,12 +1662,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remodel: c2s 0x0CB Param1",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sends Kind 5, Param1 1, Param2 616; Kuluu build_subpacket_house_remodel leaves Param1 0.",
+   "reason": "Kuluu 8b6a342ba sends the recorded reference body: Kind 5, Param1 1, Param2 616. The unit test house_remodel_request_matches_the_observed_bytes pins those bytes.",
    "bead": "kuluu-next-f6s0.24.45",
-   "evidence": "artifacts/survey-b64a-w28/rm9.jpg",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "kuluu-session/src/session/tests.rs",
+   "identity": "implement-d433-w299-8b6a342ba"
   },
   {
    "family": "mog-house",
