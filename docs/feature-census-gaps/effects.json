@@ -263,19 +263,14 @@
   {
    "family": "effects",
    "scenario": "Routine colour lock 0x88 against overlay colour stages 0x46 and 0x47 of another routine",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
    "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named",
-   "chart": "docs/charts/effects-routine-colour-stage.md#routine-colour-lock-against-overlay-stages",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "sub-routine case rests on the owner compare alone",
-    "default overlay colour and how the overlay reaches the screen",
-    "pairs across two files not surveyed"
-   ],
-   "chart_kuluu": "missing",
-   "reachability": "!injectaction 11 1464 (file 51111), or self-target !injectaction 11 2267 (file 87010); docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
+   "chart_held": true,
+   "scorecard_rows": [
+    "effects: Routine colour lock of a parent routine against the overlay colour of its sub-routine (file 51111)"
+   ]
   }
  ]
 }

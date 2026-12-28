@@ -5790,11 +5790,23 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks with the camera at its farthest zoom",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-uv3r",
    "basis": "Open part (d) of kuluu-next-uv3r; not compared.",
-   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses."
+   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses.",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks at the reference's maximum camera zoom, if it passes 7.4 yalms",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-uv3r",
+   "basis": "Residual of the farthest zoom gap: the pitch keys reached an eye distance of 7.4 yalms only.",
+   "reachability": "Find the reference zoom input, pull the camera fully out, run 4.5 s on Valkurm sand and compare both fmrk censuses."
   }
  ]
 }
