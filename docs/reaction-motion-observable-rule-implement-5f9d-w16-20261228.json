@@ -1,0 +1,44 @@
+{
+ "beads": ["kuluu-next-dwfc.7.4", "kuluu-next-dwfc.7.17"],
+ "actor": "implement-5f9d-w16",
+ "date": "2026-12-28",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline, --timing, stored traces at pin 4cb22de1",
+  "kuluu_commit": "c39b6f376",
+  "kuluu_profile": "run-client.py baseline --timing, minimal-ui 30 FPS, build/implement-5f9d/bin/kuluu-c39b6f376",
+  "server": "private local slot 0 (--why db), zone 100, xi-local; Forest Hare 17187006 held"
+ },
+ "flinch": {
+  "selection": {
+   "pc_front": {"clip": "dfi6", "slot": 5, "source": "artifacts/survey-b64a-w109/flinch/cast-r.json, swing-r.json, swing2-r.json; artifacts/survey-b64a-w120/flinch_ref.json.gz (Elvaan F player)"},
+   "pc_behind": {"clip": "dbi6", "slot": 5, "source": "artifacts/implement-084c-w775/rear_ref2.json (Elvaan F player, 506 to 531 point hits)"},
+   "monster_front": {"clip": "dfi0", "slot": 5, "source": "artifacts/implement-084c-w775/front_ref.json (Forest Hare hit by player)"},
+   "monster_behind": {"clip": "dbi0", "slot": 5, "source": "artifacts/survey-b64a-w109/flinch/behind-r.json (Forest Hare, NO_TURN, hit from behind, 5 hits)"},
+   "duration_s": {"dfi6": 0.48, "dbi6": 0.48, "dfi0": 0.48, "dbi0": 0.48},
+   "duration_note": "slot 5 start to end in the stored traces; 0.48 s at the reference paced clock"
+  },
+  "admission": {
+   "idle": "a hit with reaction level 1 to 3 plays the flinch clip; a level 0 hit (0 to 3 points) plays none",
+   "casting": "every hit during mw00 and mw20 plays dfi6 on slot 5 while the cast pose continues (artifacts/survey-b64a-w109/flinch/cast-r.json, 8 hits)",
+   "swinging": "a hit landing in the tail of the at?? swing clip (last quarter of the clip, while at?? is unfinished) plays dfi6 on slot 5; a hit earlier in the swing plays none (artifacts/survey-b64a-w120/flinch_ref.json.gz: 4 in-swing starts at clip frames 34/43, 36/49, 40/49, 34/46, 3 at clip finish, 0 early)",
+   "mounted_or_defeated": "refused by the status byte (static reading docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json; not re-observed here)",
+   "static_selector": "the reference selector at VA 0x100CDD60 reads actor byte +0xF8: when set it picks dfm? (arg 0 or other) or dbm? (arg 2); when clear it picks dfi? or dbi? by arg and a second value (0 front -> dfi?, 1 behind -> dbi?; arg 2 -> dfi?). The observable trigger of the +0xF8 byte and of arg 2 is not recorded."
+  }
+ },
+ "knockback": {
+  "front": {"clips": ["bf00", "bf10"], "upper_slots": ["bf01", "bf11"], "duration_s": {"bf00": 0.24, "bf10": 1.09}, "source": "artifacts/implement-084c-w775/kb_front_ref.json"},
+  "behind": {"clips": ["bb00", "bb10"], "upper_slots": ["bb01", "bb11"], "duration_s": {"bb00": 0.24, "bb10": 1.09}, "source": "artifacts/implement-084c-w775/kb_rear_ref_reftr.json"},
+  "shove": "1.406 y in 0.68 s; the player heading is unchanged before and after (docs/knockback-self-heading-paired-observations-20261226.json)",
+  "admission": "plays over a swing, cast pose or draw; no idle-pose test (reference and Kuluu)",
+  "source": "artifacts/implement-084c-w775/kb_front_ref.json, kb_rear_ref_reftr.json, docs/knockback-self-heading-paired-observations-20261226.json"
+ },
+ "kuluu_current": {
+  "code": "FfxiRenderActor::flinch_clip and defend_clip in kuluu-render-actors/src/ffxi_actor_render.rs pick dfm? for a PC kind and dfi? otherwise, falling back to the other family; begin_knockback picks bf0? or bb0? from rear; dispatch_flinch_stages in kuluu-render-effects/src/scheduler_runtime.rs admits a queued reaction by status byte and animation lock (stage 52 e9bb59e08).",
+  "matches_observed": "front PC dfi6, behind PC dbi6, monster front dfi0 and behind dbi0, knockback bf00/bf10 front and bb00/bb10 behind with unchanged heading (row matched), casting and swing-tail admission after e9bb59e08 (swing-tail verified on c39b6f376: artifacts/implement-5f9d-w16/flinch_own_summary.json, flinch_remote_summary.json).",
+  "differs_from_static_selector": "Kuluu selects the flinch family by actor kind and keeps an other-family fallback; the reference selects by actor byte +0xF8 and arg 2, and has dbm?/dbi? variants that Kuluu does not carry. Acceptance 3 of kuluu-next-dwfc.7.4 (no other-family fallback in the baseline) is therefore not implemented.",
+  "open_observed_gap": "casting admission row kuluu-next-dwfc.7.14 is still different in the scorecard; e9bb59e08 is in c39b6f376 but that row has not been re-scored here."
+ },
+ "next_step": "Reference observation (one launch, local slot): (1) a model that ships dfm? and dbm? (for example a Hume M player and a PC or mob target that triggers arg 2) hit from the front and from behind, recording which clip the reference picks and which actor carries byte +0xF8; (2) read the caller of VA 0x100CDD60 (VA 0x1005A734) to name the source of arg and the second value; (3) then implement the selector and remove the other-family fallback from the baseline profile, with tests from this observation and a composition test. Also re-run the casting row on c39b6f376 (owner kuluu-next-dwfc.7.14)."
+}

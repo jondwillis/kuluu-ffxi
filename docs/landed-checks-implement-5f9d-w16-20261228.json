@@ -1,0 +1,54 @@
+{
+ "title": "Landed checks for swing-tail flinch admission and the reaction-motion observable rule",
+ "actor": "implement-5f9d-w16",
+ "date": "2026-12-28",
+ "identity": {
+  "kuluu": "main c39b6f376, /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-c39b6f376 (native-window, debug optimized), run-client.py --menu-profile baseline --timing, minimal-ui 30 FPS",
+  "reference": "not launched; stored reference trace artifacts/survey-b64a-w120/flinch_ref.json.gz and flinch_summary.txt at pin 4cb22de1, game 30261102_0, baseline --timing",
+  "server": "private local slot 0 (--why db), zone 100, xi-local; Forest Hare 17187006 held; no shared-server state changed",
+  "host": "laptop"
+ },
+ "kuluu-next-dwfc.7.17": {
+  "result": "fixed+verified",
+  "row": "combat: Flinch admission for a player hit during a melee swing -> matched (identity implement-5f9d-w16-c39b6f376)",
+  "fixture": "Surveysixr (charid 20, Elvaan F WAR99/WHM49, Bronze Sword 16535, own player) and Surveysixn (charid 21, same gear, remote player through the window client); hare 17187006 held NO_MOVE/NO_DESPAWN/unkillable, setDamage(480,0), setMod ACC 1000, ATT 100; player immortal (!immortal) and healed; RUST_LOG default, motion_trace kuluu on the window client with ids 20,21,17187006, 8192 capacity, ~100 s per player",
+  "observed": {
+   "own_player": "34 player swings, 26 hare swings, 13 dfi6 starts all on slot 5; 5 start inside an at?? clip while it is unfinished: at00 frame 41.4/49 (offset 0.94 s of a 1.14 s interval), at20 42/44 (1.37 of 1.44), at10 38/49 (1.28 of 1.65), at10 38.6/49 (0.87 of 1.14), at10 39/49 (1.28 of 1.62). Predicted impact state: swing_early none 7, swing_tail flinch 4, idle flinch 8, idle none 5, swing_tail none 2.",
+   "remote_player": "31 player swings, 25 hare swings, 15 dfi6 starts all on slot 5; 1 starts inside an at?? clip while unfinished: at00 frame 41/49 (offset 1.35 s of a 1.62 s interval). Predicted impact state: swing_early none 8, swing_tail flinch 1, idle flinch 13, idle none 2, swing_tail none 1.",
+   "reference_compare": "stored reference (artifacts/survey-b64a-w120/flinch_summary.txt): 4 of 47 dfi6 starts while at?? is unfinished, at clip frames 34/43, 36/49, 40/49 and 34/46; 3 more as the clip finishes; 0 earlier in the swing. Kuluu matches: tail-only admission while the clip is unfinished, for own and remote players, none early in the swing.",
+   "note": "the held hare missed or was parried on about half its swings; the predicted early-swing 'none' rows include those misses, as the reference summary's swing/none rows do."
+  },
+  "evidence": [
+   "artifacts/implement-5f9d-w16/flinch_own_kuluu.json",
+   "artifacts/implement-5f9d-w16/flinch_remote_kuluu.json",
+   "artifacts/implement-5f9d-w16/flinch_own_summary.json",
+   "artifacts/implement-5f9d-w16/flinch_remote_summary.json",
+   "artifacts/implement-5f9d-w16/flinch_swing_analyze.py",
+   "artifacts/survey-b64a-w120/flinch_ref.json.gz",
+   "artifacts/survey-b64a-w120/flinch_summary.txt"
+  ],
+  "scorecard": "set via scripts/scorecard_store.py; docs/parity-scorecard/combat.json and _meta.json identity implement-5f9d-w16-c39b6f376 committed on the worker branch",
+  "fixture_restore": "private local slot 0 removed (local 0 lock release); clients stopped; no shared character or server changed",
+  "ready_to_close": "yes: stage 52 change e9bb59e08 on main c39b6f376 verified on screen for own and remote players; row scored matched"
+ },
+ "kuluu-next-dwfc.7.4": {
+  "result": "cause-only (observable rule recorded; selector rewrite needs more reference evidence)",
+  "row": "combat: Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission -> stays different (casting row dwfc.7.14 still unscored on this build; selector and other-family fallback unresolved)",
+  "recorded": "docs/reaction-motion-observable-rule-implement-5f9d-w16-20261228.json consolidates the stored reference observations: PC front dfi6, PC behind dbi6, monster front dfi0, monster behind dbi0 (slot 5, 0.48 s); admission during mw00/mw20 casts and in the swing tail; knockback bf00/bf10 front and bb00/bb10 behind (0.24 s + 1.09 s), shove 1.406 y in 0.68 s, heading unchanged; compared with Kuluu flinch_clip/defend_clip (dfm?/dfi? by kind with other-family fallback), begin_knockback (bf0?/bb0? by rear) and dispatch_flinch_stages (status and lock admission after e9bb59e08).",
+  "comparison": "Kuluu matches every recorded observation. It differs from the reference static selector (VA 0x100CDD60) by choosing the family from actor kind with an other-family fallback instead of actor byte +0xF8 and arg 2, and it has no dbm?/dbi? variant. The observable trigger of byte +0xF8 and of arg 2 is not yet recorded, so the selector change and acceptance 3 (no other-family fallback in the baseline) are not implemented.",
+  "next_check": "Reference observation on a local slot: hit a model that ships dfm?/dbm? (for example a Hume M player, front and behind) and a target that triggers arg 2, read which clip the reference picks and which actor carries byte +0xF8; read caller VA 0x1005A734 to name the arg and second-value sources; then implement the selector, drop the other-family fallback from the baseline, add tests from the observation and a composition test. Re-run the casting row (dwfc.7.14) on c39b6f376.",
+  "evidence": [
+   "docs/reaction-motion-observable-rule-implement-5f9d-w16-20261228.json",
+   "artifacts/survey-b64a-w109/flinch/cast-r.json",
+   "artifacts/survey-b64a-w109/flinch/behind-r.json",
+   "artifacts/survey-b64a-w120/flinch_ref.json.gz",
+   "artifacts/implement-084c-w775/front_ref.json",
+   "artifacts/implement-084c-w775/rear_ref2.json",
+   "artifacts/implement-084c-w775/kb_front_ref.json",
+   "artifacts/implement-084c-w775/kb_rear_ref_reftr.json",
+   "docs/knockback-self-heading-paired-observations-20261226.json",
+   "docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json"
+  ],
+  "ready_to_close": "no (selector trigger and other-family fallback removal need the reference observation named in next_check)"
+ }
+}
