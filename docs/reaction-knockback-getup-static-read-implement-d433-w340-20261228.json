@@ -17,5 +17,16 @@
   "kuluu_before": "The stage also required an idle pose selection (skip-not-idle), so a casting or swinging actor played no flinch.",
   "kuluu_rule": "Queued reactions ask the status and lock tests only. A defend pose or flinch that falls back to replacing the whole pose still waits for an idle pose.",
   "open": "A parry pose, and a flinch on a model without prepared motion, still take the whole-pose path and keep the idle test. The reference queues both."
+ },
+ "knockback_level_lifetime": {
+  "rule": "The level table is applied only from a knockback stage, when that stage runs. The stage reads the level from the context of its action's routine, or takes 1 when the routine has no context. No elapsed time drops the level.",
+  "addresses": {
+   "callers": "The level player VA 0x100AA8E0 is called only from the stage handler at VA 0x1005AC32 and from the deferred task destructor at VA 0x10060CCB; the task is built by a stage handler (VA 0x1005ADA3).",
+   "level_read": "VA 0x1005AC0C..0x1005AC20, with the value 1 at VA 0x1005AC52"
+  },
+  "dat": "Skill 2893 (anim 2031, file 61224, ROM/286/115.DAT) main -> fai0 -> ft10 or ft00 -> pip0 -> tar1 -> tgt1. tgt1 holds a level-path, non-reversed stage 0x5E. tgtr, which holds the reversed one, is not on that chain. pip0 skips tar1 only when the result's info field is 4. The authored delays put the tgt1 stage about 188 routine frames (3.1 s at 60 per second) after the start of main. Skill 1035 (file 50383) has its stage in main at about 40 frames.",
+  "kuluu_before": "Parked levels expired 3.0 s after the 0x028, before the stage of skill 2893 ran. This is inferred from the DAT delays and the constant; no log confirmed it.",
+  "kuluu_rule": "Parked levels last until the stage takes them, the attacker starts another action of the same kind, or the attacker is removed. A routine with no action request does not take them.",
+  "open": "The paired run has not been repeated. The shove should start about 3.1 s after the skill in both clients; the observation records no start time."
  }
 }

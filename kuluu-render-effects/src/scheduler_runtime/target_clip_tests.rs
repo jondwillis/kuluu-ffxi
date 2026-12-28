@@ -224,10 +224,12 @@ fn a_requested_knockback_from_behind_plays_the_rear_clip_on_the_self_player() {
             .add_systems(Update, dispatch_knockback_stages);
         let actor = tarutaru(&root, true);
         let (caster, target, child) = scene(&mut app, actor, ahead_yalms);
-        app.world_mut()
-            .resource_mut::<PendingKnockbacks>()
-            .by_actor
-            .insert(CASTER_ID, (vec![(TARGET_ID, 1)], 0.0));
+        app.world_mut().resource_mut::<PendingKnockbacks>().observe(
+            &kuluu_snapshot::ViewerEvent::Knockbacks {
+                actor_id: CASTER_ID,
+                hits: vec![(TARGET_ID, 1)],
+            },
+        );
         let running = ActiveSchedulers::one(main_routine(&root, FILE_1000));
         let instance = running.routines[0].instance;
         app.world_mut().entity_mut(caster).insert(running);

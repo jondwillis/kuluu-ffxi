@@ -2429,28 +2429,62 @@ pub fn dispatch_flinch_stages(
     }
 }
 
-/// How long a 0x028's knockback levels wait on the attacker for the skill
-/// routine's knockback stage. The stage's own delay is authored in the
-/// routine and is at most a few seconds; a skill whose routine has no
-/// knockback stage never fires one, and its levels expire here instead of
-/// piling up.
-const KNOCKBACK_PENDING_TTL_SECS: f32 = 3.0;
-
-/// The knockback levels of the 0x028s whose routines have not reached their
-/// knockback stage yet, keyed by attacker id (research/xim
-/// EffectRoutineInstance.kt handleKnockBackRoutine reads the magnitude off the
-/// attack context when the stage fires, not when the packet lands).
+/// The knockback levels of the 0x028s whose routines have not reached their knockback stage
+/// yet, keyed by attacker id. They do not expire: the reference reads the level from the
+/// action's context when the stage runs, however late that is
+/// (docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json). The stage
+/// takes them; else the attacker's next action of the same kind, or its removal, drops them.
 #[derive(Resource, Default, Debug, PartialEq)]
 pub struct PendingKnockbacks {
-    by_actor: HashMap<u32, (Vec<(u32, u8)>, f32)>,
+    by_actor: HashMap<u32, ParkedKnockback>,
+    /// The kind of each actor's latest action, which its knockback levels carry.
+    action_kinds: HashMap<u32, u8>,
+}
+
+#[derive(Debug, PartialEq)]
+struct ParkedKnockback {
+    hits: Vec<(u32, u8)>,
+    action_kind: Option<u8>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 impl PendingKnockbacks {
+    /// An action's `ActionStarted` comes before its `Knockbacks`.
+    fn observe(&mut self, event: &kuluu_snapshot::ViewerEvent) {
+        match event {
+            kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id,
+                action_kind,
+                ..
+            } => {
+                self.action_kinds.insert(*actor_id, *action_kind);
+                if self
+                    .by_actor
+                    .get(actor_id)
+                    .is_some_and(|parked| parked.action_kind == Some(*action_kind))
+                {
+                    self.by_actor.remove(actor_id);
+                }
+            }
+            kuluu_snapshot::ViewerEvent::Knockbacks { actor_id, hits } => {
+                let parked = ParkedKnockback {
+                    hits: hits.clone(),
+                    action_kind: self.action_kinds.get(actor_id).copied(),
+                };
+                self.by_actor.insert(*actor_id, parked);
+            }
+            kuluu_snapshot::ViewerEvent::EntityRemoved { id } => {
+                self.by_actor.remove(id);
+                self.action_kinds.remove(id);
+            }
+            _ => {}
+        }
+    }
+
     /// Takes the hits of one target of an area action, whose routine reaches its knockback stage
     /// once per target.
     fn take_hit(&mut self, actor_id: u32, target_id: u32) -> Option<Vec<(u32, u8)>> {
-        let (hits, _) = self.by_actor.get_mut(&actor_id)?;
+        let hits = &mut self.by_actor.get_mut(&actor_id)?.hits;
         let taken: Vec<_> = hits.extract_if(.., |(id, _)| *id == target_id).collect();
         if hits.is_empty() {
             self.by_actor.remove(&actor_id);
@@ -2474,19 +2508,13 @@ fn stage_action_target(
 }
 
 /// Parks each `ViewerEvent::Knockbacks` on its attacker until the routine
-/// stage consumes it, and drops the ones no stage ever claimed.
+/// stage consumes it.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn collect_knockback_hits(
-    time: Res<Time>,
     events: Res<kuluu_render_core::snapshot::EventLog>,
     mut pending: ResMut<PendingKnockbacks>,
     mut last_seen: Local<u64>,
 ) {
-    let now = time.elapsed_secs();
-    pending
-        .by_actor
-        .retain(|_, (_, expires_at)| *expires_at > now);
-
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
@@ -2494,12 +2522,7 @@ pub fn collect_knockback_hits(
         return;
     }
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        let kuluu_snapshot::ViewerEvent::Knockbacks { actor_id, hits } = ev else {
-            continue;
-        };
-        pending
-            .by_actor
-            .insert(*actor_id, (hits.clone(), now + KNOCKBACK_PENDING_TTL_SECS));
+        pending.observe(ev);
     }
 }
 
@@ -2573,18 +2596,26 @@ pub fn dispatch_knockback_stages(
         let area = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance));
-        let hits = if area {
+        let without_request = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.routine_without_action_request(ev.identity.routine_instance));
+        // A routine with no action request has no levels of its own, and must not take those a
+        // request parked on the same actor.
+        let hits = if without_request {
+            None
+        } else if area {
             let target = ev.target.and_then(|target| q_kind.get(target).ok());
             target.and_then(|target| pending.take_hit(caster.id, target.id))
         } else {
-            pending.by_actor.remove(&caster.id).map(|(hits, _)| hits)
+            pending
+                .by_actor
+                .remove(&caster.id)
+                .map(|parked| parked.hits)
         };
         let hits = match hits {
             Some(hits) => hits,
             None => {
-                let target = q_scheds
-                    .get(ev.actor)
-                    .is_ok_and(|s| s.routine_without_action_request(ev.identity.routine_instance))
+                let target = without_request
                     .then(|| ev.target.or_else(|| q_target.get(ev.actor).ok()?.0))
                     .flatten()
                     .and_then(|target| q_kind.get(target).ok());
