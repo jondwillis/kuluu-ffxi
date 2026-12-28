@@ -1,0 +1,37 @@
+{
+ "record": "Additive effect brightness, paired census and reference draw log",
+ "actor": "implement-d433-w328",
+ "date": "2026-12-28",
+ "identity": "implement-d433-w328-cbccdf364",
+ "setup": "zone 270 (Cirdas Caverns, dark), !synmob 3110, !mobskill 3740 17885184 sent by the reference; both clients at -180,-314, focal 350, same Vana hour.",
+ "pacing": "Not valid for timing: Kuluu 2.1 to 2.7 fps (capture_keydrive verdict FAIL, also with window focus and a quiet hold), reference about 12 fps.",
+ "kuluu-next-w7r7.177": {
+  "verdict": "row stays different (needs-fix)",
+  "frames": "Upper-frame mean luma in the flash, run fe1: reference 0.40 to 0.60 from 6.45 to 7.87 s; Kuluu 0.63, 0.72, 0.59, 0.45 (only 4 frames). The Kuluu white core at the column base is wider in 3 of 4 frames and about equal in the last.",
+  "count": "Not the cause. Peak live counts over 5 casts, reference/Kuluu: itp1 1/1, snc1 1/1, htz1 6/7, aur1 6/5, ghr1 26/24, ghr2 15/16, ghr3 57/17, ppz1 5/7, ppz2 5/7, tgr1 6/6, tgr2 6/6. Kuluu is not above the reference by more than 2.",
+  "colour_alpha": "Element RGB maxima agree on every additive generator within 0.04. Alpha maxima agree on the additive column and glow generators (itp1 0.64/0.64, ghr 0.50/0.50, aur1 0.54/0.55); ppz, tgr2, pp02 and snc1 differ by sampling time in both directions.",
+  "stage_factor_blend": "Reference flash draws: blend SRCALPHA,ONE; TEXTUREFACTOR equals the element colour; stages colour MODULATE2X then MODULATE2X with TFACTOR, alpha MODULATE2X then MODULATE4X with TFACTOR; vertex colour 128; textures DXT3 except two 0x15. Kuluu shader states the same tables (ffxi_particle.wesl). Kuluu draw state was read from code and the census blend field, not from a GPU capture.",
+  "first_differing_value": "None of element count, element alpha, element colour, stage factor or blend. By elimination the difference is after them: sampled texel, element screen size or orientation, or accumulation in the frame. Not isolated.",
+  "side_observation": "Blend-type (not additive) generators t1f1..t1w1 and tm01 read alpha 1.00 in Kuluu against element alpha 0.50 in the reference. The reference draw log shows TEXTUREFACTOR alpha 0x7f, not promoted, on the 008170c8 (t1*) draws; it does show 0xff on some mhj draws. Check tfactor_alpha in particle_sim.rs against these.",
+  "next_check": "On a quiet host (Kuluu 24 fps or more): map each large reference flash draw (008175e8 8 and 16 vertex fans, 00817788 24 vertex column, 008177a8, 008176d8) to its generator, then compare screen size and texel alpha per generator; or hide generators one at a time in Kuluu and compare the mean luma.",
+  "evidence": [
+   "artifacts/implement-d433-w328/w7r7177/fe1.png",
+   "artifacts/implement-d433-w328/w7r7177/fe1_peak.png",
+   "artifacts/implement-d433-w328/w7r7177/burst.json",
+   "artifacts/implement-d433-w328/w7r7177/element_stats.txt",
+   "artifacts/implement-d433-w328/w7r7177/ref_drawlog_7.04.txt",
+   "artifacts/implement-d433-w328/w7r7177/fe5/ref.jsonl.gz",
+   "artifacts/implement-d433-w328/w7r7177/fe5/send.json",
+   "artifacts/implement-d433-w328/w7r7177/fe2/kuluu.jsonl.gz",
+   "artifacts/implement-d433-w328/w7r7177/fe2/send.json"
+  ]
+ },
+ "not_run": {
+  "kuluu-next-w7r7.173": "!synmob 1796 in zone 270, !mobskill 1828; census and draw log as here, peak cover and mean added RGB as in docs/combined-build-checks-implement-d433-w283-20261227.json",
+  "kuluu-next-w7r7.171": "Steps in the last w322 Bead note",
+  "kuluu-next-1yjl.11.7": "!synmob 268, !mobskill 257 <id>, paired burst",
+  "kuluu-next-sfv4.3": "docs/runsheets/stage47-checks-implement-d433-w289-20261227.md L2",
+  "kuluu-next-wws.16.3.1.1.1.5": "no event searched",
+  "reason": "context budget of the worker"
+ }
+}

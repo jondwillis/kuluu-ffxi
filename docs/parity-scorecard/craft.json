@@ -1346,6 +1346,16 @@
    "bead": "kuluu-next-y8lyn",
    "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
    "identity": "implement-d433-w300-8b6a342ba"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Goldfish Basket: cast, wait and release motions of the second file and the release time match; the slot 2 wait loop is missing and another player's direct give-up keeps the wait pose",
+   "bead": "kuluu-next-f6s0.29.4.3",
+   "evidence": "artifacts/implement-d433-w325/fish/r3_gaveup_kuluu.jpg",
+   "identity": "implement-d433-w325-cbccdf364"
   }
  ]
 }

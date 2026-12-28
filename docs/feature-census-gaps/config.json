@@ -2574,7 +2574,7 @@
    "owner_bead": "kuluu-next-agai.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28",
    "triage": {
     "fixture_group": "crowd-fixture",
     "provider": "synthetic-provider"
@@ -2587,7 +2587,10 @@
     "distance hide or fade in the actor update not followed",
     "exemption flags and setting 2 shadow form not resolved"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "config: Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25"
+   ]
   },
   {
    "family": "config",
