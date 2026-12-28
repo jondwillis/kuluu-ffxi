@@ -221,6 +221,7 @@ mod tests {
             account_id: 9,
             session_hash: PASSWD,
             auth_code: LobbyAuthCode(code),
+            playonline: None,
         }
     }
 
@@ -229,6 +230,7 @@ mod tests {
             account_id: 9,
             session_hash: PASSWD,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         }
     }
 

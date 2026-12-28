@@ -1597,6 +1597,7 @@ mod tests {
             account_id: 1,
             session_hash: [7u8; kuluu_session::auth_client::SESSION_HASH_LEN],
             auth_code: kuluu_session::auth_client::LobbyAuthCode::NONE,
+            playonline: None,
         });
         assert!(!app
             .world()
