@@ -12158,9 +12158,9 @@
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
+   "reason": "2026-12-27 survey-b64a-w91: camera position and yaw read equal from both clients. The reference shows the pillar; Kuluu does not. Kuluu draws the airship hall offset to the right, more with distance (door centre 705 px against 641, lamp centre 682 against 642, of 1280), so the hall wall hides the pillar. The pillar itself is not shown to be missing. Next: compare the docked ship model transform (yaw) with the reference.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "evidence": "artifacts/survey-b64a-w91/bastok/",
    "identity": "d433-w256-e5344e35b"
   },
   {
