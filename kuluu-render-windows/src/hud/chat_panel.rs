@@ -394,9 +394,10 @@ impl ChatPanelDecay {
                 }
                 self.next_drop_secs += self.window.secs_per_row();
             }
-            // A removal that comes due against a waited message is not saved up, so the
-            // rows still leave one interval apart after the confirm.
-            if self.protected_rows > 0 && now >= self.next_drop_secs {
+            // With only the waited message left to hide, its idle time does not run: the
+            // confirm starts a full interval, as the reference does after a 6 s or a 29 s
+            // wait.
+            if self.protected_rows > 0 && self.shown_rows <= floor {
                 self.next_drop_secs = now + self.window.secs_per_row();
             }
         } else {
@@ -4680,6 +4681,24 @@ mod tests {
         decay.protected_rows = 0;
         run(&mut decay, 8, 60.0, 65.5);
         assert_eq!(decay.shown_rows, 1);
+    }
+
+    #[test]
+    fn the_confirm_starts_a_full_interval_whatever_the_wait() {
+        let interval = ChatPanelDecay::default().window.secs_per_row();
+        for wait in [6.4_f32, 29.0] {
+            let mut decay = ChatPanelDecay::default();
+            decay.window.reactive = true;
+            decay.lines_arrived(1, false, 8, 0.0);
+            decay.protected_rows = 1;
+            run(&mut decay, 8, 0.0, wait);
+
+            decay.protected_rows = 0;
+            run(&mut decay, 8, wait, wait + interval - 0.2);
+            assert_eq!(decay.shown_rows, 1, "waited {wait} s");
+            run(&mut decay, 8, wait + interval - 0.2, wait + interval + 0.2);
+            assert_eq!(decay.shown_rows, 0, "waited {wait} s");
+        }
     }
 
     #[test]
