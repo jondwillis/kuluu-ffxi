@@ -291,7 +291,7 @@
     "provider": "xi-trial"
    },
    "scorecard_rows": [
-    "/jump: own hop start after Enter, hop count and resend when the echo is late"
+    "slash-commands: /jump: own hop start after Enter, hop count and resend when the echo is late"
    ],
    "evidence": "artifacts/survey-b64a-w115/jump/"
   },
