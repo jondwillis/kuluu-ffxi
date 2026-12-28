@@ -63,8 +63,10 @@ pub fn visible_rows(dialog: &DialogState) -> usize {
 
 // The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
-// log's top rule. A two-row selection keeps this height. The width is the least one: a title wider
-// than it widens the window, as the reference draws the whole title on one line.
+// log's top rule. A two-row selection keeps this height. The reference widens the window for long
+// content only for its French and German client languages (retail FFXiMain 30261102_0,
+// f_1014f8d0), so no row changes this width. Kuluu takes it as the least width and widens for a
+// title, so a title its face measures wider is not clipped.
 pub(crate) const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box.
 pub(crate) const CHAT_GAP_PX: f32 = 2.0;
@@ -82,7 +84,8 @@ const ROW_LEFT_PX: f32 = 28.0;
 /// below the title: a 20.5 px pitch on whole pixels.
 const ROW_TOPS_PX: [f32; QUERY_SLOTS] = [27.0, 48.0, 68.0, 89.0];
 /// The row's pointer target stops short of the scrollbar column. A longer label
-/// draws in full, past the window's right border.
+/// draws in full, past the window's right border, as the reference neither
+/// clips nor narrows a row (retail FFXiMain 30261102_0, f_1014f7f0).
 const ROW_WIDTH_PX: f32 = 326.0;
 /// The hand's node from the focused row's top-left. The hand's quads hang
 /// left of the node, over the window edge.
@@ -2060,6 +2063,16 @@ mod tests {
             );
             assert!(width <= ROW_WIDTH_PX, "{line}: {width}");
         }
+    }
+
+    /// The reference's Eschan droplet row ends inside the window, past the row
+    /// column.
+    #[test]
+    fn the_longest_portal_row_ends_inside_the_window() {
+        let line = "Teleport using a clump of eschan droplets.";
+        let width = kuluu_render_ui::ui_font::list_text_width_px(line, TEXT_PX)
+            + style::text_size::LIST_ROW_TRACKING_PX * line.chars().count() as f32;
+        assert!(ROW_LEFT_PX + width <= WINDOW_SIZE.x - BORDER_PX, "{width}");
     }
 
     #[test]
