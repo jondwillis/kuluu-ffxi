@@ -1,7 +1,8 @@
 //! The event work store that outlives an event.
 //!
-//! Each event starts with its own Work_Zone, but the parameter extension keeps
-//! the values the earlier events left (docs/dremi-query-menu-mask-research-20261202.md).
+//! Each event starts with its own Work_Zone, but the parameter extension and the
+//! script words keep the values the earlier events left
+//! (docs/dremi-query-menu-mask-research-20261202.md, docs/charts/content-garden-node-model.md).
 
 use std::sync::{Arc, Mutex};
 
@@ -20,7 +21,7 @@ impl Default for EventWork {
 
 impl EventVm {
     /// Move this event into the session's store: its own Work_Zone replaces the
-    /// one there, and the parameter extension stays. Call it before the first
+    /// one there, and the parameter extension and script words stay. Call it before the first
     /// entry runs and before a scene is attached, which shares the store.
     pub fn set_event_work(&mut self, work: &EventWork) {
         debug_assert!(self.scene.is_none(), "the scene shares the old store");
@@ -41,6 +42,31 @@ mod tests {
 
     fn read(vm: &EventVm, slot: usize) -> u32 {
         vm.work_zone.lock().unwrap()[slot]
+    }
+
+    #[test]
+    fn a_later_event_reads_the_script_words_an_earlier_one_wrote() {
+        // Operands at offsets 1, 3 and 5: the first and last script word and the one past them.
+        let block = EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![7],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![OP_END, 0x00, 0x11, 0x3F, 0x11, 0x40, 0x11],
+        };
+        let work = EventWork::default();
+        let mut first = EventVm::start(&block, 7, 5, vec![]).unwrap();
+        first.set_event_work(&work);
+        first.setworkofs(1, 1 << 18, 0);
+        first.setworkofs(3, 7, 0);
+        first.setworkofs(5, 9, 0);
+        drop(first);
+
+        let mut second = EventVm::start(&block, 7, 5, vec![]).unwrap();
+        second.set_event_work(&work);
+        assert_eq!(second.getworkofs(1, 0), 1 << 18);
+        assert_eq!(second.getworkofs(3, 0), 7);
+        assert_eq!(second.getworkofs(5, 0), 0);
     }
 
     #[test]

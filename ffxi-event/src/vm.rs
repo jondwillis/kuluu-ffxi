@@ -997,11 +997,16 @@ const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
 /// parameters (docs/event-map-query-observations.md).
 const PARAM_EXT_BASE: u32 = 0x1700;
 const PARAM_EXT_LEN: usize = 32;
+/// The script words, client memory that only event scripts write and that outlives the event
+/// (docs/charts/content-garden-node-model.md: Mog Garden keeps its node bits at 0x1100 and 0x1108).
+const SCRIPT_WORD_BASE: u32 = 0x1100;
+const SCRIPT_WORD_LEN: usize = 64;
 /// The shared cell holds Work_Zone, then the parameter extension, then one
-/// flag that is nonzero after the first extension write.
-const WORK_STORE_LEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN + 1;
+/// flag that is nonzero after the first extension write, then the script words.
+const WORK_STORE_LEN: usize = SCRIPT_WORD_STORE + SCRIPT_WORD_LEN;
 const PARAM_EXT_STORE: usize = WORK_ZONE_LEN;
 const PARAM_EXT_WRITTEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN;
+const SCRIPT_WORD_STORE: usize = PARAM_EXT_WRITTEN + 1;
 /// Option rows a query window can describe.
 const QUERY_ROW_SLOTS: u32 = 32;
 /// 0x9D cases that read or write a work operand through a table in the event
@@ -6096,7 +6101,16 @@ impl EventVm {
             let index = PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize;
             return self.work_zone.lock().unwrap()[index] as i32;
         }
+        if let Some(index) = Self::script_word_index(val) {
+            return self.work_zone.lock().unwrap()[index] as i32;
+        }
         0
+    }
+
+    /// The shared-store index of the script word `val` selects.
+    fn script_word_index(val: u32) -> Option<usize> {
+        let offset = val.checked_sub(SCRIPT_WORD_BASE)? as usize;
+        (offset < SCRIPT_WORD_LEN).then_some(SCRIPT_WORD_STORE + offset)
     }
 
     /// `XiEvent::setworkofs`: write `value` to the store the bytecode value at
@@ -6123,6 +6137,9 @@ impl EventVm {
             let mut store = self.work_zone.lock().unwrap();
             store[PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize] = value as u32;
             store[PARAM_EXT_WRITTEN] = 1;
+        }
+        if let Some(index) = Self::script_word_index(val) {
+            self.work_zone.lock().unwrap()[index] = value as u32;
         }
     }
 
