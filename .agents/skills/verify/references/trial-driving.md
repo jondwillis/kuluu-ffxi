@@ -175,6 +175,8 @@ python3 scripts/vana_step.py --status --ref-port P                              
 
 ## Key-drive input
 
+- The two clients start at different Keyboard Sizes. A fresh reference `USER` folder starts at Compact 2; `run-client.py` seeds Full.
+  Before a mouse or keyboard trial, set both to the size that the row names. `pair_drive.py preflight` prints the reference size.
 - The baseline keyboard is the reference Full layout (since `7ab6bc47`). `run-client.py` seeds `keybinds.json` with `{"preset":"Standard"}` in its private minimal-ui settings directory (`--keyboard none` opts out). A `--graphics-profile saved` launch uses the real HOME and gets no seeded file. Walk with `numpad8`, `numpad2`, `numpad4`, `numpad6`, not W/A/S/D.
   A character that does not move on W in a baseline trial is expected, not a regression.
 - Reach Config in the Kuluu Commands menu (checked 2026-12-13, impl-cc-w-c). Enter with a target near you runs a check, not the menu: use `numpad -` (`key --hold 0.08 subtract`) to open it.

@@ -1069,11 +1069,10 @@
   {
    "family": "ui",
    "scenario": "Casting bar open when a lock ends during the cast (freeze flag)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the bar at lock end and the cast completes; Kuluu keeps drawing it.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: the Casting Time pane stays during the freeze lock, is gone 1 s after unlock, and the cast completes.",
    "bead": "kuluu-next-f6s0.72.40",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/cast/d_casting_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_locked_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_unlocked_1s_kuluu.png; reference docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json",
    "identity": "november"
   },
   {

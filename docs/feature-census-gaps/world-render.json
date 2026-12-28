@@ -4541,7 +4541,7 @@
   {
    "family": "world-render",
    "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
-   "basis": "Static research 2026-12-27 (survey-b64a-w13): the file domain is known. Clips of elemental models 8 to 15 and 436 to 443 get a translation marker; three Titan rock-throw files get scale 10.5 changed to -5.5. Neither client compared.",
+   "basis": "Static research 2026-12-27 (survey-b64a-w13). survey-b64a-w106 summoned Water Spirit: Kuluu draws no dome body (kuluu-next-fk50.230), so joint 7 and 8 pose could not be compared; Earth Spirit and the rock throw not run.",
    "reachability": "Marker: field zone, Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame while it idles; control Earth Spirit (model 11). Scale: Titan Megalith Throw (category 13, animation 51), rock size per frame; control injected mob skill animation 549. Repeat in both clients.",
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
@@ -4560,7 +4560,7 @@
     "which clip holds layer 0 during a hit reaction",
     "that the loader file id is always the clip file (one loader followed)"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "missing"
   },
   {
    "family": "world-render",
@@ -5091,7 +5091,7 @@
    "owner_bead": "kuluu-next-16kj.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
@@ -5110,7 +5110,8 @@
     "that the 0x95 actor field is the block actor",
     "effects of variants 1 and 3"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5401,17 +5402,22 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "residual_of": "world-render: Mount idle standing seen by another player, the other mount ids: loop and pose",
    "basis": "survey-b64a-w93 paired five ids for model and motion; Crab and adamantoise have one view each.",
-   "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame."
+   "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame.",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "scorecard_rows": [
+    "world-render: Remote mount idle: model and rider idle clip for mount ids 2, 4, 5, 7, 9, 11, 15, 16, 24, 25, 27 to 33 and 35 to 37 seen by another player",
+    "world-render: Mount start seen by another player: rider clip before the non-chocobo mount clip"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-uv3r",
    "confidence": "exists",
@@ -5423,18 +5429,55 @@
     "whether actor scale reaches the drawn size"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json"
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footmarks in shallow water (ground material 8)",
+    "world-render: Footstep step splash generators on shallow water (ground material 8)"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Monster families with no scripted mob skill have no signature-action pair",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
-   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds class c: 84 families with at least one effect or motion mechanism that no compared family exercises. Classes a, b and d have their own gaps.",
-   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 30 queued actions in 22 families cover all 51 new mechanisms. Local server --why inject, synmob hold in zone 270; !exec target:injectActionPacket (0x028) or target:entityAnimationPacket (0x038). Twelve class c families also hold clips whose effect DAT is unknown; see the class d gap.",
+   "basis": "Class c of the desk classification (84 families, survey-b64a-w103). All 28 queue lines of the class are paired: lines 1 to 16 by survey-b64a-w104 and 17 to 30 by w107. Lines 2 (port efkl) and 11 (rook ini1) showed nothing in either client and have no row. Twelve families of the class also hold clips that no known trigger names; they are in the class d gap.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: run queue lines 17-30. Then find a mob state or other trigger for the mechanisms of lines 2 and 11. Local server --why inject, synmob hold in zone 270; send !exec GetMobByID(<id>):injectActionPacket or :entityAnimationPacket, which needs no GM target. Move the mob off the character's line of sight (setPos z+2.3, rot 128). Twelve class c families also hold unattributed clips that the queue does not cover.",
    "confidence": "exists",
-   "evidence": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md"
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json",
+   "scorecard_rows": [
+    "world-render: Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_qu_Celaeno (model 2067): mob skill animation 1916 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 37): mob skill animation 2474 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family mit (model 233): mob skill animation 2479 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_to (model 2178): mob skill animation 1712 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 37): mob skill animation 169 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 127): mob skill animation 2494 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_to (model 2178): mob skill animation 1715 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family ork (model 627): mob skill animation 381 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family humes_Ingrid (model 2732): mob skill animation 1037 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family lili (model 2190): model routine epp1 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 127): mob skill animation 2493 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family humes_Ingrid (model 2732): mob skill animation 1036 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family ork (model 627): model routine cnt0 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family usa (model 335): mob skill animation 418 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family cgia (model 433): unscripted action, mob skill animation 420 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family sand (model 2027): unscripted action, mob skill animation 1541 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine lc01 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family eld2 (model 2477): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family kiki (model 2911): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family shee (model 2914): unscripted action, model routine sp70 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family h_ho (model 2932): unscripted action, model routine 0bof by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+   ]
   },
   {
    "family": "world-render",
@@ -5454,8 +5497,8 @@
    "state": "open",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
-   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: no family of this class has a paired special action yet.",
-   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: queue lines 31 and 32 (map2 sp00, tonb long). After a paired row of one of them, set alias with that row as alias_sample.",
+   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: the two queued samples did not match on 2026-12-27. Line 31 (map2 sp00) showed nothing in either client; line 32 (tonb long) differs (kuluu-next-w7r7.178).",
+   "reachability": "Re-trial line 32 after kuluu-next-w7r7.178, or pair another class b family with a visible special action. After a matched row, set alias with that row as alias_sample.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
@@ -5463,14 +5506,15 @@
   {
    "family": "world-render",
    "scenario": "Monster families with special motion clips and no known effect resource",
-   "state": "open",
+   "state": "retail-only 2026-12-27",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
    "basis": "Class d of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: corp, eve, gilg, rouj and sid hold clips that only a mob-skill DAT can name. Twelve class c families hold such clips too. No server skill list, skeleton match or model routine says which DAT plays them.",
    "reachability": "No exact trigger yet. Next: find a mob-skill DAT whose motion stage names the clip prefix and inject it with injectActionPacket, labelled as a chosen resource; or find the retail skill of the family.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
-   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair",
+   "reason": "Unknown input: the mob skill animation id that the retail server sends (s2c 0x028) for the special clips of corp, eve, gilg, rouj and sid, and of twelve class c families. No server skill list, skeleton match or model routine names it. A retail capture of one fight with each family supplies it. The synthetic provider cannot help, because the id itself is unknown."
   },
   {
    "family": "world-render",
@@ -5488,6 +5532,42 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "confidence": "exists",
+   "residual_of": "world-render: Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
+   "basis": "survey-b64a-w106 paired 2 to 37 except these; loop period and rider clip rate were load bound.",
+   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name>, motion traces and a 15 s capture per view."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: drawn footmark element scale in Kuluu against the reference 0.15 by 0.19",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-uv3r",
+   "confidence": "exists",
+   "residual_of": "world-render: Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
+   "basis": "survey-b64a-w106 read the reference scale on Galka and Tarutaru; Kuluu draws no footmark on material 8.",
+   "reachability": "Run on sand in both clients and read particle_census elements scale for fmrk."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water Spirit (model 12) idle: drawn body",
+   "state": "scored 2026-12-27 survey-b64a-w106",
+   "priority": 2,
+   "owner_bead": "kuluu-next-fk50.230",
+   "confidence": "exists",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "scorecard_rows": [
+    "world-render: Water Spirit (model 12) idle: drawn body"
+   ],
+   "basis": "Found while pairing the motion file rewrite pose.",
+   "reachability": "Summoner casts Water Spirit; view from the side."
   }
  ]
 }

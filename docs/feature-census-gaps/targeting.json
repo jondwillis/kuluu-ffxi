@@ -530,6 +530,17 @@
     "targeting: Enter with no target right after a talk, standing, selects the talked NPC",
     "targeting: Enter with no target and no actor in view opens the Commands menu"
    ]
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring order from a main-target NPC with an NPC on a higher level nearby",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.37",
+   "basis": "survey-b64a-w100, one trial: from main target Blendare one Tab moved the reference candidate to Authere; Kuluu moved to Cahaurme (about 10 yalms up), then Authere",
+   "reachability": "Southern San d'Oria, stand at !pos 31 2 -33 230, target Blendare, /wave <stnpc>, tap Tab and read the candidate on both",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "confidence": "exists"
   }
  ]
 }

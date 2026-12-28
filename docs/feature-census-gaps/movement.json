@@ -665,6 +665,16 @@
     "when the server sets event mode bit 0x8000, and whether it sends patrol updates to a player in an event"
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own walk clip rate with a light stick push (stick length 0.05 to 0.9)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.21",
+   "basis": "Static: the reference scales the clip rate by 1/3 for a light push and Kuluu does not (docs/charts/movement-own-gait-speed.md). Not run.",
+   "reachability": "Reference with the virtual gamepad (build/reference-vpad-4cb22de1) and Kuluu key-drive stick: hold a half push for 4 s, read the walk clip rate.",
+   "confidence": "likely"
   }
  ]
 }

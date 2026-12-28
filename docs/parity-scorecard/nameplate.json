@@ -571,11 +571,11 @@
   {
    "family": "nameplate",
    "scenario": "Target name label pulse period",
-   "status": "unverified",
-   "reason": "Reference 1.5 s at 15 FPS against Kuluu 0.75 s; needs a --timing run.",
+   "status": "matched",
+   "reason": "Within tolerance: main target NPC, reference period 0.758 s and Kuluu 0.750 s, dim level 0.83 and 0.84 of peak. The reference holds full brightness longer than the Kuluu sine.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/pulse-series.txt; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
-   "identity": "november"
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   },
   {
    "family": "nameplate",
@@ -596,6 +596,26 @@
    "bead": "kuluu-next-f6s0.116",
    "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
    "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target name label pulse moves to the sub-target candidate while a sub-target is open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "During /wave <stnpc> with the candidate moved off the main target, the reference pulses the candidate name and holds the main target steady. Kuluu pulses the main target and holds the candidate steady.",
+   "bead": "kuluu-next-f6s0.37.9",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays grey until 3.5 to 3.8 s after std0 starts; Kuluu is blue by 1.8 s.",
+   "bead": "kuluu-next-f6s0.114",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
+   "identity": "b64a-w109-29fae3e3a"
   }
  ]
 }

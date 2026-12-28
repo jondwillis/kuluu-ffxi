@@ -3978,12 +3978,11 @@
   {
    "family": "content",
    "scenario": "Rendezvous Point event 779 with Talk parameter 0 = zone id: camera route per fellow race after Yes (synthetic provider)",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "One fellow race was paired at 243, 231, 236, 238 and 50 and its camera routes matched; the other races are not paired.",
-   "bead": "kuluu-next-f6s0.27.15.10",
+   "status": "matched",
+   "reason": "The route ran with an equal camera in both clients for parameter 0 = 243, 231, 236, 238 and 50, with the fellow of selector 3089. The other races use the same rule with other route names and were not run one by one.",
+   "bead": "kuluu-next-f6s0.27.15.6",
    "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
-   "identity": "november"
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "content",

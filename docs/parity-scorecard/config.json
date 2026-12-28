@@ -3709,6 +3709,16 @@
    "bead": "kuluu-next-hch8b",
    "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json clipping_291_vxne_15_2; artifacts/survey-b64a-w92/vxne/",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 right-drag in first person",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "A still right press 96 px right of centre turns the reference view 53 degrees; Kuluu does not turn, because it measures from the press point. A drag from a centre press matches (yaw 53 and 54, pitch 60 and 61 degrees).",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   }
  ]
 }
