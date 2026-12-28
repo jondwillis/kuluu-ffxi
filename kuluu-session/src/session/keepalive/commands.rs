@@ -258,6 +258,22 @@ impl Keepalive<'_> {
         Ok(Flow::Next)
     }
 
+    pub(super) async fn send_sub_area_report(&mut self, state: u16, sub_area: u16) {
+        let payload = build_subpacket_submapchange(self.sub_seq, state, sub_area);
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+        if let Err(e) = self
+            .map
+            .send_encrypted(
+                &payload,
+                datagram_header_id(self.sub_seq),
+                self.server_last_seq,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, "submapchange send failed");
+        }
+    }
+
     /// The typed command asks the same ruling first; this one covers a /jump
     /// that arrives over the command channel.
     fn jump_admitted(&self) -> bool {
@@ -792,23 +808,8 @@ impl Keepalive<'_> {
             // it just saves PChar->loc.boundary
             // (vendor/server/src/map/packets/c2s/0x0f2_submapchange.cpp).
             AgentCommand::ReportSubArea { sub_area } => {
-                let payload = build_subpacket_submapchange(
-                    self.sub_seq,
-                    ffxi_proto::map::submap::state::GENERAL,
-                    sub_area,
-                );
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "submapchange send failed");
-                }
+                self.send_sub_area_report(ffxi_proto::map::submap::state::GENERAL, sub_area)
+                    .await;
             }
             // The renderer's finish report for a 0x2C SCHEDULOR routine:
             // releases the event VM's pending hold on it so the 0x53

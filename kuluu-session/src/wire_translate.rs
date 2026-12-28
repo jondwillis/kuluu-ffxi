@@ -748,6 +748,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::ZoneLineEntered { line_id })
         }
         AgentEvent::ZoneLineRefused => Some(wire::ViewerEvent::ZoneLineRefused),
+        AgentEvent::SubAreaDropped => Some(wire::ViewerEvent::SubAreaDropped),
         AgentEvent::MapGroupMember { id, zone, pos } => Some(wire::ViewerEvent::MapGroupMember {
             id,
             zone,

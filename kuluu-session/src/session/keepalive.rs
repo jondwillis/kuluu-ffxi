@@ -903,6 +903,12 @@ impl<'a> Keepalive<'a> {
                 .event_tx
                 .send(AgentEvent::SelfDrawnPositionChanged { pos: None });
         }
+        // The server takes this state only while the event is still open, so it
+        // goes before the tick that can end the event.
+        for sub_area in self.dialog_session.take_sub_area_reports() {
+            self.send_sub_area_report(ffxi_proto::map::submap::state::EVENT, sub_area)
+                .await;
+        }
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.

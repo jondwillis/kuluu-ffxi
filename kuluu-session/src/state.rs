@@ -3110,6 +3110,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::SubAreaDropped
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
@@ -4220,6 +4221,9 @@ pub enum AgentEvent {
     /// The server refused a zone-line request: s2c 0x053 message 0-4 ("You
     /// could not enter the next area."), sent with a 0x065 position reset.
     ZoneLineRefused,
+
+    /// s2c 0x05B/0x065 mode 7 for the own player: the sub-area interior goes.
+    SubAreaDropped,
 
     SetFps {
         max: u32,

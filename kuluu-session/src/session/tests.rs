@@ -705,6 +705,27 @@ fn a_pop_position_starts_the_pop_routine_of_its_entity() {
 }
 
 #[test]
+fn placement_mode_7_drops_the_own_sub_area_only() {
+    const PLAYER: u32 = 0x1234;
+    let events = |id: u32| {
+        let mut body = [0u8; 24];
+        body[12..16].copy_from_slice(&id.to_le_bytes());
+        body[18] = ffxi_proto::decode::POS_MODE_DROPS_SUB_AREA;
+        sub_packet_events_for_actor(
+            ffxi_proto::map::s2c::WPOS,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            PLAYER,
+        )
+    };
+    assert!(matches!(
+        events(PLAYER).as_slice(),
+        [AgentEvent::ForcedMove { .. }, AgentEvent::SubAreaDropped]
+    ));
+    assert!(events(PLAYER + 1).is_empty());
+}
+
+#[test]
 fn death_menu_packet_rejects_a_truncated_body() {
     let events = sub_packet_events(ffxi_proto::map::s2c::DEATH_MENU, &[0; 7]);
     assert!(events.is_empty());

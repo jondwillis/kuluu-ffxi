@@ -5659,6 +5659,9 @@ pub enum ViewerEvent {
     ItemNamesLookedUp {
         ids: Vec<u16>,
     },
+
+    /// The server dropped the local player's sub-area interior.
+    SubAreaDropped,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
