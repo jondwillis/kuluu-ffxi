@@ -7,8 +7,17 @@
 pub const ELEMENT_ICON_BASE: char = '\u{E000}';
 pub const ELEMENT_ICON_COUNT: u32 = 8;
 
+/// Private-use characters that stand for the game's ON and OFF marks, which
+/// dialog list rows use (docs/dialog-symbol-observations.json
+/// nvjp6_ef29_ef2a). Like the element icons, a display sink selects their
+/// drawing.
+pub const STATE_MARK_ON: char = '\u{E008}';
+pub const STATE_MARK_OFF: char = '\u{E009}';
+
 const ELEMENT_ICON_LEAD: u8 = 0xEF;
 const ELEMENT_ICON_FIRST_TRAIL: u8 = 0x1F;
+const STATE_MARK_ON_TRAIL: u8 = 0x29;
+const STATE_MARK_OFF_TRAIL: u8 = 0x2A;
 const NAME_QUOTE_LEAD: u8 = 0x87;
 const NAME_QUOTE_OPEN_TRAIL: u8 = 0xB2;
 const NAME_QUOTE_CLOSE_TRAIL: u8 = 0xB3;
@@ -67,13 +76,15 @@ fn latin_trail(c: char) -> Option<u8> {
 }
 
 /// The game's own drawing for a double-byte code outside the standard: the
-/// accented Latin row, the element icons and the curved double quotation marks
-/// around names.
+/// accented Latin row, the element icons, the ON and OFF marks and the curved
+/// double quotation marks around names.
 fn game_symbol(pair: [u8; 2]) -> Option<char> {
     match pair {
         [LATIN_LEAD, trail] => latin_char(trail),
         [NAME_QUOTE_LEAD, NAME_QUOTE_OPEN_TRAIL] => Some('\u{201C}'),
         [NAME_QUOTE_LEAD, NAME_QUOTE_CLOSE_TRAIL] => Some('\u{201D}'),
+        [ELEMENT_ICON_LEAD, STATE_MARK_ON_TRAIL] => Some(STATE_MARK_ON),
+        [ELEMENT_ICON_LEAD, STATE_MARK_OFF_TRAIL] => Some(STATE_MARK_OFF),
         [ELEMENT_ICON_LEAD, trail] => {
             let index = u32::from(trail.checked_sub(ELEMENT_ICON_FIRST_TRAIL)?);
             (index < ELEMENT_ICON_COUNT)
@@ -356,6 +367,15 @@ pub fn as_sent(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_on_and_off_codes_decode_to_their_marks() {
+        assert_eq!(
+            decode(&[0xEF, 0x29, b' ', 0xEF, 0x2A]),
+            format!("{STATE_MARK_ON} {STATE_MARK_OFF}")
+        );
+        assert_eq!(decode(&[0xEF, 0x2B]), "\u{FFFD}");
+    }
 
     const TAG: [u8; 6] = [0xFD, 0x02, 0x02, 0x01, 0x11, 0xFD];
     const E_ACUTE: [u8; 2] = [0x85, 0xC8];

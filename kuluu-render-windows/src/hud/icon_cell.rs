@@ -1,6 +1,6 @@
-//! Element, rank and info icons laid out inside a line of game text, and the
-//! one path that writes a line of coloured text and icons into a text entity's
-//! children.
+//! Element, rank and info icons and ON and OFF marks laid out inside a line
+//! of game text, and the one path that writes a line of coloured text and icons
+//! into a text entity's children.
 //!
 //! The reference draws an icon one full-width cell wide and sets the value
 //! against it (docs/element-icon-text-observations.json). A text glyph that
@@ -20,10 +20,11 @@ use bevy::text::{LetterSpacing, LineHeight, RemSize};
 use crate::hud::element_art::{element_art, ART_PX_PER_EM};
 use crate::hud::info_icon::{self, InfoIconCell, INFO_SEGMENT};
 use crate::hud::rank_icon::{self, RankIconCell};
+use crate::hud::state_mark::{self, StateMarkCell};
 use crate::hud::style::theme;
 use ffxi_proto::assist_channel::RankIcon;
 use kuluu_render_ui::byte_space_ui::ByteSpaceGlyphTint;
-use kuluu_render_ui::ui_font::ElementIcon;
+use kuluu_render_ui::ui_font::{ElementIcon, StateMark};
 
 /// One piece of a line of game text: text in a colour, or an element icon.
 #[derive(Clone, Debug, PartialEq)]
@@ -35,13 +36,14 @@ pub enum LineRun {
     Lit(String, ByteSpaceGlyphTint),
     Icon(ElementIcon),
     Rank(RankIcon),
+    Mark(StateMark),
     Info,
 }
 
 impl LineRun {
     /// The run for a coloured segment. A segment that is exactly one
-    /// [`ElementIcon::cell`], one rank icon marker or [`INFO_SEGMENT`] is
-    /// that icon.
+    /// [`ElementIcon::cell`], one rank icon marker, one [`StateMark::ch`] or
+    /// [`INFO_SEGMENT`] is that icon.
     pub fn from_segment(text: &str, color: Color) -> Self {
         if text == INFO_SEGMENT {
             return Self::Info;
@@ -50,6 +52,9 @@ impl LineRun {
         if let (Some(ch), None) = (chars.next(), chars.next()) {
             if let Some(rank) = RankIcon::from_marker(ch) {
                 return Self::Rank(rank);
+            }
+            if let Some(mark) = StateMark::from_char(ch) {
+                return Self::Mark(mark);
             }
         }
         match ElementIcon::from_cell(text) {
@@ -92,6 +97,7 @@ impl Plugin for IconCellPlugin {
                 build_icon_images,
                 rank_icon::build_rank_images,
                 info_icon::build_info_image,
+                state_mark::build_state_mark_images,
             ),
         )
         .add_systems(
@@ -100,6 +106,7 @@ impl Plugin for IconCellPlugin {
                 fit_icon_cells,
                 rank_icon::fit_rank_cells,
                 info_icon::fit_info_cells,
+                state_mark::fit_state_mark_cells,
             )
                 .before(bevy::ui::UiSystems::Content),
         );
@@ -185,6 +192,7 @@ pub type RunChild = (
     Option<&'static mut ByteSpaceGlyphTint>,
     Option<&'static mut RankIconCell>,
     Has<InfoIconCell>,
+    Option<&'static mut StateMarkCell>,
 );
 
 /// Makes the children of `root` that `children` matches draw `runs`, in
@@ -211,7 +219,7 @@ pub fn sync_line_runs<F: QueryFilter>(
     let mut replacing = false;
     let mut placeholder = false;
     for child in children.into_iter().flatten() {
-        let Ok((text, color, icon, lit, rank, info)) = items.get_mut(*child) else {
+        let Ok((text, color, icon, lit, rank, info, mark)) = items.get_mut(*child) else {
             continue;
         };
         if !replacing && kept < runs.len() {
@@ -246,6 +254,10 @@ pub fn sync_line_runs<F: QueryFilter>(
                     rank.set_if_neq(RankIconCell(*want));
                     true
                 }
+                (LineRun::Mark(want), None, _, None, _, None) => mark.is_some_and(|mut mark| {
+                    mark.set_if_neq(StateMarkCell(Some(*want)));
+                    true
+                }),
                 (LineRun::Info, None, _, None, _, None) => info,
                 _ => false,
             };
@@ -304,6 +316,9 @@ pub fn sync_line_runs<F: QueryFilter>(
             LineRun::Rank(rank) => {
                 root.with_child((style.clone(), RankIconCell(*rank)));
             }
+            LineRun::Mark(mark) => {
+                root.with_child((style.clone(), StateMarkCell(Some(*mark))));
+            }
             LineRun::Info => {
                 root.with_child((style.clone(), InfoIconCell));
             }
@@ -326,6 +341,8 @@ pub(crate) fn drawn_runs(world: &World, root: Entity) -> Vec<(String, Color)> {
             out.push((rank.0.marker().to_string(), rank_icon::rank_color(rank.0)));
         } else if world.get::<InfoIconCell>(*child).is_some() {
             out.push((INFO_SEGMENT.to_string(), info_icon::INFO_COLOR));
+        } else if let Some(&StateMarkCell(Some(mark))) = world.get::<StateMarkCell>(*child) {
+            out.push((mark.ch().to_string(), theme::TEXT));
         }
     }
     out
