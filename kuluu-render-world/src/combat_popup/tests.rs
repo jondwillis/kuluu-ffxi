@@ -694,8 +694,7 @@ fn a_popup_numeral_is_a_cap_height_of_its_font_size() {
 #[test]
 fn a_settled_number_rests_half_a_yalm_under_the_anchor() {
     let settled = popup_rise(PopupStyle::OtherDamage, 12.0);
-    assert!((settled + 0.49).abs() < 0.01, "{settled}");
-    assert!(POPUP_LIFT.pt() > 0.0);
+    assert!((settled + 0.51).abs() < 0.01, "{settled}");
 }
 
 #[test]
@@ -766,32 +765,59 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     // Drawn in front of the actor, so its own head does not hide the number.
     let quad_depth = (placed.translation - cam.translation).dot(forward);
     assert!(
-        quad_depth < anchor_depth - 0.5 * POPUP_DEPTH_LEAD,
+        quad_depth < anchor_depth - 0.5 * POPUP_VIEW_LEAD,
         "{quad_depth} vs {anchor_depth}"
     );
 }
 
 #[test]
-fn a_popup_leads_the_world_by_the_depth_lead_without_moving_on_screen() {
+fn a_popup_leads_along_the_view_axis_and_keeps_its_size_on_screen() {
     let eye = Vec3::new(1.0, 3.0, 4.0);
     let forward = Vec3::new(0.0, -0.3, -1.0).normalize();
     let center = Vec3::new(-2.0, 1.2, -6.0);
-    let (led, size) = lead_toward_eye(eye, forward, center);
+    let (led, size) = lead_along_view(eye, forward, center);
     let depth = (center - eye).dot(forward);
-    assert!(((led - eye).dot(forward) - (depth - POPUP_DEPTH_LEAD)).abs() < 1e-4);
-    assert!((led - eye)
-        .normalize()
-        .abs_diff_eq((center - eye).normalize(), 1e-5));
-    assert!((size - (depth - POPUP_DEPTH_LEAD) / depth).abs() < 1e-6);
+    assert!(led.abs_diff_eq(center - forward * POPUP_VIEW_LEAD, 1e-5));
+    assert!((size - (depth - POPUP_VIEW_LEAD) / depth).abs() < 1e-6);
     // Near the eye it stops at half the depth.
     let near = eye + forward;
-    assert_eq!(lead_toward_eye(eye, forward, near).1, 0.5);
+    assert_eq!(lead_along_view(eye, forward, near).1, 0.5);
+}
+
+/// Pixels per unit of view offset over view depth, on a 720-line frame at the recorded focal.
+const RECORD_FOCAL_PX: f32 = 656.0;
+/// Half of the 720 lines.
+const RECORD_CENTRE_ROW: f32 = 360.0;
+
+#[test]
+fn the_settled_number_reproduces_the_recorded_reference_heights() {
+    // docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json, rest_height: camera pitch
+    // 0.359. Per pose: view depth of the name anchor, its pixels above the screen centre, the
+    // row of the mob's feet, and the reference number centre above the feet.
+    let pitch = 0.359_f32;
+    let forward = Vec3::new(0.0, -pitch.sin(), -pitch.cos());
+    let up = Vec3::new(0.0, pitch.cos(), -pitch.sin());
+    let eye = Vec3::new(0.0, 2.866, 0.0);
+    for (depth, anchor_px, feet_row, reference_px) in [
+        (9.0_f32, 33.5_f32, 424.5_f32, 62.5_f32),
+        (16.8, 67.4, 345.0, 38.0),
+    ] {
+        let anchor = eye + forward * depth + up * (anchor_px * depth / RECORD_FOCAL_PX);
+        let world = anchor + Vec3::Y * popup_rise(PopupStyle::OtherDamage, 12.0);
+        let (led, _) = lead_along_view(eye, forward, world);
+        let above_centre = RECORD_FOCAL_PX * (led - eye).dot(up) / (led - eye).dot(forward);
+        let above_feet = feet_row - (RECORD_CENTRE_ROW - above_centre);
+        assert!(
+            (above_feet - reference_px).abs() <= 3.0,
+            "depth {depth}: {above_feet} px vs {reference_px}"
+        );
+    }
 }
 
 #[test]
-fn popup_push_follows_the_measured_reference_offsets() {
-    // Reference samples at 1280 px: (lateral yalms, depth, number centre minus name centre).
-    // Kuluu's name centre sits 656 px per unit of lateral / depth from the view axis.
+fn the_view_lead_reproduces_the_recorded_sideways_offsets() {
+    // docs/combat-popup-observations.md, "Horizontal offset of the number from the name":
+    // (lateral yalms, view depth, number centre minus name centre in pixels).
     for (lateral, depth, reference_px) in [
         (6.0_f32, 9.439_f32, 48.5_f32),
         (-3.0, 9.353, -22.0),
@@ -799,22 +825,14 @@ fn popup_push_follows_the_measured_reference_offsets() {
         (-6.0, 15.0, -15.5),
         (10.0, 20.09, 16.0),
     ] {
-        let px = popup_push(lateral, depth) * 656.0 / depth;
-        // The coefficient is fitted to live Kuluu captures; left-side samples land about 3 px
-        // wider than the reference.
+        let point = Vec3::new(lateral, 0.0, -depth);
+        let (led, _) = lead_along_view(Vec3::ZERO, Vec3::NEG_Z, point);
+        let px = RECORD_FOCAL_PX * (led.x / -led.z - lateral / depth);
         assert!(
             (px - reference_px).abs() <= 3.5,
             "lateral {lateral} depth {depth}: {px} px vs {reference_px}"
         );
     }
-}
-
-#[test]
-fn popup_push_vanishes_on_the_view_axis_and_stays_finite_near_the_eye() {
-    assert_eq!(popup_push(0.0, 12.0), 0.0);
-    assert!(popup_push(1.0, 0.2).is_finite());
-    assert!(popup_push(1.0, 0.2) < 1.0);
-    assert!(popup_push(-4.0, 9.0) < 0.0, "mirrors to the left");
 }
 
 #[test]

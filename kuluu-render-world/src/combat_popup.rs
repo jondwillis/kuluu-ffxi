@@ -21,13 +21,14 @@
 //!   red; "Miss!" is light green and also stands for a full resist and "no effect". All have a
 //!   dark outline and bold oblique glyphs, filled with a vertical gradient. A popup shrinks with
 //!   distance as the nameplate does, staying about twice the nameplate's letter height.
-//! - Near the camera a settled number sits under the nameplate; far from it, the number rises
-//!   onto the nameplate line. A world drop below the nameplate anchor plus a fixed screen lift
-//!   reproduces both (docs/combat-popup-observations.md, "Placement, size and fill").
+//! - A popup stands a fixed world drop below the target's nameplate reference point, and is
+//!   drawn and depth-tested one yalm nearer the camera along the view axis, at the size of the
+//!   unmoved point. So a number above the screen centre rises toward the name as the distance
+//!   grows, and a number off the view axis sits farther from the screen centre than the name
+//!   (docs/combat-popup-placement-rule-static-read-implement-2d89-w4-20261228.json).
 //! - Where a popup and a name overlap, the name's letters cover the number. Scenery and actors
-//!   in front hide a popup, but it is tested about a yalm nearer than the number stands: the
-//!   player's own head and a torso 0.8 yalm ahead of a monster do not cover its number, a head
-//!   1.3 yalms ahead does. A name has no such lead.
+//!   in front hide a popup: the player's own head and a torso 0.8 yalm ahead of a monster do
+//!   not cover its number, a head 1.3 yalms ahead does. A name has no such lead.
 //! - Each popup lives 21 frames at 30 fps: one fading-in frame, opaque to frame 13, then a
 //!   linear fade. During the first ten frames it bounces vertically in world space (a number
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
@@ -116,9 +117,10 @@ const MISS_SIZE: Length = Length::points(28.0);
 /// How far a popup sorts behind the name at its anchor's depth, in yalms. The name then blends
 /// over it.
 const SORT_BEHIND_NAME: f32 = 0.05;
-/// How far a popup is pulled toward the eye for the depth test, in yalms. It keeps its place
-/// and size on screen. The reference bounds it between about 0.95 and 1.4.
-const POPUP_DEPTH_LEAD: f32 = 1.1;
+/// How far a popup is drawn and depth-tested nearer the camera than it stands, in yalms along
+/// the view axis. Read from the reference's text element draw
+/// (docs/combat-popup-placement-rule-static-read-implement-2d89-w4-20261228.json).
+const POPUP_VIEW_LEAD: f32 = 1.0;
 
 /// The fill styles, as the (top, bottom) ends of their vertical gradient. The damage-on-monster
 /// ends are measured; the self-damage and miss ends extend the measured upper and lower half
@@ -168,52 +170,27 @@ const ECHO_STILL_YALMS: f32 = 1e-4;
 /// How far an echo sorts behind its own number, in yalms, so the fill covers it.
 const ECHO_SORT_STEP: f32 = 0.01;
 
-/// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
-/// number's settled bounce it rests 0.5 yalm under the anchor, then [`POPUP_LIFT`] raises it on
-/// screen. The reference offset below the name fits that pair at every observed depth: about
-/// 34 px under a near hare's name, on the name line over far hares and large models. "Miss!" is
-/// fitted on the player only.
-const NUMBER_DROP: f32 = 0.41;
+/// World-space drop below the nameplate anchor of the popup's first opaque frame. The settled
+/// bounce adds to it: a number rests 0.51 yalm under the anchor, the sum of the reference's
+/// attach drop (0.18) and its damage element's height (0.33), and "Miss!" rests 0.58 under it.
+const NUMBER_DROP: f32 = 0.43;
 const MISS_DROP: f32 = 0.65;
 /// How much lower than damage a recovery number rests: the reference places its recovery element
 /// 0.11 yalm below its damage element
 /// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
 const RECOVERY_EXTRA_DROP: f32 = 0.11;
-/// Screen-space rise of every popup above its projected point: half the full-size numeral
-/// height. It does not shrink with distance, which is what brings a far number up to the name.
-/// A point of a 720-line frame, like the sizes.
-const POPUP_LIFT: Length = Length::points(12.0);
-/// Sideways push of a popup away from the view centre line: this fraction of the anchor's
-/// lateral view offset, divided by its view depth less [`POPUP_PUSH_DEPTH_BIAS`].
-/// The reference draws every number centred on its own x, but that x sits a little farther from
-/// the screen centre than the name above it: 49 px right at 9.4 yalms and 6 yalms right of the
-/// view axis, 16 px at 20 yalms and 10 yalms right, the mirror on the left, and nothing on the
-/// axis. Digit count does not change it. The coefficient is fitted against Kuluu's own
-/// projection, so it folds in the horizontal scale difference recorded for the wider reference
-/// projection; revisit it if that projection changes.
-const POPUP_PUSH: f32 = 0.94;
-/// Depth removed before the push divides by it, in yalms. The fit makes the push fall as
-/// `1 / (depth - 1.5)`, as if the number were drawn about that much nearer than the name.
-const POPUP_PUSH_DEPTH_BIAS: f32 = 1.5;
-/// Smallest divisor of the push, so a popup on an actor at the camera does not fly off.
-const POPUP_PUSH_MIN_DEPTH: f32 = 1.0;
 
-/// World shift along the camera's right axis for an anchor at `lateral` yalms right of the view
-/// axis and `depth` yalms in front of the eye.
-fn popup_push(lateral: f32, depth: f32) -> f32 {
-    POPUP_PUSH * lateral / (depth - POPUP_PUSH_DEPTH_BIAS).max(POPUP_PUSH_MIN_DEPTH)
-}
-
-/// Moves a popup centred at `center` [`POPUP_DEPTH_LEAD`] nearer the `eye` along its own line
-/// of sight. Returns the new centre and the factor its size takes to look unchanged. A popup
-/// close to the eye keeps at least half its depth.
-fn lead_toward_eye(eye: Vec3, forward: Vec3, center: Vec3) -> (Vec3, f32) {
+/// Moves a popup centred at `center` [`POPUP_VIEW_LEAD`] nearer the camera along the view axis,
+/// which also carries it away from the screen centre. Returns the new centre and the factor its
+/// size takes to look as large as at `center`. A popup close to the eye keeps at least half its
+/// depth.
+fn lead_along_view(eye: Vec3, forward: Vec3, center: Vec3) -> (Vec3, f32) {
     let depth = (center - eye).dot(forward);
     if depth <= 0.0 {
         return (center, 1.0);
     }
-    let factor = (depth - POPUP_DEPTH_LEAD).max(depth * 0.5) / depth;
-    (eye + (center - eye) * factor, factor)
+    let lead = POPUP_VIEW_LEAD.min(depth * 0.5);
+    (center - forward * lead, (depth - lead) / depth)
 }
 
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
@@ -986,13 +963,8 @@ fn layout_combat_popups(
             // World height of the whole viewport at this depth.
             let view_height = 2.0 * depth * half_fov_tan;
             let em = style.size().pt() / FRAME_LINES * view_height * scale;
-            let lift = POPUP_LIFT.pt() / FRAME_LINES * view_height;
             let anchor_depth = (anchor - cam.translation).dot(forward);
-            let lateral = (anchor - cam.translation).dot(Vec3::from(cam.right()));
-            let center = world
-                + Vec3::from(cam.up()) * lift
-                + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
-            let (center, size) = lead_toward_eye(cam.translation, forward, center);
+            let (center, size) = lead_along_view(cam.translation, forward, world);
             Some(Placed {
                 transform: Transform {
                     translation: center,
