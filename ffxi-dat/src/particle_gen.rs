@@ -673,7 +673,7 @@ fn rotate_z_then_y(v: [f32; 3], z: f32, y: f32) -> [f32; 3] {
 // XIM reads byte 0x68 as an 8-bit particle count and byte 0x69 as `genFlags`
 // (ParticleGeneratorParser.kt read); both are views onto this one word, so the flag bits sit
 // eight higher than XIM's. Continuous-singleton + auto-run semantics: xim Actor.kt startAutoRunParticles.
-const GEN_FLAGS_OFFSET: usize = 0x68;
+pub(crate) const GEN_FLAGS_OFFSET: usize = 0x68;
 // docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
 // emission window fields precede the flags word.
 const SOURCE_AGE_OFFSET: usize = 0x58;
@@ -681,10 +681,10 @@ const SOURCE_COUNTDOWN_OFFSET: usize = 0x5C;
 const SOURCE_WINDOW_OFFSET: usize = 0x60;
 // CYyGenerator.cpp CYyGenerator::Idle v161 `(double)(this->flags & 0x1FF)` — the count is 9 bits, not 8.
 const PARTICLE_COUNT_MASK: u32 = 0x1FF;
-const GEN_FLAG_CONTINUOUS: u32 = 0x0400;
+pub(crate) const GEN_FLAG_CONTINUOUS: u32 = 0x0400;
 // The bit retail's WeatherTransition.cpp ActivateWeatherGenerators tests to decide whether a weat/<tag> generator
 // activates, and the same bit XIM calls genFlags 0x10.
-const GEN_FLAG_AUTO_RUN: u32 = 0x1000;
+pub(crate) const GEN_FLAG_AUTO_RUN: u32 = 0x1000;
 // CYyGenerator.cpp CYyGenerator::CheckFlag29 CheckFlag29 — a batched generator emits one elem per emission (:2814)
 // and that elem is itself a multi-particle batch.
 const GEN_FLAG_BATCHED: u32 = 0x2000_0000;
