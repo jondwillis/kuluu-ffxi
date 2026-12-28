@@ -865,12 +865,10 @@
   {
    "family": "map",
    "scenario": "Grid cell label for a position off the map sheet",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: past O, past row 15, row 0 and negative rows match. Left of A the reference prints the character 'A'+n ('@', '8'); Kuluu prints A. Past Z not read.",
+   "status": "matched",
    "bead": "kuluu-next-l05qz",
-   "evidence": "artifacts/implement-d433-w311/l05qz/offs.png, offs2.png, north3_c.png, e1200b_clock.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/map_labels.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   },
   {
    "family": "map",

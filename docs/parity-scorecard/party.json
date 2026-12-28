@@ -714,6 +714,16 @@
    "bead": "kuluu-next-zdd.7.20",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "party",
+   "scenario": "Party row cursor marker colour beyond the command's range and at its limit",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference yellow at 20.7 and red from 22; Kuluu yellow at 24.7 and red from 25.1. Reference latches the colour at cursor opening.",
+   "bead": "kuluu-next-f6s0.37.22",
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/marker_sheet5.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   }
  ]
 }
