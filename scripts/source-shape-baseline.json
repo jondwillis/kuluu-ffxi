@@ -230,7 +230,7 @@
     "kuluu-render-actors": 14,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 48,
-    "kuluu-render-windows": 46,
+    "kuluu-render-windows": 43,
     "kuluu-render-world": 10
    },
    "files": {
@@ -247,7 +247,7 @@
     "kuluu-render-windows/src/hud/casting_time/tests.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 7,
     "kuluu-render-windows/src/hud/chrome.rs": 5,
-    "kuluu-render-windows/src/hud/compass.rs": 6,
+    "kuluu-render-windows/src/hud/compass.rs": 3,
     "kuluu-render-windows/src/hud/delivery.rs": 2,
     "kuluu-render-windows/src/hud/digit_spinner.rs": 1,
     "kuluu-render-windows/src/hud/equipment_screen/captions.rs": 1,
@@ -493,7 +493,7 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 6
+    "kuluu-render-windows": 5
    },
    "files": {
     "kuluu-render-windows/src/hud/check_view.rs": 1,

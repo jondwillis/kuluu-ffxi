@@ -214,13 +214,13 @@ fn vanilla_colors_and_enemy_job_gate_are_independent_of_terrain_minimap() {
         (PARTY_ID, PARTY_DOT_COLOR),
         (PET_ID, PET_DOT_COLOR),
     ] {
-        assert_eq!(dot(&mut world, id).unwrap().2, color);
+        assert_eq!(dot(&mut world, id).unwrap().2, unlit(color));
     }
     for code in ["THF", "BST", "RNG", "NIN", "SMN", "BLU"] {
         for support in [false, true] {
             set_jobs(&mut world, code, support);
             relatch(&mut world);
-            assert_eq!(dot(&mut world, MOB_ID).unwrap().2, MOB_DOT_COLOR);
+            assert_eq!(dot(&mut world, MOB_ID).unwrap().2, unlit(MOB_DOT_COLOR));
         }
     }
     set_jobs_raw(&mut world, "WAR", 0, 0);
@@ -341,14 +341,17 @@ fn ninja_widens_the_monster_range_and_fades_out_at_its_edge() {
     set_jobs(&mut world, "THF", false);
     world.run_system_once(update_compass_dots).unwrap();
     assert!(dot(&mut world, MOB_ID).is_none(), "30 yalm is past 28.8");
-    assert!(dot(&mut world, NPC_ID).is_none(), "NPC range stays 22");
+    assert!(
+        dot(&mut world, NPC_ID).is_none(),
+        "one range for every kind"
+    );
     set_jobs_raw(&mut world, "THF", job_id("NIN"), 0);
     relatch(&mut world);
     assert!(
         dot(&mut world, MOB_ID).is_some(),
         "NIN support, level 0: range 36"
     );
-    assert!(dot(&mut world, NPC_ID).is_none());
+    assert!(dot(&mut world, NPC_ID).is_some());
     let gate = MobGate::for_jobs(kuluu_render_core::snapshot::SelfJobs {
         main: job_id("WAR"),
         main_level: 99,
@@ -356,9 +359,9 @@ fn ninja_widens_the_monster_range_and_fades_out_at_its_edge() {
         sub_level: 0,
     });
     assert_eq!((gate.range, gate.scale, gate.enabled), (36.0, 1.0, false));
-    assert_eq!(radar_opacity_within(22.0, 36.0), Some(1.0));
-    assert!(radar_opacity_within(36.0, 36.0).unwrap().abs() < EPSILON);
-    assert_eq!(radar_opacity_within(36.5, 36.0), None);
+    assert_eq!(dot_strength(18.0, 36.0, 1.0), Some(1.0));
+    assert_eq!(dot_strength(36.0, 36.0, 1.0), Some(0.0));
+    assert_eq!(dot_strength(36.5, 36.0, 1.0), None);
 }
 
 /// The reference's monster dot as NIN, from its peak colour at each distance in yalms:
@@ -386,12 +389,19 @@ fn ninja_monster_dot_opacity_follows_the_reference_readings() {
     }
 }
 
-/// The THF range keeps the half-range fade until its reference curve is measured.
 #[test]
-fn unmeasured_monster_range_fades_to_half() {
-    assert_eq!(radar_opacity_within(14.4, MOB_RANGE_YALMS), Some(1.0));
-    let edge = radar_opacity_within(MOB_RANGE_YALMS, MOB_RANGE_YALMS).unwrap();
-    assert!((edge - RADAR_EDGE_OPACITY).abs() < EPSILON);
+fn every_kind_shares_the_job_range() {
+    let (mut world, _) = fixture();
+    let npc = add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X * 23.4);
+    world.run_system_once(update_compass_dots).unwrap();
+    let alpha = dot(&mut world, NPC_ID)
+        .expect("drawn past 22 yalm")
+        .2
+        .alpha();
+    assert!((alpha - 108.0 / 255.0).abs() < EPSILON, "{alpha}");
+    world.get_mut::<Transform>(npc).unwrap().translation = Vec3::X * 29.0;
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, NPC_ID).is_none());
 }
 
 #[test]
@@ -400,23 +410,27 @@ fn dead_monster_dot_is_dimmed() {
     add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
     set_jobs(&mut world, "THF", false);
     world.run_system_once(update_compass_dots).unwrap();
-    assert_eq!(dot(&mut world, MOB_ID).unwrap().2, MOB_DOT_COLOR);
+    assert_eq!(dot(&mut world, MOB_ID).unwrap().2, unlit(MOB_DOT_COLOR));
     let mut dead = wire_entity(MOB_ID, EntityKind::Mob);
     dead.hp_pct = Some(0);
     world.resource_mut::<EntityTable>().upsert(&dead);
     world.run_system_once(update_compass_dots).unwrap();
-    assert_eq!(dot(&mut world, MOB_ID).unwrap().2, DEAD_MOB_DOT_COLOR);
+    assert_eq!(
+        dot(&mut world, MOB_ID).unwrap().2,
+        unlit(DEAD_MOB_DOT_COLOR)
+    );
 }
 
 #[test]
-fn dot_keeps_full_opacity_then_fades_to_half_and_cuts_at_the_range() {
-    assert_eq!(radar_opacity(3.0), Some(1.0));
-    assert_eq!(radar_opacity(RADAR_FADE_START_YALMS), Some(1.0));
-    let mid = radar_opacity(19.0).unwrap();
-    assert!(mid < 1.0 && mid > RADAR_EDGE_OPACITY);
-    assert!((radar_opacity(RADAR_RANGE_YALMS).unwrap() - RADAR_EDGE_OPACITY).abs() < EPSILON);
-    assert_eq!(radar_opacity(RADAR_RANGE_YALMS + 0.5), None);
-    assert_eq!(radar_opacity(f32::NAN), None);
+fn dot_keeps_full_strength_then_fades_out_and_cuts_at_the_range() {
+    let at = |distance| dot_strength(distance, RADAR_RANGE_YALMS, 1.0);
+    assert_eq!(at(3.0), Some(1.0));
+    assert_eq!(at(RADAR_RANGE_YALMS * RADAR_FADE_START_SHARE), Some(1.0));
+    let mid = at(22.0).unwrap();
+    assert!(mid < 1.0 && mid > 0.0);
+    assert_eq!(at(RADAR_RANGE_YALMS), Some(0.0));
+    assert_eq!(at(RADAR_RANGE_YALMS + 0.5), None);
+    assert_eq!(at(f32::NAN), None);
 }
 
 #[test]
@@ -426,7 +440,7 @@ fn dot_alpha_follows_distance_and_the_rim_ratio_is_flattened() {
     world.run_system_once(update_compass_dots).unwrap();
     let (_, node, color) = dot(&mut world, NPC_ID).unwrap();
     let alpha = color.alpha();
-    assert!(alpha < 1.0 && alpha > RADAR_EDGE_OPACITY);
+    assert!(alpha < 1.0 && alpha > 0.5);
     let offset = dot_offset(&node);
     assert!((offset.x - 20.0 * RADAR_PX_PER_YALM).abs() < EPSILON);
     assert!(
@@ -508,31 +522,30 @@ fn an_npc_that_keeps_the_server_height_has_no_dot() {
 fn every_dot_fades_with_height_and_is_gone_four_yalms_above_or_below() {
     let (mut world, _) = fixture();
     let actors = [
-        (NPC_ID, EntityKind::Npc, NPC_DOT_COLOR),
-        (MOB_ID, EntityKind::Mob, MOB_DOT_COLOR),
-        (PC_ID, EntityKind::Pc, PC_DOT_COLOR),
-        (PARTY_ID, EntityKind::Pc, PARTY_DOT_COLOR),
-        (PET_ID, EntityKind::Pet, PET_DOT_COLOR),
+        (NPC_ID, EntityKind::Npc),
+        (MOB_ID, EntityKind::Mob),
+        (PC_ID, EntityKind::Pc),
+        (PARTY_ID, EntityKind::Pc),
+        (PET_ID, EntityKind::Pet),
     ]
-    .map(|(id, kind, color)| (add_actor(&mut world, id, kind, Vec3::X), id, color));
+    .map(|(id, kind)| (add_actor(&mut world, id, kind, Vec3::X), id));
     set_jobs(&mut world, "THF", false);
     for (height, opacity) in [
         (0.0, Some(1.0)),
         (-2.0, Some(1.0)),
-        (2.5, Some(0.75)),
-        (-3.5, Some(0.25)),
-        (3.5, Some(0.25)),
+        (2.5, Some(216.0 / 255.0)),
+        (-3.5, Some(72.0 / 255.0)),
+        (3.5, Some(72.0 / 255.0)),
         (4.0, None),
         (-8.0, None),
         (1.0, Some(1.0)),
     ] {
-        for (actor, id, color) in actors {
+        for (actor, id) in actors {
             world.get_mut::<Transform>(actor).unwrap().translation = Vec3::new(1.0, height, 0.0);
             world.run_system_once(update_compass_dots).unwrap();
             let alpha = dot(&mut world, id).map(|(_, _, color)| color.alpha());
             match opacity {
-                Some(opacity) => {
-                    let expected = color.alpha() * opacity;
+                Some(expected) => {
                     let alpha = alpha.expect("a dot near the player's height");
                     assert!((alpha - expected).abs() < EPSILON, "{height}: {alpha}");
                 }
@@ -784,52 +797,101 @@ fn track_arrow_mask_is_a_downward_triangle() {
     assert_eq!(alpha(3, side - 2), 0);
 }
 
-/// Monster dot strength as NIN on the reference screen, by distance in yalms
-/// (docs/stage44-check-implement-d433-w263-20261227.json), within the 0.1 tolerance.
+/// What the UI draws for a dot when the byte-space pass is absent.
+fn unlit(color: Color) -> Color {
+    dot_paint(color, None).0
+}
+
+/// The bytes a dot of `color` and `strength` adds through the byte-space stage.
+fn added(color: Color, strength: f32) -> [f32; 3] {
+    let (fill, quad) = dot_paint(
+        color.with_alpha(strength),
+        Some(&Handle::<Image>::default()),
+    );
+    assert_eq!(fill, Color::NONE);
+    let quad = quad.expect("the byte-space pass draws the dot");
+    assert_eq!(quad.blend, ByteSpaceUiBlend::SourceAlphaAdditive);
+    assert_eq!(quad.tint_argb, DOT_NEUTRAL_TINT);
+    let [red, green, blue, alpha] =
+        quad.prepared.loaded_colors[0].map(|byte| (f32::from(byte) * 2.0 / 255.0).min(1.0));
+    [red, green, blue].map(|channel| channel * alpha * 255.0)
+}
+
+/// Dot peaks read on the reference screen with the background beside each, within the 0.1
+/// tolerance (docs/stage44-check-implement-d433-w263-20261227.json,
+/// docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json,
+/// docs/paired-questions-implement-d433-w259-20261227.json). The monster readings are as
+/// NIN, by distance in yalms.
 #[test]
-fn a_nin_mob_dot_blends_on_stored_bytes_to_the_reference_strength() {
-    let mask = Handle::<Image>::default();
-    let drawn_alpha = |alpha: f32| {
-        let (fill, quad) = dot_paint(MOB_DOT_COLOR.with_alpha(alpha), Some(&mask));
-        assert_eq!(fill, Color::NONE);
-        let quad = quad.expect("the byte-space pass draws the dot");
-        assert_eq!(quad.blend, ByteSpaceUiBlend::SourceAlphaOver);
-        assert_eq!(quad.tint_argb, DOT_NEUTRAL_TINT);
-        (f32::from(quad.prepared.loaded_colors[0][3]) * 2.0 / 255.0).min(1.0)
-    };
-    for (distance, reference) in [
-        (23.0, 1.0),
-        (26.0, 0.74),
-        (30.0, 0.53),
-        (34.0, 0.13),
-        (35.5, 0.0),
-    ] {
-        let opacity = radar_opacity_within(distance, NIN_MOB_RANGE_YALMS).unwrap();
-        let drawn = drawn_alpha(opacity);
-        assert!((drawn - reference).abs() <= 0.1, "{distance}: {drawn}");
-        let half_height = opacity * radar_height_opacity(3.0).unwrap();
-        assert!((drawn_alpha(half_height) - half_height).abs() <= 1.0 / 255.0);
+fn dots_add_to_the_background_as_on_the_reference() {
+    const TOLERANCE: f32 = 25.5;
+    let nin = NIN_RADAR_RANGE_YALMS;
+    let base = RADAR_RANGE_YALMS;
+    let mob = MOB_DOT_COLOR;
+    let npc = NPC_DOT_COLOR;
+    type Dot = (Color, f32, f32);
+    let readings: [(&[Dot], [u8; 3], [u8; 3]); 12] = [
+        (&[(mob, 23.0, nin)], [56, 44, 52], [255, 104, 100]),
+        (&[(mob, 26.0, nin)], [56, 44, 52], [203, 70, 72]),
+        (&[(mob, 30.0, nin)], [68, 56, 66], [165, 85, 87]),
+        (&[(mob, 34.0, nin)], [68, 54, 66], [86, 51, 58]),
+        (&[(mob, 35.5, nin)], [68, 55, 69], [68, 55, 69]),
+        (&[(npc, 10.0, base)], [78, 67, 57], [81, 156, 93]),
+        (&[(npc, 3.0, base)], [147, 153, 143], [152, 237, 173]),
+        (&[(npc, 23.4, base)], [114, 84, 58], [120, 129, 75]),
+        (
+            &[(PC_DOT_COLOR, 0.0, base)],
+            [150, 161, 164],
+            [139, 179, 251],
+        ),
+        (
+            &[(PARTY_DOT_COLOR, 3.0, base)],
+            [152, 162, 157],
+            [231, 195, 251],
+        ),
+        (
+            &[(PET_DOT_COLOR, 3.0, base)],
+            [149, 151, 134],
+            [244, 249, 135],
+        ),
+        (
+            &[(PARTY_DOT_COLOR, 3.0, base), (PET_DOT_COLOR, 3.0, base)],
+            [156, 157, 135],
+            [255, 255, 243],
+        ),
+    ];
+    for (dots, background, reference) in readings {
+        let mut screen = background.map(f32::from);
+        for &(color, distance, range) in dots {
+            let strength = dot_strength(distance, range, 1.0).expect("in range");
+            for (channel, add) in screen.iter_mut().zip(added(color, strength)) {
+                *channel = (*channel + add).min(255.0);
+            }
+        }
+        for (drawn, read) in screen.into_iter().zip(reference) {
+            assert!(
+                (drawn - f32::from(read)).abs() <= TOLERANCE,
+                "{reference:?}: {screen:?}"
+            );
+        }
     }
 }
 
 #[test]
-fn a_dot_without_the_byte_space_pass_keeps_its_ui_colour() {
-    let (fill, quad) = dot_paint(MOB_DOT_COLOR, None);
-    assert_eq!(fill, MOB_DOT_COLOR);
+fn a_dot_without_the_byte_space_pass_is_drawn_over_a_middle_grey() {
+    let (fill, quad) = dot_paint(NPC_DOT_COLOR.with_alpha(0.5), None);
     assert!(quad.is_none());
+    let fill = fill.to_srgba();
+    for (channel, expected) in [(fill.red, 110), (fill.green, 187), (fill.blue, 134)] {
+        assert!((channel * 255.0 - expected as f32).abs() < 1.0);
+    }
+    assert_eq!(fill.alpha, 0.5);
 }
 
-/// The reference party dot is lavender: (92, 16, 0) above the PC dot, within the 0.1
-/// tolerance, on the grey of 110 that the PC peak was measured on.
+/// The reference party dot reads (92, 16, 0) above the PC dot of the same frame.
 #[test]
 fn the_party_dot_sits_above_the_pc_dot_as_on_the_reference() {
-    const GREY: f32 = 110.0;
-    let peak = |color: Color| {
-        let source = color.to_srgba();
-        [source.red, source.green, source.blue]
-            .map(|channel| channel * 255.0 * source.alpha + GREY * (1.0 - source.alpha))
-    };
-    let (party, pc) = (peak(PARTY_DOT_COLOR), peak(PC_DOT_COLOR));
+    let (party, pc) = (added(PARTY_DOT_COLOR, 1.0), added(PC_DOT_COLOR, 1.0));
     for (channel, reference) in [92.0, 16.0, 0.0].into_iter().enumerate() {
         let difference = party[channel] - pc[channel];
         assert!(
