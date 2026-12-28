@@ -51,7 +51,7 @@ pub(super) fn handle(
                     return true;
                 }
                 if op == s2c::CHAR_NPC && decode::PosHead::char_npc_king_flag(sub.data) {
-                    mog.zone_in_king_npcs.insert(head.act_index);
+                    note_king_npc(mog, head.act_index, event_tx);
                 }
                 if decode::PosHead::is_entity_despawn(op, sub.data) {
                     claim_cache.remove(&head.unique_no);

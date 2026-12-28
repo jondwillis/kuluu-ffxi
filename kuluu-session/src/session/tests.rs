@@ -10674,6 +10674,26 @@ fn login_form_dispatch_is_optional_self_qualified_and_follows_zone_invalidation(
 }
 
 #[test]
+fn a_login_send_count_is_published_until_the_named_king_npcs_arrive() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    const SEND_COUNT_AT: usize = 0xA8;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut body = login_fixture_body(7, [0.0; 3]);
+    body.resize(SEND_COUNT_AT + 2, 0);
+    body[SEND_COUNT_AT..].copy_from_slice(&2u16.to_le_bytes());
+    let events = sub_packet_events_for_actor(s2c::LOGIN, &body, &names, 7);
+    let mut state = SessionState {
+        arrival_entities_awaited: 9,
+        ..Default::default()
+    };
+    for event in &events {
+        state.apply_event(event);
+    }
+    assert_eq!(state.arrival_entities_awaited, 2);
+}
+
+#[test]
 fn blue_login_job_fields_require_accepted_self_and_follow_zone_invalidation() {
     use ffxi_proto::map::s2c;
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();

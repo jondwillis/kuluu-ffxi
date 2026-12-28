@@ -2231,6 +2231,11 @@ pub struct SceneSnapshot {
     /// the Feretory and excludes the one model that keeps the server's songs.
     #[serde(default)]
     pub mog_house_music: bool,
+
+    /// The King NPCs that the zone arrival's fade-in still waits for: the 0x00A `SendCount`
+    /// less those received. Zero when the arrival has none to wait for.
+    #[serde(default)]
+    pub arrival_entities_awaited: u16,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -6367,6 +6372,7 @@ mod tests {
             self_server_status: 0,
             self_charmed: false,
             mog_house_music: false,
+            arrival_entities_awaited: 0,
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7301,6 +7307,7 @@ mod tests {
             "room_login",
             "ballista_gauges",
             "mog_house_music",
+            "arrival_entities_awaited",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

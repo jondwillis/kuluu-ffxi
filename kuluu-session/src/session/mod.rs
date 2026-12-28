@@ -248,6 +248,9 @@ struct SelfMogState {
     zone_in_event: Option<decode::ZoneInEvent>,
     /// Actor indexes of the King NPCs seen since the last 0x00A.
     zone_in_king_npcs: std::collections::BTreeSet<u16>,
+    /// The King NPC count that the viewer's fade-in waits for. Zero after a 0x00A with a
+    /// zone-in event, whose script owns the fade.
+    arrival_send_count: u16,
     /// Event triggers (0x032/0x033/0x034) that arrived during the zone-in
     /// bootstrap, before the event VM runs. The keepalive loop begins them in
     /// arrival order, as it does triggers that arrive later.
@@ -2943,6 +2946,39 @@ impl ZoneInHold {
                 .get_or_insert_with(std::time::Instant::now)
                 .elapsed()
                 < ZONE_IN_KING_NPC_WAIT
+    }
+}
+
+/// Starts the King NPC count of a new zone. The fade-in waits for the 0x00A `SendCount`
+/// only without a zone-in event, whose script owns the fade
+/// (docs/charts/zone-change-timing.md).
+fn reset_arrival_gate(mog: &mut SelfMogState, login: &decode::ServerLogin) {
+    let ungated = login
+        .myroom
+        .is_some_and(|room| room.map_number == decode::ServerLoginMyroom::MYROOM_UNGATED_ARRIVAL);
+    mog.zone_in_king_npcs.clear();
+    mog.arrival_send_count = if login.zone_in_event.is_some() || ungated {
+        0
+    } else {
+        login.send_count
+    };
+}
+
+/// Publishes the King NPCs that the viewer's fade-in still waits for. It must follow
+/// [`AgentEvent::ZoneChanged`], which clears the last zone's count.
+fn publish_arrival_entities(mog: &SelfMogState, event_tx: &EventSender) {
+    if mog.arrival_send_count == 0 {
+        return;
+    }
+    let seen = u16::try_from(mog.zone_in_king_npcs.len()).unwrap_or(u16::MAX);
+    let _ = event_tx.send(AgentEvent::ArrivalEntitiesAwaited {
+        remaining: mog.arrival_send_count.saturating_sub(seen),
+    });
+}
+
+fn note_king_npc(mog: &mut SelfMogState, act_index: u16, event_tx: &EventSender) {
+    if mog.zone_in_king_npcs.insert(act_index) {
+        publish_arrival_entities(mog, event_tx);
     }
 }
 
