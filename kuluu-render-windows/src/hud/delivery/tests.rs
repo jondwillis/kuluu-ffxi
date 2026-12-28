@@ -1669,3 +1669,43 @@ fn a_sent_icon_is_darkened_and_stays_opaque() {
     assert_eq!(tint.alpha, 1.0);
     assert!(tint.red < 1.0 && tint.red == tint.green && tint.green == tint.blue);
 }
+
+#[test]
+fn the_recipient_field_follows_the_grid_cursor() {
+    use ffxi_proto::map::pbx::stat;
+    let mut d = status_of(None, RecipientStatus::Unset);
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        counterpart: Some("Atti".into()),
+        stat: stat::SENT,
+        ..Default::default()
+    });
+    let at = |d: &DeliveryBoxState, focus| {
+        let screen = DeliveryScreenState {
+            focus,
+            recipient_draft: Some("Typed".into()),
+            ..Default::default()
+        };
+        (
+            recipient_value_text(d, &screen),
+            recipient_label(d, &screen),
+        )
+    };
+    assert_eq!(at(&d, DeliveryFocus::Slot(0)).0, "Atti");
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).0, "");
+    assert_eq!(at(&d, DeliveryFocus::GridCancel).0, "");
+    assert_eq!(at(&d, DeliveryFocus::Recipient).0, "Typed");
+
+    d.recipient_status = RecipientStatus::Ok {
+        same_account: false,
+    };
+    d.slots[0].as_mut().unwrap().stat = stat::STAGED;
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).0, "Typed");
+    assert_eq!(at(&d, DeliveryFocus::Slot(1)).1, "Recipient");
+    assert_eq!(
+        at(&d, DeliveryFocus::RecipientOk).1,
+        "Recipient (preparing)"
+    );
+}

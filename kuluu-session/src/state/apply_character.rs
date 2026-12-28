@@ -704,7 +704,21 @@ impl SessionState {
                             dbox.slots.resize(ffxi_proto::map::pbx::SLOT_COUNT, None);
                         }
                         if let Some(cell) = dbox.slots.get_mut(*slot as usize) {
+                            use ffxi_proto::map::pbx::stat;
+                            let cancelled = *box_no == DeliveryBoxNo::Outgoing
+                                && matches!(
+                                    parcel_stat(cell),
+                                    Some(stat::SENT | stat::CANCEL_PENDING)
+                                )
+                                && parcel_stat(item) == Some(stat::CANCELED);
                             *cell = item.clone();
+                            // A sent parcel is cancelled from the reference's
+                            // cancel delivery mode, which holds no confirmed
+                            // recipient.
+                            if cancelled {
+                                dbox.recipient = None;
+                                dbox.recipient_status = RecipientStatus::Unset;
+                            }
                         }
                     }
                     DeliveryBoxUpdate::PendingCount { count } => {
@@ -1611,4 +1625,73 @@ fn apply_chocobet_list(
         }
     }
     *rows != before
+}
+
+fn parcel_stat(cell: &Option<DeliveryItem>) -> Option<u32> {
+    cell.as_ref().map(|parcel| parcel.stat)
+}
+
+#[cfg(test)]
+mod delivery_tests {
+    use super::*;
+    use ffxi_proto::map::pbx::stat;
+
+    fn parcel(stat: u32) -> Option<DeliveryItem> {
+        Some(DeliveryItem {
+            item_no: 4096,
+            quantity: 1,
+            counterpart: Some("Atti".into()),
+            stat,
+            sale: None,
+        })
+    }
+
+    fn box_with_recipient() -> SessionState {
+        let mut state = SessionState::default();
+        for update in [
+            DeliveryBoxUpdate::Opened,
+            DeliveryBoxUpdate::RecipientPending {
+                name: "Atti".into(),
+            },
+            DeliveryBoxUpdate::RecipientCheck {
+                ok: true,
+                same_account: false,
+            },
+        ] {
+            state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+                box_no: DeliveryBoxNo::Outgoing,
+                update,
+            });
+        }
+        state
+    }
+
+    fn set_slot(state: &mut SessionState, item: Option<DeliveryItem>) {
+        state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+            box_no: DeliveryBoxNo::Outgoing,
+            update: DeliveryBoxUpdate::SlotChanged { slot: 0, item },
+        });
+    }
+
+    #[test]
+    fn cancelling_a_sent_parcel_drops_the_confirmed_recipient() {
+        let mut state = box_with_recipient();
+        set_slot(&mut state, parcel(stat::STAGED));
+        set_slot(&mut state, parcel(stat::SENT));
+        assert!(state.delivery_box.recipient.is_some());
+        set_slot(&mut state, parcel(stat::CANCELED));
+        assert_eq!(state.delivery_box.recipient, None);
+        assert_eq!(state.delivery_box.recipient_status, RecipientStatus::Unset);
+    }
+
+    #[test]
+    fn a_refused_send_and_a_staged_take_back_keep_the_recipient() {
+        let mut state = box_with_recipient();
+        set_slot(&mut state, parcel(stat::STAGED));
+        set_slot(&mut state, parcel(stat::CANCELED));
+        set_slot(&mut state, None);
+        set_slot(&mut state, parcel(stat::STAGED));
+        set_slot(&mut state, None);
+        assert_eq!(state.delivery_box.recipient.as_deref(), Some("Atti"));
+    }
 }

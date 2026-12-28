@@ -1321,11 +1321,32 @@ pub(crate) fn rebuild_delivery_inventory(
 }
 
 /// What the field shows: the edit buffer with a bar caret at the insertion
-/// point, else the committed name. The reference prints no status text in the
-/// field, so a pending or refused check keeps showing the name.
+/// point. On the Send grid it follows the cursor: a parcel shows the recipient
+/// it was addressed to, and with no confirmed recipient an empty slot, OK and
+/// Cancel show nothing. Elsewhere it shows the committed name. The reference
+/// prints no status text in the field, so a pending or refused check keeps
+/// showing the name.
 fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     if let Some(buf) = &screen.recipient_buf {
         return format!("{buf}{CARET}");
+    }
+    let outgoing = d.box_no == DeliveryBoxNo::Outgoing;
+    // The check moves the cursor to the grid before its answer lands.
+    if outgoing && screen.recipient_check.is_none() {
+        let parcel = match screen.focus {
+            DeliveryFocus::Slot(i) => d.slots.get(i).and_then(Option::as_ref),
+            _ => None,
+        };
+        if let Some(parcel) = parcel {
+            return parcel.counterpart.clone().unwrap_or_default();
+        }
+        let on_grid = matches!(
+            screen.focus,
+            DeliveryFocus::Slot(_) | DeliveryFocus::SendOk | DeliveryFocus::GridCancel
+        );
+        if on_grid && !matches!(d.recipient_status, RecipientStatus::Ok { .. }) {
+            return String::new();
+        }
     }
     screen
         .recipient_draft
@@ -1737,9 +1758,9 @@ fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
         && !in_recipient_pane(focus)
 }
 
-/// "Recipient", with the state of the parcel under the grid cursor. A staged
-/// parcel anywhere reads as preparing while the cursor is on no parcel, except
-/// on the grid's buttons.
+/// "Recipient", with the state of the parcel under the grid cursor; an empty
+/// slot under it names no state. A staged parcel anywhere reads as preparing
+/// while the cursor is off the grid, except on the item list.
 fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     use ffxi_proto::map::pbx::stat;
     // The grid's OK, its Cancel and the open item list are on no parcel, and
@@ -1751,17 +1772,17 @@ fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String
         return "Recipient".to_string();
     }
     let slot = focused_slot(screen).or_else(|| resting_slot(screen, true));
-    let state = slot
-        .and_then(|i| d.slots.get(i))
-        .and_then(|c| c.as_ref())
-        .map(|it| it.stat)
-        .or_else(|| {
-            d.slots
-                .iter()
-                .flatten()
-                .any(|s| s.item_no != 0 && s.stat != stat::SENT && s.stat != stat::CANCELED)
+    let state =
+        slot.and_then(|i| d.slots.get(i))
+            .and_then(|c| c.as_ref())
+            .map(|it| it.stat)
+            .or_else(|| {
+                (!matches!(screen.focus, DeliveryFocus::Slot(_))
+                    && d.slots.iter().flatten().any(|s| {
+                        s.item_no != 0 && s.stat != stat::SENT && s.stat != stat::CANCELED
+                    }))
                 .then_some(stat::STAGED)
-        });
+            });
     match state {
         None => "Recipient",
         Some(stat::SENT) => "Recipient (sent)",
