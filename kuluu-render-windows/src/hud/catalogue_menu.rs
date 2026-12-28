@@ -756,7 +756,7 @@ fn row_color(selected: bool, dim: bool) -> Color {
     if selected {
         selected_color()
     } else if dim {
-        Color::srgb_u8(128, 128, 128)
+        style::theme::DISABLED_LIST_TEXT
     } else {
         Color::WHITE
     }

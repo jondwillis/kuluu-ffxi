@@ -1528,8 +1528,8 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         )
         .1
     };
-    assert_eq!(color(0), theme::FAINT);
-    assert_eq!(color(1), theme::FAINT);
+    assert_eq!(color(0), theme::DISABLED_LIST_TEXT);
+    assert_eq!(color(1), theme::DISABLED_LIST_TEXT);
     assert_eq!(color(2), theme::TEXT);
 }
 
