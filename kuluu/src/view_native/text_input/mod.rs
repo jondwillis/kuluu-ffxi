@@ -545,10 +545,12 @@ pub(crate) fn text_input_system(
     let entities = scene_state.snapshot.entities.clone();
     let self_pos = scene_state.snapshot.self_pos.pos;
     let current_target = target.id;
-    let engaged = matches!(
-        scene_state.snapshot.current_goal,
-        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
-    );
+    // The server's status byte counts too: it can start a fight no local goal asked for.
+    let engaged = scene_state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+        || matches!(
+            scene_state.snapshot.current_goal,
+            Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+        );
 
     let target_changed = target.is_changed();
 

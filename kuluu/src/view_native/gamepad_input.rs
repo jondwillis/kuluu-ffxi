@@ -12,7 +12,7 @@ use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::death_prompt::is_dead;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
-use kuluu_render::hud::menu_navigation::MenuRoute;
+use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
 use kuluu_render::hud::software_keyboard::{
     KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
 };
@@ -163,6 +163,9 @@ pub struct PadPressed {
     logout: bool,
     macro_toggle: Option<MacroRow>,
     macro_dismiss: bool,
+    macro_step: Option<NavDir>,
+    macro_confirm: bool,
+    macro_held: bool,
 }
 
 impl PadPressed {
@@ -193,6 +196,20 @@ impl PadPressed {
     /// Cancel went down while a macro palette was latched open.
     pub fn macro_dismiss(&self) -> bool {
         self.macro_dismiss
+    }
+
+    /// The direction that moves an open palette this frame. Up and Down count
+    /// only while a palette trigger is down.
+    pub(super) fn macro_step(&self) -> Option<NavDir> {
+        self.macro_step.filter(|dir| match dir {
+            NavDir::Left | NavDir::Right => true,
+            NavDir::Up | NavDir::Down => self.macro_held,
+        })
+    }
+
+    /// Confirm went down while a macro palette was latched open.
+    pub fn macro_confirm(&self) -> bool {
+        self.macro_confirm
     }
 
     /// The pad Cancel function went down this frame, in any input mode.
@@ -537,7 +554,8 @@ const WINDOW_KEY_EFFECT: PadEffect = PadEffect {
 
 /// On either page of the root menu the reference's Main Menu button turns the page and keeps the
 /// row, as the main menu key does. In the Party submenu it does nothing; other submenus are
-/// unobserved (docs/paired-readings-implement-d433-w241-20261227.json).
+/// unobserved (docs/paired-readings-implement-d433-w241-20261227.json). Over the combat list it
+/// opens the root menu (docs/pad-combat-reference-20261228.json, `main_menu_button_in_combat`).
 const ROOT_PAGE_EFFECT: PadEffect = PadEffect {
     presses: &[],
     key: Some(Action::OpenMenu),
@@ -550,6 +568,75 @@ fn root_menu_on_top(mode: &InputMode) -> bool {
     stack
         .current()
         .is_some_and(|level| level.kind == MenuKind::Root)
+}
+
+/// Where a palette can open: at rest, and over the Commands list, which the
+/// reference shows for a whole fight
+/// (docs/pad-combat-reference-20261228.json, `palette_in_combat`).
+pub(super) fn palette_scope(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::World) || commands_list_alone(mode)
+}
+
+/// Whether the Commands list is the only open menu.
+fn commands_list_alone(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.levels.len() == 1
+        && stack.current().is_some_and(|level| {
+            matches!(
+                level.kind,
+                MenuKind::Provided {
+                    route: MenuRoute::WorldCommands,
+                    page: MenuPageId::ROOT,
+                }
+            )
+        })
+}
+
+/// The two palette triggers, Ctrl then Alt.
+#[derive(Default, Debug)]
+struct PalettePulls {
+    down: [bool; 2],
+    waiting_since: Option<u64>,
+}
+
+impl PalettePulls {
+    /// The palette to toggle this frame. A pull toggles at once. A trigger
+    /// still down with no palette open opens its own when the whole-second
+    /// counter advances (docs/charts/macros-gamepad-trigger-palette.md).
+    fn update(
+        &mut self,
+        down: [bool; 2],
+        allowed: bool,
+        open: bool,
+        second: u64,
+    ) -> Option<MacroRow> {
+        const ROWS: [MacroRow; 2] = [MacroRow::Ctrl, MacroRow::Alt];
+        let was = std::mem::replace(&mut self.down, down);
+        let row = |at: usize| ROWS[at];
+        if let Some(at) = (0..2).find(|at| down[*at] && !was[*at]) {
+            self.waiting_since = None;
+            return allowed.then(|| row(at));
+        }
+        let Some(at) = (0..2).find(|at| down[*at]).filter(|_| allowed && !open) else {
+            self.waiting_since = None;
+            return None;
+        };
+        if second > *self.waiting_since.get_or_insert(second) {
+            self.waiting_since = None;
+            return Some(row(at));
+        }
+        None
+    }
+}
+
+/// The open palette and the triggers that open it.
+#[derive(SystemParam)]
+pub(super) struct PaletteSeam<'w, 's> {
+    bar: Option<Res<'w, MacroBarState>>,
+    pulls: Local<'s, PalettePulls>,
+    time: Res<'w, Time<Real>>,
 }
 
 fn line_edit_opens(mode: &InputMode) -> bool {
@@ -707,7 +794,7 @@ pub(super) fn gamepad_action_system(
     mode: Res<InputMode>,
     trade_state: Option<Res<kuluu_render::hud::trade::TradeState>>,
     scene: Option<Res<SceneState>>,
-    macro_bar: Option<Res<MacroBarState>>,
+    mut palette: PaletteSeam,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
     hud_hidden: Option<Res<HudHidden>>,
@@ -723,6 +810,9 @@ pub(super) fn gamepad_action_system(
     pad_pressed.logout = false;
     pad_pressed.macro_toggle = None;
     pad_pressed.macro_dismiss = false;
+    pad_pressed.macro_step = None;
+    pad_pressed.macro_confirm = false;
+    pad_pressed.macro_held = false;
     let Ok(window) = windows.single() else {
         return;
     };
@@ -744,10 +834,26 @@ pub(super) fn gamepad_action_system(
     // trade_state.open ahead of the InputMode match), so without this it's
     // treated as World and D-pad/Confirm/Cancel go to combat/target actions
     // instead of navigating trade slots.
-    let in_world = matches!(*mode, InputMode::World) && !trade_state.is_some_and(|t| t.open);
+    let trading = trade_state.is_some_and(|t| t.open);
+    let in_world = matches!(*mode, InputMode::World) && !trading;
     // The K.O. prompts keep `InputMode::World` too. Their cursor takes the d-pad, Confirm and
     // Cancel; the other functions keep their field roles.
-    let ko_prompt = in_world && scene.is_some_and(|scene| is_dead(&scene));
+    let dead = scene.is_some_and(|scene| is_dead(&scene));
+    let ko_prompt = in_world && dead;
+
+    let palette_allowed = palette_scope(&mode) && !trading && !dead;
+    let bar = palette.bar.as_deref();
+    let latched = palette_allowed && bar.is_some_and(|bar| bar.latched.is_some());
+    let open = bar.is_some_and(|bar| bar.latched.is_some() || bar.row.is_some());
+    // Any travel counts as down; the trigger has no click point here.
+    let down = [PadAction::CtrlMacroBar, PadAction::AltMacroBar].map(|action| {
+        pad_bindings.button(action).is_some_and(|button| {
+            gamepad.pressed(button) || gamepad.get(button).is_some_and(|travel| travel > 0.0)
+        })
+    });
+    let second = palette.time.elapsed().as_secs();
+    pad_pressed.macro_toggle = palette.pulls.update(down, palette_allowed, open, second);
+    pad_pressed.macro_held = down.contains(&true);
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
@@ -756,16 +862,12 @@ pub(super) fn gamepad_action_system(
         pad_pressed.cancel |= pad_action == PadAction::Cancel;
         if in_world {
             pad_pressed.logout |= pad_action == PadAction::Logout;
-            match pad_action {
-                PadAction::CtrlMacroBar => pad_pressed.macro_toggle = Some(MacroRow::Ctrl),
-                PadAction::AltMacroBar => pad_pressed.macro_toggle = Some(MacroRow::Alt),
-                // Cancel closes the latched palette and keeps the target.
-                PadAction::Cancel if macro_bar.as_ref().is_some_and(|b| b.latched.is_some()) => {
-                    pad_pressed.macro_dismiss = true;
-                    continue;
-                }
-                _ => {}
-            }
+        }
+        // An open palette takes both; the target and the list under it keep still.
+        if latched && matches!(pad_action, PadAction::Confirm | PadAction::Cancel) {
+            pad_pressed.macro_confirm |= pad_action == PadAction::Confirm;
+            pad_pressed.macro_dismiss |= pad_action == PadAction::Cancel;
+            continue;
         }
         if pad_action == PadAction::Screenshot {
             let macro_line = line_edit_opens(&mode)
@@ -790,7 +892,9 @@ pub(super) fn gamepad_action_system(
         let takes_window_key = line_edit_opens(&mode) || options_box_window(&mode);
         let effect = if pad_action == PadAction::ActiveWindow && takes_window_key {
             WINDOW_KEY_EFFECT
-        } else if pad_action == PadAction::MainMenu && root_menu_on_top(&mode) {
+        } else if pad_action == PadAction::MainMenu
+            && (root_menu_on_top(&mode) || commands_list_alone(&mode))
+        {
             ROOT_PAGE_EFFECT
         } else {
             // A focused window at rest takes the same window key.
@@ -806,6 +910,10 @@ pub(super) fn gamepad_action_system(
         }
     }
 
+    if latched {
+        pad_pressed.macro_step = cursor_step(gamepad, &mut menu_repeat, &clock);
+        return;
+    }
     if in_world && !ko_prompt {
         menu_repeat.0 = LauncherNavRepeat::default();
         menu_repeat.1 = true;
@@ -825,6 +933,9 @@ pub(super) fn gamepad_action_system(
                 pad_pressed.fired.insert(action);
                 pad_pressed.target_step = Some(step);
             }
+        }
+        if gamepad.any_just_pressed([GamepadButton::DPadUp, GamepadButton::DPadDown]) {
+            pad_pressed.target_step = Some(super::dpad_target::TargetStep::Own);
         }
         return;
     }
@@ -1080,10 +1191,8 @@ mod tests {
     }
 
     #[test]
-    fn the_main_menu_button_sends_the_menu_key_to_an_open_root_menu() {
+    fn the_main_menu_button_sends_the_menu_key_to_the_root_menu_and_the_combat_list() {
         let (mut app, pad) = ko_app(100);
-        *app.world_mut().resource_mut::<InputMode>() =
-            InputMode::Menu(kuluu_render::MenuStack::root());
         let menu_key = bound_key(app.world().resource::<Bindings>(), Action::OpenMenu)
             .expect("the menu opens on a plain key");
         let button = app
@@ -1093,7 +1202,16 @@ mod tests {
             .find(|(bound, _)| *bound == PadAction::MainMenu)
             .unwrap()
             .1;
-        assert_eq!(tap(&mut app, pad, button), [menu_key]);
+        for stack in [
+            kuluu_render::MenuStack::root(),
+            kuluu_render::MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::WorldCommands,
+                page: MenuPageId::ROOT,
+            }),
+        ] {
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            assert_eq!(tap(&mut app, pad, button), [menu_key]);
+        }
     }
 
     #[test]
@@ -1260,6 +1378,63 @@ mod tests {
         app.world_mut().resource_mut::<PrimaryGamepad>().primary = Some(pad);
         app.update();
         (app, pad)
+    }
+
+    #[test]
+    fn a_held_trigger_reopens_its_palette_on_the_next_second() {
+        const LT: [bool; 2] = [true, false];
+        const UP: [bool; 2] = [false, false];
+        let mut pulls = PalettePulls::default();
+        assert_eq!(pulls.update(LT, true, false, 5), Some(MacroRow::Ctrl));
+        assert_eq!(pulls.update(LT, true, true, 6), None, "open and held");
+        assert_eq!(pulls.update(UP, true, true, 6), None, "it stays on release");
+        assert_eq!(pulls.update(LT, true, true, 7), Some(MacroRow::Ctrl));
+        assert_eq!(pulls.update(LT, true, false, 7), None, "the wait starts");
+        assert_eq!(pulls.update(LT, true, false, 7), None);
+        assert_eq!(pulls.update(LT, true, false, 8), Some(MacroRow::Ctrl));
+        assert_eq!(
+            pulls.update([true, true], true, true, 8),
+            Some(MacroRow::Alt)
+        );
+        pulls.update(UP, true, true, 8);
+        assert_eq!(pulls.update(LT, false, false, 9), None, "not allowed here");
+    }
+
+    #[test]
+    fn an_open_palette_takes_the_pad_from_the_combat_list() {
+        let (mut app, pad) = ko_app(100);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render::MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::WorldCommands,
+                page: MenuPageId::ROOT,
+            }));
+        app.update();
+        let trigger = app
+            .world()
+            .resource::<PadBindings>()
+            .button(PadAction::CtrlMacroBar)
+            .unwrap();
+        tap(&mut app, pad, trigger);
+        assert_eq!(
+            app.world().resource::<PadPressed>().macro_toggle(),
+            Some(MacroRow::Ctrl)
+        );
+        let mut bar = MacroBarState::default();
+        bar.toggle_latch(MacroRow::Ctrl);
+        app.insert_resource(bar);
+        app.update();
+        assert!(tap(&mut app, pad, GamepadButton::DPadRight).is_empty());
+        let pressed = app.world().resource::<PadPressed>();
+        assert_eq!(pressed.macro_step(), Some(NavDir::Right));
+        assert!(pressed.target_step().is_none());
+        app.update();
+        let confirm = app
+            .world()
+            .resource::<PadBindings>()
+            .button(PadAction::Confirm)
+            .unwrap();
+        assert!(tap(&mut app, pad, confirm).is_empty());
+        assert!(app.world().resource::<PadPressed>().macro_confirm());
     }
 
     fn tap(app: &mut App, pad: Entity, button: GamepadButton) -> Vec<KeyCode> {

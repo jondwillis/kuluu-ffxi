@@ -306,6 +306,16 @@ fn fights(scene: &SceneState, enemy: u32) -> bool {
             Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) if target_id == enemy)
 }
 
+/// The enemy the server has us fighting.
+fn fought(scene: &SceneState) -> Option<u32> {
+    match scene.snapshot.current_goal {
+        Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => {
+            fights(scene, target_id).then_some(target_id)
+        }
+        _ => None,
+    }
+}
+
 fn accepted(scene: &SceneState, owned: OwnedContext) -> bool {
     fights(scene, owned.target_id)
 }
@@ -425,6 +435,10 @@ impl Lifecycle<'_> {
             .switch
             .as_ref()
             .and_then(|switch| switch.target())
+            // The server moves the fight to the next attacker after a kill, and the
+            // reference keeps the list open on it
+            // (docs/pad-combat-reference-20261228.json, `retarget_after_kill`).
+            .or_else(|| fought(self.scene.as_deref()?).filter(|id| *id != owned.target_id))
             .filter(|_| owned.accepted);
         if let (Some(to), Some(scene)) = (switched, self.scene.as_deref()) {
             let selected = self.target.as_ref().is_some_and(|t| t.id == Some(to));
