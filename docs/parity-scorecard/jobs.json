@@ -637,12 +637,11 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells editor: choosing a spell already set in another slot",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends c2s 0x102 for the new slot and returns to the slot column; Kuluu 176b6a6db stays in the spell list. The server set list is unchanged on both.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: one 0x102 subpacket (sent in two datagrams) with spells[1]=0x57; focus returns to slot 2; Enter on Bad Breath sends nothing and keeps the list.",
    "bead": "kuluu-next-xfr0.12",
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w27-20261227.json; artifacts/survey-b64a-w27/f3_pair.png, artifacts/survey-b64a-w27/tap-already.json",
-   "identity": "survey-b64a-w27-176b6a6db"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/s2a_kuluu.png, artifacts/implement-d433-w300/frames/s2b_kuluu.png, artifacts/implement-d433-w300/frames/bb1_kuluu.png, artifacts/implement-d433-w300/set-spells-0x102.log",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "jobs",
@@ -655,12 +654,11 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Options: title box with Set Spells focused",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference title box reads Blue Magic; Kuluu reads Set Spells. Help text matches.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: title box Blue Magic with Set Spells focused; help Set blue magic spells..",
    "bead": "kuluu-next-xfr0.13",
-   "evidence": "artifacts/survey-b64a-w27/f8_pair.png",
-   "identity": "survey-b64a-w27-176b6a6db"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/blu2_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "jobs",
