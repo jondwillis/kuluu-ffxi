@@ -28,5 +28,12 @@
   "kuluu_before": "Parked levels expired 3.0 s after the 0x028, before the stage of skill 2893 ran. This is inferred from the DAT delays and the constant; no log confirmed it.",
   "kuluu_rule": "Parked levels last until the stage takes them, the attacker starts another action of the same kind, or the attacker is removed. A routine with no action request does not take them.",
   "open": "The paired run has not been repeated. The shove should start about 3.1 s after the skill in both clients; the observation records no start time."
+ },
+ "raise_get_up": {
+  "dat": "Elvaan female skeleton DAT 16600 (ROM/42/4.DAT): routine `stnd` holds 0x2E MovementLock for 176 frames and one Motion stage `std?` with duration 200, one loop, blend field 20, delay 200. Clips std0 and std1 have 51 frames at key duration 0.5.",
+  "expected": "The paced-stage rule (docs/ranged-attack-motion-observations.json stage_rate) gives rate ((51 - 1) / 0.5) / (200 / 2) = 1.0, so one loop lasts 200 routine frames, 3.33 s. The clip's own length is also 3.33 s.",
+  "observed": "Kuluu 3.30 s, the expected value. Reference 4.41 s from std0 to idl0, one sample. The name colour left grey 3.52 to 3.77 s after std0 started.",
+  "conclusion": "No term of the DAT or of the stage rate gives the 0.75 ratio. No code change. The measurement does not say whether the reference advances std0 more slowly, or plays it in 3.33 s and starts idl0 later.",
+  "settling_measurement": "In the reference, with motion_trace on one Raise accept, read the std0 node's key frame and rate against time: whether it reaches its last key (50) about 3.3 s or about 4.4 s after it starts."
  }
 }
