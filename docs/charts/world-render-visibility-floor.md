@@ -42,3 +42,4 @@ Constants at 103378d0 (0.51) and 103378d4 (15).
 - The second camera-ray caller (10013ad0) is assumed to be another mode of the same step.
 - No zone DAT was read to show two floor objects with different lists, or which zones carry visibility data.
 - The list items' type byte 0 or 1 skips an item in both paths; its meaning was not read.
+- Whether interior collision objects carry lists. A list found over one still applies to the first (zone) slot only.
