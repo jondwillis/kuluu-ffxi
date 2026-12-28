@@ -407,8 +407,34 @@ impl LevelSyncState {
     }
 }
 
+/// The question Autogroup asks before it turns on over stored join requests
+/// (docs/charts/party-menu-actions.md#autogroup-when-solo).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AutoGroupQuestion {
+    /// 0 = Yes, 1 = No.
+    pub choice: usize,
+    /// Enter chose a pill. The party command owner then sends.
+    pub answered: bool,
+    /// The zone the question opened in. A zone change drops it.
+    pub zone_generation: u64,
+}
+
+impl AutoGroupQuestion {
+    pub const YES: usize = 0;
+    pub const NO: usize = 1;
+
+    pub fn new(zone_generation: u64) -> Self {
+        Self {
+            choice: Self::NO,
+            answered: false,
+            zone_generation,
+        }
+    }
+}
+
 /// The cursor on the own party's list while a [`PartyPickAction`] waits for a
-/// member. It opens on the player's row and follows the drawn row order. Enter
+/// member. It opens on the player's row, or where
+/// [`PartyMemberPick::start_on`] puts it, and follows the drawn row order. Enter
 /// marks it confirmed; the party command owner then acts on it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartyMemberPick {
@@ -432,6 +458,22 @@ impl PartyMemberPick {
             zone_generation: snap.zone_generation,
             confirmed: false,
             mark: None,
+        }
+    }
+
+    /// Puts the Chg. Leader and Rmv. Member cursor on `target` when it is one
+    /// of the rows, else it stays on the first row
+    /// (docs/charts/party-menu-actions.md#change-leader-and-remove-member).
+    /// The start row of Rearrange and Focus was not read.
+    pub fn start_on(&mut self, target: Option<u32>) {
+        if !matches!(
+            self.action,
+            PartyPickAction::ChangeLeader | PartyPickAction::RemoveMember
+        ) {
+            return;
+        }
+        if let Some(row) = self.rows.iter().position(|&id| Some(id) == target) {
+            self.row = row;
         }
     }
 

@@ -279,13 +279,17 @@ fn update_box(
     }
 }
 
-/// Shows the Clear History question in the shared prompt while it is up, and
-/// clears only this question. The default choice is No.
+/// Shows the request-history question in the shared prompt while Clear History
+/// or Autogroup asks it, and clears only this question. The default choice is
+/// No.
 fn update_clear_question(mode: Res<InputMode>, prompt: Option<ResMut<YesNoPrompt>>) {
     let Some(mut prompt) = prompt else {
         return;
     };
     let want = match &*mode {
+        InputMode::Menu(stack) if stack.autogroup_question.is_some() => stack
+            .autogroup_question
+            .map(|question| (CLEAR_QUESTION.to_owned(), question.choice)),
         InputMode::Menu(stack) if super::player_search::holds_results_level(stack) => {
             match stack.search_results.and_then(|focus| focus.row_option) {
                 Some(RowOption::ClearHistory { yes }) => {

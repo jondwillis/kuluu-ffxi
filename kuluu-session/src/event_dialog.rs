@@ -954,6 +954,11 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
+            // With an event update sent and not yet released, the reference
+            // ignores Escape and shows its menu again when the reply arrives
+            // (kuluu-session/src/session/event_transport/contracts/pending_tag.rs
+            // `cancel_waits_for_the_pending_tag`). The cancel is not latched.
+            Drive::BackCancel | Drive::Cancel if self.has_pending_tag() => Advance::Waiting,
             // 0x42 locks the event, not its list window: the reference leaves
             // event 6100's list on Escape
             // (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).

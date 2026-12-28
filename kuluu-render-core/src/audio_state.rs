@@ -23,6 +23,10 @@ pub struct SfxEvent {
 
     /// The element's keep-audible flag: its start index is 1, not 0, when out of range.
     pub keep_audible: bool,
+
+    /// An actor's footstep: the reference plays it centred and mixes it once, at its
+    /// start (docs/charts/audio-own-footstep-volume.md).
+    pub actor_step: bool,
 }
 
 impl SfxEvent {
@@ -34,6 +38,7 @@ impl SfxEvent {
             range: None,
             vertical_weight: UNATTACHED_VERTICAL_WEIGHT,
             keep_audible: false,
+            actor_step: false,
         }
     }
 
