@@ -7,7 +7,8 @@ Question: two "attains level" messages arrive together after one party kill. Whe
 ### Rule
 
 A level-up line does not enter the log when its packet arrives. It waits in a message queue.
-Each queued message has its own timer. No message waits for another message, a scroll step, or the end of an effect.
+Each queued message has its own timer. No message waits for another message or the end of an effect.
+The log window then brings new lines in one at a time, one scroll step for each line.
 
 1. The s2c 0x029 and 0x02D handlers put the message in the queue. The message keeps the sender index and the target index.
 2. On its first queue tick, a message with number 1, 9, 11, 50, 719, 811 or 813 starts to wait.
@@ -31,8 +32,19 @@ Two level-up messages for the same killed target that arrive in the same frame g
 They are released in the same pass, in arrival order. The client adds no delay between the two lines.
 If they arrive in different frames while the target is already dead, the arrival gap stays between the lines.
 
-A released line is drawn into the log window when it is added. A plain line does not hold back the next one.
-The window's page timer is armed only by prompt codes (byte 0x7F) in the text.
+### The scroll step
+
+Lines that are added together do not show together.
+
+- Each added line adds 20 to the window's scroll counter. The unit is again one sixtieth of a second.
+- Each frame subtracts the frame time from the counter, multiplied by a rate.
+- A waiting line enters the window when the counter falls below 20 for each line that still waits.
+  It then slides up 16 rows of pixels while the counter runs through its next 20.
+- The rate is 1. It is 20 while more than 4 lines wait. With more than 64 lines waiting, all show at once.
+
+So of two lines added in one pass, the first enters at once and the second 20/60 s (about 333 ms) later.
+The counter is per log window. Earlier lines that still scroll delay both.
+The window's separate page timer is armed only by prompt codes (byte 0x7F) in the text.
 
 LSB sends message 9 in s2c 0x02D with the player as sender and the killed monster as target.
 So the wait is for the death of that monster, then 1 s.
@@ -53,12 +65,16 @@ So the wait is for the death of that monster, then 1 s.
 - Effect numbers by message: table `0x1035E570`. Message 9 uses 510, or 904 when the sender's `+0x210` word is not zero.
 - Actor virtual `+0x2C4` (`0x100A9700`, vtable `0x1032E710`): adds the line through `0x10129090`,
   then starts routine `main` of file id effect number plus 2800 (3310 for effect 510).
-- Log append `0x10127D80`, line draw `0x10128050`, text split `0x101280F0`, page timer `0x10127D30`.
+- Chat log insert `0x10129090`, which stores each wrapped line through `0x1012A170`.
+- Scroll counter: `0x10163B30` adds 20 to window field `+0x3C` for each line.
+- Scroll step: `0x10163CB0` (window vtable `0x10336618`, offset 0x28). Fields: shown line `+0x2C`, offset `+0x2E`,
+  counter `+0x3C`, rate `+0x48`.
 
 ### Unknowns
 
 - The measured on-screen spacing of the two lines. No trial ran.
-- Whether the log window animates a scroll when a line is added. The draw call `0x10137A70` was not followed.
+- Whether the two log windows both take level-up lines, and whether a hidden or expanded log scrolls the same way.
+- That `0x1012B0F0` returns the newest stored line. It was inferred from its use.
 - That the queue tick runs once in each drawn frame. It was inferred from its caller.
 - That the shared text formatter (`0x100C1650`) finishes both lines at once. A pending resource could delay one line.
 - That status 2 and 3 are the dead states. The meaning is inferred from the test.
