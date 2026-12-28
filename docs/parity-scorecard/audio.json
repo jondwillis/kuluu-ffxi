@@ -880,6 +880,14 @@
    "bead": "kuluu-next-dwfc.3.19",
    "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json",
    "identity": "b64a-w134-18601b48a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.3.4",
+   "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json",
+   "identity": "b64a-w137-f95938931"
   }
  ]
 }

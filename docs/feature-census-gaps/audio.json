@@ -798,12 +798,25 @@
   {
    "family": "audio",
    "scenario": "Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.4",
    "confidence": "likely",
    "basis": "Kuluu seen 2026-12-25 (artifacts/implement-084c-w575/); no paired audio comparison of opcode 0x69.",
-   "reachability": "Zone 231, !cs 535 on both (mask 5): poll Kuluu query event_state sound.groups; log reference volumes with build/reference-sound-log and FFXI_SOUND_LOG=1."
+   "reachability": "Zone 231, !cs 535 on both (mask 5): poll Kuluu query event_state sound.groups; log reference volumes with build/reference-sound-log and FFXI_SOUND_LOG=1.",
+   "scorecard_rows": [
+    "audio: Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x6A to level 0: zone ambient bed ramp shape (Arrapago Reef event 12)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.19",
+   "confidence": "likely",
+   "basis": "Paired 2026-12-28 (docs/event-zone-mute-paired-survey-b64a-w137-20261228.json): the reference bed volume steps in one write where Kuluu ramps 1 s; cause not traced, so not scored.",
+   "reachability": "Zone 54, !cs 12 on both; reference volume lines with FFXI_SOUND_LOG=1, Kuluu query event_state sound.groups."
   }
  ]
 }
