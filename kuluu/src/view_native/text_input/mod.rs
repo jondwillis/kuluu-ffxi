@@ -385,6 +385,11 @@ pub struct KeyEventStreams<'w, 's> {
     pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
 }
 
+/// Whether either Shift key is down.
+pub(super) fn shift_held(held: Option<&ButtonInput<KeyCode>>) -> bool {
+    held.is_some_and(|keys| keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]))
+}
+
 /// Whether a held Ctrl or Alt turns `key` into a chord rather than typed text.
 ///
 /// The reference leaves a chat draft unchanged under Ctrl+V, Ctrl+A, Ctrl+C and Alt+V, and a Ctrl

@@ -683,7 +683,8 @@ fn macro_edit_input_system(
                 picker.as_deref_mut().filter(|_| field >= FIELD_LINE1),
                 draft.editing.as_mut(),
             ) {
-                if phrase_key(picker, &key, &bindings, buffer) {
+                let shift = super::shift_held(events.held.as_deref());
+                if phrase_key(picker, &key, &bindings, buffer, shift) {
                     continue;
                 }
             }
@@ -1049,7 +1050,7 @@ fn edit_field_action(
         TextEntryAction::CursorRight => buffer.move_right(),
         TextEntryAction::AutoTranslate => {
             if let Some(picker) = picker.filter(|_| field >= FIELD_LINE1) {
-                phrase_key(picker, &Key::Tab, bindings, buffer);
+                phrase_key(picker, &Key::Tab, bindings, buffer, false);
             }
         }
         TextEntryAction::Commit => commit_field(draft, field, move_to),
@@ -1065,9 +1066,10 @@ fn phrase_key(
     key: &Key,
     bindings: &Bindings,
     buffer: &mut kuluu_render::input_mode::ChatBuffer,
+    shift: bool,
 ) -> bool {
     let before = buffer.clone();
-    if !picker.handle_key(key, bindings, buffer) {
+    if !picker.handle_key(key, bindings, buffer, shift) {
         return false;
     }
     let coded = ffxi_proto::text::encode(&buffer.text).len();
@@ -1199,8 +1201,20 @@ mod tests {
             |_| {},
         );
         let buffer = draft.editing.as_mut().unwrap();
-        assert!(phrase_key(&mut picker, &Key::Enter, &bindings, buffer));
-        assert!(phrase_key(&mut picker, &Key::Enter, &bindings, buffer));
+        assert!(phrase_key(
+            &mut picker,
+            &Key::Enter,
+            &bindings,
+            buffer,
+            false
+        ));
+        assert!(phrase_key(
+            &mut picker,
+            &Key::Enter,
+            &bindings,
+            buffer,
+            false
+        ));
         assert_eq!(ffxi_proto::text::display(&buffer.text), "/s {All right!}");
         commit_field(&mut draft, FIELD_LINE1, |_| {});
 
@@ -1225,7 +1239,7 @@ mod tests {
         let line = format!("{} ", "a".repeat(LINE_MAX - 4));
         let mut buffer = ChatBuffer::with_prefix(&line);
         for key in [Key::Tab, Key::Enter, Key::Enter] {
-            assert!(phrase_key(&mut picker, &key, &bindings, &mut buffer));
+            assert!(phrase_key(&mut picker, &key, &bindings, &mut buffer, false));
         }
         assert_eq!(buffer.text, line);
     }
@@ -1241,7 +1255,8 @@ mod tests {
             &mut picker,
             &Key::Tab,
             &Bindings::default(),
-            &mut buffer
+            &mut buffer,
+            false
         ));
         assert_eq!(buffer.text, line);
     }
