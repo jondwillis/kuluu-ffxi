@@ -5310,6 +5310,17 @@
    "basis": "Residual of the 52-line queue docs/runsheet-scripts/signature-queue-survey-b64a-w33.tsv after 2026-12-27. Next queue line: liza, model 328, skill 366 (tail_blow). hydr (model 1796, pyric_blast) ran but the camera sat inside the mob, so it needs a farther or raised view.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3; local server --why inject, synmob in zone 270, about 30 s for each family.",
    "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player who re-enters the zone: seconds from the first s2c 0x00D to the first drawn frame, paired on a quiet host",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.85",
+   "confidence": "exists",
+   "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
+   "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
+   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
   }
  ]
 }
