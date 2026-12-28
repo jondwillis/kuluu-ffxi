@@ -5408,9 +5408,46 @@
    "state": "open",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
-   "basis": "signature_queue_survey_b64a_w33.py --unreachable lists 266 families (build/lsb-server) with no scripted skill, so !mobskill cannot drive them. The 52-line scripted queue is fully paired on 2026-12-27.",
-   "reachability": "python3 docs/runsheet-scripts/signature_queue_survey_b64a_w33.py --server build/lsb-server --unreachable. Needs an injected action packet (0x028 with the skill animation id), or a special-animation witness, per family.",
-   "confidence": "exists"
+   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds class c: 84 families with at least one effect or motion mechanism that no compared family exercises. Classes a, b and d have their own gaps.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 30 queued actions in 22 families cover all 51 new mechanisms. Local server --why inject, synmob hold in zone 270; !exec target:injectActionPacket (0x028) or target:entityAnimationPacket (0x038). Twelve class c families also hold clips whose effect DAT is unknown; see the class d gap.",
+   "confidence": "exists",
+   "evidence": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families without a scripted mob skill whose model files hold no special action",
+   "state": "excluded 2026-12-27 (desk)",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class a of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 130 families.",
+   "reason": "Read from game 30261102_0: the model DATs of these families hold no routine outside the generic lifecycle, damage, casting, swing and turn set, and no unnamed clip that any mob-skill DAT names. LSB gives them no mob skill list, also not through an identical skeleton. There is no own special action to compare. Their idle, melee and death rows are the family rows. A retail server could send them a shared skill; the game data does not say so.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families without a scripted mob skill whose special actions add no new mechanism",
+   "state": "open",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: no family of this class has a paired special action yet.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: queue lines 31 and 32 (map2 sp00, tonb long). After a paired row of one of them, set alias with that row as alias_sample.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families with special motion clips and no known effect resource",
+   "state": "open",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class d of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: corp, eve, gilg, rouj and sid hold clips that only a mob-skill DAT can name. Twelve class c families hold such clips too. No server skill list, skeleton match or model routine says which DAT plays them.",
+   "reachability": "No exact trigger yet. Next: find a mob-skill DAT whose motion stage names the clip prefix and inject it with injectActionPacket, labelled as a chosen resource; or find the retail skill of the family.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
   }
  ]
 }
