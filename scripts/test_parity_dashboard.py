@@ -29,6 +29,13 @@ class ParityDashboard(unittest.TestCase):
                 'w-' + re.sub(r'\s+', '-', wait) for wait in parity_dashboard.WAIT_TEXT]:
             self.assertIn(f'--{name}:', page)
 
+    def test_the_page_tells_every_chart_verdict_apart(self):
+        page = parity_dashboard.TEMPLATE.read_text()
+        for verdict in parity_scorecard.CHART_KULUU:
+            self.assertIn(f'.read-{verdict} {{ --read:', page)
+            self.assertIn(f"'read-{verdict}': '", page)
+        self.assertIn(f'const FIX_FIRST = {list(parity_scorecard.CHART_FIX_FIRST)}', page)
+
 
 if __name__ == '__main__':
     unittest.main()

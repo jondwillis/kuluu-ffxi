@@ -5187,15 +5187,10 @@
   {
    "family": "npc",
    "scenario": "Personal chocobo mount: colour and parts from the custom properties",
-   "needs": [
-    "One own and one remote personal chocobo with a non-yellow colour in both clients"
-   ],
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Static reading: the reference decodes colour and parts from CustomProperties[0]; Kuluu draws plain yellow. Not observed live.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "kuluu-next-f6s0.30.25 notes",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "npc",
@@ -5227,12 +5222,11 @@
   {
    "family": "npc",
    "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: Kuluu 176b6a6db cuts the final '?' of the prompt; the reference shows it.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
    "bead": "kuluu-next-y8lyn",
-   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
-   "identity": "b64a-w11-176b6a6db"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "npc",
@@ -5320,19 +5314,19 @@
   },
   {
    "family": "npc",
-   "scenario": "Erudite Moogle confirm line for pungent powder II and III: the whole item name highlighted (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.28.17.3",
-   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
-  },
-  {
-   "family": "npc",
    "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back",
    "status": "matched",
    "bead": "kuluu-next-f6s0.24.41",
    "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
    "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm line for pungent powder II and III: the whole item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.3",
+   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "npc",
@@ -5355,12 +5349,11 @@
   {
    "family": "npc",
    "scenario": "Event dialogue message window: earlier event lines after a query answer or a new event (synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The answer clears nothing. While a message waits for its confirm the reference keeps removing one older line about every 5 s and keeps the waited message (event 71: 9, 7, 5, 3 lines; ordinary LSB Ailevia event 615: 8, 6, 4, 2), and Kuluu held all of them (9 and 9). Under an open selection both remove none. Fix written, not compiled; needs a paired re-check.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Ailevia 615, measured capture times 8.1, 17.8, 28.1, 43.1 s: 9, 7, 5, 2 drawn lines (reference 8, 6, 4, 2 at 9, 19, 29, 40 s); the waited message stays; the selection menu holds its count for 15 s. A first run with unmeasured capture times is not used.",
    "bead": "kuluu-next-f6s0.27.99",
-   "evidence": "docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json; artifacts/implement-084c-w789/; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build fec83f0f7 --menu-profile baseline; private local stack, event 71 on a synthetic provider (not LSB-produced behaviour), Ailevia 615 ordinary LSB; 2026-12-27 implement-084c-w789",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/ail3_8_kuluu.png, artifacts/implement-d433-w300/frames/ail3_18_kuluu.png, artifacts/implement-d433-w300/frames/ail3_28_kuluu.png, artifacts/implement-d433-w300/frames/ail3_39_kuluu.png, artifacts/implement-d433-w300/frames/ail_menu1_kuluu.png, artifacts/implement-d433-w300/frames/ail_menu2_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "npc",
@@ -5429,6 +5422,34 @@
    "bead": "kuluu-next-f6s0.27.106",
    "evidence": "docs/pell-guild-flowerpot-paired-observations-survey-b64a-w99-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event update whose server reply arrives 3 s and 8 s late (Home Point, Select by expansion): dialog, lines shown and return of control",
+   "status": "matched",
+   "reason": "Proxy delay on s2c for both clients, zone 230 Home Point event. 3 s and 8 s: both kept the log lines, hid the menu, then showed 'What will you do?' with 'You are now selecting by expansion.' again. With 8 s both returned in the same 1.7 s poll sample, about 19 s after Enter. Neither closed the event. 15 FPS; poll resolution about 2 s. The zone 291 event 9701 close seen 2026-12-05 was not repeated.",
+   "bead": "kuluu-next-0mto",
+   "evidence": "artifacts/survey-b64a-w117/0mto-delay8s.png",
+   "identity": "b64a-w117-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event with an unacknowledged update: Escape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "s2c blackholed 60 s before the Home Point update. Reference: Escape three times and Enter did nothing, the player stayed held, and the menu came back after the fault cleared. Kuluu: the first Escape ended the event (exit=ScriptEnded), the compass and target frame returned, and no menu came back.",
+   "bead": "kuluu-next-f6s0.131",
+   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
+   "identity": "b64a-w117-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event with an unacknowledged update: held screen, walk input, sends to the server",
+   "status": "matched",
+   "reason": "Same trial, before any Escape: both kept the log lines with no menu, neither moved on a 1.5 s numpad8 hold, and each sent 18 datagrams in 57 s.",
+   "bead": "kuluu-next-f6s0.18.28",
+   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
+   "identity": "b64a-w117-29fae3e3a"
   }
  ]
 }

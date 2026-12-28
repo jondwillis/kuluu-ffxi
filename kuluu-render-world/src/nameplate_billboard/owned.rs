@@ -409,7 +409,9 @@ mod tests {
             let data = plate.image.data.as_ref().expect("plate pixels");
             // (light, alpha) down column `x`.
             let column = |x: usize| {
-                data.chunks_exact(4)
+                data.as_chunks::<4>()
+                    .0
+                    .iter()
                     .skip(x)
                     .step_by(width)
                     .map(|p| (f32::from(p[0]) / 255.0, f32::from(p[3]) / 255.0))

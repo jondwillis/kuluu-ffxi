@@ -54,12 +54,20 @@
    "owner_bead": "kuluu-next-dwfc.4.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/home-point-bind-effect-research-20261202.md"
+   "evidence": "docs/home-point-bind-effect-research-20261202.md",
+   "chart": "docs/charts/effects-routine-on-unloaded-actor.md#scheduler-routine-on-an-actor-whose-model-is-not-loaded",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "command behaviour before the model is ready",
+    "s2c 0x028 actor test not followed",
+    "other packets that start a routine"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "effects",
@@ -69,12 +77,21 @@
    "owner_bead": "kuluu-next-dwfc.5.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial"
    },
-   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
+   "chart": "docs/charts/combat-low-frame-rate-clocks.md#particle-element-ages-and-afterimage-length",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Element 0x1003D220 follows per update; what it draws is not established",
+    "Generator flag 2 countdown factor not read",
+    "Which attributes the host-seconds commands change",
+    "Weapon trails not searched"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "effects",
@@ -116,7 +133,7 @@
   {
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
-   "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified",
+   "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified. 2026-12-27 survey-b64a-w116 live: the Strange Apparatus (entity 17555994) is present after about a minute in the zone and the pool frames match in both clients. No event was started: /target by name, /targetnpc and tab did not select it. The server onTrigger starts event 11 and onTrade event 13; try those next.",
    "reachability": "Strange Apparatus, King Ranperre's Tomb, !pos -260 7 -142 190: the zone event DAT ROM/20/127.DAT names routines mntr and moji of effe/190_/mt_d (file 290), whose generators moji, moj2, moj3 draw mesh mtmj with texture m_dup ji (desk DAT scan 2026-12-27). Open it in both clients and compare the monitor text. Unchecked: which event option runs moji.",
    "owner_bead": "kuluu-next-fk50.169",
    "priority": 3,
@@ -172,13 +189,16 @@
   {
    "family": "effects",
    "scenario": "Particle generators of a non-critical damaging melee hit by a player with a sword or other blade",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w114)",
    "priority": 4,
    "basis": "The 2026-12-27 pair saw criticals, 0-damage hits and misses only.",
    "reachability": "Local server synmob at a level that gives plain damaging hits; poll damv and hit1 generators on both clients.",
    "owner_bead": "kuluu-next-oloio",
    "confidence": "exists",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "scorecard_rows": [
+    "combat: Particle generators of a non-critical damaging melee hit by a player with a sword or other blade"
+   ]
   },
   {
    "family": "effects",
@@ -187,7 +207,7 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.25",
    "basis": "Static rule; the example effect was never triggered in a paired trial.",
-   "reachability": "Find what plays ROM/104/4.DAT ef_1/1081; element census of both clients at the death frame.",
+   "reachability": "ROM/104/4.DAT is file 35689 = the Elvaan female weapon-skill base 35531 (FFXiMain.dll table, race 4) + animation 158, which LSB gives to Blade: Ten. An Elvaan female with a katana uses Blade: Ten on a held hare; element census of both clients at the death frame of g006, then a frame.",
    "confidence": "likely"
   },
   {
@@ -203,12 +223,16 @@
   {
    "family": "effects",
    "scenario": "Melee hit spark on a monster struck by the player from its front, side and back: side of the body the spark stands on",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w114)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.2",
    "basis": "Static rule for skeleton references 49 to 51; the player-as-victim cases matched, a monster as the victim was not tried.",
    "reachability": "Held monster under a zone lease; hit it from the front, the side and the back; burst at the hit in both clients.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "combat: Melee hit spark position on the victim when attacking from the side and from behind"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json"
   }
  ]
 }

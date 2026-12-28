@@ -1124,12 +1124,15 @@
    "owner_bead": "kuluu-next-zdd.32.26",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
    },
-   "evidence": "docs/quick-commands-observations.json"
+   "evidence": "docs/survey-b64a-w119-paired-20261227.json",
+   "scorecard_rows": [
+    "activities: Chocobo mounted Commands list Dig row in a town zone and a dungeon zone (Bastok Markets, Gusgen Mines)"
+   ]
   },
   {
    "family": "activities",

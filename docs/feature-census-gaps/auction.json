@@ -157,11 +157,16 @@
    "owner_bead": "kuluu-next-maa",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "auction-fixture",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "auction: Auction House Open: delay until the root menu shows after Enter on the counter",
+    "auction: Auction Sales Status: delay until the list window shows"
+   ],
+   "evidence": "artifacts/survey-b64a-w111/maa-timing.json"
   },
   {
    "family": "auction",

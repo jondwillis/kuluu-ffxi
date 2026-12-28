@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w118",
+ "identity": "b64a-w110-29fae3e3a",
+ "characters": {
+  "reference": "Surveyfivr",
+  "kuluu": "Surveyfivn"
+ },
+ "server": "local server --why transport, synthetic provider",
+ "chocobo_event_210": {
+  "bead": "kuluu-next-f6s0.27.5.4",
+  "setup": "Zone 70 grandstand, race No. 149976, both clients; 262 s at 2 fps from slot second 355",
+  "result": "match",
+  "observed": "Eight runners in the same order with the same colours (six yellow, one red, one blue), heads, beaks, feet, tail fans and saddle tack at the line-up and in shared running shots. Racer names listed in both. Camera cuts differ (random).",
+  "evidence": "artifacts/survey-b64a-w118/race-lineup.png, race-run.png"
+ },
+ "zone58_birds": {
+  "bead": "kuluu-next-fk50.215",
+  "result": "not decided",
+  "observed": "Reference censuses over about 3 minutes on deck: no routine-started tori generator (tor2, tor3, oyt1, oyt2, g001, g002) instanced; no birds in 80 s of frames. Zone-static sma1-sma3 run in both (reference 0 live at each sample, Kuluu 1 to 2 live). The ship docks and moves the character to Nashmau, which cut the watch."
+ },
+ "zone179_event17": {
+  "bead": "kuluu-next-fk50.215",
+  "new_bug": "kuluu-next-fk50.233",
+  "result": "clouds draw; row stays unverified",
+  "observed": "Dialogue shots match. A 25 s timed capture of the sky section, frames matched by content (Kuluu runs about 8 s later after the same key presses), shows the same grey swirl clouds, beam, core glow and fortress. The reference lights the rings round the core and the pod rims blue; Kuluu does not. The earlier missing beam was timing. mkw1-mkw8 and mkb1-mkb5 are instanced in the reference during the section; which pixels mkb2-mkb5 draw is not identified, so the row is not decided.",
+  "evidence": "artifacts/survey-b64a-w118/sf-clouds-timed.png, sf-clouds.png"
+ }
+}

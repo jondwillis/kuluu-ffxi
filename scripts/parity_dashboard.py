@@ -122,7 +122,8 @@ def scorecard_history(current, current_gaps):
             old = census_gaps_store.load_at(revision, ROOT)
             gaps = old['gaps'] if old else None
         open_gaps = None if gaps is None else len(parity_scorecard.open_gaps(gaps))
-        charted = None if gaps is None else len(parity_scorecard.charted_gaps(gaps))
+        verdicts = None if gaps is None else Counter(
+            gap.get('chart_kuluu') or 'unknown' for gap in parity_scorecard.charted_gaps(gaps))
         gap_counts = None if gaps is None else Counter(
             parity_scorecard.gap_kind(gap) for gap in gaps if parity_scorecard.well_formed(gap))
         states = {(row['family'], row['scenario']): row['status'] for row in rows}
@@ -130,7 +131,7 @@ def scorecard_history(current, current_gaps):
                           for key in previous.keys() | states.keys()
                           if previous.get(key) != states.get(key))
         shown = {(row['family'], row['scenario']): display_status(row) for row in rows}
-        history.append(dict(label=label, open_gaps=open_gaps, charted_gaps=charted, gap_counts=gap_counts,
+        history.append(dict(label=label, open_gaps=open_gaps, chart_verdicts=verdicts, gap_counts=gap_counts,
                             counts=Counter(map(display_status, rows)),
                             changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else [],
                             flow=None if previous_shown is None else pool_flow(previous_shown, shown)))

@@ -2688,11 +2688,12 @@
   {
    "family": "config",
    "scenario": "/emotetrust effect",
-   "state": "open",
+   "state": "retail-only",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
-   "basis": "No reference reader of the flag besides the command handler; no local effect to observe",
-   "reachability": "Unreachable locally: needs server-side alter ego emote behaviour, which LSB does not provide as far as read"
+   "basis": "The reference has no reader of the flag besides the command handler, and the command reply line matched on 2026-12-25 (implement-0e8f-w80). The linked emotion needs alter ego emotes from the retail server, which LSB does not send.",
+   "reachability": "Unreachable locally: needs server-side alter ego emote behaviour, which LSB does not provide as far as read",
+   "reason": "Alter ego emotes come from the retail server only; the reference has no local effect of the flag."
   }
  ]
 }
