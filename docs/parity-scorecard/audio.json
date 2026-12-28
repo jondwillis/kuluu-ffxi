@@ -753,12 +753,11 @@
   {
    "family": "audio",
    "scenario": "Own-character footstep volume index at two camera distances",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu requests index 127 at chase distance 3 and 6. The reference value was not read; its static routine has no self test.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28, Ru'Lude Gardens, flat paving, source in front, camera-eye law in both. Near (eye 2.2 yalm back, 1.1 up): reference level -325 mB (index 124), Kuluu 124. Far (eye 3.585 up, z 111.26 in both): reference -721, -745 (index 83, 81), Kuluu 85, 81, 80. Pan centred. The reference log has no index field; it is inverted from the level with se_mixer.rs.",
    "bead": "kuluu-next-f6s0.111",
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
-   "identity": "survey-b64a-w18-176b6a6db"
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json; artifacts/survey-1bba-w2/",
+   "identity": "survey-1bba-w2-6ce364a52"
   },
   {
    "family": "audio",
@@ -773,10 +772,10 @@
    "family": "audio",
    "scenario": "Zone music on arrival across a stratified zone sample",
    "status": "matched",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1 with the silent sound log: every visited runsheet zone opens the same track in both, and none in both.",
+   "reason": "Paired, reference 4cb22de1 with the silent sound log: the 27 zones of 2026-12-27 (Kuluu e5344e35b) and the last three, 258, 260 and 288, on 2026-12-28 (Kuluu 6ce364a52: 61, 60, 80) open the same track in both.",
    "bead": "kuluu-next-f6s0.123",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/music/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; docs/world-looks-paired-survey-1bba-w2-20261228.json",
+   "identity": "survey-1bba-w2-6ce364a52"
   },
   {
    "family": "audio",
