@@ -465,12 +465,15 @@
    "owner_bead": "kuluu-next-rvly.16",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "lsb"
    },
-   "evidence": "docs/stale-rows-recheck2-implement-b978-w40-20261223.json"
+   "evidence": "artifacts/survey-b64a-w125/ws80-sheet.jpg",
+   "scorecard_rows": [
+    "map: Wide Scan: tracking clears after a despawn about 50 and 80 yalms from the player, and how long it takes"
+   ]
   },
   {
    "family": "map",

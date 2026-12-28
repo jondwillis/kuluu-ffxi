@@ -13221,6 +13221,14 @@
    "bead": "kuluu-next-fk50.233",
    "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg: head lift and wing spread from the same trigger; onset and pose within 0.4 s. Sound not checked.",
+   "identity": "b64a-w125-29fae3e3a"
   }
  ]
 }
