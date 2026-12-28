@@ -264,10 +264,10 @@
    "scenario": "Hazhalm Testing Grounds (zone 78) scene tint and geometry at the Entry Gate",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu is browner and draws rock geometry at the top of the frame where the reference shows grey floor; preflight equal.",
+   "reason": "Geometry matches at the same view; terrain is browner and darker in Kuluu (floor RGB ratio 0.74/0.75/0.60)",
    "bead": "kuluu-next-f6s0.27.69.9",
-   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "zone",

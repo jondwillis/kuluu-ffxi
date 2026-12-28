@@ -180,6 +180,7 @@ fn event_start_closes_menus_system(
     map_state: Res<kuluu_render::hud::map_screen::MapScreenState>,
     mut seen: Local<u64>,
     mut mode: ResMut<InputMode>,
+    memory: Option<ResMut<super::commands_row_memory::CommandsRowMemory>>,
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
@@ -191,6 +192,9 @@ fn event_start_closes_menus_system(
     });
     *seen = total;
     if started && matches!(*mode, InputMode::Menu(_)) && !map_state.event_view {
+        if let Some(mut memory) = memory {
+            memory.store_forced_close(&mode);
+        }
         *mode = InputMode::World;
     }
 }

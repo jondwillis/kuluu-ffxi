@@ -1246,14 +1246,14 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w92: matched; poll interval split to a residual",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "confidence": "exists",
    "residual_of": "activities: Chocobo race desk official race, re-run, wait and error stages and place results",
    "basis": "Residual of the official race gap: lines and order of a full race run matched; frames during the running race were not compared, and synPoll 3 (p7 -4) was not run.",
    "reachability": "Zone 70 Alangriche with synE 427; official race start shows the race with no skip prompt; synPoll 3 keeps polling.",
-   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json"
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json"
   },
   {
    "family": "activities",
@@ -1269,6 +1269,18 @@
     "activities: Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
     "activities: Harvest Festival town NPC swapped looks 47, 49 and 50: Talk line"
    ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk keep-polling entry wait: poll interval and total wait time (synPoll 3)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.27.8.5",
+   "confidence": "exists",
+   "residual_of": "activities: Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
+   "basis": "2026-12-27: both polled 31 times; interval 1.62 s reference, 1.21 s Kuluu at host load about 40.",
+   "reachability": "Zone 70 Alangriche, synE 427, synPoll 3 on a quiet host; compare 0x05B times from reference_packet_tap.py and the Kuluu map_packet trace.",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json"
   }
  ]
 }

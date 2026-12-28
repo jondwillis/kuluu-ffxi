@@ -333,7 +333,7 @@ mod tests {
         assert!(
             scene.local_toasts[0]
                 .text
-                .starts_with("Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."),
+                .starts_with("Total time played is: 0 hours, 0 minutes and 0 seconds."),
             "{:?}",
             scene.local_toasts[0].text
         );

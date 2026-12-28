@@ -845,12 +845,11 @@
   {
    "family": "map",
    "scenario": "Full Map draws the Beginner markers in Southern San d'Oria",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws three yellow-green leaves at the category 4 table positions; Kuluu draws none.",
+   "status": "matched",
+   "reason": "Three yellow-green leaves at the table offsets.",
    "bead": "kuluu-next-rvly.50",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/map2_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "map",
@@ -871,6 +870,22 @@
    "bead": "kuluu-next-rvly.52",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map zone-change marker (category 5): blue ring with dot, Windurst Walls",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "artifacts/implement-d433-w263/w239b_ref.png",
+   "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map up and down markers (categories 7 and 8): teal arrows, Fort Ghelsba",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "artifacts/implement-d433-w263/w141_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }

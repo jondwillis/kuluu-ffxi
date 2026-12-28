@@ -175,6 +175,30 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn confirm_after_a_talk_asks_for_the_nearest_actor() {
+        const TALKED: u32 = 0x0110_1001;
+        let mut app = input_app(true);
+        app.insert_resource(kuluu_render::LastTalkTarget(Some(TALKED)));
+        tap(&mut app, KeyCode::Enter);
+        let requests: Vec<_> = app
+            .world()
+            .resource::<Messages<TargetRequest>>()
+            .iter_current_update_messages()
+            .cloned()
+            .collect();
+        assert!(
+            matches!(
+                requests[..],
+                [TargetRequest::Nearest(
+                    super::super::model::NearestPick::Enter
+                )]
+            ),
+            "{requests:?}"
+        );
+        assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    #[test]
     fn omitting_the_plugin_leaves_chat_menu_camera_and_world_input_working() {
         let mut app = input_app(false);
         app.update();

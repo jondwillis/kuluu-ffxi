@@ -10961,10 +10961,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
    "status": "matched",
-   "reason": "Live pair at one camera, 26 samples over 44 s: far water 1.005 and 0.998, mid 0.94 and 0.91, near 0.98 and 0.94 of the reference.",
+   "reason": "d5b13aeec, Vana 23.87 to 0.50, 21 wave-aligned pairs: far 1.008, mid 1.003, near 0.995",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/npR; artifacts/implement-084c-w735/s38/npK",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -11760,12 +11760,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
-   "bead": "kuluu-next-f6s0.18.117",
-   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
-   "identity": "084c-w755-2f425ea6d"
+   "status": "matched",
+   "reason": "dcaa04d5f, visible window, no screenshot: gds0 draws 10 screen copies and a paired window frame at the same page shows the same ghost copies and haze.",
+   "bead": "kuluu-next-f6s0.18.115",
+   "evidence": "docs/camera-space-haze-presence-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
   },
   {
    "family": "world-render",
@@ -12214,10 +12213,10 @@
    "scenario": "Own GM-hidden character: translucent colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Both translucent; Kuluu draws the legs light olive where the reference keeps them dark.",
+   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
+   "identity": "d433-w259-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12231,12 +12230,10 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Pools now draw; floor (114,87,50) against (124,89,34): blue outside 0.9.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.220",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/l3_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12261,19 +12258,19 @@
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Still flame and halo; no hiku generator in the particle census, so another producer draws them.",
+   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
+   "reason": "2026-12-27 survey-b64a-w91: camera position and yaw read equal from both clients. The reference shows the pillar; Kuluu does not. Kuluu draws the airship hall offset to the right, more with distance (door centre 705 px against 641, lamp centre 682 against 642, of 1280), so the hall wall hides the pillar. The pillar itself is not shown to be missing. Next: compare the docked ship model transform (yaw) with the reference.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "evidence": "artifacts/survey-b64a-w91/bastok/",
    "identity": "d433-w256-e5344e35b"
   },
   {
@@ -12570,6 +12567,70 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
+   "status": "matched",
+   "reason": "No coplanar flicker patch in either client, including the user's low-sun bridge shot. Reference dusk shots were not captured.",
+   "bead": "kuluu-next-zf1e",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json title_flythrough_zf1e; artifacts/survey-b64a-w92/title/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: Moogle, Dhalmel, Bomb, Omega and Goobbue seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player and animate it while standing. Loop period and hidden rider pose are not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: live footmark particle element count and element ages behind a running character while both clients run at once",
+   "status": "matched",
+   "reason": "Own runner: both clients keep one element per step, at most 9 live, none past 180 sixtieths. The reference's higher paired count is the other runner's footmarks, scored in their own row.",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks behind another player running on dry ground",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws fmrk behind a remote runner; Kuluu draws none (peak 0 against 9).",
+   "bead": "kuluu-next-fk50.229",
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Drawn weather at zone-in: the s2c 0x00A current weather draws at once (La Theine)",
+   "status": "matched",
+   "reason": "Both clients draw the server weather at full weight after zone-in (wind, two zone-ins). The 0x057 change branch is not paired.",
+   "bead": "kuluu-next-n3hr",
+   "evidence": "docs/weather-zonein-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
   }
  ]
 }

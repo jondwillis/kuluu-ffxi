@@ -8129,6 +8129,21 @@ pub(crate) mod tests {
         assert!(is_command_error(&out, "/check"), "{out:?}");
     }
 
+    #[test]
+    fn checkparam_of_an_unknown_name_reads_the_players_own_parameters() {
+        let entities = vec![ent(7, "Me", EntityKind::Pc, 0.0, 0.0)];
+        let own = |line: &str| parse_slash_as(line, &entities, None, Some(7), &[], None, None);
+        assert!(matches!(
+            own("/checkparam abc"),
+            SlashOutcome::Command(AgentCommand::CheckTarget {
+                target_id: 7,
+                kind: CheckKind::CheckParam,
+                ..
+            })
+        ));
+        assert!(is_command_error(&own("/checkname abc"), "/checkname abc"));
+    }
+
     /// The reference prints the command error for a bare /checkparam, even
     /// with the player in the scene (kuluu-next-f6s0.83.14).
     #[test]

@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use bevy::ecs::system::SystemParam;
 use bevy::input::gamepad::{Gamepad, GamepadConnectionEvent};
-use bevy::input::keyboard::KeyboardInput;
+use bevy::input::keyboard::{Key, KeyboardInput, NativeKey};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
@@ -18,6 +18,8 @@ use kuluu_render::hud::software_keyboard::{
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
+
+use super::held_repeat::{FrameClock, Repeat};
 
 /// Owns gamepad device selection, stick and button reading, launcher
 /// navigation from the pad, and release of held pad state when play ends.
@@ -208,7 +210,7 @@ impl PadPressed {
     }
 }
 
-/// A pad-synthesized key event for `text_input_system`'s raw-event handlers,
+/// A synthesized key event (a pad press, or a held menu direction key repeating) for `text_input_system`'s raw-event handlers,
 /// carried on its own message channel so Bevy's `keyboard_input_system` never
 /// sees it (a synthetic press in the global `KeyboardInput` queue also lands
 /// in `ButtonInput<KeyCode>` the next frame, with no release to clear it).
@@ -262,12 +264,6 @@ pub(super) enum LauncherNav {
 const STICK_NAV_ACTIVATE: f32 = 0.55;
 const STICK_NAV_RELEASE: f32 = 0.33;
 
-/// Hold time before a held direction starts repeating, and the gap between
-/// repeats after that. The reference repeats a held d-pad in game menus after
-/// about 300 ms, then every 67 ms; the launcher shares the same timing.
-const NAV_REPEAT_DELAY_SECS: f32 = 0.30;
-const NAV_REPEAT_INTERVAL_SECS: f32 = 0.067;
-
 /// Maps a stick deflection past its deadzone to a nav direction. A pad
 /// stick's +y is up; screen space's is down.
 pub(super) fn stick_nav_dir(stick: Vec2, deadzone: f32, currently_held: bool) -> Option<NavDir> {
@@ -291,13 +287,13 @@ pub(super) fn stick_nav_dir(stick: Vec2, deadzone: f32, currently_held: bool) ->
     }
 }
 
-/// Edge-plus-repeat state for the one shared launcher direction slot, so a
-/// held d-pad or stick moves focus on a timer instead of every frame.
+/// Edge-plus-repeat state for one shared direction slot, so a held d-pad or stick
+/// moves on the repeat clock instead of every frame.
 #[derive(Resource, Default, Debug)]
 pub(super) struct LauncherNavRepeat {
     held: Option<NavDir>,
-    elapsed: f32,
-    repeating: bool,
+    clock: Repeat,
+    carry: f32,
     stick_held: bool,
 }
 
@@ -306,38 +302,43 @@ impl LauncherNavRepeat {
     /// A menu close or page flip under a held button does this.
     pub(super) fn rearm(&mut self, dir: Option<NavDir>) {
         self.held = dir;
-        self.elapsed = 0.0;
-        self.repeating = false;
+        self.clock = Repeat::default();
+        if dir.is_some() {
+            self.clock.restart();
+        }
     }
 
-    /// Advances the held direction and returns a step on the repeat timer.
-    /// The timer resets rather than subtracts: a frame spike longer than
-    /// several intervals is still one step, not a burst of banked ones.
-    pub(super) fn update(&mut self, dir: Option<NavDir>, dt: f32) -> Option<NavDir> {
-        let Some(dir) = dir else {
-            self.held = None;
-            self.elapsed = 0.0;
-            self.repeating = false;
-            return None;
-        };
-        if self.held != Some(dir) {
-            self.held = Some(dir);
-            self.elapsed = 0.0;
-            self.repeating = false;
-            return Some(dir);
+    /// Advances the held direction by `ticks` of 1/60 s and returns a step on the
+    /// press and on the repeat clock.
+    fn update(&mut self, dir: Option<NavDir>, ticks: u32) -> Option<NavDir> {
+        if self.held != dir {
+            self.held = dir;
+            self.clock = Repeat::default();
         }
-        self.elapsed += dt;
-        let threshold = if self.repeating {
-            NAV_REPEAT_INTERVAL_SECS
+        if self.clock.step(dir.is_some(), ticks) {
+            dir
         } else {
-            NAV_REPEAT_DELAY_SECS
-        };
-        if self.elapsed < threshold {
-            return None;
+            None
         }
-        self.elapsed = 0.0;
-        self.repeating = true;
-        Some(dir)
+    }
+
+    /// One pad frame. The reference has one clock for the pad: a press or release of
+    /// any pad button starts the held direction's delay over.
+    fn pad_step(
+        &mut self,
+        gamepad: &Gamepad,
+        dir: Option<NavDir>,
+        clock: &FrameClock,
+    ) -> Option<NavDir> {
+        let ticks = clock.ticks(&mut self.carry);
+        let buttons_changed = gamepad.get_just_pressed().next().is_some()
+            || gamepad.get_just_released().next().is_some();
+        if buttons_changed && self.held == dir {
+            self.rearm(dir);
+            None
+        } else {
+            self.update(dir, ticks)
+        }
     }
 }
 
@@ -356,7 +357,7 @@ pub(super) fn gamepad_launcher_nav_system(
     gamepads: Query<&Gamepad>,
     primary: Res<PrimaryGamepad>,
     pad_bindings: Res<PadBindings>,
-    time: Res<Time<Real>>,
+    clock: FrameClock,
     mut repeat: ResMut<LauncherNavRepeat>,
     mut nav: MessageWriter<LauncherNav>,
 ) {
@@ -382,7 +383,7 @@ pub(super) fn gamepad_launcher_nav_system(
     );
     repeat.stick_held = stick.is_some();
 
-    if let Some(dir) = repeat.update(dpad.or(stick), time.delta_secs()) {
+    if let Some(dir) = repeat.pad_step(gamepad, dpad.or(stick), &clock) {
         nav.write(LauncherNav::Move(dir));
     }
 
@@ -575,9 +576,9 @@ pub(super) fn emit_pad_key(
     let Some(key_code) = bound_key(bindings, action) else {
         return;
     };
-    let Some(logical_key) = kuluu_render::keybinds::logical_key_for(key_code) else {
-        return;
-    };
+    // A key outside the navigable set, such as the menu key, still routes by its code.
+    let logical_key = kuluu_render::keybinds::logical_key_for(key_code)
+        .unwrap_or(Key::Unidentified(NativeKey::Unidentified));
     writer.write(PadKeyEvent(KeyboardInput {
         key_code,
         logical_key,
@@ -610,12 +611,12 @@ impl KeyboardSeam<'_> {
     }
 }
 
-/// A held d-pad repeats on the shared timer. Leaving the field under a held
+/// A held d-pad repeats on the shared clock. Leaving the field under a held
 /// button re-arms the delay rather than stepping at once.
 fn cursor_step(
     gamepad: &Gamepad,
     menu_repeat: &mut (LauncherNavRepeat, bool),
-    delta_secs: f32,
+    clock: &FrameClock,
 ) -> Option<NavDir> {
     let held = [
         (GamepadButton::DPadUp, NavDir::Up),
@@ -631,7 +632,7 @@ fn cursor_step(
         repeat.rearm(held);
         None
     } else {
-        repeat.update(held, delta_secs)
+        repeat.pad_step(gamepad, held, clock)
     }
 }
 
@@ -643,7 +644,7 @@ fn keyboard_presses(
     pad_bindings: &PadBindings,
     keyboard: &mut KeyboardSeam,
     menu_repeat: &mut (LauncherNavRepeat, bool),
-    delta_secs: f32,
+    clock: &FrameClock,
 ) {
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
@@ -655,7 +656,7 @@ fn keyboard_presses(
             _ => {}
         }
     }
-    if let Some(dir) = cursor_step(gamepad, menu_repeat, delta_secs) {
+    if let Some(dir) = cursor_step(gamepad, menu_repeat, clock) {
         keyboard.press(SoftwareKeyboardPress::Move(match dir {
             NavDir::Up => KeyboardDirection::Up,
             NavDir::Down => KeyboardDirection::Down,
@@ -685,7 +686,7 @@ pub(super) fn gamepad_action_system(
     config: Option<Res<ConfigFieldValues>>,
     mut keyboard: KeyboardSeam,
     windows: Query<Entity, With<PrimaryWindow>>,
-    time: Res<Time<Real>>,
+    clock: FrameClock,
     mut menu_repeat: Local<(LauncherNavRepeat, bool)>,
 ) {
     pad_pressed.fired.clear();
@@ -707,7 +708,7 @@ pub(super) fn gamepad_action_system(
             &pad_bindings,
             &mut keyboard,
             &mut menu_repeat,
-            time.delta_secs(),
+            &clock,
         );
         return;
     }
@@ -798,7 +799,7 @@ pub(super) fn gamepad_action_system(
         }
         return;
     }
-    let step = cursor_step(gamepad, &mut menu_repeat, time.delta_secs());
+    let step = cursor_step(gamepad, &mut menu_repeat, &clock);
     if let Some(dir) = step {
         let action = match dir {
             NavDir::Up => Action::NavUp,
@@ -824,95 +825,37 @@ mod tests {
     use super::*;
     use kuluu_render::keybinds::pad::STICK_DEADZONE_DEFAULT;
 
-    const TEST_FRAME_DT: f32 = 1.0 / 60.0;
-
     fn full_up() -> Vec2 {
         Vec2::new(0.0, 1.0)
     }
 
     #[test]
-    fn nav_repeat_matches_the_reference_timing() {
-        assert_eq!(NAV_REPEAT_DELAY_SECS, 0.30);
-        assert_eq!(NAV_REPEAT_INTERVAL_SECS, 0.067);
-    }
-
-    #[test]
     fn nav_repeat_release_stops_and_press_fires_again() {
         let mut repeat = LauncherNavRepeat::default();
-        repeat.update(Some(NavDir::Down), 0.0);
-        repeat.update(Some(NavDir::Down), NAV_REPEAT_DELAY_SECS);
-        assert_eq!(repeat.update(None, 0.5), None);
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.0), Some(NavDir::Down));
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.1), None);
+        repeat.update(Some(NavDir::Down), 2);
+        assert_eq!(repeat.update(None, 30), None);
+        assert_eq!(repeat.update(Some(NavDir::Down), 2), Some(NavDir::Down));
+        assert_eq!(repeat.update(Some(NavDir::Down), 16), None);
+        assert_eq!(repeat.update(Some(NavDir::Down), 1), Some(NavDir::Down));
     }
 
     #[test]
     fn nav_repeat_rearm_restarts_the_delay_without_a_step() {
         let mut repeat = LauncherNavRepeat::default();
-        repeat.update(Some(NavDir::Down), 0.0);
-        repeat.update(Some(NavDir::Down), NAV_REPEAT_DELAY_SECS);
+        repeat.update(Some(NavDir::Down), 2);
+        repeat.update(Some(NavDir::Down), 17);
         repeat.rearm(Some(NavDir::Down));
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.2), None);
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.11), Some(NavDir::Down));
+        assert_eq!(repeat.update(Some(NavDir::Down), 16), None);
+        assert_eq!(repeat.update(Some(NavDir::Down), 1), Some(NavDir::Down));
     }
 
     #[test]
-    fn nav_repeat_fires_on_press_then_holds_for_the_delay() {
+    fn nav_repeat_a_direction_change_steps_and_restarts_the_delay() {
         let mut repeat = LauncherNavRepeat::default();
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.0), Some(NavDir::Down));
-
-        let mut waited = 0.0;
-        while waited + TEST_FRAME_DT < NAV_REPEAT_DELAY_SECS {
-            assert_eq!(
-                repeat.update(Some(NavDir::Down), TEST_FRAME_DT),
-                None,
-                "repeated before the delay elapsed"
-            );
-            waited += TEST_FRAME_DT;
-        }
-        assert_eq!(
-            repeat.update(Some(NavDir::Down), NAV_REPEAT_DELAY_SECS),
-            Some(NavDir::Down)
-        );
-    }
-
-    #[test]
-    fn nav_repeat_ticks_once_per_interval_while_held() {
-        let mut repeat = LauncherNavRepeat::default();
-        repeat.update(Some(NavDir::Up), 0.0);
-        repeat.update(Some(NavDir::Up), NAV_REPEAT_DELAY_SECS);
-
-        let half = NAV_REPEAT_INTERVAL_SECS * 0.5;
-        assert_eq!(repeat.update(Some(NavDir::Up), half), None);
-        assert_eq!(repeat.update(Some(NavDir::Up), half), Some(NavDir::Up));
-
-        let many_intervals = NAV_REPEAT_INTERVAL_SECS * 10.0;
-        assert_eq!(
-            repeat.update(Some(NavDir::Up), many_intervals),
-            Some(NavDir::Up)
-        );
-        assert_eq!(
-            repeat.update(Some(NavDir::Up), 0.0),
-            None,
-            "a long frame must not bank extra steps"
-        );
-    }
-
-    #[test]
-    fn nav_repeat_rearms_on_release_and_on_direction_change() {
-        let mut repeat = LauncherNavRepeat::default();
-        repeat.update(Some(NavDir::Down), 0.0);
-        repeat.update(Some(NavDir::Down), NAV_REPEAT_DELAY_SECS);
-        assert_eq!(repeat.update(None, TEST_FRAME_DT), None);
-        assert_eq!(repeat.update(Some(NavDir::Down), 0.0), Some(NavDir::Down));
-        assert_eq!(repeat.update(Some(NavDir::Down), TEST_FRAME_DT), None);
-
-        assert_eq!(repeat.update(Some(NavDir::Up), 0.0), Some(NavDir::Up));
-        assert_eq!(
-            repeat.update(Some(NavDir::Up), NAV_REPEAT_INTERVAL_SECS),
-            None,
-            "a direction change restarts the longer initial delay"
-        );
+        repeat.update(Some(NavDir::Down), 2);
+        repeat.update(Some(NavDir::Down), 17);
+        assert_eq!(repeat.update(Some(NavDir::Up), 2), Some(NavDir::Up));
+        assert_eq!(repeat.update(Some(NavDir::Up), 3), None);
     }
 
     #[test]
@@ -973,9 +916,9 @@ mod tests {
 
         let mut repeat = LauncherNavRepeat::default();
         let both = Some(NavDir::Down);
-        assert_eq!(repeat.update(both, 0.0), Some(NavDir::Down));
+        assert_eq!(repeat.update(both, 1), Some(NavDir::Down));
         assert_eq!(
-            repeat.update(both, TEST_FRAME_DT),
+            repeat.update(both, 1),
             None,
             "d-pad and stick share one repeat slot"
         );
@@ -1105,6 +1048,23 @@ mod tests {
             pad_action_effect(PadAction::MainMenu, false),
             PadEffect::default()
         );
+    }
+
+    #[test]
+    fn the_main_menu_button_sends_the_menu_key_to_an_open_root_menu() {
+        let (mut app, pad) = ko_app(100);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render::MenuStack::root());
+        let menu_key = bound_key(app.world().resource::<Bindings>(), Action::OpenMenu)
+            .expect("the menu opens on a plain key");
+        let button = app
+            .world()
+            .resource::<PadBindings>()
+            .iter()
+            .find(|(bound, _)| *bound == PadAction::MainMenu)
+            .unwrap()
+            .1;
+        assert_eq!(tap(&mut app, pad, button), [menu_key]);
     }
 
     #[test]

@@ -4445,6 +4445,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
         AgentEvent::SelfFrozenUpdated { .. } => (),
+        AgentEvent::SelfCharmedUpdated { .. } => (),
         AgentEvent::SelfHideFlagUpdated { .. } => (),
         AgentEvent::SelfCostumeUpdated { .. } => (),
         AgentEvent::SelfChocoboIndex { .. } => (),

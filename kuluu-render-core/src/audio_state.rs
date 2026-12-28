@@ -72,6 +72,11 @@ pub fn party_invitation_sound(choice: u16) -> Option<u32> {
     PARTY_INVITATION_SOUNDS.get(index).copied()
 }
 
+/// Set by a menu owner that plays its own cue for the level it closes in the
+/// same system run. The menu cue observer then stays silent once and clears it.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuCueClaimed(pub bool);
+
 #[derive(Resource, Debug, Clone, Default)]
 pub struct SystemSfxTable {
     pub zone_changed: Option<u32>,

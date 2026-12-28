@@ -18,7 +18,7 @@
   {
    "family": "camera",
    "scenario": "Settled camera pitch of a mounted player after a server position set",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-wws.37",
    "confidence": "exists",
@@ -33,7 +33,12 @@
     "The recorded -22.53 against the charted 20.6 was read on uncontrolled spots.",
     "First-person view was not charted."
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": false,
+   "scorecard_rows": [
+    "camera: Settled camera of a mounted player after a server position set from an untilted view",
+    "camera: Settled camera of a mounted player after a server position set following a camera tilt"
+   ]
   },
   {
    "family": "camera",
@@ -43,12 +48,15 @@
    "owner_bead": "kuluu-next-f6s0.30.29",
    "priority": 3,
    "confidence": "inferred",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "camera: Chase camera framing while riding an adamantoise at default distance"
+   ]
   }
  ]
 }

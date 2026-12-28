@@ -710,7 +710,6 @@
     "kuluu/src/view_native/text_input/delivery.rs": 1,
     "kuluu/src/view_native/text_input/dialog.rs": 3,
     "kuluu/src/view_native/text_input/equipment_menu.rs": 4,
-    "kuluu/src/view_native/text_input/frozen.rs": 1,
     "kuluu/src/view_native/text_input/item_name_cache.rs": 1,
     "kuluu/src/view_native/text_input/macros.rs": 1,
     "kuluu/src/view_native/text_input/maze_monger.rs": 1,

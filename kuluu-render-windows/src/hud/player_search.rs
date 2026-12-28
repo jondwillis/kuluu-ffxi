@@ -100,6 +100,9 @@ const DETAIL_GLYPHS: f32 = 16.0;
 /// The details column, as wide as its text in the monospaced face.
 pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_EM * DETAIL_GLYPHS);
 const NAME_WIDTH: Length = Length::points(96.0);
+/// Letters a longer result name keeps before its ellipsis. The reference cut two ten-letter
+/// names to nine ("Surveysix...").
+const NAME_GLYPHS: usize = 9;
 pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 /// The title's column: a result row's mark, details and emblem columns, so the result count
@@ -1110,7 +1113,7 @@ fn update_results_window(
                         if text_color.0 != color {
                             text_color.0 = color;
                         }
-                        row.name.clone()
+                        super::auction::ellipsize(&row.name, NAME_GLYPHS)
                     }
                     (SlotContent::Player(row), Part::MarkGlyph) => row.mark.glyph().to_string(),
                     (SlotContent::Player(row), Part::Language(slot)) => {
@@ -1750,6 +1753,39 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(window.1.display, Display::None);
+    }
+
+    #[test]
+    fn the_window_shortens_a_ten_letter_name_and_keeps_a_shorter_one_whole() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window)
+            .add_systems(Update, update_results_window);
+        let mut scene = SceneState::default();
+        scene.snapshot.player_search =
+            answer(vec![hidden("Surveysixn", 107), hidden("Surveyfou", 107)], 2);
+        app.insert_resource(scene);
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            ..Default::default()
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        app.update();
+
+        let world = app.world_mut();
+        let names: Vec<String> = world
+            .query::<(&Part, &Text)>()
+            .iter(world)
+            .filter(|(part, text)| **part == Part::Name && !text.0.is_empty())
+            .map(|(_, text)| text.0.clone())
+            .collect();
+        assert_eq!(names.len(), 2, "{names:?}");
+        assert!(
+            names.contains(&"Surveysix\u{2026}".to_string()),
+            "{names:?}"
+        );
+        assert!(names.contains(&"Surveyfou".to_string()), "{names:?}");
     }
 
     #[test]

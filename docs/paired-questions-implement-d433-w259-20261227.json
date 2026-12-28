@@ -1,0 +1,100 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w259",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, 15 FPS",
+  "build": "/Volumes/Kuluu/src/xi-ref-fog (fog/material/tf drawlog patches); zone music on /Volumes/Kuluu/src/xi-ref-audio, --silent-audio, FFXI_SOUND_LOG=1"
+ },
+ "kuluu": {
+  "commit": "e5344e35b",
+  "sha256_prefix": "8ced8d051cc3",
+  "profile": "run-client.py baseline, --chat-keep-visible"
+ },
+ "server": "local slot 0 (--why time, lazy), private copy of xi-trial",
+ "characters": "reference Surveyfour (15), Kuluu Surveyfoun (16)",
+ "evidence_root": "artifacts/implement-d433-w259",
+ "cases": [
+  {
+   "bead": "kuluu-next-rvly.47",
+   "result": "different",
+   "pose": "zone 234 !pos 4 -1 -20, focal 350 both",
+   "reading": "Reference draws 2 NPC dots (Gray Wolf 10 yalm, Gelzerio 23.4 yalm), Kuluu 5. Door:House 17735847 and Auction Counters 17735704-6 carry position-word bit 0x8000 (reference actor +0x120 0x40500200, +0x128 bit 0x8, floor_snap_hold); drawn actors carry 0x40400200 without it. Echo Hawk, Pavvke and Roh Latteh stand 8 yalm below the player and get no dot.",
+   "height_sweep": "Gray Wolf moved by !exec setPos, reference floor-snapped height minus player height (LSB y, down positive): +1, +2.5, -2 drawn; +3.5 drawn faint; +4, +5, +7.5 not drawn.",
+   "range": "NPC dot drawn at 23.4 yalm (Gelzerio, faded), none at 28 yalm with height difference -2. Kuluu cuts at 22.",
+   "limits": "The 0x8000 bit reading is a correlation over 4 actors and 2 models; no counterfactual, since GM Lua cannot set the bit. Height cutoff bracket is 3.5 to 4.0.",
+   "evidence": [
+    "artifacts/implement-d433-w259/compass/p1_ref.png",
+    "artifacts/implement-d433-w259/compass/p1_kuluu.png",
+    "artifacts/implement-d433-w259/compass/d3.5_ref.png",
+    "artifacts/implement-d433-w259/compass/d4_ref.png",
+    "artifacts/implement-d433-w259/compass/ref_flags.json",
+    "artifacts/implement-d433-w259/compass/ref_flags2.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.218",
+   "result": "answered (reference only)",
+   "pose": "zone 236 !pos -14 7.36 -77.3, Vana 23:28, !hide",
+   "reading": "One reference frame: the sea is three generator sheet draws (#243-245, stack 10185201, depth write on) after sky and world; the hidden body renders into its own target (#246-333) and the composite quad #334 (stack 1001d77b) pastes it over the sheets; only one 2-triangle effect draw (#335) follows, then the HUD. No sea bed or zone mesh draws lie under the player: the target holds the clear colour (54,53,161) until the sheets draw and reads (2,2,2) to (4,4,4) after them.",
+   "evidence": [
+    "artifacts/implement-d433-w259/hide236/draw_frame13800.log",
+    "artifacts/implement-d433-w259/hide236/draw_groups.txt",
+    "artifacts/implement-d433-w259/hide236/targets_after_draws.png",
+    "artifacts/implement-d433-w259/hide236/h1_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.221",
+   "result": "different",
+   "pose": "zone 258 !pos -267 -5 -380, no camera input, focal 350 both",
+   "reading": "Reference eye/look (game coords, y down): at arrival (-271,-7,-380)/(-267,-5.5,-380); at 0.5, 3, 10 and 20 s (-270.0,-5.94,-380)/(-267,-6.91,-380), pitch -0.31 (looks up). Kuluu eye (-271,-7.63,-380) at arrival, (-271,-8.41,-380) from 3 s, chase_pitch +0.359, distance 4. Look points agree at height -6.91; the reference eye is pulled to 3.0 yalm and under the look point, Kuluu stays 1.5 above it at 4 yalm.",
+   "evidence": [
+    "artifacts/implement-d433-w259/rala/ref_motion_v1.log",
+    "artifacts/implement-d433-w259/rala/kuluu_v1.jsonl",
+    "artifacts/implement-d433-w259/rala/rala_ref.png",
+    "artifacts/implement-d433-w259/rala/rala_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.222",
+   "result": "different",
+   "pose": "zone 238 !pos -40.6 -7.64 244.035, Vana 2:20 to 2:30, eye (-43.6,-8.16,244.035) and pitch 0.592 in both",
+   "reading": "Three pairs: the reference shadow is short and stays behind the body, away from the camera; Kuluu casts a long shadow to screen right and slightly away.",
+   "evidence": [
+    "artifacts/implement-d433-w259/shadow238/n4_ref.png",
+    "artifacts/implement-d433-w259/shadow238/n4_kuluu.png",
+    "artifacts/implement-d433-w259/shadow238/n5_ref.png",
+    "artifacts/implement-d433-w259/shadow238/n5_kuluu.png",
+    "artifacts/implement-d433-w259/shadow238/n6_ref.png",
+    "artifacts/implement-d433-w259/shadow238/n6_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.123",
+   "result": "matched",
+   "pose": "runsheet docs/runsheets/zone-sample-survey-b64a-w51.md, script order, 18 s per zone",
+   "reading": "27 of 30 runsheet zones (236, 193, 238, 174, 115, 27, 243, 61, 125, 90, 123, 171, 130, 268, 177, 16, 24, 26, 50, 51, 68, 80, 81, 15, 256, 45, 261). In each, the reference's last .bgw opens equal Kuluu's bgm state, including silence in zones with no track. The previous zone's track still opens for some seconds after arrival.",
+   "evidence": [
+    "artifacts/implement-d433-w259/music/ref_bgw.log",
+    "artifacts/implement-d433-w259/music/kuluu_bgm.log",
+    "artifacts/implement-d433-w259/music/tour.log"
+   ]
+  },
+  {
+   "bead": "kuluu-next-2j8rv",
+   "result": "unverified",
+   "reading": "King Ranperre's Tomb !pos 242 7.2 340, camera up: a self Potion after !hp 50 logged 'recovers 50 HP' but 12 s captures on both clients show no floating number, only the potion effect. No pixel reading.",
+   "evidence": [
+    "artifacts/implement-d433-w259/echo190/e0_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-i8s67",
+   "result": "not run",
+   "reading": "Time limit."
+  }
+ ]
+}

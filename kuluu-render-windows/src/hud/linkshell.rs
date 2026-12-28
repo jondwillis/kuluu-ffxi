@@ -1,6 +1,8 @@
 //! Linkshell presentation owned by its menu provider.
 
+use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
+use bevy::text::LetterSpacing;
 
 use super::chrome::menu_frame;
 use super::exchange_panes::cell_node;
@@ -66,6 +68,11 @@ pub struct LinkshellItemView {
     pub colour: Option<[u8; 3]>,
 }
 
+/// The details of a member who hides them.
+const HIDDEN_JOBS: &str = "[      /      ]";
+/// The reference sets the spaces of [`HIDDEN_JOBS`] narrower than its letters.
+const HIDDEN_JOBS_TRACKING: style::Length = style::Length::points(-1.0);
+
 /// The blank form of a Link List job slot, one column wider than the party member list's.
 const BLANK_LINK_JOB: &str = "      ";
 
@@ -127,7 +134,7 @@ impl LinkshellMemberView {
                 link_job_field(sub, sub_level),
                 super::party_member_list::race_abbrev(row.race),
             ),
-            _ => "[      /      ]".to_string(),
+            _ => HIDDEN_JOBS.to_string(),
         };
         let emblem = match (shown, row.nation, row.nation_rank) {
             (true, Some(nation), Some(rank)) => Some((nation, rank)),
@@ -437,7 +444,7 @@ const MEMBER_CELLS: usize = 10;
 #[derive(Component)]
 struct SlotTwoBadge(usize);
 
-/// The cells a Link List row draws beside its details, by row.
+/// The cells a Link List row draws over its cursor bar, by row.
 #[derive(Component, Clone, Copy)]
 struct MemberCell {
     row: usize,
@@ -446,14 +453,18 @@ struct MemberCell {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MemberPart {
+    /// The job and race details.
+    Jobs,
     /// The nation badge; its child text is the rank.
     Emblem,
     Name,
     Zone,
 }
 
-/// The job text cell is as wide as its longest text, `[WHM99/WHM49]Hum`, with the shell badge before it.
-const JOBS_WIDTH: style::Length = style::Length::points(168.0);
+/// The job text cell holds its longest text, `[WHM99/WHM49]Hum`, in the fixed-pitch face.
+const JOBS_WIDTH: style::Length = MEMBER_TEXT.times(10.0);
+/// Room before each cell that follows the job text.
+const MEMBER_GAP: style::Length = menu_list::ROW_END;
 /// Room for a name of ten letters.
 const NAME_WIDTH: style::Length = style::Length::points(84.0);
 const EMBLEM_SIZE: style::Length = style::Length::points(14.0);
@@ -1077,7 +1088,7 @@ fn update_held_surface(
                     });
                 root.spawn((HeldLinkshellList, RowText::Named, list, body, fill, border))
                     .with_children(|list| {
-                        menu_list::spawn_slots_in(list, RowText::Named, 15, |row, slot| {
+                        let slot_marks = |row: &mut EntityCommands, slot: usize| {
                             row.with_children(|children| {
                                 spawn_shell_icon(
                                     children,
@@ -1094,30 +1105,24 @@ fn update_held_surface(
                                         Some(slot),
                                     );
                                 }
-                                spawn_member_cells(children, slot);
                                 spawn_empty_member_cell(children, slot);
                             });
-                        });
+                        };
+                        menu_list::spawn_filled_slots(
+                            list,
+                            RowText::Named,
+                            15,
+                            spawn_member_cells,
+                            slot_marks,
+                        );
                     });
             });
         return;
     }
     let want = if members {
         MenuList {
-            rows: screen
-                .members
-                .iter()
-                .map(|member| MenuListRow {
-                    leading_icon: true,
-                    label_inset: Some(ROW_LABEL_INSET),
-                    label_width: Some(JOBS_WIDTH),
-                    ..MenuListRow::new(&member.jobs)
-                })
-                .chain((screen.members.len()..MEMBER_CELLS).map(|_| MenuListRow {
-                    leading_icon: true,
-                    label_inset: Some(ROW_LABEL_INSET),
-                    ..MenuListRow::new("")
-                }))
+            rows: (0..screen.members.len().max(MEMBER_CELLS))
+                .map(|_| member_row())
                 .collect(),
             cursor: Some(page_cursor),
             // A member menu takes input from the list it opened from.
@@ -1212,23 +1217,47 @@ fn update_held_surface(
     }
 }
 
+/// A Link List row of the shared list. Its cell is left empty and without a set width, so
+/// the cursor bar spans the row under the member cells.
+fn member_row() -> MenuListRow {
+    MenuListRow {
+        leading_icon: true,
+        label_inset: Some(ROW_LABEL_INSET),
+        ..MenuListRow::new("")
+    }
+}
+
+/// The cells sit inside the row's cursor bar, each starting where the previous one ends.
 fn spawn_member_cells(row: &mut ChildSpawnerCommands, slot: usize) {
-    // The cells are flex children after the job text, so each row's badge,
-    // name and zone start where the previous cell ends.
     let cell = |part: MemberPart| {
         (
             MemberCell { row: slot, part },
             Node {
                 display: Display::None,
                 flex_shrink: 0.0,
+                margin: UiRect::left(MEMBER_GAP.val()),
                 ..default()
             },
         )
     };
+    let (marker, mut node) = cell(MemberPart::Jobs);
+    node.width = JOBS_WIDTH.val();
+    node.margin = UiRect::ZERO;
+    row.spawn((
+        marker,
+        node,
+        Text::new(""),
+        TextLayout::no_wrap(),
+        style::text_font(MEMBER_TEXT),
+        LetterSpacing::Px(0.0),
+        style::text_outline(),
+        TextColor(style::theme::TEXT),
+    ));
     let mut emblem = cell(MemberPart::Emblem);
     let (badge, fill, edge) = crate::hud::chrome::mark_badge(EMBLEM_SIZE, Color::NONE);
     emblem.1 = Node {
         display: emblem.1.display,
+        margin: emblem.1.margin,
         ..badge
     };
     row.spawn((emblem, fill, edge)).with_children(|badge| {
@@ -1269,6 +1298,7 @@ fn update_member_cells(
         Option<&mut BackgroundColor>,
         Option<&Children>,
         Option<&mut Visibility>,
+        Option<&mut LetterSpacing>,
     )>,
     mut texts: Query<&mut Text, Without<MemberCell>>,
 ) {
@@ -1276,7 +1306,7 @@ fn update_member_cells(
     let cursor = open
         .filter(|(page, _, _)| page.shows_members())
         .map(|(_, cursor, _)| cursor);
-    for (cell, mut node, text, color, fill, children, visibility) in &mut cells {
+    for (cell, mut node, text, color, fill, children, visibility, spacing) in &mut cells {
         let member = cursor.and_then(|_| screen.members.get(cell.row));
         let display = if member.is_some() {
             Display::Flex
@@ -1290,6 +1320,21 @@ fn update_member_cells(
             continue;
         };
         match cell.part {
+            MemberPart::Jobs => {
+                if let Some(mut text) = text {
+                    if text.0 != member.jobs {
+                        text.0 = member.jobs.clone();
+                    }
+                }
+                if let Some(mut spacing) = spacing {
+                    let tracking = if member.jobs == HIDDEN_JOBS {
+                        HIDDEN_JOBS_TRACKING.pt()
+                    } else {
+                        0.0
+                    };
+                    spacing.set_if_neq(LetterSpacing::Px(tracking));
+                }
+            }
             MemberPart::Emblem => {
                 // A hidden member keeps the badge's room so the names line up.
                 let want = if member.emblem.is_some() {
@@ -1451,6 +1496,42 @@ mod tests {
             let colors: Vec<Color> = names.into_iter().map(|(_, color)| color).collect();
             assert_eq!(colors, want, "cursor on row {cursor}");
         }
+    }
+
+    #[test]
+    fn the_job_field_fits_its_cell_and_the_cursor_bar_spans_the_row() {
+        let shown = LinkshellMemberView::from_roster(&roster_row("Surveytwor"), Some(100));
+        let width = kuluu_render_ui::ui_font::text_width_px(&shown.jobs, MEMBER_TEXT.pt());
+        // The reference field is 108 px wide at 1280x720.
+        assert!((0.9..=1.1).contains(&(width / 108.0)), "{width}");
+        assert!(width <= JOBS_WIDTH.pt(), "{width}");
+        let row = member_row();
+        assert_eq!((row.label.as_str(), row.label_width), ("", None));
+
+        let mut app = App::new();
+        app.insert_resource(LinkshellScreen {
+            items: Vec::new(),
+            members: vec![shown.clone()],
+        })
+        .add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|row| spawn_member_cells(row, 0));
+        })
+        .add_systems(Update, update_member_cells);
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(LinkshellPage::Root.kind());
+        stack.push(LinkshellPage::Members(0).kind());
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        let details: Vec<String> = world
+            .query::<(&MemberCell, &Text)>()
+            .iter(world)
+            .filter(|(cell, _)| matches!(cell.part, MemberPart::Jobs))
+            .map(|(_, text)| text.0.clone())
+            .collect();
+        assert_eq!(details, [shown.jobs]);
     }
 
     #[test]

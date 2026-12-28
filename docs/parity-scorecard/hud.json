@@ -836,10 +836,10 @@
    "scenario": "Compass monster dot as NIN: fade with distance",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "survey-b64a-w68 2026-12-27: reference fades to nothing at 36 yalm (about 0.45 at 30, 0.15 at 34); Kuluu fec83f0f7 keeps more than half opacity.",
+   "reason": "Stage 44: still too strong far out. Opacity Kuluu/reference 0.96/1.0 (23), 0.82/0.74 (26), 0.57/0.53 (30), 0.30/0.13 (34), 0.08/0 (35.5). The alpha fits the model but is blended in linear space.",
    "bead": "kuluu-next-wsj6g",
-   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/ng34_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "hud",
@@ -866,6 +866,44 @@
    "bead": "kuluu-next-rvly.54",
    "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass draws no NPC dot for an actor that keeps its server height (position bit 0x8000, such as Door:House)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Zone 234 !pos 4 -1 -20: Kuluu draws Door:House 17735847, the reference does not.",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass draws no NPC dot 4 yalms or more above or below the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Reference draws at 1 to 3.5 yalm (faint at 3.5) and not at 4, 5, 7.5 or 8; Kuluu draws actors 8 yalm below.",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/d4_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass NPC dot at 23 yalm",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info Conquest map after an unasked s2c 0x05E: map unchanged, then new markers after a request past 120 s",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.23.12",
+   "evidence": "artifacts/implement-d433-w263/c3_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }
