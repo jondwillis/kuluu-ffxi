@@ -4153,6 +4153,74 @@ pub(crate) mod tests {
         assert!(listed(&root_rows()));
     }
 
+    /// Without the Key Items window, the slash window commands keep their
+    /// owners.
+    #[test]
+    fn omitting_the_key_item_window_leaves_slash_window_owners() {
+        use crate::view_native::conquest::RegionInfoMenuPlugin;
+        use crate::view_native::text_input::mission_journal::MissionJournalPlugin;
+        use crate::view_native::text_input::quests_menu::QuestsMenuPlugin;
+        use crate::view_native::text_input::KeyItemsMenuPlugin;
+        use bevy::prelude::{MinimalPlugins, PluginGroup, Startup};
+        use kuluu_render::hud::key_item_window::KeyItemWindowPlugin;
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        use kuluu_render::hud::presentation::HudPresentationPlugins;
+
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(kuluu_render::HudPlugin);
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<KeyItemWindowPlugin>(),
+        );
+        app.add_plugins((
+            KeyItemsMenuPlugin,
+            QuestsMenuPlugin,
+            MissionJournalPlugin,
+            RegionInfoMenuPlugin,
+        ));
+        assert!(!app.is_plugin_added::<KeyItemWindowPlugin>());
+
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(matches!(
+            parse_with_registry("/quest", registry),
+            SlashOutcome::OpenProviderDirect {
+                route: MenuRoute::Quests,
+                page: MenuPageId::ROOT,
+            }
+        ));
+        assert!(matches!(
+            parse_with_registry("/mission", registry),
+            SlashOutcome::OpenOwnNationMissions
+        ));
+        for line in [
+            "/regionmap",
+            "/besiegemap",
+            "/campaignmap",
+            "/colonizationmap",
+        ] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, registry),
+                    SlashOutcome::OpenProviderDirect {
+                        route: MenuRoute::RegionInfo,
+                        ..
+                    }
+                ),
+                "{line}"
+            );
+        }
+        assert!(matches!(
+            parse_with_registry("/keyitem", registry),
+            SlashOutcome::OpenKeyItems
+        ));
+    }
+
     /// Omitting FishingInputPlugin leaves /fish unclaimed; registering the
     /// group twice keeps one owner.
     #[test]

@@ -141,7 +141,7 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 20] = [
+    const SPAWNS: [&str; 21] = [
         "spawn_equipment_screen",
         "spawn_item_screen",
         "spawn_check_view",
@@ -162,6 +162,7 @@ mod tests {
         "spawn_map_screen",
         "spawn_network_status",
         "spawn_results_window",
+        "spawn_key_item_window",
     ];
 
     /// The centred panel and the baseline selection window share one set of
@@ -221,6 +222,7 @@ mod tests {
         without::<crate::hud::map_screen::MapScreenPresentationPlugin>("spawn_map_screen");
         without::<network_status::NetworkStatusPlugin>("spawn_network_status");
         without::<player_search::PlayerSearchPresentationPlugin>("spawn_results_window");
+        without::<key_item_window::KeyItemWindowPlugin>("spawn_key_item_window");
     }
 
     /// The Status page selection, its cleanup and its panel come only from
