@@ -534,7 +534,7 @@
    "family": "camera",
    "scenario": "Settled camera of a mounted player after a server position set following a camera tilt",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "Reference keeps the eye 2.0 above the set height and pitch -0.067; Kuluu rises to 3.6 and 20.6 degrees down.",
    "bead": "kuluu-next-wws.38",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
