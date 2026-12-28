@@ -191,9 +191,11 @@ fn apply_party_request(
                 stack.push(MenuKind::PartyAlliance);
             }
         }
-        // The reference sent the alliance breakup and returned to the Party rows.
+        // Only the alliance leader sends the breakup; anyone else sends nothing
+        // and prints nothing. Both return to the Party rows
+        // (docs/charts/party-menu-actions.md#alliance-dissolve).
         PartyIntent::AllianceDissolve => {
-            if send(AgentCommand::AllianceBreakup) {
+            if !own_alliance_leader(&scene.snapshot) || send(AgentCommand::AllianceBreakup) {
                 stack.pop();
             }
         }
@@ -291,6 +293,13 @@ fn apply_party_request(
             });
         }
     }
+}
+
+fn own_alliance_leader(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot
+        .party
+        .iter()
+        .any(|member| Some(member.id) == snapshot.self_char_id && member.is_alliance_leader)
 }
 
 fn open_pick(
@@ -750,12 +759,28 @@ mod tests {
     #[test]
     fn dissolve_sends_the_alliance_breakup_and_returns_to_the_party_rows() {
         let mut trial = trial(true, PartyIntent::Unobserved);
+        trial
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .party[0]
+            .is_alliance_leader = true;
         set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
         trial.app.update();
         assert!(matches!(
             trial.rx.try_recv(),
             Ok(AgentCommand::AllianceBreakup)
         ));
+        assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    #[test]
+    fn a_party_leader_outside_an_alliance_dissolves_nothing_and_leaves_the_rows() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
+        trial.app.update();
+        assert!(trial.rx.try_recv().is_err());
         assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
     }
 
