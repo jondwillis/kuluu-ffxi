@@ -5290,15 +5290,11 @@
   {
    "family": "npc",
    "scenario": "Event query window: a long item row stays inside the frame and clear of the scrollbar",
-   "needs": [
-    "kuluu-next-4x80e"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the longest prize row ends inside the frame. Kuluu: \"Pinch of pungent powder III x 12: 10 pt.\" runs past the frame and over the scrollbar.",
+   "status": "matched",
+   "reason": "Paired trial on b6d61345e (fix bc6982d76): reference and Kuluu draw the 15248 prize list rows 3-5 with the same text and item colour; the longest row 'Pinch of pungent powder III x 12: 10 pt.' ends at x=347 (Kuluu) vs x=356 (reference) on the 1280 scale, inside the frame and clear of the scrollbar near x=378. ink_metrics widths: title 199 vs 202 px, III row 301 vs 311 px, voucher row 243 vs 241 px, each within 5 percent. Root query, rows 0-2 and Back pages match.",
    "bead": "kuluu-next-4x80e",
-   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6a/p2_{ref,kuluu}.jpg",
-   "identity": "084c-w809-fec83f0f7"
+   "evidence": "artifacts/implement-5f9d-w2/elite/p3to5_ref.png, artifacts/implement-5f9d-w2/elite/p3to5_kuluu.png (Kuluu 2560x1440, halved to 1280 for ink_metrics), artifacts/implement-5f9d-w2/elite/root_menu_ref.png, artifacts/implement-5f9d-w2/elite/root_menu_kuluu.png, artifacts/implement-5f9d-w2/elite/p1_ref.png, artifacts/implement-5f9d-w2/elite/p1_kuluu.png, artifacts/implement-5f9d-w2/elite/p4_ref.png, artifacts/implement-5f9d-w2/elite/p4_kuluu.png; synthetic provider, not LSB-produced behaviour; reference pin 4cb22de1 baseline; Kuluu b6d61345e",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "npc",
