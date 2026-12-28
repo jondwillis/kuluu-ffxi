@@ -1,6 +1,7 @@
 //! The sec2 0x3C links of child generators.
 
 use super::*;
+use bevy::ecs::system::RunSystemOnce;
 
 const PARENT: [u8; 4] = *b"gsyn";
 const CHILD: [u8; 4] = *b"gchd";
@@ -202,4 +203,66 @@ fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
             String::from_utf8_lossy(&name)
         );
     }
+}
+
+/// Promyvion-Dem's glowing orbs: the zone generator `oy22` beside the light `se25` starts the
+/// `kod1` of its own directory, an MMB, and that one's chain down to `kod4`. Other directories
+/// of the file hold other generators with these ids.
+#[test]
+fn real_promyvion_orb_binds_the_child_chain_of_its_own_directory() {
+    const PROMYVION_DEM: u16 = 18;
+    const DIRECTORY: [u8; 4] = *b"khu1";
+    const PARENT: [u8; 4] = *b"oy22";
+    const CHAIN: [[u8; 4]; 4] = [*b"kod1", *b"kod2", *b"kod3", *b"kod4"];
+    let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(PROMYVION_DEM).unwrap();
+    let (Some(zone), Some(global)) = (
+        retail_assets(file_id),
+        retail_assets(kuluu_render_gfx::action_assets::GLOBAL_EFFECT_DIR_FILE_ID),
+    ) else {
+        return;
+    };
+    let def = zone.particle_defs_by_dir[&(DIRECTORY, PARENT)];
+    let mut app = particle_app();
+    app.world_mut()
+        .run_system_once(
+            move |mut meshes: ResMut<Assets<Mesh>>,
+                  mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+                  mut images: ResMut<Assets<Image>>,
+                  mut sim: ResMut<ParticleSimulator>,
+                  mut commands: Commands| {
+                spawn_zone_particle_generator(
+                    def,
+                    &zone,
+                    Some(&global),
+                    Vec3::ZERO,
+                    ZoneGeneratorOptions {
+                        directory: DIRECTORY,
+                        ..Default::default()
+                    },
+                    &mut meshes,
+                    &mut mats,
+                    &mut images,
+                    &mut sim,
+                    &mut commands,
+                )
+                .expect("oy22 draws its mesh");
+            },
+        )
+        .unwrap();
+    let sim = app.world().resource::<ParticleSimulator>();
+    let mut factories = &sim.generators[0].child_factories;
+    for name in CHAIN {
+        let [factory] = factories.as_slice() else {
+            panic!("{} is the one child", String::from_utf8_lossy(&name));
+        };
+        assert_eq!(factory.name, name);
+        assert_eq!(factory.placement, ChildPlacement::Element);
+        let ChildPayload::Draw(draw) = &factory.payload else {
+            panic!("{} is a drawn child", String::from_utf8_lossy(&name));
+        };
+        assert_eq!(draw.label.directory, DIRECTORY);
+        assert!(!draw.template.positions.is_empty());
+        factories = &factory.children;
+    }
+    assert!(factories.is_empty());
 }

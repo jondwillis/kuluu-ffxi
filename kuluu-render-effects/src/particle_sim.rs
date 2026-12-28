@@ -3827,7 +3827,8 @@ fn spawn_zone_generator(
         ))
         .id();
 
-    let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
+    let child_factories =
+        resolve_child_factories(&def, assets, global, opts.directory, images, mats);
     let bounds_half_extent = match link.map(|l| &l.mesh) {
         Some(LinkedMesh::Mmb(mmb)) => Vec3::from_array(mmb.bounds_half_extent),
         Some(_) => Vec3::ZERO,
