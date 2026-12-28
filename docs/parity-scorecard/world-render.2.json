@@ -12093,11 +12093,11 @@
   {
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
-   "status": "different",
-   "reason": "Stage 49 draws no mesh for a non-chocobo mount (Raptor observed), own view and another player; only the shadow draws. Stage 48 draws it.",
+   "status": "matched",
+   "reason": "Stage 51 draws the mounts again, own and remote. Tiger, morbol and fenrir idle loops play; periods 1.86, 2.02 and 1.49 to 1.57 s against the recorded reference 2.02, 1.95 and 1.50 s.",
    "bead": "kuluu-next-88twm",
-   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
-   "identity": "implement-d433-w332-a428e09cc",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/",
+   "identity": "implement-d433-w344-6ce364a52",
    "reason_class": "needs-fix"
   },
   {
@@ -13240,6 +13240,15 @@
    "bead": "kuluu-next-n3hr",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Song cast with no instrument: the cast pose loops until the release, own cast and another caster",
+   "status": "matched",
+   "reason": "sk10 loops from the start to the release on both casters, then sk20, as the recorded reference trace.",
+   "bead": "kuluu-next-w7r7.189",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; reference artifacts/implement-d433-w330/brd/ref_trace.json, brd_ref/ref_trace.json",
+   "identity": "implement-d433-w344-6ce364a52"
   }
  ]
 }

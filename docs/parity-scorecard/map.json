@@ -884,12 +884,12 @@
   {
    "family": "map",
    "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
+   "reason": "Both list the area name twice with [1] and [2].",
    "bead": "kuluu-next-wounw",
-   "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7"
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/map_floor_kuluu.png; reference artifacts/implement-084c-w816/c/floor_ref.png",
+   "identity": "implement-d433-w344-6ce364a52"
   },
   {
    "family": "map",
