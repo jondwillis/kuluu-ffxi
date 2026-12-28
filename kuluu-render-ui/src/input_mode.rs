@@ -55,9 +55,7 @@ pub enum InputMode {
     Shop,
 }
 
-pub use crate::party_row_cursor::{
-    PartyRowCursor, PartyRowList, PartyRowSpot, ALLIANCE_ROWS, PARTY_ROWS,
-};
+pub use crate::party_row_cursor::{PartyRowCursor, PartyRowList, ALLIANCE_ROWS, PARTY_ROWS};
 
 /// The action pending behind a sub-target cursor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

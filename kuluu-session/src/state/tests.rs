@@ -948,7 +948,7 @@ fn own_zone_change_recomputes_member_zones() {
     );
 }
 
-fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
+pub(super) fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
     PartyMember {
         id,
         act_index: 1,

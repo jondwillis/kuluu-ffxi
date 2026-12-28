@@ -22,7 +22,7 @@ use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
-use kuluu_render_ui::input_mode::{PartyRowSpot, ALLIANCE_ROWS, PARTY_ROWS};
+use kuluu_render_ui::input_mode::{ALLIANCE_ROWS, PARTY_ROWS};
 use kuluu_render_ui::nameplate_color::{ncol, NameColorTable};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
@@ -183,6 +183,9 @@ pub struct PartyRowsHost {
 #[derive(Component)]
 pub struct PartyRowTarget(pub u32);
 
+/// The members of the three party windows: the own party, then each other party in the order
+/// its first member stands in the list. Members keep the list's order, the player first
+/// (`f_10205290`, `FFXiMain.dll`, game 30261102_0).
 fn party_windows(
     party: &[kuluu_snapshot::PartyMember],
     self_id: Option<u32>,
@@ -195,19 +198,22 @@ fn party_windows(
         .filter(|party_no| *party_no < ffxi_proto::decode::NO_PARTY)
         .unwrap_or(0);
     let mut windows = [vec![], vec![], vec![]];
+    let mut allied: Vec<u8> = Vec::new();
     for member in party {
         let window = if Some(member.id) == self_id || member.party_no == self_party {
             0
         } else if member.party_no < ffxi_proto::decode::NO_PARTY {
-            usize::from(member.party_no) + usize::from(member.party_no < self_party)
+            let seen = allied.iter().position(|no| *no == member.party_no);
+            1 + seen.unwrap_or_else(|| {
+                allied.push(member.party_no);
+                allied.len() - 1
+            })
         } else {
             continue;
         };
         windows[window].push(member);
     }
-    for members in &mut windows {
-        members.sort_by_key(|m| (Some(m.id) != self_id, m.act_index));
-    }
+    windows[0].sort_by_key(|m| Some(m.id) != self_id);
     windows
 }
 
@@ -242,7 +248,7 @@ pub fn member_out_of_zone(
     m: &kuluu_snapshot::PartyMember,
     snap: &kuluu_snapshot::SceneSnapshot,
 ) -> bool {
-    m.zone_no != 0 && Some(m.zone_no) != snap.zone_id
+    m.is_out_of_zone(snap.zone_id)
 }
 
 /// The members on the own party's list in the server's order, the player first.
@@ -386,15 +392,6 @@ pub struct PartyInviteIcon;
 #[derive(Component)]
 pub struct PartyRowPointer(pub u32);
 
-/// The [`PartyRowPointer`] id of the pet gauge's marker, lit while the party-row
-/// cursor is on the pet.
-const PET_ROW_POINTER: u32 = u32::MAX;
-
-/// The hidden marker the pet gauge carries.
-pub(crate) fn pet_row_pointer() -> impl Bundle {
-    (PartyRowPointer(PET_ROW_POINTER), row_pointer_node())
-}
-
 fn row_pointer_node() -> (Node, Visibility) {
     (
         Node {
@@ -409,7 +406,8 @@ fn row_pointer_node() -> (Node, Visibility) {
     )
 }
 
-/// The marker id of a party-row cursor, also under a chat line opened over it.
+/// The member under a party-row cursor, also under a chat line opened over it.
+/// The outer `None` means no such cursor is up.
 fn party_cursor_mark(mode: &kuluu_render_ui::input_mode::InputMode) -> Option<Option<u32>> {
     use kuluu_render_ui::input_mode::InputMode;
     let cursor = match mode {
@@ -417,10 +415,7 @@ fn party_cursor_mark(mode: &kuluu_render_ui::input_mode::InputMode) -> Option<Op
         InputMode::Chat(buffer) => buffer.under_sub_target.as_ref()?.party.as_ref(),
         _ => None,
     }?;
-    Some(match cursor.spot() {
-        Some(PartyRowSpot::Pet) => Some(PET_ROW_POINTER),
-        _ => cursor.member(),
-    })
+    Some(cursor.member())
 }
 
 const ROW_POINTER_TEXTURE: &str = "anc     anc";
@@ -435,14 +430,29 @@ const ROW_POINTER_AT: Vec2 = Vec2::new(-17.0, 6.0);
 /// The `anc_l` components' DAT vertex colour.
 const ROW_POINTER_VERTEX: u8 = 0x7f;
 
-/// The art provider whose marker a row pointer or invitation icon holds.
+/// The gain the reference's marker takes while a party-row cursor is up: the colour
+/// `0xa04040d0` that `f_10204390` sets for `f_10203720` (`FFXiMain.dll`, game 30261102_0),
+/// where `0x80` is one. The reference turns the marker red for a member beyond the held
+/// command's range; that range is not known here.
+const PARTY_CURSOR_GAIN: Color = Color::linear_rgb(0.2176, 0.2176, 2.91);
+
+/// The art provider whose sign an invitation icon holds.
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
 struct PartyArtProvider(HudCursorArt);
+
+/// The art a row pointer holds, so a change of either part replaces it.
+#[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
+struct RowPointerArt {
+    provider: HudCursorArt,
+    /// Coloured for a party-row cursor.
+    party_cursor: bool,
+}
 
 /// Shows the row marker on the main target's row and steps it through the
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
 /// shows the picker's row instead, and a typed `<st>`, `<stpt>` or `<stal>`
-/// cursor shows its own row. The owned marker needs no installed art.
+/// cursor shows its own row. The party-row cursor of the last two colours the
+/// marker blue-violet. The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
 fn update_party_row_pointer_system(
     mut commands: Commands,
@@ -453,7 +463,7 @@ fn update_party_row_pointer_system(
     mut pointers: Query<(
         Entity,
         &PartyRowPointer,
-        Option<&PartyArtProvider>,
+        Option<&RowPointerArt>,
         Option<&mut ImageNode>,
         &mut Visibility,
     )>,
@@ -495,16 +505,25 @@ fn update_party_row_pointer_system(
         }
         _ => target.id,
     };
-    for (entity, pointer, provider, image, mut visibility) in &mut pointers {
-        let current = provider.map(|p| p.0) == Some(selection);
+    let art = RowPointerArt {
+        provider: selection,
+        party_cursor: party_mark.is_some(),
+    };
+    let (light, gain) = if art.party_cursor {
+        (theme::SUB_TARGET_ARROW, PARTY_CURSOR_GAIN)
+    } else {
+        (theme::TEXT, Color::WHITE)
+    };
+    for (entity, pointer, held, image, mut visibility) in &mut pointers {
+        let current = held == Some(&art);
         if !current {
             let mut entity = commands.entity(entity);
             entity
                 .despawn_related::<Children>()
                 .remove::<ImageNode>()
-                .insert(PartyArtProvider(selection));
+                .insert(art);
             if selection == HudCursorArt::Owned {
-                entity.with_children(owned_art::spawn_row_pointer);
+                entity.with_children(|pointer| owned_art::spawn_row_pointer(pointer, light));
             }
         }
         let ready = match selection {
@@ -525,9 +544,10 @@ fn update_party_row_pointer_system(
                 Some(mut image) if image.image != *frame => image.image = frame.clone(),
                 Some(_) => {}
                 None => {
-                    commands
-                        .entity(entity)
-                        .insert(ImageNode::new(frame.clone()));
+                    commands.entity(entity).insert(ImageNode {
+                        color: gain,
+                        ..ImageNode::new(frame.clone())
+                    });
                 }
             }
         }

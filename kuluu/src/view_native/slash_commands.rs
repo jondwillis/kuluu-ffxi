@@ -3145,7 +3145,7 @@ fn party_slot_target(slot: usize, ctx: &SlashCtx) -> Option<(u32, u16)> {
     let occupants = crate::view_native::party_slots::slot_occupants(ctx.party, ctx.self_char_id);
     match (*occupants.get(slot)?)? {
         crate::view_native::party_slots::SlotOccupant::Member(member) => {
-            Some((member.id, member.act_index))
+            Some((member.id, member.target_index(ctx.zone_id)))
         }
         crate::view_native::party_slots::SlotOccupant::SelfPlayer => {
             let id = ctx.self_char_id?;

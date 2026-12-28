@@ -1174,6 +1174,11 @@ impl SessionState {
     }
 
     /// Party invitations, the party table and party member lists.
+    ///
+    /// `party` stays in the reference's list order: arrival order, where a member who
+    /// leaves closes the gap and one who joins or comes back goes last. A member who only
+    /// changes zone keeps the place (`f_100ea020` and `f_100e9bb0`, `FFXiMain.dll`, game
+    /// 30261102_0). The readers put the player first.
     fn apply_party_roster_event(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::PartyInvitation { from, .. } => {
@@ -1253,7 +1258,18 @@ impl SessionState {
                     || before != self.party
                     || effects_before != self.party_status_effects.len()
             }
-            AgentEvent::PartyMemberUpdated { member } => self.upsert_party_member(member),
+            AgentEvent::PartyMemberUpdated { member } => {
+                // A GROUP_ATTR has no name. Like the reference (`f_100e9e00`), it creates no
+                // other member's record, or it would take a place ahead of the table's order.
+                let other = self.char_id.is_some_and(|own| own != member.id);
+                if member.name.is_none()
+                    && other
+                    && self.party.iter().all(|listed| listed.id != member.id)
+                {
+                    return false;
+                }
+                self.upsert_party_member(member)
+            }
             AgentEvent::PartyListReceived { member } => {
                 let listed = self.party.iter().any(|m| m.id == member.id);
                 let own = self.char_id == Some(member.id);
