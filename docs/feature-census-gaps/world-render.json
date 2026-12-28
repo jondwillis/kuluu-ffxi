@@ -5722,13 +5722,15 @@
   {
    "family": "world-render",
    "scenario": "Mount model idle loop period, per id, own view and another player",
-   "state": "open",
+   "state": "alias 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "residual_of": "world-render: Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
    "basis": "survey-b64a-w132 compared rider clips; motion_trace records no mount actor.",
    "reachability": "After kuluu-next-f6s0.30.34 is fixed: La Theine pair, /mount, burst_capture both views 10 s, period of the mount region.",
-   "confidence": "exists"
+   "confidence": "exists",
+   "alias_sample": "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
+   "reason": "One idle loop mechanism; three mounts have paired periods and every id has a paired view."
   }
  ]
 }
