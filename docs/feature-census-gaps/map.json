@@ -504,12 +504,15 @@
    "owner_bead": "kuluu-next-rvly.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/reference-citation-map-contracts.json"
+   "evidence": "artifacts/survey-b64a-w110/rvly30-event503-map-at-coupon-line.jpg, rvly30-event503-escape-and-close.jpg and rvly30-marker-after-event.jpg: paired zone 230 !cs 503 at 1280x720; Escape ignored, map opens on the coupon line with the Ailevia marker, Enter closes it, and the marker stays in Markers after scrolling right",
+   "scorecard_rows": [
+    "map: Zone 230 event 503: cancel lock, event map with the Ailevia marker, close, and the marker kept for the Map menu"
+   ]
   },
   {
    "family": "map",
