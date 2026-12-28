@@ -5636,6 +5636,17 @@
    "reachability": "Stand beside one such light in a zone of the census list; read the light's theta in both clients for 10 s, and record one 30 fps burst.",
    "confidence": "exists",
    "evidence": "docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point lights with position tracks: height of one moving light over its period",
+   "state": "charted 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.236",
+   "basis": "Static read 2026-12-28 (implement-d433-w336): 218 lights bind position tracks; Kuluu keeps them still.",
+   "reachability": "Zone 18: read one named light's position in both clients over one period.",
+   "confidence": "exists",
+   "evidence": "docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json"
   }
  ]
 }
