@@ -14772,6 +14772,7 @@ mod tests {
             displayed_mode: mode,
             previous_mode: None,
             act_index: None,
+            trust: false,
         };
         routine.branches.decide_with(frame, |test| {
             context.field(test.field).map(|value| test.matches(value))
