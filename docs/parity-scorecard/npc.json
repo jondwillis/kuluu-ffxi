@@ -5424,6 +5424,34 @@
    "bead": "kuluu-next-f6s0.27.106",
    "evidence": "docs/pell-guild-flowerpot-paired-observations-survey-b64a-w99-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event update whose server reply arrives 3 s and 8 s late (Home Point, Select by expansion): dialog, lines shown and return of control",
+   "status": "matched",
+   "reason": "Proxy delay on s2c for both clients, zone 230 Home Point event. 3 s and 8 s: both kept the log lines, hid the menu, then showed 'What will you do?' with 'You are now selecting by expansion.' again. With 8 s both returned in the same 1.7 s poll sample, about 19 s after Enter. Neither closed the event. 15 FPS; poll resolution about 2 s. The zone 291 event 9701 close seen 2026-12-05 was not repeated.",
+   "bead": "kuluu-next-0mto",
+   "evidence": "artifacts/survey-b64a-w117/0mto-delay8s.png",
+   "identity": "b64a-w117-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event with an unacknowledged update: Escape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "s2c blackholed 60 s before the Home Point update. Reference: Escape three times and Enter did nothing, the player stayed held, and the menu came back after the fault cleared. Kuluu: the first Escape ended the event (exit=ScriptEnded), the compass and target frame returned, and no menu came back.",
+   "bead": "kuluu-next-f6s0.131",
+   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
+   "identity": "b64a-w117-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event with an unacknowledged update: held screen, walk input, sends to the server",
+   "status": "matched",
+   "reason": "Same trial, before any Escape: both kept the log lines with no menu, neither moved on a 1.5 s numpad8 hold, and each sent 18 datagrams in 57 s.",
+   "bead": "kuluu-next-f6s0.18.28",
+   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
+   "identity": "b64a-w117-29fae3e3a"
   }
  ]
 }

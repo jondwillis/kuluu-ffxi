@@ -46,6 +46,17 @@
    "host": "mini",
    "date": "2026-12-27"
   },
+  "b64a-w117-29fae3e3a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "29fae3e3a",
+   "kuluu_profile": "run-client.py baseline, 15 FPS",
+   "server": "local slot 0 (--why db), scripts/fault_proxy.py on the map link",
+   "host": "laptop",
+   "date": "2026-12-27"
+  },
   "b64a-w108-29fae3e3a": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
