@@ -10972,12 +10972,11 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
-   "status": "different",
-   "reason": "Kuluu 0e76686ff: far box 0.897, mid water 1.34, near water 1.15; the shallows turn grey once in each wave. Matched on 9b08a54a8; stage 36 shows the same fault",
+   "status": "matched",
+   "reason": "d5b13aeec, Vana 23.87 to 0.50, 21 wave-aligned pairs: far 1.008, mid 1.003, near 0.995",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage37-render-walk-implement-084c-w735-20261226.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12171,6 +12170,14 @@
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }
