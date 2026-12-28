@@ -82,7 +82,7 @@ Cause 2, the collision tree of the zone left behind can use up the placement:
 
 Either cause gives Kuluu's measured eye. The change covers both:
 
-- A zone-in seed under the floor is remembered until the camera has tested it. A same-zone placement keeps its present seat.
+- A zone-in seed under the floor is remembered until the camera has tested it. A same-zone placement seats on the sent height too.
 - The camera uses the tree only when it comes from the DAT of the zone the player is in.
 
 ### Matched rows the change must keep
@@ -153,5 +153,5 @@ The reference record is `docs/open-world-leftovers-paired-observations-survey-b6
 
 ### Unknowns
 
-- The reference pitch of 0.138 after a same-place `setPos`, read once in `docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json`. This chart does not cover it.
+- The reference pitch of 0.138 after a same-place `setPos` fits the kept height holdoff (`docs/charts/camera-mounted-settle.md`). It was read once, in `docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json`.
 - The new code was not compiled or run when this chart was written.

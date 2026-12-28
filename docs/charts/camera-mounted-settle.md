@@ -29,7 +29,7 @@ The reset, in third person (instant, in the same packet handler):
 - Eye: 4.0 behind the character along the heading, and 2.0 above the feet.
 - Look-at: the character position, 0.5 above the feet.
 - The kept vertical offset between eye and look-at becomes 1.5.
-- Nothing of the old pitch, distance or orbit angle survives the reset.
+- Nothing of the old pitch, distance or orbit angle survives the reset. The height holdoff does: see "The height holdoff outlives the placement".
 - These offsets are constants. No ground height at the camera enters them.
 
 Then each frame update (frame units are at least 1):
@@ -66,6 +66,27 @@ Settled result, with no input, level ground and no obstruction:
 - A mount raises the eye and the look-at by the same amount. It does not change distance or pitch.
 - This needs `0.6 * H` over 0.5. A lower look-at would leave the eye at 2.0 above the feet.
 
+### The height holdoff outlives the placement
+
+The reset does not clear the holdoff count (`0x10457F24`). Only the camera setup at `0x1001E600` does. The recorded zone-ins show a cleared count.
+
+- Input, an inner push or a carried floor sets the count to 10 (`0x1001F0E0`, `0x1001F141`, `0x1001FDCE`, `0x1001FE6D`, `0x1001F2AD`).
+- Each frame takes its ticks off (`0x1001EF08`). While any remain, the eye does not rise with the look-at (`0x1001FE90`), and the lower offset is stored (`0x10020B81`).
+- An eye that rests at the inner distance of 3.0 never reaches it: a step under 0.0001 is undone (`0x10020B37`). The push then sets the count again each frame, so it is always 10 there.
+- A tilt down to the ground ends in that state: 3.0 back, pitch -0.572 for a look-at of 2.1.
+- A placement from such a spot therefore keeps the eye 2.0 above the sent height for the first ticks. The look-at rises past it or close to it.
+- The look-at stays for one frame after its first rise (`docs/camera-low-furniture-rule-implement-084c-w212-20261224.json`). The count runs on that frame too.
+
+| Placement | Recorded reference | Replay, count kept | Replay, count cleared (Kuluu before) |
+| --- | --- | --- | --- |
+| Mounted, tilted up, sent 0.17 under the feet | 1.83 up, pitch -0.067 | 1.83, -0.067 at 2 and 4 ticks | 3.60, 0.359 |
+| On foot, from a pulled-in eye, 15 FPS | 2.202 up | 2.202 | 2.640 |
+| Rala Waterways, second `setPos`, sent 0.767 under | pitch 0.138 | 0.134 (one follow stage) to 0.208 (two) | 0.359 |
+
+The eye seats on the sent height, not on the ground under the feet. A placement from a spot at full distance has no count left and gives 0.359.
+Kuluu's look-at has no still frame, so Kuluu takes that frame's ticks off the count at once. The results are equal.
+The replay is `artifacts/implement-d433-w285/`.
+
 ### Where read
 
 - 0x05B handler: `f_1009ee40`, `f_1009ee60` (mode table at 0x1009F29C); position apply `f_1009ecc0`, `f_10092c20`.
@@ -82,7 +103,6 @@ Settled result, with no input, level ground and no obstruction:
 - The recorded pitch of -22.53 after a mounted `setPos` differs from the 20.6 here. It was read on uncontrolled spots.
   A controlled reading (`docs/mounted-camera-riverne-water-newborn-paired-check-implement-084c-w655-20261226.json`)
   matches: Hume male, eye 2.76 above the feet at pitch 0.359 and distance 4.
-- Input, or a camera move within the last 10 frame units, can pause the vertical correction. The kept offset then shrinks.
 - A flag on some actors adds the actor's height change to the eye each frame. It is set by a surface test in `f_100a4ed0`.
   Which surfaces set it, and whether a teleport onto one shifts the eye once more, is not followed.
 - Whether ground follow changes the character height after modes 0, 1 and 7.
