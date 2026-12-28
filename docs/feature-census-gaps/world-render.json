@@ -5648,22 +5648,41 @@
   {
    "family": "world-render",
    "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.235",
    "confidence": "likely",
    "basis": "Static record of implement-d433-w336 (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json). No paired frame.",
-   "reachability": "Hall of the Gods (251), !pos 0 0 320 251, lights pl01 and pl02; reference light table readback against Kuluu wall brightness over 10 s."
+   "reachability": "Hall of the Gods (251), !pos 0 0 320 251, lights pl01 and pl02; reference light table readback against Kuluu wall brightness over 10 s.",
+   "chart": "docs/charts/world-render-zone-light-tracks.md#intensity-and-range-tracks",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Frame of the first update and draw after the element is built",
+    "Whether the lamp update precedes the zone chunk draw of the same frame",
+    "Look of the one frame with colour and power 0",
+    "Which routines start the lights that are not auto-run, and when",
+    "Whether generator updates stop for a far or undrawn area",
+    "On-screen brightness of a sampled power"
+   ],
+   "chart_kuluu": "missing"
   },
   {
    "family": "world-render",
    "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
    "confidence": "likely",
    "basis": "Static record of implement-d433-w338 (docs/zone-light-position-track-static-read-20261228.json). No paired frame.",
-   "reachability": "Zone 18, !pos 306 0 -2 18, light se25; reference light table readback every 0.5 s for 34 s."
+   "reachability": "Zone 18, !pos 306 0 -2 18, light se25; reference light table readback every 0.5 s for 34 s.",
+   "chart": "docs/charts/world-render-zone-light-tracks.md#moving-zone-lights",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Size of the light step on screen and which chunks list each moving light",
+    "Whether the lamp update precedes the zone chunk draw of the same frame",
+    "Light lists in the other zone draw variants"
+   ],
+   "chart_kuluu": "missing"
   },
   {
    "family": "world-render",
