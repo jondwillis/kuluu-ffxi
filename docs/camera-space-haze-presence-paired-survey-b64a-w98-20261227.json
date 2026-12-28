@@ -1,0 +1,23 @@
+{
+ "title": "Zone 31 !cs 15: the gds0 camera-space haze draws in normal play",
+ "actor": "survey-b64a-w98",
+ "date": "2026-12-27",
+ "beads": ["kuluu-next-f6s0.18.115"],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-dcaa04d5f (implement-084c-stage39), baseline menu, --timing",
+  "server": "xi-trial, zone 31 lease"
+ },
+ "setup": "Both clients: !zone 31, !cs 15, about 14 s, then Enter in step. Kuluu window raised and topmost (pointer_window.py check). Frames by ScreenCaptureKit window capture. No key-drive screenshot in the session before the frames.",
+ "observed": {
+  "kuluu_effect_draws": "Page 'We have not given up hope!': view_seq 943 and screen_copy_view_seq 943 with 10 gds0 screen-copy elements. Page 'born for the purpose of living': 1131, 1131, 10.",
+  "reference_census": "gds0 running, 10 live particles.",
+  "frames": "Both show the same displaced ghost copies of the gate and of the character, with the same washed bright haze. One frame pair at the same message page."
+ },
+ "limits": ["One play and one compared page. The occluded-window half was not run."],
+ "evidence": [
+  "artifacts/survey-b64a-w98/haze_cs15_pair_kuluu_top_ref_bottom.png",
+  "artifacts/survey-b64a-w98/haze_cs15_kuluu.jpg",
+  "artifacts/survey-b64a-w98/haze_cs15_ref.jpg"
+ ]
+}
