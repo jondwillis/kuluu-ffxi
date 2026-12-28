@@ -719,6 +719,7 @@ pub fn update_target_panel_system(
     layout: Option<Res<kuluu_render_core::mog_view_state::MogLayoutView>>,
     cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     hidden: Option<Res<kuluu_render_core::target_state::TargetMarksHidden>>,
+    live_dead: Option<Res<kuluu_render_core::live_dead::LiveDead>>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -737,6 +738,7 @@ pub fn update_target_panel_system(
             .as_ref()
             .is_some_and(|cutscene| cutscene.is_changed())
         && !hidden.as_ref().is_some_and(|hidden| hidden.is_changed())
+        && !live_dead.as_ref().is_some_and(|live| live.is_changed())
     {
         return;
     }
@@ -821,6 +823,7 @@ pub fn update_target_panel_system(
                 self_id: snap.self_char_id,
                 party: &snap.party,
                 self_server_status: snap.self_server_status,
+                live_dead: live_dead.as_deref(),
             },
             NameColorSurface::TargetHeader,
         )

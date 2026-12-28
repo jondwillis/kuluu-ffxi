@@ -90,23 +90,69 @@ Quick disengage, before the battle track has started:
 
 ## Defeat slot
 
-Static read, 2026-12-28, game 30261102_0. No client was run.
+Static read, 2026-12-28, game 30261102_0. No client was run for it. The times below come from earlier paired runs.
 
-Question: what starts and ends the defeat track?
+Question: what starts and ends the defeat track, and the grey name of a defeated actor?
 
 ### Rule
 
 - The selector takes slot 5 while the own entity live status is 2 or 3. It does not read HP.
+- The name colour takes the defeated row on the same test, for every actor.
 - A packet status change fills only a pending status.
-- The entity update copies it to the live status when the actor transition allows it.
-- So an early raise accept does not stop the track while the K.O. and raise routines run.
+- The entity update copies it to the live status on the first update when both tests pass:
+  1. The actor's busy count is zero.
+  2. The actor has no model or motion load outstanding. Look types 3, 4 and 5 skip this test.
+- No branch is special for dead to idle. The transition function has no state to step from a defeat, so it passes at once.
+- So a Raise ends the defeat when the busy stage of the Raise action ends, not when the get-up routine ends.
+- That stage is routine command `0x20` in `main` of the Raise effect file. It starts at frame 0 and holds the target.
+
+| Raise effect | File | Hold (frames at 60 per second) | `stnd` starts | `stnd` ends |
+|---|---|---|---|---|
+| Raise | 3311 | 230 (3.83 s) | 29 | 229 |
+| Raise II | 3312 | 260 (4.33 s) | 57 | 257 |
+| Raise III | 3296 | 268 (4.47 s) | 64 | 264 |
+| Arise | 3647 | 320 (5.33 s) | 64 | 264 |
+
+- For the first three, the hold ends 1 to 4 frames after the get-up routine. For Arise it ends 56 frames after it.
+- The get-up routine `stnd` holds no busy stage of its own.
+- The status byte is a second condition. The LSB server clears it on the first tick later than 2 s after the accept.
+  That is before the hold ends, so the hold decides. With no Raise action, such as a script that restores HP, the byte decides.
 - The track stops when the live status changes, after the usual slot-switch fade.
+
+### Check against the measured times (Raise III)
+
+| Event | Rule | Measured |
+|---|---|---|
+| Name leaves grey, from the start of `std0` | (268 - 64) / 60 = 3.40 s | 3.52 to 3.77 s |
+| Defeat track stops, from the K.O. | routine start 0.96 s + 4.47 s + about 1.2 s fade and stop = 6.6 s | 6.68 s |
+
+- The routine start is the Raise sound at 1.26 s less its authored 18 frames.
+- The end of `main` at frame 320 is excluded. It would give 4.27 s and 7.5 s.
+- The name record is docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json.
+
+### Other status changes and other actors
+
+- The gate is one function for every actor, so another player's name follows the same rule on each observer.
+- It covers every status change, not only a defeat: sit, rest, engage, disengage, mount and the fishing states.
+  Leaving some of these also steps extra states, such as the sheathe after a battle.
+- A start of a defeat waits for the same count, so a swing that still holds its target delays the grey name and the track.
+- A count that does not change for 1800 ticks (30 s) is cleared.
+- An action packet also raises the count of its actor and targets while its file loads. The routine start lowers it again.
+
+Confidence: high for the gate and the Raise hold, because the code, the DAT data and two measured times agree.
 
 ### Where it was read
 
-Selector `f_10093e50`, dead test `f_10097a60`, pending status +0x16c (`f_1009d0f0`), live status +0x170.
-Apply step `f_1008e9a0`, transition `f_1008b460`, actor ready test `f_100d12d0`.
+Selector `f_10093e50`, name colour `f_1008db40`, dead test `f_10097a60`, pending status +0x16c (`f_1009d0f0`), live status +0x170.
+Apply step `f_1008e9a0`, transition `f_1008b460` (count test at 0x1008b49b, pass at 0x1008c39f), actor ready test `f_100d12d0`.
+Busy count +0x11c (`f_10083320`), its timer +0x11e, raise `f_100a4140`, lower `f_100a4160`.
+Stage `0x20` at 0x1005a367, task `f_100601f0`. Load hold `f_100a9230`, released by `f_100a8fb0`.
 
 ### Unknowns
 
-The branch of `f_1008b460` that completes a dead to idle change was not traced.
+- No run logged +0x16c, +0x170 and +0x11c per frame, so the frame of the change is computed and not observed.
+- The measured name time is 0.12 to 0.37 s later than the rule. The frame interval of the capture and the ready test were not separated.
+- An event can set its own status (+0x174). It passes the same gate, but no event case was followed.
+- A flag on the actor's model (+0x100) skips the count test. It comes from entity +0x1d0 bit 10, whose source was not read.
+- The delay that a killing swing adds to the start of the defeat was not measured apart from the track fade.
+- When a retail server clears the status byte after an accept.

@@ -7,6 +7,7 @@ use kuluu_snapshot::EntityKind;
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::hud_settings::MinimapRadar;
+use kuluu_render_core::live_dead::LiveDead;
 use kuluu_render_core::lock_on::LockOn;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
@@ -306,6 +307,7 @@ impl<'a> MarkerContext<'a> {
         lock_on: &'a LockOn,
         filters: &'a MarkerFilters,
         name_colors: &'a NameColorTable,
+        live_dead: Option<&'a LiveDead>,
     ) -> Self {
         let snapshot = &scene_state.snapshot;
         Self {
@@ -325,6 +327,7 @@ impl<'a> MarkerContext<'a> {
                 self_id: snapshot.self_char_id,
                 party: &snapshot.party,
                 self_server_status: snapshot.self_server_status,
+                live_dead,
             },
         }
     }
@@ -391,6 +394,7 @@ pub fn update_minimap_overlay(
     lock_on: Res<LockOn>,
     filters: Res<MarkerFilters>,
     name_colors: Res<NameColorTable>,
+    live_dead: Option<Res<LiveDead>>,
     q_overlay_layer: Query<Entity, With<MinimapOverlayLayer>>,
     q_self: Query<&Transform, With<IsSelf>>,
     q_transform: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
@@ -411,6 +415,7 @@ pub fn update_minimap_overlay(
         &lock_on,
         &filters,
         &name_colors,
+        live_dead.as_deref(),
     );
     sync_marker_layer(
         aabb,
@@ -877,6 +882,7 @@ mod tests {
                 &lock_on,
                 &filters,
                 &name_colors,
+                None,
             );
             sync_marker_layer(
                 aabb,

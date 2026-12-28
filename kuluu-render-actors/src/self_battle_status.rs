@@ -21,6 +21,7 @@
 //! [`BattleStatusGate`] for each observed player.
 
 use bevy::prelude::*;
+use ffxi_dat::scheduler::BusyHold;
 
 /// Seconds a busy count may stay unchanged before it is cleared: the client's 1800-tick timer
 /// at 60 ticks per second.
@@ -89,16 +90,23 @@ impl SelfBattleStatus {
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SelfBattleStatusSet;
 
-/// Steps [`SelfBattleStatus`] once per frame, before the pose pass. The music selector orders
-/// itself after [`SelfBattleStatusSet`]; the action dispatchers order the set after them.
+/// Steps [`SelfBattleStatus`] and [`kuluu_render_core::live_dead::LiveDead`] once per frame,
+/// before the pose pass. The music selector orders itself after [`SelfBattleStatusSet`]; the
+/// action dispatchers order the set after them.
 pub struct SelfBattleStatusPlugin;
 
 impl Plugin for SelfBattleStatusPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SelfBattleStatus>().add_systems(
-            Update,
-            update_self_battle_status.in_set(SelfBattleStatusSet),
-        );
+        app.init_resource::<SelfBattleStatus>()
+            .init_resource::<kuluu_render_core::live_dead::LiveDead>()
+            .add_systems(
+                Update,
+                (
+                    update_self_battle_status,
+                    crate::revive_hold::update_live_dead,
+                )
+                    .in_set(SelfBattleStatusSet),
+            );
         #[cfg(not(target_arch = "wasm32"))]
         app.configure_sets(
             Update,
@@ -111,16 +119,36 @@ impl Plugin for SelfBattleStatusPlugin {
 pub fn busy_counts<'a>(
     running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
 ) -> bevy::platform::collections::HashMap<Entity, usize> {
-    use ffxi_dat::scheduler::BusyHold;
+    busy_counts_by(
+        running,
+        crate::routine_timeline::ActiveScheduler::holds_busy,
+    )
+}
+
+/// The count of running routines whose authored busy stage holds each entity now. A Raise lets go
+/// of its target before its routine ends, so the revival cannot wait for [`busy_counts`].
+pub fn stage_busy_counts<'a>(
+    running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
+) -> bevy::platform::collections::HashMap<Entity, usize> {
+    busy_counts_by(
+        running,
+        crate::routine_timeline::ActiveScheduler::in_busy_stage,
+    )
+}
+
+fn busy_counts_by<'a>(
+    running: impl IntoIterator<Item = (Entity, &'a crate::routine_timeline::ActiveSchedulers)>,
+    holds: impl Fn(&crate::routine_timeline::ActiveScheduler, BusyHold) -> bool,
+) -> bevy::platform::collections::HashMap<Entity, usize> {
     let mut counts = bevy::platform::collections::HashMap::default();
     for (entity, scheds) in running {
         for routine in &scheds.routines {
-            let holds_actor = routine.holds_busy(BusyHold::Actor);
+            let holds_actor = holds(routine, BusyHold::Actor);
             if holds_actor {
                 *counts.entry(entity).or_insert(0) += 1;
             }
             for target in routine.all_targets() {
-                if routine.holds_busy(BusyHold::Target) && !(holds_actor && target == entity) {
+                if holds(routine, BusyHold::Target) && !(holds_actor && target == entity) {
                     *counts.entry(target).or_insert(0) += 1;
                 }
             }

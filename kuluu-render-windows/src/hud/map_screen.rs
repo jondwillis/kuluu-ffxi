@@ -1489,6 +1489,7 @@ pub(crate) struct MarkerInputs<'w> {
     lock_on: Res<'w, LockOn>,
     filters: Res<'w, MarkerFilters>,
     name_colors: Res<'w, NameColorTable>,
+    live_dead: Option<Res<'w, kuluu_render_core::live_dead::LiveDead>>,
     map_state: Res<'w, MapScreenState>,
 }
 
@@ -1614,6 +1615,7 @@ pub(crate) fn update_map_screen_markers(
         &markers.lock_on,
         &filters,
         &markers.name_colors,
+        markers.live_dead.as_deref(),
     );
 
     overlay::sync_marker_layer(

@@ -522,6 +522,7 @@ impl TokenValues {
                 self_id: snapshot.self_char_id,
                 party: &snapshot.party,
                 self_server_status: snapshot.self_server_status,
+                live_dead: None,
             };
             snapshot
                 .entities
