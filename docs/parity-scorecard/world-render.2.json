@@ -13353,6 +13353,16 @@
    "bead": "kuluu-next-fk50.247",
    "evidence": "docs/promyvion-orb-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Pso'Xja room light with server weather fine (zone 9, !pos 123.5 16 -288 9)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference loads no weather object there and lights the room warm (150,130,109); Kuluu applies fine weather and draws it blue-green (45,72,86).",
+   "bead": "kuluu-next-fk50.248",
+   "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   }
  ]
 }
