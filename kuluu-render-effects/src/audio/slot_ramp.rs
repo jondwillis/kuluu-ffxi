@@ -211,8 +211,8 @@ mod tests {
     }
 
     #[test]
-    fn a_zone_in_restores_the_music_level_and_keeps_the_stream() {
-        for (to, restored) in [(241, true), (kuluu_snapshot::ZONE_UNKNOWN, false)] {
+    fn a_zone_change_restores_the_music_level_and_clears_the_slots() {
+        for to in [241, kuluu_snapshot::ZONE_UNKNOWN] {
             let mut app = App::new();
             app.init_resource::<EventLog>()
                 .init_resource::<BgmSlots>()
@@ -239,14 +239,9 @@ mod tests {
             app.update();
 
             let slots = app.world().resource::<BgmSlots>();
-            let (gain, in_flight) = if restored {
-                (UNITY_SLOT_GAIN, None)
-            } else {
-                (0.0, ramp)
-            };
-            assert_eq!(slots.live_gain, gain, "zone {to}");
-            assert_eq!(slots.live_ramp, in_flight, "zone {to}");
-            assert_eq!(slots.slot_gain[0], gain, "zone {to}");
+            assert_eq!(slots.live_gain, UNITY_SLOT_GAIN, "zone {to}");
+            assert_eq!(slots.live_ramp, None, "zone {to}");
+            assert_eq!(slots.slot_gain[0], UNITY_SLOT_GAIN, "zone {to}");
             assert_eq!(slots.active, Some((0, 152)));
             assert_eq!(slots.active_entity, Some(stream));
         }
