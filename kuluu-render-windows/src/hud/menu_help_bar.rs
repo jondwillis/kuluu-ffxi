@@ -348,6 +348,9 @@ fn root_entry_help_id(label: &str) -> Option<u16> {
         "Party" => 326,
         "Trade" => 327,
         "Search" => 328,
+        // A provider owns this row, but a greyed provider row reads its line
+        // here; the reference keeps it in monster form.
+        super::synthesis::MENU_TITLE => 816,
         "Map" => 40,
         "Missions" => 468,
         "Quests" => 469,
@@ -425,6 +428,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
         "Map" => "View map of current area.",
+        super::synthesis::MENU_TITLE => super::synthesis::ROOT_HELP,
         "Missions" => "View list of current missions.",
         "Quests" => "View list of current quests.",
         "Bazaar" => super::own_bazaar::ROOT_HELP,
@@ -2534,6 +2538,23 @@ mod tests {
             "Adjust graphics settings."
         );
         assert_eq!(root_help_line("Map", None), "View map of current area.");
+    }
+
+    /// docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json.
+    #[test]
+    fn a_greyed_synthesis_row_keeps_its_help_line() {
+        assert_eq!(
+            root_help_line("Synthesis", None),
+            super::super::synthesis::ROOT_HELP
+        );
+        let text = crate::hud::status_text::StatusText {
+            help: crate::hud::status_text::test_table(&[(816, "Table synthesis line.")]),
+            ..Default::default()
+        };
+        assert_eq!(
+            root_help_line("Synthesis", Some(&text)),
+            "Table synthesis line."
+        );
     }
 
     #[test]
