@@ -13347,12 +13347,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: tint of the crystal core (specular elements cry1 to cry3)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired: the crystal is pink-violet in the reference and blue in Kuluu. Kuluu read the environment layer colour with red and blue swapped.",
+   "reason": "Stage 56, one colour cycle in the event: red over blue of the core 0.70 to 0.79 in the reference and 0.73 to 0.84 in Kuluu; mean core colour (175,175,233) and (181,183,237). Pink is one phase of the cycle in both.",
    "bead": "kuluu-next-fk50.246",
-   "evidence": "artifacts/implement-2d89/s53/ev17/20.png; artifacts/implement-2d89/s53/ev17/21.png",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/sheet-event.png",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "world-render",
@@ -13440,6 +13440,16 @@
    "bead": "kuluu-next-uv3r",
    "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
    "identity": "b64a-w148-c2bbe071a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: white core of the light beam at 'It... It cannot be!'",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The core column reads (255,255,255) in the reference and (221,225,217) in Kuluu stage 56, where it is also wider and softer.",
+   "bead": "kuluu-next-fk50.255",
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.ev17/beam_ref.png; artifacts/implement-2d89/s56/checks/fk50.ev17/beam_kuluu.png",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }
