@@ -69,12 +69,21 @@
    "owner_bead": "kuluu-next-dwfc.5.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial"
    },
-   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
+   "chart": "docs/charts/combat-low-frame-rate-clocks.md#particle-element-ages-and-afterimage-length",
+   "chart_game": "2026-11-02",
+   "chart_unknowns": [
+    "Element 0x1003D220 follows per update; what it draws is not established",
+    "Generator flag 2 countdown factor not read",
+    "Which attributes the host-seconds commands change",
+    "Weapon trails not searched"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "effects",
