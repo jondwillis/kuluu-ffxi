@@ -273,6 +273,11 @@ def join_scorecard_rows(clashes):
     Both hosts often add rows to the same shard. A row that both sides changed still stops the merge,
     because a person must compare the two versions.
     """
+    # Joining writes every shard again from the two commits, which would drop an uncommitted row.
+    changed = git("status", "--porcelain", "--untracked-files=all", "--", scorecard_store.SHARD_DIR).stdout
+    unsaved = [line[3:] for line in changed.splitlines()]
+    if unsaved:
+        sys.exit(f"merging {HUB_REF} would lose uncommitted scorecard rows; commit them first:\n  " + "\n  ".join(unsaved))
     merged = git("merge", "--no-edit", "-q", HUB_REF, check=False)
     if git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode:
         sys.exit(f"merging {HUB_REF} failed; commit or move the files it names:\n"
