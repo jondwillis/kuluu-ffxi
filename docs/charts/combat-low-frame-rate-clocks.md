@@ -68,21 +68,30 @@ Scenario: `Particle element ages and afterimage length at a low frame rate`.
 - Some generator update commands use a second value: raw host time of the last frame, in seconds, with no limit.
   Each applies `value * seconds`, cut to a whole number, so small rates lose more at high frame rates.
 
+Afterimage (routine stage `0x0E`)
+
+- The drive ramp of colour, strength and zoom counts down by `d`. It keeps its real length.
+- The trail itself is frame feedback. Each rendered frame draws the previous displayed frame over the scene.
+- The feedback weight and zoom are not scaled by `d`. The trail length is a count of rendered frames.
+- So the trail lasts twice as long at 15 FPS, and three times as long at 10 FPS, as at 30 FPS.
+
 ### Inputs
 
-Element life, generator interval, life and flags, `d`.
+Element life, generator interval, life and flags, drive state, `d`.
 
 ### Where it was read
 
 - Element life `0x10044AE0`; other element classes `0x10043B00`, `0x10043D00`, `0x10084F40`, `0x1003D220`.
 - Generator `0x100496F0`: age `+0xC8` at `0x1004A7AD`, countdown `+0xCC` from `0x1004A633`, limit 10.0 at `0x1032ACEC`.
+- Afterimage: stage handler `0x10058D94`, pass `0x100132B0` (second part from `0x100135BD`). The pass calls no frame-time getter.
+  The pass was first traced in `docs/effect-stage-0x0e-research-implement-9e1d-r18-20261215.json`.
 - Host seconds: `+0xEAC`, set in `0x10069F90`, read through `0x1004E3E0` in `0x1004A980` (`0x1004D832` to `0x1004D8C6`).
 
 ### Unknowns
 
-- No afterimage owner was identified. The length of an afterimage and its clock are not established.
+- Other effects that can be called an afterimage, such as weapon trails, were not searched.
 - Element `0x1003D220` (routine stage types 0x04 and 0x81) follows a source matrix by a share of byte/255 in each update, not scaled by `d`.
-  What it draws, and whether it is the afterimage, was not established.
+  What it draws was not established.
 - A generator with flag 2 at `+0xDE` multiplies its countdown step by `0x10002D80`. That factor's source was not read.
 - Visible result of the host-seconds commands (which element attribute each one changes).
 
@@ -120,5 +129,6 @@ Stage delays and rate, event wait operand, `d`.
 
 ### Unknowns
 
+- That a mount departure is timed only by its routines. Which actor code moves the departing mount was not read.
 - Which routine, event step or actor task ends a mount departure, and whether any part of it counts updates.
 - The other timed event opcodes (`31`, `6C` and camera commands) were not read for carried excess.
