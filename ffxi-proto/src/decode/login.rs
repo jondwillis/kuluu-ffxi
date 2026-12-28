@@ -427,6 +427,9 @@ impl ServerLogin {
                     .unwrap(),
             )
         });
+        let send_count = body
+            .get(Self::SEND_COUNT_OFFSET..Self::SEND_COUNT_OFFSET + 2)
+            .map_or(0, |bytes| u16::from_le_bytes([bytes[0], bytes[1]]));
         let zone_in_event = (pos_head.server_status == Self::SERVER_STATUS_EVENT
             && body.len() >= Self::EVENT_MODE_OFFSET + 2)
             .then(|| ZoneInEvent {
@@ -478,9 +481,6 @@ impl ServerLogin {
                 offset_time: u32_at(Self::WEATHER_OFFSET_TIME_OFFSET),
             }
         });
-        let send_count = body
-            .get(Self::SEND_COUNT_OFFSET..Self::SEND_COUNT_OFFSET + 2)
-            .map_or(0, |bytes| u16::from_le_bytes([bytes[0], bytes[1]]));
         Ok(Self {
             voyage: ZoneInVoyage::decode(body),
             unique_no: pos_head.unique_no,
