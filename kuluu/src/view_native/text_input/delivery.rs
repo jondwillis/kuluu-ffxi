@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 
 /// Owns the delivery screen's mode synchronization, key routing, and logout
 /// cleanup (kuluu-next-7m8.1). The session keeps box state and packet
@@ -26,6 +27,7 @@ impl Plugin for DeliveryUiPlugin {
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_message::<crate::view_native::slash_commands::DeliveryBoxCommandIssued>()
+            .add_message::<SfxEvent>()
             .add_message::<crate::view_native::command_feedback::CommandFeedbackEmitted>()
             .add_systems(
                 Update,
@@ -155,6 +157,8 @@ fn delivery_input_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
     inv: Res<kuluu_render::hud::delivery::DeliveryInventory>,
+    sounds: Option<Res<SystemSfxTable>>,
+    mut sfx: MessageWriter<SfxEvent>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -167,7 +171,7 @@ fn delivery_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        handle_delivery_key(
+        let answer = handle_delivery_key(
             &ev.logical_key,
             &bindings,
             &mut screen,
@@ -175,19 +179,39 @@ fn delivery_input_system(
             &inv,
             &cmd_tx.0,
         );
+        if answer == DeliveryKeyAnswer::Refused {
+            play_error_sound(sounds.as_deref(), &mut sfx);
+        }
     }
 }
 
 fn follow_recipient_check_system(
     state: Res<SceneState>,
     mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
+    sounds: Option<Res<SystemSfxTable>>,
+    mut sfx: MessageWriter<SfxEvent>,
 ) {
     if screen.recipient_check.is_none() {
         return;
     }
     if let Some(d) = state.snapshot.delivery_box.as_ref() {
-        screen.follow_recipient_check(d);
+        if screen.follow_recipient_check(d) {
+            play_error_sound(sounds.as_deref(), &mut sfx);
+        }
     }
+}
+
+fn play_error_sound(table: Option<&SystemSfxTable>, sfx: &mut MessageWriter<SfxEvent>) {
+    if let Some(se_id) = table.and_then(|table| table.ui_menu_error) {
+        sfx.write(SfxEvent::new(se_id));
+    }
+}
+
+/// Whether the delivery screen took a key or refused it with the error sound.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum DeliveryKeyAnswer {
+    Handled,
+    Refused,
 }
 
 /// A box left open across logout must not carry its screen into the next session.
@@ -244,7 +268,7 @@ fn wire_to_client_box(
     }
 }
 
-const RECIPIENT_NAME_MAX: usize = 15;
+const RECIPIENT_NAME_MAX: usize = *kuluu_session::delivery_box::RECIPIENT_NAME_LENGTH.end();
 
 /// The reference's log mode for the take line.
 const TAKE_LINE_LOG_MODE: u8 = 121;
@@ -360,6 +384,70 @@ fn handle_return_question_key(
     }
 }
 
+/// Keys for the recipient name entry. Enter and Escape end the edit and keep
+/// the text; the OK button under the field checks the name.
+fn handle_recipient_entry_key(
+    key: &Key,
+    bindings: &Bindings,
+    screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
+) {
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key)
+        || bindings.matches_logical_outside_text(Action::NavCancel, key)
+    {
+        let name = screen
+            .recipient_buf
+            .take()
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        screen.recipient_draft = (!name.is_empty()).then_some(name);
+        screen.recipient_check = None;
+        return;
+    }
+    let Some(buf) = screen.recipient_buf.as_mut() else {
+        return;
+    };
+    if matches!(key, Key::Backspace) {
+        buf.pop();
+    } else if matches!(key, Key::Space) {
+        if buf.len() < RECIPIENT_NAME_MAX {
+            buf.push(' ');
+        }
+    } else if let Key::Character(s) = key {
+        for c in s.chars() {
+            if !c.is_control() && buf.len() < RECIPIENT_NAME_MAX {
+                buf.push(c);
+            }
+        }
+    }
+}
+
+/// OK under the Recipient field. Observed: with a committed name it checks the
+/// name, and the result moves the cursor (`follow_recipient_check`). With an
+/// empty name it returns the cursor to the field.
+fn press_recipient_ok(
+    screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
+    recipient_ok: bool,
+    recipient_checks: u32,
+    send: &dyn Fn(kuluu_session::state::DeliveryBoxOp),
+) -> DeliveryKeyAnswer {
+    use kuluu_render::hud::delivery::DeliveryFocus;
+    match screen.recipient_draft.clone() {
+        Some(typed) => {
+            // A name the reference would not send keeps the entry as it is.
+            let Some(name) = kuluu_session::delivery_box::recipient_name(&typed) else {
+                return DeliveryKeyAnswer::Refused;
+            };
+            screen.begin_recipient_check(name.clone(), recipient_checks);
+            send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
+        }
+        // Not observed: OK again after a confirmed check.
+        None if recipient_ok => screen.focus = DeliveryFocus::Slot(0),
+        None => screen.focus = DeliveryFocus::Recipient,
+    }
+    DeliveryKeyAnswer::Handled
+}
+
 /// Keyboard handling for the dedicated delivery screen. Reads the snapshot +
 /// `DeliveryScreenState` + deliverable inventory, drives focus/spinner/recipient
 /// entry, and emits delivery `AgentCommand`s. Mode transitions are owned by
@@ -371,12 +459,13 @@ pub(super) fn handle_delivery_key(
     scene_state: &mut SceneState,
     inv: &kuluu_render::hud::delivery::DeliveryInventory,
     cmd_tx: &Sender<AgentCommand>,
-) {
+) -> DeliveryKeyAnswer {
     use kuluu_render::hud::delivery::{self, DeliveryCtx, DeliveryFocus};
     use kuluu_snapshot::{DeliveryBoxNo as WireBox, RecipientStatus};
+    use DeliveryKeyAnswer::{Handled, Refused};
 
     let Some(d) = scene_state.snapshot.delivery_box.clone() else {
-        return;
+        return Handled;
     };
     let gil = delivery::current_gil(&scene_state.snapshot);
     let outgoing = d.box_no == WireBox::Outgoing;
@@ -403,47 +492,19 @@ pub(super) fn handle_delivery_key(
     // 1. Active quantity/gil spinner.
     if screen.selector.is_some() {
         handle_spinner_key(key, bindings, screen, &send);
-        return;
+        return Handled;
     }
 
-    // 2. Recipient text entry. Enter and Escape end the edit and keep the
-    // text; the OK button under the field checks the name.
+    // 2. Recipient text entry.
     if screen.recipient_buf.is_some() {
-        if bindings.matches_logical_outside_text(Action::NavConfirm, key)
-            || bindings.matches_logical_outside_text(Action::NavCancel, key)
-        {
-            let name = screen
-                .recipient_buf
-                .take()
-                .unwrap_or_default()
-                .trim()
-                .to_string();
-            screen.recipient_draft = (!name.is_empty()).then_some(name);
-            screen.recipient_check = None;
-            return;
-        }
-        if let Some(buf) = screen.recipient_buf.as_mut() {
-            if matches!(key, Key::Backspace) {
-                buf.pop();
-            } else if matches!(key, Key::Space) {
-                if buf.len() < RECIPIENT_NAME_MAX {
-                    buf.push(' ');
-                }
-            } else if let Key::Character(s) = key {
-                for c in s.chars() {
-                    if !c.is_control() && buf.len() < RECIPIENT_NAME_MAX {
-                        buf.push(c);
-                    }
-                }
-            }
-        }
-        return;
+        handle_recipient_entry_key(key, bindings, screen);
+        return Handled;
     }
 
     // 2a. The Return question owns every key while it is open.
     if screen.return_question.is_some() {
         handle_return_question_key(key, bindings, screen, &send);
-        return;
+        return Handled;
     }
 
     // 2b. Toggle Received/Send box (retail's in-window switch; same key as the
@@ -461,7 +522,7 @@ pub(super) fn handle_delivery_key(
             kuluu_session::state::DeliveryBoxOp::DeliOpen
         };
         let _ = cmd_tx.try_send(AgentCommand::DeliveryBox { op: other });
-        return;
+        return Handled;
     }
 
     if bindings.matches_logical(Action::NavUp, key) {
@@ -472,19 +533,19 @@ pub(super) fn handle_delivery_key(
         if from_recipient && !recipient_ok {
             push_system_chat_line(scene_state, delivery::CANCEL_DELIVERY_MODE_LINE.to_string());
         }
-        return;
+        return Handled;
     }
     if bindings.matches_logical(Action::NavDown, key) {
         delivery::focus_down(screen, &ctx);
-        return;
+        return Handled;
     }
     if bindings.matches_logical(Action::NavLeft, key) {
         delivery::focus_left(screen, &ctx);
-        return;
+        return Handled;
     }
     if bindings.matches_logical(Action::NavRight, key) {
         delivery::focus_right(screen, &ctx);
-        return;
+        return Handled;
     }
     // Esc unwinds one level: the item list to the slot it was entered from,
     // Take/Drop/Return to the grid. The Send grid
@@ -507,17 +568,20 @@ pub(super) fn handle_delivery_key(
             }
             _ => close(),
         }
-        return;
+        return Handled;
     }
     if !bindings.matches_logical(Action::NavConfirm, key) {
-        return;
+        return Handled;
     }
 
     // NavConfirm dispatch by focused region.
+    // While a check waits the reference reads no name entry.
+    let checking = screen.recipient_check.is_some();
     let notice = |scene: &mut SceneState, msg: &str| {
         push_system_chat_line(scene, format!("[delivery] {msg}"));
     };
     match screen.focus {
+        DeliveryFocus::Recipient if checking => {}
         DeliveryFocus::Recipient => {
             let current = screen
                 .recipient_draft
@@ -624,18 +688,10 @@ pub(super) fn handle_delivery_key(
                 screen.resting_send_ok = true;
             }
         }
-        // Observed: OK with a committed name checks it, and the result moves
-        // the cursor (`follow_recipient_check`). OK with an empty name returns
-        // the cursor to the field.
-        DeliveryFocus::RecipientOk => match screen.recipient_draft.clone() {
-            Some(name) => {
-                screen.begin_recipient_check(name.clone(), recipient_checks);
-                send(kuluu_session::state::DeliveryBoxOp::Query { recipient: name });
-            }
-            // Not observed: OK again after a confirmed check.
-            None if recipient_ok => screen.focus = DeliveryFocus::Slot(0),
-            None => screen.focus = DeliveryFocus::Recipient,
-        },
+        DeliveryFocus::RecipientOk if checking => {}
+        DeliveryFocus::RecipientOk => {
+            return press_recipient_ok(screen, recipient_ok, recipient_checks, &send)
+        }
         // The grid's Cancel has no observed action.
         DeliveryFocus::GridCancel => {}
         DeliveryFocus::CancelSentBtn => {
@@ -663,6 +719,7 @@ pub(super) fn handle_delivery_key(
         // dimmed Return was not observed; it asks the same question.
         DeliveryFocus::RejectBtn => screen.ask_return(),
     }
+    Handled
 }
 
 #[cfg(test)]
@@ -730,13 +787,13 @@ mod plugin_tests {
             .resource_mut::<DeliveryScreenState>()
             .recipient_buf = Some(String::new());
 
-        press(&mut app, Key::Character("a".into()));
+        press(&mut app, Key::Character("abc".into()));
         assert_eq!(
             app.world()
                 .resource::<DeliveryScreenState>()
                 .recipient_buf
                 .as_deref(),
-            Some("a")
+            Some("abc")
         );
         press(&mut app, Key::Enter);
         assert!(drain(&mut rx).is_empty(), "Enter only commits the name");
@@ -748,7 +805,7 @@ mod plugin_tests {
             &sent[0],
             AgentCommand::DeliveryBox {
                 op: kuluu_session::state::DeliveryBoxOp::Query { recipient }
-            } if recipient == "a"
+            } if recipient == "Abc"
         ));
     }
 
@@ -788,8 +845,8 @@ mod plugin_tests {
 
     /// OK moves the cursor to slot 1 and sends the Query. The answer to that
     /// Query moves it again, also when no Pending snapshot came between: a
-    /// refusal returns it to the field, keeps the typed name and prints
-    /// nothing. A confirmed name leaves the cursor on slot 1.
+    /// refusal reopens the name entry with the typed name and the screen
+    /// prints nothing. A confirmed name leaves the cursor on slot 1.
     #[test]
     fn the_recipient_check_result_moves_the_cursor() {
         use kuluu_render::hud::delivery::DeliveryFocus;
@@ -831,7 +888,17 @@ mod plugin_tests {
             "the typed name stays"
         );
 
-        // OK again re-checks the kept name.
+        assert_eq!(
+            app.world()
+                .resource::<DeliveryScreenState>()
+                .recipient_buf
+                .as_deref(),
+            Some("Bob"),
+            "the name entry reopens"
+        );
+
+        // Ending the edit and OK again re-checks the kept name.
+        press(&mut app, Key::Enter);
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
         assert_eq!(drain(&mut rx).len(), 1);
@@ -845,6 +912,37 @@ mod plugin_tests {
             3,
         );
         assert_eq!(focus(&app), DeliveryFocus::Slot(0));
+    }
+
+    /// A name the reference would not send goes nowhere, and while a check
+    /// waits neither the name entry nor OK is read.
+    #[test]
+    fn ok_refuses_a_bad_name_and_a_second_check() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        let screen = |app: &App| app.world().resource::<DeliveryScreenState>().clone();
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Character("B0b".into()));
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty());
+        assert_eq!(screen(&app).focus, DeliveryFocus::RecipientOk);
+        assert_eq!(screen(&app).recipient_draft.as_deref(), Some("B0b"));
+
+        app.world_mut()
+            .resource_mut::<DeliveryScreenState>()
+            .recipient_draft = Some("bOB".into());
+        press(&mut app, Key::Enter);
+        assert_eq!(drain(&mut rx).len(), 1);
+        for focus in [DeliveryFocus::Recipient, DeliveryFocus::RecipientOk] {
+            app.world_mut().resource_mut::<DeliveryScreenState>().focus = focus;
+            press(&mut app, Key::Enter);
+            assert_eq!(screen(&app).recipient_buf, None);
+            assert_eq!(screen(&app).focus, focus);
+        }
+        assert!(drain(&mut rx).is_empty());
     }
 
     /// An empty name plus OK leaves the cursor on the field and prints nothing.

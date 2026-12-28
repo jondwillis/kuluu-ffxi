@@ -33,19 +33,41 @@ pub struct PbxOutcome {
     pub settled: bool,
 }
 
-/// A refusal the reference words from the install's client strings, in its
-/// own log colour.
+/// A line the reference words from the install's client strings, in its own
+/// log colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeliveryRefusal {
     RecipientFull,
+    /// A recipient check refused with [`pbx::result::TRY_LATER`].
+    TryLater,
+    /// A recipient check refused with [`pbx::result::SERVICE_UNAVAILABLE`].
+    ServiceUnavailable,
+    /// A recipient check that had no reply in [`RECIPIENT_REPLY_TIMEOUT`].
+    Congested,
+}
+
+/// The install table a [`DeliveryRefusal`] is read from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefusalTable {
+    /// [`ffxi_dat::xistring::REFUSAL_TEXT_FILE_ID`].
+    Refusals,
+    /// [`ffxi_dat::menu_text::ERROR_MESSAGE_FILE_ID`].
+    Errors,
+    /// [`ffxi_dat::menu_text::NOTICE_MESSAGE_FILE_ID`].
+    Notices,
 }
 
 impl DeliveryRefusal {
-    /// The entry of the install's refusal table
-    /// ([`ffxi_dat::xistring::REFUSAL_TEXT_FILE_ID`]).
-    pub fn table_entry(self) -> usize {
+    /// The install table and entry that hold the line.
+    pub fn table_entry(self) -> (RefusalTable, usize) {
         match self {
-            Self::RecipientFull => ffxi_dat::xistring::refusal_text::RECIPIENT_DELIVERY_BOX_FULL,
+            Self::RecipientFull => (
+                RefusalTable::Refusals,
+                ffxi_dat::xistring::refusal_text::RECIPIENT_DELIVERY_BOX_FULL,
+            ),
+            Self::TryLater => (RefusalTable::Notices, TRY_LATER_ENTRY),
+            Self::ServiceUnavailable => (RefusalTable::Errors, SERVICE_UNAVAILABLE_ENTRY),
+            Self::Congested => (RefusalTable::Errors, CONGESTED_ENTRY),
         }
     }
 
@@ -53,12 +75,50 @@ impl DeliveryRefusal {
     pub fn fallback_text(self) -> &'static str {
         match self {
             Self::RecipientFull => "Recipient's delivery box is full.",
+            Self::TryLater => "Please try again in a little while.",
+            Self::ServiceUnavailable => "(The delivery service is currently unavailable.)",
+            Self::Congested => "Communications seem to be congested.",
+        }
+    }
+
+    pub fn log_mode(self) -> u8 {
+        match self.table_entry().0 {
+            RefusalTable::Notices => NOTICE_LOG_MODE,
+            RefusalTable::Refusals | RefusalTable::Errors => REFUSAL_LOG_MODE,
         }
     }
 }
 
 /// The log mode the reference gives these refusals.
 pub const REFUSAL_LOG_MODE: u8 = 123;
+
+/// The log mode of a notice table line.
+const NOTICE_LOG_MODE: u8 = 121;
+
+// Entries of the notice and error tables (docs/charts/session-unanswered-requests.md,
+// "Delivery recipient lookup").
+const TRY_LATER_ENTRY: usize = 45;
+const CONGESTED_ENTRY: usize = 133;
+const SERVICE_UNAVAILABLE_ENTRY: usize = 185;
+
+/// Letters a recipient name may hold.
+pub const RECIPIENT_NAME_LENGTH: std::ops::RangeInclusive<usize> = 3..=15;
+
+/// The name a recipient Query sends for what was typed: letters only, within
+/// [`RECIPIENT_NAME_LENGTH`], the first upper-cased and the rest lower-cased.
+/// `None` for anything else, which the reference never sends.
+pub fn recipient_name(entry: &str) -> Option<String> {
+    let letters = entry.chars().all(|c| c.is_ascii_alphabetic());
+    if !letters || !RECIPIENT_NAME_LENGTH.contains(&entry.len()) {
+        return None;
+    }
+    let (first, rest) = entry.split_at(1);
+    Some(format!(
+        "{}{}",
+        first.to_ascii_uppercase(),
+        rest.to_ascii_lowercase()
+    ))
+}
 
 /// What the player did with a Receive-box parcel.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -190,6 +250,26 @@ impl DeliveryBoxSession {
     pub fn request_close(&mut self) {
         self.reopening = false;
         self.drop_queued();
+    }
+
+    /// A recipient check that had no reply: each staged item goes back to the
+    /// inventory and then the box closes, one datagram each.
+    pub fn abandon_box(&mut self) {
+        let staged = (0..).zip(&self.slots).filter_map(|(slot, cell)| {
+            cell.as_ref()
+                .filter(|item| item.stat != pbx::stat::SENT)
+                .map(|_| {
+                    vec![DeliveryBoxOp::Get {
+                        box_no: DeliveryBoxNo::Outgoing,
+                        slot,
+                    }]
+                })
+        });
+        let mut datagrams: Vec<_> = staged.collect();
+        datagrams.push(vec![DeliveryBoxOp::PostClose {
+            box_no: DeliveryBoxNo::Outgoing,
+        }]);
+        self.outbound.extend(datagrams);
     }
 
     /// Holds `datagrams` for the next periodic sends, one each.
@@ -447,9 +527,16 @@ impl DeliveryBoxSession {
                 result: r.result,
             },
         ));
-        // The reference refuses an unknown recipient silently: the Send
-        // window returns the cursor to the field and prints no chat line.
-        if r.command == pbx::command::QUERY && r.result == pbx::result::NO_SUCH_CHAR {
+        // A refused recipient check reopens the name entry, which lists the
+        // box again. Only two results print a line; an unknown name prints
+        // none.
+        if r.command == pbx::command::QUERY {
+            out.sends.push(vec![DeliveryBoxOp::Work { box_no }]);
+            out.refusals.extend(match r.result {
+                pbx::result::TRY_LATER => Some(DeliveryRefusal::TryLater),
+                pbx::result::SERVICE_UNAVAILABLE => Some(DeliveryRefusal::ServiceUnavailable),
+                _ => None,
+            });
             out.settled = true;
             return;
         }
@@ -564,27 +651,23 @@ fn parcel_name(item: &DeliveryItem) -> String {
     }
 }
 
-/// How long a recipient Query may wait for its PBX_RESULT before the check
-/// fails and any queued name is sent.
+/// How long a recipient Query may wait for its PBX_RESULT before the box is
+/// abandoned.
 pub const RECIPIENT_REPLY_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// One owner for delivery recipient checks (kuluu-next-2b4). The reply to a
-/// Query carries no name, so at most one Query is in flight; a newer name
-/// waits behind it and replaces any older waiting name. A reply settles only
-/// the in-flight name, and only when no newer name superseded it.
+/// Query carries no name, so at most one Query is in flight, and a second name
+/// is refused until it settles.
 #[derive(Debug, Default)]
 pub struct RecipientLookup {
     in_flight: Option<(String, Instant)>,
-    queued: Option<String>,
 }
 
 /// What a Query reply means for the current lookup.
 #[derive(Debug, PartialEq, Eq)]
 pub enum RecipientReply {
-    /// The reply answers this name, which is still wanted.
+    /// The reply answers this name.
     Current(String),
-    /// A newer name superseded the answered one; send this Query next.
-    Superseded { next: String },
     /// No Query is in flight; the reply is stale or stray.
     Stray,
     /// The first of the two pushes that answer a Query. The result follows.
@@ -592,62 +675,43 @@ pub enum RecipientReply {
 }
 
 impl RecipientLookup {
-    /// Ask for `name`. Returns the name to send now, or `None` when it waits
-    /// behind an in-flight Query.
+    /// Ask for `name`. Returns the name to send, or `None` while another
+    /// Query waits.
     pub fn request(&mut self, name: String, now: Instant) -> Option<String> {
         if self.in_flight.is_some() {
-            self.queued = Some(name);
             return None;
         }
         self.in_flight = Some((name.clone(), now));
         Some(name)
     }
 
-    /// Classify a Query reply and advance to any waiting name. The server
-    /// answers a Query twice; the PENDING push must not use up the name that
-    /// the result settles.
-    pub fn on_reply(&mut self, result: &PbxResult, now: Instant) -> RecipientReply {
+    /// Classify a Query reply. The server answers a Query twice; the PENDING
+    /// push must not use up the name that the result settles.
+    pub fn on_reply(&mut self, result: &PbxResult) -> RecipientReply {
         if result.result == pbx::result::PENDING {
             return RecipientReply::Interim;
         }
-        let Some((name, _)) = self.in_flight.take() else {
-            return RecipientReply::Stray;
-        };
-        match self.queued.take() {
-            Some(next) => {
-                self.in_flight = Some((next.clone(), now));
-                RecipientReply::Superseded { next }
-            }
-            None => RecipientReply::Current(name),
+        match self.in_flight.take() {
+            Some((name, _)) => RecipientReply::Current(name),
+            None => RecipientReply::Stray,
         }
     }
 
-    /// Expire a Query whose reply never came. Returns the expired name, if it
-    /// was still wanted, and the waiting name to send next.
-    pub fn expire(&mut self, now: Instant) -> (Option<String>, Option<String>) {
-        let expired = matches!(
-            &self.in_flight,
-            Some((_, sent)) if now.saturating_duration_since(*sent) >= RECIPIENT_REPLY_TIMEOUT
-        );
-        if !expired {
-            return (None, None);
+    /// Expire a Query whose reply never came and return its name.
+    pub fn expire(&mut self, now: Instant) -> Option<String> {
+        let (_, sent) = self.in_flight.as_ref()?;
+        if now.saturating_duration_since(*sent) < RECIPIENT_REPLY_TIMEOUT {
+            return None;
         }
-        let (name, _) = self.in_flight.take().expect("checked above");
-        match self.queued.take() {
-            Some(next) => {
-                self.in_flight = Some((next.clone(), now));
-                (None, Some(next))
-            }
-            None => (Some(name), None),
-        }
+        self.in_flight.take().map(|(name, _)| name)
     }
 
-    /// A Query send failed: forget it and send any waiting name next.
-    pub fn send_failed(&mut self, now: Instant) -> Option<String> {
-        self.in_flight = None;
-        let next = self.queued.take()?;
-        self.in_flight = Some((next.clone(), now));
-        Some(next)
+    /// A Query that could not be sent has no reply to wait for, so the next
+    /// [`Self::expire`] ends it.
+    pub fn send_failed(&mut self, now: Instant) {
+        if let Some((_, sent)) = self.in_flight.as_mut() {
+            *sent = now.checked_sub(RECIPIENT_REPLY_TIMEOUT).unwrap_or(*sent);
+        }
     }
 
     /// Whether a name is still being checked.
@@ -658,7 +722,6 @@ impl RecipientLookup {
     /// Box close or reopen: no earlier lookup may settle the next one.
     pub fn cancel(&mut self) {
         self.in_flight = None;
-        self.queued = None;
     }
 }
 
@@ -1489,52 +1552,29 @@ mod tests {
             DeliveryBoxNo::Outgoing,
             pbx::result::PENDING,
         );
-        assert_eq!(l.on_reply(&pending, t0), RecipientReply::Interim);
+        assert_eq!(l.on_reply(&pending), RecipientReply::Interim);
         assert_eq!(
-            l.on_reply(&query_ok(), t0),
+            l.on_reply(&query_ok()),
             RecipientReply::Current("Alice".into())
         );
     }
 
     #[test]
-    fn a_reply_for_a_cannot_settle_a_later_b() {
+    fn a_second_name_is_refused_while_one_waits() {
         let t0 = Instant::now();
         let mut l = RecipientLookup::default();
         assert_eq!(l.request("Alice".into(), t0), Some("Alice".into()));
-        assert_eq!(l.request("Bob".into(), t0), None, "B waits behind A");
+        assert_eq!(l.request("Bob".into(), t0), None);
         assert_eq!(
-            l.on_reply(&query_ok(), t0),
-            RecipientReply::Superseded { next: "Bob".into() },
-            "A's reply is discarded and B is sent"
+            l.on_reply(&query_ok()),
+            RecipientReply::Current("Alice".into())
         );
         assert_eq!(
-            l.on_reply(&query_ok(), t0),
-            RecipientReply::Current("Bob".into())
-        );
-        assert_eq!(
-            l.on_reply(&query_ok(), t0),
+            l.on_reply(&query_ok()),
             RecipientReply::Stray,
             "a duplicate reply is stray"
         );
-    }
-
-    #[test]
-    fn duplicate_input_keeps_only_the_newest_waiting_name() {
-        let t0 = Instant::now();
-        let mut l = RecipientLookup::default();
-        l.request("Alice".into(), t0);
-        l.request("Bob".into(), t0);
-        l.request("Carol".into(), t0);
-        assert_eq!(
-            l.on_reply(&query_ok(), t0),
-            RecipientReply::Superseded {
-                next: "Carol".into()
-            }
-        );
-        assert_eq!(
-            l.on_reply(&query_ok(), t0),
-            RecipientReply::Current("Carol".into())
-        );
+        assert_eq!(l.request("Bob".into(), t0), Some("Bob".into()));
     }
 
     #[test]
@@ -1542,47 +1582,106 @@ mod tests {
         let t0 = Instant::now();
         let mut l = RecipientLookup::default();
         l.request("Alice".into(), t0);
-        assert_eq!(l.expire(t0 + Duration::from_secs(1)), (None, None));
+        assert_eq!(l.expire(t0 + Duration::from_secs(1)), None);
+        assert_eq!(l.expire(t0 + RECIPIENT_REPLY_TIMEOUT), Some("Alice".into()));
         assert_eq!(
-            l.expire(t0 + RECIPIENT_REPLY_TIMEOUT),
-            (Some("Alice".into()), None)
-        );
-        assert_eq!(
-            l.on_reply(&query_ok(), t0),
+            l.on_reply(&query_ok()),
             RecipientReply::Stray,
             "a late reply is stray"
-        );
-
-        l.request("Bob".into(), t0);
-        l.request("Carol".into(), t0);
-        let later = t0 + RECIPIENT_REPLY_TIMEOUT;
-        assert_eq!(l.expire(later), (None, Some("Carol".into())));
-        assert_eq!(
-            l.on_reply(&query_ok(), later),
-            RecipientReply::Current("Carol".into())
         );
     }
 
     #[test]
-    fn close_reopen_and_failed_sends_clear_old_lookups() {
-        let t0 = Instant::now();
+    fn close_and_failed_sends_end_the_lookup() {
+        let t0 = Instant::now() + RECIPIENT_REPLY_TIMEOUT;
         let mut l = RecipientLookup::default();
         l.request("Alice".into(), t0);
-        l.request("Bob".into(), t0);
         l.cancel();
         assert_eq!(
-            l.on_reply(&query_ok(), t0),
+            l.on_reply(&query_ok()),
             RecipientReply::Stray,
             "pre-close reply is stray"
         );
         assert_eq!(l.request("Dave".into(), t0), Some("Dave".into()));
-
-        l.request("Erin".into(), t0);
-        assert_eq!(l.send_failed(t0), Some("Erin".into()));
-        assert_eq!(l.send_failed(t0), None);
-        assert_eq!(l.request("Finn".into(), t0), Some("Finn".into()));
-        assert!(l.pending());
-        l.on_reply(&query_ok(), t0);
+        l.send_failed(t0);
+        assert_eq!(l.expire(t0), Some("Dave".into()));
         assert!(!l.pending());
+    }
+
+    #[test]
+    fn a_recipient_name_is_three_to_fifteen_letters_in_title_case() {
+        assert_eq!(recipient_name("bOB").as_deref(), Some("Bob"));
+        assert_eq!(
+            recipient_name("abcdefghijklmno").as_deref(),
+            Some("Abcdefghijklmno")
+        );
+        for refused in [
+            "",
+            "Al",
+            "abcdefghijklmnop",
+            "Bob1",
+            "Bo b",
+            " Bob",
+            "B\u{f6}b",
+        ] {
+            assert_eq!(recipient_name(refused), None, "{refused:?}");
+        }
+    }
+
+    /// A refused check lists the box again; only two results print a line.
+    #[test]
+    fn a_refused_recipient_check_sends_work_again() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Outgoing);
+        for (code, want) in [
+            (pbx::result::NO_SUCH_CHAR, vec![]),
+            (pbx::result::TRY_LATER, vec![DeliveryRefusal::TryLater]),
+            (
+                pbx::result::SERVICE_UNAVAILABLE,
+                vec![DeliveryRefusal::ServiceUnavailable],
+            ),
+        ] {
+            let out = s.on_result(&result(pbx::command::QUERY, DeliveryBoxNo::Outgoing, code));
+            assert_eq!(
+                out.sends,
+                vec![vec![DeliveryBoxOp::Work {
+                    box_no: DeliveryBoxNo::Outgoing
+                }]]
+            );
+            assert_eq!(out.refusals, want, "result {code:#04x}");
+            assert!(out.notices.is_empty());
+        }
+    }
+
+    #[test]
+    fn abandoning_the_box_returns_staged_items_and_closes_it() {
+        let mut s = DeliveryBoxSession::default();
+        let item = |stat| DeliveryItem {
+            item_no: 4096,
+            quantity: 1,
+            counterpart: None,
+            stat,
+            sale: None,
+        };
+        s.slots[1] = Some(item(pbx::stat::STAGED));
+        s.slots[2] = Some(item(pbx::stat::SENT));
+        s.slots[5] = Some(item(pbx::stat::CANCELED));
+        s.abandon_box();
+        let get = |slot| {
+            vec![DeliveryBoxOp::Get {
+                box_no: DeliveryBoxNo::Outgoing,
+                slot,
+            }]
+        };
+        assert_eq!(
+            drain_queue(&mut s),
+            vec![
+                get(1),
+                get(5),
+                vec![DeliveryBoxOp::PostClose {
+                    box_no: DeliveryBoxNo::Outgoing
+                }]
+            ]
+        );
     }
 }

@@ -1369,7 +1369,11 @@ fn the_field_keeps_the_name_through_a_check_and_a_refusal() {
     screen.follow_recipient_check(&refused);
     assert_eq!(screen.focus, DeliveryFocus::Recipient);
     assert!(screen.recipient_check.is_none());
-    assert_eq!(recipient_value_text(&refused, &screen), "Zzqxnobody");
+    assert_eq!(
+        recipient_value_text(&refused, &screen),
+        "Zzqxnobody|",
+        "the name entry reopens"
+    );
 
     screen.recipient_buf = Some("Zz".into());
     assert_eq!(recipient_value_text(&refused, &screen), "Zz|");

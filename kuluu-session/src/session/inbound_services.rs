@@ -29,25 +29,13 @@ pub(super) async fn pbx_result(
     let event_tx = &ctx.event_tx;
     match decode::PbxResult::decode(sub.data) {
         Ok(r) => {
-            // A Query reply settles only the in-flight,
-            // still-wanted name (kuluu-next-2b4).
+            // A Query reply settles only the in-flight name
+            // (kuluu-next-2b4).
             let mut answered = None;
             if r.command == ffxi_proto::map::pbx::command::QUERY {
                 use crate::delivery_box::RecipientReply;
-                match recipient_lookup.on_reply(&r, std::time::Instant::now()) {
+                match recipient_lookup.on_reply(&r) {
                     RecipientReply::Current(name) => answered = Some(name),
-                    RecipientReply::Superseded { next } => {
-                        send_recipient_query(
-                            map,
-                            recipient_lookup,
-                            next,
-                            sub_seq,
-                            server_last_seq,
-                            event_tx,
-                        )
-                        .await;
-                        return;
-                    }
                     RecipientReply::Stray | RecipientReply::Interim => return,
                 }
             }
@@ -55,7 +43,7 @@ pub(super) async fn pbx_result(
             // Settle a pending recipient Query: an OK
             // check locks the name into the Send panel
             // (re-rendered with slots activated); a miss
-            // drops it (dbox already emits the notice).
+            // drops it.
             for (_, update) in &out.updates {
                 if let crate::state::DeliveryBoxUpdate::RecipientCheck { ok, .. } = update {
                     if let Some(name) = answered.take() {
