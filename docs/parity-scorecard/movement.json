@@ -845,12 +845,11 @@
   {
    "family": "movement",
    "scenario": "Hold in a concave corner and release: share of large release turns (San d'Oria Mog House, rot 165)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-24 implement-c399-w23, paired, pin 4cb22de, game 30261102_0, Kuluu dcf7fbfa2, Mac mini. Release turns over 41 bytes: Kuluu 14 of 20, reference 5 of 20 (Fisher p about 0.01). Rest ranges agree (reference 100..219, Kuluu 89..229). Kuluu's held jitter repeats exact positions, so releases land on few states (five rests at 89, four at 229).",
+   "status": "matched",
+   "reason": "2026-12-28 implement-5f9d-w20, paired on laptop, pin 4cb22de, game 30261102_0, Kuluu 0ce960bca, baseline --timing, local slot 2 zone 230 Mog House. Each steady terrain update now takes its frame-clock interval rounded to whole ms (Kuluu measured 33-35 ms frames; reference 34/35 ms). N=20 each, hold numpad8 5 s from setPos(0,0,0,165). Release turns over 41 bytes: Kuluu 8/20, reference 11/20, Fisher p=0.53 (stored mini trial: Kuluu 14/20, reference 5/20). Release turns -77..81 against -78..71; rest bytes 82..233 against 80..234. Held positions within 2 mm of an earlier one: Kuluu 0.070 (drawn) / 0.131 (logical), reference 0.160 / 0.143 (before 0.87). Across-run distinct mm at moving frame 30: 20 against 17 (before 1 against 11); frame 100: 20 against 20 (before 4 against 19). DAT harness at the same corner: constant step 0.910, 34/35 ms mix 0.090. The measured interval is host frame pacing; Kuluu consumes its own frame clock, not the reference's 34/35 ms sequence.",
    "bead": "kuluu-next-0cy.42",
-   "evidence": "artifacts/implement-c399-w23/runs-mh165.jsonl; artifacts/implement-c399-w23/analyze.py",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w20/{ref,kul}-mh165*.txt, runs-ref-mh165.jsonl, runs-kuluu-mh165.jsonl, drive.py, analyze.py, analyze.txt",
+   "identity": "implement-5f9d-w20-0ce960bca"
   },
   {
    "family": "movement",
@@ -883,10 +882,10 @@
    "scenario": "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: drawn facing while held and after release",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Release facing and reversals agree. Rest facing is -3.12 in the reference (3 of 3) and -1.89 or -0.96 in Kuluu. Kuluu minimum facing while held is -3.53 (2 of 3) against a limit of -3.52.",
+   "reason": "2026-12-28 implement-5f9d-w20, paired on laptop, Kuluu 0ce960bca with the measured-interval step, reference 4cb22de/30261102_0 baseline --timing, local slot 1 zone 232, 3 runs each. Release facing and reversals agree (reference -2.212..-2.203, Kuluu -2.145..-2.092; 0 reversals both). Held facing min is now inside the reference range widened by 4 bytes (reference -3.109..-3.105, Kuluu -3.098..-3.039; before -3.53). Rest facing still differs: reference -2.018..-2.015 (3 of 3), Kuluu -2.513, -0.957, -0.929 (stored mini trial: reference -3.12, Kuluu -1.89 or -0.96). The stored reference rest differs from this host's reference rest, so the scenario's camera or timing needs the w29 driver to pair against the stored half.",
    "bead": "kuluu-next-0cy.42",
-   "evidence": "docs/convex-wall-paired-observations-implement-c399-w29-20261224.json (implement-c399-w29; Mac mini, Kuluu f76a67d93, reference 4cb22de/30261102_0, results.turn)",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w20/{ref,kul}-wall*.txt, runs-ref-wall.jsonl, runs-kuluu-wall.jsonl, drive_wall.py, wall.txt",
+   "identity": "implement-5f9d-w20-0ce960bca"
   },
   {
    "family": "movement",
