@@ -13357,12 +13357,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired: the reference lights the room orange (light p_e4, born from p_e2) and Kuluu leaves it dark blue.",
+   "reason": "Stage 55, first play after a fresh zone-in: the room turns orange at the beam and blue again after it. Mean colours on equal pages agree within 1 level ((81,70,88) and (81,70,89); (60,44,38) and (61,45,38)).",
    "bead": "kuluu-next-fk50.245",
-   "evidence": "artifacts/implement-2d89/s53/ev17b/00.png; artifacts/implement-2d89/s53/ev17b/01.png; docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s55/ev17_pairs.png; artifacts/implement-2d89/s55/ev17/pages.jsonl",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "world-render",
