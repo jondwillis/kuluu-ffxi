@@ -1492,14 +1492,15 @@ pub struct ParticleGeneratorDef {
 // sec2 0x55 SpecularParams (research/xim ParticleInitializers.kt SpecularParamsInitializer): a
 // non-unit vector, the DatId of a 0x20 the element does not otherwise draw with (the Home Point
 // crystal names `nami`), a zeroed in-memory pointer, two floats xim found no visible effect for
-// (10.0 and 30.0 corpus-wide), a BGRA colour and a flags word. Only the texture link is understood.
+// (10.0 and 30.0 corpus-wide), an RGBA colour and a flags word. Only the texture link is understood.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SpecularParams {
     pub vector: [f32; 3],
     pub texture: Option<[u8; 4]>,
     pub unknown_a: f32,
     pub unknown_b: f32,
-    pub color_bgra: [u8; 4],
+    /// Red, green, blue and alpha, in the byte order of the 0x16 colour.
+    pub color_rgba: [u8; 4],
     pub flags: u32,
 }
 
@@ -2752,7 +2753,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     texture: track_id(body, payload + 12),
                     unknown_a: f32_le(body, payload + 20),
                     unknown_b: f32_le(body, payload + 24),
-                    color_bgra: [
+                    color_rgba: [
                         body[payload + 28],
                         body[payload + 29],
                         body[payload + 30],
@@ -7826,7 +7827,7 @@ mod tests {
         assert_eq!(spec.texture, Some(*b"nami"));
         assert_eq!(spec.vector, [0.0349, -0.5410, 0.6108]);
         assert_eq!((spec.unknown_a, spec.unknown_b), (10.0, 30.0));
-        assert_eq!(spec.color_bgra, [0xAA, 0xAA, 0x8C, 0x80]);
+        assert_eq!(spec.color_rgba, [0xAA, 0xAA, 0x8C, 0x80]);
         assert_eq!(spec.flags, 3);
 
         let common = ParticleGeneratorDef::parse(&build(

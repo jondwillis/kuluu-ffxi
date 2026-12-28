@@ -1,0 +1,671 @@
+{
+ "title": "Zones whose file has no suny weather directory",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w34",
+ "bead": "kuluu-next-fk50.248",
+ "game": "30261102_0",
+ "method": "Directory walk of the zone model files 0 to 299. A weather outside weather_directories draws the default record of docs/charts/world-render-weather-change.md#no-weather-directory.",
+ "comparison": {
+  "zone 26 directories": [
+   "clod",
+   "fogd",
+   "mist",
+   "suny",
+   "thdr",
+   "wind"
+  ]
+ },
+ "client_only_files": "Scene map files 83816 to 83831 also have no weather directory.",
+ "zones": [
+  {
+   "zone": 0,
+   "file": 100,
+   "weather_directories": [],
+   "areas": {}
+  },
+  {
+   "zone": 9,
+   "file": 109,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 10,
+   "file": 110,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 37,
+   "file": 137,
+   "weather_directories": [
+    "ligt"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 38,
+   "file": 138,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "fine",
+     "mist",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 39,
+   "file": 139,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 40,
+   "file": 140,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 41,
+   "file": 141,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 42,
+   "file": 142,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 78,
+   "file": 178,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 111,
+   "file": 211,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "bliz",
+     "clod",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 112,
+   "file": 212,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 134,
+   "file": 234,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 135,
+   "file": 235,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 136,
+   "file": 236,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "bliz",
+     "clod",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 137,
+   "file": 237,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 138,
+   "file": 238,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 155,
+   "file": 255,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 156,
+   "file": 256,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 161,
+   "file": 261,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 162,
+   "file": 262,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 165,
+   "file": 265,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 166,
+   "file": 266,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 182,
+   "file": 282,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ],
+    "subl": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 185,
+   "file": 285,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 186,
+   "file": 286,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ],
+    "ev03": [
+     "dark"
+    ],
+    "ev04": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 187,
+   "file": 287,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 188,
+   "file": 288,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 201,
+   "file": 301,
+   "weather_directories": [
+    "stom"
+   ],
+   "areas": {
+    "ev01": [
+     "stom",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 202,
+   "file": 302,
+   "weather_directories": [
+    "bolt"
+   ],
+   "areas": {
+    "ev01": [
+     "bolt",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 203,
+   "file": 303,
+   "weather_directories": [
+    "bliz"
+   ],
+   "areas": {
+    "ev01": [
+     "bliz",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 204,
+   "file": 304,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {}
+  },
+  {
+   "zone": 206,
+   "file": 306,
+   "weather_directories": [
+    "bliz",
+    "clod",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "bliz",
+     "clod",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 207,
+   "file": 307,
+   "weather_directories": [
+    "heat"
+   ],
+   "areas": {
+    "ev01": [
+     "heat",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 209,
+   "file": 309,
+   "weather_directories": [
+    "sand"
+   ],
+   "areas": {
+    "ev01": [
+     "sand",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 211,
+   "file": 311,
+   "weather_directories": [
+    "squl"
+   ],
+   "areas": {
+    "ev01": [
+     "squl",
+     "suny"
+    ]
+   }
+  },
+  {
+   "zone": 229,
+   "file": 329,
+   "weather_directories": [
+    "clod",
+    "dark",
+    "fogd",
+    "mist",
+    "snow"
+   ],
+   "areas": {
+    "ev01": [
+     "clod",
+     "dark",
+     "fogd",
+     "mist",
+     "snow"
+    ]
+   }
+  },
+  {
+   "zone": 279,
+   "file": 83914,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ],
+    "subl": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 294,
+   "file": 83929,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 295,
+   "file": 83930,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ],
+    "ev03": [
+     "dark"
+    ],
+    "ev04": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 296,
+   "file": 83931,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 297,
+   "file": 83932,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "zone": 298,
+   "file": 83933,
+   "weather_directories": [
+    "dark"
+   ],
+   "areas": {
+    "ev01": [
+     "dark"
+    ],
+    "ev02": [
+     "dark"
+    ],
+    "subl": [
+     "dark"
+    ]
+   }
+  }
+ ]
+}

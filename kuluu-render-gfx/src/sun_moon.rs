@@ -499,6 +499,11 @@ pub(crate) fn landscape_lighting(
         rec.moonlight_diffuse_landscape[1],
         rec.moonlight_diffuse_landscape[2],
     ]);
+    let (sun_dir, moon_dir) = if rec.overhead_light {
+        (Vec3::Y, Vec3::Y)
+    } else {
+        (sun_dir, moon_dir)
+    };
     LandscapeLighting {
         sun_dir,
         sun_color: s_hue,
@@ -645,13 +650,15 @@ impl SceneLight {
 }
 
 /// The direction toward the light of the area an actor stands in. An indoor area holds a
-/// fixed light from its weather record and ignores the time of day. Every other area uses
-/// the zone's sun and moon model light. A zero indoor direction means that the record
-/// gives no direction.
+/// fixed light from its weather record and ignores the time of day. An area without weather
+/// takes its light from straight above. Every other area uses the zone's sun and moon model
+/// light. A zero indoor direction means that the record gives no direction.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn area_toward_light(record: &ffxi_dat::weather::WeatherRecord, model_direction: Vec3) -> Vec3 {
     if record.indoors {
         ffxi_dir_to_bevy(record.indoor_light_dir_entity)
+    } else if record.overhead_light {
+        Vec3::Y
     } else {
         model_direction
     }
@@ -666,7 +673,7 @@ pub fn actor_area_lighting(
     let sun = Vec3::from_slice(&record.sunlight_diffuse_entity[..3]);
     let moon = Vec3::from_slice(&record.moonlight_diffuse_entity[..3]);
     let direction = area_toward_light(record, scene_light.direction);
-    let rgb = if record.indoors {
+    let rgb = if record.indoors || record.overhead_light {
         sun
     } else {
         scene_light.colour(sun, moon)
@@ -949,13 +956,13 @@ pub fn sun_moon_system(
                 )
             }
         }
-        Some(rec) if sky.sun_altitude > 0.0 => {
+        Some(rec) if rec.overhead_light || sky.sun_altitude > 0.0 => {
             let d = rec.sunlight_diffuse_landscape;
             let (hue, k) = diffuse_to_light([d[0], d[1], d[2]]);
             (
                 Color::linear_rgb(hue.x, hue.y, hue.z),
                 k.min(1.0) * DAT_DIR_REF_LUX,
-                sun_dir,
+                if rec.overhead_light { Vec3::Y } else { sun_dir },
             )
         }
         Some(_) => (Color::BLACK, 0.0, sun_dir),
@@ -997,7 +1004,7 @@ pub fn sun_moon_system(
     }
     let moon_pos = moon_dir * LIGHT_DISTANCE;
     let (moon_color, moon_lux) = match dat {
-        Some(_) if indoors => (Color::BLACK, 0.0),
+        Some(rec) if indoors || rec.overhead_light => (Color::BLACK, 0.0),
         Some(rec) if sky.moon_altitude > 0.0 => {
             let d = rec.moonlight_diffuse_landscape;
             let (hue, k) = diffuse_to_light([d[0], d[1], d[2]]);
@@ -1084,6 +1091,8 @@ pub fn sun_moon_system(
             moon_k: land.moon_k,
             ambient_landscape: land.ambient,
             zone_sun_k,
+            sky_sun_dir: sun_dir,
+            sky_moon_dir: moon_dir,
             environment_light: Some(Vec3::from_array(rec.environment_light.term(rec.indoors))),
         };
     } else if let Some((rec, land)) = dat.zip(land) {
@@ -1097,8 +1106,14 @@ pub fn sun_moon_system(
             rec.moonlight_diffuse_entity[1],
             rec.moonlight_diffuse_entity[2],
         ]);
-        let model_dir = scene_light.direction;
-        let model_rgb = scene_light.colour(e_sun_hue * e_sun_k, e_moon_hue * e_moon_k);
+        let (model_dir, model_rgb) = if rec.overhead_light {
+            (Vec3::Y, e_sun_hue * e_sun_k)
+        } else {
+            (
+                scene_light.direction,
+                scene_light.colour(e_sun_hue * e_sun_k, e_moon_hue * e_moon_k),
+            )
+        };
         // model_k can exceed 1.0 when the sampled sun or moon is untinted and overbright;
         // the actor shader saturates the lit vertex colour. Scalar max for the cranelift
         // dev backend, which can't lower glam's horizontal-max intrinsic.
@@ -1128,6 +1143,8 @@ pub fn sun_moon_system(
             moon_k: land.moon_k,
             ambient_landscape: land.ambient,
             zone_sun_k,
+            sky_sun_dir: sun_dir,
+            sky_moon_dir: moon_dir,
             environment_light: Some(Vec3::from_array(rec.environment_light.term(rec.indoors))),
         };
     } else {
@@ -1669,6 +1686,24 @@ mod tests {
         assert_eq!(lit.moon_k, 0.0);
         assert_eq!(lit.sun_dir, ffxi_dir_to_bevy([0.0, 1.0, 0.0]));
         assert!((lit.sun_k - 0.45).abs() < 1e-6);
+    }
+
+    /// Without weather, terrain and actors take their light from straight above at any hour.
+    #[test]
+    fn a_record_without_weather_lights_from_above() {
+        let rec = WeatherRecord::without_weather();
+        let sun_dir = Vec3::X;
+        let lit = landscape_lighting(&rec, sun_dir, -sun_dir);
+        assert_eq!((lit.sun_dir, lit.moon_dir), (Vec3::Y, Vec3::Y));
+        assert!(lit.sun_k > 0.0 && lit.sun_k == lit.moon_k);
+        let mut scene_light = SceneLight::default();
+        scene_light.advance(0.0, sun_dir, -sun_dir, false, None);
+        let (_, direction, colour) = actor_area_lighting(&rec, &scene_light);
+        assert_eq!(direction, Vec3::NEG_Y.extend(0.0));
+        assert_eq!(
+            colour,
+            Vec3::from_slice(&rec.sunlight_diffuse_entity[..3]).extend(1.0)
+        );
     }
 
     /// A set sun or a set moon keeps its keyframe diffuse, so faces turned toward it stay lit.

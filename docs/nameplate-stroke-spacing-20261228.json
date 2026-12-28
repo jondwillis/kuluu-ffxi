@@ -1,0 +1,17 @@
+{
+ "beads": ["kuluu-next-r023.1", "kuluu-next-fk50.213"],
+ "date": "2026-12-28",
+ "frame": "artifacts/implement-2d89/s53/orb/kso.png (reference left, Kuluu right, own name 'Shadecheck')",
+ "window": "1280x720",
+ "tool": "scripts/ink_metrics.py; stem runs counted up to 10 px instead of 4",
+ "stem_px_median": { "reference": 3.54, "kuluu": 5.6 },
+ "cap_px": { "reference": 14, "kuluu": 14 },
+ "name_ink_width_px": { "reference": 230, "kuluu": 217 },
+ "pixels_per_glyph_unit": { "across": 3.0, "down": 1.6875 },
+ "face": "DejaVuSansCondensed-BoldOblique: upright stems 1.81 to 1.97 units after the fit to the 8 unit cell",
+ "choice": "Narrow the fill by 0.65 units across only. Level bars (1.2 to 1.6 units, 2.1 to 2.6 px) stay.",
+ "limits": [
+  "Static measurement of stored frames. The changed raster has not been seen on screen.",
+  "The reference stem rests on one name."
+ ]
+}

@@ -408,5 +408,37 @@ class ReferencePitchReadback(unittest.TestCase):
         self.assertEqual((report["start_pitch"], report["start_pitch_source"]), (-1.0, "view matrix"))
         self.assertEqual(report["passes"][0]["dpitch"], 0)
 
+    def turn(self, fake, start=0.376, pitch=0.05):
+        fake.pitch = start
+        out, err = io.StringIO(), io.StringIO()
+        argv = ["reference", "--port", str(fake.port), "--pitch", str(pitch), "--look-rot", "0", "--start-rot", "64",
+                "--fps", "30"]
+        with mock.patch.object(cv, "read_reference_pitch", side_effect=lambda *_: fake.pitch), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cv.main(argv)
+        return code, json.loads(out.getvalue()), err.getvalue()
+
+    def test_a_combined_turn_corrects_the_pitch_by_the_readback(self):
+        # The live call that landed at -0.258 moved 1.94 times the pitch it aimed for.
+        for gain in (1.94, 0.6, -1.0):
+            fake = FakeReference(pitch_gain=cv.PITCH_RAD_PER_PX * gain)
+            code, report, _ = self.turn(fake)
+            self.assertEqual(code, 0)
+            self.assertAlmostEqual(fake.pitch, 0.05, delta=cv.PITCH_ACCEPT)
+            self.assertEqual(report["readback_pitch"], fake.pitch)
+            self.assertGreater(len(report["pitch_readbacks"]), 1)
+            turns = [a for cmd, a in fake.seen if cmd == "key" and a.get("down")]
+            self.assertEqual(len(turns), 1, "a correction does not turn the yaw again")
+
+    def test_a_pitch_inside_the_tolerance_is_not_corrected(self):
+        code, report, _ = self.turn(FakeReference())
+        self.assertEqual((code, len(report["pitch_readbacks"])), (0, 1))
+
+    def test_a_pitch_that_does_not_move_exits_with_the_readback(self):
+        code, report, err = self.turn(FakeReference(pitch_gain=0.0))
+        self.assertEqual((code, len(report["pitch_readbacks"])), (2, cv.PITCH_CORRECTIONS + 1))
+        self.assertIn("pitch readback +0.376", err)
+
+
 if __name__ == "__main__":
     unittest.main()

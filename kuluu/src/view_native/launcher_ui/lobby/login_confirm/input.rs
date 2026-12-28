@@ -1,13 +1,13 @@
-//! Login confirmation input. This is the lobby's only login submitter: Yes
-//! selects the character and enters `ConnectInFlight`, whose entry starts
-//! the connection.
+//! Login confirmation input. This is the lobby's only login submitter: Yes,
+//! or an accepted rename, selects the character and enters `ConnectInFlight`,
+//! whose entry starts the connection.
 
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
 
 use super::super::cues::{Cue, LobbyCues};
 use super::super::input::{self, LobbyKey};
-use super::super::{LobbyPromptOpen, LoginRequested};
+use super::super::{LobbyPromptOpen, LoginAfterRename, LoginRequested, SubmittedAfterRename};
 use super::model::{LoginConfirm, LoginConfirmState, Outcome};
 use crate::view_native::gamepad_input::LauncherNav;
 use crate::view_native::launcher_ui::{LauncherState, SelectedChar};
@@ -50,6 +50,20 @@ pub(super) fn login_confirm_keys_system(
             return;
         }
     }
+}
+
+/// Logs in the character the server has just renamed.
+pub(super) fn login_after_rename_system(
+    mut requests: MessageReader<LoginAfterRename>,
+    mut state: ResMut<LoginConfirmState>,
+    mut submit: Submit,
+    mut commands: Commands,
+) {
+    let Some(LoginAfterRename(character)) = requests.read().last() else {
+        return;
+    };
+    commands.insert_resource(SubmittedAfterRename);
+    submit.finish(&mut state, Outcome::LogIn(character.clone()));
 }
 
 #[derive(bevy::ecs::system::SystemParam)]

@@ -15,6 +15,36 @@ pub(super) struct AnchorOscillation {
     pub(super) heading: f32,
 }
 
+/// The attach record fields that pick the actor and the reference point a generator follows.
+#[derive(Clone, Copy)]
+pub(super) struct AttachSelector {
+    attach_type: ffxi_dat::particle_gen::AttachType,
+    mode: u8,
+    eid: u8,
+    target_reference: u8,
+}
+
+impl AttachSelector {
+    fn of(def: &ParticleGeneratorDef) -> Self {
+        AttachSelector {
+            attach_type: def.attach_type,
+            mode: def.attach_mode,
+            eid: def.attach_eid,
+            target_reference: def.attach_target_reference,
+        }
+    }
+
+    /// Makes `def` follow what the replaced generator followed. The first element of a stage 0x3F
+    /// replacement with sec2 0x45 does this after it took the replacement's own start frame
+    /// (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json, place).
+    pub(super) fn adopt(self, def: &mut ParticleGeneratorDef) {
+        def.attach_type = self.attach_type;
+        def.attach_mode = self.mode;
+        def.attach_eid = self.eid;
+        def.attach_target_reference = self.target_reference;
+    }
+}
+
 /// The parent element's state that the sec2 parent-copy blocks of a child read.
 #[derive(Clone, Copy)]
 pub(super) struct AnchorState {
@@ -29,18 +59,26 @@ pub(super) struct AnchorState {
     /// The parent element's stored 0x02 velocity slot, unrotated, in the child's velocity basis.
     pub(super) vel: Vec3,
     pub(super) rotation: Vec3,
+    /// The parent element's colour and alpha after its life-progress tracks.
     pub(super) rgb: Vec3,
+    pub(super) alpha: f32,
+    /// The parent element's scale after its life-progress tracks.
     pub(super) scale: Vec2,
     pub(super) scale_z: f32,
+    /// The parent element's texture offset.
+    pub(super) uv: Vec2,
     /// The parent element's age in frames and its life.
     pub(super) age_frames: f32,
     pub(super) life_frames: f32,
     pub(super) oscillation: Option<AnchorOscillation>,
+    pub(super) attach: AttachSelector,
 }
 
 impl AnchorState {
     pub(super) fn from_particle(g: &LiveGenerator, p: &Particle, child_basis: Vec3) -> Self {
         let to_child = g.vel_basis * child_basis;
+        let (rgb, alpha) = life_colour(g, p, particle_progress(p));
+        let (scale, track_scale_z) = life_scale(g, p, particle_progress(p));
         let frame = BirthFrame {
             origin: particle_origin(g, p),
             ..particle_frame(g, p)
@@ -52,22 +90,48 @@ impl AnchorState {
             element_frame: g.def.camera_attached_base,
             vel: p.vel * to_child,
             rotation: p.rotation,
-            rgb: p.rgb,
-            scale: p.scale,
-            scale_z: p.scale_z,
+            rgb,
+            alpha,
+            scale,
+            scale_z: track_scale_z.unwrap_or(p.scale_z),
+            uv: p.uv,
             age_frames: p.age_frames,
             life_frames: p.life_frames,
             oscillation: p.osc.as_ref().map(|osc| AnchorOscillation {
                 amplitude_x: osc.amplitude[0],
                 heading: osc.heading,
             }),
+            attach: AttachSelector::of(&g.def),
         }
+    }
+
+    /// The state of the new element `p` for the generators that `g` links with sec2 0x3C. They run
+    /// inside its creation, before any update, and share the frame and velocity basis of `g`.
+    pub(super) fn at_birth(g: &LiveGenerator, p: &Particle) -> Self {
+        AnchorState {
+            local: p.pos,
+            frame: BirthFrame::of(g),
+            element_frame: false,
+            ..Self::from_particle(g, p, g.vel_basis)
+        }
+    }
+
+    /// The state of an element that a stage 0x3F replaces. The replacement keeps its own frame, so
+    /// `local` also holds the setup position that a zone or auto-run start folds into the
+    /// generator origin.
+    pub(super) fn handed_off(g: &LiveGenerator, p: &Particle) -> Self {
+        let mut anchor = Self::from_particle(g, p, WORLD_PARTICLE_VEL_BASIS);
+        let folded = Vec3::from_array(g.def.base_position) - g.setup_position;
+        let folded = folded * WORLD_PARTICLE_VEL_BASIS;
+        anchor.local += folded;
+        anchor.frame.origin -= anchor.frame.rotation * (folded * anchor.frame.position_fit);
+        anchor
     }
 
     /// Applies the child's sec2 parent-copy blocks to a new element
     /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
-    /// position copy adds to the element's own base and spread. The 0x46 velocity is not here:
-    /// `emit` takes it before the later velocity blocks.
+    /// position copy adds to the element's own base and spread. The 0x46 velocity and the 0x48
+    /// red, green and blue are not here: `emit` takes them before the blocks that add to them.
     pub(super) fn copy_into(&self, def: &ParticleGeneratorDef, p: &mut Particle) {
         if def.parent_position_copy {
             p.pos += self.local;
@@ -80,7 +144,11 @@ impl AnchorState {
             p.rotation += self.rotation;
         }
         if def.parent_color {
-            p.rgb = self.rgb;
+            p.copied_alpha = Some(self.alpha);
+        }
+        if def.parent_tex_coord {
+            p.uv = self.uv;
+            p.uv_seed = self.uv;
         }
         if def.parent_scale {
             p.scale = self.scale;
@@ -250,6 +318,11 @@ impl ChildPlace {
 /// whose parent element is gone keeps its last anchor-free state, emits no more and drains; if it
 /// sits in the parent generator's frame, it keeps following that generator. A 0x44 child of an
 /// element that lingers at the end of its life (op 0x01 bit 29) also emits no more.
+///
+/// A child on the ordinary clock whose parent element expired in this same update still takes the
+/// update, at its last place. A long frame can step over both a burst that was due before the
+/// parent's end and that end. The child's window, which is the parent's life, holds back later
+/// bursts, and `detach_expired_parent_children` detaches the child after the update.
 pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f32) {
     let child = &sim.generators[index];
     let basis = child.vel_basis;
@@ -277,6 +350,12 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
         );
         Some((place, p.lingering))
     });
+    let takes_last_update = frames > 0.0
+        && matches!(child.emission, EmissionClock::Ordinary(_))
+        && sim
+            .generators
+            .get(parent)
+            .is_some_and(|parent| parent.detached_child_gens.contains(&index));
     let child = &mut sim.generators[index];
     child.frame_trail.advance(frames);
     match place {
@@ -284,6 +363,7 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
             child.stopped |= lingering && child.child_placement == ChildPlacement::Generator;
             child.take_place(&place);
         }
+        None if takes_last_update => {}
         None => detach_child(Some(child)),
     }
 }

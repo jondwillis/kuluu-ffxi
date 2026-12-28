@@ -144,23 +144,25 @@ pub(super) fn spawn_links(
     }
 }
 
-/// Emits from `g` for each element its parent bore at `births`, and returns where its own
-/// elements were born.
-pub(super) fn emit_at_births(g: &mut LiveGenerator, births: &[Vec3]) -> Vec<Vec3> {
+/// Emits from the linked generator `g` for each new parent element in `births`, and returns its
+/// own new elements. The parent element is the anchor of the emission, so the link's parent-copy
+/// blocks read it (FFXiMain.dll 30261102_0 creation handler VA 0x1004EE0E;
+/// docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json).
+pub(super) fn emit_at_births(g: &mut LiveGenerator, births: &[AnchorState]) -> Vec<AnchorState> {
     let mut emitted = Vec::new();
-    for position in births {
+    for birth in births {
+        // The link already sits in its parent's frame.
+        g.anchor = Some(AnchorState {
+            frame: BirthFrame::of(g),
+            ..*birth
+        });
         for _ in 0..emission_count(g) {
             let life = varied_life(g);
-            emit_unsettled(g, life);
-            if let Some(particle) = g.particles.last_mut() {
-                if g.def.parent_position_copy {
-                    particle.pos += *position;
-                }
-            }
-            ground_snap::settle_newborn(g);
-            emitted.extend(g.particles.last().map(|particle| particle.pos));
+            emit(g, life);
+            emitted.extend(g.particles.last().map(|p| AnchorState::at_birth(g, p)));
         }
     }
+    g.anchor = None;
     emitted
 }
 
@@ -171,18 +173,18 @@ pub(super) fn emit_linked_births(sim: &mut ParticleSimulator, parent: usize) {
     if source.def.immediate_generators[0].is_none() {
         return;
     }
-    let births: Vec<Vec3> = source
+    let births: Vec<AnchorState> = source
         .particles
         .iter()
         .filter(|p| p.id >= source.first_newborn_id)
-        .map(|p| p.pos)
+        .map(|p| AnchorState::at_birth(source, p))
         .collect();
     emit_from_links(sim, parent, &births);
 }
 
 /// The parent's own update can have moved it since its links took their place, so each takes the
 /// parent's frame again before it emits.
-fn emit_from_links(sim: &mut ParticleSimulator, parent: usize, births: &[Vec3]) {
+fn emit_from_links(sim: &mut ParticleSimulator, parent: usize, births: &[AnchorState]) {
     if births.is_empty() {
         return;
     }

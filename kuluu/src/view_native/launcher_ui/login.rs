@@ -966,7 +966,14 @@ pub(super) fn spawn_error_ui(
                      mut form: ResMut<LoginForm>,
                      mut creds: ResMut<Credentials>,
                      mut cursor: Option<ResMut<TitleCursor>>,
-                     mut next: ResMut<NextState<LauncherState>>| {
+                     mut next: ResMut<NextState<LauncherState>>,
+                     mut following: Option<ResMut<super::FollowingRefusal>>| {
+                        if following
+                            .as_deref_mut()
+                            .is_some_and(super::FollowingRefusal::dismiss)
+                        {
+                            return;
+                        }
                         back_from_error(
                             *ret,
                             &mut err,
@@ -1032,12 +1039,19 @@ pub(super) fn error_keyboard_system(
     mut form: ResMut<LoginForm>,
     mut creds: ResMut<Credentials>,
     mut cursor: Option<ResMut<TitleCursor>>,
+    mut following: Option<ResMut<super::FollowingRefusal>>,
 ) {
     for ev in events.read() {
         if ev.state != ButtonState::Pressed {
             continue;
         }
         if matches!(ev.logical_key, Key::Escape) {
+            if following
+                .as_deref_mut()
+                .is_some_and(super::FollowingRefusal::dismiss)
+            {
+                return;
+            }
             back_from_error(
                 *ret,
                 &mut err,

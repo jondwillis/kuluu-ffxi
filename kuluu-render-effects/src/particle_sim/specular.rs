@@ -55,7 +55,7 @@ pub(crate) fn specular_rotation(params: &SpecularParams) -> Mat3 {
 
 /// The material uniform of a specular element with a resolved environment texture.
 pub(crate) fn specular_uniform(params: &SpecularParams) -> ParticleSpecular {
-    let [b, g, r, _] = params.color_bgra;
+    let [r, g, b, _] = params.color_rgba;
     let byte = |v: u8| f32::from(v) / f32::from(u8::MAX);
     ParticleSpecular {
         rotation: specular_rotation(params),
@@ -133,7 +133,7 @@ mod tests {
             texture: Some(*b"kori"),
             unknown_a: 10.0,
             unknown_b: 30.0,
-            color_bgra: [128, 128, 128, 255],
+            color_rgba: [128, 128, 128, 255],
             flags,
         }
     }
@@ -163,11 +163,11 @@ mod tests {
         assert_eq!(u.params, Vec4::new(1.0, 1.0, 0.0, 0.0));
         assert!((u.tint.x - 128.0 / 255.0).abs() < 1e-6);
         let mut p = params([0.0; 3], 0);
-        p.color_bgra = [10, 20, 30, 255];
+        p.color_rgba = [10, 20, 30, 255];
         let u = specular_uniform(&p);
         assert_eq!(u.params, Vec4::new(1.0, 0.0, 1.0, 0.0));
-        assert!((u.tint.x - 30.0 / 255.0).abs() < 1e-6);
-        assert!((u.tint.z - 10.0 / 255.0).abs() < 1e-6);
+        assert!((u.tint.x - 10.0 / 255.0).abs() < 1e-6);
+        assert!((u.tint.z - 30.0 / 255.0).abs() < 1e-6);
     }
 
     #[test]

@@ -567,6 +567,36 @@ pub(crate) struct LoginErrorMsg(pub String);
 #[derive(Resource, Default)]
 pub(crate) struct LoginErrorHeading(pub Option<String>);
 
+/// A second lobby box that waits behind the one on screen.
+#[derive(Resource)]
+pub(crate) struct FollowingRefusal {
+    next: Option<refusal::RefusalNotice>,
+    /// The box on screen was dismissed.
+    due: bool,
+}
+
+impl FollowingRefusal {
+    fn new(next: refusal::RefusalNotice) -> Self {
+        Self {
+            next: Some(next),
+            due: false,
+        }
+    }
+
+    /// Takes the dismissal of the box on screen, when another waits.
+    fn dismiss(&mut self) -> bool {
+        self.due = self.next.is_some();
+        self.due
+    }
+
+    fn take_due(&mut self) -> Option<refusal::RefusalNotice> {
+        if !std::mem::take(&mut self.due) {
+            return None;
+        }
+        self.next.take()
+    }
+}
+
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum LoginErrorReturn {
     #[default]
@@ -1139,7 +1169,12 @@ pub(crate) fn register(
     )
     .add_systems(
         Update,
-        login::error_keyboard_system.run_if(in_state(LauncherState::LoginError)),
+        (
+            login::error_keyboard_system,
+            async_work::show_following_refusal,
+        )
+            .chain()
+            .run_if(in_state(LauncherState::LoginError)),
     );
 
     brand::register(app);

@@ -820,6 +820,9 @@
   "world/hazhalm-entry-gate": [
    {"path": "artifacts/implement-d433-w277/78/z78c_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 78/z78c_ref.png"}
   ],
+  "world/hazhalm-entry-gate-fine-weather": [
+   {"path": "artifacts/implement-d433-w270/78/z78b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Zone 78 without a weather icon, camera +x: default grey light of a zone without a weather directory. hazhalm-entry-gate shows Darkness weather."}
+  ],
   "world/hidden-character": [
    {"path": "artifacts/implement-d433-w259/hide236/h1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "GM-hidden own character over Port Bastok water at night"}
   ],

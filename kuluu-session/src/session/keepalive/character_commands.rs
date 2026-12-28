@@ -717,7 +717,10 @@ impl Keepalive<'_> {
                     )
                     .await
                 {
-                    Ok(()) => self.ctx.conquest_awaiting = true,
+                    Ok(()) => {
+                        self.ctx.conquest_awaiting = true;
+                        tracing::info!(sub_seq = self.sub_seq, "sent 0x05A conquest request");
+                    }
                     Err(error) => tracing::warn!(%error, "conquest request send failed"),
                 }
             }
@@ -1317,7 +1320,7 @@ impl Keepalive<'_> {
                         if let Some(dialog) = self.local_menu.set_recipient(None) {
                             let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                         }
-                    } else {
+                    } else if !self.recipient_lookup.pending() {
                         // Verify the name server-side (0x04D Query)
                         // before locking it; PBX_RESULT settles it.
                         self.locked_recipient = None;
@@ -1374,6 +1377,10 @@ impl Keepalive<'_> {
                 // The recipient Query records the name so RecipientCheck
                 // settles it, and projects "(checking…)" to the screen.
                 if let crate::state::DeliveryBoxOp::Query { recipient } = &op {
+                    // A second name is refused while one waits.
+                    if self.recipient_lookup.pending() {
+                        return Ok(Flow::Continue);
+                    }
                     let name = recipient.clone();
                     self.locked_recipient = None;
                     let _ = self.event_tx.send(AgentEvent::DeliveryBoxUpdated {

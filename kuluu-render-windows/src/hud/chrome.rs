@@ -354,6 +354,19 @@ pub(super) fn set_log_focus(chrome: &mut Mut<PanelChrome>, focused: bool) {
     }
 }
 
+/// Switches a menu window between its focused and unfocused body. Writes only
+/// on a change, so the layers are redrawn once.
+pub(super) fn set_menu_focus(chrome: &mut Mut<PanelChrome>, focused: bool) {
+    let want = if focused {
+        PanelChrome::MENU
+    } else {
+        PanelChrome::MENU_UNFOCUSED
+    };
+    if chrome.shape != want.shape {
+        **chrome = want;
+    }
+}
+
 /// The mark [`spawn_focus_mark`] adds. Its owner shows it while the panel has
 /// input.
 #[derive(Component)]

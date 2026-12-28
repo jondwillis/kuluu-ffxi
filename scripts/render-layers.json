@@ -115,6 +115,7 @@
   "hud_settings": "core",
   "input_feedback_settings": "core",
   "input_mode": "ui",
+  "japanese_font": "ui",
   "journal_metadata": "windows",
   "input_hints": "ui",
   "keybinds": "ui",

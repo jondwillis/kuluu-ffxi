@@ -596,14 +596,10 @@ impl LobbyHandle {
         })
     }
 
-    /// Sends the 0x28 rename of a rename-required character and refreshes the
-    /// roster.
-    pub async fn rename_character(
-        mut self,
-        auth: &AuthSession,
-        char_id: u32,
-        new_name: &str,
-    ) -> Result<RenameOutcome> {
+    /// Sends the 0x28 rename of a rename-required character. On success the
+    /// slot takes the new name here; the reference asks for no roster again
+    /// and logs in next (docs/charts/lobby-rename-required.md).
+    pub async fn rename_character(mut self, char_id: u32, new_name: &str) -> Result<RenameOutcome> {
         let request = build_view_rename(char_id, 0, new_name, &mut self.wire);
         self.view.write_all(&request).await?;
         self.view.flush().await?;
@@ -626,20 +622,10 @@ impl LobbyHandle {
             });
         }
         self.wire.on_key_advancing_reply();
-
-        let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
-        self.data.write_all(&req_a1).await?;
-        self.data.flush().await?;
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        let (_, caps) = read_data_charlist(&mut self.data)
-            .await
-            .context("reading 0xA1 char-list refresh after rename")?;
-        self.server_caps = caps;
-        let slots = parse_view_chr_info2(&mut self.view)
-            .await
-            .context("reading chr_info2 refresh after rename")?;
-        self.wire.on_key_advancing_reply();
-        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
+        if let Some(slot) = self.chars.iter_mut().find(|slot| slot.char_id == char_id) {
+            slot.name = new_name.to_owned();
+            slot.rename_required = false;
+        }
         tracing::info!(char_id, new_name, "lobby handle: character renamed");
         Ok(RenameOutcome::Renamed(self))
     }
@@ -2068,7 +2054,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_refused_rename_keeps_the_handle_and_a_good_one_refreshes_the_roster() {
+    async fn a_refused_rename_keeps_the_handle_and_a_good_one_renames_the_slot() {
         let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let view_port = view.local_addr().unwrap().port();
@@ -2080,8 +2066,6 @@ mod tests {
             let (mut view, _) = view.accept().await.unwrap();
             let (mut data, _) = data.accept().await.unwrap();
             serve_sign_in(&mut view, &mut data, &roster).await;
-            let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
-
             let mut rename = [0u8; RENAME_PACKET_SIZE as usize];
             view.read_exact(&mut rename).await.unwrap();
             view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
@@ -2089,11 +2073,6 @@ mod tests {
                 .unwrap();
             view.read_exact(&mut rename).await.unwrap();
             view.write_all(&view_ok_packet()).await.unwrap();
-            data.read_exact(&mut req_charlist).await.unwrap();
-            data.write_all(&charlist_packet(1)).await.unwrap();
-            view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, "Newname")]))
-                .await
-                .unwrap();
         });
         let auth = AuthSession {
             account_id: 42,
@@ -2106,7 +2085,7 @@ mod tests {
             .unwrap();
         assert!(handle.chars()[0].rename_required);
         let handle = match handle
-            .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
+            .rename_character(ROSTER_CHAR_ID, "Taken")
             .await
             .unwrap()
         {
@@ -2117,7 +2096,7 @@ mod tests {
             RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
         };
         match handle
-            .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
+            .rename_character(ROSTER_CHAR_ID, "Newname")
             .await
             .unwrap()
         {

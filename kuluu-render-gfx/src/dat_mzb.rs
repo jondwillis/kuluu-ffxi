@@ -808,13 +808,17 @@ const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
 
 /// Place-code query segments, in yalms from the feet
-/// ([`MzbCollisionGeometry::place_code_at`]); the visibility-list probe casts the same ones from
-/// the camera eye. FFXiMain VA 0x101813F0,
+/// ([`MzbCollisionGeometry::place_code_at`]). FFXiMain VA 0x101813F0,
 /// game 30261102_0, casts from 0.51 above the feet to 100 yalms below that
 /// start. On a miss it casts from 0.51 below the feet to 15 above them.
 const PLACE_QUERY_START_OFFSET: f32 = 0.51;
 const PLACE_QUERY_DOWN_REACH: f32 = 100.0 - PLACE_QUERY_START_OFFSET;
 const PLACE_QUERY_UP_REACH: f32 = 15.0;
+
+/// How far below the camera eye the visibility-list probe's downward segment ends. Its start and
+/// its upward segment are those of the place-code query. FFXiMain VA 0x101829C0, game
+/// 30261102_0 (docs/charts/world-render-visibility-floor.md).
+const VISIBILITY_QUERY_DOWN_REACH: f32 = 100.0;
 
 impl MzbCollisionBlock {
     pub fn tri_count(&self) -> usize {
@@ -1567,14 +1571,13 @@ impl MzbCollisionGeometry {
     /// Visibility list of the collision object under the camera `eye`, `None` when
     /// nothing is hit or the object has no list.
     ///
-    /// Each frame the reference probes the collision map at its camera eye, with the
-    /// segments of the place-code query, and draws the world from the hit object's list
-    /// (docs/cutscene-timing-specs-implement-8d80-w9-20261223.json).
+    /// Each frame the reference probes the collision map at its camera eye and draws the world
+    /// from the hit object's list (docs/charts/world-render-visibility-floor.md).
     pub fn visibility_list_at(&self, eye: Vec3) -> Option<ActiveVisibilityList> {
         let (slot, tri) = self.object_hit_at(
             eye,
             PLACE_QUERY_START_OFFSET,
-            PLACE_QUERY_DOWN_REACH,
+            VISIBILITY_QUERY_DOWN_REACH,
             PLACE_QUERY_UP_REACH,
         )?;
         let block = self.block(slot);
@@ -4524,7 +4527,9 @@ pub mod ground_tests {
         assert!(geom.visibility_list_at(Vec3::new(20.0, 0.0, 0.0)).is_none());
         // Far above the floors, as a scene camera can be.
         assert_eq!(geom.visibility_list_at(Vec3::Y * 64.0).unwrap().list, 1);
-        assert!(geom.visibility_list_at(Vec3::Y * 105.0).is_none());
+        // The probe ends 100 below the eye.
+        assert_eq!(geom.visibility_list_at(Vec3::Y * 103.8).unwrap().list, 1);
+        assert!(geom.visibility_list_at(Vec3::Y * 104.2).is_none());
         // Under both floors, the upward retry keeps the lowest one.
         assert_eq!(geom.visibility_list_at(Vec3::Y * -5.0).unwrap().list, 0);
         assert!(geom.visibility_list_at(Vec3::Y * -16.0).is_none());

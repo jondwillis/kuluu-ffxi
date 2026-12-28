@@ -127,6 +127,7 @@ pub enum Read {
     ActorJoints(u32),
     TransportPoses,
     FogRange,
+    PointLights,
     ScreenColour,
 }
 
@@ -145,6 +146,7 @@ pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serd
         Read::ModelDraws => super::model_draws::reading(&controls.models),
         Read::ActorJoints(id) => super::actor_joints::reading(&controls.joints, id),
         Read::FogRange => super::fog_range::reading(controls),
+        Read::PointLights => super::point_lights::response(controls.point_lights.as_deref()),
         Read::ScreenColour => super::screen_colour::reading(&controls.screen_colour),
         Read::TransportPoses => super::transport_pose::reading(
             &controls.transports,

@@ -3,13 +3,16 @@
 //! Opcodes `0x29` (caster) and `0x2A` (target) start a colour task that moves the actor's
 //! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
 //! outlives the routine that started it. A later stage on the same actor replaces it, and the
-//! new task starts from the colour the old one had reached. The alpha byte scales the body
+//! new task starts from the colour the old one had reached. Opcodes `0xA0` and `0xA1` are the
+//! same stages with a task that writes its target colour when it is destroyed
+//! ([`RoutineActorColour::finishes_on_end`]). The alpha byte scales the body
 //! opacity on the reference curve ([`RoutineActorColour::drawn_opacity`]), and
 //! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
 //! The RGB bytes scale only the ambient lighting term of the body ([`RoutineActorColour::ambient_multiplier`]).
 //!
 //! Stage `0x88` locks an actor against the colour stages of other routines: such a stage sets no
-//! colour, but it still ends the running task. `0xB1`/`0xB2` write neutral to a defeated actor
+//! colour, but it still ends the running task, and a finishing stage's own task still writes its
+//! target. `0xB1`/`0xB2` write neutral to a defeated actor
 //! (docs/charts/effects-routine-colour-stage.md).
 //!
 //! The component sits on the wire entity, which survives a look publication that replaces
@@ -83,6 +86,8 @@ pub struct RoutineActorColour {
     pub elapsed_frames: f32,
     /// The actor was dead when the task started. A revival then ends the task.
     pub set_while_dead: bool,
+    /// Destroying the task writes `to`, so a cut fade jumps to its target.
+    pub finishes_on_end: bool,
 }
 
 impl RoutineActorColour {
@@ -93,12 +98,30 @@ impl RoutineActorColour {
             frames,
             elapsed_frames: 0.0,
             set_while_dead,
+            finishes_on_end: false,
         }
     }
 
-    /// This task ended where it stands: the actor keeps the colour it has now.
-    pub fn ended_here(&self) -> Self {
-        let colour = self.current();
+    /// This task with the finish-on-end flag of its stage.
+    pub fn finishing_on_end(self, finishes_on_end: bool) -> Self {
+        Self {
+            finishes_on_end,
+            ..self
+        }
+    }
+
+    /// The colour the actor keeps when this task is destroyed now.
+    pub fn colour_on_end(&self) -> [f32; 4] {
+        if self.finishes_on_end {
+            self.to.map(f32::from)
+        } else {
+            self.current()
+        }
+    }
+
+    /// This task destroyed: a settled task that holds [`RoutineActorColour::colour_on_end`].
+    pub fn ended(&self) -> Self {
+        let colour = self.colour_on_end();
         Self::starting(
             colour,
             colour.map(|byte| byte as u8),
@@ -276,19 +299,22 @@ pub fn dispatch_routine_colour_stages(
                 .then(|| current.get(owner).ok().copied())
                 .flatten()
         });
-        if lock.is_some_and(|lock| lock.routine_instance != routine_instance) {
-            // A blocked stage still ends the colour task that runs.
+        let blocked = lock.is_some_and(|lock| lock.routine_instance != routine_instance);
+        let finishes = stage.finishes_colour_on_end();
+        // A blocked stage still ends the colour task that runs, and unless it finishes on end
+        // it writes nothing of its own.
+        if blocked && !finishes {
             if let Some(task) = task.filter(|t| t.elapsed_frames < f32::from(t.frames)) {
-                started.insert(owner, task.ended_here());
+                started.insert(owner, task.ended());
             }
             continue;
         }
-        let from = task.map_or(INITIAL_COLOUR, |task| task.current());
+        let from = task.map_or(INITIAL_COLOUR, |task| task.colour_on_end());
         let dead = is_dead(table.as_deref(), world, root, &latched);
-        started.insert(
-            owner,
-            RoutineActorColour::starting(from, to, stage.duration_u16(), dead),
-        );
+        let new = RoutineActorColour::starting(from, to, stage.duration_u16(), dead)
+            .finishing_on_end(finishes);
+        // The blocked task is destroyed on its first update, which writes its target.
+        started.insert(owner, if blocked { new.ended() } else { new });
     }
     for (owner, task) in started {
         commands.entity(owner).try_insert(task);

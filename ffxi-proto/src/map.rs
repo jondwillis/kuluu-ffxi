@@ -604,6 +604,11 @@ pub mod pbx {
         pub const TAKE_FAILED: u8 = 0xBA;
         /// SendNewItems/ReturnToSender transaction failure (dboxutils.cpp std::runtime_error,616).
         pub const DB_ERROR: u8 = 0xEB;
+        /// Recipient check: the pinned client prints "try again" for it
+        /// (docs/charts/session-unanswered-requests.md).
+        pub const TRY_LATER: u8 = 0xFA;
+        /// Recipient check: the pinned client prints "service unavailable".
+        pub const SERVICE_UNAVAILABLE: u8 = 0xF9;
         /// ConfirmNameBeforeSending: recipient account not found (dboxutils.cpp dboxutils::ConfirmNameBeforeSending).
         pub const NO_SUCH_CHAR: u8 = 0xFB;
         /// Recipient's inflight queue at capacity (dboxutils.cpp dboxutils::SendConfirmation,582-583).

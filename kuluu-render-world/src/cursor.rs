@@ -205,11 +205,15 @@ fn apply_cursor_icon_system(
         .insert(CursorIcon::System(system_cursor_icon(*style)));
 }
 
+/// A locked drag leaves the OS cursor at the press point while [`MousePointer`] moves with the
+/// drag, so the unlock moves the OS cursor to the drag end. The reference draws its pointer there
+/// (docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json).
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_cursor_lock_system(
     style: Res<CursorStyle>,
     lock_request: Res<CursorLockRequest>,
-    win_q: Query<&Window, With<PrimaryWindow>>,
+    pointer: Res<MousePointer>,
+    mut win_q: Query<&mut Window, With<PrimaryWindow>>,
     mut opts_q: Query<&mut CursorOptions, With<PrimaryWindow>>,
 ) {
     let focused = win_q.single().map(|w| w.focused).unwrap_or(false);
@@ -224,7 +228,14 @@ fn apply_cursor_lock_system(
         CursorGrabMode::None
     };
     if opts.grab_mode != want_grab {
+        let unlocks = opts.grab_mode == CursorGrabMode::Locked;
         opts.grab_mode = want_grab;
+        // A focus loss also unlocks; the pointer belongs to another application then.
+        let drag_end = pointer.cursor_pos.filter(|_| unlocks && focused);
+        if let (Some(end), Ok(mut window)) = (drag_end, win_q.single_mut()) {
+            let inside = end.clamp(Vec2::ZERO, (window.size() - Vec2::ONE).max(Vec2::ZERO));
+            window.set_cursor_position(Some(inside));
+        }
     }
     let want_visible = !rotating;
     if opts.visible != want_visible {
@@ -313,5 +324,58 @@ mod tests {
         assert!(rotate(Chase, true, MiddleWalks));
         assert!(rotate(Chase, false, LeftWalks));
         assert!(rotate(FirstPerson, true, LeftWalks));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn lock_app() -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<CursorStyle>()
+            .init_resource::<CursorLockRequest>()
+            .init_resource::<MousePointer>()
+            .add_systems(Update, apply_cursor_lock_system);
+        let mut window = Window::default();
+        window.resolution = bevy::window::WindowResolution::new(800, 600);
+        let window = app
+            .world_mut()
+            .spawn((window, CursorOptions::default(), PrimaryWindow))
+            .id();
+        (app, window)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn os_cursor(app: &App, window: Entity) -> Option<Vec2> {
+        app.world().get::<Window>(window).unwrap().cursor_position()
+    }
+
+    /// Locks on a drag, moves the drag to `end` and releases.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn locked_drag(app: &mut App, end: Vec2) {
+        *app.world_mut().resource_mut::<CursorStyle>() = CursorStyle::Rotate;
+        app.update();
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(end);
+        app.update();
+        *app.world_mut().resource_mut::<CursorStyle>() = CursorStyle::Arrow;
+        app.update();
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_unlock_moves_the_os_cursor_to_the_drag_end() {
+        let (mut app, window) = lock_app();
+        locked_drag(&mut app, Vec2::new(500.0, 300.0));
+        assert_eq!(os_cursor(&app, window), Some(Vec2::new(500.0, 300.0)));
+
+        locked_drag(&mut app, Vec2::new(900.0, -20.0));
+        assert_eq!(os_cursor(&app, window), Some(Vec2::new(799.0, 0.0)));
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_release_without_a_lock_does_not_move_the_os_cursor() {
+        let (mut app, window) = lock_app();
+        app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::new(500.0, 300.0));
+        app.update();
+        app.update();
+        assert_eq!(os_cursor(&app, window), None);
     }
 }

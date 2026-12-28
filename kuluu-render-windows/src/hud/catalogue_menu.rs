@@ -749,12 +749,9 @@ fn category_list(
     }
 }
 
-fn selected_color() -> Color {
-    Color::srgb_u8(255, 96, 128)
-}
 fn row_color(selected: bool, dim: bool) -> Color {
     if selected {
-        selected_color()
+        style::theme::CURSOR_ROW_TEXT
     } else if dim {
         style::theme::DISABLED_LIST_TEXT
     } else {

@@ -2784,6 +2784,11 @@ impl FfxiRenderActor {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn floor_normal_for_test(&self) -> Option<Vec3> {
+        self.ground.floor_normal
+    }
+
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
     pub fn configure_role_admission(
         &mut self,
@@ -8573,6 +8578,11 @@ impl CutsceneOpacity {
             stored_bytes: actor_colour_blend_alpha(opacity).stored_bytes,
             linear_light: linear_blend_alpha(opacity),
         }
+    }
+
+    /// Whether the event hides the whole body.
+    pub fn hides_body(self) -> bool {
+        self.0 <= 0.0
     }
 
     /// The display alpha of [`Self::fade_alpha`].

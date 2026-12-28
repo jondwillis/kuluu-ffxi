@@ -517,6 +517,11 @@ fn publish_zone_arrival(
             arrival.advance_streaming(time.delta());
             let replied = reply.received(&scene.snapshot);
             if streaming_done(arrival.streamed.as_secs_f32(), replied) {
+                tracing::info!(
+                    streamed_secs = arrival.streamed.as_secs_f32(),
+                    replied,
+                    "zone-in: arrival streaming ended"
+                );
                 arrival.publish(ZoneArrivalPhase::Ready);
             }
         }
