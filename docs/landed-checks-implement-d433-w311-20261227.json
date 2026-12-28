@@ -1,0 +1,180 @@
+{
+ "date": "2026-12-27",
+ "worker": "implement-d433-w311",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, --timing"
+ },
+ "kuluu": {
+  "commit": "c9b6a26ae",
+  "binary": "kuluu-stage46",
+  "profile": "baseline, --timing"
+ },
+ "server": "shared xi-trial (hzud1, ptu4.14, l05qz, fk50.211, fk50.212); private local slot 0 --why inject, synthetic provider, not LSB-produced behaviour (w7r7.183, .184)",
+ "characters": "Shadenative (Kuluu, charid 8), Shadecheck (reference, charid 7)",
+ "known_build_defect": "names draw at 75 percent opacity in this build; not scored",
+ "golden": "none: the cases are decided by frames; the auto-target state (target.id) needs a synthetic mob whose id a golden cannot replay on the shared server",
+ "beads": {
+  "kuluu-next-hzud1": {
+   "result": "partly matched",
+   "ready_to_close": false,
+   "matched": [
+    "/attack <st> opens the cursor on self with no target and on a targeted PC partner",
+    "Escape closes it and sends nothing",
+    "Enter on a mob engages (status 1)",
+    "Partner at 50.5 yalms: both put the cursor on self"
+   ],
+   "different": [
+    "Arrow colour: reference blue at 24.9 yalms, red at 25.1, 26 and 29; Kuluu stays blue (SUB_TARGET_RANGE 50)",
+    "Main target is a monster: the reference opens the cursor on self; Kuluu opens it on the monster (two openings, one with the mob in view)",
+    "Sub cursor on the main target: the reference draws the main arrow under the sub arrow; Kuluu draws the sub arrow only"
+   ],
+   "not_run": [
+    "/attack <stnpc|stpc|stpt|stal> not engaged",
+    "engaged <st>"
+   ],
+   "evidence": [
+    "artifacts/implement-d433-w311/hzud1/nt1_ref.png",
+    "artifacts/implement-d433-w311/hzud1/nt1_kuluu.png",
+    "artifacts/implement-d433-w311/hzud1/pt1_ref.png",
+    "artifacts/implement-d433-w311/hzud1/pt2_kuluu.png",
+    "artifacts/implement-d433-w311/hzud1/arrows.png",
+    "artifacts/implement-d433-w311/hzud1/arrow_zoom.png",
+    "artifacts/implement-d433-w311/hzud1/mob_cand.png",
+    "artifacts/implement-d433-w311/hzud1/eng_pair.png"
+   ],
+   "unit_tests": "both attack_st tests passed in the stage46 unit run"
+  },
+  "kuluu-next-ptu4.14": {
+   "result": "matched on screen",
+   "ready_to_close": false,
+   "matched": [
+    "Shadenative hand-to-hand engaged idle (wide bent knees, fists up) and strikes in both clients",
+    "Disengage returns to the standing idle in both"
+   ],
+   "not_run": [
+    "actor removal by zoning while the overlay plays"
+   ],
+   "note": "the reference views Shadenative from the side, Kuluu from behind; no clip names read",
+   "evidence": [
+    "artifacts/implement-d433-w311/ptu4_14/sheet3.png",
+    "artifacts/implement-d433-w311/ptu4_14/sheet2.png",
+    "artifacts/implement-d433-w311/ptu4_14/off.png"
+   ],
+   "code_check": "the four systems are registered once, in kuluu-render-actors/src/actor_pose.rs; the actor_pose and viewer_selects_the_combat_pose_owner tests passed in the stage46 unit run"
+  },
+  "kuluu-next-l05qz": {
+   "result": "different only left of column A",
+   "ready_to_close": false,
+   "fixture": "zone 100, !pos x north with height 0; labels read from the compass clock",
+   "readings": {
+    "x=1200,north=-480": [
+     "Q-11",
+     "Q-11"
+    ],
+    "x=-80,north=900": [
+     "I-2",
+     "I-2"
+    ],
+    "x=-80,north=-1800": [
+     "I-19",
+     "I-19"
+    ],
+    "x=-80,north=1400": [
+     "I-0",
+     "I-0"
+    ],
+    "x=-80,north=3000": [
+     "I--10",
+     "I--10"
+    ],
+    "x=-1800,north=-480": [
+     "@-11",
+     "A-11"
+    ],
+    "x=-3000,north=-480": [
+     "8-11",
+     "A-11"
+    ]
+   },
+   "cause": "MinimapAabb::world_to_grid clamps the column to 'A'..'Z'. The reference prints the character 'A'+n. Past Z was not read.",
+   "evidence": [
+    "artifacts/implement-d433-w311/l05qz/e1200b_clock.png",
+    "artifacts/implement-d433-w311/l05qz/offs.png",
+    "artifacts/implement-d433-w311/l05qz/offs2.png",
+    "artifacts/implement-d433-w311/l05qz/north3_c.png",
+    "artifacts/implement-d433-w311/l05qz/west_ref_zoom.png",
+    "artifacts/implement-d433-w311/l05qz/west_ref.png",
+    "artifacts/implement-d433-w311/l05qz/west2_ref.png",
+    "artifacts/implement-d433-w311/l05qz/west2_kuluu.png"
+   ]
+  },
+  "kuluu-next-w7r7.183": {
+   "result": "matched; not a Kuluu defect",
+   "ready_to_close": false,
+   "trigger": "!exec GetMobByID(17885184):injectActionPacket(player:getID(),11,169,0,0,185,147,5), sent once by each client for its own character",
+   "measure": "victim's client draws 5 in salmon red, the other client draws it white, in both directions; Kuluu log POPUP target=8 style=SelfDamage, target=7 style=OtherDamage",
+   "not_run": [
+    "the category 11 unit test (commit 5e5045ce8) is not in this build and was never compiled; the Bead closes when it passes"
+   ],
+   "evidence": [
+    "artifacts/implement-d433-w311/w7r7/pop_k2.png",
+    "artifacts/implement-d433-w311/w7r7/pop_r.png",
+    "artifacts/implement-d433-w311/w7r7/pop_k.png"
+   ]
+  },
+  "kuluu-next-w7r7.184": {
+   "result": "matched; not a Kuluu defect",
+   "ready_to_close": true,
+   "measure": "both untargeted; after the victim's own injection the victim's client targets the Synmob and the bystander stays untargeted, in both directions; Kuluu target.id 17885184",
+   "evidence": [
+    "artifacts/implement-d433-w311/w7r7/pre.png",
+    "artifacts/implement-d433-w311/w7r7/k2_after.png",
+    "artifacts/implement-d433-w311/w7r7/r_after.png"
+   ]
+  },
+  "kuluu-next-fk50.212": {
+   "result": "matched",
+   "ready_to_close": true,
+   "fixture": "zone 151 !pos -97.134 24.25 -105.979; !exec GetNPCByID(17396183):entityAnimationPacket('eva1') sent once",
+   "measure": "soft flame and round glow, no square edge; lit 1.0 s reference, 1.1 s Kuluu (10 fps)",
+   "evidence": [
+    "artifacts/implement-d433-w311/fk50_212/flames.png",
+    "artifacts/implement-d433-w311/fk50_212/before.png"
+   ]
+  },
+  "kuluu-next-fk50.211": {
+   "result": "matched",
+   "ready_to_close": true,
+   "fixture": "zone 100 !pos -80 0 -480.1; SMN 75, Kuluu casts Leviathan, both cameras at the same position",
+   "measure": "upper-left box (250x150 at x80 y100 of the client area) peaks at 238,237,238 reference and 246,248,247 Kuluu (1.04); settled 70,107,190 and 69,107,187",
+   "evidence": [
+    "artifacts/implement-d433-w311/fk50_211/peak_ref.jpg",
+    "artifacts/implement-d433-w311/fk50_211/peak_kuluu.png",
+    "artifacts/implement-d433-w311/fk50_211/settled_ref.jpg",
+    "artifacts/implement-d433-w311/fk50_211/settled_kuluu.png",
+    "artifacts/implement-d433-w311/fk50_211/ref_arr.jpg",
+    "artifacts/implement-d433-w311/fk50_211/k_arr.jpg"
+   ],
+   "unit_test": "an_unbound_d3m_texture_keeps_the_textured_table passed in the stage46 unit run"
+  }
+ },
+ "fixtures": {
+  "changed": [
+   "shared: !changejob SMN 75 on charids 7 and 8",
+   "shared: Shadecheck main weapon unequipped, then re-equipped",
+   "shared: Forest Hare 17187258 held unkillable under lease zone:100",
+   "private slot: chars position of 7 and 8"
+  ],
+  "restored": [
+   "char_stats.mjob and char_jobs smn=0 and unlocked for 7 and 8 by UPDATE; characters back at zone 230 (31,2,-33)",
+   "Dream Bell equipped",
+   "hare despawned; lease released",
+   "private slot database removed by the lock release"
+  ],
+  "left": [
+   "mp of 7 and 8 is higher than before (regeneration)"
+  ]
+ }
+}

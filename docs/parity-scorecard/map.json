@@ -866,10 +866,10 @@
    "scenario": "Grid cell label for a position off the map sheet",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "reason": "Paired 2026-12-27: past O, past row 15, row 0 and negative rows match. Left of A the reference prints the character 'A'+n ('@', '8'); Kuluu prints A. Past Z not read.",
    "bead": "kuluu-next-l05qz",
-   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w311/l05qz/offs.png, offs2.png, north3_c.png, e1200b_clock.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
   },
   {
    "family": "map",
