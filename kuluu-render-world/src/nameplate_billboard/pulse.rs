@@ -1,0 +1,96 @@
+//! Which name pulses, and on which frame of the pulse it is
+//! (docs/charts/nameplate-target-pulse.md).
+
+use bevy::prelude::*;
+use kuluu_render_actors::scene::Target;
+use kuluu_render_ui::input_mode::InputMode;
+
+/// The pulse all names share. The counter rises on every rendered frame, so a
+/// new target does not restart it and the period follows the frame rate.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct NameplatePulse {
+    pub actor: Option<u32>,
+    pub frame: u32,
+}
+
+/// The part of a plate's texture that takes the pulse, as `(u0, v0, u1, v1)`:
+/// the name's letters. Icons and the HP bar lie outside it and stay steady.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct PulseRegion(pub Vec4);
+
+impl Default for PulseRegion {
+    fn default() -> Self {
+        Self(Vec4::new(0.0, 0.0, 1.0, 1.0))
+    }
+}
+
+impl PulseRegion {
+    /// The texel box `min`..`max` of a `size` texture.
+    pub(super) fn of_texels(min: Vec2, max: Vec2, size: UVec2) -> Self {
+        let size = size.max(UVec2::ONE).as_vec2();
+        let min = (min / size).clamp(Vec2::ZERO, Vec2::ONE);
+        let max = (max / size).clamp(Vec2::ZERO, Vec2::ONE);
+        Self(Vec4::new(min.x, min.y, max.x, max.y))
+    }
+}
+
+/// The sub-target candidate while a sub-target cursor is open, also under a
+/// chat line, else the main target.
+fn pulse_actor(mode: Option<&InputMode>, target: Option<u32>) -> Option<u32> {
+    let cursor = match mode {
+        Some(InputMode::SubTarget(state)) => Some(state),
+        Some(InputMode::Chat(buffer)) => buffer.under_sub_target.as_deref(),
+        _ => None,
+    };
+    cursor.and_then(|cursor| cursor.candidate).or(target)
+}
+
+pub(super) fn step_nameplate_pulse(
+    mode: Option<Res<InputMode>>,
+    target: Option<Res<Target>>,
+    mut pulse: ResMut<NameplatePulse>,
+) {
+    pulse.frame = pulse.frame.wrapping_add(1);
+    pulse.actor = pulse_actor(mode.as_deref(), target.and_then(|target| target.id));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
+
+    fn cursor_on(candidate: u32) -> InputMode {
+        let mut state = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+        state.candidate = Some(candidate);
+        InputMode::SubTarget(state)
+    }
+
+    #[test]
+    fn the_pulse_moves_to_the_sub_target_candidate_and_back() {
+        assert_eq!(pulse_actor(Some(&InputMode::World), Some(7)), Some(7));
+        assert_eq!(pulse_actor(Some(&cursor_on(9)), Some(7)), Some(9));
+        assert_eq!(pulse_actor(Some(&InputMode::World), Some(7)), Some(7));
+        assert_eq!(pulse_actor(Some(&InputMode::World), None), None);
+    }
+
+    #[test]
+    fn the_counter_steps_once_a_frame_whatever_the_clock_says() {
+        let mut app = App::new();
+        app.init_resource::<NameplatePulse>()
+            .add_systems(Update, step_nameplate_pulse);
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(app.world().resource::<NameplatePulse>().frame, 3);
+    }
+
+    #[test]
+    fn a_texel_box_becomes_texture_coordinates() {
+        let region = PulseRegion::of_texels(
+            Vec2::new(10.0, 5.0),
+            Vec2::new(90.0, 45.0),
+            UVec2::new(100, 50),
+        );
+        assert_eq!(region.0, Vec4::new(0.1, 0.1, 0.9, 0.9));
+    }
+}

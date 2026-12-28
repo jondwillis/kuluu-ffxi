@@ -46,7 +46,7 @@ use bevy::asset::{embedded_asset, AssetServer, Handle};
 use bevy::camera::MainPassResolutionOverride;
 use bevy::core_pipeline::{core_3d::CORE_3D_DEPTH_FORMAT, Core3d};
 use bevy::image::Image;
-use bevy::math::{FloatOrd, Mat4, Vec2, Vec3};
+use bevy::math::{FloatOrd, Mat4, Vec2, Vec3, Vec4};
 use bevy::mesh::VertexBufferLayout;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
@@ -73,7 +73,7 @@ use bevy::render::{
 };
 
 use crate::camera::OperatorCamera;
-use crate::nameplate_billboard::NameplateBillboard;
+use crate::nameplate_billboard::{NameplateBillboard, PulseRegion};
 pub use kuluu_render_core::debug_panels::{
     note_main_texture_flip, NameplateFrameSnap, NameplatePassDebug, NAMEPLATE_PASS_DEBUG,
     NAMEPLATE_SNAP_ZERO,
@@ -81,11 +81,14 @@ pub use kuluu_render_core::debug_panels::{
 use kuluu_render_core::processed_frame_order::ProcessedFramePass;
 
 /// Per-plate uniform. Byte layout must match nameplate_final.wesl `PlateUniform`:
-/// model mat4 @ 0 (64 B), fade alpha f32 @ 64, padded to [`PLATE_UNIFORM_SIZE`].
+/// model mat4 @ 0 (64 B), fade alpha f32 @ 64, faded region vec4 @ 80, to
+/// [`PLATE_UNIFORM_SIZE`].
 #[derive(ShaderType, Clone, Copy)]
 pub struct PlateUniform {
     pub model: Mat4,
     pub fade_alpha: f32,
+    /// Texture box `(u0, v0, u1, v1)` that takes the fade; the rest is opaque.
+    pub fade_region: Vec4,
 }
 
 /// Per-view uniform for this frame's pass run: the clip matrix of the view
@@ -105,7 +108,7 @@ pub struct ViewUniform {
 /// fixed to that embedded copy.
 const NAMEPLATE_SHADER_PATH: &str = "embedded://kuluu_render_world/nameplate_final.wesl";
 
-const PLATE_UNIFORM_SIZE: u32 = 80;
+const PLATE_UNIFORM_SIZE: u32 = 96;
 /// Byte layout of the view uniform (see nameplate_final.wesl `ViewUniform`):
 /// clip matrix @ 0, near f32 @ 64, subrect_scale vec2 @ 72. The buffer has to be
 /// at least encase's `min_size()` for ViewUniform — Mat4(64) + f32 + vec2 (align 8,
@@ -474,6 +477,7 @@ pub struct PlateDraw {
     /// World position of the plate center; only used for view-depth sorting.
     center: Vec3,
     alpha: f32,
+    fade_region: Vec4,
     texture_handle: Handle<Image>,
     additive: bool,
     binding: Option<PlateBinding>,
@@ -526,6 +530,7 @@ fn extract_nameplates(
             &NameplateBillboard,
             &MeshMaterial3d<StandardMaterial>,
             &Visibility,
+            Option<&PulseRegion>,
         )>,
     >,
     quad_q: Extract<Query<(Entity, &GlobalTransform, &FinalPassQuad, &Visibility)>>,
@@ -561,7 +566,7 @@ fn extract_nameplates(
 
     let mut plates = std::mem::take(&mut data.plates);
     plates.clear();
-    for (entity, gt, np, mat_ref, vis) in &plate_q {
+    for (entity, gt, np, mat_ref, vis, region) in &plate_q {
         if matches!(vis, Visibility::Hidden) {
             hidden += 1;
             continue;
@@ -577,6 +582,7 @@ fn extract_nameplates(
             matrix: gt.to_matrix(),
             center: gt.translation(),
             alpha: np.last_alpha.clamp(0.0, 1.0),
+            fade_region: region.copied().unwrap_or_default().0,
             texture_handle: tex.clone(),
             additive: false,
             binding: None,
@@ -592,6 +598,7 @@ fn extract_nameplates(
             matrix: gt.to_matrix(),
             center: gt.translation() + gt.forward() * quad.sort_behind,
             alpha: quad.alpha.min(1.0),
+            fade_region: PulseRegion::default().0,
             texture_handle: quad.texture.clone(),
             additive: quad.additive,
             binding: None,
@@ -715,7 +722,7 @@ fn prepare_nameplate_bindings(
                 &queue,
                 &b.uniforms,
                 0,
-                &plate_uniform_bytes(&plate.matrix, plate.alpha),
+                &plate_uniform_bytes(&plate.matrix, plate.alpha, plate.fade_region),
             );
         }
     }
@@ -762,14 +769,22 @@ fn plate_bind_group(
     )
 }
 
-/// [model mat4 (64 B)][fade alpha f32 @ 64][zero pad to 80] — the exact layout
-/// nameplate_final.wesl's PlateUniform reads. Factored out so a unit test pins it.
-fn plate_uniform_bytes(model: &Mat4, fade_alpha: f32) -> [u8; PLATE_UNIFORM_SIZE as usize] {
+/// [model mat4 (64 B)][fade alpha f32 @ 64][zero pad][fade region vec4 @ 80] —
+/// the exact layout nameplate_final.wesl's PlateUniform reads. Factored out so a
+/// unit test pins it.
+fn plate_uniform_bytes(
+    model: &Mat4,
+    fade_alpha: f32,
+    fade_region: Vec4,
+) -> [u8; PLATE_UNIFORM_SIZE as usize] {
     let mut bytes = [0u8; PLATE_UNIFORM_SIZE as usize];
     for (i, c) in model.to_cols_array().iter().enumerate() {
         bytes[i * 4..i * 4 + 4].copy_from_slice(&c.to_le_bytes());
     }
     bytes[64..68].copy_from_slice(&fade_alpha.to_le_bytes());
+    for (i, c) in fade_region.to_array().iter().enumerate() {
+        bytes[80 + i * 4..84 + i * 4].copy_from_slice(&c.to_le_bytes());
+    }
     bytes
 }
 
@@ -1274,8 +1289,8 @@ mod tests {
         assert_eq!(f32::from_le_bytes(bytes[76..80].try_into().unwrap()), 0.25);
     }
 
-    /// Uniform packing: mat4 at byte 0, alpha at byte 64, rest zero — the exact
-    /// layout nameplate_final.wesl's PlateUniform reads.
+    /// Uniform packing: mat4 at byte 0, alpha at byte 64, region at byte 80 —
+    /// the exact layout nameplate_final.wesl's PlateUniform reads.
     #[test]
     fn plate_uniform_bytes_pack_model_then_alpha() {
         let m = Mat4::from_scale_rotation_translation(
@@ -1283,7 +1298,8 @@ mod tests {
             Quat::IDENTITY,
             Vec3::ZERO,
         );
-        let bytes = plate_uniform_bytes(&m, 0.5);
+        let region = Vec4::new(0.25, 0.0, 1.0, 0.75);
+        let bytes = plate_uniform_bytes(&m, 0.5, region);
 
         let mut expected_head = [0u8; 64];
         for (i, c) in m.to_cols_array().iter().enumerate() {
@@ -1291,7 +1307,10 @@ mod tests {
         }
         assert_eq!(&bytes[..64], &expected_head);
         assert_eq!(f32::from_le_bytes(bytes[64..68].try_into().unwrap()), 0.5);
-        assert!(bytes[68..].iter().all(|&b| b == 0));
+        assert!(bytes[68..80].iter().all(|&b| b == 0));
+        for (i, c) in region.to_array().iter().enumerate() {
+            assert_eq!(&bytes[80 + i * 4..84 + i * 4], &c.to_le_bytes());
+        }
     }
 
     #[test]
