@@ -375,6 +375,7 @@ fn the_objective_list_follows_the_category_tree_for_a_new_character() {
         None,
         "a category has no gauge"
     );
+    assert_eq!(root.rows[0].class, VanaboutRowClass::Category);
     let root_rows = projection(&app, category_page(ROE_ROOT_KEY)).unwrap().rows;
     assert_eq!(
         root_rows[0].action,

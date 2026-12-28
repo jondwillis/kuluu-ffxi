@@ -319,7 +319,7 @@ pub fn category_pages(
                             count: 0,
                             required: None,
                             removable: false,
-                            class: VanaboutRowClass::InLog,
+                            class: VanaboutRowClass::Category,
                             record_dot: false,
                         },
                         id: MenuRowId(CATEGORY_PAGE_BASE + u64::from(child_key)),
