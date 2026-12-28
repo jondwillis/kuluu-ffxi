@@ -4952,7 +4952,7 @@
    "family": "world-render",
    "scenario": "Distant lamp halos at the report movie's opening vista: outline, quad edges, alpha and size at two distances",
    "basis": "User movie 2026-11-07 (Kuluu only, build and settings unknown) shows rectangular halos; reference not observed",
-   "reachability": "Both clients at the opening vista of the movie, hold the camera on the lamps, then from twice the distance",
+   "reachability": "Selbina, zone 248, shared server. Vana 16:50-17:10, clear sky. Start near !pos 36 -10.7 34.6 248 (map grid I-8), camera behind the north side looking south to south-southwest at the pier lamps past the dhalmel pen. Second distance: walk to half the range. Match the vista by eye with report.mov.",
    "owner_bead": "kuluu-next-lwfe",
    "priority": 2,
    "confidence": "exists",
