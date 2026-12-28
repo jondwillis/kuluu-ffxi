@@ -12256,13 +12256,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family buff (model 344): signature mob skill rage (skill 265): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "needs": [
-    "kuluu-next-w7r7.173"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "clip, motes and line agree; Kuluu draws the cloud far denser and brighter than the faint wisps of the reference, in two runs",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.173",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/buff.png",
    "identity": "november"
   },
@@ -12323,13 +12320,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family e_bo (model 2181): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "needs": [
-    "kuluu-next-w7r7.172"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.172",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/e_bo.png",
    "identity": "november"
   },
@@ -12345,13 +12339,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family elv (model 3009): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "needs": [
-    "kuluu-next-w7r7.172"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.172",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/elv.png",
    "identity": "november"
   },
@@ -12376,13 +12367,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family hum (model 3007): signature mob skill red_lotus_blade (skill 34): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "needs": [
-    "kuluu-next-w7r7.171"
-   ],
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "the reference plays the columns, blade flames, fire ring and fire trail of weapon skill 34; Kuluu draws no effect (damage number and line only), in two runs",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.171",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/hum.png",
    "identity": "november"
   },
