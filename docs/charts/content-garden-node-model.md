@@ -63,6 +63,15 @@ A set bit selects the second actor of the pair. Groves use bits 0 to 3, veins bi
 s2c `0x00E` handler: while an actor is script-owned, it skips the status-driven hide bit
 and the whole visual block of the update. The routines read here set ownership (`0xAC` sub 2) and do not clear it.
 
+### After the event
+
+The event teardown (`0x100bd1a0`, call at `0x100bd317`) rewrites bit `0x20000` of an event object's entity.
+The new value comes from that entity's `+0x120` bits `0x4000` and `0x8000`, which do not come from the script.
+So an event hide can end with the event. Which node actors the teardown covers was not traced.
+
+The recorded trial `docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json` compared frames
+before the harvest and after the events, and saw no change. It did not compare frames during the event.
+
 ### Where read
 
 - Event DAT `ROM/303/28.DAT` (zone 280). Block 13 (actor 17924137) events 1023, 1031, 1039; block 15 (actor 17924139)
@@ -74,6 +83,7 @@ and the whole visual block of the update. The routines read here set ownership (
 
 ### Unknowns
 
+- Whether a node stays hidden after the event ends, and so what a player sees once no harvests remain.
 - The visible effect of entity `+0x120` bit `0x20000`. No renderer read of it was followed; "hidden" comes from the script's use.
 - Which actor of a pair looks depleted. The models come from the server's entity updates.
 - Which events the retail server starts, at zone entry and after the last harvest, and with which parameters.
