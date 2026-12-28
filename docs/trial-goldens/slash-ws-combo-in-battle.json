@@ -1,0 +1,18 @@
+{
+ "name": "slash-ws-combo-in-battle",
+ "specs": [
+  {
+   "name": "readies",
+   "path": "chat",
+   "contains": "readies Combo"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798415392,
+ "ref": {
+  "readies": true
+ },
+ "ref_missing": []
+}
