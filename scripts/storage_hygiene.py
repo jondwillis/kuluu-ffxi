@@ -12,6 +12,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +145,50 @@ def exclusive(path, create=False):
         yield
     finally:
         os.close(fd)
+
+
+@contextlib.contextmanager
+def marker(directory, name, text=""):
+    """Publish `directory/name` while this block runs. Its lock ends with the process, so a crash leaves it unheld."""
+    import fcntl
+
+    directory.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(dir=directory, prefix=".")
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        os.write(fd, text.encode())
+        path = directory / name
+        os.replace(temporary, path)  # readers never see the name without its lock
+        try:
+            yield path
+        finally:
+            path.unlink(missing_ok=True)
+    finally:
+        os.close(fd)
+        Path(temporary).unlink(missing_ok=True)
+
+
+def live_markers(directory, *, remove=True):
+    """The (name, text) of each `marker` still held, sorted by name. `remove` deletes the unheld ones."""
+    try:
+        names = sorted(name for name in os.listdir(directory) if not name.startswith("."))
+    except FileNotFoundError:
+        return []
+    live = []
+    for name in names:
+        path = directory / name
+        try:
+            with exclusive(path):
+                if remove:
+                    path.unlink(missing_ok=True)
+        except Busy:
+            try:
+                live.append((name, path.read_text()))
+            except FileNotFoundError:
+                continue
+        except FileNotFoundError:
+            continue
+    return live
 
 
 @contextlib.contextmanager

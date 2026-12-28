@@ -188,6 +188,10 @@ Submodule build outputs and arbitrary external target overrides are not enrolled
 Deletion holds nonblocking exclusive locks on every existing Cargo profile lock:
 `.cargo-build-lock`, `.cargo-lock`, and `.cargo-artifact-lock`.
 Those files remain in place. Busy profiles are skipped without waiting.
+Cargo holds none of those locks while it runs tests.
+`cargo.py` therefore publishes a locked marker for the target directory of each `test` and `bench` command.
+The markers are in `running-tests/` in the lease directory, and a sweep preserves every profile below a marked directory.
+This holds under emergency pressure too. A sweep from a worktree with an older copy of the scripts ignores the markers.
 A live `build:idx-X` lease also preserves profiles below `target/idx-X`, including cross-target profiles between commands.
 An absolute `build:<directory>` lease preserves that enrolled directory and its descendant profiles.
 For example, `build:/Users/jon/src/kuluu/target/idx-X` protects the same profiles as `build:idx-X`.

@@ -52,6 +52,7 @@ def pointer_root(workspace):
 
 PRIMARY = shared_root(ROOT)
 STATE = PRIMARY / 'artifacts/target-hygiene'
+RUNNING_TESTS = 'running-tests'
 LABEL = 'com.kuluu.storage-hygiene'
 LEGACY_LABELS = ('com.kuluu.target-hygiene',)
 INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
@@ -443,11 +444,29 @@ def build_lease_directory(owner):
 
 
 @contextlib.contextmanager
+def pin_outputs(target, owner=ROOT):
+    """Keep every profile below `target` from eviction while this block runs.
+
+    Cargo holds no profile lock while it runs tests, so a sweep from another session could remove
+    a test binary that the run has built and not yet started.
+    """
+    with contextlib.ExitStack() as stack:
+        try:
+            stack.enter_context(hygiene.marker(build_lease_directory(owner) / RUNNING_TESTS,
+                                               f'{time.time_ns()}-{os.getpid()}', str(Path(target).resolve())))
+        except (OSError, subprocess.SubprocessError) as error:  # the pin must never fail a test run
+            print(f'storage hygiene: test outputs not pinned ({error})', file=sys.stderr)
+        yield
+
+
+@contextlib.contextmanager
 def build_lease_guard(profile, owner, *, apply):
     """Serialize lease grants against a profile's eligibility check and deletion."""
     with contextlib.ExitStack() as stack:
         try:
             directory = build_lease_directory(owner)
+            running = [target for _, target in hygiene.live_markers(directory / RUNNING_TESTS, remove=apply)
+                       if profile.is_relative_to(target)]
             leases = {}
             if apply or directory.exists():
                 if apply:
@@ -478,7 +497,10 @@ def build_lease_guard(profile, owner, *, apply):
                     active.append(resource)
         except (OSError, ValueError, subprocess.SubprocessError, hygiene.Busy) as error:
             raise ValueError(f'Build lease registry unavailable: {error}') from error
-        yield f'Active build lease: {", ".join(sorted(active))}' if active else None
+        if active:
+            yield f'Active build lease: {", ".join(sorted(active))}'
+        else:
+            yield f'A test run uses {running[0]}' if running else None
 
 
 def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=None):
