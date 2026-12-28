@@ -243,7 +243,7 @@ pub enum AttachType {
     SourceActorTargetFacing,
     TargetToSourceBasis,
     SourceReferenceMatrix,
-    ZoneActorA,
+    TargetReferenceMatrix,
     ZoneActorB,
     ZoneActorC,
     Sun,
@@ -261,7 +261,7 @@ impl AttachType {
             0x5 => Self::SourceActorTargetFacing,
             0x6 => Self::TargetToSourceBasis,
             0x9 => Self::SourceReferenceMatrix,
-            0xA => Self::ZoneActorA,
+            0xA => Self::TargetReferenceMatrix,
             0xB => Self::ZoneActorB,
             0xC => Self::ZoneActorC,
             0xE => Self::Sun,
@@ -326,6 +326,10 @@ pub mod attach_mode {
     /// not a weapon point
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
     pub const SOURCE_REFERENCE_MATRIX: u8 = 9;
+    /// [`SOURCE_REFERENCE_MATRIX`] on the other side: the full world matrix of the target's
+    /// target reference
+    /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
+    pub const TARGET_REFERENCE_MATRIX: u8 = 10;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
