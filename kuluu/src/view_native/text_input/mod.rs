@@ -75,6 +75,7 @@ mod item_name_cache;
 mod link_menu_session;
 mod phrase_picker;
 mod player_search;
+mod search_link;
 pub use assist_moderation::AssistModerationPlugin;
 pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;

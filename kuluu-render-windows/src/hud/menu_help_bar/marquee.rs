@@ -5,10 +5,26 @@ use bevy::text::TextLayoutInfo;
 use super::{MenuHelpBar, MenuHelpContentSet, MenuHelpHint, MenuHelpTitle};
 use crate::hud::style::{self, theme};
 use crate::hud::typography::ProportionalFace;
+use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// Project measured title and hint scrolling before UI layout and clipping.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct MenuHelpScrollSet;
+
+/// A busy animation covers the hint. Its owner writes this; the hint's wait and offset stand
+/// while it is set (docs/charts/hud-help-caption-scroll.md).
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub(super) struct MenuHelpBusy(pub(super) bool);
+
+/// The menu level that set the hint.
+type HintFocus = Option<(usize, MenuKind)>;
+
+fn hint_focus(mode: Option<&InputMode>) -> HintFocus {
+    let Some(InputMode::Menu(stack)) = mode.map(InputMode::menu_presentation) else {
+        return None;
+    };
+    Some((stack.levels.len(), stack.active_level()?.kind))
+}
 
 /// Which of the bar's two scrolling texts a marquee part belongs to.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,9 +51,32 @@ struct Marquee {
     text: String,
     elapsed: f64,
     overflowing: bool,
+    focus: HintFocus,
 }
 
 impl Marquee {
+    /// A menu that takes focus sets its hint again, so the wait restarts even for the same
+    /// text.
+    fn refocus(&mut self, focus: HintFocus) {
+        if self.focus != focus {
+            self.focus = focus;
+            self.restart();
+        }
+    }
+
+    /// Takes a new text without advancing, for a frame that draws no hint.
+    fn hold(&mut self, text: &str) {
+        if self.text != text {
+            text.clone_into(&mut self.text);
+            self.restart();
+        }
+    }
+
+    fn restart(&mut self) {
+        self.elapsed = 0.0;
+        self.overflowing = false;
+    }
+
     fn advance(
         &mut self,
         text: &str,
@@ -48,14 +87,13 @@ impl Marquee {
         shown: bool,
     ) -> (f32, bool) {
         if !shown {
-            *self = Self::default();
+            *self = Self {
+                focus: self.focus,
+                ..Self::default()
+            };
             return (0.0, false);
         }
-        if self.text != text {
-            text.clone_into(&mut self.text);
-            self.elapsed = 0.0;
-            self.overflowing = false;
-        }
+        self.hold(text);
         if !width.is_finite() || !viewport.is_finite() || viewport <= 0.0 || width <= viewport + 0.5
         {
             self.elapsed = 0.0;
@@ -193,6 +231,8 @@ fn sync_repeat(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn scroll_lanes(
     time: Res<Time<Real>>,
+    busy: Option<Res<MenuHelpBusy>>,
+    mode: Option<Res<InputMode>>,
     bar: Query<&Node, (With<MenuHelpBar>, Without<RepeatPart>)>,
     viewports: Query<(&Lane, &ComputedNode, &Node), (With<Viewport>, Without<RepeatPart>)>,
     sources: Query<(&Lane, &Text, &TextLayoutInfo, &ComputedNode), With<SourceText>>,
@@ -216,6 +256,15 @@ fn scroll_lanes(
             ),
             _ => ("", 0.0, 0.0, 0.0),
         };
+        if *lane == Lane::Hint {
+            phase.refocus(hint_focus(mode.as_deref()));
+            // A covered hint also measures nothing for one frame after the cover lifts.
+            let covered = busy.as_deref().is_some_and(|busy| busy.0) || available <= 0.0;
+            if shown && covered {
+                phase.hold(text);
+                continue;
+            }
+        }
         // The pause keeps changed text at the origin while its first layout is measured.
         let (offset, repeated) = phase.advance(
             text,
@@ -337,6 +386,99 @@ mod tests {
             0.0
         );
     }
+    /// A bar over a long hint, stepped by the scroll system alone.
+    fn scrolling_app() -> (App, Entity, Entity) {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<MenuHelpBusy>()
+            .add_systems(Update, scroll_lanes);
+        app.world_mut().spawn((MenuHelpBar, Node::default()));
+        let viewport = app
+            .world_mut()
+            .spawn((
+                Lane::Hint,
+                Viewport,
+                Node::default(),
+                ComputedNode {
+                    size: Vec2::new(200.0, 30.0),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            Lane::Hint,
+            SourceText,
+            Text::new("long"),
+            TextLayoutInfo {
+                size: Vec2::new(400.0, 30.0),
+                ..default()
+            },
+            ComputedNode {
+                inverse_scale_factor: 1.0,
+                ..default()
+            },
+        ));
+        let track = app
+            .world_mut()
+            .spawn((
+                Lane::Hint,
+                Track,
+                Marquee::default(),
+                UiTransform::default(),
+            ))
+            .id();
+        app.update();
+        (app, viewport, track)
+    }
+
+    fn step(app: &mut App, secs: u64) {
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_secs(secs));
+        app.update();
+    }
+
+    fn offset(app: &App, track: Entity) -> Val2 {
+        app.world().get::<UiTransform>(track).unwrap().translation
+    }
+
+    #[test]
+    fn a_busy_cover_freezes_the_wait_and_the_offset() {
+        let (mut app, viewport, track) = scrolling_app();
+        step(&mut app, 3);
+        assert_eq!(offset(&app, track), Val2::px(-120.0, 0.0));
+        app.world_mut().resource_mut::<MenuHelpBusy>().0 = true;
+        app.world_mut()
+            .get_mut::<ComputedNode>(viewport)
+            .unwrap()
+            .size = Vec2::ZERO;
+        step(&mut app, 5);
+        app.world_mut().resource_mut::<MenuHelpBusy>().0 = false;
+        step(&mut app, 0);
+        app.world_mut()
+            .get_mut::<ComputedNode>(viewport)
+            .unwrap()
+            .size = Vec2::new(200.0, 30.0);
+        step(&mut app, 0);
+        assert_eq!(offset(&app, track), Val2::px(-120.0, 0.0));
+    }
+
+    #[test]
+    fn a_focus_change_with_the_same_hint_restarts_the_wait() {
+        use kuluu_render_ui::input_mode::MenuStack;
+        let (mut app, _, track) = scrolling_app();
+        let mut stack = MenuStack::root();
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        step(&mut app, 0);
+        step(&mut app, 3);
+        assert_eq!(offset(&app, track), Val2::px(-120.0, 0.0));
+        stack.push(MenuKind::Status);
+        app.insert_resource(InputMode::Menu(stack));
+        step(&mut app, 0);
+        assert_eq!(offset(&app, track), Val2::ZERO);
+    }
+
     /// The reference scrolls "Customization" in the name box, and a title that fits stays still
     /// (docs/monstrosity-naming-and-faculties-filters-reference-implement-084c-w77-20261224.json).
     #[test]

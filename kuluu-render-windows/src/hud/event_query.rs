@@ -1748,6 +1748,11 @@ mod tests {
         for mut area in world.query::<&mut chat_panel::ChatArea>().iter_mut(world) {
             area.panel_height = chat_panel::PANEL_MAX_HEIGHT_PX;
         }
+        // The clock stands still between updates; this step lets lines logged together
+        // all enter the log.
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs(1));
         app
     }
 

@@ -353,7 +353,7 @@
     "Whether other code writes the actor pulse flag",
     "What the unpulsed second string drawn with the name holds"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "nameplate",

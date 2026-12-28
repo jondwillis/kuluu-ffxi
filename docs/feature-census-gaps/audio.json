@@ -735,7 +735,7 @@
     "Whether retail servers answer the furniture event the way LSB does",
     "A present but damaged file"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",

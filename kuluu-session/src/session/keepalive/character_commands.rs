@@ -1520,20 +1520,8 @@ impl Keepalive<'_> {
         let endpoint = self.search_endpoint.clone();
         let event_tx = self.event_tx.clone();
         tokio::spawn(async move {
-            match crate::search_client::player_comment(&endpoint, id).await {
-                Ok(comment) => {
-                    let _ = event_tx.send(AgentEvent::PlayerCommentReceived {
-                        comment: kuluu_snapshot::PlayerCommentView {
-                            revision,
-                            id: comment.id,
-                            lines: comment.lines,
-                        },
-                    });
-                }
-                Err(e) => {
-                    tracing::info!(error = %format!("{e:#}"), id, "no search comment");
-                }
-            }
+            let answer = crate::search_client::player_comment(&endpoint, id).await;
+            let _ = event_tx.send(player_comment_answer(revision, id, answer));
         });
     }
 
@@ -1572,6 +1560,31 @@ impl Keepalive<'_> {
     }
 }
 
+/// The event for one comment request. A failure answers with no text, which
+/// ends the client's wait and prints nothing.
+fn player_comment_answer(
+    revision: u64,
+    id: u32,
+    answer: Result<ffxi_proto::search::PlayerComment>,
+) -> AgentEvent {
+    let comment = match answer {
+        Ok(comment) => kuluu_snapshot::PlayerCommentView {
+            revision,
+            id: comment.id,
+            lines: comment.lines,
+        },
+        Err(e) => {
+            tracing::info!(error = %format!("{e:#}"), id, "no search comment");
+            kuluu_snapshot::PlayerCommentView {
+                revision,
+                id,
+                ..Default::default()
+            }
+        }
+    };
+    AgentEvent::PlayerCommentReceived { comment }
+}
+
 /// The event for one search server answer.
 fn player_search_answer(
     revision: u64,
@@ -1600,4 +1613,19 @@ fn search_record_now() -> crate::search_record::SearchRecord {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs() as u32);
     crate::search_record::for_process(now)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_comment_request_still_answers_with_no_text() {
+        let answer = player_comment_answer(7, 18, Err(anyhow::anyhow!("timed out")));
+        let AgentEvent::PlayerCommentReceived { comment } = answer else {
+            panic!("expected a comment answer");
+        };
+        assert_eq!((comment.revision, comment.id), (7, 18));
+        assert!(comment.lines.iter().all(String::is_empty));
+    }
 }
