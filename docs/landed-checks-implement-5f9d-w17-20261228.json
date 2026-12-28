@@ -12,6 +12,7 @@
   "build": "cargo.py build -p kuluu --features native-window: finished (1 pre-existing warning in kuluu bin)",
   "test": "cargo.py test -p kuluu-render-effects --lib audio: 156 passed, 0 failed",
   "clippy": "cargo.py clippy -p kuluu-render-effects --all-targets -- -D warnings -A clippy::disallowed_methods: finished, no warnings",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: finished",
   "source_shape": "check-source-shape.py passed; baseline updated (comment_task_id_lines 4 -> 3)",
   "evidence": "docs/transport-ferry-departure-music-implement-5f9d-w17-20261228.json; artifacts/implement-5f9d-w17/ferry/"
  },
