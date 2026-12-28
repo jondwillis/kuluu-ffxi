@@ -22,8 +22,8 @@ Which code starts the generators of a mature flowerpot plant model, and what can
 - Condition `0x0A` measures from the camera to the generator position. Above 10.0 (or below the minimum), no element is created on that attempt.
   The generator stays alive and tries again after its interval, so it resumes when the camera comes within 10.0.
   Elements already created live out their life. So six glows die out within about 90 frame units and `fl00` continues.
-- The test position is the local offset of the generator's setup command, about `(0, -0.48, 0)`, until the generator has its own transform.
-  The transform is allocated when the first element is created. So a generator that never emitted is tested against the untransformed offset.
+- The test position is the setup command's local offset, about `(0, -0.48, 0)`, carried by the generator's transform.
+  The transform is allocated and computed at activation (`0x10053E60`), before the first update.
 - There is no hour test. The condition lists hold only `0x11` (which suppresses nothing) and, on six, `0x0A`.
 - Interval between attempts: `kah3` 50, `kah1`, `kah2`, `fl00`, `fl02`, `fl03` 40, `fl01` 35 frame units. Element life: 80 to 100.
 - Generator lifetime is 0, which means no expiry.
@@ -44,13 +44,14 @@ Camera position, the plant's generator position, the item's stage byte, and the 
 - Actor load and bind `0x100C41B0`, `0x100C4410`, `0x100C4290`; per-update `init` request `0x100C47F0`.
 - Auto-start pass `0x10085060`; removal of older instances `0x10053A00`; instance creation `0x100536C0`, activation `0x100531D0`.
 - Generator resource load `0x10047C30`, `0x10047CE0`; update task `0x10054220`; condition list and emission `0x100496F0`
-  (`0x0A` handler at `0x100497AE`, position `0x10049520`); element creation `0x1004E8D0`.
+  (`0x0A` handler at `0x100497AE`, position `0x10049520`); element creation `0x1004E8D0`;
+  generator transform `0x10053E60`.
 - DAT: chunk type 5. Condition list offset at chunk `0x80`, setup list at `0x84`, flag word at `0x78`, interval at `0x74`.
 
 ### Unknowns
 
 - That the camera object at `0x10015250` holds the eye position at `+0x44`, not another point, is inferred.
-- What the generator transform holds after the first element (the pot position or an element position) was not followed to the write.
+- The values that `0x1003BE10` writes into the generator transform, and whether it follows the actor after activation, were not followed.
 - Whether the first update can emit before the plant actor has its placed position was not settled.
 - A sample with no generator running is not explained: `fl00` has no condition that stops it.
 - The two bind guards (actor virtual `+0x124`, and actor byte `+0xB2` bit 1) were not followed to their writers for this actor.
