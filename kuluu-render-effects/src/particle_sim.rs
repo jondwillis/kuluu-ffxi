@@ -89,7 +89,7 @@ pub struct ParticleSimulator {
     event_stages: std::collections::HashSet<usize>,
     // (actor, generator name, elements) for each instance whose last elements expired in the
     // latest update. A stage 0x3F of the next frame still takes them over.
-    expired_elements: Vec<(Entity, [u8; 4], u32)>,
+    expired_elements: Vec<(Entity, [u8; 4], Vec<AnchorState>)>,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -530,7 +530,7 @@ impl ParticleSimulator {
     }
 
     /// Ends every live instance of `gen_id` that the stage 0x3F on `owner` replaces and returns
-    /// how many elements it took over, or `None` when no instance is live. `template` is the
+    /// the elements it took over, the parents of the replacement's elements. `template` is the
     /// routine directory's own generator of that name. When it is unattached and persistent, the
     /// hand-off also reaches the instance the zone itself started from that chunk
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
@@ -540,7 +540,7 @@ impl ParticleSimulator {
         local_dir: [u8; 4],
         gen_id: [u8; 4],
         template: Option<&ParticleGeneratorDef>,
-    ) -> Option<u32> {
+    ) -> Vec<AnchorState> {
         let template = template.filter(|def| {
             ActorAutoStart::of(def) == Some(ActorAutoStart::ResourceBuild)
                 && (def.continuous || def.max_life_frames == 0.0)
@@ -549,8 +549,8 @@ impl ParticleSimulator {
             directory: local_dir,
             name: gen_id,
         };
-        let mut routine_elements = None;
-        let mut zone_elements = None;
+        let mut routine_elements = Vec::new();
+        let mut zone_elements = Vec::new();
         for g in &mut self.generators {
             let zone_instance = template.is_some_and(|t| {
                 g.auto_run
@@ -560,44 +560,43 @@ impl ParticleSimulator {
                     && g.def.mesh_id == t.mesh_id
                     && g.def.base_position == t.base_position
             });
-            if !(zone_instance || g.addressed_by(owner, gen_id))
-                || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0)
-            {
+            if !(zone_instance || g.addressed_by(owner, gen_id)) {
                 continue;
             }
+            // A replacement that has not run its first update yet still owes its elements.
+            emit_hand_off(g);
             let elements = if zone_instance {
                 &mut zone_elements
             } else {
                 &mut routine_elements
             };
-            // A replacement that has not run its first update yet still owes its emissions.
-            *elements.get_or_insert(0) += g.particles.len() as u32 + g.hand_off_emissions;
+            let source: &LiveGenerator = g;
+            elements.extend(
+                source
+                    .particles
+                    .iter()
+                    .map(|p| AnchorState::handed_off(source, p)),
+            );
             g.stopped = true;
-            g.hand_off_emissions = 0;
             g.particles.clear();
         }
         // The reference has one template instance. A routine start of it is the same
-        // instance there, so its copy here adds no emissions of its own.
-        let live = zone_elements
-            .filter(|n| *n > 0)
-            .or(routine_elements)
-            .or(zone_elements);
-        if live.is_some_and(|n| n > 0) {
-            return live;
+        // instance there, so its copy here adds no elements of its own.
+        if !zone_elements.is_empty() {
+            return zone_elements;
         }
-        let mut expired = 0;
-        self.expired_elements.retain(|&(actor, name, elements)| {
-            let taken = actor == owner && name == gen_id;
+        if !routine_elements.is_empty() {
+            return routine_elements;
+        }
+        let mut expired = Vec::new();
+        self.expired_elements.retain_mut(|(actor, name, elements)| {
+            let taken = *actor == owner && *name == gen_id;
             if taken {
-                expired += elements;
+                expired.append(elements);
             }
             !taken
         });
-        if expired > 0 {
-            Some(expired)
-        } else {
-            live
-        }
+        expired
     }
 
     // Routine frames advance by the paced clock (34 ms for 2 frames) and element ages by host
@@ -605,16 +604,16 @@ impl ParticleSimulator {
     // before a stage 0x3F that the reference fires while it still lives (Water Spirit `aper`:
     // life 124, hand-off at age 120).
     fn record_expired_elements(&mut self) {
-        self.expired_elements = self
-            .generators
-            .iter()
-            .filter(|g| g.particles.is_empty() && g.expired_in_update > 0)
-            .filter_map(|g| {
-                let started_by = g.stage_origin().map(|o| (o.owner, o.gen_id));
-                let (owner, name) = started_by.or(g.auto_owner)?;
-                Some((owner, name, g.expired_in_update))
-            })
-            .collect();
+        self.expired_elements.clear();
+        for g in &mut self.generators {
+            if !g.particles.is_empty() || g.expired_in_update.is_empty() {
+                continue;
+            }
+            if let Some((owner, name)) = g.hand_off_address() {
+                let elements = std::mem::take(&mut g.expired_in_update);
+                self.expired_elements.push((owner, name, elements));
+            }
+        }
     }
 
     fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
@@ -1195,12 +1194,12 @@ struct LiveGenerator {
     /// Owner-set multiplier on every particle's final alpha; 1.0 unless a caller
     /// fades the generator (`ParticleSimulator::set_generator_alpha_scale`).
     alpha_scale: f32,
-    /// The emissions a stage 0x3F replacement owes: one for each element of the instances it
-    /// replaced. The first update makes them all and stops the generator, and a life of 0
-    /// keeps those elements until a later stage removes them (`advance_generator`).
-    hand_off_emissions: u32,
-    /// The elements the latest update removed because their life ran out.
-    expired_in_update: u32,
+    /// The elements that a stage 0x3F replacement took over. The first update emits once for
+    /// each, with that element as the parent, and stops the generator (`emit_hand_off`).
+    hand_off_anchors: Vec<AnchorState>,
+    /// The elements the latest update removed because their life ran out, for a generator that
+    /// a stage 0x3F can name.
+    expired_in_update: Vec<AnchorState>,
     /// The `SchedulerStageEvent` message id of the stage that started this generator. Message
     /// ids follow write order, and a routine writes one frame's stages in DAT order, so a stop
     /// or dampen stage reaches only the generators that stages before it started. `None` for
@@ -1569,8 +1568,8 @@ impl LiveGenerator {
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
             alpha_scale: 1.0,
-            hand_off_emissions: 0,
-            expired_in_update: 0,
+            hand_off_anchors: Vec::new(),
+            expired_in_update: Vec::new(),
             start_stage: None,
             chunk_label: None,
             child_label: None,
@@ -1591,6 +1590,13 @@ impl LiveGenerator {
         self.stage_origin()
             .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
             || self.auto_owner == Some((owner, gen_id))
+    }
+
+    /// The owner and name by which a stage 0x3F finds this generator.
+    fn hand_off_address(&self) -> Option<(Entity, [u8; 4])> {
+        self.stage_origin()
+            .map(|o| (o.owner, o.gen_id))
+            .or(self.auto_owner)
     }
 
     fn started_before(&self, stage: usize) -> bool {
@@ -1732,8 +1738,12 @@ struct Particle {
     lingering: bool,
     // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
     pending_child_factories: Vec<usize>,
-    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from 0 at spawn.
+    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from `uv_seed` at
+    // spawn.
     uv: Vec2,
+    // The spawn offset, which seeds the UV tracks: the parent element's offset after a sec2 0x4A,
+    // 0 without it.
+    uv_seed: Vec2,
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
     // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
@@ -2726,15 +2736,18 @@ pub fn spawn_particle_generators(
                 entity_assets,
             )
             .and_then(|assets| assets.particle_def(local_dir, &replaced));
-            match sim.take_hand_off_elements(ev.actor, local_dir, replaced, template) {
-                Some(elements) if elements > 0 => Some((replacement, elements)),
-                _ => continue,
+            let elements = sim.take_hand_off_elements(ev.actor, local_dir, replaced, template);
+            if elements.is_empty() {
+                continue;
             }
+            Some((replacement, elements))
         } else {
             None
         };
-        let hand_off_emissions = hand_off.map(|(_, elements)| elements);
-        let gen_id = hand_off.map_or(ev.stage.stage.id, |(replacement, _)| replacement);
+        let gen_id = hand_off
+            .as_ref()
+            .map_or(ev.stage.stage.id, |(replacement, _)| *replacement);
+        let hand_off_anchors = hand_off.map(|(_, elements)| elements);
         let local_assets = crate::scheduler_runtime::stage_dat_assets(
             ev,
             q_scheds.get(ev.actor).ok(),
@@ -2769,7 +2782,7 @@ pub fn spawn_particle_generators(
             )
         };
         let Some(assets) = particle_assets else {
-            if hand_off_emissions.is_some() {
+            if hand_off_anchors.is_some() {
                 continue;
             }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
@@ -3149,9 +3162,9 @@ pub fn spawn_particle_generators(
         }) {
             generator.emit_culled = culled;
         }
-        if let Some(emissions) = hand_off_emissions {
+        if let Some(anchors) = hand_off_anchors {
             generator.emission = EmissionClock::Legacy;
-            generator.hand_off_emissions = emissions;
+            generator.hand_off_anchors = anchors;
         } else if def.auto_run {
             start_routine_auto_run(&mut sim, &mut generator, ev.actor, gen_id);
         }
@@ -3214,7 +3227,7 @@ fn spawn_immediate_links(
             let parent = &sim.generators[parent_index];
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
-            linked.hand_off_emissions = 0;
+            linked.hand_off_anchors.clear();
             linked.immediate_parent = Some(parent.entity);
             linked.linked_id = Some(id);
             linked.def_directory = dir;
@@ -5310,15 +5323,15 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.age_frames += frames;
         // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
-        // element's offset starts at zero when it spawns rather than at generator start.
+        // element's offset starts when it spawns rather than at generator start.
         p.uv += uv_scroll * frames;
         // The 0x1C/0x1D updaters replace the same offset with the track sample modulo 2.0
         // (docs/particle-uv-offset-track-20261214.json).
         for (axis, track) in g.tracks.uv.iter().enumerate() {
             if let Some(track) = track {
                 let curve = g.def.uv_track_curves[axis];
-                p.uv[axis] =
-                    track.sample_curve(curve, particle_progress(p), Some(0.0)) % UV_OFFSET_WRAP;
+                let seed = Some(p.uv_seed[axis]);
+                p.uv[axis] = track.sample_curve(curve, particle_progress(p), seed) % UV_OFFSET_WRAP;
             }
         }
         // A batched element's sec3 0x03 acceleration drives its sub-particles
@@ -5479,7 +5492,7 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
 /// `element_frames`.
 fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames: f32) {
     g.first_newborn_id = g.next_particle_id;
-    g.expired_in_update = 0;
+    g.expired_in_update.clear();
     if g.hidden {
         g.particles.clear();
         return;
@@ -5517,7 +5530,7 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     // camera_test_and_phase). The reference never tests a continuous generator.
     let clock_held = g.emit_culled && (g.awaits_camera_test || g.def.continuous);
     let clock_runs = !g.stopped && !clock_held && window_open && !emit_done(g);
-    if g.hand_off_emissions > 0 {
+    if !g.hand_off_anchors.is_empty() {
         emit_hand_off(g);
     } else if singleton {
         // `age_frames <= frames` already pins this to the first tick, so the emit window must not
@@ -5603,16 +5616,26 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
 }
 
 // docs/waypoint-activation-scheduler-observations-20261129.json rule 1: a stage 0x3F
-// replacement emits once for each element it took over, then its emitter is finished. Its
-// elements live for its own element life, and a life of 0 has no limit. A dampen or stop stage
-// before the first update leaves nothing to emit.
+// replacement emits once for each element it took over, then its emitter is finished. That element
+// is the parent of the emission, so the parent-copy blocks read it
+// (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json). The new elements live for
+// the replacement's own element life, and a life of 0 has no limit. A dampen or stop stage before
+// the first update leaves nothing to emit.
+//
+// A continuous or life-0 replacement builds one element in all, whatever its burst count.
 fn emit_hand_off(g: &mut LiveGenerator) {
-    let emissions = std::mem::take(&mut g.hand_off_emissions);
-    if g.stopped {
+    let mut anchors = std::mem::take(&mut g.hand_off_anchors);
+    if anchors.is_empty() || g.stopped {
         return;
     }
-    for _ in 0..emissions {
-        for _ in 0..emission_count(g) {
+    let single = range_exempt(&g.def);
+    if single {
+        anchors.drain(..anchors.len() - 1);
+    }
+    for anchor in anchors {
+        g.anchor = Some(anchor);
+        let count = if single { 1 } else { emission_count(g) };
+        for _ in 0..count {
             let life = if g.def.max_life_frames == 0.0 {
                 f32::INFINITY
             } else {
@@ -5620,7 +5643,11 @@ fn emit_hand_off(g: &mut LiveGenerator) {
             };
             emit(g, life);
         }
+        if g.def.parent_position_copy {
+            anchor.attach.adopt(&mut g.def);
+        }
     }
+    g.anchor = None;
     g.stopped = true;
 }
 
@@ -6078,7 +6105,12 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
     // the 0x16 base. The shipped alpha byte is always 0; alpha comes from the base or track.
     // The PS2 half-scale doubling happens in the fixed-function stages (ffxi_particle.wesl).
-    let mut rgb = Vec3::from_slice(&g.def.init_color[..3]);
+    // A parent colour (sec2 0x48) replaces the base before the draw
+    // (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json, values.colour).
+    let mut rgb = match g.anchor {
+        Some(a) if g.def.parent_color => a.rgb,
+        _ => Vec3::from_slice(&g.def.init_color[..3]),
+    };
     if let Some(var) = g.def.color_variance {
         let mut add = |c: f32, v: f32| {
             let bound = (v * 255.0).round().clamp(0.0, 255.0) as u8;
@@ -6175,6 +6207,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         pending_child_factories,
         cloud,
         uv: Vec2::ZERO,
+        uv_seed: Vec2::ZERO,
         birth,
     };
     if let Some(a) = g.anchor {
@@ -6224,9 +6257,14 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     let held = |p: &Particle| linger && !p.child_gens.is_empty();
     let mut detached_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
+    let mut expired_elements = Vec::new();
+    let replaceable = g.hand_off_address().is_some();
     for p in g.particles.iter().take(limit).filter(|p| expired(p)) {
         if !held(p) {
             detached_child_gens.extend_from_slice(&p.child_gens);
+            if replaceable {
+                expired_elements.push(AnchorState::handed_off(g, p));
+            }
         }
         if p.lingering {
             continue;
@@ -6241,11 +6279,11 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     }
     g.detached_child_gens.extend(detached_child_gens);
     g.pending_expiry_spawns.extend(expiry_spawns);
+    g.expired_in_update.extend(expired_elements);
     let mut index = 0;
     g.particles.retain_mut(|p| {
         let dead = index < limit && expired(&*p);
         let lingers = dead && held(&*p);
-        g.expired_in_update += u32::from(dead && !lingers);
         index += 1;
         p.lingering |= lingers;
         !dead || lingers
@@ -6616,6 +6654,19 @@ fn life_colour(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec3, f32) {
     (rgb, alpha)
 }
 
+/// The element scale on x and y that the life-progress tracks leave, before the time-of-day and
+/// ordering-key steps, and the sample of the z track. A child with sec2 0x49 or 0x7A copies them.
+fn life_scale(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec2, Option<f32>) {
+    let sample = |track: &Option<KeyFrameTrack>, seed: f32| {
+        track.as_ref().map(|t| t.sample_from(progress, Some(seed)))
+    };
+    let scale = Vec2::new(
+        sample(&g.tracks.scale_x, p.scale_seed.x).unwrap_or(p.scale.x),
+        sample(&g.tracks.scale_y, p.scale_seed.y).unwrap_or(p.scale.y),
+    );
+    (scale, sample(&g.tracks.scale_z, p.scale_z_seed))
+}
+
 fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> ParticleDraw {
     let progress = particle_progress(p);
     // A SpriteSheet particle flipbooks its frames over life (research/xim
@@ -6629,18 +6680,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
     } else {
         flipbook_index(g, progress)
     };
-    let sx = g
-        .tracks
-        .scale_x
-        .as_ref()
-        .map(|t| t.sample_from(progress, Some(p.scale_seed.x)))
-        .unwrap_or(p.scale.x);
-    let sy = g
-        .tracks
-        .scale_y
-        .as_ref()
-        .map(|t| t.sample_from(progress, Some(p.scale_seed.y)))
-        .unwrap_or(p.scale.y);
+    let (Vec2 { x: sx, y: sy }, track_scale_z) = life_scale(g, p, progress);
     // sec2 0x64..0x66 time-of-day scale tracks, armed by sec3 0x40..0x42: the track sampled
     // at the day fraction replaces the axis outright, after the life-progress tracks above.
     let tod_scale = g
@@ -6720,11 +6760,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         scale_z: p.scale_z,
         tod_scale_z: tod_scale[2],
         order_scale_z: order_scale.map(|[_, _, z]| z),
-        track_scale_z: g
-            .tracks
-            .scale_z
-            .as_ref()
-            .map(|t| t.sample_from(progress, Some(p.scale_z_seed))),
+        track_scale_z,
         factor_rgb: rgb,
         factor_alpha,
         fade: tod_alpha * g.alpha_scale,
@@ -8531,8 +8567,8 @@ mod tests {
             built_key: MeshKey::Empty,
             bound_radius: 0.0,
             alpha_scale: 1.0,
-            hand_off_emissions: 0,
-            expired_in_update: 0,
+            hand_off_anchors: Vec::new(),
+            expired_in_update: Vec::new(),
             start_stage: None,
             chunk_label: None,
             child_label: None,
@@ -10567,6 +10603,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                uv_seed: Vec2::ZERO,
                 birth: None,
             });
             g
@@ -10977,7 +11014,10 @@ mod tests {
         let mut d = def(240.0, 1.0, 0);
         d.life_variance_frames = 90;
         let mut g = live(d, 1000.0);
-        g.hand_off_emissions = 100;
+        let mut replaced = live(def(60.0, 1.0, 0), 0.0);
+        emit(&mut replaced, 60.0);
+        let element = AnchorState::handed_off(&replaced, &replaced.particles[0]);
+        g.hand_off_anchors = vec![element; 100];
         advance(&mut g, 1.0);
         assert_eq!(g.particles.len(), 100);
         assert_life_spread(&g, 240.0, 90.0);
@@ -11838,6 +11878,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         });
         g
@@ -12003,6 +12044,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                uv_seed: Vec2::ZERO,
                 birth: None,
             });
             g
@@ -13276,6 +13318,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         });
         g
@@ -15440,6 +15483,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         };
         cont.particles = vec![particle(3.0)];
@@ -20131,6 +20175,58 @@ mod tests {
         child.particles[0].age_frames = HALF_LIFE;
         let faded = particle_draw(&child, &child.particles[0], &clock).factor_alpha;
         assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
+    }
+
+    // sec2 0x17 follows 0x48 in every shipped generator that has both (ROM/350/46.DAT yve_
+    // oya0 -> tb01, draw bounds 1E 28 00), so its draw adds to the copied colour.
+    #[test]
+    fn a_colour_draw_adds_to_the_copied_parent_colour() {
+        const RED_BOUND: f32 = 30.0 / 255.0;
+        let mut parent = anchor_parent();
+        parent.particles[0].rgb = Vec3::new(0.4, 0.2, 0.6);
+        let mut cd = def(60.0, 1.0, 0);
+        cd.init_color = [0.0, 0.0, 0.0, 1.0];
+        cd.parent_color = true;
+        cd.color_variance = Some([RED_BOUND, 0.0, 0.0, 0.0]);
+        let mut child = anchored_child(&parent, cd);
+        for _ in 0..40 {
+            emit(&mut child, 30.0);
+        }
+        let added = |p: &Particle| p.rgb - parent.particles[0].rgb;
+        assert!(child.particles.iter().all(|p| {
+            let add = added(p);
+            (-1e-3..RED_BOUND).contains(&add.x) && add.y.abs() < 1e-3 && add.z.abs() < 1e-3
+        }));
+        assert!(child.particles.iter().any(|p| added(p).x > 1e-2));
+    }
+
+    // sec2 0x4A copies the parent's texture offset (ROM/0/99.DAT d_da/door/_45d/e2ke mnfs ->
+    // mn1f). The child's scroll adds to it, and the opening segment of its track starts from it.
+    #[test]
+    fn a_child_starts_at_the_texture_offset_of_its_parent() {
+        let mut parent = anchor_parent();
+        parent.particles[0].uv = Vec2::new(0.25, 0.5);
+        let mut cd = def(100.0, 1.0, 0);
+        assert_eq!(anchored_child(&parent, cd).particles[0].uv, Vec2::ZERO);
+
+        cd.parent_tex_coord = true;
+        cd.uv_scroll = [0.01, 0.0];
+        let mut child = live(cd, 0.0);
+        child.anchor = Some(AnchorState::from_particle(
+            &parent,
+            &parent.particles[0],
+            child.vel_basis,
+        ));
+        child.tracks.uv[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 1.5)],
+        });
+        emit(&mut child, 100.0);
+        child.stopped = true;
+        assert_eq!(child.particles[0].uv, parent.particles[0].uv);
+        advance_generator(&mut child, 50.0);
+        let uv = child.particles[0].uv;
+        assert!(uv.distance(Vec2::new(0.75, 1.0)) < 1e-4, "{uv}");
     }
 
     // sec2 0x46 replaces the 0x02 velocity with the anchor's unrotated velocity slot; a later 0x08

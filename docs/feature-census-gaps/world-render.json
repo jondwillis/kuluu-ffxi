@@ -5788,6 +5788,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.250",
    "basis": "Static reading of game 30261102_0: each area directory makes its own weather lookup and fade; Kuluu has one transition. No trial."
+  },
+  {
+   "family": "world-render",
+   "scenario": "a child particle placed by sec2 0x9B moves along its own attach axes (weapon 60hm/00ka miz1)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.254",
+   "basis": "Static read of 0x1004FFF0; 361 shipped generators; no trial"
   }
  ]
 }
