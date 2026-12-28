@@ -964,7 +964,7 @@ fn a_question_box_is_shaped_to_the_reference() {
 }
 
 #[test]
-fn a_named_list_takes_the_item_size_and_picture_pitch_in_the_command_face() {
+fn a_named_list_takes_the_item_size_and_picture_pitch_in_the_list_face() {
     let mut app = App::new();
     app.add_systems(Startup, |mut commands: Commands| {
         commands
@@ -978,11 +978,32 @@ fn a_named_list_takes_the_item_size_and_picture_pitch_in_the_command_face() {
         rows.single(world).expect("row").height,
         ICON_ROW_HEIGHT.val()
     );
-    let mut labels = world.query_filtered::<&TextFont, With<MenuLabelFace>>();
+    let mut labels = world.query_filtered::<&TextFont, With<ProportionalFace>>();
     let size = bevy::text::FontSize::from(style::text_size::LIST);
     let sizes: Vec<_> = labels.iter(world).map(|font| font.font_size).collect();
     assert!(!sizes.is_empty());
     assert!(sizes.iter().all(|have| *have == size), "{sizes:?}");
+}
+
+/// The reference draws the Search Area labels upright and its tags and counts oblique.
+#[test]
+fn a_tagged_list_draws_upright_labels_beside_oblique_notes() {
+    let mut app = App::new();
+    app.add_systems(Startup, |mut commands: Commands| {
+        commands
+            .spawn((Node::default(), RowText::Tagged))
+            .with_children(|list| spawn_slots_in(list, RowText::Tagged, 1, |_, _| {}));
+    });
+    app.update();
+    let world = app.world_mut();
+    let mut parts = world.query::<(&RowPart, Has<ProportionalFace>, Has<MenuLabelFace>)>();
+    let faces: Vec<_> = parts
+        .iter(world)
+        .filter(|(part, ..)| matches!(part, RowPart::Label | RowPart::Note))
+        .map(|(part, upright, oblique)| (matches!(part, RowPart::Note), upright, oblique))
+        .collect();
+    assert!(faces.contains(&(false, true, false)), "{faces:?}");
+    assert!(faces.contains(&(true, false, true)), "{faces:?}");
 }
 
 #[test]
