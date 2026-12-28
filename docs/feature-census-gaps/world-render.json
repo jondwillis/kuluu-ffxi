@@ -5222,7 +5222,7 @@
     "Whether each generator attach mode re-reads the proxy position each frame",
     "Which shipped routines use 0x9C"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "basis": "Static chart, survey-b64a-c18; difference read from Kuluu code, not run.",
    "reachability": "Play a routine that holds 0x9D on an actor that turns, in both clients.",
    "triage": {
