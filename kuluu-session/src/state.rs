@@ -779,6 +779,10 @@ pub struct SessionState {
     #[serde(default)]
     pub current_weather_transition_minutes: u16,
 
+    /// [`kuluu_snapshot::SceneSnapshot::weather_requests`].
+    #[serde(default)]
+    pub weather_requests: u32,
+
     /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
     /// it. `None` until the first list arrives, which hides every gated actor
     /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
@@ -2827,10 +2831,10 @@ impl SessionState {
         let Some((weather, minutes)) = self.pending_weather.take() else {
             return false;
         };
-        let changed = self.current_weather != Some(weather);
         self.current_weather = Some(weather);
         self.current_weather_transition_minutes = minutes;
-        changed
+        self.weather_requests = self.weather_requests.wrapping_add(1);
+        true
     }
 
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to

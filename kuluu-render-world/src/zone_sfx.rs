@@ -28,6 +28,7 @@ use kuluu_render_effects::particle_sim::{ActorAutoRunEffects, ParticleSimulator}
 use kuluu_render_effects::scheduler_runtime::ActionAssets;
 use kuluu_render_effects::scheduler_runtime::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_effects::weather_particles::WEAT_DIR;
+use kuluu_render_gfx::weather_transition::WeatherTransition;
 use kuluu_render_gfx::zone_dat::{require_zone_dats, MainThreadWork, ZoneDatSet, ZoneDats};
 
 /// What an emitter's origin is fixed to.
@@ -138,14 +139,43 @@ impl ZonePlacedSfx {
 
 /// research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::WeatherTransition activates the generators
 /// under the live `weat/<tag>` container and the destructor (:122-145) deactivates them, so
-/// those emitters exist only while that weather does. The zone's own generators live as
-/// long as the zone.
+/// those emitters exist only while that weather does. A weather that fades out keeps them until
+/// the fade ends (docs/charts/world-render-weather-change.md#drawn-weather-from-s2c-0x057-and-0x00a).
+/// The zone's own generators live as long as the zone.
 #[derive(Resource, Default)]
 pub struct ZoneSfx {
     zone_key: Option<Option<u32>>,
-    weather_key: Option<(Option<u32>, WeatherTypeId)>,
     zone_entities: Vec<Entity>,
-    weather_entities: Vec<Entity>,
+    /// The emitters of each `weat/<type>` set that a weather in the sky reads.
+    weather_sets: HashMap<WeatherTypeId, WeatherEmitters>,
+}
+
+/// The emitters that one weather started. `object` is its `SetShare::object`.
+struct WeatherEmitters {
+    object: u32,
+    entities: Vec<Entity>,
+}
+
+/// The sets whose generators run now, each with the weather object that runs it.
+fn running_weather_sets(
+    transition: Option<&WeatherTransition>,
+    zone_weather: &kuluu_render_gfx::weather::ZoneWeather,
+) -> HashMap<WeatherTypeId, u32> {
+    let shares = transition.map(|transition| {
+        transition.set_shares(|weather| Some(zone_weather.resolved_weather_type(weather)))
+    });
+    match shares.filter(|shares| !shares.is_empty()) {
+        Some(shares) => shares
+            .into_iter()
+            .map(|(set, share)| (set, share.object))
+            .collect(),
+        None => {
+            let set = zone_weather
+                .active_weather_type()
+                .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
+            HashMap::from([(set, 0)])
+        }
+    }
 }
 
 impl ZoneSfx {
@@ -430,20 +460,14 @@ fn next_unit(state: &mut u64) -> f32 {
 fn sync_zone_sfx(
     scene_state: Res<SceneState>,
     zone_weather: Res<kuluu_render_gfx::weather::ZoneWeather>,
+    transition: Option<Res<WeatherTransition>>,
     mut store: ResMut<ZoneSfx>,
     mut commands: Commands,
     dats: Res<ZoneDats>,
 ) {
     let file_id = effective_zone_file_id(&scene_state.snapshot);
-    let weather = zone_weather
-        .active_weather_type()
-        .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
-
+    let wanted = running_weather_sets(transition.as_deref(), &zone_weather);
     let zone_stale = store.zone_key != Some(file_id);
-    let weather_stale = store.weather_key != Some((file_id, weather));
-    if !zone_stale && !weather_stale {
-        return;
-    }
 
     // OnExit(InGame) does not fire on a zone warp, so the previous set is despawned here.
     if zone_stale {
@@ -451,17 +475,33 @@ fn sync_zone_sfx(
             commands.entity(e).try_despawn();
         }
     }
-    if weather_stale {
-        for e in store.weather_entities.drain(..) {
-            commands.entity(e).try_despawn();
+    store.weather_sets.retain(|set, emitters| {
+        let keep = !zone_stale && wanted.get(set) == Some(&emitters.object);
+        if !keep {
+            for &e in &emitters.entities {
+                commands.entity(e).try_despawn();
+            }
         }
+        keep
+    });
+    let starting: Vec<(WeatherTypeId, u32)> = wanted
+        .into_iter()
+        .filter(|(set, _)| !store.weather_sets.contains_key(set))
+        .collect();
+    if !zone_stale && starting.is_empty() {
+        return;
     }
 
     let Poll::Ready(dat) = dats.poll(file_id) else {
         return;
     };
     store.zone_key = Some(file_id);
-    store.weather_key = Some((file_id, weather));
+    for &(set, object) in &starting {
+        let entities = Vec::new();
+        store
+            .weather_sets
+            .insert(set, WeatherEmitters { object, entities });
+    }
     let Some(dat) = dat else {
         return;
     };
@@ -480,19 +520,24 @@ fn sync_zone_sfx(
             store.zone_entities.len()
         );
     }
-    if weather_stale {
-        if let Some(weat) = find_weat_type(&tree, weather) {
-            let mut defs = Vec::new();
-            collect_placed_sounds(weat, &flat, false, &mut defs);
-            spawn_emitters(&defs, &mut commands, &mut store.weather_entities);
-            if !store.weather_entities.is_empty() {
-                info!(
-                    "zone_sfx: DAT {file_id:?} weat/{} → {} placed emitter(s)",
-                    String::from_utf8_lossy(&weather),
-                    store.weather_entities.len()
-                );
-            }
+    for (set, object) in starting {
+        let Some(weat) = find_weat_type(&tree, set) else {
+            continue;
+        };
+        let mut defs = Vec::new();
+        collect_placed_sounds(weat, &flat, false, &mut defs);
+        let mut entities = Vec::new();
+        spawn_emitters(&defs, &mut commands, &mut entities);
+        if !entities.is_empty() {
+            info!(
+                "zone_sfx: DAT {file_id:?} weat/{} → {} placed emitter(s)",
+                String::from_utf8_lossy(&set),
+                entities.len()
+            );
         }
+        store
+            .weather_sets
+            .insert(set, WeatherEmitters { object, entities });
     }
 }
 
@@ -1288,7 +1333,46 @@ mod tests {
         let file_id = land_empty_dat(&mut app);
         let store = app.world().resource::<ZoneSfx>();
         assert_eq!(store.zone_key, Some(Some(file_id)));
-        assert!(store.weather_key.is_some());
+        assert!(!store.weather_sets.is_empty());
+    }
+
+    #[test]
+    fn a_fading_weather_keeps_its_emitters_until_the_new_one_settles() {
+        use kuluu_render_gfx::zone_dat::{app_awaiting_a_dat, land_empty_dat};
+        const RAIN: WeatherTypeId = *b"rain";
+        const FADE_SECS: f32 = 60.0;
+        let mut app = app_awaiting_a_dat();
+        let mut transition = WeatherTransition::default();
+        transition.snap(RAIN);
+        app.init_resource::<kuluu_render_gfx::weather::ZoneWeather>()
+            .init_resource::<ZoneSfx>()
+            .insert_resource(transition)
+            .add_systems(Update, sync_zone_sfx.after(ZoneDatSet));
+        land_empty_dat(&mut app);
+        let rain = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<ZoneSfx>()
+            .weather_sets
+            .get_mut(&RAIN)
+            .expect("the rain set")
+            .entities
+            .push(rain);
+
+        app.world_mut().resource_mut::<WeatherTransition>().begin(
+            ffxi_dat::weather::WEATHER_TYPE_FALLBACK,
+            0.0,
+            FADE_SECS,
+        );
+        app.update();
+        assert!(app.world().get_entity(rain).is_ok());
+        assert_eq!(app.world().resource::<ZoneSfx>().weather_sets.len(), 2);
+
+        app.world_mut()
+            .resource_mut::<WeatherTransition>()
+            .advance(FADE_SECS);
+        app.update();
+        assert!(app.world().get_entity(rain).is_err());
+        assert_eq!(app.world().resource::<ZoneSfx>().weather_sets.len(), 1);
     }
 
     // Zone-scoped lifecycle: a zone warp keeps AppPhase::InGame, so the previous zone's
@@ -1337,6 +1421,6 @@ mod tests {
 
         let mut store = app.world_mut().resource_mut::<ZoneSfx>();
         store.clear();
-        assert!(store.zone_entities.is_empty() && store.weather_key.is_none());
+        assert!(store.zone_entities.is_empty() && store.weather_sets.is_empty());
     }
 }
