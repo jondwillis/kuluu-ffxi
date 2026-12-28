@@ -172,17 +172,18 @@ pub enum RowMark {
 }
 
 impl RowMark {
-    /// The record has one flag set at a time, so this order for a player with several is
-    /// Kuluu's own (docs/search-result-row-marks-20261222.json).
+    /// Away comes before auto party, as the reference draws a player with both
+    /// (docs/search-result-row-marks-20261222.json). Where seeking stands
+    /// against those two is not observed, so that order is Kuluu's own.
     fn of(row: &PlayerSearchRow) -> Self {
         if row.anonymous {
             Self::Hidden
         } else if row.seeking {
             Self::Seeking
-        } else if row.auto_party {
-            Self::AutoParty
         } else if row.away {
             Self::Away
+        } else if row.auto_party {
+            Self::AutoParty
         } else {
             Self::None
         }
@@ -1603,6 +1604,12 @@ mod tests {
         row.away = true;
         assert_eq!(read(&row), (RowMark::Away, 0));
         row.auto_party = true;
+        assert_eq!(
+            read(&row),
+            (RowMark::Away, 0b0110),
+            "away outranks auto party"
+        );
+        row.away = false;
         assert_eq!(read(&row), (RowMark::AutoParty, 0b0110));
         row.seeking = true;
         assert_eq!(read(&row), (RowMark::Seeking, 0b0110));
