@@ -616,6 +616,26 @@ impl ActiveScheduler {
         Self::from_area_action_routine(lookup, name, action_result, ActionTargets::default())
     }
 
+    /// [`Self::from_action_routine`] with its Motion stages played or suppressed as `motion`
+    /// says. An empty `action_result` compiles as [`Self::from_routine`] or
+    /// [`Self::effects_only`] do.
+    pub fn from_action_routine_with_motion(
+        lookup: &RoutineLookup,
+        name: &[u8; 4],
+        motion: MotionStages,
+        action_result: ActionResultFields,
+    ) -> Option<Self> {
+        Self::compile(
+            lookup,
+            name,
+            motion,
+            None,
+            false,
+            action_result,
+            ActionTargets::default(),
+        )
+    }
+
     /// [`Self::from_action_routine`] for an action on `targets`.
     pub fn from_area_action_routine(
         lookup: &RoutineLookup,
@@ -1193,6 +1213,17 @@ impl ActiveScheduler {
         })
     }
 
+    /// The target twin of [`Self::locks_at`]: true while a 0x08 interval covers `frame`, which locks the
+    /// routine's targets and not the actor that runs it.
+    pub fn locks_target_at(&self, frame: u32) -> bool {
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::TargetAnimationLock
+                && t.frame <= frame
+                && frame < t.frame + t.stage.duration_u32()
+        })
+    }
+
     /// The MovementLock twin of [`Self::locks_at`]: true while a 0x2E interval covers `frame`.
     /// A cast or a ranged aim never movement-locks a player (Unverified: hold a movement key
     /// through both in the reference and read the position), so only
@@ -1580,6 +1611,15 @@ impl ActiveSchedulers {
             .any(|r| r.instance == instance && r.motion_suppressed)
     }
 
+    /// The action result that routine instance `instance` reads, empty for one that no action
+    /// started. A routine that one of its stages starts on the same actor reads the same one.
+    pub fn routine_action_result(&self, instance: u64) -> ActionResultFields {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .map_or_else(ActionResultFields::default, |r| r.current_result())
+    }
+
     /// The reaction level the flinch stages of routine instance `instance` play at. An area
     /// action plays each target's own level.
     pub fn routine_flinch_level(&self, instance: u64) -> u8 {
@@ -1633,6 +1673,15 @@ impl ActiveSchedulers {
     /// test itself (ActionTimer1 reached 2 and 3 when a hit reaction overlapped a swing).
     pub fn is_locked_now(&self) -> bool {
         self.routines.iter().any(|r| r.locks_at(r.current_frame()))
+    }
+
+    /// The targets that these routines lock now ([`ActiveScheduler::locks_target_at`]). The reference counts
+    /// that lock on the target, so ask every running actor, not only the target's own routines.
+    pub fn locked_targets_now(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.routines
+            .iter()
+            .filter(|r| r.locks_target_at(r.current_frame()))
+            .flat_map(|r| r.all_targets())
     }
 
     /// True while an item task graph's MovementLock interval covers its current frame. A user

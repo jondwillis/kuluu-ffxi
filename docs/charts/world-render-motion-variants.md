@@ -77,6 +77,7 @@ The variant is two bits. An event override, when present, wins over the server f
 - Event opcode 0x96 (0x100B9C70) clears the override and reloads.
 - s2c 0x00E (0x1009B550): low two bits of packet byte 0x2A. It needs update-mask bit 0x04, status byte 0x20 even, and byte 0x2B bit 0x04 clear.
 - s2c 0x037, own character (0x1009D0F0): bits 29-30 of the dword at 0x34, when the word at 0x54 is zero.
+  A nonzero word leaves the variant as it was. LSB always sends these two bits as zero (`char_status.cpp` `unknown_3_29`).
 - LSB sends `animationsub` in byte 0x2A of 0x00E, so `animationsub & 3 == 2` selects variant 2.
 
 Witness: zone 243 event file (`ROM/21/52.DAT`), block of actor index 9, event 10188, offset 309.
@@ -93,7 +94,7 @@ Name selection has no model check. Any actor with variant 2 gets the same names 
 | idle | `dft` |
 | second idle | `df1` |
 | walk | `ark` |
-| run | `shr` |
+| run | `hsr` |
 
 While the variant is 2 these replace whatever names the same routine would pick, the chocobo idle `chi` included.
 An engaged pose chosen outside this routine is not covered here.
@@ -102,7 +103,8 @@ The actor starts with `idl`, `wlk`, `run` and `tbl` (0x100C5D60).
 The idle then alternates (0x1008DA00): every 600 to 1199 ticks a coin flip picks `dft` or `df1`.
 The trailing digit of a clip name is its layer, so `dft0`, `dft1` and so on play together.
 
-A scan of every file id in the file table found no motion chunk named `shr`, so the run name resolves to no clip.
+The run name is the constant `0x20727368` at `0x1008A2D6`, whose bytes in memory order spell `hsr `.
+36 DAT files of the install hold a motion chunk named `hsr`, and none holds `shr`.
 In NPC model files 1300-4799 and 39275-41999, `dft` occurs in 66 files and `ark` in 35.
 
 ### Unknowns

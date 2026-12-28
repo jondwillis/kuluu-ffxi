@@ -263,7 +263,7 @@ fn spawn_key_item_window(mut commands: Commands) {
                     KeyItemWindowList,
                     MenuList::default(),
                     AnswerLayout::Stacked,
-                    RowText::Menu,
+                    RowText::List,
                     CursorRow::Bar,
                     Node {
                         flex_direction: FlexDirection::Column,
@@ -273,7 +273,7 @@ fn spawn_key_item_window(mut commands: Commands) {
                     },
                 ))
                 .with_children(|list| {
-                    menu_list::spawn_slots(list, PAGE_ROWS, |row, slot| {
+                    menu_list::spawn_slots_in(list, RowText::List, PAGE_ROWS, |row, slot| {
                         row.insert(KeyItemWindowRow(slot))
                             .entry::<Node>()
                             .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
@@ -314,11 +314,11 @@ fn update_key_item_window(
     texts: Option<Res<KeyItemDescriptions>>,
     mut viewport: ResMut<KeyItemViewport>,
     mut window_q: Query<&mut Node, WindowNode>,
-    mut list_q: Query<(&mut MenuList, &mut Node, &mut RowText, &mut CursorRow), ListNode>,
+    mut list_q: Query<(&mut MenuList, &mut Node, &mut CursorRow), ListNode>,
     mut track_q: Query<&mut Node, TrackNode>,
     mut thumb_q: Query<&mut Node, ThumbNode>,
 ) {
-    let (Ok(mut window), Ok((mut list, mut list_node, mut text_role, mut cursor_mark))) =
+    let (Ok(mut window), Ok((mut list, mut list_node, mut cursor_mark))) =
         (window_q.single_mut(), list_q.single_mut())
     else {
         return;
@@ -355,13 +355,7 @@ fn update_key_item_window(
     } else {
         Val::ZERO
     };
-    // The examine answers read as list text. In every state the selected row is pink with no bar.
-    let role = if examining {
-        RowText::List
-    } else {
-        RowText::Menu
-    };
-    text_role.set_if_neq(role);
+    // In every state the selected row is pink with no bar.
     cursor_mark.set_if_neq(CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT));
     if list_node.padding.top != top {
         list_node.padding.top = top;

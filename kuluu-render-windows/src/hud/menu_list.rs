@@ -32,7 +32,7 @@ use super::list_view;
 use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::pixel_shape::{self, Span};
 use super::style::{self, theme, Length};
-use super::typography::{MenuLabelFace, ProportionalFace};
+use super::typography::{list_row_face, MenuLabelFace, ProportionalFace};
 use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
@@ -196,11 +196,11 @@ pub(super) enum RowText {
     /// The item lists' face and tracking, each row picture on the item slot plate, and a header
     /// row as the Equipment list's "Storage Options" heading.
     Item,
-    /// The command face at the item list size, each row at the picture row pitch, and the note
-    /// as a second name column, as Linkshell rows draw.
+    /// The [`Self::List`] face, each row at the picture row pitch, and the note as a second
+    /// name column in that face, as Linkshell rows draw.
     Named,
-    /// The command face at the item list size, and the note as a second column in the label's
-    /// face and size, as the Search Area list draws its scope tags.
+    /// The [`Self::List`] face, and the note as a second column in the oblique command face, as
+    /// the Search Area list draws its scope tags and counts.
     Tagged,
 }
 
@@ -213,7 +213,7 @@ impl RowText {
     }
 
     fn menu_face(self) -> bool {
-        matches!(self, Self::Menu | Self::Named | Self::Tagged)
+        matches!(self, Self::Menu)
     }
 
     fn row_height(self) -> Length {
@@ -921,7 +921,7 @@ fn spawn_slot_rows(
             ));
             match role {
                 RowText::Named => {
-                    note.insert(MenuLabelFace);
+                    note.insert(list_row_face());
                 }
                 RowText::Tagged => {
                     note.insert((MenuLabelFace, style::text_outline()));
@@ -999,7 +999,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
         return;
     }
     match role {
-        RowText::Menu | RowText::Named | RowText::Tagged => style::spawn_outlined(
+        RowText::Menu => style::spawn_outlined(
             cell,
             Node::default(),
             (main, MenuLabelFace),
@@ -1007,7 +1007,7 @@ fn spawn_label(cell: &mut ChildSpawnerCommands, role: RowText, wrap: bool) {
             size,
             theme::TEXT,
         ),
-        RowText::List | RowText::Item => style::spawn_outlined(
+        RowText::List | RowText::Item | RowText::Named | RowText::Tagged => style::spawn_outlined(
             cell,
             Node::default(),
             (main, ProportionalFace),
@@ -1571,7 +1571,9 @@ fn draw_menu_lists(
                         .flat_map(|layers| layers.iter());
                     let column = list_node.min_width == style::space::PANEL_WIDTH.val();
                     let spacing = LetterSpacing::Px(match role {
-                        Some(RowText::List) => style::text_size::LIST_ROW_TRACKING_PX,
+                        Some(RowText::List | RowText::Named | RowText::Tagged) => {
+                            style::text_size::LIST_ROW_TRACKING_PX
+                        }
                         Some(RowText::Item) => style::text_size::ITEM_TRACKING_PX,
                         _ if column => pill_label_spacing(row),
                         _ => 0.0,

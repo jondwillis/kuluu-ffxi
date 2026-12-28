@@ -495,7 +495,11 @@ impl Plugin for HudPlugin {
 
         app.add_systems(
             Update,
-            (chat_input::update_chat_input, shop::record_shop_appraisals),
+            (
+                chat_input::update_chat_input,
+                chat_input::place_ime_candidates,
+                shop::record_shop_appraisals,
+            ),
         );
 
         // The linkshell window reads zone short names too.

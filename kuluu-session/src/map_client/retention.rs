@@ -147,6 +147,12 @@ impl Retention {
         self.packets.extend(outgoing.fresh);
     }
 
+    /// Forgets the server sequence, so the next datagram's acknowledgement
+    /// counts whatever its number.
+    pub(super) fn restart_server_sequence(&mut self) {
+        self.newest_server = None;
+    }
+
     /// Releases the packets a server datagram header acknowledges: those whose
     /// number `ack` has reached, in 16-bit wrapping order. A datagram no newer
     /// than the last one acknowledges nothing, as in the reference.
@@ -319,5 +325,18 @@ mod tests {
         padded.extend([0; 4]);
         assert_eq!(send(&mut ring, &padded, 1).0, action(1));
         assert!(ring.compose(&[0x1A, 0x10, 0, 0], 2).is_err());
+    }
+
+    #[test]
+    fn a_restarted_server_sequence_releases_packets_again() {
+        let mut ring = Retention::default();
+        let outgoing = ring.compose(&action(5), 5).unwrap();
+        ring.commit(outgoing);
+        ring.server_datagram(1000, 0);
+        ring.server_datagram(3, 5);
+        assert_eq!(ring.len(), 1);
+        ring.restart_server_sequence();
+        ring.server_datagram(3, 5);
+        assert_eq!(ring.len(), 0);
     }
 }

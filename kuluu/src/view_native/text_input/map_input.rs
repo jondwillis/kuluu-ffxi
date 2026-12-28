@@ -2,6 +2,7 @@
 //! key route of the open Map.
 
 use super::*;
+use kuluu_render::hud::event_picture::EventPictureSet;
 use kuluu_render::hud::map_screen::{ChangeMapCatalog, MapMarkers, MapScreenState, MapView};
 
 type MapKeyHandler = fn(
@@ -61,6 +62,7 @@ impl Plugin for MapInputPlugin {
                     .after(super::publish_camera_heading_system)
                     .before(handle_input_system),
             )
+            .configure_sets(Update, MapInputSet::EventSync.before(EventPictureSet))
             .add_systems(
                 Update,
                 (
@@ -131,6 +133,19 @@ mod tests {
         }
     }
 
+    fn picture_record() -> ffxi_dat::main_dll::ZoneMapRecord {
+        ffxi_dat::main_dll::ZoneMapRecord {
+            area_index: 0,
+            zone_id: (-241i16) as u16,
+            sub_zone_id: 0,
+            file_id: 54_436,
+            key_item: None,
+            size: 0,
+            x_offset: 0,
+            y_offset: 0,
+        }
+    }
+
     fn publish_map_close(app: &mut App) {
         app.world_mut()
             .resource_mut::<kuluu_render::EventLog>()
@@ -167,6 +182,26 @@ mod tests {
             app.world().resource::<InputMode>(),
             InputMode::World
         ));
+    }
+
+    /// The picture's systems see a close in the frame the event sends it.
+    #[test]
+    fn an_event_close_reaches_the_picture_before_the_picture_systems_run() {
+        #[derive(Resource, Default)]
+        struct SeenOpen(Option<bool>);
+
+        let mut app = map_app(true);
+        app.init_resource::<SeenOpen>().add_systems(
+            Update,
+            (|picture: Res<kuluu_render::hud::event_picture::EventPicture>,
+              mut seen: ResMut<SeenOpen>| seen.0 = Some(picture.is_open()))
+                .in_set(EventPictureSet),
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::event_picture::EventPicture>()
+            .open(picture_record());
+        publish_map_close(&mut app);
+        assert_eq!(app.world().resource::<SeenOpen>().0, Some(false));
     }
 
     #[test]

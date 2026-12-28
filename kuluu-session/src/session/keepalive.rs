@@ -1761,18 +1761,41 @@ impl<'a> Keepalive<'a> {
         if let Ok(Ok(buf)) = res {
             let header = framing::Header::read(&buf[..framing::FFXI_HEADER_SIZE]);
 
+            // A stale sequence is echoed too: a server that numbers from a
+            // lower sequence only advances while the client acknowledges it.
             self.server_last_seq = header.id_and_size;
+            let mut previous_datagram = self.receive.last_accepted();
 
-            if !self
+            match self
                 .receive
                 .accept(self.server_last_seq, std::time::Instant::now())
             {
-                return Ok(Flow::Continue);
+                crate::net_health::Arrival::Fresh => {}
+                crate::net_health::Arrival::Stale { run_start } => {
+                    if run_start {
+                        tracing::warn!(
+                            last_accepted = self.receive.last_accepted(),
+                            incoming = self.server_last_seq,
+                            "server datagrams older than the last accepted one"
+                        );
+                    }
+                    return Ok(Flow::Continue);
+                }
+                crate::net_health::Arrival::Restarted => {
+                    tracing::warn!(
+                        incoming = self.server_last_seq,
+                        "server sequence restarted; accepting it"
+                    );
+                    self.map
+                        .restart_server_sequence(header.id_and_size, header.sync_in);
+                    previous_datagram = None;
+                }
             }
             let buf = self.inbound_injection.splice_into(buf);
             let mut subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
                 .flatten()
                 .collect();
+            drop_already_taken_sub_packets(&mut subs, previous_datagram);
             drop_lines_before_their_speaker(&mut subs, &self.ctx.kind_cache);
             for sub in super::battle_log_mode::log_order(subs) {
                 let Some(body) = self
@@ -1803,6 +1826,9 @@ impl<'a> Keepalive<'a> {
             self.flush_linkshell_message_requests().await;
         } else if let Ok(Err(e)) = res {
             // The whole datagram is dropped; no partial bundle reaches semantic state.
+            if e.downcast_ref::<std::io::Error>().is_none() {
+                self.receive.undecodable();
+            }
             tracing::warn!(error = %e, "discarding malformed map datagram");
         }
         Ok(Flow::Next)
@@ -2503,10 +2529,12 @@ impl<'a> Keepalive<'a> {
         if let Some(limit) = exceeded {
             let seconds = limit.as_secs();
             let reason = if answered {
-                format!("no server packets for {seconds}s")
+                let uncounted = self.receive.uncounted_report();
+                format!("no server packets for {seconds}s{uncounted}")
             } else {
                 format!("no login reply from the map server for {seconds}s")
             };
+            tracing::warn!(%reason, "ending the map session");
             let _ = self.event_tx.send(AgentEvent::Disconnected { reason });
             return true;
         }

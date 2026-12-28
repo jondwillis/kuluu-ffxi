@@ -1,10 +1,12 @@
 use super::*;
+use bevy::window::Ime;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 /// Owns chat line input (kuluu-next-7m8.7): editing keys, history recall,
 /// submission through slash dispatch or chat send, the mode change that
 /// follows, and logout cleanup. Opening chat stays with the world handlers
 /// that choose a prefix; the session keeps text encoding and packet limits.
+/// It is the only reader of input-method events for the chat line.
 /// Without this plugin chat mode takes no keys.
 pub struct ChatInputPlugin;
 
@@ -28,6 +30,15 @@ impl Plugin for ChatInputPlugin {
         .init_resource::<ChatKeyHandoff>()
         .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
         .add_message::<TextEntryAction>()
+        .add_message::<Ime>()
+        .add_systems(
+            Update,
+            chat_ime_system
+                .after(super::text_input_system)
+                .after(super::software_keyboard::SoftwareKeyboardInputSet)
+                .before(ChatInputDispatchSet)
+                .run_if(in_state(AppPhase::InGame)),
+        )
         .add_systems(
             Update,
             chat_input_system
@@ -205,6 +216,34 @@ fn apply_text_entry(
     ChatAction::Stay
 }
 
+/// Holds the composition apart from the draft and inserts committed text. It
+/// runs ahead of the keys, so an Enter in the same frame sends the commit.
+fn chat_ime_system(
+    mut events: MessageReader<Ime>,
+    mut mode: ResMut<InputMode>,
+    picker: Option<Res<super::phrase_picker::PhrasePicker>>,
+) {
+    for event in events.read() {
+        if !matches!(*mode, InputMode::Chat(_)) {
+            continue;
+        }
+        let InputMode::Chat(buffer) = &mut *mode else {
+            continue;
+        };
+        match event {
+            Ime::Preedit { value, .. } => buffer.composition.clone_from(value),
+            Ime::Commit { value, .. } => {
+                buffer.composition.clear();
+                if !picker.as_deref().is_some_and(|picker| picker.is_open()) {
+                    buffer.insert_composed(&ffxi_proto::text::compose_ime(value));
+                }
+            }
+            Ime::Disabled { .. } => buffer.composition.clear(),
+            Ime::Enabled { .. } => {}
+        }
+    }
+}
+
 fn chat_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
@@ -290,6 +329,10 @@ fn chat_input_system(
         };
         let action = match input {
             LineInput::Key(ev) => {
+                // The input method owns the keys while it composes.
+                if !buffer.composition.is_empty() {
+                    continue;
+                }
                 if picker
                     .as_deref_mut()
                     .is_some_and(|picker| picker.handle_key(&ev.logical_key, &bindings, buffer))
@@ -485,6 +528,102 @@ mod plugin_tests {
         app.update();
         assert!(chat_text(&app).is_none());
         assert!(sent(&mut rx).is_empty());
+    }
+
+    fn commit(app: &mut App, value: &str) {
+        app.world_mut().write_message(Ime::Commit {
+            window: Entity::PLACEHOLDER,
+            value: value.into(),
+        });
+    }
+
+    fn preedit(app: &mut App, value: &str) {
+        app.world_mut().write_message(Ime::Preedit {
+            window: Entity::PLACEHOLDER,
+            value: value.into(),
+            cursor: None,
+        });
+    }
+
+    fn sent_bytes(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<Vec<u8>> {
+        sent(rx)
+            .into_iter()
+            .filter_map(|command| match command {
+                AgentCommand::Chat { text, .. } => Some(ffxi_proto::text::encode(&text)),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_kana_commit_enters_at_the_caret_and_is_sent_as_shift_jis() {
+        let (mut app, mut rx) = app(true);
+        let mut buffer = ChatBuffer::with_prefix("ab");
+        buffer.move_left();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(buffer);
+        commit(&mut app, "\u{304b}\u{3000}\u{ff76}");
+        app.update();
+        write(&mut app, Key::Enter);
+        app.update();
+        assert_eq!(sent_bytes(&mut rx), [b"a\x82\xA9 \x83\x4Ab".to_vec()]);
+    }
+
+    #[test]
+    fn a_commit_past_the_line_limit_adds_nothing() {
+        let (mut app, _rx) = app(true);
+        let full = "a".repeat(119);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix(&full));
+        commit(&mut app, "\u{304b}");
+        app.update();
+        assert_eq!(chat_text(&app), Some(full.clone()));
+        commit(&mut app, "b");
+        app.update();
+        assert_eq!(chat_text(&app), Some(format!("{full}b")));
+    }
+
+    #[test]
+    fn a_composition_is_held_apart_and_is_never_sent() {
+        let (mut app, mut rx) = app(true);
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("hi"));
+        preedit(&mut app, "\u{304b}");
+        app.update();
+        let composing = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Chat(buffer) => Some(buffer.composition.clone()),
+            _ => None,
+        };
+        assert_eq!(composing(&app).as_deref(), Some("\u{304b}"));
+        assert_eq!(chat_text(&app).as_deref(), Some("hi"));
+        write(&mut app, Key::Enter);
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("hi"));
+        assert!(sent(&mut rx).is_empty());
+        preedit(&mut app, "");
+        commit(&mut app, "!");
+        app.update();
+        assert_eq!(composing(&app).as_deref(), Some(""));
+        assert_eq!(chat_text(&app).as_deref(), Some("hi!"));
+
+        preedit(&mut app, "\u{304b}");
+        app.update();
+        app.world_mut().write_message(TextEntryAction::Cancel);
+        app.update();
+        assert!(chat_text(&app).is_none());
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::from_world());
+        app.update();
+        assert_eq!(composing(&app).as_deref(), Some(""));
+    }
+
+    #[test]
+    fn typed_kana_is_still_sent_as_a_question_mark() {
+        let (mut app, mut rx) = app(true);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::from_world());
+        write(&mut app, Key::Character("\u{304b}".into()));
+        app.update();
+        write(&mut app, Key::Enter);
+        app.update();
+        assert_eq!(sent_bytes(&mut rx), [b"?".to_vec()]);
     }
 
     #[test]

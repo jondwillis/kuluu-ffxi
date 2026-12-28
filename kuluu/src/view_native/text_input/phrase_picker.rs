@@ -350,6 +350,11 @@ impl PhrasePicker {
     }
 
     /// Takes a key of the line under edit. `false` leaves it to the editor.
+    /// Whether the list is up and owns the line's input.
+    pub(super) fn is_open(&self) -> bool {
+        self.open.is_some()
+    }
+
     pub(super) fn handle_key(
         &mut self,
         key: &Key,

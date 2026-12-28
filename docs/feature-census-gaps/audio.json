@@ -861,6 +861,14 @@
   },
   {
    "family": "audio",
+   "scenario": "Cast sound when the caster or its target despawns mid-cast or the zone changes (actor freed)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zm81.62",
+   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
+  },
+  {
+   "family": "audio",
    "scenario": "Step count of a movement type 2 mob that runs past and behind the camera",
    "state": "scored 2026-12-28 (survey-b64a-w142)",
    "priority": 4,

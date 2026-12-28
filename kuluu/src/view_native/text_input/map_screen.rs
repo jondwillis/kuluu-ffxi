@@ -58,7 +58,8 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
 }
 
 /// Pan the open map while a pan key is held, or move the placement cursor with the same keys
-/// during marker placement. The map owns these keys while it is open:
+/// during marker placement, where with no key held a moved pointer drags the cursor to itself.
+/// The map owns these keys while it is open:
 /// `handle_input_system` reads no walk keys then, so the character stays put. Panning moves the
 /// focus the view update clamps to the image.
 pub fn map_pan_hold_system(
@@ -68,10 +69,27 @@ pub fn map_pan_hold_system(
     mode: Res<InputMode>,
     map_view: Res<kuluu_render::hud::map_screen::MapView>,
     mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
+    surface: Query<
+        &bevy::ui::RelativeCursorPosition,
+        With<kuluu_render::hud::map_screen::MapScreenOverlayLayer>,
+    >,
+    mut pointer_seen: Local<Option<bevy::math::Vec2>>,
 ) {
     use kuluu_render::hud::map_screen::{
-        map_cursor_move, map_open, map_pan_offset, MAP_FOCUS_ANCHOR,
+        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_FOCUS_ANCHOR,
     };
+    // The pointer as a share of the map window from its top left, followed only in placement.
+    let pointer = map_state.map_cursor.and(
+        surface
+            .single()
+            .ok()
+            .and_then(|surface| surface.normalized)
+            .map(|from_centre| from_centre + bevy::math::Vec2::splat(0.5)),
+    );
+    let dragged = std::mem::replace(&mut *pointer_seen, pointer)
+        .zip(pointer)
+        .filter(|(before, now)| before != now)
+        .map(|(_, now)| now);
     // A Change Map preview and a route chart show their whole map, which has
     // nothing to pan.
     let whole = map_state.viewed.is_some();
@@ -83,16 +101,20 @@ pub fn map_pan_hold_system(
         return;
     }
     let dir = map_pan_direction(&bindings, &keys);
+    let dragged = dragged.filter(|_| dir == bevy::math::Vec2::ZERO);
     let Some(window) = map_view
         .visible_aabb
-        .filter(|_| dir != bevy::math::Vec2::ZERO)
+        .filter(|_| dir != bevy::math::Vec2::ZERO || dragged.is_some())
     else {
         return;
     };
     let size = window.max - window.min;
     let offset = match map_state.map_cursor {
         Some(cursor) => {
-            let (cursor, scroll) = map_cursor_move(cursor, dir, time.delta_secs(), size);
+            let (cursor, scroll) = match dragged {
+                Some(pointer) => map_cursor_drag(pointer, size),
+                None => map_cursor_move(cursor, dir, time.delta_secs(), size),
+            };
             map_state.map_cursor = Some(cursor);
             if whole || scroll == bevy::math::Vec2::ZERO {
                 return;
@@ -892,6 +914,37 @@ mod tests {
             .resource::<MapScreenState>()
             .focus
             .expect("focus kept")
+    }
+
+    #[test]
+    fn a_moved_pointer_drags_the_placement_cursor() {
+        let mut app = pan_app(true);
+        app.insert_resource(held(&[]));
+        app.world_mut().resource_mut::<MapScreenState>().map_cursor =
+            Some(bevy::math::Vec2::splat(0.5));
+        let surface = app
+            .world_mut()
+            .spawn((
+                kuluu_render::hud::map_screen::MapScreenOverlayLayer,
+                bevy::ui::RelativeCursorPosition {
+                    cursor_over: true,
+                    normalized: Some(bevy::math::Vec2::ZERO),
+                },
+            ))
+            .id();
+        let cursor = |app: &App| app.world().resource::<MapScreenState>().map_cursor;
+        app.update();
+        assert_eq!(
+            cursor(&app),
+            Some(bevy::math::Vec2::splat(0.5)),
+            "a resting pointer"
+        );
+        app.world_mut()
+            .get_mut::<bevy::ui::RelativeCursorPosition>(surface)
+            .expect("surface")
+            .normalized = Some(bevy::math::Vec2::new(0.125, -0.125));
+        app.update();
+        assert_eq!(cursor(&app), Some(bevy::math::Vec2::new(0.625, 0.375)));
     }
 
     #[test]

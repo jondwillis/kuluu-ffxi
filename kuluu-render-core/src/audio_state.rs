@@ -27,7 +27,28 @@ pub struct SfxEvent {
     /// An actor's footstep: the reference plays it centred and mixes it once, at its
     /// start (docs/charts/audio-own-footstep-volume.md).
     pub actor_step: bool,
+
+    /// The sound generator that made this cue, so that [`SfxStop`] can end its voice.
+    pub source: Option<SfxSource>,
+
+    /// The actor that the generator of this cue is aimed at. Its voice also ends when the client
+    /// frees that actor.
+    pub aimed_at: Option<Entity>,
 }
+
+/// A sound generator on an actor: the owner of a voice.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SfxSource {
+    pub owner: Entity,
+    pub generator: [u8; 4],
+}
+
+/// Ends the voices of one sound generator. A routine's 0x1E dampen stage deletes the generator's live elements,
+/// the sound among them (FFXiMain.dll 30261102_0, handler VA 0x10059C27 calls VA 0x100538E0; a 0x2D stop
+/// calls VA 0x10053890, which only ends emission). The `st??` routine of a finished cast and the `sp??`
+/// routine of an interrupted one dampen the casting sound, which is about 28 s long.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SfxStop(pub SfxSource);
 
 impl SfxEvent {
     pub fn new(se_id: u32) -> Self {
@@ -39,6 +60,8 @@ impl SfxEvent {
             vertical_weight: UNATTACHED_VERTICAL_WEIGHT,
             keep_audible: false,
             actor_step: false,
+            source: None,
+            aimed_at: None,
         }
     }
 

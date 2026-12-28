@@ -20,6 +20,8 @@ mod readout;
 pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
 pub mod footstep;
+#[cfg(not(target_arch = "wasm32"))]
+mod freed_actor;
 #[cfg(test)]
 mod message_sound_tests;
 mod party_cause;
@@ -47,8 +49,8 @@ use voice::{update_sfx_voices, voice_mix, SfxVoice};
 pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
-    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SystemSfxTable,
-    ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
+    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SfxSource, SfxStop,
+    SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
@@ -1034,6 +1036,12 @@ pub fn play_sfx_system(
         if let Some(voice) = voice {
             player.insert(voice);
         }
+        if let Some(source) = ev.source {
+            player.insert(source);
+        }
+        if let Some(actor) = ev.aimed_at {
+            player.insert(SfxAimedAt(actor));
+        }
 
         let now = std::time::Instant::now();
         let dup = matches!(
@@ -1049,6 +1057,26 @@ pub fn play_sfx_system(
         }
     }
 }
+
+/// Ends the voices whose generator a [`SfxStop`] names. It runs after [`play_sfx_system`], so a voice that
+/// starts on the same frame ends too.
+fn stop_sfx_voices(
+    mut stops: MessageReader<SfxStop>,
+    voices: Query<(Entity, &SfxSource, &OneShotSfxId)>,
+    mut commands: Commands,
+) {
+    for SfxStop(source) in stops.read() {
+        for (entity, _, sound) in voices.iter().filter(|(_, owner, _)| *owner == source) {
+            info!(target: "audio::sfx", se_id = sound.0, generator = ?source.generator, "sfx stopped");
+            commands.entity(entity).try_despawn();
+        }
+    }
+}
+
+/// [`SfxEvent::aimed_at`] of a playing voice.
+#[derive(Component)]
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+struct SfxAimedAt(Entity);
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
@@ -1185,6 +1213,8 @@ impl Plugin for AudioPlugin {
             // Bevy adds the sink after queuing the decoded source.
             app.add_observer(log_sfx_sink_added);
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        freed_actor::register(app);
         app.add_audio_source::<PcmAudio>();
         app.add_plugins(voice_pool::SeVoicePoolPlugin);
         app.init_resource::<BgmSlots>()
@@ -1194,6 +1224,7 @@ impl Plugin for AudioPlugin {
             .init_resource::<SfxCache>()
             .init_resource::<EventSoundGains>()
             .add_message::<SfxEvent>()
+            .add_message::<SfxStop>()
             .configure_sets(
                 Update,
                 (AudioSet::Music, AudioSet::Produce, AudioSet::Play)
@@ -1206,6 +1237,7 @@ impl Plugin for AudioPlugin {
                 (
                     drive_event_sound_gains,
                     play_sfx_system,
+                    stop_sfx_voices,
                     update_sfx_voices,
                     tick_audio_fades,
                     apply_master_volume_on_change,
@@ -2878,5 +2910,33 @@ mod tests {
         assert_ne!(looped, once);
         assert!(assets.get(&looped).unwrap().loop_start_sample.is_some());
         assert_eq!(assets.get(&once).unwrap().loop_start_sample, None);
+    }
+
+    #[test]
+    fn a_stop_ends_only_the_voices_of_the_named_generator() {
+        let mut app = App::new();
+        app.add_message::<SfxStop>()
+            .add_systems(Update, stop_sfx_voices);
+        let caster = app.world_mut().spawn_empty().id();
+        let other = app.world_mut().spawn_empty().id();
+        let source = |owner, generator: &[u8; 4]| SfxSource {
+            owner,
+            generator: *generator,
+        };
+        let hum = app
+            .world_mut()
+            .spawn((source(caster, b"gn1s"), OneShotSfxId(5015)))
+            .id();
+        let kept = [source(caster, b"gn2s"), source(other, b"gn1s")]
+            .map(|voice| app.world_mut().spawn((voice, OneShotSfxId(5032))).id());
+
+        app.world_mut()
+            .write_message(SfxStop(source(caster, b"gn1s")));
+        app.update();
+
+        assert!(app.world().get_entity(hum).is_err());
+        for voice in kept {
+            assert!(app.world().get_entity(voice).is_ok());
+        }
     }
 }
