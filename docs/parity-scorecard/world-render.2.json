@@ -13363,6 +13363,15 @@
    "bead": "kuluu-next-fk50.248",
    "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Light in the ev01 area after a fading change to a weather the zone does not ship (zone 201, stom to fine)",
+   "status": "matched",
+   "reason": "Kuluu f95938931 2026-12-28: reference fades ev01 stom to suny, Kuluu keeps stom; ev01 light unchanged in both (floor mean RGB 174.6,167.5,162.4 reference and 174.5,167.0,162.1 Kuluu, before and after), and the ev01 stom and suny records are byte-identical.",
+   "bead": "kuluu-next-fk50.250",
+   "evidence": "docs/weather-fade-area-paired-survey-b64a-w144-20261228.json; artifacts/survey-b64a-w144/{pose1,after}_{ref,kuluu}.png",
+   "identity": "b64a-w144-f95938931"
   }
  ]
 }

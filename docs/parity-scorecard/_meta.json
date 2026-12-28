@@ -3734,6 +3734,60 @@
    "server": "private local slot 0, lazy",
    "host": "mini, one pair, builds running beside it",
    "date": "2026-12-28"
+  },
+  "b64a-w140-7ae1040d8": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_app_sha256": "998292917c055b816a2e550f0fe7602def4befcf61e51111ffa9ca756ddf2dc9",
+   "kuluu_commit": "7ae1040d8",
+   "server": "local slot 0 (--why weather)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "b64a-w144-f95938931": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "f95938931",
+   "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+   "server": "local server slot 1, synthetic_provider.py --why weather",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w10-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (live reference launch for the weather pair; stored reference halves for the other rows)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline --timing",
+   "server": "local slot 0 (--why weather) for weather; shared xi-trial for engage, relayed warp and creation",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "b64a-w142-f95938931": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, build/reference-sound-log",
+   "kuluu_commit": "f95938931",
+   "kuluu_profile": "run-client.py baseline, --timing; build survey-b64a",
+   "server": "private local slot 0",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "implement-5f9d-w11-94380ec44": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline (stored survey-b64a-w111 and survey-b64a-w108 reference frames)",
+   "kuluu_commit": "94380ec44",
+   "kuluu_profile": "run-client.py baseline, minimal-ui 15 FPS",
+   "server": "shared xi-trial, Southern San d'Oria (230)",
+   "host": "laptop",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
