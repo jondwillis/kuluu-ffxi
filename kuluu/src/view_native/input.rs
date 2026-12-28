@@ -2924,6 +2924,22 @@ pub fn dispatch_movement_system(
             let floor_z = seed_floor_on_deck(&env.elevators, basis_pos, floor_z);
             locals.ground_seed = false;
             locals.grounding_failure = None;
+            // Wire space has height in z; the contact kernel takes Bevy space.
+            let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
+            let starts_on_floor = locals.zone_in_seed
+                && env.collision.arrival_starts_on_floor(
+                    basis_pos.x,
+                    basis_pos.y,
+                    basis_pos.z,
+                    floor_z,
+                );
+            // A zone-in that starts at the sent point can come to rest on an edge on the way down.
+            let caught = (locals.zone_in_seed && !starts_on_floor)
+                .then(|| {
+                    super::walker::reference_contact::edge_rest(&*env.collision, arrival, -floor_z)
+                })
+                .flatten();
+            let floor_z = caught.map_or(floor_z, |rest| -rest.y);
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
@@ -2932,14 +2948,7 @@ pub fn dispatch_movement_system(
             // repeated zone-in tests the pose of that seed again.
             let drop = floor_z - basis_pos.z;
             if drop.abs() > SAME_PLACEMENT_YALMS {
-                if locals.zone_in_seed
-                    && env.collision.arrival_starts_on_floor(
-                        basis_pos.x,
-                        basis_pos.y,
-                        basis_pos.z,
-                        floor_z,
-                    )
-                {
+                if starts_on_floor {
                     // The reference seats this arrival on the floor. A rig that already stands on
                     // the seed seats again, or its height hold would keep it up there.
                     chase.seat_rise = 0.0;
@@ -2948,13 +2957,13 @@ pub fn dispatch_movement_system(
                     chase.seat_rise = drop;
                 }
             }
-            // Wire space has height in z; the contact kernel takes Bevy space.
-            let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
-            let settled = super::walker::reference_contact::settle_placement(
-                &*env.collision,
-                arrival,
-                -floor_z,
-            );
+            let settled = caught.unwrap_or_else(|| {
+                super::walker::reference_contact::settle_placement(
+                    &*env.collision,
+                    arrival,
+                    -floor_z,
+                )
+            });
             if chase.snap_in_zone {
                 chase.seat_shift = Vec2::new(arrival.x - settled.x, arrival.z - settled.z);
             }
