@@ -1995,9 +1995,6 @@ impl<'a> Keepalive<'a> {
         if sub.opcode == ffxi_proto::map::s2c::PBX_RESULT {
             inbound_services::pbx_result(
                 &sub,
-                self.map,
-                &mut self.sub_seq,
-                self.server_last_seq,
                 &mut self.ctx,
                 inbound_services::DeliveryBoxRefs {
                     dbox: &mut self.dbox,
@@ -2005,8 +2002,7 @@ impl<'a> Keepalive<'a> {
                     locked_recipient: &mut self.locked_recipient,
                     local_menu: &mut self.local_menu,
                 },
-            )
-            .await;
+            );
             return true;
         }
 

@@ -11,12 +11,9 @@ pub(super) struct DeliveryBoxRefs<'a> {
     pub(super) local_menu: &'a mut crate::local_menu::LocalMenuSession,
 }
 
-/// Applies a 0x04B PBX result to the delivery-box state and sends the follow-up packets.
-pub(super) async fn pbx_result(
+/// Applies a 0x04B PBX result to the delivery-box state and queues the follow-up packets.
+pub(super) fn pbx_result(
     sub: &framing::SubPacket<'_>,
-    map: &mut MapClient,
-    sub_seq: &mut u16,
-    server_last_seq: u16,
     ctx: &mut MapConnectionContext,
     refs: DeliveryBoxRefs<'_>,
 ) {

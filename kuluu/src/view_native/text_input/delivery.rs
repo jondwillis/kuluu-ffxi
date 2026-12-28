@@ -462,7 +462,7 @@ pub(super) fn handle_delivery_key(
 ) -> DeliveryKeyAnswer {
     use kuluu_render::hud::delivery::{self, DeliveryCtx, DeliveryFocus};
     use kuluu_snapshot::{DeliveryBoxNo as WireBox, RecipientStatus};
-    use DeliveryKeyAnswer::{Handled, Refused};
+    use DeliveryKeyAnswer::Handled;
 
     let Some(d) = scene_state.snapshot.delivery_box.clone() else {
         return Handled;

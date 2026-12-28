@@ -4,7 +4,7 @@ use bevy::ecs::system::EntityCommands;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 
-use super::chrome::menu_frame;
+use super::chrome::{self, menu_frame, PanelChrome};
 use super::exchange_panes::cell_node;
 use super::item_screen::CoversCompassClock;
 use super::menu::DynamicMenu;
@@ -1002,7 +1002,7 @@ fn update_held_surface(
     providers: Option<Res<MenuProviders>>,
     screen: Res<LinkshellScreen>,
     surfaces: Query<(Entity, Has<CoversCompassClock>), With<HeldLinkshellSurface>>,
-    mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
+    mut lists: Query<(&mut MenuList, &mut Node, &mut PanelChrome), With<HeldLinkshellList>>,
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
     mut icons: Query<(&HeldIcon, &mut Node), (Without<HeldLinkshellList>, Without<SlotTwoBadge>)>,
     mut badges: Query<(&SlotTwoBadge, &mut Node), (Without<HeldLinkshellList>, Without<HeldIcon>)>,
@@ -1120,14 +1120,15 @@ fn update_held_surface(
             });
         return;
     }
+    // A menu or form of the cursor row takes input from the list and its cursor bar.
+    let takes_input = matches!(page, LinkshellPage::Root | LinkshellPage::Members(_));
     let want = if members {
         MenuList {
             rows: (0..screen.members.len().max(MEMBER_CELLS))
                 .map(|_| member_row())
                 .collect(),
-            cursor: Some(page_cursor),
-            // A member menu takes input from the list it opened from.
-            focused: matches!(page, LinkshellPage::Members(_)),
+            cursor: takes_input.then_some(page_cursor),
+            focused: takes_input,
             ..default()
         }
     } else {
@@ -1147,14 +1148,13 @@ fn update_held_surface(
                     ..MenuListRow::new(&entry.label)
                 })
                 .collect(),
-            cursor: Some(cursor),
-            // The cursor row stays marked without focus while a page of that item is open.
-            focused: page == LinkshellPage::Root
-                && !matches!(mode.as_deref(), Some(InputMode::Chat(_))),
+            cursor: takes_input.then_some(cursor),
+            focused: takes_input && !matches!(mode.as_deref(), Some(InputMode::Chat(_))),
             ..default()
         }
     };
-    for (mut list, mut node) in &mut lists {
+    for (mut list, mut node, mut body) in &mut lists {
+        chrome::set_menu_focus(&mut body, takes_input);
         menu_list::present_with_min_width(
             &mut node,
             &mut list,
@@ -1440,23 +1440,11 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_member_without_a_known_rank_draws_the_holder_icon() {
+    fn held_app(pages: &[LinkshellPage], members: Vec<LinkshellMemberView>) -> App {
         use crate::hud::menu_navigation::{
             MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuRowAction,
             MenuRowId, MenuVerticalPolicy,
         };
-        let ranks = [None, Some(0), Some(7), Some(2), Some(3)];
-        let members = ranks
-            .iter()
-            .map(|&linkshell_rank| {
-                let row = kuluu_snapshot::LinkshellRosterRow {
-                    linkshell_rank,
-                    ..roster_row("Surveytwor")
-                };
-                LinkshellMemberView::from_roster(&row, Some(100))
-            })
-            .collect();
         let owner = MenuProviderId("test-linkshell");
         let mut providers = MenuProviders::default();
         providers.register(MenuRoute::Linkshell, owner).unwrap();
@@ -1481,8 +1469,9 @@ mod tests {
             )
             .unwrap();
         let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
-        stack.push(LinkshellPage::Root.kind());
-        stack.push(LinkshellPage::Members(0).kind());
+        for page in pages {
+            stack.push(page.kind());
+        }
         let mut app = App::new();
         app.insert_resource(providers)
             .insert_resource(InputMode::Menu(stack))
@@ -1498,6 +1487,53 @@ mod tests {
             .add_systems(Update, update_held_surface);
         app.update();
         app.update();
+        app
+    }
+
+    #[test]
+    fn a_command_menu_takes_the_cursor_bar_and_focus_from_its_list() {
+        let list_state = |pages: &[LinkshellPage]| {
+            let members = vec![LinkshellMemberView::from_roster(
+                &roster_row("Surveytwor"),
+                Some(100),
+            )];
+            let mut app = held_app(pages, members);
+            let world = app.world_mut();
+            let mut lists =
+                world.query_filtered::<(&MenuList, &PanelChrome), With<HeldLinkshellList>>();
+            let (list, body) = lists.single(world).unwrap();
+            (list.cursor, list.focused, body.lacks_input())
+        };
+        let items = [LinkshellPage::Root];
+        let members = [LinkshellPage::Root, LinkshellPage::Members(0)];
+        assert_eq!(list_state(&items), (Some(0), true, false));
+        assert_eq!(list_state(&members), (Some(0), true, false));
+        let item_menu = [LinkshellPage::Root, LinkshellPage::Actions(0)];
+        assert_eq!(list_state(&item_menu), (None, false, true));
+        let key = member_key(None, 0);
+        let member_menu = [
+            LinkshellPage::Root,
+            LinkshellPage::Members(0),
+            LinkshellPage::MemberActions(0, key),
+        ];
+        assert_eq!(list_state(&member_menu), (None, false, true));
+    }
+
+    #[test]
+    fn a_member_without_a_known_rank_draws_the_holder_icon() {
+        let ranks = [None, Some(0), Some(7), Some(2), Some(3)];
+        let members = ranks
+            .iter()
+            .map(|&linkshell_rank| {
+                let row = kuluu_snapshot::LinkshellRosterRow {
+                    linkshell_rank,
+                    ..roster_row("Surveytwor")
+                };
+                LinkshellMemberView::from_roster(&row, Some(100))
+            })
+            .collect();
+        let pages = [LinkshellPage::Root, LinkshellPage::Members(0)];
+        let mut app = held_app(&pages, members);
         let world = app.world_mut();
         let drawn: Vec<(usize, IconKind)> = world
             .query::<(&HeldIcon, &Node)>()
