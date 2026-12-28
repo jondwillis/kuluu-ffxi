@@ -502,10 +502,13 @@ impl SessionState {
                     self.pending_weather = Some((*weather_number, *transition_minutes));
                     return false;
                 }
-                let changed = self.current_weather != Some(*weather_number);
                 self.current_weather = Some(*weather_number);
                 self.current_weather_transition_minutes = *transition_minutes;
-                changed
+                // A repeat is a change too: in a zone that lacks the weather's directory the
+                // reference starts it again
+                // (docs/charts/world-render-weather-change.md#drawn-weather-from-s2c-0x057-and-0x00a).
+                self.weather_requests = self.weather_requests.wrapping_add(1);
+                true
             }
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
             AgentEvent::ZoneRoutineStart { .. }

@@ -461,3 +461,84 @@ fn a_look_change_that_keeps_the_npc_model_keeps_the_routine_colour() {
     assert!(rig.colour().is_some());
     assert_eq!(rig.gain(), INVISIBLE_GAIN);
 }
+
+fn lock(frame: u32, frames: u16) -> TimedStage {
+    colour_stage(frame, StageKind::ActorColourLock, OPAQUE, frames)
+}
+
+/// Runs `stages` as a routine on a second actor, with the rig's actor as its target.
+fn run_from_another(rig: &mut Rig, stages: Vec<TimedStage>) {
+    let caster_entity = rig.app.world_mut().spawn_empty().id();
+    let active =
+        ActiveScheduler::from_scheduler(&routine(*b"oth0", stages)).with_target(Some(rig.wire));
+    rig.app
+        .world_mut()
+        .entity_mut(caster_entity)
+        .insert(ActiveSchedulers::one(active));
+}
+
+#[test]
+fn a_lock_stops_another_routines_colour_and_ends_in_neutral() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(
+        *b"main",
+        &[routine(*b"main", vec![lock(0, 30), caster(0, GONE, 0)])],
+    );
+    rig.frames(3);
+    assert!(
+        rig.colour().is_some_and(|c| c.hides_body()),
+        "the locking routine's own stage colours the actor"
+    );
+    let tint = colour_stage(0, StageKind::ActorFadeOnTarget, [240, 128, 128, 128], 0);
+    run_from_another(&mut rig, vec![tint]);
+    rig.frames(3);
+    assert!(rig.colour().is_some_and(|c| c.hides_body()));
+    rig.frames(30);
+    assert!(rig.colour().is_none(), "the lock's end writes neutral");
+}
+
+#[test]
+fn a_neutral_reset_applies_to_a_defeated_actor_only() {
+    use kuluu_render_core::entity_table::EntityTable;
+    use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
+    for (status, reset) in [(0, false), (1, false), (2, true), (3, true)] {
+        let mut rig = Rig::new(EntityKind::Mob);
+        let mut table = EntityTable::default();
+        table.upsert(&WireEntity {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Mob,
+            name: None,
+            pos: WireVec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: status,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+            name_vis: None,
+        });
+        rig.app.insert_resource(table);
+        rig.run(*b"main", &[routine(*b"main", vec![caster(0, GONE, 0)])]);
+        rig.frames(3);
+        let clear = colour_stage(0, StageKind::ActorColourResetTarget, OPAQUE, 0);
+        run_from_another(&mut rig, vec![clear]);
+        rig.frames(3);
+        assert_eq!(rig.colour().is_none(), reset, "status {status}");
+    }
+}

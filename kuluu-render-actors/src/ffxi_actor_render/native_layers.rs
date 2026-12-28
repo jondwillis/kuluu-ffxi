@@ -13,6 +13,21 @@ pub(super) struct NativeLayers<'a> {
     pub(super) role_admission: AnimationRoleAdmission,
 }
 
+/// The clip rate of a selection that registers over the live layers: a presentation-paced gait, or
+/// the gait pick after the event end. None leaves the other registrations.
+pub(super) fn live_retarget_rate(
+    presentation: Option<f32>,
+    event_hand_back: &mut bool,
+    tier: PoseTier,
+) -> Option<f32> {
+    let hand_back = std::mem::take(event_hand_back);
+    if !matches!(tier, PoseTier::Locomotion) {
+        return None;
+    }
+    // Rate 1 after the event end: the frame step already carries the gait's rate.
+    presentation.or(hand_back.then_some(1.0))
+}
+
 /// A presentation-paced locomotion selection: each new layer plays at the presentation rate.
 pub(super) fn register_presentation_locomotion(
     layers: NativeLayers<'_>,
