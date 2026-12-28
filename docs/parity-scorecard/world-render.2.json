@@ -12354,10 +12354,13 @@
    "scenario": "Monster family hum (model 3007): signature mob skill red_lotus_blade (skill 34): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "the reference plays the columns, blade flames, fire ring and fire trail of weapon skill 34; Kuluu draws no effect (damage number and line only), in two runs",
+   "reason": "Columns, blade flames, ring, trail and line now match. The reference burst has a bright red-orange core; Kuluu draws dark smoke opaque over it.",
    "bead": "kuluu-next-w7r7.171",
-   "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/hum.png",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/rlb/run2_ref_core.png, artifacts/implement-d433-w319/rlb/run2_kuluu_core.png",
+   "identity": "implement-d433-w319-c3e188f29",
+   "needs": [
+    "kuluu-next-w7r7.171"
+   ]
   },
   {
    "family": "world-render",
@@ -13229,6 +13232,24 @@
    "bead": "kuluu-next-fk50.233",
    "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
+   "status": "matched",
+   "reason": "Actor and zone chunk colours beside the zone 231 lamp at night agree within 2 levels; lamp-lit hair within a factor of 1.11.",
+   "bead": "kuluu-next-fk50.227",
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/lamps/",
+   "identity": "implement-d433-w319-c3e188f29"
+  },
+  {
+   "family": "world-render",
+   "scenario": "La Theine drawn weather against the s2c 0x057 weather id on one server tick",
+   "status": "matched",
+   "reason": "After one !setweather both clients draw the same weather tag and objects and fade linearly. Kuluu lasts offset x 2.4 s; the reference ran 1.11-1.13 times longer under host load (frame-counted).",
+   "bead": "kuluu-next-n3hr",
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }

@@ -1,0 +1,96 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-28",
+ "actor": "implement-d433-w319",
+ "title": "Stage 46 live pair checks left by implement-d433-w318",
+ "runsheet": "docs/runsheets/stage46-checks-implement-d433-w286-20261227.md",
+ "identities": {
+  "kuluu_and_reference": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, live, silent",
+   "kuluu_commit": "c3e188f29",
+   "kuluu_profile": "run-client.py baseline, --timing (30 FPS); build kuluu-stage46d",
+   "server": "private local slot 0 (--why db, lazy); char_merit 1410 and 902 = 5 set for charids 13 and 14; synmob group seeded with model 3007 in zone 100",
+   "host": "mini",
+   "date": "2026-12-28"
+  }
+ },
+ "evidence_root": "artifacts/implement-d433-w319",
+ "notes": [
+  "Host load varied: Kuluu drew 6 to 14 FPS while other workers built, and 27 to 29 FPS later. Timing readings below name the rate where it matters.",
+  "Zone 100 has no mob spawn rows in this seeded database; fk50.228 and w7r7.171 both used synmob (model 3007)."
+ ],
+ "cases": [
+  {
+   "bead": "kuluu-next-zdd.153",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Same injected recast on both (reference / Kuluu). COR75 with Quick Draw Recast merits, addRecast 195,75: Charge 0 Next 0:22 / Charge 0 Next 0:22 (60 s per charge would give 0:12). BST75 with Sic merits, addRecast 102,50: Charge 0 Next 0:08 / 0:07 (30 s per charge would give Charge 1). SCH99 plain control, addRecast 231,100 after 20 s: Charge 3 Next 0:17 / 0:16. SCH99 after masterJob, one zone and one stratagem, addRecast 231,90: Charge 3 Next 0:07 / 0:06 (48 s per charge would give Charge 4).",
+   "evidence": [
+    "artifacts/implement-d433-w319/charge/c2c_pair.png",
+    "artifacts/implement-d433-w319/charge/c2c_ref.png",
+    "artifacts/implement-d433-w319/charge/c2c_kuluu.png",
+    "artifacts/implement-d433-w319/charge/b1e_ref.png",
+    "artifacts/implement-d433-w319/charge/b1e_kuluu.png",
+    "artifacts/implement-d433-w319/charge/s1d_ref.png",
+    "artifacts/implement-d433-w319/charge/s1d_kuluu.png",
+    "artifacts/implement-d433-w319/charge/s2h_ref.png",
+    "artifacts/implement-d433-w319/charge/s2h_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.228",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Own Rabbit: reference prints 'Rabbit readies Foot Kick.', 'Rabbit uses Foot Kick.', 'Rabbit defeats the Synmob.' and 'Rabbit gains 200 experience points.'. Kuluu prints 'Rabbit readies Foot Kick.' but 'Surveythrn uses Foot Kick.', 'Surveythrn defeats the Synmob.' and 'Surveythrn gains 200 experience points.'. Gestation wears-off matches. Another monster is named by character name on both. The reference HP drain line also uses the species name ('4 HP drained from Rabbit.'), and so do its mob hit and miss lines. For its own kill the reference logged the defeat and experience lines before the uses line; for the other character's kill it logged uses first. One sample; not scored.",
+   "evidence": [
+    "artifacts/implement-d433-w319/monster/kuluu-kill-chat.json",
+    "artifacts/implement-d433-w319/monster/ref-kill-chat.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-w7r7.171",
+   "result": "different (narrowed)",
+   "ready_to_close": "no",
+   "reading": "!mobskill 34 on model 3007, reference 28 FPS and Kuluu 24 FPS capture. Kuluu now plays the columns, blade flames, fire ring and fire trail, with the same combat line. Remaining difference: in the burst the reference shows a bright red-orange core with dark smoke above it; Kuluu draws the dark smoke opaque over the core, so the centre is dark brown. Seen in two runs. In a first run at 6.8 Kuluu FPS the trail showed one fireball each side (reference three); at 24 FPS the trails match.",
+   "evidence": [
+    "artifacts/implement-d433-w319/rlb/run2_ref_sheet.png",
+    "artifacts/implement-d433-w319/rlb/run2_kuluu_sheet.png",
+    "artifacts/implement-d433-w319/rlb/run2_ref_core.png",
+    "artifacts/implement-d433-w319/rlb/run2_kuluu_core.png",
+    "artifacts/implement-d433-w319/rlb/ref",
+    "artifacts/implement-d433-w319/rlb/kuluu"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.227",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 231 at Vana 23:07 to 23:37 (set from 21:50), actor 8 yalms and 2.9 yalms from the lamp at (152.1, -4.6, -24.9), same placement on both. Mean RGB of actor boxes and zone chunk boxes agrees within 2 levels, except the lamp-lit hair at 2.9 yalms (reference 166,120,104; Kuluu 185,135,114; factor 1.11). The ease across an area change and the retained lamp list on a failed ground query were not exercised live.",
+   "evidence": [
+    "artifacts/implement-d433-w319/lamps/l3_ref.png",
+    "artifacts/implement-d433-w319/lamps/l3_kuluu.png",
+    "artifacts/implement-d433-w319/lamps/l4_ref.png",
+    "artifacts/implement-d433-w319/lamps/l4_kuluu.png",
+    "artifacts/implement-d433-w319/lamps/regions.py"
+   ]
+  },
+  {
+   "bead": "kuluu-next-dwfc.5.63",
+   "result": "disks at height 0; 0x9D-on-a-turning-actor gap not scorable",
+   "ready_to_close": "no",
+   "reading": "Zone 33: Kuluu particle census gives both spec grd1 and grd2 at world height 0.02 with x and z on the player, at player heights 3.07 and -1.0. Paired frames at setPos(200,3,350,128) show the same horizon haze. No installed routine other than this disk command uses 0x9C or 0x9D (docs/altaieu-doll-target-creators-static-implement-d433-w130-20261226.json), so the census gap for a turning actor has no effect witness.",
+   "evidence": [
+    "artifacts/implement-d433-w319/disks/census-p1.json",
+    "artifacts/implement-d433-w319/disks/census-p2.json",
+    "artifacts/implement-d433-w319/disks/z33c_ref.png",
+    "artifacts/implement-d433-w319/disks/z33c_kuluu.png"
+   ]
+  }
+ ],
+ "not_run": {
+  "kuluu-next-0cy.30.1": "Not run (context limit). L4: relaunch Kuluu with --fps-cap 20 and the reference with --fps-divisor 3; one slanted wall run of 5 s from one !pos on both; compare end point and yalm per second."
+ }
+}
