@@ -96,6 +96,16 @@ pub(crate) fn weather_type_preference(want: WeatherTypeId) -> impl Iterator<Item
 }
 
 impl ZoneWeather {
+    /// Weather that gives every area the one `record`, for tests of what reads an area.
+    #[doc(hidden)]
+    pub fn of_record(record: WeatherRecord) -> Self {
+        Self {
+            current: Some(record),
+            direct_scene_light: true,
+            ..Default::default()
+        }
+    }
+
     /// Swaps the interior's areas into `sets`. An area the zone DAT already ships stays the
     /// zone's.
     fn set_interior_areas(

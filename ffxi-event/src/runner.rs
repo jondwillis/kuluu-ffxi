@@ -5,7 +5,7 @@ mod providers;
 
 use std::time::Duration;
 
-use ffxi_dat::dmsg::{DialogPrompt, SegmentWait, StringDat, TextPlacement};
+use ffxi_dat::dmsg::{DialogPrompt, SegmentWait, StringDat, TextPlacement, TICKS_PER_SECOND};
 use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{ActorLookup, EventCue, FourCc};
@@ -121,7 +121,9 @@ impl DialogFrame {
             None => match self.prompt {
                 DialogPrompt::Manual => SegmentWait::Confirm,
                 DialogPrompt::Unprompted => SegmentWait::TicksOrConfirm(0),
-                DialogPrompt::Auto { seconds } => SegmentWait::Ticks(u32::from(seconds) * 60),
+                DialogPrompt::Auto { seconds } => {
+                    SegmentWait::Ticks(u32::from(seconds) * TICKS_PER_SECOND)
+                }
             },
         }
     }

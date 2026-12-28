@@ -409,6 +409,14 @@ impl SysMesResolver {
             .as_ref()
     }
 
+    /// The furnishing table, or `None` without an install that has one.
+    pub(super) fn furnishing_table(&self) -> Option<ffxi_dat::furnishing::FurnishingTable> {
+        use ffxi_dat::furnishing::{FurnishingTable, FURNISHING_DATA_FILE_ID};
+        let root = self.root.as_ref()?;
+        let location = root.resolve(FURNISHING_DATA_FILE_ID).ok()?;
+        FurnishingTable::parse(&std::fs::read(location.path_under(root)).ok()?)
+    }
+
     /// The DAT item type of `item_id`, which tells flowerpots and seeds apart.
     pub(super) fn item_type(&mut self, item_id: u16) -> Option<u8> {
         Some(self.item_table()?.lookup(item_id)?.item_type)

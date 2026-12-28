@@ -11520,11 +11520,21 @@
   },
   {
    "family": "world-render",
-   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57, 9:35 and 11:57, with no per-tile panels",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57 and 11:57, with no per-tile panels",
    "status": "matched",
-   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at 3:57 and 11:57; no panels in either client.",
+   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at both hours; no panels in either client.",
    "bead": "kuluu-next-7vt4.1",
    "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 9:35",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The pair was taken, but its record gives no far sea values for this hour.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json",
    "identity": "november"
   },
   {
@@ -11742,11 +11752,12 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
-   "status": "matched",
-   "reason": "Both clients draw the sky dome in the indoor zone 60 instance; no background outside the dome is visible, so the +76 replacement cannot show. Sky patches at matched maximum pitch (Vana 13:54) differ by 7 to 12 of 255, within 26; dark geometry differs by the same amount. The record's +76 differs from sky ring 0 by 1 of 255, so the sample position stays unobserved.",
+   "status": "unverified",
+   "reason": "Both clients draw the sky dome in the indoor zone 60 instance, and its sky patches agree within 12 of 255. The record's bytes 76 to 78 differ from sky ring 0 by 1 of 255, so the look cannot tell which of the two each client draws. A zone where the two differ clearly is needed.",
    "bead": "kuluu-next-dwfc.8.11",
    "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
-   "identity": "084c-w709-d601a0203"
+   "identity": "084c-w709-d601a0203",
+   "reason_class": "undecided"
   },
   {
    "family": "world-render",

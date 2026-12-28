@@ -263,11 +263,12 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-rvly.28",
    "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
    "identity": "implement-084c-w581-77c2d1965",
-   "reason": "Members listed by name with blue icons and drawn as blue squares. The change that lost the party page on stage 17 is undone; the restored files equal those of 839504a3c, which showed the page in the same fixture."
+   "reason": "The marker code changed after 839504a3c, the last build that a frame shows with a member in the zone. The case waits for a new paired look with a nearby party member.",
+   "reason_class": "undecided"
   },
   {
    "family": "map",
@@ -644,9 +645,9 @@
   },
   {
    "family": "map",
-   "scenario": "Wide Scan list open: the map shows the whole zone map",
+   "scenario": "Wide Scan list open: the map keeps the zoom the player set",
    "status": "matched",
-   "reason": "Scenario wording is superseded by kuluu-next-dn6eo (stage 20, f5e4a367e): the reference keeps the map zoom when Wide Scan opens (w580 live, w593 static). The w39 frame showed the whole map; its reference zoom was not recorded. Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
+   "reason": "The reference keeps the map zoom when Wide Scan opens, seen live in Selbina and read in its code (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json). Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
    "bead": "kuluu-next-8nzq.2",
    "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "identity": "november"
