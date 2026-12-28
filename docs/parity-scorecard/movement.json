@@ -1349,12 +1349,11 @@
   {
    "family": "movement",
    "scenario": "Own walk clip rate with a light stick push (stick length 0.05 to 0.9)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, pad stick 0.5: reference plays wlk0 and moves at about one third of full push; Kuluu 29fae3e3a plays run0 at full speed. The fix on kuluu-next-fk50.226 is not in this build.",
+   "status": "matched",
+   "reason": "Within tolerance: stick 0.5 to 0.85 plays wlk0 at about one third of full speed; 0.95 and 1.0 play run0; 0.3 does not move.",
    "bead": "kuluu-next-fk50.226",
-   "evidence": "docs/survey-b64a-w119-paired-20261227.json",
-   "identity": "b64a-w119-29fae3e3a"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/stick/",
+   "identity": "implement-d433-w326-cbccdf364"
   }
  ]
 }
