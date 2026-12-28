@@ -9,6 +9,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::ValueChange;
 use kuluu_render::hud::style::{space, text_size, theme, Length};
+use kuluu_render::input_hints::HintText;
 
 use super::super::cursor_row::{self, AnswerLabel, AnswerPointer, AnswerRow};
 use super::super::help_bar;
@@ -551,7 +552,8 @@ pub(in super::super) fn spawn_random_name_callout(parent: &mut ChildSpawnerComma
                     ..default()
                 };
                 line.spawn((
-                    TextSpan::new("+ Key"),
+                    HintText::LauncherSecondName,
+                    TextSpan::new(HintText::LauncherSecondName.fixed()),
                     size.clone(),
                     TextColor(theme::CURSOR),
                 ));

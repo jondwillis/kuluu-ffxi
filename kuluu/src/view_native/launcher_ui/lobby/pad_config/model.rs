@@ -2,6 +2,7 @@
 
 use bevy::input::gamepad::GamepadButton;
 use bevy::prelude::*;
+use kuluu_render::keybinds::pad_button_label;
 use kuluu_render::{PadAction, PadBindings};
 
 use super::super::input::LobbyKey;
@@ -53,34 +54,12 @@ pub(super) fn row_at(index: usize) -> PadRow {
         .unwrap_or(PadRow::Map)
 }
 
-/// The buttons a function can take, with the reference's names. The d-pad is left to the menu
-/// directions and the guide button to the platform.
-pub(super) const ASSIGNABLE: [(GamepadButton, &str); 14] = [
-    (GamepadButton::South, "A"),
-    (GamepadButton::East, "B"),
-    (GamepadButton::North, "Y"),
-    (GamepadButton::West, "X"),
-    (GamepadButton::C, "C"),
-    (GamepadButton::Z, "Z"),
-    (GamepadButton::LeftTrigger, "LB"),
-    (GamepadButton::LeftTrigger2, "LT"),
-    (GamepadButton::RightTrigger, "RB"),
-    (GamepadButton::RightTrigger2, "RT"),
-    (GamepadButton::LeftThumb, "L Stick"),
-    (GamepadButton::RightThumb, "R Stick"),
-    (GamepadButton::Select, "Back"),
-    (GamepadButton::Start, "Start"),
-];
-
 /// What the value column of a row shows.
 pub(super) fn value_text(row: PadRow, bindings: &PadBindings) -> String {
     match row {
         PadRow::Function(action, _) => match bindings.button(action) {
             None => "None".to_owned(),
-            Some(button) => ASSIGNABLE
-                .iter()
-                .find(|(named, _)| *named == button)
-                .map_or_else(|| format!("{button:?}"), |(_, name)| (*name).to_owned()),
+            Some(button) => pad_button_label(button).to_owned(),
         },
         PadRow::Map => "None".to_owned(),
         PadRow::Direction(_, button) => button.to_owned(),

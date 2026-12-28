@@ -528,8 +528,8 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
 
 /// In a window with its own use for the window key, the reference's Active Window press does
 /// what Numpad + does: the macro edit window opens the Line Edit Options
-/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), and the Items and Magic lists
-/// move focus into and out of their Options box (docs/charts/input-gamepad-options-box.md).
+/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), and a list with an Options box
+/// moves focus into and out of the box (docs/charts/input-gamepad-options-box.md).
 const WINDOW_KEY_EFFECT: PadEffect = PadEffect {
     presses: &[],
     key: Some(Action::SelectActiveWindow),
@@ -561,8 +561,10 @@ fn line_edit_opens(mode: &InputMode) -> bool {
         .is_some_and(|level| matches!(level.kind, MenuKind::MacroEdit { .. }))
 }
 
-/// The Items list and a Magic list page, box pages included. Which other menus take the
-/// window key from the pad is unobserved.
+/// The menus with an Options box, box pages included. The reference sends the same command for
+/// the pad button and the window key to whatever window has the focus
+/// (docs/window-key-hint-reference-20261228.json). A menu that takes typed text is left out,
+/// because a letter bound to the window key would go into the text.
 fn options_box_window(mode: &InputMode) -> bool {
     let InputMode::Menu(stack) = mode else {
         return false;
@@ -571,8 +573,14 @@ fn options_box_window(mode: &InputMode) -> bool {
         matches!(
             level.kind,
             MenuKind::Items
+                | MenuKind::BlueSpells
+                | MenuKind::EmoteList
+                | MenuKind::MacroEditor { .. }
                 | MenuKind::Provided {
-                    route: MenuRoute::Magic,
+                    route: MenuRoute::Magic
+                        | MenuRoute::Abilities
+                        | MenuRoute::ViewHouse
+                        | MenuRoute::Synthesis,
                     ..
                 }
         )
@@ -1089,7 +1097,7 @@ mod tests {
     }
 
     #[test]
-    fn the_window_key_reaches_the_options_box_of_the_items_and_magic_lists() {
+    fn the_window_key_reaches_every_options_box() {
         let (mut app, pad) = ko_app(100);
         let window_key = bound_key(
             app.world().resource::<Bindings>(),
@@ -1103,11 +1111,18 @@ mod tests {
             .find(|(bound, _)| *bound == PadAction::ActiveWindow)
             .unwrap()
             .1;
-        let magic = MenuKind::Provided {
-            route: MenuRoute::Magic,
+        let provided = |route| MenuKind::Provided {
+            route,
             page: kuluu_render::hud::menu_navigation::MenuPageId(1),
         };
-        for list in [MenuKind::Items, magic] {
+        for list in [
+            MenuKind::Items,
+            MenuKind::BlueSpells,
+            MenuKind::EmoteList,
+            provided(MenuRoute::Magic),
+            provided(MenuRoute::Abilities),
+            provided(MenuRoute::ViewHouse),
+        ] {
             *app.world_mut().resource_mut::<InputMode>() =
                 InputMode::Menu(kuluu_render::MenuStack::direct(list));
             for press in ["into the box", "back to the list"] {

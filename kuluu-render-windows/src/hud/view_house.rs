@@ -28,6 +28,7 @@ use super::stack_count::{self, StackCount, StackCountPart};
 use super::tinted_text::{add_tinted_text, TintedText};
 use super::{item_meta, list_view, style};
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 const LIST_WIDTH: f32 = 182.0;
@@ -38,7 +39,8 @@ const DETAIL_STRIP_GAP: style::Length = style::Length::points(5.0);
 const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
 /// The Options box's header lines.
-const OPTION_HEADER: [&str; 2] = ["Options", "+ : Sort"];
+const OPTION_TITLE: &str = "Options";
+const OPTION_HINT: HintText = HintText::Window("Sort");
 /// The Options box's buttons, in [`StorageOptionsFocus::Options`] row order.
 pub const OPTION_BUTTONS: [&str; 3] = ["Auto", "Manual", "Switch"];
 /// The Options row that opens the Switch list.
@@ -500,19 +502,14 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             Pickable::IGNORE,
         ))
         .with_children(|list| {
-            for line in OPTION_HEADER {
-                style::spawn_outlined(
-                    list,
-                    Node {
-                        margin: UiRect::left(menu_list::FRAME_PADDING.times(2.0).val()),
-                        ..default()
-                    },
-                    (),
-                    line,
-                    style::text_size::TITLE,
-                    theme::MUTED,
-                );
-            }
+            let indent = || Node {
+                margin: UiRect::left(menu_list::FRAME_PADDING.times(2.0).val()),
+                ..default()
+            };
+            let (size, color) = (style::text_size::TITLE, theme::MUTED);
+            style::spawn_outlined(list, indent(), (), OPTION_TITLE, size, color);
+            let hint = OPTION_HINT.fixed();
+            style::spawn_outlined(list, indent(), OPTION_HINT, &hint, size, color);
             menu_list::spawn_slots(list, OPTION_BUTTONS.len(), |_, _| {});
             list.spawn((
                 Surface::Confirm,
@@ -1375,7 +1372,7 @@ mod tests {
         {
             let world = app.world_mut();
             let mut texts = world.query::<&Text>();
-            for line in OPTION_HEADER {
+            for line in [OPTION_TITLE.to_owned(), OPTION_HINT.fixed()] {
                 assert!(texts.iter(world).any(|text| text.0 == line));
             }
         }

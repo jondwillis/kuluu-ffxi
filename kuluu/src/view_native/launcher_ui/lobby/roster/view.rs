@@ -7,6 +7,7 @@ use bevy::picking::events::{PointerClick, PointerOver};
 use bevy::prelude::*;
 use kuluu_render::hud::chrome;
 use kuluu_render::hud::style::{self, space, text_size};
+use kuluu_render::input_hints::HintText;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::super::help_bar::{self, LobbyHelpText};
@@ -55,7 +56,7 @@ const RENAME_NAME_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RENAME_
 const MARK_COLOR: Color = kuluu_render::hud::style::theme::ROSTER_RACE_CHANGE_MARK;
 const RACE_CHANGE_MARK: &str = "\u{2605}";
 /// The line under the Options title, condensed to the box as the reference's.
-const SETTINGS_HINT: &str = "+ : Settings Management";
+const SETTINGS_HINT: HintText = HintText::LauncherSecond("Settings Management");
 
 /// A roster entry's name colour: yellow while it must be renamed.
 pub(super) fn name_color(character: Option<&CharSlot>) -> Color {
@@ -153,8 +154,9 @@ fn spawn_options(top: &mut ChildSpawnerCommands) {
                 style::spawn_title(row, (), "Options");
             });
             options.spawn((
+                SETTINGS_HINT,
                 proportional_at(
-                    SETTINGS_HINT,
+                    SETTINGS_HINT.fixed(),
                     text_size::SMALL,
                     text_size::NARROW_TRACKING_PX,
                 ),
@@ -628,7 +630,7 @@ mod tests {
         let (hint, tracking, size) = world
             .query::<(&Text, &LetterSpacing, &TextFont)>()
             .iter(&world)
-            .find(|(text, ..)| text.0 == SETTINGS_HINT)
+            .find(|(text, ..)| text.0 == SETTINGS_HINT.fixed())
             .map(|(text, tracking, font)| (text.0.clone(), *tracking, font.font_size))
             .expect("the hint line");
         assert_eq!(size, text_size::SMALL.into());

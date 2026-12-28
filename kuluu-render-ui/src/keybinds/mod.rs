@@ -9,7 +9,7 @@ pub mod pad;
 pub mod presets;
 
 pub use assignment::{AssignList, AssignRow, KeyAssignments, TargetCursorKey};
-pub use pad::{PadAction, PadBindings};
+pub use pad::{pad_button_label, PadAction, PadBindings, ASSIGNABLE_PAD_BUTTONS};
 pub use presets::Preset;
 
 #[derive(

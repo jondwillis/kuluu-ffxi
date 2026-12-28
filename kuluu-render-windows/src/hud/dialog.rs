@@ -13,6 +13,7 @@ use crate::hud::style::{self, theme};
 use crate::hud::tinted_text::{add_tinted_text, TintedText};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHideExempt;
+use kuluu_render_ui::input_hints::InputHints;
 use kuluu_render_ui::input_mode::InputMode;
 
 #[derive(Component)]
@@ -334,6 +335,7 @@ pub fn update_dialog_panel_system(
     hud_hidden: Option<Res<kuluu_render_ui::hud_hide::HudHidden>>,
     house_menu: Option<Res<MogHouseMenuOwned>>,
     raw_frames: Option<Res<RawEventFrameDiagnostics>>,
+    hints: Option<Res<InputHints>>,
     mut panel_q: Query<&mut Node, With<DialogPanel>>,
     mut header_q: Query<&mut Text, (With<DialogHeader>, Without<DialogBody>)>,
     mut body_q: Query<&mut TintedText, (With<DialogBody>, Without<DialogHeader>)>,
@@ -341,11 +343,13 @@ pub fn update_dialog_panel_system(
     let hud_changed = hud_hidden
         .as_ref()
         .is_some_and(|hidden| hidden.is_changed());
+    let hints_changed = hints.as_ref().is_some_and(|hints| hints.is_changed());
+    let hints = hints.as_deref().copied().unwrap_or_default();
     #[cfg(not(target_arch = "wasm32"))]
     let map_changed = map.as_ref().is_some_and(|map| map.is_changed());
     #[cfg(target_arch = "wasm32")]
     let map_changed = false;
-    if !state.is_changed() && !mode.is_changed() && !hud_changed && !map_changed {
+    if !state.is_changed() && !mode.is_changed() && !hud_changed && !map_changed && !hints_changed {
         return;
     }
 
@@ -403,7 +407,7 @@ pub fn update_dialog_panel_system(
             Some(c) => (Some(c.cursor), c.entry.as_deref()),
             None => (None, None),
         };
-        let want = format_body(dialog, cursor, entry);
+        let want = format_body(&hints, dialog, cursor, entry);
         if **text != want {
             **text = want;
         }
@@ -639,13 +643,20 @@ pub fn dialog_mouse_click_system(
     }
 }
 
-fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> String {
+fn format_body(
+    hints: &InputHints,
+    d: &DialogState,
+    cursor: Option<u32>,
+    entry: Option<&str>,
+) -> String {
+    let confirm = hints.confirm.unwrap_or("Confirm");
     if d.text_entry {
         // Free-text frame (delivery-box recipient prompt): show the typed line
         // with a caret, reference style (unverified lead).
         let prompt = d.prompt.as_deref().unwrap_or("Enter a name.");
         let typed = entry.unwrap_or("");
-        return format!("{prompt}\n\n{typed}_\n\nEnter send · Esc cancel");
+        let cancel = hints.cancel.unwrap_or("Cancel");
+        return format!("{prompt}\n\n{typed}_\n\n{confirm} send · {cancel} cancel");
     }
     if let Some(prompt) = d
         .prompt
@@ -662,7 +673,7 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
             if d.auto_advance.is_some() {
                 return prompt.into_owned();
             }
-            return format!("{prompt}\n\n{CONTINUE_MARKER} Enter to continue");
+            return format!("{prompt}\n\n{CONTINUE_MARKER} {confirm} to continue");
         }
         return prompt.into_owned();
     }
@@ -789,14 +800,17 @@ mod tests {
 
     #[test]
     fn body_with_no_extras_is_just_mode_para() {
-        assert_eq!(format_body(&d(), None, None), "mode=0  para=1");
+        assert_eq!(
+            format_body(&InputHints::default(), &d(), None, None),
+            "mode=0  para=1"
+        );
     }
 
     #[test]
     fn body_includes_para2_only_when_nonzero() {
         let mut x = d();
         x.event_num2 = 5;
-        let body = format_body(&x, None, None);
+        let body = format_body(&InputHints::default(), &x, None, None);
         assert!(body.contains("para2=5/0"));
     }
 
@@ -805,14 +819,14 @@ mod tests {
         let mut x = d();
         x.strings = vec!["Selh".into(), "Bastok".into()];
         x.nums = vec![100, 0, -1];
-        let body = format_body(&x, None, None);
+        let body = format_body(&InputHints::default(), &x, None, None);
         assert!(body.contains("strings: Selh | Bastok"));
         assert!(body.contains("nums: 100, 0, -1"));
     }
 
     #[test]
     fn body_shows_cursor_and_hint_when_in_dialog_mode() {
-        let body = format_body(&d(), Some(2), None);
+        let body = format_body(&InputHints::default(), &d(), Some(2), None);
         assert!(body.contains("→ choice = 2"), "got: {body}");
         assert!(body.contains("Enter send"));
     }
@@ -821,7 +835,7 @@ mod tests {
     fn message_body_is_speech_plus_advance_hint() {
         let mut x = d();
         x.prompt = Some("Good luck, citizen.".into());
-        let body = format_body(&x, None, None);
+        let body = format_body(&InputHints::default(), &x, None, None);
         assert!(body.starts_with("Good luck, citizen."), "got: {body}");
         assert!(body.contains("Enter to continue"));
     }
@@ -833,7 +847,7 @@ mod tests {
         let mut x = d();
         x.prompt = Some("The year is 1156.".into());
         x.auto_advance = Some(5);
-        let body = format_body(&x, None, None);
+        let body = format_body(&InputHints::default(), &x, None, None);
         assert_eq!(body, "The year is 1156.");
         assert!(!body.contains("Enter to continue"));
     }
@@ -843,7 +857,7 @@ mod tests {
         let mut x = d();
         x.prompt = Some("What do you want?".into());
         x.choices = vec!["Cast Signet".into(), "Set home point".into()];
-        let body = format_body(&x, Some(0), None);
+        let body = format_body(&InputHints::default(), &x, Some(0), None);
         assert_eq!(body, "What do you want?");
         assert!(!body.contains("Cast Signet"));
     }
@@ -853,7 +867,7 @@ mod tests {
         let mut x = d();
         x.text_entry = true;
         x.prompt = Some("Who will you send it to?".into());
-        let body = format_body(&x, Some(0), Some("Selh"));
+        let body = format_body(&InputHints::default(), &x, Some(0), Some("Selh"));
         assert!(body.starts_with("Who will you send it to?"), "got: {body}");
         assert!(body.contains("Selh_"), "got: {body}");
         assert!(body.contains("Enter send · Esc cancel"));
@@ -865,7 +879,7 @@ mod tests {
     fn text_entry_body_defaults_prompt_and_empty_line() {
         let mut x = d();
         x.text_entry = true;
-        let body = format_body(&x, None, None);
+        let body = format_body(&InputHints::default(), &x, None, None);
         assert!(body.starts_with("Enter a name."), "got: {body}");
         assert!(body.contains("\n\n_\n"), "got: {body}");
     }

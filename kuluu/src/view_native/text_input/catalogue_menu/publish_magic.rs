@@ -537,10 +537,6 @@ pub(super) fn publish_magic_pages(
                 phase: CataloguePhase::Browse,
                 sort: None,
                 manual_picked: None,
-                sort_hint: bindings
-                    .as_deref()
-                    .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
-                    .map(|label| format!("{label} :Sort")),
                 authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
                 empty: "No spells learned.".into(),
                 dim,

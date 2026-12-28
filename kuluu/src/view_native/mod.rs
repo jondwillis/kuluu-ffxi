@@ -802,6 +802,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         ));
     } else {
         app.add_plugins((
+            kuluu_render::input_hints::LiveInputHintsPlugin,
             kuluu_render::hud::zone_flash::ZoneFlashPlugin::new(OnEnter(AppPhase::InGame)),
             DevEventReleasePlugin,
         ));
