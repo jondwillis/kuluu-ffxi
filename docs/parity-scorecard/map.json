@@ -155,11 +155,11 @@
   {
    "family": "map",
    "scenario": "Map: Change Map picker (Search by Area region list)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.55",
-   "evidence": "artifacts/survey-b64a-w108/mapall/",
-   "identity": "b64a-w108-29fae3e3a",
-   "reason": "All maps owned: Kuluu lacks The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and five region counts differ. Partial ownership matches.",
+   "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab",
+   "reason": "All 134 maps owned: same regions, order, counts and pages in both.",
    "reason_class": "needs-fix"
   },
   {
@@ -898,12 +898,12 @@
   {
    "family": "map",
    "scenario": "Map: side menu keeps its row across close and reopen",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference reopens on the last row; Kuluu reopens on Markers.",
+   "reason": "Both keep Change Map and Wide Scan across a reopen and a zone change; both start on Markers after a login.",
    "bead": "kuluu-next-rvly.57",
-   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, reopen_kuluu.png",
-   "identity": "b64a-w108-29fae3e3a"
+   "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   },
   {
    "family": "map",
@@ -938,6 +938,15 @@
    "bead": "kuluu-next-scfv7",
    "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
    "identity": "d433-e4e3d7744"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map page step keeps the cursor's screen row; held arrows stop at the ends; the Markers list wraps",
+   "status": "matched",
+   "reason": "Same rows after Left, Right, held Up and held Down in both; Markers wraps in both.",
+   "bead": "kuluu-next-f6s0.132",
+   "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   }
  ]
 }

@@ -708,12 +708,12 @@
   {
    "family": "auction",
    "scenario": "Auction Sales Status with no listings: footer box content",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference footer holds an empty item slot; Kuluu repeats 'Select an item.' there.",
+   "reason": "Both show one empty item slot and no text.",
    "bead": "kuluu-next-56mk.24",
-   "evidence": "artifacts/survey-b64a-w111/maa-ref-sales-empty.png, maa-kuluu-sales-empty.png",
-   "identity": "b64a-w111-29fae3e3a"
+   "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-177e491ab"
   }
  ]
 }
