@@ -636,6 +636,25 @@
    "bead": "kuluu-next-vca1u",
    "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
    "identity": "d433-e4e3d7744"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name size along the depth ramp at 5, 15 and 30 yalms",
+   "status": "matched",
+   "reason": "The remote name shrinks by the same amount in both clients at 5, 15 and 30 yalms. The width difference is the known glyph advance row.",
+   "bead": "kuluu-next-r023",
+   "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
+   "identity": "b64a-w122-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target pulse on another player's name: the icons hold while the letters pulse",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both pulse at about 0.75 s. Kuluu pulses the icon too; the reference icon holds.",
+   "bead": "kuluu-next-f6s0.37.9",
+   "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
+   "identity": "b64a-w122-29fae3e3a"
   }
  ]
 }

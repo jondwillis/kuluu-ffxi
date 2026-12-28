@@ -1763,6 +1763,24 @@
    "bead": "kuluu-next-0x8c.9.1",
    "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
    "identity": "implement-d433-w318-c3e188f29"
+  },
+  {
+   "family": "chat",
+   "scenario": "Event dialogue message window: earlier line of the same event while the next line waits (two-line NPC talk)",
+   "status": "matched",
+   "reason": "Both clients draw both lines 2 s after the second appears and only the second 10 s after. No event window apart from the chat log window in either.",
+   "evidence": "docs/event-lines-and-status-pages-paired-survey-b64a-w126-20261227.json; artifacts/survey-b64a-w126/event/",
+   "identity": "b64a-w126-29fae3e3a"
+  },
+  {
+   "family": "chat",
+   "scenario": "Event dialogue: last message line stays on screen for a few seconds after the event ends",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the last line about 3 s after the confirm that ends the event and drops it by 7 to 11 s. Kuluu clears it at once. Two runs.",
+   "bead": "kuluu-next-f6s0.27.102",
+   "evidence": "docs/event-lines-and-status-pages-paired-survey-b64a-w126-20261227.json; artifacts/survey-b64a-w126/event/",
+   "identity": "b64a-w126-29fae3e3a"
   }
  ]
 }

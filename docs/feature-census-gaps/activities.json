@@ -1030,11 +1030,14 @@
    "owner_bead": "kuluu-next-f6s0.27.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "LSB chocobo racing"
-   }
+   },
+   "scorecard_rows": [
+    "activities: Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6"
+   ]
   },
   {
    "family": "activities",

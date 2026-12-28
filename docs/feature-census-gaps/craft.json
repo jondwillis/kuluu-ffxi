@@ -1199,7 +1199,8 @@
    "reachability": "Find the rod item with index 12 first. Local server, that rod, /fish then Escape on both clients, compare the character motion.",
    "scorecard_rows": [
     "craft: Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end"
-   ]
+   ],
+   "chart_held": true
   }
  ]
 }
