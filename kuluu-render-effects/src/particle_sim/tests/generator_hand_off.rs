@@ -292,6 +292,7 @@ fn mode_9_frame_follows_the_joint_rotation_not_the_actor_yaw() {
         world: ACTOR_WORLD,
         yaw,
         host_bounds: None,
+        fixed_height: None,
         pose: Some(AttachPose {
             pose: &pose,
             skeleton: &skeleton,

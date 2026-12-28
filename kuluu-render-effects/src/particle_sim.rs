@@ -17529,7 +17529,7 @@ mod tests {
                 .init_resource::<PositionProxies>()
                 .add_systems(
                     Update,
-                    position_proxy::dispatch_position_proxy_stages
+                    crate::particle_sim::position_proxy::dispatch_position_proxy_stages
                         .before(spawn_particle_generators),
                 );
             let player =
