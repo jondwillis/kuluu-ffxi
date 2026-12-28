@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "date": "2026-12-28",
+ "actor": "implement-d433-w318",
+ "title": "Stage 46 L3 live pair (part). Stopped at the context limit.",
+ "runsheet": "docs/runsheets/stage46-checks-implement-d433-w286-20261227.md",
+ "identities": {
+  "kuluu_and_reference": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, live; instrumented silent-audio root xi-ref-audio",
+   "kuluu_commit": "c3e188f29",
+   "kuluu_profile": "run-client.py baseline, --timing (30 FPS); build kuluu-stage46d",
+   "server": "private local slot 0 (--why overlay, seeded from xi-trial)",
+   "host": "mini",
+   "date": "2026-12-28"
+  }
+ },
+ "evidence_root": "artifacts/implement-d433-w318",
+ "notes": [
+  "The reference needs search port 57002 on a local slot: run-reference.py takes 3 ports and connects to 54002, so auction lists say 'Search failed.'. A loopback forwarder 54002 to 57002 fixed it.",
+  "A char_merit fixture (1410 and 902 at 5) was set on the released slot; no durable state remains."
+ ],
+ "cases": [
+  {
+   "bead": "kuluu-next-yxn4.147",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Walked zone line 230/231 on both, two valid trials. First light to 97% brightness: Kuluu 0.96 and 0.94 s; reference 0.83 and 0.90 s. Linear ramps. Black length differs (Kuluu 2.8 to 3.2 s, reference 4.7 to 4.9 s), already settled intentional (kuluu-next-yxn4.141). A third trial ran during a build at 9 FPS and is not used. The SendCount gate is not observable here: LSB sends 0.",
+   "evidence": [
+    "artifacts/implement-d433-w318/zoneline/w_z2_kuluu/luma.csv",
+    "artifacts/implement-d433-w318/zoneline/w_z2_ref/luma.csv",
+    "artifacts/implement-d433-w318/zoneline/w_z3_kuluu/luma.csv",
+    "artifacts/implement-d433-w318/zoneline/w_z3_ref/luma.csv",
+    "artifacts/implement-d433-w318/fade.py"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zm81.27.1",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 100 solo battle against a held synmob. Reference returns to track 109 with one first buffer at -538 (the zone-in level), hash d53b46d1 against track start e284b848: resumed, no ramp. Kuluu started 109 with no fade-in steps; its loop toast came between 08:30:57Z and 08:31:01Z. Resume from the saved position predicts 08:30:59Z; a restart predicts 08:32:48Z.",
+   "evidence": [
+    "artifacts/implement-d433-w318/audio/reference-music-switches.txt",
+    "artifacts/implement-d433-w318/audio/reference-sound-battle.log",
+    "artifacts/implement-d433-w318/audio/kuluu-bgm.log",
+    "artifacts/implement-d433-w318/audio/kuluu-resume-loop.txt"
+   ]
+  },
+  {
+   "bead": "kuluu-next-0x8c.9.1",
+   "result": "matched for the Bead scenario; pool window and relogin not run",
+   "ready_to_close": "yes",
+   "reading": "Items before: reference 35, Kuluu 40 (different bags). After viewing AH Swords unscrolled and receiving a Distilled Water token: 46 and 51, the same 11 added names (10 drawn swords and the token item), sorted. After obtained-item lines: reference added Elixir and Ether +1 (48), Kuluu added Elixir (52), the only one of the two it got a line for (full bag). Treasure pool window draw and logout/relogin lifetime were not paired, so the census gap stays charted.",
+   "evidence": [
+    "artifacts/implement-d433-w318/items/it0_sheet.png",
+    "artifacts/implement-d433-w318/items/it1_sheet.png",
+    "artifacts/implement-d433-w318/items/it2_sheet.png",
+    "artifacts/implement-d433-w318/items/it3_sheet.png",
+    "artifacts/implement-d433-w318/items/ah5_ref.png",
+    "artifacts/implement-d433-w318/items/ah5_kuluu.png",
+    "artifacts/implement-d433-w318/items/tk_ref.png",
+    "artifacts/implement-d433-w318/items/tk_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.54",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Slope pair in zone 100, both clients observe. 3.4 yalm above: blue add 35/107 = 0.33 reference, 30/92 = 0.33 Kuluu. 3.4 below: 18/107 = 0.17 and 15/92 = 0.16. 6.5 above and below: no partner dot on either. Summoned Carbuncles: at 3 yalm both show the partner and pet dots faded; at 6 only the own pet.",
+   "evidence": [
+    "artifacts/implement-d433-w318/compass/A0_ref.png",
+    "artifacts/implement-d433-w318/compass/A0_kuluu.png",
+    "artifacts/implement-d433-w318/compass/A3_ref.png",
+    "artifacts/implement-d433-w318/compass/A3_kuluu.png",
+    "artifacts/implement-d433-w318/compass/B3_ref.png",
+    "artifacts/implement-d433-w318/compass/B3_kuluu.png",
+    "artifacts/implement-d433-w318/compass/A6_ref.png",
+    "artifacts/implement-d433-w318/compass/A6_kuluu.png",
+    "artifacts/implement-d433-w318/compass/B6_ref.png",
+    "artifacts/implement-d433-w318/compass/B6_kuluu.png",
+    "artifacts/implement-d433-w318/compass/pA3_ref.png",
+    "artifacts/implement-d433-w318/compass/pA3_kuluu.png",
+    "artifacts/implement-d433-w318/compass/pA3.pos.txt",
+    "artifacts/implement-d433-w318/compass/pB3_ref.png",
+    "artifacts/implement-d433-w318/compass/pB3_kuluu.png",
+    "artifacts/implement-d433-w318/compass/pB3.pos.txt",
+    "artifacts/implement-d433-w318/compass/pA6_ref.png",
+    "artifacts/implement-d433-w318/compass/pA6_kuluu.png",
+    "artifacts/implement-d433-w318/compass/pB6_ref.png",
+    "artifacts/implement-d433-w318/compass/pB6_kuluu.png",
+    "artifacts/implement-d433-w318/dots.py",
+    "artifacts/implement-d433-w318/blobs.py"
+   ]
+  }
+ ],
+ "not_run": {
+  "kuluu-next-zdd.153": "cases S2, C2, B1, S1. Seed char_merit 1410 and 902 = 5 for both characters before login; after !changejob use player:addRecast(xi.recast.ABILITY,195,50) for COR75, (102,20) for BST75 with a spawned jug pet, (231,48) for SCH99; S2 needs masterJob, a zone, Light Arts and Penury.",
+  "kuluu-next-fk50.228": "both clients !monstrosity, !exec player:delStatusEffect(xi.effect.GESTATION), /monsterskill \"Foot Kick\" <t> on a zone 100 mob; read uses, defeats and experience lines in both chat logs.",
+  "kuluu-next-w7r7.171": "local N synmob --zone 100 --model 3007 before login, !synmob hold, !mobskill 34 <id>, burst both.",
+  "kuluu-next-fk50.227": "vana_step.py --at 21:50, !pos 152.1 -0.2 -12.9 231, walk an actor across an area on both.",
+  "kuluu-next-dwfc.5.63": "!zone 33, spec/on00 disks at height 0 on both.",
+  "kuluu-next-0cy.30.1": "L4: relaunch Kuluu --fps-cap 20 and reference --fps-divisor 3; one slanted wall run of 5 s from one !pos on both."
+ }
+}
