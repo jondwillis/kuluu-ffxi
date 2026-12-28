@@ -45,11 +45,73 @@ impl AttachSelector {
     }
 }
 
+/// The attach frame of a sec2 0x9B child: built from its own attach record with the actor links
+/// of its parent generator, in place of the parent's frame.
+#[derive(Clone, Copy)]
+pub(super) struct OwnAttach {
+    pub(super) owner: Entity,
+    pub(super) target: AttachTarget,
+    pub(super) frame: AttachFrame,
+}
+
+impl OwnAttach {
+    /// None for a child without the block, without an actor, or with no attach mode: the
+    /// reference builds no frame for attach mode 0.
+    pub(super) fn build(
+        def: &ParticleGeneratorDef,
+        owner: Entity,
+        target: AttachTarget,
+        q: &AttachQueries<'_, '_>,
+    ) -> Option<Self> {
+        if !def.parent_attach_frame
+            || def.attach_mode == ffxi_dat::particle_gen::attach_mode::UNATTACHED
+        {
+            return None;
+        }
+        let frame = attach_frame(def, owner, target, q)?;
+        Some(OwnAttach {
+            owner,
+            target,
+            frame,
+        })
+    }
+}
+
+/// The parent's world point as an element position of a sec2 0x9B child. The reference inverts
+/// the child's attach matrix and then divides only X by the X position fit, so a Y or Z fit
+/// applies a second time when the element draws
+/// (docs/child-own-attach-frame-static-read-implement-2d89-w52-20261228.json, convert).
+pub(super) fn point_in_own_frame(frame: &BirthFrame, point: Vec3) -> Vec3 {
+    let mut local = frame.rotation.inverse() * (point - frame.origin);
+    if frame.position_fit.x != 0.0 {
+        local.x /= frame.position_fit.x;
+    }
+    local
+}
+
+/// Rebuilds the frame of each sec2 0x9B child that still has its parent element. The reference
+/// builds it again for each new element.
+pub(super) fn rebuild_own_frames(sim: &mut ParticleSimulator, q: &AttachQueries<'_, '_>) {
+    for g in &mut sim.generators {
+        if g.parent.is_none() {
+            continue;
+        }
+        if let Some(own) = &mut g.own_attach {
+            if let Some(frame) = attach_frame(&g.def, own.owner, own.target, q) {
+                own.frame = frame;
+            }
+        }
+    }
+}
+
 /// The parent element's state that the sec2 parent-copy blocks of a child read.
 #[derive(Clone, Copy)]
 pub(super) struct AnchorState {
     /// Where the parent element draws, in world space.
     pub(super) pos: Vec3,
+    /// The parent element's world point without its generator's position fit, which sec2 0x9B
+    /// reads.
+    pub(super) point: Vec3,
     /// The parent element's position inside `frame`, in the child's velocity basis.
     pub(super) local: Vec3,
     /// The frame that places the parent element.
@@ -85,6 +147,10 @@ impl AnchorState {
         };
         AnchorState {
             pos: particle_world(g, p),
+            point: g.entity_world.transform_point(
+                particle_origin(g, p)
+                    + particle_frame(g, p).rotation * track_local(g, p, particle_progress(p)),
+            ),
             local: track_local(g, p, particle_progress(p)) * to_child,
             frame: world_frame(g, frame, child_basis),
             element_frame: g.def.camera_attached_base,
@@ -132,7 +198,17 @@ impl AnchorState {
     /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
     /// position copy adds to the element's own base and spread. The 0x46 velocity and the 0x48
     /// red, green and blue are not here: `emit` takes them before the blocks that add to them.
-    pub(super) fn copy_into(&self, def: &ParticleGeneratorDef, p: &mut Particle) {
+    pub(super) fn copy_into(
+        &self,
+        def: &ParticleGeneratorDef,
+        own: Option<&BirthFrame>,
+        p: &mut Particle,
+    ) {
+        if let Some(frame) = own {
+            let local = point_in_own_frame(frame, self.point);
+            p.pos += local;
+            p.spawn_pos += local;
+        }
         if def.parent_position_copy {
             p.pos += self.local;
             p.spawn_pos += self.local;
@@ -288,6 +364,7 @@ pub(super) struct ChildPlace {
 }
 
 impl ChildPlace {
+    /// `own` is the frame of a sec2 0x9B child, which replaces every parent-derived frame.
     /// `copies_position` is the child's sec2 0x45: such a 0x44 child sits in the parent
     /// generator's live frame and adds the parent's position there. A 0x44 child without it sits
     /// at the parent element.
@@ -296,20 +373,24 @@ impl ChildPlace {
         p: &Particle,
         placement: ChildPlacement,
         copies_position: bool,
+        own: Option<AttachFrame>,
         child_basis: Vec3,
         clock: &CelestialClock,
     ) -> Self {
         let anchor = AnchorState::from_particle(parent, p, child_basis);
-        let frame = match placement {
-            ChildPlacement::Generator if copies_position => {
-                world_frame(parent, BirthFrame::of(parent), child_basis).into()
+        let parent_derived = || -> AttachFrame {
+            match placement {
+                ChildPlacement::Generator if copies_position => {
+                    world_frame(parent, BirthFrame::of(parent), child_basis).into()
+                }
+                ChildPlacement::Generator => AttachFrame {
+                    translation: anchor.pos,
+                    ..world_frame(parent, BirthFrame::of(parent), child_basis).into()
+                },
+                _ => parent_element_frame(parent, p, placement, child_basis, clock),
             }
-            ChildPlacement::Generator => AttachFrame {
-                translation: anchor.pos,
-                ..world_frame(parent, BirthFrame::of(parent), child_basis).into()
-            },
-            _ => parent_element_frame(parent, p, placement, child_basis, clock),
         };
+        let frame = own.unwrap_or_else(parent_derived);
         ChildPlace { anchor, frame }
     }
 }
@@ -345,6 +426,7 @@ pub(super) fn refresh_child(sim: &mut ParticleSimulator, index: usize, frames: f
             p,
             child.child_placement,
             child.def.parent_position_copy,
+            child.own_attach.map(|own| own.frame),
             basis,
             &sim.clock,
         );
@@ -380,7 +462,8 @@ impl LiveGenerator {
     pub(super) fn take_place(&mut self, place: &ChildPlace) {
         self.place_in(&place.frame);
         self.anchor = Some(place.anchor);
-        if self.child_placement != ChildPlacement::Generator {
+        // A frame of its own is not the parent element's, so it has no tick of lag.
+        if self.child_placement != ChildPlacement::Generator && self.own_attach.is_none() {
             self.frame_trail.push(BirthFrame::of(self));
         }
     }
