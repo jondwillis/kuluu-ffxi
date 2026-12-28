@@ -1,0 +1,21 @@
+{
+ "bead": [
+  "kuluu-next-f6s0.27.102",
+  "kuluu-next-zdd.9"
+ ],
+ "actor": "survey-b64a-w126",
+ "identity": "b64a-w126-29fae3e3a",
+ "characters": "Surveyfour (reference), Surveyfoun (Kuluu), Hume M, zone 230",
+ "event_message_lines": {
+  "inputs": "!gotoid 17719499 (Namonutice), /targetnpc, Enter (talk, event 31 fame check), hold, Enter, hold, Enter",
+  "line1_waiting": "2 s and 10 s: both clients draw line 1. At 2 s the reference also kept two older system lines; Kuluu did not (not scored).",
+  "line2_waiting": "2 s: both clients draw lines 1 and 2. 10 s: both draw line 2 alone. A second run shows the same.",
+  "window": "Neither client draws an event window apart from the chat log window.",
+  "after_event_end": "Reference keeps line 2 on screen: seen about 3 s after the confirm in two runs, gone at 7 to 11 s. Kuluu draws no line in the first frame after the confirm, in both runs. Line 2 was older than 10 s at the confirm.",
+  "evidence": "artifacts/survey-b64a-w126/event/"
+ },
+ "status_pages_kuluu_only": {
+  "observed": "Profile, Job Levels, Combat, Magic, Craft, Currencies, Currencies 2, Unity list, Play Time (chat line) and Merit Points open and draw. Master Levels, Job Points and Trust Ascension are dim and do not open. The HP/MP party window stays on every page.",
+  "evidence": "artifacts/survey-b64a-w126/status/pages.png"
+ }
+}
