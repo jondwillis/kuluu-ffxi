@@ -1,0 +1,23 @@
+{
+ "title": "Promyvion - Dem orb beside light se25: child generators of zone point lights, paired",
+ "date": "2026-12-28",
+ "actor": "implement-2d89",
+ "host": "Mac mini",
+ "kuluu": "177e491ab (stage 53)",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "scenario": "zone 18, !pos 306 0 -2 18, facing +X, camera pitch -0.077; 100 s, a frame each 3 s and a generator census each 0.6 s in both",
+ "evidence": [
+  "artifacts/implement-2d89/s53/orb/log",
+  "artifacts/implement-2d89/s53/orb/log/sheet.png",
+  "artifacts/implement-2d89/s53/orb/kso.png"
+ ],
+ "matched": {
+  "orb": "A green core with a thin ring, same place, size and colour; it swells and fades.",
+  "period": "oy22 of khu1 lives 3000 frames in both. The pause before the next birth is 10.9 s in the reference and 9.4 s in Kuluu. Ages advance 53.2 frames per second in the reference and 59.7 in Kuluu (loaded host), so the pause is about 580 and 560 frames.",
+  "census": "Mean live elements reference / Kuluu: kdnr kod1 13.2 / 13.5, kdnr kod2 64.0 / 64.7, khu1 kod1 to kod4 1.6 / 1.8, khu3 kod1 to kod4 5.6 / 5.8."
+ },
+ "different": {
+  "kso1 and kso2": "Reference 17.9 and 15.0 live kod1 elements, Kuluu 10.0 and 8.5. Each live parent (o001 to o161) has one element and two kod1 children at its position in the reference, zero or two frames apart, and one child in Kuluu. The orb at 234 17.7 -110 looks a little larger and brighter in the reference (kso.png). Follow-up: kuluu-next-fk50.247."
+ }
+}

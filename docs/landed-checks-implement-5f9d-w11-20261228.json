@@ -1,0 +1,71 @@
+{
+ "title": "Re-trial of three queued rows on Kuluu 94380ec44: Sales Status empty footer, Change Map region list, Map side menu row",
+ "actor": "implement-5f9d-w11",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-56mk.24",
+  "kuluu-next-rvly.55",
+  "kuluu-next-rvly.57"
+ ],
+ "identity": "implement-5f9d-w11-94380ec44",
+ "kuluu": "build/implement-5f9d/bin/kuluu-94380ec44 (native-window, debug optimized), run-client.py baseline, minimal-ui 15 FPS",
+ "reference": "not launched; stored halves at pin 4cb22de, game 30261102_0, baseline 1280x720: artifacts/survey-b64a-w111/maa-ref-sales-empty.png, artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, artifacts/survey-b64a-w108/mapall/a1_ref.png through a10_ref.png",
+ "server": "shared xi-trial, zone 230; leased account sv3nat1114 Surveythrn (charid 14); all 134 map_of key items staged in chars.keyitems (table layout: 8 tables of 512 key bits plus 512 seen bits, 128 bytes per table) for the map checks and restored after the launch; position restored to zone 54 (-456, -3, -405)",
+ "host": "laptop",
+ "cause": "Binary kuluu-94380ec44 is main 94380ec44 (2026-12-28), which contains the stage 52 fixes 78a353cf1, 502350156 and 6b8b9197b via 71acd00d9.",
+ "result": "two rows matched; Change Map still differs on one region count",
+ "rows": [
+  {
+   "scenario": "Auction Sales Status with no listings: footer box content",
+   "bead": "kuluu-next-56mk.24",
+   "status": "matched",
+   "observed": "!ah in zone 230, Down Down Enter: Sales Status shows 'You have no items up for auction.'; the footer box holds one empty item square and no text; the help bar still reads 'Select an item.'. Matches artifacts/survey-b64a-w111/maa-ref-sales-empty.png.",
+   "evidence": [
+    "artifacts/implement-5f9d-w11/sales_status_kuluu.png",
+    "artifacts/implement-5f9d-w11/ah_menu_kuluu.png"
+   ],
+   "next_check": "None; row scored matched."
+  },
+  {
+   "scenario": "Map: Change Map picker (Search by Area region list)",
+   "bead": "kuluu-next-rvly.55",
+   "status": "different",
+   "observed": "With all 134 map_of key items held, zone 230, /map > Change Map: Current Area, San d'Oria [4], Bastok [4], Windurst [4], Jeuno [4], West Aht Urhgan [3], The Adoulin Islands [4], Ronfaure [7], Zulkheim [6], Norvallen [6], Gustaberg [6], Derfland [5], Sarutabaruta [6], Kolshushu [6], Aragoneu [6], Fauregandi [4], Valdeaunia [4], Qufim [5], Li'Telor [5], Kuzotz [4], Vollbow [4], Elshimo Lowlands [4], Elshimo Uplands [4], Tu'Lia [3], Dynamis [10], Movalpolos [2], Tavnazian Marquisate [1], Tavnazian Archipelago [6], Promyvion [4], Lumoria [3], Mamool Ja Savagelands [3], Halvung Territory [2], Arrapago Islands [3], Ruins of Alzadaal [1], The Ronfaure Front [2], The Norvallen Front [4], The Gustaberg Front [3], The Derfland Front [5], The Sarutabaruta Front [3], The Aragoneu Front [4], The Fauregandi Front [1], The Valdeaunia Front [3], Abyssea [9], East Ulbuka Territory [15], Ra'Kaznar [5], Escha [2], Far East [1]. Everything matches the reference except Tavnazian Marquisate, which shows [1] where the reference shows [7] (artifacts/survey-b64a-w108/mapall/a7_ref.png). The DLL region table row 25 lists zone 26 only, so the Kuluu rule gives 1; the reference's 7 is unexplained by that row list.",
+   "evidence": [
+    "artifacts/implement-5f9d-w11/region_a1_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a2_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a3_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a4_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a5_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a6_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a7_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a8_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a9_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_a10_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_row46_kuluu.png",
+    "artifacts/implement-5f9d-w11/region_end_kuluu.png"
+   ],
+   "next_check": "Launch the reference with all 134 map_of key items held in zone 230, open Map > Change Map, and open the Tavnazian Marquisate row to read its area page and see which zones the reference counts (or check how the reference fills region row 25 at runtime); then fix the region list/count for Tavnazian Marquisate and re-run /map > Change Map with all maps owned."
+  },
+  {
+   "scenario": "Map: side menu keeps its row across close and reopen",
+   "bead": "kuluu-next-rvly.57",
+   "status": "matched",
+   "observed": "Zone 230, /map opens on Markers; Down Down moves to Change Map; Escape and /map reopens on Change Map; Up moves to Wide Scan; Escape and /map reopens on Wide Scan; /logout and log in again, /map opens on Markers. Matches the stored reference (artifacts/survey-b64a-w108/mapcursor/reopen_ref.png and the recorded relog observation).",
+   "evidence": [
+    "artifacts/implement-5f9d-w11/map_open_kuluu.png",
+    "artifacts/implement-5f9d-w11/map_cursor_changemap_kuluu.png",
+    "artifacts/implement-5f9d-w11/map_reopen_changemap_kuluu.png",
+    "artifacts/implement-5f9d-w11/map_cursor_widescan_kuluu.png",
+    "artifacts/implement-5f9d-w11/map_reopen_widescan_kuluu.png",
+    "artifacts/implement-5f9d-w11/map_relog_markers_kuluu.png"
+   ],
+   "next_check": "None; row scored matched."
+  }
+ ],
+ "fixture": "Snapshot before staging saved in build/implement-5f9d-w11/snapshot-before.json; keyitems and position restored after stopping the client and verified equal to the snapshot (zone 54, -456, -3, -405).",
+ "reopened_beads": [
+  "kuluu-next-rvly.55"
+ ],
+ "next_step": "Keep kuluu-next-rvly.55 open for the Tavnazian Marquisate [1] vs reference [7] count; kuluu-next-56mk.24 and kuluu-next-rvly.57 are ready to close."
+}

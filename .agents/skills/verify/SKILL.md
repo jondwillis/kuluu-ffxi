@@ -297,6 +297,10 @@ For example, it adds a white glow pulse to the target for 2.1 s after each targe
 The launcher logs `[run-client] menu profile: <name>`. Check it in older Kuluu evidence.
 Use `--chat-keep-visible` when a capture must show the chat log box. It seeds the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, for `--character` (charid from `docs/trial-characters.json`, or `--chat-char-id`). By default the box hides about 5 s per line after the last accepted line, so a late capture shows no box. A local Say gets no server echo; send a GM line such as `!pos` to make a log line. The saved profile needs the same two fields set by hand in Config > Windows. Kuluu live 2026-12-05 (kuluu-next-im9v): no box after idle, box after `!pos`, box still drawn after 100 s idle with the option.
 Use `--ui-scale 1.5` to check layout at another UI Scale. It sets the isolated profile only; Kuluu reads it at launch.
+`FFXI_WINDOW_SIZE=WxH` sets the window size in logical pixels; `run-client.py` seeds `1280x720` for a verification profile.
+Screenshots and captures are in physical pixels: logical size times the display scale.
+A Retina display at scale 2 gives a 2560x1440 capture for `1280x720`, so this is not an ignored setting.
+Under gamescope the scale is 1.
 Each launch has a private USER folder, so a trial never writes macro or equipment set files into the shared install.
 The launcher sets `FFXI_DAT_PATH` to a game view in the launch directory: links to the install, plus that folder.
 The folder starts as a copy of the install USER folder. The `[run-client] USER folder:` line prints its path.

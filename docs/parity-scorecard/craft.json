@@ -1350,12 +1350,12 @@
   {
    "family": "craft",
    "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Goldfish Basket: cast, wait and release motions of the second file and the release time match; the slot 2 wait loop is missing and another player's direct give-up keeps the wait pose",
+   "reason": "Landed Kuluu check on b6d61345e, shared xi-trial Selbina, Hume M Surveynat with Hume Tunic (three-layer idle idl0/idl1/idl2), motion_trace on the fisher actor, /fish, 7 s wait, Escape. Rod index 12 (Goldfish Basket 17013): slot 2 rx02 then dp02 looping through cast and wait, rx22 on give-up, then idl0/idl1/idl2 after rod removal; no held rx02 or missing wait loop. Willow (17391): slot 2 fh02, fh12 looping, fh92, fh42, then idle; never idl2 during fishing. Limit: the fisher's own client was traced; a second Kuluu viewer client was not launched (no free Kuluu slot on the host).",
    "bead": "kuluu-next-f6s0.29.4.3",
-   "evidence": "artifacts/implement-d433-w325/fish/r3_gaveup_kuluu.jpg",
-   "identity": "implement-d433-w325-cbccdf364"
+   "evidence": "artifacts/implement-5f9d-w7/fish/rod12_1.json; artifacts/implement-5f9d-w7/fish/willow1.json; artifacts/implement-5f9d-w7/fish/willow_after.json; artifacts/implement-5f9d-w7/fish/fish_idle2.json; artifacts/implement-5f9d-w7/fish/fishA-fishing-lines.log",
+   "identity": "implement-5f9d-w7-b6d61345e"
   }
  ]
 }

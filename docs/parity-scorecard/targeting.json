@@ -1242,12 +1242,12 @@
   {
    "family": "targeting",
    "scenario": "<stnpc> Tab ring from a main-target NPC: which actors it offers and their order",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference ring holds only actors in view; Kuluu also offers Cahaurme (above the view) and Pourette (off to the left). The shared members keep the same order.",
+   "reason": "Kuluu fb542443e offers the same six actors in the same order as the stored reference ring; Cahaurme and Pourette are gone.",
    "bead": "kuluu-next-f6s0.37.20",
-   "evidence": "artifacts/survey-b64a-w115/tab/hud.png, subs.png; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
-   "identity": "b64a-w108-29fae3e3a"
+   "evidence": "artifacts/survey-b64a-w115/tab/; docs/menu-ring-storybook-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "targeting",

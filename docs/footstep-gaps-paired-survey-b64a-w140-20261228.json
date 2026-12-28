@@ -1,0 +1,63 @@
+{
+  "title": "Footstep wet or dry table in a zone without rain data, and footsteps of Orc and movement type 2 models",
+  "actor": "survey-b64a-w140",
+  "date": "2026-12-28",
+  "bead": "kuluu-next-f6s0.135",
+  "identity": {
+    "kuluu": "7ae1040d8, sha256 26185c33ff5c, run-client.py minimal-ui --timing --sound --master-volume 0.001, RUST_LOG audio::footstep=debug",
+    "reference": "pin 4cb22de1, game 30261102_0, build/reference-sound-log (app sha256 998292917c05), FFXI_SOUND_LOG=1 --silent-audio --timing",
+    "server": "private local slot 0, --why weather (full); discarded at release",
+    "host": "laptop"
+  },
+  "cases": {
+    "wet-dry-sunny-zone": {
+      "fixture": "West Ronfaure (100) gate, !pos -126 -62 273 100; 3 s forward and back; ground material 5",
+      "reference": {
+        "weather 0 (environment fine)": "first step opens se101005.spw (dry); play hash b8075bab",
+        "weather 6 after transition (server rain, environment suny)": "no new footstep file; step plays keep hash b8075bab",
+        "fresh launch under weather 6 (environment suny)": "first step opens se101005.spw; no se101014"
+      },
+      "kuluu": {
+        "weather 0": "se_id 101005",
+        "weather 6": "se_id 101014; draws the suny set (zone_clouds type_=rain set=suny)"
+      },
+      "control": "La Theine Plateau (102) under weather 6: reference environment rain, step opens se101015.spw (wet). Kuluu La Theine rain se101015 is the implement-d433-w299 run, not repeated.",
+      "verdict": "different, needs-fix (kuluu-next-f6s0.137)"
+    },
+    "orc-and-large-model-sound-ids": {
+      "fixture": "synmob model 614 (movement type 0) and 401 (movement type 2) near the same gate, both observers, material 5",
+      "reference": {
+        "614": "se115005.spw",
+        "401": "se126005.spw"
+      },
+      "kuluu": {
+        "614": "se_id 115005",
+        "401": "se_id 126005"
+      },
+      "verdict": "matched"
+    },
+    "orc-running-cadence": {
+      "reference": "model 614 run legs: 12, 5, 6 step plays; median interval 0.27 to 0.29 s",
+      "kuluu": "same legs: 11, 10, 10 step requests; median interval 0.27 to 0.29 s",
+      "note": "The reference stops the steps of a leg before Kuluu does; the mobs ran, so no walking cadence was measured.",
+      "verdict": "matched for the running interval"
+    },
+    "large-model-step-count": {
+      "mob engaged (spawn and settle, 14 s windows)": "reference 14 and 14 step plays; Kuluu 13 and 15",
+      "mob released from !synmob hold and sent by pathTo (2 s run, in frame)": "three runs: reference 0 step plays; Kuluu 18, 18 and 10 step requests. Model 614 in the same method gave 5, 6, 3 against 10, 10, 5.",
+      "verdict": "not decided; cause of the reference silence unknown"
+    }
+  },
+  "evidence": [
+    "artifacts/survey-b64a-w140/ref.log",
+    "artifacts/survey-b64a-w140/ref2.log",
+    "artifacts/survey-b64a-w140/ref3.log",
+    "artifacts/survey-b64a-w140/kuluu.log",
+    "artifacts/survey-b64a-w140/kuluu2.log",
+    "artifacts/survey-b64a-w140/cycles.txt",
+    "artifacts/survey-b64a-w140/chases.txt",
+    "artifacts/survey-b64a-w140/orc_legs.txt",
+    "artifacts/survey-b64a-w140/idle_ref.png",
+    "artifacts/survey-b64a-w140/idle_kuluu.png"
+  ]
+}

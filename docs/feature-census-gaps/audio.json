@@ -765,12 +765,12 @@
   {
    "family": "audio",
    "scenario": "Footsteps of a Large movement-type model, and Orc step cadence",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (survey-b64a-w142): counts matched; long camera-crossing legs split off.",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.135",
    "confidence": "exists",
-   "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
-   "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
+   "basis": "Sound ids and Orc run interval (w140); step counts matched in view and behind the camera (w142).",
+   "reachability": "Local server: !synmob hold 401, set xi.mobMod.NO_MOVE 0, pathTo; reference FFXI_SOUND_LOG. Then find why the reference stays silent (view cull, actor +0xB2, run clip) and compare a walking mob.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
@@ -784,7 +784,14 @@
     "Which actor kinds reach the footstep handler",
     "Actor byte +0x17C, zone flag +0x1CF and actor word +0xB2 meanings"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "audio: Footstep sound ids of an Orc (model 614) and a movement type 2 model (401) on stone",
+    "audio: Running Orc (model 614) step interval",
+    "audio: Step count of Orc (614) and movement type 2 (401) mobs on short directed legs, in view and behind the camera"
+   ]
   },
   {
    "family": "audio",
@@ -829,20 +836,28 @@
   {
    "family": "audio",
    "scenario": "Enemy spell cast sound: when it stops after a completed cast and after an interrupted cast",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w142)",
    "priority": 2,
    "owner_bead": "kuluu-next-zm81.61",
-   "basis": "User report 2026-12-28: in Kuluu it goes on until the enemy dies. Reference not observed; Kuluu cause not confirmed.",
-   "reachability": "A casting mob near the leased pair (fixture kuluu-next-xxef), one full cast and one interrupted cast; reference with FFXI_SOUND_LOG=1, Kuluu audio::sfx log lines."
+   "basis": "Paired: the reference fades and stops the cast voice after the finish or interrupt; Kuluu plays the whole clip.",
+   "reachability": "A casting mob near the leased pair (fixture kuluu-next-xxef), one full cast and one interrupted cast; reference with FFXI_SOUND_LOG=1, Kuluu audio::sfx log lines.",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json",
+   "scorecard_rows": [
+    "audio: Enemy and player cast sound ends at the finish and at an interrupt"
+   ]
   },
   {
    "family": "audio",
    "scenario": "Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w140)",
    "priority": 3,
-   "owner_bead": "kuluu-next-f6s0.135",
+   "owner_bead": "kuluu-next-f6s0.137",
    "basis": "implement-d433-w299 2026-12-27, West Ronfaure gate, server weather 6: Kuluu 8b6a342ba played se101014 (wet table); the reference environment stayed suny and opened no new footstep file (docs/stage45-checks-implement-d433-w299-20261227.json). Reference sound id not measured.",
-   "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6."
+   "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6.",
+   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json",
+   "scorecard_rows": [
+    "audio: Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny"
+   ]
   },
   {
    "family": "audio",
@@ -851,6 +866,16 @@
    "priority": 3,
    "owner_bead": "kuluu-next-zm81.62",
    "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
+  },
+  {
+   "family": "audio",
+   "scenario": "Step count of a movement type 2 mob that runs past and behind the camera",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.135",
+   "confidence": "likely",
+   "basis": "survey-b64a-w142: on long legs crossing the camera, model 401 gave 12, 36, 23 reference steps against 18, 41, 28 Kuluu steps. Short legs matched. The two cameras differ.",
+   "reachability": "Local server !synmob hold 401, pathTo across the camera plane with both cameras at one pose; count reference buffer plays and Kuluu motion step lines per second in view."
   }
  ]
 }
