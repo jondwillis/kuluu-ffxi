@@ -13212,7 +13212,8 @@
    "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
    "status": "matched",
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
-   "identity": "b64a-w113-29fae3e3a"
+   "identity": "b64a-w113-29fae3e3a",
+   "bead": "kuluu-next-dwfc.5.2"
   }
  ]
 }

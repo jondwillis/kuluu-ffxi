@@ -1417,6 +1417,16 @@
    "confidence": "exists",
    "basis": "survey-b64a-w109: one reference hit landed in a swing and flinched; no Kuluu hit landed in a swing.",
    "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips."
+  },
+  {
+   "family": "combat",
+   "scenario": "Hip cloth of a trouser body and a robe body in the battle stance and swings, with one weapon and with two",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.5.2",
+   "basis": "Static tables implemented in 1e50e4f7b (skirt motion selector and off-hand table); no paired view of an engaged player with a waist type 1 or type 2 body.",
+   "reachability": "Hume male engaged on a held monster under a zone lease, first with a trouser body and then with a robe body; one weapon, then two (NIN or DNC). Side camera burst through two swings of each hand in both clients with --timing.",
+   "confidence": "likely"
   }
  ]
 }
