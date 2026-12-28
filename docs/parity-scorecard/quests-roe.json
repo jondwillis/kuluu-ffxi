@@ -729,7 +729,6 @@
    "family": "quests-roe",
    "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
    "status": "matched",
-   "reason_class": "undecided",
    "reason": "Kuluu e4e3d7744: the detail is gone in the next frame; only the prompt draws a close effect, as in the implement-d433-w272 reference reading.",
    "bead": "kuluu-next-i8s67",
    "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",

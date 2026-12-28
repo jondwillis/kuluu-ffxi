@@ -1007,8 +1007,8 @@
    "family": "ui",
    "scenario": "Key Items, Emote List, Linkshell and Search area rows: upright list face",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws the italic menu face; font choice needs the user",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws these rows upright; Kuluu draws the italic menu face. The fix waits for the user to choose the upright face.",
    "bead": "kuluu-next-zqlo.31.167",
    "evidence": "artifacts/implement-084c-w749/w-key-items.png vs artifacts/implement-084c-w749/rkeycat_ref.png",
    "identity": "november"
