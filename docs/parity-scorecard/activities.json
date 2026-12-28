@@ -1150,20 +1150,21 @@
    "needs": [
     "kuluu-next-f6s0.27.108"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the equipped body; Kuluu draws DAT 1347.",
+   "status": "matched",
+   "reason": "Synthetic provider. Both clients draw DAT 1347's body after the update, on Apairemant and on Machielle; the earlier 'reference keeps the old body' was not reproduced.",
    "bead": "kuluu-next-f6s0.27.108",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "activities",
    "scenario": "Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.105",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.107",
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic provider. 50 agrees (nothing seen in both). For 49 the reference draws no body and no nameplate on Phamelise and on Pourette; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build."
   },
   {
    "family": "activities",
