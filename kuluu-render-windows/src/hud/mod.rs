@@ -95,6 +95,7 @@ pub mod software_keyboard;
 pub mod speaker_panel;
 #[cfg(test)]
 mod spell_catalog_input_tests;
+pub mod state_mark;
 pub mod synthesis;
 pub mod synthesis_result_card;
 pub mod tinted_text;

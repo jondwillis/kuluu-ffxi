@@ -716,6 +716,7 @@ fn add_rider_transform_systems(app: &mut App) {
         (
             combat_stance::predict_entities_system,
             combat_stance::ground_remote_movers_system,
+            combat_stance::ground_mount_actors_system,
         )
             .chain()
             .in_set(combat_stance::RemoteTransformSet)

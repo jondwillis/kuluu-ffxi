@@ -2148,6 +2148,67 @@ pub fn ground_remote_movers_system(
     }
 }
 
+/// Gives each mount actor the floor normal under its rider. The reference's mounted update
+/// copies the rider's floor normal to the mount each frame, and the mount takes no probe of
+/// its own, so its leg pairs do not count
+/// (docs/mount-floor-tilt-static-read-implement-2d89-w29-20261228.json). The mount's own
+/// movement type decides whether it tilts, and the rider's seat follows the tilted mount.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn ground_mount_actors_system(
+    collision: Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
+    tracked: Res<crate::scene::TrackedEntities>,
+    q_feet: Query<&Transform, With<WorldEntity>>,
+    q_children: Query<&Children>,
+    mut q_render: RenderActors,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    scene: Option<Res<SceneState>>,
+    elevators: Option<Res<kuluu_render_gfx::zone_lifts::ZoneElevators>>,
+) {
+    for (&id, &mount) in &tracked.by_id {
+        let Some(rider) = crate::scene::mount_actor_rider(id) else {
+            continue;
+        };
+        let Some(feet) = tracked
+            .by_id
+            .get(&rider)
+            .and_then(|&entity| q_feet.get(entity).ok())
+            .map(|transform| transform.translation)
+        else {
+            continue;
+        };
+        let children = q_children.get(mount).ok();
+        let held = scene
+            .as_ref()
+            .is_some_and(|scene| scene.snapshot.event_actor_flags_of(rider).floor_snap_hold)
+            || table
+                .as_ref()
+                .and_then(|table| table.get(rider))
+                .and_then(|record| record.entity.position_update)
+                .is_some_and(|update| update.keeps_server_height);
+        if held {
+            set_floor_normal(children, &mut q_render, None);
+            continue;
+        }
+        let wire = [feet.x, -feet.z, -feet.y];
+        if elevators
+            .as_ref()
+            .and_then(|lifts| lifts.deck_under(wire))
+            .is_some()
+        {
+            set_floor_normal(children, &mut q_render, Some(Vec3::Y));
+            continue;
+        }
+        let window = kuluu_render_gfx::dat_mzb::RemoteGroundWindow {
+            start_above: PLACED_FLOOR_REACH,
+            down: PLACED_FLOOR_REACH,
+        };
+        if let Some((_, normal)) = collision.ground_remote_walkable_floor(feet.xz(), feet.y, window)
+        {
+            set_floor_normal(children, &mut q_render, Some(normal));
+        }
+    }
+}
+
 /// How far over and under an already placed actor its floor triangle is looked for.
 #[cfg(not(target_arch = "wasm32"))]
 const PLACED_FLOOR_REACH: f32 = 0.5;
@@ -3068,6 +3129,58 @@ mod tests {
             "a dead flyer grounds on the slab, not its hover Y: {}",
             t.translation.y
         );
+    }
+
+    /// A walking rider's floor tilts its mount: the mount actor has no motion sample of its
+    /// own, so it takes the normal under the rider.
+    #[test]
+    fn a_mount_actor_takes_the_floor_normal_under_its_rider() {
+        const RIDER: u32 = 905;
+        let slope = Vec3::new(0.3, 0.954, 0.0).normalize();
+        let mut app = App::new();
+        app.init_resource::<crate::scene::TrackedEntities>()
+            .insert_resource(kuluu_render_gfx::dat_mzb::MzbCollisionGeometry::from_block(
+                kuluu_render_gfx::dat_mzb::ground_tests::slab_block(&[(2.0, slope)]),
+            ))
+            .add_systems(Update, ground_mount_actors_system);
+        let rider = spawn_remote_mob(&mut app, RIDER);
+        app.world_mut()
+            .entity_mut(rider)
+            .insert(Transform::from_xyz(0.5, 2.0, 0.0));
+        let mount_id = crate::scene::mount_actor_id(RIDER);
+        let mount = spawn_remote_mob(&mut app, mount_id);
+        let skeleton = ffxi_dat::skel::Skeleton {
+            id: ffxi_dat::datid::DatId::from_name(b"skel"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let child = app
+            .world_mut()
+            .spawn((
+                crate::ffxi_actor_render::render_actor_with_movement_for_test(
+                    skeleton,
+                    Vec::new(),
+                    ffxi_dat::cib::MovementType::Large,
+                ),
+                GlobalTransform::default(),
+            ))
+            .id();
+        app.world_mut().entity_mut(mount).add_child(child);
+        let mut tracked = app
+            .world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>();
+        tracked.by_id.insert(RIDER, rider);
+        tracked.by_id.insert(mount_id, mount);
+        app.update();
+        let actor = app
+            .world()
+            .get::<crate::ffxi_actor_render::FfxiRenderActor>(child)
+            .unwrap();
+        let up = actor.floor_normal_for_test().expect("a floor normal");
+        let want = crate::ffxi_actor_render::ffxi_to_bevy_basis().inverse() * slope;
+        assert!(up.abs_diff_eq(want, 1e-5), "{up} is not {want}");
     }
 
     #[test]
