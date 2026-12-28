@@ -2270,6 +2270,26 @@ mod tests {
         assert_eq!(regions[0].label, "Current Area");
         assert_eq!(regions[1].label, "San d'Oria");
         assert_eq!(regions[1].detail, "[4]");
+        // Counts paired against the reference with every map key item held
+        // (docs/map-auction-emote-rules-20261228.md).
+        if ffxi_dat::archive::is_retail_test_install(&root) {
+            for (name, count) in [
+                ("West Aht Urhgan", "[3]"),
+                ("The Adoulin Islands", "[4]"),
+                ("Ruins of Alzadaal", "[1]"),
+                ("The Norvallen Front", "[4]"),
+                ("The Gustaberg Front", "[3]"),
+                ("The Sarutabaruta Front", "[3]"),
+                ("Abyssea", "[9]"),
+                ("East Ulbuka Territory", "[15]"),
+                ("Ra'Kaznar", "[5]"),
+                ("Escha", "[2]"),
+                ("Far East", "[1]"),
+            ] {
+                let row = regions.iter().find(|row| row.label == name);
+                assert_eq!(row.map(|row| row.detail.as_str()), Some(count), "{name}");
+            }
+        }
         for region in &regions {
             let ChangeMapChoice::Region(index) = region.choice else {
                 continue;
