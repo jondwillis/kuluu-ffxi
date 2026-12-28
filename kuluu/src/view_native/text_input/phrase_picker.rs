@@ -20,6 +20,8 @@ const ELLIPSIS: &str = "...";
 /// The two categories after the dictionary's own, built from the character and
 /// the item-name cache.
 const RUNTIME_CATEGORIES: [&str; 2] = ["Key Items", "Items"];
+/// The place of Items among [`RUNTIME_CATEGORIES`].
+const ITEMS_CATEGORY: usize = 1;
 /// The Key Items list leaves these ids out and holds no more than this.
 const HIDDEN_KEY_ITEMS: std::ops::RangeInclusive<u16> = 0x181..=0x183;
 const KEY_ITEM_ROWS_MAX: usize = 254;
@@ -145,6 +147,10 @@ impl PhrasePicker {
             .map(|group| group.name.as_str())
             .chain(RUNTIME_CATEGORIES)
             .enumerate()
+            // The reference leaves out an Items category with no item.
+            .filter(|&(index, _)| {
+                index != self.groups.len() + ITEMS_CATEGORY || !self.items.is_empty()
+            })
             .map(|(index, name)| Item {
                 text: category_label(name),
                 row: Row::Category(index),
@@ -576,6 +582,20 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_items_category_is_not_listed() {
+        let mut picker = picker();
+        let mut buffer = ChatBuffer::with_prefix("");
+        keys(&mut picker, &mut buffer, &[Key::Tab, Key::ArrowUp]);
+        assert_eq!(picker.view().position, Some((3, 3)));
+        assert_eq!(picker.view().preview.as_deref(), Some("[Key Items]"));
+        picker.close();
+        picker.items = vec![(16535, "Bronze Sword".into())];
+        keys(&mut picker, &mut buffer, &[Key::Tab, Key::ArrowUp]);
+        assert_eq!(picker.view().position, Some((4, 4)));
+        assert_eq!(picker.view().preview.as_deref(), Some("[Items]"));
+    }
+
+    #[test]
     fn maps_and_active_effects_are_not_listed() {
         let table = key_table(
             &[
@@ -610,7 +630,7 @@ mod tests {
         keys(
             &mut picker,
             &mut buffer,
-            &[Key::Tab, Key::ArrowUp, Key::ArrowUp, Key::Enter],
+            &[Key::Tab, Key::ArrowUp, Key::Enter],
         );
         assert_eq!(picker.view().position, Some((1, 8)));
         assert_eq!(picker.view().preview.as_deref(), Some("Limit breaker"));
@@ -650,13 +670,13 @@ mod tests {
         let mut picker = picker();
         let mut buffer = ChatBuffer::with_prefix("/p ");
         keys(&mut picker, &mut buffer, &[Key::Tab]);
-        assert_eq!(picker.view().position, Some((1, 4)));
+        assert_eq!(picker.view().position, Some((1, 3)));
         assert_eq!(
             picker.view().preview.as_deref(),
             Some("\u{3010}Greetings\u{3011}")
         );
         keys(&mut picker, &mut buffer, &[Key::ArrowUp]);
-        assert_eq!(picker.view().position, Some((4, 4)));
+        assert_eq!(picker.view().position, Some((3, 3)));
         keys(&mut picker, &mut buffer, &[Key::ArrowDown, Key::Enter]);
         assert_eq!(
             picker.view().rows,
@@ -665,7 +685,7 @@ mod tests {
         keys(&mut picker, &mut buffer, &[Key::PageDown]);
         assert_eq!(picker.view().position, Some((3, 3)));
         keys(&mut picker, &mut buffer, &[Key::Escape]);
-        assert_eq!(picker.view().position, Some((1, 4)));
+        assert_eq!(picker.view().position, Some((1, 3)));
         keys(&mut picker, &mut buffer, &[Key::Enter, Key::Enter]);
         assert!(picker.open.is_none());
         assert_eq!(buffer.text, format!("/p {}", draft_token(1, 2)));
@@ -771,7 +791,7 @@ mod tests {
         let mut buffer = ChatBuffer::with_prefix("zzqx");
         keys(&mut picker, &mut buffer, &[Key::Tab]);
         assert_eq!(buffer.text, "");
-        assert_eq!(picker.view().position, Some((1, 4)));
+        assert_eq!(picker.view().position, Some((1, 3)));
         keys(&mut picker, &mut buffer, &[Key::Backspace]);
         assert!(picker.open.is_none());
     }

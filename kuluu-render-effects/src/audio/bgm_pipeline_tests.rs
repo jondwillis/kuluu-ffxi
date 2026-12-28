@@ -431,3 +431,131 @@ fn the_mog_house_song_follows_the_zone_in_flag() {
         );
     }
 }
+
+const BATTLE_TRACK: u16 = 102;
+const PARTY_BATTLE_TRACK: u16 = 103;
+const PLAYED_SAMPLES: usize = 5;
+
+fn playing_pcm(app: &App, entity: Entity) -> PcmAudio {
+    let handle = &app
+        .world()
+        .get::<AudioPlayer<PcmAudio>>(entity)
+        .expect("player")
+        .0;
+    app.world()
+        .resource::<Assets<PcmAudio>>()
+        .get(handle)
+        .expect("decoded track")
+        .clone()
+}
+
+fn set_state(app: &mut App, edit: impl FnOnce(&mut BgmPlaybackState)) {
+    edit(&mut app.world_mut().resource_mut::<BgmPlaybackState>());
+}
+
+/// The zone track, decoded for [`PLAYED_SAMPLES`] samples by the source the device reads.
+fn play_the_zone_track(install: &std::path::Path) -> App {
+    for track in [ZONE_DAY_TRACK, BATTLE_TRACK, PARTY_BATTLE_TRACK] {
+        write_pcm_track(install, track, &[0; 64]);
+    }
+    let mut app = bgm_app(install.to_path_buf());
+    {
+        let mut slots = app.world_mut().resource_mut::<BgmSlots>();
+        slots.tracks[ZONE_DAY_SLOT as usize] = Some(ZONE_DAY_TRACK);
+        slots.tracks[ZONE_NIGHT_SLOT as usize] = Some(ZONE_DAY_TRACK);
+        slots.tracks[BATTLE_SOLO_SLOT as usize] = Some(BATTLE_TRACK);
+        slots.tracks[BATTLE_PARTY_SLOT as usize] = Some(PARTY_BATTLE_TRACK);
+        slots.tracks[FISHING_SLOT as usize] = Some(PARTY_BATTLE_TRACK);
+        slots.tracks[RIDING_SLOT as usize] = Some(PARTY_BATTLE_TRACK);
+    }
+    let zone = await_bgm_entity(&mut app);
+    let mut source = playing_pcm(&app, zone).decoder();
+    for _ in 0..PLAYED_SAMPLES {
+        source.next();
+    }
+    app
+}
+
+#[test]
+fn the_zone_track_continues_from_the_engage_after_battle_or_fishing() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-resume-{}", std::process::id()));
+    for fishing in [false, true] {
+        let mut app = play_the_zone_track(&install);
+        set_state(&mut app, |s| {
+            s.engaged_solo = !fishing;
+            s.fishing = fishing;
+        });
+        await_bgm_entity(&mut app);
+        set_state(&mut app, |s| {
+            s.engaged_solo = false;
+            s.fishing = false;
+        });
+        app.update();
+        let zone = await_bgm_entity(&mut app);
+        assert_eq!(playing_pcm(&app, zone).start_sample, PLAYED_SAMPLES);
+        let mute = *app.world().resource::<AudioMuteState>();
+        assert_eq!(start_volume(&app, zone), mute.bgm_gain());
+        assert!(app.world().get::<AudioFade>(zone).is_none(), "no fade-in");
+    }
+
+    let mut app = play_the_zone_track(&install);
+    set_state(&mut app, |s| s.engaged_solo = true);
+    app.update();
+    assert!(app.world().resource::<BgmSlots>().active_entity.is_none());
+    set_state(&mut app, |s| s.engaged_solo = false);
+    let zone = await_bgm_entity(&mut app);
+    assert_eq!(
+        playing_pcm(&app, zone).start_sample,
+        PLAYED_SAMPLES,
+        "a disengage before the battle track starts"
+    );
+    std::fs::remove_dir_all(install).unwrap();
+}
+
+#[test]
+fn the_zone_track_restarts_when_the_saved_position_is_dropped() {
+    let install = std::env::temp_dir().join(format!("kuluu-bgm-restart-{}", std::process::id()));
+    let engage: fn(&mut App) = |app| set_state(app, |s| s.engaged_solo = true);
+    let cases: [(&str, fn(&mut App)); 4] = [
+        ("night fell in battle", |app| {
+            set_state(app, |s| s.is_night = true)
+        }),
+        ("the battle slot changed songs", |app| {
+            set_state(app, |s| {
+                s.engaged_solo = false;
+                s.engaged_party = true;
+            })
+        }),
+        ("a 0x05F arrived in battle", |app| {
+            app.world_mut()
+                .resource_mut::<EventLog>()
+                .push(ViewerEvent::MusicChanged {
+                    slot: RIDING_SLOT,
+                    track_id: PARTY_BATTLE_TRACK,
+                })
+        }),
+        ("the player mounted after battle", |app| {
+            set_state(app, |s| {
+                s.engaged_solo = false;
+                s.mounted = true;
+            })
+        }),
+    ];
+    for (case, during_battle) in cases {
+        let mut app = play_the_zone_track(&install);
+        engage(&mut app);
+        await_bgm_entity(&mut app);
+        during_battle(&mut app);
+        app.update();
+        await_bgm_entity(&mut app);
+        set_state(&mut app, |s| {
+            s.engaged_solo = false;
+            s.engaged_party = false;
+            s.mounted = false;
+        });
+        app.update();
+        let zone = await_bgm_entity(&mut app);
+        assert_eq!(playing_pcm(&app, zone).start_sample, 0, "{case}");
+    }
+    std::fs::remove_dir_all(install).unwrap();
+}

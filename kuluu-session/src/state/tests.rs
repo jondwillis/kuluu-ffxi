@@ -4271,6 +4271,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ChocobetToteboard { .. } => (),
         AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
+        AgentEvent::ArrivalEntitiesAwaited { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::RoomLogin => (),
@@ -4323,6 +4324,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::StatusIconsUpdated { .. } => (),
         AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
+        AgentEvent::ItemNamesLookedUp { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
@@ -7606,8 +7608,12 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
             },
             AgentEvent::AbilityRecastsUpdated {
                 recasts: vec![(1, 999)],
+                charge_adjustments: vec![(1, -1)],
             },
-            AgentEvent::AbilityRecastsUpdated { recasts: vec![] },
+            AgentEvent::AbilityRecastsUpdated {
+                recasts: vec![],
+                charge_adjustments: vec![],
+            },
             AgentEvent::StatusTimerSlotsReceived {
                 slots: vec![(47, 0)],
             },

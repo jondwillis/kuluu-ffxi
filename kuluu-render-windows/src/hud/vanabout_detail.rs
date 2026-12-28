@@ -35,7 +35,7 @@ use super::style::{self, space, text_size, theme, Length};
 use super::typography::ProportionalFace;
 use super::vanabout_list::{rgb8, row_mark, VanaboutRowClass, ROE_DOT_MARK, VANABOUT_PAGE};
 use super::{chrome, item_screen::CoversCompassClock};
-use crate::hud::window_effect::WindowIdentity;
+use crate::hud::window_effect::{WindowCut, WindowIdentity};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 /// The detail page of the Quests route.
@@ -285,6 +285,19 @@ fn update_surface(
         .or_else(overlaid)
         .map(|(cursor, detail)| DrawKey { detail, cursor });
     let Some(key) = want else {
+        // A claim's Yes cuts from the detail to the list beneath it; only the
+        // question plays its close effect
+        // (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+        let claimed = open.is_some()
+            && surfaces.iter().any(|(_, surface)| {
+                surface.0.detail.prompt && surface.0.detail.question == DetailQuestion::Claim
+            });
+        if claimed {
+            commands.spawn((
+                kuluu_render_core::components::InGameEntity,
+                WindowCut(detail_identity()),
+            ));
+        }
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -306,6 +319,10 @@ fn update_surface(
         commands.entity(entity).despawn();
     }
     spawn_surface(&mut commands, key);
+}
+
+fn detail_identity() -> WindowIdentity {
+    WindowIdentity::new("quests-detail")
 }
 
 fn line(text: impl Into<String>, colour: Color) -> impl Bundle {
@@ -373,12 +390,7 @@ fn spawn_detail_window(surface: &mut ChildSpawnerCommands, detail: &VanaboutDeta
         bottom: BOTTOM_INSET.val(),
     };
     surface
-        .spawn((
-            WindowIdentity::new("quests-detail"),
-            node,
-            background,
-            border,
-        ))
+        .spawn((detail_identity(), node, background, border))
         .with_children(|pane| {
             spawn_title(pane, detail);
             pane.spawn((
@@ -999,6 +1011,62 @@ mod tests {
 
     /// An overlay detail draws on its prompt page with the prompt cursor and
     /// stays on its list page after the prompt closes.
+    /// The close ghosts after a prompt over an overlaid detail closes with the
+    /// detail, as a Yes leaves it.
+    fn closing_ghosts(question: DetailQuestion) -> usize {
+        use crate::hud::window_effect::{
+            EffectGhost, WindowEffectPlugin, EFFECT_FRAMES, FRAME_SECONDS,
+        };
+        let (prompt, list) = (MenuPageId(7), MenuPageId(6));
+        let mut app = app(prompt, 0);
+        app.init_resource::<QuestsDetailOverlay>()
+            .add_plugins(WindowEffectPlugin)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f32(FRAME_SECONDS),
+            ));
+        let mut detail = sample(false);
+        detail.question = question;
+        app.world_mut().resource_mut::<QuestsDetailOverlay>().0 = Some(QuestsDetailOverlayView {
+            detail,
+            prompt_page: prompt,
+            list_page: list,
+        });
+        for _ in 0..2 * EFFECT_FRAMES {
+            app.update();
+        }
+        let windows: Vec<Entity> = app
+            .world_mut()
+            .query_filtered::<Entity, With<WindowIdentity>>()
+            .iter(app.world())
+            .collect();
+        assert_eq!(windows.len(), 2);
+        for window in windows {
+            let mut node = app.world_mut().get_mut::<ComputedNode>(window).unwrap();
+            node.size = Vec2::new(200.0, 100.0);
+            node.inverse_scale_factor = 1.0;
+        }
+        app.update();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Quests,
+            page: list,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.world_mut().resource_mut::<QuestsDetailOverlay>().0 = None;
+        app.update();
+        assert_eq!(surfaces(&mut app), 0);
+        app.world_mut()
+            .query::<&EffectGhost>()
+            .iter(app.world())
+            .count()
+    }
+
+    #[test]
+    fn a_claim_cuts_the_detail_and_closes_only_the_question() {
+        assert_eq!(closing_ghosts(DetailQuestion::Claim), 1);
+        assert_eq!(closing_ghosts(DetailQuestion::Remove), 2);
+    }
+
     #[test]
     fn an_overlay_draws_on_its_prompt_and_list_pages() {
         let (prompt, list) = (MenuPageId(7), MenuPageId(6));

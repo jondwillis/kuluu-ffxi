@@ -11,6 +11,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use super::*;
+use ffxi_dat::scheduler::FixedHeight;
 
 /// Owns the simulator and the proxies that place its generators. The proxies run between the tick
 /// that emits the stages and the systems that place effects.
@@ -66,6 +67,8 @@ pub(super) struct PositionProxy {
     host: Entity,
     source: Entity,
     follows_position: bool,
+    /// The Bevy height of a proxy from 0x9C or 0x9D, which follows x and z only.
+    fixed_y: Option<f32>,
     world: Vec3,
     yaw: Quat,
     host_bounds: Option<EffectHostBounds>,
@@ -85,6 +88,7 @@ impl PositionProxy {
         host: Entity,
         source: Entity,
         follows_position: bool,
+        fixed_height: Option<FixedHeight>,
         q: &AttachQueries<'_, '_>,
     ) -> Option<Self> {
         let actor = attach_actor(source, q)?;
@@ -106,6 +110,8 @@ impl PositionProxy {
             host,
             source,
             follows_position,
+            // FFXI heights grow downward.
+            fixed_y: fixed_height.map(|height| -height.get()),
             world: actor.world,
             yaw: actor.yaw,
             host_bounds: actor.host_bounds,
@@ -114,10 +120,12 @@ impl PositionProxy {
     }
 
     fn world(&self, xf: &Query<&Transform>) -> Vec3 {
-        xf.get(self.source)
+        let world = xf
+            .get(self.source)
             .ok()
             .filter(|_| self.follows_position)
-            .map_or(self.world, |xf| xf.translation)
+            .map_or(self.world, |xf| xf.translation);
+        self.fixed_y.map_or(world, |y| world.with_y(y))
     }
 
     fn actor(&self, xf: &Query<&Transform>) -> AttachActor<'_> {
@@ -125,6 +133,7 @@ impl PositionProxy {
         let moved = bevy::math::Vec3A::from(world - self.world);
         AttachActor {
             world,
+            fixed_height: self.fixed_y,
             yaw: self.yaw,
             host_bounds: self.host_bounds,
             pose: self.pose.as_ref().map(|pose| {
@@ -215,6 +224,7 @@ pub fn dispatch_position_proxy_stages(
                 StageKind::PositionProxy {
                     side,
                     follows_position,
+                    fixed_height,
                 } => {
                     let source = match side {
                         ProxySide::Caster => ev.actor,
@@ -223,10 +233,16 @@ pub fn dispatch_position_proxy_stages(
                             .or_else(|| q_action_target.get(ev.actor).ok()?.0)
                             .unwrap_or(ev.actor),
                     };
-                    PositionProxy::of_actor(ev.actor, source, follows_position, &attach)
-                        .map_or(ProxyChange::End(side), |proxy| {
-                            ProxyChange::Start(side, proxy)
-                        })
+                    PositionProxy::of_actor(
+                        ev.actor,
+                        source,
+                        follows_position,
+                        fixed_height,
+                        &attach,
+                    )
+                    .map_or(ProxyChange::End(side), |proxy| {
+                        ProxyChange::Start(side, proxy)
+                    })
                 }
                 StageKind::PositionProxyEnd { side } => ProxyChange::End(side),
                 StageKind::PositionProxyInherit { caller } => ProxyChange::Inherit(RoutineScope {

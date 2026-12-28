@@ -21,7 +21,8 @@
 //! A window is its [`WindowIdentity`], not its entity: an owner that rebuilds
 //! a window on a cursor move or a data update gives the old and new entity the
 //! same identity, and no transition plays. [`WindowCovered`] holds a window
-//! open while another takes its place.
+//! open while another takes its place, and [`WindowCut`] closes one with no
+//! effect.
 //!
 //! Frames, not seconds: the reference counts game frames (12, about 400 ms at
 //! its 29 fps). Kuluu steps at a fixed [`FRAME_SECONDS`] on the real clock, so
@@ -105,6 +106,11 @@ impl WindowIdentity {
 /// the identity shows with no transition.
 #[derive(Component)]
 pub struct WindowCovered(pub WindowIdentity);
+
+/// Closes the window of this identity with no effect. The owner spawns it in the
+/// update that removes the window; it lasts that update.
+#[derive(Component)]
+pub struct WindowCut(pub WindowIdentity);
 
 /// Opts a panel that has no menu chrome, such as the Target frame, into the
 /// effect.
@@ -317,6 +323,7 @@ fn track_windows(
     mut surfaces: Surfaces,
     nodes: Query<(&Node, Option<&ChildOf>)>,
     covers: Query<&WindowCovered>,
+    cuts: Query<(Entity, &WindowCut)>,
     mut ghosts: Query<&mut EffectGhost>,
 ) {
     let pattern = pattern.map(|p| *p).unwrap_or_default();
@@ -384,7 +391,11 @@ fn track_windows(
         let Some(mut tracked) = transitions.windows.remove(&entity) else {
             continue;
         };
-        if covers.iter().any(|cover| tracked.identity == Some(cover.0)) {
+        if cuts.iter().any(|(_, cut)| tracked.identity == Some(cut.0)) {
+            if let Some(open) = tracked.opening {
+                commands.entity(open).despawn();
+            }
+        } else if covers.iter().any(|cover| tracked.identity == Some(cover.0)) {
             if let Some(open) = tracked.opening.take() {
                 commands.entity(open).despawn();
             }
@@ -393,6 +404,9 @@ fn track_windows(
         } else if !tracked.covered {
             start_close(&mut commands, &pattern, tracked);
         }
+    }
+    for (entity, _) in &cuts {
+        commands.entity(entity).despawn();
     }
 }
 

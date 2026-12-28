@@ -37,11 +37,15 @@ pub(super) fn handle(
     match sub.opcode {
         op @ (s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2) => {
             let is_029 = op == s2c::BATTLE_MESSAGE;
-            let species_names =
-                battle_message_number(sub.data).and_then(|(target_id, message_num)| {
-                    own_monster.defeat_names(
-                        message_num,
-                        target_id,
+            let species_names = battle_message_number(sub.data)
+                .zip(battle_message_source(sub.data))
+                .and_then(|((target_id, message_num), source_id)| {
+                    own_monster.species_names(
+                        OwnLine {
+                            message_num,
+                            source_id,
+                            target_id,
+                        },
                         self_char_id,
                         mog.job_info.map(|info| info.mjob_no),
                         name_cache,
@@ -121,14 +125,36 @@ pub(super) fn handle(
                     std::time::Instant::now(),
                 );
             }
-            let lines = decode_battle2_action(
-                sub.data,
-                name_cache,
-                kind_cache,
-                mes_basic.table(),
-                self_char_id,
-                chat_receipts.party(),
-            );
+            let mut decode_lines = |names: &std::collections::HashMap<u32, String>| {
+                decode_battle2_action(
+                    sub.data,
+                    names,
+                    kind_cache,
+                    mes_basic.table(),
+                    self_char_id,
+                    chat_receipts.party(),
+                )
+            };
+            let mut lines = decode_lines(name_cache);
+            // The message numbers are known once the results are read.
+            let species_names = lines
+                .iter()
+                .filter_map(|line| line.battle)
+                .find_map(|meta| {
+                    own_monster.species_names(
+                        OwnLine {
+                            message_num: meta.message_id,
+                            source_id: meta.source_id,
+                            target_id: meta.target_id,
+                        },
+                        self_char_id,
+                        mog.job_info.map(|info| info.mjob_no),
+                        name_cache,
+                    )
+                });
+            if let Some(names) = species_names {
+                lines = decode_lines(&names);
+            }
             chat_receipts.defeat_tags_mut().note_action(&lines);
             for line in lines {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
@@ -167,7 +193,10 @@ pub(super) fn handle(
         }
         s2c::ABIL_RECAST => {
             let recasts = decode_abil_recast(sub.data);
-            let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated { recasts });
+            let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated {
+                recasts,
+                charge_adjustments: decode_abil_charge_adjustments(sub.data),
+            });
             if self_char_id != 0 && decode::AbilRecast::is_complete_source(sub.data) {
                 let _ = event_tx.send(AgentEvent::SelfAbilityRecastsReceived {
                     char_id: self_char_id,

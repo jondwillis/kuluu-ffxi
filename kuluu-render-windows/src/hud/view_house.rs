@@ -10,6 +10,7 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 use super::catalogue_layout::{CatalogueChatAnchor, CatalogueLayoutPlugin};
 use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
+use super::detail_line_fit::FitDetailLines;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_screen::{
     detail_card_text, detail_columns_frame, spawn_detail_columns, CONFIRM_ROWS, CONFIRM_TITLE,
@@ -608,7 +609,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             card.spawn((ViewHouseBadges, DetailBadges::node()));
             spawn_detail_columns(card, (DetailIcon, ImageNode::new(placeholder)), |text| {
                 for line in 0..DETAIL_LINES {
-                    text.spawn((
+                    let mut row = text.spawn((
                         detail_card_text(DetailText(line)),
                         TintedText::default(),
                         TextLayout::default(),
@@ -619,6 +620,10 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
                             ..default()
                         },
                     ));
+                    // Line 0 is the item name, which the window fits to its title room.
+                    if line > 0 {
+                        row.insert(FitDetailLines);
+                    }
                 }
             });
         });

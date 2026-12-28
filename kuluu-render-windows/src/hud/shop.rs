@@ -32,7 +32,7 @@ use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
-    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::item_ui::{self, set_icon, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -852,7 +852,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     .with_children(|t| {
                         t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
                         t.spawn((
-                            detail_card_text(ShopText(ShopTextRole::DetailBody)),
+                            detail_body_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
                         ));
                     });
@@ -1119,28 +1119,22 @@ pub(super) fn update_shop_panel_system(
     for (tag, mut text, mut ti, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             ShopTextRole::RowName(i) => match rows.get(start + i) {
-                Some(row) => (
-                    row_name(row),
-                    row_color(start + i == screen.cursor, enabled(row)),
-                ),
+                Some(row) => (row_name(row), row_color(enabled(row))),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
-                Some(row) => (
-                    row_price(row, &screen, guild_sell),
-                    row_color(start + i == screen.cursor, enabled(row)),
-                ),
+                Some(row) => (row_price(row, &screen, guild_sell), row_color(enabled(row))),
                 None => (String::new(), theme::TEXT),
             },
-            // The rank word never takes the cursor colour: on a selected
-            // locked row it stays dim (reference Cletae r3 Buffalo Hide).
+            // On a selected locked row the rank word stays dim (reference
+            // Cletae r3 Buffalo Hide).
             ShopTextRole::RowRank(i) => match rows.get(start + i) {
                 Some(row) => (
                     row.guild_rank
                         .and_then(|req| guild_rank_word(req.rank))
                         .unwrap_or_default()
                         .to_string(),
-                    row_color(false, enabled(row)),
+                    row_color(enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },

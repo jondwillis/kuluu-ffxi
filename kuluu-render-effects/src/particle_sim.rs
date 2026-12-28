@@ -1001,8 +1001,6 @@ struct LiveGenerator {
     /// The target of the stage that started the generator, for an action on several targets.
     /// `None` follows the owner's [`crate::scheduler_runtime::ActionTarget`].
     area_target: Option<Entity>,
-    /// The fixed height of the target that the generator follows; see [`AttachTarget`].
-    target_height: Option<f32>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
     /// it, with the child's own name as `gen_id`. Stop, dampen and owner stages reach the child
     /// by the resource they name, not by its parent (rule B of
@@ -1438,7 +1436,6 @@ impl LiveGenerator {
             origin_routine: None,
             scope: None,
             area_target: None,
-            target_height: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -1882,6 +1879,14 @@ struct AttachActor<'a> {
     /// The fit size of a host with no pose; see [`EffectHostBounds`].
     host_bounds: Option<EffectHostBounds>,
     pose: Option<AttachPose<'a>>,
+    /// The Bevy height that every reference point of a fixed-height position proxy takes.
+    fixed_height: Option<f32>,
+}
+
+impl AttachActor<'_> {
+    fn at_fixed_height(&self, point: Vec3) -> Vec3 {
+        self.fixed_height.map_or(point, |y| point.with_y(y))
+    }
 }
 
 fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachActor<'a>> {
@@ -1892,6 +1897,7 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
         yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
         host_bounds: q.host_bounds.get(entity).ok().copied(),
         pose,
+        fixed_height: None,
     })
 }
 
@@ -1901,6 +1907,15 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
 // nearest the camera eye. An actor without a pose, or an index the table lacks, gives its feet.
 // Unverified: read the reference's resolved point for index 2.
 fn reference_point(
+    actor: &AttachActor<'_>,
+    reference: u8,
+    other: Option<Vec3>,
+    camera_eye: Option<Vec3>,
+) -> Vec3 {
+    actor.at_fixed_height(posed_reference_point(actor, reference, other, camera_eye))
+}
+
+fn posed_reference_point(
     actor: &AttachActor<'_>,
     reference: u8,
     other: Option<Vec3>,
@@ -2135,7 +2150,8 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
                     * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse(),
             ))
         });
-    frame.unwrap_or((actor.world, actor.yaw))
+    let (translation, rotation) = frame.unwrap_or((actor.world, actor.yaw));
+    (actor.at_fixed_height(translation), rotation)
 }
 
 // Attach frame:
@@ -2168,8 +2184,6 @@ fn generator_frame(
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct AttachTarget {
     entity: Option<Entity>,
-    /// The fixed height of [`ffxi_dat::scheduler::SchedulerStage::target_height`].
-    height: Option<f32>,
     /// The routine call whose position proxies stand in for the caster and the target.
     scope: Option<RoutineScope>,
 }
@@ -2191,6 +2205,7 @@ fn attach_frame(
             yaw: Quat::IDENTITY,
             host_bounds: None,
             pose: None,
+            fixed_height: None,
         });
         let target = q.attach_target(target, owner, caster);
         return Some(AttachFrame {
@@ -2207,13 +2222,7 @@ fn attach_frame(
         });
     }
     let caster = q.attach_caster(owner, target.scope)?;
-    let target_height = target.height;
-    let mut target = q.attach_target(target, owner, caster);
-    if let Some(height) = target_height {
-        // FFXI heights grow downward.
-        target.world.y = -height;
-        target.pose = None;
-    }
+    let target = q.attach_target(target, owner, caster);
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2582,7 +2591,6 @@ pub fn spawn_particle_generators(
         });
         let target = AttachTarget {
             entity: area_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
-            height: ev.stage.stage.target_height,
             scope: Some(RoutineScope::of(ev)),
         };
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
@@ -2705,7 +2713,6 @@ pub fn spawn_particle_generators(
                                 },
                                 scope: RoutineScope::of(ev),
                                 area_target,
-                                target_height: ev.stage.stage.target_height,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
                             },
@@ -2750,7 +2757,6 @@ pub fn spawn_particle_generators(
                             },
                             scope: RoutineScope::of(ev),
                             area_target,
-                            target_height: ev.stage.stage.target_height,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
                         },
@@ -2979,7 +2985,6 @@ pub fn spawn_particle_generators(
             }),
             scope: Some(RoutineScope::of(ev)),
             area_target,
-            target_height: ev.stage.stage.target_height,
             def_directory: def_dir,
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
@@ -4108,7 +4113,6 @@ pub fn track_attached_origins(
             entity: g
                 .area_target
                 .or_else(|| q_action_target.get(origin_routine.owner).ok()?.0),
-            height: g.target_height,
             scope: g.scope,
         };
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
@@ -4118,8 +4122,7 @@ pub fn track_attached_origins(
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
-        // A target with a fixed height keeps the yaw it started with.
-        if follow.follow_facing && g.target_height.is_none() {
+        if follow.follow_facing {
             g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
         }
     }
@@ -8265,7 +8268,6 @@ mod tests {
             origin_routine: None,
             scope: None,
             area_target: None,
-            target_height: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -15994,6 +15996,7 @@ mod tests {
                 world: VICTIM_WORLD,
                 yaw,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,
@@ -16062,7 +16065,6 @@ mod tests {
             stage: ffxi_dat::scheduler::SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
@@ -16238,6 +16240,7 @@ mod tests {
             yaw: Quat::IDENTITY,
             host_bounds: None,
             pose: None,
+            fixed_height: None,
         };
         assert_eq!(
             reference_point(&unposed, selector, Some(Vec3::X), None),
@@ -16247,6 +16250,7 @@ mod tests {
             world: FEET,
             yaw: Quat::IDENTITY,
             host_bounds: None,
+            fixed_height: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -16282,6 +16286,7 @@ mod tests {
                 world: FEET,
                 yaw: Quat::IDENTITY,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: actor.world_pose(),
                     skeleton: &actor.skeleton,
@@ -17559,22 +17564,39 @@ mod tests {
                 factor: 0x3FF,
             });
             let mut app = particle_app();
-            app.init_resource::<Time>();
+            app.init_resource::<Time>()
+                .init_resource::<PositionProxies>()
+                .add_systems(
+                    Update,
+                    crate::particle_sim::position_proxy::dispatch_position_proxy_stages
+                        .before(spawn_particle_generators),
+                );
             let player =
                 spawn_turned_actor(&mut app, &skeleton, &pose, ffxi(PLAYER[0]), Quat::IDENTITY);
             app.world_mut().entity_mut(player).insert((
                 synthetic_assets(d, SYNTHETIC_GENERATOR),
                 crate::scheduler_runtime::ActionTarget(None),
             ));
-            let mut stage = particle_stage(SYNTHETIC_GENERATOR);
-            stage.stage.target_height = target_height;
-            app.world_mut().write_message(SchedulerStageEvent {
-                identity: Default::default(),
-                actor: player,
-                target: None,
-                stage,
-                scheduler: SYNTHETIC_GENERATOR,
-            });
+            let mut stages = Vec::new();
+            if let Some(height) = target_height {
+                let mut proxy = particle_stage(SYNTHETIC_GENERATOR);
+                proxy.stage.kind = StageKind::PositionProxy {
+                    side: ProxySide::Target,
+                    follows_position: true,
+                    fixed_height: Some(ffxi_dat::scheduler::FixedHeight::new(height)),
+                };
+                stages.push(proxy);
+            }
+            stages.push(particle_stage(SYNTHETIC_GENERATOR));
+            for stage in stages {
+                app.world_mut().write_message(SchedulerStageEvent {
+                    identity: Default::default(),
+                    actor: player,
+                    target: None,
+                    stage,
+                    scheduler: SYNTHETIC_GENERATOR,
+                });
+            }
             app.update();
             for place in PLAYER {
                 app.world_mut()
@@ -18581,6 +18603,7 @@ mod tests {
                 height: 1.5,
             }),
             pose: None,
+            fixed_height: None,
         };
         let FitScales { width, height } = actor_fit_scales(&host);
         assert!((width - 6.0 / FIT_WIDTH_DIVISOR).abs() < 1e-6, "{width}");
@@ -18611,6 +18634,7 @@ mod tests {
             world: Vec3::ZERO,
             yaw: Quat::IDENTITY,
             host_bounds: None,
+            fixed_height: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -18676,6 +18700,7 @@ mod tests {
                 world: Vec3::ZERO,
                 yaw: Quat::IDENTITY,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,

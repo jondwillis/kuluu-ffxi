@@ -1752,6 +1752,15 @@ impl<'a> Keepalive<'a> {
                 }
             }
             self.ctx.sysmes_resolver.release_held(&self.event_tx);
+            report_item_lookups(
+                &self.event_tx,
+                [
+                    Some(&self.autotranslate_names.item_lookups),
+                    Some(&self.ctx.sysmes_resolver.item_lookups),
+                    self.ctx.mes_basic_resolver.item_lookups(),
+                    Some(&self.dialog_session.item_wording().item_lookups),
+                ],
+            );
             self.flush_linkshell_message_requests().await;
         } else if let Ok(Err(e)) = res {
             // The whole datagram is dropped; no partial bundle reaches semantic state.

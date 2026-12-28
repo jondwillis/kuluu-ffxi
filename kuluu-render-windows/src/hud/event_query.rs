@@ -113,6 +113,7 @@ impl BaselineEventDialogPlugin {
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
+        crate::hud::detail_line_fit::add_detail_line_fit(app);
         crate::hud::dialog::add_dialog_choice_pointer(app);
         app.insert_resource(CentredDialogScope::UnobservedKinds)
             .add_plugins(

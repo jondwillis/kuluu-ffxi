@@ -169,10 +169,13 @@ impl SysMesResolver {
         params.b_numbers[1] = i64::from(count);
         params.e_numbers = params.b_numbers;
         forms.fill(&mut params, 0);
-        self.table()
+        let lines = self
+            .table()
             .and_then(|table| table.message(entry, &params))
             .map(|line| chat_lines(&line))
-            .unwrap_or_default()
+            .unwrap_or_default();
+        self.note_item_macro(item_no, &lines);
+        lines
             .into_iter()
             .map(|line| crafter.map_or(line.clone(), |name| colour_name(line, name)))
             .collect()

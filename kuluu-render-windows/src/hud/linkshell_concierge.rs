@@ -341,7 +341,7 @@ fn update_panels(
         });
         for (i, entry) in rows.iter().enumerate() {
             let on_cursor = i + 1 == on_row && !view.list.in_filter;
-            let color = list_view::row_color(on_cursor, true);
+            let color = list_view::row_color(true);
             p.spawn(row_node()).with_children(|row| {
                 if on_cursor {
                     cursor_bar(row);

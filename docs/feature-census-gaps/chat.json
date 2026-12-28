@@ -1019,7 +1019,7 @@
     "Whether typed-prefix completion searches the Items category",
     "Category label text and the sort order for each language"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "chat",

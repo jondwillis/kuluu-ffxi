@@ -167,8 +167,6 @@ pub(super) struct HazeStage {
     pub scope: RoutineScope,
     /// See [`LiveGenerator::area_target`].
     pub area_target: Option<Entity>,
-    /// See [`LiveGenerator::target_height`]. A camera-space haze has no target.
-    pub target_height: Option<f32>,
     pub duration: u16,
     /// The starting message id.
     pub message: usize,
@@ -238,7 +236,6 @@ pub(super) fn start_world_haze(
         origin_routine: Some(stage.origin),
         scope: Some(stage.scope),
         area_target: stage.area_target,
-        target_height: stage.target_height,
         def_directory: stage.directory,
         start_stage: Some(stage.message),
         setup_position: Vec3::from_array(def.base_position),
@@ -815,7 +812,6 @@ mod tests {
                 },
                 scope: RoutineScope::default(),
                 area_target: None,
-                target_height: None,
                 duration: 0,
                 message: 1,
             },

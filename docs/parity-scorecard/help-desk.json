@@ -224,7 +224,7 @@
    "scenario": "Adventuring Primer page view: page scale and framing",
    "status": "different",
    "reason_class": "intentional",
-   "reason": "Reference draws the page about twice as large, so its width does not fit and it pans both ways. Kuluu fits the page width to the window, so each line is whole and readable. Reaching the lower part of the page is the pan row.",
+   "reason": "Reference opens the page at twice the fit width at page pixel (777,567) and zooms from fit width to four times it. Kuluu keeps fit width as the opening view and has the same corner, zoom and pad control. Re-check: the fit-width choice was recorded by survey-b64a with no recorded user answer.",
    "bead": "kuluu-next-zdd.155",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "identity": "november",

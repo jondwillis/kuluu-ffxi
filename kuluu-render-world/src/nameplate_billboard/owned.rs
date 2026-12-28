@@ -7,7 +7,44 @@ const CELL_WIDTH: f32 = 8.0;
 const CELL_HEIGHT: f32 = 10.0;
 const CAP_HEIGHT: f32 = 8.0;
 const BASELINE: f32 = 9.0;
-const OUTLINE_UNITS: f32 = 0.45;
+/// The dark band around each letter. The reference draws about 2.1 px under and 2.4 px beside a
+/// 14 px capital in a 1280x720 window (docs/nameplate-outline-width-20261227.json).
+const OUTLINE_UNITS: f32 = 1.3;
+
+/// The letters' coverage grown by `reach` texels in every direction, with a one texel soft rim.
+/// Only a letter's rim texels grow, since a full texel among full ones adds nothing.
+fn grown_coverage(coverage: &[u8], width: usize, reach: f32) -> Vec<u8> {
+    let radius = reach.ceil() as isize;
+    let brush: Vec<(isize, isize, f32)> = (-radius..=radius)
+        .flat_map(|oy| (-radius..=radius).map(move |ox| (ox, oy)))
+        .map(|(ox, oy)| (ox, oy, reach + 0.5 - (ox as f32).hypot(oy as f32)))
+        .filter(|&(_, _, share)| share > 0.0)
+        .map(|(ox, oy, share)| (ox, oy, share.min(1.0)))
+        .collect();
+    let height = coverage.len() / width;
+    let at = |x: isize, y: isize| {
+        let inside = x >= 0 && y >= 0 && x < width as isize && y < height as isize;
+        inside.then(|| y as usize * width + x as usize)
+    };
+    let mut grown = coverage.to_vec();
+    for (index, &ink) in coverage.iter().enumerate() {
+        let (x, y) = ((index % width) as isize, (index / width) as isize);
+        let inner = ink == u8::MAX
+            && [(-1, 0), (1, 0), (0, -1), (0, 1)]
+                .iter()
+                .all(|&(ox, oy)| at(x + ox, y + oy).is_some_and(|i| coverage[i] == u8::MAX));
+        if ink == 0 || inner {
+            continue;
+        }
+        for &(ox, oy, share) in &brush {
+            if let Some(target) = at(x + ox, y + oy) {
+                let value = (f32::from(ink) * share).round() as u8;
+                grown[target] = grown[target].max(value);
+            }
+        }
+    }
+    grown
+}
 
 /// Use enough texels for the largest projected axis, including display scaling.
 /// All reduced-depth plates share this density to avoid rerasterizing during movement.
@@ -103,25 +140,13 @@ pub(super) fn rasterize(
             }
         });
     }
+    let grown = grown_coverage(&coverage, width as usize, OUTLINE_UNITS * t);
     let mut pixels = vec![0u8; (width * (text_height + strip.rows()) * 4) as usize];
     for y in 0..text_height as i32 {
         for x in 0..width as i32 {
             let index = (y as u32 * width + x as u32) as usize;
             let ink = coverage[index];
-            let mut edge = ink;
-            if ink != u8::MAX {
-                for oy in -radius..=radius {
-                    for ox in -radius..=radius {
-                        if ox * ox + oy * oy > radius * radius {
-                            continue;
-                        }
-                        let (sx, sy) = (x + ox, y + oy);
-                        if sx >= 0 && sy >= 0 && sx < width as i32 && sy < text_height as i32 {
-                            edge = edge.max(coverage[(sy as u32 * width + sx as u32) as usize]);
-                        }
-                    }
-                }
-            }
+            let edge = grown[index];
             let ink_coverage = f32::from(ink) / 255.0;
             let coverage = ink_coverage + (1.0 - ink_coverage) * f32::from(edge) / 255.0;
             let alpha = coverage * f32::from(color[3]) / 255.0;
@@ -361,6 +386,43 @@ mod tests {
                 (ink_bottom - cell_top - BASELINE * t).abs() <= outline + 1.0,
                 "baseline {} at density {density}",
                 ink_bottom - cell_top
+            );
+        }
+    }
+
+    /// The band under the feet of a flat-bottomed letter keeps its share of the letter height at
+    /// every window size.
+    #[test]
+    fn the_outline_keeps_its_width_in_units_at_every_density() {
+        let icons = crate::nameplate_icons::NameplateIcons::default();
+        for density in [2_u16, 3, 6, 12] {
+            let plate = rasterize(&font(), &request("H", density, [255; 4]), &icons);
+            let width = plate.image.width() as usize;
+            let data = plate.image.data.as_ref().expect("plate pixels");
+            // (light, alpha) down column `x`.
+            let column = |x: usize| {
+                data.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .skip(x)
+                    .step_by(width)
+                    .map(|p| (f32::from(p[0]) / 255.0, f32::from(p[3]) / 255.0))
+            };
+            let last_ink = |x: usize| column(x).rposition(|(light, _)| light > 0.5);
+            let foot = (0..width).filter_map(last_ink).max().expect("ink");
+            let band = (0..width)
+                .filter(|&x| last_ink(x) == Some(foot))
+                .map(|x| {
+                    column(x)
+                        .skip(foot + 1)
+                        .map(|(light, alpha)| (1.0 - light) * alpha)
+                        .sum::<f32>()
+                })
+                .fold(0.0_f32, f32::max);
+            let units = band / f32::from(density);
+            assert!(
+                (units - OUTLINE_UNITS).abs() <= 1.0 / f32::from(density),
+                "{units} units at density {density}"
             );
         }
     }

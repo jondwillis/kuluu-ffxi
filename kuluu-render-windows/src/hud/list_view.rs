@@ -566,14 +566,14 @@ pub(crate) fn row_lit(on_cursor: bool, count_prompt_open: bool) -> bool {
     on_cursor && !count_prompt_open
 }
 
-/// Retail paints the cursor row gold and dims a row the player cannot act on
-/// (a ware they cannot afford, an entry the window will not take).
-/// The retail colours are unverified here.
-pub fn row_color(cursor: bool, enabled: bool) -> Color {
-    match (cursor, enabled) {
-        (true, _) => theme::CURSOR,
-        (false, true) => theme::TEXT,
-        (false, false) => theme::FAINT,
+/// A list row's text colour: dim for a row the player cannot act on (a ware
+/// they cannot afford, an entry the window will not take). The cursor does
+/// not change it; the cursor bar and the pointer mark the row.
+pub fn row_color(enabled: bool) -> Color {
+    if enabled {
+        theme::TEXT
+    } else {
+        theme::FAINT
     }
 }
 
@@ -1079,10 +1079,9 @@ mod tests {
     }
 
     #[test]
-    fn a_row_the_player_cannot_act_on_dims_and_the_cursor_row_stays_gold() {
-        assert_eq!(row_color(false, true), theme::TEXT);
-        assert_eq!(row_color(false, false), theme::FAINT);
-        assert_eq!(row_color(true, false), theme::CURSOR);
+    fn a_row_the_player_cannot_act_on_dims_and_no_row_takes_a_cursor_colour() {
+        assert_eq!(row_color(true), theme::TEXT);
+        assert_eq!(row_color(false), theme::FAINT);
     }
 
     /// Only the slot whose row shows its bar takes the focus art; its icon

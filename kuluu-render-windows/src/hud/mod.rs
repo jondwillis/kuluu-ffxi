@@ -38,6 +38,7 @@ pub mod conquest_presenter;
 pub mod death_prompt;
 pub mod delivery;
 pub mod detail_badges;
+mod detail_line_fit;
 pub mod diagnostics;
 pub mod dialog;
 pub mod digit_spinner;

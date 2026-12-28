@@ -1586,6 +1586,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 None => risen,
             }
         }
+        (Some(_), Some(_)) => posed_eye(
+            pivot,
+            boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+            terrain.as_ref().filter(|_| !locked),
+        ),
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
     };
     // A free frame that ran the terrain test ends on its last steps, and the eye they leave is the
@@ -1618,7 +1623,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (None, None) => eye,
     };
     let to_eye = eye - pivot;
-    if !locked {
+    // An eye on the look point has no direction. The rig keeps the one it has.
+    if !locked && to_eye != Vec3::ZERO {
         let ground = Vec2::new(to_eye.x, to_eye.z);
         chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
         chase.pitch = to_eye.y.atan2(ground.length());
@@ -1863,9 +1869,12 @@ fn placement_rise(
 /// an overhang, where an eye that rose without collision is above its edge and gets pulled in.
 /// Kuluu's collision can arrive after the rise, so those frames all run here in one solve.
 ///
-/// A first hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it, which leaves
-/// the camera in front of the player, as the reference's does. That eye runs its frames as they are
-/// drawn. So does an eye whose look point has no rise to run, as on a seed above the floor.
+/// The first frame ends on [`finish_free_eye`] as every other does. Inside a closed door box its first
+/// hit carries the eye past the look point, and the last test then meets the box's other face and
+/// brings the eye back (docs/charts/camera-ceiling-collision.md, "A placement inside a closed door").
+/// An eye still past the look point after that leaves the camera in front of the player, as the
+/// reference's does. That eye runs its frames as they are drawn, and so does one whose look point
+/// stays where it is. A seed above the floor runs its frames here too, while its look point sinks.
 ///
 /// A low look point under the floor, with the eye over it, meets the floor from below on the first
 /// test, which folds the eye beside it. The reference does that and lets the eye come out again
@@ -1889,10 +1898,11 @@ fn settle_placement(
     }
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
     let seat = low_look + placement.offset;
-    let mut eye = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
+    let met = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
+    let mut eye = finish_free_eye(Some(seat), met, low_look, world);
     let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
     let mut touched = eye != seat;
-    if carried_past || look.y <= low_look.y {
+    if carried_past || look.y == low_look.y {
         return touched.then_some((eye, 0.0));
     }
     let band = FreeBand {
@@ -2030,6 +2040,21 @@ fn tilt_free_eye(
         };
     }
     (eye, height.map_or(0.0, |height| height.holdoff))
+}
+
+/// The eye of a harness pose request, `offset` from `look`, or in front of the first surface on the
+/// way. Player input never asks for a pose, so this has no reference counterpart. The eye stops
+/// [`EYE_HIT_STANDOFF`] before the surface but at least half the way to it, so a surface near `look`
+/// cannot carry it past and turn the requested yaw round. With `look` on a surface the eye starts on
+/// `look`, and the next frame's push leaves along the requested yaw.
+fn posed_eye(look: Vec3, offset: Vec3, world: Option<&impl CameraGeometry>) -> Vec3 {
+    const NEAR_SURFACE_SHARE: f32 = 0.5;
+    let reach = offset.length();
+    let dir = offset.normalize_or_zero();
+    match world.and_then(|world| world.ray_cast(look, dir, reach)) {
+        Some(t) => look + dir * (t - EYE_HIT_STANDOFF).max(t * NEAR_SURFACE_SHARE),
+        None => look + offset,
+    }
 }
 
 /// The end of every unfrozen free frame, recovery included: [`hold_in_front`], then an eye that

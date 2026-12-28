@@ -103,6 +103,7 @@ impl Scene {
             StageKind::PositionProxy {
                 side,
                 follows_position,
+                fixed_height: None,
             },
             NO_LOCAL_DIR,
             PROXIED_CALL,
@@ -344,6 +345,42 @@ fn a_target_proxy_of_a_self_cast_stays_apart_from_the_caster() {
     );
 }
 
+/// 0x9C and 0x9D: the copy keeps the facing and pose of its first frame, follows x and z, and
+/// stands at the command's height.
+#[test]
+fn a_fixed_height_proxy_follows_x_and_z_at_its_height_with_a_frozen_facing() {
+    const HEIGHT: f32 = -5.0;
+    for (side, _) in SIDES {
+        let id = generator_on(side);
+        let [start, _] = live_anchors(id);
+        let mut scene = Scene::new();
+        scene.fire(
+            StageKind::PositionProxy {
+                side,
+                follows_position: FOLLOWING,
+                fixed_height: Some(ffxi_dat::scheduler::FixedHeight::new(HEIGHT)),
+            },
+            NO_LOCAL_DIR,
+            PROXIED_CALL,
+        );
+        scene.start_generators(PROXIED_CALL);
+        scene.app.update();
+        let level = Vec3::new(start.0.x, -HEIGHT, start.0.z);
+        assert_anchor(
+            scene.anchor(id, PROXIED_CALL),
+            (level, start.1),
+            "at the stage",
+        );
+        scene.move_and_turn();
+        let moved = level + Vec3::new(STEP.x, 0.0, STEP.z);
+        assert_anchor(
+            scene.anchor(id, PROXIED_CALL),
+            (moved, start.1),
+            "after a move",
+        );
+    }
+}
+
 /// Two targets of one area action: each routine call has a proxy and a generator of its own.
 #[test]
 fn each_target_of_an_area_action_has_its_own_proxy() {
@@ -380,6 +417,7 @@ fn each_target_of_an_area_action_has_its_own_proxy() {
         let frozen = StageKind::PositionProxy {
             side: ProxySide::Target,
             follows_position: FROZEN,
+            fixed_height: None,
         };
         scene.fire(frozen, NO_LOCAL_DIR, call);
         scene.fire(StageKind::Particle, ON_TARGET, call);

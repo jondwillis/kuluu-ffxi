@@ -14,6 +14,7 @@
 //! The synthesis result card ([`crate::hud::synthesis_result_card`]) is a
 //! second card of the same layout; [`show_item_card`] fills either one.
 
+use crate::hud::detail_line_fit::FitDetailLines;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
@@ -165,6 +166,7 @@ pub(super) fn spawn_item_card(
                 for i in 0..CARD_ROWS {
                     let row = c.spawn((
                         EventItemCardRow(i),
+                        FitDetailLines,
                         crate::hud::tinted_text::TintedText::default(),
                         detail_text_style(),
                         TextColor(theme::TEXT),

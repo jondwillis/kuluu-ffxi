@@ -655,7 +655,7 @@
     "Which party members decide slot 2 or 3",
     "Why one zone-change log reads a fade-in from -4351"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "scorecard_rows": [
     "audio: Music level and position when the zone track returns after battle: ramp and restart versus continue"
    ],

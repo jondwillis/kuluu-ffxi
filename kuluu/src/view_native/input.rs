@@ -52,7 +52,7 @@ pub struct MoveEnvParams<'w, 's> {
     pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
     /// A crossed zone line awaiting the server's answer holds the player.
     pub zone_line_hold: Option<Res<'w, kuluu_render::zone_line_hold::ZoneLineHold>>,
-    /// An open primer page takes the walk keys to pan itself.
+    /// An open primer page takes the walk keys and pad sticks to pan and zoom itself.
     pub primer_page: Option<Res<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     /// A Mog House exit fade holds the player from its confirm to the zone change.
     pub mog_house_exit_hold: Option<Res<'w, kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
@@ -2085,6 +2085,10 @@ pub fn dispatch_movement_system(
     // The reference ignores held movement keys from a dismount until the chocobo has left.
     // Cast and ranged routines also carry movement locks and do not hold a player, so this
     // reads the departure, not the routine's lock stages.
+    let primer_open = env
+        .primer_page
+        .as_deref()
+        .is_some_and(|page| page.is_open());
     let dismounting = state.snapshot.self_char_id.is_some_and(|id| {
         env.departures
             .as_deref()
@@ -2099,10 +2103,7 @@ pub fn dispatch_movement_system(
         || dialog_driven
         || dismounting
         || map_page_takes_walk_keys(&mode)
-        || env
-            .primer_page
-            .as_deref()
-            .is_some_and(|page| page.is_open())
+        || primer_open
     {
         &no_keys
     } else {
@@ -2122,7 +2123,7 @@ pub fn dispatch_movement_system(
     // A left drag's walk presses join the stick here, so they stand the player up, cancel autorun
     // and steer the camera-relative run as a full stick deflection would.
     // The retail pad behaviour is unverified.
-    let pad_move = if dialog_driven || dismounting {
+    let pad_move = if dialog_driven || dismounting || primer_open {
         Vec2::ZERO
     } else if env.pad.movement != Vec2::ZERO {
         env.pad.movement
@@ -2131,7 +2132,7 @@ pub fn dispatch_movement_system(
             .as_deref()
             .map_or(Vec2::ZERO, |walk| walk.0)
     };
-    let pad_cam = if dialog_driven {
+    let pad_cam = if dialog_driven || primer_open {
         Vec2::ZERO
     } else {
         env.pad.camera
@@ -4306,7 +4307,6 @@ mod tests {
             stage: SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 kind,
                 raw_type,
@@ -4939,6 +4939,11 @@ mod tests {
         page.show(1, 1);
         drive.app.insert_resource(page);
         drive.press(KeyCode::Numpad8);
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .movement = Vec2::Y;
         let held = drive.run(SETTLE_TICKS);
         assert_eq!(
             held.last().expect("ticks"),
@@ -8621,6 +8626,41 @@ mod tests {
                     "frame {frame_seconds}: off the reference cycle: {tail:?}"
                 );
             }
+        }
+    }
+
+    /// Below 30 FPS each rendered frame runs one terrain update with its own time, so the run
+    /// covers the same distance on every frame, and at most 20/60 s of it.
+    #[test]
+    fn a_low_rate_frame_walks_its_own_time_capped_at_a_third_of_a_second() {
+        use crate::view_native::walker::reference_motion::{cap_frame_time, MAX_FRAME_SECONDS};
+        use crate::view_native::walker::terrain_policy::TerrainPolicy;
+        let mut drive = MoveDrive::new_in(FixedUpdate);
+        let file_id = drive
+            .app
+            .world()
+            .resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id;
+        drive
+            .app
+            .insert_resource(zone_slab_contact_collision(file_id))
+            .insert_resource(TerrainPolicy::Reference);
+        cap_frame_time(&mut drive.app);
+        for _ in 0..30 {
+            drive.frame(1.0 / 30.0);
+        }
+        drive.press(KeyCode::KeyW);
+        let speed = move_speed_yps(kuluu_session::state::BASE_PACKET_SPEED, false);
+        let mut last = drive.frame(0.04);
+        for seconds in [0.04, 0.04, 0.045, 0.04, 0.5] {
+            let next = drive.frame(seconds);
+            let walked = next.truncate().distance(last.truncate());
+            let want = speed * seconds.min(MAX_FRAME_SECONDS as f32);
+            assert!(
+                (walked - want).abs() < 2e-3,
+                "{seconds}: {walked} != {want}"
+            );
+            last = next;
         }
     }
 
