@@ -3720,6 +3720,28 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
     }
 
+    /// The id and local clips that a Motion stage for `clip_id` shares with a stage of the same
+    /// family that started on this frame, before any pose pass. Such stages are layers of one
+    /// motion (`wz10` the body, `wz11` six extra bones): each registers its own clips when it
+    /// fires, so the later one does not replace the earlier.
+    fn same_frame_layers(&self, clip_id: DatId) -> Option<(DatId, Vec<SkeletonAnimation>)> {
+        let held = self.action.filter(|a| a.elapsed == 0.0)?.clip_id;
+        let family = held.0[..3] == clip_id.0[..3]
+            && held != clip_id
+            && clip_id.final_digit().is_some()
+            && (held.final_digit().is_some() || held.is_parameterized());
+        family.then(|| {
+            let [a, b, c, _] = clip_id.0;
+            let earlier = self
+                .action_clips
+                .iter()
+                .filter(|clip| !clip.id.parameterized_match(&clip_id))
+                .cloned()
+                .collect();
+            (DatId::from_name(&[a, b, c, b'?']), earlier)
+        })
+    }
+
     fn start_completion_motion(
         &mut self,
         clip_id: DatId,
@@ -3736,12 +3758,20 @@ impl FfxiRenderActor {
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
         // select_pose_clips_layered finds them ahead of the actor's own pose set.
+        let layers = self.same_frame_layers(clip_id);
         self.action_clips = motion
             .local_clips
             .iter()
             .filter(|a| a.id.parameterized_match(&clip_id))
             .cloned()
             .collect();
+        let clip_id = match layers {
+            Some((family, earlier)) => {
+                self.action_clips.extend(earlier);
+                family
+            }
+            None => clip_id,
+        };
 
         let len = rest_clip_len_frames(&self.action_clips, clip_id)
             .max(rest_clip_len_frames(&self.battle_clips, clip_id))
