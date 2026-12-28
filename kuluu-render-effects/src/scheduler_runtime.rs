@@ -146,6 +146,7 @@ use kuluu_render_actors::routine_timeline::{
 };
 pub use kuluu_render_core::components::CutsceneHidden;
 use kuluu_render_core::components::EventActorFields;
+pub use kuluu_render_core::components::EventModelHidden;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::dat_root::{
     install_root_from_env, main_dll_for_root, main_dll_from_env, reload_main_dll_for_root,
@@ -454,6 +455,9 @@ enum PendingActionDispatch {
         /// True for an s2c 0x03A cast that starts no action request
         /// ([`ActiveScheduler::marked_without_action_request`]).
         no_action_request: bool,
+        /// Whether a linked actor was event-hidden when the event cue arrived; see
+        /// [`ActiveScheduler::event_hidden_at_start`].
+        event_hidden_at_start: Option<bool>,
     },
     LateFileRoutine(LateFileRoutine),
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
@@ -597,6 +601,7 @@ impl ActionDatCache {
                 fit_motion: false,
                 motion_key: None,
                 no_action_request: false,
+                event_hidden_at_start: None,
             },
         );
     }
@@ -1724,6 +1729,7 @@ pub fn poll_action_dat_tasks(
                 fit_motion,
                 motion_key,
                 no_action_request,
+                event_hidden_at_start,
             } => {
                 let key = motion_key.unwrap_or(routine);
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
@@ -1787,6 +1793,7 @@ pub fn poll_action_dat_tasks(
                 active.cutscene_motion_actor = cutscene_actor;
                 active.cutscene_motion_key = motion_key;
                 active = apply_dispatch_flags(active, fit_motion, no_action_request);
+                active.event_hidden_at_start = event_hidden_at_start;
                 active = job_change::mark_job_change_routine(file_id, active);
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
                 active.assets = Some(Arc::clone(&parsed.assets));
@@ -3671,6 +3678,10 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 active.cutscene_motion_actor = Some(actor);
+                active.event_hidden_at_start = Some(
+                    event_hidden_in_table(&table, actor_id)
+                        || event_hidden_in_table(&table, partner_id),
+                );
                 let target_entity = Some(partner_entity);
                 if queue_active_scheduler(
                     actor_entity,
@@ -3696,6 +3707,8 @@ pub fn dispatch_cutscene_motion(
                 let (Some(actor_id), Some(target_id)) = (resolve(actor), resolve(partner)) else {
                     continue;
                 };
+                let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
+                    || event_hidden_in_table(&table, target_id);
                 cache.defer(
                     dat_id,
                     PendingActionDispatch::Routine {
@@ -3707,6 +3720,7 @@ pub fn dispatch_cutscene_motion(
                         fit_motion: false,
                         motion_key: None,
                         no_action_request: false,
+                        event_hidden_at_start: Some(event_hidden_at_start),
                     },
                 );
             }
@@ -3756,6 +3770,10 @@ pub fn dispatch_cutscene_motion(
                         );
                         let target_entity = tracked.by_id.get(&target_id).copied();
                         active.cutscene_motion_actor = Some(actor);
+                        active.event_hidden_at_start = Some(
+                            event_hidden_in_table(&table, actor_id)
+                                || event_hidden_in_table(&table, target_id),
+                        );
                         if queue_active_scheduler(
                             actor_entity,
                             active.with_target(target_entity),
@@ -3781,6 +3799,8 @@ pub fn dispatch_cutscene_motion(
                             key = %fourcc(key),
                             "cutscene motion from event motion resource"
                         );
+                        let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
+                            || event_hidden_in_table(&table, target_id);
                         cache.defer(
                             file_id,
                             PendingActionDispatch::Routine {
@@ -3792,6 +3812,7 @@ pub fn dispatch_cutscene_motion(
                                 fit_motion: false,
                                 motion_key: None,
                                 no_action_request: false,
+                                event_hidden_at_start: Some(event_hidden_at_start),
                             },
                         );
                     }
@@ -3848,6 +3869,8 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
+                let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
+                    || event_hidden_in_table(&table, target_id);
                 cache.defer(
                     file_id,
                     PendingActionDispatch::Routine {
@@ -3859,6 +3882,7 @@ pub fn dispatch_cutscene_motion(
                         fit_motion: false,
                         motion_key: None,
                         no_action_request: false,
+                        event_hidden_at_start: Some(event_hidden_at_start),
                     },
                 );
             }
@@ -3891,6 +3915,59 @@ fn apply_cutscene_hidden(
     } else {
         commands.entity(entity).remove::<CutsceneHidden>();
         tracing::debug!(target: "kuluu_render::scheduler_runtime", id, "cutscene actor show");
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn register_event_model_hidden(app: &mut App) {
+    app.add_systems(
+        Update,
+        record_event_model_hidden
+            .after(kuluu_render_actors::scene::sync_entities_system)
+            .before(apply_cutscene_actor_cues),
+    );
+}
+
+/// Whether the actor state byte +0xb2 bit 0x2 is set for this record: the running event hides
+/// the actor, or it is a `CUTSCENE_ONLY` spawn no event has shown yet.
+#[cfg(not(target_arch = "wasm32"))]
+fn event_hidden_in_table(table: &kuluu_render_core::entity_table::EntityTable, id: u32) -> bool {
+    table.get(id).is_some_and(|record| {
+        record.event_shown() == Some(false)
+            || (record.entity.status == kuluu_snapshot::status_type::CUTSCENE_ONLY
+                && !record.is_revealed())
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Records [`EventModelHidden`] from the entity table before the frame's event cues apply. The
+/// reference's event pass reads the actor hidden bit (+0xb2 bit 0x2) before the same frame's
+/// model update applies a 0x4E show, so a show cue reaches the effect gate on the next frame
+/// (docs/event-haze-start-page-paired-implement-084c-w744-20261226.json).
+pub fn record_event_model_hidden(
+    table: Res<kuluu_render_core::entity_table::EntityTable>,
+    mut q: Query<(
+        Entity,
+        &kuluu_render_core::components::WorldEntity,
+        Has<EventModelHidden>,
+    )>,
+    mut commands: Commands,
+) {
+    for (entity, world, marked) in &mut q {
+        let hidden = event_hidden_in_table(&table, world.id);
+        if hidden != marked {
+            if hidden {
+                commands.entity(entity).insert(EventModelHidden);
+            } else {
+                commands.entity(entity).remove::<EventModelHidden>();
+            }
+            tracing::debug!(
+                target: "kuluu_render::scheduler_runtime",
+                id = world.id,
+                hidden,
+                "event model hidden"
+            );
+        }
     }
 }
 
@@ -5757,6 +5834,7 @@ pub fn dispatch_spell_effect_stages(
                 fit_motion: false,
                 motion_key: None,
                 no_action_request: false,
+                event_hidden_at_start: None,
             },
         );
     }
@@ -5904,6 +5982,7 @@ pub fn dispatch_entity_emoted(
                                 fit_motion: true,
                                 motion_key: Some(motion_key),
                                 no_action_request: false,
+                                event_hidden_at_start: None,
                             },
                         );
                         continue;
@@ -5956,6 +6035,7 @@ pub fn dispatch_level_up(
                 fit_motion: false,
                 motion_key: None,
                 no_action_request: false,
+                event_hidden_at_start: None,
             },
         );
     }
@@ -6247,6 +6327,7 @@ impl Plugin for SchedulerRuntimePlugin {
                 crate::particle_sim::ride_camera_with_view_space_meshes
                     .before(bevy::transform::TransformSystems::Propagate),
             );
+            register_event_model_hidden(app);
             app.add_systems(
                 Update,
                 crate::particle_sim::attach_particle_mesh_parts
@@ -7242,6 +7323,7 @@ mod tests {
                 fit_motion: false,
                 motion_key: None,
                 no_action_request: false,
+                event_hidden_at_start: None,
             },
         ));
         app.update();
@@ -14135,6 +14217,7 @@ mod tests {
             fit_motion: false,
             motion_key: None,
             no_action_request: false,
+            event_hidden_at_start: None,
         };
         let mut cache = ActionDatCache {
             pending: vec![
