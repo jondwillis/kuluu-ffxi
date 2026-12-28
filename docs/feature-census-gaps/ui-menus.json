@@ -1,0 +1,14 @@
+{
+ "gaps": [
+  {
+   "family": "ui-menus",
+   "scenario": "Equipment set editor: page save time, name length limit, Escape in rename and after Edit, /equipset error and help header",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.103",
+   "basis": "The packet count matched; these editor details have no recorded reference observation.",
+   "reachability": "Shared server, one character per client: edit, rename and escape in the Equipment Set editor; watch the page file times and the help line; run /equipset with an empty and an absent set.",
+   "confidence": "likely"
+  }
+ ]
+}
