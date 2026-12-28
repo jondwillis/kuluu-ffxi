@@ -5434,10 +5434,10 @@
    "scenario": "NPC event with an unacknowledged update: Escape",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "s2c blackholed 60 s before the Home Point update. Reference: Escape three times and Enter did nothing, the player stayed held, and the menu came back after the fault cleared. Kuluu: the first Escape ended the event (exit=ScriptEnded), the compass and target frame returned, and no menu came back.",
+   "reason": "Landed Kuluu check on b6d61345e, local slot 3 zone 230 Home Point #1 behind fault_proxy, s2c blackholed 60 s before Enter on Select by expansion. The update 0x05B (mode 1, EndPara 0x00010004) left and repeated unacknowledged. The first Escape still ended the event locally: c2s 0x05B mode 0 EndPara 0x40000000 at +0.1 s, cutscene session closed exit=ScriptEnded, compass, clock and target box returned. The held screen before Escape matched (menu closed, help text kept, compass and clock hidden, player status 4). Cause: after the choice the dialog frame is gone, so Escape takes the InputMode::World cancel-input path (EventCancelInput, event cancel input latched=true) and the VM cancel_input arms a cancel on the next tick; the guard in DialogSession::step only covers Drive::Cancel and Drive::BackCancel. The row stays needs-fix.",
    "bead": "kuluu-next-f6s0.131",
-   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
-   "identity": "b64a-w117-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w7/f6s0.131/held.png; artifacts/implement-5f9d-w7/f6s0.131/after_enter_update.png; artifacts/implement-5f9d-w7/f6s0.131/c2s-05B-trace-excerpt.log; artifacts/implement-5f9d-w7/f6s0.131/event-trace-excerpt.log; artifacts/implement-5f9d-w7/f6s0.131/fp-kuluu.jsonl",
+   "identity": "implement-5f9d-w7-b6d61345e"
   },
   {
    "family": "npc",
