@@ -1847,7 +1847,11 @@
   {
    "family": "npc",
    "scenario": "Mog House 2F event 3535 right after a delivery-box session: Enter advances the first line",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w95): matched, stall not reproduced",
+   "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json",
+   "scorecard_rows": [
+    "npc: Mog House 2F event 3535 after a delivery-box send and cancel: Enter advances every line"
+   ],
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.24.49",
    "confidence": "lead",

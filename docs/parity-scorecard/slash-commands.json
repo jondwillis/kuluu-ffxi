@@ -2838,7 +2838,7 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints You cannot use that command at this time for each; the reference runs them, prints the layout, here or command-error line, or stays silent.",
    "bead": "kuluu-next-1yjl.133",
-   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "evidence": "survey-b64a-w28 and survey-b64a-w95 sweeps: docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/layout/",
    "identity": "survey-b64a-w28-176b6a6db"
   },
   {
