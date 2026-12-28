@@ -115,10 +115,10 @@
    "family": "effects",
    "scenario": "Area spell completely resisted by one target: popup over that target",
    "status": "matched",
-   "reason": "Kuluu aceff6ba2 draws the light-green Miss! over the immune mob only, as the stored reference half does. Popup time not measured: host load held Kuluu at 6 to 8 fps.",
+   "reason": "Miss! over the immune mob only in both. Median time after the finish 0x028: reference 3.23 s, Kuluu 3.27 s (three casts, 25 to 27 fps).",
    "bead": "kuluu-next-umu25",
-   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
-   "identity": "d433-w226-aceff6ba2"
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52"
   },
   {
    "family": "effects",
