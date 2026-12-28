@@ -12552,6 +12552,15 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
+   "status": "matched",
+   "reason": "No coplanar flicker patch in either client, including the user's low-sun bridge shot. Reference dusk shots were not captured.",
+   "bead": "kuluu-next-zf1e",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json title_flythrough_zf1e; artifacts/survey-b64a-w92/title/",
+   "identity": "november"
   }
  ]
 }
