@@ -2012,21 +2012,20 @@
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
+   "status": "matched",
+   "reason": "Kuluu f95938931 on the shared server against the stored reference half (survey-b64a-w38): a Pearlsack viewer on a No.2 list gets Tell and a dim Kick on its own row and on the shell holder's row.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/E_pearl_menu_kuluu.png",
-   "identity": "implement-d433-w326-cbccdf364"
+   "evidence": "artifacts/survey-b64a-w131/ls-viewer-pearlsack-self-owner.png",
+   "identity": "b64a-w131-f95938931"
   },
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list for a Pearlsack holder seen by the shell holder: dim To Pearl and Kick",
-   "status": "unverified",
-   "reason": "Reference observed; the Kuluu shell-holder side was not run.",
+   "status": "matched",
+   "reason": "Kuluu f95938931 as shell holder with the shell in No.2, a second character wearing a Pearlsack: Tell, dim To Pearl, dim Kick, as the stored reference half records.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/m1_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w131/ls-owner-pearlsack-menu.png",
+   "identity": "b64a-w131-f95938931"
   },
   {
    "family": "communication",
