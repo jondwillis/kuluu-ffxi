@@ -601,6 +601,10 @@ pub struct ChatBuffer {
     /// UTF-8 byte offset of the insertion point.
     cursor: usize,
 
+    /// Text an input method is still composing at the caret. It is drawn in the
+    /// line and is not part of the draft, so it is never sent.
+    pub composition: String,
+
     /// How far back in [`ChatHistory`] Up/Down has paged. `None` is the fresh
     /// line being typed; `Some(0)` is the most recent submission.
     pub history_pos: Option<usize>,
@@ -682,6 +686,23 @@ impl ChatBuffer {
             self.cursor = cursor + c.len_utf8();
             remaining -= 1;
         }
+    }
+
+    /// Inserts committed input-method text, from
+    /// [`ffxi_proto::text::compose_ime`], whole or not at all. The reference
+    /// counts the line in bytes, both as stored and with its phrases written
+    /// out (retail FFXiMain 30261102_0, f_101ad220).
+    pub fn insert_composed(&mut self, draft: &str) -> bool {
+        let added = ffxi_proto::text::encode(draft).len();
+        let stored = ffxi_proto::text::encode(&self.text).len();
+        let written = ffxi_proto::text::written_len(&self.text);
+        if stored.max(written) + added > CHAT_LINE_LIMIT.max_chars() {
+            return false;
+        }
+        let cursor = self.cursor();
+        self.text.insert_str(cursor, draft);
+        self.cursor = cursor + draft.len();
+        true
     }
 
     /// Removes and returns the run of non-space characters before the cursor.
