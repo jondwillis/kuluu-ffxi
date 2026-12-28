@@ -8299,6 +8299,40 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_flash_of_an_area_pass_weighs_the_target_of_that_pass() {
+        let mut world = World::new();
+        let [mob, first, player] = [(); 3].map(|()| world.spawn_empty().id());
+        let flash = ffxi_dat::particle_gen::ScreenFlash {
+            near: 700.0,
+            far: 1000.0,
+            inner_r2: 4096.0,
+            outer_r2: 65536.0,
+            weight: ffxi_dat::particle_gen::RumbleScale {
+                other_scale: 0.25,
+                flags: 0,
+            },
+        };
+        let mut generator = live(def(1.0, 1.0, 1), 1.0);
+        generator.origin_routine = Some(RoutineOrigin {
+            owner: mob,
+            gen_id: *b"fls2",
+            routine: *b"main",
+        });
+        let mut weight = |stage_target: Option<Entity>| {
+            generator.stage_target = stage_target;
+            screen_flash::relation_weight(
+                &generator,
+                &flash,
+                |e| e == Some(player),
+                |caster| (caster == mob).then_some(first),
+            )
+        };
+        assert_eq!(weight(None), 0.25, "the caster's action target");
+        assert_eq!(weight(Some(first)), 0.25);
+        assert_eq!(weight(Some(player)), 1.0);
+    }
+
     // Drive the emission math directly (no Bevy world), one tick's worth of frames per call.
     fn advance(g: &mut LiveGenerator, frames: f32) {
         advance_generator(g, frames);

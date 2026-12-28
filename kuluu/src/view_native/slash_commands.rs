@@ -1311,8 +1311,9 @@ enum LayoutAnswer {
 /// The observed words in the Layout view, by their answer
 /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json and a
 /// later sweep of the view in both clients). A word in no row is left to the
-/// event refusal. Each row also holds the other spellings of its commands that
-/// a handler here claims, for an install with no command table.
+/// event refusal. Some commands are listed under one spelling only. Their other
+/// spellings reach this gate as the listed word when the install has a command
+/// table.
 const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
     (
         LayoutAnswer::Runs,

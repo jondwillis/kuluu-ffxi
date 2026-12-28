@@ -1220,7 +1220,7 @@ impl LocalMenuSession {
                 // furnishing in slot order, where the cursor starts.
                 match self.furniture.placed(self.layout_floor).first() {
                     Some(placed) => {
-                        let menu = self.item_menu(*placed, false);
+                        let menu = self.item_menu(*placed, self.furniture.carries(placed));
                         Advance::Frame(self.push(menu))
                     }
                     None => {

@@ -283,9 +283,42 @@ fn a_despawned_source_takes_the_effects_on_its_proxy_along() {
         .run_system_once(release_position_proxies)
         .unwrap();
     assert_eq!(scene.proxies(), 0);
-    for g in &scene.sim().generators {
-        let on_proxy = g.scope.is_some_and(|scope| scope.call == PROXIED_CALL);
+    let generators = &scene.sim().generators;
+    assert_eq!(generators.len(), 4);
+    for g in generators {
+        let on_proxy = g.scope.is_some_and(|scope| scope.call == PROXIED_CALL)
+            && g.def.attach_type == AttachType::TargetActor;
         assert_eq!(g.stopped, on_proxy);
+    }
+}
+
+#[test]
+fn a_child_routine_takes_a_copy_of_its_callers_proxy() {
+    for (side, _) in SIDES {
+        let id = generator_on(side);
+        let [start, moved] = live_anchors(id);
+        let mut scene = Scene::new();
+        scene.start_proxy(side, FROZEN);
+        scene.start_generators(PROXIED_CALL);
+        scene.fire(
+            StageKind::PositionProxyInherit {
+                caller: PROXIED_CALL,
+            },
+            NO_LOCAL_DIR,
+            SIBLING_CALL,
+        );
+        scene.start_generators(SIBLING_CALL);
+        scene.app.update();
+        scene.move_and_turn();
+        assert_anchor(scene.anchor(id, SIBLING_CALL), start, "on the copy");
+        scene.fire(
+            StageKind::PositionProxyEnd { side },
+            NO_LOCAL_DIR,
+            SIBLING_CALL,
+        );
+        scene.app.update();
+        assert_anchor(scene.anchor(id, SIBLING_CALL), moved, "the child's end");
+        assert_anchor(scene.anchor(id, PROXIED_CALL), start, "the caller's proxy");
     }
 }
 

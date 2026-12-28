@@ -20,14 +20,18 @@ fn routine(name: &[u8; 4], stages: &[(u8, &[u8; 4])]) -> Scheduler {
     Scheduler::parse(*name, &body).unwrap()
 }
 
-/// The routine call of each generator stage, and of the proxy stages under `*b"prox"`.
+/// The routine call of each generator stage, and of the proxy stages under `*b"prox"`. A stage
+/// that copies proxies gives its own call under `*b"heir"` and its caller under `*b"from"`.
 fn calls(stages: &[TimedStage]) -> HashMap<[u8; 4], u32> {
     stages
         .iter()
-        .filter_map(|t| match t.stage.kind {
-            StageKind::Particle => Some((t.stage.id, t.stage.routine_call)),
-            StageKind::PositionProxy { .. } => Some((*b"prox", t.stage.routine_call)),
-            _ => None,
+        .flat_map(|t| match t.stage.kind {
+            StageKind::Particle => vec![(t.stage.id, t.stage.routine_call)],
+            StageKind::PositionProxy { .. } => vec![(*b"prox", t.stage.routine_call)],
+            StageKind::PositionProxyInherit { caller } => {
+                vec![(*b"heir", t.stage.routine_call), (*b"from", caller)]
+            }
+            _ => Vec::new(),
         })
         .collect()
 }
@@ -98,9 +102,38 @@ fn only_a_link_that_passes_the_slots_hands_a_live_proxy_down() {
         routine(b"sub4", &[(GENERATOR, b"gen4")]),
     ];
     for calls in both_ways(&routines) {
-        assert_eq!(calls[b"prox"], calls[b"gen2"]);
-        for own_actor in [b"gen1", b"gen3", b"gen4"] {
-            assert_ne!(calls[b"prox"], calls[own_actor]);
+        assert_eq!(calls[b"from"], calls[b"prox"]);
+        assert_eq!(calls[b"heir"], calls[b"gen2"]);
+        for own_scope in [b"gen1", b"gen2", b"gen3", b"gen4"] {
+            assert_ne!(calls[b"prox"], calls[own_scope]);
         }
+    }
+}
+
+#[test]
+fn a_child_that_starts_on_a_proxy_changes_only_its_own_copy() {
+    let routines = [
+        routine(
+            b"main",
+            &[
+                (TARGET_FROZEN_PROXY, &[0; 4]),
+                (LINK_WITH_CALLER_SLOTS, b"sub1"),
+                (GENERATOR, b"last"),
+            ],
+        ),
+        routine(
+            b"sub1",
+            &[
+                (TARGET_PROXY_END, &[0; 4]),
+                (LINK_WITH_CALLER_SLOTS, b"sub2"),
+            ],
+        ),
+        routine(b"sub2", &[(GENERATOR, b"gen2")]),
+    ];
+    for calls in both_ways(&routines) {
+        assert_eq!(calls[b"prox"], calls[b"last"]);
+        assert_eq!(calls[b"from"], calls[b"prox"]);
+        assert_ne!(calls[b"heir"], calls[b"prox"]);
+        assert_ne!(calls[b"heir"], calls[b"gen2"], "sub1 ended its copy first");
     }
 }

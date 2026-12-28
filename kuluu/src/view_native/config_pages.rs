@@ -758,8 +758,9 @@ pub struct ConfigStoreRes {
     /// The current character's stored values.
     values: BTreeMap<ConfigKey, u16>,
     saved: BTreeMap<ConfigKey, u16>,
-    /// Client-wide values of an older build. A character that stores none of
-    /// its own takes them.
+    /// Client-wide values of an older build. A stored character without its
+    /// own takes them. A character with nothing stored is new or was reset, so
+    /// it gets the initial values, stored so that it never takes these later.
     inherited: BTreeMap<ConfigKey, u16>,
 }
 
@@ -823,11 +824,15 @@ pub(super) fn sync_config_store(
     };
     if current != Some(id) {
         let loaded = match &res.store {
-            Some(store) => store.load_for(id).map_err(|e| (store.path().to_owned(), e)),
-            None => Ok(BTreeMap::new()),
+            Some(store) => store
+                .load_entry(id)
+                .map_err(|e| (store.path().to_owned(), e)),
+            None => Ok(None),
         };
+        let nothing_stored = matches!(loaded, Ok(None));
         match loaded {
             Ok(values) => {
+                let values = values.unwrap_or_default();
                 // A character without an entry starts from the initial
                 // values, not from the character before it.
                 res.saved = values.clone();
@@ -841,7 +846,8 @@ pub(super) fn sync_config_store(
             }
         }
         let inherited = res.inherited.clone();
-        for (key, value) in inherited {
+        for (key, old) in inherited {
+            let value = if nothing_stored { key.initial() } else { old };
             res.values.entry(key).or_insert(value);
         }
         if let Some(map) = map.as_deref_mut() {

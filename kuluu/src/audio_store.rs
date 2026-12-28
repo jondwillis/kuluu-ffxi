@@ -49,7 +49,7 @@ impl AudioStore {
     }
 
     /// The client-wide Config volumes that an older build saved here, as
-    /// Config levels. Each character without a level of its own takes these
+    /// Config levels. A character that the older build stored takes these once
     /// ([`crate::config_store`]); a missing or damaged file has none.
     pub fn legacy_volumes(&self) -> BTreeMap<ConfigKey, u16> {
         let file = self.json();
