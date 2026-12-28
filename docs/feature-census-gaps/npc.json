@@ -1836,13 +1836,16 @@
    "owner_bead": "kuluu-next-f6s0.27.106",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "residual_of": "npc: Festive Moogle red Pell, Items category: guild-dependent reward rows, confirmation and cancel",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+   "evidence": "docs/pell-guild-flowerpot-paired-observations-survey-b64a-w99-20261227.json",
+   "scorecard_rows": [
+    "npc: Festive Moogle red Pell, Items category with no current guild and with guild 4: six pages of reward rows and counts"
+   ]
   },
   {
    "family": "npc",
