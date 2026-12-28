@@ -505,12 +505,11 @@
   {
    "family": "camera",
    "scenario": "Server position set while engaged and locked: settled locked-camera eye and pitch",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After setPos to the same spot, the reference settles at pitch -11.1 and eye height 52.206. Kuluu keeps -16.1 and 52.755 (3 runs).",
+   "status": "matched",
+   "reason": "Kuluu pitch -11.02 and eye height 52.187 against -11.1 and 52.206; released -11.23 against -11.3. One trial against stored readings.",
    "bead": "kuluu-next-rlxx8",
-   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a1/hist.txt | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
-   "identity": "november"
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116"
   },
   {
    "family": "camera",

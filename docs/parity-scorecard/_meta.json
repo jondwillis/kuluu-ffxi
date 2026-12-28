@@ -3217,6 +3217,17 @@
    "server": "private local slot 0 (--why db, lazy); char_merit 1410 and 902 = 5 set for charids 13 and 14; synmob group seeded with model 3007 in zone 100",
    "host": "mini",
    "date": "2026-12-28"
+  },
+  "implement-d433-w320-ca1ee1116": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference readings only; no reference client run",
+   "kuluu_commit": "ca1ee1116",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage47 sha256 2ae646378a80",
+   "server": "private local slot 1 (--why overlay, seeded from xi-trial), synthetic provider (event 779 overlay)",
+   "host": "mini",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
