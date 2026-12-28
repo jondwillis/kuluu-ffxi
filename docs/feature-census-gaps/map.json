@@ -552,7 +552,12 @@
     "Which marker categories are skipped",
     "On-screen repeat times"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "scorecard_rows": [
+    "map: Map: Change Map page step keeps the cursor's screen row; held arrows stop at the ends; the Markers list wraps",
+    "input: Gamepad: held D-pad repeat rate in a menu at 30 FPS"
+   ]
   },
   {
    "family": "map",
