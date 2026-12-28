@@ -17,6 +17,8 @@ Which test refuses the map, does the map hotkey pass the same test, and on which
 - On each movement update the client takes the player's previous and new positions.
   The player is "on an elevator" when either point lies in an `@` box, or the line between them crosses a box face.
   The update sets or clears one flag on the player actor. Whether a lift platform moves, or is there at all, is not an input.
+  The same update places a player in the box at the platform height that the box holds. So a player in the box is on the deck, at any distance before the update.
+- A map that an event script opens meets the same test, except for the zone argument of -100 or less.
 - `/map` tests in this order, and stops at the first refusal:
   1. Mog House restriction set: "You cannot use that command here."
   2. Map window already open: nothing happens.
@@ -46,6 +48,7 @@ Which test refuses the map, does the map hotkey pass the same test, and on which
 - Messages: `ROM/165/70.DAT`, entry `0x61` (elevators), `0x62` (no map), `0x44` (Mog House). Message table `0x10377478`, index `0x1f`, `0x20` and `2`, shown by `f_1012b220`.
 - Map window fill `f_101fb060`: elevator test through actor virtual slot `0x19c`, then map row lookup `f_101f8a40` (table `0x103832b8`, 14-byte rows) and the no-map message `f_101f9cc0`.
 - Callers of the fill: `f_101f8e20`, `f_101f8ef0`, `f_101f8ff0` (test on) and `f_101fc750` (mode 7, test off). The event path is `f_100b2570` to `f_101f8ef0`.
+- Event callers pass request mode 1 or 4 to `f_100b2570`, for example `f_100b9300`, `f_100b9330` and `f_100b9490`.
 - Flag getter `f_100a46f0`, actor byte `0x5e2`. Only `f_100a4ed0` sets it, from `f_100c63d0`. Other actor classes return false (`f_10082060`).
 - Box search `f_10182b30` to `f_10177bf0` (unit cube of half size 0.5, first id byte `0x40`), face crossing `f_10177e70`.
 - Box loader `f_101751e0`: data chunk type `0x36`, header `RID`, 64-byte records; position, rotation and size as floats, id at `0x24`.
