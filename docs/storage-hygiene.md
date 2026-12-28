@@ -18,6 +18,11 @@ The wrapper limits how many Cargo compilations run at the same time on this mach
 `build`, `check`, `test`, `clippy`, `bench`, `doc`, `rustc`, and `rustdoc` each wait for one of two slots.
 `run` takes no slot, because it would hold one for the lifetime of the program.
 A waiting command prints a `build slots:` line each minute, so output watchdogs do not end it.
+A freed slot goes to the command that has queued longest in its lane. The line names how many are queued ahead.
+The queue position starts when the command begins to wait for a slot, after any quiet hold.
+Each waiter holds a locked ticket in `build-slot-queue/` or `check-slot-queue/`; the ticket of a dead process is removed.
+A stopped process (`SIGSTOP`) keeps its ticket and holds back the commands behind it.
+A wrapper from a worktree with an older copy of the scripts does not queue, so it can take a slot out of turn.
 Each build runs at nice 10 (`KULUU_BUILD_NICE`) and gets an equal share of the processors through `CARGO_BUILD_JOBS`.
 Clients preempt niced builds, so builds wait only for a quiet hold from `scripts/host_capacity.py quiet`.
 `build-times.jsonl` records each build's worktree, target, load wait, slot wait, and run time.
