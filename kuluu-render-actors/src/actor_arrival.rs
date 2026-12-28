@@ -679,7 +679,7 @@ fn tick_whole_actor_fade(
 fn end_whole_actor_fade(
     trigger: On<Discard<WholeActorFade>>,
     mut commands: Commands,
-    fades: Query<(&WholeActorFade, Has<IsSelf>)>,
+    fades: Query<(&WholeActorFade, Has<IsSelf>, Option<&CutsceneOpacity>)>,
     children: Query<&Children>,
     parts: Query<
         (&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>),
@@ -691,14 +691,15 @@ fn end_whole_actor_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let Ok((fade, is_self)) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, is_self, event)) = fades.get(trigger.event().event_target()) else {
         return;
     };
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
     };
-    // The self body keeps blending while the camera fades it.
-    let fading = is_self && self_fade.is_some_and(|f| f.opacity < 1.0);
+    // The body keeps blending while the camera fades the self body or an event fades the actor.
+    let fading = (is_self && self_fade.is_some_and(|f| f.opacity < 1.0))
+        || event.is_some_and(|event| event.0 < 1.0);
     for &part in root_children {
         let Ok((slot, material)) = parts.get(part) else {
             continue;
@@ -1499,6 +1500,50 @@ mod tests {
             .insert(CutsceneOpacity(0.0));
         next_frame(&mut app);
         assert!(depth_draws(&mut app).is_empty());
+    }
+
+    /// The opaque material ignores the instance opacity. A hidden actor that returned to it when
+    /// its arrival ends would show for a frame, in either order of the two fade owners.
+    #[test]
+    fn a_hidden_event_actor_with_a_new_look_stays_undrawn_until_its_own_fade() {
+        use crate::ffxi_actor_render::apply_self_body_fade;
+        use kuluu_render_core::view_camera::SelfBodyFade;
+
+        for event_first in [false, true] {
+            let mut app = arrival_app(ActorArrivalPlugins, false);
+            app.init_resource::<SelfBodyFade>();
+            if event_first {
+                app.configure_sets(Update, ActorArrivalSystems.after(CameraFadeProbe));
+                app.add_systems(Update, apply_self_body_fade.in_set(CameraFadeProbe));
+            } else {
+                app.add_systems(Update, apply_self_body_fade.after(ActorArrivalSystems));
+            }
+            let (root, parts) = spawn_actor(&mut app);
+            let wire = app
+                .world_mut()
+                .spawn((FfxiRenderRoot(root), CutsceneOpacity(0.0)))
+                .id();
+            publish(&mut app, wire, root);
+            for frame in 0..20 {
+                assert!(depth_draws(&mut app).is_empty());
+                for &(part, slot) in &parts {
+                    assert!(
+                        blended(&app, part),
+                        "event first {event_first} frame {frame}"
+                    );
+                    let registry = app.world().resource::<FfxiSkinRegistry>();
+                    assert_eq!(registry.instance(slot).opacity, 0.0);
+                }
+                next_frame(&mut app);
+            }
+            assert!(app.world().get::<WholeActorFade>(wire).is_none());
+
+            app.world_mut()
+                .entity_mut(wire)
+                .insert(CutsceneOpacity(1.0));
+            next_frame(&mut app);
+            assert_opaque(&mut app, &parts);
+        }
     }
 
     /// A render actor on `root` whose model lists two outline copies.
