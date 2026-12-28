@@ -69,6 +69,12 @@ fn equipment_detail_changed(
             }
         }),
         augment_header: decode::detail_extdata(a.item_no, &a.extdata),
+        signature: decode::SignatureExtdata::decode(a.item_no, &a.extdata).map(|signature| {
+            kuluu_snapshot::ItemSignatureNames {
+                name: signature.name,
+                furnishing_name: signature.furnishing_name,
+            }
+        }),
     }
 }
 

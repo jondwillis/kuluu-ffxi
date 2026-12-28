@@ -2287,6 +2287,10 @@ pub struct SceneSnapshot {
     /// Each actor's radius byte, in tenths of a yalm, which a command's range test subtracts.
     #[serde(default)]
     pub model_radii: std::collections::BTreeMap<u32, u8>,
+
+    /// The signature names of held items, in container and slot order.
+    #[serde(default)]
+    pub item_signatures: Vec<ItemSignature>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -3762,6 +3766,36 @@ pub struct ItemHelpLine {
     /// The window draws the line in grey: the item is void.
     #[serde(default)]
     pub greyed: bool,
+}
+
+/// The names one held item is signed with, from its exdata.
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemSignature {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub names: ItemSignatureNames,
+}
+
+/// The names an item's exdata can be signed with. The DAT item type picks which one shows.
+#[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemSignatureNames {
+    /// The name of general items, weapons, armor and usable items.
+    pub name: Option<String>,
+    /// The name of a furnishing.
+    pub furnishing_name: Option<String>,
+}
+
+impl ItemSignatureNames {
+    /// The name the item help shows for an item of this DAT type. The reference shows none for
+    /// the other types (`FFXiMain.dll` 30261102_0 VA 0x100FE490).
+    pub fn name_for_item_type(&self, item_type: u8) -> Option<&str> {
+        match item_type {
+            1 | 2 | 4 | 5 | 7 | 16 | 28 | 31 => self.name.as_deref(),
+            10 => self.furnishing_name.as_deref(),
+            _ => None,
+        }
+    }
 }
 
 /// The standard augments of one item instance: five packed words, augment id
@@ -6434,6 +6468,7 @@ mod tests {
             item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
             item_help_lines: Vec::new(),
+            item_signatures: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7390,6 +7425,7 @@ mod tests {
             "ability_charge_adjustments",
             "weather_requests",
             "model_radii",
+            "item_signatures",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

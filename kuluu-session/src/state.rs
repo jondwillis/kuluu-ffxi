@@ -694,6 +694,10 @@ pub struct SessionState {
     /// The item help's extra lines, in container and slot order.
     pub item_help_lines: Vec<kuluu_snapshot::ItemHelpLine>,
 
+    /// The signature names of held items, in container and slot order.
+    #[serde(default)]
+    pub item_signatures: Vec<kuluu_snapshot::ItemSignature>,
+
     /// Augment kind and sub-kind of container items with an augment header,
     /// in container and slot order. Follows the item like `item_augments`.
     #[serde(default)]
@@ -2294,6 +2298,9 @@ pub enum InventoryUpdate {
         /// The item help's extra line, from the item's exdata.
         #[serde(default)]
         help_line: Option<ExdataHelpLine>,
+        /// The names the item is signed with, from its exdata.
+        #[serde(default)]
+        signature: Option<kuluu_snapshot::ItemSignatureNames>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this

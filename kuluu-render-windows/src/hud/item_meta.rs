@@ -99,6 +99,9 @@ pub struct ItemDetail {
 
     /// The exdata line draws in grey.
     pub help_line_greyed: bool,
+
+    /// The name the held item is signed with.
+    pub signature: Option<String>,
 }
 
 /// Current Vana'diel timestamp (Earth seconds since the vanadiel epoch) from
@@ -219,6 +222,15 @@ pub fn compose_item_detail(
             .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))
             .filter(|l| l.item_type.is_none_or(|kind| kind == item.item_type))
     });
+    let signature = slot.zip(dat.as_ref()).and_then(|(s, item)| {
+        snapshot
+            .item_signatures
+            .iter()
+            .find(|l| (l.container, l.slot, l.item) == (s.container, s.index, item_no))?
+            .names
+            .name_for_item_type(item.item_type)
+            .map(str::to_string)
+    });
     let now_vana = now_vana_ts();
     let charges_remaining = slot.and_then(|s| s.charges_remaining);
     let recast = dat.as_ref().and_then(|d| d.recast_base).map(|base| {
@@ -244,6 +256,7 @@ pub fn compose_item_detail(
         quantity,
         help_line: help.map(|l| l.line.clone()),
         help_line_greyed: help.is_some_and(|l| l.greyed),
+        signature,
     }
 }
 
@@ -267,6 +280,7 @@ pub fn compose_event_item_detail(dat: Option<ItemStatic>) -> ItemDetail {
         quantity: 0,
         help_line: None,
         help_line_greyed: false,
+        signature: None,
     }
 }
 
