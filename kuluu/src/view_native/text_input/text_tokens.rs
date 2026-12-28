@@ -1333,7 +1333,8 @@ pub(crate) mod tests {
             let (mut app, mut rx) = pick_app(true);
             app.world_mut().resource_mut::<Target>().id = Some(40);
             submit(&mut app, "/check <st>");
-            assert_eq!(held_candidate(&app), Some(Some(40)));
+            // A hostile main target hands the cursor to the caster.
+            assert_eq!(held_candidate(&app), Some(Some(1)));
             app.update();
             press(&mut app, KeyCode::Tab, Key::Tab);
             press(&mut app, KeyCode::Enter, Key::Enter);
@@ -1452,7 +1453,7 @@ pub(crate) mod tests {
         }
 
         #[test]
-        fn attack_st_opens_on_self_or_the_target_and_attacks_the_pick() {
+        fn attack_st_opens_on_self_past_a_hostile_target_and_attacks_the_pick() {
             let engaged = |rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>| -> Vec<u32> {
                 std::iter::from_fn(|| rx.try_recv().ok())
                     .filter_map(|c| match c {
@@ -1468,10 +1469,24 @@ pub(crate) mod tests {
             press(&mut app, KeyCode::Escape, Key::Escape);
             assert!(engaged(&mut rx).is_empty());
 
+            app.world_mut().resource_mut::<Target>().id = Some(20);
+            submit(&mut app, "/attack <st>");
+            assert_eq!(held_candidate(&app), Some(Some(20)));
+            app.update();
+            press(&mut app, KeyCode::Escape, Key::Escape);
+
             app.world_mut().resource_mut::<Target>().id = Some(40);
             submit(&mut app, "/attack <st>");
-            assert_eq!(held_candidate(&app), Some(Some(40)));
+            assert_eq!(held_candidate(&app), Some(Some(1)));
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::SubTarget(st) if st.command_range()
+                    == Some(kuluu_render::input_mode::ATTACK_COMMAND_RANGE)
+            ));
             app.update();
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            press(&mut app, KeyCode::Tab, Key::Tab);
+            assert_eq!(held_candidate(&app), Some(Some(40)));
             // The cursor still counts as open until the confirm closes it, and
             // `/attack` refuses under an open cursor.
             app.world_mut().resource_mut::<SceneState>().sub_target_open = true;

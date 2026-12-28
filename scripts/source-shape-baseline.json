@@ -523,7 +523,7 @@
     "kuluu-render-gfx": 7,
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 70,
-    "kuluu-render-world": 13,
+    "kuluu-render-world": 12,
     "kuluu-session": 74,
     "kuluu-snapshot": 3
    },
@@ -645,7 +645,7 @@
     "kuluu-render-world/src/nameplate_billboard.rs": 2,
     "kuluu-render-world/src/picking.rs": 2,
     "kuluu-render-world/src/sub_target.rs": 1,
-    "kuluu-render-world/src/target_cursor.rs": 2,
+    "kuluu-render-world/src/target_cursor.rs": 1,
     "kuluu-render/tests/rabbit_tester.rs": 1,
     "kuluu-render/tests/reposition_placement_seeds.rs": 2,
     "kuluu-session/src/area_line.rs": 1,
