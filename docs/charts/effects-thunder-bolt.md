@@ -47,14 +47,17 @@ Fade by distance
 - For an additive element the fog colour is set to black. So fog removes the bolt linearly with distance.
 - Fog start and end come from the weather lighting record (type `0x2F`) of the current weather.
   `thdr` in this zone holds end 203 and start 0 at all five times.
-- The client multiplies start and end by a draw-distance factor: a graphics setting float (`0x10457C68`, default 1.0),
-  halved in one setting case. A zone floor at `+0x1D4` of the weather manager can raise it.
+- The client multiplies start and end by the world draw-distance factor (`0x10457C68`).
+  Config id 62 sets it to `(value + 25) * 0.02`: value 25 gives 1.0 and value 50 gives 1.5.
+  A factor below 0.99 can also halve a second float. A zone floor at `+0x1D4` of the weather manager can raise the factor.
 
-Conflict
+Visible distance, against a recorded observation
 
-- The ring starts at 200 yalms and the bolt is 130 yalms up. With an eye near the ring centre it is at least 238 yalms away.
-- With end 203 that is past the fog end. An older capture saw bolts, fading between 262 and 308 yalms.
-  So this reading misses a factor on the fog range, or the ring centre is not the eye. Neither is settled.
+- `docs/thunder-lightning-paired-observations-20261129.json` found the element offset is relative to the eye,
+  so a bolt is 239 to 372 yalms away. It saw bolts strong at 238 to 262, faint at 294 to 303, and none from 308.
+- That fits a linear fog end near 305, which is factor 1.5 (config id 62 at 50).
+  With factor 1.0 the end is 203 and no bolt would show.
+- The stored value of config id 62 in that reference run was not read. So the factor is inferred, not observed.
 
 ### Inputs
 
@@ -72,12 +75,12 @@ Conflict
 
 ### Unknowns
 
-- The fog range that applies to the bolt in a run, against the older capture (see Conflict).
-- The origin of the ring: camera, actor or zone. No step that adds the camera position was found or ruled out.
+- The value of config id 62, and the zone floor, in a reference run. They decide the fade-out distance.
+- The code step that makes the offset relative to the eye. It comes from the recorded observation only.
 - The element's colour and alpha before the random addition. No `thd1` opcode sets them, and no default was found.
   So the peak colour is not known.
 - The vertex extent of mesh `thun` (the chunk is encoded), so the bolt's size in yalms.
 - The texture stage operation, and the texture's own colour and alpha.
-- Who writes the zone floor `+0x1D4`, and its value in this zone.
-- How often `thd1` fires and how many bolts live at once. The generator header was not decoded.
+- Who writes the zone floor `+0x1D4`.
+- The firing rule of `thd1`; the generator header was not decoded. The record above measured one start every 3.4 s.
 - What `lig1` and `thd2` add to the same flash.
