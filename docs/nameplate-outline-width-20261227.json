@@ -44,5 +44,53 @@
   }
  },
  "result": "The reference band is about 2.2 times as wide. Kuluu's 0.45 unit radius was rounded up to whole texels: 0.67 units at 1280 wide and 0.5 at 2560, so a larger window had a thinner band.",
- "choice": "1.3 glyph units (8 units per capital) without rounding reproduces the band on both axes from the measured pixels per unit. The band stays black; the reference's darkest pixels are about (24,38,38)."
+ "choice": "1.3 glyph units (8 units per capital) without rounding reproduces the band on both axes from the measured pixels per unit. The band stays black; the reference's darkest pixels are about (24,38,38).",
+ "opacity": {
+  "finding": "Kuluu drew every name at 75 percent alpha, letters and band alike, from an unverified 1.5 rescale of the ncol quads' alpha 0x7F. The reference draws them solid.",
+  "reference": {
+   "frame": "artifacts/implement-d433-w306/disengage/r_enter_ref.png",
+   "brightest": {
+    "mob name over dark ground (45,43,24)": [
+     255,
+     255,
+     195
+    ],
+    "target window name": [
+     255,
+     255,
+     194
+    ],
+    "party name (thin strokes)": [
+     234,
+     219,
+     220
+    ]
+   }
+  },
+  "kuluu": {
+   "frame": "artifacts/implement-d433/nameplate-outline/own_350.png",
+   "build": "c9b6a26ae",
+   "letters over brown (120,92,72)": [
+    231,
+    228,
+    227
+   ],
+   "letters over sand (223,193,148)": [
+    247,
+    241,
+    234
+   ],
+   "band over brown": [
+    59,
+    45,
+    35
+   ],
+   "party name": [
+    225,
+    225,
+    225
+   ]
+  },
+  "choice": "The name colour table is solid. Menu shapes keep the 1.5 rescale."
+ }
 }

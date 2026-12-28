@@ -484,12 +484,19 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence reset confirmation: No and Escape on the second prompt",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.122",
    "confidence": "exists",
    "basis": "survey-b64a-w37 answered Yes path only as far as the second prompt appeared",
-   "reachability": "Accept record 12, one kill, open its detail, Left Enter, then No; repeat with Escape. Read the menu level after each."
+   "reachability": "Accept record 12, one kill, open its detail, Left Enter, then No; repeat with Escape. Read the menu level after each.",
+   "chart": "docs/charts/quests-roe-reset-prompt.md#second-prompt-no-and-escape",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "How the held list looks",
+    "Sounds of No and Escape on the second prompt"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

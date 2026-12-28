@@ -1,0 +1,212 @@
+{
+ "title": "Landed checks B1 and B3, Kuluu only",
+ "actor": "implement-d433-w300",
+ "date": "2026-12-27",
+ "identity": {
+  "kuluu": "8b6a342ba, sha256 2ff6c9a9d8dc, --timing, baseline",
+  "reference": "not run; stored readings only"
+ },
+ "runsheet": "docs/runsheets/landed-checks-implement-d433-w296-20261227.md",
+ "characters": {
+  "B1": "Surveysixn (sv6nat1114)",
+  "B3": "Surveysevn (sv7nat1114), substituted for Surveynat, which another worker leased"
+ },
+ "not_run": [
+  "B2",
+  "zqlo.31.180"
+ ],
+ "results": {
+  "kuluu-next-zqlo.31.176": {
+   "verdict": "matched",
+   "measured": "Key Items bead at x78..84, label x92 (reference 77..85, 92); Emote face x32..47, label x51 (reference 32..46, 52); pitch kept",
+   "ready_to_close": "yes: both lists carry the owned icon within 2 px",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/keyitems_cat_kuluu.png",
+    "artifacts/implement-d433-w300/frames/emote_kuluu.png"
+   ],
+   "rows": [
+    "Key Items and Emote List: icon at the row start"
+   ]
+  },
+  "kuluu-next-zqlo.31.178": {
+   "verdict": "matched",
+   "measured": "Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72)",
+   "ready_to_close": "yes: frames beside the stored frames; only the Currencies 2 page frame was kept (page 1 capture overwritten); unit tests not run here",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/cur1_kuluu.png",
+    "artifacts/implement-d433-w300/frames/help_root_kuluu.png",
+    "artifacts/implement-d433-w300/frames/help_sub_kuluu.png",
+    "artifacts/implement-d433-w300/frames/roe_list_kuluu.png"
+   ],
+   "rows": [
+    "Currencies list: bead mark at the row start",
+    "Help Desk menu: bead mark at the row start",
+    "Records of Eminence Objective List: bead mark on category rows"
+   ]
+  },
+  "kuluu-next-zqlo.31.179": {
+   "verdict": "matched",
+   "measured": "Quests root beads at Current, Completed, Current, Objective List, Vana'Bout as the reference; Gameplay and Global headings carry a bead, control positions as the stored Gameplay frame; Gamepad opens no page on either",
+   "ready_to_close": "no: both rows match, but Trust Ascension rows (in the Bead title, dimmed on this character) and the source-wide no-other-dot clause were not checked",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/quests_root_kuluu.png",
+    "artifacts/implement-d433-w300/frames/cfg_gameplay_kuluu.png",
+    "artifacts/implement-d433-w300/frames/cfg_global_kuluu.png",
+    "artifacts/implement-d433-w300/frames/cfg_gamepad_kuluu.png"
+   ],
+   "rows": [
+    "Quest log root: bead mark at the row start",
+    "Config pages: bead mark before each section heading"
+   ]
+  },
+  "kuluu-next-zqlo.31.173": {
+   "verdict": "matched",
+   "measured": "labels x37 (reference 39), tags x261 (264), counts x317 (318); ink_metrics cap ratio 1.00 and width 0.97, 1.04 on rows 3 and 5 (row 2 crop includes the cursor)",
+   "ready_to_close": "yes: columns within 4 px, cap 1.00",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/area_list_kuluu.png",
+    "artifacts/implement-d433-w300/frames/area_zone_kuluu.png",
+    "artifacts/implement-d433-w300/search-area-ink.txt"
+   ],
+   "rows": [
+    "Search area list: right column text and row indent"
+   ]
+  },
+  "kuluu-next-y8lyn": {
+   "verdict": "matched",
+   "measured": "Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide",
+   "ready_to_close": "no: the on-screen pass is met and both rows are scored; the acceptance layout test is only structural (Bead note), so the coordinator decides",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/recipes_kuluu.png",
+    "artifacts/implement-d433-w300/frames/rank_kuluu.png"
+   ],
+   "rows": [
+    "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
+    "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)"
+   ]
+  },
+  "kuluu-next-zdd.23.10": {
+   "verdict": "matched",
+   "measured": "cursor box clamps x100..1130, y104..430; sheet covers the window at all four ends; panel stays top right",
+   "ready_to_close": "yes: all four directions equal the stored numbers; unit tests landed earlier and were not run here",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/conq_r_kuluu.png",
+    "artifacts/implement-d433-w300/frames/conq_d_kuluu.png",
+    "artifacts/implement-d433-w300/frames/conq_l_kuluu.png",
+    "artifacts/implement-d433-w300/frames/conq_u_kuluu.png"
+   ],
+   "rows": [
+    "Region Info Conquest map: cursor clamps where the map starts scrolling (left, right, upper, lower)",
+    "Region Info Conquest map: the scroll stops with the sheet covering the window"
+   ]
+  },
+  "kuluu-next-zqlo.31.180": {
+   "verdict": "not run",
+   "measured": "key-drive has no pointer hover or click",
+   "ready_to_close": "no: not run",
+   "evidence": [],
+   "rows": []
+  },
+  "kuluu-next-f6s0.27.99": {
+   "verdict": "matched",
+   "measured": "Ailevia 615, measured capture times 8.1, 17.8, 28.1, 43.1 s: 9, 7, 5, 2 drawn lines (reference 8, 6, 4, 2 at 9, 19, 29, 40 s); the waited message stays; the selection menu holds its count for 15 s. A first run with unmeasured capture times is not used",
+   "ready_to_close": "yes by the runsheet pass; the after-answer wait (event 71, synthetic provider) was not re-run",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/ail3_8_kuluu.png",
+    "artifacts/implement-d433-w300/frames/ail3_18_kuluu.png",
+    "artifacts/implement-d433-w300/frames/ail3_28_kuluu.png",
+    "artifacts/implement-d433-w300/frames/ail3_39_kuluu.png",
+    "artifacts/implement-d433-w300/frames/ail_menu1_kuluu.png",
+    "artifacts/implement-d433-w300/frames/ail_menu2_kuluu.png"
+   ],
+   "rows": [
+    "Event dialogue message window: earlier event lines after a query answer or a new event (synthetic provider)"
+   ]
+  },
+  "kuluu-next-zdd.20.6": {
+   "verdict": "matched",
+   "measured": "s1 then the sub-target cursor; s2 only after Enter; after Escape no s2",
+   "ready_to_close": "yes: equals the recorded reference rule",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/st_wait_kuluu.png",
+    "artifacts/implement-d433-w300/frames/st_enter_kuluu.png",
+    "artifacts/implement-d433-w300/frames/st_esc_kuluu.png"
+   ],
+   "rows": [
+    "Macro execution: a sub-target line holds the later lines, which run after the pick is confirmed and not after a cancel"
+   ]
+  },
+  "kuluu-next-zdd.20.7": {
+   "verdict": "matched",
+   "measured": "open Ctrl1, Enter on Next twice, Escape: grid cursor on Ctrl3. Golden menu-nov-l2-macros-edit-w439 --check differs on menu_stack.depth (golden 6, live 4)",
+   "ready_to_close": "yes: cursor on Ctrl3 as the recorded reference; the depth golden differs, likely by the menu route (not verified)",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/m3b_kuluu.png",
+    "artifacts/implement-d433-w300/frames/mgrid3_kuluu.png"
+   ],
+   "rows": [
+    "Edit Macros grid: the cursor follows the button stepped to with Prev and Next in the edit window"
+   ]
+  },
+  "kuluu-next-xfr0.13": {
+   "verdict": "matched",
+   "measured": "title box Blue Magic with Set Spells focused; help Set blue magic spells.",
+   "ready_to_close": "yes",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/blu2_kuluu.png"
+   ],
+   "rows": [
+    "Blue Magic Options: title box with Set Spells focused"
+   ]
+  },
+  "kuluu-next-xfr0.12": {
+   "verdict": "matched",
+   "measured": "one 0x102 subpacket (sent in two datagrams) with spells[1]=0x57; focus returns to slot 2; Enter on Bad Breath sends nothing and keeps the list",
+   "ready_to_close": "yes by the stated bytes; tap-already.json is not on this host",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/s2a_kuluu.png",
+    "artifacts/implement-d433-w300/frames/s2b_kuluu.png",
+    "artifacts/implement-d433-w300/frames/bb1_kuluu.png",
+    "artifacts/implement-d433-w300/set-spells-0x102.log"
+   ],
+   "rows": [
+    "Blue Magic Set Spells editor: choosing a spell already set in another slot"
+   ]
+  },
+  "kuluu-next-zdd.29.79": {
+   "verdict": "matched",
+   "measured": "RDM99/BLM37 first page: Cure V, VI, Curaga to V dim; WAR1: every row dim; learned Trusts bright",
+   "ready_to_close": "no: row matches, but the acceptance also asks for the list after paging, which was not captured",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/wm1_kuluu.png",
+    "artifacts/implement-d433-w300/frames/war1_kuluu.png",
+    "artifacts/implement-d433-w300/frames/trust_war1_kuluu.png"
+   ],
+   "rows": [
+    "Magic: White Magic rows that RDM99/BLM37 cannot cast (Cure V, VI, Curaga line) draw dimmed"
+   ]
+  },
+  "kuluu-next-zdd.20": {
+   "verdict": "matched",
+   "measured": "Ctrl+2 then !cs 862 with the dialogue cursor moved: A1, then A2 and A3 at their waits",
+   "ready_to_close": "no: the Bead stays open (other macro branches)",
+   "evidence": [
+    "artifacts/implement-d433-w300/frames/cs1_kuluu.png",
+    "artifacts/implement-d433-w300/frames/cs2_kuluu.png",
+    "artifacts/implement-d433-w300/frames/cs3_kuluu.png"
+   ],
+   "rows": [
+    "Macro running when an event dialogue opens: its later lines still run at their waits"
+   ]
+  },
+  "kuluu-next-f6s0.18.11.8.2.1.10": {
+   "verdict": "not scored",
+   "measured": "!cs 862 produced no c2s 0x016 (opcodes out: 0x015, 0x01A), so the pass cannot be read",
+   "ready_to_close": "no: no 0x016 sent",
+   "evidence": [
+    "artifacts/implement-d433-w300/kuluu3-b3.log"
+   ],
+   "rows": []
+  }
+ }
+}

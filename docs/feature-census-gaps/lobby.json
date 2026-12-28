@@ -415,15 +415,23 @@
    "scenario": "Lobby progress bar fill over time during the character name check and the character-list fetch",
    "basis": "Reference 2026-12-21: 8 bursts at about 0.4 s showed no change inside one state; animation not excluded. Kuluu draws static 85% and 100%.",
    "reachability": "Capture the reference bar quad width per frame (d3d8 trace or slowed capture) across a refused name check and a list fetch; compare Kuluu.",
-   "owner_bead": "kuluu-next-7m8.27.18",
+   "owner_bead": "kuluu-next-7m8.27.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "xi-trial"
    },
-   "evidence": "docs/lobby-progress-bar-observation-20261221.json"
+   "evidence": "docs/lobby-progress-bar-observation-20261221.json",
+   "chart": "docs/charts/lobby-progress-bar.md#fill-value-during-a-lobby-wait",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which operation type is the name check and which the list fetch",
+    "Whether network handlers raise progress inside a stage",
+    "How the menu turns the fraction into pixels"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "lobby",
@@ -433,11 +441,15 @@
    "owner_bead": "kuluu-next-f6s0.32.1.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Create Character after a refused character select (code 208): world list at the world stage, then Delete Character"
+   ],
+   "evidence": "artifacts/survey-b64a-w112/case1/"
   },
   {
    "family": "lobby",

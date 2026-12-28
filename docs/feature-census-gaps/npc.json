@@ -1577,12 +1577,15 @@
    "owner_bead": "kuluu-next-0mto",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "network-private-proxy",
     "provider": "xi-trial"
    },
-   "evidence": "docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json"
+   "evidence": "artifacts/survey-b64a-w117/0mto-delay8s.png",
+   "scorecard_rows": [
+    "npc: NPC event update whose server reply arrives 3 s and 8 s late (Home Point, Select by expansion): dialog, lines shown and return of control"
+   ]
   },
   {
    "family": "npc",
@@ -1658,12 +1661,16 @@
    "owner_bead": "kuluu-next-f6s0.18.28",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "needs server build or packet drop"
    },
-   "evidence": "docs/event-pending-hold-live-observations.json"
+   "evidence": "artifacts/survey-b64a-w117/f6s0.18.28-held.png",
+   "scorecard_rows": [
+    "npc: NPC event with an unacknowledged update: Escape",
+    "npc: NPC event with an unacknowledged update: held screen, walk input, sends to the server"
+   ]
   },
   {
    "family": "npc",
@@ -1824,10 +1831,18 @@
   {
    "family": "npc",
    "scenario": "Talk from behind an NPC: the first event line waits until the actor's turn ends",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.11",
-   "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed."
+   "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed.",
+   "chart": "docs/charts/npc-talk-turn-wait.md#first-line-of-a-talk-event-behind-an-npc",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "turn speed and so the wait length",
+    "start value of the 6F wait timer",
+    "whether the talk command turns the player before the event starts"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",
