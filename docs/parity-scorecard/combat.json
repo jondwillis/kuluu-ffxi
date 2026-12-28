@@ -2770,11 +2770,12 @@
   {
    "family": "combat",
    "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
-   "status": "unverified",
-   "reason": "Static reading: the reference shows the number, released by routine dcnt; Kuluu shows none. No paired trial yet.",
+   "status": "different",
+   "reason": "Reference shows the counter number over the struck mob 1.13 to 1.16 s after the 0x028 and the retaliation number at 1.11 to 1.12 s. Kuluu shows no counter number; its retaliation number appears at 1.43 to 1.49 s.",
    "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
-   "identity": "november"
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -2989,6 +2990,16 @@
    "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
    "identity": "implement-d433-w320-ca1ee1116",
    "reason": "Second line 0.37 and 0.33 s after the first, against about 0.33 s; one burst frame is 0.048 s."
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest height of a damage number over a mob",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same eye and view in both. A Stone number rests about 1.2 times as high above the mob's feet in Kuluu: 14 px at 5 yalms and 8 px at 12 yalms at 720p.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52"
   }
  ]
 }
