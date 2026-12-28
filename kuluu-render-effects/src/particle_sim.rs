@@ -1738,8 +1738,12 @@ struct Particle {
     lingering: bool,
     // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
     pending_child_factories: Vec<usize>,
-    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from 0 at spawn.
+    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from `uv_seed` at
+    // spawn.
     uv: Vec2,
+    // The spawn offset, which seeds the UV tracks: the parent element's offset after a sec2 0x4A,
+    // 0 without it.
+    uv_seed: Vec2,
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
     // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
@@ -5319,15 +5323,15 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.age_frames += frames;
         // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
         // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
-        // element's offset starts at zero when it spawns rather than at generator start.
+        // element's offset starts when it spawns rather than at generator start.
         p.uv += uv_scroll * frames;
         // The 0x1C/0x1D updaters replace the same offset with the track sample modulo 2.0
         // (docs/particle-uv-offset-track-20261214.json).
         for (axis, track) in g.tracks.uv.iter().enumerate() {
             if let Some(track) = track {
                 let curve = g.def.uv_track_curves[axis];
-                p.uv[axis] =
-                    track.sample_curve(curve, particle_progress(p), Some(0.0)) % UV_OFFSET_WRAP;
+                let seed = Some(p.uv_seed[axis]);
+                p.uv[axis] = track.sample_curve(curve, particle_progress(p), seed) % UV_OFFSET_WRAP;
             }
         }
         // A batched element's sec3 0x03 acceleration drives its sub-particles
@@ -6107,7 +6111,12 @@ fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
     // 0..bound-1 (helper 0x1006bf60) with a wrapping byte add (0x1003e630/640/650), on top of
     // the 0x16 base. The shipped alpha byte is always 0; alpha comes from the base or track.
     // The PS2 half-scale doubling happens in the fixed-function stages (ffxi_particle.wesl).
-    let mut rgb = Vec3::from_slice(&g.def.init_color[..3]);
+    // A parent colour (sec2 0x48) replaces the base before the draw
+    // (docs/hand-off-parent-static-read-implement-2d89-w38-20261228.json, values.colour).
+    let mut rgb = match g.anchor {
+        Some(a) if g.def.parent_color => a.rgb,
+        _ => Vec3::from_slice(&g.def.init_color[..3]),
+    };
     if let Some(var) = g.def.color_variance {
         let mut add = |c: f32, v: f32| {
             let bound = (v * 255.0).round().clamp(0.0, 255.0) as u8;
@@ -6204,6 +6213,7 @@ fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
         pending_child_factories,
         cloud,
         uv: Vec2::ZERO,
+        uv_seed: Vec2::ZERO,
         birth,
     };
     if let Some(a) = g.anchor {
@@ -10598,6 +10608,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                uv_seed: Vec2::ZERO,
                 birth: None,
             });
             g
@@ -11872,6 +11883,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         });
         g
@@ -12037,6 +12049,7 @@ mod tests {
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
                 uv: Vec2::ZERO,
+                uv_seed: Vec2::ZERO,
                 birth: None,
             });
             g
@@ -13310,6 +13323,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         });
         g
@@ -15474,6 +15488,7 @@ mod tests {
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
             uv: Vec2::ZERO,
+            uv_seed: Vec2::ZERO,
             birth: None,
         };
         cont.particles = vec![particle(3.0)];
@@ -20165,6 +20180,58 @@ mod tests {
         child.particles[0].age_frames = HALF_LIFE;
         let faded = particle_draw(&child, &child.particles[0], &clock).factor_alpha;
         assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
+    }
+
+    // sec2 0x17 follows 0x48 in every shipped generator that has both (ROM/350/46.DAT yve_
+    // oya0 -> tb01, draw bounds 1E 28 00), so its draw adds to the copied colour.
+    #[test]
+    fn a_colour_draw_adds_to_the_copied_parent_colour() {
+        const RED_BOUND: f32 = 30.0 / 255.0;
+        let mut parent = anchor_parent();
+        parent.particles[0].rgb = Vec3::new(0.4, 0.2, 0.6);
+        let mut cd = def(60.0, 1.0, 0);
+        cd.init_color = [0.0, 0.0, 0.0, 1.0];
+        cd.parent_color = true;
+        cd.color_variance = Some([RED_BOUND, 0.0, 0.0, 0.0]);
+        let mut child = anchored_child(&parent, cd);
+        for _ in 0..40 {
+            emit(&mut child, 30.0);
+        }
+        let added = |p: &Particle| p.rgb - parent.particles[0].rgb;
+        assert!(child.particles.iter().all(|p| {
+            let add = added(p);
+            (-1e-3..RED_BOUND).contains(&add.x) && add.y.abs() < 1e-3 && add.z.abs() < 1e-3
+        }));
+        assert!(child.particles.iter().any(|p| added(p).x > 1e-2));
+    }
+
+    // sec2 0x4A copies the parent's texture offset (ROM/0/99.DAT d_da/door/_45d/e2ke mnfs ->
+    // mn1f). The child's scroll adds to it, and the opening segment of its track starts from it.
+    #[test]
+    fn a_child_starts_at_the_texture_offset_of_its_parent() {
+        let mut parent = anchor_parent();
+        parent.particles[0].uv = Vec2::new(0.25, 0.5);
+        let mut cd = def(100.0, 1.0, 0);
+        assert_eq!(anchored_child(&parent, cd).particles[0].uv, Vec2::ZERO);
+
+        cd.parent_tex_coord = true;
+        cd.uv_scroll = [0.01, 0.0];
+        let mut child = live(cd, 0.0);
+        child.anchor = Some(AnchorState::from_particle(
+            &parent,
+            &parent.particles[0],
+            child.vel_basis,
+        ));
+        child.tracks.uv[1] = Some(KeyFrameTrack {
+            curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            points: vec![(0.0, 0.0), (1.0, 1.5)],
+        });
+        emit(&mut child, 100.0);
+        child.stopped = true;
+        assert_eq!(child.particles[0].uv, parent.particles[0].uv);
+        advance_generator(&mut child, 50.0);
+        let uv = child.particles[0].uv;
+        assert!(uv.distance(Vec2::new(0.75, 1.0)) < 1e-4, "{uv}");
     }
 
     // sec2 0x46 replaces the 0x02 velocity with the anchor's unrotated velocity slot; a later 0x08

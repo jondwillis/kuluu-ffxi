@@ -65,6 +65,8 @@ pub(super) struct AnchorState {
     /// The parent element's scale after its life-progress tracks.
     pub(super) scale: Vec2,
     pub(super) scale_z: f32,
+    /// The parent element's texture offset.
+    pub(super) uv: Vec2,
     /// The parent element's age in frames and its life.
     pub(super) age_frames: f32,
     pub(super) life_frames: f32,
@@ -92,6 +94,7 @@ impl AnchorState {
             alpha,
             scale,
             scale_z: track_scale_z.unwrap_or(p.scale_z),
+            uv: p.uv,
             age_frames: p.age_frames,
             life_frames: p.life_frames,
             oscillation: p.osc.as_ref().map(|osc| AnchorOscillation {
@@ -116,8 +119,8 @@ impl AnchorState {
 
     /// Applies the child's sec2 parent-copy blocks to a new element
     /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
-    /// position copy adds to the element's own base and spread. The 0x46 velocity is not here:
-    /// `emit` takes it before the later velocity blocks.
+    /// position copy adds to the element's own base and spread. The 0x46 velocity and the 0x48
+    /// red, green and blue are not here: `emit` takes them before the blocks that add to them.
     pub(super) fn copy_into(&self, def: &ParticleGeneratorDef, p: &mut Particle) {
         if def.parent_position_copy {
             p.pos += self.local;
@@ -130,8 +133,11 @@ impl AnchorState {
             p.rotation += self.rotation;
         }
         if def.parent_color {
-            p.rgb = self.rgb;
             p.copied_alpha = Some(self.alpha);
+        }
+        if def.parent_tex_coord {
+            p.uv = self.uv;
+            p.uv_seed = self.uv;
         }
         if def.parent_scale {
             p.scale = self.scale;
