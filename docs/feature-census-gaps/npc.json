@@ -1690,12 +1690,15 @@
    "owner_bead": "kuluu-next-f6s0.24.41",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w90)",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "LSB Mog House 2F event"
    },
-   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png"
+   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png",
+   "scorecard_rows": [
+    "npc: Mog House 2F event 3535: Moogle pompom visibility with the head tilted back"
+   ]
   },
   {
    "family": "npc",
