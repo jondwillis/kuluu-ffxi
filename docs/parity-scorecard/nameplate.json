@@ -626,6 +626,16 @@
    "bead": "kuluu-next-f6s0.115",
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/s37-2_ref.png k37-2_kuluu.png",
    "identity": "b64a-w113-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overhead name: width of the dark outline and solidity of the letters",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both, beside them 2.7 against 2.1 to 2.5, and names are solid.",
+   "bead": "kuluu-next-vca1u",
+   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
+   "identity": "d433-e4e3d7744"
   }
  ]
 }
