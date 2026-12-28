@@ -189,7 +189,7 @@ pub(crate) fn publish_undrawn_actors_system(
     camera: Query<(&Camera, &Transform), With<kuluu_render::OperatorCamera>>,
     mut scene_state: ResMut<SceneState>,
 ) {
-    let undrawn = camera
+    let undrawn: std::collections::HashSet<u32> = camera
         .single()
         .map(|(camera, camera_transform)| {
             let drawn = super::nearest::drawn_from(camera, camera_transform);
