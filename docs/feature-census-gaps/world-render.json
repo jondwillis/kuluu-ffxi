@@ -5625,6 +5625,17 @@
     "Item type byte 0 or 1 meaning"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point lights with a life intensity track: period and range of one auto-run light over 10 s",
+   "state": "charted 2026-12-28",
+   "priority": 2,
+   "owner_bead": "kuluu-next-fk50.235",
+   "basis": "Static read 2026-12-28 (implement-d433-w335): 496 auto-run and 152 continuous lights bind the track; Kuluu keeps them constant.",
+   "reachability": "Stand beside one such light in a zone of the census list; read the light's theta in both clients for 10 s, and record one 30 fps burst.",
+   "confidence": "exists",
+   "evidence": "docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json"
   }
  ]
 }
