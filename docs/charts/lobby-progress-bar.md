@@ -40,4 +40,5 @@ Unknowns:
 
 - Which operation type is the character-name check and which is the character-list fetch.
 - Whether the network handlers raise the progress value inside a stage. Stage start writes 0, except 15 for state 6.
+- The recorded name-check fill of about 85% fits type 3 after states 1, 20 and 4 (41 of 49, 84%). This mapping is inferred.
 - How the bar's menu turns the fraction into pixels.
