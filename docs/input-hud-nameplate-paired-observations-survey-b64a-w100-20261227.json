@@ -1,0 +1,99 @@
+{
+ "schema": "kuluu.paired-observation.v1",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w100",
+ "beads": [
+  "kuluu-next-znnrh",
+  "kuluu-next-zqlo.31.182",
+  "kuluu-next-sfv4.3",
+  "kuluu-next-f6s0.37.9"
+ ],
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS), window 960x540, fresh USER folder (Keyboard Size Compact 2 by default)",
+  "kuluu": "implement-084c-stage40/bin/kuluu-29fae3e3a, baseline menu profile, --timing, window 960x540 logical",
+  "server": "shared xi-trial, Surveyfivr and Surveyfivn, Southern San d'Oria; host load 50 to 66 on 10 cores"
+ },
+ "method": "Reference pointer: SDL events pushed through the control port lua command, cursor corrected for the 23 px caption and 4 px frame. Kuluu pointer: key-drive cursor and button. Kuluu frames: capture_burst. Reference frames: xi.ui.capture, one per game frame.",
+ "caption_scroll": {
+  "scenario": "Equipment > Main > candidate list, Storage Options hint 'Select an item.' to the first item row (long hint); first long hint of each process, then pointer hover on the same row.",
+  "reference": {
+   "first_hint_frames_to_first_move": 30,
+   "hover_frames_to_first_move": 30,
+   "speed_px_per_s": 60
+  },
+  "kuluu": {
+   "first_hint_seconds_to_first_move": 1.07,
+   "hover_seconds_to_first_move": 1.09,
+   "speed_px_per_s": 60
+  },
+  "note": "Kuluu's burst ran below 30 frames a second under load, so its pause is read in seconds. No pause at the loop end was sampled.",
+  "evidence": "artifacts/survey-b64a-w100/caption/"
+ },
+ "target_name_pulse": {
+  "reference": {
+   "period_s": 0.758,
+   "dim_to_peak_ratio": 0.83,
+   "shape": "flat at full brightness for about 13 of 22.5 frames, then a dip",
+   "during_sub_target": "candidate Authere ratio 0.79; main target Blendare steady"
+  },
+  "kuluu": {
+   "period_s": 0.75,
+   "dim_to_peak_ratio": 0.84,
+   "shape": "sine",
+   "during_sub_target": "main target Blendare ratio 0.79; candidate Authere steady"
+  },
+  "evidence": "artifacts/survey-b64a-w100/pulse/"
+ },
+ "type2_first_person_right_drag": {
+  "settings": "Mouse Control Type 2 on both; third- and first-person axes at default",
+  "offsets_ui_px": "UI points in a 960x540 window; centre is 480,270",
+  "view_change_degrees": {
+   "still_press_576_270": {
+    "reference_yaw": 53.3,
+    "kuluu_yaw": 0.0
+   },
+   "press_centre_move_576_270": {
+    "reference_yaw": 53.3,
+    "kuluu_yaw": -53.8
+   },
+   "press_centre_move_480_351": {
+    "reference_pitch": 59.8,
+    "kuluu_pitch": -60.6
+   }
+  },
+  "note": "The two clients report yaw and pitch with opposite signs. The view returned to the heading on release in both.",
+  "evidence": "artifacts/survey-b64a-w100/a-first-person-still-right-press.png"
+ },
+ "compact2_left_drag": {
+  "settings": "Keyboard Size Compact 2 and Mouse Control Type 2 on both, third person",
+  "press_centre_move_576_270": {
+   "reference": "camera yaw +123.5 degrees in 2.5 s, player did not move",
+   "kuluu": "camera yaw -131.5 degrees in 2.5 s, player did not move"
+  },
+  "press_centre_move_480_180": {
+   "reference": "camera pitch 14.9 to -33.9, player did not move",
+   "kuluu": "camera pitch -20.6 to 35.4, player did not move"
+  },
+  "still_press_576_270": {
+   "reference": "camera yaw +102.9 degrees in 2.5 s",
+   "kuluu": "no change"
+  }
+ },
+ "focus_loss_right_drag": {
+  "method": "Lease focus:Mac, synthetic right press, pointer 40 px right of centre, then Finder brought to the front through System Events (reference: NSRunningApplication). Camera yaw sampled about every 0.6 s.",
+  "reference": "yaw kept turning at the same rate for all 8 samples (4.3 s) without focus and after refocus, until the release",
+  "kuluu": "yaw stopped at the focus loss and stayed stopped after refocus with the button still down",
+  "evidence": [
+   "artifacts/survey-b64a-w100/focus.json",
+   "artifacts/survey-b64a-w100/focus_k.json"
+  ],
+  "limits": "focus.json's Kuluu half is void: that activation did not take, so Kuluu never had focus; focus_k.json is the Kuluu half. Reference host releases DirectInput state on focus loss but posts no window message; native Windows was not observed."
+ },
+ "trade_resting_pointer": {
+  "scenario": "Pointer at rest on UI 105,121 (second row, third cell), then Commands > Trade with Enter on the NPC Authere",
+  "reference": "first cell keeps focus",
+  "kuluu": "the cell under the pointer takes focus",
+  "evidence": "artifacts/survey-b64a-w100/trade-resting-pointer-pair.png"
+ },
+ "other": "<stnpc> sub-target with main target Blendare: one Tab moved the reference candidate to Authere; Kuluu moved to Cahaurme first, then Authere. One trial."
+}
