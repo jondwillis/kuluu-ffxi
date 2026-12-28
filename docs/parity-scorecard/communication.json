@@ -2097,11 +2097,11 @@
   {
    "family": "communication",
    "scenario": "Search Results rows shorten a 10-letter character name with an ellipsis",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference prints 'Surveysix...'; Kuluu prints the whole name.",
+   "reason": "The cut follows the drawn width. Kuluu 924ff2bb8 drew Surveyfoun whole and Surveyfounx cut, as the reference frames. A unit test covers this row's name, Surveysixr; it was not shown on screen.",
    "bead": "kuluu-next-5szd9",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "evidence": "artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png",
    "identity": "november"
   },
   {

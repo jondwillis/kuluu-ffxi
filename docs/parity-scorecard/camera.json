@@ -524,12 +524,12 @@
   {
    "family": "camera",
    "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu eye is past the look point and views the opposite way",
+   "reason": "Kuluu e4e3d7744: eye (485.95,-227.24,-20), forward +x, as the reference.",
    "bead": "kuluu-next-ujbtu",
-   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
-   "identity": "d433-w270-d5b13aeec"
+   "evidence": "artifacts/implement-d433-w312/s46/cam/z78_h0_kuluu.png",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "camera",

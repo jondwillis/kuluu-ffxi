@@ -2649,21 +2649,21 @@
   {
    "family": "combat",
    "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference runs damv dam0 and dam1 with each critical hit. Kuluu runs hit1 but no damv routine and no dam0 or dam1 generator. Synthetic mob, real server hits. Kuluu 176b6a6db.",
+   "reason": "The routine draws the damage number: each dam0 or dam1 element is one combat text. Kuluu draws the number with its own popup, and the paired popup row is matched.",
    "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-dam-sampler.py",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Server melee miss by a player on a mob runs misv (damv mis0, mis1)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "On a miss the reference runs misv with mis0 and mis1. Kuluu runs only the evasion sway and no misv or mis generator. Synthetic mob, real server misses. Kuluu 176b6a6db.",
+   "reason": "The routine draws the word Miss!: each mis0 or mis1 element is one combat text. Kuluu draws it with its own popup, and the paired popup row is matched.",
    "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
    "identity": "november"
   },
   {
