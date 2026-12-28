@@ -1,0 +1,131 @@
+{
+ "date": "2026-12-28",
+ "actor": "implement-d433-w327",
+ "beads": [
+  "kuluu-next-zm81.59",
+  "kuluu-next-fk50.224",
+  "kuluu-next-xwgdy",
+  "kuluu-next-6456g",
+  "kuluu-next-dwfc.5.61",
+  "kuluu-next-zm81.45",
+  "kuluu-next-7m8.17"
+ ],
+ "identity": {
+  "key": "implement-d433-w327-cbccdf364",
+  "kuluu": "cbccdf364 (kuluu-stage48; code on the hub as 5447bd6ec), baseline profile",
+  "reference": "none launched; stored reference halves only, pin 4cb22de1, game 30261102_0",
+  "server": "shared xi-trial; L2 local slot 0 --why transport (full)",
+  "host": "mini, load 20 to 24, about 10 to 15 fps"
+ },
+ "cases": [
+  {
+   "bead": "kuluu-next-zm81.59",
+   "what": "voyage track 106 by !zone 221, watched 262 s",
+   "measured": "106 started once at 11:01:20 with loop_frame=None (198.3 s of samples); no second start and no 'Loop: track #106' report until the zone change at 11:05:42. Track 107 (loop_frame=Some(0)) reported its first loop 240 s after a later start.",
+   "expected": "106 once, then silence; a looping track still loops",
+   "result": "matched",
+   "limit": "audible output not recorded; !zone stands for a real voyage; 107 stands for the named looping track 109",
+   "evidence": [
+    "artifacts/implement-d433-w327/l1-bgm.txt",
+    "artifacts/implement-d433-w327/l1.log",
+    "artifacts/implement-d433-w327/l1-chat_log.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zm81.59",
+   "what": "K.O. held 3 min (no reference; no row)",
+   "measured": "111 'Blackout' started once (1785600 frames, 40.5 s, loop_frame=None), no restart or loop report; after Back to Home Point zone track 107 started again from the start",
+   "result": "recorded only",
+   "note": "The character was unkillable; !exec player:setUnkillable(false) was needed before !hp 0.",
+   "evidence": [
+    "artifacts/implement-d433-w327/l1-bgm.txt",
+    "artifacts/implement-d433-w327/ko2/f000000.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.224",
+   "what": "docked airship hall, !pos -40 9 -77.3 236 facing east, Vana 18:40",
+   "measured": "eye (-44, -6.476, 77.3) render coords, chase_yaw -pi/2, pitch 0.3616; lamp fixtures at x 483 and 800, door 567 to 712 (centre 640); stone pillar and crossed timbers in the door, as d5_ref.png",
+   "expected": "lamps 483/800, door centre 641, pillar visible",
+   "result": "matched",
+   "limit": "spl1/spl2 census empty: lamps are unlit at this hour; the ship had left when the clock reached night, so lit origins were not read",
+   "evidence": [
+    "artifacts/implement-d433-w327/l2_dock1/f000000.png",
+    "artifacts/implement-d433-w263/d5_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.224",
+   "what": "at-risk rows: unlit door lamps at 18:40; docked Silver Sea ferry at !pos 20 2 152 50",
+   "measured": "lamps unlit; transport_pose act_index 30 at (20.726, 154.231, 3.389), yaw 3.14159 (was 3.104 on d9fb4591a)",
+   "result": "rows stay matched",
+   "limit": "ferry superstructure not framed with the camera pitched up; its reference frame is not on this host",
+   "evidence": [
+    "artifacts/implement-d433-w327/l2_dock1/f000000.png",
+    "artifacts/implement-d433-w327/whitegate/f000000.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-xwgdy",
+   "what": "GM hideName on Ephauge (230)",
+   "measured": "name hidden while set, back after false; Target gauge keeps the name; cursor does not move",
+   "expected": "as the reference",
+   "result": "matched",
+   "note": "Cursor tip about 35 px over the head at this pose; the 14 px reference figure is from another camera pose and was not compared.",
+   "evidence": [
+    "artifacts/implement-d433-w327/hn2/f000000.png",
+    "artifacts/implement-d433-w327/hn3/f000000.png",
+    "artifacts/implement-d433-w327/hn4/f000000.png",
+    "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-6456g",
+   "what": "holiday trees, far pose setPos(-24,0,66,48,231) and near pose setPos(-11.8,0,42.2,64,231)",
+   "measured": "17725440, 17725441, 17725449 submitted at both poses with all meshes; near pose draws the tree of 17725441 around the camera",
+   "expected": "all three drawn, as recorded for the reference",
+   "result": "matched",
+   "limit": "the reference frames are not on this host (no 4 px comparison); the 50-actor limit spawn test was not run",
+   "evidence": [
+    "artifacts/implement-d433-w327/model_draws_231.json",
+    "artifacts/implement-d433-w327/model_draws_231_near.json",
+    "artifacts/implement-d433-w327/tree/f000000.png",
+    "artifacts/implement-d433-w327/tree_near/f000000.png",
+    "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-dwfc.5.61",
+   "what": "!pos -494.02 -0.34 136.41 288, read after 60 s",
+   "measured": "own height -0.101 (three reads), at (-492.69, 136.85); a Talk action to Grimslight 17957420 was sent and released, with no dialog",
+   "expected": "-0.08 to -0.11",
+   "result": "matched",
+   "evidence": [
+    "artifacts/implement-d433-w327/l1.log",
+    "artifacts/implement-d433-w327/escha/f000000.png",
+    "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zm81.45",
+   "what": "!exec player:changeMusic(0,143)",
+   "measured": "'bgm 143 started (5852160 frames ..., loop_frame=Some(140028))' 1.32 s after the switch (1 s fade); spikes in the switch window 111 to 155 ms against a 70 to 80 ms baseline and ambient maxima of 190 to 250 ms",
+   "result": "log matches; timing not decided on a loaded host",
+   "evidence": [
+    "artifacts/implement-d433-w327/l1.log"
+   ]
+  },
+  {
+   "bead": "kuluu-next-7m8.17",
+   "what": "camera goldens",
+   "measured": "camera-yaw-pos-bastok-mines-wall-w43 and camera-yaw-pos-open-230-w348 match",
+   "result": "two of three pass",
+   "limit": "camera-seat-mog-door-exit-8mtd7 and the first-person, orbit and event checks not run",
+   "evidence": [
+    "docs/trial-goldens/camera-yaw-pos-bastok-mines-wall-w43.json",
+    "docs/trial-goldens/camera-yaw-pos-open-230-w348.json"
+   ]
+  }
+ ],
+ "fixture": "Shadenative (jwnat1102): K.O. once, raised at the home point (experience loss of a normal K.O.); position restored to 230 (31, -33, 2). Unkillable was switched off for that session only."
+}
