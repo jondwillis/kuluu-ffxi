@@ -3477,6 +3477,34 @@ fn talknumwork2_substitutes_the_caught_item() {
 
 #[test]
 #[ignore = "requires the installed retail dialog DATs"]
+fn selbina_fishing_lines_resolve_at_the_pin_base_with_installed_dat() {
+    use ffxi_proto::fishing_messages::kind;
+    const SELBINA: u16 = 248;
+    const SERVER_BASE: u16 = 6578;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let mut dialog =
+        crate::event_dialog::DialogSession::new(Some(std::sync::Arc::new(root)), "Observer".into());
+    for (message, expected) in [
+        (kind::GIVEUP, "You give up."),
+        (kind::HOOKED_SMALL_FISH, "Something caught the hook!"),
+        (kind::LINEBREAK, "Your line breaks."),
+    ] {
+        let crate::event_dialog::FishingChat::Line { text, offset } = dialog.fishing_chat(
+            SELBINA,
+            SERVER_BASE + u16::from(message),
+            ffxi_proto::map::s2c::TALKNUM,
+        ) else {
+            panic!("fishing offset {message} must resolve to a line")
+        };
+        assert_eq!(offset, message);
+        assert!(text.starts_with(expected), "{text}");
+    }
+}
+
+#[test]
+#[ignore = "requires the installed retail dialog DATs"]
 fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
     const FERRY_ZONE: u16 = 220;
     const REPORTED_CATCH: u16 = 7288;
