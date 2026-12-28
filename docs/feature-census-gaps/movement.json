@@ -691,6 +691,17 @@
    "scorecard_rows": [
     "movement: Own walk clip rate with a light stick push (stick length 0.05 to 0.9)"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Gamepad auto-run steering in first person and while locked on, and the backward stick share that ends the run",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-kva4.25",
+   "confidence": "exists",
+   "basis": "2026-12-28: the third-person rule is measured and matched; first person, lock-on and the exact backward limit (between 0.83 and 0.91) are not.",
+   "reachability": "Virtual pad reference (build/reference-vpad-4cb22de1) and Kuluu, method of docs/autorun-stick-steer-reference-20261228.json. Client code decides it: chart first.",
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json"
   }
  ]
 }

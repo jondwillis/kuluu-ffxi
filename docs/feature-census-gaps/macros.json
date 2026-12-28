@@ -311,6 +311,17 @@
    "scorecard_rows": [
     "macros: Macro running when an event dialogue opens: its later lines still run at their waits"
    ]
+  },
+  {
+   "family": "macros",
+   "scenario": "Gamepad: a second trigger pull while the macro palette of that trigger is open",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-kva4.26",
+   "confidence": "exists",
+   "basis": "2026-12-28, reference only: a second pull closed the left palette in one run and left the right palette open in another.",
+   "reachability": "Virtual pad reference (build/reference-vpad-4cb22de1) and Kuluu: pull, release and pull each trigger again at several intervals. Client code decides it: chart first.",
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json"
   }
  ]
 }
