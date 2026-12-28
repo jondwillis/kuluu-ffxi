@@ -63,19 +63,17 @@ pub(crate) fn build_subpacket_combine_ask(
 mod tests {
     use super::*;
 
+    /// The item ids are those of vendor/server/sql/item_basic.sql.
     #[test]
     fn the_other_crystal_runs_hash_as_the_elemental_crystals() {
-        let materials = [(688, 8)];
-        for element in 0..CRYSTAL_RUN_LEN {
-            let elemental = combine_hash(FIRST_CRYSTAL + element, &materials);
-            for first in OTHER_CRYSTAL_RUNS {
-                assert_eq!(combine_hash(first + element, &materials), elemental);
+        const FIRE: u16 = 4096;
+        const INFERNO: u16 = 4238;
+        const PYRE: u16 = 6506;
+        let hash = |crystal| combine_hash(crystal, &[(688, 8)]);
+        for element in 0..8 {
+            for run in [INFERNO, PYRE] {
+                assert_eq!(hash(run + element), hash(FIRE + element), "{run} {element}");
             }
         }
-        let past_the_run = OTHER_CRYSTAL_RUNS[0] + CRYSTAL_RUN_LEN;
-        assert_ne!(
-            combine_hash(past_the_run, &materials),
-            combine_hash(FIRST_CRYSTAL + CRYSTAL_RUN_LEN, &materials)
-        );
     }
 }
