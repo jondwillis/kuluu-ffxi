@@ -10392,9 +10392,10 @@ pub fn tick_live_ffxi_actors(
             } else {
                 snap.map_or(ffxi_proto::decode::animation::NONE, |s| s.animation)
             };
+            let wire_animation = actor.wire_animation;
             let second_idle = actor
                 .idle_pick
-                .advance(elapsed_frames, actor.wire_animation);
+                .advance(elapsed_frames, wire_animation);
             actor.inputs.second_idle = second_idle;
 
             // Retail aims nothing until both look-at gates pass: the wire status byte alone can drop the
