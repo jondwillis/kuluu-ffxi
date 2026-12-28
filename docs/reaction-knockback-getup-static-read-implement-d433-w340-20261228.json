@@ -1,0 +1,39 @@
+{
+ "beads": [
+  "kuluu-next-dwfc.7.14",
+  "kuluu-next-dwfc.7.15",
+  "kuluu-next-dwfc.7.16"
+ ],
+ "actor": "implement-d433-w340",
+ "date": "2026-12-28",
+ "method": "Static reading of reference pin 4cb22de (game 30261102_0, generated recomp read as evidence only) beside the paired observations in docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json. No client was launched and nothing was compiled.",
+ "reaction_admission": {
+  "rule": "A flinch starts when the hit actor's status byte is not 2 or 3 (defeated), not 5 (chocobo) and not 85 (mount), the reaction level is not 0, and the actor's animation lock count is 0. The guard and parry players apply the same tests without the defeated test. No test reads which motion plays, so a flinch lays over a cast pose and over the tail of a swing whose lock has lapsed.",
+  "addresses": {
+   "flinch_player": "VA 0x100CDD60: VA 0x10097A60 (status 2 or 3), level test, VA 0x10084350 -> 0x10095680 (status 5), VA 0x10084370 -> 0x100956A0 (status 0x55), then actor +0x80 == 0",
+   "guard_and_parry_players": "VA 0x100CDE70 and 0x100CDF00: actor +0x80 == 0, not status 5, not status 0x55",
+   "lock_count": "actor +0x80, raised and lowered at VA 0x100832D0 and 0x100832E0 (stages 0x07 and 0x59, docs/race-standing-swing-release-implement-1462-w65-20261222.json)"
+  },
+  "kuluu_before": "The stage also required an idle pose selection (skip-not-idle), so a casting or swinging actor played no flinch.",
+  "kuluu_rule": "Queued reactions ask the status and lock tests only. A defend pose or flinch that falls back to replacing the whole pose still waits for an idle pose.",
+  "open": "A parry pose, and a flinch on a model without prepared motion, still take the whole-pose path and keep the idle test. The reference queues both."
+ },
+ "knockback_level_lifetime": {
+  "rule": "The level table is applied only from a knockback stage, when that stage runs. The stage reads the level from the context of its action's routine, or takes 1 when the routine has no context. No elapsed time drops the level.",
+  "addresses": {
+   "callers": "The level player VA 0x100AA8E0 is called only from the stage handler at VA 0x1005AC32 and from the deferred task destructor at VA 0x10060CCB; the task is built by a stage handler (VA 0x1005ADA3).",
+   "level_read": "VA 0x1005AC0C..0x1005AC20, with the value 1 at VA 0x1005AC52"
+  },
+  "dat": "Skill 2893 (anim 2031, file 61224, ROM/286/115.DAT) main -> fai0 -> ft10 or ft00 -> pip0 -> tar1 -> tgt1. tgt1 holds a level-path, non-reversed stage 0x5E. tgtr, which holds the reversed one, is not on that chain. pip0 skips tar1 only when the result's info field is 4. The authored delays put the tgt1 stage about 188 routine frames (3.1 s at 60 per second) after the start of main. Skill 1035 (file 50383) has its stage in main at about 40 frames.",
+  "kuluu_before": "Parked levels expired 3.0 s after the 0x028, before the stage of skill 2893 ran. This is inferred from the DAT delays and the constant; no log confirmed it.",
+  "kuluu_rule": "Parked levels last until the stage takes them, the attacker starts another action of the same kind, or the attacker is removed. A routine with no action request does not take them.",
+  "open": "The paired run has not been repeated. The shove should start about 3.1 s after the skill in both clients; the observation records no start time."
+ },
+ "raise_get_up": {
+  "dat": "Elvaan female skeleton DAT 16600 (ROM/42/4.DAT): routine `stnd` holds 0x2E MovementLock for 176 frames and one Motion stage `std?` with duration 200, one loop, blend field 20, delay 200. Clips std0 and std1 have 51 frames at key duration 0.5.",
+  "expected": "The paced-stage rule (docs/ranged-attack-motion-observations.json stage_rate) gives rate ((51 - 1) / 0.5) / (200 / 2) = 1.0, so one loop lasts 200 routine frames, 3.33 s. The clip's own length is also 3.33 s.",
+  "observed": "Kuluu 3.30 s, the expected value. Reference 4.41 s from std0 to idl0, one sample. The name colour left grey 3.52 to 3.77 s after std0 started.",
+  "conclusion": "No term of the DAT or of the stage rate gives the 0.75 ratio. No code change. The measurement does not say whether the reference advances std0 more slowly, or plays it in 3.33 s and starts idl0 later.",
+  "settling_measurement": "In the reference, with motion_trace on one Raise accept, read the std0 node's key frame and rate against time: whether it reaches its last key (50) about 3.3 s or about 4.4 s after it starts."
+ }
+}

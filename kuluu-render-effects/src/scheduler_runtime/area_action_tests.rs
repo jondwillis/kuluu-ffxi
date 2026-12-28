@@ -212,12 +212,47 @@ fn the_target_list_reaches_the_action_that_follows_it() {
     assert_eq!(listed, [targets, Vec::new()]);
 }
 
+/// Skill 2893's knockback stage runs more than 3 s after its 0x028.
+#[test]
+fn parked_knockback_levels_last_until_the_actors_next_action_of_that_kind() {
+    let started = |action_kind| ViewerEvent::ActionStarted {
+        actor_id: CASTER_ID,
+        action_id: 0,
+        action_kind,
+        target_id: Some(10),
+        result: None,
+        animation: None,
+        outcome: None,
+        first_value: None,
+        first_resolution: None,
+    };
+    let skill = ffxi_proto::melee::CATEGORY_MOB_SKILL_FINISH;
+    let swing = ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
+    let mut pending = PendingKnockbacks::default();
+    pending.observe(&started(skill));
+    pending.observe(&ViewerEvent::Knockbacks {
+        actor_id: CASTER_ID,
+        hits: vec![(10, 1)],
+    });
+    pending.observe(&started(swing));
+    assert_eq!(pending.take_hit(CASTER_ID, 10), Some(vec![(10, 1)]));
+
+    pending.observe(&started(skill));
+    pending.observe(&ViewerEvent::Knockbacks {
+        actor_id: CASTER_ID,
+        hits: vec![(10, 1)],
+    });
+    pending.observe(&started(skill));
+    assert_eq!(pending.take_hit(CASTER_ID, 10), None);
+}
+
 #[test]
 fn a_knockback_stage_takes_the_hits_of_its_own_target() {
     let mut pending = PendingKnockbacks::default();
-    pending
-        .by_actor
-        .insert(CASTER_ID, (vec![(10, 2), (11, 3)], 1.0));
+    pending.observe(&ViewerEvent::Knockbacks {
+        actor_id: CASTER_ID,
+        hits: vec![(10, 2), (11, 3)],
+    });
     assert_eq!(pending.take_hit(CASTER_ID, 11), Some(vec![(11, 3)]));
     assert_eq!(pending.take_hit(CASTER_ID, 12), None);
     assert_eq!(pending.take_hit(CASTER_ID, 10), Some(vec![(10, 2)]));
