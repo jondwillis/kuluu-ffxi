@@ -24,9 +24,9 @@
    "owner_bead": "kuluu-next-rvly.26",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "reason": "Settle visibility and presentation for a remote same-party member on each map surface. Do not infer alliance behavior from this case.",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; off-map and zone-change cleanup not run",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-b64a-w131/m4_pair.png (Map Markers party member, 2026-12-28); off-map and zone-change cleanup not run",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server (row party: Invite by command and join matched)"

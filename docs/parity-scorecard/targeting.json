@@ -1335,6 +1335,16 @@
    "bead": "kuluu-next-f6s0.37.22",
    "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/m198_ref.png; artifacts/implement-d433-w337/s50/m198_kuluu.png",
    "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor marker colour by range for /ma \"Cure\" <stpt>: blue-violet in range, yellow at the limit, red beyond",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired, zone 100, partner walked: at 20.1 yalms both markers blue-violet; at 21.1 reference yellow, Kuluu blue-violet; at 22.5 reference red, Kuluu blue-violet. With the reference cursor left open while the partner walks 20.1 to 22.8, its marker turns from blue-violet to red: the colour is live, not latched.",
+   "bead": "kuluu-next-f6s0.37.22",
+   "evidence": "artifacts/survey-b64a-w131/cure-cursor-20-21-22.png; artifacts/survey-b64a-w131/cure-cursor-open-walk.png",
+   "identity": "b64a-w131-18601b48a"
   }
  ]
 }

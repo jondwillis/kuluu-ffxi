@@ -732,6 +732,16 @@
    "bead": "kuluu-next-f6s0.37.22",
    "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/marker_sheet5.png",
    "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Rearrange: the chosen order is kept when a member joins or leaves, and <pN> tokens follow it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired, three members, rows 2 and 3 swapped in both. Reference: /echo <p0> <p1> <p2> follows the new order at once; a trust join appends at the end and a trust leave keeps the order. Kuluu: the rows swap but the tokens keep join order, and the join clears the chosen order. Self cannot be moved in either.",
+   "bead": "kuluu-next-f6s0.37.21",
+   "evidence": "artifacts/survey-b64a-w131/rearrange-join.png; artifacts/survey-b64a-w131/rearrange-leave.png; artifacts/survey-b64a-w131/ra5_pair.png",
+   "identity": "b64a-w131-18601b48a"
   }
  ]
 }
