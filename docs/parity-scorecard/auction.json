@@ -708,12 +708,11 @@
   {
    "family": "auction",
    "scenario": "Auction Sales Status with no listings: footer box content",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference footer holds an empty item slot; Kuluu repeats 'Select an item.' there.",
+   "status": "matched",
+   "reason": "No listings: the footer box holds one empty item square and no text, and the help bar still reads 'Select an item.'; the list shows 'You have no items up for auction.'",
    "bead": "kuluu-next-56mk.24",
-   "evidence": "artifacts/survey-b64a-w111/maa-ref-sales-empty.png; artifacts/implement-5f9d-w9/sales_status_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
-   "identity": "implement-5f9d-w9-b6d61345e"
+   "evidence": "artifacts/survey-b64a-w111/maa-ref-sales-empty.png; artifacts/implement-5f9d-w11/sales_status_kuluu.png, ah_menu_kuluu.png (Kuluu 94380ec44)",
+   "identity": "implement-5f9d-w11-94380ec44"
   }
  ]
 }

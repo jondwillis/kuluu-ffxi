@@ -157,9 +157,9 @@
    "scenario": "Map: Change Map picker (Search by Area region list)",
    "status": "different",
    "bead": "kuluu-next-rvly.55",
-   "evidence": "artifacts/survey-b64a-w108/mapall/; artifacts/implement-5f9d-w9/region_top_kuluu.png, region_scroll1_kuluu.png, region_bottom_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
-   "identity": "implement-5f9d-w9-b6d61345e",
-   "reason": "All maps owned: Kuluu lacks West Aht Urhgan, The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and region counts differ. Partial ownership matches.",
+   "evidence": "artifacts/survey-b64a-w108/mapall/a1_ref.png, a2_ref.png, a3_ref.png, a4_ref.png, a5_ref.png, a6_ref.png, a7_ref.png, a8_ref.png, a9_ref.png, a10_ref.png; artifacts/implement-5f9d-w11/region_a1_kuluu.png, region_a2_kuluu.png, region_a3_kuluu.png, region_a4_kuluu.png, region_a5_kuluu.png, region_a6_kuluu.png, region_a7_kuluu.png, region_a8_kuluu.png, region_a9_kuluu.png, region_a10_kuluu.png, region_row46_kuluu.png, region_end_kuluu.png (Kuluu 94380ec44)",
+   "identity": "implement-5f9d-w11-94380ec44",
+   "reason": "All maps owned: The Adoulin Islands [4] after West Aht Urhgan [3], Abyssea [9], East Ulbuka Territory [15], Ra'Kaznar [5], Escha [2] and Far East [1] at the end, and the Front counts [4]/[3]/[3] now match. One count still differs: Tavnazian Marquisate shows [1]; the reference shows [7].",
    "reason_class": "needs-fix"
   },
   {
@@ -898,12 +898,11 @@
   {
    "family": "map",
    "scenario": "Map: side menu keeps its row across close and reopen",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference reopens on the last row; Kuluu reopens on Markers.",
+   "status": "matched",
+   "reason": "Close Map on Change Map or Wide Scan and reopen: the cursor stays on that row (reference reopen_ref.png); after /logout and login, /map opens on Markers.",
    "bead": "kuluu-next-rvly.57",
-   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png; artifacts/implement-5f9d-w9/map_cursor_changemap_kuluu.png, map_reopen_changemap_kuluu.png (Kuluu b6d61345e, pre-fix binary)",
-   "identity": "implement-5f9d-w9-b6d61345e"
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png; artifacts/implement-5f9d-w11/map_open_kuluu.png, map_cursor_changemap_kuluu.png, map_reopen_changemap_kuluu.png, map_cursor_widescan_kuluu.png, map_reopen_widescan_kuluu.png, map_relog_markers_kuluu.png (Kuluu 94380ec44)",
+   "identity": "implement-5f9d-w11-94380ec44"
   },
   {
    "family": "map",
