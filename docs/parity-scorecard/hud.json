@@ -748,12 +748,12 @@
   {
    "family": "hud",
    "scenario": "Compass draws no NPC dot for an Auction Counter",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws no dot for Auction Counter entities; Kuluu draws one each (6 dots against 3).",
+   "reason": "Kuluu e4e3d7744 draws 3 dots at !pos -18 -3 -52 234, as recorded for the reference.",
    "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",
@@ -795,12 +795,12 @@
   {
    "family": "hud",
    "scenario": "Compass dots: Door:House entity and actors 8 yalm above the player",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws dots for them; the reference does not (pose !pos 4 -1 -20, zone 234).",
+   "reason": "Kuluu e4e3d7744 draws 2 dots at !pos 4 -1 -20 234, as in p1_ref.",
    "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",
@@ -862,12 +862,12 @@
   {
    "family": "hud",
    "scenario": "Compass NPC dot at 23 yalm",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
+   "reason": "Kuluu e4e3d7744 draws Gelzerio at 23.4 yalm faint, strength about 0.45 (reference about 0.39).",
    "bead": "kuluu-next-rvly.53",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",
