@@ -1159,7 +1159,7 @@
    "scenario": "Fishing rod removal time after release at a frame interval of 0.05 s or less",
    "basis": "survey-b64a-w82 matched the give-up motion and removal within 0.2 s on a loaded host; frame intervals at the event reached 0.30 s.",
    "reachability": "Quiet host, local server, Bamboo or Willow rod: /fish, Escape, three releases per client with capture and status poll below 0.05 s.",
-   "owner_bead": "kuluu-next-f6s0.29.4.1",
+   "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
    "state": "charted 2026-12-27",
@@ -1179,7 +1179,24 @@
     "rod removal on rod index 12",
     "which rod item has index 12"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.29.4.1",
+   "confidence": "exists",
+   "chart": "docs/charts/craft-fishing-rod-removal.md#fishing-rod-removal-after-release",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which rod item has index 12",
+    "rod removal on rod index 12"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "docs/charts/craft-fishing-rod-removal.md: the reference loads character fishing file base+2 for rod index 12; Kuluu always loads base+1 (read from code).",
+   "reachability": "Find the rod item with index 12 first. Local server, that rod, /fish then Escape on both clients, compare the character motion."
   }
  ]
 }
