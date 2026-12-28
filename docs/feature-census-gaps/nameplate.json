@@ -471,14 +471,14 @@
   {
    "family": "nameplate",
    "scenario": "Another player's name during the target pulse, and lettering past 10 yalms",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 survey-b64a-w122",
    "priority": 3,
    "owner_bead": "kuluu-next-r023",
    "confidence": "exists",
    "residual_of": "nameplate: Name lettering for another player, with the enhanced HP bar off, during the target pulse and along the depth ramp",
    "basis": "survey-b64a-w20 2026-12-27: Kuluu pulses; the reference pulse was not sampled; 25 and 40 yalm views were occluded",
    "reachability": "Two characters on an unobstructed flat 40 yalm line; burst both targeted names",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
+   "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
    "chart": "docs/charts/nameplate-lettering-size.md#lettering-size-with-distance-past-10-yalms-and-during-the-target-pulse",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -487,7 +487,12 @@
     "writer of actor +0x8c, which makes the name pass skip an actor",
     "distance at which the actor itself is dropped"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "nameplate: Another player's name size along the depth ramp at 5, 15 and 30 yalms",
+    "nameplate: Target pulse on another player's name: the icons hold while the letters pulse"
+   ],
+   "chart_held": true
   },
   {
    "family": "nameplate",
