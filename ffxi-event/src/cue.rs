@@ -708,12 +708,16 @@ pub enum EventCue {
         /// turn of an NPC eases without one (docs/event36-op4a-turn-step-reference-implement-084c-w759-20261226.json).
         turn_step: bool,
     },
-    /// Stop the current action; `key` supplies the replacement idle motion.
-    /// FFXiMain.dll retail-2026-09 RVA 0xB71E0 / 0xB7070.
+    /// Stop the routine that `key` names on `actor` (0x50, 0x52), or every routine (0xC1,
+    /// `5f 02`, and 0x5E or 0x6B with no key).
     ActorStopAction {
         actor: ActorLookup,
         key: Option<FourCc>,
     },
+    /// 0x5E and 0x6B with a key: `key` names `actor`'s idle motion, and the held or looping
+    /// motion ends, whichever routine started it. No routine stops. An actor that is not drawn
+    /// takes nothing. FFXiMain.dll retail-2026-09 RVA 0xB71E0 / 0xB7070.
+    ActorIdleMotion { actor: ActorLookup, key: FourCc },
     /// 0xB5 case 0: set the event entity's display name to `name`, the work
     /// string its operand selects (research/XiEvents/OpCodes/0x00B5.md). That
     /// string is filled by 0xB4 case 0 (an inline literal) or case 1 (the
@@ -948,6 +952,10 @@ impl EventCue {
                 turn_step,
             },
             Self::ActorStopAction { actor, key } => Self::ActorStopAction {
+                actor: resolve(actor),
+                key,
+            },
+            Self::ActorIdleMotion { actor, key } => Self::ActorIdleMotion {
                 actor: resolve(actor),
                 key,
             },

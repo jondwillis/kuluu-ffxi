@@ -1000,9 +1000,11 @@ pub(super) fn select_motion(
             if let Some(last) = kept {
                 return try_tier(last, !is_gait_clip(last), PoseTier::Locomotion);
             }
+            // An event's idle motion name replaces the standing idle only.
             s.idle
                 .then_some(*event_idle)
                 .flatten()
+                .filter(|_| !inputs.dead && !s.id.starts_with("btl"))
                 .and_then(|id| try_tier(id, true, PoseTier::Locomotion))
                 .or_else(|| try_tier(s.id, s.idle, PoseTier::Locomotion))
                 .or_else(|| {

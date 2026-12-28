@@ -2030,10 +2030,15 @@ pub enum CutsceneCue {
         /// Whether an NPC that turns far enough plays its turn step.
         turn_step: bool,
     },
-    /// Stop the current action; `key` supplies the replacement idle motion.
+    /// Stop the routine that `key` names, or every routine.
     ActorStopAction {
         actor: CutsceneActor,
         key: Option<ffxi_event::FourCc>,
+    },
+    /// Make `key` the idle motion of `actor` and end its held or looping motion.
+    ActorIdleMotion {
+        actor: CutsceneActor,
+        key: ffxi_event::FourCc,
     },
     /// 0xB5 case 0 (research/XiEvents/OpCodes/0x00B5.md): set `actor`'s display
     /// name to `name` (the event's work string, filled from an inline literal

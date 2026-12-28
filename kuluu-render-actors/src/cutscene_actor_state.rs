@@ -511,6 +511,10 @@ pub fn release_cutscene_actors(
 /// The request to keep the last frame of one-shot motions ends with the event on every actor. No
 /// later cue would end it when a routine outlives the event, and the actor would stand on that
 /// frame. Such a routine still plays its clip to the end. The reference pose there is not observed.
+///
+/// The idle motion name of 0x5E and 0x6B ends here on every actor. The reference resets it on the
+/// event's own actors only (FFXiMain.dll retail-2026-09 RVA 0xAE3F0); which others a 0x6B names
+/// is not tracked.
 #[cfg(not(target_arch = "wasm32"))]
 fn release_orphaned_event_holds(
     reset: bool,
@@ -533,6 +537,7 @@ fn release_orphaned_event_holds(
                     actor.release_unlimited_motion();
                 }
                 actor.release_event_motion_end();
+                actor.release_event_idle();
             }
         }
     }
