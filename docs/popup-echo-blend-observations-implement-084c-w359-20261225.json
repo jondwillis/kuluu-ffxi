@@ -5,9 +5,96 @@
   "identity": "pinned reference 4cb22de1 baseline, game 30261102_0; frames captured by implement-084c-w61 on 2026-12-24, read here without a new launch",
   "method": "mean sRGB of 9x9 blocks inside the echo and beside it, from the enlarged frame cure/s3z.png; the damage values are those recorded in the t448a description from damage/dmg2.png",
   "samples": [
-    { "number": "recovery", "background": "grass", "behind": [82, 98, 66], "echo": [103, 149, 255] },
-    { "number": "recovery", "background": "hair", "behind": [208, 144, 110], "echo": [212, 184, 255] },
-    { "number": "damage", "background": "dark ground", "behind": [43, 48, 44], "echo": [170, 80, 72] }
+    {
+      "number": "recovery",
+      "background": "grass",
+      "behind": [
+        82,
+        98,
+        66
+      ],
+      "echo": [
+        103,
+        149,
+        255
+      ]
+    },
+    {
+      "number": "recovery",
+      "background": "hair",
+      "behind": [
+        208,
+        144,
+        110
+      ],
+      "echo": [
+        212,
+        184,
+        255
+      ]
+    },
+    {
+      "number": "damage",
+      "background": "dark ground",
+      "behind": [
+        43,
+        48,
+        44
+      ],
+      "echo": [
+        170,
+        80,
+        72
+      ]
+    },
+    {
+      "number": "recovery",
+      "background": "dark ceiling",
+      "behind": [
+        22,
+        22,
+        24
+      ],
+      "echo": [
+        38,
+        50,
+        145
+      ],
+      "source": "survey-b64a-w68, median"
+    },
+    {
+      "number": "recovery",
+      "background": "dark ceiling",
+      "behind": [
+        16,
+        14,
+        18
+      ],
+      "echo": [
+        37,
+        64,
+        147
+      ],
+      "source": "implement-d433-w272, median of the peak frame"
+    }
   ],
-  "rule": "The echo only lightens: it behaves as an addition to the frame behind it. Damage over a light background was not measured."
+  "rule": "The echo only lightens: it behaves as an addition to the frame behind it. Damage over a light background was not measured.",
+  "byte_space_fit": {
+    "date": "2026-12-28",
+    "actor": "implement-2d89-w28",
+    "rule": "Per channel, echo = min(255, behind + C * coverage) on stored bytes. A linear-light add fits either the dark or the grass sample, not both.",
+    "recovery_C": [
+      30,
+      56,
+      170
+    ],
+    "damage_C": [
+      127,
+      32,
+      28
+    ],
+    "coverage": "1 for the 9x9 blocks. The medians of the dark samples include glyph edges: Kuluu's own median reads at about 0.72 of its colour.",
+    "authored": "ROM/0/27.DAT damv: cur1 has colour (38,60,170) and dam1 (150,38,38). Neither has an 0x1E blend word, so both are additive.",
+    "not_applied": "Both author the alpha track c1ca over their life: 0 at 0, 0.62 at 0.125, 0.36 at 0.205, 0.18 from 0.33 to 0.534, 0 at 1. Kuluu holds the echo at the opacity of its number."
+  }
 }

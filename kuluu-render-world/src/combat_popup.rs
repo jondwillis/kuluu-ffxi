@@ -153,17 +153,17 @@ struct EchoLook {
     strength: f32,
 }
 
-/// The echo is added to what is behind it. This colour, added in linear light, lands on the
-/// reference pixels of a recovery number over grass and over hair
+/// The echo is added to the stored bytes behind it. This colour lands on the reference pixels of
+/// a recovery number over grass, hair and a near-black ceiling
 /// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
 const RECOVERY_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(56, 121, 243),
+    color: Color::srgb_u8(30, 56, 170),
     strength: 1.0,
 };
 /// Fitted to what the reference adds under a dealt number over dark ground
 /// (docs/popup-echo-blend-observations-implement-084c-w359-20261225.json).
 const DAMAGE_ECHO: EchoLook = EchoLook {
-    color: Color::srgb_u8(165, 64, 56),
+    color: Color::srgb_u8(127, 32, 28),
     strength: 1.0,
 };
 /// Game frames by which the echo's position lags the number. The reference trail is 3 to 5 px of

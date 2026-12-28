@@ -11,7 +11,7 @@
   "sec2_0x55": {
     "requires": "Only an element of the specular class accepts the record; other elements ignore it.",
     "texture": "The record's texture link (DatId at payload +12, resolved by the loader) is the environment texture. With no texture the element draws without the layer. A texture whose name starts with '!sp' uses clamped addressing; any other wraps.",
-    "colour": "Payload bytes +28..+31 (B, G, R, A).",
+    "colour": "Payload bytes +28..+31 (R, G, B, A). Corrected 2026-12-28 by implement-2d89-w28: the handler 0x10051835 writes byte +28 to the red byte of the stored colour, as the 0x16 handler does. The first reading said B, G, R, A.",
     "flags": "Bits 0..2 of payload +32. Bit 0: rotate by the record's vector, and use the colour as authored. Bit 1: also rotate by the camera's view rotation. Bit 2: no reader found.",
     "vector": "Payload +0..+11, three angles in radians.",
     "floats_10_30": "Payload +20 and +24 (10.0 and 30.0 corpus-wide) are stored on the element but no reader was found in the draw or draw preparation. No visible role is known."

@@ -146,6 +146,16 @@ The reply is `{"query":"transport_pose","status":"ok","host_s":F,"frame":N,"tran
 - Without the window host the reply is an `error` event.
 - Not yet checked live on a transport zone.
 
+### Point lights
+
+`{"query":"point_lights"}` reads the zone point lights that light the scene. It reads only.
+The reply is `{"query":"point_lights","status":"ok","lights":[{"id","directory","color_rgb","theta","range","world","age_frames"}]}`.
+
+- `theta` is the final value: the sampled theta times its multiplier and the camera fade. A dark light has theta 0 and a black colour.
+- `color_rgb` holds colour bytes. `world` is in guest axes, as in the reference census.
+- `age_frames` is null for a light without a track over its life. A light that waits for a stage is listed dark.
+- Pair it with `scripts/reference_light_slots.py`, which reads the same values from the reference.
+
 ### Fog range
 
 `{"query":"fog_range"}` reads the linear fog start and end Kuluu applies. It reads only.

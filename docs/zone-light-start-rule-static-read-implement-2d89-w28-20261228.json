@@ -1,0 +1,143 @@
+{
+ "title": "When a zone point light starts, what it hands over, and what ends it; the orange light of Stellar Fulcrum event 17",
+ "actor": "implement-2d89-w28",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-fk50.245",
+ "method": "Static read of game 30261102_0 DATs and of the pinned reference translation (pin 4cb22de1, instruction comments). No client was launched and nothing was compiled. One live census of the reference by implement-2d89 is cited.",
+ "extends": [
+  "docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json",
+  "docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json",
+  "docs/astral-plinth-generator-rules-static-read-implement-0e8f-w44-20261224.json"
+ ],
+ "reference_rule": {
+  "start": "An auto-run light (flag 0x1000) starts with its file, or with its weather under weat/. Any other light has no element, so its slot is dark, until stage 0x02 names it, stage 0x3F hands over to it, or the element of another light expires into it.",
+  "single_element": "A generator that is continuous (flag 0x400) or whose element life is 0 is not cloned. Stage 0x02 destroys its element, resets its counters and builds one new element at once with the authored multipliers. The stage duration is not used.",
+  "emitted_once": "Such a generator counts its emissions and builds no element after the first. Only a start resets the count. So an element that a stage destroyed does not come back, also for a light that ran from load.",
+  "stage_0x1E": "Destroys the element of the named generator, whoever started it. The light goes black. Section 4 does not run.",
+  "stage_0x3F": "Emits one element of the second generator, with the old element as its parent, then destroys the old one. With no old element nothing appears.",
+  "section_4_0x01": "When an element's life ends, the named generator loses its old element and emits one, with the ending element as its parent.",
+  "parent_values": "The new element takes its position from the parent with initializer 0x45, the colour with 0x48, theta with 0x7E and the range with 0x7F. These are the sampled values, before the multipliers. They then stand in for the first key of the child's own tracks.",
+  "multiplier_track": "Initializer 0x80 with updater 0x5D writes the theta multiplier over the life. It reads the first key from the file.",
+  "colour_tracks": "Initializers 0x2A, 0x2B and 0x2C with updaters 0x18, 0x19 and 0x1A drive red, green and blue over the life, also for a light without a theta track.",
+  "ramps": "Stages 0x6F and 0x70 act on a living element only.",
+  "end": "A one-shot light ends with its life. A continuous one is renewed by section 4 0x05 (all 802 of the install have it). A light with life 0 holds. The end of a routine or of an event destroys no element."
+ },
+ "addresses": {
+  "stage_0x02": "0x100598E1 (single element branch 0x10059A0D, light update at once 0x10059A24)",
+  "stage_0x1E_and_0x2D": "0x10059C27",
+  "stage_0x3F": "0x10059E8E",
+  "start": "0x100531D0",
+  "destroy_elements": "0x100538E0",
+  "single_element_test": "0x100539E0",
+  "emission_count": "generator +0x9C, tested at 0x1004A60E, reset at 0x10053247",
+  "section_4": "0x1004E720",
+  "initializer_0x45": "0x1004F8E5",
+  "initializer_0x48": "0x1004FE57",
+  "initializer_0x7E": "0x1004FF54",
+  "initializer_0x7F": "0x1004FF8C",
+  "initializer_0x80": "0x100503FA",
+  "updater_0x5D": "0x1004BF34"
+ },
+ "zone_179_event_17": {
+  "lights": [
+   {
+    "id": "hukt/p_e2",
+    "colour": [
+     170,
+     120,
+     50
+    ],
+    "position": [
+     0,
+     -7.428,
+     59
+    ],
+    "range": 30,
+    "start": "siss frame 940 (stage 0x02)",
+    "end": "frame 1380, its life of 440 frames; hands over to p_e4",
+    "theta": "0 to 22 by frame 1120, 22 to 1318, 81 at 1341, 80 at the end"
+   },
+   {
+    "id": "hukt/p_e4",
+    "colour": [
+     170,
+     120,
+     50
+    ],
+    "position": "of p_e2",
+    "range": 30,
+    "start": "siss frame 1380, born from p_e2",
+    "theta": "70 to 80, period 200 frames, renewed",
+    "end": "sist frame 31: stage 0x6F ramps its multiplier to 0 over 130 frames. The element stays alive and dark."
+   },
+   {
+    "id": "hukt/p_e1",
+    "colour": "110,80,60; red 0.43 to 0.2 and blue 0.24 to 0.32 over 700 frames",
+    "position": [
+     0,
+     1.78,
+     59
+    ],
+    "range": 23,
+    "start": "auto-run with both multipliers 0; siss frame 420 restarts it and ramps the range to 1 over 10 frames, frame 550 ramps theta to 1 over 250",
+    "end": "sist frame 1: theta to 0 over 160 frames"
+   },
+   {
+    "id": "hukt/p_e3",
+    "colour": [
+     10,
+     10,
+     250
+    ],
+    "range": 15,
+    "start": "auto-run with both multipliers 0; siss frame 1260 to 1335",
+    "end": "sist frame 51, over 200 frames"
+   },
+   {
+    "id": "hukt/p_a2, p_a3",
+    "colour": "blue",
+    "start": "auto-run at multiplier 1; siss frames 720 and 870 ramp theta to 0",
+    "end": "sist frame 201 ramps them back"
+   }
+  ],
+  "orange": "The room is orange from p_e2, frame 940 on and strong from frame 1318, then from p_e4 until sist. The event starts siss after line w023 and sist after line r003.",
+  "why_p_e4_is_alive_before_the_event": "A census of the reference found p_e4 alive from the first line of a replay, age 178 of 200, at the position of p_e2. p_e4 has position 0 of its own, so it was born from p_e2 in an earlier run of the event in the same zone visit. sist left its element alive with multiplier 0. In a fresh zone visit p_e4 has no element before siss frame 1380. This is an inference from the data and the census, not a second observation.",
+  "kuluu_before": "p_e2 started, but its end started nothing, so p_e4 never lit."
+ },
+ "light_table_of_zone_179": [
+  "p_w1",
+  "p_w2",
+  "p_c2",
+  "p_e4",
+  "p_e2",
+  "p_a2",
+  "p_b2",
+  "p_c3",
+  "p_a3",
+  "p_e3",
+  "p_b3",
+  "p_c1",
+  "p_e1",
+  "p_b1",
+  "p_a1",
+  "p_tu"
+ ],
+ "reach": {
+  "dark_until_a_stage_now": "124 lights without a life track and without auto-run: zones 280 (pl02), 192 (jj20 to jj24, mj10 to mj14), Dynamis file ROM5/0/28 (r01 to r09, no stage names them), ROM9/0/14 (l07 to l63, authored theta 0), zone 12 doors (30 continuous), and 46 with 0x02, 0x1E, 0x6F and 0x70 stages in files such as ROM2/0/3, ROM3/0/8 and ROM3/0/15",
+  "dampened_from_load_now": "119 auto-run lights that a 0x1E stage names, in files such as ROM/373/34, ROM2/0/11, ROM3/0/9, ROM4/0/14, ROM4/0/7 and ROM/0/112",
+  "colour_tracks_from_load_now": "so00 and so01 of ROM4/0/7 and ROM4/4/127 and l01b, l02. and l03b of ROM3/0/48",
+  "expiry_or_hand_off_between_lights": "p_e2 to p_e4 in zone 179; mj20 to mj24, jj20 to jj24, ee20 to ee24 and mj10 to mj14, jj10 to jj14 in ROM/0/112",
+  "unchanged": "About 15,000 auto-run lights with a constant or time-of-day look that no stage names"
+ },
+ "not_covered": [
+  "The first drawn frame of an element, with full colour and attenuation 1.",
+  "An auto-run light restarts its age when a ramp stage first names it, so its phase can jump.",
+  "What ends an element when the entity that started its routine goes. Kuluu ends the light then.",
+  "Alpha tracks 0x2D with 0x1B on 15 lights, which scale theta."
+ ],
+ "evidence": {
+  "census": "artifacts/implement-2d89/s53/ev17l/ref.jsonl",
+  "frames": "artifacts/implement-2d89/s53/ev17b/00 to 03",
+  "scripts": "artifacts/implement-2d89-w28/d.py, ev.py, kids.py"
+ }
+}
