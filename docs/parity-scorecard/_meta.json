@@ -3657,6 +3657,17 @@
    "server": "private local slot 2",
    "host": "MacBook",
    "date": "2026-12-28"
+  },
+  "implement-5f9d-w9-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference frames at pin 4cb22de, baseline 1280x720: artifacts/survey-b64a-w111 (Sales Status) and artifacts/survey-b64a-w108/mapcursor and mapall (Map)",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py baseline, minimal-ui 15 FPS; build kuluu-b6d61345e (native-window, debug optimized)",
+   "server": "shared xi-trial, zone 230; leased account sv3nat1114 Surveythrn; all 134 map_of key items staged for the map checks",
+   "host": "laptop",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
