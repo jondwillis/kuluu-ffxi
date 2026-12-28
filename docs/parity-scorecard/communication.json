@@ -2163,12 +2163,12 @@
   {
    "family": "communication",
    "scenario": "Linkshell and Link List: item row and window body while its command menu is open",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference removes the red cursor bar from the list row and draws the list window with the translucent unfocused body while the command menu has input. Kuluu keeps the bar and the opaque body on both pages.",
+   "reason": "Stage 55: the row bar goes away and the window body dims in both clients while the item or member command menu is open; both return on Cancel.",
    "bead": "kuluu-next-mwmc.13",
-   "evidence": "artifacts/implement-2d89/s54/l12.png; artifacts/implement-2d89/s54/l8.png",
-   "identity": "implement-2d89-fb542443e"
+   "evidence": "artifacts/implement-2d89/s55/k012.png; artifacts/implement-2d89/s55/k34.png; artifacts/implement-2d89/s55/lists.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

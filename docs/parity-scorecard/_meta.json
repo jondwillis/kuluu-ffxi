@@ -3735,6 +3735,17 @@
    "host": "mini, one pair, builds running beside it",
    "date": "2026-12-28"
   },
+  "implement-2d89-62ce949ed": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "62ce949ed",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage55",
+   "server": "private local slot 0, lazy; map and region pages scored against the stored reference frames of 2026-12-28",
+   "host": "mini, one pair, builds running beside it",
+   "date": "2026-12-28"
+  },
   "b64a-w140-7ae1040d8": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

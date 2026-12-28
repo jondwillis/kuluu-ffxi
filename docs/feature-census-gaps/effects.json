@@ -258,6 +258,30 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
    "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named"
+  },
+  {
+   "family": "effects",
+   "scenario": "child particle with creation op 0x9B: own base, spread, velocity and rotation axes",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.254",
+   "basis": "Static read 2026-12-28; Kuluu does not parse the op. No trial."
+  },
+  {
+   "family": "effects",
+   "scenario": "child particle started by a parent whose texture offset moves (op 0x4A), and the 0x17 colour draw after the copy",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.251",
+   "basis": "Static read 2026-12-28; fix in stage 55. No trial."
+  },
+  {
+   "family": "effects",
+   "scenario": "stage 0x3F replacement generator takes each replaced element's colour, place and rotation",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.252",
+   "basis": "Static read 2026-12-28; fix in stage 55. No trial."
   }
  ]
 }
