@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
+import contextlib
+import io
+import json
 import runpy
 from pathlib import Path
+import tempfile
 import unittest
 
 SCORECARD = runpy.run_path(str(Path(__file__).with_name('parity_scorecard.py')))
@@ -122,6 +126,10 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual(SCORECARD['latest_evidence_date'](rows, 'kuluu-next-old'), '2026-12-04')
         queue = SCORECARD['landed_queue'](cited, records, rows, dates)
         self.assertEqual([item['id'] for item in queue], ['kuluu-next-new', 'kuluu-next-bare'])
+
+    def test_an_excluded_row_gives_no_evidence_date(self):
+        rows = [self.different(bead='b', evidence='trial 2026-12-04'), row(bead='b', status='excluded', evidence='2026-12-20')]
+        self.assertEqual(SCORECARD['latest_evidence_date'](rows, 'b'), '2026-12-04')
 
     def test_a_landed_check_after_the_commit_leaves_the_bead_out(self):
         records = {
@@ -252,13 +260,24 @@ class CensusTests(unittest.TestCase):
         self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])
 
 
-class OpenBreakdownTests(unittest.TestCase):
-    def test_open_gaps_split_by_what_they_wait_for(self):
-        records = {'k-lock': {'status': 'open', 'labels': ['lock-bundle']},
-                   'k-tool': {'status': 'in_progress'}, 'k-done': {'status': 'closed', 'labels': ['lock-bundle']}}
-        gaps = [{}, {'needs': 'k-done'}, {'needs': 'k-lock', 'residual_of': 'f: s'},
-                {'needs': 'k-tool'}, {'residual_of': 'f: t'}]
-        self.assertEqual(SCORECARD['open_breakdown'](gaps, records), (3, 1, 1, 2))
+class MainTests(unittest.TestCase):
+    def run_main(self, *argv):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(io.StringIO()):
+            register = Path(folder) / 'register.json'
+            register.write_text(json.dumps({'identities': {}, 'rows': []}))
+            return SCORECARD['main']([*argv, str(register)]), out.getvalue()
+
+    def test_a_mistyped_check_is_refused_instead_of_skipped(self):
+        with self.assertRaises(SystemExit) as caught:
+            self.run_main('--check-bead')
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_the_result_names_the_checks_that_did_not_run(self):
+        code, text = self.run_main('--summary')
+        self.assertEqual(code, 0)
+        self.assertIn('result: PASS (checked rows; not checked: Beads, census, trials)', text)
 
 
 class RankedTests(unittest.TestCase):

@@ -85,11 +85,6 @@ def gap_record(gap, unresolved, records, bundles):
             'open': is_open, 'wait': census_wait.wait_class(gap, records, bundles) if is_open else None}
 
 
-def display_status(row):
-    """Return the row status, with a settled intentional difference shown as `intentional`."""
-    return 'intentional' if parity_scorecard.settled(row) and row['status'] != 'matched' else row['status']
-
-
 OPEN_STATES = ('different', 'missing', 'unverified')
 
 
@@ -138,9 +133,9 @@ def scorecard_history(current, current_gaps):
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
                           for key in previous.keys() | states.keys()
                           if previous.get(key) != states.get(key))
-        shown = {(row['family'], row['scenario']): display_status(row) for row in rows}
+        shown = {(row['family'], row['scenario']): parity_scorecard.shown_status(row) for row in rows}
         history.append(dict(label=label, open_gaps=open_gaps, chart_verdicts=verdicts, gap_counts=gap_counts,
-                            counts=Counter(map(display_status, rows)),
+                            counts=Counter(map(parity_scorecard.shown_status, rows)),
                             changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else [],
                             flow=None if previous_shown is None else pool_flow(previous_shown, shown)))
         previous = states
