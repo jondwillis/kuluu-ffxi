@@ -12742,12 +12742,12 @@
    "needs": [
     "kuluu-next-w7r7.176"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Clip, lines and generators agree. Kuluu attaches the target generators g006-g009 to the player instead of the skill's target (the mob): a second blue ring and yellow motes.",
+   "reason": "Paired: ground ring on the mob, width 0.975 to 0.99 of the reference, no extra motes.",
    "bead": "kuluu-next-w7r7.176",
-   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/howl-pair-sheet.jpg",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364"
   },
   {
    "family": "world-render",
@@ -12775,10 +12775,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Orbs, tendrils, light pillar and damage line agree; the reference lifts the body far above its name plate during the skill and Kuluu keeps it at standing height, in two runs.",
+   "reason": "Body lift, height and timing now match. The finish light column is brighter in Kuluu: mean luma about 0.6 against 0.45 mid flash.",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/shan.png artifacts/survey-b64a-w94/signature/shan_run1.png artifacts/survey-b64a-w94/signature/shan_pair.png",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364"
   },
   {
    "family": "world-render",
