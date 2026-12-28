@@ -371,10 +371,10 @@
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.9",
-   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/14-race-stage-humem.jpg 14-race03-closeup.jpg against artifacts/implement-084c-w221/ref/race-03.png",
+   "evidence": "artifacts/implement-5f9d-w10/creation/summary.json; artifacts/implement-5f9d-w10/creation/movie_a.jpg; artifacts/implement-5f9d-w10/creation/movie_b.jpg; artifacts/implement-5f9d-w10/creation/elvaan_m.jpg; artifacts/implement-5f9d-w10/creation/esc2.jpg; artifacts/implement-5f9d-w10/creation/audio-lines.txt",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 30935b64b: Hume M race-stage colours are within 8 levels of race-03 and Escape to the title menu stops the movie. Environment and highlight passes are not drawn; only Hume M colours are compared.",
-   "identity": "084c-w822-30935b64b"
+   "reason": "Kuluu b6d61345e check 2026-12-28 (implement-5f9d-w10, baseline --timing --sound --master-volume 0.001, shared xi-trial lobby): the race stage plays the creation movie's own actor (Hume M frames 6 s apart show different pose and camera cut), draws the field scene, starts the Hume M race song bgm 133 and requests the movie sound cues (se_ids 24001-24057, 25001-25050); a race change switches the song to 168 on Hume F; a face change continues the movie and song; Escape to the title menu stops the movie and race song (bgm 168 -> 108). Remaining gap unchanged: environment and highlight passes are not drawn (hair ends 7-11 levels darker than the reference) and the other races are not yet compared with a reference creation walk at equal movie times. Colour medians were not re-measured this run (stored race-03 frame is on the unmounted Kuluu volume); w822 measured Hume M within 8 levels on the same creation light code.",
+   "identity": "implement-5f9d-w10-b6d61345e"
   },
   {
    "family": "lobby",

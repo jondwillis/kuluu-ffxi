@@ -1271,12 +1271,11 @@
   {
    "family": "movement",
    "scenario": "Remote player whose position report lies more than 12 yalms away is placed there with the idle clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db runs the player there. Fix uncompiled.",
+   "status": "matched",
+   "reason": "Kuluu-only check 2026-12-28 (implement-5f9d-w10, b6d61345e, shared xi-trial, West Ronfaure 100, watcher Surveyfivn charid 18, headless runner Surveynat charid 10, motion_trace id 10): on foot jumps of 11 and 11.8 yalms ramp over 0.72 s with run0, wlk0 then idl0; jumps of 12.2, 13.5 and 20 yalms place arrival at the target on the next frame with idl0 kept. Mounted (!chocobo): 11.8 ramps 0.72 s with wlk0/run0 then chi0, and 12.2, 13.5 and 20 place at once with chi0 kept. Matches the stored reference halves (docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json foot: 8/11/11.8 ramp, 12.2/13.5/20 placed idl0; docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json mounted: 11.8 ramps 0.65 s with run then idle, 12.2/13.5/20 placed 6hi0). Fix 3006420cf (RELAY_WARP_YALMS 12).",
    "bead": "kuluu-next-f6s0.67.86.10",
-   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/w1",
-   "identity": "084c-w776-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w10/warp/summary.json; artifacts/implement-5f9d-w10/warp/warp_foot_trace.json; artifacts/implement-5f9d-w10/warp/warp_mfoot_trace.json; docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json",
+   "identity": "implement-5f9d-w10-b6d61345e"
   },
   {
    "family": "movement",

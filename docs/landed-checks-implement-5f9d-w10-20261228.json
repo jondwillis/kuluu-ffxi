@@ -1,0 +1,92 @@
+{
+ "record": "landed-checks-implement-5f9d-w10-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w10",
+ "mode": "implement: landed Check and score (no source change)",
+ "identity": {
+  "kuluu_commit": "b6d61345e",
+  "binary": "/Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-b6d61345e",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing (creation adds --sound --master-volume 0.001)",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline --timing, /Users/jon/src/kuluu/build/reference-november (weather pair only; other rows use stored reference halves)",
+  "host": "laptop",
+  "scorecard_identity": "implement-5f9d-w10-b6d61345e"
+ },
+ "landed_fixes_in_binary": {
+  "kuluu-next-67jg": [
+   "850951ceb",
+   "821c654bd",
+   "462d41f4a"
+  ],
+  "kuluu-next-7m8.27.1.9": [
+   "91f2c8e6e",
+   "0b763c737",
+   "fec83f0f7",
+   "30935b64b",
+   "66787d75a"
+  ],
+  "kuluu-next-f6s0.67.86.10": [
+   "3006420cf"
+  ],
+  "kuluu-next-f6s0.67.86.7": [
+   "493aec13f"
+  ]
+ },
+ "checks": "No Cargo command ran: no Rust source changed. git merge-base confirms every listed fix commit is an ancestor of b6d61345e. The Kuluu volume /Volumes/Kuluu was not mounted, so cited archived artifacts (implement-084c-w776, implement-084c-w795, implement-084c-w221, implement-084c-w822) were unavailable; numeric reference halves came from the docs JSON records and fresh paired frames.",
+ "beads": {
+  "kuluu-next-67jg": {
+   "row": "Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
+   "status": "matched",
+   "result": "Paired live run on local slot 0 (--why weather, --from trial), quiet, both clients --timing: 3 day clear-to-rain runs at Vana 16:03-16:09 (0x057 offsets 6, 18, 4) and 1 night run at 22:06 (offset 18). Settled frames within 2 levels; fade sky luma within 8.8 levels; sun window within 9.8 levels; cloud restart matches at matched weight; night sky box within 0.6 luma and 1.0 std.",
+   "evidence": [
+    "artifacts/implement-5f9d-w10/wx/summary.json",
+    "artifacts/implement-5f9d-w10/wx/run1",
+    "artifacts/implement-5f9d-w10/wx/run2",
+    "artifacts/implement-5f9d-w10/wx/run3",
+    "artifacts/implement-5f9d-w10/wx/night1"
+   ],
+   "ready_to_close": "yes",
+   "residual": "Stars in Kuluu remain fewer/dimmer than the reference at settled clear (presentation, pre-existing; night sky box still within 1 level through the fade)."
+  },
+  "kuluu-next-7m8.27.1.9": {
+   "row": "Create Character: per-stage model pose and camera",
+   "status": "different (needs-fix)",
+   "result": "Kuluu-only lobby check on shared xi-trial: the race stage plays the creation movie actor (different pose and camera cut 6 s apart), field scene, Hume M song bgm 133, movie sound cues (se_ids 24001-24057, 25001-25050); race change to Hume F switches song to 168; face change keeps movie and song; Escape to title stops movie and race song (168 -> 108). Colours not re-measured (stored reference frame unavailable); w822 measured within 8 levels on the same light code.",
+   "evidence": [
+    "artifacts/implement-5f9d-w10/creation/summary.json",
+    "artifacts/implement-5f9d-w10/creation/movie_a.jpg",
+    "artifacts/implement-5f9d-w10/creation/movie_b.jpg",
+    "artifacts/implement-5f9d-w10/creation/elvaan_m.jpg",
+    "artifacts/implement-5f9d-w10/creation/esc2.jpg",
+    "artifacts/implement-5f9d-w10/creation/audio-lines.txt"
+   ],
+   "ready_to_close": "no",
+   "next_check": "Live paired creation walk (reference and Kuluu) at equal movie times for each race, comparing shot, pose and outfit within 0.9; then draw the environment and highlight passes."
+  },
+  "kuluu-next-f6s0.67.86.10": {
+   "rows": [
+    "Remote player whose position report lies more than 12 yalms away is placed there with the idle clip (moved to matched)",
+    "Remote running player with uneven position reports: run, walk and idle clip changes at each long gap (paired trace, headless and window runner) (already matched, unchanged)"
+   ],
+   "status": "matched",
+   "result": "Kuluu-only check on shared xi-trial: foot jumps 11 and 11.8 yalms ramp 0.72 s with run0/wlk0/idl0; 12.2, 13.5, 20 place at once with idl0. Mounted (!chocobo): 11.8 ramps 0.72 s with wlk0/run0 then chi0; 12.2, 13.5, 20 place at once with chi0 kept. Matches the recorded reference halves.",
+   "evidence": [
+    "artifacts/implement-5f9d-w10/warp/summary.json",
+    "artifacts/implement-5f9d-w10/warp/warp_foot_trace.json",
+    "artifacts/implement-5f9d-w10/warp/warp_mfoot_trace.json"
+   ],
+   "ready_to_close": "yes"
+  },
+  "kuluu-next-f6s0.67.86.7": {
+   "row": "Delay from a command to the own character's engage and cast clip",
+   "status": "different (needs-fix)",
+   "result": "Kuluu-only check on shared xi-trial, five /attack <t> engages: first ink0 0.015-0.050 s after s2c 0x037 status 1, median 0.034 s, never before 0x037 (fix 493aec13f verified). Reference median 0.62 s (0.09-0.71 s, bimodal). Kuluu still 0.59 s sooner; acceptance within 0.2 s not met.",
+   "evidence": [
+    "artifacts/implement-5f9d-w10/engage/summary.json",
+    "artifacts/implement-5f9d-w10/engage/engage_trace.json"
+   ],
+   "ready_to_close": "no",
+   "next_check": "Find why the reference starts ink0 about 0.6 s after s2c 0x037 status 1 in about half its engages (0.1 s in the other half); match the reference 0x037-to-ink0 delay."
+  }
+ },
+ "cleanup": "Weather local slot 0 released; reference and Kuluu weather clients stopped; shared-server watcher stopped; headless partner stopped; Surveyfivn restored (!despawnmob 17187262, !godmode, zone 172 at -111 1 52); Surveynat restored to La Theine (102) at 383 41.7 272; leases and reservation released; artifacts published."
+}

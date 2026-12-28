@@ -2572,10 +2572,10 @@
    "scenario": "Delay from a command to the own character's engage and cast clip",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): Kuluu starts ink0 26-56 ms after s2c 0x058, before the 0x037 engaged status; the reference starts it 0.09-0.71 s after 0x037. 0x058 precedes 0x037 by 2.2-3.4 s here.",
+   "reason": "Kuluu b6d61345e check 2026-12-28 (implement-5f9d-w10, shared xi-trial, Surveyfivn charid 18, five /attack <t> engages on a held Forest Funguar, motion_trace id 18 plus map_packet=trace): the fix 493aec13f holds: first ink0 starts 0.015-0.050 s after the s2c 0x037 status 1 (median 0.034 s), never before 0x037, and no longer on 0x058. The reference (13 engages, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json) starts ink0 0.09-0.71 s after 0x037, median 0.62 s (bimodal about 0.1 and 0.68 s). Kuluu is still 0.59 s sooner at the median; the row stays different until the reference's 0x037-to-ink0 delay is matched.",
    "bead": "kuluu-next-f6s0.67.86.7",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w10/engage/summary.json; artifacts/implement-5f9d-w10/engage/engage_trace.json; docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "implement-5f9d-w10-b6d61345e"
   },
   {
    "family": "combat",
