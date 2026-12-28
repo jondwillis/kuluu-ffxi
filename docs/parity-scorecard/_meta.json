@@ -3580,6 +3580,17 @@
    "server": "shared xi-trial, natural time and weather",
    "host": "mini",
    "date": "2026-12-28"
+  },
+  "implement-5f9d-w6-b6d61345e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference traces at pin 4cb22de for flinch and gun (artifacts/implement-084c-w790, artifacts/implement-084c-w775, docs/melee-reaction-motion-20261217.json); paired reference launch for lzfe9: run-reference.py --reference-profile baseline --timing, pin 4cb22de1, game 30261102_0, character Trialadr on local slot 3, routine trace, 0x028 tap and particle census",
+   "kuluu_commit": "b6d61345e",
+   "kuluu_profile": "run-client.py --executable build/implement-5f9d/bin/kuluu-b6d61345e --menu-profile baseline --fps-cap 60 (minimal-ui Reference Minimum 60 FPS; paced routine clock 58.8 frames/s)",
+   "server": "private local slot 3 (--why inject), zone 100, xi-trial synmob 17188867; Kuluu Trialer (48) and reference Trialadr (102) on the same slot; category 3 0x028 injected for the lzfe9 checks",
+   "host": "laptop",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."
