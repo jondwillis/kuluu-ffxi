@@ -19,6 +19,15 @@
     "Whether a forced close loses the unsaved page"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Fighting with own status 1: the engaged Commands list stays on screen after chat, a weapon skill, an item on oneself, Check, an event and a fight that starts from the field",
+   "state": "open",
+   "priority": 1,
+   "owner_bead": "kuluu-next-ptu4.42",
+   "basis": "User report 2026-12-28. The Bead holds the static reference rule and the Kuluu routes A to L read from code; some reference routes were observed, Kuluu was not run.",
+   "reachability": "Shared server, leased pair, one mob: engage; open chat and cancel; open chat and /echo; weapon skill, spell and Potion on oneself; Check; Escape and pad B after each. The acceptance of kuluu-next-ptu4.42 lists the steps."
   }
  ]
 }

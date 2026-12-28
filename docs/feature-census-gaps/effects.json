@@ -284,42 +284,74 @@
   {
    "family": "effects",
    "scenario": "child particle with creation op 0x9B: own base, spread, velocity and rotation axes",
-   "state": "open",
+   "state": "alias 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.254",
-   "basis": "Static read 2026-12-28; Kuluu does not parse the op. No trial."
+   "basis": "Static read 2026-12-28; Kuluu does not parse the op. No trial.",
+   "scorecard_rows": [
+    "world-render: Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)"
+   ],
+   "alias_sample": "world-render: Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json. One rule builds the child's attach frame; base, spread, velocity and rotation all use it. The trial measured the velocity axes; the others were not measured apart."
   },
   {
    "family": "effects",
    "scenario": "child particle started by a parent whose texture offset moves (op 0x4A), and the 0x17 colour draw after the copy",
-   "state": "open",
+   "state": "alias 2026-12-28: same case as the gap 'Child particle that takes over from its parent'; the 0x17 draw has its own gap",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.251",
-   "basis": "Static read 2026-12-28; fix in stage 55. No trial."
+   "basis": "Static read 2026-12-28; fix in stage 55. No trial.",
+   "scorecard_rows": [
+    "world-render: Child particle starts at its parent element's texture offset"
+   ],
+   "alias_sample": "world-render: Child particle starts at its parent element's texture offset",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
   },
   {
    "family": "effects",
    "scenario": "stage 0x3F replacement generator takes each replaced element's colour, place and rotation",
-   "state": "open",
+   "state": "alias 2026-12-28: same case as the gap 'Stage 0x3F replacement particles'",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.252",
-   "basis": "Static read 2026-12-28; fix in stage 55. No trial."
+   "basis": "Static read 2026-12-28; fix in stage 55. No trial.",
+   "scorecard_rows": [
+    "world-render: Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation"
+   ],
+   "alias_sample": "world-render: Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
   },
   {
    "family": "effects",
    "scenario": "Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w145): the 0x4A texture offset. The 0x17 draw after the 0x48 copy has its own gap",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.251",
-   "basis": "Static read of the reference creation interpreter; no trial: docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json"
+   "basis": "Static read of the reference creation interpreter; no trial: docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json",
+   "scorecard_rows": [
+    "world-render: Child particle starts at its parent element's texture offset"
+   ],
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
   },
   {
    "family": "effects",
    "scenario": "Stage 0x3F replacement particles start from the colour, place and rotation of the elements they replace (fade-out of the Strange Apparatus monitor)",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w145): Devotion paired; the monitor fade has the reference half, and the next check of kuluu-next-fk50.252 runs Kuluu on it",
    "priority": 2,
    "owner_bead": "kuluu-next-fk50.252",
-   "basis": "Static read of the reference hand-off; no trial: docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json, stage_0x3F_replacements"
+   "basis": "Static read of the reference hand-off; no trial: docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json, stage_0x3F_replacements",
+   "scorecard_rows": [
+    "world-render: Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation"
+   ],
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Child particle with a random colour range after the parent colour copy (sec2 0x48, then 0x17): the draw is added to the copied colour",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.251",
+   "residual_of": "effects: Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
+   "basis": "Static read by implement-2d89-w35 and w38, 2026-12-28; no trial. 80 shipped generators have both ops, most with draw bounds of 0."
   }
  ]
 }
