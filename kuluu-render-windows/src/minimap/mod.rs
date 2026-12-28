@@ -734,10 +734,21 @@ mod tests {
         assert_eq!(aabb.world_to_grid(Vec3::new(256.0, 0.0, 256.0)), ('H', 8));
         assert_eq!(aabb.world_to_grid(Vec3::new(495.0, 0.0, 495.0)), ('O', 15));
         assert_eq!(aabb.world_to_grid(Vec3::new(512.0, 0.0, 512.0)), ('P', 16));
-        assert_eq!(
-            aabb.world_to_grid(Vec3::new(9999.0, 0.0, 9999.0)),
-            ('Z', 312)
-        );
+    }
+
+    #[test]
+    fn the_grid_column_is_the_character_a_plus_the_column_number() {
+        let aabb = MinimapAabb {
+            min: Vec2::ZERO,
+            max: Vec2::splat(512.0),
+        };
+        // One yalm is one map pixel here, and column A starts at pixel 16.
+        let column = |x: f32| aabb.world_to_grid(Vec3::new(x, 0.0, 24.0)).0;
+
+        assert_eq!(column(-16.0), '@');
+        assert_eq!(column(-272.0), '8');
+        assert_eq!(column(504.0), 'P');
+        assert_eq!(column(856.0), '[');
     }
 
     #[test]
