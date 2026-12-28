@@ -1313,8 +1313,9 @@ enum LayoutAnswer {
 }
 
 /// The observed words in the Layout view, by their answer
-/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json and a
-/// later sweep of the view in both clients). A word in no row is left to the
+/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json,
+/// docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json
+/// and a sweep of the view in both clients). A word in no row is left to the
 /// event refusal. Some commands are listed under one spelling only. Their other
 /// spellings reach this gate as the listed word when the install has a command
 /// table.
@@ -1349,6 +1350,73 @@ const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
             // `/jump` and `/help` answered with their own handlers' lines.
             "jump",
             "help",
+            // Canned emotes.
+            "laugh",
+            "cry",
+            "no",
+            "nod",
+            "goodbye",
+            "welcome",
+            "joy",
+            "clap",
+            "praise",
+            "smile",
+            "poke",
+            "slap",
+            "stagger",
+            "sigh",
+            "comfort",
+            "surprised",
+            "amazed",
+            "stare",
+            "blush",
+            "angry",
+            "disgusted",
+            "muted",
+            "doze",
+            "panic",
+            "grin",
+            "dance1",
+            "dance2",
+            "dance3",
+            "dance4",
+            "think",
+            "fume",
+            "doubt",
+            "sulk",
+            "psych",
+            "huh",
+            "shocked",
+            "hurray",
+            "toss",
+            // Option and status words, which print their own lines.
+            "anonymous",
+            "autotarget",
+            "online",
+            "away",
+            "hide",
+            "ignorepet",
+            "ignorefaith",
+            "ignoretrust",
+            "layoutctrl",
+            "statusparty",
+            "groundtargetst",
+            "targetcharaeffect",
+            "seacomup",
+            "yellsw",
+            "assistjsw",
+            "assistesw",
+            "blockaid",
+            "blockhelp",
+            "battlebgm",
+            "bellsw",
+            "mutebgm",
+            "mutese",
+            "lockstyle",
+            // Each printed its Conflict line, as outside the view.
+            "quarry",
+            "scout",
+            "sprint",
         ],
     ),
     (
@@ -1391,6 +1459,24 @@ const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
             "furcc",
             "guide",
             "primer",
+            "colonizationmap",
+            "supportdesk",
+            "recruitlist",
+            "hidefaith",
+            "hidetrust",
+            "emotefaith",
+            "emotetrust",
+            "satchel",
+            "sack",
+            "case",
+            "wardrobe2",
+            "wardrobe3",
+            "wardrobe4",
+            "wardrobe5",
+            "wardrobe6",
+            "wardrobe7",
+            "wardrobe8",
+            "mentor",
         ],
     ),
     (
@@ -1423,6 +1509,9 @@ const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
             "jobemote",
             "translate",
             "macro",
+            "volunteer",
+            "focustarget",
+            "seacom",
         ],
     ),
     (
@@ -1452,6 +1541,9 @@ const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
             "dig",
             "fish",
             "sitchair",
+            "automove",
+            "partyrequestcmd",
+            "jobmasterdisp",
         ],
     ),
 ];
@@ -10058,6 +10150,24 @@ pub(crate) mod tests {
             "/furcc",
             "/guide",
             "/primer",
+            "/colonizationmap",
+            "/supportdesk",
+            "/recruitlist",
+            "/hidefaith",
+            "/hidetrust",
+            "/emotefaith",
+            "/emotetrust",
+            "/satchel",
+            "/sack",
+            "/case",
+            "/wardrobe2",
+            "/wardrobe3",
+            "/wardrobe4",
+            "/wardrobe5",
+            "/wardrobe6",
+            "/wardrobe7",
+            "/wardrobe8",
+            "/mentor",
         ];
         let here = [
             "/ma \"Cure\" <me>",
@@ -10092,6 +10202,9 @@ pub(crate) mod tests {
             "/jobemote",
             "/translate",
             "/macro",
+            "/volunteer",
+            "/focustarget",
+            "/seacom",
         ] {
             let got = in_layout(line);
             assert!(
@@ -10123,6 +10236,9 @@ pub(crate) mod tests {
             "/dig",
             "/fish",
             "/sitchair",
+            "/automove",
+            "/partyrequestcmd",
+            "/jobmasterdisp",
         ] {
             let got = in_layout(line);
             assert!(
@@ -10166,10 +10282,96 @@ pub(crate) mod tests {
             "/vote",
             "/jump",
             "/help",
+            "/laugh",
+            "/cry",
+            "/no",
+            "/nod",
+            "/goodbye",
+            "/welcome",
+            "/joy",
+            "/clap",
+            "/praise",
+            "/smile",
+            "/poke",
+            "/slap",
+            "/stagger",
+            "/sigh",
+            "/comfort",
+            "/surprised",
+            "/amazed",
+            "/stare",
+            "/blush",
+            "/angry",
+            "/disgusted",
+            "/muted",
+            "/doze",
+            "/panic",
+            "/grin",
+            "/dance1",
+            "/dance2",
+            "/dance3",
+            "/dance4",
+            "/think",
+            "/fume",
+            "/doubt",
+            "/sulk",
+            "/psych",
+            "/huh",
+            "/shocked",
+            "/hurray",
+            "/toss",
+            "/anonymous",
+            "/autotarget",
+            "/online",
+            "/away",
+            "/hide",
+            "/ignorepet",
+            "/ignorefaith",
+            "/ignoretrust",
+            "/layoutctrl",
+            "/statusparty",
+            "/groundtargetst",
+            "/targetcharaeffect",
+            "/seacomup",
+            "/yellsw",
+            "/assistjsw",
+            "/assistesw",
+            "/blockaid",
+            "/blockhelp",
+            "/battlebgm",
+            "/bellsw",
+            "/mutebgm",
+            "/mutese",
+            "/lockstyle",
+            "/quarry",
+            "/scout",
+            "/sprint",
         ] {
             let got = in_layout(line);
             let want = parse_with_facts(line, &empty_entities(), outside);
             assert_eq!(format!("{got:?}"), format!("{want:?}"), "{line}");
+        }
+    }
+
+    #[test]
+    fn layout_mode_refuses_jump_while_sitting() {
+        for own_status in [
+            ffxi_proto::decode::animation::SIT,
+            ffxi_proto::decode::animation::SITCHAIR_FIRST,
+        ] {
+            let facts = SlashFacts {
+                mog_house_layout: true,
+                own_mog_house: true,
+                in_mog_house: true,
+                in_event: true,
+                own_status,
+                ..Default::default()
+            };
+            let got = parse_with_facts("/jump", &empty_entities(), facts);
+            assert!(
+                refused_with(&got, error_message::WHILE_SITTING),
+                "{own_status}: {got:?}"
+            );
         }
     }
 
