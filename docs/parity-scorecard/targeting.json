@@ -1238,6 +1238,16 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/target_box_4.jpg",
    "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring from a main-target NPC: which actors it offers and their order",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference ring holds only actors in view; Kuluu also offers Cahaurme (above the view) and Pourette (off to the left). The shared members keep the same order.",
+   "bead": "kuluu-next-f6s0.37.20",
+   "evidence": "artifacts/survey-b64a-w115/tab/hud.png, subs.png; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }

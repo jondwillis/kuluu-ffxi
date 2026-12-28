@@ -3024,6 +3024,16 @@
    "bead": "kuluu-next-1yjl.11.7",
    "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/oats-pair-sheet.jpg",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump: own hop start after Enter, hop count and resend when the echo is late",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Own hop start is within 0.1 s on both (reference 0.11 to 0.13 s, Kuluu 0.05 s after Enter, two samples each, from motion traces). With a late echo both hop again, but only the reference sends 0x11D again and can keep hopping.",
+   "bead": "kuluu-next-1yjl.141",
+   "evidence": "artifacts/survey-b64a-w115/jump/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }
