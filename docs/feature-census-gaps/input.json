@@ -546,13 +546,19 @@
   {
    "family": "input",
    "scenario": "Gamepad Y on a Magic List with no rows: whether the Options box takes focus",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.99",
    "confidence": "exists",
    "basis": "survey-b64a-w101 2026-12-27: not run; the reference fixture has spells in every category.",
    "reachability": "Virtual pad on a character with no spells of one category (addspell/delspell on a leased fixture, restore by addspell), compare after North.",
-   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json"
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "none for this branch; the reading is not tried on an empty list"
+   ]
   }
  ]
 }
