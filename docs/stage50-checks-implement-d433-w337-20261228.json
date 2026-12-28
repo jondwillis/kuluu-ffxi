@@ -1,0 +1,163 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-d433-w337",
+ "identity": "implement-d433-w337-95e7c8a2d",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, --timing"
+ },
+ "kuluu": {
+  "commit": "95e7c8a2d",
+  "binary": "kuluu-stage50",
+  "profile": "baseline, --timing"
+ },
+ "server": "shared xi-trial, zone 100 (LSB)",
+ "characters": "Shadenative (Kuluu), Shadecheck (reference), Readability (headless partner)",
+ "golden": "none: the reference side reports no sub-target candidate, arrow colour or menu row label as state",
+ "unit_tests": "stage50-unit.log of the build worktree: the hzud1, f6s0.37.22, 1yjl.132 and l05qz tests are all ok",
+ "menu_prompts": {
+  "main_target": "Forest Hare",
+  "cure": "both clients open on self; main arrow stays on the hare",
+  "dia": "both open on the hare (main target); gold main arrow stays under the blue sub arrow",
+  "potion": "both open on self; main arrow stays on the hare",
+  "verdict": "keep commit 33f8243ea",
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/cure_ref.png",
+   "artifacts/implement-d433-w337/s50/cure_kuluu.png",
+   "artifacts/implement-d433-w337/s50/dia_ref.png",
+   "artifacts/implement-d433-w337/s50/dia_kuluu.png",
+   "artifacts/implement-d433-w337/s50/potion_ref.png",
+   "artifacts/implement-d433-w337/s50/potion_kuluu.png",
+   "artifacts/implement-d433-w337/s50/q1_prompts.png",
+   "artifacts/implement-d433-w337/s50/q1_dia_arrows.png"
+  ]
+ },
+ "typed_lines": {
+  "attack_st_and_dia_st_hare_main": "both open on self, main arrow on the hare",
+  "attack_st_partner_24.9_25.1": "blue then red in both",
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/st_attack_ref.png",
+   "artifacts/implement-d433-w337/s50/st_attack_kuluu.png",
+   "artifacts/implement-d433-w337/s50/st_dia_ref.png",
+   "artifacts/implement-d433-w337/s50/st_dia_kuluu.png",
+   "artifacts/implement-d433-w337/s50/atk249_ref.png",
+   "artifacts/implement-d433-w337/s50/atk249_kuluu.png",
+   "artifacts/implement-d433-w337/s50/atk251_ref.png",
+   "artifacts/implement-d433-w337/s50/atk251_kuluu.png",
+   "artifacts/implement-d433-w337/s50/q2_typed.png"
+  ]
+ },
+ "cure_range_colour": {
+  "distances": [
+   19.8,
+   20.2,
+   20.45,
+   20.7,
+   21.2,
+   21.6,
+   22,
+   24.2,
+   24.7,
+   25.1
+  ],
+  "reference": [
+   "blue",
+   "blue",
+   "yellow",
+   "yellow",
+   "yellow",
+   "red",
+   "red",
+   "red",
+   "red",
+   "red"
+  ],
+  "kuluu": [
+   "blue",
+   "blue",
+   "blue",
+   "blue",
+   "blue",
+   "blue",
+   "blue",
+   "blue",
+   "yellow",
+   "red"
+  ],
+  "note": "the reference Cure band is near 20.8 yalms, not the 25 that Kuluu uses for f_10140a30",
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/cure_arrow_series.png"
+  ]
+ },
+ "party_marker": {
+  "reference": {
+   "20.0-20.2": "blue",
+   "20.7": "yellow",
+   "22-26.5": "red"
+  },
+  "kuluu": {
+   "20.0-22.0": "blue",
+   "24.7": "yellow",
+   "25.1-26.5": "red"
+  },
+  "latch": "the reference keeps the colour from the cursor opening while the member moves (blue at 26.5, red after a reopen); Kuluu updates live",
+  "main_arrow": "the reference keeps the main arrow over the targeted member during <stpt>; Kuluu draws none",
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/marker_sheet4.png",
+   "artifacts/implement-d433-w337/s50/marker_sheet5.png",
+   "artifacts/implement-d433-w337/s50/m198_ref.png",
+   "artifacts/implement-d433-w337/s50/m198_kuluu.png",
+   "artifacts/implement-d433-w337/s50/m260_ref.png",
+   "artifacts/implement-d433-w337/s50/m260_kuluu.png",
+   "artifacts/implement-d433-w337/s50/f202_ref.png",
+   "artifacts/implement-d433-w337/s50/f202_kuluu.png",
+   "artifacts/implement-d433-w337/s50/f207_ref.png",
+   "artifacts/implement-d433-w337/s50/f207_kuluu.png",
+   "artifacts/implement-d433-w337/s50/f220_ref.png",
+   "artifacts/implement-d433-w337/s50/f220_kuluu.png",
+   "artifacts/implement-d433-w337/s50/f247_ref.png",
+   "artifacts/implement-d433-w337/s50/f247_kuluu.png"
+  ]
+ },
+ "call_for_help": {
+  "matched": [
+   "Right toggles Disengage and Call for Help both ways",
+   "Enter keeps the list open on success and on refusal",
+   "with /blockhelp on, Right leaves Disengage",
+   "Disengage then works in both"
+  ],
+  "not_run": [
+   "/blockhelp on while the row already shows Call for Help (unit test only)",
+   "outbound 0x01A trace (chat lines only)"
+  ],
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/cfh_r1b_ref.png",
+   "artifacts/implement-d433-w337/s50/cfh_r1b_kuluu.png",
+   "artifacts/implement-d433-w337/s50/cfh_en_ref.png",
+   "artifacts/implement-d433-w337/s50/cfh_en_kuluu.png",
+   "artifacts/implement-d433-w337/s50/cfh_en2_ref.png",
+   "artifacts/implement-d433-w337/s50/cfh_en2_kuluu.png",
+   "artifacts/implement-d433-w337/s50/bh3_ref.png",
+   "artifacts/implement-d433-w337/s50/bh3_kuluu.png",
+   "artifacts/implement-d433-w337/s50/cfh_rows.png"
+  ]
+ },
+ "map_column": {
+  "x=-1800": "@-11 both",
+  "x=-3000": "8-11 both",
+  "x=2800": "[-11 both",
+  "x=3000": "]-11 both",
+  "evidence": [
+   "artifacts/implement-d433-w337/s50/map-1800_ref.png",
+   "artifacts/implement-d433-w337/s50/map-1800_kuluu.png",
+   "artifacts/implement-d433-w337/s50/map-3000_ref.png",
+   "artifacts/implement-d433-w337/s50/map-3000_kuluu.png",
+   "artifacts/implement-d433-w337/s50/map2800_ref.png",
+   "artifacts/implement-d433-w337/s50/map2800_kuluu.png",
+   "artifacts/implement-d433-w337/s50/map3000_ref.png",
+   "artifacts/implement-d433-w337/s50/map3000_kuluu.png",
+   "artifacts/implement-d433-w337/s50/map_labels.png"
+  ]
+ }
+}

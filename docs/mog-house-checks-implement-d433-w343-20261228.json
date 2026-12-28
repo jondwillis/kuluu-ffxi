@@ -1,0 +1,75 @@
+{
+ "actor": "implement-d433-w343",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-f6s0.24.43",
+  "kuluu-next-f6s0.24.44",
+  "kuluu-next-f6s0.24.46",
+  "kuluu-next-f6s0.24.47",
+  "kuluu-next-1yjl.133"
+ ],
+ "identities": {
+  "kuluu": "kuluu-stage50, commit f4a62b8ed, baseline menu profile, 15 FPS",
+  "reference": "not launched; stored halves of survey-b64a-w28, -w36 and -w95 (pin 4cb22de1, game 30261102_0, baseline)",
+  "server": "xi-trial shared",
+  "character": "Surveyfoun (16), own Mog House 1F, placed bed (2) and planted Brass Flowerpot (217)"
+ },
+ "evidence": "artifacts/implement-d433-w343/",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.24.43",
+   "result": "matched",
+   "observed": "Up on Storage selects Remodel; Down on Remodel selects Storage",
+   "frames": [
+    "moog-up_kuluu.png",
+    "moog-down_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.44",
+   "result": "matched",
+   "observed": "Cursor on Bastokan style, Escape, reopen: cursor on No changes",
+   "frames": [
+    "rm-sheet.jpg"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.46",
+   "result": "matched",
+   "observed": "No Help window while Make changes? is open",
+   "frames": [
+    "make-changes_kuluu.png"
+   ],
+   "remaining_difference": "The Make changes? box left edge is at 20 percent of the screen width; the reference (artifacts/survey-b64a-w28/rm6.jpg) has it at 10 percent, over the style list. The Layout questions already sit at 10 percent."
+  },
+  {
+   "bead": "kuluu-next-f6s0.24.47",
+   "result": "asks first: matched; Yes branch: different",
+   "observed": "Clear away all furniture? Yes, then Dispose of what is currently growing? with No selected; No leaves bed, pot and plant (char_inventory exdata unchanged) and returns to the view with no menu",
+   "frames": [
+    "ra2-sheet.jpg",
+    "ra2-no_kuluu.png"
+   ],
+   "not_run": "Yes at the second question. Source read at f4a62b8ed: DisposeGrowing calls remove_floor, which removes every furnishing; the one reference observation (survey-b64a-w36) removed the pot only. Pot stages that ask remain unobserved."
+  },
+  {
+   "bead": "kuluu-next-1yjl.133",
+   "result": "different",
+   "observed": "Every word of the survey-b64a-w28 sweep gives the reference line class or silence, except /jump, silent here (reference: cannot perform that action while sitting). All words of the survey-b64a-w95 groups print You cannot use that command at this time.",
+   "method": "Each word typed through key-drive in the Layout view with no menu. Server replies can arrive after the 1.5 s read, so a line can sit under the next word in the log.",
+   "log": "layout-sweep.jsonl"
+  },
+  {
+   "golden": "camera-seat-mog-door-exit-8mtd7",
+   "result": "matched on a fresh launch straight to the door (chase_distance 3.0)",
+   "note": "A first run after using the Layout view read chase_distance 4.0 inside the room and after the exit. The reference distance after leaving Layout is not observed."
+  }
+ ],
+ "not_run": [
+  {
+   "bead": "kuluu-next-f6s0.30.30",
+   "reason": "run wrapped up before the local transport server was started"
+  }
+ ],
+ "restore": "chars and char_stats mp restored by UPDATE; char_inventory equals the start rows. isstylelocked was set to 1 by /lockstyleset and was reset to 0 (its start value was not captured)."
+}

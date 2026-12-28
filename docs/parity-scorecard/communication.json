@@ -2137,10 +2137,10 @@
    "family": "communication",
    "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
    "status": "matched",
-   "reason": "Kuluu 924ff2bb8: whole Surveyfoun, 15 narrow letters and 8 W; cut Surveyfou... and Wwwwwwww..., as the reference frames.",
-   "bead": "kuluu-next-5szd9",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
-   "identity": "november"
+   "reason": "Kuluu 6ce364a52: a name of 79 units (Shadecheck) is whole, as the reference Shadenative; Surveyfounx is cut.",
+   "bead": "kuluu-next-7r9p1",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/sea_kuluu.png; reference artifacts/implement-d433-w321/zdd74/ref_results_ref.png, artifacts/implement-d433-w263/sea1_ref.png",
+   "identity": "implement-d433-w344-6ce364a52"
   },
   {
    "family": "communication",
