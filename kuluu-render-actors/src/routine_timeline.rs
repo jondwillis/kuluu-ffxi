@@ -1193,6 +1193,17 @@ impl ActiveScheduler {
         })
     }
 
+    /// The target twin of [`Self::locks_at`]: true while a 0x08 interval covers `frame`, which locks the
+    /// routine's targets and not the actor that runs it.
+    pub fn locks_target_at(&self, frame: u32) -> bool {
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::TargetAnimationLock
+                && t.frame <= frame
+                && frame < t.frame + t.stage.duration_u32()
+        })
+    }
+
     /// The MovementLock twin of [`Self::locks_at`]: true while a 0x2E interval covers `frame`.
     /// A cast or a ranged aim never movement-locks a player (Unverified: hold a movement key
     /// through both in the reference and read the position), so only
@@ -1633,6 +1644,15 @@ impl ActiveSchedulers {
     /// test itself (ActionTimer1 reached 2 and 3 when a hit reaction overlapped a swing).
     pub fn is_locked_now(&self) -> bool {
         self.routines.iter().any(|r| r.locks_at(r.current_frame()))
+    }
+
+    /// The targets that these routines lock now ([`ActiveScheduler::locks_target_at`]). The reference counts
+    /// that lock on the target, so ask every running actor, not only the target's own routines.
+    pub fn locked_targets_now(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.routines
+            .iter()
+            .filter(|r| r.locks_target_at(r.current_frame()))
+            .flat_map(|r| r.all_targets())
     }
 
     /// True while an item task graph's MovementLock interval covers its current frame. A user

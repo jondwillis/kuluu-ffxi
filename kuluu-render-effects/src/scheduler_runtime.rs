@@ -2322,7 +2322,11 @@ pub fn dispatch_flinch_stages(
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-status {status:?}", host.index());
             continue;
         }
-        if q_scheds.get(host).is_ok_and(|s| s.is_locked_now()) {
+        if q_scheds.get(host).is_ok_and(|s| s.is_locked_now())
+            || q_scheds
+                .iter()
+                .any(|s| s.locked_targets_now().any(|target| target == host))
+        {
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-locked", host.index());
             continue;
         }

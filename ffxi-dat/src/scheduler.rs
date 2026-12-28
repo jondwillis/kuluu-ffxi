@@ -61,6 +61,8 @@ pub const CONTROL_FLOW_CONDITION: u8 = 0x6B;
 const BEARING_SWING_OPCODE: u8 = 0x5D;
 const ANIMATION_LOCK_OPCODE: u8 = 0x07;
 const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
+// FFXiMain.dll 30261102_0: the 0x08 case (VA 0x1005A2CD) builds the 0x07 lock task on the routine's target.
+const TARGET_ANIMATION_LOCK_OPCODE: u8 = 0x08;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
 // the frozen position proxies (0x15, 0x16) and their ends (0x17, 0x18), MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
 // (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
@@ -1279,6 +1281,11 @@ pub enum StageKind {
     /// not lock.
     AnimationLock,
 
+    /// 0x08 - the [`StageKind::AnimationLock`] of the routine's target. The same task as 0x07 on the other actor
+    /// (FFXiMain.dll 30261102_0, VA 0x1005A2CD calls the constructor at VA 0x100607E0 with the target). It holds no
+    /// busy count. The Raise effects use it to keep the raised actor in its finished get-up pose.
+    TargetAnimationLock,
+
     /// 0x2E - MovementLock for `duration_frames` frames of the routine clock (research/xim
     /// EffectRoutineParser.kt parseSection2 MovementLockEffect): the actor's movement is
     /// withheld for the interval, the pose is untouched - facing is the separate 0x2F lock.
@@ -1698,6 +1705,7 @@ impl StageKind {
             // ActionTimer1 animation lock, refcounted across overlapping routines. The first
             // form carries a zero dword after delay/duration; the magic form is argument-less.
             ANIMATION_LOCK_OPCODE | ANIMATION_LOCK_MAGIC_OPCODE => Self::AnimationLock,
+            TARGET_ANIMATION_LOCK_OPCODE => Self::TargetAnimationLock,
             // research/xim EffectRoutineParser.kt parseSection2 - MovementLockEffect, argument-less.
             MOVEMENT_LOCK_OPCODE => Self::MovementLock,
             // FFXiMain.dll retail-2026-09 dispatch case 45 (jump-table cell RVA 0x5DCD0) holds the
@@ -5182,6 +5190,24 @@ mod vehicle_contract_tests {
                 (Some(BusyHold::Actor), 20)
             ]
         );
+    }
+
+    /// The main routine of the Raise III effect (ROM/13/37.DAT) locks its target for 320 routine frames.
+    #[test]
+    fn the_target_lock_stage_locks_the_target_and_holds_no_busy_count() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(three_word_stage(
+            TARGET_ANIMATION_LOCK_OPCODE,
+            0,
+            320,
+            [0; 4],
+        ));
+
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let stage = &s.stages[0].stage;
+        assert_eq!(stage.kind, StageKind::TargetAnimationLock);
+        assert_eq!(stage.duration_frames, 320);
+        assert_eq!(stage.busy_hold(), None);
     }
 
     fn look_body(stages: &[(u8, u32)]) -> Vec<u8> {

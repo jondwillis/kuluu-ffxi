@@ -339,6 +339,25 @@ pub(crate) mod tests {
         }
     }
 
+    /// The Raise III effect locks its target for 320 routine frames from the start of its routine, past the
+    /// end of the get-up it calls. The lock is the target's, so the caster stays unlocked.
+    #[test]
+    fn a_target_lock_stage_locks_the_target_until_it_ends() {
+        use crate::routine_timeline::ActiveSchedulers;
+        use ffxi_dat::scheduler::StageKind;
+        let raised = Entity::from_bits(1 << 32 | 2);
+        let raise_at = |frame: f32| {
+            let mut raise = routine_of(&[(0, StageKind::TargetAnimationLock, 0x08, 320)])
+                .with_target(Some(raised));
+            raise.elapsed = frame / kuluu_render_core::frame_clock::ROUTINE_FPS;
+            ActiveSchedulers::one(raise)
+        };
+        let held = raise_at(319.5);
+        assert!(!held.is_locked_now());
+        assert_eq!(held.locked_targets_now().collect::<Vec<_>>(), [raised]);
+        assert_eq!(raise_at(321.0).locked_targets_now().count(), 0);
+    }
+
     /// Hume M's unarmed `bti1`: the 0x59 lock holds the swinging player for 56 routine frames and
     /// the 0x20 stage holds the mob for 44. The 0x07 lock and the routine's later stages hold
     /// nobody, so the player's hold ends at frame 56 at either swing tempo.
