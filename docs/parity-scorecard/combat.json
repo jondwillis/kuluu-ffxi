@@ -3044,6 +3044,26 @@
    "bead": "kuluu-next-f6s0.138",
    "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
    "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays hit3, damv and hit1 about 0.3-0.4 s after the shot; Kuluu plays only the sho1 arrow effect.",
+   "bead": "kuluu-next-f6s0.22.22",
+   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Sit and engage typed once a self-target Cure finishes: start of the new pose, own and observed PC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference starts the pose 2.0-2.2 s after the finish; Kuluu at 5.2-5.7 s, own and observing another PC.",
+   "bead": "kuluu-next-f6s0.134",
+   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
   }
  ]
 }
