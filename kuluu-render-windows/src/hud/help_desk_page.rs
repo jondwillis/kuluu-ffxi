@@ -6,10 +6,12 @@
 //! window, at half the page's brightness. The page sits under the chat
 //! log and status sidebar; the list and help bar are hidden while it is open.
 //!
-//! The movement keys pan the page inside its bounds; the Help Desk input owner
-//! writes the offset here. At the drawn scale the image is as wide as its
-//! surface, so only the vertical travel is open. The reference draws the page
-//! larger; its scale is not read yet.
+//! A page opens at the surface's width, so that each line is whole, at the
+//! reference's corner of the page, and every new page returns there. The zoom
+//! runs from that width to four times it and stays for the next page and the
+//! next open. The reference opens at twice the width
+//! (docs/stage45-reference-readings-implement-d433-w272-20261227.json). The
+//! Help Desk input owner writes the pan and the zoom here.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -38,11 +40,18 @@ const PAGE_IMAGE_COLOR: Color = Color::linear_rgba(
     PAGE_IMAGE_ALPHA,
 );
 
-/// The page image fills the viewport width and overhangs the top edge.
-const PAGE_SIDE: Val = Val::Vw(100.0);
-const PAGE_TOP: Val = Val::Vh(-100.0 * 104.0 / 720.0);
-/// [`PAGE_TOP`] as a share of the surface height.
-const PAGE_TOP_SHARE: f32 = -104.0 / 720.0;
+/// The page point at the surface's top left when a page opens, as a share of
+/// the page's side: (777, 567) of the 2560 pixels the reference draws at
+/// 1280x720. A page no wider than the surface holds its left edge there.
+const HOME_CORNER: Vec2 = Vec2::new(777.0 / 2560.0, 567.0 / 2560.0);
+/// The page's side in surface widths.
+const DEFAULT_ZOOM: f32 = 1.0;
+pub const PRIMER_ZOOM_RANGE: (f32, f32) = (1.0, 4.0);
+
+/// Where the page is drawn until its surface is laid out: the opening view on a
+/// 1280x720 surface.
+const PAGE_SIDE: Val = Val::Vw(100.0 * DEFAULT_ZOOM);
+const PAGE_TOP: Val = Val::Vh(-100.0 * 283.5 / 720.0);
 
 /// The open primer page, shared with the Help Desk input owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,11 +66,22 @@ pub struct OpenPrimerPage {
 
 /// Which primer page is open, if any. Enter advances the page with wrap and
 /// Escape closes the viewer without moving the list cursor.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct PrimerPageView {
     open: Option<OpenPrimerPage>,
-    /// How far the image has moved from where the page opens.
-    pan: Vec2,
+    /// The page point at the surface's top left, as a share of the page's side.
+    corner: Vec2,
+    zoom: f32,
+}
+
+impl Default for PrimerPageView {
+    fn default() -> Self {
+        Self {
+            open: None,
+            corner: HOME_CORNER,
+            zoom: DEFAULT_ZOOM,
+        }
+    }
 }
 
 impl PrimerPageView {
@@ -83,7 +103,7 @@ impl PrimerPageView {
             page_count,
             page: 0,
         });
-        self.pan = Vec2::ZERO;
+        self.corner = HOME_CORNER;
     }
 
     /// Advance to the next page, wrapping to the first after the last.
@@ -92,23 +112,35 @@ impl PrimerPageView {
             return false;
         };
         open.page = (open.page + 1) % open.page_count;
-        self.pan = Vec2::ZERO;
+        self.corner = HOME_CORNER;
         true
     }
 
     pub fn close(&mut self) {
         self.open = None;
-        self.pan = Vec2::ZERO;
     }
 
-    pub fn pan(&self) -> Vec2 {
-        self.pan
+    pub fn corner(&self) -> Vec2 {
+        self.corner
     }
 
-    /// Moves the image; the presentation keeps it inside its bounds.
+    pub fn zoom(&self) -> f32 {
+        self.zoom
+    }
+
+    /// Moves the view over the page by `delta` surface widths, the same screen
+    /// distance at every zoom. The presentation keeps it inside the page.
     pub fn pan_by(&mut self, delta: Vec2) {
         if self.open.is_some() {
-            self.pan += delta;
+            self.corner += delta / self.zoom;
+        }
+    }
+
+    /// Changes the page's side by `delta` surface widths.
+    pub fn zoom_by(&mut self, delta: f32) {
+        if self.open.is_some() {
+            let (least, most) = PRIMER_ZOOM_RANGE;
+            self.zoom = (self.zoom + delta).clamp(least, most);
         }
     }
 }
@@ -236,8 +268,8 @@ fn update_page(
     spawn_page(&mut commands, &handle, key);
 }
 
-/// Draws the pan, and cuts it back to the travel the surface leaves: the image
-/// edge never enters the surface.
+/// Draws the view, and cuts its corner back to the page: the image edge never
+/// enters the surface.
 fn place_page(
     mut view: ResMut<PrimerPageView>,
     surfaces: Query<(&ComputedNode, &Children), With<PageSurface>>,
@@ -248,25 +280,24 @@ fn place_page(
         if size.x <= 0.0 || size.y <= 0.0 {
             continue;
         }
-        let home = Vec2::new(0.0, PAGE_TOP_SHARE * size.y);
-        // The image is a square as wide as the surface.
-        let travel = (size - Vec2::splat(size.x)).min(Vec2::ZERO);
-        let at = (home + view.pan()).clamp(travel, Vec2::ZERO);
-        let pan = at - home;
-        if pan != view.pan() {
-            view.pan = pan;
+        // The image is a square.
+        let side = size.x * view.zoom;
+        let travel = (Vec2::splat(side) - size).max(Vec2::ZERO);
+        let at = (view.corner * side).clamp(Vec2::ZERO, travel);
+        let corner = at / side;
+        if !corner.abs_diff_eq(view.corner, 1e-6) {
+            view.corner = corner;
         }
-        let (left, top) = if pan == Vec2::ZERO {
-            (Val::ZERO, PAGE_TOP)
-        } else {
-            let share = at / size * 100.0;
-            (Val::Percent(share.x), Val::Percent(share.y))
-        };
+        let width = Val::Vw(100.0 * view.zoom);
+        let share = -at / size * 100.0;
+        let (left, top) = (Val::Percent(share.x), Val::Percent(share.y));
         for &child in children {
             if let Ok(mut node) = images.get_mut(child) {
-                if node.left != left || node.top != top {
+                if node.left != left || node.top != top || node.width != width {
                     node.left = left;
                     node.top = top;
+                    node.width = width;
+                    node.height = width;
                 }
             }
         }
@@ -347,12 +378,33 @@ mod tests {
         assert!(!view.is_open());
     }
 
+    /// The page's side and the page pixel at the top left of a 1280x720
+    /// surface, after `change`.
+    fn drawn(
+        app: &mut App,
+        image: Entity,
+        change: impl FnOnce(&mut PrimerPageView),
+    ) -> (f32, Vec2) {
+        change(&mut app.world_mut().resource_mut::<PrimerPageView>());
+        app.update();
+        let node = app.world().get::<Node>(image).unwrap();
+        let (Val::Percent(x), Val::Percent(y), Val::Vw(side)) = (node.left, node.top, node.width)
+        else {
+            panic!("placed: {node:?}");
+        };
+        assert_eq!(node.height, node.width);
+        (
+            (side * 12.8).round(),
+            Vec2::new(-x * 12.8, -y * 7.2).round(),
+        )
+    }
+
     #[test]
-    fn a_pan_moves_the_page_and_stops_at_its_edges() {
+    fn a_page_opens_at_the_surface_width_and_pans_and_zooms_within_it() {
         let mut app = App::new();
         app.init_resource::<PrimerPageView>()
             .add_systems(Update, place_page);
-        app.world_mut().resource_mut::<PrimerPageView>().show(1, 2);
+        app.world_mut().resource_mut::<PrimerPageView>().show(1, 3);
         let image = app.world_mut().spawn((PageImage, Node::default())).id();
         let open = app.world().resource::<PrimerPageView>().open().unwrap();
         app.world_mut()
@@ -367,25 +419,45 @@ mod tests {
                 },
             ))
             .add_child(image);
-        // The image's offset in UI units, or `None` where the page opens.
-        let mut pan = |delta: Vec2| {
-            app.world_mut()
-                .resource_mut::<PrimerPageView>()
-                .pan_by(delta);
-            app.update();
-            let node = app.world().get::<Node>(image).unwrap();
-            match (node.left, node.top) {
-                (Val::Percent(x), Val::Percent(y)) => Some(Vec2::new(x * 12.8, y * 7.2).round()),
-                home => {
-                    assert_eq!(home, (Val::ZERO, PAGE_TOP));
-                    None
-                }
-            }
-        };
-        assert_eq!(pan(Vec2::ZERO), None);
-        assert_eq!(pan(Vec2::new(0.0, -100.0)), Some(Vec2::new(0.0, -204.0)));
-        assert_eq!(pan(Vec2::new(50.0, -900.0)), Some(Vec2::new(0.0, -560.0)));
-        assert_eq!(pan(Vec2::new(0.0, 900.0)), Some(Vec2::ZERO));
+        let (side, at) = drawn(&mut app, image, |_| {});
+        assert_eq!((side, at.x), (1280.0, 0.0), "the whole width shows");
+        assert!((at.y - 283.5).abs() <= 1.0, "{at}");
+        let far = Vec2::splat(9.0);
+        assert_eq!(
+            drawn(&mut app, image, |view| view.pan_by(far)).1,
+            Vec2::new(0.0, 560.0)
+        );
+        assert_eq!(
+            drawn(&mut app, image, |view| view.pan_by(-far)).1,
+            Vec2::ZERO
+        );
+        // A tenth of the surface width is the same screen distance at 4x.
+        assert_eq!(
+            drawn(&mut app, image, |view| view.zoom_by(9.0)),
+            (5120.0, Vec2::ZERO)
+        );
+        assert_eq!(
+            drawn(&mut app, image, |view| view.pan_by(Vec2::new(0.1, 0.0))).1,
+            Vec2::new(128.0, 0.0)
+        );
+        assert_eq!(
+            drawn(&mut app, image, |view| view.zoom_by(-9.0)),
+            (1280.0, Vec2::ZERO)
+        );
+        drawn(&mut app, image, |view| view.zoom_by(1.0));
+        assert_eq!(
+            drawn(&mut app, image, |view| {
+                view.advance();
+            }),
+            (2560.0, Vec2::new(777.0, 567.0)),
+            "a new page opens at the reference corner"
+        );
+        let reopened = drawn(&mut app, image, |view| {
+            view.zoom_by(1.0);
+            view.close();
+            view.show(2, 1);
+        });
+        assert_eq!(reopened.0, 3840.0, "the zoom stays across a reopen");
     }
 
     #[test]
