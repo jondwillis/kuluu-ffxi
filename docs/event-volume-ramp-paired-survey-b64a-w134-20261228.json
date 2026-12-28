@@ -1,0 +1,21 @@
+{
+ "id": "event-volume-ramp-paired-survey-b64a-w134-20261228",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w134",
+ "beads": ["kuluu-next-dwfc.3.4", "kuluu-next-dwfc.3.19"],
+ "identity": "b64a-w134-18601b48a: Kuluu 18601b48a --timing; reference 4cb22de1 build/reference-sound-log, --timing --silent-audio, FFXI_SOUND_LOG=1; shared xi-trial; laptop",
+ "inputs": "!zone 261, !hp 9999, !cs 29 on each client, Enter every 4 s. Kuluu query event_state sound.groups at 10 Hz. Reference DirectSound volume lines. The clients ran the event in separate passes.",
+ "kuluu": {
+  "mute": "system and zone gain 1.0 to 0.100 linear over 8.33 s; effects stays 1.0",
+  "restore": "0.100 to 0.999 in 1.03 s; 1.0 over 0.5 s at event end"
+ },
+ "reference": {
+  "mute": "bed buffer 0 falls from -308 to -2588 in about 8.6 s, near linear in gain; -2320 (gain 0.100 of start) at 8.34 s",
+  "floor": "-2588 against -308 unmuted: 22.8 dB (gain 0.072); one-shots of hashes d5d6300c, d46db09a and 3a7428bc play at -2588 muted and -308 after restore",
+  "restore": "-2320 to -308 in 0.98 s",
+  "crash": "the first reference client exited (GameStart returned 0) about 1 s after its first !cs 29; the second launch ran the event"
+ },
+ "result": "ramp time (8.33 against about 8.6 s) and restore time match; floor differs by 2.8 dB",
+ "not_run": "opcode 0x69 (immediate mute); no user skip",
+ "evidence": ["artifacts/survey-b64a-w134/dwfc.3.4-ref-event29-sound.log.gz", "artifacts/survey-b64a-w134/dwfc.3.4-kuluu-event29-groups.jsonl"]
+}

@@ -1063,7 +1063,7 @@
    "family": "communication",
    "scenario": "Link List name colour for an alliance member or leader, a mentor and a disconnecting member",
    "basis": "2026-12-27 survey-b64a-w52 paired white, party cyan and leader yellow; these states were not staged",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (survey-b64a-w129): docs/survey-b64a-w129-observations-20261228.json; alliance and disconnecting not staged, chart read covers them",
    "priority": 4,
    "owner_bead": "kuluu-next-mwmc.10",
    "residual_of": "communication: Link List member name colours by member state (cyan, yellow, white)",
@@ -1075,7 +1075,11 @@
     "Which members the server marks as party leader (0x0008) inside an alliance",
     "No paired frame of an alliance, mentor or disconnecting member"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "communication: Link List member name colours: leader, member and solo member"
+   ]
   }
  ]
 }

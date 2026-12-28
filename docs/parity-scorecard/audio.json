@@ -77,9 +77,9 @@
    "scenario": "Level-up sound: mixer gain and positional cue",
    "status": "matched",
    "bead": "kuluu-next-zm81.6",
-   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json; docs/landed-check-impl-zm81-w14-20261205.json; docs/landed-check-impl-lvl-w22-20261205.json; docs/retrial-zm81-implement-cc5-p31-20261207.json",
-   "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-12-07 (implement-cc5-p31, main c0671f04, Kuluu sha256 b413113e, local slot 0, reference pin 4cb22de silent instrumented): reference focal read back 350 (d3d8 projection) and Kuluu default focal 350, mirror geometry, eye 4 yalms west. Own se012094 -367 pan 0 and se000007 -547 match. Other-character se012094: reference -257 pan +3968 (byte 89), Kuluu -262 pan -3809 (byte 39), the mirror within one pan byte and 5 mB, stable over 3 runs. Cues, banner and chat line start together at 10.13 to 10.20 s after the 0x02D in Kuluu against 10.61 to 10.63 s in the reference (0.43 to 0.48 s apart, inside 0.5 s). Tolerance used: level 10 mB, pan one byte, onset 0.5 s. Not covered: slider sweep, second pose. A K.O. leveller releases 1.0 s after the K.O. in the reference and is not implemented in Kuluu (separate needs-fix)."
+   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json; docs/landed-check-impl-zm81-w14-20261205.json; docs/landed-check-impl-lvl-w22-20261205.json; docs/retrial-zm81-implement-cc5-p31-20261207.json; docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-sound-29fae3e3a",
+   "reason": "Paired 2026-12-28 (survey-b64a-w129): another character's se012094 at three listener poses at volume 100 and one at volume 50 matches (gain within 5 mB, pan within one byte); own se012094 and se000007 match at 100 and 50."
   },
   {
    "family": "audio",
@@ -870,6 +870,16 @@
    "bead": "kuluu-next-zm81.27.3",
    "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
    "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ceizak event 29 (0x6A level 100 over 500, mask 6): ramp 8.33 s against about 8.6 s and restore 1.0 s match; the muted floor is 22.8 dB down in the reference and 20 dB down in Kuluu",
+   "bead": "kuluu-next-dwfc.3.19",
+   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json",
+   "identity": "b64a-w134-18601b48a"
   }
  ]
 }
