@@ -1025,42 +1025,15 @@ impl<'a> Keepalive<'a> {
         if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
             let _ = self.event_tx.send(ev);
         }
-        // A Query without a reply fails visibly instead of pending forever.
-        let (expired, next) = self.recipient_lookup.expire(std::time::Instant::now());
-        if let Some(name) = expired {
-            let _ = self.event_tx.send(AgentEvent::DeliveryBoxUpdated {
-                box_no: crate::state::DeliveryBoxNo::Outgoing,
-                update: crate::state::DeliveryBoxUpdate::RecipientCheck {
-                    ok: false,
-                    same_account: false,
-                },
-            });
-            // The reference prints nothing for a failed check, so the
-            // timeout goes to the dev-HUD-only debug channel.
+        // A Query without a reply closes the box, as the reference does.
+        if let Some(name) = self.recipient_lookup.expire(std::time::Instant::now()) {
             tracing::warn!(%name, "no reply to the delivery recipient Query");
-            let _ = self.event_tx.send(AgentEvent::ChatLine {
-                line: ChatLine {
-                    spans: Vec::new(),
-                    channel: ChatChannel::Debug,
-                    sender: "<client>".into(),
-                    text: format!("[delivery] No reply while checking {name}."),
-                    server_ts: 0,
-                    relation: None,
-                    result: None,
-                    battle: None,
-                },
-            });
-        }
-        if let Some(next) = next {
-            send_recipient_query(
-                self.map,
-                &mut self.recipient_lookup,
-                next,
-                &mut self.sub_seq,
-                self.server_last_seq,
-                &self.event_tx,
-            )
-            .await;
+            let line = self
+                .ctx
+                .sysmes_resolver
+                .delivery_refusal(crate::delivery_box::DeliveryRefusal::Congested);
+            let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+            self.dbox.abandon_box();
         }
 
         // Advance the cast bar and clear the action lock when it expires.

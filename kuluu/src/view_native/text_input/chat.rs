@@ -203,7 +203,7 @@ fn apply_text_entry(
         TextEntryAction::CursorRight => buffer.move_right(),
         TextEntryAction::AutoTranslate => {
             if let Some(picker) = picker {
-                picker.handle_key(&Key::Tab, bindings, buffer);
+                picker.handle_key(&Key::Tab, bindings, buffer, false);
             }
         }
         TextEntryAction::Commit => return ChatAction::Submit,
@@ -333,10 +333,10 @@ fn chat_input_system(
                 if !buffer.composition.is_empty() {
                     continue;
                 }
-                if picker
-                    .as_deref_mut()
-                    .is_some_and(|picker| picker.handle_key(&ev.logical_key, &bindings, buffer))
-                {
+                let shift = super::shift_held(events.held.as_deref());
+                if picker.as_deref_mut().is_some_and(|picker| {
+                    picker.handle_key(&ev.logical_key, &bindings, buffer, shift)
+                }) {
                     continue;
                 }
                 handle_chat_key(

@@ -47,11 +47,51 @@ impl Rename {
     pub(super) fn on_key(&self, key: LobbyKey) -> Option<Step> {
         match (&self.stage, key) {
             (Stage::Notice, LobbyKey::Confirm) => Some(Step::OpenEntry),
-            (Stage::Entry, LobbyKey::Confirm) if !self.name.is_empty() => Some(Step::Submit),
+            (Stage::Entry, LobbyKey::Confirm) => Some(Step::Submit),
             (Stage::Notice | Stage::Entry, LobbyKey::Cancel) => Some(Step::Close),
             (Stage::Refused(_), LobbyKey::Confirm | LobbyKey::Cancel) => Some(Step::Close),
             _ => None,
         }
+    }
+}
+
+/// The reference asks no server for a name shorter than this
+/// (docs/charts/lobby-rename-required.md).
+const NAME_MIN_LETTERS: usize = 3;
+
+/// The box number of a name that is too short, FFXI-3110.
+const NAME_TOO_SHORT_CODE: u16 = 110;
+
+/// The refusal codes whose name the reference keeps: 313 and 322, a name
+/// that is taken.
+const TAKEN_CODES: [u16; 2] = [313, 322];
+
+/// The last name the server refused as taken, and its code, for this visit to
+/// character select.
+#[derive(Resource, Default)]
+pub(super) struct RefusedName(Option<(String, u16)>);
+
+impl RefusedName {
+    pub(super) fn record(&mut self, name: &str, code: u16) {
+        if TAKEN_CODES.contains(&code) {
+            self.0 = Some((name.to_owned(), code));
+        }
+    }
+
+    pub(super) fn clear(&mut self) {
+        self.0 = None;
+    }
+
+    /// The box number that refuses `name` here, with nothing sent. The
+    /// repeat test is case sensitive.
+    pub(super) fn local_code(&self, name: &str) -> Option<u16> {
+        if name.chars().count() < NAME_MIN_LETTERS {
+            return Some(NAME_TOO_SHORT_CODE);
+        }
+        self.0
+            .as_ref()
+            .filter(|(refused, _)| refused == name)
+            .map(|&(_, code)| code)
     }
 }
 
@@ -82,12 +122,26 @@ mod tests {
     }
 
     #[test]
-    fn an_empty_name_is_not_sent() {
-        let mut open = rename();
-        open.stage = Stage::Entry;
-        assert_eq!(open.on_key(LobbyKey::Confirm), None);
-        open.name = "Newname".into();
-        assert_eq!(open.on_key(LobbyKey::Confirm), Some(Step::Submit));
+    fn a_short_name_is_refused_without_a_send() {
+        let refused = RefusedName::default();
+        for name in ["", "A", "Ab"] {
+            assert_eq!(refused.local_code(name), Some(NAME_TOO_SHORT_CODE));
+        }
+        assert_eq!(refused.local_code("Abc"), None);
+    }
+
+    #[test]
+    fn a_taken_name_is_refused_again_without_a_send() {
+        let mut refused = RefusedName::default();
+        refused.record("Takenname", 314);
+        assert_eq!(refused.local_code("Takenname"), None, "314 is not kept");
+        refused.record("Takenname", 313);
+        assert_eq!(refused.local_code("Takenname"), Some(313));
+        assert_eq!(refused.local_code("takenname"), None);
+        refused.record("Other", 322);
+        assert_eq!(refused.local_code("Takenname"), None, "only the last one");
+        refused.clear();
+        assert_eq!(refused.local_code("Other"), None);
     }
 
     #[test]

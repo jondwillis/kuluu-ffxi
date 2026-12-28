@@ -370,19 +370,18 @@ impl DeliveryScreenState {
     }
 
     /// Settles the check that the OK button started. The reference moves the
-    /// cursor to slot 1 when OK is pressed and returns it to the field,
-    /// name kept and nothing printed, when the name is refused. A confirmed
-    /// name leaves the cursor on slot 1. The session reports a timeout as a
-    /// refusal.
+    /// cursor to slot 1 when OK is pressed. When the name is refused it
+    /// reopens the name entry, name kept; this returns `true` for that case.
+    /// A confirmed name leaves the cursor on slot 1.
     ///
     /// The status can still hold an earlier result when the check starts, so
     /// a refusal counts only after this check's Pending was seen.
-    pub fn follow_recipient_check(&mut self, d: &DeliveryBoxState) {
+    pub fn follow_recipient_check(&mut self, d: &DeliveryBoxState) -> bool {
         let Some(check) = self.recipient_check.as_ref() else {
-            return;
+            return false;
         };
         if d.recipient_checks == check.answers_before {
-            return;
+            return false;
         }
         match d.recipient_status {
             RecipientStatus::Ok { .. } => {
@@ -391,11 +390,14 @@ impl DeliveryScreenState {
                 self.focus = DeliveryFocus::Slot(0);
             }
             RecipientStatus::NoSuchChar => {
-                self.recipient_check = None;
+                let name = self.recipient_check.take().map(|check| check.name);
+                self.recipient_buf = self.recipient_draft.clone().or(name);
                 self.focus = DeliveryFocus::Recipient;
+                return true;
             }
             RecipientStatus::Pending | RecipientStatus::Unset => {}
         }
+        false
     }
 
     /// Keep the cursor on something the panel actually draws after the list
