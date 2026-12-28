@@ -428,12 +428,14 @@ pub(super) fn update_compass(
 // grey of 110, the PC dot peaks at (121, 151, 227) and the NPC dot at (120, 204, 148).
 // Alpha 0.85 is the round value near the lowest alpha (0.81) that keeps the blue source
 // in gamut; the sources below reproduce both peaks on that background. A live mob dot reads
-// (233, 127, 123) on the reference, targeted or not. Party and pet tints are not yet observed
-// on the reference; they keep unverified legacy values from community descriptions of the radar.
+// (233, 127, 123) on the reference, targeted or not. The reference party dot reads
+// (92, 16, 0) above the PC dot of the same frame, with blue saturated
+// (docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json). Its
+// source puts that difference on the PC peak. The pet tint keeps an unverified legacy value.
 const DOT_ALPHA: f32 = 0.85;
 const PC_DOT_COLOR: Color = Color::srgba(0.48, 0.62, 0.97, DOT_ALPHA);
 const NPC_DOT_COLOR: Color = Color::srgba(0.48, 0.86, 0.61, DOT_ALPHA);
-const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
+const PARTY_DOT_COLOR: Color = Color::srgba(0.92, 0.69, 0.96, DOT_ALPHA);
 const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
 const MOB_DOT_COLOR: Color = Color::srgb_u8(233, 127, 123);
 
