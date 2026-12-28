@@ -947,6 +947,36 @@
    "bead": "kuluu-next-f6s0.132",
    "evidence": "docs/map-auction-menus-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "map",
+   "scenario": "Map screen: parchment brightness and scene show-through in four zones",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu parchment is 10 to 12 percent brighter in zones 230, 234, 100 and 246, and names behind the map show through about twice as strongly.",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s54/ws2.png; artifacts/implement-2d89/s54/mz234.png; artifacts/implement-2d89/s54/mz100.png; artifacts/implement-2d89/s54/mz246.png",
+   "identity": "implement-2d89-fb542443e"
+  },
+  {
+   "family": "map",
+   "scenario": "Region Info Campaign and Colonization maps: sheet brightness",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference mean (108,88,51) and (98,83,53); Kuluu (161,130,72) and (144,122,76).",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s54/rg_campaignmap.png; artifacts/implement-2d89/s54/rg_colonizationmap.png",
+   "identity": "implement-2d89-fb542443e"
+  },
+  {
+   "family": "map",
+   "scenario": "Region Info pages: face and size of marker labels and panel text",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws labels upright, proportional and bold and panel text in the italic menu face; Kuluu draws both in the monospace face, labels about 15 percent smaller.",
+   "bead": "kuluu-next-zqlo.31.186",
+   "evidence": "artifacts/implement-2d89/s54/lab.png; artifacts/implement-2d89/s54/rg_c.png",
+   "identity": "implement-2d89-fb542443e"
   }
  ]
 }
