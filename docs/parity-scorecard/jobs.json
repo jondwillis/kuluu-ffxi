@@ -734,32 +734,29 @@
   {
    "family": "jobs",
    "scenario": "Scholar stratagems with the job point charge-time gift: Charge and Next rows (SCH99, 0x119 Calc2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference uses 33 s per charge, Kuluu 48 s: Charge 1 Next 0:09 against Charge 2 Next 0:11.",
+   "status": "matched",
+   "reason": "33 s per charge on both: Charge 3, Next 0:07 and 0:06 after one injected recast",
    "bead": "kuluu-next-zdd.153",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/s2c.jpg",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/charge/",
+   "identity": "implement-d433-w319-c3e188f29"
   },
   {
    "family": "jobs",
    "scenario": "Corsair Quick Draw with Quick Draw Recast merits: Charge and Next rows (COR75, 0x119 Calc2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Charge 0 Next 0:13 at 50 s per charge; Kuluu fec83f0f7 draws only the full remaining time and ignores Calc2.",
+   "status": "matched",
+   "reason": "50 s per charge on both: Charge 0, Next 0:22",
    "bead": "kuluu-next-zdd.153",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/c2.jpg",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/charge/",
+   "identity": "implement-d433-w319-c3e188f29"
   },
   {
    "family": "jobs",
    "scenario": "Beastmaster Ready with Sic Recast merits: Charge and Next rows (BST75, 0x119 Calc2)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference Charge 1 Next 0:13 at 20 s per charge; Kuluu fec83f0f7 draws only the full remaining time and ignores Calc2.",
+   "status": "matched",
+   "reason": "20 s per charge on both: Charge 0, Next 0:08 and 0:07",
    "bead": "kuluu-next-zdd.153",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/b1b.jpg",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/charge/",
+   "identity": "implement-d433-w319-c3e188f29"
   },
   {
    "family": "jobs",
