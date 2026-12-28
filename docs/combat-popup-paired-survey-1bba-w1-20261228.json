@@ -1,0 +1,79 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-28",
+ "actor": "survey-1bba-w1",
+ "bead": "kuluu-next-haqjw",
+ "title": "Drain and Cure number colour, trail and rest height, paired",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py baseline --timing, Surveyref RDM99/BLM49",
+  "game": "30261102_0",
+  "kuluu_commit": "6ce364a52",
+  "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage51; Surveynat RDM99/BLM49",
+  "server": "private local slot 0 (--why inject), West Ronfaure, three !synmob hold mobs (model 268)",
+  "host": "mini; other clients of another actor running; capture 26 to 28 fps"
+ },
+ "method": "Each character cast Drain (a different mob each) and Cure on self, so each client saw both its own and the other player's number. 30 fps window video plus control-port screenshots; medians of bright changed pixels in video frames.",
+ "fill": {
+  "own_drain": {
+   "reference": [
+    195,
+    249,
+    253
+   ],
+   "kuluu": [
+    183,
+    238,
+    246
+   ]
+  },
+  "other_drain": {
+   "reference": [
+    248,
+    254,
+    255
+   ],
+   "kuluu": [
+    244,
+    251,
+    251
+   ]
+  },
+  "own_cure": {
+   "reference": [
+    187,
+    250,
+    255
+   ],
+   "kuluu": [
+    181,
+    243,
+    251
+   ]
+  },
+  "other_cure": {
+   "reference": [
+    248,
+    254,
+    255
+   ],
+   "kuluu": [
+    244,
+    254,
+    255
+   ]
+  }
+ },
+ "trail": "Drain: red trailing copy in both. Cure: blue trailing copy in both.",
+ "rest_height": {
+  "drain_vs_plain_damage": "In each client the Drain number rests where a Stone damage number rests (video boxes y 323-338 reference, 303-319 Kuluu on the same mob).",
+  "cross_client_on_mobs": "After the 12 to 13 px difference in view height, Kuluu numbers rest 7.5 to 15 px higher than the reference at 720p; this is the same for the plain Stone number, so it is not drain-specific. One mob distance; not scored here.",
+  "cure_on_self": "Kuluu 297-321, reference 301-325 (720p): 4 px."
+ },
+ "result": "matched: fill within 16 per channel, trail colour and drain-equals-damage height",
+ "not_done": [
+  "Counter and retaliation numbers",
+  "Drain cast by a mob on the player",
+  "A golden step: no state query exposes the popups"
+ ],
+ "evidence": "artifacts/survey-1bba-w1 (drainK3, drainR3, cureK, cureR, stoneK)"
+}
