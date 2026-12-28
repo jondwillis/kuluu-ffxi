@@ -28,6 +28,11 @@ const PLACEMENT_SETTLE_UPDATES: u8 = 4;
 /// Height above the feet the hold-end ground probe still counts as the floor under them.
 const PROBE_CEILING: f32 = 0.01;
 
+/// Rounds an update interval to whole milliseconds, as the reference's measured frame time is.
+fn whole_ms(seconds: f64) -> f64 {
+    (seconds * 1000.0).round() / 1000.0
+}
+
 /// Owns terrain cadence and falling; dispatch owns input and final position.
 #[derive(Debug)]
 pub struct ReferenceMotion {
@@ -57,6 +62,8 @@ pub struct ReferenceMotion {
     batch_key: Option<u128>,
     /// The next advance is the single update of a frame below 30 FPS that is no stall.
     low_rate_update: bool,
+    /// Frame-clock key at the last terrain update, for the measured steady interval.
+    last_span_key: Option<u128>,
     /// Horizontal distance still to travel, applied whole by the next terrain frame.
     owed: Vec3,
     /// A lift deck holds the feet: a frame moves them horizontally and keeps their height, and
@@ -114,6 +121,7 @@ impl Default for ReferenceMotion {
             clock: None,
             batch_key: None,
             low_rate_update: false,
+            last_span_key: None,
             owed: Vec3::ZERO,
             carried: false,
         }
@@ -159,7 +167,30 @@ impl ReferenceMotion {
 
     /// Records the render frame the next tick runs inside; `None` when the caller has no frame clock.
     pub fn note_frame(&mut self, clock: Option<FrameClock>) {
+        if let Some(clock) = clock {
+            if self.last_span_key.is_none() {
+                let delta_ns = (clock.delta.max(0.0) * 1e9).round() as u128;
+                self.last_span_key = Some(clock.key.saturating_sub(delta_ns));
+            }
+        }
         self.clock = clock;
+    }
+
+    /// Seconds a steady terrain frame covered: the frame clock's measured interval since the last
+    /// update, rounded to whole milliseconds. A caller without a paced clock keeps the nominal
+    /// frame period.
+    fn steady_span(&self) -> f64 {
+        let Some(clock) = self.clock else {
+            return FRAME_SECONDS;
+        };
+        let measured = match self.last_span_key {
+            Some(previous) if clock.key > previous => (clock.key - previous) as f64 * 1e-9,
+            _ => clock.delta,
+        };
+        if measured < FRAME_SECONDS * 0.5 {
+            return FRAME_SECONDS;
+        }
+        whole_ms(measured).min(MAX_FRAME_SECONDS)
     }
 
     /// Splits the fixed ticks of a frame below 30 FPS: the reference runs one actor update for
@@ -282,11 +313,7 @@ impl ReferenceMotion {
             } else {
                 remaining.min(FRAME_SECONDS - self.elapsed)
             };
-            let span = if whole {
-                (self.elapsed + slice).min(MAX_FRAME_SECONDS)
-            } else {
-                FRAME_SECONDS
-            };
+            let interval = self.elapsed + slice;
             self.elapsed += slice;
             remaining -= slice;
             if !whole && self.elapsed + 1e-9 < FRAME_SECONDS {
@@ -297,6 +324,16 @@ impl ReferenceMotion {
             } else {
                 (self.elapsed - FRAME_SECONDS).max(0.0)
             };
+            let span = if whole {
+                if interval >= MAX_FRAME_SECONDS {
+                    MAX_FRAME_SECONDS
+                } else {
+                    whole_ms(interval)
+                }
+            } else {
+                self.steady_span()
+            };
+            self.last_span_key = self.clock.map(|clock| clock.key);
             let (dt, hold_ended, in_hold) = self.update_dt(hitch_interval);
             self.advanced = true;
             self.span = span as f32;
@@ -498,26 +535,87 @@ mod tests {
         assert!((seconds - MAX_FRAME_SECONDS).abs() < 1e-9);
     }
 
-    /// At 30 FPS and above the frame clock changes no bit of the result.
+    /// A paced frame clock gives each steady terrain update the measured interval between updates,
+    /// rounded to whole milliseconds.
     #[test]
-    fn a_frame_clock_at_30_fps_and_above_changes_nothing() {
-        for hz in [30_u32, 45, 60, 144] {
+    fn steady_updates_take_the_measured_interval_rounded_to_whole_ms() {
+        let tick = 1.0 / 60.0;
+        for hz in [30_u32, 60, 144] {
             let delta = std::time::Duration::from_secs_f64(1.0 / f64::from(hz)).as_secs_f64();
-            let mut plain = ReferenceMotion::default();
-            let mut clocked = ReferenceMotion::default();
-            let (mut a, mut b) = (Vec3::ZERO, Vec3::ZERO);
-            for frame in 0..90 {
-                clocked.note_frame(Some(clock(frame, delta)));
-                assert_eq!(clocked.catch_up(), CatchUp::None, "{hz}");
-                let step = Vec3::X * (5.0 * delta as f32);
-                a = plain.advance(&Empty, a, step, delta as f32).0;
-                b = clocked.advance(&Empty, b, step, delta as f32).0;
-                assert_eq!(
-                    a.to_array().map(f32::to_bits),
-                    b.to_array().map(f32::to_bits),
-                    "{hz}"
-                );
+            let mut motion = ReferenceMotion::default();
+            let mut feet = Vec3::ZERO;
+            let mut acc = 0.0_f64;
+            let mut previous_key: Option<u128> = None;
+            let mut updates = 0;
+            for frame in 0..hz as u128 * 2 {
+                let key = (frame as f64 * delta * 1e9).round() as u128;
+                acc += delta;
+                while acc >= tick {
+                    acc -= tick;
+                    motion.note_frame(Some(clock(key, delta)));
+                    assert_eq!(motion.catch_up(), CatchUp::None, "{hz}");
+                    let before = feet;
+                    feet = motion
+                        .advance(&Empty, feet, Vec3::X * (5.0 * tick as f32), tick as f32)
+                        .0;
+                    if motion.advanced {
+                        updates += 1;
+                        if let Some(previous) = previous_key {
+                            let measured = (key - previous) as f64 * 1e-9;
+                            let want = whole_ms(measured);
+                            assert!(
+                                (f64::from(motion.span) - want).abs() < 1e-6,
+                                "{hz} frame {frame}: {} != {want}",
+                                motion.span
+                            );
+                            assert!(
+                                (f64::from(feet.x - before.x) - 5.0 * want).abs() < 1e-4,
+                                "{hz} frame {frame}"
+                            );
+                        }
+                        previous_key = Some(key);
+                    }
+                }
             }
+            assert!(updates > 0, "{hz}");
+        }
+    }
+
+    /// The reference measured 34 or 35 ms per frame: each update moves 5.0 x that interval, one
+    /// update per frame, with no hitch.
+    #[test]
+    fn steady_updates_move_speed_times_the_measured_interval() {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::ZERO;
+        let mut key = 0_u128;
+        for millis in [34_u64, 35, 34, 35, 35] {
+            let delta = millis as f64 / 1000.0;
+            motion.note_frame(Some(clock(key, delta)));
+            key += millis as u128 * 1_000_000;
+            let CatchUp::Lead { seconds, .. } = motion.catch_up() else {
+                panic!("{millis} ms: no lead");
+            };
+            assert!((seconds - delta).abs() < 1e-12);
+            let (next, _, _) = motion.advance(
+                &Empty,
+                feet,
+                Vec3::X * (5.0 * seconds as f32),
+                seconds as f32,
+            );
+            assert!(motion.advanced);
+            assert_eq!(motion.hold_updates, 0, "{millis} ms: no hitch");
+            assert!(
+                (f64::from(motion.span) - delta).abs() < 1e-6,
+                "{millis} ms: span {}",
+                motion.span
+            );
+            let moved = next.x - feet.x;
+            assert!(
+                (moved - 5.0 * delta as f32).abs() < 1e-5,
+                "{millis} ms: moved {moved}"
+            );
+            assert_eq!(motion.catch_up(), CatchUp::Follow);
+            feet = next;
         }
     }
 

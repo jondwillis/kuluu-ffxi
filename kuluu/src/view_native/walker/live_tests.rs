@@ -2518,3 +2518,109 @@ fn port_san_doria_head_on_push_alternates_without_lateral_drift() {
         );
     }
 }
+
+/// San d'Oria Mog House corner at wire (0, 0, 0), heading 165, holding forward for 5 s.
+///
+/// The reference updates terrain at its measured 34 or 35 ms frame interval, so its held positions
+/// rarely repeat. A constant 1/30 s step repeats near a period-8 cycle. This measures the share of
+/// held positions that lie within 2 mm of an earlier held position, from the 61st moving frame.
+#[test]
+fn mog_house_corner_held_positions_do_not_repeat_under_measured_intervals() {
+    use super::reference_motion::FrameClock;
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(230), Some(289)).unwrap();
+    let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+    let geom =
+        MzbCollisionGeometry::from_block(build_collision_geometry(&meshes, &instances, Some(file)));
+    let angle = 164.0_f32 * std::f32::consts::TAU / 256.0;
+    let dir = (angle.cos(), -angle.sin());
+    let tick = 1.0 / 60.0;
+    let step = |state: &mut Walker, at: &mut (f32, f32, f32)| {
+        let res = policy_step(
+            TerrainPolicy::Reference,
+            &geom,
+            &ObstacleSet::default(),
+            state,
+            at.0,
+            at.1,
+            at.2,
+            dir.0 * RUN * tick,
+            dir.1 * RUN * tick,
+            RUN,
+            tick,
+            false,
+            true,
+        );
+        *at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
+    };
+    let held_share = |positions: &[(f32, f32)]| -> f32 {
+        let held = &positions[60.min(positions.len())..];
+        let repeats = held
+            .iter()
+            .enumerate()
+            .skip(1)
+            .filter(|(i, p)| {
+                held[..*i]
+                    .iter()
+                    .any(|q| (q.0 - p.0).hypot(q.1 - p.1) <= 0.002)
+            })
+            .count();
+        repeats as f32 / (held.len().max(2) - 1) as f32
+    };
+    // Constant 1/30 s step: two 60 Hz ticks per terrain update.
+    let mut state = Walker::default();
+    let mut at = (0.0_f32, 0.0_f32, 0.0_f32);
+    let mut constant = vec![];
+    for _ in 0..300 {
+        step(&mut state, &mut at);
+        if state.reference.advanced {
+            constant.push((at.0, at.1));
+        }
+    }
+    // Measured 34 or 35 ms frames, one update each, in the reference's 65:35 mix.
+    let mut state = Walker::default();
+    let mut at = (0.0_f32, 0.0_f32, 0.0_f32);
+    let mut seed = 0x2545_f491_4f6c_dd1d_u64;
+    let mut key = 0_u128;
+    let mut measured = vec![];
+    for _ in 0..150 {
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        let delta = if (seed >> 33) < (1_u64 << 31) * 35 / 100 {
+            0.035
+        } else {
+            0.034
+        };
+        state.reference.note_frame(Some(FrameClock {
+            key,
+            delta,
+            step: tick as f64,
+        }));
+        key += (delta * 1e9).round() as u128;
+        step(&mut state, &mut at);
+        if state.reference.advanced {
+            measured.push((at.0, at.1));
+        }
+    }
+    let constant_share = held_share(&constant);
+    let measured_share = held_share(&measured);
+    eprintln!(
+        "corner recurrence share: constant {constant_share:.3} ({} held), measured {measured_share:.3} ({} held)",
+        constant.len() - 60,
+        measured.len() - 60
+    );
+    assert!(
+        constant_share > 0.8,
+        "constant step should repeat near the corner: {constant_share:.3}"
+    );
+    assert!(
+        measured_share < 0.5,
+        "measured intervals should spread the held positions: {measured_share:.3}"
+    );
+}
