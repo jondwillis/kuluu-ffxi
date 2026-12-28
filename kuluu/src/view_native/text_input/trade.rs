@@ -13,6 +13,7 @@ use bevy::picking::{
     hover::Hovered,
     pointer::PointerButton,
 };
+use kuluu_render::hud::list_hover::ListHover;
 use kuluu_render::hud::trade::{
     PlayerTradeOrigin, TradeCell, TradeFocus, TradePanelPlugin, TradeRequest, TradeState,
     TRADE_OUT_OF_RANGE,
@@ -779,12 +780,14 @@ fn confirm_cancel(
     Some(kuluu_render::hud::trade::close_to_return_mode(trade_state))
 }
 
-/// Pointer hover moves the pane focus and stays after the pointer leaves; a
+/// Moving the mouse onto a cell moves the pane focus, which stays after the
+/// pointer leaves; a cell under a resting pointer takes nothing. A
 /// primary release on Cancel confirms it like Enter (reference A-02..A-14).
 /// A press alone does nothing. OK release was not observed, so OK has no
 /// pointer activation.
 pub(super) fn trade_pointer_system(
-    cells: Query<(&TradeCell, Ref<Hovered>)>,
+    cells: Query<(Entity, &TradeCell, &Hovered)>,
+    mut hover: ListHover,
     parents: Query<&ChildOf>,
     mut releases: MessageReader<PointerRelease>,
     cmd_tx: Res<CommandTx>,
@@ -800,8 +803,9 @@ pub(super) fn trade_pointer_system(
                 .chain(parents.iter_ancestors(release.entity))
                 .find_map(|entity| cells.get(entity).ok())
         })
-        .map(|(cell, _)| cell.focus)
+        .map(|(_, cell, _)| cell.focus)
         .collect();
+    let pointed = hover.take(cells.iter().map(|(entity, _, hovered)| (entity, hovered.0)));
     if !matches!(*mode, InputMode::Trade) || !trade.open {
         return;
     }
@@ -810,11 +814,7 @@ pub(super) fn trade_pointer_system(
     if modal || (trade.player && trade.self_locked) {
         return;
     }
-    if let Some((cell, _)) = cells
-        .iter()
-        .filter(|(_, hovered)| hovered.is_changed() && hovered.0)
-        .last()
-    {
+    if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
         trade.focus = cell.focus;
     }
     if released.contains(&TradeFocus::Cancel) {
@@ -1023,6 +1023,8 @@ pub(super) fn handle_trade_key(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::camera::NormalizedRenderTarget;
+    use bevy::picking::pointer::{Location, PointerAction, PointerId, PointerInput};
     use kuluu_render::hud::trade::{TradeFocus, TradeSlotItem};
 
     /// The shared dispatcher plus this plugin's key and request systems, as
@@ -1031,6 +1033,7 @@ mod tests {
         let mut app = cs_input_lock_tests::gate_app(cmd_tx);
         app.add_message::<TradeRequest>()
             .add_message::<PointerRelease>()
+            .add_message::<PointerInput>()
             .init_resource::<TradeState>()
             .init_resource::<PlayerTradeFlow>()
             .add_systems(
@@ -1571,27 +1574,40 @@ mod tests {
             .id()
     }
 
-    fn hover(app: &mut App, cell: Entity, on: bool) {
+    fn pointer_location() -> Location {
+        Location {
+            target: NormalizedRenderTarget::None {
+                width: 1280,
+                height: 720,
+            },
+            position: Vec2::ZERO,
+        }
+    }
+
+    /// Sets the cell's hover without moving the mouse.
+    fn rest(app: &mut App, cell: Entity, on: bool) {
         app.world_mut().entity_mut(cell).insert(Hovered(on));
         app.update();
     }
 
-    fn pointer_release(app: &mut App, entity: Entity, button: PointerButton) {
-        use bevy::picking::{
-            backend::HitData,
-            events::Pointer,
-            pointer::{Location, PointerId},
-        };
-        let pointer = Pointer::new(
+    fn move_mouse(app: &mut App) {
+        app.world_mut().write_message(PointerInput::new(
             PointerId::Mouse,
-            Location {
-                target: bevy::camera::NormalizedRenderTarget::None {
-                    width: 1280,
-                    height: 720,
-                },
-                position: Vec2::ZERO,
-            },
-        );
+            pointer_location(),
+            PointerAction::Move { delta: Vec2::X },
+        ));
+        app.update();
+    }
+
+    /// A mouse movement that changes the cell's hover.
+    fn hover(app: &mut App, cell: Entity, on: bool) {
+        app.world_mut().entity_mut(cell).insert(Hovered(on));
+        move_mouse(app);
+    }
+
+    fn pointer_release(app: &mut App, entity: Entity, button: PointerButton) {
+        use bevy::picking::{backend::HitData, events::Pointer};
+        let pointer = Pointer::new(PointerId::Mouse, pointer_location());
         app.world_mut()
             .resource_mut::<Messages<PointerRelease>>()
             .write(PointerRelease {
@@ -1624,6 +1640,22 @@ mod tests {
             TradeFocus::Cancel
         );
         hover(&mut app, slot, true);
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Slot(3)
+        );
+    }
+
+    #[test]
+    fn a_cell_under_a_resting_pointer_takes_focus_only_after_the_mouse_moves() {
+        let mut app = open_pane(TradeFocus::Slot(0), 0);
+        let slot = spawn_cell(&mut app, TradeFocus::Slot(3));
+        rest(&mut app, slot, true);
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Slot(0)
+        );
+        move_mouse(&mut app);
         assert_eq!(
             app.world().resource::<TradeState>().focus,
             TradeFocus::Slot(3)

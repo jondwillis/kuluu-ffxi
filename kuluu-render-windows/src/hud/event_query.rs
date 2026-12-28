@@ -2041,13 +2041,14 @@ mod tests {
         assert!(faces.iter().all(|face| *face == (true, tracking)));
     }
 
-    /// Ink widths of the reference's Elite Adventurer prize list at 1280x720.
-    /// The longest row also ends inside the row column, clear of the
-    /// scrollbar.
+    /// Ink widths of the reference's Elite Adventurer and Erudite Moogle prize
+    /// lists at 1280x720. Each row also ends inside the row column, clear of
+    /// the scrollbar.
     #[test]
     fn prize_rows_predict_the_reference_widths_and_stay_inside_the_frame() {
         for (line, reference) in [
             ("Purchase which? (100 pt.)", 202.0),
+            ("Pinch of pungent powder II x 12: 10 pt.", 310.0),
             ("Pinch of pungent powder III x 12: 10 pt.", 316.0),
             ("Copper A.M.A.N. voucher: 30 pt.", 247.0),
         ] {
