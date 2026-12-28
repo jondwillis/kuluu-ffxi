@@ -910,10 +910,10 @@
    "family": "menus-level-2",
    "scenario": "Magic: White Magic rows that RDM99/BLM37 cannot cast (Cure V, VI, Curaga line) draw dimmed",
    "status": "matched",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: RDM99/BLM37 first page: Cure V, VI, Curaga to V dim; WAR1: every row dim; learned Trusts bright.",
+   "reason": "Paired f95938931 against 4cb22de1, RDM99/BLM37, all 187 White Magic rows paged: the same rows are dim on every page. Dim text colour is scored apart (kuluu-next-zqlo.31.183).",
    "bead": "kuluu-next-zdd.29.79",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/wm1_kuluu.png, artifacts/implement-d433-w300/frames/war1_kuluu.png, artifacts/implement-d433-w300/frames/trust_war1_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/m1.png, artifacts/survey-b64a-w138/m2.png",
+   "identity": "b64a-w136-f95938931"
   },
   {
    "family": "menus-level-2",
@@ -1030,6 +1030,16 @@
    "bead": "kuluu-next-zdd.150",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Greyed menu rows: disabled text colour (Root Synthesis and Party, dim White Magic rows)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws disabled text blue-violet: Root about (192,195,255), list (153,153,195). Kuluu draws (148,161,189) on Root and neutral (128,128,128) in the list. Enabled text is white on both.",
+   "bead": "kuluu-next-zqlo.31.183",
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w136/root_ref.png, artifacts/survey-b64a-w136/root_kuluu.png, artifacts/survey-b64a-w138/wm01_ref.png, artifacts/survey-b64a-w138/wm01_kuluu.png",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }
