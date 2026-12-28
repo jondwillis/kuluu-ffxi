@@ -24,6 +24,17 @@
   "note": "Rows scored before 2026-11-12 16:30 PST used reference feca21f0 and game 30261006_0. The baseline is now pin 4cb22de and game 30261102_0 (kuluu-next-g7j8); rows keep their October evidence until re-observed."
  },
  "identities": {
+  "implement-d433-w300-8b6a342ba": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "not run; stored readings only",
+   "kuluu_commit": "8b6a342ba",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "shared xi-trial",
+   "host": "Mac mini",
+   "date": "2026-12-27"
+  },
   "084c-w743-bbd6f612c": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -2985,6 +2996,17 @@
    "kuluu_profile": "run-client.py baseline --timing; stage 40 build",
    "server": "local lazy stack",
    "host": "laptop",
+   "date": "2026-12-27"
+  },
+  "implement-d433-w299-8b6a342ba": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing; audio rows with the sound-log host patch and --silent-audio",
+   "kuluu_commit": "8b6a342ba",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "private local slot 0, --why weather",
+   "host": "mini",
    "date": "2026-12-27"
   }
  },

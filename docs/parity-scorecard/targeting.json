@@ -1238,6 +1238,34 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/target_box_4.jpg",
    "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt> on a typed line: party rows, start row, Up and Down wrap, Left and Right, Escape, Enter casts on an in-zone member",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: own pet in the cycle and Tab stepping",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference cycles party rows only and ignores Tab; Kuluu adds the pet and steps on Tab",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: confirm on a member in another zone",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses with 'You cannot attack that target.'; Kuluu casts on the caster",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
   }
  ]
 }

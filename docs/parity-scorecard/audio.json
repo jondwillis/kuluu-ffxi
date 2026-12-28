@@ -835,6 +835,22 @@
    "bead": "kuluu-next-f6s0.66.27",
    "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Player footstep sound ids on dry ground and in rain (La Theine Plateau)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.129",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Feretory zone-in song is track 126",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.27.3",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
   }
  ]
 }
