@@ -12,12 +12,17 @@ What empties the event message window: each message, a page flag, an opcode, or 
 
 ### Rule
 
+Scope: this is the rule of the event message window object. It does not yet answer the scenario.
+Each page that the window draws is also written to the chat log (`f_10137a70` calls `f_10129090` with header 0x98 or 0xBE).
+The close does not remove that copy. It clears one byte on the log entries (`f_1012a720`, entry +0x12).
+Which of the two the recorded frames show was not read. The gap stays open.
+
 - The window holds the pages of the messages that still wait in the message queue. It is not a history of the event.
 - A message opcode (`1D`, or `48` without a name) adds one message to the queue and draws its first page.
 - When the queue was empty, that add opens the window.
 - A confirm press advances a page that waits for input. A timed page advances by itself.
 - When the message has no more pages, it leaves the queue. When the queue is then empty, the window closes.
-- The close destroys every page in the window. So the next message opens an empty window.
+- The close destroys every page in the message window. So the next message opens an empty message window.
 - With the usual `1D`, then wait (`23`), then `1D`, the second message shows alone.
 - Two message opcodes with no wait between them share the window.
 - Pages of one message add below each other. A page that ends with code `7F 32` or `7F 33` empties the window before the next page.
@@ -43,6 +48,9 @@ What empties the event message window: each message, a page flag, an opcode, or 
 
 ### Unknowns
 
+- Whether the message window is on screen beside, over, or in place of the chat log.
+- What entry byte +0x12 does to the drawn log. Its readers were not found.
+- What removes copied lines from the log. No read path empties the log at a message, page code or menu.
 - The step from the menu close request to the destroy call `f_10137eb0` is inferred from the window vtable.
 - No frame-level read of a visible blink between the close and the next open.
 - Other callers of `f_10129330` (`f_100883e0`, `f_10089100`, `f_10160530`) also empty the window. Their triggers were not traced.
