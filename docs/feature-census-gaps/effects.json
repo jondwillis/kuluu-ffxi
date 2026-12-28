@@ -54,12 +54,20 @@
    "owner_bead": "kuluu-next-dwfc.4.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/home-point-bind-effect-research-20261202.md"
+   "evidence": "docs/home-point-bind-effect-research-20261202.md",
+   "chart": "docs/charts/effects-routine-on-unloaded-actor.md#scheduler-routine-on-an-actor-whose-model-is-not-loaded",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "command behaviour before the model is ready",
+    "s2c 0x028 actor test not followed",
+    "other packets that start a routine"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "effects",
