@@ -1244,6 +1244,7 @@ pub(super) mod fixture {
 
 #[cfg(test)]
 mod tests {
+    use super::chat_details::bypass_label;
     use super::fixture::*;
     use super::*;
     use bevy::ecs::system::RunSystemOnce;

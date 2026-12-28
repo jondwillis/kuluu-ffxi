@@ -91,7 +91,7 @@ pub(super) fn chat_details(
 
 /// The shell rows' label while the chat bypass is on: the self nation from
 /// s2c 0x037, or twelve hyphens for any other value.
-fn bypass_label(nation: Option<u8>) -> &'static str {
+pub(super) fn bypass_label(nation: Option<u8>) -> &'static str {
     match nation {
         Some(2) => "San d'Oria",
         Some(3) => "Bastok",

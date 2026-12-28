@@ -493,7 +493,7 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 6
+    "kuluu-render-windows": 5
    },
    "files": {
     "kuluu-render-windows/src/hud/check_view.rs": 1,
@@ -524,7 +524,7 @@
     "kuluu-render-ui": 22,
     "kuluu-render-windows": 70,
     "kuluu-render-world": 13,
-    "kuluu-session": 75,
+    "kuluu-session": 74,
     "kuluu-snapshot": 3
    },
    "files": {
@@ -670,7 +670,6 @@
     "kuluu-session/src/state/apply_character.rs": 1,
     "kuluu-session/src/state/tests.rs": 5,
     "kuluu-session/src/tls.rs": 1,
-    "kuluu-session/src/wire_translate.rs": 1,
     "kuluu-snapshot/src/lib.rs": 2,
     "kuluu-snapshot/src/movement_lock.rs": 1,
     "kuluu/src/emote_order_store.rs": 1,
