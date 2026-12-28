@@ -4912,12 +4912,15 @@
    "owner_bead": "kuluu-next-fk50.157",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/cutscene-timing-specs-implement-8d80-w9-20261223.json"
+   "evidence": "docs/cutscene-timing-specs-implement-8d80-w9-20261223.json",
+   "scorecard_rows": [
+    "world-render: Zone placements drawn on an upper and a lower floor (zone 230 !pos -133.33 -8.8 and -2 23.42, visibility list selection)"
+   ]
   },
   {
    "family": "world-render",
@@ -5576,6 +5579,16 @@
    ],
    "basis": "Found while pairing the motion file rewrite pose.",
    "reachability": "Summoner casts Water Spirit; view from the side."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone visibility list when the camera eye and the player stand over different collision objects",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.157",
+   "confidence": "exists",
+   "basis": "Split 2026-12-27 (survey-b64a-w116): the two-floor half is scored matched. Zone 61 at !pos 682 -24 363 (one yaw) drew all 11 reference placement draws, but eye and player were not shown to stand over different objects. Static read implement-084c-w825: the reference uses the floor under the camera eye; Kuluu code does the same",
+   "reachability": "A pose where the eye floor and the feet floor are different collision objects (name both from the zone collision DAT first), then compare reference draw-log world translations with Kuluu zone_lod drawn placements"
   }
  ]
 }
