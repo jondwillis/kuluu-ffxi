@@ -1654,3 +1654,12 @@ fn the_card_name_of_a_worn_list_item_takes_the_worn_colour() {
     assert_eq!(name_color(&mut app, 0), ItemNameTone::Equipped.color());
     assert_eq!(name_color(&mut app, 1), theme::TITLE);
 }
+
+/// The reference draws a sent parcel's icon opaque and darker, so the light
+/// cell does not show through it.
+#[test]
+fn a_sent_icon_is_darkened_and_stays_opaque() {
+    let tint = theme::SENT_ICON_TINT.to_srgba();
+    assert_eq!(tint.alpha, 1.0);
+    assert!(tint.red < 1.0 && tint.red == tint.green && tint.green == tint.blue);
+}

@@ -1057,8 +1057,9 @@ pub mod theme {
         [Color::srgb_u8(95, 43, 48), Color::srgb_u8(78, 17, 40)];
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
-    /// Tint on an item icon whose delivery slot is already sent.
-    pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
+    /// Tint on an item icon whose delivery slot is already sent: opaque, at
+    /// half the staged icon's brightness.
+    pub const SENT_ICON_TINT: Color = Color::srgb(0.5, 0.5, 0.5);
     /// The mid tones of the two Search rows the reference sets apart, red for
     /// Monstrosity and olive for Edit Comment.
     pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);
