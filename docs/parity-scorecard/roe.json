@@ -84,12 +84,12 @@
   {
    "family": "roe",
    "scenario": "Records of Eminence Objective List: category row text colour",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Unselected category rows: reference white, Kuluu light cyan (194,255,243).",
+   "reason": "Unselected rows are white in both (paired 2026-12-28).",
    "bead": "kuluu-next-zqlo.31.185",
-   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q6_ref.png, artifacts/survey-b64a-w138/q6_kuluu.png",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s54/q2.png; docs/menu-ring-storybook-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   }
  ]
 }

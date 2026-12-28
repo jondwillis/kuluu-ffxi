@@ -11,12 +11,12 @@
   {
    "family": "events",
    "scenario": "Zone 112 event 68: character models drawn beside the storybook paintings",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a model group on the right half of each painting page; Kuluu draws none, though its entity list holds the event actors.",
+   "reason": "Same groups on the right half over plain black, painting lit while they fade (paired 2026-12-28). The silhouette at the start of a fade-in has its own row.",
    "bead": "kuluu-next-f6s0.18.118",
-   "evidence": "artifacts/survey-b64a-w110/v9i9-event68-s1-s8-ref-left-kuluu-right.jpg; paired !zone 112 !cs 68 at 1280x720, 9 captures over 3 minutes",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s54/e68/sheet.png; docs/menu-ring-storybook-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "events",
@@ -27,6 +27,16 @@
    "bead": "kuluu-next-dwfc.3.18",
    "evidence": "artifacts/survey-b64a-w110/dwfc33-event105-clips.txt; motion traces of two runs in each client, artifacts/survey-b64a-w110/dwfc33-c2bref.json.gz and dwfc33-c2bkul.json.gz",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "events",
+   "scenario": "Zone 112 event 68: background seen through an actor that fades in from alpha 0",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the actor as a flat clear-colour silhouette on a black background; the reference shows black until the actor fades in.",
+   "bead": "kuluu-next-fk50.253",
+   "evidence": "artifacts/implement-2d89/s54/e68b/shadow.png; artifacts/implement-2d89/s54/e68b/0.png",
+   "identity": "implement-2d89-fb542443e"
   }
  ]
 }
