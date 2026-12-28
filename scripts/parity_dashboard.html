@@ -482,11 +482,12 @@ function renderWaits() {
   const lost = rows.filter((r) => isOpenRow(r) && (!r.beadStatus || r.beadStatus === 'unknown')).length;
   const states = Object.entries(count(rows.filter((r) => r.wait === 'fix' && r.beadStatus), (r) => r.beadStatus))
     .map(([k, n]) => `${n} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ');
+  const by = (who) => ` <span class="pill">${who}</span>`;
   const row = (label, k, s, what) => [label, waits[k] || 0, `data-owner="${WAIT[k]}"`, s, what];
   const CHART_TEXT = { 'read-differs': 'read from code; fix from the chart, then run one trial', 'read-missing': 'read from code; build from the chart, then run one trial',
     'read-same': 'read from code; pair it when a launch already has the fixture', 'read-unknown': 'the chart leaves the Kuluu side open' };
   const charts = (fixFirst) => READ.filter((s) => DATA.chart_fix_first.includes(s.replace('read-', '')) === fixFirst)
-    .map((s) => [LABEL[s], current[s] || 0, `data-layer="${s}"`, s, CHART_TEXT[s]]);
+    .map((s) => [LABEL[s] + (fixFirst ? '' : by('either')), current[s] || 0, `data-layer="${s}"`, s, CHART_TEXT[s]]);
   const card = (title, what, lines, note = '') => {
     const total = lines.reduce((n, l) => n + l[1], 0);
     return [total, `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
@@ -495,16 +496,17 @@ function renderWaits() {
   };
   const [left, leftCard] = card('need a Kuluu change first', 'Work for implement sessions. A trial now would only show the same difference.', [
     row('Rows to fix', 'fix', 'different', `different or missing, no fix landed${states ? `; by owning Bead: ${states}` : ''}`),
-    ...(waits.ruling ? [row('Rows to rule on', 'ruling', 'different', 'fix it, or accept it as intentional')] : []),
+    ...(waits.ruling ? [row('Rows to rule on' + by('survey'), 'ruling', 'different', 'fix it, or accept it as intentional')] : []),
     ...charts(true),
     ['Uncharted gaps blocked on Kuluu', implGaps, 'data-layer="uncharted" data-wait="implementation"', 'uncharted', 'cannot be surveyed until an implementation Bead closes'],
   ], lost ? `<p class="warn">${lost} open rows have no owning Bead in the tracker, so nothing tracks them.</p>` : '');
-  const [right, rightCard] = card('can be checked or surveyed now', 'Nothing to build first. Kuluu may already be right.', [
-    row('Rows to check', 'check', '', 'fix landed, Bead still open; check it and score the row in the same launch'),
-    row('Rows to re-trial', 'retrial', '', 'fix Beads closed, row not scored; target 0'),
-    row('Rows never trialled', 'trial', 'unverified', `no fix landed; the other ${(current.unverified || 0) - (waits.trial || 0)} unverified rows are in the lines above`),
+  const elsewhere = (current.unverified || 0) - (waits.trial || 0);
+  const [right, rightCard] = card('can be checked or surveyed now', 'Nothing to build first. Kuluu may already be right. Each line names the session mode that does the work.', [
+    row('Rows to check' + by('implement'), 'check', '', 'fix landed, Bead still open; check it and score the row in the same launch'),
+    row('Rows to re-trial' + by('implement'), 'retrial', '', 'fix Beads closed, row not scored; target 0'),
+    row('Rows never trialled' + by('survey'), 'trial', 'unverified', 'no fix landed' + (elsewhere ? `; the other ${elsewhere} unverified rows are in the lines above` : '')),
     ...charts(false),
-    ['Uncharted gaps to survey', freeGaps, 'data-layer="uncharted"', 'uncharted', 'needs a chart or a trial'],
+    ['Uncharted gaps to survey' + by('survey'), freeGaps, 'data-layer="uncharted"', 'uncharted', 'needs a chart or a trial'],
   ]);
   $('wait-total').textContent = `${left + right} known behaviours are not settled.`;
   $('wait-split').innerHTML = leftCard + rightCard;

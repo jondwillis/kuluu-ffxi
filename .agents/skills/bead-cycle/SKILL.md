@@ -205,7 +205,7 @@ Use one build, fixture, and launch for compatible scenarios. Take rows of anothe
 3. Run a live reference trial for uncovered scenarios, timing, motion, audio, and packet order.
 4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
 
-Either mode can run this pass. Batch queued rows by family and release each Bead lease when done.
+Implement mode runs this pass. Batch queued rows by family and release each Bead lease when done.
 
 ## A row or gap for each behaviour Bead
 
