@@ -771,7 +771,7 @@ fn a_disabled_row_is_dim_under_the_cursor_too() {
     list.rows[1].sideways = true;
     let (app, list) = app(list);
     let shown = shown(app.world(), list);
-    assert_eq!(shown[0].color, theme::MUTED);
+    assert_eq!(shown[0].color, theme::DISABLED_LIST_TEXT);
     assert!(
         shown[0].pointer,
         "the pointer still shows where the cursor is"
@@ -780,6 +780,26 @@ fn a_disabled_row_is_dim_under_the_cursor_too() {
     assert!(!shown[0].sideways);
     assert!(shown[1].sideways);
     assert_eq!(shown[1].note, None);
+}
+
+#[test]
+fn a_disabled_pill_and_a_disabled_plain_row_take_their_own_blue_violet() {
+    let mut list = MenuList {
+        rows: vec![MenuListRow::pill("Party"), MenuListRow::new("Cure V")],
+        ..default()
+    };
+    for row in &mut list.rows {
+        row.enabled = false;
+    }
+    let (app, list) = app(list);
+    let colors: Vec<Color> = shown(app.world(), list)
+        .iter()
+        .map(|row| row.color)
+        .collect();
+    assert_eq!(
+        colors,
+        [theme::DISABLED_PILL_TEXT, theme::DISABLED_LIST_TEXT]
+    );
 }
 
 #[test]

@@ -214,6 +214,7 @@ fn the_recipient_label_names_the_state_of_the_parcel_under_the_grid_cursor() {
                 focus,
                 last_out_slot,
                 resting_send_ok,
+                out_slot_visited: true,
                 ..Default::default()
             },
         )
@@ -228,10 +229,33 @@ fn the_recipient_label_names_the_state_of_the_parcel_under_the_grid_cursor() {
         stat: stat::STAGED,
         ..Default::default()
     });
-    assert_eq!(
-        recipient_label(&d, &DeliveryScreenState::default()),
-        "Recipient (sent)"
-    );
+    let visited = DeliveryScreenState {
+        out_slot_visited: true,
+        ..Default::default()
+    };
+    assert_eq!(recipient_label(&d, &visited), "Recipient (sent)");
+}
+
+#[test]
+fn a_reopened_window_takes_no_state_from_a_parcel_the_cursor_never_reached() {
+    use ffxi_proto::map::pbx::stat;
+    let mut d = status_of(None, RecipientStatus::Unset);
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        stat: stat::CANCELED,
+        ..Default::default()
+    });
+    let mut screen = DeliveryScreenState::default();
+    screen.open(DeliveryBoxNo::Outgoing);
+    assert_eq!(recipient_label(&d, &screen), "Recipient");
+    screen.focus = DeliveryFocus::Slot(0);
+    assert_eq!(recipient_label(&d, &screen), "Recipient (canceled)");
+    screen.leave_send_grid();
+    assert_eq!(recipient_label(&d, &screen), "Recipient (canceled)");
+    screen.open(DeliveryBoxNo::Outgoing);
+    assert_eq!(recipient_label(&d, &screen), "Recipient");
 }
 
 /// The reference draws a 1 on a single A Egg in the box.
@@ -1403,7 +1427,10 @@ fn the_label_reads_preparing_only_while_an_item_is_staged_unsent() {
         },
     );
     d.slots = vec![None; GRID_SLOTS];
-    let screen = DeliveryScreenState::default();
+    let screen = DeliveryScreenState {
+        out_slot_visited: true,
+        ..Default::default()
+    };
     let label = |d: &DeliveryBoxState| {
         text_value(
             Role::RecipientLabel,
@@ -1528,8 +1555,8 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         )
         .1
     };
-    assert_eq!(color(0), theme::FAINT);
-    assert_eq!(color(1), theme::FAINT);
+    assert_eq!(color(0), theme::DISABLED_LIST_TEXT);
+    assert_eq!(color(1), theme::DISABLED_LIST_TEXT);
     assert_eq!(color(2), theme::TEXT);
 }
 

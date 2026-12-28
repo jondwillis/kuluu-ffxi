@@ -1076,7 +1076,11 @@ fn draw_row_icons(
 
 fn label_color(list: &MenuList, mark: CursorRow, slot: usize, row: &MenuListRow) -> Color {
     if !row.enabled {
-        theme::MUTED
+        if row.draws_pill() {
+            theme::DISABLED_PILL_TEXT
+        } else {
+            theme::DISABLED_LIST_TEXT
+        }
     } else if let Some(tint) = row.label_tint {
         match mark {
             CursorRow::Tinted(_) => cursor_tint(list, mark, slot).unwrap_or(tint),

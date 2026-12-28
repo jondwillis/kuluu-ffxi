@@ -573,7 +573,7 @@ pub fn row_color(enabled: bool) -> Color {
     if enabled {
         theme::TEXT
     } else {
-        theme::FAINT
+        theme::DISABLED_LIST_TEXT
     }
 }
 
@@ -1081,7 +1081,7 @@ mod tests {
     #[test]
     fn a_row_the_player_cannot_act_on_dims_and_no_row_takes_a_cursor_colour() {
         assert_eq!(row_color(true), theme::TEXT);
-        assert_eq!(row_color(false), theme::FAINT);
+        assert_eq!(row_color(false), theme::DISABLED_LIST_TEXT);
     }
 
     /// Only the slot whose row shows its bar takes the focus art; its icon

@@ -324,6 +324,22 @@ fn an_empty_current_list_reads_no_current_objectives_and_0_of_30() {
 }
 
 #[test]
+fn an_empty_category_reads_no_objectives_are_available() {
+    let app = base_app(true);
+    assert!(projection(&app, category_page(OTHER))
+        .unwrap()
+        .rows
+        .is_empty());
+    let lists = app.world().resource::<QuestsListPages>();
+    let other = lists.get(category_page(OTHER)).unwrap();
+    assert_eq!(other.heading, "Other");
+    assert_eq!(
+        other.empty.as_deref(),
+        Some("No objectives are available at this time.")
+    );
+}
+
+#[test]
 fn the_current_list_counts_and_orders_slots_63_42_then_0_to_29() {
     let mut app = base_app(true);
     set_log(
@@ -375,6 +391,7 @@ fn the_objective_list_follows_the_category_tree_for_a_new_character() {
         None,
         "a category has no gauge"
     );
+    assert_eq!(root.rows[0].class, VanaboutRowClass::Category);
     let root_rows = projection(&app, category_page(ROE_ROOT_KEY)).unwrap().rows;
     assert_eq!(
         root_rows[0].action,

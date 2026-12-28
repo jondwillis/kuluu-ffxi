@@ -29,6 +29,21 @@ pub const OBJECTIVE_LIST: &str = "Objective List";
 const CURRENT: &str = "Current";
 /// The text of an empty Current list.
 pub const NO_CURRENT: &str = "No current objectives.";
+/// The menu label table (`ffxi_dat::menu_text::MENU_LABEL_FILE_ID`) entry of
+/// the line an Objective List category with no rows draws.
+pub const EMPTY_CATEGORY_ENTRY: u16 = 135;
+
+/// The line of an empty category, read from [`EMPTY_CATEGORY_ENTRY`]. The
+/// default is for an install without the table.
+#[derive(Resource, Debug, Clone, PartialEq, Eq)]
+pub struct EmptyCategoryText(pub String);
+
+impl Default for EmptyCategoryText {
+    fn default() -> Self {
+        Self("No objectives are available at this time.".into())
+    }
+}
+
 /// The slots a character can fill; the denominator of `Current n/30`.
 pub const CURRENT_LIMIT: usize = RoeActiveLog::SET_SLOTS;
 
@@ -319,7 +334,7 @@ pub fn category_pages(
                             count: 0,
                             required: None,
                             removable: false,
-                            class: VanaboutRowClass::InLog,
+                            class: VanaboutRowClass::Category,
                             record_dot: false,
                         },
                         id: MenuRowId(CATEGORY_PAGE_BASE + u64::from(child_key)),

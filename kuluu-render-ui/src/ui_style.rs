@@ -978,6 +978,14 @@ pub mod theme {
     pub const SUB_TARGET_ARROW: Color = Color::srgb_u8(110, 98, 200);
     /// A sub-target mark at the pending command's range.
     pub const SUB_TARGET_LIMIT: Color = Color::srgb_u8(208, 196, 72);
+    /// The blue-violet label of a greyed pill row, such as Synthesis on the
+    /// Root menu in monster form:
+    /// docs/disabled-row-text-paired-survey-b64a-w138-20261228.json.
+    pub const DISABLED_PILL_TEXT: Color = Color::srgb_u8(192, 195, 255);
+    /// The darker label of a greyed list row on a window panel, such as a spell
+    /// out of level. One alpha of [`DISABLED_PILL_TEXT`] does not give both
+    /// readings, so the two are separate (same record).
+    pub const DISABLED_LIST_TEXT: Color = Color::srgb_u8(154, 153, 195);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
     /// Neutral grey of the reference status EXP and NEXT Level lines, about (111, 111, 115).
     pub const NEUTRAL_GREY: Color = Color::srgb_u8(111, 111, 115);

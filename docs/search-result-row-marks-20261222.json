@@ -9,6 +9,7 @@
  "observations": {
   "language_letters": "A row of a seeking or auto-party player (search flags1 0x8000 or 0x0020) prints letters right of the name column. Bit 1 prints J, 2 E, 4 G, 8 F, each in its own fixed position. Other rows print none, whatever the languages column holds. Anonymous rows with the auto-party flag print the letters too.",
   "marks": "In the column of the anonymous '?' mark: a green orb for seeking, an orange orb for auto party, a pale blue round mark for away. Only one flag was set at a time, so their order is not observed.",
+  "away_with_auto_party": "Later paired trial, 2026-12-28, survey-b64a-w131, shared server, reference pin 4cb22de1: a party member with auto party set, after /away on, draws the pale blue away mark in the reference /sea all row. Online again, the row draws the orange auto-party orb. Frames artifacts/survey-b64a-w131/sea-away-and-autoparty.png and sea-autoparty-online.png.",
   "party_colours": "With a party, the player's own name is pale yellow (255,255,194) and a party member's name pale cyan (195,255,255). Without a party both are white. Alliance rows were not observed."
  },
  "frames": "artifacts/implement-b978-w41/search/"

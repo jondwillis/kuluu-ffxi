@@ -1,13 +1,18 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
+use ffxi_dat::menu_text::MENU_LABEL_FILE_ID;
 use ffxi_dat::roe_category::{RoeCategoryTree, ROE_ROOT_KEY};
+use ffxi_dat::MenuTextTable;
 use kuluu_render::hud::menu_navigation::MenuNavigationSet;
 use kuluu_render::hud::vanabout_detail::QuestsDetailOverlay;
 use kuluu_render::hud::vanabout_list::QuestsListPages;
 use kuluu_render::keybinds::Bindings;
 
 use super::input::{apply_actions, send_requests, turn_detail_page, validate, OpenDetail};
-use super::model::{category_page, EminenceEntry, EminenceRequest, RoeCategories, CURRENT_PAGE};
+use super::model::{
+    category_page, EminenceEntry, EminenceRequest, EmptyCategoryText, RoeCategories, CURRENT_PAGE,
+    EMPTY_CATEGORY_ENTRY,
+};
 use super::publish::{publish_detail, publish_pages, EminencePages};
 use crate::view_native::gamepad_input::PadKeyEvent;
 use crate::view_native::input::handle_input_system;
@@ -42,6 +47,7 @@ impl Plugin for EminencePlugin {
             objective_list: category_page(ROE_ROOT_KEY),
         })
         .init_resource::<RoeCategories>()
+        .init_resource::<EmptyCategoryText>()
         .init_resource::<EminencePages>()
         .init_resource::<OpenDetail>()
         .init_resource::<QuestsListPages>()
@@ -88,11 +94,22 @@ impl Plugin for EminencePlugin {
     }
 }
 
-fn load_categories(root: Res<DatRootRes>, mut categories: ResMut<RoeCategories>) {
+fn load_categories(
+    root: Res<DatRootRes>,
+    mut categories: ResMut<RoeCategories>,
+    mut empty: ResMut<EmptyCategoryText>,
+) {
     categories.0 = root
         .get()
         .map(|root| RoeCategoryTree::open_from_root(root))
         .unwrap_or_default();
+    let line = root.get().and_then(|root| {
+        MenuTextTable::open_from_root(root, MENU_LABEL_FILE_ID)
+            .get(EMPTY_CATEGORY_ENTRY)
+            .filter(|line| !line.is_empty())
+            .map(str::to_owned)
+    });
+    empty.set_if_neq(line.map_or_else(EmptyCategoryText::default, EmptyCategoryText));
 }
 
 /// Clears the branch when play ends: disconnect, logout or character

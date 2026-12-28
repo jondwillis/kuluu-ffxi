@@ -464,7 +464,7 @@ mod tests {
         );
         let rows = shown(&mut app, 0);
         let trade = rows.iter().find(|row| row.label == "Trade").unwrap();
-        assert_eq!(trade.color, theme::MUTED);
+        assert_eq!(trade.color, theme::DISABLED_PILL_TEXT);
         assert_eq!(trade.note.as_deref(), Some("Target out of range."));
         let check = rows.iter().find(|row| row.label == "Check").unwrap();
         assert_eq!(check.color, theme::PILL_TEXT);

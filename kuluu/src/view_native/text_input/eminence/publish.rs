@@ -19,8 +19,8 @@ use kuluu_snapshot::{RoeActiveLog, RoeState, SceneSnapshot, Stage};
 
 use super::input::OpenDetail;
 use super::model::{
-    category_pages, current_page, rewards_text, ListPage, ObjectiveStatus, RoeCategories,
-    CURRENT_PAGE, DETAIL_PAGE, NO, TITLE, YES,
+    category_pages, current_page, rewards_text, EmptyCategoryText, ListPage, ObjectiveStatus,
+    RoeCategories, CURRENT_PAGE, DETAIL_PAGE, NO, TITLE, YES,
 };
 use crate::view_native::text_input::quests_menu::{RoeObjectives, OWNER};
 
@@ -165,6 +165,7 @@ pub(super) fn publish_pages(
     input: Option<Res<ProviderMenuInputAvailable>>,
     objectives: Res<RoeObjectives>,
     categories: Res<RoeCategories>,
+    empty_category: Res<EmptyCategoryText>,
     presenters: Presenters,
     mut pages: ResMut<EminencePages>,
     mut views: Views,
@@ -181,10 +182,17 @@ pub(super) fn publish_pages(
         return;
     };
     let key = BuildKey::of(snapshot, &objectives, &categories);
-    if built.as_ref() != Some(&key) {
+    if built.as_ref() != Some(&key) || empty_category.is_changed() {
         let mut next = vec![(CURRENT_PAGE, current_page(snapshot, &objectives.0))];
         if snapshot.roe.ready {
-            next.extend(category_pages(snapshot, &categories.0, &objectives.0));
+            next.extend(
+                category_pages(snapshot, &categories.0, &objectives.0)
+                    .into_iter()
+                    .map(|(page, mut list)| {
+                        list.empty = Some(empty_category.0.clone());
+                        (page, list)
+                    }),
+            );
         }
         pages.pages = next;
         *built = Some(key);
