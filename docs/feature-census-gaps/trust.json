@@ -197,11 +197,22 @@
   {
    "family": "trust",
    "scenario": "/hidetrust on: a lasting effect on the hidden alter ego",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-1yjl.20",
+   "owner_bead": "kuluu-next-1yjl.20.5",
    "basis": "Cornelia aura shows no visible effect and independentAnimation on an alter ego drew nothing in the reference",
-   "reachability": "Needs an alter ego with a visible lasting effect"
+   "reachability": "Needs an alter ego with a visible lasting effect",
+   "chart": "docs/charts/trust-hidden-alter-ego-effects.md#effects-on-a-hidden-alter-ego",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a running routine or generator, or an emitted particle, ends at once when the model object is destroyed",
+    "What a routine that an action starts on an already hidden alter ego does",
+    "Who raises the actor hold count at +0xf2 that keeps a hidden actor processed",
+    "Who sets bit 3 at +0x130 that keeps a hidden entity loaded",
+    "Whether the party member list includes the other alliance parties",
+    "Whether an effect returns when the alter ego is shown again"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
