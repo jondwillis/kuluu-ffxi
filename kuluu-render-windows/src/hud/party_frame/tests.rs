@@ -895,6 +895,28 @@ fn own_party_rows_start_with_the_player_whoever_leads() {
     assert_eq!(own_party_rows(&[], Some(9)), [9]);
 }
 
+/// Rows follow the list, not the target index, and the first allied party in the list
+/// takes the first allied window.
+#[test]
+fn party_windows_keep_the_list_order() {
+    let indexed = |id, party_no, act_index| {
+        let mut member = member(id, party_no);
+        member.act_index = act_index;
+        member
+    };
+    let party = [
+        indexed(7, 0, 1025),
+        indexed(9, 0, 1024),
+        indexed(31, 2, 1030),
+        indexed(8, 0, 0),
+        indexed(21, 1, 3),
+        indexed(32, 2, 2),
+    ];
+    let ids = party_windows(&party, Some(9))
+        .map(|window| window.iter().map(|m| m.id).collect::<Vec<_>>());
+    assert_eq!(ids, [vec![9, 7, 8], vec![31, 32], vec![21]]);
+}
+
 #[test]
 fn allied_party_leaders_follow_the_allied_windows() {
     let mut own_leader = member(1, 0);

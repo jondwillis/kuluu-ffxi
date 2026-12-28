@@ -49,6 +49,15 @@ Order:
 - Tab sends no menu code, so it does not move the cursor. The trial agrees.
 - When the selected row empties, the cursor moves up to a filled row.
 
+Row order:
+
+- The player is always row 0. The other rows follow the client's party list, not the target index.
+- The list keeps arrival order. A member who leaves closes the gap. A member who joins or comes back goes last.
+  Members that arrive in one party table keep the order of the table.
+- A member who changes zone stays in the table, so the row does not change.
+- The first other party in the list takes rows 6 to 11, and the next one rows 12 to 17.
+- A new map session clears the list.
+
 Marker:
 
 - While the cursor is open, the row marker takes a blue-violet gain: red and green 0.5, blue 1.625.
@@ -85,6 +94,10 @@ Cancel:
 - Cursor open `f_10204340` and `f_10204390`, type 2 (limit 6) or 3 (limit 18). Object `0x10665560`; with no object the command is dropped without a message.
 - Row table at `0x10664c90`, 18 rows of `0x7C` bytes: id `+0x18`, target index `+0x1C`, filled flag `+0x7A`. Row filling `f_10205290`, `f_10204190`.
 - Member lookup `f_10204b50`.
+- Party list: records at session `+0x57d8`, 20 of `0x70` bytes, record 0 is the player. Order list at `+0x9534` (record numbers) and `+0x9548` (ids).
+  s2c 0x0C8 `f_100ea020` fills, adds (`f_100ea280`, first free record) and clears records. s2c 0x0E2 `f_100ea6b0` can add one.
+  s2c 0x0DD `f_100ea4d0` and 0x0DF `f_100e9e00` only fill a known record. `f_100e9bb0` then rebuilds the order list.
+  Clear at session start: `f_100e8a70`. Walk: `f_100e8cc0`, `f_100e8db0`.
 - Fellow `f_101cdb20` and `f_101cdb30`: actor field `+0x2a0`, written from s2c 0x037 (packet `+0x48`) and the type-2 record of s2c 0x067 (packet `+0x0C`).
   The pet is a different getter, `f_101cdae0`, on actor field `+0x1fa`. The party window draws a gauge for each: `f_10203f70` (pet) and `f_10204050` (fellow).
 - Key handler `f_10204d00` (vtable slot `+0x18`, vtable `0x1033c1c0`): code 1 next (`f_10204b80`), code 2 previous (`f_10204c40`), code 5 confirm (`f_102045f0`), code 6 cancel (`f_10204510`), code 9 numbered row (`f_10205c10`).
@@ -105,5 +118,4 @@ Cancel:
 - Which client states the three refusal tests check.
 - Which commands carry flags `0x100` and `0x8`, and whether the token compare ignores case.
 - What the second pass does with the id of a member in another zone or out of range.
-- Whether the player is always row 0. Row order inside a party follows the client's party list.
 - Whether the world shows a mark on the highlighted member.

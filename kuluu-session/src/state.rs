@@ -4054,7 +4054,8 @@ pub enum AgentEvent {
         stats: NetStats,
     },
 
-    /// GROUP_ATTR (s2c 0x0DF): one member's vitals.
+    /// GROUP_ATTR (s2c 0x0DF): one member's vitals. Without a name it creates no record,
+    /// except the local player's own.
     PartyMemberUpdated {
         member: PartyMember,
     },
@@ -6810,5 +6811,7 @@ fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
 /// action animation?
 pub const INSTANT_ACTION_LOCK_MS: u32 = 1000;
 
+#[cfg(test)]
+mod party_order_tests;
 #[cfg(test)]
 pub(crate) mod tests;

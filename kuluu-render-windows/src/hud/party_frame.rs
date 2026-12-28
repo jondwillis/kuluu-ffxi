@@ -183,6 +183,9 @@ pub struct PartyRowsHost {
 #[derive(Component)]
 pub struct PartyRowTarget(pub u32);
 
+/// The members of the three party windows: the own party, then each other party in the order
+/// its first member stands in the list. Members keep the list's order, the player first
+/// (`f_10205290`, `FFXiMain.dll`, game 30261102_0).
 fn party_windows(
     party: &[kuluu_snapshot::PartyMember],
     self_id: Option<u32>,
@@ -195,19 +198,22 @@ fn party_windows(
         .filter(|party_no| *party_no < ffxi_proto::decode::NO_PARTY)
         .unwrap_or(0);
     let mut windows = [vec![], vec![], vec![]];
+    let mut allied: Vec<u8> = Vec::new();
     for member in party {
         let window = if Some(member.id) == self_id || member.party_no == self_party {
             0
         } else if member.party_no < ffxi_proto::decode::NO_PARTY {
-            usize::from(member.party_no) + usize::from(member.party_no < self_party)
+            let seen = allied.iter().position(|no| *no == member.party_no);
+            1 + seen.unwrap_or_else(|| {
+                allied.push(member.party_no);
+                allied.len() - 1
+            })
         } else {
             continue;
         };
         windows[window].push(member);
     }
-    for members in &mut windows {
-        members.sort_by_key(|m| (Some(m.id) != self_id, m.act_index));
-    }
+    windows[0].sort_by_key(|m| Some(m.id) != self_id);
     windows
 }
 
