@@ -504,6 +504,12 @@ pub mod error_message {
     /// "You cannot use that command while mounted." The reference printed it
     /// for `/mount` typed while riding (docs/action-shorthand-observations.json).
     pub const WHILE_MOUNTED: u16 = 75;
+    /// The refusals of `/jump` while fishing, in synthesis, in a costume and
+    /// charmed, read from the client (docs/charts/slash-commands-jump-refused.md).
+    pub const WHILE_FISHING: u16 = 77;
+    pub const DURING_SYNTHESIS: u16 = 78;
+    pub const WHILE_CHARMED: u16 = 151;
+    pub const WHILE_IN_COSTUME: u16 = 177;
     /// "You cannot use that command while unconscious." The reference printed
     /// it for `/heal`, `/ma` and say text typed while defeated.
     pub const WHILE_UNCONSCIOUS: u16 = 79;

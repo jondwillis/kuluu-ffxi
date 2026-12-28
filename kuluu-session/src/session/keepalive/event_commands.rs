@@ -506,8 +506,7 @@ impl Keepalive<'_> {
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
             crate::local_menu::Advance::Dress { dress, frame } => {
-                let payload = build_subpacket_mannequin_dress(self.sub_seq, dress);
-                self.send_layout_request(&payload).await;
+                hold_dress(&mut self.held_packets, dress);
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });

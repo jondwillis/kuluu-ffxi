@@ -1,5 +1,9 @@
 use super::*;
 
+/// The placement mode byte that also drops the own sub-area interior
+/// (docs/charts/world-render-sub-area-interior.md). The server never sends it.
+pub const POS_MODE_DROPS_SUB_AREA: u8 = 0x07;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum PosMode {

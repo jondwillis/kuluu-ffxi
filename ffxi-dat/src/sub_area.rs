@@ -21,20 +21,17 @@ use crate::Result;
 pub const SUB_AREA_FILE_ID_OFFSET: u32 = 0x64;
 pub const SUB_AREA_FILE_ID_OFFSET_HIGH: u32 = 0x1_44F7;
 
-/// Which offset applies. research/xi-tools/docs/zone/subareas.md "3. Resolving the interior DAT" puts the split here; XIClient's
-/// decompiled predicate (`>= 700 || >= 600`, ZoneRenderer.cpp ZoneRenderer::PreDraw) is a collapsed
-/// two-way compare and so is not bit-level authority. The retail install narrows
-/// the boundary to `(0x24E, 0x271]` — of the 280 sub-area ids its zone DATs
-/// declare, every one of the 264 at or below `0x24E` resolves to an MZB-carrying
-/// DAT under [`SUB_AREA_FILE_ID_OFFSET`] and none does above, while all 16 from
-/// `0x271` up resolve only under [`SUB_AREA_FILE_ID_OFFSET_HIGH`]. No shipped id
-/// falls in the ambiguous band, so either reading picks the same file.
-pub const SUB_AREA_ID_HIGH_MIN: u32 = 0x271;
+/// First id that takes [`SUB_AREA_FILE_ID_OFFSET_HIGH`]; the band ends at
+/// [`SUB_AREA_ID_HIGH_LAST`] and every other id takes [`SUB_AREA_FILE_ID_OFFSET`]
+/// (docs/charts/world-render-sub-area-interior.md). No shipped id falls in
+/// 600..625.
+pub const SUB_AREA_ID_HIGH_FIRST: u32 = 600;
+pub const SUB_AREA_ID_HIGH_LAST: u32 = 699;
 
 /// VTABLE/FTABLE file id of a sub-area's interior DAT. The interior is a
 /// self-contained mini-zone already expressed in the parent zone's world space.
 pub fn sub_area_file_id(sub_area_id: u32) -> u32 {
-    if sub_area_id >= SUB_AREA_ID_HIGH_MIN {
+    if (SUB_AREA_ID_HIGH_FIRST..=SUB_AREA_ID_HIGH_LAST).contains(&sub_area_id) {
         sub_area_id + SUB_AREA_FILE_ID_OFFSET_HIGH
     } else {
         sub_area_id + SUB_AREA_FILE_ID_OFFSET
@@ -203,13 +200,21 @@ mod tests {
     fn file_id_uses_the_low_offset_below_the_split() {
         assert_eq!(sub_area_file_id(0x1C6), 0x22A);
         assert_eq!(sub_area_file_id(0x1D2), 0x236);
-        assert_eq!(sub_area_file_id(SUB_AREA_ID_HIGH_MIN - 1), 0x2D4);
+        assert_eq!(sub_area_file_id(SUB_AREA_ID_HIGH_FIRST - 1), 599 + 100);
     }
 
     #[test]
-    fn file_id_uses_the_high_offset_at_and_above_the_split() {
-        assert_eq!(sub_area_file_id(SUB_AREA_ID_HIGH_MIN), 83816);
+    fn file_id_uses_the_high_offset_inside_the_band_only() {
+        assert_eq!(
+            sub_area_file_id(SUB_AREA_ID_HIGH_FIRST),
+            600 + SUB_AREA_FILE_ID_OFFSET_HIGH
+        );
         assert_eq!(sub_area_file_id(0x280), 83831);
+        assert_eq!(
+            sub_area_file_id(SUB_AREA_ID_HIGH_LAST),
+            699 + SUB_AREA_FILE_ID_OFFSET_HIGH
+        );
+        assert_eq!(sub_area_file_id(SUB_AREA_ID_HIGH_LAST + 1), 700 + 100);
     }
 
     #[test]
@@ -613,7 +618,7 @@ mod tests {
         );
         for s in &subs {
             assert!(
-                s.id >= SUB_AREA_ID_HIGH_MIN,
+                s.id >= SUB_AREA_ID_HIGH_FIRST,
                 "zone {HIGH_OFFSET_ZONE} is the high-offset case"
             );
             assert!(

@@ -608,6 +608,9 @@ pub enum EventCue {
     /// operand at +2. Zone 80 event 175 opens interior 329 of map 230, and
     /// the reference then reads that interior's DAT (file 429).
     SceneSubArea { sub_area: u16 },
+    /// 0x75 case 2: tell the server the player is in `sub_area`, the id of
+    /// the case 0 before it.
+    SceneSubAreaReport { sub_area: u16 },
     /// 0x77/0x78/0xA9/0xC9 game-clock holds: hold the clock at Vana'diel hour
     /// `hour`, minute `minute`, on Vana day `day_from_epoch` from the calendar
     /// epoch when set (else the current day), or release it back to server
