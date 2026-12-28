@@ -1363,6 +1363,29 @@ impl EventVm {
         }
     }
 
+    /// Whether a task of the event waits for the server's answer to a sent 0x47
+    /// position. A scene task keeps this wait apart from [`Self::pending_tag`].
+    pub(super) fn position_reply_pending(&self) -> bool {
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        if scene.pending_position || scene.pending_event {
+            return true;
+        }
+        if !scene.scheduler.is_owner() {
+            return false;
+        }
+        let Some(scheduler) = scene.scheduler.get() else {
+            return false;
+        };
+        let scheduler = scheduler.lock().unwrap();
+        scheduler.actors.values().any(|queue| {
+            queue.records.iter().any(|record| {
+                matches!(&record.body, Some(TaskBody::Vm(vm)) if vm.position_reply_pending())
+            })
+        })
+    }
+
     pub(super) fn child_pending_tag(&self) -> Option<PendingTag> {
         let scene = self.scene.as_ref()?;
         if !scene.scheduler.is_owner() {

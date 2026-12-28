@@ -1592,27 +1592,47 @@
    "owner_bead": "kuluu-next-f6s0.18.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start (inference)"
    },
-   "evidence": "docs/event-deferred-opcode-verification.json"
+   "evidence": "docs/event-deferred-opcode-verification.json",
+   "chart": "docs/charts/npc-event-deferred-request.md#opcode-0x7a-case-4-deferred-request",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial saw the peer; work value 962 at event end comes from the two actors' code only",
+    "When the client sends the event end packet relative to the cleanup wait",
+    "The input that can also start the end state in f_10096640"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",
    "scenario": "Event MOVE2 (0x5A) leg preempted by a second request before arrival: height at preemption, resumed path, arrival and speed (Jugner Forest 104 event 31, actor 17203882)",
    "basis": "Not reachable by zone 104 event 31 (implement-d433-w164 2026-12-26). Static scan 2026-12-27 (survey-b64a-w13): zone 23 event 20 sends actor 16871591 a more urgent request about 2.2 s into a 7.2 s MOVE2 leg. No live check.",
-   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B1.",
+   "reachability": "Zone 23 event 20, actor 16871591: a speed 4.0 request arrives about 2.2 s into a 7.2 s leg, so the actor should arrive at about 3.8 s. Jugner event 31 never preempts its actor. Runsheet: docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section B1.",
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start; preemption not yet confirmed"
    },
-   "evidence": "docs/event-move2-preempt-candidates-survey-b64a-w13-20261227.json"
+   "evidence": "docs/event-move2-preempt-candidates-survey-b64a-w13-20261227.json",
+   "chart": "docs/charts/npc-event-move2-preemption.md#second-request-during-a-move2-leg",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial saw a preempted leg; Jugner Forest event 31 sends no later request for actor 17203882.",
+    "The ground pass was read to its flag gate and floor casts, not to the height write; the source of flag +0x128 0x4000 was not read.",
+    "How a leg ends whose target is more than one step off the floor.",
+    "The delta units of opcode 1C and the director wait for routine s074 in zone 23 event 20.",
+    "The global at 0x1065dcbc offset 0x1ac that makes 5A 01 snap.",
+    "The frame in which a new request first runs.",
+    "The walk animation during the pause and at the new speed."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",
@@ -1671,12 +1691,15 @@
    "owner_bead": "kuluu-next-f6s0.24.41",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w90)",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "LSB Mog House 2F event"
    },
-   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png"
+   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png",
+   "scorecard_rows": [
+    "npc: Mog House 2F event 3535: Moogle pompom visibility with the head tilted back"
+   ]
   },
   {
    "family": "npc",
@@ -1686,12 +1709,15 @@
    "owner_bead": "kuluu-next-f6s0.27.28",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w61): guild value 2 paired; other guild values split",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial (GM setup)"
    },
-   "evidence": "docs/festive-moogle-pell-paired-observations-20261128.json"
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "scorecard_rows": [
+    "npc: Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned"
+   ]
   },
   {
    "family": "npc",
@@ -1701,12 +1727,22 @@
    "owner_bead": "kuluu-next-f6s0.67.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json"
+   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json",
+   "chart": "docs/charts/npc-event-actor-run-rate.md#run-clip-frames-per-yalm-on-an-event-move",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "run clip speed and actor factor of actor 0x01105202",
+    "server base speeds of the zone 261 event actors",
+    "whether the reference position easing is skipped for event actors",
+    "how Kuluu steps an event move and its clip in a stalled frame",
+    "later tasks requested by the event 36 director"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "npc",
@@ -1792,6 +1828,32 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.11",
    "basis": "implement-084c-w696 5434f66d7: Kuluu first line 0.80-0.87 s from behind, 0.47-0.59 s from the front; reference timing not observed."
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category with no current guild and with a second guild: reward rows",
+   "basis": "survey-b64a-w61 paired guild value 2 only.",
+   "reachability": "Set [GUILD]currentGuild to 0 and then 4, !additem 8714, trade, record all pages in both clients.",
+   "owner_bead": "kuluu-next-f6s0.27.106",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open",
+   "residual_of": "npc: Festive Moogle red Pell, Items category: guild-dependent reward rows, confirmation and cancel",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial (GM setup)"
+   },
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535 right after a delivery-box session: Enter advances the first line",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.49",
+   "confidence": "lead",
+   "basis": "survey-b64a-w90 2026-12-27, seen once: Kuluu stayed on the first line through about 20 Enter presses after the delivery trial; after a relaunch the event ran to its end.",
+   "reachability": "Send and cancel one parcel at the delivery box, close it, start event 3535 and press Enter, twice in each client; then the same without the delivery session."
   }
  ]
 }

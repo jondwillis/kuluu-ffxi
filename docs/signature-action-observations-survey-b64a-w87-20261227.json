@@ -1,0 +1,607 @@
+{
+ "date": "2026-12-27",
+ "worker": "survey-b64a-w87",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "platform": "macOS"
+ },
+ "kuluu": {
+  "binary": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f",
+  "sha256": "8bd0d906e062e79af04a67ac4a9dc890e66af928beccaada4732b96f3adc17ab",
+  "commit": "dcaa04d5f",
+  "profile": "baseline"
+ },
+ "provenance": "synthetic provider (not LSB-produced behaviour): local server, synmob level 1 dynamic mob, Cirdas Caverns (270)",
+ "fixture": "Both characters stacked at setPos(-180.5,30.03,-314,0), focal 350, 30 FPS launches. Per family: !synmob off, !synmob <model>, 6 s, !mobskill <skill> <mob id> from the reference side. Reference frames from capture_windows.py at 10 fps scale 0.5, Kuluu frames from key-drive capture_burst at 10 fps.",
+ "limits": [
+  "10 fps frames, so sub-100 ms flashes can be missed",
+  "effect onset offsets up to about 0.9 s between the two capture channels; no timing claim",
+  "sound not checked",
+  "hydr (model 1796, pyric_blast) ran and its lines agree, but the camera is inside the mob, so no effect verdict"
+ ],
+ "families": {
+  "adam": {
+   "model": 400,
+   "skill": 804,
+   "script": "tortoise_song",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Tortoise Song",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Tortoise Song.1",
+    "The Synmob uses Tortoise Song.\nNo effect on Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Tortoise Song.",
+    "The Synmob uses Tortoise Song.\nNo effect on Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/adam.png"
+  },
+  "ahri": {
+   "model": 264,
+   "skill": 548,
+   "script": "blindeye",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Blindeye",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Blindeye.1",
+    "The Synmob uses Blindeye, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Blindeye.",
+    "The Synmob uses Blindeye, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/ahri.png"
+  },
+  "angl": {
+   "model": 1729,
+   "skill": 1693,
+   "script": "gnash",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Gnash",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 8 points of damage.1",
+    "The Synmob readies Gnash.1",
+    "The Synmob uses Gnash, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 8 points of damage.",
+    "The Synmob readies Gnash.",
+    "The Synmob uses Gnash, but misses Surveyref.",
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/angl.png"
+  },
+  "atmo": {
+   "model": 29,
+   "skill": 668,
+   "script": "kick_back",
+   "status": "matched",
+   "observation": "Kick clip, impact effect, damage number and lines agree. Kuluu printed a concurrent auto-attack line before the skill result line, the reference after it; not scored here.",
+   "action_name": "Kick Back",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Kick Back.1",
+    "The Synmob uses Kick Back.\nSurveyref takes 10 points of damage.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Kick Back.",
+    "The Synmob misses Surveyref.",
+    "The Synmob uses Kick Back.\nSurveyref takes 10 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/atmo.png"
+  },
+  "beet": {
+   "model": 408,
+   "skill": 338,
+   "script": "power_attack_beetle",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Power Attack",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 5 points of damage.1",
+    "The Synmob readies Power Attack.1",
+    "The Synmob uses Power Attack, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 5 points of damage.",
+    "The Synmob readies Power Attack.",
+    "The Synmob uses Power Attack, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/beet.png"
+  },
+  "behe": {
+   "model": 404,
+   "skill": 628,
+   "script": "wild_horn",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Wild Horn",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Wild Horn.1",
+    "The Synmob uses Wild Horn, but misses Surveyref.1",
+    "The Synmob hits Surveyref for 8 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Wild Horn.",
+    "The Synmob uses Wild Horn, but misses Surveyref.",
+    "The Synmob hits Surveyref for 8 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/behe.png"
+  },
+  "blac": {
+   "model": 1799,
+   "skill": 1821,
+   "script": "amplification",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Amplification",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 6 points of damage.1",
+    "The Synmob readies Amplification.1",
+    "The Synmob uses Amplification.\nThe Synmob gains the effect of Magic Def. Boost.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 6 points of damage.",
+    "The Synmob readies Amplification.",
+    "The Synmob uses Amplification.\nThe Synmob gains the effect of Magic Def. Boost.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/blac.png"
+  },
+  "buff": {
+   "model": 344,
+   "skill": 265,
+   "script": "rage",
+   "status": "different",
+   "observation": "clip, motes and line agree; Kuluu draws the cloud far denser and brighter than the faint wisps of the reference, in two runs",
+   "action_name": "Rage",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Rage.1",
+    "The Synmob uses Rage.\nThe Synmob gains the effect of Berserk.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Rage.",
+    "The Synmob uses Rage.\nThe Synmob gains the effect of Berserk.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/buff.png"
+  },
+  "car": {
+   "model": 16,
+   "skill": 906,
+   "script": "healing_ruby",
+   "status": "matched",
+   "observation": "No ready line, skill clip or effect is visible in either client (Healing Ruby forced on the mob itself).",
+   "action_name": null,
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob hits Surveyref for 6 points of damage.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob hits Surveyref for 6 points of damage.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/car.png"
+  },
+  "chim": {
+   "model": 1805,
+   "skill": 2022,
+   "script": "tenebrous_mist",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Tenebrous Mist",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Tenebrous Mist.1",
+    "The Synmob uses Tenebrous Mist.\nSurveyref's TP is reduced to 0.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Tenebrous Mist.",
+    "The Synmob uses Tenebrous Mist.",
+    "Surveyref's TP is reduced to 0.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/chim.png"
+  },
+  "coel": {
+   "model": 348,
+   "skill": 449,
+   "script": "intimidate",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Intimidate",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Intimidate.1",
+    "The Synmob uses Intimidate.\nSurveyref is slowed.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Intimidate.",
+    "The Synmob uses Intimidate.\nSurveyref is slowed.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/coel.png"
+  },
+  "coka": {
+   "model": 289,
+   "skill": 406,
+   "script": "hammer_beak",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Hammer Beak",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Hammer Beak.1",
+    "Surveyref's slow effect wears off.1",
+    "The Synmob uses Hammer Beak, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Hammer Beak.",
+    "The Synmob uses Hammer Beak, but misses Surveyref.",
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/coka.png"
+  },
+  "cori": {
+   "model": 1720,
+   "skill": 1699,
+   "script": "pecking_flurry",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Pecking Flurry",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Pecking Flurry.1",
+    "The Synmob uses Pecking Flurry.\nSurveyref takes 7 points of damage.1",
+    "The Synmob hits Surveyref for 7 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Pecking Flurry.",
+    "The Synmob uses Pecking Flurry.\nSurveyref takes 7 points of damage.",
+    "The Synmob hits Surveyref for 7 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/cori.png"
+  },
+  "craw": {
+   "model": 397,
+   "skill": 344,
+   "script": "sticky_thread",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Sticky Thread",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Sticky Thread.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob uses Sticky Thread.\nSurveyref is slowed.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Sticky Thread.",
+    "The Synmob uses Sticky Thread.\nSurveyref is slowed.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/craw.png"
+  },
+  "e_bo": {
+   "model": 2181,
+   "skill": 968,
+   "script": "red_lotus_blade",
+   "status": "different",
+   "observation": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
+   "action_name": "Red Lotus Blade",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 7 points of damage.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Red Lotus Blade.1",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 7 points of damage.",
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Red Lotus Blade.",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/e_bo.png"
+  },
+  "ef": {
+   "model": 18,
+   "skill": 840,
+   "script": "punch",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Punch",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Punch.1",
+    "The Synmob uses Punch.\nSurveyref takes 25 points of damage.1",
+    "The Synmob hits Surveyref for 5 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Punch.",
+    "The Synmob uses Punch.\nSurveyref takes 25 points of damage.",
+    "The Synmob hits Surveyref for 5 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/ef.png"
+  },
+  "elv": {
+   "model": 3009,
+   "skill": 968,
+   "script": "red_lotus_blade",
+   "status": "different",
+   "observation": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
+   "action_name": "Red Lotus Blade",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 5 points of damage.1",
+    "The Synmob readies Red Lotus Blade.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 5 points of damage.",
+    "The Synmob readies Red Lotus Blade.",
+    "The Synmob misses Surveyref.",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/elv.png"
+  },
+  "gate": {
+   "model": 1818,
+   "skill": 2032,
+   "script": "roller_chain",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Roller Chain",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Roller Chain.1",
+    "The Synmob uses Roller Chain, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Roller Chain.",
+    "The Synmob uses Roller Chain, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/gate.png"
+  },
+  "ghos": {
+   "model": 368,
+   "skill": 472,
+   "script": "grave_reel",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Grave Reel",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Grave Reel.1",
+    "The Synmob uses Grave Reel.\n3 HP drained from Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Grave Reel.",
+    "The Synmob uses Grave Reel.",
+    "3 HP drained from Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/ghos.png"
+  },
+  "hum": {
+   "model": 3007,
+   "skill": 34,
+   "script": "red_lotus_blade",
+   "status": "different",
+   "observation": "the reference plays the columns, blade flames, fire ring and fire trail of weapon skill 34; Kuluu draws no effect (damage number and line only), in two runs",
+   "action_name": "Red Lotus Blade",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob uses Red Lotus Blade.\nSurveyref takes 0 points of damage.",
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/hum.png"
+  },
+  "imp": {
+   "model": 1726,
+   "skill": 1709,
+   "script": "abrasive_tantara",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Abrasive Tantara",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 6 points of damage.1",
+    "The Synmob readies Abrasive Tantara.1",
+    "The Synmob uses Abrasive Tantara.\nSurveyref is amnesic.1",
+    "The Synmob scores a critical hit!\nSurveyref takes 12 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 6 points of damage.",
+    "The Synmob readies Abrasive Tantara.",
+    "The Synmob uses Abrasive Tantara.\nSurveyref is amnesic.",
+    "The Synmob scores a critical hit!\nSurveyref takes 12 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/imp.png"
+  },
+  "kame": {
+   "model": 2116,
+   "skill": 611,
+   "script": "ore_toss",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Ore Toss",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 3 points of damage.1",
+    "The Synmob readies Ore Toss.1",
+    "The Synmob uses Ore Toss, but misses Surveyref.1",
+    "The Synmob hits Surveyref for 7 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 3 points of damage.",
+    "The Synmob readies Ore Toss.",
+    "The Synmob uses Ore Toss, but misses Surveyref.",
+    "The Synmob hits Surveyref for 7 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/kame.png"
+  },
+  "kani": {
+   "model": 356,
+   "skill": 442,
+   "script": "bubble_shower",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Bubble Shower",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Bubble Shower.1",
+    "The Synmob uses Bubble Shower.\nSurveyref takes 0 points of damage.1",
+    "The Synmob hits Surveyref for 4 points of damage.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Bubble Shower.",
+    "The Synmob uses Bubble Shower.\nSurveyref takes 0 points of damage.",
+    "The Synmob hits Surveyref for 4 points of damage."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/kani.png"
+  },
+  "kiri": {
+   "model": 1365,
+   "skill": 576,
+   "script": "back_heel",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Back Heel",
+   "reference_lines": [
+    "The Synmob hits Surveyref for 4 points of damage.1",
+    "The Synmob readies Back Heel.1",
+    "The Synmob uses Back Heel, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob hits Surveyref for 4 points of damage.",
+    "The Synmob readies Back Heel.",
+    "The Synmob uses Back Heel, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/kiri.png"
+  },
+  "kotr": {
+   "model": 392,
+   "skill": 685,
+   "script": "sprout_spin",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Sprout Spin",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Sprout Spin.1",
+    "The Synmob uses Sprout Spin, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Sprout Spin.",
+    "The Synmob uses Sprout Spin, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/kotr.png"
+  },
+  "kumo": {
+   "model": 310,
+   "skill": 777,
+   "script": "hydro_shot",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Hydro Shot",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Hydro Shot.1",
+    "The Synmob uses Hydro Shot, but misses Surveyref.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Hydro Shot.",
+    "The Synmob uses Hydro Shot, but misses Surveyref.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/kumo.png"
+  },
+  "lich": {
+   "model": 1363,
+   "skill": 530,
+   "script": "memento_mori",
+   "status": "matched",
+   "observation": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "action_name": "Memento Mori",
+   "reference_lines": [
+    "The Synmob misses Surveyref.1",
+    "The Synmob misses Surveyref.1",
+    "The Synmob readies Memento Mori.1",
+    "The Synmob uses Memento Mori.\nThe Synmob gains the effect of Magic Atk. Boost.1",
+    "The Synmob misses Surveyref.1"
+   ],
+   "kuluu_lines": [
+    "The Synmob misses Surveyref.",
+    "The Synmob misses Surveyref.",
+    "The Synmob readies Memento Mori.",
+    "The Synmob uses Memento Mori.\nThe Synmob gains the effect of Magic Atk. Boost.",
+    "The Synmob misses Surveyref."
+   ],
+   "frames": "artifacts/survey-b64a-w87/signature/lich.png"
+  }
+ }
+}

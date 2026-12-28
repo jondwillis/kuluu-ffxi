@@ -1,0 +1,141 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w235",
+ "title": "Kuluu-only on-screen checks of stage 38 fixes against stored reference observations",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "note": "stored observations in each Bead; no reference launch; reference frame files were not on this host"
+  },
+  "game": "30261102_0",
+  "kuluu_commit": "e8acf8492",
+  "kuluu_binary_sha256_prefix": "72157308c041",
+  "kuluu_profile": "run-client.py --menu-profile baseline; --timing for the delivery and NPC motion launch",
+  "frame_rate": "12 to 15 fps in the 15 fps launches; 26 to 28 fps in the --timing launch (unit tests running on the host)",
+  "server": "shared xi-trial",
+  "host": "JonathaMini8044",
+  "characters": "Surveysevn charid 23 (window client), Surveysevr charid 22 (headless partner)"
+ },
+ "frames_dir": "artifacts/implement-d433-w235/",
+ "cases": [
+  {
+   "bead": "kuluu-next-zdd.146",
+   "result": "matches stored",
+   "kuluu": "Search > Area: after more than ten Up and Down presses the pointer stays on the list cursor row. Help lines: Current Area and region rows 'Select area to search.', Current Region 'Search current region.' (inferred wording, not observed on the reference), All Areas 'Search all areas.'.",
+   "frames": [
+    "artifacts/implement-d433-w235/area0_kuluu.png",
+    "artifacts/implement-d433-w235/area1_kuluu.png",
+    "artifacts/implement-d433-w235/area2_kuluu.png",
+    "artifacts/implement-d433-w235/area4_kuluu.png",
+    "artifacts/implement-d433-w235/area6_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.7.18",
+   "result": "search results match stored; party list draws no underscore",
+   "kuluu": "/sea all rows read ThroneRm_S (partner in 156) and Xarcabard_S (partner in 137).",
+   "frames": [
+    "artifacts/implement-d433-w235/sea156_kuluu.png",
+    "artifacts/implement-d433-w235/sea137_kuluu.png",
+    "artifacts/implement-d433-w235/party156_crop.png",
+    "artifacts/implement-d433-w235/party137_kuluu.png"
+   ],
+   "fault": "The party list reads '(ThroneRm S)' and '(Xarcabard S)': the underscore does not draw there. The reference party list wording for these zones is unobserved."
+  },
+  {
+   "bead": "kuluu-next-zdd.147",
+   "result": "matches stored",
+   "kuluu": "On a raptor with the partner targeted, Enter lists Chat, Dismount, Check. Chat opens '/tell Surveysevr '. Check opens the equipment view. Dismount asks 'Dismount?' on No; Yes dismounts (player.status 85 to 0).",
+   "frames": [
+    "artifacts/implement-d433-w235/mount_cmd_kuluu.png",
+    "artifacts/implement-d433-w235/mount_chat_kuluu.png",
+    "artifacts/implement-d433-w235/mount_check_kuluu.png",
+    "artifacts/implement-d433-w235/dismount_q_kuluu.png",
+    "artifacts/implement-d433-w235/dismounted_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.119",
+   "result": "matches stored",
+   "kuluu": "Durations 21600, 7215 and 5700 s. First capture 6h, 2h, 1h. The 7215 s effect read 2h at about 7198 s left and 1h at about 7187 s left (send-time estimate, error about 3 s). The 21600 s effect read 5h about 6 s later. 5700 s read 1h.",
+   "frames": [
+    "artifacts/implement-d433-w235/status_fresh_kuluu.png",
+    "artifacts/implement-d433-w235/status_late_kuluu.png",
+    "artifacts/implement-d433-w235/status_after_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.121",
+   "result": "matches stored",
+   "kuluu": "Link List rows read [WAR01/      ]Hum (no support job), [SCH99/BLM05]Hum and [RDM99/WHM49]Hum.",
+   "frames": [
+    "artifacts/implement-d433-w235/linklist_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.134",
+   "result": "matches stored",
+   "kuluu": "/lsmes with messagetime at the 15th 12:00 UTC of January, May and July 2026, host offset -0800: 'Jan. 15 4:00:00', 'May 15 4:00:00', 'Jul. 15 4:00:00'.",
+   "frames": [],
+   "chat_lines": [
+    "Survey message (2026, Jan. 15 4:00:00)",
+    "Survey message (2026, May 15 4:00:00)",
+    "Survey message (2026, Jul. 15 4:00:00)"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.32",
+   "result": "matches stored observation",
+   "kuluu": "Received parcel: Enter on the slot keeps an orange tint on it with the pointer on Take, Drop and Return. Escape returns to the grid with the cursor slot lit. The tint strength was not compared with the reference frame (not on this host).",
+   "frames": [
+    "artifacts/implement-d433-w235/dbox2_kuluu.png",
+    "artifacts/implement-d433-w235/dbox_act1_kuluu.png",
+    "artifacts/implement-d433-w235/dbox_act2_kuluu.png",
+    "artifacts/implement-d433-w235/dbox_act3_kuluu.png",
+    "artifacts/implement-d433-w235/dbox_back_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.122",
+   "result": "matches stored",
+   "kuluu": "Record 12 at 3/200: Yes to 'Remove objective?' opens 'Your progress will be reset if you cancel this objective. Are you sure?' on No. No closes only the second prompt; Enter reopens the first; Yes, Yes removes. Record 13 at 0/500 is removed by one Yes. Records staged in chars.eminence while offline.",
+   "frames": [
+    "artifacts/implement-d433-w235/roe7_kuluu.png",
+    "artifacts/implement-d433-w235/roe8_kuluu.png",
+    "artifacts/implement-d433-w235/roe9_no_kuluu.png",
+    "artifacts/implement-d433-w235/roe11_removed_kuluu.png",
+    "artifacts/implement-d433-w235/roe13_kuluu.png"
+   ],
+   "not_observed": "Escape and No on the second prompt are still unobserved on the reference."
+  },
+  {
+   "bead": "kuluu-next-8d5kj",
+   "result": "differs: the loop clip does not replay",
+   "kuluu": "Ramua starts @scd: g000/g001 then g010/g011, repeating, hammer drawn. But g000 plays once (about 3.3 s) and then holds its last frame until g010. g000 to g010 took 11.4, 9.7, 16.0 and 9.6 s, that is 3 to 5 loop periods of motionless hold. The reference replays g000 3 to 5 times. g010 2.50 s (reference 2.65). Guilberdrier 17723434, Andreas 17723628 and Drangord 17735692 keep idl0.",
+   "frames": [
+    "artifacts/implement-d433-w235/ramua1_kuluu.png",
+    "artifacts/implement-d433-w235/ramua3_kuluu.png",
+    "artifacts/implement-d433-w235/k_motion.json",
+    "artifacts/implement-d433-w235/k_drangord.json"
+   ],
+   "fault": "Within one @scd run, the repeated l000 calls do not restart motion g00: loops_completed stays 1 and frame stays 30.7 with finished true. Amarefice g100 (16 frames) spans about 6 s per run, the same pattern. Ulycille alternates g000 and g010 (about 4.0 s each)."
+  },
+  {
+   "bead": "kuluu-next-f6s0.118",
+   "result": "another player's bazaar matches stored",
+   "kuluu": "Target the partner, Check, View Wares: no compass or clock with the wares list; both return after close. Partner priced one Fire Crystal through the agent socket.",
+   "frames": [
+    "artifacts/implement-d433-w235/wares2_kuluu.png",
+    "artifacts/implement-d433-w235/wares_closed_kuluu.png"
+   ],
+   "not_checked": [
+    "Monstrosity species and instinct window"
+   ]
+  }
+ ],
+ "other_observations": [
+  "While the partner is targeted and no list is open, the name 'Surveysevr' draws as loose text near the lower left (wares_closed_kuluu.png, mount_chat_kuluu.png). Not compared with the reference."
+ ],
+ "restored": "Characters 22 and 23: position, moghouse, jobs, HP/MP, keyitems, eminence, visited zones (22) restored by UPDATE. Linkshell 5 messagetime restored to 1794555988. Bazaar price reset to 0. The staged delivery_box row was deleted. Status effects removed."
+}

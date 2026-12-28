@@ -8,6 +8,11 @@
 //! - HP a spell restores shows as a blue-white number over the one healed, the player or another
 //!   character outside the party, for about 0.6 s; it takes the damage numbers' size and motion
 //!   and rests about a tenth of a yalm lower.
+//! - A drain number (a damage-class message that transfers HP, MP or TP) takes a recovery's fill
+//!   and keeps a damage number's trail and rest height. The fill is darker when the local player
+//!   drains, as a recovery's is when the local player is healed. Read from the reference binary,
+//!   not yet seen in a trial
+//!   (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
 //! - While a damage or recovery number moves, a coloured echo trails it: blue behind a recovery,
 //!   dim red behind damage, added to what is behind it
 //!   (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
@@ -44,6 +49,7 @@ use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::scheduler::StageKind;
+use ffxi_vocab::battle_message_class::is_transfer;
 use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
 
 use crate::camera::nameplate_anchor;
@@ -111,18 +117,24 @@ const SORT_BEHIND_NAME: f32 = 0.05;
 /// and size on screen. The reference bounds it between about 0.95 and 1.4.
 const POPUP_DEPTH_LEAD: f32 = 1.1;
 
-/// The three observed fill styles, as the (top, bottom) ends of their vertical gradient. The
-/// damage-on-monster ends are measured; the other two extend the measured upper and lower
-/// half tones to the glyph edges.
+/// The fill styles, as the (top, bottom) ends of their vertical gradient. The damage-on-monster
+/// ends are measured; the self-damage and miss ends extend the measured upper and lower half
+/// tones to the glyph edges.
 const OTHER_DAMAGE_FILL: (Color, Color) =
     (Color::srgb_u8(252, 248, 248), Color::srgb_u8(251, 194, 194));
 const SELF_DAMAGE_FILL: (Color, Color) =
     (Color::srgb_u8(248, 128, 124), Color::srgb_u8(240, 100, 96));
 const MISS_FILL: (Color, Color) = (Color::srgb_u8(230, 255, 230), Color::srgb_u8(172, 232, 172));
-/// HP recovery reads cyan-white in the reference. The ends come from lossless frames, as recorded
-/// in docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json.
-const RECOVERY_FILL: (Color, Color) =
+/// HP recovery on the local player, and the local player's own drain, read cyan-white in the
+/// reference. The ends come from lossless frames of a Cure on the player, as recorded in
+/// docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json. They are the
+/// static palette's darker blue, 6090C0.
+const OWN_RECOVERY_FILL: (Color, Color) =
     (Color::srgb_u8(190, 253, 253), Color::srgb_u8(154, 230, 253));
+/// Recovery on anyone else, and a drain by anyone else, take the palette's 90C0F0. No frame has
+/// been sampled: these ends are [`OWN_RECOVERY_FILL`] rescaled from 6090C0 and clamped.
+const RECOVERY_FILL: (Color, Color) =
+    (Color::srgb_u8(255, 255, 255), Color::srgb_u8(231, 255, 255));
 
 /// The copy of a number that trails it while it moves.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -276,15 +288,31 @@ pub enum PopupStyle {
     OtherDamage,
     SelfDamage,
     Recovery,
+    /// Recovery on the local player.
+    OwnRecovery,
+    /// HP, MP or TP taken by someone else.
+    Drain,
+    /// HP, MP or TP the local player takes.
+    OwnDrain,
     Miss,
 }
 
 impl PopupStyle {
-    fn of(text: CombatPopupText, target_id: u32, self_id: Option<u32>) -> Self {
-        match text {
+    /// A drain goes by who acts, a recovery and damage by whom the number stands over.
+    fn of(result: &CombatPopupResult, self_id: Option<u32>) -> Self {
+        let on_self = self_id == Some(result.target_id);
+        match result.text {
             CombatPopupText::Miss => Self::Miss,
+            CombatPopupText::Recovery(_) if is_transfer(result.battle.message_id) => {
+                if self_id == Some(result.battle.source_id) {
+                    Self::OwnDrain
+                } else {
+                    Self::Drain
+                }
+            }
+            CombatPopupText::Recovery(_) if on_self => Self::OwnRecovery,
             CombatPopupText::Recovery(_) => Self::Recovery,
-            CombatPopupText::Damage(_) if self_id == Some(target_id) => Self::SelfDamage,
+            CombatPopupText::Damage(_) if on_self => Self::SelfDamage,
             CombatPopupText::Damage(_) => Self::OtherDamage,
         }
     }
@@ -293,7 +321,8 @@ impl PopupStyle {
         match self {
             Self::OtherDamage => OTHER_DAMAGE_FILL,
             Self::SelfDamage => SELF_DAMAGE_FILL,
-            Self::Recovery => RECOVERY_FILL,
+            Self::Recovery | Self::Drain => RECOVERY_FILL,
+            Self::OwnRecovery | Self::OwnDrain => OWN_RECOVERY_FILL,
             Self::Miss => MISS_FILL,
         }
     }
@@ -315,8 +344,8 @@ impl PopupStyle {
     fn drop(self) -> f32 {
         match self {
             Self::Miss => MISS_DROP,
-            Self::Recovery => NUMBER_DROP + RECOVERY_EXTRA_DROP,
-            Self::OtherDamage | Self::SelfDamage => NUMBER_DROP,
+            Self::Recovery | Self::OwnRecovery => NUMBER_DROP + RECOVERY_EXTRA_DROP,
+            Self::OtherDamage | Self::SelfDamage | Self::Drain | Self::OwnDrain => NUMBER_DROP,
         }
     }
 
@@ -336,8 +365,10 @@ impl PopupStyle {
 
     fn echo(self) -> Option<EchoLook> {
         match self {
-            Self::Recovery => Some(RECOVERY_ECHO),
-            Self::OtherDamage | Self::SelfDamage => Some(DAMAGE_ECHO),
+            Self::Recovery | Self::OwnRecovery => Some(RECOVERY_ECHO),
+            Self::OtherDamage | Self::SelfDamage | Self::Drain | Self::OwnDrain => {
+                Some(DAMAGE_ECHO)
+            }
             Self::Miss => None,
         }
     }
@@ -695,7 +726,7 @@ fn spawn_popup(
     result: CombatPopupResult,
     self_id: Option<u32>,
 ) {
-    let style = PopupStyle::of(result.text, result.target_id, self_id);
+    let style = PopupStyle::of(&result, self_id);
     let text = match result.text {
         CombatPopupText::Damage(value) | CombatPopupText::Recovery(value) => value.to_string(),
         CombatPopupText::Miss => "Miss!".to_string(),

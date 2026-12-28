@@ -510,6 +510,16 @@
    "bead": "kuluu-next-rlxx8",
    "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a1/hist.txt | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference pitch 0.138 (after zone-in -0.331); Kuluu 0.359.",
+   "bead": "kuluu-next-fk50.221",
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_258_camera",
+   "identity": "november"
   }
  ]
 }

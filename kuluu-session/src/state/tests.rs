@@ -5062,6 +5062,44 @@ fn event_scene_sub_area_goes_with_the_scene_map() {
     }
 }
 
+/// The zone-in sub-area serves one zone-in: an event's map load or return leaves
+/// none, and the next zone-in supplies its own.
+#[test]
+fn a_scene_map_load_spends_the_zone_in_sub_area() {
+    let zone_in = AgentEvent::SubAreaSynced {
+        sub_area: Some(357),
+    };
+    let load = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 230 },
+    };
+    let restore = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapRestore,
+    };
+    let none = Some(ffxi_proto::map::submap::NO_SUB_AREA);
+
+    let mut s = SessionState::default();
+    s.apply_event(&zone_in);
+    for event in [&load, &restore, &AgentEvent::CutsceneEnded] {
+        s.apply_event(event);
+        assert_eq!(s.sub_area, none);
+    }
+
+    s.apply_event(&zone_in);
+    assert!(s.apply_event(&restore), "the spent value is a change");
+    assert_eq!(s.sub_area, none);
+
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(236),
+        to: 237,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    s.apply_event(&load);
+    assert_eq!(s.sub_area, None, "no zone-in value to spend");
+    s.apply_event(&zone_in);
+    assert_eq!(s.sub_area, Some(357));
+}
+
 /// The Ancestry Moogle preview look and size name the local player, and the
 /// ghost's look names an event NPC. Both hold until the event ends.
 #[test]
@@ -7972,6 +8010,38 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert!(s.apply_event(&AgentEvent::PartyMemberListRequested));
     let snap = crate::wire_translate::state_to_snapshot(&s);
     assert_eq!(snap.party_member_list, Default::default());
+}
+
+/// The Link List rows carry the two party bits that colour a member's name.
+#[test]
+fn linkshell_roster_snapshot_carries_each_members_party_state() {
+    use ffxi_proto::search::{player_flag, SearchPlayer};
+    let member = |flags1| SearchPlayer {
+        flags1,
+        ..Default::default()
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::LinkshellRosterRequested {
+        shell_id: 9,
+        request: 1,
+    });
+    s.apply_event(&AgentEvent::LinkshellRosterResults {
+        shell_id: 9,
+        request: 1,
+        members: vec![
+            member(0),
+            member(player_flag::IN_PARTY),
+            member(player_flag::IN_PARTY | player_flag::PARTY_LEADER),
+        ],
+    });
+    let rows = crate::wire_translate::state_to_snapshot(&s)
+        .linkshell_roster
+        .rows;
+    let standing: Vec<_> = rows
+        .iter()
+        .map(|row| (row.in_party, row.party_leader))
+        .collect();
+    assert_eq!(standing, [(false, false), (true, false), (true, true)]);
 }
 
 /// The zone-in packet's visited set reaches the snapshot, and surviving a

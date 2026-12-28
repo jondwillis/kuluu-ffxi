@@ -2574,11 +2574,20 @@
    "owner_bead": "kuluu-next-agai.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "crowd-fixture",
     "provider": "synthetic-provider"
-   }
+   },
+   "chart": "docs/charts/config-hidden-body-shadow.md#shadow-of-a-body-over-the-model-limit",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "config 60 to the Character Models Displayed row and config 58 to the shadow setting not followed",
+    "depth +0x8c and distance +0xbc sources not followed",
+    "distance hide or fade in the actor update not followed",
+    "exemption flags and setting 2 shadow form not resolved"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "config",
@@ -2588,12 +2597,15 @@
    "owner_bead": "kuluu-next-vxne.6.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w61)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json"
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Weapon Effect OFF on an observer: the partner's drawn loop stays until the sheathe, and the partner's next draw shows no glow"
+   ]
   },
   {
    "family": "config",
@@ -2603,12 +2615,15 @@
    "owner_bead": "kuluu-next-vxne.6.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w61)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    },
-   "evidence": "docs/weapon-effect-scope-paired-observations-20261202.json"
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Weapon Effect ON re-arm: after a toggle OFF and ON, a zone-in or a re-equip while sheathed, the next draw flashes and glows"
+   ]
   },
   {
    "family": "config",
@@ -2618,12 +2633,15 @@
    "owner_bead": "kuluu-next-vxne.6.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w82)",
    "triage": {
     "fixture_group": "fishing",
     "provider": "lsb"
    },
-   "evidence": "docs/weapon-effect-research-20261202.md"
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 3 Weapon Effect ON and OFF with a fishing rod drawn by a cast: no glow or flash on the rod"
+   ]
   },
   {
    "family": "config",
@@ -2648,12 +2666,20 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "chart": "docs/charts/input-mouse-camera-drags.md#mouse-control-type-2-right-drag-in-first-person",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Mouse Control Type 2 taken as config 0x90 = 1; no menu label read",
+    "walk drag movement in first person not followed",
+    "first-person look input conditions not named"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "config",

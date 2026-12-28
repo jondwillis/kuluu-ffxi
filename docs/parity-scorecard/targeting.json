@@ -120,10 +120,10 @@
    "family": "targeting",
    "scenario": "Door: Enter out of range prints a chat line",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.31.2",
-   "evidence": "docs/door-direct-open-paired-observations-20261214.json; reference 4cb22de game 30261102_0 baseline, Kuluu worktree build baseline profile, local slot 2, implement-6f5f-w50 2026-12-14",
-   "reason": "Kuluu prints 'Target out of range.' in the chat log and opens nothing, as the Bead's recorded reference does.",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "targeting",
@@ -1121,22 +1121,21 @@
   {
    "family": "targeting",
    "scenario": "Enter out of range: refusal line colour and chat mode for a door and a town NPC",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference mode 121 pale yellow; Kuluu mode 123 pink.",
+   "status": "matched",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
    "bead": "kuluu-next-f6s0.120",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/door/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "targeting",
    "scenario": "Self target after a typed /item \"<name>\" <me> use with no target",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference keeps the own character targeted after the use (3 of 3); Kuluu keeps no target (3 of 3).",
+   "reason": "Goldens item-use-self-target and ja-ma-self-target pass (Warcry, then Cure after Escape). Potion at full HP: 'Unable to use item.', target stays null. With another target held, /ma Cure <me> keeps it.",
    "bead": "kuluu-next-f6s0.38.13",
-   "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/start_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "targeting",
@@ -1150,12 +1149,89 @@
   {
    "family": "targeting",
    "scenario": "Self target after a typed /ja or /ma <me> with no target",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Goldens item-use-self-target and ja-ma-self-target pass (Warcry, then Cure after Escape). Potion at full HP: 'Unable to use item.', target stays null. With another target held, /ma Cure <me> keeps it.",
+   "bead": "kuluu-next-f6s0.38.13",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/start_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a walk picks the nearest actor ahead (no talk)",
+   "status": "matched",
+   "reason": "Both select the nearer actor ahead of the body.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after only a camera turn keeps the body-heading pick",
+   "status": "matched",
+   "reason": "Both select the actor the body faces, three times.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk and a move away picks the nearest actor ahead",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference targets the own character after /ja \"Warcry\" <me> and /ma \"Cure\" <me>; Kuluu keeps no target.",
-   "bead": "kuluu-next-f6s0.38.13",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk, another selection and Escape",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target after a talk, a move and a 60 second wait",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference picks the nearer actor; Kuluu reselects the talked NPC.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target right after a talk, standing, selects the talked NPC",
+   "status": "matched",
+   "reason": "Both select it; it is also the nearest actor ahead.",
+   "bead": "kuluu-next-f6s0.37.16",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Enter with no target and no actor in view opens the Commands menu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Commands menu; Kuluu shows none.",
+   "bead": "kuluu-next-f6s0.37.17",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Talk event: target arrow during lines and menu",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Dremi targeted: arrow drawn before Talk, none during the event. Arboreal Grove menu also has no arrow. After the event Kuluu holds no target, so no arrow returns; the reference after-event target is not recorded.",
+   "bead": "kuluu-next-f6s0.125",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/a_before_kuluu.png; artifacts/implement-d433-w254/a_during_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   }
  ]
 }

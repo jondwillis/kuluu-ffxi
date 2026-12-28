@@ -3,7 +3,7 @@ use bevy::camera::NormalizedRenderTarget;
 use bevy::picking::{
     backend::HitData,
     events::Pointer,
-    pointer::{Location, PointerButton},
+    pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput},
 };
 
 fn location() -> Location {

@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w229",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, baseline profile, game 30261102_0, 1280x720; 15 FPS except case g5xrn (--timing, 30 FPS)",
+  "kuluu": "aceff6ba2, implement-d433-w63/build/implement-d433-w63/kuluu-stage37, baseline menu profile, minimal-ui; 15 FPS except case g5xrn (--timing)",
+  "characters": "Surveythrr charid 13 (sv3ref1114, reference), Surveythrn charid 14 (sv3nat1114, Kuluu), gmlevel 5",
+  "server": "shared xi-trial; case search used local slot 0 (--why inject) with a logging relay 127.0.0.1:54002 -> 57002"
+ },
+ "evidence": "artifacts/implement-d433-w229/",
+ "cases": [
+  {
+   "id": "auction-subcategory-cursor",
+   "bead": "kuluu-next-56mk.22",
+   "inputs": "Counter 17719413. Bid > Armor, move to Legs, Escape to close, reopen, Bid, Enter on Armor. Same with Weapons at Great Swords.",
+   "reference": "Category menu reopens on Armor. Armor submenu reopens on Legs. Weapons submenu reopens on Great Swords. Each subcategory menu keeps its own row.",
+   "kuluu": "Weapons submenu reopens on Great Swords (this run). Category Armor and Armor submenu Legs read by implement-d433-w222 (docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json on its branch).",
+   "result": "matched; the Bead acceptance holds",
+   "frames": "m22/"
+  },
+  {
+   "id": "out-of-range-mode",
+   "bead": "kuluu-next-f6s0.120",
+   "inputs": "Select the target, Enter. (a) Door:Count's Manor and (b) Ullasa from !pos -283 -6.2 100 230; (c) Ambuscade Tome 17797271 from !pos -25.91 -8.0 49.64 249. Reference mode from control chat_log, Kuluu mode from key-drive chat_log.",
+   "reference": {"door_index_147": 121, "ullasa": 121, "ambuscade_tome": 121, "colour": "pale yellow in all three frames", "text_wrapping": "control bytes around 'Target out of range.', the same in all three"},
+   "kuluu": {"door_index_148": 123, "ullasa": 123, "ambuscade_tome": 123, "colour": "pink"},
+   "result": "different: Kuluu 123, reference 121 for all three targets. No difference between the three reference targets.",
+   "note": "The yxn4.5 record already read reference mode 121 for the Tome; its pink was not reproduced. The door differs in index between clients (both are Count's Manor doors out of range).",
+   "fix": "Print the out-of-range refusal (OutOfRange ModeLine, now ERROR_MESSAGE_CHAT_MODE 123) in chat mode 121. Leave the other users of mode 123 unchanged.",
+   "frames": "oor/"
+  },
+  {
+   "id": "search-e-mark",
+   "bead": "kuluu-next-zdd.7.19",
+   "inputs": "Two anonymous characters in 230, /sea all on both clients; then chars.settings |= 0x02000000 (MentorFlg) on charid 14 only and /sea all again.",
+   "request_plain_both_clients": "identical: the two clients' /sea all frames decode to 13 00 80 00 .. 20 01 and zeros",
+   "reply_rows_before": [
+    {"name": "Surveythrn", "flags1": "0x4000", "flags2": "0x4000", "languages": 2, "reference_E": false, "kuluu_E": false},
+    {"name": "Surveythrr", "flags1": "0x4000", "flags2": "0x4000", "languages": 2, "reference_E": false, "kuluu_E": false}
+   ],
+   "reply_rows_after_mentor": [
+    {"name": "Surveythrn", "flags1": "0x4001", "flags2": "0x4001", "languages": 2, "reference_E": true, "kuluu_E": false},
+    {"name": "Surveythrr", "flags1": "0x4000", "flags2": "0x4000", "languages": 2, "reference_E": false, "kuluu_E": false}
+   ],
+   "cause": "The reference draws the language mark for a row with flags1 bit 0x0001 (MENTOR). Kuluu's project_row does not. The Trialad characters have MentorFlg set (settings 0x02000004). Reply bytes and language tag are not the difference.",
+   "fix": "In project_row (hud/player_search), show the languages also when flags1 has MENTOR (0x0001).",
+   "not_read": "The away and auto_party bits alone were not tried in the reference.",
+   "result": "different",
+   "frames": "search/seaall_ref.png, seaall_kuluu.png, seaall_mentor_ref.png, seaall_mentor_kuluu.png; search/search_slot0.jsonl, search/searchdec.py"
+  },
+  {
+   "id": "search-current-region-request",
+   "bead": "kuluu-next-zdd.7.17",
+   "inputs": "Reference in Kamihr Drifts (267): Search > Area > Current Region.",
+   "request_frame_hex": "4c00000049584646b83104907fe14883ac72fd1c09f169de18d65766e877232c29e10388472c38c966ae20af148cb9fcf207f93e057cce566074c52909d65e745d7bce1d3b5af4f3d21733d6",
+   "request_plain_hex": "4c000000495846463300800000000000220015190a88854402a1e150e0a86854302a16150a0a84854202a0e15060a82854102006e2ce3d099098188ef9eb851ec02edf9a7ba5de6fd21733d6",
+   "request": "76-byte frame, type 0x00, query end 0x33, condition length 34: seven zero bits (no name), 15 AREA entries (281, 273, 272, 271, 270, 269, 268, 267, 266, 265, 264, 263, 262, 261, 260), END.",
+   "finding": "Zone 282 is not in the query. The other 15 zones of the region fit the fixed 76-byte frame (34 bytes, limit 35). No longer frame exists for this region.",
+   "fix": "Drop 282 (and the other omitted zones) from query_zones; then fits_frame passes and no long-frame code is needed. Replay request_frame_hex in ffxi-proto (trailer key d21733d6, len-0x18 word e2ce3d09).",
+   "reply": "one row, the searcher: flags1 0x4000, languages 2, zone 267",
+   "secrets": "The frame holds no credentials or account ids: it is the query under the fixed search key plus a random trailer key.",
+   "kuluu": "not read (Kuluu refuses the query at this commit, per survey-b64a-w40)"
+  },
+  {
+   "id": "map-list-arrows",
+   "bead": "kuluu-next-g5xrn",
+   "inputs": "Southern San d'Oria. Map > Change Map and Map > Markers. Three repeats: held Up 1.5 s on the first row, tap Up, held Down 1.5 s on the last row, tap Down (Markers reference hold 2.0 s).",
+   "reference_change_map": "Seven rows. Held and tapped Up on the first row do nothing; held and tapped Down on the last row do nothing. No wrap. 3 of 3, and single taps confirmed separately.",
+   "kuluu_change_map": "Wraps: Up on the first row goes to the last, tap Down on the last goes to Current Area. 3 of 3. The list is longer (this character owns other maps).",
+   "reference_markers": "Ten-row page. Tap Up on row 0 goes to row 9 and tap Down returns (3 of 3). A held arrow repeats and wraps past the end; it does not stop.",
+   "reference_repeat_rows_from_row_0": {"hold_ms_to_steps_mod_10": {"200": 1, "500": 5, "900": 0, "1000": 2, "1200": 3, "1400": 7, "1600": 3, "2000": 7}, "reading": "roughly 10 to 14 rows per second after the first step, under host load; hold times are not frame exact"},
+   "kuluu_markers": "Tap Up on row 0 goes to row 9, tap Down returns. Held not measurable: key-drive sends repeat=false, so one hold is one step. Code reading only: Kuluu takes operating-system repeat events for arrows (menu_key_repeat.rs drops them for confirm and cancel only).",
+   "result": "Change Map different (Kuluu wraps, reference clamps, also for taps). Markers tap matched. Markers held repeat in Kuluu unread.",
+   "fix": "Change Map list: Up on the first row and Down on the last row do nothing, for taps and repeats. Keep the Markers list wrapping.",
+   "frames": "maplist/ml_m.png, tp_m.png, mk_m.png (reference); kml_m.png, kmk_m.png (Kuluu)"
+  },
+  {
+   "id": "region-map-sheet",
+   "bead": "kuluu-next-zdd.148",
+   "inputs": "/rmap in West Ronfaure (outdoors) and in a Southern San d'Oria Mog House. 12x12 means; aligned texels (the Mog House view is scrolled 115 px down).",
+   "samples_outdoor_xy": [[100, 300], [250, 300], [720, 320], [960, 200], [300, 420], [900, 330]],
+   "reference_outdoor": [[118.9, 104.8, 70.4], [105.5, 83.1, 43.1], [114.2, 90.5, 46.7], [106.9, 83.9, 40.2], [104.5, 79.8, 37.8], [113.9, 89.3, 44.0]],
+   "reference_mog_house": [[120.0, 105.6, 70.4], [107.4, 84.4, 43.4], [117.1, 91.9, 47.2], [106.6, 83.5, 39.6], [105.1, 80.0, 37.7], [115.2, 89.6, 43.8]],
+   "kuluu_outdoor": [[178.9, 157.1, 104.0], [158.9, 124.4, 61.9], [170.4, 134.2, 66.3], [157.6, 122.5, 55.5], [157.3, 120.3, 54.2], [167.1, 129.2, 58.8]],
+   "kuluu_mog_house": [[179.2, 157.2, 104.1], [159.5, 124.8, 62.1], [171.6, 134.8, 66.5], [157.5, 122.3, 55.2], [157.7, 120.5, 54.2], [167.7, 129.3, 58.7]],
+   "factor_reference_over_kuluu": {"red": "0.66 to 0.69, mean 0.672", "green": "0.66 to 0.69, mean 0.675", "blue": "0.68 to 0.75, mean 0.705; highest on low-blue texels"},
+   "finding": "A fixed modulation of the sheet. The same texel differs by at most 2.9 levels between outdoors and the Mog House. The scene shows faintly through the reference sheet but does not cause the darkening.",
+   "fix": "Multiply the Region Info sheet by about 0.67 per channel (the blue residual is at most about 5 levels). Keep the marker art and text unscaled.",
+   "result": "different",
+   "frames": "rmap/out_ref.png, out_kuluu.png, mh_ref.png, mh_kuluu.png, samp2.py"
+  }
+ ],
+ "fixtures": [
+  "chars 13 and 14 positions and moghouse changed on xi-trial and restored by UPDATE to zone 146 (285,-124.28,336 rot 0) and (299,-124.28,338 rot 191), moghouse 0; pos_prevzone set to 146",
+  "local slot 0: settings bits set on private database copies only; server removed at release"
+ ]
+}

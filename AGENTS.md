@@ -68,6 +68,7 @@ Agents run loops that work, measure the result, and correct it, repeatedly. Two 
 - Implement from a recorded observable specification. Do not transcribe recomp output, disassembly, or decompiled code into Kuluu.
 - Missing reference evidence blocks reference-dependent implementation until you collect it. Collecting it is usually the next task.
 - Closing a Bead does not match its scorecard rows. Only a paired comparison moves a row to matched.
+- A `charted` census gap has a statically read reference rule and no trial. You may implement from it; report it apart from matched rows.
 - Passing tests, source similarity, and plugin composition do not establish reference fidelity.
 - Keep generated game code, game assets, credentials, and raw binary dumps out of Git.
 - Keep submodule updates explicit. Do not advance the reference pin during routine builds.

@@ -1386,6 +1386,7 @@ pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::Playe
                 nation_rank: p.rank,
                 seeking: p.has_flag(player_flag::SEEKING_PARTY),
                 auto_party: p.has_flag(player_flag::AUTO_PARTY),
+                mentor: p.has_flag(player_flag::MENTOR),
                 away: p.has_flag(player_flag::AWAY),
                 languages: p.languages,
                 id: p.id,
@@ -1431,6 +1432,8 @@ pub fn linkshell_roster_to_wire(list: &crate::state::LinkshellRoster) -> wire::L
                     worn_second: m
                         .linkshells
                         .is_some_and(|membership| membership.ids[1] == *shell_id),
+                    in_party: m.has_flag(player_flag::IN_PARTY),
+                    party_leader: m.has_flag(player_flag::PARTY_LEADER),
                 })
                 .collect(),
         ),

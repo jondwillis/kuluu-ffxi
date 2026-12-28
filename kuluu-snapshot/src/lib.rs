@@ -1350,6 +1350,12 @@ pub struct LinkshellRosterRow {
     /// The member wears the listed shell in linkshell slot No.2.
     #[serde(default)]
     pub worn_second: bool,
+    /// The member is in a party, of any leader.
+    #[serde(default)]
+    pub in_party: bool,
+    /// The member leads their party.
+    #[serde(default)]
+    pub party_leader: bool,
 }
 
 /// One character who asked to join the party, newest last.
@@ -1422,6 +1428,8 @@ pub struct PlayerSearchRow {
     /// The player accepts party invitations automatically.
     #[serde(default)]
     pub auto_party: bool,
+    #[serde(default)]
+    pub mentor: bool,
     #[serde(default)]
     pub away: bool,
     /// The search entry's language bits: 1, 2, 4 and 8.
@@ -1981,7 +1989,8 @@ pub struct SceneSnapshot {
 
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
-    /// renderer's sub-area latch seeds from. `None` until a login lands.
+    /// renderer's sub-area latch seeds from. `None` until a login lands. An
+    /// event's map load or return sets a present value to none.
     #[serde(default)]
     pub sub_area: Option<u16>,
     #[serde(default)]

@@ -1034,6 +1034,17 @@ pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
             .ok()
             .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
-    let picked = resolve_action_target(arg, c.entities, c.self_pos, c.current_target);
+    // With a player targeted, the reference's `/check` of a name that matches
+    // nobody checked that player. Other targets and the other check words are
+    // unobserved.
+    let picked =
+        resolve_action_target(arg, c.entities, c.self_pos, c.current_target).or_else(|| {
+            let target = c.current_target?;
+            let player = c
+                .entities
+                .iter()
+                .find(|e| e.id == target && e.kind == kuluu_snapshot::EntityKind::Pc)?;
+            (c.cmd == "check").then_some((player.id, player.act_index))
+        });
     picked.map(|(id, idx)| CheckArg::Entity(id, idx))
 }

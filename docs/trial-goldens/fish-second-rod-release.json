@@ -1,0 +1,21 @@
+{
+ "name": "fish-second-rod-release",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0,
+ "note": "Bamboo rod cast, Escape at 7 s, read 6 s later",
+ "recorded_at": 1798329600,
+ "ref": {
+  "player.status": 0
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}

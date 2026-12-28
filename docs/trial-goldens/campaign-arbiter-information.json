@@ -1,0 +1,23 @@
+{
+ "name": "campaign-arbiter-information",
+ "specs": [
+  "menu_stack.open",
+  "top.row",
+  "top.length",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798398919,
+ "ref": {
+  "menu_stack.open": true,
+  "top.row": null,
+  "top.length": null,
+  "chat[-1].text": "Cordell, C.A. : That is all."
+ },
+ "ref_missing": [
+  "top.row",
+  "top.length"
+ ]
+}

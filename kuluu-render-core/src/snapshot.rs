@@ -121,6 +121,14 @@ pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<
 
 pub use ffxi_proto::decode::animation::is_defeated as defeated_status;
 
+/// Whether an actor that already read dead keeps the corpse pose. The reference holds the pose
+/// until the server status byte leaves death, even when a script has given the actor HP again
+/// (docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json). The byte
+/// alone admits no death: a monster carries it before its HP reads 0.
+pub fn holds_corpse(was_dead: bool, animation: u8) -> bool {
+    was_dead && animation == ffxi_proto::decode::animation::DEATH
+}
+
 pub fn is_dead(state: &SceneState) -> bool {
     let snap = &state.snapshot;
     !snap.event_ko_deferred

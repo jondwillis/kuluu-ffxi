@@ -552,9 +552,10 @@ fn beside_subject(
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn place_target_cursor(
     target: Res<Target>,
-    (mode, hidden): (
+    (mode, hidden, cutscene): (
         Option<Res<kuluu_render_ui::input_mode::InputMode>>,
         Option<Res<TargetMarksHidden>>,
+        Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     ),
     table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
     time: Res<Time>,
@@ -604,7 +605,10 @@ fn place_target_cursor(
     let marker = view.and_then(|view| view.cursor_mark);
     let subject = if layout {
         marker.map(|_| (0, LinearRgba::WHITE))
-    } else if hidden.is_some_and(|hidden| hidden.0) {
+    } else if hidden.is_some_and(|hidden| hidden.0)
+        // The reference draws no target arrow while an event runs, as with the Target window.
+        || cutscene.is_some_and(|cutscene| cutscene.active)
+    {
         None
     } else {
         cursor_subject(mode.as_deref(), &target, |id| {
@@ -1074,6 +1078,26 @@ mod tests {
         assert_eq!(lit, 1, "one bob frame at a time");
         let mut quads = app.world_mut().query::<&TargetCursorQuad>();
         assert_eq!(quads.iter(app.world()).count(), 0, "no sprite quads");
+    }
+
+    #[test]
+    fn a_running_event_hides_the_arrow_and_keeps_the_target() {
+        use kuluu_render_core::cutscene_mode::CutsceneMode;
+        let (mut app, _) = owned_world();
+        app.init_resource::<CutsceneMode>();
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        for (active, shown) in [(false, 1), (true, 0), (false, 1)] {
+            app.world_mut().resource_mut::<CutsceneMode>().active = active;
+            app.update();
+            let drawn = app
+                .world_mut()
+                .query_filtered::<&Visibility, With<TargetCursor>>()
+                .iter(app.world())
+                .filter(|vis| **vis != Visibility::Hidden)
+                .count();
+            assert_eq!(drawn, shown, "event running: {active}");
+        }
+        assert_eq!(app.world().resource::<Target>().id, Some(7));
     }
 
     #[test]

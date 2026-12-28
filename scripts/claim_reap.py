@@ -18,13 +18,14 @@ the last commit date, and whether the tree is clean. `--prune-merged` removes ea
 is clean, unlocked, unused, and fully merged into main. It first moves the worktree's ignored files to
 build/worktree-archive/<branch> in the main checkout. It never forces and never deletes a branch.
 
-The goal loop in scripts/goal runs `worktrees --prune-merged --include-equivalent --retire-unmerged-after 7d` about hourly,
-so the manual run is a fallback. `--include-equivalent` also prunes worktrees whose commits main holds as equal patches.
+`tidy` runs `worktrees --prune-merged --include-equivalent --retire-unmerged-after 7d` at most once an hour per host.
+The goal loop in scripts/goal and the hourly storage LaunchAgent both call it, so the manual run is a fallback.
+It writes build/flow/worktree-prune.log. `--include-equivalent` also prunes worktrees whose commits main holds as equal patches.
 `--retire-unmerged-after` removes a clean, unlocked, unused worktree with unmerged commits after that idle time. It keeps
 the branch, skips a detached HEAD, and appends a note to the Bead named in the last commit subject.
 `--prune-merged` also keeps a worktree whose path or branch names the owner of a live lease, and one with
-activity within `--min-age` (default 2 h): the newest mtime of the directory and of HEAD, index, and logs/HEAD
-in its git directory.
+activity within `--min-age` (default 2 h): the newest of the directory, HEAD, and index mtimes and the last reflog entry.
+A merged worktree that made commits of its own has done its work, so 1 h without activity is enough for it.
 
 Run both as a dry run first. Run `claims` where `bd` reaches the Beads database; a linked
 worktree may not, so pass `--bd-dir <main checkout>` there.
@@ -51,6 +52,10 @@ BEAD_ID = re.compile(r"\bkuluu-next-[\w.]+")
 DEFAULT_GRACE = 2 * 3600
 # A new worktree has no commits ahead and is clean, and an agent's shell cwd resets, so lsof misses it.
 DEFAULT_MIN_AGE = 2 * 3600
+# A merged worktree with commits of its own is finished, not new.
+WORKED_MIN_AGE = 3600
+TIDY_MINUTES = 60
+TIDY_ARGS = ["worktrees", "--prune-merged", "--include-equivalent", "--retire-unmerged-after", "7d"]
 
 
 def run(cmd, cwd=ROOT):
@@ -232,7 +237,8 @@ IGNORED_NOISE_PATHS = ("target", ".beads.gate.lock", ".beads/.local_version", ".
 ARCHIVE = "build/worktree-archive"
 # Storage hygiene deletes an idle worktree's whole target/, with this tracked marker inside it.
 TARGET_MARKER = "target/.metadata_never_index"
-STATUS_COMMAND = ["git", "status", "--porcelain=v1", "-z", "--ignored"]
+# Without optional locks, status does not rewrite the index, whose mtime counts as activity.
+STATUS_COMMAND = ["git", "--no-optional-locks", "status", "--porcelain=v1", "-z", "--ignored"]
 
 
 def ignored_noise(path):
@@ -337,23 +343,47 @@ def busy_directories():
             | running_executables(process_lines()))
 
 
-def last_activity(path, clock=time.time, reflog=True):
-    """Newest mtime of the worktree directory and of its HEAD, index, and logs/HEAD, or `clock()` if unreadable.
-
-    A repository-wide reflog expiry rewrites every `logs/HEAD`. Pass `reflog=False` to measure days of idle time.
-    """
+def head_reflog(git_dir):
+    """The lines of a worktree's HEAD reflog, or none when it is unreadable."""
     try:
-        git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=path, capture_output=True,
-                                 text=True, check=True).stdout.strip()
+        return Path(git_dir, "logs", "HEAD").read_text(errors="replace").splitlines()
+    except OSError:
+        return []
+
+
+def git_dir_of(path):
+    try:
+        return subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=path, capture_output=True,
+                              text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
-        return clock()  # an unknown age keeps the worktree
+        return None
+
+
+def last_activity(path, clock=time.time):
+    """Newest of the mtimes of the worktree directory, HEAD, and index and the time of the last HEAD reflog entry.
+
+    An unreadable worktree counts as active now. The mtime of `logs/HEAD` is no sign of use: a repository-wide
+    reflog expiry, which `git gc` runs, rewrites that file in every worktree.
+    """
+    git_dir = git_dir_of(path)
+    if git_dir is None:
+        return clock()
     times = []
-    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index", *([f"{git_dir}/logs/HEAD"] if reflog else [])):
+    for item in (path, f"{git_dir}/HEAD", f"{git_dir}/index"):
         try:
             times.append(os.stat(item).st_mtime)
         except OSError:
             continue
+    entry = re.search(r"> (\d+) [+-]\d{4}\t", (head_reflog(git_dir) or [""])[-1])
+    if entry:
+        times.append(int(entry[1]))
     return max(times) if times else clock()
+
+
+def made_commits(path):
+    """Whether a commit was made in this worktree, by its HEAD reflog."""
+    git_dir = git_dir_of(path)
+    return git_dir is not None and any("\tcommit" in line for line in head_reflog(git_dir))
 
 
 def lease_owner_names():
@@ -378,10 +408,9 @@ def leased_by(row, owners):
 
 
 def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owners=None, activity=last_activity,
-                      clock=time.time, archive=archive_ignored):
+                      clock=time.time, archive=archive_ignored, worked=made_commits):
     rows = inspect_worktrees(root, runner, busy_directories() if busy is None else busy)
     retire_after = getattr(args, "retire_unmerged_after", 0)
-    long_activity = (lambda path: last_activity(path, reflog=False)) if activity is last_activity else activity
     # A dry run applies the same guards, so it lists only what a real run would remove.
     owners = lease_owner_names() if owners is None else owners
     min_age = getattr(args, "min_age", DEFAULT_MIN_AGE)
@@ -389,8 +418,8 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print, owne
         # Unknown lease state (None) keeps every worktree rather than removing one a live session holds.
         row["leased"] = True if owners is None else bool(leased_by(row, owners))
         row["idle"] = clock() - activity(row["path"])
-        row["recent"] = min_age > 0 and row["idle"] < min_age
-        row["long_idle"] = clock() - long_activity(row["path"]) if retire_after else 0
+        limit = min(min_age, WORKED_MIN_AGE) if not row["ahead"] and worked(row["path"]) else min_age
+        row["recent"] = limit > 0 and row["idle"] < limit
     merged = [r for r in rows if not r["ahead"]]
     # Commits ahead of main whose patches main holds, as after a cherry-pick or squash, strand no work.
     equivalent = [r for r in rows if r["ahead"] and not r["unique"]]
@@ -440,7 +469,7 @@ def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
     A detached HEAD has no branch to hold its commits, so that worktree stays.
     """
     stale = [r for r in stranded if r["branch"] != "detached" and r["clean"] and not r["locked"] and not r["busy"]
-             and not r.get("leased") and r["long_idle"] >= retire_after]
+             and not r.get("leased") and r["idle"] >= retire_after]
     out(f"Clean, unlocked, unused, and idle {retire_after / 86400:.1f} days with unmerged work: {len(stale)}")
     failed = 0
     for row in stale:
@@ -463,7 +492,7 @@ def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
             failed += 1
             out(f"    failed: {(done.stderr or '').strip()[-200:]}")
             continue
-        note = (f"Worktree {row['path']} was retired by claim_reap.py after {row['long_idle'] / 86400:.0f} days idle. "
+        note = (f"Worktree {row['path']} was retired by claim_reap.py after {row['idle'] / 86400:.0f} days idle. "
                 f"Branch {row['branch']} keeps {row['ahead']} commits. Check it out again to continue.")
         for bead in beads:
             try:
@@ -471,6 +500,19 @@ def retire_unmerged(stranded, args, retire_after, runner, root, out, archive):
             except OSError:  # the note is a courtesy; the prune goes on
                 out(f"    no note on {bead}: bd not available")
     return failed
+
+
+def tidy(root=None, *, command=worktrees_command):
+    """Prune finished worktrees at most once an hour per host. Write the report to build/flow/worktree-prune.log."""
+    import build_storage
+    import stamp_due
+    root = Path(root or build_storage.PRIMARY)
+    flow = root / "build" / "flow"
+    if not stamp_due.due(flow / ".worktree-prune", TIDY_MINUTES):
+        return 0
+    with open(flow / "worktree-prune.log", "w") as log:
+        return command(build_parser().parse_args(TIDY_ARGS), root=root,
+                       out=lambda line: print(line, file=log, flush=True))
 
 
 def seconds(text):
@@ -501,11 +543,14 @@ def build_parser():
                        help="Also remove clean, unlocked, unused worktrees with unmerged commits and no activity for this "
                             "long, for example 7d. The branch stays. 0 disables (default).")
     trees.add_argument("--verbose", action="store_true", help="List the worktrees with equivalent patches too.")
+    sub.add_parser("tidy", help="Prune finished worktrees, at most once an hour per host.")
     return parser
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    if args.pass_name == "tidy":
+        return tidy()
     return claims_command(args) if args.pass_name == "claims" else worktrees_command(args)
 
 

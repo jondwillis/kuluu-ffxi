@@ -1,12 +1,14 @@
-//! Client-side delivery box driver. Follows the sequencing the LSB server
-//! expects (server contract; the pinned executable's sequence is unverified) on
-//! top of the c2s 0x04D / s2c 0x04B sub-protocol (vendor/server/src/map/
-//! packets/c2s/0x04d_pbx.cpp, utils/dboxutils.cpp): opening a box triggers
-//! Work (list all 8 slots) then Check; a positive Check auto-drains the queue
-//! (Recv into free inbox slots / Confirm delivered outbox items); taking an
-//! item chains Accept → Get. The session owns the sends — this machine only
-//! turns decoded [`PbxResult`]s into follow-up ops and state updates.
+//! Client-side delivery box driver on top of the c2s 0x04D / s2c 0x04B
+//! sub-protocol (vendor/server/src/map/packets/c2s/0x04d_pbx.cpp,
+//! utils/dboxutils.cpp). Opening a box sends Work (list all 8 slots) and Check
+//! in one datagram; a positive inbox Check asks for one Recv per waiting
+//! parcel, and taking an item chains Accept → Get. The request order is the
+//! pinned reference's for the Receive box
+//! (docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json);
+//! the outbox Check → Confirm loop is LSB's contract only. This machine holds
+//! the requests; the session sends one queued datagram on each periodic send.
 
+use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use ffxi_proto::decode::PbxResult;
@@ -14,8 +16,8 @@ use ffxi_proto::map::pbx;
 
 use crate::state::{DeliveryBoxNo, DeliveryBoxOp, DeliveryBoxUpdate, DeliveryItem, DeliverySale};
 
-/// What a [`PbxResult`] asks of the session: `sends` go out as 0x04D requests,
-/// `updates` fan out as [`AgentEvent::DeliveryBoxUpdated`], `notices` as system
+/// What a [`PbxResult`] asks of the session: `sends` are 0x04D datagrams for
+/// [`DeliveryBoxSession::queue`], in order, `updates` fan out as [`AgentEvent::DeliveryBoxUpdated`], `notices` as system
 /// chat lines and `parcel_lines` as lines worded from the install. `settled`
 /// marks the end of an auto-sequence (menu-driven flows re-render the box menu
 /// then).
@@ -23,7 +25,7 @@ use crate::state::{DeliveryBoxNo, DeliveryBoxOp, DeliveryBoxUpdate, DeliveryItem
 /// [`AgentEvent::DeliveryBoxUpdated`]: crate::state::AgentEvent::DeliveryBoxUpdated
 #[derive(Debug, Default, PartialEq)]
 pub struct PbxOutcome {
-    pub sends: Vec<DeliveryBoxOp>,
+    pub sends: Vec<Vec<DeliveryBoxOp>>,
     pub updates: Vec<(DeliveryBoxNo, DeliveryBoxUpdate)>,
     pub notices: Vec<String>,
     pub parcel_lines: Vec<ParcelLine>,
@@ -129,6 +131,12 @@ pub struct DeliveryBoxSession {
     /// one box and opens the other, so a PostClose ack alone does not mean the
     /// player left the delivery screen.
     reopening: bool,
+    /// Datagrams that wait for a periodic send, oldest first.
+    outbound: VecDeque<Vec<DeliveryBoxOp>>,
+    /// Recv requests of the current drain that have no reply yet.
+    recvs_due: usize,
+    /// The last Check's count, less the parcels received since.
+    waiting: u8,
 }
 
 /// The typed facts behind the 0xB2 mode 1 poll. One provider composes them
@@ -171,10 +179,33 @@ impl DeliveryBoxSession {
         self.menu_driven = menu_driven;
         self.pending_take = None;
         self.reopening = true;
+        self.drop_queued();
         match box_no {
             DeliveryBoxNo::Incoming => DeliveryBoxOp::PostOpen,
             DeliveryBoxNo::Outgoing => DeliveryBoxOp::DeliOpen,
         }
+    }
+
+    /// The player left the box: nothing queued for it may still go out.
+    pub fn request_close(&mut self) {
+        self.reopening = false;
+        self.drop_queued();
+    }
+
+    /// Holds `datagrams` for the next periodic sends, one each.
+    pub fn queue(&mut self, datagrams: Vec<Vec<DeliveryBoxOp>>) {
+        self.outbound.extend(datagrams);
+    }
+
+    /// The requests of the next periodic send.
+    pub fn next_datagram(&mut self) -> Option<Vec<DeliveryBoxOp>> {
+        self.outbound.pop_front()
+    }
+
+    fn drop_queued(&mut self) {
+        self.outbound.clear();
+        self.recvs_due = 0;
+        self.waiting = 0;
     }
 
     /// Server contract: Accept first, Get on its ack (dboxutils.cpp
@@ -241,17 +272,14 @@ impl DeliveryBoxSession {
                 self.reopening = false;
                 self.slots = Default::default();
                 out.updates.push((box_no, DeliveryBoxUpdate::Opened));
-                out.sends.push(DeliveryBoxOp::Work { box_no });
+                out.sends.push(vec![
+                    DeliveryBoxOp::Work { box_no },
+                    DeliveryBoxOp::Check { box_no },
+                ]);
             }
             pbx::command::WORK => {
                 let slot = r.post_work_no.max(0) as u8;
                 self.set_slot(box_no, slot, item_of(r), &mut out);
-                // The server answers Work with exactly one push per slot, in
-                // order (dboxutils.cpp dboxutils::SendOldItems); the last slot ends the batch,
-                // so a repeated Work still triggers exactly one Check.
-                if slot as usize == pbx::SLOT_COUNT - 1 {
-                    out.sends.push(DeliveryBoxOp::Check { box_no });
-                }
             }
             pbx::command::CHECK => {
                 // Count lands in ResParam2 (Incoming) / ResParam3 (Outgoing)
@@ -260,30 +288,30 @@ impl DeliveryBoxSession {
                     DeliveryBoxNo::Incoming => r.res_param2.max(0) as u8,
                     DeliveryBoxNo::Outgoing => r.res_param3.max(0) as u8,
                 };
+                self.waiting = count;
                 out.updates
                     .push((box_no, DeliveryBoxUpdate::PendingCount { count }));
                 if count == 0 {
                     out.settled = true;
                 } else {
                     match box_no {
-                        DeliveryBoxNo::Incoming => match self.first_free_slot() {
-                            Some(slot) => out.sends.push(DeliveryBoxOp::Recv { slot }),
-                            None => {
-                                out.notices.push(format!(
-                                    "{count} more item(s) are waiting — free a delivery box \
-                                     slot to receive them."
-                                ));
-                                out.settled = true;
-                            }
-                        },
-                        DeliveryBoxNo::Outgoing => out.sends.push(DeliveryBoxOp::Confirm),
+                        DeliveryBoxNo::Incoming => self.drain_inbox(count, &mut out),
+                        DeliveryBoxNo::Outgoing => out.sends.push(vec![DeliveryBoxOp::Confirm]),
                     }
                 }
             }
             pbx::command::RECV => {
                 let slot = r.post_work_no.max(0) as u8;
                 self.set_slot(box_no, slot, item_of(r), &mut out);
-                out.sends.push(DeliveryBoxOp::Check { box_no });
+                self.recvs_due = self.recvs_due.saturating_sub(1);
+                self.waiting = self.waiting.saturating_sub(1);
+                out.updates.push((
+                    box_no,
+                    DeliveryBoxUpdate::PendingCount {
+                        count: self.waiting,
+                    },
+                ));
+                out.settled = self.recvs_due == 0;
             }
             pbx::command::CONFIRM => {
                 let slot = r.post_work_no.max(0) as u8;
@@ -295,15 +323,15 @@ impl DeliveryBoxSession {
                     ));
                 }
                 self.set_slot(box_no, slot, None, &mut out);
-                out.sends.push(DeliveryBoxOp::Check { box_no });
+                out.sends.push(vec![DeliveryBoxOp::Check { box_no }]);
             }
             pbx::command::ACCEPT => match &mut self.pending_take {
                 Some(p) if p.stage == TakeStage::Accept && p.answers(r) => {
                     p.stage = TakeStage::Get;
-                    out.sends.push(DeliveryBoxOp::Get {
+                    out.sends.push(vec![DeliveryBoxOp::Get {
                         box_no,
                         slot: p.slot,
-                    });
+                    }]);
                 }
                 // A duplicate or stray ack must not disturb the take in flight.
                 Some(_) => {}
@@ -371,6 +399,11 @@ impl DeliveryBoxSession {
                 self.open = None;
                 self.slots = Default::default();
                 self.pending_take = None;
+                // In the Receive/Send switch the other box's open is queued
+                // already, and it outlives this acknowledgement.
+                if !self.reopening {
+                    self.drop_queued();
+                }
                 out.updates.push((box_no, DeliveryBoxUpdate::Closed));
                 out.settled = true;
             }
@@ -390,7 +423,13 @@ impl DeliveryBoxSession {
         // The reference answers a rejected Get by re-listing the box with
         // Work (kuluu-next-vyf, delivery-take-20261027 observation 4).
         if r.command == pbx::command::GET {
-            out.sends.push(DeliveryBoxOp::Work { box_no });
+            out.sends.push(vec![DeliveryBoxOp::Work { box_no }]);
+        }
+        // A refused Recv ends the drain.
+        if r.command == pbx::command::RECV {
+            self.recvs_due = 0;
+            self.outbound
+                .retain(|ops| !matches!(ops[..], [DeliveryBoxOp::Recv { .. }]));
         }
         if r.command == pbx::command::QUERY {
             out.updates.push((
@@ -466,8 +505,31 @@ impl DeliveryBoxSession {
         }
     }
 
-    fn first_free_slot(&self) -> Option<u8> {
-        self.slots.iter().position(|s| s.is_none()).map(|i| i as u8)
+    /// One Recv datagram into a free slot for each of `count` waiting
+    /// parcels, with no Check between or after them.
+    fn drain_inbox(&mut self, count: u8, out: &mut PbxOutcome) {
+        // A drain in flight already owns the waiting parcels.
+        if self.recvs_due > 0 {
+            return;
+        }
+        let free: Vec<u8> = (0..)
+            .zip(&self.slots)
+            .filter(|(_, cell)| cell.is_none())
+            .map(|(slot, _)| slot)
+            .take(usize::from(count))
+            .collect();
+        let left_over = usize::from(count) - free.len();
+        if left_over > 0 {
+            out.notices.push(format!(
+                "{left_over} more item(s) are waiting — free a delivery box slot to receive them."
+            ));
+        }
+        self.recvs_due = free.len();
+        out.settled = free.is_empty();
+        out.sends.extend(
+            free.into_iter()
+                .map(|slot| vec![DeliveryBoxOp::Recv { slot }]),
+        );
     }
 }
 
@@ -682,10 +744,34 @@ mod tests {
         r
     }
 
-    /// Open → Work — the server-contract sequence LSB expects (dboxutils.cpp
-    /// OpenRecvBox then SendOldItems while the box is open).
+    fn check_count(count: i8) -> PbxResult {
+        let mut r = result(
+            pbx::command::CHECK,
+            DeliveryBoxNo::Incoming,
+            pbx::result::OK,
+        );
+        r.res_param2 = count;
+        r
+    }
+
+    fn recv_ok(slot: u8) -> PbxResult {
+        with_item(
+            result(pbx::command::RECV, DeliveryBoxNo::Incoming, pbx::result::OK),
+            slot,
+            4869,
+            2,
+            "Atti",
+        )
+    }
+
+    fn drain_queue(s: &mut DeliveryBoxSession) -> Vec<Vec<DeliveryBoxOp>> {
+        std::iter::from_fn(|| s.next_datagram()).collect()
+    }
+
+    /// The open reply asks for Work and Check in one datagram, and the Work
+    /// replies ask for nothing more.
     #[test]
-    fn open_lists_then_checks() {
+    fn open_sends_work_and_check_together() {
         let mut s = DeliveryBoxSession::default();
         assert_eq!(
             s.request_open(DeliveryBoxNo::Incoming, true),
@@ -699,13 +785,17 @@ mod tests {
         ));
         assert_eq!(
             out.sends,
-            vec![DeliveryBoxOp::Work {
-                box_no: DeliveryBoxNo::Incoming
-            }]
+            vec![vec![
+                DeliveryBoxOp::Work {
+                    box_no: DeliveryBoxNo::Incoming
+                },
+                DeliveryBoxOp::Check {
+                    box_no: DeliveryBoxNo::Incoming
+                },
+            ]]
         );
         assert_eq!(s.open(), Some(DeliveryBoxNo::Incoming));
 
-        // 8 Work replies (one per slot, LSB pushes all 8); the last triggers Check.
         for slot in 0..8u8 {
             let mut r = result(pbx::command::WORK, DeliveryBoxNo::Incoming, pbx::result::OK);
             r.post_work_no = slot as i8;
@@ -714,63 +804,106 @@ mod tests {
             } else {
                 r
             };
-            let out = s.on_result(&r);
-            if slot < 7 {
-                assert!(out.sends.is_empty(), "no Check before slot 7");
-            } else {
-                assert_eq!(
-                    out.sends,
-                    vec![DeliveryBoxOp::Check {
-                        box_no: DeliveryBoxNo::Incoming
-                    }]
-                );
-            }
+            assert!(s.on_result(&r).sends.is_empty(), "slot {slot}");
         }
         assert_eq!(s.slots()[2].as_ref().map(|i| i.item_no), Some(5075));
     }
 
-    /// A positive inbox Check drains the queue: Recv into the first free slot,
-    /// then re-Check until it reports zero.
+    /// A count of N asks for N Recvs, one datagram each, into the free slots;
+    /// no Check comes between them or after the last.
     #[test]
-    fn check_recv_loop_until_empty() {
-        let mut s = DeliveryBoxSession::default();
-        s.open = Some(DeliveryBoxNo::Incoming);
+    fn check_count_drains_with_one_recv_per_datagram() {
+        let mut s = opened_incoming();
+        s.slots[0] = item_of(&recv_ok(0));
 
-        let mut check = result(
-            pbx::command::CHECK,
-            DeliveryBoxNo::Incoming,
-            pbx::result::OK,
-        );
-        check.res_param2 = 1;
-        let out = s.on_result(&check);
-        assert_eq!(out.sends, vec![DeliveryBoxOp::Recv { slot: 0 }]);
-        assert!(!out.settled);
-
-        let recv = with_item(
-            result(pbx::command::RECV, DeliveryBoxNo::Incoming, pbx::result::OK),
-            0,
-            4869,
-            2,
-            "Atti",
-        );
-        let out = s.on_result(&recv);
+        let out = s.on_result(&check_count(2));
         assert_eq!(
             out.sends,
-            vec![DeliveryBoxOp::Check {
-                box_no: DeliveryBoxNo::Incoming
-            }]
+            vec![
+                vec![DeliveryBoxOp::Recv { slot: 1 }],
+                vec![DeliveryBoxOp::Recv { slot: 2 }],
+            ]
         );
-        assert_eq!(s.slots()[0].as_ref().map(|i| i.quantity), Some(2));
+        assert!(!out.settled);
 
-        let mut done = result(
-            pbx::command::CHECK,
+        let out = s.on_result(&recv_ok(1));
+        assert!(out.sends.is_empty());
+        assert!(!out.settled);
+        assert!(out.updates.contains(&(
+            DeliveryBoxNo::Incoming,
+            DeliveryBoxUpdate::PendingCount { count: 1 }
+        )));
+
+        let out = s.on_result(&recv_ok(2));
+        assert!(out.sends.is_empty());
+        assert!(out.settled, "the last Recv settles the flow");
+    }
+
+    #[test]
+    fn an_empty_check_settles() {
+        let out = opened_incoming().on_result(&check_count(0));
+        assert!(out.sends.is_empty());
+        assert!(out.settled);
+    }
+
+    #[test]
+    fn parcels_past_the_free_slots_are_named_once() {
+        let mut s = opened_incoming();
+        s.slots[1..].fill(item_of(&recv_ok(0)));
+        let out = s.on_result(&check_count(3));
+        assert_eq!(out.sends, vec![vec![DeliveryBoxOp::Recv { slot: 0 }]]);
+        assert_eq!(out.notices.len(), 1);
+        assert!(out.notices[0].starts_with("2 more item(s)"));
+    }
+
+    #[test]
+    fn a_refused_recv_drops_the_queued_recvs() {
+        let mut s = opened_incoming();
+        let out = s.on_result(&check_count(3));
+        s.queue(out.sends);
+        assert!(s.next_datagram().is_some());
+        s.on_result(&result(
+            pbx::command::RECV,
+            DeliveryBoxNo::Incoming,
+            pbx::result::BACKLOGGED,
+        ));
+        assert_eq!(s.next_datagram(), None);
+    }
+
+    #[test]
+    fn closing_the_box_drops_the_queued_recvs() {
+        let mut s = opened_incoming();
+        let out = s.on_result(&check_count(3));
+        s.queue(out.sends);
+        s.request_close();
+        assert_eq!(s.next_datagram(), None);
+
+        let out = s.on_result(&check_count(2));
+        s.queue(out.sends);
+        s.on_result(&result(
+            pbx::command::POST_CLOSE,
             DeliveryBoxNo::Incoming,
             pbx::result::OK,
-        );
-        done.res_param2 = 0;
-        let out = s.on_result(&done);
-        assert!(out.sends.is_empty());
-        assert!(out.settled, "zero Check settles the flow");
+        ));
+        assert_eq!(s.next_datagram(), None);
+    }
+
+    /// The Receive/Send switch queues the other box's open before the close
+    /// is acknowledged.
+    #[test]
+    fn a_switch_keeps_the_queued_open() {
+        let mut s = opened_incoming();
+        let out = s.on_result(&check_count(2));
+        s.queue(out.sends);
+        s.request_close();
+        let open = s.request_open(DeliveryBoxNo::Outgoing, false);
+        s.queue(vec![vec![open]]);
+        s.on_result(&result(
+            pbx::command::POST_CLOSE,
+            DeliveryBoxNo::Incoming,
+            pbx::result::OK,
+        ));
+        assert_eq!(drain_queue(&mut s), vec![vec![DeliveryBoxOp::DeliOpen]]);
     }
 
     /// LSB refuses a Send at the recipient's cap with the parcel attached
@@ -832,13 +965,7 @@ mod tests {
         );
         accept.post_work_no = 3;
         let out = s.on_result(&accept);
-        assert_eq!(
-            out.sends,
-            vec![DeliveryBoxOp::Get {
-                box_no: DeliveryBoxNo::Incoming,
-                slot: 3
-            }]
-        );
+        assert_eq!(out.sends, vec![vec![get(3)]]);
 
         let mut get = result(pbx::command::GET, DeliveryBoxNo::Incoming, pbx::result::OK);
         get.post_work_no = 3;
@@ -924,10 +1051,10 @@ mod tests {
         assert!(out.settled);
         assert_eq!(
             out.sends,
-            vec![DeliveryBoxOp::Work {
+            vec![vec![DeliveryBoxOp::Work {
                 box_no: DeliveryBoxNo::Incoming
-            }],
-            "a rejected Get re-lists the box like the reference"
+            }]],
+            "a rejected Get re-lists the box like the reference, with no Check"
         );
     }
 
@@ -948,7 +1075,12 @@ mod tests {
             out.notices,
             vec!["You can only hold one item of that type.".to_string()]
         );
-        assert!(matches!(out.sends[..], [DeliveryBoxOp::Work { .. }]));
+        assert_eq!(
+            out.sends,
+            vec![vec![DeliveryBoxOp::Work {
+                box_no: DeliveryBoxNo::Incoming
+            }]]
+        );
     }
 
     /// A positive outbox Check auto-Confirms delivered items (unverified lead: the
@@ -972,7 +1104,7 @@ mod tests {
         );
         check.res_param3 = 1;
         let out = s.on_result(&check);
-        assert_eq!(out.sends, vec![DeliveryBoxOp::Confirm]);
+        assert_eq!(out.sends, vec![vec![DeliveryBoxOp::Confirm]]);
 
         let mut confirm = with_item(
             result(
@@ -991,9 +1123,9 @@ mod tests {
         assert!(out.notices.iter().any(|n| n.contains("was delivered")));
         assert_eq!(
             out.sends,
-            vec![DeliveryBoxOp::Check {
+            vec![vec![DeliveryBoxOp::Check {
                 box_no: DeliveryBoxNo::Outgoing
-            }]
+            }]]
         );
     }
 
@@ -1039,28 +1171,6 @@ mod tests {
             out.notices.is_empty(),
             "an unknown recipient prints no chat line"
         );
-    }
-
-    /// A second Work batch (e.g. an agent re-listing) must trigger exactly one
-    /// Check again — the trigger is the final slot, not a lifetime counter.
-    #[test]
-    fn repeated_work_batches_each_trigger_one_check() {
-        let mut s = DeliveryBoxSession::default();
-        s.open = Some(DeliveryBoxNo::Incoming);
-        for batch in 0..2 {
-            let mut checks = 0;
-            for slot in 0..8u8 {
-                let mut r = result(pbx::command::WORK, DeliveryBoxNo::Incoming, pbx::result::OK);
-                r.post_work_no = slot as i8;
-                checks += s
-                    .on_result(&r)
-                    .sends
-                    .iter()
-                    .filter(|op| matches!(op, DeliveryBoxOp::Check { .. }))
-                    .count();
-            }
-            assert_eq!(checks, 1, "batch {batch}");
-        }
     }
 
     /// The PENDING half of the dual push must not double-drive the sequence.
@@ -1247,7 +1357,7 @@ mod tests {
         assert_eq!(s.request_take(6, now), None);
 
         let out = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
-        assert_eq!(out.sends, vec![get(1)]);
+        assert_eq!(out.sends, vec![vec![get(1)]]);
         assert_eq!(s.request_take(6, now), None, "Get is still due");
 
         s.on_result(&take_ack(pbx::command::GET, 1, pbx::result::OK));
@@ -1266,7 +1376,7 @@ mod tests {
         assert!(out.sends.is_empty());
 
         let out = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
-        assert_eq!(out.sends, vec![get(1)]);
+        assert_eq!(out.sends, vec![vec![get(1)]]);
     }
 
     /// LSB's short result form carries `PostWorkNo` -1; it still answers the
@@ -1276,7 +1386,7 @@ mod tests {
         let mut s = opened_incoming();
         s.request_take(4, Instant::now());
         let out = s.on_result(&take_ack(pbx::command::ACCEPT, -1, pbx::result::OK));
-        assert_eq!(out.sends, vec![get(4)]);
+        assert_eq!(out.sends, vec![vec![get(4)]]);
     }
 
     /// A repeated Accept ack sends Get once; a repeated Get ack sends nothing.
@@ -1286,7 +1396,7 @@ mod tests {
         s.request_take(2, Instant::now());
         let first = s.on_result(&take_ack(pbx::command::ACCEPT, 2, pbx::result::OK));
         let second = s.on_result(&take_ack(pbx::command::ACCEPT, 2, pbx::result::OK));
-        assert_eq!(first.sends, vec![get(2)]);
+        assert_eq!(first.sends, vec![vec![get(2)]]);
         assert!(second.sends.is_empty());
 
         s.on_result(&take_ack(pbx::command::GET, 2, pbx::result::OK));
@@ -1340,7 +1450,7 @@ mod tests {
         let late = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
         assert!(late.sends.is_empty());
         let out = s.on_result(&take_ack(pbx::command::ACCEPT, 6, pbx::result::OK));
-        assert_eq!(out.sends, vec![get(6)]);
+        assert_eq!(out.sends, vec![vec![get(6)]]);
     }
 
     /// Reopening or closing the box abandons the take.

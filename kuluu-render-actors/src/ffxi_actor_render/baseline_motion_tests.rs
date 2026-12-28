@@ -1091,6 +1091,28 @@ mod event_gestures {
     }
 
     #[test]
+    fn each_stroke_of_a_work_routine_plays_the_clip_again() {
+        let mut actor = gesture_actor(&[("g000", 30)]);
+        let mut sequence = 0;
+        frame(&mut actor, &mut sequence);
+        for stroke in 0..3 {
+            actor.begin_work_motion(DatId::from_str("g00?"), gesture(1, 0));
+            frame(&mut actor, &mut sequence);
+            let node = *body(&actor).last().unwrap();
+            assert_eq!(node.clip.as_str(), "g000");
+            assert!(
+                node.remaining_loops > 0 && node.key_clock < 5.0,
+                "stroke {stroke} starts at its first key"
+            );
+            for _ in 0..40 {
+                frame(&mut actor, &mut sequence);
+                assert_eq!(newest(&actor), "g000", "no idle between two strokes");
+            }
+            assert!(body(&actor).last().unwrap().remaining_loops < 0);
+        }
+    }
+
+    #[test]
     fn a_walk_replaces_a_held_last_frame() {
         // Actor 17846782 at 404 s: the walk replaces the held adi0.
         let mut actor = gesture_actor(&[("adi0", 35)]);

@@ -93,7 +93,8 @@ Callers grouped by the menu names that the nearby code references. The grouping 
 Consequences:
 
 - Inventory: an item enters when a menu shows its name or detail. The live login state (41 entries) suggests that the bag contents load at login. The exact login trigger is open.
-- Auction House: loading a category list adds every listed item, not only the highlighted one. Live data agrees (Swords +16, Axes +24).
+- Auction House: each name cell that the category list draws adds its item. A row that is never drawn adds nothing.
+  See `docs/charts/chat-auto-translate-items.md`. The live counts (Swords +16, Axes +24) came from lists that were not checked for undrawn rows.
 - Battle: no s2c handler for `0x0D2` (`0x100ECC70`) or `0x0D3` (`0x100ED0C0`) calls a lookup directly. The name resolves when the treasure pool window or the log message shows it.
 - Received chat: displaying another player's Auto-Translate item token resolves its name and adds that item.
 - Bazaar: the `bazaar` menu string is at `0x1014FD80`. No caller near it was found. A shared item widget may still resolve names. Open.

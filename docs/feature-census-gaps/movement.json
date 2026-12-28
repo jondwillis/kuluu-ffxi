@@ -343,15 +343,24 @@
    "scenario": "Held run under a low and uneven frame rate on open ground and along one wall: distance per second, per-update step length and end point against the same run at the normal rate",
    "basis": "Not compared. 2026-12-13 and 2026-12-25 records list variable render cadence and queued partial-frame input as not covered; only a single 200 ms stall on a curb walk-off was paired.",
    "reachability": "Local server, zone 231 or 232 wall start points from the movement rows; hold forward 3 s in both clients at the normal cap and under a lowered frame cap or injected stalls; sample position per update and wall-clock time.",
-   "owner_bead": "kuluu-next-0cy.30",
+   "owner_bead": "kuluu-next-0cy.30.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json"
+   "evidence": "docs/terrain-corner-packet-cadence-impl-cc-w-z-20261213.json",
+   "chart": "docs/charts/movement-step-and-wall-correction.md#held-run-under-a-low-and-uneven-frame-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Distance per second, step lengths and end point at normal and low rates are not measured",
+    "No trial has measured a run along a wall",
+    "The states that double speed, lock-on movement and the virtual slot 0x198 branch were not read through",
+    "Host timeGetTime and Sleep behaviour not read"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",
@@ -361,12 +370,20 @@
    "owner_bead": "kuluu-next-0cy.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "movement-wall",
     "provider": "client-local"
    },
-   "evidence": "docs/terrain-curb-stair-live-pairing-impl-cc-w-z-20261213.json"
+   "evidence": "docs/terrain-curb-stair-live-pairing-impl-cc-w-z-20261213.json",
+   "chart": "docs/charts/movement-step-and-wall-correction.md#wedge-the-contact-solver-cannot-resolve",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No run has shown a wedge; which real geometry fails all four passes is not known",
+    "That the march skips faces turned away from the motion is inferred",
+    "A point outside the collision grid was not followed to a visible result"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",
@@ -445,14 +462,22 @@
    "scenario": "Another player's run or walk clip rate seen by a watcher at base speed and under !speed 75 and 25",
    "basis": "kuluu-next-fk50.11 (ff8e5cac) verified self stride only; no reference capture of another player's stride",
    "reachability": "Two clients side by side; set the runner's speed with !speed 75 then 25 and measure the watcher's stride frequency on both clients",
-   "owner_bead": "kuluu-next-fk50.21",
+   "owner_bead": "kuluu-next-fk50.226",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/movement-player-gait-speed.md#another-players-run-or-walk-clip-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether a watcher at current speed 25 flips between walk and run at value 0.5",
+    "that the sender pace equals current speed (step read, product with input not followed)",
+    "how evenly movement times keep the drawn pace between packets"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",
@@ -522,27 +547,42 @@
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-and-run-clip-playback-rate",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The step from entity position to the actor goal position was not followed",
+    "Meaning of entity word +0x210 (rate value clamp 1.0) and actor factor +0x7E0",
+    "Speed and base bytes that the server sends for the patrol"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",
-   "scenario": "Patrolling NPC motion: walk entry phase, run playback, and the first pose after a look change, zone entry and cutscene handoff",
-   "basis": "The w143 paired run lists these as not tested. Kuluu has unit tests for lifecycle and omission only; no live comparison of either client is recorded.",
-   "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after spawn, after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
+   "scenario": "Patrolling NPC motion: walk entry phase and run playback",
+   "basis": "The w143 paired run lists these as not tested. The rule is charted from the reference; no live comparison of either client is recorded.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing: capture idle to walk and walk to run; compare clip and entry phase.",
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-entry-phase-and-first-pose",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The visible weight curve of the 16-step blend",
+    "The 1.0 value clamp under entity word +0x210 also limits run playback"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",
@@ -576,6 +616,55 @@
     "fixture_group": "world-zones",
     "provider": "reachable"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1.4",
+   "confidence": "exists",
+   "basis": "Split from the walk entry gap. The chart gives the spawn rule; whether a look change, zone entry or event end takes it was not followed.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing; capture the first motion after a look change, after zoning in and after an event ends; compare clip, entry phase and drawn point.",
+   "evidence": "docs/charts/movement-patrol-npc-gait.md",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "chart": "docs/charts/movement-actor-first-pose.md#first-pose-after-a-look-change-zone-entry-and-event-end",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Event end: motion layer and blend-out of an event motion, blend or cut",
+    "Whether a ready actor can lack its idle motion file, which would show the rest pose",
+    "Whether the first clip advances before its first draw",
+    "Load duration and whether a patrol moves during it at zone entry",
+    "Which entity states delay a rebuild"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: hand-back of an event actor at event end, blend or cut into idle or walk",
+   "state": "charted 2026-12-27",
+   "priority": "4",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1.5",
+   "residual_of": "movement: Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
+   "basis": "docs/charts/movement-actor-first-pose.md charts the look change and zone entry; the event-end branch was not read.",
+   "reachability": "Two --timing clients; an event that moves a patrolling NPC and gives it back; motion_trace.py over the last 2 s of the event and 3 s after it. Or read the event-end release of the actor motion slot.",
+   "confidence": "exists",
+   "evidence": "docs/charts/movement-actor-first-pose.md",
+   "chart": "docs/charts/movement-actor-first-pose.md#event-end-hand-back",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what an event plays on motion slot 4, and whether clips on slots 3, 5, 6 stay",
+    "whether removing an event motion file stops a layer before the 16-step blend ends",
+    "blend time when actor byte +0x79C is set",
+    "gait value on the first update after the snap",
+    "heading after hand-back: snap or turn",
+    "whether selection is delayed while actor word +0x80 is not zero, or by a running event routine",
+    "when the server sets event mode bit 0x8000, and whether it sends patrol updates to a player in an event"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

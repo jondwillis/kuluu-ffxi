@@ -34,11 +34,14 @@ New gaps then count as reachable. Trial them in priority order, as "Closing gaps
 
 ## Closing gaps
 
-A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
+A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not score a gap.
+A gap that a client binary answers in full can be [charted](#charting-a-gap) instead, which takes it off the survey list.
 `python3 scripts/next_batch.py --mode survey` lists what gaps wait for, then the reachable open gaps by fixture group, residual gaps first.
 A gap is reachable when no open Bead in its `needs` blocks it and no other session holds its owning Bead.
 
 - Dispatch paired workers only from reachable groups. A worker sent to a blocked gap spends its budget rediscovering the block.
+- `[owner closed]` in the list means that the owner Bead is closed while its gap is open. Look for the score on unmerged branches before you dispatch it.
+  If no branch scored it, give the gap an open owner Bead.
 - Give a paired worker one fixture group on a fixture that has worked before. Setup failures cascade, and a fresh fixture is cheaper than a debugged one.
   The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture, and the group goes back in the queue.
 - When a trial pairs part of a gap, score the paired part and keep the rest in the parent state.
@@ -55,9 +58,87 @@ A gap is reachable when no open Bead in its `needs` blocks it and no other sessi
 - When gaps wait for a Kuluu defect, make the defect Bead meet the handoff contract and raise its priority. Survey cannot close those gaps itself.
 - Edit shared JSON registers by scenario text, not by position, and stage only your own hunks. Concurrent splits and closures shift positions.
 - Pace GM commands. A burst can be dropped or applied twice; [Pacing and limits](environment.md#pacing-and-limits) gives the interval.
-- [The census completion audit](../../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
+- [The census completion audit](../../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` and `charted` states.
+
+## Charting a gap
+
+Charting lets implementation start before a trial slot is free. It needs no slot, server, or client.
+The first two live workers charted five gaps in 41 minutes for 366K tokens, so the saving is slots and time, not tokens.
+Give one worker one gap. Two workers that held two gaps ran to twice their budget or did not start the second.
+It is cheap where the handler is known and dear where the entry point is not; choose gaps of the first kind.
+A blind test on 2026-12-27 got 14 of 16 verdicts right but often missed details. So a chart settles a rule, never a match.
+
+Chart a gap when client code and data alone decide the answer:
+
+- which message, menu row, order, default row, or refusal applies, and under what condition
+- packet fields, and the client's reaction to a known packet
+- which clip, routine, model, sound, or icon the client selects
+- a formula or a threshold
+
+Leave a gap open for a trial when static reading cannot settle it:
+
+- on-screen timing, rates, loudness, colour, placement, or how something looks
+- a server reply with unknown content, or the order in which two systems run
+- a symptom that a user reported, a gap at priority 0 or 1, or a reading that contradicts a recorded observation with no cause found
+- a gap whose fixture group runs in this session; the trial is worth more there
+
+Split a gap that mixes both kinds. Chart the decidable part, and keep the rest open as one residual gap.
+
+Work in this order. Code comments in Kuluu repeat earlier conclusions, so reading them first makes the chart confirm them:
+
+1. Read the reference: the generated C, the unpacked binary, and the DAT files. `python3 scripts/reference_function.py ADDRESS` lists a function of the pinned game; add `--callers` to go up, `--refs` to find the code that holds a constant or address, `--data BYTES` to read a table, vtable or string, or `--string TEXT` to find a menu or resource name and its users.
+   The folder `reference/xi-on-anything/generated` can hold another game version, so do not read it directly.
+   Do not open Kuluu source, `docs/*observations*`, the Bead's notes, or the gap's `basis`, `evidence` and `reachability` yet. They repeat earlier conclusions.
+   This overrides the worker rule to read the Bead first. The brief must hold the question.
+   You may read the LSB server source for what a server sends. It says nothing about the client's reaction.
+   Where the path calls Windows, read the host's version in `runtime/` too. The rule states what the original does; a different host result is an unknown.
+   With no handler, menu, or opcode entry point after about 30K tokens, stop. Leave the gap open and record what you searched on the Bead.
+   At 70K tokens on one gap, chart what you followed and list the rest as unknowns.
+   For an event scenario, decode the scripts of the named actors too. The rule of an opcode alone does not say what the scene shows.
+2. Write the chart in `docs/charts/<family>-<topic>.md`, one `##` section for each gap. Commit it before the next step.
+   Give the question, the rule in observable terms, its inputs, where you read it, and the unknowns.
+   Name function addresses, file ids and offsets. Never paste generated C or disassembly.
+   State a rule only when you followed it from the input to the visible result. A step that you inferred is an unknown.
+   When the reference prevents the scenario, the rule says what stops it. That is an answer, and the gap is charted.
+   The input is the action that the scenario names. How the player reaches that screen is an unknown, unless the scenario asks it.
+3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
+   Search `docs/*observations*` for the opcode, packet or function names too. A recorded trial can expose a call that you missed.
+   Set `differs` when any stated point differs, and list each point on the Bead. Say that the difference was read from code, not run.
+   Judge the code on `main`. When an unmerged branch holds a fix, name the branch and commit on the Bead.
+   `same` covers the stated rule only. You may add an unknown here. Change a rule only for new reference evidence.
+   If the rule contradicts a recorded observation, look for the cause in the host. With a cause, chart it and name the cause.
+   Without one, leave the gap open and note the conflict on the gap and the Bead.
+4. Set the state:
+   `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
+   `<section>` is the heading in lower case with hyphens: `## Enter before s2c 0x08E` is `#enter-before-s2c-0x08e`.
+5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
+   Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
+   When the fix lands, set `chart_kuluu=same`. The gap stays `charted` until a trial scores it.
+
+### Charting worker brief
+
+A coordinator gives a charting worker only its actor, Bead, gap text, question, chart file and leads.
+Put two lines in the prompt itself: the worktree command as the first step, and "Do not run `bd show` before the chart commit". Workers act before they read this file, and one committed a chart on the coordinator's branch. The rest is here and applies to each charting worker:
+
+- Start no client and no server, build nothing, and edit no `.rs` file. Prefix each `bd` command with `BEADS_ACTOR=<actor>`.
+- Make the worktree with `worker_worktree.py --actor <actor> --base <coordinator branch>` and commit there. The coordinator claimed the Bead, merges and pushes.
+- Follow the five steps above. Do not run `bd show`, or open Kuluu source, observations or the gap record, before the chart commit.
+- Print only the part of a listing that you need. Large dumps made earlier workers use twice their budget.
+- Budget: 150K tokens for the whole task. On 2026-12-27, 34 workers used 107K to 270K. Stop at about 30K with no entry point, leave the gap open, and record what you searched on the Bead.
+  Pipe each listing through `rg` or `sed -n` for the lines you need. Unfiltered listings caused most of the excess.
+- When the Bead owns other gaps, leave them open and keep their scope in the Bead. If Kuluu differs, give this gap a new child bug as its owner.
+- Give each new Bead a parent. Do not use the label `no-parity-row` on a Bead that owns a gap.
+- Before hand-back, `python3 scripts/parity_scorecard.py --check-census` must print no ERROR line, and the claim must be released.
+- Commit trailers: `Bead: <id>`, then the `Co-Authored-By:` line of your own harness, with no blank line between them.
+- Hand back once, in under 250 words: the rule in short, the unknowns, `chart_kuluu` with each point that differs, new Beads, commit hashes, and any fault in these rules or the tool.
+
+A charted gap never justifies its own launch. `next_batch.py --mode survey` lists charted gaps by fixture group.
+Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held`.
+
+## Totals
 
 Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
 Its `open by wait` line splits open gaps into reachable, lock bundle, survey resource, implementation, unknown blocker, and other.
+The `charted` line counts rules read without a trial. Report it apart, never as matched or scored.
 The `census` line gives scored and split counts since a date or revision (`--since`). Report both with the open count.
 An implement session starts from `next_batch.py --mode implement`: it ranks the Beads that block the most gaps.

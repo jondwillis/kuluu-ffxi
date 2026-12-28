@@ -1242,6 +1242,20 @@ fn event_speech_with_a_speaker_logs_as_prefixed_mode_152() {
     };
     assert_eq!(line.channel, ChatChannel::Say);
     assert_eq!(line.text, "Good tidings to you.");
+
+    // An actor whose name is empty still speaks.
+    dialog.speaker_index = Some(4);
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    let Ok(AgentEvent::ChatLine { line }) = rx.try_recv() else {
+        panic!("the speech logs a chat line");
+    };
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(152)
+        }
+    );
+    assert_eq!(line.text, " : Good tidings to you.");
 }
 
 #[test]

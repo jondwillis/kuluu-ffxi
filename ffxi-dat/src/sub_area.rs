@@ -97,45 +97,28 @@ impl SubAreaShell {
     }
 }
 
-/// How far past a shell the player must get before the latch drops its interior.
-/// The doorway rects stand off from the shell they open — Port Jeuno's measured
-/// worst case is 5.0-5.6 units of clearance — so a tighter test would drop the
-/// interior while the player is still in the doorway.
-pub const SUB_AREA_SHELL_CLEAR_MARGIN: f32 = 8.0;
-
-/// Retail's `CollisionMng.field_4` (`-1` = outdoors, ZoneRenderer.cpp ZoneRenderer::ZoneRenderer) kept as
-/// state over a stream of player positions, because it cannot be a pure function of
-/// position: of the 334 sub-area triggers the shipped zones declare, none lies
-/// inside its own interior (205 straddle it, 129 sit wholly outside), so a
-/// containment test would drop the interior as the player crossed the doorway and
-/// rematerialise the shell around them.
+/// The active sub-area, kept as state over a stream of player positions. It cannot be a
+/// pure function of position: no shipped sub-area trigger lies inside its own interior.
 ///
-/// The SET rule — latch on the rising edge into a trigger — is inference by
-/// elimination rather than code-cited: XIClient has no writer of
-/// `CollisionMng.field_4` besides two `= -1` resets, and the bridging
-/// `gcZoneSubMapChangeSet` is an `XICLIENT_CODE_MISSING` stub. The clear condition
-/// is unsettled; this is the conservative fail-safe, keeping the interior until the
-/// player is clear of every trigger *and* of [`SubAreaShell`] by
-/// [`SUB_AREA_SHELL_CLEAR_MARGIN`].
+/// Each update, the first trigger that holds the player decides: its id becomes active, or
+/// parameter 0 clears. With no such trigger the value stays, at any distance.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SubAreaLatch {
     triggers: Vec<ZoneInteraction>,
     shells: Vec<SubAreaShell>,
-    inside: Vec<bool>,
     active: Option<u32>,
 }
 
 impl SubAreaLatch {
-    /// `shells` may omit ids; a sub-area with no shell is never cleared
-    /// geometrically, only by a `param == 0` trigger.
+    /// `shells` do not change what [`Self::update`] selects; they are kept for
+    /// [`Self::shells`] readers.
     pub fn new(interactions: &[ZoneInteraction], shells: Vec<SubAreaShell>) -> Self {
-        let triggers: Vec<ZoneInteraction> = interactions
+        let triggers = interactions
             .iter()
             .filter(|i| i.is_sub_area_trigger())
             .copied()
             .collect();
         Self {
-            inside: vec![false; triggers.len()],
             triggers,
             shells,
             active: None,
@@ -154,18 +137,14 @@ impl SubAreaLatch {
         &self.triggers
     }
 
-    /// Drops the interior and forgets which rects the player stood in, for a zone
-    /// change or a warp — retail's `field_4 = -1` reset.
+    /// Drops the interior, for a zone change or a warp.
     pub fn reset(&mut self) {
         self.active = None;
-        self.inside.iter_mut().for_each(|b| *b = false);
     }
 
-    /// Puts the latch straight into `active` without a trigger crossing, for the
-    /// `SubMapNumber` the server hands over at zone-in: a character who logged
-    /// out inside a shop is standing in the interior before they ever cross its
-    /// doorway rect, and the rising-edge rule alone can only see them leave.
-    /// From here the ordinary clear rule applies, so walking out still drops it.
+    /// Sets the value without a trigger: the server's zone-in `SubMapNumber`, an event's
+    /// interior, or `//subarea`. It holds until a trigger that contains the player says
+    /// otherwise.
     pub fn set_active(&mut self, id: Option<u32>) {
         self.active = id;
     }
@@ -174,28 +153,8 @@ impl SubAreaLatch {
     /// sub-area now swapped in. Feed the answer to [`crate::mzb::drawn_placements`]
     /// and [`crate::mzb::MzbPlacement::collides_in`].
     pub fn update(&mut self, p: [f32; 3]) -> Option<u32> {
-        let mut entered: Option<u32> = None;
-        let mut any_inside = false;
-        for (i, t) in self.triggers.iter().enumerate() {
-            let now = t.contains(p);
-            if now && !self.inside[i] {
-                entered = Some(t.param);
-            }
-            self.inside[i] = now;
-            any_inside |= now;
-        }
-
-        if let Some(param) = entered {
-            self.active = (param != 0).then_some(param);
-        } else if let Some(id) = self.active {
-            let held_by_shell = self
-                .shells
-                .iter()
-                .find(|s| s.id == id)
-                .is_none_or(|s| s.contains_inflated(p, SUB_AREA_SHELL_CLEAR_MARGIN));
-            if !any_inside && !held_by_shell {
-                self.active = None;
-            }
+        if let Some(t) = self.triggers.iter().find(|t| t.contains(p)) {
+            self.active = (t.param != 0).then_some(t.param);
         }
         self.active
     }
@@ -254,16 +213,13 @@ mod tests {
     }
 
     #[test]
-    fn only_m_rects_with_a_dest_and_a_param_are_sub_areas() {
-        let mut no_dest = trigger(0x1C6, [0.0; 3], 0.0, [1.0; 3]);
-        no_dest.dest_id = None;
+    fn only_hit_checked_m_rects_with_a_param_are_sub_areas() {
         let leave = trigger(0, [0.0; 3], 0.0, [1.0; 3]);
         let mut zone_line = trigger(0x1C6, [0.0; 3], 0.0, [1.0; 3]);
         zone_line.source_id = DatId(*b"zmr0");
         let mut region = trigger(0x1C6, [0.0; 3], 0.0, [1.0; 3]);
         region.rect_class = 555;
 
-        assert_eq!(no_dest.sub_area_id(), None);
         assert_eq!(leave.sub_area_id(), None);
         assert_eq!(zone_line.sub_area_id(), None);
         assert_eq!(region.sub_area_id(), None);
@@ -272,6 +228,20 @@ mod tests {
             trigger(0x1C6, [0.0; 3], 0.0, [1.0; 3]).sub_area_id(),
             Some(0x1C6)
         );
+    }
+
+    #[test]
+    fn a_trigger_needs_no_destination_id_and_takes_either_case() {
+        let mut no_dest = trigger(0x1C6, [0.0; 3], 0.0, [1.0; 3]);
+        no_dest.dest_id = None;
+        let mut upper = no_dest;
+        upper.source_id = DatId(*b"M6t1");
+        let mut region = no_dest;
+        region.rect_class = 502;
+
+        assert_eq!(no_dest.sub_area_id(), Some(0x1C6));
+        assert_eq!(upper.sub_area_id(), Some(0x1C6));
+        assert_eq!(region.sub_area_id(), None);
     }
 
     /// The leave signal is a `param == 0` trigger, which `sub_area_id` folds into
@@ -348,27 +318,15 @@ mod tests {
     }
 
     const SHOP: u32 = 0x1C6;
-    /// The furthest a Port Jeuno doorway rect was measured to stand off the shell
-    /// it opens; [`SUB_AREA_SHELL_CLEAR_MARGIN`] has to reach past it.
-    const MEASURED_MAX_DOORWAY_STANDOFF: f32 = 5.6;
 
-    /// A doorway rect just outside the shell, the way the shipped ones sit: the
-    /// building spans x 0..20, the rect straddles x = -1.
-    fn shop_house() -> (Vec<ZoneInteraction>, Vec<SubAreaShell>) {
-        (
-            vec![trigger(SHOP, [-1.0, 0.0, 10.0], 0.0, [4.0, 8.0, 6.0])],
-            vec![SubAreaShell {
-                id: SHOP,
-                min: [0.0, -4.0, 0.0],
-                max: [20.0, 12.0, 20.0],
-            }],
-        )
+    /// A doorway rect the player crosses on the way into a building.
+    fn shop_house() -> Vec<ZoneInteraction> {
+        vec![trigger(SHOP, [-1.0, 0.0, 10.0], 0.0, [4.0, 8.0, 6.0])]
     }
 
     #[test]
-    fn the_latch_sets_on_entering_a_trigger_and_holds_past_it() {
-        let (triggers, shells) = shop_house();
-        let mut latch = SubAreaLatch::new(&triggers, shells);
+    fn the_latch_sets_in_a_trigger_and_holds_at_any_distance() {
+        let mut latch = SubAreaLatch::new(&shop_house(), Vec::new());
 
         assert_eq!(latch.update([-10.0, 0.0, 10.0]), None, "approaching");
         assert_eq!(
@@ -376,75 +334,36 @@ mod tests {
             Some(SHOP),
             "in the doorway"
         );
-        assert_eq!(
-            latch.update([10.0, 0.0, 10.0]),
-            Some(SHOP),
-            "deep inside, past every rect"
-        );
+        assert_eq!(latch.update([10.0, 0.0, 10.0]), Some(SHOP), "inside");
+        assert_eq!(latch.update([9999.0, 0.0, 9999.0]), Some(SHOP));
+        latch.reset();
+        assert_eq!(latch.active(), None);
     }
 
     #[test]
-    fn the_latch_clears_only_once_clear_of_the_inflated_shell() {
-        let (triggers, shells) = shop_house();
-        let mut latch = SubAreaLatch::new(&triggers, shells);
-        latch.update([-1.0, 0.0, 10.0]);
-        latch.update([10.0, 0.0, 10.0]);
-
-        assert_eq!(
-            latch.update([-1.0, 0.0, 10.0]),
-            Some(SHOP),
-            "back in the door"
-        );
-        assert_eq!(
-            latch.update([-MEASURED_MAX_DOORWAY_STANDOFF, 0.0, 10.0]),
-            Some(SHOP),
-            "outside every rect but no further out than a real doorway stands"
-        );
-        assert_eq!(
-            latch.update([-(SUB_AREA_SHELL_CLEAR_MARGIN + 1.0), 0.0, 10.0]),
-            None,
-            "past the margin"
-        );
-    }
-
-    #[test]
-    fn leaving_by_a_different_door_of_the_same_building_still_clears() {
-        let west = trigger(SHOP, [-1.0, 0.0, 10.0], 0.0, [4.0, 8.0, 6.0]);
-        let east = trigger(SHOP, [21.0, 0.0, 10.0], 0.0, [4.0, 8.0, 6.0]);
-        let shells = vec![SubAreaShell {
-            id: SHOP,
-            min: [0.0, -4.0, 0.0],
-            max: [20.0, 12.0, 20.0],
-        }];
-        let mut latch = SubAreaLatch::new(&[west, east], shells);
-
-        latch.update([-10.0, 0.0, 10.0]);
+    fn a_trigger_sets_again_while_the_player_stands_in_it() {
+        let mut latch = SubAreaLatch::new(&shop_house(), Vec::new());
         assert_eq!(latch.update([-1.0, 0.0, 10.0]), Some(SHOP));
-        assert_eq!(latch.update([10.0, 0.0, 10.0]), Some(SHOP));
-        assert_eq!(
-            latch.update([21.0, 0.0, 10.0]),
-            Some(SHOP),
-            "the far door re-arms the same id"
-        );
-        assert_eq!(
-            latch.update([20.0 + SUB_AREA_SHELL_CLEAR_MARGIN + 1.0, 0.0, 10.0]),
-            None
-        );
+        latch.set_active(None);
+        assert_eq!(latch.update([-1.0, 0.0, 10.0]), Some(SHOP));
+    }
+
+    #[test]
+    fn a_set_value_holds_away_from_every_trigger() {
+        let mut latch = SubAreaLatch::new(&shop_house(), Vec::new());
+        latch.set_active(Some(SHOP + 5));
+        assert_eq!(latch.update([100.0, 0.0, -50.0]), Some(SHOP + 5));
     }
 
     #[test]
     fn a_zero_param_rect_clears_the_latch_where_it_stands() {
-        let (mut triggers, shells) = shop_house();
+        let mut triggers = shop_house();
         triggers.push(trigger(0, [10.0, 0.0, 10.0], 0.0, [2.0, 8.0, 2.0]));
-        let mut latch = SubAreaLatch::new(&triggers, shells);
+        let mut latch = SubAreaLatch::new(&triggers, Vec::new());
 
         latch.update([-1.0, 0.0, 10.0]);
         assert_eq!(latch.active(), Some(SHOP));
-        assert_eq!(
-            latch.update([10.0, 0.0, 10.0]),
-            None,
-            "the leave rect clears while still inside the shell"
-        );
+        assert_eq!(latch.update([10.0, 0.0, 10.0]), None);
     }
 
     #[test]
@@ -457,17 +376,85 @@ mod tests {
         assert_eq!(latch.update([99.0, 0.0, 10.0]), Some(SHOP + 1));
     }
 
-    /// Without a shell the geometric clear has nothing to test against, so the
-    /// fail-safe keeps the interior; only [`SubAreaLatch::reset`] or a leave rect
-    /// drops it.
+    /// Ground-plane walks as `(x, y, expected)` at one height.
+    fn walk(latch: &mut SubAreaLatch, height: f32, steps: &[(f32, f32, Option<u32>)]) {
+        for &(x, y, expected) in steps {
+            assert_eq!(latch.update([x, height, y]), expected, "at ({x}, {y})");
+        }
+    }
+
+    const BASTOK_WALK: [(f32, f32, Option<u32>); 10] = [
+        (21.0, 13.0, None),
+        (24.5, 9.9, Some(357)),
+        (21.0, 13.0, Some(357)),
+        (19.6, 14.0, Some(357)),
+        (18.2, 15.9, Some(357)),
+        (15.0, 19.0, Some(357)),
+        (2.8, 30.0, Some(357)),
+        (-30.0, 34.7, Some(357)),
+        (-34.0, 35.3, Some(356)),
+        (-30.0, 34.7, Some(356)),
+    ];
+
+    const PARAM_ZERO_WALK: [(f32, f32, Option<u32>); 5] = [
+        (12.0, 44.0, Some(369)),
+        (6.0, 44.0, Some(369)),
+        (4.0, 44.0, None),
+        (6.0, 44.0, None),
+        (8.0, 44.0, Some(369)),
+    ];
+
+    /// Boxes as zone 231 ships them.
     #[test]
-    fn a_sub_area_with_no_shell_is_never_cleared_geometrically() {
-        let (triggers, _) = shop_house();
+    fn a_walk_out_of_an_interior_keeps_it_until_another_trigger() {
+        let triggers = [
+            trigger(
+                357,
+                [27.243, -2.545, 6.761],
+                std::f32::consts::FRAC_PI_4,
+                [13.0, 5.0, 10.0],
+            ),
+            trigger(
+                356,
+                [-39.138, -2.517, 35.983],
+                std::f32::consts::PI,
+                [13.0, 5.0, 10.0],
+            ),
+        ];
         let mut latch = SubAreaLatch::new(&triggers, Vec::new());
-        latch.update([-1.0, 0.0, 10.0]);
-        assert_eq!(latch.update([9999.0, 0.0, 9999.0]), Some(SHOP));
-        latch.reset();
-        assert_eq!(latch.active(), None);
+        walk(&mut latch, -1.0, &BASTOK_WALK);
+    }
+
+    /// Centres and sizes as zone 232 ships them, taken axis-aligned.
+    #[test]
+    fn a_gap_between_triggers_holds_and_a_zero_trigger_clears() {
+        let triggers = [
+            trigger(369, [12.16, -2.92, 43.99], 0.0, [10.0, 5.0, 6.0]),
+            trigger(0, [-0.44, -2.70, 43.92], 0.0, [10.0, 5.0, 8.0]),
+        ];
+        let mut latch = SubAreaLatch::new(&triggers, Vec::new());
+        walk(&mut latch, -2.0, &PARAM_ZERO_WALK);
+    }
+
+    /// Gated on an install (self-skips without one): the same walks against the boxes
+    /// the zone DATs ship.
+    #[test]
+    fn shipped_triggers_give_the_same_walks() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        for (zone_id, height, steps) in [
+            (231u16, -1.0, &BASTOK_WALK[..]),
+            (232, -2.0, &PARAM_ZERO_WALK[..]),
+        ] {
+            let file_id = crate::zone_dat::zone_id_to_mzb_file_id(zone_id).unwrap();
+            let loc = root.resolve(file_id).unwrap();
+            let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+            let interactions = zone_interaction::from_dat(&bytes).unwrap();
+            let mut latch = SubAreaLatch::new(&interactions, Vec::new());
+            walk(&mut latch, height, steps);
+        }
     }
 
     #[test]

@@ -98,10 +98,8 @@ fn version(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
+/// The reference ignored an argument of `/playtime`.
 fn play_time(c: &SlashCtx) -> SlashOutcome {
-    if !c.rest.trim().is_empty() {
-        return unsupported(c);
-    }
     match c.facts.play_time_s {
         Some(total) => mode_line(PLAY_TIME_MODE, play_time_text(total)),
         None => command_error(c),
@@ -169,8 +167,9 @@ fn server_message(c: &SlashCtx) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::RequestServerMessage)
 }
 
-/// `/recast <ability>` printed `[Name] m:ss` while the ability cooled down. A ready ability and a
-/// name the player does not hold are unobserved. A bare `/recast` printed the command error.
+/// `/recast <ability>` printed `[Name] m:ss` while the ability cooled down. A bare `/recast`, and a
+/// word that names no action, printed the command error. A ready ability, an ability the player does
+/// not hold and a spell name are unobserved.
 fn recast(c: &SlashCtx) -> SlashOutcome {
     let name = c.rest.trim().trim_matches('"').trim();
     if name.is_empty() {
@@ -181,14 +180,19 @@ fn recast(c: &SlashCtx) -> SlashOutcome {
     else {
         return command_error(c);
     };
-    let remaining = vocabulary
-        .job_ability(name, abilities.job)
-        .and_then(|(id, label)| {
-            let group = ffxi_vocab::recast::ability_recast_id(id)?;
-            let (_, expiry) = recasts.timers.iter().find(|(g, _)| *g == group)?;
-            let left = expiry.saturating_sub(recasts.now);
-            (left > 0).then_some((label, left))
-        });
+    let held = vocabulary.job_ability(name, abilities.job);
+    if held.is_none()
+        && vocabulary.job_ability_id(name).is_none()
+        && ffxi_vocab::spell_names::id_for(name).is_none()
+    {
+        return command_error(c);
+    }
+    let remaining = held.and_then(|(id, label)| {
+        let group = ffxi_vocab::recast::ability_recast_id(id)?;
+        let (_, expiry) = recasts.timers.iter().find(|(g, _)| *g == group)?;
+        let left = expiry.saturating_sub(recasts.now);
+        (left > 0).then_some((label, left))
+    });
     match remaining {
         Some((label, left)) => mode_line(
             RECAST_MODE,

@@ -241,6 +241,24 @@ fn nested_blocking_keeps_each_caller_held_by_its_own_child() {
 }
 
 #[test]
+fn the_root_ends_while_a_nonblocking_child_still_runs() {
+    let mut tasks = graph(&[
+        (
+            *b"main",
+            vec![link(*b"long", 0), marker(*b"mine", 4), end()],
+        ),
+        (*b"long", vec![marker(*b"dust", 40), end()]),
+    ]);
+    let mut passes = 0;
+    while !tasks.root_ended() {
+        tasks.tick(1.0);
+        passes += 1;
+        assert!(passes < 40, "the child does not hold the root");
+    }
+    assert!(!tasks.is_empty(), "the child outlives the root");
+}
+
+#[test]
 fn stopping_a_caller_detaches_its_blocking_child_without_a_second_release() {
     let mut tasks = graph(&[
         (

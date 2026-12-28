@@ -124,11 +124,17 @@
    "owner_bead": "kuluu-next-f6s0.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json",
+   "scorecard_rows": [
+    "zone: Zone arrival sample: area line, weather, sky and arrival frame after !pos in zones 15, 16, 24, 26, 27, 45, 50, 51, 61, 68, 80, 81, 90, 115, 123, 125, 130, 171, 174, 177, 193, 243, 256, 260, 261, 268 and 288",
+    "world-render: Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
+    "camera: Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input"
+   ]
   },
   {
    "family": "zone",
@@ -153,15 +159,34 @@
    "scenario": "Ordinary zone line and Mog House entry: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
    "basis": "2026-12-27 implement-084c-w795, walked 230/100 on both: reference 3.25 to 3.38 s and about 5.0 to 5.2 s black, Kuluu 2.14 to 2.41 s and about 4.0 s. The row is different and undecided until the user states a preference.",
    "reachability": "Walk zone lines 230/100 and into the Mog House on both clients with packet timestamps; compare 0x00B to 0x00A and black frames.",
-   "owner_bead": "kuluu-next-yxn4.141",
+   "owner_bead": "kuluu-next-yxn4.147",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "xi-trial"
    },
-   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json"
+   "evidence": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json; docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "chart": "docs/charts/zone-change-timing.md#zone-line-and-mog-house-entry-timing",
+   "chart_game": "2026-11-02",
+   "chart_unknowns": [
+    "drawn length of fdo0 and fdi0; only the 60-unit client timers were followed",
+    "base send interval and interval on the new connection",
+    "waits in game modes 7 and 8 between teardown and the new login",
+    "screen content while the zone is absent",
+    "a fade from other code on a server-ordered change"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "zone",
+   "scenario": "Music per zone in the stratified zone sample (reference track opens)",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.123",
+   "basis": "Residual of the zone sample: no reference sound log in this run",
+   "reachability": "Instrumented audio root with FFXI_SOUND_LOG and --silent-audio; run the w51 runsheet"
   }
  ]
 }

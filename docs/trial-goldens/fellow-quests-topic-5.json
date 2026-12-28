@@ -1,0 +1,14 @@
+{
+ "name": "fellow-quests-topic-5",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798404661,
+ "ref": {
+  "chat[-1].text": "Beatrice : The Dark Divinity...\nWhy would anyone want to channel its power?"
+ },
+ "ref_missing": []
+}

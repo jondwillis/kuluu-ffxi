@@ -221,7 +221,7 @@ A new entry copies bytes +0x2C..+0x8C from `appearance_from`, then sets the name
 | 0x22 name check | 0x60 | +0x20 name, +0x40 world name | Answers `replies.name_check`; keeps the name |
 | 0x24 get worlds | 0x2C | none | Forwards. Replaces the 0x23 reply with the fixture worlds. Answers `login.list_error` |
 | 0x26 login | 0x98 | none | Answers `login.error` |
-| 0x28 rename | 0x44 | +0x1C content id, +0x24 new name | Answers `replies.rename` |
+| 0x28 rename | 0x44 | +0x1C content id, +0x24 new name | Answers `replies.rename`: one reply, or `{"default": reply, "by_name": {new name: reply}}` |
 | 0x2B world pick | 0x44 | +0x1C content id, +0x20 u32 world id | Answers `replies.world_pick` |
 
 Builder cases (jump table at `0x10116d90`, index at `0x10116db8`):
@@ -325,7 +325,7 @@ Schema id: `kuluu-lobby-provider/1`.
 | --- | --- | --- |
 | `roster-states.json` | Two worlds. Upstream characters on world 1. Otherworld on world 2, Renameme with bit0, Racechange with bit1. Local rename, delete and creation. | `kuluu-next-q8gx`, `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6`, `kuluu-next-f6s0.32.7` |
 | `two-worlds.json` | Two worlds. Upstream characters on world 1, one added character on world 2. Local creation, default world 2. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
-| `rename-required.json` | One added character with bit0 set. Local rename OK. | `kuluu-next-f6s0.32.6`, `kuluu-next-7m8.27.7` |
+| `rename-required.json` | One added character with bit0 set. Local rename OK, except `Takenname` (313) and `Worlddown` (305). | `kuluu-next-f6s0.32.6`, `kuluu-next-f6s0.32.12`, `kuluu-next-7m8.27.7` |
 | `race-change.json` | One added character with bit1 set. | `kuluu-next-f6s0.32.7`, `kuluu-next-7m8.27.10` |
 | `multi-character.json` | Eight added characters, race values 1..8, on two worlds. | `kuluu-next-f6s0.32`, `kuluu-next-f6s0.32.6` |
 | `lobby-error.json` | One added character whose select gets a chosen 0x04 code. | `kuluu-next-f6s0.32.3`, `kuluu-next-f6s0.32.3.1` |

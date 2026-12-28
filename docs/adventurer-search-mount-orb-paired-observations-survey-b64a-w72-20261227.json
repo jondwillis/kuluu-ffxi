@@ -1,0 +1,89 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w72",
+ "session": "survey-b64a",
+ "reference": "4cb22de1 baseline, game 30261102_0, 1280x720; 15 FPS for the menu and search cases, --timing for the mount cases",
+ "kuluu": {
+  "help_desk_and_region_mouse": "fec83f0f7 (stage38)",
+  "current_region_and_mouse_recheck_and_mounts": "dcaa04d5f (stage39 READY build)",
+  "note": "dcaa04d5f was used for search because kuluu-next-zdd.7.17, 7.18 and 146 are published in it and not in fec83f0f7"
+ },
+ "server": "xi-trial (shared). Its map server restarted 2026-12-27 21:08:22 UTC and dropped both clients. The Help Desk cases ran 20:44 to 21:07; no scored case spans the restart.",
+ "characters": "Surveythrr (reference, 13), Surveythrn (Kuluu, 14); chars.settings bit 0x01000000 set for the trial, restored afterwards",
+ "observations": {
+  "cancel_new_adventurer_yes": {
+   "inputs": "/helpdesk, Config, Cancel New Adventurer Status, Left, Enter (Yes). Run twice on the reference; the second after player:setNewPlayer(true) and a zone change.",
+   "reference": "c2s 0x0DC hex dc0a400000000004000000000000000001000000 (flags 0x04000000, operation 1). chars.settings gains 0x04000000. No chat line. The '?' marker leaves both characters' nameplates on both screens. The open Config page greys the Cancel row within 5 s (bright on the first frame), and Enter on it opens no question.",
+   "kuluu": "chars.settings gains 0x04000000 (request bytes not captured). No chat line. Marker removed. The Cancel row stays active on the open page and Enter asks the question again; after Escape and re-entry the row is grey.",
+   "correction": "docs/help-desk-mentor-primer-observations-20261221.json reported the reference row bright until re-entry. That reading was taken before the server word arrived.",
+   "golden": "Not recorded: the two clients name the menus differently and no state path reads a row's grey state.",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q1/tap-yes.json",
+    "artifacts/survey-b64a-w72/q1/confirm_ref.png",
+    "artifacts/survey-b64a-w72/q1/rows.png",
+    "artifacts/survey-b64a-w72/q1/after_ref.png",
+    "artifacts/survey-b64a-w72/q1/after_kuluu.png",
+    "artifacts/survey-b64a-w72/q1/again_kuluu.png",
+    "artifacts/survey-b64a-w72/q1/reopen_kuluu.png"
+   ]
+  },
+  "primer_page_view": {
+   "inputs": "Adventuring Primer > Basics > Movement. Wheel: 3 notches down then up (reference, SDL wheel event), 6 lines (Kuluu, HID scroll with the pointer on the window; the same events zoom the camera in the world). Keys: arrows, numpad 4/6/2/8.",
+   "reference": "The page is drawn about twice as large as Kuluu's and does not fit the screen. The wheel and the arrow keys do not move it. Numpad 2, 4, 6 and 8 pan it, and the character does not move.",
+   "kuluu": "The page fits the screen width. The wheel and arrows do not move it. Numpad keys do not move the page; they walk the character behind it ((-0.7,-10.6) to (5.8,-3.9)).",
+   "not_run": "Pad left and right stick (needs a --virtual-gamepad reference launch).",
+   "golden": "Not recorded: no state path reads the page offset.",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q1b/m_ref.png",
+    "artifacts/survey-b64a-w72/q1b/m_kuluu.png",
+    "artifacts/survey-b64a-w72/q1b/wheel_ref.png",
+    "artifacts/survey-b64a-w72/q1b/e.png",
+    "artifacts/survey-b64a-w72/q1b/pan_ref.png",
+    "artifacts/survey-b64a-w72/q1b/f.jsonl"
+   ]
+  },
+  "search_area_mouse": {
+   "inputs": "Search > Area. Pointer moved to the San d'Oria region row, click; click the Northern San d'Oria zone row. Reference points corrected to (x*(W-8)/W, y*(H-31)/H).",
+   "reference": "Hover highlights the row (menu row 3), click opens the zone list, a zone click runs the search.",
+   "kuluu": "The pointer is drawn over the row; no highlight and nothing opens (fec83f0f7 region and zone rows; dcaa04d5f region row).",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q2/h.png",
+    "artifacts/survey-b64a-w72/q2/c.png",
+    "artifacts/survey-b64a-w72/q2/z.png",
+    "artifacts/survey-b64a-w72/q2b/k.png"
+   ]
+  },
+  "current_region_zone_277": {
+   "inputs": "One character in 274 (Outer Ra'Kaznar), one in 277 (Ra'Kaznar Turris); Search > Area > Current Region. Both placements on each client.",
+   "reference": "Searcher in 277: one row, the player in 274 with zone 'OutRaKaz'; the searcher is not listed. Searcher in 274: one row, the searcher; the player in 277 is not listed.",
+   "kuluu": "dcaa04d5f: the same rows and zone column in both placements. fec83f0f7 listed both players in both (the pre-fix behaviour of kuluu-next-zdd.7.17).",
+   "golden": "Not recorded: no state path reads the result rows.",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q2/cr3_ref.png",
+    "artifacts/survey-b64a-w72/q2/cr2_ref.png",
+    "artifacts/survey-b64a-w72/q2b/cr277_kuluu.png",
+    "artifacts/survey-b64a-w72/q2b/cr274_kuluu.png"
+   ]
+  },
+  "mount_idle_other_ids": {
+   "inputs": "--timing clients, West Ronfaure. !deleffect 252, !mount N on both, N = 1,2,4,5,6,7,9,11-33,35,36,37; 4 to 6 paired captures per id; Kuluu motion_trace on its own mount actor.",
+   "reference": "Every id animates while standing (consecutive frames differ in the mount region; a static scene differs by about 0.1 mean). The motion trace lists no mount actor, so the reference clip name was not read.",
+   "kuluu": "dcaa04d5f: every id plays clip chi0 on the mount actor and wraps (at least 6 loops per read). Every id animates.",
+   "pose": "The same mount model and rider posture (seated or standing) on both for every id. Own view only.",
+   "first_pass_stale": "In the first pass the reference still drew the previous mount for ids 4, 5, 12 and 13; a second pass drew the right one.",
+   "camera": "In the second pass Kuluu drew the mounts larger than the reference; for id 25 (adamantoise) the rider was above Kuluu's view and in the reference's. Camera distance was not matched; not scored.",
+   "not_run": "Another player's view (!mount leaves the remote MountIndex 0; it needs /mount and its 60 s recast). Loop period (host loaded).",
+   "golden": "Not recorded: no reference state path reads the mount clip.",
+   "evidence": [
+    "artifacts/survey-b64a-w72/q3/summary.json",
+    "artifacts/survey-b64a-w72/q3/sheet_0.jpg",
+    "artifacts/survey-b64a-w72/q3/last_a.jpg",
+    "artifacts/survey-b64a-w72/q3/last_b.jpg",
+    "artifacts/survey-b64a-w72/q3/re.jpg",
+    "artifacts/survey-b64a-w72/q3/re2.jpg",
+    "artifacts/survey-b64a-w72/q3/p.png",
+    "artifacts/survey-b64a-w72/q3/kuluu_trace_2.json"
+   ]
+  }
+ }
+}

@@ -90,12 +90,16 @@
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w75): cast bar paired at a freeze-flag lock, different needs-fix kuluu-next-f6s0.72.40; hold bar split to its own gap. Item-use bar shares the casttime window, not run separately",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
-   "evidence": "docs/census/interaction-pairs.json"
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json",
+   "scorecard_rows": [
+    "ui: Casting bar open when a lock ends during the cast (freeze flag)",
+    "ui: Casting bar open when a lock begins (freeze flag): the bar stays"
+   ]
   },
   {
    "family": "ui",
@@ -105,12 +109,19 @@
    "owner_bead": "kuluu-next-f6s0.72.34",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w65): freeze flag, charm and statuses 6, 38, 50 paired; bugs kuluu-next-f6s0.126 and .127",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "synthetic"
    },
-   "evidence": "docs/census/interaction-pairs.json"
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "scorecard_rows": [
+    "ui: Interaction pair: freeze flag (chest-opening lock) starts with a menu open: menus close, the menu key does nothing, nothing reopens at lock end",
+    "ui: Interaction pair: compass and clock during a freeze-flag, charm or old-fishing-status lock",
+    "ui: Interaction pair: charm starts with the main menu open (menu closure)",
+    "ui: Interaction pair: GM old fishing status 6 starts with the main menu open (menu closure)",
+    "ui: Interaction pair: main menu cursor after a lock closed an open submenu"
+   ]
   },
   {
    "family": "ui",
@@ -172,6 +183,27 @@
     "vendor: Vendor Buy list: item names and prices",
     "vendor: Vendor: Enter on the NPC opens the Buy/Sell menu with a greeting"
    ]
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: hold-to-confirm bar (Records of Eminence cancel) open when a lock starts or ends",
+   "state": "charted 2026-12-27",
+   "priority": "3",
+   "owner_bead": "kuluu-next-f6s0.130",
+   "confidence": "exists",
+   "basis": "2026-12-27 (survey-b64a-w75): not run; static read says holdtime closes at lock end",
+   "reachability": "Case E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: accept a RoE record with a goal above 1 (record 12), set partial progress, open its cancel confirm, delayed freeze during the held Enter; injection only",
+   "evidence": "docs/census/interaction-pairs.json",
+   "chart": "docs/charts/hud-hold-confirm-lock.md#lock-while-the-bar-is-open",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The order of the gauge update and the lock change when the gauge fills in the same frame",
+    "Whether a dialog with a bar can be opened while a lock is already active",
+    "The sound, if any, of the generic window close",
+    "Whether a held Enter repeats to the next focus after the close",
+    "The other masks and callers of the close-by-mask function"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

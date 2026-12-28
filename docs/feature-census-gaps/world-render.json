@@ -4036,7 +4036,7 @@
    "state": "scored 2026-12-05",
    "basis": "docs/config-model-draws-paired-observations-20261205-p60.json; docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json",
    "scorecard_rows": [
-    "world-render: Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
+    "world-render: Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
     "world-render: Lower Jeuno actor draw set: reference model call list versus Kuluu visible list beside the view axis (Naruru 21, Panta-Putta 22, Odasel 47)",
     "world-render: Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
     "world-render: Lower Jeuno actor draw set: doors, streetlamps and Tales' Beginning entities are drawn on neither client"
@@ -4546,12 +4546,21 @@
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
    },
-   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json"
+   "evidence": "docs/motion-rewrite-file-domain-survey-b64a-w13-20261227.json",
+   "chart": "docs/charts/world-render-motion-variants.md#motion-file-rewrite-pose",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "layer at which routines request dbm1 and dfm1",
+    "how the skeleton composes the -5.5 scale, and its on-screen size and facing",
+    "which clip holds layer 0 during a hit reaction",
+    "that the loader file id is always the clip file (one loader followed)"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4579,12 +4588,16 @@
    "owner_bead": "kuluu-next-djvk",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/ranged-weapon-scale-observations.json"
+   "evidence": "docs/ranged-weapon-scale-observations.json",
+   "scorecard_rows": [
+    "world-render: Hume male, armour model 1 in all five slots with a gun: no ranged prop standing or running",
+    "world-render: Hume male, armour model 7 in all five slots with a gun: no ranged prop standing or running"
+   ]
   },
   {
    "family": "world-render",
@@ -4627,12 +4640,20 @@
    "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/particle-scheduler-paired-w102-20261203.json"
+   "evidence": "docs/particle-scheduler-paired-w102-20261203.json",
+   "chart": "docs/charts/effects-position-proxy.md#command-0x23-position-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame or latches it at spawn",
+    "Whether the proxy updates before or after its actor in a frame",
+    "Whether every routine start that Kuluu treats as self-targeted fills the second slot; with an empty slot the reference makes no proxy"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -4678,12 +4699,15 @@
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w52)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable"
    },
-   "evidence": "docs/mount-rider-pose-berth-paired-implement-d433-w190-20261226.json"
+   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json",
+   "scorecard_rows": [
+    "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player"
+   ]
   },
   {
    "family": "world-render",
@@ -4743,16 +4767,28 @@
    "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
    "basis": "survey-485f-w22 2026-12-01 reference draw log: actors carried directionals only, chunks at most 2 point lights; Kuluu per-draw lights not read",
    "reachability": "Northern San d'Oria zone 231 at Vana 22:00 beside two lamps; reference draw log, Kuluu per-draw light readback",
-   "owner_bead": "kuluu-next-fk50.39",
+   "owner_bead": "kuluu-next-fk50.227",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "client-local"
    },
    "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json",
-   "needs": "kuluu-next-5idj"
+   "needs": "kuluu-next-5idj",
+   "chart": "docs/charts/world-render-actor-light-and-shadow.md#lights-on-an-actor-and-a-zone-chunk",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "global light colour factor and its usual value",
+    "DAT origin of the lamp element range and falloff fields",
+    "refresh cadence of an idle actor ground query",
+    "zones that use one directional light",
+    "other zone draw variants and the shader-constant lamp path",
+    "host device range and attenuation",
+    "environment light colour, direction and ambient"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4814,11 +4850,22 @@
    "owner_bead": "kuluu-next-fk50.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/world-render-remote-player-appear.md#remote-player-appear",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "File load time before the actor is ready",
+    "Whether c2s 0x016 is sent for a discarded player, and its delay",
+    "Order of packet handling and the entity pass in one frame",
+    "Zone-specific cull in 0x10096040",
+    "Name plate timing relative to the body",
+    "The measured paired delay"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4906,11 +4953,21 @@
    "owner_bead": "kuluu-next-n3hr",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/world-render-weather-change.md#drawn-weather-from-s2c-0x057-and-0x00a",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether particle density or opacity follows the fade weight",
+    "when the second weather name table is selected",
+    "whether an event opcode overrides the weather",
+    "whether the directory lookup searches outside weat",
+    "the cause of the w-pair-4 2026-12-11 Rain against none sighting"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4920,11 +4977,25 @@
    "owner_bead": "kuluu-next-uv3r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-behind-a-running-character",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "config id 63 as the Footstep Effects row and its on value",
+    "element update calls per client update, also out of view",
+    "fade, colour, size and rotation over life",
+    "whether actor scale reaches the drawn size",
+    "element pool limit",
+    "actor models with their own fmrk generator",
+    "run clip steps per second and the frame time that advances the clip",
+    "step suppression by actor word +0xB2 and flags +0x840",
+    "actor kinds that reach the handler"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -4951,22 +5022,51 @@
    "owner_bead": "kuluu-next-w7r7",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w87): 27 families of the 52-line queue paired, 23 matched and 4 needs-fix (kuluu-next-w7r7.171, .172, .173); the rest is in the residual gap.",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
    },
-   "evidence": "docs/monster-animation-resource-inventory-20261127.json"
+   "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json",
+   "scorecard_rows": [
+    "world-render: Monster family adam (model 400): signature mob skill tortoise_song (skill 804): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family ahri (model 264): signature mob skill blindeye (skill 548): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family angl (model 1729): signature mob skill gnash (skill 1693): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family atmo (model 29): signature mob skill kick_back (skill 668): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family beet (model 408): signature mob skill power_attack_beetle (skill 338): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family behe (model 404): signature mob skill wild_horn (skill 628): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family blac (model 1799): signature mob skill amplification (skill 1821): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family buff (model 344): signature mob skill rage (skill 265): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family car (model 16): signature mob skill healing_ruby (skill 906): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family chim (model 1805): signature mob skill tenebrous_mist (skill 2022): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family coel (model 348): signature mob skill intimidate (skill 449): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family coka (model 289): signature mob skill hammer_beak (skill 406): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family cori (model 1720): signature mob skill pecking_flurry (skill 1699): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family craw (model 397): signature mob skill sticky_thread (skill 344): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family e_bo (model 2181): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family ef (model 18): signature mob skill punch (skill 840): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family elv (model 3009): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family gate (model 1818): signature mob skill roller_chain (skill 2032): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family ghos (model 368): signature mob skill grave_reel (skill 472): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family hum (model 3007): signature mob skill red_lotus_blade (skill 34): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family imp (model 1726): signature mob skill abrasive_tantara (skill 1709): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family kame (model 2116): signature mob skill ore_toss (skill 611): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family kani (model 356): signature mob skill bubble_shower (skill 442): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family kiri (model 1365): signature mob skill back_heel (skill 576): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family kotr (model 392): signature mob skill sprout_spin (skill 685): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family kumo (model 310): signature mob skill hydro_shot (skill 777): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family lich (model 1363): signature mob skill memento_mori (skill 530): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
    "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
    "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
-   "owner_bead": "kuluu-next-16kj",
+   "owner_bead": "kuluu-next-16kj.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: idle (dft) paired and matched 2026-12-26 (implement-d433-w170). Open branches: second idle (df1), walk (ark) and run (shr); no variant 2 actor moves in event 10188, so they need a witness that moves",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
@@ -4974,7 +5074,18 @@
    "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
    "scorecard_rows": [
     "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
-   ]
+   ],
+   "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what shows while running, or for a variant name the model lacks",
+    "whether a packet-only variant change re-selects names without a model reload",
+    "one register gate in the 0x00E handler before the status block",
+    "witness actor model and what starts event 10188",
+    "that the 0x95 actor field is the block actor",
+    "effects of variants 1 and 3"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
@@ -5078,20 +5189,42 @@
   {
    "family": "world-render",
    "scenario": "Event, death and swing Motion stages with a duration: clip playback rate in Kuluu against the stage length",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-iu3jg",
-   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded."
+   "basis": "implement-084c-w790 2026-12-27: 441 stored reference traces fit each clip to its stage duration (event ae20 1.25, ae30 1.8095, death dd00 1.3043). Kuluu played these stages at the natural rate before commit ff8e75424; no Kuluu trace of the fitted build is recorded.",
+   "chart": "docs/charts/world-render-motion-stage.md#motion-stage-duration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the action context count is, and which starters pass an action context or a requested length",
+    "Whether the death, swing and event starters run at time scale 1.0",
+    "Whether the end of a routine stops a clip before its pass ends",
+    "How a blend into the next motion changes what is seen",
+    "The clip looked up when the routine file and the actor both lack the id",
+    "The measured rate on screen",
+    "How Kuluu behaves at run time: the difference was read from code, not run"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
    "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.39",
    "confidence": "exists",
    "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
-   "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference."
+   "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference.",
+   "chart": "docs/charts/world-render-actor-light-and-shadow.md#actor-shadow-on-another-actor",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the depth bias lets a shadow triangle show over an earlier actor",
+    "Whether the flat quad can cover part of an actor that crosses its plane",
+    "The meaning of the mesh flag word and the skipped transform key, and whether Kuluu block suppression matches the key skip",
+    "Which actors and settings select each shadow mode",
+    "No reference draw log was captured"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "world-render",
@@ -5105,11 +5238,109 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok door-side lamp halos at night seen from (-40,-77.3): Kuluu halo against a plain lamp in the reference",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w65): different, needs-fix kuluu-next-fk50.223; pillar difference kuluu-next-fk50.224",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.219",
    "basis": "survey-b64a-w48 side observation, one frame each at Vana 1:10, not repeated.",
-   "reachability": "Zone 236 !pos -40 9 -77.3, night; several frames on both clients."
+   "reachability": "Zone 236 !pos -40 9 -77.3 while the airship is docked at night (w48: Vana 1:10); five frames on both clients.",
+   "scorecard_rows": [
+    "world-render: Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
+    "world-render: Port Bastok docked airship hall: stone pillar seen through the open door"
+   ],
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount standing idle: idle loop of mount ids other than tiger, morbol and fenrir",
+   "basis": "2026-12-27 survey-b64a-w52 paired ids 3, 8 and 10 only",
+   "state": "scored 2026-12-27 survey-b64a-w72 (own view; other viewer is a residual gap)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "residual_of": "world-render: Non-chocobo mount standing idle: mount idle motion and rider pose, own view and another player",
+   "reachability": "Two --timing clients, !addallmounts, /mount <name> (restore chars.keyitems), burst_capture.py 15 s, fold frame differences for the period",
+   "confidence": "exists",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "world-render: Mount idle standing, own view, the other mount ids (1, 2, 4 to 7, 9, 11 to 33, 35 to 37): the mount animates in a loop and the rider pose"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own-character shadow direction at night in Windurst Waters (zone 238)",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.222",
+   "basis": "One frame pair in survey-b64a-w56: Kuluu long shadow to the right, reference behind the body",
+   "reachability": "Zone 238. Two lamps are almost equally far from (-39.996, -7.64, 244.035), so stand at least 0.5 yalm toward one of them, for example x -40.6, on both clients; three paired frames. The hour does not matter while a lamp decides.",
+   "chart": "docs/charts/world-render-actor-shadow-direction.md#actor-shadow-direction",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which lamps the floor cell at the test position lists (LT24, LT26, both or neither)",
+    "that the shadow falls on the side away from the light (draw functions not followed)",
+    "the lamps live strength factor at 22:00 and by day",
+    "clock origin and compass direction of +x",
+    "whether zone 238 replaces the computed sun and moon direction",
+    "which actors the straight-overhead test matches"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.5.63",
+   "confidence": "exists",
+   "chart": "docs/charts/effects-position-proxy.md#commands-0x9c-and-0x9d-fixed-height-proxy",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether each generator attach mode re-reads the proxy position each frame",
+    "Which shipped routines use 0x9C"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "Static chart, survey-b64a-c18; difference read from Kuluu code, not run.",
+   "reachability": "Play a routine that holds 0x9D on an actor that turns, in both clients.",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount idle standing seen by another player, the other mount ids: loop and pose",
+   "basis": "survey-b64a-w72 2026-12-27 paired own view only; !mount leaves the remote MountIndex 0.",
+   "reachability": "!addallmounts, /mount <name> on one client, watch from the other (60 s recast between mounts).",
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "xi-trial"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster-family signature actions not yet paired (queue from liza on, and hydr)",
+   "state": "open",
+   "priority": 1,
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "basis": "Residual of the 52-line queue docs/runsheet-scripts/signature-queue-survey-b64a-w33.tsv after 2026-12-27. Next queue line: liza, model 328, skill 366 (tail_blow). hydr (model 1796, pyric_blast) ran but the camera sat inside the mob, so it needs a farther or raised view.",
+   "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3; local server --why inject, synmob in zone 270, about 30 s for each family.",
+   "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player who re-enters the zone: seconds from the first s2c 0x00D to the first drawn frame, paired on a quiet host",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-fk50.85",
+   "confidence": "exists",
+   "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
+   "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
+   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
   }
  ]
 }

@@ -81,6 +81,8 @@ Apply it regardless of the Bead's wording.
 Read [verify](../verify/SKILL.md) and [client-plugins](../client-plugins/SKILL.md) before implementation.
 Observation-only work does not need them.
 Read-only inspection and isolated diagnostic probes may identify gaps; they do not establish reference behavior.
+One exception: a [census chart](../bead-cycle/references/survey.md#charting-a-gap) of the pinned game is enough to implement the rule it states, not its unknowns.
+Fidelity acceptance still needs the paired trial.
 
 1. Identify the affected observable behavior, scenarios, and required baseline dependencies.
 2. Inspect existing executable evidence before launching another session.

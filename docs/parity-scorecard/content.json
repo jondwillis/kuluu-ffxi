@@ -131,10 +131,10 @@
    "family": "content",
    "scenario": "NPC talk refusal lines ('Target out of range.')",
    "status": "matched",
-   "bead": "kuluu-next-yxn4.5",
-   "evidence": "docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json + docs/trial-goldens/npc-talk-out-of-range-yxn4-5.json; paired live trial 2026-12-19 implement-2660-w40: Kuluu branch implement-2660-w40 at f6c242870 (fix 173105d96 / cd9d77094, target/debug/kuluu sha256 07592fe6ac52, baseline menu profile, 15 FPS), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, host MacBookPro.lan, shared xi-trial chars Surveyref 9 / Surveynat 10; stored reference artifacts/parity-survey-61fc/w4/pairs/am1.png",
-   "reason": "Within tolerance: from the Mhaura upper terrace both print pink 'Target out of range.' after Enter on Ambuscade Tome (Kuluu mode 123; reference rendered line), keep the Target box on Ambuscade Tome, and open no menu or event; golden matches. In-range talk still opens the Ambuscade query menu on both.",
-   "identity": "november"
+   "bead": "kuluu-next-f6s0.120",
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/oor/",
+   "reason": "Kuluu prints 'Target out of range.' in mode 121, pale yellow, for door, Ullasa and Ambuscade Tome, as the recorded reference.",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
@@ -1902,7 +1902,8 @@
    "status": "matched",
    "bead": "kuluu-next-yxn4.82",
    "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w56.json member 444 (pair-f444-*); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 b582b567, Mac mini lock server (synthetic provider, not LSB-produced behaviour), survey-4ce9-w56 2026-12-03; Zi'Tah ???, gfMask 33554431 plus key item 2895: 'Proffer which item?' bottom-left untitled 3-row window with scroll bar, None of these./Wepwawet's tooth./Lydia's vine. (g7.png). Commence battle? prompt and refusal reopen were not re-run on this build; the row's earlier text match stands. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Re-run 2026-12-27 (survey-b64a-w49): 'refusal' is No at Commence battle?, which reopens the list on both; a server refusal reply ends the event (separate row)."
   },
   {
    "family": "content",
@@ -3583,12 +3584,10 @@
   {
    "family": "content",
    "scenario": "Monstrosity species and instinct window open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws no compass or clock while this window is open; Kuluu draws both. Kuluu roots: monster_list.rs and monster_grid.rs roots. Stored frames, Kuluu 6d2484df8.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.118",
-   "evidence": "artifacts/implement-084c-w119/r04-species_ref.png (reference); artifacts/implement-084c-w119/06-species_kuluu.png; artifacts/implement-084c-w270/species_kuluu.png (Kuluu); docs/compass-cover-by-window-survey-b64a-w39-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w238/sp_kuluu.png",
+   "identity": "d433-w238-561262f8c"
   },
   {
    "family": "content",
@@ -3726,32 +3725,28 @@
   {
    "family": "content",
    "scenario": "Monstrosity: defeat prompt window, help, Time Limit and Retry and Cancel rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the ordinary K.O. window.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: Cancel on the defeat prompt leaves monster form",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sends 0x01A 0x0B param 1 and reloads the zone; Kuluu's Back to Home Point left the character K.O.",
+   "status": "matched",
+   "reason": "Monster-form K.O.: title K.O., 'Retry in the same area?', Time Limit, Retry lit over Cancel; Retry sends 0x01A 0x0B param 2 and reloads in monster form, Cancel sends param 1 and reloads in job form; job form still shows Back to Home Point.",
    "bead": "kuluu-next-f6s0.27.23.11",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/ko/",
+   "identity": "d433-w237-561262f8c"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: own defeat line names the species",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'Rabbit falls to the ground.'; Kuluu names the character.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.22",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/mon/ko_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-defeat-line; docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/implement-d433-w236/ko2_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",
@@ -3772,22 +3767,20 @@
   {
    "family": "content",
    "scenario": "Event menu item help under a reopened item-pick query draws a long description at the reference's size (Dremi trinket item list, synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the body fixed-pitch at cap 9 px against 11 px, with other line breaks.",
+   "reason": "Dremi 9701, vsNotes 1052677, Cehuetzi pelt: the reopened card and the dialog card both end line 1 with 'within this' and break all 7 body lines alike. The stored reference frame is not on this host; the w43 record states the reference card does not change after confirm and matches the dialog card.",
    "bead": "kuluu-next-zqlo.31.181",
-   "evidence": "docs/local-overlays-paired-observations-survey-b64a-w43-20261227.json G1",
-   "identity": "november"
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/d_after_kuluu.png; artifacts/implement-d433-w254/d_reopen_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "content",
    "scenario": "Monstrosity: action menu on a target and while engaged",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d adds Trust and Items rows to the reference mp_pmode rows, engaged and not engaged.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.23.12",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w222/pm_idle_kuluu.png, artifacts/implement-d433-w222/pm_engaged_auto_kuluu.png",
-   "identity": "d433-w222-136c7ef4d"
+   "evidence": "docs/stage38-kuluu-check-b-implement-d433-w236-20261227.json case mon-action-menu; docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json; artifacts/implement-d433-w236/mon_engaged_kuluu.png",
+   "identity": "d433-w236-e8acf8492"
   },
   {
    "family": "content",
@@ -3801,12 +3794,201 @@
   {
    "family": "content",
    "scenario": "Battlefield: entry event completes without a cutscene error",
+   "status": "matched",
+   "reason": "Charming Trio on 561262f8c: three plain entries and one with a 9 s busy wait in the server reply print no cutscene error and enter, as the reference does. e8acf8492 printed the error 2 of 2 with that wait.",
+   "bead": "kuluu-next-yxn4.145",
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Cutscene error: event 32000 in zone 146 stalled ... animation never finished'; the reference prints no error.",
-   "bead": "kuluu-next-yxn4.145",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w44-20261227.json",
-   "identity": "b64a-w44-fec83f0f7"
+   "reason": "Kuluu (255,209,77), reference (255,255,177).",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Escape on the engaged action menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "artifacts/implement-d433-w238/esc1_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: typed /attack <t> with no menu open opens the engaged action menu",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Typed /attack with a reply 8.7 s late opened the engaged menu (normal form); monstrosity form opened it in d433-w250.",
+   "bead": "kuluu-next-f6s0.27.103",
+   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "identity": "d433-w256-e5344e35b"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Disengage row of the engaged action menu has no submenu arrow",
+   "status": "matched",
+   "reason": "No arrow on Disengage in both.",
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator (event 2007) report state: greeting, Report row first and default, header count, type menu with None of the above, end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json section adoulin-task-delegator-report; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin exchange further pages: Forri-Porri second material page, equipment area list and Kamihr item pages; Ornery Dhole stone exchange information row and rates (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.2",
+   "evidence": "docs/adoulin-campaign-fellow-paired-observations-survey-b64a-w55-20261227.json sections adoulin-forri-pages, adoulin-dhole-augmentation; artifacts/survey-b64a-w55/",
+   "identity": "survey-b64a-w55-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: ??? accepted offer packet order (c2s 0x05B level at the row pick, key item at Yes, end option 1) and No at Commence battle? sends nothing (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Register of Deeds Victory tallies in Reisenjima (7831): boss names Quetzalcoatl and Mireu, counts and order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar Smoldering Lamp chamber list with Wing II, Wing III and Odin feather masks: rows and accepted or refused end options including chambers 10 and 11 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign Arbiter event 457: information topic pages, return to the submenu, Nothing end and every main-menu row (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Paired page by page; menu rows and option 0 equal.",
+   "bead": "kuluu-next-f6s0.27.61.5",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; F1-*, F2-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union pick, transfer and resign at the Arbiter (event 457) and the officer (event 460): rows, default No, warnings and option values (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Rows, default rows, warning text and c2s 0x05B EndPara values equal.",
+   "bead": "kuluu-next-f6s0.27.61.5",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; F3-* to F5-*, G1-* to G3-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Campaign union claim warning from the empty-named officer: speaker prefix on the chat line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Event 460 synP0 65, resign warning: first line ' : Your steadfast efforts ...', continuation lines headerless. Golden event-empty-speaker-prefix-f6s0-67-130 passes. The transfer branch was not reached.",
+   "bead": "kuluu-next-f6s0.67.130",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/j_warn_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point zones 243 and 50: combat-style, headwear and fashion sub-menus, return to the top menu, bye line and option order (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Rows, lines and ten c2s 0x05B option values equal in both zones.",
+   "bead": "kuluu-next-f6s0.27.15.2",
+   "evidence": "docs/campaign-fellow-promyvion-paired-observations-survey-b64a-w62-20261227.json; z243-*, z50-* in artifacts/survey-b64a-w62/",
+   "identity": "survey-b64a-w62-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Forri-Porri item lists for Ceizak, Hennetiel, Morimar, Yorcia and Marjami: both item pages, rows, order, prices and colour (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.5",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json forri-porri-area-item-lists",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Task Delegator Report flow: starred assignment-type rows, area list, report and referendum lines, vote menu and end option (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.4",
+   "evidence": "docs/overlay-lists-symbols-paired-observations-survey-b64a-w64-20261227.json adoulin-task-delegator-report-type-rows",
+   "identity": "survey-b64a-w64-fec83f0f7"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Rendezvous Point quest topics 1, 5 and 14, the Emptiness entry lines and the chat topics",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference '...a serving of icecap rolanberry', Kuluu '...A serving'.",
+   "bead": "kuluu-next-f6s0.27.15.7",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Dem fellow arrival line, two return menus and end options",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws nameplate 'Feliz'; the reference draws none.",
+   "bead": "kuluu-next-f6s0.27.15.8",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Signboard and Emblem votes, their reply lines and the compensation line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Cancel on the area list returns to the assignment type menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Clear the way report on Ceizak Battlegrounds, area list, report and referendum lines and vote menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
   }
  ]
 }

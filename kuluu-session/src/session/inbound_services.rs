@@ -114,9 +114,7 @@ pub(super) async fn pbx_result(
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }
             }
-            for op in &out.sends {
-                send_pbx(map, op, sub_seq, server_last_seq, event_tx).await;
-            }
+            dbox.queue(out.sends);
             if out.settled && dbox.open().is_none() && !dbox.reopening() {
                 if let Some(dialog) = local_menu.resume() {
                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });

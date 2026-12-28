@@ -1,0 +1,14 @@
+{
+ "name": "fellow-promyvion-return",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798406031,
+ "ref": {
+  "chat[-1].text": "Beatrice : If you do want to go, I will warp you to the entrance. Well?"
+ },
+ "ref_missing": []
+}

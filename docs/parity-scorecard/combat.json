@@ -2785,6 +2785,53 @@
    "bead": "kuluu-next-haqjw",
    "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Fast Blade kill. Both clients play one ded0 at the death status, 0.04 s apart.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse for a monster loaded after it died: corpse pose with no collapse",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): both clients first draw the hare in cor0, no ded0.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse after a respawn or a raise of the same actor: one collapse per life",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: respawned hare and raised player each play one ded0 per death on both clients.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dead actor with HP restored while the death status stays: corpse pose held",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Wild Rabbit setHP(0), then setHP(max) with animation 3 and hp 33 read back: the corpse stays lying with the grey name, as the stored reference holds cor0.",
+   "bead": "kuluu-next-gyh8.5",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/death_strip.png",
+   "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "combat",
+   "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
+   "bead": "kuluu-next-2j8rv",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
+   "identity": "november"
   }
  ]
 }

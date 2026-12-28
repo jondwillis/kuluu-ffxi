@@ -19,6 +19,8 @@ The kuluu tier also holds a shared index in <tier root>/.index, which every host
 a directory there and keeps the local copy. `fetch NAME` on a host without NAME unpacks it from the shared
 index and verifies the archive hash and the manifest. `share-index` copies existing local entries into it.
 
+A tier with an `ssh` host in the config receives `archive` and `publish` over ssh, without the mount.
+
 Evidence lives in the main checkout's artifacts/<actor>, so a worktree removal cannot take it.
 `evidence-dir` prints that directory and links a worktree's artifacts/<actor> to it. `locate PATH` reads where
 an old cited path went: a live worktree, build/worktree-archive, artifacts/worktree-archive-*, or the shared index.
@@ -35,6 +37,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import socket
 import stat
@@ -71,6 +74,18 @@ WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
 WORKER_PREFIX = 'build-'
 WORKER_IDLE_HOURS = 24
 OPEN_HANDLES_WAIT = 120.0
+FINDER_FILE = '.DS_Store'
+# lsof prints this about a share that does not answer. The directories checked here are on the local disk.
+HUNG_SHARE_WARNING = re.compile(r"can't stat\(\) smbfs file system|^\s*Output information may be incomplete\.$"
+                                r'|^\s*assuming "dev=[0-9a-f]+" from mount table$')
+OUTBOX = 'outbox'  # artifacts/.index/outbox holds packed archives until their upload ends
+OUTBOX_RESERVE = 15 << 30  # local space that packing leaves free for builds and trials
+SSH = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=5',
+       '-o', 'ServerAliveCountMax=4']
+UPLOAD_STALLS = 6
+UPLOAD_RETRY_SECONDS = 10
+INDEX_LOCK_TRIES = 1200  # about one per second; a publish through a mount holds the lock for its whole copy
+NO_MARKER = 93  # exit status of a remote command that finds no matching tier marker
 RETIRED = 'worktree-archive'  # build/worktree-archive/<branch> holds the ignored files of retired worktrees
 
 
@@ -273,12 +288,19 @@ def comparable(manifest):
     return {path: {k: v for k, v in item.items() if k != 'mode'} for path, item in manifest.items()}
 
 
+def content(manifest):
+    """The comparable manifest without the files Finder writes into each directory a person opens."""
+    return {path: value for path, value in comparable(manifest).items() if os.path.basename(path) != FINDER_FILE}
+
+
 def total_bytes(manifest):
     return sum(item.get('size', 0) for item in manifest.values())
 
 
 def newest_change(path, hours):
-    result = subprocess.run(['find', str(path), '-newermt', f'-{hours} hours', '-print', '-quit'],
+    # A Finder file also updates the time of its directory, so only the other entries show activity.
+    result = subprocess.run(['find', str(path), '!', '-type', 'd', '!', '-name', FINDER_FILE,
+                             '-newermt', f'-{hours} hours', '-print', '-quit'],
                             capture_output=True, text=True)
     return result.stdout.strip()
 
@@ -291,8 +313,9 @@ def open_handles(path):
             result = lsof_deadline.lsof('-n', '-P', '+D', str(path), wait=OPEN_HANDLES_WAIT)
         except lsof_deadline.NoAnswer as error:
             fail(f'could not establish open handles: {error}')
-        if result.returncode not in (0, 1) or result.stderr.strip():
-            fail(f'could not establish open handles: {result.stderr.strip()}')
+        problem = '\n'.join(line for line in result.stderr.splitlines() if not HUNG_SHARE_WARNING.search(line)).strip()
+        if result.returncode not in (0, 1) or problem:
+            fail(f'could not establish open handles: {problem or result.returncode}')
         lines = result.stdout.strip().splitlines()[1:]
         if not lines:
             return None
@@ -426,13 +449,15 @@ def offload(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     return entry
 
 
-def retire_local(source, destination):
-    """Replace the local directory with a link to its verified copy; undo the link when it does not resolve."""
+def retire_local(source, destination, *, through_mount=True):
+    """Replace the local directory with a link to its verified copy; undo the link when it does not resolve.
+
+    A copy that was verified over ssh needs no mount, so its link may dangle until the share is mounted."""
     retired = source.with_name(source.name + '.offloading')
     os.rename(source, retired)
     try:
         os.symlink(destination, source)
-        if source.resolve(strict=True) != destination.resolve(strict=True):
+        if through_mount and source.resolve(strict=True) != destination.resolve(strict=True):
             fail('link verification failed')
     except BaseException:
         if source.is_symlink():
@@ -456,6 +481,11 @@ def touched_since(path, started_ns):
             if max(st.st_mtime_ns, st.st_ctime_ns) > started_ns:
                 return True
     return False
+
+
+def changed_since(path, started_ns, before):
+    """True when the contents of path differ from `before`. Hashes them only when a timestamp moved."""
+    return touched_since(path, started_ns) and content(manifest_of(path)) != content(before)
 
 
 def manifest_from_archive(archive, name):
@@ -507,6 +537,185 @@ def pack(source, archive):
             fail(f'could not pack {source.name}')
 
 
+def pack_checked(source, archive, before, started):
+    """Pack source and prove that the archive holds the `before` manifest. A failure leaves no archive."""
+    try:
+        pack(source, archive)
+        if content(manifest_from_archive(archive, source.name)) != content(before):
+            fail(f'{source.name}: the archive does not match its manifest')
+        if changed_since(source, started, before):
+            fail(f'{source.name} changed while it was packed; the local directory is kept')
+    except BaseException:
+        archive.unlink(missing_ok=True)
+        raise
+
+
+def store_archive(source, destination, before, started):
+    """Write the verified archive of source through the mount. Return its size and SHA-256."""
+    partial = destination.with_name(destination.name + PARTIAL)
+    partial.unlink(missing_ok=True)
+    pack_checked(source, partial, before, started)
+    os.replace(partial, destination)
+    return destination.stat().st_size, hash_file(destination)
+
+
+def still_holds(archive, name, before):
+    """Whether an archive kept from an interrupted upload still matches the directory."""
+    try:
+        return content(manifest_from_archive(archive, name)) == content(before)
+    except (RuntimeError, OSError, tarfile.TarError):
+        return False
+
+
+def remote(host, command, stdin=subprocess.DEVNULL):
+    """Run a shell command on the tier's host. A dead connection ends it in about 20 seconds."""
+    return subprocess.run([*SSH, host, command], stdin=stdin, capture_output=True)
+
+
+class SshTier:
+    """Writes to a tier over ssh, so a hung or missing share mount does not stop them.
+
+    Each byte crosses the network once: the archive is packed and checked on the local disk, then uploaded.
+    Through a mount, the same checks read the whole archive back twice.
+    """
+
+    def __init__(self, tier, config):
+        self.host, self.root = tier['ssh'], Path(tier['root'])
+        self.id = config['ids'].get(tier['name'], '')
+        self.index = self.root / INDEX_NAME
+
+    def run(self, command, stdin=subprocess.DEVNULL):
+        # The marker proves that the volume is mounted on the host, not an empty directory at its path.
+        marker = shlex.quote(str(self.root / MARKER))
+        guard = f'[ "$(cat {marker})" = {shlex.quote(self.id or "unset")} ] || exit {NO_MARKER}; '
+        # The host's login shell can be zsh, which reserves names such as `status`.
+        return remote(self.host, f'sh -c {shlex.quote(guard + command)}', stdin)
+
+    def check(self, command, stdin=subprocess.DEVNULL):
+        result = self.run(command, stdin)
+        if result.returncode == NO_MARKER:
+            fail(f'{self.host}: {self.root} tier marker does not match')
+        if result.returncode:
+            fail(f'{self.host}: {result.stderr.decode(errors="replace").strip() or result.returncode}')
+        return result.stdout
+
+    def unavailable(self):
+        try:
+            self.check('true')
+        except RuntimeError as error:
+            return str(error)
+        return None
+
+    def free(self):
+        return int(self.check(f'df -Pk {shlex.quote(str(self.root))} | tail -1').split()[3]) * 1024
+
+    def read(self, path):
+        """The bytes of a file on the tier, or None when it does not exist."""
+        quoted = shlex.quote(str(path))
+        return self.check(f'if [ -e {quoted} ]; then cat {quoted}; fi') or None
+
+    def shared_entry(self, name):
+        text = self.read(self.index / f'{name}.json')
+        return json.loads(text) if text else None
+
+    def shared_manifest(self, name):
+        return json.loads(gzip.decompress(self.read(self.index / f'{name}.manifest.json.gz')))
+
+    def share(self, entry, manifest):
+        """List an archive in the shared index, under the same exclusive-create lock as `tier_lock`."""
+        name = entry['name']
+        lock = shlex.quote(str(self.index / 'share.lock.owner'))
+        stale = SHARE_LOCK_STALE_SECONDS // 60
+        body = {f'{name}.manifest.json.gz': gzip.compress(json.dumps(manifest, sort_keys=True).encode()),
+                f'{name}.json': json.dumps(entry, indent=1, sort_keys=True).encode()}
+        token = uuid.uuid4().hex
+        sent = []
+        for file, data in body.items():
+            temporary = shlex.quote(str(self.index / f'.tmp-{token}-{file}'))
+            with tempfile.TemporaryFile() as handle:
+                handle.write(data)
+                handle.seek(0)
+                self.check(f'mkdir -p {shlex.quote(str(self.index))} && cat > {temporary}', handle)
+            sent.append(f'mv -f {temporary} {shlex.quote(str(self.index / file))}')
+        self.check(f'n=0; until (set -C; echo {token} > {lock}) 2>/dev/null; do n=$((n+1)); '
+                   f'find {lock} -mmin +{stale} -delete 2>/dev/null; '
+                   f'[ $n -lt {INDEX_LOCK_TRIES} ] || {{ echo "another host holds the shared index lock" >&2; exit 5; }}; sleep 1; done; '
+                   f'{" && ".join(sent)}; rc=$?; rm -f {lock}; exit $rc')
+
+    def store(self, source, destination, before, started):
+        """Pack source locally, upload it, and return its size and SHA-256."""
+        outbox = index_dir() / OUTBOX
+        outbox.mkdir(parents=True, exist_ok=True)
+        staged = outbox / destination.name
+        if not (staged.is_file() and still_holds(staged, source.name, before)):
+            staged.unlink(missing_ok=True)
+            if shutil.disk_usage(outbox).free < total_bytes(before) + OUTBOX_RESERVE:
+                fail(f'{source.name}: too little local space to pack it before the upload')
+            partial = outbox / (destination.name + PARTIAL)
+            pack_checked(source, partial, before, started)
+            os.replace(partial, staged)
+        size, sha256 = staged.stat().st_size, hash_file(staged)
+        self.upload(staged, destination, sha256)
+        if changed_since(source, started, before):
+            fail(f'{source.name} changed while it was uploaded; the local directory is kept')
+        staged.unlink()
+        return size, sha256
+
+    def upload(self, archive, destination, sha256):
+        """Send an archive, resume it after a lost connection, and rename it once the remote hash matches.
+
+        The partial name carries the hash, so a resumed upload never continues the bytes of another archive.
+        """
+        size = archive.stat().st_size
+        partial = shlex.quote(str(destination.with_name(f'{destination.name}.{sha256[:12]}{PARTIAL}')))
+        final = shlex.quote(str(destination))
+        stored = self.check(f'if [ -f {final} ] && [ "$(wc -c < {final})" -eq {size} ]; then shasum -a 256 < {final}; fi')
+        if stored.split()[:1] == [sha256.encode()]:
+            return  # an earlier run uploaded it and stopped before the index entry
+        best, stalled, reason = -1, 0, ''
+        while stalled < UPLOAD_STALLS:
+            if stalled:
+                time.sleep(UPLOAD_RETRY_SECONDS)
+            probe = self.run(f'if [ -f {partial} ]; then wc -c < {partial}; else echo 0; fi')
+            if probe.returncode == NO_MARKER:
+                fail(f'{self.host}: {self.root} tier marker does not match')
+            if probe.returncode:
+                stalled, reason = stalled + 1, probe.stderr.decode(errors='replace').strip()
+                continue
+            offset = int(probe.stdout)
+            if offset >= size:
+                break
+            stalled = 0 if offset > best else stalled + 1
+            best = max(best, offset)
+            with open(archive, 'rb', buffering=0) as handle:
+                handle.seek(offset)
+                sent = self.run(f'cat >> {partial}', handle)
+            reason = sent.stderr.decode(errors='replace').strip()
+        else:
+            fail(f'{archive.name}: the upload to {self.host} stalled at {max(best, 0)} of {size} bytes; '
+                 f'the next run resumes it: {reason}')
+        self.check(f'sum=$(shasum -a 256 < {partial}) || exit 1; '
+                   f'if [ "${{sum%% *}}" = {sha256} ]; then mv -f {partial} {final}; '
+                   f'else rm -f {partial}; echo "{archive.name}: hash mismatch after the upload" >&2; exit 4; fi')
+
+
+def ssh_tier(name, config):
+    """The ssh writer of a tier, or None when this host writes to it through the mount."""
+    tier = tier_named(config, name)
+    return SshTier(tier, config) if tier.get('ssh') else None
+
+
+def write_blocked(tier, config):
+    """Why this host cannot write to the tier now, else None."""
+    writer = ssh_tier(tier['name'], config)
+    return writer.unavailable() if writer else tier_available(tier, config)
+
+
+def tier_free(tier, config):
+    writer = ssh_tier(tier['name'], config)
+    return writer.free() if writer else shutil.disk_usage(tier['root']).free
+
+
 def drop_dead_sockets(path):
     """Remove the Unix sockets and FIFOs a dead worker's clients left. Return the live ones, which keep the directory."""
     live = []
@@ -534,7 +743,8 @@ def drop_dead_sockets(path):
 def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     config = load_config()
     tier = tier_named(config, tier_name)
-    reason = tier_available(tier, config)
+    writer = ssh_tier(tier_name, config)
+    reason = write_blocked(tier, config)
     if reason:
         fail(reason)
     reason = eligible(name, idle_hours=idle_hours)
@@ -547,42 +757,34 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
             fail(f'{name}: a process still listens on {live[0]}')
     started = time.time_ns()
     before = manifest_of(source)
-    if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
+    if tier_free(tier, config) < total_bytes(before) * 1.05:
         fail(f'{tier_name} has too little free space for {name}')
     destination = Path(tier['root']) / (name + ARCHIVE)
-    shared = shared_entry(name, Path(tier['root'])) if tier_name == SHARED_TIER else None
-    if shared and destination.is_file():
+    root = Path(tier['root'])
+    shared = None
+    if tier_name == SHARED_TIER:
+        shared = writer.shared_entry(name) if writer else shared_entry(name, root)
+    if shared and (writer or destination.is_file()):
         # A published directory keeps its local copy. When that copy still matches the shared archive, retire it.
-        if comparable(shared_manifest(name, Path(tier['root']))) != comparable(before):
+        if content(writer.shared_manifest(name) if writer else shared_manifest(name, root)) != content(before):
             fail(f'{name}: the local directory differs from its published archive; publish it with --replace')
         save_entry(shared, before)
-        retire_local(source, destination)
+        retire_local(source, destination, through_mount=not writer)
         return shared
     # An archive that no shared entry lists, beside a local directory that was never retired, is left from a run
     # that failed after packing. Packing again replaces it.
-    leftover = tier_name == SHARED_TIER and destination.is_file()
-    if (destination.exists() or destination.is_symlink()) and not leftover:
+    leftover = not writer and tier_name == SHARED_TIER and destination.is_file()
+    if not writer and (destination.exists() or destination.is_symlink()) and not leftover:
         fail(f'destination exists: {destination}')
-    partial = destination.with_name(destination.name + PARTIAL)
-    partial.unlink(missing_ok=True)
-    try:
-        pack(source, partial)
-        if comparable(manifest_from_archive(partial, name)) != comparable(before):
-            fail(f'{name}: the archive does not match its manifest')
-        if touched_since(source, started):
-            fail(f'{name} changed while it was packed; the local directory is kept')
-    except BaseException:
-        partial.unlink(missing_ok=True)
-        raise
-    os.replace(partial, destination)
+    archive_bytes, sha256 = (writer.store if writer else store_archive)(source, destination, before, started)
     entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
-             'archive_bytes': destination.stat().st_size, 'archive_sha256': hash_file(destination),
+             'archive_bytes': archive_bytes, 'archive_sha256': sha256,
              'archive': destination.name, 'tiers': {tier_name: str(destination)}, 'created': time.time(),
              **origin_stamp()}
     save_entry(entry, before)
     if tier_name == SHARED_TIER:
-        share_entry(entry, before)
-    retire_local(source, destination)
+        writer.share(entry, before) if writer else share_entry(entry, before)
+    retire_local(source, destination, through_mount=not writer)
     return entry
 
 
@@ -797,6 +999,10 @@ def publish(name, *, replace=False, wait_seconds=LOCK_WAIT_SECONDS):
     leased = lease_conflict(name, os.environ.get('BEADS_ACTOR'))
     if leased:
         fail(f'{name}: live lease: {leased}')
+    config = load_config()
+    writer = None if os.environ.get('KULUU_ARTIFACT_SHARED_ROOT') else ssh_tier(SHARED_TIER, config)
+    if writer:
+        return publish_over_ssh(name, source, writer, replace)
     root = shared_root()
     destination = root / (name + ARCHIVE)
     with tier_lock(root, wait_seconds=wait_seconds):
@@ -806,23 +1012,29 @@ def publish(name, *, replace=False, wait_seconds=LOCK_WAIT_SECONDS):
         before = manifest_of(source)
         if shutil.disk_usage(root).free < total_bytes(before) * 1.05:
             fail(f'the kuluu tier has too little free space for {name}')
-        partial = destination.with_name(destination.name + PARTIAL)
-        partial.unlink(missing_ok=True)
-        try:
-            pack(source, partial)
-            if comparable(manifest_from_archive(partial, name)) != comparable(before):
-                fail(f'{name}: the archive does not match its manifest')
-            if touched_since(source, started):
-                fail(f'{name} changed while it was packed; publish again when the run ends')
-        except BaseException:
-            partial.unlink(missing_ok=True)
-            raise
-        os.replace(partial, destination)
+        archive_bytes, sha256 = store_archive(source, destination, before, started)
         entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
-                 'archive': destination.name, 'archive_bytes': destination.stat().st_size,
-                 'archive_sha256': hash_file(destination), 'tiers': {SHARED_TIER: str(destination)},
+                 'archive': destination.name, 'archive_bytes': archive_bytes,
+                 'archive_sha256': sha256, 'tiers': {SHARED_TIER: str(destination)},
                  'created': time.time(), **origin_stamp()}
         save_shared(root, entry, before)
+    return entry
+
+
+def publish_over_ssh(name, source, writer, replace):
+    """Publish through the ssh writer. Only the index write takes the shared lock, not the long upload."""
+    if writer.shared_entry(name) and not replace:
+        fail(f'{name}: already published; use --replace')
+    started = time.time_ns()
+    before = manifest_of(source)
+    if writer.free() < total_bytes(before) * 1.05:
+        fail(f'the kuluu tier has too little free space for {name}')
+    destination = writer.root / (name + ARCHIVE)
+    archive_bytes, sha256 = writer.store(source, destination, before, started)
+    entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
+             'archive': destination.name, 'archive_bytes': archive_bytes, 'archive_sha256': sha256,
+             'tiers': {SHARED_TIER: str(destination)}, 'created': time.time(), **origin_stamp()}
+    writer.share(entry, before)
     return entry
 
 
@@ -1031,7 +1243,8 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), mo
     queue = [r for r in rows if not r['blocked'] and r['name'] not in exclude]
     pending, guard = [0], threading.Lock()
 
-    tier_root = tier_named(load_config(), tier_name)['root']
+    config = load_config()
+    tier = tier_named(config, tier_name)
 
     def work(row):
         with guard:
@@ -1039,7 +1252,8 @@ def offload_until(free_target_gib, tier_name, idle_hours, jobs=1, exclude=(), mo
                 return None
             if deadline is not None and time.monotonic() > deadline:
                 return None
-            if shutil.disk_usage(tier_root).free - pending[0] < row['bytes'] * 1.05:
+            free = tier_free(tier, config) if move is archive else shutil.disk_usage(tier['root']).free
+            if free - pending[0] < row['bytes'] * 1.05:
                 outcome = {'name': row['name'], 'skipped': f'does not fit in {tier_name}'}
                 if progress:
                     print(json.dumps(outcome), flush=True)
@@ -1070,14 +1284,14 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
     """
     config = load_config()
     tier = tier_named(config, tier_name)
-    reason = tier_available(tier, config)
+    reason = write_blocked(tier, config)
     if reason:
         return {'tier': tier_name, 'unavailable': reason, 'planned_bytes': 0}
     if not apply:
         workers = stage_workers(apply=False)
         retired = stage_retired(apply=False, idle_hours=idle_hours)
         needed = max(0, free_target_bytes - shutil.disk_usage(ARTIFACTS).free)
-        room, planned, names = shutil.disk_usage(tier['root']).free, 0, []
+        room, planned, names = tier_free(tier, config), 0, []
         for row in plan(idle_hours=idle_hours):
             if planned >= needed:
                 break

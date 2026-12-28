@@ -1,0 +1,24 @@
+{
+ "name": "chocobo-race-desk-rerun-70-427",
+ "specs": [
+  {
+   "name": "intro",
+   "path": "chat",
+   "contains": "relive the excitement of a previously cleared official race"
+  },
+  {
+   "name": "prizes",
+   "path": "chat",
+   "contains": "the race may be the same, but the prizes for placing"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798403232,
+ "ref": {
+  "intro": true,
+  "prizes": true
+ },
+ "ref_missing": []
+}

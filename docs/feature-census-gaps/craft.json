@@ -1084,12 +1084,16 @@
    "owner_bead": "kuluu-next-dwfc.2.17",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w82)",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial"
    },
-   "evidence": "docs/fishing-pointer-confirm-reference-observations-implement-0e8f-w43-20261224.json"
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "scorecard_rows": [
+    "craft: Fishing bite wait: a left or right pointer click sends c2s 0x110 mode 3 and gives up, as Enter does",
+    "craft: Fishing fight: a left or right pointer click sends no packet and changes nothing"
+   ]
   },
   {
    "family": "craft",
@@ -1099,12 +1103,17 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w82)",
    "triage": {
     "fixture_group": "fishing",
     "provider": "reachable"
    },
-   "evidence": "docs/fishing-rod-observations.json"
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "scorecard_rows": [
+    "craft: Fishing with a second rod (Bamboo 17389), Galka M: rod model and cast motion on the caster",
+    "craft: Fishing give-up release, Galka M Bamboo rod: rod pulled back and removed about 2.3 s after status 62, within 0.2 s",
+    "craft: Fishing fight: the own rod and body lean to the side while a fish direction arrow shows"
+   ]
   },
   {
    "family": "craft",
@@ -1135,12 +1144,59 @@
    "owner_bead": "kuluu-next-f6s0.29.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w49 (docs/local-overlay-leftovers-paired-observations-survey-b64a-w49-20261227.json)",
    "triage": {
     "fixture_group": "fishing-gathering",
     "provider": "reachable"
    },
-   "evidence": "docs/trial-staging-recipes-20261201.json"
+   "evidence": "docs/trial-staging-recipes-20261201.json",
+   "scorecard_rows": [
+    "activities: Fishing /fish with a bait the rod table does not know (Lugworm row removed): refusal text, channel, idle release and bait count (modified local server, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing rod removal time after release at a frame interval of 0.05 s or less",
+   "basis": "survey-b64a-w82 matched the give-up motion and removal within 0.2 s on a loaded host; frame intervals at the event reached 0.30 s.",
+   "reachability": "Quiet host, local server, Bamboo or Willow rod: /fish, Escape, three releases per client with capture and status poll below 0.05 s.",
+   "owner_bead": "kuluu-next-f6s0.29.4",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "charted 2026-12-27",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "reachable"
+   },
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "chart": "docs/charts/craft-fishing-rod-removal.md#fishing-rod-removal-after-release",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "motion key to time mapping and key interpolation",
+    "whether the half-length fsh5 stage compresses its motion",
+    "server delay from mode 4 to status 0",
+    "whether the 1 s send interval of c2s 0x110 is changed elsewhere",
+    "routine and motion clock truncation or clamp",
+    "rod removal on rod index 12",
+    "which rod item has index 12"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.29.4.1",
+   "confidence": "exists",
+   "chart": "docs/charts/craft-fishing-rod-removal.md#fishing-rod-removal-after-release",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which rod item has index 12",
+    "rod removal on rod index 12"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "docs/charts/craft-fishing-rod-removal.md: the reference loads character fishing file base+2 for rod index 12; Kuluu always loads base+1 (read from code).",
+   "reachability": "Find the rod item with index 12 first. Local server, that rod, /fish then Escape on both clients, compare the character motion."
   }
  ]
 }

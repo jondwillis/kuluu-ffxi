@@ -251,7 +251,7 @@
    "scenario": "Forced character rename at login (You need to change this character's name.)",
    "basis": "Layout chfwin: 10244c00 uses ROM/97/36.DAT XISTRING 218 'You need to change this character's name.' and 142. Square Enix World Transfer guidance documents the rename-required roster state (kuluu-next-f6s0.32.6). kuluu-next-f6s0.54 caller pass (survey-8409-i); recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0, game data under build/game-installs/30261102_0. Recomp read as evidence only.",
    "existing_row": "lobby: Login confirm 'Log in with \"Name\"?' Yes / No",
-   "reachability": "CORRECTS the earlier blocker. Upstream LSB does have a rename flag: char_flags.rename gives roster renamef, and lobby opcode 0x28 (charid at offset 28, name at 36; errors 313 and 314) clears it. Stage with UPDATE char_flags SET rename=1 WHERE charid=?. The local xi-trial image may predate it, so check the column first.",
+   "reachability": "lobby_provider.py rename-required.json, no database write. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 4.",
    "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 4,
    "confidence": "exists",
@@ -443,31 +443,51 @@
    "family": "lobby",
    "scenario": "Rename-required name entry submit: invalid name, taken name (313) refusal, accepted name and the roster and login that follow",
    "basis": "Kuluu sent the 0x28 rename live on the provider (implement-b978-w39 2026-12-23); reference submit not observed (control port could not type, 2026-12-01).",
-   "reachability": "scripts/lobby_provider.py run --fixture scripts/lobby-provider/rename-required.json (set replies.rename to stage 313) in front of both clients; select the flagged entry, type each name, then log in.",
+   "reachability": "lobby_provider.py rename-required.json, Takenname gets 313, other names OK. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 4.",
    "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lobby-session-paired-observations-20261201.json"
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "chart": "docs/charts/lobby-rename-required.md#rename-required-name-entry-submit",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Character set and case filtering of the system text field",
+    "Wording of string (8, 0xDA), of the confirm box and of the error box text beside the number",
+    "Screen after the -2 exit from character select",
+    "Bytes after offset 0x34 of command 0x28",
+    "Box rules assume a lobby error reply (command 4)"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "lobby",
    "scenario": "Lobby server failure during the rename step (code 305): refusal box, any FFXI-3115 follow-up box and the screen after OK",
    "basis": "Reference 2026-12-02: rename prompt, FFXI-3305 box, return to the character list. Kuluu run inconclusive (staging mismatch). Static note expects FFXI-3115.",
-   "reachability": "scripts/lobby_provider.py rename-required.json with rename_error 305 replying as for case G of docs/login-refusal-research-20261202.md; fix the reply so Kuluu reaches the name entry, then submit on both.",
-   "owner_bead": "kuluu-next-f6s0.32.12",
+   "reachability": "lobby_provider.py rename-required.json, new name Worlddown gets 305. docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 3.",
+   "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/lobby-refusal-paired-observations-20261202.json"
+   "evidence": "docs/lobby-refusal-paired-observations-20261202.json",
+   "chart": "docs/charts/lobby-rename-required.md#lobby-server-failure-during-the-rename-step",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Character set and case filtering of the system text field",
+    "Wording of string (8, 0xDA), of the confirm box and of the error box text beside the number",
+    "Screen after the -2 exit from character select",
+    "Bytes after offset 0x34 of command 0x28",
+    "Box rules assume a lobby error reply (command 4)"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

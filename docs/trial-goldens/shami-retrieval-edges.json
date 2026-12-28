@@ -1,0 +1,30 @@
+{
+ "name": "shami-retrieval-edges",
+ "specs": [
+  {
+   "name": "obtain",
+   "path": "chat",
+   "contains": "You obtain 5 Kindred's crests!"
+  },
+  {
+   "name": "full",
+   "path": "chat",
+   "contains": "You cannot obtain the Kindred's crest."
+  },
+  {
+   "name": "cancel",
+   "path": "chat",
+   "contains": "Changing your mind again?"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798398550,
+ "ref": {
+  "obtain": true,
+  "full": true,
+  "cancel": true
+ },
+ "ref_missing": []
+}

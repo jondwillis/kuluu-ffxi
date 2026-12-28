@@ -1293,6 +1293,7 @@ impl DialogSession {
             | ffxi_event::Park::Yield
             | ffxi_event::Park::CallStackFull
             | ffxi_event::Park::RequestWait
+            | ffxi_event::Park::PositionReply
             | ffxi_event::Park::EventCompletion => return advance,
             ffxi_event::Park::TimedWait => {
                 if since.elapsed() > WAIT_TICK_GRACE {
@@ -9757,21 +9758,90 @@ pub(crate) mod tests {
         assert_eq!(session.take_scene_actions().len(), 1);
     }
 
+    /// Battlefield entry event 32000 has this shape: the entrance NPC's script
+    /// ends at once, and the player's script sends the 0x47 position and polls.
+    /// A slow server reply is not a missing animation.
     #[test]
-    fn stall_discards_unsent_position_updates() {
+    fn a_late_position_reply_does_not_stall_the_event() {
         let (mut session, trigger) = position_update_session();
+        let dat = Arc::make_mut(session.event_dat.as_mut().unwrap());
+        let mut player = dat.blocks[0].clone();
+        player.actor = ffxi_dat::event_dat::ZONE_PLAYER_ACTOR;
+        dat.blocks[0].event_data.fill(0);
+        dat.blocks.push(player);
         assert!(matches!(
             session.begin_ready(trigger).unwrap(),
             Begin::Waiting
         ));
-        assert_eq!(session.scene_actions.len(), 1);
-        assert!(matches!(session.tick(0.0), Advance::Waiting));
-        session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+        let actions = session.take_scene_actions();
+        let [ffxi_event::vm::scene::SceneAction::PositionUpdate { position, .. }] =
+            actions.as_slice()
+        else {
+            panic!("{actions:?}")
+        };
+        let late = |session: &mut DialogSession| {
+            for _ in 0..3 {
+                assert!(matches!(session.tick(0.5), Advance::Waiting));
+                assert_eq!(
+                    session.runner.as_ref().unwrap().park(),
+                    ffxi_event::Park::PositionReply
+                );
+                session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+            }
+        };
+        late(&mut session);
+        session.acknowledge_position(*position);
+        late(&mut session);
+        session.acknowledge_event();
+        let ended = (0..8).find_map(|_| match session.tick(0.5) {
+            Advance::Ended {
+                end_para, error, ..
+            } => Some((end_para, error)),
+            _ => None,
+        });
+        assert_eq!(ended, Some((0, None)));
+    }
+
+    /// A motion wait that no report and no deadline can release still cancels
+    /// the event, and the actions that were not sent go with it.
+    #[test]
+    fn a_motion_that_never_finishes_stalls_and_discards_unsent_actions() {
+        use crate::test_support::NPC;
+        const KEY: [u8; 4] = *b"kue0";
+        let mut program = vec![0x53];
+        program.extend(NPC.to_le_bytes());
+        program.extend(0u32.to_le_bytes());
+        program.extend(KEY);
+        program.push(0x21);
+        let mut session = schedulor_session(program);
         assert!(matches!(
-            session.tick(0.0),
-            Advance::Ended { end_para, error: Some(_), .. }
-                if end_para == ffxi_event::EVENT_CANCELLED_END_PARA
+            session.begin(schedulor_trigger()).unwrap(),
+            Begin::Waiting
         ));
+        session
+            .runner
+            .as_mut()
+            .unwrap()
+            .hold_action_pending(ActorLookup(NPC), KEY);
+        for _ in 0..2 {
+            assert!(matches!(session.tick(0.0), Advance::Waiting));
+        }
+        session
+            .scene_actions
+            .push(ffxi_event::vm::scene::SceneAction::PlayerPosition(
+                Default::default(),
+            ));
+        session.age_liveness_for_test(HOLD_FINISH_GRACE + std::time::Duration::from_secs(1));
+        let Advance::Ended {
+            end_para,
+            error: Some(line),
+            ..
+        } = session.tick(0.0)
+        else {
+            panic!("the motion wait must stall");
+        };
+        assert_eq!(end_para, ffxi_event::EVENT_CANCELLED_END_PARA);
+        assert!(line.contains("animation never finished"), "{line}");
         assert!(session.take_scene_actions().is_empty());
     }
 

@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w63",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 30 FPS (--timing)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing",
+  "server": "shared xi-trial (Mac mini)"
+ },
+ "cases": {
+  "gyh8.4": {
+   "bead": "kuluu-next-gyh8.4",
+   "fixture": "Shadecheck (reference) and Shadenative (Kuluu), West Ronfaure, Forest Hare 17186880 pinned with auto-attack off",
+   "method": "Late loading: corpse held with DESPAWN_TIME_REDUCTION -600, both characters far away, hare killed by setHP(0), then both !pos to it; motion_trace on the hare on both clients. Respawn: corpse despawned, hare spawned again (same id) and killed. PC: !hp 0 on Shadenative, player:sendRaise(1), accepted on Kuluu, !hp 0 again; motion_trace on id 8 on both clients. GM state: m:setHP(max) on the dead hare, then setAnimation(0).",
+   "observed": {
+    "late_loading": "Both clients first draw the hare in cor0. Neither plays ded0.",
+    "respawn_kill": "One ded0 then cor0 on each client.",
+    "pc_death_raise_redeath": "On each client: one ded0 then cor0, std0 on the raise, one ded0 then cor0 on the second death. Starts agree within 0.1 s after a clock offset of the traces' shared t_mono.",
+    "hp_restored_while_dead": "Server HP 62, animation 3 (GM-made state). Reference keeps cor0; Kuluu plays idl0 about 3 s after the command. Reference stands only when the animation byte is 0. Bug kuluu-next-gyh8.5."
+   },
+   "result": "matched for late loading, respawn and player raise; different for the GM-made HP-restored state",
+   "golden": "none: the deciding paths are clip traces, which pair_drive has no path for",
+   "limits": "One run each. A mob revival without respawn has no server path other than GM scripting.",
+   "evidence": [
+    "artifacts/survey-b64a-w63/death/"
+   ]
+  },
+  "f6s0.37.16": {
+   "bead": "kuluu-next-f6s0.37.16",
+   "fixture": "Southern San d'Oria. A = Rumoie 17719605, B = Fulchia 17719323. Start pose 151.4,-2,154.1 facing A (A 3.0 y, B 13.0 y behind the body). One client at a time; the other parked 60 y away.",
+   "method": "Real keys only: Enter, Escape, Tab, numpad2 walk, Right arrow camera turn (body unchanged). Walk pose: numpad2 1.5 s then Right 1.8 s. Target read after each Enter (reference Target window through reference_target.py, Kuluu state target). Scripts and logs: artifacts/survey-b64a-w63/target/.",
+   "observed": {
+    "c1_no_talk_walk": "B nearer and ahead (B 5.7, A 10.3 behind): both select B.",
+    "c2_camera_only": "Camera turned toward B, body still faces A: both select A on three Enters.",
+    "c3_talk_walk": "Reference selects B; Kuluu selects A (42 s and 11 s after the talk).",
+    "c4_talk_tab_escape": "Tab selects B on both, Escape, Enter: reference B (34 s), Kuluu A.",
+    "c5_talk_enter_escape_enter": "First Enter: reference B, Kuluu A. Second Enter: both B.",
+    "c6_talk_wait": "About 60 s after the talk, walk pose: reference B, Kuluu A.",
+    "c9_talk_step": "Short step (0.3 s), A 4.7 y behind, B 11 y ahead: reference B, Kuluu A, then B.",
+    "c7_c8_talk_standing": "Enter right after the talk, or 20 s later with the camera turned: both select A, which is also the nearest ahead.",
+    "c10_actor_behind_camera": "Walk toward B with no camera turn: B is behind the camera. Neither selects it. The reference opens the Commands menu (playermo); Kuluu opens no menu."
+   },
+   "user_symptom": "Kuluu selects the talked NPC once after any movement or selection (c3 to c6, c9). The same actor on every Enter happens only while the body faces it (c2), and the reference does the same.",
+   "limits": "The reference never reselected an actor that the nearest-ahead rule would not pick, so a talk memory was not shown at all. Which event would drop it could not be separated: every test with a different nearest actor needed movement. One run per case per client.",
+   "golden": "none: pair_drive has no reference target id path (its reference target field is a sentinel)",
+   "evidence": [
+    "artifacts/survey-b64a-w63/target/"
+   ]
+  }
+ }
+}

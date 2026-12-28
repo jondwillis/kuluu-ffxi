@@ -491,6 +491,16 @@ struct OutlineSpacing {
     continuation_indent: f32,
 }
 
+/// Outlined text has hard edges. An underscore at these sizes is about half a
+/// pixel thick and would vanish, so text that holds one is smoothed.
+fn outlined_smoothing(text: &str) -> bevy::text::FontSmoothing {
+    if text.contains('_') {
+        bevy::text::FontSmoothing::AntiAliased
+    } else {
+        bevy::text::FontSmoothing::None
+    }
+}
+
 fn spawn_outline_layers(
     outlined: &mut ChildSpawnerCommands,
     main: impl Bundle,
@@ -502,6 +512,7 @@ fn spawn_outline_layers(
 ) {
     let letter_spacing = spacing.letter_spacing;
     let indent = spacing.continuation_indent;
+    let smoothing = outlined_smoothing(text);
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
@@ -515,7 +526,7 @@ fn spawn_outline_layers(
             line_height,
             letter_spacing,
             Text::new(text),
-            text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
+            text_font(size).with_font_smoothing(smoothing),
             TextColor(OUTLINE_STROKE),
             layout,
             Node {
@@ -536,7 +547,7 @@ fn spawn_outline_layers(
         line_height,
         letter_spacing,
         Text::new(text),
-        text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
+        text_font(size).with_font_smoothing(smoothing),
         TextColor(color),
         layout,
     ));
@@ -828,6 +839,15 @@ pub mod theme {
     pub const CONQUEST_TRACK: Color = Color::srgb_u8(64, 62, 92);
     pub const CONQUEST_TRAILING_FILL: Color = Color::srgb_u8(140, 80, 112);
     pub const CONQUEST_LEADER_NAME: Color = Color::srgb_u8(146, 143, 151);
+    /// The reference draws the Region Info map sheet at a fixed two thirds of its stored
+    /// brightness, the same outdoors and in a Mog House; the markers and text keep theirs
+    /// (docs/paired-readings-implement-d433-w229-20261227.json). An even grey drew the blue
+    /// a tenth too dark (docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json).
+    pub const CONQUEST_SHEET_TINT: Color = Color::srgb_u8(173, 175, 187);
+    /// The dark red emblem and grey-blue square of the beastmen's crest on the
+    /// Conquest map.
+    pub const CONQUEST_BEASTMEN_INK: Color = Color::srgb_u8(156, 28, 36);
+    pub const CONQUEST_BEASTMEN_FACE: Color = Color::srgb_u8(138, 150, 176);
 
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
@@ -1159,6 +1179,16 @@ mod tests {
             .iter()
             .all(|(text, height)| text.as_str() == "Veridical Conflux"
                 && **height == LineHeight::Px(12.0)));
+    }
+
+    #[test]
+    fn only_outlined_text_with_an_underscore_is_smoothed() {
+        use bevy::text::FontSmoothing;
+        assert_eq!(
+            outlined_smoothing("(ThroneRm_S)"),
+            FontSmoothing::AntiAliased
+        );
+        assert_eq!(outlined_smoothing("(S.SandOria)"), FontSmoothing::None);
     }
 
     #[test]

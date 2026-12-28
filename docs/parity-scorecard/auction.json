@@ -646,11 +646,10 @@
    "family": "auction",
    "scenario": "Auction category menu cursor row after the screen is closed and opened again",
    "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d: after a close and reopen the category menu is on Armor and Down gives Scrolls, as in the reference. The reference submenu row was not observed.",
+   "reason": "Both keep the category row and each subcategory menu's row (Armor, Weapons) after close and reopen. Category and Armor submenu in Kuluu from implement-d433-w222; Weapons and the reference submenus this run.",
    "bead": "kuluu-next-56mk.22",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case category-cursor; artifacts/implement-d433-w222/m22b.png",
-   "identity": "d433-w222-136c7ef4d"
+   "evidence": "docs/paired-readings-implement-d433-w229-20261227.json case auction-subcategory-cursor",
+   "identity": "d433-w229-aceff6ba2"
   },
   {
    "family": "auction",
@@ -672,12 +671,21 @@
   {
    "family": "auction",
    "scenario": "Auction Sort: two stacked sort keys kept after category re-entry",
+   "status": "matched",
+   "reason": "By Defense then By Resistance, Back, Body: pages 3 and 5 equal the local search server order (Defense desc, Resistance desc, item id), checked by SQL; Defense-only differs (Black Cloak vs Heavy Cuirass position). The w30 record names tie positions that this server build does not give; the client keeps the order it receives.",
+   "bead": "kuluu-next-56mk.19",
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/u-p3_kuluu.png; artifacts/implement-d433-w249/t-p5_kuluu.png; artifacts/implement-d433-w249/ah-p5_kuluu.png",
+   "identity": "d433-w249-1507a25b5"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid item list: scrollbar",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: after By Defense then By Resistance and Body re-entry, the reference keeps both keys (Defense first; ties differ from a Defense-only list); Kuluu keeps only Resistance.",
-   "bead": "kuluu-next-56mk.19",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/ah/",
-   "identity": "b64a-w30-176b6a6db"
+   "reason": "The reference draws a list scrollbar at the right edge; Kuluu draws none.",
+   "bead": "kuluu-next-77fb8",
+   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ah-body_kuluu.png; artifacts/implement-d433-w221/c4_left.png",
+   "identity": "d433-w249-1507a25b5"
   }
  ]
 }

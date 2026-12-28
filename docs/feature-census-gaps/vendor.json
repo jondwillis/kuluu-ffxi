@@ -474,12 +474,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/erudite-moogle-research-20261202.md"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E1",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle purchase: Yes deducts the balance and stars the row; second pick and 4 pt refusals (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",
@@ -489,12 +492,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/erudite-moogle-research-20261202.md"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case E2",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle Rod event 3637 lines, registration-desk graduate-moogle lines and no-rod Participate refusal (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",
@@ -504,14 +510,16 @@
    "owner_bead": "kuluu-next-f6s0.28.19",
    "priority": 4,
    "confidence": "exists",
-   "state": "open | 2026-12-27 implement-084c-w809 paired synthetic sample: docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; unrelated-item trade matched, required-item trade not sent",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
    "scorecard_rows": [
-    "vendor: Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)"
-   ]
+    "vendor: Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)",
+    "vendor: Curator Moogle trade window: required and unrelated item both open event 1061 and leave the bag unchanged (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case C1"
   },
   {
    "family": "vendor",
@@ -521,12 +529,15 @@
    "owner_bead": "kuluu-next-f6s0.28.20",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "vendor-exchange",
     "provider": "reachable"
    },
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json"
+   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case S1",
+   "scorecard_rows": [
+    "vendor: Shami crest retrieval edges: Escape and zero cancel lines, obtain line with balance, full-bag refusal"
+   ]
   },
   {
    "family": "vendor",
@@ -545,6 +556,44 @@
     "vendor: Held mob target while an NPC shop window is open and after it closes"
    ],
    "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle stack purchase Yes on menu 16778 and the num[7] event-ending reply",
+   "basis": "survey-b64a-w57 2026-12-27 paired the single-item purchase only.",
+   "reachability": "Lock server, fixture erudite-moogle-talk-3637-3638, zone 230, actor 17719720: synS 7, row 2, Yes; then synEEnd 1 and buy row 1 with Yes.",
+   "owner_bead": "kuluu-next-f6s0.28.17.2",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "scored",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "event-overlay"
+   },
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle stack purchase (rows 2-4): confirm 16778 Yes returns the list at the new balance; a num[7] reply ends the event (synthetic provider, not LSB-produced behaviour)"
+   ]
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle eligibility, reward and full-inventory refusal",
+   "basis": "survey-b64a-w57 2026-12-27: the synthetic overlay starts 1061 for any trade and grants nothing.",
+   "reachability": "Fixture curator-moogle-talk-1061 (server trade handling is a fixture choice). docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 1.",
+   "owner_bead": "kuluu-next-f6s0.28.33",
+   "priority": 4,
+   "confidence": "verify existence",
+   "state": "scored 2026-12-27 survey-b64a-w77",
+   "triage": {
+    "fixture_group": "vendor-exchange-synthetic",
+    "provider": "no-provider"
+   },
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "scorecard_rows": [
+    "vendor: Curator Moogle accepted offer trade: obtained line, thanks line, traded items removed and reward added (synthetic provider (not LSB-produced behaviour))",
+    "vendor: Curator Moogle offer list of 14 rows with item help, and the requirement lines after a choice (synthetic provider (not LSB-produced behaviour))",
+    "vendor: Curator Moogle offer trade with a full bag: refusal lines, bag unchanged, Commands menu stays on Trade (synthetic provider (not LSB-produced behaviour))"
+   ]
   }
  ]
 }

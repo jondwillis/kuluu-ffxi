@@ -17,6 +17,7 @@ A wrong build identity gives silent garbage, so check it first.
 - On the MacBook, `reference/xi-on-anything/generated` is the 2026-09-03 image. Its addresses do not match the baseline.
   On the mini, `build/reference-november` is absent and `reference/xi-on-anything/generated` is the November image (2026-12-12).
   `reference_readback.py` and `run-reference.py` pick the baseline tree when it exists and fall back to the submodule.
+  `scripts/reference_function.py` picks the tree by the game build in `reference/baseline.json` and refuses any other.
   September addresses read garbage in live observers (`zdd.29.35` lost a day to this; `survey-ep1` hit it again).
 
 ## Isolated reference variants on the Mac mini
@@ -40,6 +41,7 @@ Pass the root with `--reference-root`. Build with `build/venv/bin/python`, becau
     Wait for `[run-reference] verified silent audio sink startup`.
   - Log format: `[sound] t=<epoch ms> open <file> handle=`, plus play and stop with an FNV hash, and volume.
     Music streams reopen `music###.bgw` about every 280 ms. SE buffers are 196608-byte rings, so hashes do not identify sounds. Use file opens.
+  - Sound call chain (game 30261102_0): a positional effect starts in `0x10036FA0` or the emitter `0x10037020`, and `0x10036C70` computes its volume. The footstep handler is `0x100D4BC0`. Scheduler command `0x78` is a sound stage of KO routines, not the walking step.
   - Collapse the log with `artifacts/survey-c8a2/wn/drv/snd.py LOG [SINCE_MS]`.
   - Kuluu silent pairing: use a private `HOME` with `Library/Application Support/kuluu/audio.json` `{master:0.0}` and `graphics.json`.
     Run `run-client.py --sound --graphics-profile saved` with `RUST_LOG=info,audio=info`. `sfx requested` still logs (`volume=0.0`).

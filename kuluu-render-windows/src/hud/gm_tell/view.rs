@@ -1,3 +1,4 @@
+use crate::hud::list_hover::ListHover;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
@@ -152,18 +153,20 @@ pub(super) fn update_gm_tell_window(
 
 pub(super) fn gm_tell_pointer_system(
     mut mode: ResMut<InputMode>,
-    hovered: Query<(&Hovered, &GmTellRow), Changed<Hovered>>,
+    mut hover: ListHover,
+    hovered: Query<(Entity, &Hovered, &GmTellRow)>,
     rows: Query<&GmTellRow>,
     parents: Query<&ChildOf>,
     mut presses: MessageReader<bevy::picking::events::PointerPress>,
     mut activated: MessageWriter<GmTellChoiceActivated>,
 ) {
     let pressed = crate::hud::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pointed = hover.take(hovered.iter().map(|(row, over, _)| (row, over.0)));
     let InputMode::GmTell(cursor) = *mode else {
         return;
     };
-    for (hover, row) in &hovered {
-        if hover.0 && cursor != row.choice {
+    if let Some((_, _, row)) = pointed.and_then(|row| hovered.get(row).ok()) {
+        if cursor != row.choice {
             *mode = InputMode::GmTell(row.choice);
         }
     }

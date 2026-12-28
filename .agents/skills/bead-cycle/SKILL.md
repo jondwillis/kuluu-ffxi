@@ -227,6 +227,8 @@ A Bead is ready to implement when it records:
 
 - For each case, name the observation's path and section, exact frame or trace slice, and evidence identity.
 - Record settings, starting fixture, ordered inputs, and expected output. Identify which cases still require a fresh trial.
+  A [chart](references/survey.md#charting-a-gap) can be the observation for the rule it states. Its unknowns are not observed:
+  observe one first when it changes what you build.
 - Reason class and intended enhancements, if any.
 - Architecture in `design`: current owner, target plugin, contracts, system ordering, cleanup, and profile selection.
 - Acceptance checks for closure, and the paired scenario that scores the row.
@@ -285,6 +287,7 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 3. Keep a few non-client workers running; [Pacing and limits](references/environment.md#pacing-and-limits) gives the default. Give them work in this order:
    - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, trial drivers, and lock runsheets.
    - Recomp or binary research for a trial that is queued, Bead writing, and backlog restructuring.
+   - In survey mode, [charting](references/survey.md#charting-a-gap) of reachable gaps that client code alone decides.
    - Census audits, when nothing above is reachable.
 4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
 5. End the turn only when every slot is full or no reachable work remains.

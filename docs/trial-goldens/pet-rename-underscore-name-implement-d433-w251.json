@@ -1,0 +1,24 @@
+{
+ "name": "pet-rename-underscore-name-implement-d433-w251",
+ "specs": [
+  "entities[name=Re_named].name"
+ ],
+ "loose": false,
+ "tol": 0,
+ "note": "local server, West Ronfaure: summon Carbuncle with pet_list name Carbu_ncle, inject 0x067 rename Re_named",
+ "recorded_at": 1798329600,
+ "ref": {
+  "entities[name=Re_named].name": "Re_named"
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
+  "reference": {
+   "pin": "4cb22de1",
+   "game": "30261102_0"
+  }
+ },
+ "keys": [
+  "tab"
+ ]
+}

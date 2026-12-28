@@ -1,0 +1,142 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w238",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 1280x720, --timing"
+ },
+ "kuluu": {
+  "commit": "561262f8c",
+  "sha256_prefix": "392d0636bb87",
+  "profile": "run-client.py --menu-profile baseline --timing, UI Scale 1, --chat-keep-visible"
+ },
+ "server": "shared xi-trial",
+ "host": "mini",
+ "characters": "Surveythrr 13 (reference), Surveythrn 14 (Kuluu), Surveysevr 22 (headless partner)",
+ "evidence_root": "artifacts/implement-d433-w238/",
+ "cases": [
+  {
+   "bead": "kuluu-next-zdd.7.20",
+   "inputs": "Party member Surveysevr (headless) in zone 156; reference and Kuluu in Southern San d'Oria. Also Kuluu with the partner as the last row (reference left the party).",
+   "reference": "Zone line reads (ThroneRm_S).",
+   "kuluu": "Zone line reads (ThroneRm S). No underscore pixel, not covered and not clipped by a row below (still missing as the last row).",
+   "cause_from_reading": "Inference: DejaVu Sans Mono underscore is 80 of 2048 units (0.5 px at 13 pt) and spawn_outline_layers sets FontSmoothing::None, so no pixel centre is covered. Owner kuluu-render-ui/src/ui_style.rs spawn_outline_layers or the party font.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-d433-w238/party156_ref.png",
+    "artifacts/implement-d433-w238/party156_kuluu.png",
+    "artifacts/implement-d433-w238/zoomb.png",
+    "artifacts/implement-d433-w238/zoomc.png"
+   ],
+   "not_observed": "Zone 137 was not read. Party row order differed between the two viewpoints; not compared from one viewpoint."
+  },
+  {
+   "bead": "kuluu-next-rdvts",
+   "inputs": "Commands > Search > Area, Down to Current Region.",
+   "reference": "Help line 'Search current region.'",
+   "kuluu": "Same.",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-d433-w238/help1.png",
+    "artifacts/implement-d433-w238/area1_ref.png",
+    "artifacts/implement-d433-w238/area1_kuluu.png"
+   ],
+   "other": "The area list value column difference is tracked by kuluu-next-zqlo.31.173."
+  },
+  {
+   "bead": "kuluu-next-rdvts",
+   "inputs": "chars.eminence staged offline: record 12 at 3/200 in slot 0. Quests > RoE Current > record, Left, Enter (Yes). Run 1 Enter on No. Run 2 Enter, Left, Enter, Escape.",
+   "reference": "No and Escape each close only the second question; the detail stays, the objective stays at 3/200, and Enter reopens the first question.",
+   "kuluu": "Same.",
+   "result": "matched",
+   "golden": "docs/trial-goldens/roe-remove-second-prompt-escape.json",
+   "frames": [
+    "artifacts/implement-d433-w238/sec_ref.png",
+    "artifacts/implement-d433-w238/no_ref.png",
+    "artifacts/implement-d433-w238/escq_ref.png",
+    "artifacts/implement-d433-w238/escq_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rdvts",
+   "inputs": "Same launch, second question on screen.",
+   "reference": "The second question box draws at the bottom left (y 617-703).",
+   "kuluu": "Draws under the detail pane, where the first question sits.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-d433-w238/sec_ref.png",
+    "artifacts/implement-d433-w238/sec_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.118",
+   "inputs": "!monstrosity, !addallmonstrosity; Customization > Species, species list, Faculties (instinct list); Escape to world.",
+   "reference": "No compass or clock with any of the windows; both return after close.",
+   "kuluu": "Same.",
+   "result": "matched",
+   "frames": [
+    "artifacts/implement-d433-w238/cust_ref.png",
+    "artifacts/implement-d433-w238/sp_kuluu.png",
+    "artifacts/implement-d433-w238/fac_kuluu.png",
+    "artifacts/implement-d433-w238/closed_ref.png",
+    "artifacts/implement-d433-w238/closed_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "inputs": "Faculties list with nothing equipped.",
+   "reference": "'(Remove All)' yellow.",
+   "kuluu": "Grey.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-d433-w238/fac_ref.png",
+    "artifacts/implement-d433-w238/fac_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "inputs": "East Ronfaure (101), Wild Rabbit 17190923 held and unkillable, Gestation removed. Engaged with the 5-row action menu open, Escape 4 times or more.",
+   "reference": "The menu stays open at the same level; status stays 1.",
+   "kuluu": "Same (menu opened by choosing Attack from the Enter list).",
+   "result": "matched",
+   "golden": "docs/trial-goldens/monstrosity-engaged-menu-escape.json",
+   "frames": [
+    "artifacts/implement-d433-w238/esc1_ref.png",
+    "artifacts/implement-d433-w238/k5esc_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "inputs": "Typed /attack <t> with no menu open, twice.",
+   "reference": "The 5-row menu opens by itself.",
+   "kuluu": "No menu opens; Enter then lists Attack, Magic, Abilities, Check while engaged.",
+   "result": "different",
+   "cause_from_reading": "Possible: the Enter list takes engaged from current_goal == ReactorGoal::Engaged (kuluu/src/view_native/text_input/mod.rs), not the server status. Not proven.",
+   "frames": [
+    "artifacts/implement-d433-w238/eng_ref.png",
+    "artifacts/implement-d433-w238/eng2_ref.png",
+    "artifacts/implement-d433-w238/eng4_kuluu.png",
+    "artifacts/implement-d433-w238/eng5_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "inputs": "Engaged 5-row menu.",
+   "reference": "Disengage has no submenu arrow.",
+   "kuluu": "Disengage has a submenu arrow.",
+   "result": "different",
+   "frames": [
+    "artifacts/implement-d433-w238/esc1_ref.png",
+    "artifacts/implement-d433-w238/k5_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.23.13",
+   "inputs": "Walking motion of another player's monipulator, --timing launch.",
+   "result": "skipped",
+   "measured": "Kuluu perf summary 3.9 to 6.6 fps at host load 23; below the 25 fps gate. Reference rate not measured."
+  }
+ ]
+}

@@ -798,8 +798,8 @@ pub fn key_drive_system(
             continue;
         }
         if let KeyMsg::ReadMenuStack(unity, reply) = msg {
-            let d = scene.as_deref().and_then(|s| s.snapshot.dialog.as_ref());
-            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity, d));
+            let s = scene.as_deref();
+            let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls, unity, s));
             continue;
         }
         if let KeyMsg::ReadScene(read, reply) = msg {

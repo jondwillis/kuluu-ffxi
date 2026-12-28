@@ -1,0 +1,24 @@
+{
+ "name": "chocobo-veteran-desk-473-490",
+ "specs": [
+  {
+   "name": "join",
+   "path": "chat",
+   "contains": "Are you sure you want to go through with this?"
+  },
+  {
+   "name": "desk",
+   "path": "chat",
+   "contains": "Hello! What might I interest you in today?"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798399536,
+ "ref": {
+  "join": false,
+  "desk": true
+ },
+ "ref_missing": []
+}

@@ -1235,6 +1235,7 @@ mod tests {
     fn provided_hover_emits_drawn_identity_without_writing_the_stack() {
         let mut app = projection_app();
         app.insert_resource(ProviderMenuInputAvailable)
+            .add_message::<bevy::picking::pointer::PointerInput>()
             .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
             .add_systems(Update, super::super::menu::menu_mouse_hover_system);
         let kind = MenuKind::Provided {
@@ -1263,6 +1264,14 @@ mod tests {
             },
             bevy::picking::hover::Hovered(true),
         ));
+        app.update();
+        assert!(
+            app.world()
+                .resource::<Messages<MenuProviderHovered>>()
+                .is_empty(),
+            "a list that opens under a resting pointer keeps its row"
+        );
+        crate::hud::list_hover::test_pointer::move_mouse(&mut app);
         app.update();
         let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
             unreachable!()

@@ -1,0 +1,33 @@
+{
+  "record": "Mog Garden harvest: the items that docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json left open (node model, result scene, first-menu cancel)",
+  "actor": "implement-d433-w246",
+  "date": "2026-12-27",
+  "label": "synthetic provider, not LSB-produced behaviour: award, item, timing and update replies are invented. Only client drawing for given inputs is scored.",
+  "identity": {
+    "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing (30 FPS requested)",
+    "kuluu": "commit 1507a25b5 (kuluu-stage40, sha256 739e68fea1c7), --menu-profile baseline --timing",
+    "server": "local server slot 1, lazy, --zones 280, --why overlay",
+    "characters": "private xs copies of Surveysixr (reference) and Surveysixn (Kuluu); bag size raised to 80 with UPDATE char_storage",
+    "frame_rate": "host load 20 to 36; Kuluu perf summary read 4.6 to 5.7 fps. Motion and timing are not scored."
+  },
+  "evidence": "artifacts/implement-d433-w246/",
+  "observed": {
+    "furrow_first_menu_cancel": "Escape leaves the query 'What will you do?' open in both clients (rank 0 menu and matured menu). matched",
+    "grove_first_menu_cancel": "Escape closes the query with no further line and returns status 0 in both. The c2s end option of this cancel was not captured. matched",
+    "result_scene_1033_1057": "No text, no camera movement by the event, HUD (clock, compass, party) back, status 0. Movement keys moved both characters after the vein harvest. Reference c2s: 1017 update 0 and end 0, 1033 end 0; 1041 update 1 and end 1, 1057 end 0 (ref-c2s-05b.json).",
+    "vein_harvest_motion": "Both draw the character with a pickaxe during the vein harvest (still frame m1). Motion not scored.",
+    "node_after_harvest": "Grove 17924131 (frames n0, h11) and vein 17924139 (v0, m3): the scenery in front of the character is unchanged after the harvest in both clients, one camera pose each. Not checked: other angles, a later zone reload.",
+    "reference_actor_after_event": "The reference draws no actor for index 35, 36 or 43 after the event (the known 50-actor rule, kuluu-next-f6s0.18.11.8.12). A same-zone !pos restores them."
+  },
+  "differences": {
+    "kuluu-next-f6s0.124": "During a talk event Kuluu draws its own character at the server height; the reference keeps the floor height. Trigger: warp height above the floor.",
+    "kuluu-next-f6s0.125": "During a talk event Kuluu keeps drawing the target arrow; the reference draws none."
+  },
+  "confirmation_only": "Furrow lines, rows and default cursor, grove and vein lines, rows, award lines: as the survey-b64a-w53 record. Not rescored.",
+  "not_run": [
+    "entry prompts with the Pioneer's Badge and the pond examine: existing matched rows (Dangueubert staged menu and entry; pond dredger lines and query) already cover them",
+    "second harvest on one actor",
+    "result scene motion at 25 fps or more",
+    "golden record for the cancel menu state"
+  ]
+}

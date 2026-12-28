@@ -18,14 +18,17 @@ use bevy::prelude::*;
 use kuluu_snapshot::{ChatSpanKind, DialogState};
 
 use crate::hud::detail_badges::DetailBadges;
+use crate::hud::event_query::BORDER_PX;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_screen::detail_text_style;
+use crate::hud::item_screen::{detail_columns_frame, detail_text_style};
 use crate::hud::item_ui::{self, set_icon};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
 const ICON: style::Length = style::Length::points(32.0);
+/// How far the icon sits below the first text line, as on the item card.
+const ICON_DROP: style::Length = style::Length::points(8.0);
 /// The reference card here shows the Items window's card rows, through the
 /// item-level row and its page arrow (Smithy Moogle reforge preview,
 /// docs/parity-scorecard/npc.json): the first page of
@@ -152,18 +155,19 @@ fn longest_name_run(label: &str, names: impl IntoIterator<Item = String>) -> Opt
         .max_by_key(|run| run.len())
 }
 
-/// Spawns the hidden help window inside the query window `window`.
+/// Spawns the hidden help window inside the query window `window`. Its insets are the item card's,
+/// and its outer edges stand on the query window's, so a description breaks its lines alike in
+/// both.
 pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
+    let (mut node, fill, chrome) = detail_columns_frame();
     node.position_type = PositionType::Absolute;
-    node.left = Val::ZERO;
+    // An absolute child is placed inside the parent's border.
+    node.left = style::Length::points(-BORDER_PX).val();
+    node.right = style::Length::points(-BORDER_PX).val();
     node.bottom = Val::Percent(100.0);
-    node.width = Val::Percent(100.0);
+    node.width = Val::Auto;
     node.margin = UiRect::bottom(style::space::GUTTER.val());
-    node.flex_direction = FlexDirection::Row;
     node.align_items = AlignItems::FlexStart;
-    node.column_gap = style::space::GUTTER.times(3.0).val();
-    node.display = Display::None;
     window
         .spawn((EventItemHelp, node, fill, chrome))
         .with_children(|card| {
@@ -173,6 +177,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 Node {
                     width: ICON.val(),
                     height: ICON.val(),
+                    margin: UiRect::top(ICON_DROP.val()),
                     flex_shrink: 0.0,
                     ..default()
                 },
@@ -181,6 +186,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
             card.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
+                flex_basis: Val::ZERO,
                 min_width: Val::ZERO,
                 ..default()
             })
@@ -424,6 +430,28 @@ mod tests {
     }
 
     #[test]
+    fn the_help_window_is_as_wide_as_the_query_window_with_its_border() {
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let node = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventItemHelp>>()
+            .single(app.world())
+            .expect("one help window");
+        let edge = style::Length::points(-BORDER_PX).val();
+        assert_eq!((node.left, node.right, node.width), (edge, edge, Val::Auto));
+    }
+
+    #[test]
     fn the_help_name_draws_in_the_white_text_colour() {
         fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             let placeholder = item_ui::transparent_placeholder(&mut images);
@@ -487,6 +515,32 @@ mod tests {
         for line in lines {
             assert_eq!(lettering(world, line), want);
         }
+    }
+
+    /// The help window leaves its text the width that the item card leaves it.
+    #[test]
+    fn the_help_text_has_the_item_card_width() {
+        fn spawn(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let placeholder = item_ui::transparent_placeholder(&mut images);
+            commands.spawn_empty().with_children(|window| {
+                spawn_item_help(window, placeholder);
+            });
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_systems(Startup, spawn);
+        app.update();
+        let help = app
+            .world_mut()
+            .query_filtered::<&Node, With<EventItemHelp>>()
+            .single(app.world())
+            .expect("one help window");
+        let (card, ..) = detail_columns_frame();
+        assert_eq!(help.padding, card.padding);
+        assert_eq!(help.column_gap, card.column_gap);
+        assert_eq!(help.border, card.border);
+        assert_eq!(help.display, Display::None);
     }
 
     /// The Hretha earring card lists every equipment stat row the reference

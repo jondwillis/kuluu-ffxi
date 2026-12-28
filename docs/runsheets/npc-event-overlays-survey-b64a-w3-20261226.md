@@ -79,6 +79,10 @@ Send each line from both characters, 2 s apart. All are under 129 bytes.
 Cordell and 17113845 have no `status` in `npcs.yaml`, so the server does not send them until `setStatus`. If the second `!pos` does not redraw, use `!zone 230` and back.
 Face the actor before Talk; the headings are not checked.
 
+Live notes, survey-b64a-w62, 2026-12-27 (F and G paired in full):
+- G: actor 17113845 is untargetable. After `setStatus`, run `!exec GetNPCByID(17113845):setUntargetable(false)`.
+- G: mobs attack. Despawn them. Do not use `!hide`; the reference refuses Talk while invisible.
+
 ## 5. What to compare and expect
 
 For every step compare: dialog lines and speaker label, menu rows and order, default cursor, and the c2s `0x05B` option.

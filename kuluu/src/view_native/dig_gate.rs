@@ -38,7 +38,7 @@ pub struct DigFacts {
 /// The chocobo index that digs on any floor.
 const ANY_FLOOR_INDEX: u8 = 3;
 /// The chocobo indices that dig in an \[S\] zone.
-const S_ZONE_INDICES: std::ops::RangeInclusive<u8> = 2..=4;
+const S_ZONE_INDICES: std::ops::RangeInclusive<u8> = 2..=3;
 /// The chocobo index that never digs.
 const NO_DIG_INDEX: u8 = 4;
 

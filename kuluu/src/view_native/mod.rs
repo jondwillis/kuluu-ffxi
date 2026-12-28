@@ -956,6 +956,11 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
                 .before(kuluu_render::scene::sync_entities_system)
                 .before(kuluu_render::hud::target_panel::TargetPanelSet)
                 .run_if(in_state(AppPhase::InGame)),
+            auto_target::self_use_target_system
+                .after(kuluu_render::scene::auto_clear_target_system)
+                .before(kuluu_render::scene::sync_entities_system)
+                .before(kuluu_render::hud::target_panel::TargetPanelSet)
+                .run_if(in_state(AppPhase::InGame)),
         ),
     );
 

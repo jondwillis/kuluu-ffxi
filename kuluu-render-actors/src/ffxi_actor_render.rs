@@ -275,6 +275,13 @@ fn entity_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool) -> bool {
                 && kuluu_render_core::snapshot::defeated_status(entity.animation)))
 }
 
+/// [`entity_reads_dead`], held for an actor that already read dead while its status byte stays
+/// death ([`kuluu_render_core::snapshot::holds_corpse`]).
+fn corpse_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool, was_dead: bool) -> bool {
+    entity_reads_dead(entity, is_self)
+        || (!is_self && kuluu_render_core::snapshot::holds_corpse(was_dead, entity.animation))
+}
+
 fn special_log_enabled() -> bool {
     tracing::enabled!(target: "special", tracing::Level::DEBUG)
 }
@@ -3398,6 +3405,10 @@ impl FfxiRenderActor {
     pub fn begin_work_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         self.begin_fitted_motion(clip_id, motion);
         self.hold_event_motion_end();
+        // The held last frame keeps the previous stroke selected, so an equal clip needs a new
+        // request to play again.
+        self.baseline_motion.requested = None;
+        self.current_clip = None;
     }
 
     /// Lets the clip of a work routine that was stopped end with its own last frame.
@@ -9404,8 +9415,10 @@ pub fn tick_live_ffxi_actors(
         let mut dead_now = std::collections::HashSet::<u32>::new();
         for e in &state.snapshot.entities {
             frame_scratch.live_ids.insert(e.id);
-            let reads_dead = entity_reads_dead(e, self_id == Some(e.id));
-            let was_dead = frame_scratch.prev_dead.insert(e.id, reads_dead);
+            let is_self = self_id == Some(e.id);
+            let was_dead = frame_scratch.prev_dead.get(&e.id).copied();
+            let reads_dead = corpse_reads_dead(e, is_self, was_dead == Some(true));
+            frame_scratch.prev_dead.insert(e.id, reads_dead);
             if was_dead == Some(true) && !reads_dead {
                 frame_scratch.raised.insert(e.id);
             }
@@ -22286,7 +22299,7 @@ mod near_camera_range_tests;
 
 #[cfg(test)]
 mod entity_death_tests {
-    use super::entity_reads_dead;
+    use super::{corpse_reads_dead, entity_reads_dead};
     use ffxi_proto::decode::animation;
     use kuluu_snapshot::{Entity, EntityKind};
 
@@ -22343,6 +22356,16 @@ mod entity_death_tests {
         assert!(!entity_reads_dead(&standing, false));
         let second_defeat = entity(EntityKind::Pc, Some(0), animation::DEATH);
         assert!(entity_reads_dead(&second_defeat, false));
+    }
+
+    #[test]
+    fn a_corpse_with_hp_again_holds_while_the_status_byte_is_death() {
+        let healed = entity(EntityKind::Mob, Some(100), animation::DEATH);
+        assert!(corpse_reads_dead(&healed, false, true));
+        assert!(!corpse_reads_dead(&healed, false, false));
+        assert!(!corpse_reads_dead(&healed, true, true));
+        let standing = entity(EntityKind::Mob, Some(100), animation::NONE);
+        assert!(!corpse_reads_dead(&standing, false, true));
     }
 
     #[test]

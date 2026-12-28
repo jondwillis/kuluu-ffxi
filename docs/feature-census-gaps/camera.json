@@ -18,12 +18,37 @@
   {
    "family": "camera",
    "scenario": "Settled camera pitch of a mounted player after a server position set",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-rlxx8",
+   "owner_bead": "kuluu-next-wws.37",
    "confidence": "exists",
    "basis": "survey-b64a-w37, uncontrolled: after setPos while mounted the reference read pitch -22.53 and Kuluu -20.55, on spots 4 yalms apart",
-   "reachability": "Both mounted on one spot in turn; setPos, wait 9 s, read the motion log and key-drive camera."
+   "reachability": "Both mounted on one spot in turn; setPos, wait 9 s, read the motion log and key-drive camera.",
+   "chart": "docs/charts/camera-mounted-settle.md#settled-camera-pitch-of-a-mounted-player-after-a-server-position-set",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Box 1 and mount lift values were not parsed by this chart.",
+    "A vertical actor move on some surfaces can shift the eye once more (flag set in f_100a4ed0).",
+    "Recent input can pause the vertical correction.",
+    "The recorded -22.53 against the charted 20.6 was read on uncontrolled spots.",
+    "First-person view was not charted."
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera framing while riding a large mount (adamantoise, mount id 25) at default distance",
+   "basis": "survey-b64a-w72 2026-12-27: Kuluu drew large mounts bigger and the adamantoise rider out of view; camera distance was not matched.",
+   "reachability": "!mount 25 on both, set both cameras to one distance with camera_view.py, compare rider and mount framing.",
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "priority": 3,
+   "confidence": "inferred",
+   "state": "open",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
   }
  ]
 }

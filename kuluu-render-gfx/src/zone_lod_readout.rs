@@ -68,7 +68,12 @@ pub fn report_zone_lod(
     camera_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     cull: ZoneChunkCullSettings,
     visibility: Res<ActiveZoneVisibility>,
-    lod_q: Query<(&GlobalTransform, &ZoneMeshLod, Option<&ZoneBlockSlot>)>,
+    lod_q: Query<(
+        &GlobalTransform,
+        &ZoneMeshLod,
+        Option<&ZoneBlockSlot>,
+        Has<crate::zone_spawn_tags::ZoneDoorLeaf>,
+    )>,
     mut readout: ResMut<ZoneLodReadout>,
 ) {
     readout.entries.clear();
@@ -78,11 +83,13 @@ pub fn report_zone_lod(
     };
     readout.eye = Some(camera_t.translation());
     let cull = cull.cull();
-    readout.entries.extend(lod_q.iter().map(|(t, lod, slot)| {
-        let slot = slot.map_or(ZONE_SLOT_MAIN, |s| s.0);
-        let listed = visibility.admits(slot, lod.placement_index);
-        zone_lod_entry(lod, listed, t, camera_t, cull)
-    }));
+    readout
+        .entries
+        .extend(lod_q.iter().map(|(t, lod, slot, door_leaf)| {
+            let slot = slot.map_or(ZONE_SLOT_MAIN, |s| s.0);
+            let listed = door_leaf || visibility.admits(slot, lod.placement_index);
+            zone_lod_entry(lod, listed, t, camera_t, cull)
+        }));
 }
 
 #[cfg(test)]

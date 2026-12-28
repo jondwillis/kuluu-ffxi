@@ -1,0 +1,36 @@
+{
+ "name": "brenner-faq-244-178-subjects",
+ "specs": [
+  {
+   "name": "matches",
+   "path": "chat",
+   "contains": "Private matches require a reservation"
+  },
+  {
+   "name": "flammen",
+   "path": "chat",
+   "contains": "A Flammen-Brenner is a device"
+  },
+  {
+   "name": "sprint",
+   "path": "chat",
+   "contains": "can be used to increase the player"
+  },
+  {
+   "name": "ko",
+   "path": "chat",
+   "contains": "In the event of a KO, you will be returned"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798406347,
+ "ref": {
+  "matches": true,
+  "flammen": true,
+  "sprint": true,
+  "ko": true
+ },
+ "ref_missing": []
+}

@@ -747,12 +747,28 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: Remove objective with nonzero progress asks a second confirmation",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference asks 'Your progress will be reset ... Are you sure?' with No focused. Kuluu removes at once.",
+   "status": "matched",
+   "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
    "bead": "kuluu-next-f6s0.122",
-   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a3/remove_confirm_ref.png | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
-   "identity": "november"
+   "evidence": "docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json",
+   "identity": "d433-w235-e8acf8492"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: No and Escape on the second Remove objective confirmation",
+   "status": "matched",
+   "bead": "kuluu-next-rdvts",
+   "evidence": "artifacts/implement-d433-w238/escq_ref.png",
+   "identity": "d433-w238-561262f8c"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: position of the second Remove objective confirmation box",
+   "status": "matched",
+   "reason": "Box bottom y=706 as the stored reference; top differs by 11 px.",
+   "bead": "kuluu-next-zdd.152",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   }
  ]
 }

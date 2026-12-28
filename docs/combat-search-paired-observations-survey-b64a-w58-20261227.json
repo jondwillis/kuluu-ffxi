@@ -1,0 +1,62 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w58",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 30 FPS (--timing)",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38/bin/kuluu-fec83f0f7), --menu-profile baseline, --timing",
+  "server": "shared xi-trial (Mac mini)"
+ },
+ "cases": {
+  "A3": {
+   "bead": "kuluu-next-f6s0.35.13",
+   "fixture": "Trialwr (84, reference) and Trialwk (85, Kuluu), West Ronfaure, Forest Hare 17186880 frozen (NO_MOVE, unkillable, no auto-attack), MACC 2000, characters idle and facing it",
+   "method": "GM useMobAbility(648) on each character in turn. motion_trace on ids 84 and 85 on both clients, window captures and Kuluu key-drive frames for 6 s while petrified.",
+   "observed": {
+    "action": "Both clients print 'uses Petro Eyes' and '<name> is petrified'. The first try missed (server resist).",
+    "reference": "Own petrified character and the other petrified character keep idl0 advancing on every traced frame (996 of 996 and 1301 samples). Frame differences on the petrified body match the control character. No grey tint.",
+    "kuluu": "The same: idl0 advances on every traced frame, own and remote, no tint.",
+    "not_covered": "A petrified monster; removal mid-capture (no pose change to release); the 2026-11-28 single freeze note (survey-8409-l, frames lost) is not reproduced."
+   },
+   "result": "matched",
+   "golden": "docs/trial-goldens/petrify-mobskill-pose.json (status line and base idle tag; pose advance is in the traces)",
+   "evidence": [
+    "artifacts/survey-b64a-w58/a3/apply-ref",
+    "artifacts/survey-b64a-w58/a3/petr-ref",
+    "artifacts/survey-b64a-w58/a3/petr-ref_ref.json",
+    "artifacts/survey-b64a-w58/a3/petr-ref_kuluu.json",
+    "artifacts/survey-b64a-w58/a3/petr-kul",
+    "artifacts/survey-b64a-w58/a3/petr-kul_ref.json",
+    "artifacts/survey-b64a-w58/a3/petr-kul_kuluu.json"
+   ]
+  },
+  "A2": {
+   "bead": "kuluu-next-gyh8.4",
+   "fixture": "Trialwr WAR99/BLM49 with Bronze Sword, !capallskills; Forest Hare 17186880 pinned (NO_MOVE, HP mod 20000, auto-attack off), Trialwk watching 4 yalms away",
+   "method": "player:setTP(3000), then setUnkillable(false) setHP(90) on the hare and /ws \"Fast Blade\" 1.2 s later. motion_trace of the hare on both clients, reference s2c tap 0x028 and 0x00E.",
+   "observed": {
+    "kill": "Weapon skill kill confirmed: 'uses Fast Blade', 608 damage, 'defeats the Forest Hare'.",
+    "timing_s_from_reference_ded0": {
+     "ws_finish_0x028": -3.74,
+     "death_status_0x00E": -0.009,
+     "reference_ded0": 0.0,
+     "kuluu_ded0": 0.035
+    },
+    "reference": "one ded0, then cor0 1.67 s later",
+    "kuluu": "one ded0, then cor0; an idl0 start for 0.04 s before ded0"
+   },
+   "result": "matched",
+   "golden": "docs/trial-goldens/death-collapse-ws.json (chat lines; the times are in the traces)",
+   "limits": "One kill; the server sent the death status 3.7 s after the weapon skill result. Late loading and revival not covered.",
+   "evidence": [
+    "artifacts/survey-b64a-w58/a2/k2_ref.json",
+    "artifacts/survey-b64a-w58/a2/k2_kuluu.json",
+    "artifacts/survey-b64a-w58/a2/k2_tap.json"
+   ]
+  }
+ },
+ "restore": {
+  "zone 100 hare 17186880": "despawned to respawn; spawn point set to -473.4,-57.3,426.7 until the next map restart (original point not recorded)",
+  "Trialwr": "RDM99, zone 230; Bronze Sword left in inventory",
+  "Trialwk": "zone 230"
+ }
+}

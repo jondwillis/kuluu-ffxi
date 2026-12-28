@@ -195,12 +195,21 @@
    "owner_bead": "kuluu-next-sfv4.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/menu-help-toolbar.md"
+   "evidence": "docs/menu-help-toolbar.md",
+   "chart": "docs/charts/hud-help-caption-scroll.md#first-long-hint-and-pointer-hover",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which menus raise a busy animation on a row change, and whether it is the Downloading data display",
+    "text area width on screen, and whether the window layout runs before the first hint of a process",
+    "that menu helpwind is the top bar",
+    "measured on-screen times, including frame time after a zone load"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "hud",
@@ -306,24 +315,65 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map after a GM tally-end that resends unchanged data",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.23.12",
    "residual_of": "hud: Region Info Conquest map after a weekly tally changes one region, with a no-change control: map data and announcement order",
    "confidence": "unknown",
    "basis": "Seen once 2026-12-27: after !updateconquest 1 the reference map kept the old markers and Kuluu showed new ones.",
-   "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both."
+   "reachability": "Fresh local server, DB controls mixed, both logged in, !updateconquest 1, /rmap at once and after 130 s; tap s2c 0x05E and c2s 0x05A on both.",
+   "chart": "docs/charts/hud-region-info.md#conquest-map-after-a-tally-end-resend",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which window event calls f_101e95d0, which zeroes the 120 s stamp and asks again",
+    "how the blanked map looks before the reply",
+    "whether a zone change clears a request that never got a reply",
+    "the chat lines of a tally-end are separate server messages, not charted",
+    "whether another sender asks with 0x05A at zone-in"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "hud",
    "scenario": "Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w59)",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
    "residual_of": "hud: Compass dots for the current target and pet, and mob dot range as NIN",
    "basis": "survey-b64a-w47 recorded a targeted NPC only",
    "reachability": "Runsheet A5 (gap-solo-combat-survey-b64a-w33): zone lease if a mob is spawned; !changejob to a NIN and a pet job and restore",
+   "confidence": "exists",
+   "scorecard_rows": [
+    "hud: Compass dot of a targeted player keeps the PC tint",
+    "hud: Compass dot of a targeted mob keeps the mob tint",
+    "hud: Compass mob dot colour"
+   ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the pet, and the mob dot range as NIN",
+   "scorecard_rows": [
+    "hud: Compass dot of the player's own pet and of another player's pet at the same height",
+    "hud: Compass monster dot as NIN: drawn up to 36 yalms",
+    "hud: Compass monster dots after a job change to NIN: shown only after the Map closes",
+    "hud: Compass monster dot as NIN: fade with distance"
+   ],
+   "state": "scored 2026-12-27 (survey-b64a-w68, docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json): pet dots and NIN range matched, fade different, needs-fix kuluu-next-wsj6g",
+   "priority": "3",
+   "owner_bead": "kuluu-next-rvly.37",
+   "residual_of": "hud: Compass dot of the pet and of a targeted mob or player, and the mob dot range as NIN",
+   "basis": "survey-b64a-w59 recorded a targeted player and mob only",
+   "reachability": "Runsheet A5: !changejob to SMN 75, !addspell 296, summon Carbuncle, capture. For range, hold one mob (hold-mob) on open ground near !pos 586 -1 352 106 and capture at 30, 34, 38 and 42 yalm; restore jobs and the mob.",
    "confidence": "exists"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.37",
+   "basis": "survey-b64a-w68 2026-12-27 paired own and other players' pet dots at one height, and the NIN monster dot. The reference once drew no dot for another player's pet far below; not isolated in Kuluu.",
+   "reachability": "Shared server: two characters, one with a pet in a party, on a slope with more than 4 yalms of height; then change the job."
   }
  ]
 }

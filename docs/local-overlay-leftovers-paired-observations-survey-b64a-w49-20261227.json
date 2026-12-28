@@ -1,0 +1,90 @@
+{
+ "actor": "survey-b64a-w49",
+ "date": "2026-12-27",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline"
+ },
+ "kuluu": {
+  "commit": "fec83f0f7",
+  "menu_profile": "baseline",
+  "window": "1280x720"
+ },
+ "server": "ephemeral local lock-server copy slot 0, --why overlay, synthetic provider (not LSB-produced behaviour)",
+ "characters": {
+  "reference": "Surveyfour",
+  "kuluu": "Surveyfoun"
+ },
+ "cases": [
+  {
+   "id": "ionis-guard",
+   "bead": "kuluu-next-f6s0.35.11",
+   "actor_npc": "Fleuricette 17826164, zone 256, events 1200/1201",
+   "evidence": "artifacts/survey-b64a-w49/ionis/",
+   "observed": {
+    "I1": "synNoBadge: lines 12365/12366 with the badge key item name in blue, no menu, c2s 0x05B option 0 (event 1200) on both",
+    "I2": "12367 intro with speaker label; 'What do you need?' rows Would you cast/Can you tell/What exactly/Absolutely nothing, 3 visible, default row 0; fee lines 12370/12371; 'Truly have Ionis cast? (Bayld: 5)' rows Cast away!/Not so fast., default row 1 on both",
+    "I3": "Cast away! with 5 shown bayld: refusal lines (ample bayld) then the top query again on both",
+    "I4_I5": "Absolutely nothing ends with option 0x40000000; Not so fast returns to the top query with no line; Escape at a query or message ends with 0x40000000 on both",
+    "I6_I8": "12376, 'Select a coalition.' rows None./Pioneers'./Peacekeepers'/...; Pioneers' with bits 0 prints 12378/12379; with synP1 17 synP2 3 Moderate Attack Enhancement, Minor Defense Enhancement and Minor Magic Defense Bonus, same lines and order on both",
+    "I9": "'What exactly is Ionis?' prints the three lines 12386-12388 and returns to the top query on both",
+    "I10": "Cast away! with balance 100: 12373 donation line, event ends with option 1 on Kuluu; Ionis icon with 2h countdown on both; server balance 90 on both",
+    "golden": "docs/trial-goldens/adoulin-ionis-guard.json (chat[-1] text and mode at the top query)",
+    "not_run": "I11 repeat (the overlay has no active-effect refusal) and the optional grant line 12389"
+   },
+   "difference": "Kuluu keeps every event line in the log box (up to 10 rows) while the reference drops older rows during the same event; already filed as kuluu-next-f6s0.27.102, no new row",
+   "verdict": "matched apart from the known log-row difference"
+  },
+  {
+   "id": "geas-no-and-order",
+   "bead": "kuluu-next-f6s0.27.18.2",
+   "actor_npc": "??? 17957437, zone 288, event 9200, gfMask 5, gfPost 1",
+   "evidence": "artifacts/survey-b64a-w49/geas/",
+   "observed": {
+    "menu": "Proffer which item? with None of these./Wepwawet's tooth./Aglaophotis bud. and Commence battle? Yes./No. default No, same on both",
+    "no": "No at Commence battle? reopens the Proffer list with the cursor on the chosen row; no c2s 0x05B for No, on both",
+    "packet_order": "c2s 0x05B: 0x00770002 at the row pick (level 119), then at Yes 0x0b4f0001 (key item 2895), then end 0x00000001; payload bytes equal apart from sequence and UniqueNo on both"
+   },
+   "verdict": "matched"
+  },
+  {
+   "id": "register-7831",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "actor_npc": "Register of Deeds 17969978, zone 291, event 7831; rdP0 458752, rdP2 123, rdP3 1053699, rdP5 2, rdP4 0",
+   "evidence": "artifacts/survey-b64a-w49/rd/",
+   "observed": {
+    "menu": "What will you verify? Nothing for now./Notorious monsters defeated./Victory tallies., same default",
+    "tallies": "'Escha and Reisenjima Victory Tallies:' Go back./Monsters defeated: 123./Notorious monsters defeated: 7./Defeated Quetzalcoatl 3 times./Defeated Mireu 2 times., same order and 3-row window with scroll bar; the cursor stops at the last row on both"
+   },
+   "verdict": "matched"
+  },
+  {
+   "id": "einherjar-chamber-list",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "actor_npc": "Entry Gate 17097343, zone 78, event 2, Smoldering Lamp trade",
+   "evidence": "artifacts/survey-b64a-w49/ein/",
+   "observed": {
+    "menu": "'Select option:' Confirm destination./Cancel recording./Confirm entry conditions. with Cancel default on both",
+    "lists": "'Select' Quit. then chamber rows; last row by mask: 0xF80 Waltraute's (6), 0xC00 Brunhilde's (9), 0x800 Odin's Chamber (10), 0x1000 Odin's Chamber II. (11); same rows and order on both",
+    "options": "c2s 0x05B update/finish equal on both: I1 4/68, I2 6/54, I3 7/55, I4 9/73, I5 10/74, I6 11/75, I7 10/58, I8 11/59",
+    "gathering": "'Gathering data...' wait line on both"
+   },
+   "verdict": "matched",
+   "difference": "Zone 78 scene at the same pose: Kuluu is browner and draws rock geometry at the top of the frame where the reference shows grey floor (preflight zone, focal, hour and fine weather equal). Filed as a bug with a needs-fix row."
+  },
+  {
+   "id": "fishing-unknown-bait",
+   "bead": "kuluu-next-f6s0.29.12",
+   "setup": "local server only: fishing_bait row 17395 deleted, map restarted; zone 248 !pos 46 1.04 -47.5; rod 17389, bait 17395 x12",
+   "evidence": "artifacts/survey-b64a-w49/fish/",
+   "observed": {
+    "control": "Little Worm (17396) on the same spot starts fishing",
+    "refusal": "/fish with Lugworm prints 'You cannot use that command at the moment. Please try again later.' in chat mode 123 (same colour) on both; player status stays idle (0) and the bait count stays 12 on both",
+    "golden": "docs/trial-goldens/fish-unknown-bait.json",
+    "also": "the actor shadow includes the sheathed rod in Kuluu and not in the reference (not scored; one view)"
+   },
+   "verdict": "matched"
+  }
+ ]
+}

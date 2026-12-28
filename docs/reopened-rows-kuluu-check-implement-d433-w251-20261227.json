@@ -1,0 +1,124 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w251",
+ "title": "Kuluu check of reopened rows against stored reference halves",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "note": "stored records only; no reference launch"
+ },
+ "identity": {
+  "kuluu_commit": "09449686f",
+  "kuluu_profile": "run-client.py --menu-profile baseline --timing, 1280x720",
+  "servers": "one local server (slot 0, --why weather)",
+  "character": "Surveythrn, local database copy, discarded",
+  "host": "Mac mini"
+ },
+ "goldens": "docs/trial-goldens/pet-rename-underscore-name-implement-d433-w251.json (name state only). No state path covers the other deciding values (icon count, file hashes, layout cells, Wide Scan row text, nameplate draw, particle world axes).",
+ "rows": [
+  {
+   "family": "delivery",
+   "scenario": "Delivery box grid icon: stack count on a stackable item of quantity 1",
+   "bead": "kuluu-next-f6s0.28.31",
+   "result": "matched",
+   "reference_half": "value in docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json row and Bead: the reference shows 1. cap8_ref.png is not on this host.",
+   "note": "delivery_box box 1 of Surveythrn: A Egg qty 1 (1488) and Bronze Sword. The A Egg icon shows 1; the sword shows no number.",
+   "frames": [
+    "artifacts/implement-d433-w251/delivery_grid_kuluu.png"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "bead": "kuluu-next-7m8.27.19",
+   "result": "matched",
+   "reference_half": "Bead description: the reference round trip restores AUCSORT.DAT and acq.dat (artifacts/survey-e1c4-xl, not opened here).",
+   "note": "Saved slot A with Body sorted By Resistance and a /tell to Surveysixn. Then Reset List and a /tell to Surveyref changed both files. Load restored both sha256 (acq.dat 3823aa08..., AUCSORT.DAT 0be153f9...), and Body opened in resistance order. Each launch has its own settings directory, so slot-a.json was copied into the loading launch.",
+   "frames": [
+    "artifacts/implement-d433-w251/settings_saved_kuluu.png",
+    "artifacts/implement-d433-w251/settings_loaded_kuluu.png",
+    "artifacts/implement-d433-w251/settings_body_by_resistance_saved_kuluu.png",
+    "artifacts/implement-d433-w251/settings_body_after_load_kuluu.png",
+    "artifacts/implement-d433-w251/settings_hashes_saved.txt",
+    "artifacts/implement-d433-w251/settings_hashes_after_load.txt"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
+   "bead": "kuluu-next-8lzur",
+   "result": "matched",
+   "reference_half": "values in docs/mog-house-stacking-reference-implement-084c-w764-20261226.json",
+   "note": "Own Mog House 2F. Desk at column 8, row 11. Placing the Blue Pitcher: green single squares on the free desk cells at desk height, no blue square there, footprint on the south-west cell, red. Server stored level 5 at column 9, row 12 (reference: desk 3,11, pitcher 4,12, level 5). Desk menu with the pitcher on it: Remove dim. Rearranging the desk four cells east moved the pitcher with it at level 5. Not checked: grey cells, Remove All order.",
+   "frames": [
+    "artifacts/implement-d433-w251/mog_green_cells_kuluu.png",
+    "artifacts/implement-d433-w251/mog_desk_remove_dim_kuluu.png"
+   ]
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list name for an entry whose 0x0F4 sName has an underscore",
+   "bead": "kuluu-next-fozq",
+   "result": "matched",
+   "reference_half": "value in docs/pet-and-wide-scan-name-observation-20261226.json",
+   "note": "Injected 0x0F6 start, 0x0F4 (ActIndex 61, sName Scan_Mob), 0x0F6 end. The list reads Forest Hare.",
+   "frames": [
+    "artifacts/implement-d433-w251/widescan_forest_hare_kuluu.png"
+   ]
+  },
+  {
+   "family": "pets",
+   "scenario": "Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate, target box and pet gauge",
+   "bead": "kuluu-next-fozq",
+   "result": "different",
+   "reference_half": "values in docs/pet-and-wide-scan-name-observation-20261226.json: Carbu_ncle, then Re_named on the three surfaces",
+   "note": "State reads Carbu_ncle after summon and Re_named after the injected 0x067, and the nameplate draws both. The target box and pet gauge draw 'Carbu ncle' and 'Re named': the underscore is invisible. outlined_smoothing in kuluu-render-ui/src/ui_style.rs picks font smoothing from the text at spawn only, so text set later keeps smoothing off (read of the source; not tested by a change).",
+   "frames": [
+    "artifacts/implement-d433-w251/pet_underscore_hidden_kuluu.png",
+    "artifacts/implement-d433-w251/pet_rename_underscore_hidden_kuluu.png"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Opening event 367 flat-fill shot: name label of Jack of Spades at 43 yalms",
+   "bead": "kuluu-next-5wrru",
+   "result": "matched",
+   "reference_half": "values in docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json",
+   "note": "!cs 367 in Windurst Woods after answering Maybe later to the Adoulin prompt. The captured flat-fill frame (one) has no Jack of Spades label; the Nanaa Mihgo dialog keeps its names.",
+   "frames": [
+    "artifacts/implement-d433-w251/e367_flatfill_kuluu.png",
+    "artifacts/implement-d433-w251/e367_sheet_kuluu.png"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "bead": "kuluu-next-fk50.209",
+   "result": "matched",
+   "reference_half": "values on the Bead (implement-084c-w766): curtain upright along world X, splash flat. jugner-rain-edges.txt is not on this host.",
+   "note": "Zone 104 at -97 4 385, !setweather 6. particle_census --elements at camera yaw -1.47, 0.12, 2.41 and pitch 1.05, -0.56, 0.00, 0.05: ~1ra world axes stay +X, +Y (curtain upright along X) and ~1h0 +X, +Z (flat).",
+   "frames": [
+    "artifacts/implement-d433-w251/c0.json",
+    "artifacts/implement-d433-w251/c1.json",
+    "artifacts/implement-d433-w251/c2.json",
+    "artifacts/implement-d433-w251/c3.json",
+    "artifacts/implement-d433-w251/c4.json",
+    "artifacts/implement-d433-w251/rain2_kuluu.png"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
+   "bead": "kuluu-next-f6s0.32.1.9",
+   "result": "not scored (comment only)",
+   "reference_half": null,
+   "note": "Gamepad opens Kuluu's gamepad assignment list (Buttons and Menu Directions); Escape returns to title Config. Display opens Kuluu's Graphics page; Escape returns to title Config with the cursor on Display. The row reason that says both do nothing is out of date.",
+   "frames": [
+    "artifacts/implement-d433-w251/title_config_kuluu.png",
+    "artifacts/implement-d433-w251/title_gamepad_kuluu.png",
+    "artifacts/implement-d433-w251/title_display_kuluu.png"
+   ]
+  }
+ ]
+}

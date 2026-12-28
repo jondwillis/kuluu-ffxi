@@ -1,0 +1,16 @@
+{
+ "name": "fellow-promyvion-yes",
+ "specs": [
+  "chat[-1].text",
+  "cursor.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798405996,
+ "ref": {
+  "chat[-1].text": "Beatrice : Well, let's head back then. I discovered a lot today.",
+  "cursor.row": null
+ },
+ "ref_missing": []
+}
