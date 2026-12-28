@@ -713,6 +713,14 @@
     "The setting that turns on the second input mode (0x1025F680)",
     "The status, event and zone changes that also clear auto-run"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Mount clip playback rate on mounts whose Info byte 0x0F is not the default",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-f6s0.136",
+   "basis": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json: static read, percent rate for the mount's clips; not run."
   }
  ]
 }
