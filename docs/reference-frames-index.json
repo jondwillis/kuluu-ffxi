@@ -185,6 +185,10 @@
   "event/36-ceizak-401-416": [
    {"path": "artifacts/implement-084c-w641/ev36-401-416.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
   ],
+  "event/779-fellow-route": [
+   {"path": "artifacts/implement-d433-w277/779/top243_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 779/top243_ref.png"},
+   {"path": "artifacts/implement-d433-w277/779/menu238_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 779/menu238_ref.png"}
+  ],
   "event/csid758-high-angle": [
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"},
    {"path": "artifacts/implement-084c-w716/f6s0.18.98/r138.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json", "note": "csid 758 high-angle shot, local slot"}
@@ -792,6 +796,9 @@
   "world/buburimu-surf": [
    {"path": "artifacts/implement-084c-w735/s38/bpR/bpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 118, -150 19.1 -340, weather 1; first of 24 frames"}
   ],
+  "world/hazhalm-entry-gate": [
+   {"path": "artifacts/implement-d433-w277/78/z78c_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 78/z78c_ref.png"}
+  ],
   "world/hidden-character": [
    {"path": "artifacts/implement-d433-w259/hide236/h1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "GM-hidden own character over Port Bastok water at night"}
   ],
@@ -844,6 +851,10 @@
   "world/southern-sandoria": [
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
+  ],
+  "world/southern-sandoria-far-bodies": [
+   {"path": "artifacts/implement-d433-w277/230/day39_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 230/day39_ref.png"},
+   {"path": "artifacts/implement-d433-w277/230/night39_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 230/night39_ref.png"}
   ],
   "world/valkurm-cliff-shallows": [
    {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
