@@ -1010,12 +1010,17 @@
    "owner_bead": "kuluu-next-dwfc.7.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w109)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "evidence": "docs/reference-citation-actors-render-contracts.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "scorecard_rows": [
+    "combat: Flinch admission for a player hit while casting",
+    "combat: Flinch clip of a monster hit from the front and from behind (Forest Hare)",
+    "combat: Flinch clip of an idle player hit from the front"
+   ]
   },
   {
    "family": "combat",
@@ -1043,12 +1048,17 @@
    "owner_bead": "kuluu-next-dwfc.7.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w109)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "scorecard_rows": [
+    "combat: Pull skill with a reversed knockback stage on a stock server (Powder Keg, level 0): the player is not moved",
+    "combat: Knockback from a skill with no main-routine knockback stage (Powder Keg at level 1): the player is shoved",
+    "combat: Movement input during a knockback shove: walking adds nothing until it ends"
+   ]
   },
   {
    "family": "combat",
@@ -1058,12 +1068,16 @@
    "owner_bead": "kuluu-next-dwfc.7.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w109)",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "scorecard_rows": [
+    "combat: Authored-path knockback (knockback level row with nonzero stage velocity): distance and time",
+    "combat: Movement input during a knockback shove: walking adds nothing until it ends"
+   ]
   },
   {
    "family": "combat",
@@ -1393,6 +1407,16 @@
     "combat: Gamepad at K.O.: D-pad Left and Right move the 'Return to Home Point?' cursor and step no target",
     "combat: Gamepad at K.O.: confirm opens 'Return to Home Point?', cancel closes it and confirm on Yes returns home"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch admission for a player hit during a melee swing",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.7.14",
+   "confidence": "exists",
+   "basis": "survey-b64a-w109: one reference hit landed in a swing and flinched; no Kuluu hit landed in a swing.",
+   "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips."
   }
  ]
 }

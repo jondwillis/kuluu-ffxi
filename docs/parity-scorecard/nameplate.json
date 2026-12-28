@@ -606,6 +606,16 @@
    "bead": "kuluu-next-f6s0.37.9",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference stays grey until 3.5 to 3.8 s after std0 starts; Kuluu is blue by 1.8 s.",
+   "bead": "kuluu-next-f6s0.114",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
+   "identity": "b64a-w109-29fae3e3a"
   }
  ]
 }
