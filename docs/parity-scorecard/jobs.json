@@ -762,6 +762,28 @@
    "bead": "kuluu-next-zdd.153",
    "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/b1b.jpg",
    "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ready Charge row with Beastmaster as support job",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.65.1",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ready Charge row before any Ready recast entry",
+   "needs": [
+    "kuluu-next-zdd.29.65.2"
+   ],
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Until the server sends a recast entry for Ready, the reference shows Charge 0 and refuses the move. LSB sends no entry at login, so the refusal comes from missing server data. Kuluu treats no entry as full charges and lets the server decide.",
+   "bead": "kuluu-next-zdd.29.65.2",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november",
+   "intent": "port-addition"
   }
  ]
 }

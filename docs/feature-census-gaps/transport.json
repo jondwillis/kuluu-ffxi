@@ -839,7 +839,7 @@
    },
    "evidence": "docs/transport-paired-observations-survey-b64a-w46-20261227.json",
    "chart": "docs/charts/transport-arrival-black-time.md#manaclipper-arrival-black-time",
-   "chart_game": "2026-11-02",
+   "chart_game": "30261102_0",
    "chart_unknowns": [
     "A block clear of the reset counter at 0x10457B2C at zone change was not excluded; it would end the black before event 10",
     "The measured lengths of the server round trips and loads",
