@@ -180,6 +180,16 @@
    "bead": "kuluu-next-fk50.242",
    "evidence": "artifacts/implement-2d89/s55/checks/fk50.242/sheet.png; artifacts/implement-2d89/s55/checks/fk50.242/result.txt",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour lock of a parent routine against the overlay colour of its sub-routine (file 51111)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu tints the body; the reference draws no overlay.",
+   "bead": "kuluu-next-dwfc.15.3",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
   }
  ]
 }
