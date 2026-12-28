@@ -1,0 +1,84 @@
+{
+ "record": "Stage 48 on-screen checks, launch L3 (live pair)",
+ "actor": "implement-d433-w323",
+ "date": "2026-12-28",
+ "identity": "implement-d433-w323-cbccdf364",
+ "pacing": "Both clients --timing. Reference held 30 fps. Kuluu achieved 12 to 23 fps (host load from a second pair). Burst capture 11 to 12 fps. Offsets are seconds from each side own send stamp.",
+ "hch8b": {
+  "verdict": "pass",
+  "zone291": "setPos(-250,-85,430,123,291), weather 1, /localsettings distance 5 (preflight 12=12) then 10 (25=25). Same ridge and foliage groups culled at 12, same forest at 25.",
+  "lower_jeuno": "setPos(-76.524,0,-113.286,224,245). At 0 both cull the far geometry and show the fog colour; at 25 both draw it. Residual: at 0 the reference shows a dark door opening in the far arch and Kuluu does not.",
+  "evidence": [
+   "artifacts/implement-d433-w323/hch8b/p12_ref.png",
+   "artifacts/implement-d433-w323/hch8b/p12_kuluu.png",
+   "artifacts/implement-d433-w323/hch8b/p25_ref.png",
+   "artifacts/implement-d433-w323/hch8b/p25_kuluu.png",
+   "artifacts/implement-d433-w323/hch8b/lj_arch_crop.png",
+   "artifacts/implement-d433-w323/hch8b/lj0c_ref.png",
+   "artifacts/implement-d433-w323/hch8b/lj0c_kuluu.png",
+   "artifacts/implement-d433-w323/hch8b/lj25b_ref.png",
+   "artifacts/implement-d433-w323/hch8b/lj25b_kuluu.png"
+  ]
+ },
+ "w7r7.177": {
+  "verdict": "lift pass, row stays different",
+  "method": "synmob 3110, !mobskill 3740, three bursts",
+  "result": "The body lifts, holds and lands at the reference height and time. In the third burst the finish flash starts and ends with the reference (6.28 to 7.46 s both). The Kuluu light column is brighter: mean luma of the upper frame about 0.6 against 0.45 mid flash (peak 0.695 against 0.635). One earlier burst started the Kuluu flash 0.2 to 0.4 s early.",
+  "evidence": [
+   "artifacts/implement-d433-w323/w7r7177/sheet.png",
+   "artifacts/implement-d433-w323/w7r7177/sheet3.png",
+   "artifacts/implement-d433-w323/w7r7177/sheet_fe3.png",
+   "artifacts/implement-d433-w323/w7r7177/fe3/burst.json"
+  ]
+ },
+ "w7r7.179": {
+  "verdict": "pass (1712)",
+  "method": "synmob hold 2178 and 2732, injectActionPacket category 11",
+  "1712": "Caster motion and effect phases match phase by phase (5.2 to 8.6 s). The Kuluu leap at 7.8 to 8.5 s runs about 0.25 s behind. A first burst showed the whole Kuluu effect 3.7 s late: the client log shows the 0x028 arrived then, under 80 ms frames with trace logging on; not repeated.",
+  "1036": "Effects start with the reference. The reference mob leaps to the player; the Kuluu mob stays (stage 0x7A not implemented, kuluu-next-w7r7.180).",
+  "evidence": [
+   "artifacts/implement-d433-w323/w7r7179/sheet2.png",
+   "artifacts/implement-d433-w323/w7r7179/mob.png",
+   "artifacts/implement-d433-w323/w7r7179/mob2.png",
+   "artifacts/implement-d433-w323/w7r7179/sheet1036.png",
+   "artifacts/implement-d433-w323/w7r7179/df2/burst.json",
+   "artifacts/implement-d433-w323/w7r7179/m1036/burst.json"
+  ]
+ },
+ "w7r7.176": {
+  "verdict": "pass",
+  "method": "synmob 2600 auto-attacking the reference character, !mobskill 766, live pair",
+  "result": "Ground ring on the mob in both, no second ring and no yellow motes. Ring width Kuluu 314, 328, 315, 331 px against 322, 332, 320, 337 (0.975 to 0.99). Ring 9.1 to 10.2 s in both.",
+  "evidence": [
+   "artifacts/implement-d433-w323/w7r7176/sheet.png",
+   "artifacts/implement-d433-w323/w7r7176/howl/burst.json"
+  ]
+ },
+ "1yjl.11.7": {
+  "verdict": "pass for Wild Oats; Foot Kick not re-checked",
+  "method": "synmob 300, !mobskill 302, live pair",
+  "result": "Kuluu draws the projectile glow, the green cloud and smoke. Cloud from 8.12 to about 9.3 s against 8.13 to 9.56 s, about the reference size. The Monstrosity cast was not run.",
+  "evidence": [
+   "artifacts/implement-d433-w323/1yjl117/sheet.png",
+   "artifacts/implement-d433-w323/1yjl117/zoom.png",
+   "artifacts/implement-d433-w323/1yjl117/zoom2.png",
+   "artifacts/implement-d433-w323/1yjl117/proj.png",
+   "artifacts/implement-d433-w323/1yjl117/oats/burst.json"
+  ]
+ },
+ "wws.38": {
+  "verdict": "pass",
+  "result": "After a tilt one placement leaves both near level (reference eye 2.28 over feet 3 of 3; Kuluu 2.07, 2.26, 2.07, pitch -0.017 to 0.029). A second placement ends at 3.60 in the reference and 3.64, pitch 0.359, in Kuluu (2 of 2). The expected 1.83 came from a 15 fps reading.",
+  "evidence": [
+   "artifacts/implement-d433-w323/wws38/readings.txt",
+   "artifacts/implement-d433-w323/wws38/p1_ref.png",
+   "artifacts/implement-d433-w323/wws38/p1_kuluu.png"
+  ]
+ },
+ "not_run": {
+  "kuluu-next-zdd.158 and zdd.99 pad rows": "Items list: pair_drive.py --key-drive KD pad north twice; Magic list non-empty and empty; root menu; golden pad-north-opens-magic-options-box --require-match",
+  "kuluu-next-zsg4c": "!zone 118, !pos -212.9 Y 459.4 106 for Y 7, 9, 11.5, 5 runs each, cam readback; then !pos 20 2 152 50",
+  "kuluu-next-fk50.226": "light stick: only the cases the Bead still lists as open",
+  "reason": "context budget of the worker"
+ }
+}
