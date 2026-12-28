@@ -80,7 +80,7 @@ The avatar is transparent from model build. The `0x29` ActorFadeOnCaster stages 
 ## 5. Cleanup
 
 - The pending `spop` lives in the model object. If the actor's model is destroyed before load, nothing plays.
-- The running routine is started with the model as caster and target. Ending it on despawn or zone change is inferred, not traced.
+- The running routine is started with the model as caster and target. It is deleted with that actor (see Reason classes).
   Zone change discards all actor models.
 - If a later build of the same actor happens while the actor bit is still set, it requests `spop` again.
   An example is leaving and re-entering draw range before any status update clears the bit. This is not traced.
@@ -98,4 +98,6 @@ The avatar is transparent from model build. The `0x29` ActorFadeOnCaster stages 
 ## Reason classes
 
 - Missing arrival effect, hidden start and fade-in in Kuluu: `needs-fix`.
-- Cleanup on early despawn: `undecided` until traced or observed.
+- Cleanup on early despawn: traced. The routine holds caster and target references
+  (`0x10062830`, `0x10062880`; vtable `0x1032c844`, slots `0x10057cf0` and `0x10057d10` delete the routine).
+  The actor destructor walks both referrer lists (`0x10082B10`). So `spop` and its burst `main` end with the avatar's actor object.

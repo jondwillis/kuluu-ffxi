@@ -5725,7 +5725,7 @@ pub fn dispatch_particle_dampen_stages(
 // 0x19 SpellEffect: the spell animation index resolves to the effect DAT at the spell
 // file-table offset plus the index; its `main` routine runs on the actor as a child
 // sequence (research/xim EffectRoutineInstance.kt handleSpellEffect). The shipped DATs
-// carry it only in the summon deploy/pop routines, which no trigger fires yet.
+// carry it only in the summon deploy/pop routines, an arrival's `spop` among them.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_spell_effect_stages(
     mut events: MessageReader<SchedulerStageEvent>,
