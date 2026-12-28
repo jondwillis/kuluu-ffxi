@@ -123,6 +123,9 @@ impl RoutineLight {
         let theta = (base_theta * theta_multiplier).max(0.0);
         let [r, g, b, _] = self.def.authored_color;
         let mut color = Vec3::new(r, g, b);
+        if let Some(red) = self.life.as_ref().and_then(|life| life.red(self.age)) {
+            color.x = red;
+        }
         // A clock-driven light takes its attenuation from its track in the scene feed.
         if theta <= 0.0 && self.theta_track.is_none() {
             color = Vec3::ZERO;
@@ -143,6 +146,7 @@ impl RoutineLight {
             color_tracks: Default::default(),
             fade: self.def.fade,
             life: None,
+            weather: None,
         }
     }
 }
@@ -318,6 +322,7 @@ mod tests {
                 },
                 range: None,
                 position: [None; 3],
+                red: None,
                 frames: 2000.0,
                 repeat: None,
                 auto_run: false,

@@ -163,3 +163,43 @@ fn real_wild_oats_draws_its_impact_glow_and_smoke() {
     let glows: u32 = named(sim, GLOW).iter().map(|g| g.elements_emitted).sum();
     assert_eq!(named(sim, SMOKE).len(), glows as usize);
 }
+
+/// The Strange Apparatus monitor of zone 190: each child generator of its effect directory links
+/// an MMB of the enclosing directory, and the glyph ones take the 4-bit texture `ji`.
+#[test]
+fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
+    const KING_RANPERRES_TOMB_FILE: u32 = 290;
+    const DIRECTORY: [u8; 4] = *b"mt_d";
+    const CHILDREN: [[u8; 4]; 4] = [*b"moj2", *b"mnt2", *b"fuc2", *b"fut2"];
+    let Some(assets) = retail_assets(KING_RANPERRES_TOMB_FILE) else {
+        return;
+    };
+    let mut images = Assets::<Image>::default();
+    let mut mats = Assets::<FfxiParticleMaterial>::default();
+    for name in CHILDREN {
+        let def = assets.particle_defs_by_dir[&(DIRECTORY, name)];
+        let child = crate::particle_sim::child_links::drawable_child(
+            &def,
+            &assets,
+            None,
+            ChunkLabel {
+                directory: DIRECTORY,
+                name,
+            },
+            &mut images,
+            &mut mats,
+            &mut std::collections::HashSet::new(),
+        )
+        .unwrap_or_else(|| panic!("{} draws a mesh", String::from_utf8_lossy(&name)));
+        let ChildPayload::Draw(draw) = child.payload else {
+            panic!("{} is a drawn child", String::from_utf8_lossy(&name));
+        };
+        assert!(!draw.template.positions.is_empty());
+        assert_eq!(
+            draw.draw_path,
+            D3mDrawPath::Mmb,
+            "{} binds its texture",
+            String::from_utf8_lossy(&name)
+        );
+    }
+}
