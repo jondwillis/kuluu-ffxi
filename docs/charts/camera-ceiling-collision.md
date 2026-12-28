@@ -134,10 +134,23 @@ Western Adoulin (zone 256) at (-84, 18), height 2.85. The player stands exactly 
 Kuluu now counts a hit at 0. The 12 recorded Ru'Lude placements and the other replayed places keep their results.
 The reference record is `docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json`. The replay is `artifacts/implement-d433-w266/zone256/`.
 
+### The Selbina wall stop
+
+Stop (22.9, 82.5), zone 248, wall walk of `docs/camera-wall-stop-rest-distance-implement-d433-w149-20261226.json`. The same rules give both the near and the full rest. No rule differs between the clients.
+
+- A pillar face stands behind the stop. From the look point it is hit at 1.13 at azimuth -120 and at 0.57 at -180. From -110 to -70 nothing is within 8 yalms.
+- The eye comes to rest near or full by the side of that edge (about -117) on which it slides. The walk and its frame lengths decide it.
+- Replay of the logged Kuluu walks on their own frames: rests 0.43, 0.98, 0.76, 0.64 and 3.05. Recorded: 0.39, 1.01, 0.66, 0.67 and 3.03.
+- The reference walks on their logged times: runs 15 and 18 rest at 3.00 as recorded. Runs 11, 16 and 17 do not, because the log does not give the ticks of each frame.
+- Over 40 random splits of each reference walk into frames of 2 and 3 ticks, every recorded rest is reached within 0.02. One walk can rest near or full: run 11 near in 15 of 40, run 18 in 19 of 40.
+- Near rests over all splits: 0.55 for the five reference walks, 0.59 for the five Kuluu walks.
+- A hit at distance 0 does not matter here: the logged replays are the same with and without it.
+
+The recorded shares (2 of 6 against 10 of 12) therefore compare different walks. They cannot show a rule difference. The replay is `artifacts/implement-d433-w285/selbina.py` and `selens.py`.
+
 ### Other open camera differences
 
 - Engaged lock after a server position change (West Ronfaure): explained, not a collision rule. See `docs/charts/camera-mounted-settle.md`, "A placement under a lock".
-- Selbina wall stop (22.9, 82.5): not explained. The run stays in one zone, and the rest distance follows the eye direction.
 - North Gustaberg, sent y 9: the same rule, but not the same cause. Kuluu does start from the sent point there, and its frame lengths bring the eye out in front.
 - North Gustaberg, sent y 11.5: open. Kuluu gives (-4.0, 2.64) from the sent point and from the floor, so the readings cannot tell them apart.
 
