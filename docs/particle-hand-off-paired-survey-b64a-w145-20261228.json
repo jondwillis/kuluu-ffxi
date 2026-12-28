@@ -1,0 +1,248 @@
+{
+ "worker": "survey-b64a-w145",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-fk50.252",
+  "kuluu-next-fk50.251",
+  "kuluu-next-fk50.254"
+ ],
+ "identity": {
+  "id": "b64a-w145-f95938931",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_launch": "scripts/run-reference.py baseline, --timing, 1280x720, Surveyfivr (charid 17, Hume male)",
+  "kuluu": "build/survey-b64a/bin/kuluu-f95938931 (commit f95938931), run-client.py baseline, --timing, Surveyfivn (charid 18)",
+  "server": "local lazy server, --why inject, zone 190",
+  "host": "laptop",
+  "frame_rates": "reference 30 fps (--timing); Kuluu perf log 29.5 to 29.7 fps",
+  "ages": "element age_frames are 60 Hz frames in both censuses"
+ },
+ "method": "One character (the reference one) performs each action; both clients observe it at the same time. Reference reference_particle_census.py --elements --routines and Kuluu key-drive particle_census with elements, sampled together in a loop (sample.py).",
+ "evidence": "artifacts/survey-b64a-w145/",
+ "cases": [
+  {
+   "bead": "kuluu-next-fk50.252",
+   "case": "Devotion, !injectaction 6 158 on the reference character, pos -260 7 -160 zone 190: nj00 -> nj02 (directory give)",
+   "inputs_note": "An injection typed in Kuluu after an F1 self target returned 'No valid target found', so the reference character injected.",
+   "reference": {
+    "nj00_last": {
+     "age": 44,
+     "color_argb": "9c808080",
+     "scale": 0.344,
+     "world": [
+      -259.83,
+      5.25,
+      -159.97
+     ]
+    },
+    "nj02": {
+     "color_argb": "7f50c880",
+     "world": [
+      -259.83,
+      5.25,
+      -159.97
+     ],
+     "scale_by_age": {
+      "2": 0.348,
+      "10": 0.344,
+      "18": 0.321,
+      "26": 0.278,
+      "34": 0.217,
+      "42": 0.136,
+      "50": 0.036
+     }
+    }
+   },
+   "kuluu": {
+    "nj00_last": {
+     "age": 44.3,
+     "alpha": 0.615,
+     "scale": 0.344,
+     "world": [
+      -259.83,
+      5.25,
+      -159.97
+     ]
+    },
+    "nj02": {
+     "rgba": [
+      0.314,
+      0.784,
+      0.502,
+      0.501
+     ],
+     "world": [
+      -259.83,
+      6.25,
+      -159.97
+     ],
+     "scale_by_age": {
+      "6": 0.382,
+      "14": 0.368,
+      "22": 0.335,
+      "30": 0.282,
+      "38": 0.21,
+      "46": 0.117
+     }
+    }
+   },
+   "result": "different: the Kuluu replacement is 1.00 yalm lower (FFXI y 6.25 against 5.25) and about 10 percent larger at age 6 (0.382 against about 0.346). Colour, alpha and billboard axes match; this pair copies no colour.",
+   "frames": [
+    "devotion-sheet.png"
+   ],
+   "data": [
+    "dev2.ref.jsonl",
+    "dev2.kul.jsonl"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.252",
+   "case": "Strange Apparatus monitor close: !pos -260 7 -144 190, face -260.01 -142.05, !cs 13 0 0 1474 0 0 0 0 0, Enter through the event",
+   "reference": {
+    "moj2_to_moj3": {
+     "start_color_argb": "82444e3a",
+     "alpha_by_age": {
+      "8": "0x77",
+      "44": "0x48",
+      "82": "0x17"
+     },
+     "gone_by_age": "about 100"
+    },
+    "mnt2_to_mnt3": {
+     "start_color_argb": "225a80ff",
+     "alpha_by_age": {
+      "36": "0x20",
+      "74": "0x1a",
+      "94": "0x15",
+      "130": "0x0b",
+      "166": "0x04",
+      "202": "0x00"
+     },
+     "gone_by_age": "about 220"
+    }
+   },
+   "kuluu": "Not comparable in this build: mnt2, moj2, fuc2 and fut2 are dropped ('has no drawable mesh', kuluu-next-fk50.242), so Kuluu shows a faint dark red panel with no frame and no text.",
+   "result": "reference half only; confirms the static 100 and 220 frame fades",
+   "frames": [
+    "e13b_ref.png",
+    "e13b_kuluu.png",
+    "e13c_ref.png"
+   ],
+   "data": [
+    "c252a.ref.jsonl"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.251",
+   "case": "Chi Blast, !injectaction 6 92 on the reference character: g006 -> g009 (directory kdan), run twice",
+   "reference": {
+    "g006_uv_y_by_age": {
+     "2": -0.1,
+     "10": -0.5,
+     "18": -0.9
+    },
+    "g009_uv_y_by_age": {
+     "2": -0.94,
+     "10": -1.1,
+     "18": -1.26,
+     "26": -1.42,
+     "34": -1.58
+    },
+    "g009_world": [
+     -260.03,
+     6.39,
+     -159.99
+    ]
+   },
+   "kuluu": {
+    "g006_uv_y_by_age": {
+     "2": -0.1,
+     "10.1": -0.505,
+     "18.2": -0.909
+    },
+    "g009_uv_y_by_age": {
+     "0": 0.0,
+     "8.1": -0.162,
+     "14.1": -0.283,
+     "22.5": -0.45,
+     "30.3": -0.606,
+     "38.4": -0.768
+    },
+    "g009_world": [
+     -260.18,
+     6.4,
+     -160.0
+    ]
+   },
+   "result": "different: the reference g009 starts at the parent's offset -0.9 and scrolls -0.02 per frame; Kuluu starts at 0. Modulo 1 the texture is shifted by 0.1 for the whole life of g009. Kuluu g009 is also 0.15 yalm further along x (not part of this rule; not investigated).",
+   "data": [
+    "chi.ref.jsonl",
+    "chi.kul.jsonl",
+    "chi2.ref.jsonl",
+    "chi2.kul.jsonl"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.254",
+   "case": "Weapon model file 63668 (ROM/266/90.DAT): race 1 main model 537 (item 18457 murasamemaru). !exec player:setModelId(537, 0) then !exec player:setAnimation(1) on the reference character; grw2 -> miz1 (directory 00ka)",
+   "reference": {
+    "miz1_mean_velocity_per_frame": [
+     0.0013,
+     0.0075,
+     -0.0001
+    ],
+    "unit": [
+     0.17,
+     0.99,
+     -0.01
+    ],
+    "mean_speed": 0.0153,
+    "samples": 415
+   },
+   "kuluu": {
+    "miz1_mean_velocity_per_frame": [
+     0.0071,
+     0.0035,
+     -0.0071
+    ],
+    "unit": [
+     0.67,
+     0.33,
+     -0.67
+    ],
+    "mean_speed": 0.0176,
+    "samples": 262
+   },
+   "repeat_8s": {
+    "reference_unit": [
+     0.06,
+     0.99,
+     -0.11
+    ],
+    "kuluu_unit": [
+     0.63,
+     0.29,
+     -0.72
+    ]
+   },
+   "result": "different: the reference mist moves nearly straight down (FFXI +y); Kuluu moves it along the parent's tilted axes, about 60 degrees away. Parent grw2 places agree within 0.02 to 0.2 yalm and the weapon pose is the same. The mist is faint in still frames; state decides.",
+   "frames": [
+    "wsheet.png",
+    "w2_ref.png",
+    "w2_kuluu.png"
+   ],
+   "data": [
+    "mist.ref.jsonl",
+    "mist.kul.jsonl",
+    "mist2.ref.jsonl",
+    "mist2.kul.jsonl"
+   ]
+  }
+ ],
+ "side_observation": {
+  "result": "After F1 self target, '!injectaction 6 158' from Kuluu returned 'No valid target found'; the reference injection worked. Seen once; packet not logged.",
+  "frames": [
+   "kul-no-target.png"
+  ]
+ }
+}
