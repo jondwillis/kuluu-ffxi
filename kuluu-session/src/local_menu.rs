@@ -1238,7 +1238,7 @@ impl LocalMenuSession {
                 Advance::Frame(self.push(remove_all_menu()))
             }
             Action::RemoveAll => self.confirm_remove_all(),
-            Action::DisposeGrowing => self.remove_floor(),
+            Action::DisposeGrowing => self.dispose_growing(),
             Action::ObjectSelect => Advance::Frame(self.object_select()),
             Action::Gardening(action) => self.gardening(action, choice),
             Action::Mannequin(action) => self.mannequin(action),
