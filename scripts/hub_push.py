@@ -132,9 +132,29 @@ def is_ancestor(older, newer):
     return git("merge-base", "--is-ancestor", older, newer, check=False).returncode == 0
 
 
+def passing_files(base, tip):
+    """Return problems in files that one unpublished commit adds or changes and a later one removes.
+
+    The push publishes every commit, so such a file stays readable in the history. A file that only a merge
+    commit itself adds is not seen here."""
+    log = git("log", "--no-merges", "--no-renames", "--diff-filter=AM", "--numstat", "-z", "--format=",
+              f"{base}..{tip}").stdout
+    kept = set(git("ls-tree", "-r", "-z", "--name-only", tip).stdout.split("\0"))
+    problems = set()
+    for row in filter(None, (row.strip("\n") for row in log.split("\0"))):
+        added, _, path = row.split("\t", 2)
+        if path in kept:
+            continue
+        if BLOCKED_PATHS.search(path) and not ALLOWED_MARKERS.fullmatch(path):
+            problems.add(f"blocked path in an earlier commit: {path}")
+        elif added == "-":
+            problems.add(f"binary file in an earlier commit: {path}")
+    return sorted(problems)
+
+
 def scan(base, tip="HEAD"):
     """Return problems in the commits that tip adds since its merge base with base."""
-    problems = []
+    problems = passing_files(base, tip)
     since = git("merge-base", base, tip).stdout.strip()
     rows = git("diff", "--numstat", "-z", "--no-renames", since, tip).stdout.split("\0")
     for row in filter(None, rows):

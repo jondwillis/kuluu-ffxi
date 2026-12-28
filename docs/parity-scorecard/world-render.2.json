@@ -12074,12 +12074,11 @@
   {
    "family": "world-render",
    "scenario": "Own GM-hidden character: translucent colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12093,12 +12092,11 @@
   {
    "family": "world-render",
    "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hidden and Invisible: reference torso mean 7 to 9, Kuluu 27 to 52; visible bodies match (13/13/18). Kuluu's translucent body is brighter than its own opaque body.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/hide/",
-   "identity": "d433-w241-1507a25b5"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12129,12 +12127,11 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 19:10: both door lamps unlit, same presence, colour and size as the reference; particle census has no spl1 or spl2. x differs by about 40 px from the docked ship heading (kuluu-next-fk50.224).",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/air_1845_kuluu.png; artifacts/implement-d433-w290/s45/l3/lamp_k.png; reference artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12158,12 +12155,11 @@
   {
    "family": "world-render",
    "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
    "bead": "kuluu-next-fk50.225",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12576,7 +12572,7 @@
    "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
    "status": "different",
    "reason_class": "intentional",
-   "reason": "A GM !mount leaves the mount index at 0 in 0x00D. The reference then draws neither the other player nor the mount, and a first /mount in the same spawn drew no rider body. Kuluu keeps the player visible with mount and nameplate. A normal /mount sets the index, and both clients then agree.",
+   "reason": "The reference draws no rider, mount or nameplate for a mounted player whose 0x00D has mount index 0. A real /mount always sets the index, so only a GM !mount before the first /mount of a session makes this packet. Kuluu keeps the player visible, because a hidden player helps nobody.",
    "bead": "kuluu-next-qefrj",
    "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
    "identity": "implement-084c-w816-fec83f0f7",
@@ -12708,9 +12704,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree; the closing smoke column is light and translucent in the reference and dark with hard rectangular edges in Kuluu, in two runs.",
+   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent; Kuluu's is darker and shows flat panel outlines.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/orks.png artifacts/survey-b64a-w94/signature/orks_run1_smoke.png artifacts/survey-b64a-w94/signature/orks_run2_smoke.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
    "identity": "november"
   },
   {
@@ -12748,9 +12744,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Clip and lines agree; from about 3.3 s the Kuluu blue ground ring is about twice the reference width and yellow motes follow that the reference lacks, in two runs.",
+   "reason": "Clip, lines and generators agree. Kuluu attaches the target generators g006-g009 to the player instead of the skill's target (the mob): a second blue ring and yellow motes.",
    "bead": "kuluu-next-w7r7.176",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/raaz.png artifacts/survey-b64a-w94/signature/raaz_run1.png artifacts/survey-b64a-w94/signature/raaz_ring.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/howl-pair-sheet.jpg",
    "identity": "november"
   },
   {
@@ -12810,9 +12806,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws expanding concentric gold rings and no bubble cloud; the reference draws the bubble cloud and no rings. Charm line and frog costume agree. Three runs, one with the roles swapped.",
+   "reason": "Kuluu runs the action's main routine (gold rings uta0 on the mob, tgt0 bubbles on the target). The reference runs no routine of that file; its bubbles are routine hen0 on the charmed player. Two casts.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/toad.png artifacts/survey-b64a-w94/signature/toad_run1.png artifacts/survey-b64a-w94/signature/toad_pair.png artifacts/survey-b64a-w94/signature/toad_swap_observer.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
    "identity": "november"
   },
   {
@@ -12872,6 +12868,335 @@
    "bead": "kuluu-next-dwfc.5.62",
    "evidence": "docs/position-proxy-run-paired-survey-b64a-w102-20261227.json; artifacts/survey-b64a-w102/",
    "identity": "b64a-w102-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Body motion and flash burst play in both. The reference flash is right of the mob's head on screen and in front of it; Kuluu draws it up-left and partly behind the head, in two runs.",
+   "bead": "kuluu-next-w7r7.178",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/32_zoom.jpg artifacts/survey-b64a-w104/32_strip.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family h_qu_Celaeno (model 2067): mob skill animation 1916 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Caster motion, wind and flash phases, target burst, rings and combat line agree at 10 fps. The popup colour differs and is scored in its own combat row.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/1.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family huf (model 37): mob skill animation 2474 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready effect, scroll, magic circle, burst, floor glow, rings and combat line agree.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/3.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mit (model 233): mob skill animation 2479 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready effect, weapon glow, ray, burst, rings, shards, pink column and combat line agree; onsets differ by up to 0.4 s, inside the capture channel error.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/4.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family h_to (model 2178): mob skill animation 1712 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays the dance motion and large effects; Kuluu draws no motion and no effect (combat line only), in two runs.",
+   "bead": "kuluu-next-w7r7.179",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/5.jpg artifacts/survey-b64a-w104/5r.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family huf (model 37): mob skill animation 169 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Motion, bubbles, burst and cloud agree. The combat line differs: 'Tachi: Kagero' in the reference, 'Tachi Kagero' in Kuluu.",
+   "bead": "kuluu-next-w7r7.182",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/6.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family huf (model 127): mob skill animation 2494 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready effect, sky rays, eye, purple bloom, burst, sphere, dark rays and combat line agree in two runs.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/7.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family h_to (model 2178): mob skill animation 1715 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Dance motion, pink column, heart, lace ring, cubes and combat line agree.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/8.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ork (model 627): mob skill animation 381 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Caster motion, thrown bomb, fire pillars, floor flame, fire ball, smoke and combat line agree.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/9.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes_Ingrid (model 2732): mob skill animation 1037 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Caster motion with the summoned wing, slash, cross flare, motes and combat line agree.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/10.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family lili (model 2190): model routine epp1 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Routine epp1: the body vanishes about 0.4 s after the packet and fades back in by about 1.6 s in both.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/12_fade.jpg artifacts/survey-b64a-w104/12.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family huf (model 127): mob skill animation 2493 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready effect, wheel slashes, black-rimmed flash, crossed rings and combat line agree in two runs.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/13r.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes_Ingrid (model 2732): mob skill animation 1036 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays the leap, flash and purple burst; Kuluu draws no motion and no effect (combat line only), in two runs.",
+   "bead": "kuluu-next-w7r7.180",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/14.jpg artifacts/survey-b64a-w104/14r.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ork (model 627): model routine cnt0 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Routine cnt0: the reference mob jumps with a red or purple puff; Kuluu stays idle, in two runs.",
+   "bead": "kuluu-next-w7r7.181",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/15.jpg artifacts/survey-b64a-w104/15r.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family usa (model 335): mob skill animation 418 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Caster motion, target spikes, crystal star, swirls, sparkle and combat line agree.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/16.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: model and rider idle clip for mount ids 2, 4, 5, 7, 9, 11, 15, 16, 24, 25, 27 to 33 and 35 to 37 seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player, animate it while standing and play the same rider clip. Loop period is not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount start seen by another player: rider clip before the non-chocobo mount clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays the chocobo riding clip chi0 for 30 to 134 ms first; the reference blends from idl to the mount clip.",
+   "bead": "kuluu-next-f6s0.30.32",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks in shallow water (ground material 8)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws fmrk on material 8 (scale 0.15, 0.19 on Galka and Tarutaru); Kuluu draws none.",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep step splash generators on shallow water (ground material 8)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs 0800, w800 and a801 to a804 behind a runner; Kuluu draws none.",
+   "bead": "kuluu-next-fk50.231",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water Spirit (model 12) idle: drawn body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a translucent blue dome above the bubbles; Kuluu draws the bubbles only.",
+   "bead": "kuluu-next-fk50.230",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cgia (model 433): unscripted action, mob skill animation 420 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Ice Break: clip, purple ring, wind arcs, ice column, ground ring, spiral, damage number and combat line agree. Kuluu runs about 0.25 s later in this capture, which is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/17.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Hell Slash: clip, sparks, ring, burst and combat line agree. After the burst the reference dust lies low at the target feet; Kuluu draws a cloud up and left of the target at shoulder height. Three runs, one with the other character as target.",
+   "bead": "kuluu-next-w7r7.185",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/18_dust_crop.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Dragon Breath: clip, impact and combat line agree. Kuluu draws a long fire stream from about 2.0 s; the reference draws a short one only from about 3.6 s. Two runs.",
+   "bead": "kuluu-next-w7r7.186",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/19_breath.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sand (model 2027): unscripted action, mob skill animation 1541 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Desiccation: clip, mist, closing ring, sphere, sparks, target tint and combat line agree; Kuluu runs about 0.25 s later, which is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/20.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine main: the 0x038 reaches both clients (tapped in both) and neither shows a change on the idle mob, seen from 14 yalms. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/21.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Routine calg: Kuluu raises the mob arm; the reference mob does not move. Two runs.",
+   "bead": "kuluu-next-w7r7.188",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/22.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine lc01 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine lc01: both clients move the right arm into the same held pose. One side-view run.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/23.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Routine shlg: Kuluu spreads both arms and returns; the reference mob does not move. Two runs.",
+   "bead": "kuluu-next-w7r7.188",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/24.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle sway. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/25.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eld2 (model 2477): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine sp00: the 0x038 reaches both clients and neither shows a change from the routine. The idle orbs differ and have their own row. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle motion. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/27.jpg",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family kiki (model 2911): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine sp00: arm clip, crouch, star sparkle at about 4.1 s and return to idle agree. Seen from a side step, because the player hides this small model from straight behind.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/28.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shee (model 2914): unscripted action, model routine sp70 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine sp70: the body leaves the ground, flies the same loop, lands and settles in both; Kuluu runs about 0.4 s later, which is not scored. Seen from a side step.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/29.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family h_ho (model 2932): unscripted action, model routine 0bof by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Routine 0bof: green motes, red ribbon and red cloud agree in two runs. Within tolerance: the Kuluu core is brighter.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/30.png",
+   "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Model 2477 idle: the reference draws two glowing orbs above the mob from spawn; Kuluu draws none. Two spawns.",
+   "bead": "kuluu-next-w7r7.187",
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
+   "identity": "b64a-w107-29fae3e3a"
   }
  ]
 }

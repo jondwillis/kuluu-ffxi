@@ -2847,6 +2847,101 @@
    "bead": "kuluu-next-ppdv2",
    "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
    "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle log: the Skillchain line prints with the chain effect, about 1 s after the weapon skill line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu 29fae3e3a prints both at the same moment.",
+   "bead": "kuluu-next-ptu4.41",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "b64a-w105-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage popup colour on the local player for a monster skill hit (s2c 0x028 category 11, message 185); synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the number red; Kuluu draws it white, on every injected skill line.",
+   "bead": "kuluu-next-w7r7.183",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/popup_colour_1916.jpg",
+   "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Authored-path knockback (knockback level row with nonzero stage velocity): distance and time",
+   "status": "matched",
+   "reason": "Forest Hare Heavy Strike. Reference 1.57 y in 0.55 to 0.62 s (4 runs); Kuluu 1.60 y in 0.56 to 0.58 s (2 runs).",
+   "bead": "kuluu-next-dwfc.7.10",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Movement input during a knockback shove: walking adds nothing until it ends",
+   "status": "matched",
+   "reason": "Walk key held through Heavy Strike: both clients move only by the shove, then walk on.",
+   "bead": "kuluu-next-dwfc.7.10",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Pull skill with a reversed knockback stage on a stock server (Powder Keg, level 0): the player is not moved",
+   "status": "matched",
+   "reason": "Neither client moves the victim.",
+   "bead": "kuluu-next-dwfc.7.10",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Knockback from a skill with no main-routine knockback stage (Powder Keg at level 1): the player is shoved",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic provider level 1. Reference moves 1.40 y away in 0.82 to 0.89 s; Kuluu does not move.",
+   "bead": "kuluu-next-dwfc.7.15",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/kb/",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch admission for a player hit while casting",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference flinches at every hit during Cure IV; Kuluu only between casts.",
+   "bead": "kuluu-next-dwfc.7.14",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/cast-r.json",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a monster hit from the front and from behind (Forest Hare)",
+   "status": "matched",
+   "reason": "dfi0 from the front and dbi0 from behind in both clients.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/behind-r.json",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of an idle player hit from the front",
+   "status": "matched",
+   "reason": "dfi6 on slot 5 in both clients.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/flinch/swing-r.json",
+   "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise get-up duration on the own player (std0 to idle)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference 4.41 s, Kuluu 3.30 s. One sample per client; repeat before a fix.",
+   "bead": "kuluu-next-dwfc.7.16",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
+   "identity": "b64a-w109-29fae3e3a"
   }
  ]
 }

@@ -1,0 +1,14 @@
+{
+ "gaps": [
+  {
+   "family": "events",
+   "scenario": "Event opcodes 0x6E and 0x99: emotes 41 and 39 in order and the wait between them (zone 123 event 105)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.3",
+   "basis": "Kuluu 77c2d1965 plays the scene to its end; the emote ids and the wait were not separable from frames and no reference run exists.",
+   "reachability": "Zone 123, !cs 105 in both clients with --timing; compare the player's clips and start times with scripts/motion_trace.py.",
+   "confidence": "likely"
+  }
+ ]
+}

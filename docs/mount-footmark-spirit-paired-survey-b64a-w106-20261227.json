@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w106",
+ "beads": [
+  "kuluu-next-f6s0.30.29",
+  "kuluu-next-uv3r",
+  "kuluu-next-16kj"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-29fae3e3a (implement-084c-stage40), baseline menu, --timing",
+  "server": "shared xi-trial"
+ },
+ "host_load": "30 to 65 on 10 cores",
+ "cases": [
+  {
+   "case": "C1 remote mount idle",
+   "bead": "kuluu-next-f6s0.30.29",
+   "steps": "La Theine, two level 99 Hume characters 11 yalms apart, watcher offset 4 yalms sideways, both cameras near pitch 0. !addallmounts; one client uses /mount <name>, the other watches on foot; 15 s window capture and both motion traces; then the roles swap. Ram is /mount sheep.",
+   "rider_clip": "Both clients' traces name the same rider clip and length for every id run: 6hi (30 frames) for 2,4,5,7,9,11,14,16,17,19,21,23,28,30,31,33,35; 5hi (14) for 13,24; 3hi (28) for 15,18,27,32; 2hi (15) for 25,29,36,37.",
+   "model_full_views": [
+    2,
+    4,
+    5,
+    7,
+    9,
+    11,
+    15,
+    16,
+    24,
+    25,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    35,
+    36,
+    37
+   ],
+   "model_partial_reference_view": {
+    "ids": [
+     13,
+     14,
+     17,
+     21,
+     23
+    ],
+    "why": "the reference camera tilted down after its own mounts and cut the top of the mount; fixed by releveling before each round from id 24"
+   },
+   "model_not_compared": {
+    "ids": [
+     18,
+     19
+    ],
+    "why": "reference view cut or not kept"
+   },
+   "not_run": [
+    1,
+    3,
+    8,
+    10
+   ],
+   "rider_clip_rate": "Reference advance is constant per clip (11.69, 7.31, 14.62, 5.85 frames/s). Kuluu reads 0 to 10 percent slower in most rounds and equal in others. Host load makes this unfair to score.",
+   "loop_period": "Mount loop period not scored: frame-difference folding read equal values only for ids 28 (1.6 s, 1.6 s) and 30 (4.07 s, 4.27 s).",
+   "mount_start": "Remote view: reference idl to mount clip; Kuluu plays chi0 30 to 134 ms first (m13, m17, m21). kuluu-next-f6s0.30.32. The reference own view also plays chi0 (m32).",
+   "evidence": [
+    "artifacts/survey-b64a-w106/sheetA.png",
+    "artifacts/survey-b64a-w106/sheetB.png",
+    "artifacts/survey-b64a-w106/sheetC.png",
+    "artifacts/survey-b64a-w106/m25-adamantoise-pair.png",
+    "artifacts/survey-b64a-w106/m4-crab-pair.png",
+    "artifacts/survey-b64a-w106/rider-clip-rates.txt",
+    "artifacts/survey-b64a-w106/traces/",
+    "artifacts/survey-b64a-w106/mount_round.py"
+   ]
+  },
+  {
+   "case": "C2 footmarks on ground material 8",
+   "bead": "kuluu-next-uv3r",
+   "steps": "Valkurm shallows, !pos 250 4 -158 103 facing +x, numpad8 4 s. Reference Galka (Trialdr), Kuluu Tarutaru (Trialfk). Run 1 both run; run 2 only the Taru runs, seen remotely by the reference. Material 8 cells found by reading the zone MZB (mzb_material8.py), confirmed by the 0800 step generator in the reference.",
+   "reference": "fmrk drawn: peak 14 live in run 1 (31 in run 2, with mobs). Element scale (0.15, 0.19, 1) for the Galka own track and the remote Taru track alike. Step generators 0800, w800 and a801 to a804 run.",
+   "kuluu": "No live fmrk, 0800 or w800 element in either run.",
+   "verdict": "different: no footmark (kuluu-next-uv3r) and no step splash (kuluu-next-fk50.231). The reference size is the same on a small and a large body; Kuluu's element scale was not compared.",
+   "evidence": [
+    "artifacts/survey-b64a-w106/foot-material8-both.json.gz",
+    "artifacts/survey-b64a-w106/foot-material8-taru.json.gz",
+    "artifacts/survey-b64a-w106/foot.py",
+    "artifacts/survey-b64a-w106/mzb_material8.py",
+    "artifacts/survey-b64a-w106/foot-ref.jpg",
+    "artifacts/survey-b64a-w106/foot-kuluu.jpg"
+   ]
+  },
+  {
+   "case": "C3 elemental motion rewrite",
+   "bead": "kuluu-next-16kj",
+   "steps": "Valkurm, Trialdr as SMN99 calls Water Spirit (model 12); both clients view it from the side.",
+   "reference": "Translucent blue dome over a ring of bubbles; layers idl0 and idl1.",
+   "kuluu": "Bubbles and a small glow, no dome, in 4 captures; layers idl0 and idl1.",
+   "verdict": "drawn body different (kuluu-next-fk50.230). Joint 8 pose not decided: the dome does not draw and Kuluu has no joint readback. Earth Spirit control not run.",
+   "evidence": [
+    "artifacts/survey-b64a-w106/water-spirit-ref-vs-kuluu.png",
+    "artifacts/survey-b64a-w106/spirit-water-ref.json",
+    "artifacts/survey-b64a-w106/spirit-water-kuluu.json"
+   ]
+  }
+ ]
+}

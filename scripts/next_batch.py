@@ -392,9 +392,13 @@ def scoped_gaps(gaps, scope=''):
 
 
 def charted_riders(gaps, scope=''):
-    """Count the charted gaps per fixture group, most first. They justify no launch, but a running one can pair them."""
+    """Count the charted gaps per fixture group, most first. They justify no launch, but a running one can pair them.
+
+    A gap that needs a Kuluu fix is left out: a trial before the fix only repeats the chart's verdict.
+    """
     counts = collections.Counter(scorecard.fixture_group(gap) for gap in scorecard.charted_gaps(gaps)
-                                 if within({'id': str(gap.get('owner_bead') or '')}, scope))
+                                 if gap.get('chart_kuluu') not in scorecard.CHART_FIX_FIRST
+                                 and within({'id': str(gap.get('owner_bead') or '')}, scope))
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
 
 
@@ -725,7 +729,7 @@ def main(argv=None):
                 print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
         riders = charted_riders(gaps, args.parent)
         if riders:
-            print('Charted gaps to pair when a launch already has the fixture: '
+            print('Charted gaps to pair when a launch already has the fixture (no Kuluu fix is due first): '
                   + ', '.join(f'{name} {count}' for name, count in riders))
         if len(grouped) > args.batches:
             print(f'... {len(grouped) - args.batches} more gap groups: next_batch.py --mode survey --batches {len(grouped)}')

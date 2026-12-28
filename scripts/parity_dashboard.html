@@ -463,7 +463,7 @@ function renderWaits() {
   const kuluu = rows.filter(waitingKuluu), trial = rows.filter(waitingTrial);
   const noOwner = rows.filter((r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !r.beadStatus).length;
   const implGaps = openGaps.filter((g) => g.wait === 'implementation').length;
-  const chartDiffers = chartedGaps.filter((g) => g.chart_kuluu === 'differs').length;
+  const chartDiffers = chartedGaps.filter((g) => ['differs', 'missing'].includes(g.chart_kuluu)).length;
   const line = (label, n, owner, s, tip) => `<div class="work"${owner ? ` data-owner="${esc(owner)}"` : ` data-jump="gaps" data-layer="${s}"`}><div><div>${label}</div><div class="what">${tip}</div></div>
     <div class="tot" style="grid-column:span 2">${n}</div></div>`;
   const byState = count(kuluu, (r) => r.beadStatus);
@@ -473,7 +473,7 @@ function renderWaits() {
     'Kuluu behaviour must change first. Work: implement sessions. A trial now would only re-observe the difference.',
     line('Rows to fix', kuluu.length, 'waiting for Kuluu', 'different', 'needs-fix, owning Bead open, no landed commit: ' +
       (Object.entries(byState).map(([k, v]) => `${v} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ') || 'none')) +
-    line('Charted, Kuluu differs', chartDiffers, '', 'charted', 'the chart contradicts Kuluu; fix from the chart, then trial') +
+    line('Charted, Kuluu differs or lacks it', chartDiffers, '', 'charted', 'read from code; fix from the chart, then run one trial') +
     line('Census gaps blocked on Kuluu', implGaps, '', 'uncharted', 'cannot be surveyed until an implementation Bead closes') +
     (noOwner ? `<p class="warn">${noOwner} needs-fix rows name no owning Bead, so nothing tracks their fix.</p>` : '')) +
   card('waiting for a paired trial', trial.length + chartedGaps.length - chartDiffers,
@@ -856,7 +856,7 @@ function chartCell(g) {
 }
 function renderChartSummary() {
   const c = count(chartedGaps, (g) => g.chart_kuluu), tried = DATA.gaps.filter((g) => g.kind === 'scored' && typeof g.chart_held === 'boolean');
-  $('chart-summary').textContent = `${chartedGaps.length} charted: Kuluu follows ${c.same || 0}, differs in ${c.differs || 0}, not compared ${c.unknown || 0}. ` +
+  $('chart-summary').textContent = `${chartedGaps.length} charted: Kuluu follows ${c.same || 0}, differs in ${c.differs || 0}, lacks ${c.missing || 0}, not compared ${c.unknown || 0}. ` +
     `Later trials confirmed ${tried.filter((g) => g.chart_held).length} of ${tried.length} charts.`;
 }
 

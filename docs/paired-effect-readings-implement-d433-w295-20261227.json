@@ -1,0 +1,111 @@
+{
+ "actor": "implement-d433-w295",
+ "recorded": "2026-12-27",
+ "identity": {
+  "kuluu": "924ff2bb8 (sha256 745edfb4fcd3), baseline profile, --timing",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing; Seismostomp and Wild Oats from the draw-log build /Volumes/Kuluu/src/xi-ref-fog 7dc1469 (pin plus four d3d8 log commits)",
+  "server": "local slot 1 (synthetic provider, --why db), zone 270 synmob, not LSB-produced placement"
+ },
+ "method": "One paired cast per skill (Frog Song two). Census polled in both clients, s2c 0x028 payload tapped in the reference, one window burst per cast. Times are seconds after the reference received the category 11 packet. Both players stand at -180 30 -314 with the same camera.",
+ "caveat": "Host load average was 14 to 28. Captures ran at 3 to 11 frames/s and census polls at about 3 per second. Treat times as 0.3 to 1 s coarse.",
+ "howl": {
+  "bead": "kuluu-next-w7r7.176",
+  "still_differs": true,
+  "packet": "category 11, argument 766, one target: the mob itself, animation 354",
+  "routines": "Both run main and ssub (ssub from 1.48 s reference, 1.36 s Kuluu). The w294 reading that the reference draws none of g006-g009 is wrong.",
+  "generators": "Both emit g000-g009 of woc1. Live counts, scales and vertex colours agree (g008/g009 peak 60 and 59, colour 5e543b00; g006 peak 7 and 7).",
+  "first_difference": "Actor. The reference's g006-g009 instances have caster and target Synmob (frame origin -178.07 29.98 -314.44). Kuluu places them on the player: g007 at -179.93 28.93 -313.95 and g008/g009 about -180 29 -314. This is the second blue ring and the yellow motes in the sheet.",
+  "cause": "Read from source, not traced live: particle_sim.rs spawn_particle_generators takes the stage target from the actor's ActionTarget component unless the routine is an area action. That component keeps its first writer. The mob's auto-attack routine on the player was still running when Howl started (atk0 ended 1.93 s after the packet).",
+  "fix_rule": "A target-attached stage takes the running routine's own target first: SchedulerStageEvent.target, then ActionTarget only when it is None. Sites: kuluu-render-effects/src/particle_sim.rs spawn_particle_generators (AttachTarget.entity; also store it for the per-update re-attach near line 4098), particle_sim/position_proxy.rs near line 210, scheduler_runtime.rs stage_action_target and the SubRoutineOnTarget link near line 5409. The sound path already uses this order.",
+  "evidence": [
+   "artifacts/implement-d433-w295/howl-pair-sheet.jpg",
+   "artifacts/implement-d433-w295/howl-tap.json",
+   "artifacts/implement-d433-w295/howl-census.txt",
+   "artifacts/implement-d433-w295/howl-elements.txt",
+   "artifacts/implement-d433-w295/howl-ref.jsonl",
+   "artifacts/implement-d433-w295/howl-kuluu.jsonl"
+  ]
+ },
+ "frog_song": {
+  "bead": "kuluu-next-w7r7.174",
+  "still_differs": true,
+  "packet": "category 11, argument 1957, one target: the reference player (id 7), animation 1359, message 242 (charmed), value 14",
+  "reference": "Two casts: no main, cst0 or tgt0 routine of the action ran, and uta0, rg00, cf00, cf01, cf02, pu01 and tm01 never had an instance. The ready routines on the mob ran, then routine hen0 ran on the player with tm00, cf03, smk0 and pu00.",
+  "kuluu": "main, cst0 and tgt0 run. uta0, rg00, cf01, pu01 and cf00 draw on the mob (the gold rings). tm01, cf02 and tm00 draw on the player.",
+  "first_difference": "Routine selection: Kuluu starts the action's main; the reference does not.",
+  "ruled_out": "The w294 reading that tgt0 is the reference's bubble cloud. The bubbles in the reference are hen0 on the player.",
+  "next_reading": "Why the reference starts no main for this result. Cast a second 1811 skill, or the same animation with another message, and read the reference's category 11 dispatch for this result. A third cast on an already charmed player did not fire (the mob had disengaged).",
+  "evidence": [
+   "artifacts/implement-d433-w295/frog-pair-sheet-run1.jpg",
+   "artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
+   "artifacts/implement-d433-w295/frog-run1-tap.json",
+   "artifacts/implement-d433-w295/frog-run1-ref.jsonl",
+   "artifacts/implement-d433-w295/frog-run2-tap.json",
+   "artifacts/implement-d433-w295/frog-run2-ref.jsonl",
+   "artifacts/implement-d433-w295/frog-run2-kuluu.jsonl",
+   "artifacts/implement-d433-w295/frog-run2-census.txt",
+   "artifacts/implement-d433-w295/frog-run2-meta.json"
+  ]
+ },
+ "seismostomp": {
+  "bead": "kuluu-next-w7r7.175",
+  "still_differs": "yes, but not as recorded",
+  "packet": "category 11, argument 1110, one target: the reference player, animation 761",
+  "reference_column": "Dark grey and translucent, not light mist. The light phase before it is the dust domes (rm10 group).",
+  "reference_draw": {
+   "rs00_pm00_pm01": "D3DRS_LIGHTING 1, ambient 00373c3a, light 0 directional diffuse 0.766 0.848 0.749, light 1 black, colour vertex on with diffuse and ambient from vertex colour, blend SRCALPHA/INVSRCALPHA op ADD, z test on LESSEQUAL, z write off, depth bias 0, alpha function ALWAYS, linear table fog 5 to 113.9",
+   "stages": "0: MODULATE2X colour and alpha of diffuse and texture; 1: MODULATE2X colour, MODULATE4X alpha with TFACTOR",
+   "tfactor_rgb": "rs00 807d7a, pm00 766e75, pm01 797380 (equal to the element colour)",
+   "vertex": "rs00 128 128 128 with alpha 0 to 128; pm00 and pm01 56 58 60 to 128 with alpha 64 to 128",
+   "meshes": "rs00 64 triangles box 2 x 2.55; pm00 and pm01 12 triangles box 0.72 x 1.5 x 0.63",
+   "st00_st01": "36 triangles, 64x64, tfactor alpha 0x19, z write on"
+  },
+  "kuluu": "Generator def lit. Element colour factors equal the reference (rs00 .502 .490 .478, pm00 .463 .431 .459, pm01 .475 .451 .502). Alpha blend. The particle shader has no depth fade or soft particle term (the only soft path is the enhanced lamp glow).",
+  "difference": "Kuluu's column is darker and shows flat panel outlines at chest height and at the floor. Mean grey under the column: reference rises from 35.5 to 40-48, Kuluu stays at 33-39 from a 33-40 base. Phases are not exactly matched.",
+  "ruled_out": "The reference draws these unlit; element colour, blend mode, depth bias, soft particle fade.",
+  "next_reading": "Compare the lit vertex result: Kuluu's ElementLight (ambient, light directions, per-vertex colour of rs00 and pm00) against the reference's ambient 373c3a and light 0. The log's light direction field reads garbage in this build; fix that print or read the light by another route. Then compare the pm texture alpha and UV wrap for the panel edges.",
+  "evidence": [
+   "artifacts/implement-d433-w295/seismo-column.jpg",
+   "artifacts/implement-d433-w295/seismo-age-matched.jpg",
+   "artifacts/implement-d433-w295/seismo-draw-column.log",
+   "artifacts/implement-d433-w295/seismo-draw-column2.log",
+   "artifacts/implement-d433-w295/seismo-draw-baseline.log",
+   "artifacts/implement-d433-w295/seismo-census.txt",
+   "artifacts/implement-d433-w295/seismo-luma.txt",
+   "artifacts/implement-d433-w295/seismo-tap.json",
+   "artifacts/implement-d433-w295/seismo-ref.jsonl",
+   "artifacts/implement-d433-w295/seismo-kuluu.jsonl"
+  ]
+ },
+ "wild_oats": {
+  "bead": "kuluu-next-1yjl.11.7",
+  "still_differs": true,
+  "substitute": "Synmob model 300 with !mobskill 302, not the Monstrosity /monsterskill. The action file and category of the Monstrosity cast were not read.",
+  "packet": "category 11, argument 302, one target: the reference player, animation 46",
+  "generators": "Both run main, cst0, tgt0 with ben0, hit0, hit1. Reference: pou0 (2.2 to 2.7 s, 2 live) and smk0 (22 live) appear with hit1. Kuluu: hit1 has 3 live elements and pou0 and smk0 never get a generator instance.",
+  "first_difference": "pou0, the child of the child generator hit1. The DAT chain in ROM/13/74.DAT is ben0 -> hit1 -> pou0 -> smk0.",
+  "cause": "Narrowed only. ben0 spawns hit1; hit1's own child binding pou0 does not instantiate. Kuluu logs no unresolved-binding or cycle error for pou0 or smk0.",
+  "next_reading": "A unit test in particle_sim that steps the ben0 generator of ROM/13/74.DAT and counts pou0 and smk0: check that an element of an expiry child queues its per-element child and that instantiate_child_generators spawns it.",
+  "evidence": [
+   "artifacts/implement-d433-w295/oats-pair-sheet.jpg",
+   "artifacts/implement-d433-w295/oats-tap.json",
+   "artifacts/implement-d433-w295/oats-census.txt",
+   "artifacts/implement-d433-w295/oats-ref.jsonl",
+   "artifacts/implement-d433-w295/oats-kuluu.jsonl"
+  ]
+ },
+ "tools": [
+  "artifacts/implement-d433-w295/trial.py",
+  "artifacts/implement-d433-w295/an.py",
+  "artifacts/implement-d433-w295/el.py",
+  "artifacts/implement-d433-w295/dec.py",
+  "artifacts/implement-d433-w295/kq.py",
+  "artifacts/implement-d433-w295/sheet.py",
+  "artifacts/implement-d433-w295/dr.py",
+  "artifacts/implement-d433-w295/match.py",
+  "artifacts/implement-d433-w295/luma.py",
+  "artifacts/implement-d433-w295/howl-meta.json",
+  "artifacts/implement-d433-w295/seismo-meta.json",
+  "artifacts/implement-d433-w295/oats-meta.json"
+ ]
+}
