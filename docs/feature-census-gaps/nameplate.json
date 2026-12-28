@@ -386,12 +386,12 @@
    "owner_bead": "kuluu-next-r023",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 survey-b64a-w136",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "evidence": "docs/nameplate-size-observations.json",
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
    "chart": "docs/charts/nameplate-lettering-size.md#lettering-size-on-screen-and-screen-settings",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -401,7 +401,11 @@
     "background resolution the reference host supplies",
     "special icon code scale factors"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "nameplate: Name lettering size and glyph width in 960x720 and 640x720 windows"
+   ],
+   "chart_held": true
   },
   {
    "family": "nameplate",
@@ -521,6 +525,21 @@
    "scorecard_rows": [
     "nameplate: Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)"
    ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering sharpness at one device pixel per logical pixel",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-r023",
+   "residual_of": "nameplate: Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
+   "basis": "survey-b64a-w136 scored size at 960x720 and 640x720 with Kuluu at 2x device scale only",
+   "reachability": "Kuluu on a 1x display or scale override beside the reference at the same window size",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   }
   }
  ]
 }

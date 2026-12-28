@@ -3609,12 +3609,12 @@
   {
    "family": "content",
    "scenario": "Monstrosity: walking motion of another player's monipulator",
-   "status": "unverified",
+   "status": "different",
    "reason_class": "undecided",
-   "reason": "Idle matched; walking not compared. Needs run-reference.py --timing and motion_trace on the remote actor.",
-   "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "docs/monstrosity-party-and-remote-model-paired-observations-implement-d433-w205-20261227.json; artifacts/implement-d433-w205/",
-   "identity": "d433-w205-b9ace6dae"
+   "reason": "The reference keeps a moving remote monipulator in idl0; Kuluu plays wlk0 and run0 in turns. Not decided whether the reference idle is a port defect. Each direction had a different walker.",
+   "bead": "kuluu-next-f6s0.27.23.23",
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
+   "identity": "b64a-w136-f95938931"
   },
   {
    "family": "content",

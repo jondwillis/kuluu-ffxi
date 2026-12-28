@@ -665,6 +665,16 @@
    "bead": "kuluu-next-fk50.239",
    "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
    "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering size and glyph width in 960x720 and 640x720 windows",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Own name plate: cap height matches, and the width scales with the window width on both. Letter spacing is scored elsewhere.",
+   "bead": "kuluu-next-r023",
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }
