@@ -259,16 +259,28 @@ pub fn packet_walk_limit(packet_speed: u8, speed_base: u8) -> Option<f32> {
 const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
 
 /// The animation speed, in yalms per second, of an event-moved actor that no 0x91 command paced
+/// and whose entity carries no base speed
 /// (docs/event36-actor-clip-sequences-paired-implement-084c-w182-20261224.json).
 pub const DEFAULT_EVENT_ANIMATION_SPEED_YPS: f32 = 5.0;
 
-/// The animation speed of an actor that a 0x91 command did not pace: the event default when the
-/// event moves it, or none when it does not or when input drives it. The movement type of the model
-/// takes no part. The reference runs the Flying model 2702 and the Sliding model 277 of zone 261
+/// The animation speed of an actor that a 0x91 command did not pace: its entity's base speed when
+/// the event moves it, or none when it does not or when input drives it. The reference event setup
+/// takes that speed from the entity, and keeps 5.0 only without one (retail FFXiMain 30261102_0,
+/// 0x100BCDD0; docs/charts/npc-event-actor-run-rate.md). The movement type of the model takes no
+/// part. The reference runs the Flying model 2702 and the Sliding model 277 of zone 261
 /// event 36 at 4 yalms per second
 /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
-pub fn default_event_animation_speed(moved_by_event: bool, input_driven: bool) -> Option<f32> {
-    (moved_by_event && !input_driven).then_some(DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+pub fn default_event_animation_speed(
+    moved_by_event: bool,
+    input_driven: bool,
+    speed_base: u8,
+) -> Option<f32> {
+    let base = if speed_base == 0 {
+        DEFAULT_EVENT_ANIMATION_SPEED_YPS
+    } else {
+        f32::from(speed_base) * kuluu_snapshot::speed::SPEED_TO_YPS
+    };
+    (moved_by_event && !input_driven).then_some(base)
 }
 
 /// Whether an event-moved actor travels fast enough to walk. The reference walks from a drawn step
@@ -333,6 +345,18 @@ mod tests {
             assert_eq!(picked, gait, "{ground}");
             assert!((played - rate).abs() < 0.04, "{ground}: {played}");
         }
+    }
+
+    #[test]
+    fn an_unpaced_event_actor_takes_its_own_base_speed() {
+        assert_eq!(default_event_animation_speed(true, false, 40), Some(4.0));
+        assert_eq!(default_event_animation_speed(true, false, 100), Some(10.0));
+        assert_eq!(
+            default_event_animation_speed(true, false, 0),
+            Some(DEFAULT_EVENT_ANIMATION_SPEED_YPS)
+        );
+        assert_eq!(default_event_animation_speed(false, false, 40), None);
+        assert_eq!(default_event_animation_speed(true, true, 40), None);
     }
 
     /// Zone 261 event 36: actor 17846781 keeps abw0 through a 0.2 yalm/s move at 397 s and leaves

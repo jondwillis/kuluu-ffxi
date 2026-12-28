@@ -10449,7 +10449,13 @@ pub fn tick_live_ffxi_actors(
             // (actor_motion::locomotion_for_motion_speed). A seen PC takes the same from the speed
             // filter, and from its motion speed where no filter frame exists yet.
             // An event's 0x91 animation speed replaces every other speed base of its actor. An actor
-            // that the event moves without one takes the event default, never its wire speed bytes.
+            // that the event moves without one takes its base speed byte, never its current one.
+            let speed_base = if is_self {
+                state.snapshot.self_pos.speed_base
+            } else {
+                snap.and_then(|s| s.pc_speed_base.or(s.wire_gait.map(|(_, base)| base)))
+                    .unwrap_or(0)
+            };
             let event_locomotion = context
                 .cutscene
                 .as_ref()
@@ -10458,6 +10464,7 @@ pub fn tick_live_ffxi_actors(
                         crate::actor_motion::default_event_animation_speed(
                             cutscene.is_touched(world_id),
                             drives_from_self_input,
+                            speed_base,
                         )
                     })
                 })
