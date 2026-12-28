@@ -1099,7 +1099,11 @@ struct LiveGenerator {
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick;
     // spawn_particle_generators decides it for a routine generator's first update.
+    // The emission clock runs on and only the burst is lost (`advance_generator_clocked`).
     emit_culled: bool,
+    /// No camera has tested this generator yet, so `emit_culled` is only the state it was started
+    /// with. Its emission clock waits, and a generator in range keeps its first burst.
+    awaits_camera_test: bool,
     // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
     // The zone collision, set by `take_ground` for a def that reads it.
@@ -1533,6 +1537,7 @@ impl LiveGenerator {
             element_xy_scale: 1.0,
             footprint: None,
             emit_culled: false,
+            awaits_camera_test: false,
             environment_light: None,
             ground: None,
             day_fraction: 0.0,
@@ -1712,6 +1717,8 @@ struct Particle {
     // The colour the element was created with, kept for an `environment_relit` generator: the
     // relight reads it at each update, and the colour tracks start from it.
     unlit_rgb: Option<Vec3>,
+    // The alpha that sec2 0x48 copied from the parent element. It replaces the 0x16 alpha.
+    copied_alpha: Option<f32>,
 
     // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
@@ -3780,7 +3787,8 @@ fn mmb_bounds_half_extent(
 // `emit_culled` starts true when the def carries a camera test
 // (research/xim EnvironmentManager zone-static Generator), so a zone-in does not
 // burst every out-of-band emitter once; the first sync settles the in-band ones
-// a frame later.
+// a frame later. All generators of the zone take that test in one sync, so those
+// with the same period start in one phase.
 pub fn spawn_zone_particle_generator(
     def: ParticleGeneratorDef,
     assets: &ActionAssets,
@@ -3874,14 +3882,16 @@ fn spawn_zone_generator(
         Some(_) => Vec3::ZERO,
         None => mmb_bounds_half_extent(draw_path, &def, assets, global),
     };
+    let camera_gated =
+        emit_gate::has_camera_gate(&def) && (def.emit_cull.is_some() || !opts.camera_relative);
     sim.generators.push(LiveGenerator {
         auto_run: true,
         birth_ordered: true,
         bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
-        emit_culled: emit_gate::has_camera_gate(&def)
-            && (def.emit_cull.is_some() || !opts.camera_relative),
+        emit_culled: camera_gated,
+        awaits_camera_test: camera_gated,
         weather_container: opts.weather_container,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
@@ -5402,7 +5412,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
                 p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
                 p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
                 p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
-                let alpha = ct.alpha.unwrap_or(g.def.init_color[3]);
+                let alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
                 ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
             }
         }
@@ -5501,7 +5511,12 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     // A generator whose age has reached its window emits nothing more, whether or not it ever
     // emitted (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
     let window_open = pre_age < emit_window_end(g);
-    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
+    // The camera test blocks only the burst: a generator out of range keeps its phase, and one that
+    // comes into range waits for its running period
+    // (docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json,
+    // camera_test_and_phase). The reference never tests a continuous generator.
+    let clock_held = g.emit_culled && (g.awaits_camera_test || g.def.continuous);
+    let clock_runs = !g.stopped && !clock_held && window_open && !emit_done(g);
     if g.hand_off_emissions > 0 {
         emit_hand_off(g);
     } else if singleton {
@@ -5540,7 +5555,7 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
         }
     } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
         advance_ordinary_emission(g, pre_age, frames);
-    } else if emitting {
+    } else if clock_runs {
         g.emit_accum += frames;
         while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
             // research/xim ParticleGenerator.kt emit — a continuous-singleton
@@ -5552,6 +5567,9 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
             }
             g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
             g.emit_jitter = emission_jitter(g);
+            if g.emit_culled {
+                continue;
+            }
             for _ in 0..emission_count(g) {
                 let life = varied_life(g);
                 emit(g, life);
@@ -6144,6 +6162,7 @@ fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
         rgb,
         color_transform,
         unlit_rgb: None,
+        copied_alpha: None,
         scale,
         rotation_seed: rotation,
         scale_seed: scale,
@@ -6379,6 +6398,7 @@ pub fn sync_particle_meshes(
         }
         if let Some(culled) = emit_gate::blocked(g, cam_pos, emit_view.as_ref(), zone_draw) {
             g.emit_culled = culled;
+            g.awaits_camera_test &= !has_camera;
         }
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
         // only runs when the rebuilt vertex output would differ from the last built mesh
@@ -6565,6 +6585,42 @@ fn element_view_depth(g: &LiveGenerator, p: &Particle) -> f32 {
     })
 }
 
+/// The element colour and alpha that the life-progress tracks leave, before the time-of-day,
+/// day-of-week and moon-phase steps. A child with sec2 0x48 copies them.
+fn life_colour(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec3, f32) {
+    // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
+    // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
+    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
+    // and never written, so retail applies no life-based fade: the authored alpha holds for the
+    // whole element life; fades come from explicit keyframe tracks, sampled below.
+    // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
+    // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
+    // doubling happens in the fixed-function stages, not here.
+    let base_alpha = p
+        .color_transform
+        .and_then(|ct| ct.alpha)
+        .or(p.copied_alpha)
+        .unwrap_or(g.def.init_color[3]);
+    let alpha = g
+        .tracks
+        .alpha
+        .as_ref()
+        .map(|t| t.sample_from(progress, Some(base_alpha)))
+        .unwrap_or(base_alpha);
+    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
+    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
+    let mut rgb = p.rgb;
+    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
+    for (channel, track) in g.tracks.color.iter().enumerate() {
+        if let Some(track) = track {
+            rgb[channel] = track
+                .sample_from(progress, Some(seed_rgb[channel]))
+                .max(0.0);
+        }
+    }
+    (rgb, alpha)
+}
+
 fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> ParticleDraw {
     let progress = particle_progress(p);
     // A SpriteSheet particle flipbooks its frames over life (research/xim
@@ -6605,35 +6661,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         .order_key_scale
         .map(|k| k.scale(g.def.order_key(element_view_depth(g, p))));
     let (sx, sy) = order_scale.map_or((sx, sy), |[x, y, _]| (x, y));
-    // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
-    // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
-    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
-    // and never written, so retail applies no life-based fade: the authored alpha holds for the
-    // whole element life; fades come from explicit keyframe tracks, sampled above.
-    // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
-    // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
-    // doubling happens in the fixed-function stages, not here.
-    let base_alpha = p
-        .color_transform
-        .and_then(|ct| ct.alpha)
-        .unwrap_or(g.def.init_color[3]);
-    let alpha = g
-        .tracks
-        .alpha
-        .as_ref()
-        .map(|t| t.sample_from(progress, Some(base_alpha)))
-        .unwrap_or(base_alpha);
-    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
-    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
-    let mut rgb = p.rgb;
-    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
-    for (channel, track) in g.tracks.color.iter().enumerate() {
-        if let Some(track) = track {
-            rgb[channel] = track
-                .sample_from(progress, Some(seed_rgb[channel]))
-                .max(0.0);
-        }
-    }
+    let (mut rgb, alpha) = life_colour(g, p, progress);
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
     // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
     // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
@@ -8475,6 +8503,7 @@ mod tests {
             element_xy_scale: 1.0,
             footprint: None,
             emit_culled: false,
+            awaits_camera_test: false,
             environment_light: None,
             ground: None,
             day_fraction: 0.0,
@@ -8763,7 +8792,7 @@ mod tests {
         g.emit_culled = true;
         advance(&mut g, 30.0);
         assert!(g.particles.is_empty(), "culled: nothing emitted");
-        assert_eq!(g.age_frames, 30.0, "but the clock still runs");
+        assert_eq!(g.age_frames, 30.0, "but the generator still ages");
         g.emit_culled = false;
         advance(&mut g, 30.0);
         assert_eq!(
@@ -8771,6 +8800,47 @@ mod tests {
             60,
             "back in band: emits again (two per period)"
         );
+    }
+
+    #[test]
+    fn a_generator_out_of_camera_range_keeps_the_phase_of_its_bursts() {
+        const PERIOD: f32 = 100.0;
+        const UPDATES: u32 = 310;
+        let bursts = |culled: std::ops::RangeInclusive<u32>| {
+            let mut g = live(def(600.0, PERIOD, 0), 0.0);
+            g.auto_run = true;
+            prime(&mut g);
+            (1..=UPDATES)
+                .filter(|update| {
+                    g.emit_culled = culled.contains(update);
+                    let before = g.elements_emitted;
+                    advance(&mut g, 1.0);
+                    g.elements_emitted > before
+                })
+                .collect::<Vec<u32>>()
+        };
+        let always_in_range = UPDATES + 1..=UPDATES + 1;
+        assert_eq!(bursts(always_in_range), [1, 100, 200, 300]);
+        assert_eq!(bursts(30..=80), [1, 100, 200, 300], "away in mid-period");
+        assert_eq!(bursts(95..=105), [1, 200, 300], "away at a due update");
+        assert_eq!(bursts(1..=50), [100, 200, 300], "comes into range");
+    }
+
+    #[test]
+    fn a_generator_keeps_its_first_burst_for_the_first_camera_test() {
+        let mut g = live(def(600.0, 100.0, 0), 0.0);
+        g.auto_run = true;
+        prime(&mut g);
+        g.emit_culled = true;
+        g.awaits_camera_test = true;
+        for _ in 0..5 {
+            advance(&mut g, 60.0);
+        }
+        assert_eq!(g.elements_emitted, 0);
+        g.emit_culled = false;
+        g.awaits_camera_test = false;
+        advance(&mut g, 1.0);
+        assert_eq!(g.elements_emitted, 1);
     }
 
     #[test]
@@ -8798,6 +8868,7 @@ mod tests {
         });
         let mut g = live(d, 0.0);
         g.auto_run = true;
+        g.awaits_camera_test = true;
         g.entity = mesh_entity;
         g.origin = Vec3::new(50.0, 0.0, 0.0);
         let mut sim = ParticleSimulator::default();
@@ -8810,6 +8881,7 @@ mod tests {
             world.resource::<ParticleSimulator>().generators[0].emit_culled,
             "50 units out on a 40-unit band"
         );
+        assert!(!world.resource::<ParticleSimulator>().generators[0].awaits_camera_test);
 
         *world.get_mut::<GlobalTransform>(cam).unwrap() =
             GlobalTransform::from_translation(Vec3::new(20.0, 0.0, 0.0));
@@ -10481,6 +10553,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
+                copied_alpha: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -11762,6 +11835,7 @@ mod tests {
             motion: None,
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
@@ -11915,6 +11989,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
+                copied_alpha: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -13187,6 +13262,7 @@ mod tests {
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             scale: Vec2::ONE,
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
@@ -15350,6 +15426,7 @@ mod tests {
             rgb: Vec3::ONE,
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             scale: Vec2::splat(0.1),
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
@@ -20020,6 +20097,45 @@ mod tests {
         ));
         emit(&mut child, 30.0);
         child
+    }
+
+    // sec2 0x48 copies the colour the parent's tracks have written, not its 0x16 colour, and the
+    // copied alpha seeds the child's own alpha track (ROM/1/14.DAT mt_d: moji -> moj2 and moj3).
+    #[test]
+    fn parent_colour_copies_what_the_parents_tracks_wrote() {
+        const HALF_LIFE: f32 = 5.0;
+        let track = |points: Vec<(f32, f32)>| {
+            Some(KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points,
+            })
+        };
+        let clock = CelestialClock::default();
+        let mut parent = live(def(2.0 * HALF_LIFE, 1.0, 0), 0.0);
+        parent.def.init_color = [0.4, 0.3, 0.2, 0.0];
+        parent.tracks.alpha = track(vec![(0.0, 0.0), (1.0, 0.8)]);
+        parent.tracks.color[2] = track(vec![(0.0, 0.0), (1.0, 0.6)]);
+        emit(&mut parent, 2.0 * HALF_LIFE);
+        parent.particles[0].age_frames = HALF_LIFE;
+
+        let mut cd = def(2.0 * HALF_LIFE, 1.0, 0);
+        cd.init_color = [1.0, 1.0, 1.0, 0.0];
+        let plain = anchored_child(&parent, cd);
+        assert_eq!(
+            particle_draw(&plain, &plain.particles[0], &clock).factor_alpha,
+            0.0
+        );
+
+        cd.parent_color = true;
+        let mut child = anchored_child(&parent, cd);
+        let draw = particle_draw(&child, &child.particles[0], &clock);
+        assert!((draw.factor_alpha - expected_factor_alpha(0.4)).abs() < 1e-6);
+        assert!(draw.factor_rgb.distance(Vec3::new(0.4, 0.3, 0.4)) < 1e-6);
+
+        child.tracks.alpha = track(vec![(0.0, 0.0), (1.0, 0.0)]);
+        child.particles[0].age_frames = HALF_LIFE;
+        let faded = particle_draw(&child, &child.particles[0], &clock).factor_alpha;
+        assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
     }
 
     // sec2 0x46 replaces the 0x02 velocity with the anchor's unrotated velocity slot; a later 0x08

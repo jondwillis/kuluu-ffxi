@@ -133,7 +133,7 @@ Progress for every life track = 1 - remaining / max life, set by sec3 0x0E (0x10
 | 0x47 copy rotation | `emit` copies `rotation` | matches |
 | 0x79 add rotation, 0x7A add scale, 0x98 life and oscillation copy | not applied or not parsed | needs-fix, kuluu-next-dwfc.4.26 |
 | 0x49 copies x, y and z scale | copies `scale` (x, y) only | needs-fix, kuluu-next-dwfc.4.26 |
-| 0x48 copies the RGBA dword | copies spawn `rgb` only | undecided: whether +0xF8 changes after spawn is not traced |
+| 0x48 copies the RGBA dword | copied spawn `rgb` only; the life tracks write +0xF8 (`docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json`) | needs-fix, kuluu-next-fk50.242 |
 | Parent death leaves the child's elements alive; no further emission | `remove_dead_generators` despawns the child generator and its particles | needs-fix, kuluu-next-dwfc.4.27 |
 | Op 0x01 bit 29 linger; endless parent gets no 0x25 updates | not modelled; endless parent gets an endless window | needs-fix, kuluu-next-dwfc.4.27 |
 | sec4 0x01 one burst per death | expiry spawn, window 0 | matches |
