@@ -1,0 +1,78 @@
+{
+ "title": "Landed Kuluu-only checks for /jump refusals, Mog House mannequin unsent 0x03B, and the alliance Party menu row",
+ "actor": "implement-5f9d-w12",
+ "date": "2026-12-28",
+ "identity": {
+  "kuluu": "main 94380ec44, /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-94380ec44 (native-window, debug optimized), run-client.py --menu-profile baseline --timing",
+  "reference": "not launched; stored reference halves in the Beads (docs/charts/slash-commands-jump-refused.md, docs/charts/mog-house-mannequin-equip.md, docs/party-alliance-observations-implement-084c-w773-20261226.json)",
+  "server": "shared xi-trial, Southern San d'Oria (230) and Selbina (248), Sealion's Den (32); no local server",
+  "host": "laptop"
+ },
+ "kuluu-next-1yjl.131.1": {
+  "result": "matched on screen (triage Bead, no scorecard row)",
+  "fixture": "Surveyfoun char 16 (sv4nat1114), shared xi-trial; RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x11D; Selbina (46,1.04,-47.5) for fishing with Willow fishing rod 17391 and Little worm 17396 equipped; zone 230 event 30023 (!cs 30023, then Talk to Aravoge for the dialog event); !mount 0; !addeffect 127 1 600; !exec player:setHP(0) for KO (revived by relog)",
+  "observed": {
+   "idle": "one c2s 0x11D subpacket (sequence 415, retransmitted in datagrams 415-418); jmp0/jmp1 started (jump_idle.json). A second jmp start 2.05 s later follows the server 0x11E echo; no second 0x11D.",
+   "healing": "status 33 after /heal: 'You cannot use that command while healing.' (mode 123, index 81); no 0x11D",
+   "sitting": "status 47 after /sit: 'You cannot perform that action while sitting.' (mode 123, index 160); no 0x11D",
+   "chair": "status 63 after /sitchair 1: sitting line 160; no 0x11D, no jmp clip (jump_chair.json)",
+   "mounted": "status 5 after !mount 0: 'You cannot use that command while mounted.' (mode 123, index 75); no 0x11D",
+   "fishing": "status 56 after /fish: 'You cannot use that command while fishing.' (mode 123, index 77); no 0x11D, no jmp clip (jump_fishing.json)",
+   "event": "status 4 in NPC talk event: 'You cannot use that command at this time.' (mode 123, index 67); no 0x11D, no jmp clip (jump_event2.json)",
+   "costume": "effect 127 active: 'That command cannot be performed while wearing a costume.' (mode 123, index 177); no 0x11D",
+   "ko": "status 3 after setHP(0): 'You cannot use that command while unconscious.' (mode 123, index 79); no 0x11D, no jmp clip (jump_ko.json)"
+  },
+  "not_staged": "charmed and synthesis were not produced on screen; jump_ruling unit tests cover every charted state (stage 50)",
+  "evidence": [
+   "artifacts/implement-5f9d-w12/jump/summary.json",
+   "artifacts/implement-5f9d-w12/jump/outbound-0x11D-trace.log",
+   "artifacts/implement-5f9d-w12/jump/jump_idle.json",
+   "artifacts/implement-5f9d-w12/jump/jump_fishing.json",
+   "artifacts/implement-5f9d-w12/jump/jump_chair.json",
+   "artifacts/implement-5f9d-w12/jump/jump_event2.json",
+   "artifacts/implement-5f9d-w12/jump/jump_ko.json",
+   "artifacts/implement-5f9d-w12/jump/ko_screen.png"
+  ],
+  "fixture_restore": "char 16 inventory stacks 65 (rod) and 66 (worms) removed, position/zone/HP restored; no fixture change kept",
+  "ready_to_close": "yes: every listed state prints its chart line, plays no jmp clip and sends no 0x11D; idle hops with one 0x11D"
+ },
+ "kuluu-next-zdd.159": {
+  "result": "matched on screen (triage Bead, no scorecard row)",
+  "fixture": "Surveyfoun char 16 in own Southern San d'Oria Mog House 1F (offline UPDATE chars moghouse=16 pos 0,-0.01,0 rot 192; restored afterwards). Staged for the trial and removed: placed mannequin item 256 (Hume M, column 3 row 0) in Mog Safe slot 11, Storage items Leather Vest 12568 (slot 1) and Bronze Harness 12576 (slot 5, moved from slot 2 for the same-key case). RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x03B",
+  "observed": {
+   "same_key_overwrite": "Leather Vest worn (server extdata body byte = 1). Fast keys on the Equip view Body list, 0.07 s apart: Down, Enter (Equip Bronze Harness storage slot 5, key 0x0b05), Enter (reopen), Enter (Unequip worn Leather Vest, key equip slot 4 + 1 = 0x0b05). One c2s 0x03B subpacket on the wire, sequence 141, kind 02 (Unequip, the newer), bytes 3b108d0002000000010000000b04000002000000010000000000000000000000; no Equip-slot-5 packet. Server extdata body byte cleared.",
+   "different_keys": "Fast keys on Body list: Enter (Equip Leather Vest storage slot 1, key 0x0b01), Enter, Down, Enter (Equip Bronze Harness storage slot 5, key 0x0b05), 0.16 s between picks. Two 0x03B subpackets, sequences 183 (slot 1) and 185 (slot 5), in one periodic datagram (185, retransmitted in 186), one per key.",
+   "server_and_menu": "Server kept the first pick (Leather Vest): char_inventory extdata body byte = 1; the Equip grid marks Leather Vest green and the mannequin model wears it (mn_grid_after_two_picks.png); reopening the Body list starts on the worn Leather Vest. The second pick is never shown as worn.",
+   "send_delay": "0x03B waits for the periodic send: picks at 20:31:39.5 reached the wire at 20:31:39.65; a pick after a flush went in the next periodic datagram (up to 400 ms)."
+  },
+  "evidence": [
+   "artifacts/implement-5f9d-w12/mannequin/outbound-0x03B-trace.log",
+   "artifacts/implement-5f9d-w12/mannequin/outbound-0x03B-trace-unequip-pair.log",
+   "artifacts/implement-5f9d-w12/mannequin/mn_grid_after_two_picks.png"
+  ],
+  "fixture_restore": "char 16 staged rows (location 1 slot 11, location 2 slots 1 and 5) deleted, chars row, HP/MP, zone and position restored and read back",
+  "ready_to_close": "yes: an unsent same-key 0x03B is replaced by the newer one; menu and model follow the server item update"
+ },
+ "kuluu-next-zdd.6": {
+  "result": "row matched",
+  "row": "party: Party menu in an alliance: Disband dim, and the Dissolve row of a leader that does not lead the alliance",
+  "fixture": "Surveyfoun 16 (party A leader, alliance leader, window), Surveythrn 14 (party A member, headless partner), Lobbykone 28 (party B leader, window), Surveysixn 21 (party B member, headless partner); shared xi-trial zone 230, 2 yalms apart; RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x06E,0x06F",
+  "observed": {
+   "alliance_leader_A": "Party Leader menu kind Party(AllianceLeader), 12 rows; Disband dim; Alliance row enabled with help 'Form an alliance with another party.' (partyA_disband.png, partyA_alliance.png)",
+   "non_leader_B": "Party Leader menu kind Party(AlliancePartyLeader), 12 rows; Disband dim; row 11 reads Dissolve with help 'Dissolve current alliance with other party.' (partyB_dissolve.png)",
+   "dissolve_enter": "Enter on Dissolve on Lobbykone sent c2s 0x06F bytes 6f04bc0305000000 (Kind 5 at offset 4) once, no question; menu stayed open on the Dissolve row; server log 'Lobbykone party is removed from the alliance'."
+  },
+  "reference": "docs/party-alliance-observations-implement-084c-w773-20261226.json (pin 4cb22de1, game 30261102_0, baseline --timing)",
+  "evidence": [
+   "artifacts/implement-5f9d-w12/alliance/summary.json",
+   "artifacts/implement-5f9d-w12/alliance/partyA_alliance.png",
+   "artifacts/implement-5f9d-w12/alliance/partyA_disband.png",
+   "artifacts/implement-5f9d-w12/alliance/partyB_dissolve.png",
+   "artifacts/implement-5f9d-w12/alliance/outbound-B-0x06E-0x06F-trace.log",
+   "artifacts/implement-5f9d-w12/alliance/outbound-A-0x06E-0x06F-trace.log"
+  ],
+  "scorecard": "party: Party menu in an alliance: Disband dim, and the Dissolve row of a leader that does not lead the alliance -> matched, identity implement-5f9d-w12-94380ec44",
+  "fixture_restore": "alliance and both parties disbanded; chars rows of 14, 16, 21, 28 restored to their pre-trial zone/position and read back; headless partners and window clients stopped",
+  "ready_to_close": "yes: the checkable row matches the stored reference observation; unobserved leader/member variants stay in child Beads (zdd.6.15, zdd.6.16, zdd.6.17, zdd.6.2.4)"
+ }
+}

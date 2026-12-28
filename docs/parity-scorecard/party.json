@@ -699,12 +699,11 @@
   {
    "family": "party",
    "scenario": "Party menu in an alliance: Disband dim, and the Dissolve row of a leader that does not lead the alliance",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db kept Disband enabled and by source had no Dissolve row. Fix written, not compiled.",
+   "status": "matched",
+   "reason": "Fresh Kuluu alliance on shared xi-trial: both party leaders show Disband dim; the non-alliance party leader reads Dissolve with help 'Dissolve current alliance with other party.'; Enter sends c2s 0x06F kind 5 and the list stays open. Matches the stored reference observation (pin 4cb22de1, game 30261102_0).",
    "bead": "kuluu-next-zdd.6",
-   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
-   "identity": "084c-w773-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w12/alliance/partyA_alliance.png, artifacts/implement-5f9d-w12/alliance/partyA_disband.png, artifacts/implement-5f9d-w12/alliance/partyB_dissolve.png, artifacts/implement-5f9d-w12/alliance/outbound-B-0x06E-0x06F-trace.log, docs/party-alliance-observations-implement-084c-w773-20261226.json",
+   "identity": "implement-5f9d-w12-94380ec44"
   },
   {
    "family": "party",
