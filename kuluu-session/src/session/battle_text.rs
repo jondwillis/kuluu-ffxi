@@ -1223,10 +1223,12 @@ pub(super) fn mes_basic_resource_name(
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
-        // Monster TP moves read the install table ("Sandblast", "Ka-thwack");
-        // weapon skills and unread installs keep the built-in names.
+        // Monster TP moves read the install's monster table ("Sandblast",
+        // "Ka-thwack") and weapon skills its command names ("Tachi: Kagero");
+        // unread installs keep the built-in names.
         sysmes::MesBasicResource::WeaponSkill => tables
             .mob_skill_name(id)
+            .or_else(|| tables.weapon_skill_name(id))
             .or_else(|| ffxi_vocab::tp_move_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::JobAbility => tables.ability_log_name(id as u16),
@@ -1263,6 +1265,9 @@ pub(crate) struct MesBasicTables {
     /// The install's job ability names by ability id, which keep the
     /// apostrophe the built-in table drops ("Corsair's Roll").
     ability_names: Option<std::collections::HashMap<u16, String>>,
+    /// The install's weapon skill names by skill id, which keep the colon the
+    /// built-in table drops ("Tachi: Kagero").
+    weapon_skill_names: Option<std::collections::HashMap<u16, String>>,
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
@@ -1331,6 +1336,29 @@ pub(super) fn install_ability_names(
     )
 }
 
+/// Weapon skill ids in the install's command name table, where an id is its own
+/// ordinal. Id 0 names no skill.
+const INSTALL_WEAPON_SKILL_IDS: std::ops::Range<u16> = 1..256;
+
+/// The install's weapon skill names by skill id, read from the command name
+/// table. A nameless slot holds "." or nothing and has no entry.
+pub(super) fn install_weapon_skill_names(
+    root: &ffxi_dat::DatRoot,
+) -> Option<std::collections::HashMap<u16, String>> {
+    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    let text = OriginalCommandTextTable::open(root)
+        .map_err(|e| tracing::warn!(error = %e, "no install weapon skill names; battle lines use the built-in names"))
+        .ok()?;
+    Some(
+        INSTALL_WEAPON_SKILL_IDS
+            .filter_map(|id| {
+                let name = text.entry(CommandOrdinal(id))?.name;
+                (!name.is_empty() && name != ".").then(|| (id, name.to_owned()))
+            })
+            .collect(),
+    )
+}
+
 pub(super) fn spell_display_name(
     install: Option<&std::collections::HashMap<u16, String>>,
     spell_id: u16,
@@ -1349,6 +1377,7 @@ impl MesBasicTables {
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
             ability_names: install_ability_names(root),
+            weapon_skill_names: install_weapon_skill_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             job_points: ffxi_dat::job_points::JobPointTable::open(root),
@@ -1367,6 +1396,7 @@ impl MesBasicTables {
             trust_speech: None,
             spell_names: None,
             ability_names: None,
+            weapon_skill_names: None,
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
@@ -1389,6 +1419,13 @@ impl MesBasicTables {
     /// A monster TP move's name from the install table.
     pub(super) fn mob_skill_name(&self, id: u32) -> Option<String> {
         self.mob_skill_names.as_ref()?.name(id)
+    }
+
+    /// A weapon skill's name from the install table. A monster's skills below
+    /// 256 share this id space.
+    pub(super) fn weapon_skill_name(&self, id: u32) -> Option<String> {
+        let id = u16::try_from(id).ok()?;
+        self.weapon_skill_names.as_ref()?.get(&id).cloned()
     }
 
     /// What the combat-skill tag names for `id` in the install table: a
