@@ -57,6 +57,11 @@ const PROMPT_PITCH: f32 = 16.0;
 pub(crate) struct PendingLobbyNotice(pub Option<LobbyNotice>);
 
 impl PendingLobbyNotice {
+    /// Whether the notice's OK enters the world, as the registration's does.
+    pub(crate) fn enters_world(&self) -> bool {
+        self.0.as_ref().is_some_and(|notice| notice.enter.is_some())
+    }
+
     /// "Player data registered.", then world entry as `name`.
     pub(crate) fn registered(dat: Option<&DatRootRes>, name: String) -> LobbyNotice {
         LobbyNotice {
