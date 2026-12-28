@@ -104,10 +104,10 @@ fn a_childs_link_emits_with_the_childs_first_update() {
 }
 
 /// A child born in a long frame counts that whole frame on its emission clock in both of its
-/// birth updates, as at 30 FPS it counts one tick in each.
+/// birth updates, as at 30 FPS it counts one tick in each. Its first birth needs no wait.
 #[test]
 fn a_childs_births_in_its_birth_frame_follow_the_frame_delta() {
-    for (frames, births) in [(2.0, 4), (8.0, 16)] {
+    for (frames, births) in [(2.0, 5), (8.0, 17)] {
         let mut parent = synthetic_attached_def();
         parent.child_generator = Some(CHILD);
         let mut child = synthetic_attached_def();

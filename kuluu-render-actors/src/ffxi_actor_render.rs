@@ -13340,8 +13340,8 @@ mod pose_resolution_tests {
     }
 
     /// Zone 261 event 36: the event moves 17846780 and 17846785 at 4.0 yalms per second in the
-    /// Flying model 2702 and the Sliding model 277. The reference plays run0 at rate 1.0, whatever
-    /// the wire speed bytes say
+    /// Flying model 2702 and the Sliding model 277, on the server's base speed byte of 50. The
+    /// reference plays run0 at rate 1.0, whatever the current speed byte says
     /// (docs/event36-walk-gait-and-408s-camera-implement-084c-w218-20261224.json).
     #[test]
     fn an_event_moved_actor_of_any_movement_type_runs_at_its_ground_speed() {
@@ -13398,7 +13398,7 @@ mod pose_resolution_tests {
                 position_update: None,
                 claim_id: 0,
                 speed: 40,
-                speed_base: 40,
+                speed_base: 50,
                 look: None,
                 animation: 0,
                 animationsub: 0,
