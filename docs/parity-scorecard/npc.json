@@ -5327,6 +5327,15 @@
    "bead": "kuluu-next-f6s0.24.41",
    "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
    "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535 after a delivery-box send and cancel: Enter advances every line",
+   "status": "matched",
+   "reason": "Both clients ran the event to its end with Enter twice after a send and cancel, and twice more without a new one; the stall seen once did not repeat.",
+   "bead": "kuluu-next-f6s0.24.49",
+   "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/first_line.png",
+   "identity": "b64a-w95-dcaa04d5f"
   }
  ]
 }

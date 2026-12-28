@@ -305,7 +305,9 @@
   {
    "family": "slash-commands",
    "scenario": "Typed commands in Layout view: the emote and config-toggle sweep words not typed by 1yjl.127 or survey-b64a-w28",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w95): different, row Layout view typed commands outside the gated set (kuluu-next-1yjl.133)",
+   "evidence": "docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json",
+   "scorecard_rows": ["slash-commands: Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them"],
    "priority": 4,
    "owner_bead": "kuluu-next-1yjl.15",
    "basis": "Words after /kneel and /dance in docs/command-sweep-20261111.json and toggles such as /mutebgm and /autotarget were not typed in Layout.",
