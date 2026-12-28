@@ -1094,10 +1094,20 @@
   {
    "family": "chat",
    "scenario": "Chat name completion: key, candidates and order with recent Tell names",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-0v2r.11",
-   "basis": "Static read of the reference only; neither client observed"
+   "basis": "Static read of the reference only; neither client observed",
+   "chart": "docs/charts/chat-name-completion.md#chat-name-completion",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Candidate window with no match",
+    "Which actor gives the single extra name",
+    "Commit key and inserted form",
+    "Input-method composition path",
+    "Order among dictionary matches"
+   ],
+   "chart_kuluu": "missing"
   },
   {
    "family": "chat",
