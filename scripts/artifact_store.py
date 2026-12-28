@@ -992,6 +992,8 @@ def publish(name, *, replace=False, wait_seconds=LOCK_WAIT_SECONDS):
                           if path.is_dir())
         hint = f'; found it in {stranded[0]}, run publish from that worktree' if stranded else ''
         fail(f'{name}: no directory {source}{hint}')
+    if not any(path.is_file() for path in source.rglob('*')):
+        fail(f'{name}: {source} holds no files; find where the evidence went before you publish')
     private = sorted(str(path.relative_to(source)) for path in source.rglob('*') if CREDENTIAL_FILE.search(path.name))
     if private:
         fail(f'{name}: holds login files; remove them, then publish: {", ".join(private[:5])}')
@@ -1419,6 +1421,17 @@ def durability_fix():
             '`python3 scripts/artifact_store.py locate PATH` finds where an old cited path went.')
 
 
+def evidence_actor(actor, root):
+    """Return the owner of the evidence that a command in the checkout `root` writes.
+
+    A worker inherits its coordinator's BEADS_ACTOR. In the worktree of worker `<actor>-wN` the evidence is the
+    worker's, whatever the inherited name says.
+    """
+    root = Path(root)
+    owns = root.parent.as_posix().endswith(WORKTREES.rstrip('/')) and root.name.startswith(f'{actor}-')
+    return root.name if owns else actor
+
+
 def evidence_dir(actor):
     import checkout_root
     return checkout_root.evidence_dir(actor, build_storage.ROOT, ARTIFACTS)
@@ -1578,8 +1591,8 @@ def main(argv=None):
     publisher.add_argument('--wait', type=float, default=argparse.SUPPRESS, help='the same as --wait before the subcommand')
     sub.add_parser('fetch').add_argument('names', nargs='+')
     sub.add_parser('locate').add_argument('paths', nargs='+', help='paths as a Bead or scorecard row cites them')
-    sub.add_parser('evidence-dir').add_argument('--actor', default=os.environ.get('BEADS_ACTOR'),
-                                                help='default: BEADS_ACTOR')
+    sub.add_parser('evidence-dir').add_argument(
+        '--actor', help="default: BEADS_ACTOR, or the worker's name in the worktree of one of its workers")
     args = parser.parse_args(argv)
     if args.artifacts:
         global ARTIFACTS, WORKTREE_ARTIFACTS
@@ -1591,9 +1604,10 @@ def main(argv=None):
                 print('\n'.join(locate_lines(result)))
             return 0 if all(result['status'] != 'missing' for result in results) else 1
         if args.command == 'evidence-dir':
-            if not args.actor:
+            inherited = os.environ.get('BEADS_ACTOR')
+            if not args.actor and not inherited:
                 fail('set BEADS_ACTOR or pass --actor')
-            print(evidence_dir(args.actor))
+            print(evidence_dir(args.actor or evidence_actor(inherited, build_storage.ROOT)))
             return 0
         if args.command == 'status':
             result = status()

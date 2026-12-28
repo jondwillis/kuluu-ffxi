@@ -595,6 +595,12 @@ class SharedIndex(SharedCase, ArtifactStore):
         self.assertEqual(store.comparable(store.shared_manifest('case')), store.comparable(before))
         self.assertIsNone(store.load_entry('case'))
 
+    def test_publish_refuses_a_directory_without_files(self):
+        (store.ARTIFACTS / 'hollow' / 'sub').mkdir(parents=True)
+        with self.assertRaisesRegex(RuntimeError, 'holds no files'):
+            store.publish('hollow')
+        self.assertFalse(store.shared_has('hollow'))
+
     def test_publish_from_a_worktree_reads_the_worktree_artifacts(self):
         worktree = Path(self.temp.name).resolve() / 'worktree-artifacts'
         directory = worktree / 'case'
@@ -875,6 +881,13 @@ class Evidence(SharedCase):
             self.assertEqual(store.main(['evidence-dir']), 1)
         self.assertEqual(out.getvalue(), '')
         self.assertIn('BEADS_ACTOR', err.getvalue())
+
+    def test_evidence_dir_in_a_worker_worktree_ignores_the_inherited_coordinator_name(self):
+        tree = Path('/repo/.claude/worktrees/impl-w1')
+        self.assertEqual(store.evidence_actor('impl', tree), 'impl-w1')
+        self.assertEqual(store.evidence_actor('impl-w1', tree), 'impl-w1')
+        self.assertEqual(store.evidence_actor('survey', tree), 'survey')
+        self.assertEqual(store.evidence_actor('impl', Path('/repo')), 'impl')
 
     def test_locate_finds_a_live_worktree_and_a_retired_one(self):
         live = self.worktree / 'build/impl-w1/f.png'
