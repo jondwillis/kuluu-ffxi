@@ -410,10 +410,17 @@ fn holdoff_over_placement(last: Option<EyeHeight>, dt: f32) -> (bool, f32) {
         .floor()
         .max(REFERENCE_FRAME_TICKS);
     let holdoff = last.map_or(0.0, |height| height.holdoff);
-    (
-        holdoff <= ticks,
-        (holdoff - ticks * PLACEMENT_FRAMES).max(0.0),
-    )
+    let held = holdoff <= ticks;
+    let left = (holdoff - ticks * PLACEMENT_FRAMES).max(0.0);
+    tracing::trace!(
+        target: "chase_cam",
+        holdoff,
+        ticks,
+        held,
+        left,
+        "Chase camera placement count"
+    );
+    (held, left)
 }
 
 /// One frame of the reference's free eye. It keeps its spot while the focus moves inside the
