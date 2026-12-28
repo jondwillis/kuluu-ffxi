@@ -336,6 +336,7 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(EventPicture {
             shown: Some(ZoneMapRecord {
+                area_index: 0,
                 zone_id: (-242i16) as u16,
                 sub_zone_id: 0,
                 file_id: 54_437,

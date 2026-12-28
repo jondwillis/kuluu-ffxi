@@ -267,6 +267,7 @@ mod tests {
     #[test]
     fn an_event_that_loads_an_unowned_map_counts_once_per_load() {
         let row = |zone| ZoneMapRecord {
+            area_index: 0,
             zone_id: zone,
             sub_zone_id: 0,
             file_id: 5481,

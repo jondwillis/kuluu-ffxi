@@ -519,6 +519,7 @@ mod tests {
     #[test]
     fn the_grid_cell_rounds_the_position_to_a_sheet_pixel() {
         let selbina = super::zone_map_to_aabb(&ffxi_dat::main_dll::ZoneMapRecord {
+            area_index: 0,
             zone_id: 248,
             sub_zone_id: 0,
             file_id: 0,
@@ -555,6 +556,7 @@ mod tests {
         ];
         for (zone_id, size, x_offset, y_offset, (x, z), want) in cases {
             let rec = ZoneMapRecord {
+                area_index: 0,
                 zone_id,
                 sub_zone_id: 0,
                 file_id: 0,
@@ -594,6 +596,7 @@ mod tests {
         ];
         for ((zone_id, size, x_offset, y_offset), (x, north), want) in cases {
             let rows = [ZoneMapRecord {
+                area_index: 0,
                 zone_id,
                 sub_zone_id: 0,
                 file_id: 0,
@@ -613,6 +616,7 @@ mod tests {
     #[test]
     fn a_position_off_the_sheet_reads_past_the_grid() {
         let selbina = [ZoneMapRecord {
+            area_index: 0,
             zone_id: 248,
             sub_zone_id: 0,
             file_id: 0,
@@ -639,6 +643,7 @@ mod tests {
     /// boxes overlap, so containment cannot tell them apart.
     fn garlaige_rows() -> [ZoneMapRecord; 2] {
         let row = |sub_zone_id, size, x_offset, y_offset| ZoneMapRecord {
+            area_index: 0,
             zone_id: 200,
             sub_zone_id,
             file_id: 0,
@@ -679,6 +684,7 @@ mod tests {
     #[test]
     fn no_applicable_row_is_unavailable_unless_sub_zero_exists() {
         let row = ZoneMapRecord {
+            area_index: 0,
             zone_id: 200,
             sub_zone_id: 3,
             file_id: 0,
