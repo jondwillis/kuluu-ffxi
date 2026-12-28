@@ -4492,7 +4492,7 @@
     "Whether another pass clears or covers the scene between the Clear and the sky step"
    ],
    "chart_kuluu": "differs",
-   "reachability": "Sealions Den (32), weather none (fine), Vana 05:30 to 06:30: bytes 76 to 78 are 0,0,0 and ring 0 is 221,215,168. docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
+   "reachability": "Compare zone 32 (Sealions Den), pose !pos -140 -23.3 -446 32, weather none or fine. Natural weather stayed clod for two Vana mornings on 2026-12-28, so use a local server (--why weather) with !setweather none at Vana 05:30 to 06:30; expect ring 0 (221,215,168), not black."
   },
   {
    "family": "world-render",

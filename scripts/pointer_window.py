@@ -82,13 +82,23 @@ def quartz():
         sys.exit("pointer_window: pyobjc Quartz is required (pip install pyobjc-framework-Quartz)")
 
 
+def click_through_overlay(owner, layer, bounds, display):
+    """macOS 15 keeps a transparent Dock window over the whole display; events pass through it."""
+    return owner == "Dock" and layer > 0 and tuple(bounds) == tuple(display)
+
+
 def window_stack():
     Q = quartz()
+    d = Q.CGDisplayBounds(Q.CGMainDisplayID())
+    display = (d.origin.x, d.origin.y, d.size.width, d.size.height)
     opts = Q.kCGWindowListOptionOnScreenOnly | Q.kCGWindowListExcludeDesktopElements
     out = []
     for w in Q.CGWindowListCopyWindowInfo(opts, Q.kCGNullWindowID) or []:
         b = w["kCGWindowBounds"]
         if w.get("kCGWindowOwnerName") == "Window Server" and w.get("kCGWindowName") == "Cursor":
+            continue
+        if click_through_overlay(w.get("kCGWindowOwnerName"), int(w.get("kCGWindowLayer", 0)),
+                                 (b["X"], b["Y"], b["Width"], b["Height"]), display):
             continue
         out.append({
             "id": int(w["kCGWindowNumber"]), "pid": int(w["kCGWindowOwnerPID"]),
@@ -169,29 +179,57 @@ def post_right(kind, point, delta=(0, 0)):
     Q.CGEventPost(Q.kCGHIDEventTap, ev)
 
 
-def right_drag(start, dest, steps, settle):
-    """Drag with the right button held. The button always goes up, also on an error."""
+def drag_events(start, dest, steps, locked):
+    """(event location, delta) for each drag step.
+
+    While an app dissociates the pointer (CGAssociateMouseAndMouseCursorPosition false), hardware
+    events keep one location and carry the motion in the delta fields. locked posts that shape.
+    """
+    out, at = [], start
+    for p in interpolate(start, dest, steps):
+        out.append((start if locked else p, (round(p[0] - at[0]), round(p[1] - at[1]))))
+        at = p
+    return out
+
+
+def right_drag(start, dest, steps, settle, locked=False, while_held=None):
+    """Drag with the right button held. The button always goes up, also on an error.
+
+    while_held is called once at the drag end, before the release.
+    """
     Q = quartz()
     post_move(start)
     time.sleep(0.2)
     out = {"before": cursor_location(), "during": []}
-    at = start
     post_right(Q.kCGEventRightMouseDown, start)
     try:
         time.sleep(settle)
-        for p in interpolate(start, dest, steps):
-            post_right(Q.kCGEventRightMouseDragged, p, (round(p[0] - at[0]), round(p[1] - at[1])))
-            at = p
+        for location, delta in drag_events(start, dest, steps, locked):
+            post_right(Q.kCGEventRightMouseDragged, location, delta)
             time.sleep(0.03)
             out["during"].append(cursor_location())
         time.sleep(settle)
         out["held"] = cursor_location()
+        if while_held:
+            while_held()
     finally:
         # The release carries the pointer's own position, so it does not move the pointer.
         post_right(Q.kCGEventRightMouseUp, cursor_location())
     time.sleep(settle)
     out["released"] = cursor_location()
     return out
+
+
+def crop_args(bounds, out):
+    """sips arguments that cut bounds (points, main display) out of a full-display picture at out."""
+    x, y, w, h = (int(v) for v in bounds)
+    return ["sips", "--cropOffset", str(y), str(x), "-c", str(h), str(w), out]
+
+
+def capture_with_cursor(bounds, out):
+    """screencapture -C omits the OS pointer with -R (macOS 15), so capture the display and crop."""
+    rc = subprocess.call(["screencapture", "-x", "-C", out])
+    return rc or subprocess.call(crop_args(bounds, out), stdout=subprocess.DEVNULL)
 
 
 def cursor_location():
@@ -265,10 +303,11 @@ def run(args):
         if args.dry_run:
             return 0
         require_trusted()
-        print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle)))
+        shoot = (lambda: capture_with_cursor(win["bounds"], args.held_out)) if args.held_out else None
+        print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle,
+                                    locked=args.locked, while_held=shoot)))
         if args.out:
-            return subprocess.call(["screencapture", "-x", "-C", "-R",
-                                    ",".join(str(int(v)) for v in win["bounds"]), args.out])
+            return capture_with_cursor(win["bounds"], args.out)
         return 0
     if args.cmd == "capture":
         win, points, blockers = locate(args, lambda b: coverage_points(b, args.inset_top), raise_first=not args.no_raise)
@@ -302,6 +341,9 @@ def main(argv=None):
             s.add_argument("--from", dest="start", required=True)
             s.add_argument("--to", required=True)
             s.add_argument("--steps", type=int, default=10)
+            s.add_argument("--locked", action="store_true",
+                           help="post drag events as a dissociated pointer does: location at --from, motion in the deltas")
+            s.add_argument("--held-out", help="picture of the window's screen area with the OS pointer while the button is held")
             s.add_argument("--settle", type=float, default=0.5, help="seconds held before, after and past the drag")
             s.add_argument("--out", help="picture of the window's screen area with the OS pointer, after the release")
         if name == "capture":

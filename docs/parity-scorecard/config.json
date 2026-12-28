@@ -3595,11 +3595,12 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
-   "status": "unverified",
-   "reason": "Reference pointer stays at the drag end. Kuluu locks the OS cursor, so the pointer is expected at the press point; not observed on real hardware.",
+   "status": "different",
+   "reason": "Kuluu 6ce364a52, 3 synthetic drags in the shape macOS sends for a locked pointer (fixed location, deltas only): after release the OS arrow reappears at the press point and the sprite stays at the drag end, two pointers 100 px apart. The reference shows both at the drag end.",
    "bead": "kuluu-next-jupb6",
-   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
-   "identity": "november"
+   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/jupb6/held-vs-after.png",
+   "identity": "survey-1bba-w9-6ce364a52",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",

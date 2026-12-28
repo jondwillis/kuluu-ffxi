@@ -1,0 +1,121 @@
+{
+ "actor": "survey-1bba-w9",
+ "date": "2026-12-28",
+ "kuluu": "6ce364a52 (kuluu-stage51), --timing",
+ "evidence_dir": "artifacts/survey-1bba-w9/",
+ "pointer_release": {
+  "bead": "kuluu-next-jupb6",
+  "scenario": "Mouse Control Type 2 (--config-set mouse_control=1), West Ronfaure side, right-drag content (600,300) to (700,300), release, no further motion; scripts/pointer_window.py drag",
+  "os_pointer_screen_points": {
+   "before": [
+    920,
+    395
+   ],
+   "during_x": [
+    930,
+    940,
+    950,
+    960,
+    970,
+    980,
+    990,
+    1000,
+    1010,
+    1020
+   ],
+   "held": [
+    1020,
+    395
+   ],
+   "released": [
+    1020,
+    395
+   ]
+  },
+  "drags": 4,
+  "valid_for_real_hardware": false,
+  "why_invalid": "The OS pointer followed every posted event, so CGEventPost bypasses a locked (disassociated) pointer.",
+  "observed": "After release both the OS arrow and Kuluu's sprite are drawn, at the drag end (full-display screencapture -C, drag4-cursor.png).",
+  "from_code_not_observed": "Under a real lock the sprite draws at MousePointer.cursor_pos, which integrates motion deltas, so it stays at the drag end. Only the OS arrow can reappear at the press point.",
+  "capture_note": "screencapture -x -C with -R omits the OS pointer; drag1.png to drag3.png show only the sprite.",
+  "row": "different, needs-fix",
+  "locked_drags": {
+   "method": "pointer_window.py drag --locked: every drag event keeps location = press point and carries the step in the delta fields, the shape macOS sends for a dissociated pointer. Synthetic events, no hardware mouse.",
+   "lock_engaged": "Inferred from the held pictures: the OS arrow is hidden and the sprite shows the drag arrow (both follow CursorStyle::Rotate, which also sets CursorGrabMode::Locked). The OS pointer stayed at the press point.",
+   "camera_yaw_change_rad": {
+    "plain_drag": -0.335,
+    "locked_drags": [
+     -0.303,
+     -0.301,
+     -0.328
+    ]
+   },
+   "os_pointer_screen_points": {
+    "during": [
+     920,
+     395
+    ],
+    "released": [
+     920,
+     395
+    ]
+   },
+   "after_release": "3 of 3: the OS arrow at the press point (content 600,300) and Kuluu's sprite at the drag end (700,300): two pointers, 100 px apart. Picture jupb6/held-vs-after.png.",
+   "reference": "The reference does not lock: its pointer and sprite stay at the drag end (w80). Its host OS arrow is visible over the window beside the sprite (matched Mouse pointer OS icon rows), so there it is at one place."
+  }
+ },
+ "clip_timing": {
+  "bead": "kuluu-next-iu3jg",
+  "method": "motion_trace.py on both clients, --timing; synmob mobs in West Ronfaure (zone 100). Frame rate in the swing trace: reference 29.2, Kuluu 28.5.",
+  "death_model_2882": {
+   "clip": "ded0 start to cor0 start, 3 mobs killed with setHP(0)",
+   "reference_s": [
+    1.99,
+    1.99,
+    1.99
+   ],
+   "kuluu_s": [
+    2.03,
+    1.98,
+    2.01
+   ],
+   "paced_s": 2.0,
+   "natural_s": 3.83
+  },
+  "swing_model_3646": {
+   "clip": "single attacks, start to end; each client picks the variant itself",
+   "reference_s": {
+    "at0": [
+     3.0,
+     2.99
+    ],
+    "at1": [
+     2.43
+    ],
+    "at2": [
+     2.47,
+     2.46,
+     2.46
+    ]
+   },
+   "kuluu_s": {
+    "at0": [
+     2.9
+    ],
+    "at1": [
+     2.34,
+     2.34,
+     2.35
+    ],
+    "at2": [
+     2.39,
+     2.39
+    ]
+   },
+   "natural_s": 1.37,
+   "note": "Both clients play at0 near 2.9 to 3.0 s, so the earlier Kuluu read was not a fault."
+  },
+  "traces": "artifacts/survey-1bba-w9/iu3/",
+  "row": "matched"
+ }
+}

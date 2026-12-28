@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "date": "2026-12-28",
+ "actor": "survey-1bba-w2",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing",
+  "build": "/Volumes/Kuluu/src/xi-ref-audio, --silent-audio, FFXI_SOUND_LOG=1"
+ },
+ "kuluu": {
+  "commit": "6ce364a52",
+  "build": "kuluu-stage51",
+  "profile": "run-client.py baseline, --timing, --sound --master-volume 0.001"
+ },
+ "server": "shared xi-trial, natural time and weather",
+ "characters": "reference Surveyfour (15), Kuluu Surveyfoun (16)",
+ "evidence_root": "artifacts/survey-1bba-w2",
+ "cases": [
+  {
+   "bead": "kuluu-next-f6s0.111",
+   "result": "matched",
+   "pose": "zone 243, !pos -0.025 -1.585 -107.26, flat paving; near: run toward the camera; far: !exec setPos rot 192, run forward",
+   "reading": "Near: both eyes 2.22 yalm back, 1.14 up; reference own-step level -325 mB (index 124), Kuluu 123-124, pan centred. Far: both eyes height 3.585, z 111.26; reference -721, -745 (index 83, 81), Kuluu 85, 81, 80. The w18 record of a constant Kuluu 127 no longer holds on 6ce364a52.",
+   "method": "The reference sound log has no index field: index is inverted from the play line's level with level_hundredths of se_mixer.rs. Reference eye read from the view matrix (reference_particle_census.py --scroll).",
+   "limits": "Two camera poses, one surface. Large model and Orc cadence not observed.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/footstep/ref_plays.log",
+    "artifacts/survey-1bba-w2/footstep/kuluu_steps.log"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.238",
+   "result": "matched",
+   "pose": "zones 258, 260, 288, runsheet points",
+   "reading": "Reference opens music061, music060, music080; Kuluu bgm state goes to 61, 60, 80. With the 27 zones of implement-d433-w259 all 30 runsheet zones agree.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/music/ref_bgw.log",
+    "artifacts/survey-1bba-w2/music/kuluu_bgm.log"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.238",
+   "result": "not observed",
+   "subject": "ji glyph textures, zone 190 Strange Apparatus 17555994",
+   "reading": "Both clients start events 11 and 13 and print the same lines ('It is some sort of device.', 'There is no response...', 'The voice of a young woman rings in your head.', the S-level warning). No monitor text draws in either; the reference particle census shows no live mt_d element while sampled at 3 s steps.",
+   "route": "Reference: !pos, face with pair_drive face, Enter selects the NPC, Enter triggers 11. Kuluu: Tab selects it. After a trigger, !cs 13 0 0 1474 0 0 0 0 190 runs the trade event on the NPC.",
+   "cause": "No tried event path runs routine moji; !cs 12 did nothing. Which event branch or parameter runs it is unknown.",
+   "next_check": "Read events 11 to 13 of actor 17555994 in ROM/20/127.DAT with the event disassembler for the branch that calls moji and its parameters, then rerun that path.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/ji/cs13_ref.png",
+    "artifacts/survey-1bba-w2/ji/t1_ref.png",
+    "artifacts/survey-1bba-w2/ji/t1_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.238",
+   "result": "matched",
+   "pose": "zone 248, !pos 17.981 -14.559 60, setPos rot 64, Vana 9:39, weather suny",
+   "reading": "Far sea box [470,155,590,200]: reference (45.7,98.0,83.8), Kuluu (45.8,97.8,83.4). Horizon strip [470,143,590,152]: (144.8,158.8,151.6) and (142.3,156.2,149.3). Sky box [470,100,590,140] within 1.7.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/selbina/sel0935_ref.png",
+    "artifacts/survey-1bba-w2/selbina/sel0935_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-dwfc.8.12",
+   "result": "not observed: natural weather never none/fine",
+   "pose": "zone 32, !pos -140 -23.3 -446 32, airship deck with open sky past the rails; reference area 'Sealion's Den'",
+   "reading": "Weather stayed clod (2) from Vana 20:30 to the next day 05:53, both mornings included. One pair at 05:34 under clod: sky boxes reference (112.4,103.4,74.3), (116.0,107.2,77.6); Kuluu (117.4,108.7,80.1), (122.1,114.4,84.6). It does not separate ring 0 from bytes 76 to 78, so no row is scored from it.",
+   "next_check": "Local server (--why weather), zone 32, !setweather none, Vana 05:30 to 06:30, the same pose: sky box [400,20,620,80] in both clients; expect ring 0 (221,215,168), not black.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/sky/sky0530_ref.png",
+    "artifacts/survey-1bba-w2/sky/sky0530_kuluu.png"
+   ]
+  }
+ ]
+}

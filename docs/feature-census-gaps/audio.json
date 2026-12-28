@@ -564,7 +564,7 @@
    "owner_bead": "kuluu-next-f6s0.111",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (survey-1bba-w2)",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
@@ -578,7 +578,12 @@
     "Sound effect scale from a saved configuration",
     "Loudness at the output device; no trial"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches",
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json",
+   "scorecard_rows": [
+    "audio: Own-character footstep volume index at two camera distances"
+   ],
+   "chart_held": true
   },
   {
    "family": "audio",
