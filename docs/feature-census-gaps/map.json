@@ -20,11 +20,11 @@
    "scenario": "Map: same-party member position on full Map and minimap",
    "basis": "Original census assertion about party-position markers; the pinned reference comparison is unresolved.",
    "existing_row": null,
-   "reachability": "LSB trial/private; two characters in one party, in the same mapped zone.",
+   "reachability": "Two characters in one party in the same mapped zone, on a Kuluu build after 839504a3c. One row is left: Map Markers lists in-zone party members and draws their marker.",
    "owner_bead": "kuluu-next-rvly.26",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-11-28",
+   "state": "open",
    "reason": "Settle visibility and presentation for a remote same-party member on each map surface. Do not infer alliance behavior from this case.",
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; off-map and zone-change cleanup not run",
    "triage": {
