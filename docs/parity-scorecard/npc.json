@@ -4593,12 +4593,15 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 20 FPS equal-start run: 215 matched clip segments, start difference p95 0.37 s; one-shot clips p95 0.17 s against the 0.5 s limit. The visible fault, a turn step and 9.5 s idle of 17846783, is gone in the later paired run (ev36-ref.json, ev36-kuluu.json, Kuluu fec83f0f7). Left inside tolerance: 785 idles 0.25 s in a run, 786 runs 0.2 s before its walk, 781 lacks one 0.1 s aa70, and 780 keeps a clip while hidden.",
-   "bead": "kuluu-next-99h4j",
-   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json; artifacts/implement-084c-w787/ev36-ref.json; artifacts/implement-084c-w787/ev36-kuluu.json",
-   "identity": "084c-w759-2f425ea6d"
+   "reason": "Paired 20 FPS run: aak0, aau0 and adm0 keep looping 4.7 to 47 s after the reference returns those actors to idle. No doubled actor.",
+   "bead": "kuluu-next-f6s0.67.133",
+   "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
+   "identity": "b64a-w122-29fae3e3a",
+   "needs": [
+    "kuluu-next-f6s0.67.133"
+   ]
   },
   {
    "family": "npc",
@@ -5480,6 +5483,19 @@
    "bead": "kuluu-next-f6s0.18.11.8.8",
    "evidence": "artifacts/survey-b64a-w124/f6s0.18.11.8.8-event20-track.json",
    "identity": "b64a-w124-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Looping clip rate and loop counts with the client near 20 FPS: Ceizak event 36",
+   "needs": [
+    "kuluu-next-f6s0.67.132"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At 20 FPS Kuluu looping clips advance about 9% slower than the reference (ad40 13.58 against 14.94 frames a second).",
+   "bead": "kuluu-next-f6s0.67.132",
+   "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
+   "identity": "b64a-w122-29fae3e3a"
   }
  ]
 }
