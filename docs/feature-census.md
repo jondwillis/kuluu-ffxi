@@ -113,7 +113,9 @@ Two states are neither resolved nor survey work:
   - `chart` — the file under `docs/` that holds the rule, with an optional `#section`.
   - `chart_game` — the game version that was read. The gap counts as open again when `reference/baseline.json` names another version.
   - `chart_unknowns` — a list with at least one entry: what the reading did not settle.
-  - `chart_kuluu` — `same`, `differs` or `unknown`, from reading Kuluu after the chart was written.
+  - `chart_kuluu` — `same`, `differs`, `missing` or `unknown`, from reading Kuluu after the chart was written.
+    It is a prediction from code. A scorecard `status` is an observation, so the two stay apart.
+    A `differs` or `missing` gap goes to implementation first. Its one trial comes after the fix.
   When a trial later scores the gap, keep `chart` and set `chart_held`: `true` when the trial confirmed the chart, else `false`.
   The `SUMMARY` reports that hit rate. Stop charting and tell the user when it falls below 8 in 10 over 10 or more trials.
 

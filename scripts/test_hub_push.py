@@ -298,6 +298,15 @@ class HubRepoTest(unittest.TestCase):
         sh(self.here, "rm", "-q", "a.xyz")
         sh(self.here, "commit", "-q", "-m", "delete it")
         self.assertEqual(hub_push.scan(added), [])
+        self.assertEqual(hub_push.scan(before), ["binary file in an earlier commit: a.xyz"])
+
+    def test_scan_stops_a_blocked_path_that_a_later_commit_deletes(self):
+        before = sh(self.here, "rev-parse", "HEAD")
+        (self.here / "build").mkdir()
+        self.commit(self.here, "build/out.txt", "build output\n")
+        sh(self.here, "rm", "-q", "build/out.txt")
+        sh(self.here, "commit", "-q", "-m", "delete it")
+        self.assertEqual(hub_push.scan(before), ["blocked path in an earlier commit: build/out.txt"])
 
     def test_scan_stops_a_commit_that_kept_conflict_markers(self):
         base = sh(self.here, "rev-parse", "HEAD")

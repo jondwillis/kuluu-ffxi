@@ -14,6 +14,7 @@ CLOCK_CODE = rb.build_clock_code(PIN)
 MOON_CODE = rb.build_moon_code(PIN)
 OPTION_CODE = rb.build_code(PIN, [pd.EFFECTS_OPTION])
 CLIPPING_CODE = rb.build_code(PIN, [pd.CLIPPING_OPTION])
+KEYBOARD_CODE = rb.build_code(PIN, [pd.KEYBOARD_OPTION])
 TICKS_PER_MINUTE = 3600
 
 
@@ -32,7 +33,7 @@ def moon_reply(proj5):
 class FakeRef(pd.Reference):
     """A Reference whose control port answers state and each readback template from a table."""
 
-    def __init__(self, zone=230, focal=242.0, hour=16, minute=30, effects=0x3FFFF, clipping=25, broken=()):
+    def __init__(self, zone=230, focal=242.0, hour=16, minute=30, effects=0x3FFFF, clipping=25, keyboard=2, broken=()):
         super().__init__(1)
         self.broken = set(broken)
         self.lua = {
@@ -40,6 +41,7 @@ class FakeRef(pd.Reference):
             MOON_CODE: moon_reply(focal / pd.FOCAL_PER_PROJECTION),
             OPTION_CODE: {"sig": list(PIN["signature"][1:]), "options": {str(pd.EFFECTS_OPTION): effects}},
             CLIPPING_CODE: {"sig": list(PIN["signature"][1:]), "options": {str(pd.CLIPPING_OPTION): clipping}},
+            KEYBOARD_CODE: {"sig": list(PIN["signature"][1:]), "options": {str(pd.KEYBOARD_OPTION): keyboard}},
         }
         self.zone = zone
 
@@ -103,6 +105,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual((rows["weekday"]["kuluu"], rows["anon"]["kuluu"]), ("Iceday", True))
         self.assertEqual((rows["effects"]["status"], rows["effects"]["ref"], rows["effects"]["kuluu"]),
                          ("match", 0x3FFFF, 0x3FFFF))
+        self.assertEqual((rows["keyboard"]["status"], rows["keyboard"]["ref"]), ("unavailable", "Compact 2"))
 
     def test_an_effects_row_difference_fails(self):
         result = self.run_pair(FakeRef(effects=1 << 17), FakeKuluu(effects=1))

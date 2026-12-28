@@ -208,7 +208,7 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(SCORECARD['charted_gaps']([now, old]), [now])
         self.assertEqual(len(SCORECARD['chart_warnings']([now, old])), 1)
         self.assertNotIn('charted', SCORECARD['RESOLVED_GAP_STATES'])
-        self.assertIn('not matched: 1 (Kuluu same 0, differs 1, unknown 0)', SCORECARD['chart_summary']([now, old]))
+        self.assertIn('not matched: 1 (Kuluu same 0, differs 1, missing 0, unknown 0)', SCORECARD['chart_summary']([now, old]))
 
     def test_a_trial_of_a_charted_gap_records_whether_the_chart_held(self):
         self.assertIn('needs chart_held', self.errors(**self.charted(state='scored 2026-12-28'))[0])
