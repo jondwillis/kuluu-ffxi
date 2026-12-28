@@ -4595,10 +4595,10 @@
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 20 FPS run: aak0, aau0 and adm0 keep looping 4.7 to 47 s after the reference returns those actors to idle. No doubled actor.",
+   "reason": "Paired 30 FPS run: aak0, aau0, adm0 and adx0 keep playing in Kuluu after script opcode 0x6B (key idl0) returns those actors to idle in the reference.",
    "bead": "kuluu-next-f6s0.67.133",
-   "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
-   "identity": "b64a-w122-29fae3e3a",
+   "evidence": "docs/event36-idle-return-paired-survey-b64a-w134-20261228.json",
+   "identity": "b64a-w134-18601b48a",
    "needs": [
     "kuluu-next-f6s0.67.133"
    ]

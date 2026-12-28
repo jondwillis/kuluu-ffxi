@@ -870,6 +870,16 @@
    "bead": "kuluu-next-zm81.27.3",
    "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
    "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ceizak event 29 (0x6A level 100 over 500, mask 6): ramp 8.33 s against about 8.6 s and restore 1.0 s match; the muted floor is 22.8 dB down in the reference and 20 dB down in Kuluu",
+   "bead": "kuluu-next-dwfc.3.19",
+   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json",
+   "identity": "b64a-w134-18601b48a"
   }
  ]
 }
