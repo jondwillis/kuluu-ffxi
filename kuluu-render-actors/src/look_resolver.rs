@@ -661,7 +661,9 @@ pub fn dispatch_look_driven_models(
         table
             .as_deref()
             .and_then(|table| table.get(id))
-            .is_some_and(|record| record.actor_released() || record.over_actor_limit())
+            .is_some_and(|record| {
+                record.actor_released() || record.over_actor_limit() || record.withheld()
+            })
     };
     let mut was_held = std::mem::take(&mut *held);
     for (we, look, current_model, render_root, routines) in q_changed.iter() {

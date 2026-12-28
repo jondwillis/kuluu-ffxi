@@ -856,12 +856,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Right on Disengage in the engaged Commands list shows Call for Help",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the Call for Help row, but two behaviours differ. Reference: a second Right toggles back to Disengage (Left does nothing), and Enter sends the request and keeps the list open. Kuluu: a second Right keeps Call for Help, and Enter closes the list.",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.132",
-   "evidence": "artifacts/implement-d433-w306/disengage/r_seq.png, artifacts/implement-d433-w306/disengage/r_seq2.png, artifacts/implement-d433-w306/disengage/r_enter2_ref.png, artifacts/implement-d433-w306/disengage/k_seq.png, artifacts/implement-d433-w306/disengage/k_enter_kuluu.png",
-   "identity": "implement-d433-w306-8b6a342ba"
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/cfh_rows.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   },
   {
    "family": "menus-level-2",

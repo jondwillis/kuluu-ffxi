@@ -12,8 +12,8 @@ use kuluu_render_core::components::{CutsceneHidden, WorldEntity};
 use kuluu_render_gfx::action_assets::ActionAssets;
 
 /// Marks a wire entity whose model was released while the entity stays: at an event end, zone
-/// change or disconnect because only the event had shown it, or by the optional actor limit
-/// ([`crate::actor_limit`]). The effects layer ends what its routines started, then removes the
+/// change or disconnect because only the event had shown it, by the optional actor limit
+/// ([`crate::actor_limit`]), or by a player option ([`release_withheld_actors`]). The effects layer ends what its routines started, then removes the
 /// marker.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct EventActorReleased;
@@ -264,6 +264,50 @@ pub(crate) fn release_actor_model(
         crate::look_resolver::RedirectedModel,
         kuluu_render_core::components::EntityModel,
     )>();
+}
+
+/// Takes the actor of each record that a player option withholds, `/hidetrust` among them. The
+/// reference destroys the model object of a hidden alter ego and runs no per-frame actor step for
+/// it (kuluu-render-core `CursorIgnores::hidden_ids`). The look dispatch builds the model again
+/// after the option releases the record.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn release_withheld_actors(
+    mut commands: Commands,
+    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    tracked: Res<crate::scene::TrackedEntities>,
+    mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
+    q_built: Query<
+        (),
+        Or<(
+            With<crate::ffxi_actor_render::FfxiRenderRoot>,
+            With<kuluu_render_core::components::EntityModel>,
+        )>,
+    >,
+    q_models: Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    q_stepped: Query<(), With<crate::ffxi_actor_render::ModelReadyStep>>,
+) {
+    let Some(table) = table else {
+        return;
+    };
+    for record in table.iter().filter(|record| record.withheld()) {
+        let id = record.entity.id;
+        let Some(&entity) = tracked.by_id.get(&id) else {
+            continue;
+        };
+        let loading = in_flight
+            .as_ref()
+            .is_some_and(|loads| loads.is_building(id));
+        if loading || q_built.contains(entity) {
+            release_actor_model(
+                &mut commands,
+                entity,
+                id,
+                in_flight.as_deref_mut(),
+                &q_models,
+                &q_stepped,
+            );
+        }
+    }
 }
 
 /// CutsceneEnded (and the zone/disconnect belt-and-braces, mirroring drain_cutscene_events):
@@ -682,6 +726,80 @@ mod tests {
             .get(1)
             .unwrap()
             .actor_released());
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_withheld_record_loses_its_model_and_a_released_one_is_left_to_load() {
+        use crate::ffxi_actor_render::FfxiRenderRoot;
+        use kuluu_render_core::entity_table::EntityTable;
+        let wire = |id| kuluu_snapshot::Entity {
+            id,
+            act_index: id as u16,
+            kind: kuluu_snapshot::EntityKind::Pet,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+            name_vis: None,
+        };
+        let mut app = App::new();
+        app.init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<EntityTable>()
+            .add_systems(Update, release_withheld_actors);
+        let spawn = |app: &mut App, id: u32| {
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .upsert(&wire(id));
+            let root = app.world_mut().spawn_empty().id();
+            let entity = app.world_mut().spawn(FfxiRenderRoot(root)).id();
+            app.world_mut()
+                .resource_mut::<crate::scene::TrackedEntities>()
+                .by_id
+                .insert(id, entity);
+            (entity, root)
+        };
+        let (hidden, hidden_root) = spawn(&mut app, 1);
+        let (other, other_root) = spawn(&mut app, 2);
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .set_withheld(&std::collections::HashSet::from([1]));
+        app.update();
+
+        assert!(app.world().get_entity(hidden_root).is_err());
+        assert!(app.world().get::<FfxiRenderRoot>(hidden).is_none());
+        assert!(app.world().get::<EventActorReleased>(hidden).is_some());
+        assert!(app.world().get_entity(other_root).is_ok());
+        assert!(app.world().get::<FfxiRenderRoot>(other).is_some());
+        assert!(app.world().get::<EventActorReleased>(other).is_none());
+
+        app.world_mut()
+            .entity_mut(hidden)
+            .remove::<EventActorReleased>();
+        app.update();
+        assert!(
+            app.world().get::<EventActorReleased>(hidden).is_none(),
+            "a record without an actor is not released again"
+        );
     }
 
     #[test]

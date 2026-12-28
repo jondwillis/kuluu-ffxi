@@ -24,8 +24,11 @@ pub(super) const OPCODES: &[u16] = &[
 ];
 
 /// The parts of the own s2c 0x037 that only some jobs carry.
-fn publish_self_extras(data: &[u8], id: u32, event_tx: &EventSender) {
+fn publish_self_extras(data: &[u8], id: u32, own_monster: &mut OwnMonster, event_tx: &EventSender) {
     if let Some(tokens) = decode::CharStatus::monster_name_tokens(data) {
+        if let Some(word) = decode::CharStatus::monster_word(data) {
+            own_monster.note_status(word, tokens);
+        }
         let _ = event_tx.send(AgentEvent::MonstrosityNameReceived { tokens });
     }
     if let Some(indi) = decode::GeoIndi::from_char_status(data) {
@@ -56,6 +59,7 @@ pub(super) fn handle(
         emote_text_resolver: emote_text,
         mog,
         spell_recasts,
+        own_monster,
         self_race,
         self_act_index,
         ..
@@ -207,7 +211,7 @@ pub(super) fn handle(
                         status: cs.server_status,
                         mount_id: cs.mount_id,
                     });
-                    publish_self_extras(sub.data, cs.unique_no, event_tx);
+                    publish_self_extras(sub.data, cs.unique_no, own_monster, event_tx);
                     let _ = event_tx.send(AgentEvent::SelfConflictUpdated {
                         petra_count: None,
                         board: None,

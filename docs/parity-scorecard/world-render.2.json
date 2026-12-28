@@ -11908,7 +11908,6 @@
    "family": "world-render",
    "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
    "status": "matched",
-   "reason_class": "needs-fix",
    "reason": "Kuluu cbccdf364 submits 17725440, 17725441 and 17725449 at both recorded poses, as the reference draws them.",
    "bead": "kuluu-next-6456g",
    "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/model_draws_231.json; artifacts/implement-d433-w327/model_draws_231_near.json; reference docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json",
@@ -12211,10 +12210,11 @@
    "family": "world-render",
    "scenario": "Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player",
    "status": "matched",
-   "reason": "2026-12-27 paired, --timing: tiger, morbol and fenrir idle loops play on own and remote mounts in both; periods within 7% (2.02/2.02, 1.95/2.08, 1.50/1.56 s).",
-   "bead": "kuluu-next-f6s0.30.8",
-   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/mount/",
-   "identity": "november"
+   "reason": "Stage 51 draws the mounts again, own and remote. Tiger, morbol and fenrir idle loops play; periods 1.86, 2.02 and 1.49 to 1.57 s against the recorded reference 2.02, 1.95 and 1.50 s.",
+   "bead": "kuluu-next-88twm",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/",
+   "identity": "implement-d433-w344-6ce364a52",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -12600,12 +12600,10 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks behind another player running on dry ground",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws fmrk behind a remote runner; Kuluu draws none (peak 0 against 9).",
+   "status": "matched",
    "bead": "kuluu-next-fk50.229",
-   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json",
-   "identity": "b64a-w98-dcaa04d5f"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13010,12 +13008,10 @@
   {
    "family": "world-render",
    "scenario": "Mount start seen by another player: rider clip before the non-chocobo mount clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu plays the chocobo riding clip chi0 for 30 to 134 ms first; the reference blends from idl to the mount clip.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.32",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13271,6 +13267,15 @@
    "bead": "kuluu-next-n3hr",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Song cast with no instrument: the cast pose loops until the release, own cast and another caster",
+   "status": "matched",
+   "reason": "sk10 loops from the start to the release on both casters, then sk20, as the recorded reference trace.",
+   "bead": "kuluu-next-w7r7.189",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; reference artifacts/implement-d433-w330/brd/ref_trace.json, brd_ref/ref_trace.json",
+   "identity": "implement-d433-w344-6ce364a52"
   }
  ]
 }

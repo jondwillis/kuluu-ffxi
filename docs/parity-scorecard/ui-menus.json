@@ -3,12 +3,12 @@
   {
    "family": "ui-menus",
    "scenario": "Main menu Root help lines read from the menu help table (Map and the greyed rows included)",
-   "status": "different",
+   "status": "unverified",
    "reason_class": "needs-fix",
-   "reason": "Map row: the reference shows menu help entry 40 'View map of current area.'; Kuluu reads entry 332 'View a map of the current area.'. Status, Trade, Search, Config, View House, Current Time and Missions match. No root row was greyed in this town state, so the greyed half is not observed.",
+   "reason": "The Map line now matches the reference ('View map of current area.'), as do the lines compared before. No root row was greyed, so the greyed half is not observed.",
    "bead": "kuluu-next-zdd.125",
-   "evidence": "artifacts/survey-b64a-w108/zdd125/help1.png, help3.png, cfg.png",
-   "identity": "b64a-w108-29fae3e3a"
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/root_map_kuluu.png",
+   "identity": "implement-d433-w344-6ce364a52"
   }
  ]
 }

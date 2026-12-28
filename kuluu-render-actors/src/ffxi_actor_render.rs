@@ -1350,6 +1350,20 @@ fn takes_mount_clip(
     mounted && (own || seated || mount_is_chocobo != Some(false))
 }
 
+/// Whether the mount that `world_id` rides is a chocobo, `None` when it rides none. A mount actor
+/// rides nothing: its own id already carries the mount bit, so a plain lookup would find itself.
+fn ridden_mount_is_chocobo(
+    by_id: &HashMap<u32, SnapshotActorState>,
+    world_id: u32,
+) -> Option<bool> {
+    if crate::scene::mount_actor_rider(world_id).is_some() {
+        return None;
+    }
+    by_id
+        .get(&crate::scene::mount_actor_id(world_id))
+        .map(|mount| mount.mount_is_chocobo)
+}
+
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
 /// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
@@ -1459,7 +1473,6 @@ fn default_pc_equipment(dll: &ffxi_dat::main_dll::MainDll, race: u8) -> Vec<u32>
 // SkeletalMeshActor::GetUpperBodyDatIndex and SkeletalMeshActor::GetWaistDatIndex
 // — the two companion motion DATs sit at fixed offsets from the race skeleton
 // base, indexed by a CIB byte.
-const CIB_MOTION_INDEX_NONE: u8 = 0xFF;
 const UPPER_BODY_MOTION_OFFSET: u32 = 1;
 const WAIST_MOTION_OFFSET: u32 = 2;
 /// `SkeletalMeshActor::GetWaistDatIndex` floors waist_type at 1 before using it, so an
@@ -1479,6 +1492,26 @@ fn action_anim_dat(
     read_dat(root, u32::from(base + offset))
 }
 
+/// An action animation DAT and, for a body with waist motion, the companion that holds its
+/// waist-slot clips. Empty when the file itself does not load.
+fn action_anim_dirs(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    offset: u16,
+    body_waist: u8,
+) -> Vec<ResourceDir> {
+    let Some(main) = action_anim_dat(root, dll, race, offset) else {
+        return Vec::new();
+    };
+    let companion = ffxi_dat::main_dll::action_anim_waist_offset(body_waist)
+        .and_then(|waist| action_anim_dat(root, dll, race, offset + waist));
+    std::iter::once(main)
+        .chain(companion)
+        .map(ResourceDir::from_bytes)
+        .collect()
+}
+
 /// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
 /// any time, and an actor is built once, so the fishing DAT rides along for every PC. It is a
 /// quarter the size of the race base and carries the `fsh*` routines the pose selector resolves
@@ -1488,16 +1521,18 @@ fn push_fishing_clips(
     dll: Option<&ffxi_dat::main_dll::MainDll>,
     race: u8,
     ranged_model: Option<u16>,
+    body_waist: u8,
     anim_dirs: &mut Vec<ResourceDir>,
 ) {
     let rod_index = ranged_model.map_or(0, |word| {
         word & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK
     });
     let offset = ffxi_dat::main_dll::fishing_animation_offset(rod_index);
-    match action_anim_dat(root, dll, race, offset) {
-        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
+    let dirs = action_anim_dirs(root, dll, race, offset, body_waist);
+    if dirs.is_empty() {
+        warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable");
     }
+    anim_dirs.extend(dirs);
 }
 
 /// Any PC can take a chair at any time, so its clips load with every PC.
@@ -1505,17 +1540,15 @@ fn push_chair_clips(
     root: &DatRoot,
     dll: Option<&ffxi_dat::main_dll::MainDll>,
     race: u8,
+    body_waist: u8,
     anim_dirs: &mut Vec<ResourceDir>,
 ) {
-    for offset in [
-        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_OFFSET,
-        ffxi_dat::main_dll::ACTION_ANIM_CHAIR_WAIST_OFFSET,
-    ] {
-        match action_anim_dat(root, dll, race, offset) {
-            Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no chair DAT {offset} — a chair seats no one"),
-        }
+    let offset = ffxi_dat::main_dll::ACTION_ANIM_CHAIR_OFFSET;
+    let dirs = action_anim_dirs(root, dll, race, offset, body_waist);
+    if dirs.is_empty() {
+        warn!("load_pc race={race}: no chair DAT — a chair seats no one");
     }
+    anim_dirs.extend(dirs);
 }
 
 /// One equipped weapon's re-parent: the handle joint its Info standard-joint byte names, and the bone of the hand that
@@ -1855,32 +1888,43 @@ pub fn load_pc_with_sub_model(
     // their own run/walk variants ship in one DAT off the race's action-animation
     // base, and only while riding does retail put it in the animation set.
     if mounted {
-        match action_anim_dat(
+        let seats = action_anim_dirs(
             root,
             dll.as_deref(),
             race,
             ffxi_dat::main_dll::ACTION_ANIM_MOUNT_OFFSET,
-        ) {
-            Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no mount-pose DAT — rider will not sit"),
+            body_waist,
+        );
+        if seats.is_empty() {
+            warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
         }
+        anim_dirs.splice(0..0, seats);
         // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
         // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
         // keyed on the mount, so every rider carries both.
-        match action_anim_dat(
+        let chocobo = action_anim_dirs(
             root,
             dll.as_deref(),
             race,
             ffxi_dat::main_dll::ACTION_ANIM_CHOCOBO_OFFSET,
-        ) {
-            Some(bytes) => anim_dirs.insert(0, ResourceDir::from_bytes(bytes)),
-            None => warn!("load_pc race={race}: no chocobo DAT — rider will not dismount"),
+            body_waist,
+        );
+        if chocobo.is_empty() {
+            warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
         }
+        anim_dirs.splice(0..0, chocobo);
     }
 
-    push_chair_clips(root, dll.as_deref(), race, &mut anim_dirs);
+    push_chair_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs);
 
-    push_fishing_clips(root, dll.as_deref(), race, ranged_model, &mut anim_dirs);
+    push_fishing_clips(
+        root,
+        dll.as_deref(),
+        race,
+        ranged_model,
+        body_waist,
+        &mut anim_dirs,
+    );
 
     let resolved_default;
     let equipment = if equipment.is_empty() {
@@ -1950,12 +1994,15 @@ pub fn load_pc_with_sub_model(
             dual_wield,
             body_waist,
         );
-        let stance_block = blocks.map(|blocks| blocks.main);
         waist_battle_clips = blocks
             .map(|blocks| waist_slot_clips(root, blocks))
             .unwrap_or_default();
-        if weapon_anim_type != 0 && weapon_anim_type != CIB_MOTION_INDEX_NONE {
-            let file = stance_block.unwrap_or(base + u32::from(weapon_anim_type));
+        if let Some(file) = combat_stance::BattleMotionBlocks::weapon_main_file(
+            blocks,
+            dual_wield,
+            base,
+            weapon_anim_type,
+        ) {
             if let Some(dir) = read_dat(root, file)
                 .map(ResourceDir::from_bytes)
                 .filter(|d| {
@@ -3000,6 +3047,25 @@ impl FfxiRenderActor {
         if let Some(action) = self.action.as_mut() {
             action.routine = Some(routine);
         }
+    }
+
+    /// Ends the motion that a routine of `names` started, after something stopped that routine.
+    /// The next pose pass hands its layers to the base pick, as after a motion that ran out.
+    /// Returns whether a motion was released.
+    pub fn release_routine_motion(&mut self, names: &[[u8; 4]]) -> bool {
+        let Some(action) = self
+            .action
+            .as_mut()
+            .filter(|a| a.routine.is_some_and(|routine| names.contains(&routine)))
+        else {
+            return false;
+        };
+        action.remaining = 0.0;
+        action.looping = false;
+        action.num_loops = None;
+        action.settle = None;
+        action.chain = [None; 2];
+        true
     }
 
     /// Releases the pose for a stop cue on `key` (`None` stops every routine). The pose of a
@@ -8000,6 +8066,9 @@ impl Plugin for ActorLoadPlugin {
                 Update,
                 (
                     crate::look_resolver::dispatch_look_driven_models.in_set(ZoneLoadSet::Looks),
+                    crate::cutscene_actor_state::release_withheld_actors
+                        .before(crate::look_resolver::dispatch_look_driven_models)
+                        .before(kick_load_actor_tasks),
                     (
                         kick_load_actor_tasks,
                         tick_look_change_gap,
@@ -10470,10 +10539,7 @@ pub fn tick_live_ffxi_actors(
                     takes_mount_clip(
                         snap.is_some_and(|s| s.mount_or_chocobo),
                         is_self,
-                        index
-                            .by_id
-                            .get(&crate::scene::mount_actor_id(world_id))
-                            .map(|mount| mount.mount_is_chocobo),
+                        ridden_mount_is_chocobo(&index.by_id, world_id),
                         mount_attach_by_rider.contains_key(&world_id),
                     ),
                     actor.chocobo_race,
@@ -10782,11 +10848,19 @@ pub fn dispatch_action_overlay(
                     use crate::ranged_motion::{resolve_equipment_routine, EquipmentRoutine};
                     match resolve_equipment_routine(&actor.routines, routine, actor.ranged_info) {
                         EquipmentRoutine::NotEquipment => {}
-                        // The aim winds up and then holds its second stage (`settle` below);
-                        // the shot plays once.
+                        // The aim and the instrument songs wind up and then hold their second
+                        // stage (`settle` below); the shot plays once. The voice song has one
+                        // stage, which loops until the release
+                        // (docs/stage49-checks-implement-d433-w330-20261228.json).
                         EquipmentRoutine::Named(named) => {
                             routine = named;
-                            looping = false;
+                            looping = action_kind == MAGIC_START_CATEGORY
+                                && first_motion_stage(&actor.routines, named).is_some_and(
+                                    |stage| {
+                                        settle_motion_stage(&actor.routines, named, stage.clip)
+                                            .is_none()
+                                    },
+                                );
                         }
                         EquipmentRoutine::Unresolved => {
                             if actor.action.is_some_and(|a| a.held()) {
@@ -16186,6 +16260,76 @@ mod pose_resolution_tests {
         }
     }
 
+    /// A body with waist motion also loads the waist-slot companions of the action animation
+    /// files, so a chair and a cast move all three layers.
+    #[test]
+    fn a_body_with_waist_motion_loads_the_action_companions() {
+        use crate::look_resolver::equipment_dat_id;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+        const HUME_M: u8 = 1;
+        const BODY_SLOT: u8 = 2;
+        let body = (1u16..512)
+            .filter_map(|model| equipment_dat_id(&dll, BODY_SLOT, model, HUME_M))
+            .find(|&file| {
+                read_dat(&root, file)
+                    .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
+                    .is_some_and(|cib| cib.body_armour_waist == 1)
+            })
+            .expect("a body with waist byte 1");
+        let load = |body: Option<u32>| {
+            load_pc(&root, HUME_M, false, &[], body, None, None).expect("load Hume M")
+        };
+        let has =
+            |actor: &LoadedActor, id: &str| actor.animations.iter().any(|c| c.id.as_str() == id);
+
+        let skirted = load(Some(body));
+        assert!(has(&skirted, "fh02"), "the cast's waist clip");
+        assert!(has(&skirted, "ci02"), "the chair's waist clip");
+        let bare = load(None);
+        assert!(!has(&bare, "fh02") && !has(&bare, "ci02"));
+    }
+
+    /// A dual wielder with main motion class 0 takes its main swing from the dual-wield block, whose
+    /// `ar?` motions the waist block completes with `ar?2`. The race block names its swings `at??`.
+    #[test]
+    fn a_class_zero_dual_wielder_loads_the_dual_wield_main_block() {
+        use crate::look_resolver::equipment_dat_id;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+        const HUME_M: u8 = 1;
+        const MAIN_HAND_SLOT: u8 = 6;
+        let weapon = (1u16..512)
+            .filter_map(|model| equipment_dat_id(&dll, MAIN_HAND_SLOT, model, HUME_M))
+            .find(|&file| {
+                read_dat(&root, file)
+                    .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
+                    .is_some_and(|cib| cib.motion_index == 0)
+            })
+            .expect("a main-hand weapon of motion class 0");
+        let equipment: Vec<u32> = (1u8..=5)
+            .filter_map(|slot| equipment_dat_id(&dll, slot, 0, HUME_M))
+            .collect();
+        let loaded = load_pc(
+            &root,
+            HUME_M,
+            false,
+            &equipment,
+            None,
+            Some(weapon),
+            Some(weapon),
+        )
+        .expect("load Hume M with a weapon in each hand");
+
+        let has = |id: &str| loaded.battle_clips.iter().any(|c| c.id.as_str() == id);
+        assert!(has("ar01"), "the dual-wield main block's swing");
+        assert!(has("ar02"), "its waist-slot clip");
+    }
+
     /// The rig carries two parallel attach chains for held weapons, and the last letter/digit of a clip's
     /// id says which one it drives. A dagger (model 2) binds every vertex to joint 10, whose chain is
     /// 2 -> 9 -> 10 with all three authored at zero offset; `btl1`/`mvl1`-style ids key joint 9, while the
@@ -18769,24 +18913,30 @@ mod pose_resolution_tests {
         caso.stages[0].stage.kind = StageKind::Unknown;
         caso.stages[0].stage.raw_type = ffxi_dat::scheduler::EQUIPMENT_CHARGE_OPCODE;
         caso.stages[0].stage.id = 1u32.to_le_bytes();
+        let instrument = routines.get_mut(&DatId::from_str("lc01")).unwrap();
+        let mut hold = instrument.stages[0];
+        hold.stage.id = *b"sf1?";
+        instrument.stages.push(hold);
         actor.routines = Arc::new(routines);
         let (mut world, ent) = ranged_overlay_world(actor);
 
         push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
         let song = world.get::<FfxiRenderActor>(ent).unwrap().action;
+        let song = song.expect("the song arms");
+        assert_eq!(song.clip_id, DatId::from_str("sf0?"));
+        assert!(!song.looping, "the wind-up plays once");
         assert_eq!(
-            song.expect("the song arms").clip_id,
-            DatId::from_str("sf0?")
+            song.settle.map(|stage| stage.clip),
+            Some(DatId::from_str("sf1?"))
         );
 
         // With no instrument the reference sings with the `lc00` voice pose.
         world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = None;
         push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
         let voice = world.get::<FfxiRenderActor>(ent).unwrap().action;
-        assert_eq!(
-            voice.expect("the voice song arms").clip_id,
-            DatId::from_str("sk1?")
-        );
+        let voice = voice.expect("the voice song arms");
+        assert_eq!(voice.clip_id, DatId::from_str("sk1?"));
+        assert!(voice.looping, "the one stage loops until the release");
     }
 
     // With the installed Hume data, each ranged weapon draws its weapon only while the aim and the
@@ -20852,6 +21002,32 @@ mod pose_resolution_tests {
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 
+    /// The wait routine `fsh0` loops its clip many times. When the angler's status leaves fishing
+    /// with no result status, the stopped routine's clip must not go on looping.
+    #[test]
+    fn a_stopped_routine_releases_the_clip_it_loops() {
+        let Some((loaded, clips)) = load_elvaan_m_fishing() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs.fishing_phase = Some(0);
+        let mut stage = fishing_stage(&clips, 40.0, 8, 0);
+        stage.max_loops = 19;
+        actor.begin_fitted_motion(DatId::from_str("fh1?"), stage);
+        actor.tag_action_routine(*b"fsh0");
+        for _ in 0..30 {
+            advance_actor_pose_standalone_locked(&mut actor, 1.0, true);
+        }
+        assert_eq!(body_clip(&actor).as_deref(), Some("fh10"));
+
+        assert!(!actor.release_routine_motion(&[*b"fsh7"]));
+        assert!(actor.release_routine_motion(&[*b"fsh0"]));
+        actor.inputs.fishing_phase = None;
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action());
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
     /// A cast queues the `fsh0` routine before the pose pass, but its first Motion stage
     /// `fh0?` starts after it. Until then the fishing tier must not start the wait clip `fh1?`
     /// itself. The same re-trial saw `fh10` before `fh00` in 13 of 19 Kuluu casts and in no
@@ -22271,6 +22447,25 @@ mod look_key_tests {
         assert!(takes_mount_clip(true, false, Some(true), false));
         assert!(takes_mount_clip(true, false, None, false));
         assert!(!takes_mount_clip(false, false, Some(false), true));
+    }
+
+    #[test]
+    fn a_mount_takes_its_own_clip_while_its_rider_waits_for_the_seat() {
+        const RIDER: u32 = 7;
+        let mount = crate::scene::mount_actor_id(RIDER);
+        for chocobo in [false, true] {
+            let by_id = HashMap::from([(
+                mount,
+                SnapshotActorState {
+                    mount_is_chocobo: chocobo,
+                    ..SnapshotActorState::fishing_rod(None)
+                },
+            )]);
+            let takes =
+                |id| takes_mount_clip(true, false, ridden_mount_is_chocobo(&by_id, id), false);
+            assert!(takes(mount), "the mount is posed, chocobo {chocobo}");
+            assert_eq!(takes(RIDER), chocobo);
+        }
     }
 
     #[test]

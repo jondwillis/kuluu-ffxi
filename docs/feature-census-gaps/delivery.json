@@ -277,7 +277,7 @@
    "owner_bead": "kuluu-next-8k3",
    "priority": 3,
    "confidence": "exists",
-   "state": "\"charted 2026-12-27\"",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "xi-trial"

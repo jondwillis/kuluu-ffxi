@@ -608,14 +608,22 @@
    "existing_row": null,
    "residual_of": "movement: Opening the Map while riding an elevator: refusal line and whether the map window opens",
    "reachability": "Next check: both clients on the Metalworks deck press the map hotkey; then command menu > Map on a ferry deck (221).",
-   "owner_bead": "kuluu-next-f6s0.30.28",
+   "owner_bead": "kuluu-next-rvly.60",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
-   }
+   },
+   "chart": "docs/charts/map-refusal-on-carriers.md#map-hotkey-on-a-lift-deck",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which key or button starts hotkey action 0xba; a key that opens the map by another route still meets the same test",
+    "Whether the flag changes before the next movement update when a lift moves a player who stands still",
+    "What the map window shows on a ride zone, and what a missing map key item changes there"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "movement",

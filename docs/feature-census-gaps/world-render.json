@@ -4480,10 +4480,19 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
-   "state": "open: the paired zone 60 look of 2026-12-26 (implement-084c-w709) could not tell the two rules apart",
+   "state": "charted 2026-12-28",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.8.11",
-   "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client"
+   "owner_bead": "kuluu-next-dwfc.8.12",
+   "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client",
+   "chart": "docs/charts/world-render-indoor-sky.md#indoor-background-colour",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the zone geometry leaves visible of the dome or the background in a given indoor zone",
+    "Which record a sub-area interior uses for the background",
+    "Whether another pass clears or covers the scene between the Clear and the sky step"
+   ],
+   "chart_kuluu": "differs",
+   "reachability": "Sealions Den (32), weather none (fine), Vana 05:30 to 06:30: bytes 76 to 78 are 0,0,0 and ring 0 is 221,215,168. docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
   },
   {
    "family": "world-render",
@@ -5676,6 +5685,45 @@
    "confidence": "exists",
    "basis": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips: the reference reads the variant from the dword; Kuluu ignores it.",
    "reason": "LSB always sends 0 in these bits (char_status.cpp Flags2.unknown_3_29), so no reachable server sets the variant."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
+   "state": "charted 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.235",
+   "confidence": "likely",
+   "basis": "Static record of implement-d433-w336 (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json). No paired frame.",
+   "reachability": "Hall of the Gods (251), !pos 0 0 320 251, lights pl01 and pl02; reference light table readback against Kuluu wall brightness over 10 s.",
+   "chart": "docs/charts/world-render-zone-light-tracks.md#intensity-and-range-tracks",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Frame of the first update and draw after the element is built",
+    "Whether the lamp update precedes the zone chunk draw of the same frame",
+    "Look of the one frame with colour and power 0",
+    "Which routines start the lights that are not auto-run, and when",
+    "Whether generator updates stop for a far or undrawn area",
+    "On-screen brightness of a sampled power"
+   ],
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
+   "state": "charted 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.236",
+   "confidence": "likely",
+   "basis": "Static record of implement-d433-w338 (docs/zone-light-position-track-static-read-20261228.json). No paired frame.",
+   "reachability": "Zone 18, !pos 306 0 -2 18, light se25; reference light table readback every 0.5 s for 34 s.",
+   "chart": "docs/charts/world-render-zone-light-tracks.md#moving-zone-lights",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Size of the light step on screen and which chunks list each moving light",
+    "Whether the lamp update precedes the zone chunk draw of the same frame",
+    "Light lists in the other zone draw variants"
+   ],
+   "chart_kuluu": "missing"
   }
  ]
 }

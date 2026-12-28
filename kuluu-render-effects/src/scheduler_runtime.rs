@@ -6202,6 +6202,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     // after the clear.
                     crate::particle_sim::release_effects_of_released_event_actors
                         .after(release_cutscene_actors)
+                        .after(kuluu_render_actors::cutscene_actor_state::release_withheld_actors)
                         .before(tick_active_schedulers),
                     crate::particle_sim::clear_routine_effects_on_zone_change
                         .before(tick_active_schedulers),

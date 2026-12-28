@@ -353,7 +353,8 @@ const KICK_HELP: &str = "Remove this member from linkshell group.";
 /// The member menu rows and whether each is enabled, by the viewer's item and
 /// the member's rank. A Linkshell holder keeps the rank rows on both lists:
 /// a No.2 list dims them, and No.1 dims To Sack for a member who wears the
-/// shell in slot No.2. A sack or pearl holder's No.2 list offers Tell only.
+/// shell in slot No.2. A sack holder has Kick on both lists, dimmed on No.2. A pearl
+/// holder has Tell only.
 fn member_actions(viewer: &HeldRow, member: &RosterRow) -> Vec<(MemberAction, bool)> {
     let mut rows = vec![(MemberAction::Tell, true)];
     let Some(slot) = viewer.equipped else {
@@ -374,11 +375,11 @@ fn member_actions(viewer: &HeldRow, member: &RosterRow) -> Vec<(MemberAction, bo
         (HeldKind::Shell, false, Some(MemberRank::Sack)) => {
             rows.extend([(MemberAction::ToPearl, first), (MemberAction::Kick, first)]);
         }
-        (HeldKind::Sack, is_self, rank) if first => {
+        (HeldKind::Sack, is_self, rank) => {
             // A sack holder sees Kick on every row; only a pearl holder can be removed.
             rows.push((
                 MemberAction::Kick,
-                !is_self && rank == Some(MemberRank::Pearl),
+                first && !is_self && rank == Some(MemberRank::Pearl),
             ));
         }
         _ => {}
@@ -2212,10 +2213,15 @@ mod tests {
             [(Tell, true), (ToPearl, false), (Kick, false)]
         );
         assert_eq!(menu(&second, &member(1, 1, true)), [(Tell, true)]);
-        for kind in [HeldKind::Sack, HeldKind::Pearl] {
-            let second = row(6, kind, 5, Some(1));
-            assert_eq!(menu(&second, &member(4, 3, false)), [(Tell, true)]);
+        let second_sack = row(6, HeldKind::Sack, 5, Some(1));
+        for (key, rank, own) in [(4, 3, false), (3, 2, false), (2, 2, true)] {
+            assert_eq!(
+                menu(&second_sack, &member(key, rank, own)),
+                [(Tell, true), (Kick, false)]
+            );
         }
+        let second_pearl = row(6, HeldKind::Pearl, 5, Some(1));
+        assert_eq!(menu(&second_pearl, &member(4, 3, false)), [(Tell, true)]);
         let mut wears_second = member(4, 3, false);
         wears_second.worn_second = true;
         assert_eq!(

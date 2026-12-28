@@ -1,6 +1,7 @@
 //! Which name pulses, and on which frame of the pulse it is
 //! (docs/charts/nameplate-target-pulse.md).
 
+use super::target_alpha_pulse;
 use bevy::prelude::*;
 use kuluu_render_actors::scene::Target;
 use kuluu_render_core::frame_clock::RETAIL_FPS;
@@ -9,6 +10,26 @@ use kuluu_render_ui::input_mode::InputMode;
 /// The part of a reference frame a rendered frame may fall short by and still step, so pacing
 /// jitter at 30 FPS does not skip a step.
 const PACING_SLACK: f32 = 0.1;
+
+/// The vertex factor, over 128, from which a pulsing name is solid. Measured: the reference name
+/// holds full brightness for about 13 of the 22.5 frames of a cycle
+/// (docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json). The factor is at
+/// least 88 on 26 of the 45 sampled angles. The cause, the name pass's 4x alpha clamping on the
+/// font's texel alpha, is inferred: that alpha was not read.
+const SOLID_FACTOR: f32 = 88.0 / 128.0;
+
+/// Carries an opacity that the reference blends on encoded colour into Kuluu's linear-light blend.
+const BLEND_GAMMA: f32 = 2.2;
+
+/// The alpha of a pulsing name on counter `frame`: `min(1, factor / 88) ^ 2.2`, with the factor of
+/// [`target_alpha_pulse`] out of 128. The dip is inferred to reach 64/88 in the reference's blend,
+/// which is 0.50 here. Measured: a 0.50 trough dimmed Kuluu's name to 0.84 of its peak, against the
+/// reference's 0.83 (the same record).
+pub(super) fn pulse_alpha(frame: u32) -> f32 {
+    (target_alpha_pulse(frame) / SOLID_FACTOR)
+        .min(1.0)
+        .powf(BLEND_GAMMA)
+}
 
 /// The pulse all names share, so a new target does not restart it.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -125,6 +146,16 @@ mod tests {
             let steps = counted(fps, 4);
             assert!((119..=121).contains(&steps), "{fps} FPS counted {steps}");
         }
+    }
+
+    #[test]
+    fn a_pulse_cycle_is_solid_for_13_of_its_22_and_a_half_frames_and_dips_to_half() {
+        // Two cycles, the 45 frames after which the sampled angles repeat.
+        let alphas: Vec<f32> = (0..45).map(pulse_alpha).collect();
+        let solid = alphas.iter().filter(|alpha| **alpha == 1.0).count();
+        assert_eq!(solid, 26);
+        let lowest = alphas.iter().copied().fold(1.0, f32::min);
+        assert!((lowest - 0.496).abs() < 0.002, "{lowest}");
     }
 
     #[test]

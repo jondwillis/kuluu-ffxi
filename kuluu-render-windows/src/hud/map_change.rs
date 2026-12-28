@@ -248,8 +248,8 @@ pub fn change_map_rows(
             .into_iter()
             .enumerate()
             .map(|(floor, index)| ChangeMapRow {
-                label: format!("Floor {}", floor + 1),
-                detail: String::new(),
+                label: catalog.zone_name(zone),
+                detail: format!("[{}]", floor + 1),
                 choice: ChangeMapChoice::Floor(zone, index),
             })
             .collect(),
@@ -452,6 +452,7 @@ mod tests {
             zone_names: {
                 let mut names = vec![String::new(); 235];
                 names[1] = "Phanauet Channel".into();
+                names[200] = "Garlaige Citadel".into();
                 names[230] = "Southern San d'Oria".into();
                 names[231] = "Northern San d'Oria".into();
                 names
@@ -559,9 +560,12 @@ mod tests {
     }
 
     #[test]
-    fn the_floor_page_lists_only_owned_floors() {
+    fn the_floor_page_numbers_the_owned_floors_of_the_area() {
         let rows = change_map_rows(ChangeMapPage::Floors(200), &catalog(), &[OWNED_FRONT]);
-        assert_eq!(labels(&rows), [("Floor 1", ""), ("Floor 2", "")]);
+        assert_eq!(
+            labels(&rows),
+            [("Garlaige Citadel", "[1]"), ("Garlaige Citadel", "[2]")]
+        );
         assert_eq!(rows[1].choice, ChangeMapChoice::Floor(200, 1));
     }
 

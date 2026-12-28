@@ -1260,52 +1260,42 @@
   {
    "family": "targeting",
    "scenario": "Party sub-target cursor <stpt>: own pet in the cycle and Tab stepping",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference cycles party rows only and ignores Tab; Kuluu adds the pet and steps on Tab",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.18",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "targeting",
    "scenario": "Party sub-target cursor <stpt>: confirm on a member in another zone",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses with 'You cannot attack that target.'; Kuluu casts on the caster",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.18",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "targeting",
    "scenario": "/attack <st> with a monster as main target: default sub-target candidate",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference opens the cursor on self. Kuluu opens it on the monster.",
+   "status": "matched",
    "bead": "kuluu-next-hzud1",
-   "evidence": "artifacts/implement-d433-w311/hzud1/mob_cand.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/q2_typed.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   },
   {
    "family": "targeting",
    "scenario": "/attack <st> sub-target arrow turns red past attack range",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference arrow blue at 24.9 yalms and red at 25.1, 26 and 29. Kuluu stays blue.",
+   "status": "matched",
    "bead": "kuluu-next-hzud1",
-   "evidence": "artifacts/implement-d433-w311/hzud1/arrows.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/q2_typed.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   },
   {
    "family": "targeting",
    "scenario": "Sub-target cursor on the main target: the main target arrow stays drawn under it",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the gold main arrow under the sub arrow. Kuluu draws the sub arrow only.",
+   "status": "matched",
    "bead": "kuluu-next-hzud1",
-   "evidence": "artifacts/implement-d433-w311/hzud1/arrow_zoom.png, arrows.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/q1_dia_arrows.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   },
   {
    "family": "targeting",
@@ -1315,6 +1305,36 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png, r_after.png; docs/landed-checks-implement-d433-w311-20261227.json",
    "identity": "implement-d433-w311-c9b6a26ae-inject"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: marker colour on a member beyond the spell range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the row marker red with the member about 30 yalms away; Kuluu keeps it blue-violet.",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target arrow colour by distance for a typed spell (/ma \"Cure\" <st> on a player)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference yellow from about 20.45 and red from 21.6 yalms; Kuluu yellow at 24.7 and red at 25.1.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/cure_arrow_series.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Main target arrow during the <stpt> party cursor",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the main arrow over the targeted member; Kuluu draws none.",
+   "bead": "kuluu-next-f6s0.37.22",
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/m198_ref.png; artifacts/implement-d433-w337/s50/m198_kuluu.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
   }
  ]
 }

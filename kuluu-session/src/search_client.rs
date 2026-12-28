@@ -27,6 +27,9 @@ pub struct SearchEndpoint {
 }
 
 pub const SEARCH_TIMEOUT: Duration = Duration::from_secs(5);
+/// The reference still printed a search comment that came 20 s after its request
+/// (docs/stage47-checks-implement-d433-w321-20261228.json). Its own limit was not reached.
+const COMMENT_TIMEOUT: Duration = Duration::from_secs(30);
 
 // The server only echoes the client key back (SearchHandler::encrypt); any
 // nonzero value works, and a process-wide counter keeps concurrent
@@ -234,7 +237,7 @@ pub async fn id_list(endpoint: &SearchEndpoint, ids: &[u32]) -> Result<PlayerSea
 
 /// The search comment of the player `id`, on a fresh connection.
 pub async fn player_comment(endpoint: &SearchEndpoint, id: u32) -> Result<PlayerComment> {
-    tokio::time::timeout(SEARCH_TIMEOUT, async {
+    tokio::time::timeout(COMMENT_TIMEOUT, async {
         let mut stream = connect(endpoint).await?;
         let mut crypto = SearchCrypto::new();
         stream

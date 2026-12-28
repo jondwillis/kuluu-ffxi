@@ -278,6 +278,9 @@ struct RodActors<'w, 's> {
     /// Any live entity; a rod actor also reports its loaded model.
     existing: Query<'w, 's, Option<&'static FishingRodModel>>,
     transforms: Query<'w, 's, &'static Transform, With<WorldEntity>>,
+    children: Query<'w, 's, &'static Children>,
+    /// The render actors, each a child of its entity, which own the motions.
+    renders: Query<'w, 's, &'static mut FfxiRenderActor>,
     load_actor: MessageWriter<'w, LoadActorRequest>,
     commands: Commands<'w, 's>,
 }
@@ -293,6 +296,8 @@ fn reconcile_fishing_anglers(
         mut tracked,
         existing: rods,
         transforms,
+        children,
+        mut renders,
         mut load_actor,
         mut commands,
     } = actors;
@@ -311,12 +316,18 @@ fn reconcile_fishing_anglers(
             seen.insert(entity.id, (phase, rod_file));
         }
         for angler_id in anglers.observe(&seen) {
-            // The looping routines would hold the fishing stance after the server lets go.
+            // The looping routines would hold the fishing stance after the server lets go, and so
+            // would the clips their Motion stages loop.
             for id in [angler_id, rod_actor_id(angler_id)] {
                 if let Some(&e) = tracked.by_id.get(&id) {
                     if let Ok(mut active) = scheds.get_mut(e) {
                         for name in &LOOPING_ROUTINES {
                             active.remove_routine_named(name);
+                        }
+                    }
+                    for &child in children.get(e).into_iter().flatten() {
+                        if let Ok(mut render) = renders.get_mut(child) {
+                            render.release_routine_motion(&LOOPING_ROUTINES);
                         }
                     }
                 }
