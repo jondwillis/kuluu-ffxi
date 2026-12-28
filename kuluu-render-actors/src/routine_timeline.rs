@@ -1243,6 +1243,27 @@ impl ActiveScheduler {
         })
     }
 
+    /// The 0x7A stage that holds this routine's actor on `frame`, with the actor that it holds to.
+    /// The stage that fired last wins. A stage without a target holds nothing.
+    fn target_point_at(&self, frame: u32) -> Option<(Entity, ffxi_dat::scheduler::TargetPoint)> {
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(|(index, t)| {
+                self.branches.stage_admitted(*index) == Some(true)
+                    && t.frame <= frame
+                    && frame < t.frame + t.stage.duration_u32()
+            })
+            .filter_map(|(index, t)| match t.stage.kind {
+                StageKind::TargetPointHold(point) => {
+                    Some((t.frame, self.stage_target(index)?, point))
+                }
+                _ => None,
+            })
+            .max_by_key(|(fired, ..)| *fired)
+            .map(|(_, target, point)| (target, point))
+    }
+
     pub fn actor_rotation_intervals_at(
         &self,
         frame: u32,
@@ -1631,6 +1652,15 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.blink_held_at(r.current_frame()))
+    }
+
+    /// The 0x7A hold on this entity ([`ActiveScheduler::target_point_at`]), from the routine that
+    /// was queued last. The hold lasts only while its routine runs.
+    pub fn target_point_now(&self) -> Option<(Entity, ffxi_dat::scheduler::TargetPoint)> {
+        self.routines
+            .iter()
+            .rev()
+            .find_map(|r| r.target_point_at(r.current_frame()))
     }
 
     /// Every 0x89 LockLookAt interval this entity's running routines cover, each read at its own

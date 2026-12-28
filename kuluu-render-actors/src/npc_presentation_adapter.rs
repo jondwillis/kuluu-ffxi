@@ -16,6 +16,7 @@ use crate::npc_presentation_motion::{
     filter_fraction, ActorMotionIdentity, NpcMotionInput, NpcPresentationMotionPlugin,
     NpcPresentationMotionSet,
 };
+use crate::target_point_hold::{HeldAtTarget, TargetPointHoldPlugin};
 use kuluu_render_core::components::{ActorVisualPosition, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::snapshot::SceneState;
@@ -28,6 +29,7 @@ impl PluginGroup for RemoteNpcMotionPlugins {
             .add(NpcArrivalTimingPlugin)
             .add(NpcPresentationMotionPlugin)
             .add(NpcPresentationAdapterPlugin)
+            .add(TargetPointHoldPlugin)
     }
 }
 
@@ -313,13 +315,13 @@ struct OwnedPlacement {
     root: Entity,
     /// Drawn point minus the entity origin.
     lag: Vec3,
+    /// A target point hold placed the model, so the model returns at once when the hold ends.
+    held: bool,
 }
 
 /// A lag below this is dropped once no filter owns the actor.
 const RELEASED_LAG_YALMS: f32 = 0.01;
 
-/// Draws each filtered actor at its filtered point. When another owner takes the actor's origin,
-/// for example an event, the lag closes at the filter's rate, so the model does not jump.
 /// The incarnation of an actor that has no body. No entity has these bits.
 const UNBUILT_INCARNATION: u64 = 0;
 
@@ -340,6 +342,9 @@ fn gait_base_speed(entity: &kuluu_snapshot::Entity, relayed: bool) -> f32 {
     f32::from(entity.speed_base) * SPEED_TO_YPS * scale
 }
 
+/// Draws each actor at its [`HeldAtTarget`] point, else at its filtered point. When another owner
+/// takes the actor's origin, for example an event, the lag closes at the filter's rate, so the
+/// model does not jump.
 fn apply_placement(
     mut commands: Commands,
     time: Res<Time>,
@@ -352,6 +357,7 @@ fn apply_placement(
         &Transform,
         Option<&FfxiRenderRoot>,
         Option<&mut ActorVisualPosition>,
+        Option<&HeldAtTarget>,
     )>,
     mut roots: Query<&mut Transform, Without<WorldEntity>>,
     mut owned: Local<HashMap<Entity, OwnedPlacement>>,
@@ -359,7 +365,7 @@ fn apply_placement(
     let ticks_past_frame = (feed.clock_units as f64 / 1_000_000_000.0 * 2.0) as f32;
     let in_zone = scene.snapshot.stage == Stage::InZone;
     let mut live = HashMap::new();
-    for (wire, world, parent, root, visual) in &mut wires {
+    for (wire, world, parent, root, visual, hold) in &mut wires {
         let Some(root) = root else { continue };
         let actor = ActorMotionIdentity {
             world_id: world.id,
@@ -371,12 +377,13 @@ fn apply_placement(
             .filter(|fed| fed.drawn && fed.identity == actor)
             .and_then(|_| motion.presentations.filtered(actor))
             .map(|presentation| presentation.render_position_after(ticks_past_frame));
-        let position = match filtered {
+        let hold = hold.filter(|_| in_zone).map(|hold| hold.position);
+        let position = match hold.or(filtered) {
             Some(position) => position,
             None => {
                 let Some(placement) = owned
                     .get(&wire)
-                    .filter(|placement| in_zone && placement.root == root.0)
+                    .filter(|placement| in_zone && !placement.held && placement.root == root.0)
                 else {
                     continue;
                 };
@@ -400,6 +407,7 @@ fn apply_placement(
                 OwnedPlacement {
                     root: root.0,
                     lag: position.0 - parent.translation,
+                    held: hold.is_some(),
                 },
             );
         }
@@ -1289,6 +1297,30 @@ mod tests {
         app.update();
         assert!(app.world().resource::<Seen>().0.is_none());
         assert!(app.world().get::<ActorVisualPosition>(wire).is_none());
+    }
+
+    #[test]
+    fn a_held_actor_is_drawn_at_the_hold_and_returns_at_once() {
+        for with_provider in [false, true] {
+            let (mut app, wire, root) = setup(with_provider);
+            let position = Vec3::new(5.0, 1.0, -2.0);
+            app.world_mut().entity_mut(wire).insert(HeldAtTarget {
+                position,
+                heading_rad: None,
+            });
+            step(&mut app, wire, 0.3, 1.0 / 30.0);
+            assert_eq!(
+                app.world().get::<ActorVisualPosition>(wire).unwrap().0,
+                position
+            );
+            let parent = *app.world().get::<Transform>(wire).unwrap();
+            let child = app.world().get::<Transform>(root).unwrap().translation;
+            assert!(parent.transform_point(child).distance(position) < 1e-4);
+            app.world_mut().entity_mut(wire).remove::<HeldAtTarget>();
+            step(&mut app, wire, 0.3, 1.0 / 30.0);
+            let child = app.world().get::<Transform>(root).unwrap().translation;
+            assert!(child.length() < 0.5, "the model is back: {child}");
+        }
     }
 
     #[test]

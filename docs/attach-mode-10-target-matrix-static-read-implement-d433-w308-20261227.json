@@ -1,0 +1,47 @@
+{
+ "bead": "kuluu-next-w7r7.185",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w308",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the generated build plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Where does an element with attach mode 0x0A stand?",
+ "rule": [
+  "Mode 10 takes the full posed world matrix of the target actor's target reference (bits 10-15 of the attach word). The frame turns with the joint, not with the actor's yaw.",
+  "It is mode 9 on the other actor. Both use one helper, which remaps only references 0x36-0x3C, to 0x7E, 0x7F and 0x66-0x6A.",
+  "Without a target actor the frame is the identity.",
+  "Modes 11 and 12 are not that matrix: they place the element on the source (11) or target (12) reference point and keep only the yaw of the reference's matrix."
+ ],
+ "read": {
+  "attach switch": "0x1003be10",
+  "jump table": "0x1003c650",
+  "mode 9": "0x1003c379",
+  "mode 10": "0x1003c3c3",
+  "mode 11": "0x1003c3ef",
+  "mode 12": "0x1003c497",
+  "helper": "0x1003bd90"
+ },
+ "census_generators_and_files": {
+  "mode 10": [
+   1312,
+   63
+  ],
+  "mode 11": [
+   26,
+   10
+  ],
+  "mode 12": [
+   95,
+   7
+  ]
+ },
+ "mode_10_target_references": {
+  "0": 1162,
+  "5": 48,
+  "43": 30,
+  "48": 2,
+  "note": "The other generators use other references."
+ },
+ "example": "File 4122 generator km00 (Hell Slash): attach word 0xc00a, target reference 48.",
+ "live_check_only": [
+  "Hell Slash on model 569: the dust stands at the target's feet."
+ ]
+}

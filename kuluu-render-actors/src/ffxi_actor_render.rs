@@ -575,8 +575,9 @@ pub struct LoadedActor {
     /// and the equipment DATs' idle routines ([`equipment_idle`]).
     pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte, which names the ranged charge and release
-    /// routines ([`crate::ranged_motion`]). `None` without a ranged model, which reads as
+    /// The Info range byte that names the ranged charge and release routines
+    /// ([`crate::ranged_motion`]): the ranged slot model's for a player look, the model's own
+    /// for a monster or NPC. `None` for a player look without a ranged model, which reads as
     /// [`crate::ranged_motion::NO_RANGED_MODEL_BYTE`].
     pub ranged_info: Option<u8>,
 
@@ -1334,6 +1335,19 @@ fn mount_equipment_table_index(race: u8) -> Option<u8> {
 /// clip (docs/chocobo-stall-motion-question-implement-084c-w100-20261224.json).
 fn idles_on_chocobo_clip(mounted: bool, chocobo_race: Option<u8>) -> bool {
     mounted || chocobo_race.is_some()
+}
+
+/// Whether a mounted actor takes the mount clips yet. Another player's rider of a mount other than
+/// a chocobo keeps its on-foot clip until the mount's seat names its pose: the reference blends it
+/// from `idl` to `5hi0` or `6hi0` with no `chi0` between. The own view does play `chi0` there, and
+/// stays as it is. `mount_is_chocobo` is `None` for an actor that has no mount actor.
+fn takes_mount_clip(
+    mounted: bool,
+    own: bool,
+    mount_is_chocobo: Option<bool>,
+    seated: bool,
+) -> bool {
+    mounted && (own || seated || mount_is_chocobo != Some(false))
 }
 
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
@@ -2625,7 +2639,7 @@ pub struct FfxiRenderActor {
 
     weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     ranged_info: Option<u8>,
 
     point_light_selection: Option<ActorPointLightSelection>,
@@ -2695,7 +2709,7 @@ impl FfxiRenderActor {
         self.engage_routines.main_motion_index
     }
 
-    /// The ranged slot model's Info range byte, None with no ranged model.
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
     }
@@ -10453,7 +10467,15 @@ pub fn tick_live_ffxi_actors(
                 fishing_phase,
                 special,
                 mount_or_chocobo: idles_on_chocobo_clip(
-                    snap.is_some_and(|s| s.mount_or_chocobo),
+                    takes_mount_clip(
+                        snap.is_some_and(|s| s.mount_or_chocobo),
+                        is_self,
+                        index
+                            .by_id
+                            .get(&crate::scene::mount_actor_id(world_id))
+                            .map(|mount| mount.mount_is_chocobo),
+                        mount_attach_by_rider.contains_key(&world_id),
+                    ),
                     actor.chocobo_race,
                 ),
                 mount_pose: mount_attach_by_rider
@@ -22239,6 +22261,16 @@ mod look_key_tests {
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn another_players_rider_waits_for_the_seat_of_a_mount_that_is_no_chocobo() {
+        assert!(!takes_mount_clip(true, false, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(false), true));
+        assert!(takes_mount_clip(true, true, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(true), false));
+        assert!(takes_mount_clip(true, false, None, false));
+        assert!(!takes_mount_clip(false, false, Some(false), true));
     }
 
     #[test]

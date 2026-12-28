@@ -155,6 +155,7 @@ impl Plugin for ChatPanelPlugin {
                     apply_chat_layout.before(update_chat_panel),
                     dismiss_log_rows.before(update_chat_panel),
                     update_chat_panel.in_set(kuluu_render_core::schedule_sets::ChatFeedSet::Sink),
+                    trace_log_holds.after(update_chat_panel),
                     (
                         super::speaker_panel::follow_speaker_holds,
                         super::speaker_panel::update_speaker_panel
@@ -1223,6 +1224,38 @@ fn show_log_focus(
         if let Ok(mut mark) = marks.get_mut(child) {
             mark.set_if_neq(want);
         }
+    }
+}
+
+/// Writes what can keep rows on each log window to the `chat_log` debug trace, when it changes:
+/// an event frame that holds the log, the waited message's rows and the rows shown. A count that
+/// stays with neither hold is a log under the pointer, the cursor or the full-screen view.
+fn trace_log_holds(
+    state: Res<SceneState>,
+    panels: Query<(&ChatPanel, &ChatPanelDecay)>,
+    mut traced: Local<Vec<(ChatKind, bool, usize, usize)>>,
+) {
+    let event_open = event_frame_holds_log(&state.snapshot);
+    for (panel, decay) in &panels {
+        let hold = (
+            panel.kind,
+            event_open,
+            decay.protected_rows,
+            decay.shown_rows,
+        );
+        match traced.iter_mut().find(|row| row.0 == panel.kind) {
+            Some(row) if *row == hold => continue,
+            Some(row) => *row = hold,
+            None => traced.push(hold),
+        }
+        debug!(
+            target: "chat_log",
+            kind = ?panel.kind,
+            event_open,
+            protected_rows = decay.protected_rows,
+            shown_rows = decay.shown_rows,
+            "log hold"
+        );
     }
 }
 

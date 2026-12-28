@@ -133,7 +133,7 @@ fn held_line_key(
         }
     }
     if let Some(cursor) = state.party.as_mut() {
-        if party_cursor::row_key(key, shift, bindings, cursor) {
+        if party_cursor::row_key(key, bindings, cursor) {
             return HeldKey::Stay;
         }
     }
@@ -748,7 +748,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn alliance_slots_list_the_other_parties_in_server_order() {
+    fn alliance_slots_list_the_other_parties_in_list_order() {
         let member = |id: u32, name: &str, party_no: u8| kuluu_snapshot::PartyMember {
             id,
             name: Some(name.into()),
@@ -769,7 +769,7 @@ pub(crate) mod tests {
         let values = TokenValues::from_scene(&snapshot, None, None);
         assert_eq!(
             expand("<p0> <p1> <a10> <a11> <a12> <a20> <a21> <a22>", &values).0,
-            "Me <p1> LowLead LowMate <a12> HighLead HighMate <a22>"
+            "Me <p1> HighLead HighMate <a12> LowLead LowMate <a22>"
         );
     }
 

@@ -8,6 +8,7 @@ pub mod bridge;
 pub mod camera_collision;
 mod camera_plugins;
 mod camera_trace;
+pub mod chain_stage_report;
 #[cfg(feature = "change-trace")]
 mod change_trace;
 mod chocobo_race_data;
@@ -644,6 +645,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         chocobo_race_data::ChocoboRaceDataPlugin,
         event_aspect::EventAspectPlugin,
         cutscene_session::CutsceneSessionPlugin,
+        chain_stage_report::ChainStageReportPlugin,
         text_input::frozen::FrozenMenusPlugin,
     ));
 

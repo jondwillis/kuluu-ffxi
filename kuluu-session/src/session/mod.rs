@@ -23,6 +23,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
+mod chain_lines;
 pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
@@ -926,6 +927,7 @@ async fn run_map_session(
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
         party_names: Default::default(),
+        chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(
         map,

@@ -14,6 +14,7 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod velocity_tracks;
 mod voyage;
 mod weighted;
 
@@ -801,6 +802,8 @@ struct GeneratorTracks {
     emission_rate: Option<KeyFrameTrack>,
     // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
     clock_emission_rate: Option<KeyFrameTrack>,
+    // The section-1 0x12..0x14 birth-velocity curves, sampled at the generator's life progress.
+    velocity: [Option<KeyFrameTrack>; 3],
 }
 
 impl GeneratorTracks {
@@ -874,6 +877,9 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
+            velocity: std::array::from_fn(|axis| {
+                resolve_curve(def.velocity_tracks[axis], def.velocity_track_curves[axis])
+            }),
         }
     }
 
@@ -2066,7 +2072,7 @@ fn two_point_rotation(span: Vec3) -> Quat {
 }
 
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (10-12 and 16-31): the caster's source reference, or for a target-side type the target's ring
+// (11, 12 and 16-31): the caster's source reference, or for a target-side type the target's ring
 // entry nearest the caster unless the source reference is itself a selector; the celestial and
 // unattached types sit at the caster's feet.
 fn legacy_attach_point(
@@ -2091,19 +2097,19 @@ fn legacy_attach_point(
         AttachType::SourceActor
         | AttachType::SourceActorTargetFacing
         | AttachType::SourceToTargetBasis
-        | AttachType::ZoneActorA
         | AttachType::ZoneActorB
         | AttachType::ZoneActorC => {
             reference_point(caster, def.attach_eid, Some(target.world), camera_eye)
         }
         AttachType::SourceReferenceMatrix
+        | AttachType::TargetReferenceMatrix
         | AttachType::None
         | AttachType::Sun
         | AttachType::Moon => caster.world,
     }
 }
 
-// Mode 9 remaps only these source references, in this order. Every other value, the plain
+// Modes 9 and 10 remap only these references, in this order. Every other value, the plain
 // 0x30-0x35 included, names a reference directly; the 49-51 nearest-ring selectors and the
 // static nameplate rule of `reference_point` do not apply here
 // (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
@@ -2118,9 +2124,10 @@ fn reference_matrix_index(eid: u8) -> usize {
     }
 }
 
-/// The attach frame of mode 9: the full world matrix of the source actor's reference `eid`,
-/// the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
-/// 1, the frame turns with the animated joint, not with the actor yaw. With no source actor the
+/// The attach frame of modes 9 and 10: the full world matrix of reference `eid` on the source
+/// (9) or the target (10), the joint's posed matrix times the reference record's own rotation
+/// and offset. Unlike mode 1, the frame turns with the animated joint, not with the actor yaw.
+/// With no actor the
 /// frame is the identity. It is the identity too for a skeleton whose motion never resolved:
 /// the reference draws those elements at the world origin, away from the actor
 /// (docs/reference-matrix-motionless-implement-b978-w29-20261222.json). An actor with no pose
@@ -2160,7 +2167,8 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
 // turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
-// length replacing the X position fit. An untracked target stands in as the caster so a routine
+// length replacing the X position fit. 9 and 10 take the full matrix of the caster's source
+// reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
 /// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
@@ -2248,6 +2256,10 @@ fn attach_frame(
             };
             let span = end - start;
             (start, two_point_rotation(span), Some(span.length()))
+        }
+        mode::TARGET_REFERENCE_MATRIX => {
+            let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
+            (point, turn, None)
         }
         _ => (
             legacy_attach_point(def, &caster, &target, camera_eye),
@@ -5314,6 +5326,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
 
+    velocity_tracks::apply(g, pre_age);
+
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
         apply_emission_rate(g, pre_age);
@@ -7890,6 +7904,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
@@ -8030,6 +8045,8 @@ mod tests {
             emission_rate_track: None,
             clock_emission_rate_track: None,
             clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            velocity_tracks: [None; 3],
+            velocity_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
@@ -18387,6 +18404,66 @@ mod tests {
                 "mode {attach_mode}: rotation {rotation:?}, expected {yaw:?}"
             );
             assert_eq!((position_fit, model_fit), (Vec3::ONE, Vec3::ONE));
+        }
+    }
+
+    // Modes 9 and 10 read the same matrix on opposite actors, and mode 2 keeps the target's yaw
+    // on the same reference.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn matrix_modes_turn_with_the_joint_of_the_caster_or_the_target() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        const WAIST_REFERENCE: u8 = 1;
+        let mut skeleton = synthetic_skeleton();
+        let bend = Quat::from_rotation_x(std::f32::consts::FRAC_PI_2);
+        skeleton.joints[1].rotation = bend.to_array();
+        let caster_yaw = Quat::from_rotation_y(CASTER_FACING);
+        let target_yaw = Quat::from_rotation_y(TARGET_FACING);
+        for (attach_mode, world, yaw, turn) in [
+            (
+                mode::SOURCE_REFERENCE_MATRIX,
+                CASTER_WORLD,
+                caster_yaw,
+                bend,
+            ),
+            (
+                mode::TARGET_REFERENCE_MATRIX,
+                TARGET_WORLD,
+                target_yaw,
+                bend,
+            ),
+            (mode::TARGET, TARGET_WORLD, target_yaw, Quat::IDENTITY),
+        ] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = attach_mode;
+            d.attach_type =
+                ffxi_dat::particle_gen::AttachType::from_flag(u16::from(attach_mode)).unwrap();
+            // The side a mode does not read names the chest, so a swapped side misses the waist.
+            let chest = SYNTHETIC_CHEST_REFERENCE as u8;
+            let reads_caster = attach_mode == mode::SOURCE_REFERENCE_MATRIX;
+            (d.attach_eid, d.attach_target_reference) = if reads_caster {
+                (WAIST_REFERENCE, chest)
+            } else {
+                (chest, WAIST_REFERENCE)
+            };
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let (translation, rotation, position_fit, model_fit) = spawned_frame(&scene.app);
+            assert_eq!((position_fit, model_fit), (Vec3::ONE, Vec3::ONE));
+            let frame = AttachFrame {
+                translation,
+                rotation,
+                position_fit,
+                model_fit,
+            };
+            for offset in [Vec3::ZERO, Vec3::X, Vec3::Y, Vec3::Z] {
+                let element = frame.point(offset);
+                let expected = placed(world, yaw, SYNTHETIC_WAIST_JOINT + turn * offset);
+                assert!(
+                    element.distance(expected) < FRAME_TOLERANCE,
+                    "mode {attach_mode} offset {offset:?}: {element:?}, expected {expected:?}"
+                );
+            }
         }
     }
 

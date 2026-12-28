@@ -1,12 +1,15 @@
 use crate::{DatError, DatRoot, Result};
 
 mod clock_gate;
+mod target_point;
 
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
     CLOCK_TICKS_PER_VANA_SECOND,
 };
 use clock_gate::{CLOCK_GATE_OPCODE, CLOCK_GATE_PAYLOAD_LEN};
+pub use target_point::TargetPoint;
+use target_point::{TARGET_POINT_HOLD_OPCODE, TARGET_POINT_HOLD_PAYLOAD_LEN};
 
 // The effect list of a routine whose control-flow section (section 1) is empty. Kept as the
 // fallback for chunks whose section table reads implausibly — see `effect_section_start`.
@@ -1327,6 +1330,11 @@ pub enum StageKind {
     /// not strictly positive (RVA 0xC66CA..0xC66DD).
     TurnToward,
 
+    /// 0x7A - for `duration_frames`, the routine's actor stands at a point of the routine's target
+    /// and faces against the target's yaw. It has no effect without a target, or when the actor is
+    /// its own target.
+    TargetPointHold(TargetPoint),
+
     /// 0x79 (battle) / 0x8C (idle) / 0xA4 (walking) / 0xA5 (running) — AdjustAnimationModeRoutine
     /// (`research/xim EffectRoutineParser.kt parseSection2`): from this stage on the actor resolves that
     /// slot's motion ids against a variant family and keeps the unmarked id as fallback, so `btl?` becomes
@@ -1696,6 +1704,9 @@ impl StageKind {
             // actor's orientation for its duration; see `StageKind::HoldRotation`.
             FACING_LOCK_OPCODE => Self::HoldRotation,
             TURN_TOWARD_OPCODE => Self::TurnToward,
+            TARGET_POINT_HOLD_OPCODE if length_words * 4 >= TARGET_POINT_HOLD_PAYLOAD_LEN => {
+                Self::TargetPointHold(TargetPoint::default())
+            }
             // research/xim EffectRoutineParser.kt parseSection2 - SetModelVisibilityRoutine:
             // hidden u32, slot u16, ifEngaged u16 after delay/duration; no DatId.
             SET_MODEL_VISIBILITY_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
@@ -1885,6 +1896,10 @@ pub const EQUIPMENT_CHARGE_OPCODE: u8 = 0x76;
 /// Starts the matching `ls??` release routine; `shlg`, `shso` and `shge` carry it.
 pub const EQUIPMENT_RELEASE_OPCODE: u8 = 0x77;
 
+/// Starts the actor's own counter routine for its movement. Every shipped record is the first stage
+/// of a `cnt0`, and its operand is 0.
+pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
+
 /// Which slot an animation-mode opcode switches, or `None` for any other opcode.
 pub fn anim_mode_slot_of_opcode(raw_type: u8) -> Option<AnimModeSlot> {
     match raw_type {
@@ -1984,7 +1999,9 @@ fn parse_stage_fields(
     } else {
         StageKind::Unknown
     };
-    let kind = kind.with_operand(|| read_u32(ID_OFFSET));
+    let kind = kind
+        .with_operand(|| read_u32(ID_OFFSET))
+        .with_target_point(&body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {
@@ -2160,6 +2177,7 @@ fn parse_stage_fields(
                 | StageKind::DefendPoseOnTarget
                 | StageKind::Knockback
                 | StageKind::PositionProxy { .. }
+                | StageKind::TargetPointHold(_)
                 | StageKind::SpellEffect
                 | StageKind::WeaponHoldFor
                 | StageKind::WeaponHold

@@ -1487,6 +1487,25 @@ pub struct PartyMember {
     pub is_level_sync: bool,
 }
 
+impl PartyMember {
+    /// Whether the member is in another zone than `zone_id`, the player's. A `zone_no` of 0
+    /// means the player's own zone.
+    pub fn is_out_of_zone(&self, zone_id: Option<u16>) -> bool {
+        self.zone_no != 0 && Some(self.zone_no) != zone_id
+    }
+
+    /// The target index a request about the member carries. An index counts within one zone, so
+    /// the stored index of a member elsewhere could name another actor here: it is 0, which names
+    /// none (docs/stage45-checks-implement-d433-w299-20261227.json).
+    pub fn target_index(&self, zone_id: Option<u16>) -> u16 {
+        if self.is_out_of_zone(zone_id) {
+            0
+        } else {
+            self.act_index
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PartyStatusEffects {
     pub id: u32,

@@ -212,6 +212,7 @@
   "system_sound": "world",
   "target_cursor": "world",
   "target_ring": "world",
+  "target_point_hold": "actors",
   "target_state": "core",
   "target_strobe": "world",
   "teleport_body": "actors",

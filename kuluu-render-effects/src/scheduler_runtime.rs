@@ -44,6 +44,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
 #[cfg(not(target_arch = "wasm32"))]
+mod counter_swing;
+#[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
 mod geo_indi;
@@ -2907,10 +2909,10 @@ pub fn queue_turns_from_stages(
 /// Steps every queued turn and hands the heading on. Retail's consumer lives in the actor's own update
 /// (`FFXiMain.dll retail-2026-09` RVA 0xC63D0 body; law at RVA 0xC66CA..0xC67DA) behind four gates, in this
 /// order: no orientation refcount (RVA 0xC6693), `[actor+0x102] == 0` (RVA 0xC66A1), `[actor+0x7A4] == -1`
-/// (RVA 0xC66AF) and the turn-enable counter `[actor+0x86C] != 0` (RVA 0xC66BC). Three are modelled here: a
+/// (RVA 0xC66AF) and the turn-enable counter `[actor+0x86C] != 0` (RVA 0xC66BC). All four are modelled here: a
 /// live HoldRotation blocks stepping (its kuluu stand-in is `orientation_hold_frames`), an in-flight
-/// knock-back blocks it as [`ActorAirborne`], and the enable counter is the companion list. `[actor+0x7A4]`
-/// is authored by stage `0x7A`, which kuluu does not run, so that one stays at its constructor `-1`. Which of
+/// knock-back blocks it as [`ActorAirborne`], stage `0x7A` authors `[actor+0x7A4]` as
+/// [`kuluu_render_actors::target_point_hold::HeldAtTarget`], and the enable counter is the companion list. Which of
 /// this and the walker's facing update runs last each frame is unread in this build, as it is for ActorRotation.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn step_pending_turns(
@@ -2918,7 +2920,13 @@ pub fn step_pending_turns(
     state: Res<kuluu_render_core::snapshot::SceneState>,
     mut prediction: Option<ResMut<kuluu_render_actors::combat_stance::EntityPrediction>>,
     mut q_turns: Query<(Entity, &WorldEntity, &mut PendingTurn)>,
-    q_airborne: Query<(), With<ActorAirborne>>,
+    q_blocked: Query<
+        (),
+        Or<(
+            With<ActorAirborne>,
+            With<kuluu_render_actors::target_point_hold::HeldAtTarget>,
+        )>,
+    >,
     mut self_heading: ResMut<SelfAuthoredHeading>,
     mut commands: Commands,
 ) {
@@ -2935,8 +2943,8 @@ pub fn step_pending_turns(
         {
             continue;
         }
-        // In the air retail takes no step at all of the queued turn.
-        if q_airborne.get(entity).is_ok() {
+        // In the air, or held at its target, an actor takes no step at all of the queued turn.
+        if q_blocked.get(entity).is_ok() {
             continue;
         }
         let Some(current_heading_rad) = live_actor_heading(&state, prediction.as_deref(), world.id)

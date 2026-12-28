@@ -3,7 +3,7 @@
 use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
 use bevy::state::app::StatesPlugin;
-use kuluu_render::input_mode::{PartyRowSpot, SubTargetState};
+use kuluu_render::input_mode::SubTargetState;
 use kuluu_snapshot::{EntityKind, PartyMember};
 use tokio::sync::mpsc::Receiver;
 
@@ -17,7 +17,8 @@ const NEAR: u32 = 0x0100_0002;
 const AWAY: u32 = 0x0100_0003;
 const ALLY: u32 = 0x0100_0004;
 const PET: u32 = 0x0300_0001;
-const AWAY_INDEX: u16 = 3;
+/// The away member's index in its own zone, which is the player's index in this one.
+const AWAY_INDEX: u16 = 1;
 const PET_INDEX: u16 = 5;
 const MAGIC_COMMAND_ID: u16 = 0x25;
 
@@ -138,11 +139,11 @@ fn cursor(app: &App) -> &SubTargetState {
     state
 }
 
-fn under_cursor(app: &App) -> (Option<PartyRowSpot>, Option<u32>) {
+fn under_cursor(app: &App) -> (Option<usize>, Option<u32>) {
     let state = cursor(app);
     assert_eq!(state.candidate, None, "nothing in the world is marked");
     let party = state.party.as_ref().expect("a party-row cursor");
-    (party.spot(), party.member())
+    (party.row(), party.member())
 }
 
 fn cast_target(commands: &mut Receiver<AgentCommand>) -> Option<(u32, u16)> {
@@ -157,27 +158,24 @@ fn cast_target(commands: &mut Receiver<AgentCommand>) -> Option<(u32, u16)> {
 }
 
 #[test]
-fn a_typed_stpt_walks_the_rows_and_casts_on_a_member_in_another_zone() {
-    use PartyRowSpot::{Pet, Row};
+fn a_typed_stpt_walks_the_rows_and_names_no_index_for_a_member_in_another_zone() {
     let (mut app, mut commands) = party_app();
     type_line(&mut app, "/ma Cure <stpt>");
-    assert_eq!(under_cursor(&app), (Some(Row(1)), Some(NEAR)));
+    assert_eq!(under_cursor(&app), (Some(1), Some(NEAR)));
     down(&mut app);
-    assert_eq!(under_cursor(&app), (Some(Row(2)), Some(AWAY)));
+    assert_eq!(under_cursor(&app), (Some(2), Some(AWAY)));
+    press(&mut app, KeyCode::Tab, Key::Tab);
+    assert_eq!(under_cursor(&app).0, Some(2), "Tab leaves the cursor");
     down(&mut app);
-    assert_eq!(under_cursor(&app), (Some(Pet), Some(PET)));
-    down(&mut app);
-    assert_eq!(under_cursor(&app), (Some(Row(0)), Some(SELF_ID)));
+    assert_eq!(under_cursor(&app), (Some(0), Some(SELF_ID)), "not the pet");
     up(&mut app);
-    assert_eq!(under_cursor(&app), (Some(Pet), Some(PET)));
-    up(&mut app);
-    assert_eq!(under_cursor(&app), (Some(Row(2)), Some(AWAY)));
+    assert_eq!(under_cursor(&app), (Some(2), Some(AWAY)));
     enter(&mut app);
     assert!(matches!(
         app.world().resource::<InputMode>(),
         InputMode::World
     ));
-    assert_eq!(cast_target(&mut commands), Some((AWAY, AWAY_INDEX)));
+    assert_eq!(cast_target(&mut commands), Some((AWAY, 0)));
 }
 
 #[test]
@@ -188,12 +186,11 @@ fn a_typed_stal_goes_on_to_the_allied_party_rows() {
     down(&mut app);
     assert_eq!(under_cursor(&app).1, Some(ALLY));
     down(&mut app);
-    assert_eq!(under_cursor(&app).1, Some(PET));
+    assert_eq!(under_cursor(&app).1, Some(SELF_ID));
 }
 
 #[test]
 fn the_cursor_keeps_its_row_when_a_member_leaves() {
-    use PartyRowSpot::Row;
     let (mut app, _commands) = party_app();
     let leave = |app: &mut App, id: u32| {
         app.world_mut()
@@ -205,9 +202,9 @@ fn the_cursor_keeps_its_row_when_a_member_leaves() {
     };
     type_line(&mut app, "/ma Cure <stpt>");
     leave(&mut app, NEAR);
-    assert_eq!(under_cursor(&app), (Some(Row(1)), Some(AWAY)));
+    assert_eq!(under_cursor(&app), (Some(1), Some(AWAY)));
     leave(&mut app, AWAY);
-    assert_eq!(under_cursor(&app), (Some(Row(0)), Some(SELF_ID)));
+    assert_eq!(under_cursor(&app), (Some(0), Some(SELF_ID)));
 }
 
 fn run_macro(app: &mut App) {

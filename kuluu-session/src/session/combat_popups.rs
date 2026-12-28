@@ -19,7 +19,7 @@ use super::BattleBitReader;
 /// Whether an additional-effect message reads "Skillchain: ...": the damage of a chain, or the HP
 /// it restores to a target that absorbs it (385 to 398, 769, 770). The client shows those after
 /// the chain effect.
-fn is_skillchain(message: u16) -> bool {
+pub(super) fn is_skillchain(message: u16) -> bool {
     matches!(message, 223 | 288..=302 | 385..=398 | 732 | 767..=770)
 }
 
@@ -526,6 +526,19 @@ mod tests {
         assert_eq!(results[0].target_id, PC as u32);
         assert_eq!(results[0].text, CombatPopupText::Miss);
         assert_eq!(results[0].battle.message_id, 188);
+    }
+
+    #[test]
+    fn a_monster_skill_that_hits_the_player_numbers_the_player() {
+        let mut w = Bits::header(HARE, 1, 11);
+        w.put(PC, 32);
+        w.put(1, 4);
+        w.result(5, 185, None);
+        let (actor, _, results) = decode_battle2_popups(&w.bytes).expect("damage popup");
+        assert_eq!(actor, HARE as u32);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, PC as u32);
+        assert_eq!(results[0].text, CombatPopupText::Damage(5));
     }
 
     #[test]

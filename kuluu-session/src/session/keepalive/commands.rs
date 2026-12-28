@@ -795,6 +795,9 @@ impl Keepalive<'_> {
             AgentCommand::CutsceneMotionDone { actor, key } => {
                 self.dialog_session.motion_done(actor, key);
             }
+            AgentCommand::AdditionalEffectReached { actor_id } => {
+                self.ctx.chain_lines.stage_reached(actor_id, &self.event_tx);
+            }
             AgentCommand::ZoneArrivalReady => {
                 self.zone_in_hold.arrival_ready = true;
             }
