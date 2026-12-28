@@ -141,6 +141,91 @@ fn a_childs_births_in_its_birth_frame_follow_the_frame_delta() {
     }
 }
 
+/// A linked element copies its parent element with its own parent-copy blocks, and its position
+/// track starts at the copied place.
+#[test]
+fn a_linked_element_copies_its_parent_and_tracks_from_there() {
+    const PARENT_POSITION: Vec3 = Vec3::new(1.0, 2.0, 3.0);
+    const TRACK_END: f32 = -0.7;
+    let mut parent = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+    parent.entity = Entity::from_bits(1);
+    parent.setup_position = PARENT_POSITION;
+    parent.def.init_rotation = [0.1, 0.2, 0.3];
+    parent.def.init_scale = [2.0, 3.0, 4.0];
+    let mut link = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
+    link.entity = Entity::from_bits(2);
+    link.immediate_parent = Some(parent.entity);
+    link.stopped = true;
+    link.def.parent_position_copy = true;
+    link.def.parent_rotate = true;
+    link.def.parent_scale = true;
+    link.tracks.position_y = Some(KeyFrameTrack {
+        curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+        points: vec![(0.0, 0.0), (1.0, TRACK_END)],
+    });
+    let mut sim = ParticleSimulator {
+        generators: vec![link, parent],
+        ..default()
+    };
+    advance_simulator(&mut sim, 1.0);
+    let [link, parent] = sim.generators.as_slice() else {
+        panic!("both generators stay");
+    };
+    let (element, from) = (&link.particles[0], &parent.particles[0]);
+    assert_eq!(track_local(link, element, 0.0), from.pos);
+    let end = from.pos + Vec3::Y * TRACK_END * link.vel_basis.y;
+    assert!(track_local(link, element, 1.0).distance(end) < 1e-5);
+    assert_eq!(element.rotation, from.rotation);
+    assert_eq!((element.scale, element.scale_z), (from.scale, from.scale_z));
+    assert!(link.anchor.is_none());
+}
+
+/// Seismostomp's two rock boxes: `st00` is born 1.2 below its frame's origin, and its link `st01`
+/// copies that place and its random turn. The heights are the reference census
+/// (docs/linked-generator-anchor-static-read-implement-2d89-w37-20261228.json).
+#[test]
+fn real_seismostomp_rocks_rise_from_one_birth_position() {
+    const SEISMOSTOMP_FILE: u32 = 50408;
+    const ROCK: [u8; 4] = *b"st00";
+    const LIFE_FRAMES: f32 = 40.0;
+    /// Element age in frames, then the DAT-frame heights of `st00` and `st01`.
+    const REFERENCE: [(f32, f32, f32); 3] = [
+        (6.0, 0.499_891, 0.895_731),
+        (22.0, 0.520_479, 0.5),
+        (34.0, 0.573_493, 0.614_463),
+    ];
+    let Some(assets) = retail_assets(SEISMOSTOMP_FILE) else {
+        return;
+    };
+    let mut app = ticking_app();
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let caster = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+    let target = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::new(4.0, 0.0, 0.0));
+    app.world_mut().entity_mut(caster).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor: caster,
+        target: Some(target),
+        stage: particle_stage(ROCK),
+        scheduler: *b"trg0",
+    });
+    run(&mut app, 1);
+    let sim = app.world().resource::<ParticleSimulator>();
+    let [rock, link] = sim.generators.as_slice() else {
+        panic!("st00 starts one link");
+    };
+    assert_eq!(link.immediate_parent, Some(rock.entity));
+    let (from, element) = (&rock.particles[0], &link.particles[0]);
+    assert_eq!(element.rotation, from.rotation);
+    for (age, rock_height, link_height) in REFERENCE {
+        for (g, p, height) in [(rock, from, rock_height), (link, element, link_height)] {
+            let y = track_local(g, p, age / LIFE_FRAMES).y * g.vel_basis.y;
+            assert!((y - height).abs() < 1e-3, "age {age}: {y}, not {height}");
+        }
+    }
+}
+
 /// Mandragora's Wild Oats: `ben0` flies to the target and expires into `hit1`, which links the
 /// glow `pou0`, whose elements each start the smoke `smk0`.
 #[test]

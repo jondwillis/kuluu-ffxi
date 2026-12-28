@@ -68,6 +68,17 @@ impl AnchorState {
         }
     }
 
+    /// The state of the new element `p` for the generators that `g` links with sec2 0x3C. They run
+    /// inside its creation, before any update, and share the frame and velocity basis of `g`.
+    pub(super) fn at_birth(g: &LiveGenerator, p: &Particle) -> Self {
+        AnchorState {
+            local: p.pos,
+            frame: BirthFrame::of(g),
+            element_frame: false,
+            ..Self::from_particle(g, p, g.vel_basis)
+        }
+    }
+
     /// Applies the child's sec2 parent-copy blocks to a new element
     /// (docs/particle-child-parent-copy-track-seed-contracts-20261220.md, "Parent-copy ops"). The
     /// position copy adds to the element's own base and spread. The 0x46 velocity is not here:
