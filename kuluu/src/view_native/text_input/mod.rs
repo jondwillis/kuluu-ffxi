@@ -5508,6 +5508,28 @@ mod sub_target_pick_tests {
     }
 
     #[test]
+    fn only_the_stnpc_cursor_leaves_an_undrawn_actor_out() {
+        let mut scene = party_scene();
+        scene.undrawn_actors.insert(NPC_ID);
+        let stnpc = super::super::slash_commands::sub_target_token("<stnpc>")
+            .unwrap()
+            .unwrap();
+        let drawn = |scene: &SceneState, filter| {
+            gather_filtered_sub_targets(scene, filter)
+                .iter()
+                .find(|e| e.id == NPC_ID)
+                .unwrap()
+                .drawn
+        };
+        assert!(!drawn(&scene, Some(stnpc.0)));
+        assert!(drawn(&scene, None));
+        assert!(drawn(
+            &scene,
+            Some(ffxi_vocab::valid_target::TargetFlags::NPC)
+        ));
+    }
+
+    #[test]
     fn a_typed_cursor_keeps_a_friendly_main_target_and_leaves_a_hostile_one() {
         let mut scene = party_scene();
         for id in [PARTY_ID, NPC_ID] {

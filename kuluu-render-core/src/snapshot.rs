@@ -268,6 +268,10 @@ pub struct SceneState {
     /// The camera eye in world space, published each frame by the client
     /// without marking the state changed.
     pub camera_eye: Option<Vec3>,
+
+    /// The actors the camera does not draw, published each frame by the client
+    /// without marking the state changed. The `<stnpc>` Tab ring leaves them out.
+    pub undrawn_actors: std::collections::HashSet<u32>,
 }
 
 pub const LOCAL_TOAST_CAP: usize = 256;

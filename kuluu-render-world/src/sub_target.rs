@@ -34,6 +34,9 @@ pub struct SubTargetEntity {
     pub ahead: bool,
     /// Near enough for the open cursor. The owner of the cursor measures it.
     pub in_range: bool,
+    /// The camera draws the actor. The owner of the cursor clears it only for
+    /// a cursor whose Tab ring leaves undrawn actors out.
+    pub drawn: bool,
 }
 
 /// Tab cycles only entities ahead of the camera: within this angle of its
@@ -144,16 +147,18 @@ pub fn token_start_target(
 /// camera's view clockwise from straight ahead, so the first Tab picks the
 /// candidate nearest the screen centre line on the right and the cycle then
 /// goes round to the left; Shift-Tab runs it backwards. Only candidates ahead
-/// of the camera take part while any exist. Wraps around; returns `from`
-/// unchanged if it is the only valid entity.
+/// of the camera take part while any exist, and an undrawn one takes no part.
+/// Wraps around; returns `from` unchanged if it is the only valid entity.
 pub fn cycle_candidate(
     flags: TargetFlags,
     from: Option<u32>,
     entities: &[SubTargetEntity],
     reverse: bool,
 ) -> Option<u32> {
-    let mut valid: Vec<&SubTargetEntity> =
-        entities.iter().filter(|e| entity_valid(flags, e)).collect();
+    let mut valid: Vec<&SubTargetEntity> = entities
+        .iter()
+        .filter(|e| entity_valid(flags, e) && (e.drawn || Some(e.id) == from))
+        .collect();
     if valid.iter().any(|e| bearing_is_ahead(e.bearing)) {
         valid.retain(|e| bearing_is_ahead(e.bearing) || Some(e.id) == from);
     }
@@ -352,6 +357,7 @@ mod tests {
             bearing: 0.0,
             ahead: true,
             in_range: dist <= SUB_TARGET_RANGE,
+            drawn: true,
         }
     }
 
@@ -494,6 +500,21 @@ mod tests {
         let behind = [at(10, 5.0, 170.0), at(12, 7.0, 200.0)];
         assert_eq!(cycle_candidate(flags, None, &behind, false), Some(10));
         assert_eq!(cycle_candidate(flags, Some(10), &behind, false), Some(12));
+    }
+
+    /// The reference's `<stnpc>` ring held only actors in the view.
+    #[test]
+    fn an_undrawn_actor_leaves_the_cycle_unless_the_cursor_is_on_it() {
+        let flags = TargetFlags(TargetFlags::NPC);
+        let hidden = SubTargetEntity {
+            drawn: false,
+            ..at(11, 25.8, 10.0)
+        };
+        let ents = [at(10, 9.0, 320.0), hidden, at(12, 13.0, 45.0)];
+        assert_eq!(cycle_candidate(flags, None, &ents, false), Some(12));
+        assert_eq!(cycle_candidate(flags, Some(12), &ents, false), Some(10));
+        assert_eq!(cycle_candidate(flags, Some(10), &ents, false), Some(12));
+        assert_eq!(cycle_candidate(flags, Some(11), &ents, false), Some(12));
     }
 
     #[test]

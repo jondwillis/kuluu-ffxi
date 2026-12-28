@@ -96,6 +96,7 @@ pub(crate) fn gather_sub_target_entities(
                     .rem_euclid(std::f32::consts::TAU),
                 ahead: dx * self_fx + dy * self_fy > 0.0,
                 in_range: in_cursor_reach(scene_state, e.pos, dist_sq),
+                drawn: true,
             }
         })
         .collect()
@@ -171,8 +172,40 @@ pub(crate) fn gather_filtered_sub_targets(
                 &membership,
             )
         });
+        // Only the `<stnpc>` ring is observed to leave undrawn actors out
+        // (reference observation: docs/parity-scorecard/targeting.json).
+        if filter == crate::view_native::slash_commands::STNPC_FLAGS.0 {
+            for entity in &mut entities {
+                entity.drawn = !scene_state.undrawn_actors.contains(&entity.id);
+            }
+        }
     }
     entities
+}
+
+/// Publishes [`SceneState::undrawn_actors`] with the draw test of a Tab step.
+/// The Mog House exit door counts as drawn, as it does there.
+pub(crate) fn publish_undrawn_actors_system(
+    camera: Query<(&Camera, &Transform), With<kuluu_render::OperatorCamera>>,
+    mut scene_state: ResMut<SceneState>,
+) {
+    let undrawn = camera
+        .single()
+        .map(|(camera, camera_transform)| {
+            let drawn = super::nearest::drawn_from(camera, camera_transform);
+            scene_state
+                .snapshot
+                .entities
+                .iter()
+                .filter(|e| {
+                    e.id != kuluu_snapshot::MH_DOOR_NPC_ID
+                        && !drawn(kuluu_render::ffxi_to_bevy(e.pos))
+                })
+                .map(|e| e.id)
+                .collect()
+        })
+        .unwrap_or_default();
+    scene_state.bypass_change_detection().undrawn_actors = undrawn;
 }
 
 /// A typed `/ma ... <st>` cursor takes every kind of nearby entity: the

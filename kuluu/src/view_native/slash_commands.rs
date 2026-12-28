@@ -83,7 +83,7 @@ fn refuse_under_costume(c: &SlashCtx) -> Option<SlashOutcome> {
     })
 }
 const CURRENT_TARGET_TOKEN: &str = "<t>";
-const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
+pub(crate) const STNPC_FLAGS: TargetFlags = TargetFlags(TargetFlags::NPC | TargetFlags::ENEMY);
 
 /// The `<stpt>` and `<stal>` masks. These two move a cursor on the party rows.
 pub(crate) const STPT_FLAGS: TargetFlags =

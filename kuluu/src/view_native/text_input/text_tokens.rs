@@ -1053,6 +1053,7 @@ pub(crate) mod tests {
             bearing: 0.0,
             ahead: true,
             in_range: dist <= kuluu_render::sub_target::SUB_TARGET_RANGE,
+            drawn: true,
         }
     }
 
