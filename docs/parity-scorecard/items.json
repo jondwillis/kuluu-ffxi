@@ -1078,6 +1078,26 @@
    "bead": "kuluu-next-fkzw9",
    "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
    "identity": "implement-d433-w312-e4e3d7744"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card: order of augment summary, signature and item level, and the page arrow on a usage-line card",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: summary, signature, item level with the arrow; a usage line shares the arrow. Kuluu f95938931: item level then summary, and one description line fewer on a usage-line card.",
+   "bead": "kuluu-next-f6s0.133",
+   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card: pages for an augmented item whose description overflows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference cycles main, cut description and augment pages. Kuluu puts cut description and augment lines on one second page.",
+   "bead": "kuluu-next-zdd.161",
+   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }
