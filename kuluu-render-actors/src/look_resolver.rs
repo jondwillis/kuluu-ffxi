@@ -290,6 +290,7 @@ pub(crate) fn equipped_subject(
         main_weapon: equipment_dat_id(dll, EQUIP_SLOT_MAIN, main, race),
         sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
         sub_model: Some(sub),
+        ranged_model: Some(ranged),
         ranged_weapon: equipment_dat_id(dll, EQUIP_SLOT_RANGED, ranged, race),
         scale_percent,
     };

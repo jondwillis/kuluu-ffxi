@@ -89,6 +89,8 @@ pub enum ActorSubject {
         /// The look's sub slot word, when the PC came from one: retail decides dual wield from the sub slot's model
         /// ([`load_pc_with_sub_model`]).
         sub_model: Option<u16>,
+        /// The look's ranged slot word. A held rod's model id picks the character fishing file.
+        ranged_model: Option<u16>,
         /// Ranged slot, kept apart from `equipment` because its Info range byte names the
         /// ranged charge and release routines ([`crate::ranged_motion`]).
         ranged_weapon: Option<u32>,
@@ -920,6 +922,7 @@ pub enum ActorPrepKey {
         main_weapon: Option<u32>,
         sub_weapon: Option<u32>,
         sub_model: Option<u16>,
+        ranged_model: Option<u16>,
         ranged_weapon: Option<u32>,
         scale_percent: Option<u16>,
         mipmaps: bool,
@@ -959,6 +962,7 @@ impl ActorPrepKey {
                 anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_model: _,
                 ranged_weapon: _,
             },
             Self::Pc {
@@ -974,6 +978,7 @@ impl ActorPrepKey {
                 anisotropy: other_anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_model: _,
                 ranged_weapon: _,
             },
         ) = (self, other)
@@ -1104,6 +1109,7 @@ fn prep_key(
             main_weapon,
             sub_weapon,
             sub_model,
+            ranged_model,
             ranged_weapon,
             scale_percent,
         } => ActorPrepKey::Pc {
@@ -1116,6 +1122,7 @@ fn prep_key(
             main_weapon: *main_weapon,
             sub_weapon: *sub_weapon,
             sub_model: *sub_model,
+            ranged_model: *ranged_model,
             ranged_weapon: *ranged_weapon,
             scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
@@ -1457,6 +1464,27 @@ fn action_anim_dat(
     read_dat(root, u32::from(base + offset))
 }
 
+/// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
+/// any time, and an actor is built once, so the fishing DAT rides along for every PC. It is a
+/// quarter the size of the race base and carries the `fsh*` routines the pose selector resolves
+/// through. The held rod's model id picks which of the two character fishing files.
+fn push_fishing_clips(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    ranged_model: Option<u16>,
+    anim_dirs: &mut Vec<ResourceDir>,
+) {
+    let rod_index = ranged_model.map_or(0, |word| {
+        word & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK
+    });
+    let offset = ffxi_dat::main_dll::fishing_animation_offset(rod_index);
+    match action_anim_dat(root, dll, race, offset) {
+        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
+        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
+    }
+}
+
 /// Any PC can take a chair at any time, so its clips load with every PC.
 fn push_chair_clips(
     root: &DatRoot,
@@ -1550,6 +1578,7 @@ pub fn load_pc(
         body,
         main_weapon,
         sub_weapon,
+        None,
         None,
     )
 }
@@ -1718,6 +1747,7 @@ pub fn load_pc_with_sub_model(
     main_weapon: Option<u32>,
     sub_weapon: Option<u32>,
     sub_model: Option<u16>,
+    ranged_model: Option<u16>,
 ) -> Result<LoadedActor, String> {
     // One parsed FFXiMain.dll per install root, shared with every other consumer;
     // `None` (unreadable) degrades to the shipped fallback tables for the
@@ -1814,19 +1844,7 @@ pub fn load_pc_with_sub_model(
 
     push_chair_clips(root, dll.as_deref(), race, &mut anim_dirs);
 
-    // Fishing is not a load-time property the way mounting is — any PC in view
-    // can start a cast at any time, and an actor is built once — so the fishing
-    // DAT rides along for every PC. It is a quarter the size of the race base
-    // and carries the `fsh*` routines the pose selector resolves through.
-    match action_anim_dat(
-        root,
-        dll.as_deref(),
-        race,
-        ffxi_dat::main_dll::ACTION_ANIM_FISHING_OFFSET,
-    ) {
-        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
-    }
+    push_fishing_clips(root, dll.as_deref(), race, ranged_model, &mut anim_dirs);
 
     let resolved_default;
     let equipment = if equipment.is_empty() {
@@ -2020,6 +2038,7 @@ pub fn load_pc_with_motion_family(
     main_weapon: Option<u32>,
     sub_weapon: Option<u32>,
     sub_model: Option<u16>,
+    ranged_model: Option<u16>,
     npc_motion: bool,
 ) -> Result<LoadedActor, String> {
     let mut loaded = load_pc_with_sub_model(
@@ -2031,6 +2050,7 @@ pub fn load_pc_with_motion_family(
         main_weapon,
         sub_weapon,
         sub_model,
+        ranged_model,
     )?;
     if !npc_motion || mounted || !(1..=8).contains(&race) {
         return Ok(loaded);
@@ -8063,6 +8083,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    ranged_model,
                     npc_motion,
                     ranged_weapon,
                     ..
@@ -8075,6 +8096,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    ranged_model,
                     npc_motion && !mounted,
                 )
                 .map(|mut loaded| {
@@ -11690,6 +11712,7 @@ mod actor_texture_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_model: None,
             ranged_weapon: None,
             scale_percent: None,
         };
@@ -20565,6 +20588,25 @@ mod pose_resolution_tests {
         );
     }
 
+    #[test]
+    fn real_dat_rod_index_twelve_loads_the_second_fishing_file() {
+        const ROD_SLOT: u16 = 8 << 12;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (rod_index, second) in [(10, false), (12, true), (13, false)] {
+            let word = Some(ROD_SLOT | rod_index);
+            let loaded = load_pc_with_sub_model(&root, 1, false, &[], None, None, None, None, word)
+                .expect("load Hume M");
+            // The give-up routine's motion in the second file alone.
+            assert_eq!(
+                is_fishing_routine_motion(&loaded.routines, DatId::from_str("rx2?")),
+                second,
+                "rod index {rod_index}"
+            );
+        }
+    }
+
     /// The Elvaan male model and the clips of its fishing DAT, or `None` without an install.
     fn load_elvaan_m_fishing() -> Option<(LoadedActor, Vec<SkeletonAnimation>)> {
         use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET};
@@ -22080,6 +22122,7 @@ mod look_key_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_model: None,
             ranged_weapon: None,
             scale_percent: None,
             mipmaps: true,
@@ -22213,6 +22256,7 @@ mod actor_dat_root_tests {
                 main_weapon: None,
                 sub_weapon: None,
                 sub_model: None,
+                ranged_model: None,
                 ranged_weapon: None,
                 scale_percent: None,
             },
