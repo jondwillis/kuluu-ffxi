@@ -717,7 +717,10 @@ impl Keepalive<'_> {
                     )
                     .await
                 {
-                    Ok(()) => self.ctx.conquest_awaiting = true,
+                    Ok(()) => {
+                        self.ctx.conquest_awaiting = true;
+                        tracing::info!(sub_seq = self.sub_seq, "sent 0x05A conquest request");
+                    }
                     Err(error) => tracing::warn!(%error, "conquest request send failed"),
                 }
             }
