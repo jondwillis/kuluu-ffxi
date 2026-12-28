@@ -1,0 +1,14 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-fk50.93",
+ "recorded": "2026-12-28",
+ "actor": "implement-2d89-w55",
+ "method": "static reading of the recompiled C of game 30261102_0, evidence only, and a read of the collision grids of zone DATs; no live run",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0"},
+ "extends": "docs/zone-projected-drape-static-implement-d433-w162-20261226.json",
+ "window": "0x10183CD0 takes columns and rows c - 1 to c + 1, each bound clamped to the grid, around the element's cell. The extended-grid flag does not widen it. It keeps no visited mark, so an object listed in two of the cells would draw twice.",
+ "skip": "The skipped instance word +0xBC is the collision object's sub-area link; zone +0x17C is the active sub-area. Kuluu's suppressed-shell filter is the same rule.",
+ "cap": "The triangle counter restarts for each (instance, mesh) entry, so the 1500 limit is per entry.",
+ "partition": "In the West Ronfaure model DAT (file 200) and the Northern San d'Oria model DAT (file 331), each (matrix, mesh) pair and each (matrix content, mesh) pair is listed in exactly one cell: 70999 and 7753 entries. Drawing each listed entry once draws each surface once.",
+ "kuluu": "The footprint takes the objects listed in the 3 by 3 source cells around each element. A zone without a source grid keeps the earlier rectangle query."
+}

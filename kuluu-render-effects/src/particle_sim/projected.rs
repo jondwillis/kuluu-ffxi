@@ -10,17 +10,22 @@
 //! follows slopes, steps and edges, and a wall takes the texture column of its foot over its whole
 //! height. It draws them with no face culling.
 //! docs/zone-projected-drape-static-implement-d433-w162-20261226.json
+//! It takes the objects that the collision grid lists in the 3 by 3 cells of 4 yalms around the
+//! element. A zone with no source grid keeps every face near the square.
+//! docs/zone-projected-receiver-cells-static-implement-2d89-w55-20261228.json
 //! Nothing outside the 10 by 10 yalm square around the element takes light
 //! (docs/zone-projected-footprint-observations-20261222.json, `zone_pass`).
 //! The ground takes the blend of `ParticleGeneratorDef::ground_blend`, additive or not.
 //! docs/zone-projected-ground-blend-observations-implement-084c-w577-20261225.json
 
 use super::*;
-use kuluu_render_gfx::dat_mzb::{MzbCollisionGeometry, FLOOR_NORMAL_MIN};
+use kuluu_render_gfx::dat_mzb::{MzbCollisionGeometry, TerrainContactGrid, FLOOR_NORMAL_MIN};
 
 const PROJECTION_EYE_HEIGHT: f32 = 2.0;
 const PROJECTION_ELEMENT_SCALE: f32 = 0.25;
 const PROJECTION_GROUND_SPAN: f32 = 10.0;
+/// Source-grid cells taken on each side of the element's cell.
+const RECEIVER_REACH: i32 = 1;
 /// Keeps a vertex at or above the eye finite.
 const PROJECTION_NEAR: f32 = 0.1;
 
@@ -44,13 +49,21 @@ const MIN_AREA: f32 = 1e-6;
 /// face that does not point down.
 const VERTICAL_ROUNDING: f32 = 1e-4;
 
+/// A zone triangle that takes light, in world space, moved clear of its surface.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Receiver {
+    /// The source-grid cell that lists its object; `None` without a source grid.
+    cell: Option<(i32, i32)>,
+    tri: [Vec3; 3],
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Footprint {
     spread: Vec2,
-    /// The zone triangles the light can reach, in world space, each moved clear of its surface.
-    /// `None` while no zone collision is loaded; the footprint then stays flat at the element's
-    /// height.
-    ground: Option<Vec<[Vec3; 3]>>,
+    grid: Option<TerrainContactGrid>,
+    /// The zone triangles the light can reach. `None` while no zone collision is loaded; the
+    /// footprint then stays flat at the element's height.
+    ground: Option<Vec<Receiver>>,
 }
 
 /// Moves `tri` clear of the drawn surface: floors straight up, walls and steep faces out along
@@ -64,14 +77,21 @@ fn lift(tri: [Vec3; 3], normal: Vec3) -> [Vec3; 3] {
     tri.map(|v| v + out * GROUND_CLEARANCE)
 }
 
-/// The collision triangles that take light from elements centred in `min..max` on world x and z:
-/// those that face up or are vertical and whose mesh flags word is 0. The reference sets no height
-/// limit (docs/zone-projected-drape-static-implement-d433-w162-20261226.json).
-fn ground_under(geometry: &MzbCollisionGeometry, min: Vec2, max: Vec2) -> Vec<[Vec3; 3]> {
+/// The collision triangles that take light from elements at `centres`: those that face up or are
+/// vertical and whose mesh flags word is 0. The reference sets no height limit
+/// (docs/zone-projected-drape-static-implement-d433-w162-20261226.json).
+fn ground_under(
+    geometry: &MzbCollisionGeometry,
+    centres: &[Vec3],
+) -> (Option<TerrainContactGrid>, Vec<Receiver>) {
     let half = Vec2::splat(PROJECTION_GROUND_SPAN * 0.5);
+    let (min, max) = centres.iter().fold(
+        (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN)),
+        |(min, max), at| (min.min(at.xz()), max.max(at.xz())),
+    );
     let (min, max) = (min - half, max + half);
     let mut ground = Vec::new();
-    geometry.for_each_triangle_near(min, max, |v, normal, flags| {
+    let mut take = |cell, v: [Vec3; 3], normal: Vec3, flags| {
         let lo = v[0].min(v[1]).min(v[2]).xz();
         let hi = v[0].max(v[1]).max(v[2]).xz();
         if flags == 0
@@ -79,10 +99,30 @@ fn ground_under(geometry: &MzbCollisionGeometry, min: Vec2, max: Vec2) -> Vec<[V
             && lo.cmple(max).all()
             && hi.cmpge(min).all()
         {
-            ground.push(lift(v, normal));
+            ground.push(Receiver {
+                cell,
+                tri: lift(v, normal),
+            });
         }
-    });
-    ground
+    };
+    let grid = geometry.source_grid();
+    if let Some(grid) = grid {
+        let mut cells = std::collections::BTreeSet::new();
+        for at in centres {
+            let [columns, rows] = grid.window(at.x, at.z, RECEIVER_REACH);
+            for column in columns {
+                cells.extend(rows.clone().map(|row| (column, row)));
+            }
+        }
+        for cell in cells {
+            geometry.for_each_triangle_in_cell(cell, |v, normal, flags| {
+                take(Some(cell), v, normal, flags)
+            });
+        }
+    } else {
+        geometry.for_each_triangle_near(min, max, |v, normal, flags| take(None, v, normal, flags));
+    }
+    (grid, ground)
 }
 
 /// Keeps the part of `polygon` where `inside`, a function of world x and z, is not negative.
@@ -169,7 +209,12 @@ impl Footprint {
     /// The mesh-frame moves from an element centre to the lowest and highest ground under it.
     pub(super) fn drops(&self, mesh: &GlobalTransform, centre: Vec3) -> [Vec3; 2] {
         let origin = mesh.transform_point(centre);
-        let heights = self.ground.iter().flatten().flatten().map(|v| v.y);
+        let heights = self
+            .ground
+            .iter()
+            .flatten()
+            .flat_map(|r| r.tri)
+            .map(|v| v.y);
         let (lo, hi) = heights.fold((origin.y, origin.y), |(lo, hi), y| (lo.min(y), hi.max(y)));
         [lo, hi].map(|y| mesh.rotation().inverse() * Vec3::Y * (y - origin.y))
     }
@@ -194,7 +239,17 @@ impl Footprint {
         indices: &[u32],
     ) -> Option<(Vec<Draped>, Vec<u32>)> {
         let ground = self.ground.as_ref()?;
-        let centre = mesh.transform_point(centre).xz();
+        let at = mesh.transform_point(centre);
+        let window = self
+            .grid
+            .map(|grid| grid.window(at.x, at.z, RECEIVER_REACH));
+        let listed = |cell: Option<(i32, i32)>| match (&window, cell) {
+            (Some([columns, rows]), Some((column, row))) => {
+                columns.contains(&column) && rows.contains(&row)
+            }
+            _ => true,
+        };
+        let centre = at.xz();
         let back = mesh.affine().inverse();
         let (mut vertices, mut out) = (Vec::new(), Vec::new());
         for &from in indices.as_chunks::<3>().0 {
@@ -209,7 +264,7 @@ impl Footprint {
             {
                 continue;
             }
-            for tri in ground {
+            for Receiver { tri, .. } in ground.iter().filter(|r| listed(r.cell)) {
                 let polygon = land(element, centre, tri);
                 if twice_area(&polygon) < MIN_AREA {
                     continue;
@@ -262,18 +317,23 @@ pub(super) fn set_footprint(
     if !g.def.zone_projected {
         return;
     }
-    let centres = g.particles.iter().map(|p| {
-        let world = particle_draw(g, p, clock).world;
-        g.entity_world.transform_point(world).xz()
+    let centres: Vec<Vec3> = g
+        .particles
+        .iter()
+        .map(|p| {
+            let world = particle_draw(g, p, clock).world;
+            g.entity_world.transform_point(world)
+        })
+        .collect();
+    let under = geometry
+        .filter(|_| !centres.is_empty())
+        .map(|geometry| ground_under(geometry, &centres));
+    let (grid, ground) = under.map_or((None, None), |(grid, ground)| (grid, Some(ground)));
+    let footprint = Some(Footprint {
+        spread,
+        grid,
+        ground,
     });
-    let span = centres.fold(None, |span: Option<(Vec2, Vec2)>, at| {
-        let (min, max) = span.unwrap_or((at, at));
-        Some((min.min(at), max.max(at)))
-    });
-    let ground = geometry
-        .zip(span)
-        .map(|(geometry, (min, max))| ground_under(geometry, min, max));
-    let footprint = Some(Footprint { spread, ground });
     if g.footprint != footprint {
         g.footprint = footprint;
         g.built_key = MeshKey::Empty;
@@ -302,6 +362,7 @@ mod tests {
     fn flat(spread: Vec2) -> Footprint {
         Footprint {
             spread,
+            grid: None,
             ground: None,
         }
     }
@@ -371,7 +432,16 @@ mod tests {
     fn draped(ground: Vec<[Vec3; 3]>, half: f32) -> Vec<Vec3> {
         let footprint = Footprint {
             spread: Vec2::ONE,
-            ground: Some(ground.into_iter().map(|t| lift(t, Vec3::Y)).collect()),
+            grid: None,
+            ground: Some(
+                ground
+                    .into_iter()
+                    .map(|t| Receiver {
+                        cell: None,
+                        tri: lift(t, Vec3::Y),
+                    })
+                    .collect(),
+            ),
         };
         let centre = Vec3::Y;
         let positions = [[-half, 1.0, -half], [half, 1.0, -half], [0.0, 1.0, half]];
@@ -456,6 +526,35 @@ mod tests {
         })
     }
 
+    /// An element takes only the cells around its own, although another element of the
+    /// generator brought a farther cell in.
+    #[test]
+    fn an_element_skips_receivers_outside_its_cell_window() {
+        let grid = TerrainContactGrid {
+            width: 32,
+            depth: 32,
+            extended: false,
+        };
+        let element = Vec3::Y;
+        let [columns, rows] = grid.window(element.x, element.z, RECEIVER_REACH);
+        let quad = floor(-20.0, 20.0, 0.0, 0.0);
+        let lit = |cell| {
+            let footprint = Footprint {
+                spread: Vec2::ONE,
+                grid: Some(grid),
+                ground: Some(quad.map(|tri| Receiver { cell, tri }).to_vec()),
+            };
+            let positions = [[-2.0, 1.0, -2.0], [2.0, 1.0, -2.0], [0.0, 1.0, 2.0]];
+            let (_, indices) = footprint
+                .drape(&GlobalTransform::IDENTITY, element, &positions, &[0, 1, 2])
+                .expect("zone collision is loaded");
+            !indices.is_empty()
+        };
+        assert!(lit(Some((*columns.end(), *rows.start()))));
+        assert!(!lit(Some((columns.end() + 1, *rows.start()))));
+        assert!(!lit(Some((*columns.start(), rows.start() - 1))));
+    }
+
     /// `draped` checks that every point keeps the texture weights of its own x and z.
     #[test]
     fn a_step_riser_takes_the_column_of_its_edge() {
@@ -512,11 +611,7 @@ mod tests {
                 .cell_index
                 .insert(cell, (0..faces.len() as u32).collect());
         }
-        let ground = ground_under(
-            &MzbCollisionGeometry::from_block(block),
-            Vec2::ZERO,
-            Vec2::ZERO,
-        );
+        let (_, ground) = ground_under(&MzbCollisionGeometry::from_block(block), &[Vec3::ZERO]);
         assert_eq!(ground.len(), 3, "{ground:?}");
     }
 }
