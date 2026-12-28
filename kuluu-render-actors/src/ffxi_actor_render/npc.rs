@@ -36,7 +36,8 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
 
     let (mut animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(std::slice::from_ref(dir), &[]);
-    ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, Arc::make_mut(&mut animations));
+    let clips: &mut Vec<_> = Arc::make_mut(&mut animations);
+    ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, clips);
     ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, &mut action_assets.animations);
     let plate_reference = init_timeline(&schedulers, &[])
         .and_then(|init| {
