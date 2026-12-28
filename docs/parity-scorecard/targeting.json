@@ -1334,6 +1334,16 @@
    "bead": "kuluu-next-t5ls5",
    "evidence": "docs/pad-combat-reference-20261228.json",
    "identity": "deck-pad-494e8133a"
+  },
+  {
+   "family": "targeting",
+   "scenario": "After an F1 self target the server holds the player as its cursor target (GM commands that act on the cursor target)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Seen once: '!injectaction 6 158' worked from the reference; Kuluu got 'No valid target found'. Outbound packet not logged.",
+   "bead": "kuluu-next-n2df.30",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/kul-no-target.png",
+   "identity": "b64a-w145-f95938931"
   }
  ]
 }

@@ -13357,12 +13357,12 @@
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum event 17: orange room light in the beam scene, from 'It... It cannot be!' to 'Gate of the Gods...'",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired: the reference lights the room orange (light p_e4, born from p_e2) and Kuluu leaves it dark blue.",
+   "reason": "Stage 55, first play after a fresh zone-in: the room turns orange at the beam and blue again after it. Mean colours on equal pages agree within 1 level ((81,70,88) and (81,70,89); (60,44,38) and (61,45,38)).",
    "bead": "kuluu-next-fk50.245",
-   "evidence": "artifacts/implement-2d89/s53/ev17b/00.png; artifacts/implement-2d89/s53/ev17b/01.png; docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json",
-   "identity": "implement-2d89-177e491ab"
+   "evidence": "artifacts/implement-2d89/s55/ev17_pairs.png; artifacts/implement-2d89/s55/ev17/pages.jsonl",
+   "identity": "implement-2d89-62ce949ed"
   },
   {
    "family": "world-render",
@@ -13402,6 +13402,36 @@
    "bead": "kuluu-next-fk50.250",
    "evidence": "docs/weather-fade-area-paired-survey-b64a-w144-20261228.json; artifacts/survey-b64a-w144/{pose1,after}_{ref,kuluu}.png",
    "identity": "b64a-w144-f95938931"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Routine stage 0x3F generator replacement: the replacement starts at the replaced element's colour, place and rotation",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Devotion nj00 to nj02: Kuluu replacement 1.00 yalm lower and about 10 percent larger; reference 100 and 220 frame fades on the zone 190 monitor not comparable in Kuluu (fk50.242).",
+   "bead": "kuluu-next-fk50.252",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
+   "identity": "b64a-w145-f95938931"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Child particle starts at its parent element's texture offset",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Chi Blast g006 to g009: reference g009 starts at uv y -0.9, Kuluu at 0 (0.1 texture shift modulo 1).",
+   "bead": "kuluu-next-fk50.251",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
+   "identity": "b64a-w145-f95938931"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "miz1 moves nearly straight down in the reference (unit 0.17,0.99,-0.01) and along the parent's axes in Kuluu (0.67,0.33,-0.67).",
+   "bead": "kuluu-next-fk50.254",
+   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
+   "identity": "b64a-w145-f95938931"
   }
  ]
 }

@@ -248,7 +248,7 @@ pub struct SlashWriters<'w, 's> {
     /// then make no job check.
     pub spell_catalog: Option<Res<'w, kuluu_render::spell_catalog::OriginalSpellCatalog>>,
     /// Absent without the equipment set editor; `/equipset` then refuses.
-    pub equip_sets: Option<Res<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
+    pub equip_sets: Option<ResMut<'w, kuluu_render::hud::equip_set::EquipmentSets>>,
     /// Absent without the macro editor; `/macro book|set` then does nothing.
     pub macro_library: Option<ResMut<'w, kuluu_render::hud::macro_bar::MacroLibrary>>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,

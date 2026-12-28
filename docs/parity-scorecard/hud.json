@@ -916,6 +916,16 @@
    "bead": "kuluu-next-sfv4.3",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass rose face over bright and dark ground: fill, spokes and letters",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: filled translucent grey disc with darker spokes. Kuluu: thin light lines that vanish over snow.",
+   "bead": "kuluu-next-zqlo.31.187",
+   "evidence": "artifacts/implement-2d89/s55/xarc.png; artifacts/implement-2d89/s55/xcomp.png",
+   "identity": "implement-2d89-62ce949ed"
   }
  ]
 }

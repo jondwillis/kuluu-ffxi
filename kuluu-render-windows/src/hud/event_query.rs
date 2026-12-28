@@ -2121,7 +2121,7 @@ mod tests {
             .iter(world)
             .map(|(proportional, spacing)| (proportional, *spacing))
             .collect();
-        assert_eq!(faces.len(), TITLE_SEGMENTS + QUERY_SLOTS * 3);
+        assert_eq!(faces.len(), TITLE_SEGMENTS + QUERY_SLOTS * 4);
         let tracking = LetterSpacing::Px(style::text_size::LIST_ROW_TRACKING_PX);
         assert!(faces.iter().all(|face| *face == (true, tracking)));
     }

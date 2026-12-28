@@ -178,6 +178,17 @@ pub(super) fn apply_slash_outcome(
                     CommandFeedback::CommandError { echo: line },
                 );
             };
+            let now = slash_writers.real_time.as_deref().map(Time::elapsed);
+            let admitted = slash_writers
+                .equip_sets
+                .as_deref_mut()
+                .is_some_and(|sets| sets.admit_equip(now));
+            if !admitted {
+                return apply_slash_outcome_feedback(
+                    slash_writers,
+                    CommandFeedback::CommandError { echo: line },
+                );
+            }
             let send = |command| {
                 let _ = cmd_tx.try_send(command);
             };
@@ -191,6 +202,7 @@ pub(super) fn apply_slash_outcome(
             let wear = super::equip_sets::Wear {
                 send: &send,
                 items: items.as_deref(),
+                now,
             };
             super::equip_sets::equip_set(&chosen, set, scene_state, &wear, echo);
             return SlashApplyReceipt::default();

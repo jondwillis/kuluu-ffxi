@@ -2964,12 +2964,12 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit during a melee swing",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference flinches on hits in the last quarter of the swing clip; Kuluu only after the clip ends. Neither flinches earlier in the swing. Kuluu seen for a remote player only.",
+   "reason": "Kuluu c39b6f376 (stage 52): hits landing in the tail of the at?? swing clip start slot-5 dfi6 while the clip is unfinished, for the own player and a remote player; hits earlier in the swing start none, as the reference trace shows. Own player 5 in-swing dfi6 at clip frames 38-42 of 44-49; remote player 1 at frame 41/49; 7 and 8 predicted early-swing impacts play none.",
    "bead": "kuluu-next-dwfc.7.17",
-   "evidence": "artifacts/survey-b64a-w120/flinch_summary.txt, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_kuluu.json.gz",
-   "identity": "b64a-w114-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w16/flinch_own_kuluu.json, artifacts/implement-5f9d-w16/flinch_remote_kuluu.json, artifacts/implement-5f9d-w16/flinch_own_summary.json, artifacts/implement-5f9d-w16/flinch_remote_summary.json, artifacts/implement-5f9d-w16/flinch_swing_analyze.py, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_summary.txt",
+   "identity": "implement-5f9d-w16-c39b6f376"
   },
   {
    "family": "combat",
@@ -3017,6 +3017,33 @@
    "bead": "kuluu-next-tbfg5",
    "evidence": "docs/pad-combat-reference-20261228.json",
    "identity": "deck-pad-494e8133a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a killing swing lands: waits for the sheathe, own and observed PC",
+   "status": "matched",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest kneel after /heal typed once a self-target Cure finishes, own and observed PC",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference kneels about 2.0-2.2 s after the finish; Kuluu about 5.2-5.6 s.",
+   "bead": "kuluu-next-f6s0.134",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
+  },
+  {
+   "family": "combat",
+   "scenario": "/heal typed during the killing swing: whether the command is sent",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sends nothing for /heal typed 0.6-1.0 s after the swing; Kuluu sends it.",
+   "bead": "kuluu-next-f6s0.138",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
   }
  ]
 }
