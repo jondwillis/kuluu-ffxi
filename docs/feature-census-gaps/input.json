@@ -419,7 +419,7 @@
    "owner_bead": "kuluu-next-zdd.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
@@ -435,7 +435,14 @@
     "The button for another pad type or a changed assignment; the numbering is for XInput.",
     "A mouse or touch route into the box was not followed further."
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Gamepad: Y moves focus into and out of the Options box in Items and Magic List",
+    "input: Gamepad: D-pad directions inside the Items Options box keep the focus in the box",
+    "input: Gamepad: East in the Items Options box returns to the list and keeps the window"
+   ]
   },
   {
    "family": "input",
@@ -504,11 +511,15 @@
   {
    "family": "input",
    "scenario": "Gamepad West button pressed while the main menu is open",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.20",
    "basis": "User report 2026-12-27: Kuluu does nothing. The matched West row covers opening only; the reference with the menu open is not recorded.",
-   "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row."
+   "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row.",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json; docs/stage44-check-implement-d433-w263-20261227.json",
+   "scorecard_rows": [
+    "input: Gamepad: West with the main menu open flips the root page and does nothing in a submenu"
+   ]
   },
   {
    "family": "input",
@@ -531,6 +542,17 @@
     "Behaviour during a button drag"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad Y on a Magic List with no rows: whether the Options box takes focus",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.99",
+   "confidence": "exists",
+   "basis": "survey-b64a-w101 2026-12-27: not run; the reference fixture has spells in every category.",
+   "reachability": "Virtual pad on a character with no spells of one category (addspell/delspell on a leased fixture, restore by addspell), compare after North.",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json"
   }
  ]
 }

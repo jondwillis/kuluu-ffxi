@@ -2832,6 +2832,22 @@
    "bead": "kuluu-next-2j8rv",
    "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: D-pad Left and Right move the 'Return to Home Point?' cursor and step no target",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: confirm opens 'Return to Home Point?', cancel closes it and confirm on Yes returns home",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
   }
  ]
 }

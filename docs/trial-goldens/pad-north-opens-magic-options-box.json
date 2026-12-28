@@ -1,0 +1,18 @@
+{
+ "name": "pad-north-opens-magic-options-box",
+ "specs": [
+  "menu",
+  "menu_stack.depth",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798424932,
+ "ref": {
+  "menu": "mgcsortw",
+  "menu_stack.depth": 4,
+  "menu_stack.top.label": "Auto-sort"
+ },
+ "ref_missing": []
+}
