@@ -5455,6 +5455,23 @@
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A partial s2c 0x00D for a player the client does not hold: discarded or drawn",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.85",
+   "confidence": "exists",
+   "basis": "Residual of the re-entry delay gap. The chart reads that the reference discards a 0x00D without all five update bits; Kuluu creates a record from it. survey-b64a-w96 paired full packets only.",
+   "reachability": "Local server --why inject: inject one 0x00D with flags 0x0F for an unknown player index, then one with 0x1F. Compare the entity list and a frame in both clients.",
+   "chart": "docs/charts/world-render-remote-player-appear.md#remote-player-appear",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether the reference asks for the missing data with c2s 0x016"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
   }
  ]
 }
