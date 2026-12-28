@@ -27,7 +27,7 @@ use super::menu_navigation::{
 };
 use super::style::{space, text_size, theme, Length};
 use super::HudCursorArt;
-use super::{chrome, list_view, style};
+use super::{chrome, list_view, menu_list, style};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
@@ -39,7 +39,6 @@ const HEADER_ARROW: Color = Color::Srgba(Srgba::new(0.85, 0.25, 0.25, 1.0));
 
 const WINDOW_WIDTH: Length = Length::points(366.0);
 const WINDOW_HEIGHT: Length = Length::points(248.0);
-const BULLET: Length = Length::points(7.0);
 const ARROW_INSET: Length = Length::points(16.0);
 /// Where the hand's tip rests, measured from the window's left edge.
 const HAND_TIP: Length = Length::points(34.0);
@@ -463,18 +462,10 @@ fn spawn_surface(
                 // The bullet and its margin come out of the label indent, so
                 // labels stay level with and without one.
                 let label_margin = if bullet {
-                    line.spawn((
-                        Node {
-                            margin: UiRect::left(metrics.bullet_left.val()),
-                            width: BULLET.val(),
-                            height: BULLET.val(),
-                            flex_shrink: 0.0,
-                            border_radius: BorderRadius::all(Val::Percent(50.0)),
-                            ..default()
-                        },
-                        BackgroundColor(Color::srgb_u8(145, 170, 80)),
-                    ));
-                    metrics.label_indent.plus(-metrics.bullet_left.plus(BULLET))
+                    line.spawn(menu_list::bead(UiRect::left(metrics.bullet_left.val())));
+                    metrics
+                        .label_indent
+                        .plus(-metrics.bullet_left.plus(menu_list::BEAD_SIZE))
                 } else {
                     metrics.label_indent
                 };

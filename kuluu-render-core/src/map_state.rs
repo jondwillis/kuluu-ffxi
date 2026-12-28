@@ -19,12 +19,12 @@ pub enum MinimapMode {
 /// a 16 px border of the 512 px picture (zone 230 map, file 5476). A cell is
 /// therefore 1/16 of the map span and the grid starts half a cell in.
 /// Paired clock labels confirm it (kuluu-next-ajou).
-const MAP_GRID_CELLS_PER_SPAN: f32 = 16.0;
-const MAP_GRID_LAST_CELL: i32 = 14;
+const MAP_GRID_CELL_PX: i32 = 32;
+const MAP_GRID_BORDER_PX: i32 = MAP_GRID_CELL_PX / 2;
 /// Pixels of the map sheet that a [`MinimapAabb`] spans.
 pub const MAP_SHEET_PX: f32 = 512.0;
-/// Keeps a pixel that sits exactly on a grid line on its upper side despite float error.
-const GRID_LINE_SLACK: f32 = 1e-3;
+/// Keeps a position that computes to just under a whole pixel on that pixel despite float error.
+const PIXEL_SLACK: f32 = 0.032;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MinimapAabb {
@@ -80,7 +80,13 @@ impl MinimapAabb {
     /// truncated after adding a half
     /// (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json), so a
     /// position within half a pixel of a line reads as the rounded side.
-    pub fn world_to_grid(&self, world: Vec3) -> (char, u8) {
+    ///
+    /// The reference does not clamp: it divides the pixel past the border by the cell size toward
+    /// zero, so a position off the sheet reads past O, past 15, or at 0 and below
+    /// (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
+    /// `map_cell`). What it draws for a column left of A or past Z is not observed; those read A
+    /// and Z.
+    pub fn world_to_grid(&self, world: Vec3) -> (char, i16) {
         let span = self.max - self.min;
         // `north_sign` turns world south (+z) into the axis the rounding runs on.
         let cell = |at: f32, min: f32, span: f32, north_sign: f32| {
@@ -91,12 +97,13 @@ impl MinimapAabb {
             let along = north_sign * at * scale;
             let rounding = north_sign * ((along + 0.5).trunc() - along - 0.5);
             let pixel = (at - min) * scale + rounding;
-            let cells = MAP_GRID_CELLS_PER_SPAN * pixel / MAP_SHEET_PX - 0.5;
-            ((cells + GRID_LINE_SLACK).floor() as i32).clamp(0, MAP_GRID_LAST_CELL) as u8
+            let whole = (pixel + PIXEL_SLACK).floor() as i32;
+            (whole - MAP_GRID_BORDER_PX) / MAP_GRID_CELL_PX
         };
         let east = cell(world.x, self.min.x, span.x, 1.0);
         let south = cell(world.z, self.min.y, span.y, -1.0);
-        ((b'A' + east) as char, south + 1)
+        let column = east.clamp(0, i32::from(b'Z' - b'A')) as u8;
+        ((b'A' + column) as char, (south + 1) as i16)
     }
 }
 

@@ -125,12 +125,12 @@ fn categories_open_beside_the_commands_column() {
         labels(&rows),
         SECTIONS[..PAGE_ROWS]
             .iter()
-            .map(|s| format!("{BULLET}{s}"))
+            .map(|s| s.to_string())
             .collect::<Vec<_>>()
     );
     assert_eq!(
         cursor(&rows),
-        Some((format!("{BULLET}Temporary Key Items"), true))
+        Some(("Temporary Key Items".to_string(), true))
     );
     // Commands stays drawn, with Key Items in the cursor colour and no pointer.
     let commands = shown::<MainMenuPane>(&mut app);
@@ -142,8 +142,8 @@ fn the_window_scrolls_one_row_past_its_page_and_resets_on_wrap() {
     let mut app = app(true);
     open(&mut app, &[(MenuKind::KeyItemCategories, PAGE_ROWS)]);
     let rows = shown::<KeyItemWindowList>(&mut app);
-    assert_eq!(rows[0].label, format!("{BULLET}Permanent Key Items"));
-    assert_eq!(cursor(&rows), Some((format!("{BULLET}Claim Slips"), true)));
+    assert_eq!(rows[0].label, "Permanent Key Items".to_string());
+    assert_eq!(cursor(&rows), Some(("Claim Slips".to_string(), true)));
     // Down on the last row wraps the cursor; the page returns to the top.
     open(
         &mut app,
@@ -151,7 +151,7 @@ fn the_window_scrolls_one_row_past_its_page_and_resets_on_wrap() {
     );
     assert_eq!(
         shown::<KeyItemWindowList>(&mut app)[0].label,
-        format!("{BULLET}Abyssea")
+        "Abyssea".to_string()
     );
     let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
         unreachable!()
@@ -159,10 +159,10 @@ fn the_window_scrolls_one_row_past_its_page_and_resets_on_wrap() {
     stack.current_mut().unwrap().cursor = 0;
     app.update();
     let rows = shown::<KeyItemWindowList>(&mut app);
-    assert_eq!(rows[0].label, format!("{BULLET}Temporary Key Items"));
+    assert_eq!(rows[0].label, "Temporary Key Items".to_string());
     assert_eq!(
         cursor(&rows),
-        Some((format!("{BULLET}Temporary Key Items"), true))
+        Some(("Temporary Key Items".to_string(), true))
     );
 }
 
@@ -203,14 +203,29 @@ fn examining(top: MenuKind) -> App {
     app
 }
 
+/// The picture of each drawn row of the key item list.
+fn row_art(app: &mut App) -> Vec<Option<LeadingArt>> {
+    let world = app.world_mut();
+    world
+        .query_filtered::<&MenuList, With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap()
+        .rows
+        .iter()
+        .map(|row| row.leading_art)
+        .collect()
+}
+
 #[test]
-fn new_items_carry_the_orb_and_seen_items_the_bullet() {
+fn categories_and_seen_items_carry_the_bead_and_new_items_the_orb() {
     let mut app = app(true);
     {
         let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
         snapshot.key_items = vec![1, 8];
         snapshot.key_items_seen = vec![8];
     }
+    open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
+    assert_eq!(row_art(&mut app), [Some(LeadingArt::Bead); PAGE_ROWS]);
     open(
         &mut app,
         &[
@@ -218,28 +233,14 @@ fn new_items_carry_the_orb_and_seen_items_the_bullet() {
             (MenuKind::KeyItems { section: None }, 0),
         ],
     );
-    let rows = shown::<KeyItemWindowList>(&mut app);
     assert_eq!(
-        labels(&rows),
-        [
-            "Zeruhn Report".to_string(),
-            format!("{} Airship Pass", menu::KEY_ITEM_SEEN_BULLET),
-        ]
+        labels(&shown::<KeyItemWindowList>(&mut app)),
+        ["Zeruhn Report", "Airship Pass"]
     );
-    // Only the unseen row shows the yellow orb, in the reference colour.
-    let world = app.world_mut();
-    let orbs: Vec<_> = world
-        .query::<(&KeyItemOrb, &Node, &BackgroundColor)>()
-        .iter(world)
-        .map(|(orb, node, fill)| (orb.0, node.display, fill.0))
-        .collect();
-    let shown_orbs: Vec<_> = orbs.iter().filter(|o| o.1 == Display::Flex).collect();
-    assert_eq!(shown_orbs.len(), 1);
-    assert_eq!(shown_orbs[0].0, 0);
-    let Color::Srgba(c) = shown_orbs[0].2 else {
-        panic!("orb colour")
-    };
-    assert!(c.red > 0.8 && c.green > 0.8 && c.blue < 0.45, "yellow orb");
+    assert_eq!(
+        row_art(&mut app),
+        [Some(LeadingArt::NewOrb), Some(LeadingArt::Bead)]
+    );
 }
 
 fn slot_nodes(app: &mut App) -> Vec<(usize, Val, Val)> {

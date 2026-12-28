@@ -663,7 +663,7 @@
    "owner_bead": "kuluu-next-f6s0.27.32",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "alias 2026-12-02",
+   "state": "alias 2026-12-02; 2026-12-27 implement-084c-w782: overall-reward confirmations and finish option paired and matched on the synthetic overlay (kuluu-next-f6s0.27.52). The real claim has no provider.",
    "evidence": "https://www.playonline.com/pcd/topics/ff11us/2511/news.html; see kuluu-next-f6s0.27.32 for scope and trial prerequisites. Paired visit did not reach normal interaction; see kuluu-next-f6s0.27.32.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -1690,12 +1690,15 @@
    "owner_bead": "kuluu-next-f6s0.24.41",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w90)",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "LSB Mog House 2F event"
    },
-   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png"
+   "evidence": "artifacts/implement-084c-w388/mh-f019-pompom.png artifacts/implement-084c-w83/e-montage.png",
+   "scorecard_rows": [
+    "npc: Mog House 2F event 3535: Moogle pompom visibility with the head tilted back"
+   ]
   },
   {
    "family": "npc",
@@ -1723,12 +1726,22 @@
    "owner_bead": "kuluu-next-f6s0.67.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json"
+   "evidence": "docs/event36-nameplates-run-rate-animation-check-implement-084c-w141-20261224.json",
+   "chart": "docs/charts/npc-event-actor-run-rate.md#run-clip-frames-per-yalm-on-an-event-move",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "run clip speed and actor factor of actor 0x01105202",
+    "server base speeds of the zone 261 event actors",
+    "whether the reference position easing is skipped for event actors",
+    "how Kuluu steps an event move and its clip in a stalled frame",
+    "later tasks requested by the event 36 director"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "npc",
@@ -1830,6 +1843,16 @@
     "provider": "xi-trial (GM setup)"
    },
    "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535 right after a delivery-box session: Enter advances the first line",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.49",
+   "confidence": "lead",
+   "basis": "survey-b64a-w90 2026-12-27, seen once: Kuluu stayed on the first line through about 20 Enter presses after the delivery trial; after a relaunch the event ran to its end.",
+   "reachability": "Send and cancel one parcel at the delivery box, close it, start event 3535 and press Enter, twice in each client; then the same without the delivery session."
   }
  ]
 }

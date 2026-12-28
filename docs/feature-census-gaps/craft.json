@@ -1162,12 +1162,41 @@
    "owner_bead": "kuluu-next-f6s0.29.4",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "fishing",
     "provider": "reachable"
    },
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json"
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "chart": "docs/charts/craft-fishing-rod-removal.md#fishing-rod-removal-after-release",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "motion key to time mapping and key interpolation",
+    "whether the half-length fsh5 stage compresses its motion",
+    "server delay from mode 4 to status 0",
+    "whether the 1 s send interval of c2s 0x110 is changed elsewhere",
+    "routine and motion clock truncation or clamp",
+    "rod removal on rod index 12",
+    "which rod item has index 12"
+   ],
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.29.4.1",
+   "confidence": "exists",
+   "chart": "docs/charts/craft-fishing-rod-removal.md#fishing-rod-removal-after-release",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which rod item has index 12",
+    "rod removal on rod index 12"
+   ],
+   "chart_kuluu": "differs",
+   "basis": "docs/charts/craft-fishing-rod-removal.md: the reference loads character fishing file base+2 for rod index 12; Kuluu always loads base+1 (read from code).",
+   "reachability": "Find the rod item with index 12 first. Local server, that rod, /fish then Escape on both clients, compare the character motion."
   }
  ]
 }

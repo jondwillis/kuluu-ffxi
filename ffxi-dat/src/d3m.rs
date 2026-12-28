@@ -74,6 +74,10 @@ pub struct D3m {
 
     pub num_triangles: u16,
 
+    /// The materials the chunk lists. Each names a texture, which may resolve to nothing. The
+    /// reference picks the stage table from this count, not from the resolved texture
+    /// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
+    pub material_count: u8,
     pub texture_name: [u8; 16],
     pub vertices: Vec<D3mVertex>,
 }
@@ -190,6 +194,7 @@ impl D3m {
         Ok(Self {
             name,
             num_triangles,
+            material_count: body[D3M_MAT_COUNT_OFFSET],
             texture_name,
             vertices,
         })
@@ -305,6 +310,7 @@ mod tests {
 
         let d = D3m::parse(*b"d3m0", &body).unwrap();
         assert_eq!(d.num_triangles, 1);
+        assert_eq!(d.material_count, 1);
         assert_eq!(d.texture_name_str(), "flame_a");
         assert_eq!(d.vertices.len(), 3);
 

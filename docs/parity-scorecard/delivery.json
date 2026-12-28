@@ -474,6 +474,64 @@
    "bead": "kuluu-next-f6s0.28.31",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send of an Alt item to a recipient on the same account: enabled list rows, acceptance and return to inventory after cancel",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.23",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: sent-slot help title, red Cancel button and two-step cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu cancels on one Enter with no Cancel button and keeps the Deliveries title.",
+   "bead": "kuluu-next-f6s0.28.34",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: Recipient field after a cancelled parcel is taken back",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference clears the name; Kuluu keeps it.",
+   "bead": "kuluu-next-f6s0.28.35",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: Recipient label while the item list is open with parcels staged",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps '(preparing)' with the list open.",
+   "bead": "kuluu-next-f6s0.28.36",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: sent parcel slot icon dimming",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Near black in the reference, pale and translucent in Kuluu.",
+   "bead": "kuluu-next-f6s0.28.37",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: text colour of the item list's cursor row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "White on a pink bar in the reference; yellow on the same bar in Kuluu.",
+   "bead": "kuluu-next-f6s0.28.38",
+   "evidence": "artifacts/survey-b64a-w90/delivery/d9_side.png; docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json",
+   "identity": "b64a-w90-dcaa04d5f"
   }
  ]
 }

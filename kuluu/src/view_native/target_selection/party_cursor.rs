@@ -12,15 +12,6 @@ use kuluu_render::{Action, Bindings, InputMode, SceneState};
 
 use crate::view_native::slash_commands::{STAL_FLAGS, STPT_FLAGS};
 
-/// How many party-row picks were confirmed. A held macro reads it to tell a
-/// confirm from any other close.
-#[derive(Resource, Default)]
-pub(crate) struct PartyCursorConfirms(pub u32);
-
-pub(crate) fn confirms(writers: &crate::view_native::text_input::SlashWriters) -> u32 {
-    writers.party_confirms.as_deref().map_or(0, |count| count.0)
-}
-
 /// The mask and row count of a token that opens the party-row cursor.
 pub(crate) fn span_of(narrow: Option<TargetFlags>) -> Option<(TargetFlags, usize)> {
     let narrow = narrow?;

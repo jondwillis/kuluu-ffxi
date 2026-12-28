@@ -701,12 +701,15 @@
    "owner_bead": "kuluu-next-zm81.47",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-c50): the game's own decoder code run offline matches Kuluu's PCM; decoder output only.",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
    },
-   "evidence": "docs/atrac3-bgw-format-20261220.md"
+   "evidence": "docs/atrac3-decode-comparison-survey-b64a-c50-20261227.json",
+   "scorecard_rows": [
+    "audio: ATRAC3 music (music143 and music178): loudness and spectrum of the decoded output"
+   ]
   },
   {
    "family": "audio",

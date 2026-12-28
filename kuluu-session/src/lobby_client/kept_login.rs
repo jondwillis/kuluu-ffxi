@@ -101,18 +101,16 @@ mod tests {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
 
+    use super::super::sign_in_tests::{read_data_hello, serve_character_list};
     use super::super::tests::{
-        charlist_packet, chr_info2_packet, key_packet, next_login_packet, slot, view_error_packet,
-        DATA_ACK_SELECT, EXPECTED_MAP_SEED, FAKE_EXCODE_SERVER, KEY3, ROSTER_CHAR_ID,
-        ROSTER_CHAR_NAME, SESSION_HASH,
+        key_packet, next_login_packet, slot, view_error_packet, DATA_ACK_SELECT, EXPECTED_MAP_SEED,
+        FAKE_EXCODE_SERVER, KEY3, ROSTER_CHAR_ID, ROSTER_CHAR_NAME, SESSION_HASH,
     };
     use super::super::*;
     use crate::auth_client::LobbyAuthCode;
 
     const ACCOUNT: &str = "first";
     const OTHER_ACCOUNT: &str = "second";
-    /// The 0x1F adds one step to the key counter the map seed ends in.
-    const EXPECTED_KEPT_MAP_SEED_COUNTER: u8 = EXPECTED_MAP_SEED[16] + 1;
 
     fn kept_auth() -> AuthSession {
         AuthSession {
@@ -123,45 +121,17 @@ mod tests {
     }
 
     /// The server's side of one character list and select, from the 0x26 on.
-    /// A kept data connection is asked for its 0xA1 through the 0x1F.
-    async fn serve_entry(view: &TcpListener, data: &mut TcpStream, kept: bool) {
+    async fn serve_entry(view: &TcpListener, data: &mut TcpStream) {
         let (mut view, _) = view.accept().await.unwrap();
-        let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-        view.read_exact(&mut login).await.unwrap();
-        view.write_all(&key_packet(FAKE_EXCODE_SERVER))
-            .await
-            .unwrap();
-        if kept {
-            let mut request = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
-            view.read_exact(&mut request).await.unwrap();
-            assert_eq!(&request[8..12], &VIEW_CMD_PLAYER_DATA.to_le_bytes());
-            assert_eq!(&request[12..28], &SESSION_HASH);
-            data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
-                .await
-                .unwrap();
-        }
-        let mut char_list_request = [0u8; IXFF_HEADER_SIZE];
-        data.read_exact(&mut char_list_request).await.unwrap();
-        assert_eq!(char_list_request[0], DATA_CMD_CHAR_LIST);
-        assert_eq!(&char_list_request[12..28], &SESSION_HASH);
-        data.write_all(&charlist_packet(1)).await.unwrap();
-        view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)]))
-            .await
-            .unwrap();
+        let roster = [slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)];
+        serve_character_list(&mut view, data, &roster).await;
 
         let mut select = [0u8; VIEW_SELECT_PACKET_SIZE as usize];
         view.read_exact(&mut select).await.unwrap();
         data.write_all(&DATA_ACK_SELECT).await.unwrap();
         let mut handoff = [0u8; IXFF_HEADER_SIZE];
         data.read_exact(&mut handoff).await.unwrap();
-        assert_eq!(
-            handoff[17],
-            if kept {
-                EXPECTED_KEPT_MAP_SEED_COUNTER
-            } else {
-                EXPECTED_MAP_SEED[16]
-            }
-        );
+        assert_eq!(handoff[17], EXPECTED_MAP_SEED[16]);
         view.write_all(&next_login_packet(ROSTER_CHAR_ID, ROSTER_CHAR_NAME))
             .await
             .unwrap();
@@ -194,7 +164,8 @@ mod tests {
     ) -> TcpStream {
         let server = async {
             let (mut data, _) = data.accept().await.unwrap();
-            serve_entry(view, &mut data, false).await;
+            read_data_hello(&mut data).await;
+            serve_entry(view, &mut data).await;
             data
         };
         let client = async {
@@ -230,7 +201,7 @@ mod tests {
                 assert_eq!(handle.chars().len(), 1);
                 handle.select_by_id(ROSTER_CHAR_ID, KEY3).await.unwrap();
             };
-            tokio::join!(serve_entry(&view, &mut server_data, true), again);
+            tokio::join!(serve_entry(&view, &mut server_data), again);
         }
 
         assert!(

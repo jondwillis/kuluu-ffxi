@@ -1562,8 +1562,10 @@
    "family": "mog-house",
    "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
    "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu fec83f0f7: the eight stored cases match on 2F: cells, colours, grey refusals, rider order in one bundle, Remove dim, Remove All order and height after a new login.",
    "bead": "kuluu-next-8lzur",
-   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
+   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/ m2-*.jpg against artifacts/implement-084c-w764/",
    "identity": "november"
   },
   {
@@ -1772,6 +1774,15 @@
    "bead": "kuluu-next-f6s0.24.48",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout list title with a two-digit count (10 or more furnishings)",
+   "status": "unverified",
+   "reason": "Kuluu fec83f0f7 scrolls the title at 11/50; the reference at two digits is not observed.",
+   "bead": "kuluu-next-0ox52",
+   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/m2-list3.jpg",
+   "identity": "november"
   }
  ]
 }

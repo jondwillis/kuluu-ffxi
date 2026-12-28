@@ -1,0 +1,50 @@
+{
+ "actor": "survey-b64a-w90",
+ "date": "2026-12-27",
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, --timing",
+  "kuluu": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f, baseline menu profile, --timing",
+  "server": "local slot 2 (--why db), seeded read-only from xi-trial, discarded after the run",
+  "characters": "reference Surveysixr (20) sends to Surveythrr (13); Kuluu Surveysixn (21) sends to Surveythrn (14); chars.accid of each recipient set to the sender's account"
+ },
+ "cases": {
+  "delivery_same_account": {
+   "bead": "kuluu-next-f6s0.28.23",
+   "surface": "Mog House Moogle > Delivery Box > Send",
+   "items": "Wing Egg 117 (Rare, Ex, no 0x0010), 'A' Egg 1488 (0x0010, not Ex), Hume M Boots 13005 (0x0010, Ex)",
+   "same": [
+    "Ex equipment rows are grey before the name lookup and white after it",
+    "all three items are accepted into send slots",
+    "the server stores all three in the recipient's box",
+    "a cancelled and taken-back Wing Egg returns to the sender's inventory",
+    "badges on the three item cards",
+    "'(preparing)', '(sent)' and '(canceled)' labels after staging, sending and cancelling"
+   ],
+   "different": [
+    "On a sent slot the reference titles the help 'Cancel Delivery' ('You may be able to cancel deliveries if the recipients have n...'); Kuluu keeps 'Deliveries'.",
+    "Reference: Enter on a sent slot moves to a red Cancel button that replaces OK, and a second Enter cancels. Kuluu cancels on the first Enter and shows no Cancel button.",
+    "After the cancelled item is taken back the reference clears the Recipient field; Kuluu keeps the name.",
+    "While the item list is open the reference label is 'Recipient'; Kuluu keeps 'Recipient (preparing)'.",
+    "Sent slot icons are nearly black in the reference and pale and translucent in Kuluu."
+   ],
+   "not_run": "Recipient on the same account with the box received; only one of three parcels cancelled.",
+   "evidence": "artifacts/survey-b64a-w90/delivery/"
+  },
+  "event_3535_pompom": {
+   "bead": "kuluu-next-f6s0.24.41",
+   "steps": "!cs 3535 in the Mog House; reference ScreenCaptureKit 7 fps, Kuluu key-drive burst 6 fps",
+   "result": "matched: in the front shots both clients partly hide the pompom behind the head in some frames; no sampled event frame of either client hides it completely. The side and flying shots agree.",
+   "limit": "The two clients were not started in the same capture; frames are matched by shot.",
+   "evidence": "artifacts/survey-b64a-w90/pompom-heads-ref-then-kuluu.png and artifacts/survey-b64a-w90/event3535/"
+  },
+  "kuluu_event_stall": {
+   "result": "Seen once: the first !cs 3535 after the delivery-box trial stayed on the first Moogle line for minutes with about 20 Enter presses (player status 4). After a relaunch the same command ran to the end. Cause not established.",
+   "evidence": "artifacts/survey-b64a-w90/event3535/ev_k.png, k1_kuluu.png"
+  }
+ },
+ "not_run": [
+  "kuluu-next-f6s0.24.31",
+  "kuluu-next-1yjl.15",
+  "kuluu-next-f6s0.27.106"
+ ]
+}

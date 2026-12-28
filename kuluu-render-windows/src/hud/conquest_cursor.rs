@@ -3,8 +3,9 @@
 //! Observed on the reference at 1280 by 720
 //! (`docs/conquest-region-november-observations.json`, `kuluu_view`): the
 //! map opens with the cursor on the current zone's marker, a held direction
-//! moves the cursor at a constant speed, and the map scrolls when the cursor
-//! reaches the lower edge of a middle band.
+//! moves the cursor at a constant speed, and the map scrolls while the cursor
+//! is held at an edge of its band, until the sheet's edge reaches the
+//! window's.
 
 use bevy::prelude::Vec2;
 use ffxi_dat::conquest_regions::ConquestMarker;
@@ -24,13 +25,11 @@ const OPEN_AT: Vec2 = Vec2::new(0.39, 0.5);
 /// Jeuno's place among the city markers.
 pub(super) const JEUNO_CITY: usize = 3;
 
-/// The cursor's vertical band, in viewport heights. The lower edge is
-/// observed. The upper edge mirrors it and is not observed.
-const BAND_Y: (f32, f32) = (0.4, 0.6);
-
-/// The cursor's horizontal band, in viewport widths. The reference did not
-/// scroll with the cursor at 0.66; the edges themselves are not observed.
-const BAND_X: (f32, f32) = (0.2, 0.8);
+/// Where the cursor's centre stops in the window, as fractions of the
+/// viewport. Observed at 1280 by 720 on the reference: x 100 to 1130 pixels
+/// and y 104 to 430. Other viewport sizes are not observed.
+const BAND_X: (f32, f32) = (100.0 / 1280.0, 1130.0 / 1280.0);
+const BAND_Y: (f32, f32) = (104.0 / 720.0, 430.0 / 720.0);
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConquestCursor {
@@ -108,7 +107,8 @@ impl MapView {
     }
 
     /// Moves the cursor along `direction` (each axis -1, 0 or 1) for
-    /// `seconds`, then scrolls the map to keep the cursor inside its band.
+    /// `seconds`. A cursor past its band scrolls the map and stays at the
+    /// band's edge; the map never scrolls further past the window's edge.
     pub fn advance(
         &mut self,
         locations: &ConquestMapLocations,
@@ -116,15 +116,29 @@ impl MapView {
         seconds: f32,
         aspect: f32,
     ) {
-        if direction != Vec2::ZERO {
-            let position = (self.cursor.position + direction * CURSOR_SPEED * seconds)
-                .clamp(Vec2::ZERO, Vec2::ONE);
-            self.cursor.move_to(locations, position);
+        if direction == Vec2::ZERO {
+            return;
         }
+        let position = (self.cursor.position + direction * CURSOR_SPEED * seconds)
+            .clamp(Vec2::ZERO, Vec2::ONE);
+        self.cursor.move_to(locations, position);
         let screen = self.cursor_screen();
-        let low = Vec2::new(BAND_X.0 * aspect, BAND_Y.0);
-        let high = Vec2::new(BAND_X.1 * aspect, BAND_Y.1);
-        self.origin += screen.clamp(low, high) - screen;
+        let size = Vec2::new(aspect, 1.0);
+        let held = screen.clamp(
+            Vec2::new(BAND_X.0, BAND_Y.0) * size,
+            Vec2::new(BAND_X.1, BAND_Y.1) * size,
+        );
+        if held == screen {
+            return;
+        }
+        // An opening view may show past the sheet; scrolling never adds to it.
+        let low = (size - Vec2::splat(MAP_SIDE))
+            .min(Vec2::ZERO)
+            .min(self.origin);
+        let high = self.origin.max(Vec2::ZERO);
+        self.origin = (self.origin + held - screen).clamp(low, high);
+        let position = ((held - self.origin) / MAP_SIDE).clamp(Vec2::ZERO, Vec2::ONE);
+        self.cursor.move_to(locations, position);
     }
 }
 
@@ -193,21 +207,42 @@ mod tests {
         let locations = locations();
         let mut view = MapView::open(&locations, None, ASPECT);
         let origin = view.origin;
-        // The band's lower edge is 0.1 viewport heights below the cursor.
-        let to_edge = 0.1 / MAP_SIDE / CURSOR_SPEED;
+        let to_edge = (BAND_Y.1 - OPEN_AT.y) / MAP_SIDE / CURSOR_SPEED;
         view.advance(&locations, Vec2::Y, to_edge * 0.9, ASPECT);
         assert_eq!(view.origin, origin);
         view.advance(&locations, Vec2::Y, to_edge, ASPECT);
         assert!(view.origin.y < origin.y);
         assert_eq!(view.origin.x, origin.x);
-        assert!((view.cursor_screen().y - 0.6).abs() < 1e-5);
+        assert!((view.cursor_screen().y - BAND_Y.1).abs() < 1e-5);
     }
 
     #[test]
-    fn the_cursor_stops_at_the_map_edge() {
+    fn a_long_hold_stops_at_each_band_edge_with_the_sheet_covering_the_window() {
+        let locations = locations();
+        let holds = [
+            (Vec2::NEG_X, BAND_X.0 * ASPECT, 0.0),
+            (Vec2::X, BAND_X.1 * ASPECT, ASPECT - MAP_SIDE),
+            (Vec2::NEG_Y, BAND_Y.0, 0.0),
+            (Vec2::Y, BAND_Y.1, 1.0 - MAP_SIDE),
+        ];
+        for (direction, edge, sheet) in holds {
+            let mut view = MapView::open(&locations, None, ASPECT);
+            view.advance(&locations, direction, 60.0, ASPECT);
+            let along = direction.abs();
+            assert!(
+                (view.cursor_screen().dot(along) - edge).abs() < 1e-5,
+                "{direction}"
+            );
+            assert!((view.origin.dot(along) - sheet).abs() < 1e-5, "{direction}");
+        }
+    }
+
+    #[test]
+    fn the_cursor_stops_short_of_the_sheet_edge() {
         let locations = locations();
         let mut view = MapView::open(&locations, None, ASPECT);
         view.advance(&locations, Vec2::new(-1.0, -1.0), 60.0, ASPECT);
-        assert_eq!(view.cursor.position, Vec2::ZERO);
+        let corner = Vec2::new(BAND_X.0 * ASPECT, BAND_Y.0) / MAP_SIDE;
+        assert!(view.cursor.position.abs_diff_eq(corner, 1e-5));
     }
 }

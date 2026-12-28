@@ -4,7 +4,8 @@
 use bevy::prelude::*;
 
 // When the result's info bit carries Defeated, retail flips StatusServer on the same frame as the
-// HP packet (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"): the victim's death path starts immediately instead of waiting for the next
+// HP packet (Unverified: read the victim's status on the frame of a killing result), so the victim's
+// death path starts immediately instead of waiting for the next
 // 0x0E to report hp_pct 0. Latched on the render-actor child (the pose pass reads it there); it
 // dies with the model on despawn/zone change, which is when a fresh `init` would run anyway.
 #[derive(Component, Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -14,6 +15,12 @@ pub struct DeadFromAction {
     /// a revived actor stands back up.
     pub snapshot_confirmed: bool,
 }
+
+/// World ids of actors that the snapshot reports dead while their death waits for a spell to
+/// land. The death admission owns the set and rebuilds it each run. The pose pass keeps a listed
+/// actor alive: no corpse pose, no `ded?` collapse and no new latch.
+#[derive(Resource, Debug, Default)]
+pub struct DeathHolds(pub std::collections::HashSet<u32>);
 
 pub fn settle_dead_from_action(
     state: Res<kuluu_render_core::snapshot::SceneState>,

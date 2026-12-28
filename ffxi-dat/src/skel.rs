@@ -22,6 +22,8 @@ pub mod standard_position {
     pub const LARGE_FOOT_B: usize = 11;
     pub const LEFT_HAND: usize = 126;
     pub const RIGHT_HAND: usize = 127;
+    /// The point of a rider that rests on the mount's seat.
+    pub const RIDER_SEAT: usize = 107;
 }
 
 const CDCD_SENTINEL: u32 = 0xCDCDCDCD;

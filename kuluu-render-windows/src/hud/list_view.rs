@@ -34,6 +34,8 @@ pub const ROW_ICON_PX: f32 = 18.0;
 pub const ROW_HEIGHT_PX: f32 = ROW_ICON_PX;
 
 const ROW_GAP_PX: f32 = 5.0;
+/// Room between a list box's rows and its scroll bar.
+const RAIL_GAP_PX: f32 = 4.0;
 
 /// The list cursor's plum bar, pink at the left edge (as in the Items list).
 const ROW_BAR_EDGE: Color = Color::srgb_u8(171, 131, 175);
@@ -436,19 +438,24 @@ fn sync_list_cursor(
     }
 }
 
+/// A node laid over its whole row, out of the row's flow, for a bar drawn behind the parts.
+pub(crate) fn row_overlay_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: pt(0.0),
+        right: pt(0.0),
+        top: pt(0.0),
+        bottom: pt(0.0),
+        ..default()
+    }
+}
+
 /// The cursor bar behind a row, hidden until its row holds the cursor. Spawn
 /// it first so the row's icon and label draw over it.
 pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     (
         ListRowBar,
-        Node {
-            position_type: PositionType::Absolute,
-            left: pt(0.0),
-            right: pt(0.0),
-            top: pt(0.0),
-            bottom: pt(0.0),
-            ..default()
-        },
+        row_overlay_node(),
         BackgroundGradient::from(LinearGradient::to_right(vec![
             ColorStop::percent(ROW_BAR_EDGE, 0.0),
             ColorStop::percent(ROW_BAR_BODY, 8.0),
@@ -622,6 +629,57 @@ pub fn scrollbar_dock() -> (Pickable, Node) {
             ..default()
         },
     )
+}
+
+/// Room between an item list box and the row of boxes under it, as the reference shop and bazaar
+/// draw them at 1280x720.
+pub(crate) const UNDER_LIST_ROW_GAP: crate::hud::style::Length =
+    crate::hud::style::space::GUTTER.times(2.0);
+/// Room between the gil box and the card beside it.
+pub(crate) const UNDER_LIST_COLUMN_GAP: crate::hud::style::Length =
+    crate::hud::style::space::GUTTER;
+
+/// [`spawn_scrollbar`] in a rail that keeps its room while the list fits, so the row values stay
+/// in place.
+pub(crate) fn spawn_railed_scrollbar(
+    parent: &mut ChildSpawnerCommands,
+    track: impl Bundle,
+    thumb: impl Bundle,
+) {
+    parent
+        .spawn(Node {
+            width: SCROLLBAR_WIDTH,
+            align_self: AlignSelf::Stretch,
+            flex_shrink: 0.0,
+            ..default()
+        })
+        .with_children(|rail| spawn_scrollbar(rail, track, thumb));
+}
+
+/// [`list_box_frame`] with its rows beside the scroll bar's rail.
+pub(crate) fn scrolled_list_box_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (mut node, fill, border) = list_box_frame();
+    node.flex_direction = FlexDirection::Row;
+    node.column_gap = pt(RAIL_GAP_PX);
+    (node, fill, border)
+}
+
+/// Spawns the rows of a [`scrolled_list_box_frame`] and [`spawn_railed_scrollbar`] at their right.
+pub(crate) fn spawn_scrolled_rows(
+    frame: &mut ChildSpawnerCommands,
+    track: impl Bundle,
+    thumb: impl Bundle,
+    rows: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    frame
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            flex_grow: 1.0,
+            min_width: pt(0.0),
+            ..default()
+        })
+        .with_children(rows);
+    spawn_railed_scrollbar(frame, track, thumb);
 }
 
 /// Track + thumb for a list that outgrows its page. Each caller tags its own

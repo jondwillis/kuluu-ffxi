@@ -10,6 +10,7 @@
 //! `evst`/`eved` routines run effects instead of posing leaves
 //! (docs/door-type-lamp-light-routines-static-research-20261205.md).
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -474,18 +475,49 @@ pub fn door_dirs(bytes: &[u8]) -> HashMap<u32, DoorDir> {
 /// `wpw1` MMB, which sit under `/d_ho/effe`
 /// (docs/paired-door-dwfc417-impl-door2-w98-20261206.json, "mar1" and "mawa").
 /// A resource the door directory holds keeps its own copy.
+///
+/// A D3m, sprite sheet or weighted mesh brings its texture link, which the reference resolves in
+/// the folder of the mesh, not of the generator. The Castle Oztroja torch sheets `h_c ` and
+/// `kem1` lie in `d_oz/effe` beside their textures
+/// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
 fn inherit_zone_resources(door: &mut ActionAssets, zone: &ActionAssets) {
+    /// Returns the keys that `door` took from `zone`.
     fn fill<K: Clone + Eq + std::hash::Hash, V: Clone>(
         door: &mut HashMap<K, V>,
         zone: &HashMap<K, V>,
-    ) {
+    ) -> Vec<K> {
+        let mut inherited = Vec::new();
         for (key, value) in zone {
-            door.entry(key.clone()).or_insert_with(|| value.clone());
+            if let Entry::Vacant(slot) = door.entry(key.clone()) {
+                slot.insert(value.clone());
+                inherited.push(key.clone());
+            }
+        }
+        inherited
+    }
+    let linked = [
+        (ChunkKind::D3m, fill(&mut door.d3ms, &zone.d3ms)),
+        (
+            ChunkKind::SpriteSheet,
+            fill(&mut door.sprite_sheets, &zone.sprite_sheets),
+        ),
+        (
+            ChunkKind::WeightedMesh,
+            fill(
+                &mut door.weighted_meshes_by_name,
+                &zone.weighted_meshes_by_name,
+            ),
+        ),
+    ];
+    for (kind, names) in linked {
+        for name in names {
+            let key = (kind as u8, name);
+            if let Some(link) = zone.texture_links.flat.get(&key) {
+                door.texture_links.flat.insert(key, link.clone());
+            }
         }
     }
-    fill(&mut door.d3ms, &zone.d3ms);
     fill(&mut door.mmbs, &zone.mmbs);
-    fill(&mut door.sprite_sheets, &zone.sprite_sheets);
     fill(&mut door.images, &zone.images);
     fill(&mut door.images_by_name, &zone.images_by_name);
     fill(
@@ -1106,6 +1138,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                flinch_blend: None,
                 knockback: None,
                 defend_pose: None,
                 model_visibility: None,
@@ -2695,6 +2728,114 @@ mod tests {
                 String::from_utf8_lossy(id)
             );
         }
+    }
+
+    /// The torch fire of `_m70` links the sheets `kem1` and `h_c ` of the zone effect directory.
+    /// Without their textures they drew as flat squares.
+    #[test]
+    fn real_dat_castle_oztroja_torch_sheets_bind_their_zone_textures() {
+        use kuluu_render_effects::particle_sim::{routine_mesh_summary, D3mDrawPath};
+        const CASTLE_OZTROJA_ZONE_DAT: u32 = 251;
+        const FIRE_ROUTINES: [u8; 4] = *b"eva1";
+        let Some(bytes) = kuluu_render_core::test_support::zone_dat(CASTLE_OZTROJA_ZONE_DAT) else {
+            return;
+        };
+        let torch = door_dirs(&bytes)
+            .remove(&u32::from_le_bytes(*b"_m70"))
+            .expect("_m70 is a door directory");
+        for id in [b"kem ", b"kem2", b"hs  ", b"hs2 "] {
+            let name = String::from_utf8_lossy(id);
+            let (dir, def) = torch
+                .assets
+                .particle_def_scoped(FIRE_ROUTINES, id)
+                .unwrap_or_else(|| panic!("{name} is read"));
+            let (path, textured, _) =
+                routine_mesh_summary(&torch.assets, dir, def).expect("the sheet resolves");
+            assert_eq!(path, D3mDrawPath::D3m, "{name}");
+            assert!(textured, "{name} binds its sheet's texture");
+        }
+    }
+
+    /// 29 door generators of the two Riverne sites and Stellar Fulcrum link a weighted mesh that
+    /// only the zone effect directory holds.
+    #[test]
+    fn real_dat_door_generators_take_the_zone_weighted_mesh_they_link() {
+        use ffxi_dat::particle_gen::ParticleMeshKind;
+        use kuluu_render_effects::particle_sim::{routine_mesh_summary, D3mDrawPath};
+        for (file, expected) in [(129, 6), (130, 9), (279, 14)] {
+            let Some(bytes) = kuluu_render_core::test_support::zone_dat(file) else {
+                return;
+            };
+            let mut inherited = 0;
+            for dir in door_dirs(&bytes).into_values() {
+                let assets = &dir.assets;
+                for (&(local, name), def) in &assets.particle_defs_by_dir {
+                    if def.mesh_kind != ParticleMeshKind::WeightedMesh
+                        || assets.weighted_meshes.contains_key(&(local, def.mesh_id))
+                    {
+                        continue;
+                    }
+                    let label = format!(
+                        "file {file} {}/{}",
+                        String::from_utf8_lossy(&local),
+                        String::from_utf8_lossy(&name)
+                    );
+                    let corners = assets
+                        .weighted_mesh(local, &def.mesh_id)
+                        .unwrap_or_else(|| panic!("{label} finds its mesh"))
+                        .corners
+                        .len();
+                    assert_eq!(
+                        routine_mesh_summary(assets, local, def),
+                        Some((D3mDrawPath::D3m, true, corners)),
+                        "{label}"
+                    );
+                    inherited += 1;
+                }
+            }
+            assert_eq!(inherited, expected, "file {file}");
+        }
+    }
+
+    /// An inherited mesh takes the zone's texture link. A mesh the door holds keeps its own.
+    #[test]
+    fn an_inherited_mesh_brings_its_texture_link() {
+        use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
+        use kuluu_render_gfx::action_assets::TextureLink;
+        const OWN: [u8; 4] = *b"own ";
+        const ZONE_ONLY: [u8; 4] = *b"kem1";
+        const DOOR_LINK: [u8; 16] = *b"door    own     ";
+        const ZONE_LINK: [u8; 16] = *b"effect  kem1    ";
+        let assets = |names: &[[u8; 4]], link: [u8; 16]| {
+            let mut assets = ActionAssets::default();
+            for &name in names {
+                let sheet = ParticleSpriteSheet {
+                    frames: Vec::new(),
+                    category: String::new(),
+                    id: String::new(),
+                };
+                assets.sprite_sheets.insert(name, sheet);
+                assets.texture_links.flat.insert(
+                    (ChunkKind::SpriteSheet as u8, name),
+                    TextureLink {
+                        name: link,
+                        tier1: None,
+                        zone_local_half: None,
+                    },
+                );
+            }
+            assets
+        };
+        let mut door = assets(&[OWN], DOOR_LINK);
+        inherit_zone_resources(&mut door, &assets(&[OWN, ZONE_ONLY], ZONE_LINK));
+        let link = |name| {
+            door.texture_links
+                .get(ChunkKind::SpriteSheet, *b"eva1", name)
+                .expect("the sheet has a link")
+                .name
+        };
+        assert_eq!(link(OWN), DOOR_LINK);
+        assert_eq!(link(ZONE_ONLY), ZONE_LINK);
     }
 
     /// The lit lamp's `lton` resolves both generators to drawable meshes. The glass glow

@@ -7,17 +7,9 @@
 //! meshes are filtered. Entity Transforms, name plates and shadow casters keep
 //! their own owners.
 //!
-//! The reference creates an actor for an NPC only while it is within 35 yalms
-//! of the local player, measured on the ground plane. A farther NPC keeps its
-//! entity record, name plate and target data but has no body, so it takes no
-//! budget position and no mesh.
-//!
-//! The radius does not apply to an actor that takes part in the running event.
-//! In a scene map (opcode 0x34) such actors stand hundreds of yalms from the
-//! player's zone position, and the reference draws them
-//! (docs/monarch-linn-cs15-scene-camera-20261215.json). The scene map itself
-//! lifts no limit for other NPCs
-//! (docs/event-scene-map-actor-rule-implement-084c-w723-20261226.json).
+//! Distance from the player removes no body here. The reference's limit on the
+//! number of actors is the optional `actor_limit` plugin, which is off
+//! in the baseline.
 //!
 //! The reference view test of an actor body tests the top, bottom and left
 //! planes of the view, each with its own margin, and has no right plane. A body
@@ -42,21 +34,14 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use crate::cutscene_actor_state::CutsceneActorState;
-use crate::event_other_pcs::EventOtherPcHide;
 use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_render_core::view_camera::{reference_projection_aspect, OperatorCamera};
-use kuluu_snapshot::EntityKind;
 
 /// Slider range of the Config > Misc. field.
 pub const MIN_LIMIT: u16 = 25;
 pub const MAX_LIMIT: u16 = 50;
-
-/// Ground-plane distance from the local player beyond which an NPC has no body.
-/// The running event's participants keep theirs: Metalworks event 930 draws Salim
-/// 48 yalms from the player.
-pub const NPC_ACTOR_RADIUS: f32 = 35.0;
 
 /// Distance, in yalms, a body middle may sit outside the top plane and still draw.
 /// A body 0.08 outside was called and one 1.01 outside was hidden at the same
@@ -231,7 +216,8 @@ impl ViewTest {
         let top = (t * depth - up) / norm;
         let bottom = (t * depth + up) / norm;
         let left = self.half_tan_x.is_none_or(|tx| {
-            (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt() >= -ACTOR_LEFT_MARGIN
+            (tx * depth + rel.dot(self.right)) / (1.0 + tx * tx).sqrt()
+                >= -(ACTOR_LEFT_MARGIN + reach)
         });
         top >= -(ACTOR_TOP_MARGIN + reach) && bottom >= -(ACTOR_BOTTOM_MARGIN + reach) && left
     }
@@ -271,7 +257,6 @@ struct BudgetInputs<'w> {
     limit: Res<'w, CharacterModelsLimit>,
     log: Option<Res<'w, EventLog>>,
     cutscene: Option<Res<'w, CutsceneActorState>>,
-    event: Option<Res<'w, EventOtherPcHide>>,
 }
 
 #[derive(SystemParam)]
@@ -288,15 +273,7 @@ struct BodyQueries<'w, 's> {
         With<FfxiActorMeshChild>,
     >,
     parents: Query<'w, 's, &'static ChildOf>,
-    owners: Query<
-        'w,
-        's,
-        (
-            &'static WorldEntity,
-            Has<IsSelf>,
-            Option<&'static GlobalTransform>,
-        ),
-    >,
+    owners: Query<'w, 's, (&'static WorldEntity, Has<IsSelf>)>,
     roots: Query<'w, 's, &'static FfxiRenderRoot>,
     render_actors: Query<'w, 's, &'static FfxiRenderActor>,
 }
@@ -318,7 +295,6 @@ fn apply_actor_draw_budget(
         limit,
         log,
         cutscene,
-        event,
     } = inputs;
     let BodyQueries {
         parts,
@@ -361,11 +337,6 @@ fn apply_actor_draw_budget(
         half_tan_x: perspective
             .map(|p| (p.fov * 0.5).tan() * reference_projection_aspect(p.aspect_ratio)),
     };
-    let player = owners
-        .iter()
-        .find(|(_, is_self, _)| *is_self)
-        .and_then(|(_, _, t)| t.map(GlobalTransform::translation));
-
     let mut bodies: HashMap<Entity, Body> = HashMap::new();
     for (part, aabb, world, inherited) in &parts {
         let Some(owner) = parents.iter_ancestors(part).find(|a| owners.contains(*a)) else {
@@ -386,7 +357,7 @@ fn apply_actor_draw_budget(
     let out_of_view: HashSet<Entity> = bodies
         .iter()
         .filter(|(e, b)| {
-            !test.admits(b.min, b.max) && !owners.get(**e).is_ok_and(|(_, is_self, _)| is_self)
+            !test.admits(b.min, b.max) && !owners.get(**e).is_ok_and(|(_, is_self)| is_self)
         })
         .map(|(e, _)| *e)
         .collect();
@@ -402,27 +373,6 @@ fn apply_actor_draw_budget(
         }
     }
 
-    let beyond: HashSet<Entity> = bodies
-        .keys()
-        .copied()
-        .filter(|e| {
-            let Ok((entity, _, at)) = owners.get(*e) else {
-                return false;
-            };
-            entity.kind == EntityKind::Npc
-                && !event
-                    .as_deref()
-                    .is_some_and(|event| event.participates(entity.id))
-                && player.zip(at).is_some_and(|(p, at)| {
-                    let flat = (at.translation() - p).with_y(0.0);
-                    flat.length_squared() > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
-                })
-        })
-        .collect();
-    for e in &beyond {
-        bodies.get_mut(e).unwrap().visible = false;
-    }
-
     let keys: HashMap<Entity, f32> = bodies.iter().map(|(e, b)| (*e, b.key)).collect();
     order.advance(&keys);
     let culled = order.walk(
@@ -432,7 +382,7 @@ fn apply_actor_draw_budget(
             b.visible && !out_of_view.contains(&e)
         },
         |e| {
-            let Ok((entity, is_self, _)) = owners.get(e) else {
+            let Ok((entity, is_self)) = owners.get(e) else {
                 return false;
             };
             is_self || cutscene.as_deref().is_some_and(|c| c.is_touched(entity.id))
@@ -448,7 +398,6 @@ fn apply_actor_draw_budget(
     let hidden_parts: HashSet<Entity> = culled
         .iter()
         .copied()
-        .chain(beyond.iter().copied())
         .chain(out_of_view.iter().copied())
         .chain(motionless)
         .flat_map(|e| bodies[&e].parts.iter().copied())
@@ -723,6 +672,18 @@ mod tests {
         assert!(!test.admits(behind - Vec3::splat(0.1), behind + Vec3::splat(0.1)));
     }
 
+    /// The San d'Oria holiday tree model holds two trees 24 yalms apart, so its middle can lie left of
+    /// the view while one tree fills it
+    /// (docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json).
+    #[test]
+    fn a_wide_body_with_its_middle_left_of_the_view_still_draws() {
+        let test = unit_view();
+        let c = Vec3::new(-14.0, 0.0, -6.0);
+        assert!(!test.admits(c - Vec3::splat(0.5), c + Vec3::splat(0.5)));
+        let half = Vec3::new(15.5, 10.3, 5.0);
+        assert!(test.admits(c - half, c + half));
+    }
+
     #[test]
     fn a_giant_body_with_its_middle_above_the_view_still_draws() {
         let test = unit_view();
@@ -815,48 +776,7 @@ mod tests {
     }
 
     #[test]
-    fn npc_beyond_the_radius_has_no_body_and_takes_no_position() {
-        let mut s = scene(30);
-        s.limit(25);
-        let me = s
-            .app
-            .world_mut()
-            .spawn((
-                WorldEntity {
-                    id: 900,
-                    act_index: 900,
-                    kind: EntityKind::Pc,
-                },
-                IsSelf,
-                GlobalTransform::IDENTITY,
-            ))
-            .id();
-        let _ = me;
-        let near = Vec3::new(0.0, 0.0, -34.0);
-        let far = Vec3::new(0.0, 0.0, -36.0);
-        for (i, at) in [(0, near), (1, far)] {
-            s.app
-                .world_mut()
-                .entity_mut(s.actors[i])
-                .insert(GlobalTransform::from_translation(at));
-        }
-        for i in 2..30 {
-            s.app
-                .world_mut()
-                .entity_mut(s.actors[i])
-                .insert(GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -5.0)));
-        }
-        let left_out = s.settle();
-        assert!(left_out.contains(&1), "36 yalms: no body");
-        assert!(!left_out.contains(&0), "34 yalms: body kept");
-        // 29 counted bodies at limit 25: the budget still culls its own share.
-        assert_eq!(left_out.len(), 1 + 29 - 24);
-    }
-
-    /// Monarch Linn event 15 shows its actors in scene map 640, about 450 yalms
-    /// from the player's zone position.
-    #[test]
-    fn a_scene_map_draws_only_participants_beyond_the_player_radius() {
+    fn a_distant_npc_keeps_its_body() {
         let mut s = scene(1);
         s.app.world_mut().spawn((
             WorldEntity {
@@ -873,114 +793,6 @@ mod tests {
             .insert(GlobalTransform::from_translation(Vec3::new(
                 0.0, 0.0, -450.0,
             )));
-        assert_eq!(s.settle(), vec![0], "zone play: no body beyond 35 yalms");
-
-        let mut scene_state = kuluu_render_core::snapshot::SceneState::default();
-        scene_state.snapshot.event_scene_zone = Some(540);
-        s.app.insert_resource(scene_state);
-        s.app.insert_resource(EventOtherPcHide::with_mode(0));
-        assert_eq!(s.settle(), vec![0], "a bystander stays out");
-
-        let id = s.app.world().get::<WorldEntity>(s.actors[0]).unwrap().id;
-        s.app
-            .insert_resource(EventOtherPcHide::with_mode(0).with_participant(id));
-        assert!(s.settle().is_empty(), "a participant keeps its body");
-    }
-
-    /// Metalworks event 930 places its participant NPCs about 48 yalms from the
-    /// player.
-    #[test]
-    fn an_event_participant_keeps_its_body_beyond_the_radius() {
-        let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app.world_mut().entity_mut(s.actors[0]).insert((
-            WorldEntity {
-                id: 1,
-                act_index: 1,
-                kind: EntityKind::Npc,
-            },
-            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -48.0)),
-        ));
-        s.app
-            .insert_resource(EventOtherPcHide::with_mode(0).with_participant(1));
         assert!(s.settle().is_empty());
-        s.app.insert_resource(EventOtherPcHide::with_mode(0));
-        assert_eq!(s.settle(), vec![0]);
-    }
-
-    #[test]
-    fn npc_radius_ignores_height_difference() {
-        let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app
-            .world_mut()
-            .entity_mut(s.actors[0])
-            .insert(GlobalTransform::from_translation(Vec3::new(
-                3.15, 6.1, -34.55,
-            )));
-        assert!(
-            s.settle().is_empty(),
-            "34.7 yalms on the ground plane, 6.1 up"
-        );
-    }
-
-    #[test]
-    fn non_npc_actor_is_not_radius_limited() {
-        let mut s = scene(2);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app.world_mut().entity_mut(s.actors[0]).insert((
-            WorldEntity {
-                id: 1,
-                act_index: 1,
-                kind: EntityKind::Mob,
-            },
-            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -40.0)),
-        ));
-        assert!(s.settle().is_empty());
-    }
-
-    #[test]
-    fn npc_radius_ignores_height() {
-        let mut s = scene(1);
-        s.app.world_mut().spawn((
-            WorldEntity {
-                id: 900,
-                act_index: 900,
-                kind: EntityKind::Pc,
-            },
-            IsSelf,
-            GlobalTransform::IDENTITY,
-        ));
-        s.app
-            .world_mut()
-            .entity_mut(s.actors[0])
-            .insert(GlobalTransform::from_translation(Vec3::new(
-                0.0, -6.0, -34.7,
-            )));
-        assert!(s.settle().is_empty(), "34.7 flat, 35.2 straight: body kept");
     }
 }

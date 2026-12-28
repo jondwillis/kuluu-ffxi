@@ -271,12 +271,11 @@ impl AttachType {
     }
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Inputs — the
-// u16 attachFlags (low half) and additionalAttachFlags (high half) form one attach word: the mode
-// in bits 0-3 plus bit 16, the source reference in bits 4-9 plus bit 18, the target reference in
-// bits 10-15, the position-fit nibble in bits 20-23 and the model-fit nibble in bits 24-27. The
-// references index the actor's locator table, with the selector semantics at 48..=60 resolved by
-// the placement code.
+// Attach inputs: the u16 attachFlags (low half) and additionalAttachFlags (high half) form one
+// attach word: the mode in bits 0-3 plus bit 16, the source reference in bits 4-9 plus bit 18, the
+// target reference in bits 10-15, the position-fit nibble in bits 20-23 and the model-fit nibble in
+// bits 24-27. The references index the actor's locator table, with the selector semantics at
+// 48..=60 resolved by the placement code.
 const ATTACH_MODE_LOW_MASK: u16 = 0x000F;
 pub const ATTACH_EID_LOW_MASK: u16 = 0x03F0;
 pub const ATTACH_EID_LOW_SHIFT: u32 = 4;
@@ -305,10 +304,9 @@ fn fit_factor(stored: f32) -> f32 {
     }
 }
 
-/// The attach modes whose frame the record states
-/// (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
-/// frame): the mode selects which actor's reference point the frame translates to and whose yaw
-/// it turns by. `AttachType::from_flag` names the low nibble of the same number.
+/// The attach modes with a known frame: the mode selects which actor's reference point the frame
+/// translates to and whose yaw it turns by. Unverified: read an attached element's frame in the
+/// reference for each mode. `AttachType::from_flag` names the low nibble of the same number.
 pub mod attach_mode {
     pub const UNATTACHED: u8 = 0;
     /// Source reference on the caster, caster yaw.
@@ -1599,9 +1597,8 @@ pub struct EmitCull {
     pub unlink_out_of_range: bool,
 }
 
-// .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Per-update
-// follow — the section-1 0x11 payload word: bit 0 blends the frame's translation toward the
-// freshly built attach matrix on every generator update, bit 1 its rotation, at
+// Per-update follow: the section-1 0x11 payload word. Bit 0 blends the frame's translation toward
+// the freshly built attach matrix on every generator update, bit 1 its rotation, at
 // `factor / 255` per update (255 snaps).
 const ASSOCIATION_FOLLOW_POSITION_BIT: u32 = 0x1;
 const ASSOCIATION_FOLLOW_FACING_BIT: u32 = 0x2;
@@ -1745,7 +1742,8 @@ const SEC2_OPCODE_OSCILLATION_ACCEL_X: u8 = 0x3E;
 const SEC2_OPCODE_OSCILLATION_ACCEL_Y: u8 = 0x3F;
 const SEC2_OPCODE_OSCILLATION_ACCEL_Z: u8 = 0x40;
 const SEC2_OPCODE_RELATIVE_VEL_VARIANCE: u8 = 0x41;
-// .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
+// Emits its named generator at once. Unverified: count the elements of a linked sparkle in the
+// reference on the frame its parent emits.
 const SEC2_OPCODE_IMMEDIATE_GENERATOR: u8 = 0x3C;
 const SEC2_OPCODE_CHILD_GENERATOR: u8 = 0x44;
 const SEC2_OPCODE_PARENT_POSITION_COPY: u8 = 0x45;
@@ -2991,7 +2989,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_PARENT_VELOCITY if payload + 4 <= body.len() => {
                 parent_velocity = Some(f32_le(body, payload));
             }
-            // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
+            // Immediate emission of a linked generator.
             SEC2_OPCODE_IMMEDIATE_GENERATOR if payload + 8 <= body.len() => {
                 if let Some(slot) = immediate_generators.iter_mut().find(|s| s.is_none()) {
                     *slot = track_id(body, payload + 4);
@@ -4036,7 +4034,7 @@ pub struct DistortionGeneratorDef {
     /// sec2 0x32 HazeOffsetInitializer's authored offset (g142: 0.02). One scalar covering both draw
     /// axes: retail translates this element's final draw along its first and second axis together and
     /// leaves the sampling coordinates alone, so it is neither a horizontal-only bias nor a pixel amount
-    /// (`.agents/skills/retail-observe/references/2026-10-07-procedural-distortion.md`).
+    /// (docs/screen-distortion-research-20261202.md).
     pub haze_offset: f32,
 
     /// sec2 0x2D KeyFrameValueSetup — the alpha track over life (g142 binds k143: 0 -> 0.48 hold ->
@@ -7999,9 +7997,8 @@ mod tests {
         assert!(def.is_singleton());
     }
 
-    // The attach word is two indices plus a mode and two fit nibbles
-    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Inputs),
-    // pinned on the words the record reads out of the installed DATs.
+    // The attach word is two indices plus a mode and two fit nibbles, pinned on words read out
+    // of the installed DATs.
     #[test]
     fn attach_word_carries_mode_two_references_and_fit_nibbles() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
@@ -8197,9 +8194,7 @@ mod tests {
     }
 
     // ROM/0/0.DAT `hit1`: the melee hit sparks are target-side modes 2/2/4/2 carrying target
-    // reference 49, the ring selector nearest the attacker
-    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Other
-    // attached effects).
+    // reference 49, the ring selector nearest the attacker.
     #[test]
     fn real_dat_hit_sparks_carry_target_reference_49() {
         const GLOBAL_EFFECT_FILE_ID: u32 = 0;
@@ -8235,9 +8230,7 @@ mod tests {
     }
 
     // ROM/13/35.DAT, the level-up effect: the attached generators carry mode 1, source
-    // reference 1 and no fit; the lettering ghost `g004` is unattached
-    // (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md The
-    // level-up case).
+    // reference 1 and no fit; the lettering ghost `g004` is unattached.
     #[test]
     fn real_dat_level_up_generators_attach_to_the_casters_reference_1() {
         const LEVEL_UP_EFFECT_PINNED_FILE_ID: u32 = 3310;

@@ -132,6 +132,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         mastery_rank: s.job_info.map(|j| j.mastery_rank),
         mentor_rank: s.job_info.map_or(0, |j| j.mentor_rank),
         can_thumbs_up_mentor: s.job_info.map_or(0, |j| j.can_thumbs_up_mentor),
+        job_mastery_flags: s.job_info.map_or(0, |j| j.job_mastery_flags),
+        job_mastery_levels: s
+            .job_info
+            .map(|j| j.job_mastery_levels.to_vec())
+            .unwrap_or_default(),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -210,11 +215,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_hide_flag: s.self_hide_flag,
         control_lock: s.control_lock,
 
-        self_mount: with_noble_parts(
-            mount_to_wire(s.presented_server_status(), s.self_mount_id),
-            s.self_noble_chocobo
-                && ffxi_proto::decode::chocobo_index_takes_properties(s.self_chocobo_index),
-        ),
+        self_mount: cutscene::self_mount_to_wire(s),
 
         event_ko_deferred: s.event_ko_deferred(),
 
@@ -596,6 +597,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         choice_item_tags: d.choice_item_tags.clone(),
         prompt_item_tag: d.prompt_item_tag,
         choice_colors: d.choice_colors.clone(),
+        prompt_colors: d.prompt_colors.clone(),
         map_rows: d
             .map_rows
             .iter()
@@ -1046,17 +1048,26 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
-/// The Noble Chocobo is the yellow chocobo with its own head, body, hands, legs and feet models
-/// (FFXiMain.dll 30261102_0, VA 0x1009AB8F..0x1009ABEE).
-fn with_noble_parts(mount: Option<wire::Mount>, noble: bool) -> Option<wire::Mount> {
-    const YELLOW_RACE: u8 = 32;
-    const NOBLE_MODELS: [u16; 5] = [3, 3, 3, 1, 3];
-    match mount {
-        Some(wire::Mount::Chocobo { .. }) if noble => Some(wire::Mount::EventChocobo {
-            race: YELLOW_RACE,
-            models: NOBLE_MODELS,
-        }),
-        mount => mount,
+/// The mount of a rider whose chocobo words name a personal chocobo's parts.
+pub(crate) fn personal_chocobo_mount(
+    words: ffxi_proto::decode::ChocoboWords,
+) -> Option<wire::Mount> {
+    words
+        .personal_parts()
+        .map(|parts| wire::Mount::PersonalChocobo {
+            race: parts.race,
+            models: parts.models,
+        })
+}
+
+/// Puts `parts` on a rider the status byte has on a chocobo.
+fn with_personal_parts(
+    mount: Option<wire::Mount>,
+    parts: Option<wire::Mount>,
+) -> Option<wire::Mount> {
+    match (mount, parts) {
+        (Some(wire::Mount::Chocobo { .. }), Some(parts)) => Some(parts),
+        (mount, _) => mount,
     }
 }
 
@@ -1110,6 +1121,7 @@ pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     if let Some(&look) = s.event_looks.get(&e.id) {
         wire.look = Some(look_to_wire(look));
     }
+    wire.mount = with_personal_parts(wire.mount, s.chocobo_mounts.get(&e.id).copied());
     if let Some(&mount) = s.event_mounts.get(&e.id) {
         wire.mount = mount;
     }
@@ -1154,12 +1166,9 @@ pub fn entity_to_wire(e: &Entity) -> wire::Entity {
         look: e.look.map(look_to_wire),
         animation: e.npc_state.map(|s| s.animation).unwrap_or_default(),
         animationsub: e.npc_state.map(|s| s.animationsub).unwrap_or_default(),
-        mount: with_noble_parts(
-            mount_to_wire(
-                e.npc_state.map(|s| s.animation).unwrap_or_default(),
-                e.mount_id.unwrap_or_default(),
-            ),
-            e.char_flags.is_some_and(|flags| flags.noble_chocobo),
+        mount: mount_to_wire(
+            e.npc_state.map(|s| s.animation).unwrap_or_default(),
+            e.mount_id.unwrap_or_default(),
         ),
         status: e.status,
         char_flags: e.char_flags.map(char_flags_to_wire).unwrap_or_default(),
@@ -1735,18 +1744,6 @@ mod tests {
 
     #[test]
     fn mount_is_read_from_the_animation_byte_not_the_stale_mount_index() {
-        let chocobo = mount_to_wire(ffxi_proto::decode::animation::CHOCOBO, 0);
-        assert_eq!(with_noble_parts(chocobo, false), chocobo);
-        assert_eq!(
-            with_noble_parts(chocobo, true),
-            Some(wire::Mount::EventChocobo {
-                race: 32,
-                models: [3, 3, 3, 1, 3]
-            })
-        );
-        let other = mount_to_wire(ffxi_proto::decode::animation::MOUNT, 2);
-        assert_eq!(with_noble_parts(other, true), other);
-
         use ffxi_proto::decode::animation;
 
         // The index stays set after a dismount, so it alone would keep a
@@ -1769,6 +1766,29 @@ mod tests {
                 Some(wire::Mount::Other { mount_id: index })
             );
         }
+    }
+
+    #[test]
+    fn a_personal_chocobo_wears_its_parts_only_while_the_status_says_chocobo() {
+        use ffxi_proto::decode::animation;
+
+        let parts = personal_chocobo_mount(ffxi_proto::decode::ChocoboWords {
+            index: 2,
+            properties: [1 << 9 | 1, 0],
+        });
+        assert_eq!(
+            parts,
+            Some(wire::Mount::PersonalChocobo {
+                race: 33,
+                models: [1, 7, 0, 0, 0],
+            })
+        );
+        let chocobo = mount_to_wire(animation::CHOCOBO, 0);
+        assert_eq!(with_personal_parts(chocobo, parts), parts);
+        assert_eq!(with_personal_parts(chocobo, None), chocobo);
+        assert_eq!(with_personal_parts(None, parts), None);
+        let other = mount_to_wire(animation::MOUNT, 2);
+        assert_eq!(with_personal_parts(other, parts), other);
     }
 
     #[test]
@@ -1909,6 +1929,8 @@ mod tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -2899,6 +2921,8 @@ mod tests {
                     mastery_rank: 0,
                     can_thumbs_up_mentor: 0,
                     mentor_rank: 0,
+                    job_mastery_flags: 0,
+                    job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()

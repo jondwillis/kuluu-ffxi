@@ -397,6 +397,26 @@ fn sell_dates_use_the_local_calendar_day() {
 }
 
 #[test]
+fn history_lines_draw_in_the_list_text_role() {
+    use bevy::ecs::system::RunSystemOnce;
+    let mut world = World::new();
+    world
+        .run_system_once(|mut commands: Commands| {
+            commands
+                .spawn(Node::default())
+                .with_children(|p| spawn_history_text(p, Role::HistRow(0)));
+        })
+        .unwrap();
+    let (font, face) = world
+        .query_filtered::<(&TextFont, Has<crate::hud::typography::ProportionalFace>), With<AhText>>(
+        )
+        .single(&world)
+        .unwrap();
+    assert!(face);
+    assert_eq!(font.font_size, style::text_size::LIST.into());
+}
+
+#[test]
 fn history_rows_ellipsize_names() {
     let sale = AhSaleView {
         price: 4_000,
@@ -1323,6 +1343,32 @@ fn the_left_windows_cover_the_compass_and_clock() {
     assert_eq!(
         covering,
         [FrameId::DetailAboveChat, FrameId::Hist, FrameId::List]
+    );
+}
+
+/// A list longer than its box reports its page to the shared scroll bar.
+#[test]
+fn a_long_list_reports_its_page_to_the_scroll_bar() {
+    let inv = AuctionSellInventory {
+        rows: (0..CATALOG_ROWS as u8 + 3)
+            .map(|inv_slot| SellRow {
+                inv_slot,
+                item_no: 4148,
+                quantity: 1,
+                sellable: true,
+            })
+            .collect(),
+    };
+    let state = screen(AhScreen::SellList {
+        cursor: inv.rows.len() - 1,
+    });
+    let model = frame_model(&state, &SceneSnapshot::default(), &inv, None);
+    assert_eq!(
+        model.list.page,
+        list_box::AhListPage {
+            start: 3,
+            total: inv.rows.len(),
+        }
     );
 }
 

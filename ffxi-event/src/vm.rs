@@ -716,7 +716,6 @@ fn stop_action_key(tag: FourCc) -> Option<FourCc> {
 }
 // FFXiMain.dll retail-2026-09 RVA 0xB4550 passes shift 1 to RVA 0xB4590;
 // actor lookups are shift+3 and shift+7, work is shift+1, width is shift+11.
-// .agents/skills/retail-observe/references/2026-10-01-c4-spell-operands.md
 
 const MAGIC_TWIN_CASE_OFS: usize = 1;
 const MAGIC_TWIN_KEY_OFS: usize = 2;
@@ -5028,8 +5027,7 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                // Status writes: retail-2026-09 RVAs 0xB6950, 0xB6A00, 0xB69B0;
-                // .agents/skills/retail-observe/references/2026-10-02-event-control-clock-doors.md.
+                // Status writes: retail-2026-09 RVAs 0xB6950, 0xB6A00, 0xB69B0.
                 // Native actor render-bit gating is not represented by VM state.
                 OP_DOOR_OPEN => {
                     self.emit_status_event_cue(STATUS_EVENT_DOOR_OPEN);

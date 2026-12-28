@@ -10,11 +10,25 @@ use std::collections::{HashMap, HashSet};
 /// Longest a spell kill waits for the caster's damage callback before the death starts anyway.
 const SPELL_DEATH_HOLD_SECS: f32 = 10.0;
 
+/// Battle messages of a spell result that takes HP from its target: damage, magic-burst damage,
+/// the form for the other targets of an area spell, and an HP drain
+/// (vendor/server/src/map/enums/msg_basic.h).
+const SPELL_DAMAGE_MESSAGES: [u16; 4] = [2, 252, 264, 227];
+
+/// The name a spell's completion routine runs under. A melee swing runs under its own name, so
+/// its damage callback is not the spell's.
+const COMPLETION_ROUTINE: [u8; 4] = *b"main";
+
 /// A spell's lethal result is published with its finish packet, but the reference starts the
-/// death routine when the spell effect lands at the caster's damage callback stage.
+/// death routine when the spell effect lands at the caster's damage callback stage. The wait
+/// covers the routine and, through [`kuluu_render_actors::defeat_latch::DeathHolds`], the pose.
+/// Spell results carry no Defeated bit (vendor/server/src/map/action/action.cpp sets it for
+/// physical damage only), so every target that a spell takes HP from waits.
 struct SpellDeathHold {
     caster: Entity,
     expires: f32,
+    /// Whether the target has read dead during this hold, so a later living read is a revival.
+    seen_dead: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,6 +92,77 @@ pub(super) struct DeathTransitions {
     pets: HashSet<u32>,
 }
 
+/// The targets a spell result can have killed. A Cure, an enfeeble and a miss kill nothing.
+fn takes_hp(result: &kuluu_snapshot::CombatPopupResult) -> bool {
+    let value = match result.text {
+        kuluu_snapshot::CombatPopupText::Damage(value)
+        | kuluu_snapshot::CombatPopupText::Recovery(value) => value,
+        kuluu_snapshot::CombatPopupText::Miss => 0,
+    };
+    value > 0
+        && result.battle.slot == kuluu_snapshot::BattleResultSlot::Main
+        && SPELL_DAMAGE_MESSAGES.contains(&result.battle.message_id)
+}
+
+/// The category and target of an action whose Defeated bit reports a physical killing blow.
+fn killing_blow(event: &kuluu_snapshot::ViewerEvent) -> Option<(u8, u32)> {
+    use ffxi_proto::melee;
+    let kuluu_snapshot::ViewerEvent::ActionStarted {
+        action_kind,
+        target_id: Some(target),
+        outcome: Some((info, distortion, knockback)),
+        ..
+    } = event
+    else {
+        return None;
+    };
+    let physical = matches!(
+        *action_kind,
+        melee::CATEGORY_BASIC_ATTACK
+            | melee::CATEGORY_RANGED_FINISH
+            | melee::CATEGORY_SKILL_FINISH
+            | melee::CATEGORY_MOB_SKILL_FINISH
+            | melee::CATEGORY_PET_SKILL_FINISH
+    );
+    let defeated = melee::ResultOutcome::from_wire(*info, *distortion, *knockback).defeated();
+    (physical && defeated).then_some((*action_kind, *target))
+}
+
+/// Starts a hold for every target the new spell results take HP from, oldest result first. A
+/// later spell moves the hold to its caster, because only the last damage on a target can have
+/// killed it, and leaves the time limit of the first.
+fn hold_spell_targets(
+    events: &kuluu_render_core::snapshot::EventLog,
+    count: usize,
+    q_world: &Query<(Entity, &WorldEntity)>,
+    now: f32,
+    holds: &mut HashMap<u32, SpellDeathHold>,
+) {
+    for (_, event) in events.recent_with_index().skip(events.recent.len() - count) {
+        let kuluu_snapshot::ViewerEvent::CombatPopups {
+            actor_id,
+            action_kind: ffxi_proto::melee::CATEGORY_MAGIC_FINISH,
+            results,
+        } = event
+        else {
+            continue;
+        };
+        let Some((caster, _)) = q_world.iter().find(|(_, w)| w.id == *actor_id) else {
+            continue;
+        };
+        for result in results.iter().filter(|result| takes_hp(result)) {
+            holds
+                .entry(result.target_id)
+                .or_insert(SpellDeathHold {
+                    caster,
+                    expires: now + SPELL_DEATH_HOLD_SECS,
+                    seen_dead: false,
+                })
+                .caster = caster;
+        }
+    }
+}
+
 /// Whether the server dismissed a pet that still has HP, as Release and Full Circle do: it sends
 /// the death status byte with a nonzero HPP, so HP alone never admits this death. The model's
 /// `dead` routine plays the departure of an avatar and stops the aura of a Luopan
@@ -99,6 +184,7 @@ pub(super) fn dispatch_death_transitions(
     mut q_active: Query<&mut ActiveSchedulers>,
     q_redirected: Query<(), With<kuluu_render_actors::look_resolver::RedirectedModel>>,
     mut cache: ResMut<super::ActionDatCache>,
+    mut held: ResMut<kuluu_render_actors::defeat_latch::DeathHolds>,
     global: Option<Res<GlobalEffectDir>>,
     mut transitions: Local<DeathTransitions>,
     mut stages: MessageReader<super::SchedulerStageEvent>,
@@ -108,57 +194,37 @@ pub(super) fn dispatch_death_transitions(
     let now = time.elapsed_secs();
     let landed: HashSet<Entity> = stages
         .read()
-        .filter(|ev| ev.stage.stage.kind == StageKind::DamageCallback)
+        .filter(|ev| {
+            ev.stage.stage.kind == StageKind::DamageCallback && ev.scheduler == COMPLETION_ROUTINE
+        })
         .map(|ev| ev.actor)
         .collect();
     let count = (events.pushed_total.saturating_sub(transitions.last_seen))
         .min(events.recent.len() as u64) as usize;
     transitions.last_seen = events.pushed_total;
-    let defeated: HashSet<_> = events
+    let blows: Vec<(u8, u32)> = events
         .recent_with_index()
         .rev()
         .take(count)
-        .filter_map(|(_, event)| match event {
-            kuluu_snapshot::ViewerEvent::ActionStarted {
-                action_kind,
-                target_id: Some(target),
-                outcome,
-                ..
-            } if *action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK
-                && outcome.is_some_and(|(info, distortion, knockback)| {
-                    ffxi_proto::melee::ResultOutcome::from_wire(info, distortion, knockback)
-                        .defeated()
-                }) =>
-            {
-                Some(*target)
-            }
-            _ => None,
-        })
+        .filter_map(|(_, event)| killing_blow(event))
         .collect();
-    for (_, event) in events.recent_with_index().rev().take(count) {
-        if let kuluu_snapshot::ViewerEvent::ActionStarted {
-            actor_id,
-            action_kind,
-            target_id: Some(target),
-            ..
-        } = event
-        {
-            if *action_kind == ffxi_proto::melee::CATEGORY_MAGIC_FINISH {
-                if let Some((caster, _)) = q_world.iter().find(|(_, w)| w.id == *actor_id) {
-                    transitions.spell_holds.insert(
-                        *target,
-                        SpellDeathHold {
-                            caster,
-                            expires: now + SPELL_DEATH_HOLD_SECS,
-                        },
-                    );
-                }
-            }
-        }
+    let defeated: HashSet<u32> = blows
+        .iter()
+        .filter(|(kind, _)| *kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK)
+        .map(|(_, target)| *target)
+        .collect();
+    hold_spell_targets(&events, count, &q_world, now, &mut transitions.spell_holds);
+    // Another source killed this target, so its death does not wait for the spell.
+    for (_, target) in &blows {
+        transitions.spell_holds.remove(target);
     }
-    transitions.spell_holds.retain(|_, hold| {
-        !landed.contains(&hold.caster) && hold.expires > now && q_world.get(hold.caster).is_ok()
+    transitions.spell_holds.retain(|target, hold| {
+        !landed.contains(&hold.caster)
+            && hold.expires > now
+            && q_world.get(hold.caster).is_ok()
+            && q_world.iter().any(|(_, w)| w.id == *target)
     });
+    held.0.clear();
     let present: HashSet<u32> = state.snapshot.entities.iter().map(|e| e.id).collect();
     transitions.pets.retain(|id| present.contains(id));
     transitions.pets.extend(
@@ -205,11 +271,11 @@ pub(super) fn dispatch_death_transitions(
         .lives
         .retain(|entity, _| q_world.get(*entity).is_ok());
     for (entity, world) in &q_world {
-        let held = status_bytes.get(&world.id).is_some_and(|&animation| {
+        let corpse_held = status_bytes.get(&world.id).is_some_and(|&animation| {
             let was_dead = transitions.lives.get(&entity).is_some_and(Life::is_corpse);
             kuluu_render_core::snapshot::holds_corpse(was_dead, animation)
         });
-        let dead = if held {
+        let dead = if corpse_held {
             Some(true)
         } else {
             health.get(&world.id).copied().flatten()
@@ -217,8 +283,22 @@ pub(super) fn dispatch_death_transitions(
         if dead == Some(true) || defeated.contains(&world.id) {
             cache.cancel_pending_item_actor(world.id);
         }
-        if transitions.spell_holds.contains_key(&world.id) {
-            continue;
+        // A hold defers only the death of a life still admitted as living. A death that was
+        // admitted before the spell's packet arrived, and a corpse that a Raise targets, keep
+        // their pose.
+        let alive = transitions
+            .lives
+            .get(&entity)
+            .is_some_and(|life| life.phase == Some(Phase::Alive));
+        if let Some(hold) = transitions.spell_holds.get_mut(&world.id) {
+            if alive && !(hold.seen_dead && dead == Some(false)) {
+                if dead == Some(true) {
+                    hold.seen_dead = true;
+                    held.0.insert(world.id);
+                }
+                continue;
+            }
+            transitions.spell_holds.remove(&world.id);
         }
         let life = transitions.lives.entry(entity).or_default();
         if life.observe(dead, defeated.contains(&world.id)) {
@@ -300,6 +380,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
             .init_resource::<Time>()
             .add_message::<super::super::SchedulerStageEvent>()
             .add_systems(Update, dispatch_death_transitions);
@@ -427,6 +508,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
             .init_resource::<Time>()
             .add_message::<super::super::SchedulerStageEvent>()
             .add_systems(Update, dispatch_death_transitions);
@@ -527,6 +609,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                flinch_blend: None,
                 knockback: None,
                 defend_pose: None,
                 model_visibility: None,
@@ -601,6 +684,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
             .init_resource::<Time>()
             .init_resource::<Heard>()
             .init_resource::<crate::audio::BgmPlaybackState>()
@@ -782,6 +866,345 @@ mod tests {
         }
     }
 
+    const CASTER_ID: u32 = 20;
+
+    /// A living player other than the local one, in [`SELF_ID`]'s wire entity, beside a caster.
+    fn spell_target_app() -> (App, Entity, Entity) {
+        let (mut app, target) = self_death_app();
+        let caster = app
+            .world_mut()
+            .spawn(WorldEntity {
+                id: CASTER_ID,
+                act_index: CASTER_ID as u16,
+                kind: kuluu_snapshot::EntityKind::Pc,
+            })
+            .id();
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.self_char_id = None;
+        snapshot.entities = vec![wire_actor(SELF_ID, 100), wire_actor(CASTER_ID, 100)];
+        step(&mut app, 0.0);
+        (app, target, caster)
+    }
+
+    fn publish_target_hp(app: &mut App, hp: u8) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(hp);
+    }
+
+    const OTHER_ID: u32 = 30;
+    /// "<caster> casts <spell>. <target> takes N points of damage."
+    const DAMAGE_MESSAGE: u16 = 2;
+    /// "<target> takes N points of damage.", another target of an area spell.
+    const AREA_DAMAGE_MESSAGE: u16 = 264;
+    /// "<caster> casts <spell>. <target> recovers N HP."
+    const CURE_MESSAGE: u16 = 7;
+
+    fn popup(
+        target_id: u32,
+        message_id: u16,
+        text: kuluu_snapshot::CombatPopupText,
+    ) -> kuluu_snapshot::CombatPopupResult {
+        kuluu_snapshot::CombatPopupResult {
+            target_id,
+            text,
+            skillchain: false,
+            battle: kuluu_snapshot::BattleResultMeta {
+                message_id,
+                target_id,
+                slot: kuluu_snapshot::BattleResultSlot::Main,
+                ..Default::default()
+            },
+        }
+    }
+
+    fn publish_spell_results(
+        app: &mut App,
+        actor_id: u32,
+        results: Vec<kuluu_snapshot::CombatPopupResult>,
+    ) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CombatPopups {
+                actor_id,
+                action_kind: ffxi_proto::melee::CATEGORY_MAGIC_FINISH,
+                results,
+            });
+    }
+
+    fn damage_on_target() -> kuluu_snapshot::CombatPopupResult {
+        popup(
+            SELF_ID,
+            DAMAGE_MESSAGE,
+            kuluu_snapshot::CombatPopupText::Damage(155),
+        )
+    }
+
+    fn publish_spell_finish(app: &mut App) {
+        publish_spell_results(app, CASTER_ID, vec![damage_on_target()]);
+    }
+
+    fn publish_melee_kill(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: OTHER_ID,
+                action_id: 0,
+                action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+                target_id: Some(SELF_ID),
+                result: None,
+                animation: None,
+                outcome: Some((ffxi_proto::melee::INFO_DEFEATED, 0, 0)),
+                first_value: None,
+                first_resolution: None,
+            });
+    }
+
+    fn publish_callback_of(app: &mut App, caster: Entity, scheduler: [u8; 4]) {
+        app.world_mut()
+            .write_message(super::super::SchedulerStageEvent {
+                identity: Default::default(),
+                actor: caster,
+                target: None,
+                stage: stage(0, StageKind::DamageCallback, 0x2B, *b"    "),
+                scheduler,
+            });
+    }
+
+    fn publish_damage_callback(app: &mut App, caster: Entity) {
+        publish_callback_of(app, caster, COMPLETION_ROUTINE);
+    }
+
+    /// A second living actor with no model, listed after the caster.
+    fn spawn_other(app: &mut App) {
+        app.world_mut().spawn(WorldEntity {
+            id: OTHER_ID,
+            act_index: OTHER_ID as u16,
+            kind: kuluu_snapshot::EntityKind::Pc,
+        });
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities
+            .push(wire_actor(OTHER_ID, 100));
+        step(app, 0.0);
+    }
+
+    fn death_held(app: &App) -> bool {
+        app.world()
+            .resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
+            .0
+            .contains(&SELF_ID)
+    }
+
+    fn dead_routine_running(app: &App, target: Entity) -> bool {
+        app.world()
+            .get::<super::super::ActiveSchedulers>(target)
+            .and_then(|s| s.remaining_frames_named(b"dead"))
+            .is_some()
+    }
+
+    fn run_frames(app: &mut App, frames: u32) {
+        for _ in 0..frames {
+            step(app, STEP_SECS);
+        }
+    }
+
+    #[test]
+    fn a_snapshot_death_during_a_spell_hold_starts_one_dead_routine_at_the_callback() {
+        let (mut app, target, caster) = spell_target_app();
+        publish_spell_finish(&mut app);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app), "a living target is not listed");
+        publish_target_hp(&mut app, 0);
+        run_frames(&mut app, 30);
+        assert!(death_held(&app));
+        assert!(!dead_routine_running(&app, target));
+        publish_damage_callback(&mut app, caster);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+        run_frames(&mut app, 150);
+        assert_eq!(voices_heard(&app).len(), 1, "one `dead` for one life");
+    }
+
+    #[test]
+    fn the_hold_limit_releases_a_death_with_no_callback() {
+        let (mut app, target, _) = spell_target_app();
+        publish_spell_finish(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        step(&mut app, SPELL_DEATH_HOLD_SECS - 1.0);
+        assert!(death_held(&app));
+        assert!(!dead_routine_running(&app, target));
+        step(&mut app, 1.5);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn a_snapshot_death_without_a_hold_starts_at_once() {
+        let (mut app, target, _) = spell_target_app();
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn a_cure_followed_by_a_melee_kill_collapses_at_once() {
+        let (mut app, target, _) = spell_target_app();
+        publish_spell_results(
+            &mut app,
+            CASTER_ID,
+            vec![popup(
+                SELF_ID,
+                CURE_MESSAGE,
+                kuluu_snapshot::CombatPopupText::Recovery(30),
+            )],
+        );
+        step(&mut app, STEP_SECS);
+        publish_melee_kill(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn a_melee_kill_ends_the_hold_of_a_spell_that_did_not_kill() {
+        let (mut app, target, _) = spell_target_app();
+        publish_spell_finish(&mut app);
+        step(&mut app, STEP_SECS);
+        publish_melee_kill(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn a_swing_callback_of_the_caster_keeps_the_hold() {
+        let (mut app, target, caster) = spell_target_app();
+        publish_spell_finish(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        publish_callback_of(&mut app, caster, *b"ati0");
+        step(&mut app, STEP_SECS);
+        assert!(death_held(&app));
+        assert!(!dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn a_second_spell_takes_the_hold_without_extending_it() {
+        let (mut app, target, caster) = spell_target_app();
+        spawn_other(&mut app);
+        publish_spell_finish(&mut app);
+        step(&mut app, STEP_SECS);
+        step(&mut app, SPELL_DEATH_HOLD_SECS - 2.0);
+        publish_spell_results(&mut app, OTHER_ID, vec![damage_on_target()]);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        publish_damage_callback(&mut app, caster);
+        step(&mut app, STEP_SECS);
+        assert!(death_held(&app), "the first caster no longer ends the hold");
+        step(&mut app, 2.5);
+        assert!(!death_held(&app));
+        assert!(dead_routine_running(&app, target));
+    }
+
+    #[test]
+    fn every_damaged_target_of_an_area_spell_waits() {
+        let (mut app, _, caster) = spell_target_app();
+        spawn_other(&mut app);
+        publish_spell_results(
+            &mut app,
+            CASTER_ID,
+            vec![
+                damage_on_target(),
+                popup(
+                    OTHER_ID,
+                    AREA_DAMAGE_MESSAGE,
+                    kuluu_snapshot::CombatPopupText::Damage(120),
+                ),
+            ],
+        );
+        publish_target_hp(&mut app, 0);
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities[2]
+            .hp_pct = Some(0);
+        step(&mut app, STEP_SECS);
+        let held = |app: &App| {
+            app.world()
+                .resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
+                .0
+                .clone()
+        };
+        assert_eq!(held(&app), HashSet::from([SELF_ID, OTHER_ID]));
+        publish_damage_callback(&mut app, caster);
+        step(&mut app, STEP_SECS);
+        assert!(held(&app).is_empty());
+    }
+
+    /// The death status can arrive before the spell finish. The death is then already admitted,
+    /// so the late packet holds nothing and starts no second routine.
+    #[test]
+    fn a_spell_finish_after_the_death_status_holds_nothing() {
+        let (mut app, target, caster) = spell_target_app();
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        assert!(dead_routine_running(&app, target));
+        publish_spell_finish(&mut app);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        publish_damage_callback(&mut app, caster);
+        run_frames(&mut app, 150);
+        assert_eq!(voices_heard(&app).len(), 1);
+    }
+
+    /// A Raise is a spell finish on a corpse; the corpse must not be listed as living.
+    #[test]
+    fn a_spell_finish_on_a_corpse_does_not_stand_it_up() {
+        let (mut app, _, _) = spell_target_app();
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        publish_spell_finish(&mut app);
+        run_frames(&mut app, 3);
+        assert!(!death_held(&app));
+    }
+
+    #[test]
+    fn revival_and_despawn_clear_a_spell_hold() {
+        let (mut app, target, _) = spell_target_app();
+        publish_spell_finish(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        publish_target_hp(&mut app, 100);
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        assert!(
+            dead_routine_running(&app, target),
+            "the next death does not wait for the revived life's spell"
+        );
+
+        let (mut app, target, _) = spell_target_app();
+        publish_spell_finish(&mut app);
+        publish_target_hp(&mut app, 0);
+        step(&mut app, STEP_SECS);
+        app.world_mut().entity_mut(target).despawn();
+        step(&mut app, STEP_SECS);
+        assert!(!death_held(&app));
+    }
+
     const LUOPAN_MODEL: u16 = 2856;
     /// A monster model outside the Luopan range.
     const OTHER_MODEL: u16 = 2866;
@@ -843,6 +1266,7 @@ mod tests {
         app.init_resource::<kuluu_render_core::snapshot::SceneState>()
             .init_resource::<kuluu_render_core::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>()
             .init_resource::<Time>()
             .init_resource::<Stopped>()
             .add_message::<super::super::SchedulerStageEvent>()

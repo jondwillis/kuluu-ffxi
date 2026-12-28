@@ -9,7 +9,7 @@
     "ffxi-event": 1,
     "ffxi-vocab": 1,
     "kuluu": 5,
-    "kuluu-render": 3,
+    "kuluu-render": 2,
     "kuluu-render-actors": 1,
     "kuluu-render-effects": 1,
     "kuluu-render-gfx": 3,
@@ -31,7 +31,6 @@
     "kuluu-render-ui/src/catalogue_art.rs": 2,
     "kuluu-render-windows/src/hud/menu_help_bar.rs": 1,
     "kuluu-render-world/src/nameplate_billboard.rs": 1,
-    "kuluu-render/src/lib.rs": 1,
     "kuluu-render/tests/actor_pose_capture.rs": 1,
     "kuluu-render/tests/nameplate_capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 1,
@@ -51,7 +50,7 @@
     "kuluu-render-effects": 2,
     "kuluu-render-gfx": 1,
     "kuluu-render-ui": 2,
-    "kuluu-render-windows": 2,
+    "kuluu-render-windows": 3,
     "kuluu-render-world": 1,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
@@ -70,6 +69,7 @@
     "kuluu-render-ui/src/catalogue_art.rs": 1,
     "kuluu-render-windows/src/hud/chat_panel.rs": 1,
     "kuluu-render-windows/src/hud/menu.rs": 1,
+    "kuluu-render-windows/src/hud/menu_help_bar.rs": 1,
     "kuluu-render-world/src/nameplate_billboard.rs": 1,
     "kuluu-session/src/event_dialog.rs": 1,
     "kuluu-session/src/session/mod.rs": 1,
@@ -294,21 +294,21 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 236,
-    "kuluu-render": 107,
-    "kuluu-render-windows": 66
+    "kuluu": 231,
+    "kuluu-render": 99,
+    "kuluu-render-windows": 63
    },
    "files": {
-    "kuluu-render-windows/src/hud/mod.rs": 66,
-    "kuluu-render/src/lib.rs": 107,
-    "kuluu/src/view_native/mod.rs": 128,
+    "kuluu-render-windows/src/hud/mod.rs": 63,
+    "kuluu-render/src/lib.rs": 99,
+    "kuluu/src/view_native/mod.rs": 123,
     "kuluu/src/view_native/text_input/mod.rs": 108
    }
   },
   "hud_absolute_nodes": {
    "description": "PositionType::Absolute in HUD modules, test code excluded",
    "crates": {
-    "kuluu-render-windows": 250
+    "kuluu-render-windows": 249
    },
    "files": {
     "kuluu-render-windows/src/hud/alter_ego_panel.rs": 1,
@@ -359,7 +359,6 @@
     "kuluu-render-windows/src/hud/item_grid.rs": 1,
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": 2,
     "kuluu-render-windows/src/hud/item_screen.rs": 1,
-    "kuluu-render-windows/src/hud/key_item_window.rs": 1,
     "kuluu-render-windows/src/hud/link_menu.rs": 1,
     "kuluu-render-windows/src/hud/linkshell.rs": 6,
     "kuluu-render-windows/src/hud/linkshell_concierge.rs": 2,
@@ -442,7 +441,6 @@
     "kuluu-render-windows/src/hud/item_grid.rs": "slot name and stack count drawn over the cell's icon",
     "kuluu-render-windows/src/hud/item_grid/count_art.rs": "digit art drawn from its own coordinates",
     "kuluu-render-windows/src/hud/item_screen.rs": "continue mark in the detail card's corner, which takes no card row",
-    "kuluu-render-windows/src/hud/key_item_window.rs": "unseen orb drawn in the row's label inset",
     "kuluu-render-windows/src/hud/list_view.rs": "cursor bar, pointer, item plate icon and scroll bar overlays, with the thumb at its scroll offset",
     "kuluu-render-windows/src/hud/list_view/plates.rs": "item art and stack count drawn over the slot plate",
     "kuluu-render-windows/src/hud/macro_editor.rs": "book Options window standing beside its list row",
@@ -502,7 +500,6 @@
     "kuluu-render-windows/src/hud/delivery.rs": 1,
     "kuluu-render-windows/src/hud/equip_set/view.rs": 1,
     "kuluu-render-windows/src/hud/mog_mannequin.rs": 1,
-    "kuluu-render-windows/src/hud/own_bazaar.rs": 1,
     "kuluu-render-windows/src/hud/synthesis.rs": 1
    }
   },

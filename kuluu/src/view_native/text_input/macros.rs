@@ -1,6 +1,5 @@
 use super::phrase_picker::PhrasePicker;
 use super::*;
-use crate::view_native::target_selection::party_cursor;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 use std::collections::VecDeque;
@@ -40,9 +39,9 @@ impl Plugin for MacroExecutionPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MacroRun>()
-            .init_resource::<party_cursor::PartyCursorConfirms>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroLibrary>()
+            .init_resource::<SubTargetPicks>()
             .add_systems(
                 Update,
                 macro_bar_input_system
@@ -359,9 +358,9 @@ fn confirm_macro_list(
 pub struct MacroRun {
     lines: VecDeque<String>,
     resume_at: Option<Instant>,
-    /// The party-row confirm count when a line opened that cursor. The later
-    /// lines wait for the cursor to close and run only if the count moved.
-    held_at: Option<u32>,
+    /// The pick count when a line opened a sub-target cursor. The later lines
+    /// wait for that cursor.
+    held_at_pick: Option<u64>,
 }
 
 impl MacroRun {
@@ -372,7 +371,7 @@ impl MacroRun {
             .cloned()
             .collect();
         self.resume_at = None;
-        self.held_at = None;
+        self.held_at_pick = None;
     }
 
     /// The next line to run now, or `None` while waiting or done. A `/wait N`
@@ -390,6 +389,17 @@ impl MacroRun {
             }
             None => Some(line),
         }
+    }
+}
+
+/// Counts the sub-target picks confirmed, so that a macro held at a cursor can
+/// tell a pick from a cancel.
+#[derive(Resource, Debug, Default)]
+pub struct SubTargetPicks(u64);
+
+impl SubTargetPicks {
+    pub(super) fn record(&mut self) {
+        self.0 += 1;
     }
 }
 
@@ -523,17 +533,21 @@ fn step_macro_set(
     crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, None, Some(next));
 }
 
-/// Whether a macro's later lines run over what a line opened. A sub-target
-/// cursor or chat line takes input the later lines would override, also when a
-/// menu is open under it; no reference reading covers a macro past one.
+/// Whether a macro's later lines run at once over what a line opened. A chat
+/// line takes input the later lines would override, also when a menu is open
+/// under it; no reference reading covers a macro past one. A sub-target cursor
+/// holds them instead.
 fn macro_runs_over(opened: &InputMode) -> bool {
     matches!(opened, InputMode::Menu(_))
 }
 
-/// Runs the macro's ready lines as typed chat lines. The player's input mode
-/// is kept unless a line opens its own window. That window stays open and the
-/// later lines run over it, as `/echo` after `/map` does in the reference. Holds
-/// while the chat line is open; an event dialogue does not hold it.
+/// Runs the macro's ready lines as typed chat lines. A submitted line returns to
+/// the mode it ran from, an open event dialogue and its cursor included, unless
+/// it opens its own window. That window stays open and the later lines run over
+/// it, as `/echo` after `/map` does in the reference. Holds while the chat line
+/// is open; an event dialogue does not hold it. A line that opens a sub-target
+/// cursor holds the later lines until the pick is confirmed, and a cursor closed
+/// without a pick drops them, as in the reference.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn macro_run_system(
     cmd_tx: Res<CommandTx>,
@@ -547,17 +561,19 @@ pub(super) fn macro_run_system(
     mut outcomes: FeatureOutcomes,
     mut run: ResMut<MacroRun>,
 ) {
-    if let Some(at) = run.held_at {
-        if party_cursor::is_up(&mode) {
-            return;
-        }
-        run.held_at = None;
-        if party_cursor::confirms(&slash_writers) == at {
-            run.lines.clear();
-        }
-    }
     if run.lines.is_empty() || matches!(*mode, InputMode::Chat(_)) {
         return;
+    }
+    let picks = slash_writers.sub_target_picks.as_deref().map_or(0, |p| p.0);
+    if let Some(held_at) = run.held_at_pick {
+        if matches!(*mode, InputMode::SubTarget(_)) {
+            return;
+        }
+        run.held_at_pick = None;
+        if picks == held_at {
+            run.lines.clear();
+            return;
+        }
     }
     while let Some(line) = run.next_line(Instant::now()) {
         // The line runs over an open window that some commands refuse.
@@ -587,12 +603,14 @@ pub(super) fn macro_run_system(
             &mut slash_writers,
             &mut outcomes,
         );
-        if matches!(*mode, InputMode::World) || (window_open && gear_window_open(&mode)) {
+        // A closed line answers Dialog while an event frame is up, on a fresh cursor.
+        let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
+        if closed || (window_open && gear_window_open(&mode)) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
-            if party_cursor::is_up(&mode) {
-                run.held_at = Some(party_cursor::confirms(&slash_writers));
+            if matches!(*mode, InputMode::SubTarget(_)) {
+                run.held_at_pick = Some(picks);
                 return;
             }
             if !macro_runs_over(&mode) {
@@ -2043,7 +2061,7 @@ mod tests {
     }
 
     #[test]
-    fn a_macro_stops_at_a_sub_target_cursor_over_a_menu() {
+    fn a_macro_does_not_run_over_a_sub_target_cursor_on_a_menu() {
         use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
         let menu = InputMode::Menu(MenuStack::root());
         assert!(macro_runs_over(&menu));
@@ -2096,12 +2114,29 @@ mod tests {
                 choices: vec!["Yes".into(), "No".into()],
                 ..Default::default()
             });
+        app.update();
+        app.insert_resource(InputMode::Dialog(kuluu_render::input_mode::DialogCursor {
+            cursor: 1,
+            ..Default::default()
+        }));
         app.world_mut()
             .resource_mut::<MacroRun>()
-            .start(&["/echo during".to_string()]);
+            .start(&lines(&["/echo a1", "/echo a2", "/wait 0", "/echo a3"]));
+        let on_second_row = |app: &App| {
+            matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::Dialog(cursor) if cursor.cursor == 1
+            )
+        };
         app.update();
 
-        assert_eq!(printed(&app), ["during"]);
+        assert_eq!(printed(&app), ["a1", "a2"]);
+        assert!(on_second_row(&app));
+
+        app.update();
+
+        assert_eq!(printed(&app), ["a1", "a2", "a3"]);
+        assert!(on_second_row(&app));
     }
 
     /// Enter on Prev or Next saves the draft and opens the neighbour; the

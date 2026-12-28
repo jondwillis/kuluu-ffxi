@@ -2759,7 +2759,7 @@
    "scenario": "Einherjar key item line 8059 after event 3 Yes with p0 39 and p7 1: feathers consumed line (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.5",
-   "evidence": "docs/einherjar-survey-131d-w123-20261206.json (survey-131d-w123; local lock slot 1 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.key_item_8059",
+   "evidence": "artifacts/implement-084c-w770/kin/p3_ref.png, p3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, shared server, !cs 3 39 and updateEvent p7=1); docs/einherjar-survey-131d-w123-20261206.json",
    "identity": "november",
    "reason": "Text equal on both clients. Reference draws it in chat modes 151/190/190 and Kuluu in say: that difference is the row of kuluu-next-0v2r.4."
   },
@@ -2786,7 +2786,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.5",
    "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_update_reply and line_8059",
-   "identity": "november"
+   "identity": "november",
+   "reason": "Covers an updateEvent reply sent from the overlay's onEventUpdate: neither client printed line 8059. A later paired run that sent updateEvent by GM command during event 3 printed the line in both clients; the row 'Einherjar key item line 8059 after event 3 Yes' holds that case."
   },
   {
    "family": "content",
@@ -3455,11 +3456,10 @@
    "needs": [
     "kuluu-next-f6s0.27.15.5"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference lowers the event camera after Yes; Kuluu keeps the camera of before the event.",
+   "status": "matched",
+   "reason": "Pairs A3, I7 and I1 of the survey (Kuluu 176b6a6db): wall base row 342 against 340 and fellow name rows 192-204 on both after Yes; the view returns after the event (I1). The lowered frames A1 and I6 were already low before Yes, because the driver sent Up with no menu open.",
    "bead": "kuluu-next-f6s0.27.15.5",
-   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w5-20261226.json",
+   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
    "identity": "november"
   },
   {
@@ -3963,6 +3963,26 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.59.6",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the gem name in the key item colour, Kuluu 176b6a6db in the body colour. Title colour runs written, not compiled; needs a paired re-check.",
+   "bead": "kuluu-next-f6s0.27.100",
+   "evidence": "artifacts/survey-b64a-w15/E1-confirm_ref.png vs E1-confirm_kuluu.png; reference pin 4cb22de1 baseline; synthetic provider, not LSB-produced behaviour",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779 with Talk parameter 0 = zone id: camera route per fellow race after Yes (synthetic provider)",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "reason": "The script starts a route of DAT 30739 only when parameter 0 is a zone id; every paired run sent 0.",
+   "bead": "kuluu-next-f6s0.27.15.5",
+   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
    "identity": "november"
   }
  ]

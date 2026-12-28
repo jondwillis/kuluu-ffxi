@@ -151,7 +151,7 @@
    "scenario": "PlayOnline request with no answer fails with -260 after 100 s",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Source reading: Kuluu uses a 30 s socket read timeout per read and has no -260.",
+   "reason": "No paired trial. Kuluu has the 100 s limit and the -260 code since bd7d13335; a mock test passes. What each lobby shows after the failure is not compared.",
    "bead": "kuluu-next-5wvwb",
    "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
    "identity": "november"

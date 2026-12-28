@@ -641,14 +641,26 @@
   {
    "family": "movement",
    "scenario": "Patrolling NPC motion: hand-back of an event actor at event end, blend or cut into idle or walk",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": "4",
-   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1.5",
    "residual_of": "movement: Patrolling NPC motion: first pose after a look change, zone entry and cutscene handoff",
    "basis": "docs/charts/movement-actor-first-pose.md charts the look change and zone entry; the event-end branch was not read.",
    "reachability": "Two --timing clients; an event that moves a patrolling NPC and gives it back; motion_trace.py over the last 2 s of the event and 3 s after it. Or read the event-end release of the actor motion slot.",
    "confidence": "exists",
-   "evidence": "docs/charts/movement-actor-first-pose.md"
+   "evidence": "docs/charts/movement-actor-first-pose.md",
+   "chart": "docs/charts/movement-actor-first-pose.md#event-end-hand-back",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "what an event plays on motion slot 4, and whether clips on slots 3, 5, 6 stay",
+    "whether removing an event motion file stops a layer before the 16-step blend ends",
+    "blend time when actor byte +0x79C is set",
+    "gait value on the first update after the snap",
+    "heading after hand-back: snap or turn",
+    "whether selection is delayed while actor word +0x80 is not zero, or by a running event routine",
+    "when the server sets event mode bit 0x8000, and whether it sends patrol updates to a player in an event"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

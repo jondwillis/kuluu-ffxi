@@ -510,7 +510,7 @@
   {
    "family": "map",
    "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
-   "state": "open",
+   "state": "scored 2026-12-26",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.141",
    "basis": "w711 2026-12-26: H-8 in the reference, H-7 in Kuluu d601a0203"

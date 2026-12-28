@@ -96,7 +96,7 @@ const ORB_DONE: Color = rgb8(182, 163, 107);
 const TEXT_COMPLETABLE: Color = rgb8(255, 255, 195);
 const TEXT_IN_LOG: Color = rgb8(194, 255, 243);
 const ORB_COMPLETABLE: Color = rgb8(207, 236, 174);
-pub(super) const ORB_IN_LOG: Color = rgb8(255, 255, 179);
+const ORB_IN_LOG: Color = rgb8(255, 255, 179);
 /// A partial fill is pink on every row class, including the cursor row.
 const GAUGE_FILL: Color = rgb8(255, 175, 215);
 /// The grey-blue track stays visible when the fill is a sliver (6/1000).
@@ -620,24 +620,34 @@ pub(super) fn row_mark(
     size: Length,
     colour: Color,
 ) -> impl Bundle {
-    (
-        Node {
-            position_type: PositionType::Absolute,
-            left: left.val(),
-            top: row_height.plus(size.times(-1.0)).times(0.5).val(),
-            width: size.val(),
-            height: size.val(),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
-            ..default()
-        },
-        BackgroundColor(colour),
-    )
+    (mark_node(left, row_height, size), BackgroundColor(colour))
 }
 
-/// The mark of an objective row, centred in the column of the largest mark.
+/// The shared row bead where [`row_mark`] would put a mark of its size.
+pub(super) fn bead_mark(left: Length, row_height: Length) -> impl Bundle {
+    menu_list::bead_in(mark_node(left, row_height, menu_list::BEAD_SIZE))
+}
+
+fn mark_node(left: Length, row_height: Length, size: Length) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: left.val(),
+        top: row_height.plus(size.times(-1.0)).times(0.5).val(),
+        width: size.val(),
+        height: size.val(),
+        border_radius: BorderRadius::all(Val::Percent(50.0)),
+        ..default()
+    }
+}
+
+/// The left edge of a mark `size` wide, centred in the column of the largest mark.
+fn objective_mark_left(size: Length) -> Length {
+    ORB_LEFT.plus(ORB_LARGE.plus(size.times(-1.0)).times(0.5))
+}
+
+/// The mark of an objective row.
 fn objective_mark(size: Length, colour: Color) -> impl Bundle {
-    let inset = ORB_LARGE.plus(size.times(-1.0)).times(0.5);
-    row_mark(ORB_LEFT.plus(inset), ROW_HEIGHT, size, colour)
+    row_mark(objective_mark_left(size), ROW_HEIGHT, size, colour)
 }
 
 /// The shared hand pointer beside the cursor row's orb.
@@ -695,8 +705,11 @@ fn spawn_row(
             let Some(progress) = row.progress_text() else {
                 if let Some(name) = &row.name {
                     // The reference marks a category row with the quest list's
-                    // small mark.
-                    line.spawn(objective_mark(ORB_SMALL, ORB_IN_LOG));
+                    // bead.
+                    line.spawn(bead_mark(
+                        objective_mark_left(menu_list::BEAD_SIZE),
+                        ROW_HEIGHT,
+                    ));
                     line.spawn(row_name(name, row.class.text_colour(selected)));
                 }
                 return;
@@ -1288,7 +1301,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_with_a_name_and_no_progress_takes_the_small_row_mark() {
+    fn a_row_with_a_name_and_no_progress_takes_the_row_bead() {
         let mut app = app(
             vec![
                 view_row(43, Some("Tutorial"), 0, None),
@@ -1299,12 +1312,12 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let marks: Vec<_> = world
-            .query::<(&Node, &BackgroundColor)>()
+            .query_filtered::<&Node, With<menu_list::RowBead>>()
             .iter(world)
-            .filter(|(_, colour)| colour.0 == ORB_IN_LOG)
-            .map(|(node, _)| (node.width, node.height))
+            .map(|node| (node.width, node.height))
             .collect();
-        assert_eq!(marks, [(ORB_SMALL.val(), ORB_SMALL.val())]);
+        let size = menu_list::BEAD_SIZE.val();
+        assert_eq!(marks, [(size, size)]);
     }
 
     /// Mark size follows completion in the reference lists: a completed or

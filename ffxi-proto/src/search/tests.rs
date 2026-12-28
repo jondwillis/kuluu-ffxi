@@ -122,9 +122,7 @@ fn ah_list_more_request_repeats_the_body_under_the_more_type() {
 /// LSB evolves `SearchHandler::key` in place across a connection
 /// (`vendor/server/src/search/search_handler.cpp` `SearchHandler::decrypt`);
 /// splicing a fresh key into a follow-up page made the next response fail
-/// the client-side integrity hash check (`SearchError::BadHash` here;
-/// `.agents/skills/retail-observe/references/auction-house.md`,
-/// "One client key per connection").
+/// the client-side integrity hash check (`SearchError::BadHash` here).
 #[test]
 fn repeated_requests_under_one_client_key_hold_key_state_steady() {
     let mut client = SearchCrypto::new();

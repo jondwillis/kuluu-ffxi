@@ -1133,6 +1133,16 @@
    "bead": "kuluu-next-f6s0.27.104",
    "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H2; artifacts/survey-b64a-w83/harvest-hint-7401.png",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
+   "bead": "kuluu-next-f6s0.27.5.4",
+   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
+   "identity": "november"
   }
  ]
 }

@@ -96,6 +96,7 @@ fn composed_client(profile: CommandMenuProfile) -> (App, tokio::runtime::Runtime
             } else {
                 MotionProducer::Native
             },
+            actor_limit: None,
             client_dat_art: false,
             loaded_graphics,
         },

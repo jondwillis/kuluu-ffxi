@@ -10,39 +10,6 @@ pub const SCALE_COUNT: usize = 4;
 /// nullIf0xFF).
 pub const CIB_UNSET: u8 = 0xFF;
 
-/// The name of the Info-kind chunk that a mount DAT carries for its rider. It is not an Info: the
-/// reference copies it to the mount's rider fields and never merges it into the Info fields
-/// (FFXiMain.dll 30261102_0, VA 0x100CF311).
-pub const MOUNT_CHUNK_NAME: [u8; 4] = *b"moun";
-
-const RACES_PER_MOUNT_TABLE: usize = 8;
-const MOUNT_POSE_OFFSET: usize = 8;
-
-/// The `moun` chunk of a mount DAT: two tables indexed by the rider's look race 1 to 8. Body
-/// bytes 8 to 15 are the rider pose number (VA 0x10022340, table 0x1032B41C). Bytes 0 to 7 are
-/// a per-race rider offset that Kuluu does not read (VA 0x100222B0).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Moun {
-    pose: [u8; RACES_PER_MOUNT_TABLE],
-}
-
-impl Moun {
-    pub fn parse(body: &[u8]) -> Option<Self> {
-        let pose = body.get(MOUNT_POSE_OFFSET..MOUNT_POSE_OFFSET + RACES_PER_MOUNT_TABLE)?;
-        Some(Self {
-            pose: pose.try_into().ok()?,
-        })
-    }
-
-    /// The number `N` that names the rider's clips on this mount (`{N}hi?`, `{N}un?`, `{N}lk?`,
-    /// `{N}vb?`) for a rider of `race`. `None` leaves the chocobo names: an unset or zero byte,
-    /// or a race with no entry (VA 0x100C842D).
-    pub fn rider_pose(&self, race: u8) -> Option<u8> {
-        let byte = *self.pose.get(usize::from(race.checked_sub(1)?))?;
-        (byte != 0 && byte != CIB_UNSET).then_some(byte)
-    }
-}
-
 /// The movement byte of the Cib Info chunk (vekien/xi-model-viewer ui/js/dat/inspect.js
 /// MOVEMENT_TYPE). A byte outside the table is kept as `Unknown` so it stays distinguishable
 /// from a shipped `CIB_UNSET`.
@@ -240,11 +207,11 @@ impl Cib {
     /// takes the value of the first chunk that sets it
     /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
     /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
-    /// is skipped, and so is a [`MOUNT_CHUNK_NAME`] chunk. `None` without any Info chunk.
+    /// is skipped, and so is a [`MOUNT_SEATS_NAME`] chunk. `None` without any Info chunk.
     pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
         let mut chunks = chunks
             .into_iter()
-            .filter(|&(name, _)| name != MOUNT_CHUNK_NAME)
+            .filter(|&(name, _)| name != MOUNT_SEATS_NAME)
             .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
         let (name, first) = chunks.next()?;
         let mut merged = *first;
@@ -283,6 +250,12 @@ impl Cib {
         })
     }
 
+    /// Which of a mount's sizes a rider of this race gets: the last scale byte of a playable race
+    /// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+    pub fn mount_size_index(&self) -> u8 {
+        self.scale[SCALE_COUNT - 1]
+    }
+
     /// How much a mount raises its rider's chase-camera span, in yalms: the byte that a weapon
     /// model uses for its range type, in hundredths. Unset raises nothing
     /// (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
@@ -314,6 +287,54 @@ impl Cib {
     }
 }
 
+/// The name of a mount model's seat chunk. It is not an Info: the reference copies it to the
+/// mount's rider fields and never merges it into the Info fields
+/// (FFXiMain.dll 30261102_0, VA 0x100CF311).
+pub const MOUNT_SEATS_NAME: [u8; 4] = *b"moun";
+
+const MOUNT_SEATS_LEN: usize = 16;
+const PLAYABLE_RACES: usize = 8;
+
+/// How each playable race sits on a mount: the `moun` Info chunk of the mount model
+/// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MountSeats {
+    turns: [u8; PLAYABLE_RACES],
+    poses: [u8; PLAYABLE_RACES],
+}
+
+impl MountSeats {
+    pub fn parse(body: &[u8]) -> Option<Self> {
+        let body = body.first_chunk::<MOUNT_SEATS_LEN>()?;
+        let mut seats = Self {
+            turns: [0; PLAYABLE_RACES],
+            poses: [0; PLAYABLE_RACES],
+        };
+        seats.turns.copy_from_slice(&body[..PLAYABLE_RACES]);
+        seats.poses.copy_from_slice(&body[PLAYABLE_RACES..]);
+        Some(seats)
+    }
+
+    fn of_race(bytes: &[u8; PLAYABLE_RACES], race: u8) -> Option<u8> {
+        bytes
+            .get(usize::from(race.saturating_sub(1)))
+            .copied()
+            .filter(|&byte| byte != CIB_UNSET)
+    }
+
+    /// The rider's turn away from the mount's heading, in radians.
+    pub fn turn(&self, race: u8) -> f32 {
+        Self::of_race(&self.turns, race).map_or(0.0, |byte| {
+            f32::from(byte) * std::f32::consts::TAU / f32::from(u8::MAX)
+        })
+    }
+
+    /// The digit that names the rider's clips, such as `6hi?` for 6. 0 keeps the plain names.
+    pub fn pose(&self, race: u8) -> u8 {
+        Self::of_race(&self.poses, race).unwrap_or(0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -321,7 +342,7 @@ mod tests {
     /// Mounts 12, 24 and 36 keep `moun` before `info`. Read as an Info, its bytes give the
     /// model a scale of 2 to 5 percent, and the mount cannot be seen.
     #[test]
-    fn shipped_mount_dats_read_their_info_past_the_moun_chunk() {
+    fn shipped_mount_dats_read_their_info_past_the_seat_chunk() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
@@ -348,11 +369,10 @@ mod tests {
                 percent as f32 / 100.0,
                 "mount {mount_id}"
             );
-            let moun = dir.moun().unwrap();
-            assert_eq!(moun.rider_pose(1), Some(hume), "mount {mount_id}");
-            assert_eq!(moun.rider_pose(6), Some(taru), "mount {mount_id}");
-            assert_eq!(moun.rider_pose(0), None);
-            assert_eq!(moun.rider_pose(9), None);
+            let seats = dir.mount_seats().unwrap();
+            assert_eq!(seats.pose(1), hume, "mount {mount_id}");
+            assert_eq!(seats.pose(6), taru, "mount {mount_id}");
+            assert_eq!(seats.pose(9), 0);
         }
     }
 
@@ -382,8 +402,9 @@ mod tests {
                     continue;
                 };
                 let Some(pose) = crate::resource_dir::ResourceDir::from_bytes(bytes)
-                    .moun()
-                    .and_then(|moun| moun.rider_pose(race))
+                    .mount_seats()
+                    .map(|seats| seats.pose(race))
+                    .filter(|&pose| pose != 0)
                 else {
                     continue;
                 };
@@ -415,6 +436,20 @@ mod tests {
         assert_eq!(c.movement_type, MovementType::Unknown(0x10));
         // The range byte is one of xim's documented gaps; xim reads it as Unset.
         assert_eq!(c.range_type, RangeType::Unknown(0x07));
+    }
+
+    #[test]
+    fn mount_seats_give_each_race_a_turn_and_a_pose() {
+        // The tiger of game 30261102_0: a female Hume sits sideways.
+        let seats = MountSeats::parse(&[
+            0x00, 0x40, 0x00, 0x40, 0x00, 0x00, 0x40, 0x00, 6, 3, 6, 3, 3, 3, 3, 6,
+        ])
+        .unwrap();
+        assert_eq!((seats.turn(1), seats.pose(1)), (0.0, 6));
+        assert!((seats.turn(2) - 1.577).abs() < 1e-3);
+        assert_eq!((seats.pose(2), seats.pose(8)), (3, 6));
+        assert_eq!((seats.turn(9), seats.pose(9)), (0.0, 0));
+        assert_eq!(MountSeats::parse(&[0; 8]), None);
     }
 
     #[test]

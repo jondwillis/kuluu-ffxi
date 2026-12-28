@@ -503,6 +503,14 @@ fn step_selection_state(
                 match act.settle {
                     Some(settled) => {
                         act.take_stage(settled);
+                        if !act.item_preparation {
+                            act.authored_rate = fitted_clip_rate(
+                                battle_clips,
+                                animations,
+                                settled.clip,
+                                settled.duration,
+                            );
+                        }
                         act.settle = None;
                         act.looping = true;
                         act.num_loops = None;

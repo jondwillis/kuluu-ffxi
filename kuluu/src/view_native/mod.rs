@@ -6,6 +6,7 @@ pub mod auto_target;
 pub mod battle_status_report;
 pub mod bridge;
 pub mod camera_collision;
+mod camera_plugins;
 mod camera_trace;
 #[cfg(feature = "change-trace")]
 mod change_trace;
@@ -35,6 +36,7 @@ pub mod dpad_target;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod equipment_status;
+mod event_aspect;
 mod event_ground;
 pub mod exit_watchdog;
 pub mod fishing;
@@ -296,6 +298,37 @@ fn select_motion_producer(
     }
 }
 
+/// The actor places `KULUU_ACTOR_LIMIT` asks for: `on` takes the reference's 50, a number takes
+/// that many, and `None` leaves every entity with an actor.
+fn actor_limit_places(value: Option<&str>) -> Result<Option<usize>, String> {
+    match value.map(str::trim) {
+        None | Some("" | "off") => Ok(None),
+        Some("on") => Ok(Some(
+            kuluu_render::actor_limit::ActorLimitPlugin::default().places,
+        )),
+        Some(other) => other
+            .parse::<usize>()
+            .ok()
+            .filter(|&places| places > 0)
+            .map(Some)
+            .ok_or_else(|| {
+                format!("KULUU_ACTOR_LIMIT must be on, off or a count above 0, not {other:?}")
+            }),
+    }
+}
+
+/// Port addition: the actor limit joins the viewer only when asked for. Neither profile selects
+/// it.
+fn with_actor_limit(
+    viewer: bevy::app::PluginGroupBuilder,
+    places: Option<usize>,
+) -> bevy::app::PluginGroupBuilder {
+    match places {
+        Some(places) => viewer.add(kuluu_render::actor_limit::ActorLimitPlugin { places }),
+        None => viewer,
+    }
+}
+
 /// Builds and runs the native app.
 ///
 /// The DLSS project-id resource is inserted before DefaultPlugins: Bevy's
@@ -325,6 +358,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         menu_profile,
     )
     .map_err(anyhow::Error::msg)?;
+    let actor_limit = actor_limit_places(std::env::var("KULUU_ACTOR_LIMIT").ok().as_deref())
+        .map_err(anyhow::Error::msg)?;
     // Comparison selection: KULUU_HUD_ART=client-dat draws supported chrome from client art.
     let client_dat_art = match std::env::var("KULUU_HUD_ART").as_deref() {
         Err(_) | Ok("owned") => false,
@@ -438,6 +473,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             menu_profile,
             reference_graphics,
             motion_producer,
+            actor_limit,
             client_dat_art,
             loaded_graphics,
         },
@@ -453,6 +489,7 @@ struct ClientSelections {
     menu_profile: kuluu_render::hud::command_menu::CommandMenuProfile,
     reference_graphics: bool,
     motion_producer: kuluu_render::actor_pose::MotionProducer,
+    actor_limit: Option<usize>,
     client_dat_art: bool,
     loaded_graphics: client_configuration::LoadedGraphics,
 }
@@ -478,6 +515,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         menu_profile,
         reference_graphics,
         motion_producer,
+        actor_limit,
         client_dat_art,
         loaded_graphics,
     } = selections;
@@ -604,6 +642,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     app.add_plugins((
         session_bridge::SessionBridgePlugin,
         chocobo_race_data::ChocoboRaceDataPlugin,
+        event_aspect::EventAspectPlugin,
         cutscene_session::CutsceneSessionPlugin,
         text_input::frozen::FrozenMenusPlugin,
     ));
@@ -640,7 +679,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             drain_motion_probe,
             drain_entity_table,
             input::reset_local_movement,
-            kuluu_render::camera::reset_camera_follow,
             drain_mzb_load_state,
             drain_mmb_load_state,
             drain_particle_simulator,
@@ -786,7 +824,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     }
     .with_motion_producer(motion_producer)
     .build();
-    app.add_plugins(viewer_presentation_for(viewer, menu_profile));
+    app.add_plugins(with_actor_limit(
+        viewer_presentation_for(viewer, menu_profile),
+        actor_limit,
+    ));
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
@@ -799,7 +840,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
         zone_streaming_bar::ZoneStreamingBarPlugin,
-        camera_collision::CameraTerrainFramePlugin,
     ))
     .insert_resource(zone_names)
     .insert_resource(ZoneLineResolver::new(|zone_id| {
@@ -877,21 +917,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             .run_if(in_state(AppPhase::InGame)),
     );
 
-    app.add_plugins((
-        kuluu_render::first_person_aim::FirstPersonAimPlugin,
-        kuluu_render::lock_target_anchor::LockTargetAnchorPlugin,
-    ));
-    app.add_systems(
-        Update,
-        input::camera_polish_system
-            .after(kuluu_render::lock_target_anchor::LockTargetAnchorSet)
-            .after(kuluu_render::npc_presentation_motion::NpcPresentationMotionSet::Apply)
-            .before(kuluu_render::first_person_aim::FirstPersonAimSet)
-            .before(kuluu_render::chase_camera_system)
-            .before(kuluu_render::firstperson_camera_system)
-            .run_if(in_state(AppPhase::InGame))
-            .run_if(kuluu_render::cutscene::player_camera_allowed),
-    );
+    app.add_plugins(camera_plugins::CameraPolicyPlugins);
     app.add_systems(
         FixedUpdate,
         (
@@ -948,56 +974,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             .run_if(in_state(AppPhase::InGame)),
     );
 
-    app.add_systems(
-        Update,
-        camera_collision::resolve_camera
-            .after(collision_bvh::ZoneCollisionBvhSystems::Rebuild)
-            .after(kuluu_render::camera::camera_transition_system)
-            // The chase follows the event's placement of the player, not the server pose.
-            .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
-            // An event's camera seat lands before the chase resumes from it.
-            .after(kuluu_render::cutscene::apply_cutscene_camera_seats)
-            .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
-            .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
-            // Scene map framing and the Mog views replace the free camera's pose.
-            .before(kuluu_render::scene_map_camera::frame_scene_map_camera)
-            .before(kuluu_render::mog_layout_view::MogLayoutCameraSet)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-
-    // The route runs first: a locked route writes the camera and resolve_camera stays off it, and
-    // an unlocked route only seeds resolve_camera's free step through CutsceneCameraOverride.
-    // The route's focal is written after the zoom's, so it is the fov that draws.
-    app.add_systems(
-        Update,
-        kuluu_render::cutscene_camera::advance_cutscene_camera_task
-            .before(camera_collision::resolve_camera)
-            .after(kuluu_render::camera::camera_transition_system)
-            .after(kuluu_render::camera::apply_view_fov_system)
-            .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
-            .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-
-    // The Layout and Gardening views write their pose after the chase,
-    // collision and cutscene writers.
     app.add_plugins((
         kuluu_render::mog_layout_view::MogLayoutViewPlugin,
         kuluu_render::mog_gardening_view::MogGardeningViewPlugin,
-    ))
-    .configure_sets(
-        Update,
-        kuluu_render::mog_layout_view::MogLayoutCameraSet
-            .after(kuluu_render::cutscene_camera::advance_cutscene_camera_task)
-            .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system),
-    );
-
-    app.add_systems(
-        Update,
-        camera_collision::draw_camera_collision_debug
-            .after(camera_collision::resolve_camera)
-            .run_if(in_state(AppPhase::InGame)),
-    );
+    ));
 
     // Request contracts stay registered so input, slash, and key-drive writers
     // work when CaptureFacilitiesPlugin is omitted.
@@ -1276,6 +1256,22 @@ mod dat_root_wiring_tests {
     }
 
     #[test]
+    fn the_actor_limit_is_off_unless_asked_for() {
+        assert_eq!(super::actor_limit_places(None), Ok(None));
+        assert_eq!(super::actor_limit_places(Some("off")), Ok(None));
+        assert_eq!(super::actor_limit_places(Some("on")), Ok(Some(50)));
+        assert_eq!(super::actor_limit_places(Some("130")), Ok(Some(130)));
+        assert!(super::actor_limit_places(Some("0")).is_err());
+        assert!(super::actor_limit_places(Some("many")).is_err());
+
+        use bevy::app::PluginGroup;
+        use kuluu_render::actor_limit::ActorLimitPlugin;
+        let viewer = || kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
+        assert!(!super::with_actor_limit(viewer(), None).contains::<ActorLimitPlugin>());
+        assert!(super::with_actor_limit(viewer(), Some(50)).enabled::<ActorLimitPlugin>());
+    }
+
+    #[test]
     fn baseline_map_uses_retail_data_without_the_minimap_widget() {
         use bevy::app::PluginGroup;
         use kuluu_render::hud::command_menu::CommandMenuProfile;
@@ -1518,7 +1514,6 @@ mod zone_teardown_tests {
         world.insert_resource(SelfKnockback {
             pending: Vec2::X,
             active: true,
-            face_toward: Some(Vec2::Y),
         });
         world
             .resource_mut::<super::EventLog>()

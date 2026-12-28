@@ -25,7 +25,7 @@
     "item_row": "'I need a signal pearl.' with green item name is the sixth row in rpScen 1, 6 and 7 (I1, I6, I7); the p3/p4 probes add no row"
    },
    "differs": {
-    "event_camera": "After Yes on the call prompt the reference shows a lower event camera (horizon near y 437 of 720, lamp head in frame, fellow name at y 260). Kuluu keeps the camera of before the event (horizon near y 340, fellow name at y 198-217). Before the event both frames agree (t2). Frames I6-top, A1-top-x."
+    "event_camera": "After Yes on the call prompt the reference shows a lower event camera (horizon near y 437 of 720, lamp head in frame, fellow name at y 260). Kuluu keeps the camera of before the event (horizon near y 340, fellow name at y 198-217). Before the event both frames agree (t2). Frames I6-top, A1-top-x. CORRECTED 2026-12-27: Yes does not move the camera. See docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json."
    },
    "staging_notes": [
     "synU2 also hides battle-menu rows when set before the Battle menu opens (both clients). Set it after the Battle menu is open.",

@@ -1,0 +1,63 @@
+{
+ "title": "Stage 38 live check, sheet 1: sign-in, creation, Mog House",
+ "date": "2026-12-26",
+ "actor": "implement-084c-w784",
+ "identities": {
+  "kuluu": "fec83f0f7 (stage 38 build), baseline profile, --timing, 1280x720 logical",
+  "reference": "stored halves only (pin 4cb22de1, game 30261102_0)",
+  "server": "local slot 4, --why db --from trial (the lock baseline lacks the tp11 account)",
+  "accounts": "private copies of Trialkk and Surveythrn"
+ },
+ "evidence": "artifacts/implement-084c-w784/",
+ "smoke": "pass: character list drawn; no panic, wgsl or shader error in the log",
+ "sign_in": {
+  "result": "fail",
+  "lines": {
+   "Setting up connection.": "shown, fill 180 px of a 270 px track (0.667; reference 170.67 of 256)",
+   "Acquiring player data.": "shown, fill 205 of 270 px (0.759; reference 195.05 of 256)",
+   "Acquiring FINAL FANTASY XI server data.": "never shown"
+  },
+  "cause": "Log and proxy: the 0xA1 char-list reply (data) and chr_info2 (view) arrive together, so SignInStep::ServerData lasts under 1 ms. The reference held that line for one 4 s reply; which request it waits on is not observed.",
+  "box_closes_and_list_opens": true,
+  "title_backdrop": "Kuluu draws the title field behind the box; the stored reference crops show a dark striped ground at automatic sign-in. Not scored."
+ },
+ "creation": {
+  "result": "actor colours and cues pass, race movie survives Escape to the title menu",
+  "colours_race_03": {
+   "method": "patch medians at matching body points, Kuluu frame humem/f000131.jpg against artifacts/implement-084c-w221/ref/race-03.png; the poses are close, not identical",
+   "columns": "R G B, Kuluu / reference",
+   "face_cheek": "193 148 117 / 194 147 116",
+   "face_forehead": "198 151 121 / 200 153 120",
+   "tunic": "55 54 61 / 57 55 62",
+   "sleeve": "37 32 30 / 38 33 32",
+   "hair_mid": "123 94 62 / 129 100 68",
+   "hair_end": "118 92 59 / 126 99 66"
+  },
+  "draws": "Hume M, Elvaan M and Galka draw with no load error; hair is cut out; Galka face olive as in the stored nm-galk frames; face 1 to 2 changes head without restarting the movie",
+  "audio": "bgm 133 on the Hume male race stage; 168 and 132 on the next two entries; 167, 130, 166, 165 while the cursor moved on to Galka; bgm 108 replaces the race song at the nation stage. See audio-lines.txt.",
+  "plain_creation": "pass: Runsheetsa (Hume M, Warrior, San d'Oria) registered, charid 102 nation 0, listed, entered Northern San d'Oria (zone 231)",
+  "new_difference": {
+   "bead": "kuluu-next-tjnb8",
+   "what": "Escape from the race stage to the title menu keeps the creation movie camera and bgm 133",
+   "frames": "exit-a.jpg, exit-b.jpg"
+  }
+ },
+ "mog_house": {
+  "result": "pass: all eight steps on 2F",
+  "reference": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json",
+  "staging": "Mog Safe holds 50, so the items went to slots 20-25, not 60-65; moghouse=14, pos_zone 230, char_stats.mhflag |0x60 for 2F (a first pass on 1F was not scored)",
+  "steps": {
+   "1": "Desk 0x0FA level 00 (col 08 row 08), Simple Bed level 00 (col 0b row 05); m2-s1a.jpg",
+   "2": "Blue Pitcher beside the empty desk: red double squares on the south-west desk cell, single (96,255,96) squares on the other eight, no blue square on desk cells; m2-s2.jpg",
+   "3": "Enter places it on the desk; packet level byte 05; m2-s3b.jpg",
+   "4": "Goldfish Bowl on the pitcher cell: grey single square, no green there; placed one cell east, level 05; m2-s4a.jpg, m2-s4c.jpg",
+   "5": "Star Globe on open floor: red double squares, not raised, level 00; m2-s5.jpg",
+   "6": "Star Globe half off the desk and over the Simple Bed: grey, Enter sends nothing; m2-s6c.jpg, m2-s6e.jpg",
+   "7": "Desk four cells west: pitcher, goldfish, desk in one datagram_sequence 4155, riders first, levels unchanged; m2-s7a.jpg to m2-s7d.jpg",
+   "8": "Desk menu Remove dim, Enter sends no 0x0FB; Remove All sent five 0x0FB in slot order 2, 20, 21, 22, 24; after placing again and a new login the pitcher stands at the same height; m2-s8menu.jpg, m2-re-before.jpg, m2-re-after.jpg, m2-relog-chase.jpg"
+  },
+  "packets": "kuluu-1c-2f.short.txt",
+  "card": "m-list.jpg shows the Mog Safe item detail card (kuluu-next-zqlo.31.164)"
+ },
+ "audio_by_ear": "not run: needs a person"
+}

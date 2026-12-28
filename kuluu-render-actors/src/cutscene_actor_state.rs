@@ -11,8 +11,9 @@ use kuluu_render_core::components::{CutsceneHidden, WorldEntity};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_gfx::action_assets::ActionAssets;
 
-/// Marks a wire entity whose model an event end, zone change or disconnect released because only
-/// the event had shown it. The effects layer ends what its routines started, then removes the
+/// Marks a wire entity whose model was released while the entity stays: at an event end, zone
+/// change or disconnect because only the event had shown it, or by the optional actor limit
+/// ([`crate::actor_limit`]). The effects layer ends what its routines started, then removes the
 /// marker.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct EventActorReleased;
@@ -231,6 +232,40 @@ impl CutsceneActorState {
     }
 }
 
+/// Takes the model of the wire entity `entity` while the entity stays: its load is cancelled,
+/// its model root despawns, and [`EventActorReleased`] ends what its routines started. The
+/// look dispatch builds a model again once nothing withholds the actor.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn release_actor_model(
+    commands: &mut Commands,
+    entity: Entity,
+    id: u32,
+    in_flight: Option<&mut crate::ffxi_actor_render::ActorLoadInFlight>,
+    q_models: &Query<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    q_stepped: &Query<(), With<crate::ffxi_actor_render::ModelReadyStep>>,
+) {
+    if let Some(in_flight) = in_flight {
+        in_flight.cancel(id);
+    }
+    if let Ok(model) = q_models.get(entity) {
+        if q_stepped.contains(model.0) {
+            commands
+                .entity(entity)
+                .try_insert(crate::ffxi_actor_render::ModelReadyKept);
+        }
+        commands.entity(model.0).try_despawn();
+    }
+    commands.entity(entity).try_insert(EventActorReleased);
+    commands.entity(entity).try_remove::<(
+        crate::ffxi_actor_render::FfxiRenderRoot,
+        crate::ffxi_actor_render::LookChangeGap,
+        crate::ffxi_actor_render::LookChangeAbsent,
+        crate::held_look_change::HeldLookAbsent,
+        crate::look_resolver::RedirectedModel,
+        kuluu_render_core::components::EntityModel,
+    )>();
+}
+
 /// CutsceneEnded (and the zone/disconnect belt-and-braces, mirroring drain_cutscene_events):
 /// release every entity this cutscene moved back to its last server-authored position.
 ///
@@ -326,26 +361,14 @@ pub fn release_cutscene_actors(
             let Some(&entity) = tracked.by_id.get(&id) else {
                 continue;
             };
-            if let Some(in_flight) = in_flight.as_mut() {
-                in_flight.cancel(id);
-            }
-            if let Ok(model) = q_models.get(entity) {
-                if q_stepped.contains(model.0) {
-                    commands
-                        .entity(entity)
-                        .try_insert(crate::ffxi_actor_render::ModelReadyKept);
-                }
-                commands.entity(model.0).try_despawn();
-            }
-            commands.entity(entity).try_insert(EventActorReleased);
-            commands.entity(entity).try_remove::<(
-                crate::ffxi_actor_render::FfxiRenderRoot,
-                crate::ffxi_actor_render::LookChangeGap,
-                crate::ffxi_actor_render::LookChangeAbsent,
-                crate::held_look_change::HeldLookAbsent,
-                crate::look_resolver::RedirectedModel,
-                kuluu_render_core::components::EntityModel,
-            )>();
+            release_actor_model(
+                &mut commands,
+                entity,
+                id,
+                in_flight.as_deref_mut(),
+                &q_models,
+                &q_stepped,
+            );
         }
     }
     // A cutscene cast's Motion stage owns the caster's pose (the gate guard's

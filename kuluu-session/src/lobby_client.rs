@@ -14,14 +14,22 @@ use crate::auth_client::{AuthSession, LOBBY_AUTH_CODE_LEN};
 use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
 mod kept_login;
+mod player_data;
+#[cfg(test)]
+mod sign_in_tests;
 
 use kept_login::KeptSlot;
+use player_data::request_player_data;
 
 const DATA_CHARLIST_SIZE: usize = 0x148;
 
 const IXFF_HEADER_SIZE: usize = 28;
 
 const DATA_CMD_CHAR_LIST: u8 = 0xA1;
+/// Opens a new data connection with the session hash and no account. LSB
+/// registers the connection from it, so a later 0x1F on the view connection
+/// finds it (docs/lobby-provider.md).
+const DATA_CMD_HELLO: u8 = 0xFE;
 const DATA_CMD_HANDOFF: u8 = 0xA2;
 
 // vendor/server/src/login/view_session.cpp view_session::read_func, the
@@ -202,15 +210,17 @@ pub struct MapHandoff {
     pub login: LoginMasks,
 }
 
-/// The reply a sign-in waits for, in the order it asks for them.
+/// The request a sign-in waits on, in the order it sends them
+/// (docs/lobby-progress-bar-fill-20261226.json).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SignInStep {
-    /// The 0x05 that answers the 0x26.
+    /// The 0x26, answered by the 0x05.
     #[default]
     Connection,
-    /// The data character list that answers the 0xA1.
+    /// The 0x1F, answered on the data connection, then the 0xA1, answered by
+    /// the character list and the view roster.
     PlayerData,
-    /// The view roster that follows it.
+    /// The 0x24, answered by the 0x23 world list.
     ServerData,
 }
 
@@ -484,19 +494,7 @@ impl LobbyHandle {
 
     /// The worlds a new character can be created on.
     pub async fn world_list(&mut self) -> Result<Vec<LobbyWorld>> {
-        let request = build_view_passwd_request(VIEW_CMD_WORLD_LIST, &mut self.wire);
-        self.view.write_all(&request).await?;
-        self.view.flush().await?;
-        tracing::debug!("lobby handle: 0x24 world list request sent");
-        let reply = lobby_io("0x23 world list", read_world_list(&mut self.view)).await;
-        // LSB steps its key counter on the reply and on a refusal of 0x24.
-        if reply
-            .as_ref()
-            .map_or_else(|err| LobbyRefusal::of(err).is_some(), |_| true)
-        {
-            self.wire.on_key_advancing_reply();
-        }
-        reply.context("0x24 world list")
+        request_world_list(&mut self.view, &mut self.wire).await
     }
 
     /// Sends the 0x22 check of the name, world and Gold World Pass. A refusal
@@ -832,6 +830,11 @@ impl LobbyClient {
         let excode_client = self.excode_client.unwrap_or_else(client_excode_client);
         let file_sum = self.file_sum.or_else(client_file_sum);
         let mut wire = LobbyWire::for_session(auth, file_sum)?;
+        if connection == DataConnection::New {
+            data.write_all(&build_data_hello(&wire.data_identifier()))
+                .await?;
+            data.flush().await?;
+        }
         let login = build_lobby_login(&wire, &version_code, excode_client);
         view.write_all(&login).await?;
         view.flush().await?;
@@ -852,23 +855,7 @@ impl LobbyClient {
             "lobby: 0x05 key received"
         );
 
-        // The server stops reading a data connection after the 0xA2 handoff
-        // until it writes to it again, so a kept one must be asked through the
-        // view connection before the 0xA1
-        // (vendor/server/src/login/data_session.cpp data_session::read_func).
-        if connection == DataConnection::Kept {
-            let request = build_view_passwd_request(VIEW_CMD_PLAYER_DATA, &mut wire);
-            view.write_all(&request).await?;
-            view.flush().await?;
-            tracing::info!("lobby: 0x1F player data request sent");
-            let reply = read_data_message(&mut data, &mut view, "0x01 request (data)", "0x1F");
-            let message = tokio::time::timeout(KEPT_REPLY_TIMEOUT, reply)
-                .await
-                .context("the kept data connection did not answer the 0x1F")??;
-            if message[0] != DATA_REQ_CHAR_LIST {
-                bail!("expected 0x01 after 0x1F, got {message:?}");
-            }
-        }
+        request_player_data(&mut view, &mut data, &mut wire, connection).await?;
 
         let req_a1 = build_data_a1(auth.account_id, 0, &wire.data_identifier());
         data.write_all(&req_a1).await?;
@@ -884,7 +871,6 @@ impl LobbyClient {
             count = charlist.characters.len(),
             "lobby: 0xA1 char-list received"
         );
-        self.step.send_replace(SignInStep::ServerData);
         let slots = lobby_io("chr_info2 (view)", parse_view_chr_info2(&mut view)).await?;
         wire.on_key_advancing_reply();
 
@@ -894,6 +880,11 @@ impl LobbyClient {
             content_ids,
             "lobby: chr_info2 parsed"
         );
+
+        // A sign-in asks for the worlds before it shows the list; creation asks
+        // again.
+        self.step.send_replace(SignInStep::ServerData);
+        request_world_list(&mut view, &mut wire).await?;
 
         Ok(LobbyHandle {
             view,
@@ -1006,6 +997,13 @@ impl LobbyClient {
         })
         .await
     }
+}
+
+fn build_data_hello(session_hash: &[u8; 16]) -> Vec<u8> {
+    let mut buf = vec![0u8; IXFF_HEADER_SIZE];
+    buf[0] = DATA_CMD_HELLO;
+    buf[12..28].copy_from_slice(session_hash);
+    buf
 }
 
 fn build_data_a1(account_id: u32, search_server_ip: u32, session_hash: &[u8; 16]) -> Vec<u8> {
@@ -1254,6 +1252,23 @@ fn build_view_passwd_request(command: u32, wire: &mut LobbyWire) -> Vec<u8> {
         .copy_from_slice(&wire.next_passwd());
     wire.seal(&mut buf);
     buf
+}
+
+/// Asks for the worlds with the 0x24 and reads the 0x23 that answers it.
+async fn request_world_list(view: &mut TcpStream, wire: &mut LobbyWire) -> Result<Vec<LobbyWorld>> {
+    let request = build_view_passwd_request(VIEW_CMD_WORLD_LIST, wire);
+    view.write_all(&request).await?;
+    view.flush().await?;
+    tracing::debug!("lobby: 0x24 world list request sent");
+    let reply = lobby_io("0x23 world list", read_world_list(view)).await;
+    // LSB steps its key counter on the reply and on a refusal of 0x24.
+    if reply
+        .as_ref()
+        .map_or_else(|err| LobbyRefusal::of(err).is_some(), |_| true)
+    {
+        wire.on_key_advancing_reply();
+    }
+    reply.context("0x24 world list")
 }
 
 /// Reads the 0x23 world list, or the refusal that answers 0x24.
@@ -1836,6 +1851,7 @@ async fn read_lpkt_next_login(
 
 #[cfg(test)]
 mod tests {
+    use super::sign_in_tests::serve_sign_in;
     use super::*;
     use crate::auth_client::LobbyAuthCode;
     use crate::lobby_wire::HEADER_IDENTIFIER_OFFSET;
@@ -1918,13 +1934,13 @@ mod tests {
     pub(super) const KEY3: [u8; 20] = [0x11; 20];
     pub(super) const EXPECTED_MAP_SEED: [u8; 20] = [
         0xda, 0x3e, 0x47, 0xef, 0xef, 0x64, 0x09, 0x70, 0x73, 0x0e, 0x56, 0xd1, 0xaa, 0x4a, 0xa9,
-        0xc1, 0x55, 0xe0, 0x5d, 0xad,
+        0xc1, 0x58, 0xe0, 0x5d, 0xad,
     ];
     const HANDOFF_SERVER_IP: u32 = 0x0100_007F;
     const HANDOFF_SERVER_PORT: u16 = ffxi_proto::map::MAP_PORT;
     pub(super) const DATA_ACK_SELECT: [u8; 5] = [DATA_RESP_SELECT_ACK, 0, 0, 0, 0];
 
-    const ROSTER_WORLD: &str = "Testworld";
+    pub(super) const ROSTER_WORLD: &str = "Testworld";
 
     pub(super) fn slot(char_id: u32, name: &str) -> CharSlot {
         CharSlot {
@@ -2063,15 +2079,8 @@ mod tests {
         let server = tokio::spawn(async move {
             let (mut view, _) = view.accept().await.unwrap();
             let (mut data, _) = data.accept().await.unwrap();
-            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-            view.read_exact(&mut login).await.unwrap();
-            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
-                .await
-                .unwrap();
+            serve_sign_in(&mut view, &mut data, &roster).await;
             let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
-            data.read_exact(&mut req_charlist).await.unwrap();
-            data.write_all(&charlist_packet(1)).await.unwrap();
-            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
 
             let mut rename = [0u8; RENAME_PACKET_SIZE as usize];
             view.read_exact(&mut rename).await.unwrap();
@@ -2623,15 +2632,8 @@ mod tests {
         let server = tokio::spawn(async move {
             let (mut view, _) = view.accept().await.unwrap();
             let (mut data, _) = data.accept().await.unwrap();
-            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-            view.read_exact(&mut login).await.unwrap();
-            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
-                .await
-                .unwrap();
+            serve_sign_in(&mut view, &mut data, &roster).await;
             let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
-            data.read_exact(&mut req_charlist).await.unwrap();
-            data.write_all(&charlist_packet(1)).await.unwrap();
-            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
 
             let mut check = [0u8; NAME_CHECK_PACKET_SIZE as usize];
             view.read_exact(&mut check).await.unwrap();
@@ -2730,17 +2732,7 @@ mod tests {
         tokio::spawn(async move {
             let (mut view, _) = view.accept().await.unwrap();
             let (mut data, _) = data.accept().await.unwrap();
-            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-            view.read_exact(&mut login).await.unwrap();
-            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
-                .await
-                .unwrap();
-            let mut req = [0u8; IXFF_HEADER_SIZE];
-            data.read_exact(&mut req).await.unwrap();
-            data.write_all(&charlist_packet(roster.len() as u8))
-                .await
-                .unwrap();
-            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
+            serve_sign_in(&mut view, &mut data, &roster).await;
             let mut select = vec![0u8; VIEW_SELECT_PACKET_SIZE as usize];
             view.read_exact(&mut select).await.unwrap();
             view.write_all(&view_error_packet(332)).await.unwrap();
@@ -2845,17 +2837,7 @@ mod tests {
         let (mut view, _) = view.accept().await.ok()?;
         let (mut data, _) = data.accept().await.ok()?;
 
-        let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-        view.read_exact(&mut login).await.ok()?;
-        assert_eq!(&login[8..12], &VIEW_CMD_LOBBY_LOGIN.to_le_bytes());
-        view.write_all(&key_packet(FAKE_EXCODE_SERVER)).await.ok()?;
-        let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
-        data.read_exact(&mut req_charlist).await.ok()?;
-
-        data.write_all(&charlist_packet(roster.len() as u8))
-            .await
-            .ok()?;
-        view.write_all(&chr_info2_packet(&roster)).await.ok()?;
+        serve_sign_in(&mut view, &mut data, &roster).await;
 
         let mut select = vec![0u8; VIEW_SELECT_PACKET_SIZE as usize];
         view.read_exact(&mut select).await.ok()?;

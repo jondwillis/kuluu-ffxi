@@ -9,6 +9,7 @@ pub use kuluu_render_core::nameplate_locator::{
     anchor_bias_y, nameplate_anchor, plate_anchor, ANCHOR_MAX_SPAN, ANCHOR_SPAN_SCALE,
     FALLBACK_ACTOR_HEIGHT, MOUNTED_ANCHOR_RISE,
 };
+pub use kuluu_render_core::schedule_sets::CameraSet;
 pub use kuluu_render_core::view_camera::{
     in_game, reference_projection_aspect, self_body_fade_system, CameraMode, OperatorCamera,
     SelfBodyFade, REFERENCE_ASPECT_FACTOR, WORLD_GIZMO_LAYER,
@@ -832,6 +833,48 @@ pub fn spawn_camera(
     commands.init_resource::<CameraAxes>();
 }
 
+/// The one ordering of [`CameraSet`].
+pub fn configure_camera_sets(app: &mut App) {
+    app.configure_sets(
+        Update,
+        (
+            CameraSet::Intent.before(CameraSet::Follow),
+            CameraSet::Solve.before(CameraSet::FinalView),
+        ),
+    );
+}
+
+/// Owns the view state behind the camera policies, the [`CameraSet`] order, and what a view
+/// change does to the lens and the player's own body. A host that omits it must provide the
+/// state the camera systems read.
+pub struct CameraViewPlugin;
+
+impl Plugin for CameraViewPlugin {
+    fn build(&self, app: &mut App) {
+        configure_camera_sets(app);
+        app.init_resource::<CameraStepSmoothing>()
+            .init_resource::<AnchorFollow>()
+            .init_resource::<FirstPersonEntry>()
+            .init_resource::<SelfBodyFade>()
+            .init_resource::<ViewFov>()
+            // After the view switch, so the projection and the fade change on the switch frame
+            // itself.
+            .add_systems(
+                Update,
+                (
+                    apply_view_fov_system,
+                    self_body_fade_system.before(self_visibility_for_camera_mode_system),
+                )
+                    .after(camera_transition_system),
+            )
+            .add_systems(
+                Update,
+                self_visibility_for_camera_mode_system
+                    .after(kuluu_render_actors::scene::sync_entities_system),
+            );
+    }
+}
+
 /// Places the viewer camera each frame: the chase view (on native, the
 /// scheduling anchor that camera collision orders against), then the first
 /// person view, after camera transitions and the self actor's visual yaw.
@@ -844,6 +887,7 @@ impl Plugin for CameraPresentationPlugin {
             (chase_camera_system, firstperson_camera_system)
                 .chain()
                 .in_set(kuluu_render_core::schedule_sets::ActorPresentationSet::Camera)
+                .in_set(CameraSet::Follow)
                 .after(camera_transition_system)
                 .after(kuluu_render_actors::scene::self_visual_yaw_system)
                 .run_if(resource_exists::<kuluu_render_actors::scene::EntityMesh>),
@@ -1714,6 +1758,8 @@ mod tests {
             anchor_joint: Some(41),
             plate_reference: None,
             model_scale: 1.0,
+            seat_shift: Vec3::ZERO,
+            name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
         };
         let model = Transform {
             translation: Vec3::new(1.0, 0.0, 1.0),

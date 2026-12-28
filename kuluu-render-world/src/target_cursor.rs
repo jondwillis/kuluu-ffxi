@@ -867,6 +867,8 @@ mod tests {
                     anchor_joint: None,
                     plate_reference: None,
                     model_scale: 1.0,
+                    seat_shift: Vec3::ZERO,
+                    name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
                 },
             ))
             .id();
@@ -1041,6 +1043,8 @@ mod tests {
                     anchor_joint: None,
                     plate_reference: None,
                     model_scale: 1.0,
+                    seat_shift: Vec3::ZERO,
+                    name_rise: kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE,
                 },
             ))
             .id();

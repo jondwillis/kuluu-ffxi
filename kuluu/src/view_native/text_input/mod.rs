@@ -313,9 +313,6 @@ pub struct SlashWriters<'w, 's> {
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
-    pub(crate) party_confirms:
-        Option<ResMut<'w, crate::view_native::target_selection::party_cursor::PartyCursorConfirms>>,
-
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
 
     pub check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
@@ -327,6 +324,8 @@ pub struct SlashWriters<'w, 's> {
     pub trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
+    /// Absent without the macro execution plugin; no macro then waits on a pick.
+    pub(crate) sub_target_picks: Option<ResMut<'w, macros::SubTargetPicks>>,
     pub dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
 
     pub active_chat_tab: ResMut<'w, ActiveChatTab>,
@@ -773,7 +772,6 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let mut confirmed = false;
-                let row_pick = state.party.is_some();
                 if let Some(next) = chat_over_cursor(&bindings, ev.key_code, state).or_else(|| {
                     handle_sub_target_key(
                         &ev.logical_key,
@@ -790,7 +788,7 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
                 if confirmed {
-                    confirm_feedback(&mut slash_writers, row_pick);
+                    accept_sub_target_pick(&mut slash_writers);
                 }
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
@@ -2481,15 +2479,6 @@ fn open_slash_sub_target(
 /// covers the server refusing with a rejection line instead.
 const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(500);
 
-/// The cue of an accepted confirm, and the count that lets a macro held by the
-/// party-row cursor go on.
-fn confirm_feedback(writers: &mut SlashWriters, row_pick: bool) {
-    play_target_confirm(writers);
-    if let Some(count) = writers.party_confirms.as_deref_mut().filter(|_| row_pick) {
-        count.0 += 1;
-    }
-}
-
 /// The wire pair of a picked id: its entity, else its party row, since a member
 /// in another zone has no entity here.
 fn named_target(
@@ -2503,6 +2492,14 @@ fn named_target(
         let member = party.iter().find(|m| m.id == id);
         member.map(|m| (m.id, m.act_index))
     })
+}
+
+/// Cues a confirmed sub-target pick and records it for a macro that waits on it.
+fn accept_sub_target_pick(writers: &mut SlashWriters) {
+    play_target_confirm(writers);
+    if let Some(picks) = writers.sub_target_picks.as_deref_mut() {
+        picks.record();
+    }
 }
 
 /// The cue of a confirm the target window accepted.

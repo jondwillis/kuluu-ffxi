@@ -16,7 +16,7 @@ Start:
 - Use the project instructions in context. Load only the skill sections that the next step needs.
   Implement work needs the reference evidence gate in reference-client, and the verify and client-plugins skills.
   Trials need `.agents/skills/bead-cycle/references/environment.md`: Leases, Servers, Host reservations, and Pacing and limits.
-- The coordinator claimed your Beads for you. Run `bd show <id>` and read the notes before any other step.
+- The coordinator claimed your Beads for you. Run `bd show <id>` and read the notes before any other step. A charting brief is the exception: there, do not run `bd show` before the chart commit.
 - Edit and commit only in your own worktree. Never commit in the main checkout or on `main`.
 - `bd` works from your worktree with no port variable. Do not `cd` to the main checkout for it.
 

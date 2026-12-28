@@ -476,16 +476,21 @@ pub enum Mount {
     Chocobo { colour: ChocoboColour },
     /// Any other `MOUNTTYPE`, carried verbatim.
     Other { mount_id: u8 },
-    /// A chocobo with chosen parts: the race config and the head, body, hands, legs and feet
-    /// models. A running event names them, and the Noble Chocobo has fixed ones.
+    /// A chocobo that a running event put its rider on. The event names the
+    /// race config and the head, body, hands, legs and feet models.
     EventChocobo { race: u8, models: [u16; 5] },
+    /// A ridden personal or Noble Chocobo, with the parts its rider's words name.
+    PersonalChocobo { race: u8, models: [u16; 5] },
 }
 
 impl Mount {
     /// Whether this mount's model comes from the PC race-config family rather
     /// than the NPC mount block.
     pub fn is_chocobo(self) -> bool {
-        matches!(self, Mount::Chocobo { .. } | Mount::EventChocobo { .. })
+        matches!(
+            self,
+            Mount::Chocobo { .. } | Mount::EventChocobo { .. } | Mount::PersonalChocobo { .. }
+        )
     }
 }
 
@@ -722,14 +727,18 @@ impl Entity {
         if matches!(self.kind, EntityKind::Pc) {
             return self.name_hidden();
         }
-        self.name_vis.is_some_and(|flags| flags & 0x20 != 0) && !self.char_flags.play_online
+        (self.name_hidden() || self.name_vis_marks_npc_nameless()) && !self.char_flags.play_online
     }
 
-    /// NPC-style name suppression or force-visible flags hide the target gauge.
+    fn name_vis_marks_npc_nameless(&self) -> bool {
+        self.name_vis.is_some_and(|flags| flags & 0x20 != 0)
+    }
+
+    /// The 0x20 name flag or the force-visible flag hides the target gauge; the hide-name bit leaves it.
     /// Model-class suppression is resolved separately by the presentation owner.
     pub fn target_hp_hidden_by_flags(&self) -> bool {
         !matches!(self.kind, EntityKind::Pc)
-            && (self.overhead_name_hidden() || self.char_flags.play_online)
+            && (self.name_vis_marks_npc_nameless() || self.char_flags.play_online)
     }
 
     /// The look the model is built from: the costume model while there is one, else
@@ -957,10 +966,9 @@ impl ChatChannel {
     }
 }
 
-/// Which retail colour a run of a chat line takes. Retail renders some
-/// substitutions apart from the text around them — the item name in
-/// "You find a [lizard tail] on the Rock Lizard." is green against the rest
-/// (`.agents/skills/retail-observe/references/treasure-pool-chat.md`).
+/// Which colour a run of a chat line takes. Some substitutions render apart from the text
+/// around them: the item name in "You find a [lizard tail] on the Rock Lizard." is green
+/// against the rest. Unverified: read the colours of a loot line in the reference.
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ChatSpanKind {
@@ -1802,6 +1810,12 @@ pub struct SceneSnapshot {
     /// Above 0 when s2c 0x01B lets a non-mentor rate Assist lines.
     #[serde(default)]
     pub can_thumbs_up_mentor: u8,
+    /// Bit N set = the Master Levels window lists JOBTYPE N, from s2c 0x01B.
+    #[serde(default)]
+    pub job_mastery_flags: u32,
+    /// Master level per job id from s2c 0x01B. Empty until then.
+    #[serde(default)]
+    pub job_mastery_levels: Vec<u8>,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -3515,9 +3529,8 @@ pub struct AuctionUi {
     pub busy: Option<AuctionBusy>,
 }
 
-/// Which retail spinner the in-flight AH op renders ("Downloading data .." /
-/// "Placing bid ...", observation record
-/// .agents/skills/retail-observe/references/auction-house.md).
+/// Which spinner the in-flight AH op renders ("Downloading data .." / "Placing bid ...").
+/// Unverified: read both strings on the reference's auction screens.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AuctionBusy {
@@ -4520,6 +4533,11 @@ pub struct DialogState {
     /// The tabula the event shows view only, or `None` when no view is open.
     #[serde(default)]
     pub maze_view: Option<MazeTabulaView>,
+    /// The runs of [`DialogState::prompt`] drawn in a text colour other than
+    /// the default: its key-item names and the runs `{SetColor:n}` marks. The
+    /// query window draws them in its title.
+    #[serde(default)]
+    pub prompt_colors: Vec<ChoiceColorRun>,
 }
 
 /// A message position: a value of 0 or more is in UI pixels from the window
@@ -6334,6 +6352,8 @@ mod tests {
             mastery_rank: None,
             mentor_rank: 0,
             can_thumbs_up_mentor: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: Vec::new(),
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -6792,7 +6812,7 @@ mod tests {
         for (flags, hidden) in [
             (None, false),
             (Some(0), false),
-            (Some(8), false),
+            (Some(8), true),
             (Some(32), true),
             (Some(112), true),
         ] {
@@ -7292,6 +7312,8 @@ mod tests {
             "mastery_rank",
             "mentor_rank",
             "can_thumbs_up_mentor",
+            "job_mastery_flags",
+            "job_mastery_levels",
             "party_status_effects",
             "maze_unlocks",
             "maze_tabulae",
@@ -7455,7 +7477,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

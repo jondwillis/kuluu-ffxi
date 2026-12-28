@@ -32,7 +32,6 @@ pub struct TargetSelectionPlugin;
 impl Plugin for TargetSelectionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ActorOrder>()
-            .init_resource::<party_cursor::PartyCursorConfirms>()
             .add_systems(
                 Update,
                 party_cursor::party_cursor_rows_system

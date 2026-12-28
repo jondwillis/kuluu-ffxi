@@ -118,13 +118,14 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
 ### Charting worker brief
 
 A coordinator gives a charting worker only its actor, Bead, gap text, question, chart file and leads.
-Put "Do not run `bd show` before the chart commit" in the prompt itself. Workers run their usual start check before they read this file. The rest is here and applies to each charting worker:
+Put two lines in the prompt itself: the worktree command as the first step, and "Do not run `bd show` before the chart commit". Workers act before they read this file, and one committed a chart on the coordinator's branch. The rest is here and applies to each charting worker:
 
 - Start no client and no server, build nothing, and edit no `.rs` file. Prefix each `bd` command with `BEADS_ACTOR=<actor>`.
 - Make the worktree with `worker_worktree.py --actor <actor> --base <coordinator branch>` and commit there. The coordinator claimed the Bead, merges and pushes.
 - Follow the five steps above. Do not run `bd show`, or open Kuluu source, observations or the gap record, before the chart commit.
 - Print only the part of a listing that you need. Large dumps made earlier workers use twice their budget.
-- Budget: 100K tokens. Stop at about 30K with no entry point, leave the gap open, and record what you searched on the Bead.
+- Budget: 150K tokens for the whole task. On 2026-12-27, 34 workers used 107K to 270K. Stop at about 30K with no entry point, leave the gap open, and record what you searched on the Bead.
+  Pipe each listing through `rg` or `sed -n` for the lines you need. Unfiltered listings caused most of the excess.
 - When the Bead owns other gaps, leave them open and keep their scope in the Bead. If Kuluu differs, give this gap a new child bug as its owner.
 - Give each new Bead a parent. Do not use the label `no-parity-row` on a Bead that owns a gap.
 - Before hand-back, `python3 scripts/parity_scorecard.py --check-census` must print no ERROR line, and the claim must be released.

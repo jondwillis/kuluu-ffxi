@@ -9,7 +9,7 @@ use ffxi_proto::decode::CurrencyField;
 use super::key_item_window::{KEY_ITEM_ROW_HEIGHT, LIST_INDENT};
 use super::list_view;
 use super::menu_list::{
-    self, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING, LABEL_INSET,
+    self, LeadingArt, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING, LABEL_INSET,
 };
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::SceneState;
@@ -34,10 +34,6 @@ pub const CURRENCIES_TITLE_HELP: u16 = 721;
 
 /// Rows the panel shows at once (reference frame c000).
 pub const CURRENCY_VISIBLE_ROWS: usize = 8;
-
-/// The reference bullet before each label is a green dot that keeps its
-/// colour on the cursor row.
-const CURRENCY_DOT: Color = Color::srgb_u8(149, 179, 90);
 
 /// Menu labels and help text from the install (`ffxi_dat::menu_text`). Empty
 /// on clients whose entry indices are unobserved.
@@ -132,7 +128,8 @@ impl Plugin for CurrencyPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.init_resource::<CurrencyViewport>()
+        app.init_resource::<CurrencyText>()
+            .init_resource::<CurrencyViewport>()
             .add_systems(self.spawn_schedule, spawn_currency_panel)
             .add_systems(
                 Update,
@@ -247,7 +244,7 @@ fn update_currency_panel(
         .skip(start.start)
         .take(CURRENCY_VISIBLE_ROWS)
         .map(|(index, row)| MenuListRow {
-            leading_dot: Some(CURRENCY_DOT),
+            leading_art: Some(LeadingArt::CloseBead),
             note: Some(currency_value(&state.snapshot, page, row).to_string()),
             // Unset on the cursor row, so the value takes the list's cursor colour.
             note_tint: (index != cursor).then_some(theme::TEXT),
