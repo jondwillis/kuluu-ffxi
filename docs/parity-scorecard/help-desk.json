@@ -261,12 +261,12 @@
   {
    "family": "help-desk",
    "scenario": "Adventuring Primer page view: the pad right stick zooms the page and the camera stays",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference zooms the page with the right stick vertical axis (down zooms out) and ignores the horizontal axis; Kuluu leaves the page and rotates the camera behind it.",
+   "reason": "Stage 56: stick up zooms in, stick down zooms out, stick right changes nothing, and the camera yaw and pitch stay the same, as in the recorded reference (w101).",
    "bead": "kuluu-next-zdd.155",
-   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
-   "identity": "b64a-w101-29fae3e3a"
+   "evidence": "artifacts/implement-2d89/s55/checks/zdd.155/sheet.png; artifacts/implement-2d89/s55/checks/zdd.155/result.txt",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }

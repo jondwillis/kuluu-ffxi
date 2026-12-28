@@ -901,12 +901,12 @@
   {
    "family": "audio",
    "scenario": "Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "West Ronfaure under server weather 6: the reference environment stays suny and plays dry se101005; Kuluu plays wet se101014.",
+   "reason": "Stage 56: own steps play se101005 in West Ronfaure under server weather 6 and 0, and se101015 in La Theine under weather 6, as the stored reference half.",
    "bead": "kuluu-next-f6s0.137",
-   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json case wet-dry-sunny-zone",
-   "identity": "b64a-w140-7ae1040d8"
+   "evidence": "artifacts/implement-2d89/s56/checks/f6s0.137/result.txt",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "audio",

@@ -1034,12 +1034,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Greyed menu rows: disabled text colour (Root Synthesis and Party, dim White Magic rows)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws disabled text blue-violet: Root about (192,195,255), list (153,153,195). Kuluu draws (148,161,189) on Root and neutral (128,128,128) in the list. Enabled text is white on both.",
+   "reason": "Stage 56: the greyed Root row (Linkshell, no linkshell held) has core (192,195,255), the stored reference value; dim White Magic rows are (154,153,195) against (153,153,195).",
    "bead": "kuluu-next-zqlo.31.183",
-   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w136/root_ref.png, artifacts/survey-b64a-w136/root_kuluu.png, artifacts/survey-b64a-w138/wm01_ref.png, artifacts/survey-b64a-w138/wm01_kuluu.png",
-   "identity": "b64a-w136-f95938931"
+   "evidence": "artifacts/implement-2d89/s56/checks/rootgrey/root_kuluu.png; artifacts/implement-2d89/s56/checks/zqlo.31.183/list_kuluu.png",
+   "identity": "implement-2d89-d5fd880d0"
   },
   {
    "family": "menus-level-2",
