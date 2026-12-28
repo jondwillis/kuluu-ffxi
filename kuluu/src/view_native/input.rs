@@ -5128,6 +5128,29 @@ mod tests {
         );
     }
 
+    #[test]
+    fn an_open_primer_page_holds_the_camera_under_the_right_stick() {
+        let mut drive = MoveDrive::new();
+        let mut page = kuluu_render::hud::help_desk_page::PrimerPageView::default();
+        page.show(1, 1);
+        drive.app.insert_resource(page);
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .camera = Vec2::ONE;
+        let yaw = drive.camera_yaw();
+        drive.run(SETTLE_TICKS);
+        assert_eq!(drive.camera_yaw(), yaw, "the camera turned behind the page");
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::help_desk_page::PrimerPageView>()
+            .close();
+        drive.run(SETTLE_TICKS);
+        assert_ne!(drive.camera_yaw(), yaw);
+    }
+
     /// A rider's held keys and auto-run do nothing until its chocobo has left.
     #[test]
     fn a_dismount_holds_the_player_until_the_chocobo_has_left() {
