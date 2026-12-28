@@ -1,5 +1,6 @@
 mod census;
 mod child_frame;
+mod child_links;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
 mod emit_gate;
@@ -754,6 +755,8 @@ struct ChildDraw {
     mat: Handle<FfxiParticleMaterial>,
     draw_path: D3mDrawPath,
     tracks: GeneratorTracks,
+    /// The generators that sec2 0x3C links to this one, each a [`ChildPayload::Draw`].
+    links: Vec<ChildFactory>,
 }
 
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
@@ -4290,21 +4293,10 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
             if entities.contains(&parent) && !births.contains_key(&parent) {
                 return true;
             }
-            let mut emitted = Vec::new();
-            if frames > 0.0 {
-                for position in births.get(&parent).into_iter().flatten() {
-                    for _ in 0..emission_count(g) {
-                        let life = varied_life(g);
-                        emit(g, life);
-                        if let Some(particle) = g.particles.last_mut() {
-                            if g.def.parent_position_copy {
-                                particle.pos += *position;
-                            }
-                            emitted.push(particle.pos);
-                        }
-                    }
-                }
-            }
+            let emitted = match births.get(&parent) {
+                Some(at) if frames > 0.0 => child_links::emit_at_births(g, at),
+                _ => Vec::new(),
+            };
             births.insert(g.entity, emitted);
             false
         });
@@ -4699,19 +4691,9 @@ fn instantiate_child_generators(
                 )
                 .filter(|_| r.owner.is_some())
                 .map_or(EmissionClock::Legacy, EmissionClock::Ordinary);
+                let links = std::mem::take(&mut d.links);
                 let mesh = meshes.add(empty_mesh());
-                let entity = commands
-                    .spawn((
-                        InGameEntity,
-                        Mesh3d(mesh.clone()),
-                        MeshMaterial3d(d.mat.clone()),
-                        Transform::IDENTITY,
-                        Visibility::default(),
-                        bevy::camera::visibility::NoFrustumCulling,
-                        bevy::light::NotShadowCaster,
-                        bevy::light::NotShadowReceiver,
-                    ))
-                    .id();
+                let entity = child_links::spawn_mesh_entity(commands, &mesh, &d.mat);
                 let single = r.owner.is_none() && range_exempt(&d.def);
                 let expiry_origin = lineage
                     .filter(|_| r.owner.is_none())
@@ -4776,6 +4758,7 @@ fn instantiate_child_generators(
                         p.child_gens.push(new_idx);
                     }
                 }
+                child_links::spawn_links(sim, new_idx, links, commands, meshes);
                 // The reference updates the clone once inside the parent's creation, and a
                 // single-element expiry child once before it stops it.
                 if r.owner.is_some() || single {
@@ -4789,6 +4772,7 @@ fn instantiate_child_generators(
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
                     advance_generator(&mut sim.generators[new_idx], first);
+                    child_links::emit_linked_births(sim, new_idx);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
                 }
@@ -4904,8 +4888,9 @@ fn resolve_child_bindings(
             }
             continue;
         };
-        // A cycle in the binding chain would recurse forever; retail data has none.
-        if !visited.insert((child_dir, id)) {
+        // A cycle in the binding chain would recurse forever; retail data has none. Two parents
+        // may bind the same generator, so an id leaves the set after its own chain.
+        if visited.contains(&(child_dir, id)) {
             error!(
                 "child generator '{}' of gen '{}' [{}] forms a binding cycle — chain dropped",
                 String::from_utf8_lossy(&id),
@@ -4940,9 +4925,21 @@ fn resolve_child_bindings(
             });
             continue;
         }
-        let Some((template, sprite_frames, tex, draw_path)) =
-            resolve_mesh(tier, global, child_dir, child_def, images, false)
-        else {
+        visited.insert((child_dir, id));
+        let child = child_links::drawable_child(
+            child_def,
+            tier,
+            global,
+            ChunkLabel {
+                directory: child_dir,
+                name: id,
+            },
+            images,
+            mats,
+            visited,
+        );
+        visited.remove(&(child_dir, id));
+        let Some(child) = child else {
             error!(
                 "child generator '{}' of gen '{}' [{}] has no drawable mesh — binding dropped",
                 String::from_utf8_lossy(&id),
@@ -4951,31 +4948,10 @@ fn resolve_child_bindings(
             );
             continue;
         };
-        let specular = specular_layer(child_def, draw_path, tier, global, images);
-        let mat = mats.add(
-            FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
-                .with_specular(specular),
-        );
         out.push(ChildFactory {
-            name: id,
-            children: resolve_child_bindings(
-                child_def, tier, global, child_dir, images, mats, visited,
-            ),
             on_expiry,
             placement,
-            payload: ChildPayload::Draw(Box::new(ChildDraw {
-                label: ChunkLabel {
-                    directory: child_dir,
-                    name: id,
-                },
-                def: *child_def,
-                template,
-                sprite_frames,
-                mat,
-                draw_path,
-                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None)
-                    .with_point_spawn(child_def, child_dir, tier, global),
-            })),
+            ..child
         });
     }
     out
@@ -5304,6 +5280,7 @@ fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f3
         } else if index >= first_new_child && parent_updated == Some(true) {
             refresh_child(sim, index, step);
             advance_generator(&mut sim.generators[index], step);
+            child_links::emit_linked_births(sim, index);
         }
     }
 }
@@ -7880,6 +7857,8 @@ mod tests {
     mod camera_space_mesh;
     mod census;
     mod child_frame;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod child_links;
     mod cleanup_capture;
     mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
@@ -18883,6 +18862,7 @@ mod tests {
                 mat: Handle::default(),
                 draw_path: D3mDrawPath::D3m,
                 tracks: GeneratorTracks::default(),
+                links: Vec::new(),
             })),
             children: Vec::new(),
         }
