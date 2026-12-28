@@ -13017,6 +13017,55 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/16.jpg",
    "identity": "b64a-w104-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: model and rider idle clip for mount ids 2, 4, 5, 7, 9, 11, 15, 16, 24, 25, 27 to 33 and 35 to 37 seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player, animate it while standing and play the same rider clip. Loop period is not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount start seen by another player: rider clip before the non-chocobo mount clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plays the chocobo riding clip chi0 for 30 to 134 ms first; the reference blends from idl to the mount clip.",
+   "bead": "kuluu-next-f6s0.30.32",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks in shallow water (ground material 8)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws fmrk on material 8 (scale 0.15, 0.19 on Galka and Tarutaru); Kuluu draws none.",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep step splash generators on shallow water (ground material 8)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs 0800, w800 and a801 to a804 behind a runner; Kuluu draws none.",
+   "bead": "kuluu-next-fk50.231",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water Spirit (model 12) idle: drawn body",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a translucent blue dome above the bubbles; Kuluu draws the bubbles only.",
+   "bead": "kuluu-next-fk50.230",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "identity": "b64a-w106-29fae3e3a"
   }
  ]
 }

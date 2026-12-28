@@ -4541,7 +4541,7 @@
   {
    "family": "world-render",
    "scenario": "Actor motion for models whose motion files take the file-specific translation rewrite: pose per frame against an unaffected control",
-   "basis": "Static research 2026-12-27 (survey-b64a-w13): the file domain is known. Clips of elemental models 8 to 15 and 436 to 443 get a translation marker; three Titan rock-throw files get scale 10.5 changed to -5.5. Neither client compared.",
+   "basis": "Static research 2026-12-27 (survey-b64a-w13). survey-b64a-w106 summoned Water Spirit: Kuluu draws no dome body (kuluu-next-fk50.230), so joint 7 and 8 pose could not be compared; Earth Spirit and the rock throw not run.",
    "reachability": "Marker: field zone, Summoner casts Water Spirit (model 12); record joints 7 and 8 per frame while it idles; control Earth Spirit (model 11). Scale: Titan Megalith Throw (category 13, animation 51), rock size per frame; control injected mob skill animation 549. Repeat in both clients.",
    "owner_bead": "kuluu-next-16kj",
    "priority": 3,
@@ -5403,17 +5403,22 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "residual_of": "world-render: Mount idle standing seen by another player, the other mount ids: loop and pose",
    "basis": "survey-b64a-w93 paired five ids for model and motion; Crab and adamantoise have one view each.",
-   "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame."
+   "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame.",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "scorecard_rows": [
+    "world-render: Remote mount idle: model and rider idle clip for mount ids 2, 4, 5, 7, 9, 11, 15, 16, 24, 25, 27 to 33 and 35 to 37 seen by another player",
+    "world-render: Mount start seen by another player: rider clip before the non-chocobo mount clip"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 survey-b64a-w106",
    "priority": 3,
    "owner_bead": "kuluu-next-uv3r",
    "confidence": "exists",
@@ -5425,7 +5430,12 @@
     "whether actor scale reaches the drawn size"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json"
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footmarks in shallow water (ground material 8)",
+    "world-render: Footstep step splash generators on shallow water (ground material 8)"
+   ]
   },
   {
    "family": "world-render",
@@ -5490,6 +5500,42 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "confidence": "exists",
+   "residual_of": "world-render: Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
+   "basis": "survey-b64a-w106 paired 2 to 37 except these; loop period and rider clip rate were load bound.",
+   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name>, motion traces and a 15 s capture per view."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: drawn footmark element scale in Kuluu against the reference 0.15 by 0.19",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-uv3r",
+   "confidence": "exists",
+   "residual_of": "world-render: Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
+   "basis": "survey-b64a-w106 read the reference scale on Galka and Tarutaru; Kuluu draws no footmark on material 8.",
+   "reachability": "Run on sand in both clients and read particle_census elements scale for fmrk."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Water Spirit (model 12) idle: drawn body",
+   "state": "scored 2026-12-27 survey-b64a-w106",
+   "priority": 2,
+   "owner_bead": "kuluu-next-fk50.230",
+   "confidence": "exists",
+   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
+   "scorecard_rows": [
+    "world-render: Water Spirit (model 12) idle: drawn body"
+   ],
+   "basis": "Found while pairing the motion file rewrite pose.",
+   "reachability": "Summoner casts Water Spirit; view from the side."
   }
  ]
 }
