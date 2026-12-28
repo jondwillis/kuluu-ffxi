@@ -504,6 +504,16 @@
    "owner_bead": "kuluu-next-kva4.20",
    "basis": "User report 2026-12-27: Kuluu does nothing. The matched West row covers opening only; the reference with the menu open is not recorded.",
    "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row."
+  },
+  {
+   "family": "input",
+   "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-zqlo.31.182",
+   "confidence": "exists",
+   "basis": "Kuluu 09449686f gives focus to the cell under the resting pointer (artifacts/implement-d433-w250/tr1.png to tr4.png). The reference half is not observed.",
+   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test."
   }
  ]
 }
