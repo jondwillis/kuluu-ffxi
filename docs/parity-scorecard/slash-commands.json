@@ -2980,15 +2980,11 @@
   {
    "family": "slash-commands",
    "scenario": "Monstrosity: name of your own monster in action and status lines",
-   "needs": [
-    "kuluu-next-fk50.228"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Readies and wears-off lines now use the species name. Reference prints 'Rabbit' for its own uses, defeats and experience lines; Kuluu prints the character name.",
+   "status": "matched",
+   "reason": "Kuluu b6d61345e (206f102a8), local slot 1 zone 100, Surveythrn as Rabbit on synmob 3007: 'Rabbit readies Foot Kick.', 'Rabbit uses Foot Kick.', 'Rabbit defeats the Synmob.', 'Rabbit gains 200 experience points.', 'Rabbit attains level 2!', \"Rabbit's gestation effect wears off.\", 'The Synmob hits Rabbit for 1 point of damage.', 'The Synmob misses Rabbit.' and 'The Synmob scores a critical hit! Rabbit takes 3 points of damage.' all name Rabbit. Stored reference half (implement-d433-w319): 'Rabbit readies Foot Kick.', 'Rabbit uses Foot Kick.', 'Rabbit defeats the Synmob.', 'Rabbit gains 200 experience points.', and mob hit and miss lines also say Rabbit. Normal form after !monstrosity: 'Surveythrn gains 200 limit points.' Other actors are not substituted (OwnMonster replaces self_char_id only; not re-observed this run). One sample: Kuluu logs uses before defeat; the reference logged defeat and experience before uses once.",
    "bead": "kuluu-next-fk50.228",
-   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/monster/ref-kill-chat.json, artifacts/implement-d433-w319/monster/kuluu-kill-chat.json",
-   "identity": "implement-d433-w319-c3e188f29"
+   "evidence": "artifacts/implement-5f9d-w8/monster/kuluu-chat-client1.json, artifacts/implement-5f9d-w8/monster/kuluu-chat-client2.json",
+   "identity": "implement-5f9d-w8-b6d61345e"
   },
   {
    "family": "slash-commands",
