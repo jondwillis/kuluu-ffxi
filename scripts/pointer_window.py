@@ -82,13 +82,23 @@ def quartz():
         sys.exit("pointer_window: pyobjc Quartz is required (pip install pyobjc-framework-Quartz)")
 
 
+def click_through_overlay(owner, layer, bounds, display):
+    """macOS 15 keeps a transparent Dock window over the whole display; events pass through it."""
+    return owner == "Dock" and layer > 0 and tuple(bounds) == tuple(display)
+
+
 def window_stack():
     Q = quartz()
+    d = Q.CGDisplayBounds(Q.CGMainDisplayID())
+    display = (d.origin.x, d.origin.y, d.size.width, d.size.height)
     opts = Q.kCGWindowListOptionOnScreenOnly | Q.kCGWindowListExcludeDesktopElements
     out = []
     for w in Q.CGWindowListCopyWindowInfo(opts, Q.kCGNullWindowID) or []:
         b = w["kCGWindowBounds"]
         if w.get("kCGWindowOwnerName") == "Window Server" and w.get("kCGWindowName") == "Cursor":
+            continue
+        if click_through_overlay(w.get("kCGWindowOwnerName"), int(w.get("kCGWindowLayer", 0)),
+                                 (b["X"], b["Y"], b["Width"], b["Height"]), display):
             continue
         out.append({
             "id": int(w["kCGWindowNumber"]), "pid": int(w["kCGWindowOwnerPID"]),
@@ -194,6 +204,18 @@ def right_drag(start, dest, steps, settle):
     return out
 
 
+def crop_args(bounds, out):
+    """sips arguments that cut bounds (points, main display) out of a full-display picture at out."""
+    x, y, w, h = (int(v) for v in bounds)
+    return ["sips", "--cropOffset", str(y), str(x), "-c", str(h), str(w), out]
+
+
+def capture_with_cursor(bounds, out):
+    """screencapture -C omits the OS pointer with -R (macOS 15), so capture the display and crop."""
+    rc = subprocess.call(["screencapture", "-x", "-C", out])
+    return rc or subprocess.call(crop_args(bounds, out), stdout=subprocess.DEVNULL)
+
+
 def cursor_location():
     Q = quartz()
     loc = Q.CGEventGetLocation(Q.CGEventCreate(None))
@@ -267,8 +289,7 @@ def run(args):
         require_trusted()
         print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle)))
         if args.out:
-            return subprocess.call(["screencapture", "-x", "-C", "-R",
-                                    ",".join(str(int(v)) for v in win["bounds"]), args.out])
+            return capture_with_cursor(win["bounds"], args.out)
         return 0
     if args.cmd == "capture":
         win, points, blockers = locate(args, lambda b: coverage_points(b, args.inset_top), raise_first=not args.no_raise)

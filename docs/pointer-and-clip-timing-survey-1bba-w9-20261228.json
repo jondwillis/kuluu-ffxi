@@ -1,0 +1,19 @@
+{
+  "actor": "survey-1bba-w9",
+  "date": "2026-12-28",
+  "kuluu": "6ce364a52 (kuluu-stage51), --timing",
+  "evidence_dir": "artifacts/survey-1bba-w9/",
+  "pointer_release": {
+    "bead": "kuluu-next-jupb6",
+    "scenario": "Mouse Control Type 2 (--config-set mouse_control=1), West Ronfaure side, right-drag content (600,300) to (700,300), release, no further motion; scripts/pointer_window.py drag",
+    "os_pointer_screen_points": {"before": [920, 395], "during_x": [930, 940, 950, 960, 970, 980, 990, 1000, 1010, 1020], "held": [1020, 395], "released": [1020, 395]},
+    "drags": 4,
+    "valid_for_real_hardware": false,
+    "why_invalid": "The OS pointer followed every posted event, so CGEventPost bypasses a locked (disassociated) pointer.",
+    "observed": "After release both the OS arrow and Kuluu's sprite are drawn, at the drag end (full-display screencapture -C, drag4-cursor.png).",
+    "from_code_not_observed": "Under a real lock the sprite draws at MousePointer.cursor_pos, which integrates motion deltas, so it stays at the drag end. Only the OS arrow can reappear at the press point.",
+    "capture_note": "screencapture -x -C with -R omits the OS pointer; drag1.png to drag3.png show only the sprite.",
+    "needed": "A real mouse, or a virtual HID pointer that moves through the HID stack: Type 2 right-drag +100 px, release, keep still, and note where the macOS arrow and the sprite are.",
+    "row": "unverified"
+  }
+}

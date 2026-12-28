@@ -3596,9 +3596,9 @@
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
    "status": "unverified",
-   "reason": "Reference pointer stays at the drag end. Kuluu locks the OS cursor, so the pointer is expected at the press point; not observed on real hardware.",
+   "reason": "Reference pointer stays at the drag end. Kuluu 6ce364a52: posted events move the OS pointer through the lock, so they cannot test hardware. By code the sprite stays at the drag end and only the OS arrow can reappear at the press point. Needs a hardware mouse.",
    "bead": "kuluu-next-jupb6",
-   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
+   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
    "identity": "november"
   },
   {
