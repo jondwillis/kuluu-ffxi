@@ -134,7 +134,7 @@
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
    "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified. 2026-12-27 survey-b64a-w116 live: the Strange Apparatus (entity 17555994) is present after about a minute in the zone and the pool frames match in both clients. No event was started: /target by name, /targetnpc and tab did not select it. The server onTrigger starts event 11 and onTrade event 13; try those next.",
-   "reachability": "Strange Apparatus, King Ranperre's Tomb, !pos -260 7 -142 190: the zone event DAT ROM/20/127.DAT names routines mntr and moji of effe/190_/mt_d (file 290), whose generators moji, moj2, moj3 draw mesh mtmj with texture m_dup ji (desk DAT scan 2026-12-27). Open it in both clients and compare the monitor text. Unchecked: which event option runs moji.",
+   "reachability": "Strange Apparatus, zone 190, !pos -260 7 -144. Kuluu selects it with Tab, the reference with Enter; events 11 and 13 (after a trigger, !cs 13 0 0 1474 0 0 0 0 190) run in both without monitor text. Next: read events 11 to 13 of actor 17555994 in ROM/20/127.DAT for the branch that runs moji.",
    "owner_bead": "kuluu-next-fk50.238",
    "priority": 3,
    "confidence": "exists",

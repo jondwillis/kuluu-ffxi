@@ -11530,12 +11530,11 @@
   {
    "family": "world-render",
    "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 9:35",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "The pair was taken, but its record gives no far sea values for this hour.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28 at Vana 9:39, weather suny, shared server. Far sea box [470,155,590,200]: reference (45.7,98.0,83.8), Kuluu (45.8,97.8,83.4). Horizon strip [470,143,590,152] agrees within 3 per channel.",
    "bead": "kuluu-next-7vt4.1",
-   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json",
-   "identity": "november"
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json; artifacts/survey-1bba-w2/selbina/",
+   "identity": "survey-1bba-w2-6ce364a52"
   },
   {
    "family": "world-render",
