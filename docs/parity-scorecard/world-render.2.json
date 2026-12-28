@@ -12436,6 +12436,15 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Body of a player who re-enters the zone draws within 2 s of the first 0x00D",
+   "status": "matched",
+   "reason": "Reference 0.6 to 0.7 s after the packet; Kuluu 0.2 to 0.4 s after it holds the entity; host loaded.",
+   "bead": "kuluu-next-fk50.85",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/reentry/",
+   "identity": "november"
   }
  ]
 }

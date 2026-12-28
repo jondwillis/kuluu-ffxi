@@ -352,12 +352,16 @@
   {
    "family": "slash-commands",
    "scenario": "Monstrosity /monsterskill skill motion and effects",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): Foot Kick matched, Wild Oats different, needs-fix kuluu-next-1yjl.11.7",
    "priority": 4,
    "owner_bead": "kuluu-next-1yjl.11.5",
    "basis": "survey-b64a-w89 2026-12-27: request matched; one still per side cannot compare the motion.",
    "reachability": "Local server, zone 100, !addallmonstrosity, !monstrosity, delStatusEffect(GESTATION), !tp 3000, /monsterskill on a near mob; paired burst with --timing. The server sends a real result.",
-   "residual_of": "slash-commands: /monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation"
+   "residual_of": "slash-commands: /monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation",
+   "scorecard_rows": [
+    "slash-commands: Monstrosity Foot Kick: motion, impact effects, damage and return to idle",
+    "slash-commands: Monstrosity Wild Oats: projectile glow and impact burst"
+   ]
   }
  ]
 }

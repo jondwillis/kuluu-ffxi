@@ -383,13 +383,16 @@
   {
    "family": "hud",
    "scenario": "Compass pet and party dots under the job and zone conditions",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.37",
    "residual_of": "hud: Compass pet dot: party tint, a pet more than 4 yalms below its owner, and the zone and job conditions",
    "basis": "survey-b64a-w88 observed pet and party dots in West Ronfaure with both characters Beastmaster only",
    "reachability": "Shared server: the same pet and party pair in a town on flat ground, then an observer without a monster-dot job.",
-   "confidence": "exists"
+   "confidence": "exists",
+   "scorecard_rows": [
+    "hud: Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job"
+   ]
   }
  ]
 }

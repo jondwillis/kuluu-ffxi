@@ -866,6 +866,15 @@
    "bead": "kuluu-next-rvly.54",
    "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job",
+   "status": "matched",
+   "reason": "Both draw the same three dots and no monster dot; the member tint difference is its own row.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/compass/",
+   "identity": "november"
   }
  ]
 }

@@ -4845,7 +4845,7 @@
    "owner_bead": "kuluu-next-fk50.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched under load; walking return not run",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -4860,7 +4860,11 @@
     "Name plate timing relative to the body",
     "The measured paired delay"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "world-render: Body of a player who re-enters the zone draws within 2 s of the first 0x00D"
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5326,13 +5330,16 @@
   {
    "family": "world-render",
    "scenario": "Player who re-enters the zone: seconds from the first s2c 0x00D to the first drawn frame, paired on a quiet host",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched under load; walking return not run",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.85",
    "confidence": "exists",
    "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
    "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
-   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
+   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each.",
+   "scorecard_rows": [
+    "world-render: Body of a player who re-enters the zone draws within 2 s of the first 0x00D"
+   ]
   }
  ]
 }
