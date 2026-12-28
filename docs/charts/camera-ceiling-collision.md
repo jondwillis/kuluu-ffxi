@@ -122,11 +122,22 @@ In the replay, 24 of 24 requested yaws read back. Before, 10 of 24 came back tur
 
 The record is `docs/paired-questions-implement-d433-w270-20261227.json` (commit c5a665c66). The replay is `artifacts/implement-d433-w266/zone78/`.
 
+### A look point on a wall plane
+
+Western Adoulin (zone 256) at (-84, 18), height 2.85. The player stands exactly on a wall plane: x -84.0, from z 15.9 to 20.7, both sides hit. No closed door box is within 100 yalms.
+
+- The segment test drops a hit only for t below 0 or from 1 up (`0x1016cbc2`-`0x1016cbe4`, `0x1016cfd2`-`0x1016cff4`). A segment that starts on a surface therefore hits it at 0.
+- The 0.5 step puts the eye 0.5 past the look point. The final segment of the same frame starts on the same plane, and its 0.2 step puts the eye 0.2 behind.
+- Computed rest: 0.200 behind the player and 1.14 up, at headings 0 and 128, for every frame pattern tried. Recorded reference: 0.2 behind at both, 3 runs each.
+- Kuluu dropped a hit at 0. The walls 0.4 east and 0.579 west then held the eye at 0.079 west for both headings, as recorded.
+
+Kuluu now counts a hit at 0. The 12 recorded Ru'Lude placements and the other replayed places keep their results.
+The reference record is `docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json`. The replay is `artifacts/implement-d433-w266/zone256/`.
+
 ### Other open camera differences
 
 - Engaged lock after a server position change (West Ronfaure): not explained. The locked branch (`0x100201e6`-`0x10020765`) has its own test, from 1.0 over the feet with a 0.2 standoff. The difference appears without a zone change.
 - Selbina wall stop (22.9, 82.5): not explained. The run stays in one zone, and the rest distance follows the eye direction.
-- Western Adoulin (-84, 18): not explained. An earlier replay of these rules from the sent point gives Kuluu's own result, 0.08 from the player.
 - North Gustaberg, sent y 9: the same rule, but not the same cause. Kuluu does start from the sent point there, and its frame lengths bring the eye out in front.
 - North Gustaberg, sent y 11.5: open. Kuluu gives (-4.0, 2.64) from the sent point and from the floor, so the readings cannot tell them apart.
 

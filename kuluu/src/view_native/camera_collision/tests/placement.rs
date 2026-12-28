@@ -459,14 +459,52 @@ fn a_placement_inside_a_closed_door_rests_the_eye_behind_the_player() {
 fn a_posed_yaw_inside_a_closed_door_reads_back_as_requested() {
     use std::f32::consts::{FRAC_PI_2, PI};
     let (mut app, camera) = app_in_the_hazhalm_door(0, 4);
-    for yaw in [FRAC_PI_2, -FRAC_PI_2, 0.8, -2.3] {
-        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
-        chase.yaw = yaw;
-        chase.pitch = 0.0;
-        chase.seat_pose = true;
-        eye_after(&mut app, camera, 25);
-        let read = app.world().resource::<ChaseCamera>().yaw;
-        let off = (read - yaw + PI).rem_euclid(2.0 * PI) - PI;
-        assert!(off.abs() < 0.1, "asked {yaw}, read {read}");
+    let read_back = |app: &mut App| {
+        for yaw in [FRAC_PI_2, -FRAC_PI_2, 0.8, -2.3] {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.yaw = yaw;
+            chase.pitch = 0.0;
+            chase.seat_pose = true;
+            eye_after(app, camera, 25);
+            let read = app.world().resource::<ChaseCamera>().yaw;
+            let off = (read - yaw + PI).rem_euclid(2.0 * PI) - PI;
+            assert!(off.abs() < 0.1, "asked {yaw}, read {read}");
+        }
+    };
+    read_back(&mut app);
+
+    // The same with the look point exactly on a wall plane.
+    let plane = wall_behind(0.0, -0.5, 3.5).map(|triangle| triangle.map(|p| p + hazhalm_feet()));
+    app.insert_resource(CameraDoorBoxes::from_closed(Vec::new()))
+        .insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+            plane.to_vec(),
+        ))));
+    read_back(&mut app);
+}
+
+/// Western Adoulin (-84, 18), height 2.85: the player stands exactly on a wall plane, with a wall 0.4
+/// to the east and one 0.579 to the west. The recorded reference eye rests 0.2 behind the player at
+/// headings 0 and 128 (docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json).
+#[test]
+fn a_look_point_on_a_wall_plane_rests_the_eye_behind_the_player() {
+    const WESTERN_ADOULIN: u16 = 256;
+    let slot = [(0.0, -0.5, 3.5), (-0.4, 0.0, 3.4), (0.579, -0.5, 3.65)]
+        .map(|(back, bottom, top)| wall_behind(back, bottom, top))
+        .concat();
+    let slot = [slot, level_slab(0.0).to_vec()].concat();
+    let in_zone = from_ffxi(-84.0, 2.85, 18.0);
+    let mut places = vec![(Vec3::ZERO, slot)];
+    places.extend(zone_camera_triangles(WESTERN_ADOULIN).map(|triangles| (in_zone, triangles)));
+    for (feet, triangles) in places {
+        for (heading, side) in [(0, -1.0), (128, 1.0)] {
+            let world = CollisionBvh::from_world_triangles(triangles.clone());
+            let [_, _, eye] = eyes_after_teleport(feet, feet, heading, world);
+            let rest = Vec3::new(0.2 * side, 1.14, 0.0);
+            assert!(
+                (eye - feet).distance(rest) < 0.01,
+                "{} against {rest} for heading {heading}",
+                eye - feet
+            );
+        }
     }
 }
