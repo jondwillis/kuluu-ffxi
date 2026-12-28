@@ -1,0 +1,18 @@
+{
+ "name": "camera-wall-plane-west-dwfc27",
+ "specs": [
+  "camera.view_translation"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Zone 256 (-84,18) heading 128 west: reach with !pos -84 2.85 18 256, then pair_drive face -84 2.85 18 -94 18, wait 25 s. Eye from the recorded reference: 0.2 yalm behind the player, 1.14 over height 2.85 (game axes); Kuluu view_translation is [x, -game y height, -game z]. No reference pair_drive path exposes the eye. docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json",
+ "recorded_at": 1798443911,
+ "ref": {
+  "camera.view_translation": [
+   -83.8,
+   -1.71,
+   -18.0
+  ]
+ },
+ "ref_missing": []
+}

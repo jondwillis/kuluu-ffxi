@@ -923,6 +923,16 @@
    "status": "matched",
    "evidence": "artifacts/survey-b64a-w110/rvly30-event503-map-at-coupon-line.jpg, rvly30-event503-escape-and-close.jpg and rvly30-marker-after-event.jpg: paired zone 230 !cs 503 at 1280x720; Escape ignored, map opens on the coupon line with the Ailevia marker, Enter closes it, and the marker stays in Markers after scrolling right",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan map: NPC dot colour over light and dark ground",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a fixed (46,157,59). The reference runs from (78,164,84) to (85,173,95) with the ground under it. Two stored frames; the mob dot was not compared.",
+   "bead": "kuluu-next-scfv7",
+   "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
+   "identity": "d433-e4e3d7744"
   }
  ]
 }
