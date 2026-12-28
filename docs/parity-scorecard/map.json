@@ -805,12 +805,11 @@
   {
    "family": "map",
    "scenario": "Full Map draws the Beginner markers in Southern San d'Oria",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws three yellow-green leaves at the category 4 table positions; Kuluu draws none.",
+   "status": "matched",
+   "reason": "Three yellow-green leaves at the table offsets.",
    "bead": "kuluu-next-rvly.50",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/map2_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "map",
