@@ -62,7 +62,7 @@ Marker:
 
 - While the cursor is open, the row marker takes a blue-violet gain: red and green 0.5, blue 1.625.
 - It turns red for a member that stands beyond the range of the held command, and yellow in a narrow band before that range.
-  A spell sets 25 yalms. A member with no actor in the zone keeps the blue-violet marker.
+  A spell takes its range from the spell record (`docs/sub-target-range-colour-research-implement-d433-w345-20261228.md`). A member with no actor in the zone keeps the blue-violet marker.
 - Without the cursor, the marker is on the current target's row and has no gain.
 
 Confirm:
@@ -105,7 +105,7 @@ Cancel:
   Binding table `0x1036e6e8`: `0x2b` Up (`0xc8`), `0x2c` Down (`0xd0`), `0x2d` Right (`0xcd`), `0x2e` Left (`0xcb`).
   Tab (`0x0f`) is bound to action `0x84`, which the menu reader does not read. Pointer: `f_1015f360` sends code 9.
 - Marker: `f_10203720`, colour `0x10386374` (`0xa04040d0` with the cursor, `0x80808080` without) set in `f_10204390`.
-  Range colour `f_10151b70` and `f_10151be0`: red `0xe0d04040`, yellow `0xe0d0d040`. Range record: `f_10158d50`; for a spell `f_1007a730` and `f_10140a30`.
+  Range colour `f_10151b70` and `f_10151be0`: red `0xe0d04040`, yellow `0xe0d0d040`. Range record: `f_10158d50`; for a spell `f_1007b710` and `f_1022ce60`.
 - The range and trust test `f_10204800` runs only for cursor type 1, which these tokens do not use.
 - Result callback `f_10077a20`; formats `%s%d` at `0x10358fc4` and `%s"%s"` at `0x10358fdc`. Command entry `f_10080dc0`.
 - Macro runner `f_101a3290` waits on player field `+0x59`, which `f_10204390` sets. Macro stop `f_101a3280`.
