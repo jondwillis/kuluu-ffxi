@@ -8,7 +8,7 @@ Crowd024-026 hidden. The viewer faces +X (`!pos` ROT 0).
 
     python3 docs/runsheet-scripts/crowd_depth_survey_b64a_w34.py --center X Y Z [--out DIR]
 
-`--center` is the viewer in the axis order of `synthetic_provider.py crowd`.
+`--center` is the viewer's `!pos` X Y Z, with Y the height. The encoder takes (x, north, height), so this script swaps the last two.
 Set KULUU_LOCK_SLOT as for `synthetic_provider.py crowd`, so the files land in the staged packet directory.
 Run the printed lines from the viewer's chat.
 """
@@ -35,7 +35,7 @@ def packets(center):
     """Yield (file name, packet bytes) with the spawn and despawn of each body."""
     cx, cy, cz = center
     for n, (depth, lateral) in enumerate(layout()):
-        place = (cx + depth, cy, cz + lateral)
+        place = (cx + depth, cz + lateral, cy)
         for kind, despawn in (('c', False), ('d', True)):
             # spacing 0 puts fake PC n exactly on its own centre.
             yield f'{kind}{n + 1}.bin', sp.encode_crowd_pc(n, place, 0.0, despawn=despawn)

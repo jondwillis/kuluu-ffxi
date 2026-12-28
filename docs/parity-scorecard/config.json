@@ -3719,6 +3719,14 @@
    "bead": "kuluu-next-znnrh",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "config",
+   "scenario": "Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25",
+   "status": "matched",
+   "bead": "kuluu-next-agai.1",
+   "evidence": "artifacts/implement-d433-w325/shadow/high_crops.png",
+   "identity": "implement-d433-w325-cbccdf364"
   }
  ]
 }

@@ -1,0 +1,75 @@
+{
+ "title": "Stage 47 checks, launch L2 rest (f6s0.29.4.1, agai.1)",
+ "actor": "implement-d433-w325",
+ "date": "2026-12-28",
+ "identity": {
+  "kuluu": "kuluu-stage48 (cbccdf364), run-client.py baseline, --timing",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing, live",
+  "server": "private local slot 1 (--why weather)",
+  "host": "Mac mini; load 10 to 29 (another pair ran)"
+ },
+ "f6s0.29.4.1": {
+  "method": "Goldfish Basket (17013, model 12) with little worms in Selbina. /fish then Escape, each client as the fisher; motion_trace.py on both clients for the same actor. Control: Willow Fishing Rod.",
+  "agree": [
+   "cast: rx0 for 1.0 s, dp0 loop from 0.43-0.48 s (both fishers)",
+   "release: rx2 starts, dp ends 0.31-0.34 s later, rx2 finishes 1.26-1.39 s after start, both hold until the server ends fishing (k1, r1)",
+   "Escape about 2.6 s after /fish did not end the cast on the reference (one sample)"
+  ],
+  "differ": [
+   "another player on three motion layers: reference plays dp02 (rod 12) or fh02/fh12 (willow) on slot 2; Kuluu holds rx02 or keeps idl2 (kuluu-next-f6s0.29.4.3)",
+   "another player gives up while waiting (no release status): reference goes to idle; Kuluu removes the rod and keeps the wait loop, still posed 40 s later; same with a willow rod after !exec setAnimation(0) (kuluu-next-f6s0.29.4.2)"
+  ],
+  "not_compared": "Rod model visibility at removal (no frame resolves the basket). fsh7 nudge on rod 12: neither client showed a new clip.",
+  "evidence": [
+   "artifacts/implement-d433-w325/fish/k1_ref.json",
+   "artifacts/implement-d433-w325/fish/k1_kuluu.json",
+   "artifacts/implement-d433-w325/fish/r1_ref_late.json",
+   "artifacts/implement-d433-w325/fish/r1_kuluu.json",
+   "artifacts/implement-d433-w325/fish/r2_ref.json",
+   "artifacts/implement-d433-w325/fish/r2_kuluu.json",
+   "artifacts/implement-d433-w325/fish/r2_after_ref.png",
+   "artifacts/implement-d433-w325/fish/r2_after_kuluu.png",
+   "artifacts/implement-d433-w325/fish/r3_ref.json",
+   "artifacts/implement-d433-w325/fish/r3_kuluu.json",
+   "artifacts/implement-d433-w325/fish/r3_wait_ref.jpg",
+   "artifacts/implement-d433-w325/fish/r3_wait_kuluu.jpg",
+   "artifacts/implement-d433-w325/fish/r3_gaveup_ref.jpg",
+   "artifacts/implement-d433-w325/fish/r3_gaveup_kuluu.jpg",
+   "artifacts/implement-d433-w325/fish/w1_ref.json",
+   "artifacts/implement-d433-w325/fish/w1_kuluu.json",
+   "artifacts/implement-d433-w325/fish/w2_ref.json",
+   "artifacts/implement-d433-w325/fish/w2_kuluu.json",
+   "artifacts/implement-d433-w325/fish/w2_willow_after.png"
+  ]
+ },
+ "agai.1": {
+  "method": "La Theine (102) !pos 383 41.718 272, crowd_depth_survey_b64a_w34.py (axis order fixed in this commit), 26 fake PCs injected to each client. Character Models Displayed: Kuluu slider Min and Max, reference /localsettings charanum 25 and 50. Shadows Normal then High. Level camera as placed.",
+  "result": [
+   "limit 25: both hide Crowd024-026, keep their name plates and draw no shadow under them",
+   "limit 50, High: both draw the three bodies with the same silhouette shadows",
+   "limit 50, Normal: no distinct blob under the three bodies in either client, so Normal has no positive control at this range"
+  ],
+  "note": "Kuluu key-drive model_draws listed Crowd019, 024, 025, 026 and two mobs as budget_culled at 25; Whether the reference also hides Crowd019 was not checked.",
+  "evidence": [
+   "artifacts/implement-d433-w325/shadow/L25_ref.png",
+   "artifacts/implement-d433-w325/shadow/L25_kuluu.png",
+   "artifacts/implement-d433-w325/shadow/L50_ref.png",
+   "artifacts/implement-d433-w325/shadow/M25_ref.png",
+   "artifacts/implement-d433-w325/shadow/M25_kuluu.png",
+   "artifacts/implement-d433-w325/shadow/M50_ref.png",
+   "artifacts/implement-d433-w325/shadow/M50_kuluu.png",
+   "artifacts/implement-d433-w325/shadow/normal_crops.png",
+   "artifacts/implement-d433-w325/shadow/H25_ref.png",
+   "artifacts/implement-d433-w325/shadow/H25_kuluu.png",
+   "artifacts/implement-d433-w325/shadow/H50_ref.png",
+   "artifacts/implement-d433-w325/shadow/H50_kuluu.png",
+   "artifacts/implement-d433-w325/shadow/high_crops.png",
+   "artifacts/implement-d433-w325/shadow/H_menu_ref.png"
+  ]
+ },
+ "not_run": {
+  "sfv4.3": "context limit. Next: stage47 sheet L2 row (fresh process, long hint, pointer hover, /sea all).",
+  "wws.16.3.1.1.1.5": "context limit; no event searched. Next: search event scripts for a scheduler motion on an NPC that is handed back, then motion_trace.py over the last 2 s and 3 s after.",
+  "f6s0.37.9": "context limit. Next: 230, hard target Ephauge, /wave <stnpc>, candidate off the main target."
+ }
+}
