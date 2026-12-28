@@ -5035,12 +5035,12 @@
    "owner_bead": "kuluu-next-zf1e",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w92: matched",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
    },
-   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json"
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json"
   },
   {
    "family": "world-render",

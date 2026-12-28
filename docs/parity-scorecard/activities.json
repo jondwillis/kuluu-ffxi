@@ -1133,6 +1133,15 @@
    "bead": "kuluu-next-f6s0.27.104",
    "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H2; artifacts/survey-b64a-w83/harvest-hint-7401.png",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
+   "status": "matched",
+   "reason": "Camera shots agree in two runs; synPoll 3 polls 31 times with equal 0x05B words and ends on the same line. Poll interval was not scored.",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json race_70_427_f6s0_27_8_5; artifacts/survey-b64a-w92/race/ (synthetic provider)",
+   "identity": "november"
   }
  ]
 }

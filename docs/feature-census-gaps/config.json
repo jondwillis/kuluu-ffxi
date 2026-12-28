@@ -2651,12 +2651,12 @@
    "owner_bead": "kuluu-next-vxne.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w92: different (needs-fix, kuluu-next-hch8b)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/zone291-dome-ridge-clipping-paired-observations-implement-084c-w11-20261223.json"
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json"
   },
   {
    "family": "config",
