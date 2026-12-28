@@ -11724,12 +11724,11 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
-   "status": "unverified",
-   "reason": "Both clients draw the sky dome in the indoor zone 60 instance, and its sky patches agree within 12 of 255. The record's bytes 76 to 78 differ from sky ring 0 by 1 of 255, so the look cannot tell which of the two each client draws. A zone where the two differ clearly is needed.",
-   "bead": "kuluu-next-dwfc.8.11",
-   "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
-   "identity": "084c-w709-d601a0203",
-   "reason_class": "undecided"
+   "status": "matched",
+   "reason": "Compared in zone 32 (Sealions Den), not zone 60, where bytes 76 to 78 are black and ring colours are not. Both clients draw a non-black background that follows the sky rings, within 9 of 255 at Vana 05:21 to 06:30 and within 3 at 12:00.",
+   "bead": "kuluu-next-dwfc.8.12",
+   "evidence": "docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json | artifacts/survey-1bba-w10/sky/v0600_ref.png, artifacts/survey-1bba-w10/sky/v0600_kuluu.png",
+   "identity": "1bba-w10-6ce364a52"
   },
   {
    "family": "world-render",
