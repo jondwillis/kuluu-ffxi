@@ -45,10 +45,10 @@ Question: how is the member picked for Chg. Leader and Rmv. Member, and what fol
 1. Enter on the row (row id 4 leader, row id 5 remove) opens a member pick on the party list. It asks no confirmation first.
 2. The list holds the own party only, at most six rows.
 3. The cursor starts on the current target when the target is a party member. Otherwise it starts on the first row.
-4. Enter on the own row is refused. The client calls its error feedback and the pick stays open.
-5. Enter on another member sends the request at once. No confirmation follows.
-6. Cancel closes the pick and sends nothing.
-7. After the pick, focus returns to the command window. The client does not close that window in this path.
+4. Enter on a member calls the sender at once. No confirmation follows. The own row is accepted.
+5. Chg. Leader sends for any row, the own row too. Rmv. Member sends nothing for the own row.
+6. The pick then closes. Chg. Leader also closes the command window that held the row. Rmv. Member keeps it open.
+7. Cancel closes the pick, sends nothing, and keeps the command window.
 8. The client prints no chat line.
 
 Change leader sends c2s `0x077` (size `0x16`):
@@ -86,7 +86,7 @@ It sends no chat message for either, apart from Level Sync messages.
 ### Unknowns
 
 - The row labels, help text, and whether a row is greyed or absent for a player who is not the leader.
-- That the call at `0x10037C50` is an audible error.
+- Whether the command window also closes or dims when the server changes the own party role (per-frame `0x10206CD0`).
 - Lines that either side prints from another packet handler after the server answer.
 
 ## Autogroup when solo
@@ -123,5 +123,5 @@ LSB stores the flag and sends s2c `0x0B4` and a character status update. It send
 
 - The text of the two row labels.
 - What the stored request history holds beyond the entries that `0x100A2610` adds, and the dialog's default row.
-- Whether the dialog runs the callback when Escape closes it.
+- That the dialog runs the callback on No, which the "either answer" rule needs, and what Escape does.
 - Which name flag or icon other players and the own client show for the auto party state.
