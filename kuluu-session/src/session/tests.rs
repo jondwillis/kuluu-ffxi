@@ -14903,10 +14903,10 @@ fn party_language_packets_equal_the_reference_bytes() {
 }
 
 #[test]
-fn a_monipulators_own_battle_lines_name_the_species() {
+fn a_monipulators_battle_lines_name_the_monster() {
     use ffxi_dat::client_profile::ITEM_BYTE_SHIFT;
     const SELF_ID: u32 = 7;
-    const MON: Option<u8> = Some(ffxi_proto::monstrosity::MONSTROSITY_JOB);
+    const OTHER_ID: u32 = 8;
     // Species 0 of a monipulator item DAT: its item id, then its name at offset 8.
     let mut record = vec![0u8; 0x1400];
     record[..4].copy_from_slice(&0xF000u32.to_le_bytes());
@@ -14914,47 +14914,29 @@ fn a_monipulators_own_battle_lines_name_the_species() {
     for byte in &mut record {
         *byte = byte.rotate_left(ITEM_BYTE_SHIFT);
     }
-    let mut own = OwnMonster::with_table(ffxi_dat::monipulator::MonipulatorTable::parse(record));
-    let names = std::collections::HashMap::from([(SELF_ID, "Tester".to_string())]);
-    let other = SELF_ID + 1;
-    let line = |message_num, source_id, target_id| OwnLine {
-        message_num,
-        source_id,
-        target_id,
+    let mut own = OwnMonster::with_tables(
+        ffxi_dat::monipulator::MonipulatorTable::parse(record),
+        vec![String::new(), "Abashed".to_string()],
+    );
+    let mut names = std::collections::HashMap::from([
+        (SELF_ID, "Tester".to_string()),
+        (OTHER_ID, "Friend".to_string()),
+    ]);
+    let before = names.clone();
+    let mut line_names = |own: &mut OwnMonster| {
+        own.with_line_names(SELF_ID, &mut names, |names| {
+            (names[&SELF_ID].clone(), names[&OTHER_ID].clone())
+        })
     };
-    let falls = battle_log_mode::MSG_FALLS_TO_GROUND;
-    assert!(own
-        .species_names(line(falls, other, SELF_ID), SELF_ID, MON, &names)
-        .is_none());
-    own.note_species(0);
-    for renamed_line in [
-        line(falls, other, SELF_ID),
-        line(battle_log_mode::MSG_STATUS_WEARS_OFF, SELF_ID, SELF_ID),
-        line(battle_log_mode::MSG_READIES, SELF_ID, other),
-    ] {
-        let renamed = own
-            .species_names(renamed_line, SELF_ID, MON, &names)
-            .expect("the species is known");
-        assert_eq!(renamed.get(&SELF_ID).map(String::as_str), Some("Rabbit"));
-    }
-    let renamed = own
-        .species_names(line(falls, SELF_ID, SELF_ID), SELF_ID, MON, &names)
-        .expect("the species is known");
-    let mut message = vec![0u8; 24];
-    message[0..4].copy_from_slice(&SELF_ID.to_le_bytes());
-    message[4..8].copy_from_slice(&SELF_ID.to_le_bytes());
-    message[20..22].copy_from_slice(&falls.to_le_bytes());
-    let decoded = decode_battle_message(&message, &renamed, &Default::default(), true).unwrap();
-    assert_eq!(decoded.text, "Rabbit falls to the ground.");
-    for (unnamed, job) in [
-        (line(falls, SELF_ID, other), MON),
-        (line(falls, SELF_ID, SELF_ID), Some(1)),
-        (line(falls, SELF_ID, SELF_ID), None),
-        (line(battle_log_mode::MSG_READIES, other, SELF_ID), MON),
-        (line(falls + 1, SELF_ID, SELF_ID), MON),
-    ] {
-        assert!(own.species_names(unnamed, SELF_ID, job, &names).is_none());
-    }
+    let named = |own: &str| (own.to_string(), "Friend".to_string());
+    assert_eq!(line_names(&mut own), named("Tester"));
+    own.note_status(0x8000, [0, 0]);
+    assert_eq!(line_names(&mut own), named("Rabbit"));
+    own.note_status(0x8000, [1, 0]);
+    assert_eq!(line_names(&mut own), named("Abashed Rabbit"));
+    own.note_status(0, [1, 0]);
+    assert_eq!(line_names(&mut own), named("Tester"));
+    assert_eq!(names, before);
 }
 
 /// The zone-in conditions of docs/charts/audio-event-and-zone-in-music.md, from a 0x00A body

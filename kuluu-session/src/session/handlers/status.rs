@@ -37,7 +37,6 @@ pub(super) fn handle(
         self_char_id,
         mog,
         vana_clock,
-        own_monster,
         main_job,
         ..
     } = ctx;
@@ -234,9 +233,6 @@ pub(super) fn handle(
                 });
             }
             if let Ok(Some(misc)) = ffxi_proto::monstrosity::MonstrosityMisc::decode(sub.data) {
-                if let ffxi_proto::monstrosity::MonstrosityMisc::Profile(profile) = &misc {
-                    own_monster.note_species(profile.species);
-                }
                 let _ = event_tx.send(AgentEvent::MonstrosityMiscReceived {
                     misc: Box::new(misc),
                 });

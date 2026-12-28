@@ -38,29 +38,17 @@ pub(super) fn handle(
     match sub.opcode {
         op @ (s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2) => {
             let is_029 = op == s2c::BATTLE_MESSAGE;
-            let species_names = battle_message_number(sub.data)
-                .zip(battle_message_source(sub.data))
-                .and_then(|((target_id, message_num), source_id)| {
-                    own_monster.species_names(
-                        OwnLine {
-                            message_num,
-                            source_id,
-                            target_id,
-                        },
-                        self_char_id,
-                        mog.job_info.map(|info| info.mjob_no),
-                        name_cache,
-                    )
-                });
-            let mut lines = decode_battle_message(
-                sub.data,
-                species_names.as_ref().unwrap_or(name_cache),
-                kind_cache,
-                is_029,
-                mes_basic.table(),
-                self_char_id,
-                chat_receipts.party(),
-            );
+            let mut lines = own_monster.with_line_names(self_char_id, name_cache, |names| {
+                decode_battle_message(
+                    sub.data,
+                    names,
+                    kind_cache,
+                    is_029,
+                    mes_basic.table(),
+                    self_char_id,
+                    chat_receipts.party(),
+                )
+            });
             if let (Some((_, message_num)), Some(target)) = (
                 battle_message_number(sub.data),
                 battle_message_target(sub.data),
@@ -126,7 +114,7 @@ pub(super) fn handle(
                     std::time::Instant::now(),
                 );
             }
-            let mut decode_lines = |names: &std::collections::HashMap<u32, String>| {
+            let lines = own_monster.with_line_names(self_char_id, name_cache, |names| {
                 decode_battle2_action(
                     sub.data,
                     names,
@@ -135,27 +123,7 @@ pub(super) fn handle(
                     self_char_id,
                     chat_receipts.party(),
                 )
-            };
-            let mut lines = decode_lines(name_cache);
-            // The message numbers are known once the results are read.
-            let species_names = lines
-                .iter()
-                .filter_map(|line| line.battle)
-                .find_map(|meta| {
-                    own_monster.species_names(
-                        OwnLine {
-                            message_num: meta.message_id,
-                            source_id: meta.source_id,
-                            target_id: meta.target_id,
-                        },
-                        self_char_id,
-                        mog.job_info.map(|info| info.mjob_no),
-                        name_cache,
-                    )
-                });
-            if let Some(names) = species_names {
-                lines = decode_lines(&names);
-            }
+            });
             chat_receipts.defeat_tags_mut().note_action(&lines);
             let now = std::time::Instant::now();
             for line in lines

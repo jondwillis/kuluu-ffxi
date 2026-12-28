@@ -160,6 +160,7 @@ impl CharStatus {
     /// (vendor/server/src/map/packets/char_status.cpp).
     pub(crate) const FLAGS4_OFFSET: usize = 0x54;
     pub(crate) const JOB_MASTER_BIT: u8 = 1 << 7;
+    pub(crate) const MONSTER_WORD_OFFSET: usize = 0x50;
     pub(crate) const NAME_TOKENS_OFFSET: usize = 0x52;
     /// `field_57`, the byte the disassembly's own struct puts right before
     /// `Field58Flags` (research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x037.h
@@ -224,6 +225,14 @@ impl CharStatus {
                 body[Self::LINKSHELL_COLOR_OFFSET + channel]
             }),
         })
+    }
+
+    /// The monster word (packet byte 0x54): 0x8000 and the species while the character is in a
+    /// monster form, else zero (LSB char_status.cpp `monstrosity_info`). `None` for a body that
+    /// ends before it.
+    pub fn monster_word(body: &[u8]) -> Option<u16> {
+        let word = body.get(Self::MONSTER_WORD_OFFSET..Self::MONSTER_WORD_OFFSET + 2)?;
+        Some(u16::from_le_bytes([word[0], word[1]]))
     }
 
     /// The two Monstrosity name tokens the server echoes (packet bytes 0x56 and
@@ -697,6 +706,14 @@ mod cli_status_tests {
         body[0x57 - 4] = 1;
         assert_eq!(CharStatus::monster_name_tokens(&body), Some([248, 1]));
         assert_eq!(CharStatus::monster_name_tokens(&body[..0x53]), None);
+    }
+
+    #[test]
+    fn the_monster_word_sits_at_packet_bytes_0x54_and_0x55() {
+        let mut body = [0u8; 92];
+        body[0x54 - 4..0x56 - 4].copy_from_slice(&0x8001u16.to_le_bytes());
+        assert_eq!(CharStatus::monster_word(&body), Some(0x8001));
+        assert_eq!(CharStatus::monster_word(&body[..0x51]), None);
     }
 
     #[test]

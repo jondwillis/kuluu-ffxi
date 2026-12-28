@@ -9,11 +9,6 @@ pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
     (data.len() >= 24).then_some((target, message))
 }
 
-/// The source id of a 0x029 or 0x02D body.
-pub(super) fn battle_message_source(data: &[u8]) -> Option<u32> {
-    Some(u32::from_le_bytes(data.get(0..4)?.try_into().ok()?))
-}
-
 /// The target id of a 0x029 or 0x02D body.
 pub(super) fn battle_message_target(data: &[u8]) -> Option<u32> {
     Some(u32::from_le_bytes(data.get(4..8)?.try_into().ok()?))
@@ -1497,78 +1492,96 @@ impl MesBasicResolver {
     }
 }
 
-/// The message and actors of one battle line.
-#[derive(Debug, Clone, Copy)]
-pub(super) struct OwnLine {
-    pub(super) message_num: u16,
-    pub(super) source_id: u32,
-    pub(super) target_id: u32,
-}
-
-/// The species a monipulator wears, which its own battle lines name in place of the character.
+/// The monster form of the own character, whose name its battle lines show in place of the
+/// character name.
+///
+/// The reference names an actor in a line by its monster name (the Naming words, then the species)
+/// while the actor holds a monster word, and takes the own actor's word and words from s2c 0x037.
 pub(super) struct OwnMonster {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     table: Option<Option<ffxi_dat::monipulator::MonipulatorTable>>,
-    species: Option<u16>,
+    words: Option<Vec<String>>,
+    form: Option<MonsterForm>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MonsterForm {
+    species: u16,
+    words: [u8; 2],
 }
 
 impl OwnMonster {
+    /// The bit the server sets on the species in the monster word.
+    const WORD_FLAG: u16 = 0x8000;
+
     pub(super) fn new(root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) -> Self {
         Self {
             root,
             table: None,
-            species: None,
+            words: None,
+            form: None,
         }
     }
 
-    /// Takes the species of an s2c 0x063 monster profile block.
-    pub(super) fn note_species(&mut self, species: u16) {
-        self.species = Some(species);
+    /// Takes the monster word and Naming words of an own s2c 0x037. A zero word ends the form.
+    pub(super) fn note_status(&mut self, monster_word: u16, words: [u8; 2]) {
+        self.form = (monster_word != 0).then(|| MonsterForm {
+            species: monster_word.wrapping_sub(Self::WORD_FLAG),
+            words,
+        });
     }
 
-    /// The name cache for one of the own character's lines: `name_cache` with the species name in
-    /// place of its own. None while the main job is not Monstrosity or the species is unknown, and
-    /// for a line that does not name the own character in a way the reference was observed to
-    /// rename: it readies a skill, a status effect of its wears off, or it falls to the ground.
-    pub(super) fn species_names(
-        &mut self,
-        line: OwnLine,
-        self_id: u32,
-        main_job: Option<u8>,
-        name_cache: &std::collections::HashMap<u32, String>,
-    ) -> Option<std::collections::HashMap<u32, String>> {
-        let named = match line.message_num {
-            battle_log_mode::MSG_READIES => line.source_id,
-            battle_log_mode::MSG_STATUS_WEARS_OFF | battle_log_mode::MSG_FALLS_TO_GROUND => {
-                line.target_id
-            }
-            _ => return None,
-        };
-        if named != self_id || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB) {
-            return None;
-        }
-        let species = self.species?;
+    fn line_name(&mut self) -> Option<String> {
+        let form = self.form?;
         let root = self.root.as_ref();
-        let name = self
+        let species = self
             .table
             .get_or_insert_with(|| {
                 root.and_then(|r| ffxi_dat::monipulator::MonipulatorTable::open(r))
             })
             .as_ref()?
-            .species(species)?
+            .species(form.species)?
             .name;
-        let mut names = name_cache.clone();
-        names.insert(self_id, name);
-        Some(names)
+        let words = self.words.get_or_insert_with(|| {
+            root.and_then(|r| ffxi_dat::monipulator::open_name_words(r))
+                .unwrap_or_default()
+        });
+        Some(ffxi_dat::monipulator::monster_name(
+            words, form.words, &species,
+        ))
     }
 
-    /// A table already read, for a test without an install.
+    /// Runs `decode` with the names battle lines show: `name_cache`, with the monster name in
+    /// place of the own character's while it is in a monster form.
+    pub(super) fn with_line_names<R>(
+        &mut self,
+        self_id: u32,
+        name_cache: &mut std::collections::HashMap<u32, String>,
+        decode: impl FnOnce(&std::collections::HashMap<u32, String>) -> R,
+    ) -> R {
+        let Some(monster) = self.line_name() else {
+            return decode(name_cache);
+        };
+        let own = name_cache.insert(self_id, monster);
+        let decoded = decode(name_cache);
+        match own {
+            Some(name) => name_cache.insert(self_id, name),
+            None => name_cache.remove(&self_id),
+        };
+        decoded
+    }
+
+    /// Tables already read, for a test without an install.
     #[cfg(test)]
-    pub(super) fn with_table(table: ffxi_dat::monipulator::MonipulatorTable) -> Self {
+    pub(super) fn with_tables(
+        table: ffxi_dat::monipulator::MonipulatorTable,
+        words: Vec<String>,
+    ) -> Self {
         Self {
             root: None,
             table: Some(Some(table)),
-            species: None,
+            words: Some(words),
+            form: None,
         }
     }
 }
