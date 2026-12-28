@@ -224,12 +224,7 @@ pub(super) fn handle_map_key(
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor = page_cursor(
-                    map_state.cursor,
-                    rows.len(),
-                    dir,
-                    visible_rows(MapSubMode::ChangeMap),
-                );
+                page_change_map(map_state, rows.len(), dir > 0);
                 return None;
             }
             if bindings.matches_logical(Action::NavConfirm, key) {
@@ -454,6 +449,21 @@ pub(super) fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> u
     } else {
         (cursor + page).min(len - 1)
     }
+}
+
+/// Left/Right in the Change Map list moves the scroll offset by a page, so the
+/// cursor keeps its screen row (docs/charts/map-list-held-arrow.md).
+fn page_change_map(
+    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
+    total: usize,
+    forward: bool,
+) {
+    use kuluu_render::hud::map_screen::{visible_rows, MapSubMode};
+    let rows = visible_rows(MapSubMode::ChangeMap);
+    let mut view = map_state.list_view;
+    view.follow_rows(map_state.cursor, total, rows);
+    map_state.cursor = view.page_rows_keeping_row(map_state.cursor, total, rows, forward);
+    map_state.list_view = view;
 }
 
 /// Move a wrapping list cursor by `dir` (±1); empty lists park at 0.
@@ -1098,6 +1108,32 @@ mod tests {
             };
             assert_eq!(party_page_rows(pins, &on_party_page)[0].name, "m13");
         }
+    }
+
+    #[test]
+    fn a_change_map_page_step_keeps_the_cursor_screen_row() {
+        let step = |start: usize, cursor: usize, total: usize, forward: bool| {
+            let mut state = kuluu_render::hud::map_screen::MapScreenState {
+                cursor,
+                ..Default::default()
+            };
+            state.list_view.start = start;
+            page_change_map(&mut state, total, forward);
+            (state.list_view.start, state.cursor)
+        };
+        // First offset: Right keeps the second row, Left goes to the top row.
+        assert_eq!(step(0, 1, 7, true), (2, 3));
+        assert_eq!(step(0, 3, 7, false), (0, 0));
+        // Middle offset.
+        assert_eq!(step(6, 8, 20, true), (11, 13));
+        assert_eq!(step(6, 8, 20, false), (1, 3));
+        // Last offset: Right goes to the fifth row, Left keeps the row.
+        assert_eq!(step(2, 3, 7, true), (2, 6));
+        assert_eq!(step(2, 3, 7, false), (0, 1));
+        // A short list keeps the cursor on an entry.
+        assert_eq!(step(0, 1, 3, true), (0, 2));
+        assert_eq!(step(0, 1, 3, false), (0, 0));
+        assert_eq!(step(0, 0, 0, true), (0, 0));
     }
 
     #[test]
