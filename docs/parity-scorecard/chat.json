@@ -1755,6 +1755,14 @@
    "bead": "kuluu-next-5ezze",
    "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json; artifacts/survey-b64a-w92/race/blackscreen-log-ref-kuluu.jpg",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-Translate Items category after an unscrolled auction category view, a received item token and an obtained-item line: added names and order",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.9.1",
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   }
  ]
 }

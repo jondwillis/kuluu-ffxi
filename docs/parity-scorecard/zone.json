@@ -276,6 +276,14 @@
    "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
    "identity": "implement-084c-w795-fec83f0f7",
    "intent": "port-addition"
+  },
+  {
+   "family": "zone",
+   "scenario": "Ordinary zone line arrival: fade-in duration from first light to full brightness",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.147",
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   }
  ]
 }
