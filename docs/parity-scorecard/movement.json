@@ -1353,6 +1353,14 @@
    "bead": "kuluu-next-fk50.226",
    "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/stick/",
    "identity": "implement-d433-w326-cbccdf364"
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: clip choice and start frame between idle, walk and run",
+   "status": "matched",
+   "bead": "kuluu-next-wws.16.3.1.1.1",
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
   }
  ]
 }

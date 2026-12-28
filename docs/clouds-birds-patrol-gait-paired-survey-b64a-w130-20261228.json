@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w130",
+ "identity": "b64a-w130-29fae3e3a",
+ "server": "shared xi-trial; Surveyref / Surveynat, both clients --timing",
+ "zone58_birds": {
+  "bead": "kuluu-next-fk50.215",
+  "result": "match",
+  "start_condition": "Static, ROM4/0/11.DAT: routine s_go/effe/tori/tori starts oyt1 and oyt2 (6 to 7 minutes of delays, sound se01). Its section 3 is empty and section 2 has no clock gate, so it does not loop and does not auto-start (rule in docs/zone-ambient-routine-autostart-research-20261206.md). No chunk of the model DAT names tori, the zone 58 event DAT (224 bytes) holds no event, and no LSB script sends it. tor2, tor3, g001 and g002 are not auto-run and no routine names them. So no LSB game state starts the birds; a s2c 0x039 packet does: !exec player:entityVisualPacket(\"tori\", player).",
+  "observed": "Staged with that line in both clients. Both instanced oyt1 x2 and oyt2 x1, scale 0.5, colour 80808080, life 3050 frames, 0.039 yalm per frame along z; spawn points differ by up to 15 yalm (per-element spread, not compared). The same dark-blue birds draw in both. tor2, tor3, g001, g002 stay empty in both.",
+  "evidence": "artifacts/survey-b64a-w130/tori-birds-ref.jpg, tori-birds-kuluu.jpg, tori15.json, tori_e1.json, tori_e2.json, z58.py, tori.py"
+ },
+ "zone179_clouds": {
+  "bead": "kuluu-next-fk50.215",
+  "result": "match",
+  "attribution": "kma1, kma2, kma3, kma5: one flat plane each (scale 19x18, 10x8, 5x4, 8x7), colour 767676, alpha 6 to 7 of 255, both clients. mkb1 to mkb5: one flat grey sheet each (scale 19x1x19, 9x3x9, 8x3x8, 7x4x7, 5x4x5; colour 4e to 62 grey), alpha about 180 at birth, falling with age. mk0s, mk1s, mk2s, mk3s: single grey sheets. mkw1 (2 elements), mkw6 to mkw8: blue-tinted (3a5876, 304462, 304e8a, 5876bc); mkw2 to mkw5: dark grey (26 to 3a). mkw and mkb scale and colour agree with Kuluu; alpha agrees where ages could be compared (mkb5 at one reference age only). Which sheet covers which pixel was not isolated.",
+  "blue_light": "The reference also runs generators p_tu (routine-started by evnt, not auto-run, colour 0080f5 alpha 128 at 360,-68,-360), p_b1 to p_b3, p_c1 to p_c3, p_w1, p_w2, p_e1, p_e3, p_e4, p_a1 to p_a3. None appears in the Kuluu particle_census. p_tu is the likely source of the missing blue light (kuluu-next-fk50.233).",
+  "sky_onset": "About 65 Enter presses 2.2 s apart from !cs 17.",
+  "evidence": "artifacts/survey-b64a-w130/sky1_ref.jpg, sky1_kuluu.jpg, sky_all.json, onset0.json, onset2.json"
+ },
+ "patrol_gait": {
+  "bead": "kuluu-next-wws.16.3.1.1.1",
+  "result": "match",
+  "setup": "Zon-Fobun 17739841, Bastok Markets, both at !pos -238 -2 58, motion_trace about 170 s in both; host load average 13 to 16",
+  "observed": "idle to walk (17 each): walk start frame minus 0.3 x idle frame is 0.170 (0.153 to 0.171) in the reference and 0.161 (0.154 to 0.171) in Kuluu. Walk to idle: 1.917 in both (17 reference, 18 Kuluu, one Kuluu 2.042). Walk to run (1 each): 1.375 and 1.427. The old layer is gone after 0.237 to 0.240 s in both. The one run was a burst of about 0.3 s with walk blending back in, same order and frame advance in both. Blend weight curve: the Kuluu trace has no weight, not compared.",
+  "evidence": "artifacts/survey-b64a-w130/ref_walk.json, k_walk.json, entry.py"
+ }
+}
