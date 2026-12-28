@@ -1,0 +1,411 @@
+{
+ "bead": "kuluu-next-0cy.13",
+ "actor": "implement-5f9d-w23",
+ "recorded": "2026-12-28",
+ "identities": {
+  "host": "MacBook (laptop.tail03a8f6.ts.net); 1-minute load 6.0 to 9.2 during the clean runs",
+  "game": "30261102_0",
+  "reference": "stored half from implement-c399-w29 (Mac mini, 2026-12-24): reference/xi-on-anything pin 4cb22de, run-reference.py --timing --reference-profile baseline, game 30261102_0, per-frame Lua observer; traces ref-{plain-2,3,4,9,turn6-2,4,5}.txt copied unchanged from artifacts/implement-084c-w497/convex (implement-084c-w497 archive)",
+  "kuluu": "commit bd24ee852 (holds 6c13e4af3 one update per frame below 30 FPS and 0ce960bca measured-interval step), binary build/implement-5f9d-w23/kuluu-bd24ee852, run-client.py --menu-profile baseline --graphics-profile minimal-ui --timing, RUST_LOG=info,map_packet=trace,kuluu_render::self_facing=trace,kuluu_walker::contact=trace, KULUU_WINDOW hidden default, agent socket and key-drive port chosen by the launcher (64641)",
+  "server": "private local server slot 1 (synthetic_provider.py local any lock acquire --why empty-zone --zones 232), account xssv4nat1114, character Surveyfoun; moved offline into zone 232 at (-10.8,-8,16.8,178) by local sql before login; released after the runs",
+  "driver": "artifacts/implement-5f9d-w23/convex/drive_kul.py (adapted from implement-c399-w29 drive.py, Kuluu side only); analyzer artifacts/implement-5f9d-w23/convex/analyze.py unchanged from implement-084c-w497"
+ },
+ "site": {
+  "bead_site": "(51.83,-107.82) r 8.48 is a concave octagonal room; not used (implement-c399-w29).",
+  "used": "Port San d'Oria (zone 232) shop booth bay, convex faceted wall facing +x; post at depth 24.7 to 25.5",
+  "start": "!exec player:setPos(-10.8,-8,16.8,178); coordinates are (x, depth). Camera yaw 0.343438 = theta 1.914234 - pi/2 on both halves"
+ },
+ "inputs": {
+  "plain": "hold numpad8 4 s",
+  "turn6": "hold numpad8 4 s; numpad6 from 0.8 s for 0.35 s"
+ },
+ "pass_rule": "Pass rule, written 2026-12-24 before any recorded run (actor implement-c399-w29).\nClean run: no 30 Hz frame request over 0.2 yalm on either client (hitch flag). At least 3 clean runs per client per case.\nPositions are per 30 Hz frame, from the press to 1 s after release.\nslide path: each Kuluu position's distance to the nearest reference-run polyline (max over the run) is at most\n  the largest reference leave-one-out value of the same measure plus 0.17 yalm (one run step).\nend point: each Kuluu rest position is within (largest reference pairwise rest distance + 0.17 yalm) of a reference rest position.\nfacing: Kuluu drawn facing at release, at rest, and its per-run max and min during the hold lie inside the reference\n  range widened by 4 heading bytes (0.098 rad); Kuluu has no facing reversal (yaw step sign change with both\n  steps over 1.0 rad within 3 frames) that the reference lacks.\nOtherwise different, reason class needs-fix.\n",
+ "run_counts": {
+  "plain": {
+   "ref_clean": 4,
+   "ref_rejected": 1,
+   "kul_clean": 3,
+   "kul_rejected": 30,
+   "note": "Kuluu clean n=40,41,42 at load 8.4, 9.2, 8.9; rejected includes 16 stored runs from implement-084c-w497 and 14 this session"
+  },
+  "turn6": {
+   "ref_clean": 3,
+   "ref_rejected": 2,
+   "kul_clean": 3,
+   "kul_rejected": 17,
+   "note": "Kuluu clean n=15,16,25 at load 6.1, 5.9, 7.7; rejected includes 9 stored runs from implement-084c-w497 and 8 this session"
+  }
+ },
+ "results": {
+  "plain": {
+   "case": "plain",
+   "runs": {
+    "ref": [
+     2,
+     3,
+     4,
+     9
+    ],
+    "kul": [
+     40,
+     41,
+     42
+    ]
+   },
+   "rejected": {
+    "ref": 1,
+    "kul": 30
+   },
+   "path": {
+    "ref_leave_one_out": [
+     0.186,
+     0.026,
+     0.04,
+     0.04
+    ],
+    "limit": 0.356,
+    "kul": [
+     0.073,
+     0.041,
+     0.076
+    ],
+    "ok": true
+   },
+   "rest_pos": {
+    "ref": [
+     [
+      -9.97,
+      24.174
+     ],
+     [
+      -10.234,
+      24.203
+     ],
+     [
+      -10.253,
+      23.999
+     ],
+     [
+      -10.257,
+      24.087
+     ]
+    ],
+    "kul": [
+     [
+      -10.259,
+      24.048
+     ],
+     [
+      -10.292,
+      24.198
+     ],
+     [
+      -10.242,
+      23.997
+     ]
+    ],
+    "ref_spread": 0.333,
+    "kul_nearest": [
+     0.039,
+     0.058,
+     0.011
+    ],
+    "ok": true
+   },
+   "facing": {
+    "release": {
+     "ref": [
+      -1.594,
+      -1.455,
+      -1.517,
+      -1.635
+     ],
+     "kul": [
+      -1.672,
+      -1.692,
+      -1.49
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "rest": {
+     "ref": [
+      -1.625,
+      -1.48,
+      0.155,
+      -1.635
+     ],
+     "kul": [
+      -1.672,
+      -1.783,
+      0.173
+     ],
+     "inside": [
+      true,
+      false,
+      true
+     ]
+    },
+    "max": {
+     "ref": [
+      -0.762,
+      -0.76,
+      -0.761,
+      -0.765
+     ],
+     "kul": [
+      -0.711,
+      -0.696,
+      -0.78
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "min": {
+     "ref": [
+      -1.933,
+      -1.933,
+      -1.933,
+      -1.933
+     ],
+     "kul": [
+      -1.933,
+      -1.933,
+      -1.933
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "reversals": {
+    "ref": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "kul": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "turn6": {
+   "case": "turn6",
+   "runs": {
+    "ref": [
+     2,
+     4,
+     5
+    ],
+    "kul": [
+     15,
+     16,
+     25
+    ]
+   },
+   "rejected": {
+    "ref": 2,
+    "kul": 17
+   },
+   "path": {
+    "ref_leave_one_out": [
+     0.105,
+     0.099,
+     0.076
+    ],
+    "limit": 0.275,
+    "kul": [
+     0.073,
+     0.044,
+     0.046
+    ],
+    "ok": true
+   },
+   "rest_pos": {
+    "ref": [
+     [
+      -10.251,
+      24.199
+     ],
+     [
+      -10.259,
+      24.015
+     ],
+     [
+      -10.227,
+      24.037
+     ]
+    ],
+    "kul": [
+     [
+      -10.238,
+      24.155
+     ],
+     [
+      -10.218,
+      24.098
+     ],
+     [
+      -10.237,
+      24.116
+     ]
+    ],
+    "ref_spread": 0.184,
+    "kul_nearest": [
+     0.046,
+     0.061,
+     0.08
+    ],
+    "ok": true
+   },
+   "facing": {
+    "release": {
+     "ref": [
+      -1.651,
+      -1.649,
+      -1.642
+     ],
+     "kul": [
+      -1.651,
+      -1.689,
+      -1.675
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "rest": {
+     "ref": [
+      -1.668,
+      -2.824,
+      -0.963
+     ],
+     "kul": [
+      -1.619,
+      -1.689,
+      -1.675
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "max": {
+     "ref": [
+      -0.603,
+      -0.621,
+      -0.638
+     ],
+     "kul": [
+      -0.675,
+      -0.655,
+      -0.69
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    },
+    "min": {
+     "ref": [
+      -1.933,
+      -1.933,
+      -1.933
+     ],
+     "kul": [
+      -1.933,
+      -1.933,
+      -1.933
+     ],
+     "inside": [
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "reversals": {
+    "ref": [
+     0,
+     0,
+     0
+    ],
+    "kul": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "suggested_rows": {
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: slide path and end point": {
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 4 stored clean reference runs: largest Kuluu path deviation 0.041-0.076 yalm (limit 0.356); rest points within 0.011-0.058 yalm of a reference rest point (limit 0.503)."
+  },
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: drawn facing while held and after release": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-0cy.42",
+   "reason": "3 clean Kuluu runs against 4 stored clean reference runs. Release (-1.672, -1.692, -1.49 against -1.635..-1.455), held max (-0.78..-0.696 against -0.765..-0.760) and min (-1.933) are inside the reference range widened by 0.098 rad; 0 reversals both. Rest facing: Kuluu -1.672, -1.783, +0.173 against reference -1.635..+0.155 (widened -1.733..+0.253): run 41 rests at -1.783, 0.05 rad below the widened range. The post-release rest state depends on the wall-jitter phase at release (0cy.42); the reference rest values span -2.824..+0.155 across its plain and turn6 runs."
+  },
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: slide path and end point": {
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 3 stored clean reference runs: largest Kuluu path deviation 0.044-0.073 yalm (limit 0.275); rest points within 0.046-0.080 yalm of a reference rest point (limit 0.354)."
+  },
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: drawn facing while held and after release": {
+   "status": "matched",
+   "reason": "3 clean Kuluu runs against 3 stored clean reference runs: release, rest, held max and held min all inside the reference range widened by 0.098 rad (rest -1.619..-1.675 against reference -2.824..-0.963); 0 reversals both."
+  }
+ },
+ "supplementary": {
+  "rejected_kuluu_runs": "This session's rejected Kuluu runs (plain 26-39, turn6 17-24) had largest walker request 0.205-0.435 yalm at host load 6.0-18.8. The 0.6-1.0 yalm stall step of 0cy.43 did not occur. Each request equals speed x the accumulated fixed-tick span: 0.205-0.33 on a 41-66 ms interval or a 16.7 ms partial tick plus a low-rate frame, and 0.425 on plain-31 (85 ms span from a 16.7 ms partial tick plus a 68 ms frame). That is motion over the elapsed time, not a stall.",
+  "clean_threshold": "The recorded pass rule rejects any 30 Hz frame request over 0.2 yalm (40 ms at speed 5.0). With the 0ce960bca measured-interval step, a host whose frames cross 40 ms rejects runs as hitched even when the walker keeps the reference cadence; the clean runs here were taken at load 5.9-9.2 with largest request 0.170-0.180 yalm.",
+  "facing_series": "Kuluu rendered facing (self_facing yaw) and reference Heading both swing from -1.933 to about -0.76 along the wall and settle; plain run 40/42 and turn6 runs match the stored reference swing timing; no facing reversal over 1 rad within 3 frames."
+ },
+ "observations": [
+  "Plain and turn6 slide paths and end points match the stored reference runs within the recorded pass rule.",
+  "Turn6 facing at release, at rest and during the hold matches the stored reference range widened by 4 heading bytes; no reversals.",
+  "Plain facing at release and during the hold matches; rest facing is -1.783 in one of 3 runs, 0.05 rad outside the 4-run reference range widened by 0.098 rad. The reference rest facing against the post is not repeatable (-2.824..+0.155 across its plain and turn6 runs); this is the 0cy.42 release-state behaviour.",
+  "The 0cy.43 stall step (0.6-1.0 yalm) did not recur in 31 Kuluu attempts; requests above 0.2 yalm are measured-interval steps on a loaded host."
+ ],
+ "raw": {
+  "dir": "artifacts/implement-5f9d-w23/convex",
+  "files": [
+   "drive_kul.py",
+   "analyze.py",
+   "analyze.txt",
+   "passrule.txt",
+   "summary-plain.json",
+   "summary-turn6.json",
+   "ref-plain-2.txt",
+   "ref-plain-3.txt",
+   "ref-plain-4.txt",
+   "ref-plain-9.txt",
+   "ref-turn6-2.txt",
+   "ref-turn6-4.txt",
+   "ref-turn6-5.txt",
+   "runs-plain.jsonl",
+   "runs-turn6.jsonl",
+   "kul-plain-26.txt..kul-plain-42.txt",
+   "kul-turn6-15.txt..kul-turn6-25.txt"
+  ],
+  "build_log": "build/implement-5f9d-w23/build.log",
+  "binary": "build/implement-5f9d-w23/kuluu-bd24ee852"
+ }
+}
