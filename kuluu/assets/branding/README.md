@@ -33,7 +33,8 @@ rewrites the PNG sizes, the Windows ICO, the macOS ICNS and the browser viewer
 copies from the master.
 
 `python3 scripts/export_steam_art.py` (requires Pillow) cuts `steam/` from the social
-artwork.
+artwork. The publish scan admits only the approved files: after an approved change,
+update their checksums in `APPROVED_ART` of `scripts/hub_push.py`.
 
 ## Where the mark ships
 
