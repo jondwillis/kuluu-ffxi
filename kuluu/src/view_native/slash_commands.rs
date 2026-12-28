@@ -204,6 +204,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// No Gardening plugin is composed, so `/garden` does nothing.
+    pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
     pub mog_house_layout: bool,
     /// An event frame is up.
@@ -321,6 +323,8 @@ pub(crate) enum GateRuling {
     Refuse(u16),
     /// Do nothing and print nothing.
     Silent,
+    /// Print the command error for the typed line.
+    CommandError,
     /// Run the command as with no event frame up.
     Run,
 }
@@ -1285,48 +1289,189 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
     if !c.rest.is_empty() {
         unsupported(c)
     } else if c.facts.own_mog_house {
+        if row == MogMenuRow::Gardening && c.facts.gardening_omitted {
+            return SILENT;
+        }
         SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
     } else {
         command_error(c)
     }
 }
 
-/// The words the reference refuses with the layout line while the room layout
-/// is being changed
-/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json). This
-/// and the three lists after it hold only the observed words, each with the
-/// short and long spelling of the same command.
-const LAYOUT_REFUSED: &[&str] = &[
-    "map",
-    "bank",
-    "layout",
-    "garden",
-    "equip",
-    "check",
-    "checkparam",
-    "target",
-    "equipset",
-    "search",
+/// The answer the reference gives a typed word while the room layout is being
+/// changed.
+#[derive(Debug, Clone, Copy)]
+enum LayoutAnswer {
+    /// The command runs although the Layout menu is an event frame.
+    Runs,
+    /// Refused with the changing-the-layout line.
+    Changing,
+    /// Refused with "You cannot use that command here."
+    Here,
+    /// The command error, which echoes the line.
+    CommandError,
+    /// Nothing is printed. Whether the reference sent a request for any of
+    /// these words is unobserved; nothing is sent here.
+    Silent,
+}
+
+/// The observed words in the Layout view, by their answer
+/// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json and a
+/// later sweep of the view in both clients). A word in no row is left to the
+/// event refusal. Each row also holds the other spellings of its commands that
+/// a handler here claims, for an install with no command table.
+const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
+    (
+        LayoutAnswer::Runs,
+        &[
+            "sit",
+            "wave",
+            "say",
+            "clock",
+            "servmes",
+            "ver",
+            "chatmode",
+            "playtime",
+            "random",
+            "heal",
+            "areaeffect",
+            "timestamp",
+            "statustimer",
+            "lockstyleset",
+            "lastsynth",
+            "point",
+            "bow",
+            "salute",
+            "cheer",
+            "kneel",
+            "dance",
+            "nominate",
+            "propose",
+            "vote",
+            // `/jump` and `/help` answered with their own handlers' lines.
+            "jump",
+            "help",
+        ],
+    ),
+    (
+        LayoutAnswer::Changing,
+        &[
+            "map",
+            "bank",
+            "layout",
+            "garden",
+            "equip",
+            "check",
+            "checkparam",
+            "target",
+            "equipset",
+            "search",
+            "checkname",
+            "befriend",
+            "targetpc",
+            "targetnpc",
+            "targetbnpc",
+            "targetopp",
+            "friendlist",
+            "blacklist",
+            "mutelist",
+            "keyitem",
+            "quest",
+            "mission",
+            "regionmap",
+            "besiegemap",
+            "campaignmap",
+            "displayhead",
+            "bank2",
+            "mailbox",
+            "deliverybox",
+            "remodel",
+            "locker",
+            "storage",
+            "wardrobe",
+            "recycle",
+            "furcc",
+            "guide",
+            "primer",
+        ],
+    ),
+    (
+        LayoutAnswer::Here,
+        &[
+            "ma",
+            "magic",
+            "ja",
+            "jobability",
+            "item",
+            "weaponskill",
+            "ws",
+            "monsterskill",
+            "ninjutsu",
+            "song",
+            "pet",
+            "bstpet",
+        ],
+    ),
+    (
+        LayoutAnswer::CommandError,
+        &[
+            "itemsearch",
+            "mount",
+            "recast",
+            "returnfaith",
+            "returntrust",
+            "shoot",
+            "follow",
+            "jobemote",
+            "translate",
+            "macro",
+        ],
+    ),
+    (
+        LayoutAnswer::Silent,
+        &[
+            "attack",
+            "lockon",
+            "inventory",
+            "jobchange",
+            "attackoff",
+            "assist",
+            "dismount",
+            "partycmd",
+            "alliancecmd",
+            "acmd",
+            "join",
+            "decline",
+            "invite",
+            "inv",
+            "autogroup",
+            "ag",
+            "recruit",
+            "rec",
+            "names",
+            "partyinfo",
+            "bell",
+            "dig",
+            "fish",
+            "sitchair",
+        ],
+    ),
 ];
-/// Refused with "You cannot use that command here." instead.
-const LAYOUT_REFUSED_HERE: &[&str] = &["ma", "magic", "ja", "jobability", "item"];
-const LAYOUT_SILENT: &[&str] = &["attack", "lockon", "inventory", "jobchange"];
-/// These run although the Layout menu is an event frame.
-const LAYOUT_RUNS: &[&str] = &["sit", "wave", "say", "clock", "servmes"];
 
 fn layout_gate(word: &str, facts: &SlashFacts) -> Option<GateRuling> {
     if !facts.mog_house_layout {
         return None;
     }
-    if LAYOUT_REFUSED.contains(&word) {
-        Some(GateRuling::Refuse(error_message::WHILE_CHANGING_LAYOUT))
-    } else if LAYOUT_REFUSED_HERE.contains(&word) {
-        Some(GateRuling::Refuse(error_message::CANNOT_USE_HERE))
-    } else if LAYOUT_SILENT.contains(&word) {
-        Some(GateRuling::Silent)
-    } else {
-        LAYOUT_RUNS.contains(&word).then_some(GateRuling::Run)
-    }
+    let (answer, _) = LAYOUT_ANSWERS
+        .iter()
+        .find(|(_, words)| words.contains(&word))?;
+    Some(match answer {
+        LayoutAnswer::Runs => GateRuling::Run,
+        LayoutAnswer::Changing => GateRuling::Refuse(error_message::WHILE_CHANGING_LAYOUT),
+        LayoutAnswer::Here => GateRuling::Refuse(error_message::CANNOT_USE_HERE),
+        LayoutAnswer::CommandError => GateRuling::CommandError,
+        LayoutAnswer::Silent => GateRuling::Silent,
+    })
 }
 
 /// Owns the Mog House words: registers [`MOG_HOUSE_COMMANDS`] with the shared
@@ -2591,6 +2736,11 @@ pub fn parse_slash_with(
                 ));
             }
             Some(GateRuling::Silent) => return SILENT,
+            Some(GateRuling::CommandError) => {
+                return SlashOutcome::Feedback(CommandFeedback::CommandError {
+                    echo: buffer.to_owned(),
+                });
+            }
             Some(GateRuling::Run) => facts.in_event = false,
             None => {}
         }
@@ -7099,6 +7249,20 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn garden_does_nothing_without_the_gardening_plugin() {
+        let facts = SlashFacts {
+            own_mog_house: true,
+            gardening_omitted: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/garden", &empty_entities(), facts);
+        assert!(
+            matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
+            "{got:?}"
+        );
+    }
+
+    #[test]
     fn sit_no_arg_toggles() {
         match parse_slash_t("/sit", &empty_entities(), origin(), None, None) {
             SlashOutcome::SetSitStance(t) => assert_eq!(t, SitToggle::Toggle),
@@ -9858,7 +10022,7 @@ pub(crate) mod tests {
 
     #[test]
     fn layout_mode_refuses_the_observed_words_with_their_lines() {
-        for line in [
+        let changing = [
             "/map",
             "/bank",
             "/layout",
@@ -9870,25 +10034,98 @@ pub(crate) mod tests {
             "/target <me>",
             "/equipset 1",
             "/search all",
+            "/checkname",
+            "/befriend",
+            "/targetpc",
+            "/targetnpc",
+            "/targetbnpc",
+            "/targetopp",
+            "/friendlist",
+            "/blacklist",
+            "/mutelist",
+            "/keyitem",
+            "/quest",
+            "/mission",
+            "/regionmap",
+            "/besiegemap",
+            "/campaignmap",
+            "/displayhead",
+            "/bank2",
+            "/mailbox",
+            "/remodel",
+            "/locker",
+            "/storage",
+            "/wardrobe",
+            "/recycle",
+            "/furcc",
+            "/guide",
+            "/primer",
+        ];
+        let here = [
+            "/ma \"Cure\" <me>",
+            "/magic",
+            "/ja \"Convert\" <me>",
+            "/jobability",
+            "/item \"Apple Pie\" <me>",
+            "/weaponskill",
+            "/monsterskill",
+            "/ninjutsu",
+            "/song",
+            "/pet",
+            "/bstpet",
+        ];
+        for (lines, entry) in [
+            (&changing[..], error_message::WHILE_CHANGING_LAYOUT),
+            (&here[..], error_message::CANNOT_USE_HERE),
+        ] {
+            for line in lines {
+                let got = in_layout(line);
+                assert!(refused_with(&got, entry), "{line}: {got:?}");
+            }
+        }
+        for line in [
+            "/itemsearch",
+            "/mount",
+            "/recast",
+            "/returnfaith",
+            "/returntrust",
+            "/shoot",
+            "/follow",
+            "/jobemote",
+            "/translate",
+            "/macro",
         ] {
             let got = in_layout(line);
             assert!(
-                refused_with(&got, error_message::WHILE_CHANGING_LAYOUT),
+                matches!(
+                    &got,
+                    SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == line
+                ),
                 "{line}: {got:?}"
             );
         }
         for line in [
-            "/ma \"Cure\" <me>",
-            "/ja \"Convert\" <me>",
-            "/item \"Apple Pie\" <me>",
+            "/attack",
+            "/lockon",
+            "/inventory",
+            "/jobchange",
+            "/attackoff",
+            "/assist",
+            "/dismount",
+            "/partycmd",
+            "/alliancecmd",
+            "/join",
+            "/decline",
+            "/invite",
+            "/autogroup",
+            "/recruit",
+            "/names",
+            "/partyinfo",
+            "/bell",
+            "/dig",
+            "/fish",
+            "/sitchair",
         ] {
-            let got = in_layout(line);
-            assert!(
-                refused_with(&got, error_message::CANNOT_USE_HERE),
-                "{line}: {got:?}"
-            );
-        }
-        for line in ["/attack", "/lockon", "/inventory", "/jobchange"] {
             let got = in_layout(line);
             assert!(
                 matches!(got, SlashOutcome::Feedback(CommandFeedback::Silent)),
@@ -9897,36 +10134,62 @@ pub(crate) mod tests {
         }
     }
 
+    /// A word that runs answers as it does with no event frame up.
     #[test]
     fn layout_mode_runs_the_observed_words_through_its_event_frame() {
-        let got = in_layout("/sit");
-        assert!(matches!(got, SlashOutcome::SetSitStance(_)), "{got:?}");
-        let got = in_layout("/wave");
-        assert!(
-            matches!(got, SlashOutcome::Command(AgentCommand::Emote { .. })),
-            "{got:?}"
-        );
-        let got = in_layout("/say hello");
-        assert!(
-            matches!(
-                got,
-                SlashOutcome::Command(AgentCommand::Chat { .. })
-                    | SlashOutcome::SendChatChannel { .. }
-            ),
-            "{got:?}"
-        );
-        let got = in_layout("/clock");
-        assert!(matches!(got, SlashOutcome::ClockQuery), "{got:?}");
-        let got = in_layout("/servmes");
-        assert!(
-            !refused_with(&got, error_message::NOT_AT_THIS_TIME),
-            "{got:?}"
-        );
+        let outside = SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            ..Default::default()
+        };
+        for line in [
+            "/sit",
+            "/wave",
+            "/say hello",
+            "/clock",
+            "/servmes",
+            "/ver",
+            "/chatmode",
+            "/playtime",
+            "/random",
+            "/heal",
+            "/areaeffect",
+            "/timestamp",
+            "/statustimer",
+            "/lockstyleset",
+            "/lastsynth",
+            "/point",
+            "/bow",
+            "/salute",
+            "/cheer",
+            "/kneel",
+            "/dance",
+            "/nominate",
+            "/vote",
+            "/jump",
+            "/help",
+        ] {
+            let got = in_layout(line);
+            let want = parse_with_facts(line, &empty_entities(), outside);
+            assert_eq!(format!("{got:?}"), format!("{want:?}"), "{line}");
+        }
+    }
+
+    #[test]
+    fn layout_mode_names_each_word_once() {
+        let mut words: Vec<&str> = LAYOUT_ANSWERS
+            .iter()
+            .flat_map(|(_, words)| words.iter().copied())
+            .collect();
+        let total = words.len();
+        words.sort_unstable();
+        words.dedup();
+        assert_eq!(words.len(), total);
     }
 
     #[test]
     fn layout_mode_leaves_other_words_and_other_times_alone() {
-        let got = in_layout("/heal");
+        let got = in_layout("/logout");
         assert!(
             refused_with(&got, error_message::NOT_AT_THIS_TIME),
             "{got:?}"

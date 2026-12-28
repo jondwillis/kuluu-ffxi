@@ -17,6 +17,7 @@ use kuluu_render::{EventLog, SceneState};
 use kuluu_session::state::{AgentCommand, ReqLogoutKind};
 use kuluu_snapshot::{Stage as WireStage, ViewerEvent};
 
+use super::connection_lost::{ConnectionLost, LostLink};
 use super::input::CommandTx;
 use super::launcher_ui::LoginErrorMsg;
 use super::AppPhase;
@@ -168,12 +169,23 @@ pub(crate) enum ResumeSignIn {
     AfterConnectionLost,
 }
 
+/// Which silence ended the link, or `None` for every other reason.
+fn lost_link(reason: &str) -> Option<LostLink> {
+    if reason.starts_with("no server packets") {
+        Some(LostLink::ServerSilent)
+    } else if reason.starts_with("no login reply") {
+        Some(LostLink::LoginUnanswered)
+    } else {
+        None
+    }
+}
+
 fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
     if reason.starts_with("server logout state=") {
         DisconnectKind::Clean
     } else if reason.starts_with("server shutdown state=") {
         DisconnectKind::Shutdown
-    } else if reason.starts_with("no server packets") || reason.starts_with("no login reply") {
+    } else if lost_link(reason).is_some() {
         DisconnectKind::Timeout
     } else {
         DisconnectKind::Forced
@@ -223,7 +235,8 @@ fn return_to_launcher_on_disconnect(
             "disconnect-watcher: connection lost, showing notice"
         );
         commands.insert_resource(SessionEndHold);
-        commands.insert_resource(super::connection_lost::ConnectionLost::default());
+        let link = reason.and_then(lost_link).unwrap_or_default();
+        commands.insert_resource(ConnectionLost::new(link));
         return;
     }
     if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
@@ -306,8 +319,8 @@ mod tests {
     #[cfg(test)]
     mod watcher {
         use super::super::{
-            return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, PendingShutdown,
-            ResumeSignIn, SessionEndHold,
+            return_to_launcher_on_disconnect, AppPhase, ConnectionLost, LoginErrorMsg, LostLink,
+            PendingShutdown, ResumeSignIn, SessionEndHold,
         };
         use bevy::ecs::system::RunSystemOnce;
         use bevy::prelude::*;
@@ -382,12 +395,26 @@ mod tests {
                 .run_system_once(return_to_launcher_on_disconnect)
                 .unwrap();
             assert!(app.world().get_resource::<SessionEndHold>().is_some());
-            assert!(app
-                .world()
-                .get_resource::<crate::view_native::connection_lost::ConnectionLost>()
-                .is_some());
+            assert!(app.world().get_resource::<ConnectionLost>().is_some());
             assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 0);
             assert!(app.world().resource::<LoginErrorMsg>().0.is_empty());
+        }
+
+        #[test]
+        fn an_unanswered_login_shows_its_own_notice() {
+            for (reason, link) in [
+                (
+                    "no login reply from the map server for 120s",
+                    LostLink::LoginUnanswered,
+                ),
+                ("no server packets for 90s", LostLink::ServerSilent),
+            ] {
+                let mut app = watcher_app(reason);
+                app.world_mut()
+                    .run_system_once(return_to_launcher_on_disconnect)
+                    .unwrap();
+                assert_eq!(app.world().resource::<ConnectionLost>().link(), link);
+            }
         }
 
         #[test]

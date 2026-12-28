@@ -3,7 +3,7 @@ use super::*;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
-use kuluu_render::hud::dialog::DialogChoiceActivated;
+use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
 use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::zone_doors::MogHouseExitChosen;
@@ -33,6 +33,8 @@ impl Plugin for DialogUiPlugin {
         .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
         .add_message::<DialogChoiceActivated>()
         .add_message::<CommandFeedbackEmitted>()
+        // The centred panel draws the mode and cursor of this frame.
+        .configure_sets(Update, DialogPresentationSet.after(dialog_mode_sync_system))
         .add_systems(
             Update,
             (
@@ -771,6 +773,33 @@ mod plugin_tests {
                 requested,
                 "row {row}"
             );
+        }
+    }
+
+    /// Enter on the Mog Menu's Gardening row answers the menu only where the
+    /// Gardening plugin is composed.
+    #[test]
+    fn the_mog_menu_gardening_row_does_nothing_without_its_plugin() {
+        use kuluu_render::mog_house::GardeningPlugin;
+        for composed in [false, true] {
+            let (mut app, mut commands) = app(true);
+            if composed {
+                app.add_plugins(GardeningPlugin);
+            }
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+                prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
+                choices: vec![kuluu_session::local_menu::GARDENING_ROW.into()],
+                ..Default::default()
+            });
+            app.update();
+            sent(&mut commands);
+            press(&mut app, Key::Enter);
+            let answered = sent(&mut commands)
+                .iter()
+                .any(|c| matches!(c, AgentCommand::EndEventChoice { .. }));
+            assert_eq!(answered, composed);
+            assert!(matches!(mode(&app), InputMode::Dialog(_)));
         }
     }
 

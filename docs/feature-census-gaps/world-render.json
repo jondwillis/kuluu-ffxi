@@ -4739,11 +4739,15 @@
    "owner_bead": "kuluu-next-f6s0.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
-   }
+   },
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "scorecard_rows": [
+    "world-render: Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame"
+   ]
   },
   {
    "family": "world-render",
@@ -4811,20 +4815,21 @@
   {
    "family": "world-render",
    "scenario": "Another player mounted after spawning by /mount and by GM !mount: whether the observer draws rider, mount and nameplate before and after a re-spawn",
-   "basis": "Two trials on 2026-12-27 disagree. survey-b64a-w20 saw the reference draw the rider after /mount Raptor and a later GM !mount 2; implement-084c-w795 saw nothing drawn after GM !mount 2. Likely cause: GM !mount sends 0x00D MountIndex 0 unless a client /mount set it earlier (LSB char_update.cpp:436). Not confirmed by a trial.",
+   "basis": "Settled 2026-12-27: with 0x00D mount index 0 the reference draws nothing; with an index set both clients draw rider, mount and nameplate at once.",
    "reachability": "Two characters in West Ronfaure, reference as observer, one fresh login: GM !mount 2; dismount, /mount Raptor; dismount, GM !mount 2. Read MountIndex from the 0x00D tap each time.",
    "owner_bead": "kuluu-next-qefrj",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
    "scorecard_rows": [
-    "world-render: Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once"
+    "world-render: Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
+    "world-render: Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate"
    ],
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json"
   },
   {
    "family": "world-render",

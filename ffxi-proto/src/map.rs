@@ -772,6 +772,8 @@ pub mod myroom_open {
 /// GP_CLI_COMMAND_MYROOM_IS_KIND and GP_CLI_COMMAND_MYROOM_IS_PARAM2).
 pub mod myroom_remodel {
     pub const KIND: u8 = 5;
+    /// The Param1 byte the reference sent with [`KIND`]; Open and Close send 0.
+    pub const PARAM1: u8 = 1;
     pub const SANDORIAN: u16 = 615;
     pub const BASTOKAN: u16 = 616;
     pub const WINDURSTIAN: u16 = 617;

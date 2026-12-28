@@ -739,7 +739,7 @@ pub async fn run(
 
 /// The reference resends an unanswered login about every 2 s, 60 times
 /// (reference observation, `docs/map-login-retry-observation-20261215.json`).
-/// The keepalive loop's silence timeout can end the session first.
+/// The login reply limit in `net_health` ends the wait after the last resend.
 const LOGIN_RETRY_PERIOD: std::time::Duration = std::time::Duration::from_secs(2);
 const LOGIN_RESENDS: u32 = 60;
 

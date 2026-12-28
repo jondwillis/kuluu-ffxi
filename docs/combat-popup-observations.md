@@ -46,7 +46,8 @@ Damage on the local player keeps the salmon number (`kuluu-next-ptu4.3`).
 
 Not observed: ranged critical (353), ranged "pummels" (577), job-ability messages other than 317 (such as 110 and 522), a job-ability miss (324), additional-effect and enspell damage, and pets or trusts as targets.
 Ranged 353 and 577 are the same result family as the observed 352 and 576; Kuluu treats them alike.
-The other unobserved messages stay silent until a trial shows them.
+The other messages follow the display class that the reference gives each message id
+(`docs/combat-text-routine-static-read-implement-084c-w826-20261227.json`).
 
 ## Timing
 

@@ -457,6 +457,12 @@
   "magic/spell-list": [
    {"path": "artifacts/implement-084c-w749/rmagic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "White Magic spell list, MP Cost box, Options"}
   ],
+  "map/change-map-floor-page": [
+   {"path": "artifacts/implement-084c-w816/c/floor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json", "note": "Windurst Waters floor page: two rows, area name with [1] and [2]"}
+  ],
+  "map/change-map-list": [
+   {"path": "artifacts/implement-084c-w816/pan/change/00_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json", "note": "West Ronfaure map with the Change Map region list open"}
+  ],
   "map/conquest": [
    {"path": "artifacts/implement-d433-w263/c3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "unasked 0x05E leaves the map unchanged"},
    {"path": "artifacts/implement-d433-w263/c5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "request after 120 s shows new beastmen markers"}

@@ -5,9 +5,10 @@ use std::time::{Duration, Instant};
 /// silence, and recovers from 68 s
 /// (docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json).
 pub const MAP_SILENCE_TIMEOUT: Duration = Duration::from_secs(90);
-/// Wait for the map server's first reply to the login. The reference value
-/// for this case is not observed; this is Kuluu's own limit.
-pub const MAP_LOGIN_REPLY_TIMEOUT: Duration = Duration::from_secs(60);
+/// Wait for the map server's first reply to the login, from the first send. The
+/// reference waits 3600 frames at its 30 FPS and then shows FFXI-3001
+/// (docs/map-login-wait-limit-static-read-implement-084c-w829-20261227.json).
+pub const MAP_LOGIN_REPLY_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// How long the map connection may stay silent before the session ends.
 pub fn silence_limit(login_answered: bool) -> Duration {
@@ -16,6 +17,22 @@ pub fn silence_limit(login_answered: bool) -> Duration {
     } else {
         MAP_LOGIN_REPLY_TIMEOUT
     }
+}
+
+/// The limit the connection has passed, or `None` while it may go on. An answered
+/// link counts from its newest datagram, an unanswered one from its login.
+pub fn silence_exceeded(
+    login_answered: bool,
+    since_receive: Duration,
+    since_login: Duration,
+) -> Option<Duration> {
+    let silent = if login_answered {
+        since_receive
+    } else {
+        since_login
+    };
+    let limit = silence_limit(login_answered);
+    (silent > limit).then_some(limit)
 }
 
 const RATE_REFRESH: Duration = Duration::from_secs(3);
@@ -174,11 +191,28 @@ mod tests {
 
     /// docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json:
     /// the reference is still in game at 88.7 s of silence and shows the
-    /// notice by 90.7 s. The login reply wait keeps Kuluu's own 60 s.
+    /// notice by 90.7 s.
     #[test]
     fn an_answered_map_may_stay_silent_for_ninety_seconds() {
         assert_eq!(silence_limit(true), Duration::from_secs(90));
-        assert_eq!(silence_limit(false), Duration::from_secs(60));
+    }
+
+    #[test]
+    fn an_unanswered_login_waits_two_minutes() {
+        let at = |s| silence_exceeded(false, Duration::ZERO, Duration::from_secs(s));
+        assert_eq!(at(120), None);
+        assert_eq!(at(121), Some(MAP_LOGIN_REPLY_TIMEOUT));
+    }
+
+    /// A normal login: the age of the login no longer counts once it is answered.
+    #[test]
+    fn an_answered_login_counts_from_the_newest_datagram() {
+        let hour = Duration::from_secs(3600);
+        assert_eq!(silence_exceeded(true, Duration::from_secs(1), hour), None);
+        assert_eq!(
+            silence_exceeded(true, Duration::from_secs(91), hour),
+            Some(MAP_SILENCE_TIMEOUT)
+        );
     }
 
     /// Runs ticks `from..=to`, each 3 s after the one before.

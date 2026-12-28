@@ -310,11 +310,10 @@
   {
    "family": "lobby",
    "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.1.9",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.1.5",
    "evidence": "artifacts/implement-084c-w770/title/t47.png, g14.png (Kuluu 176b6a6db); artifacts/implement-3417-w17/lobby/r11-gamepad_ref.png; docs/title-config-music-reference-observations-20261224.md",
-   "reason_class": "needs-fix",
-   "reason": "Gamepad opens the assignment window with the reference names and order, a change persists to gamepad.json, and Display opens the graphics screen; both return to their row (w770). Window is 0.95 of the reference height. Kuluu intentionally omits Background Aspect Ratio (kuluu-next-vxne.91). Title music and volume landed under kuluu-next-f6s0.32.1.5 (artifacts/implement-084c-w709/title/audio.log); score the whole row again once kuluu-next-f6s0.32.1.9 is on main.",
+   "reason": "Music choices play the same files and the volume scales the same sounds (w709); both settings persist across a relaunch. Gamepad and Display open their windows and return to their row (w770). Window height is 0.95 of the reference. Background Aspect Ratio is a separate intentional omission.",
    "identity": "november"
   },
   {
@@ -557,8 +556,9 @@
    "scenario": "Settings Management Save/Load round trip restores the portable file set",
    "status": "matched",
    "bead": "kuluu-next-7m8.27.19",
-   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-084c-w709/shots/ld2.png, artifacts/implement-084c-w709/shots/r2.png, artifacts/implement-b978-w50/settings-after.sha, docs/stage29-checks-implement-084c-w703-20261226.json",
+   "reason": "Load restores mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl, es*.dat, AUCSORT.DAT (hash equal, w709) and acq.dat (w703).",
+   "identity": "084c-w709-d601a0203"
   },
   {
    "family": "lobby",

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-dwfc.5.61"
+  ],
+  "status_scope": "Static reading of the placement rule, the installed collision of zone 288, and an offline replay of the Kuluu contact kernel. No live run. The recorded heights are from the paired trial named in observed.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_build": "30261102_0"
+  },
+  "sources": {
+    "placement_rule": "docs/ground-placement-after-pos-implement-0013-w26-20261212.json",
+    "frame_delta_and_hold_rows": "docs/terrain-paired-trials-0cy-20261206.json and the notes of kuluu-next-0cy.19 and kuluu-next-0cy.21",
+    "observed": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json case X1"
+  },
+  "reference_rule": [
+    "A server position change is a placement. The first segment runs from 0.51 above the sent height to 49.49 below it, and the highest face it crosses wins. Kuluu starts this segment 0.8 above, from the Whitegate observation.",
+    "When the first segment crosses no face, a second one runs up to 14.49 above the sent height.",
+    "After the placement the own actor runs its normal frames: wall push, fall, and the 40 yalm ground check. The snap height is not a final height.",
+    "The frame delta after a stall is 1 plus the stall in ms over 72, in 1/60 s units, rounded. It lasts four actor updates and then returns to 2.",
+    "During an elevated delta, an idle actor that an edge push moved while it fell is not queried again until the delta returns to 2."
+  ],
+  "scene": {
+    "command": "!pos -494.02 -0.34 136.41 in zone 288",
+    "column": "The only face in the column is a rock wall at height -7.005, about 76 degrees steep. The sent point is behind the wall. The floor starts about 0.7 yalm away, at height -0.10."
+  },
+  "cause": "Both clients take the wall for the snap. Kuluu then treated each frame over 50 ms as an elevated hold. At 15 FPS the delta is 2, so no hold applies, but Kuluu started a new one each frame. The first push off the wall marked the actor as supported, and no later frame queried it. After a real stall the hold ended, but the probe found no walkable floor in the wall column and the actor also stayed.",
+  "replay_heights": {
+    "observed_kuluu": [
+      -6.61,
+      -6.22
+    ],
+    "observed_reference": [
+      -0.08,
+      -0.1
+    ],
+    "before_fix": {
+      "15_fps": -6.611,
+      "0.72_s_stall_then_30_fps": -6.609,
+      "0.2_s_stall_on_update_4_then_30_fps": -6.208,
+      "30_fps": -0.106
+    },
+    "after_fix": {
+      "15_fps": -0.106,
+      "0.72_s_stall_then_30_fps": -0.105,
+      "0.2_s_stall_on_update_4_then_30_fps": -0.086,
+      "30_fps": -0.106
+    }
+  },
+  "unchanged_cases": {
+    "north_san_doria_platform": "The three recorded stall sequences replay within 0.002 before and after the fix.",
+    "whitegate_berth": "Zone 50 at (20, 152) and (22, -106): each of the four floors keeps its height at every cadence, before and after."
+  },
+  "fix": "An interval whose delta is 2 or less starts no hold. The end of a hold queries an actor that only an edge push kept up.",
+  "next_check": "One Kuluu launch at 15 FPS: the command above, then read the own height. Expect -0.08 to -0.11."
+}
