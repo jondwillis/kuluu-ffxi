@@ -783,3 +783,38 @@ fn track_arrow_mask_is_a_downward_triangle() {
     assert!(alpha(3, 1) > 0);
     assert_eq!(alpha(3, side - 2), 0);
 }
+
+/// Monster dot strength as NIN on the reference screen, by distance in yalms
+/// (docs/stage44-check-implement-d433-w263-20261227.json), within the 0.1 tolerance.
+#[test]
+fn a_nin_mob_dot_blends_on_stored_bytes_to_the_reference_strength() {
+    let mask = Handle::<Image>::default();
+    let drawn_alpha = |alpha: f32| {
+        let (fill, quad) = dot_paint(MOB_DOT_COLOR.with_alpha(alpha), Some(&mask));
+        assert_eq!(fill, Color::NONE);
+        let quad = quad.expect("the byte-space pass draws the dot");
+        assert_eq!(quad.blend, ByteSpaceUiBlend::SourceAlphaOver);
+        assert_eq!(quad.tint_argb, DOT_NEUTRAL_TINT);
+        (f32::from(quad.prepared.loaded_colors[0][3]) * 2.0 / 255.0).min(1.0)
+    };
+    for (distance, reference) in [
+        (23.0, 1.0),
+        (26.0, 0.74),
+        (30.0, 0.53),
+        (34.0, 0.13),
+        (35.5, 0.0),
+    ] {
+        let opacity = radar_opacity_within(distance, NIN_MOB_RANGE_YALMS).unwrap();
+        let drawn = drawn_alpha(opacity);
+        assert!((drawn - reference).abs() <= 0.1, "{distance}: {drawn}");
+        let half_height = opacity * radar_height_opacity(3.0).unwrap();
+        assert!((drawn_alpha(half_height) - half_height).abs() <= 1.0 / 255.0);
+    }
+}
+
+#[test]
+fn a_dot_without_the_byte_space_pass_keeps_its_ui_colour() {
+    let (fill, quad) = dot_paint(MOB_DOT_COLOR, None);
+    assert_eq!(fill, MOB_DOT_COLOR);
+    assert!(quad.is_none());
+}
