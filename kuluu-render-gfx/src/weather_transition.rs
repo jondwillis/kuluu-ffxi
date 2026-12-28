@@ -20,7 +20,10 @@
 //!   That set then draws once, at the new weather's weight, so it restarts from zero
 //!   (docs/weather-cloud-restart-reference-implement-084c-w507-20261225.json).
 //! - A weather the zone ships neither as weat/<tag> nor as the fallback leaves the previous
-//!   weather in place at full weight.
+//!   weather in place at full weight when the change fades. A change that shows at once drops
+//!   the previous weather, and the scene then has none
+//!   (docs/charts/world-render-weather-change.md#no-weather-directory). A fade that starts
+//!   without a weather shows the new one at once.
 //! - Zone-in shows the current weather at once.
 //!
 //! Kuluu assumption, not observed: a change back to a weather that is still fading out
@@ -255,9 +258,9 @@ impl WeatherTransition {
     ///
     /// A weather change within one zone, between two known weathers, starts a fade.
     /// `resolve` names the set the zone reads for a tag, or `None` when the zone ships
-    /// neither the tag nor the fallback; the previous weather then stays, as it does when
-    /// the new tag is the set the newest weather reads. Anything else (zone-in, a zone
-    /// change, an unknown weather) snaps.
+    /// neither the tag nor the fallback; the previous weather then stays through a fade. It
+    /// also stays when the new tag is the set the newest weather reads. Anything else (zone-in,
+    /// a zone change, an unknown weather) snaps.
     pub fn observe(
         &mut self,
         zone: Option<u32>,
@@ -291,7 +294,13 @@ impl WeatherTransition {
             // A repeat of a weather the zone lacks names a directory that differs from the one
             // drawn, so it starts that one again.
             let changed = requested || crate::weather::weather_type_fourcc(previous) != want;
-            if changed && resolve(want).is_some() && self.to().and_then(&resolve) != Some(want) {
+            let shown = self.to().and_then(&resolve);
+            if changed && resolve(want).is_none() {
+                if duration <= 0.0 {
+                    self.push(want, now, 0.0);
+                }
+            } else if changed && shown != Some(want) {
+                let duration = shown.map_or(0.0, |_| duration);
                 self.push(want, now, duration);
             }
         } else if self.to() != Some(want) || self.is_transitioning() {
@@ -349,11 +358,7 @@ pub fn track_weather_transition(
         current_weather.0,
         duration,
         time.elapsed_secs(),
-        |weather| {
-            zone_weather
-                .ships_weather(weather)
-                .then(|| zone_weather.resolved_weather_type(weather))
-        },
+        |weather| zone_weather.shipped_set(weather),
     );
     // Until the zone's sets land, every weather counts as shipped. Without an observation the
     // next frame snaps to the weather that is current then, as a zone-in does.
@@ -606,6 +611,25 @@ mod tests {
         // weather arrives into an unknown sky.
         t.observe(Some(250), None, 0, 3.0, everywhere);
         t.observe(Some(250), Some(Weather::Sunshine), 25, 4.0, everywhere);
+        assert!(!t.is_transitioning());
+    }
+
+    /// A zone with only `clod`: a fade to a missing weather keeps `clod`, a change at once drops
+    /// it, and the way back from no weather does not fade.
+    #[test]
+    fn a_weather_without_a_set_keeps_the_sky_only_through_a_fade() {
+        let only_clod = |id: WeatherTypeId| (id == CLOD).then_some(id);
+        let zone = Some(248);
+        let (clouds, rain) = (Some(Weather::Clouds), Some(Weather::Rain));
+        let mut t = WeatherTransition::default();
+        t.observe(zone, clouds, 0, 0.0, only_clod);
+        t.observe(zone, rain, 25, 1.0, only_clod);
+        assert_eq!(t.to(), Some(CLOD));
+        t.observe(zone, clouds, 25, 2.0, only_clod);
+        t.observe(zone, rain, 0, 3.0, only_clod);
+        assert_eq!(t.to(), Some(RAIN));
+        t.observe(zone, clouds, 25, 4.0, only_clod);
+        assert_eq!(t.to(), Some(CLOD));
         assert!(!t.is_transitioning());
     }
 

@@ -15,6 +15,10 @@ pub struct WeatherRecord {
     // research/xim EnvironmentSection.kt indoorFlag@0 (==1 => indoors).
     pub indoors: bool,
 
+    /// Both the sun and the moon light come from straight above at every hour. Only
+    /// [`Self::without_weather`] sets it.
+    pub overhead_light: bool,
+
     pub sunlight_diffuse_entity: [f32; 4],
     pub moonlight_diffuse_entity: [f32; 4],
     /// The entity light bytes as stored, for generator op 0x90.
@@ -115,6 +119,41 @@ impl StoredColours {
 }
 
 impl WeatherRecord {
+    /// The record the reference uses where no weather directory matches: grey light from
+    /// straight above, grey fog from 80 to 100, no sky and a black backdrop
+    /// (docs/charts/world-render-weather-change.md#no-weather-directory).
+    pub fn without_weather() -> Self {
+        const GREY: [u8; 4] = [0x80; 4];
+        const FOG_START: f32 = 80.0;
+        const FOG_END: f32 = 100.0;
+        const FOG_OFFSET: f32 = 80.0;
+        const FAR_CLIP: f32 = 100.0;
+        let mut record = Self {
+            overhead_light: true,
+            max_fog_dist_entity: FOG_END,
+            min_fog_dist_entity: FOG_START,
+            diffuse_mul_entity: 1.0,
+            max_fog_dist_landscape: FOG_END,
+            min_fog_dist_landscape: FOG_START,
+            diffuse_mul_landscape: 1.0,
+            fog_offset: FOG_OFFSET,
+            max_far_clip: FAR_CLIP,
+            ..Self::default()
+        };
+        record.decode_colours(StoredColours {
+            sun_entity: GREY,
+            moon_entity: GREY,
+            ambient_entity: GREY,
+            fog_entity: GREY,
+            sun_landscape: GREY,
+            moon_landscape: GREY,
+            ambient_landscape: GREY,
+            fog_landscape: GREY,
+            ..StoredColours::default()
+        });
+        record
+    }
+
     /// Whether the reference draws the sky for this record.
     pub fn draws_sky(&self) -> bool {
         self.sky_bands > SKY_BANDS_UNDRAWN_MAX
@@ -615,10 +654,6 @@ pub type WeatherSetsByType = HashMap<WeatherTypeId, WeatherSet>;
 pub struct ZoneWeatherSets {
     pub by_type: WeatherSetsByType,
 
-    // Flat fallback for zones with no `weat` subtree (records harvested by a
-    // plain chunk walk + nonblack retain).
-    pub flat: Vec<WeatherRecord>,
-
     /// Per-area environments, keyed by the [`AreaResourceId`] the zone's MZB
     /// placements bind to (XiArea.cpp XiArea::XiArea: each area loads its own container,
     /// found in the zone container under its FourCC). Sibling directories of
@@ -631,7 +666,7 @@ pub struct ZoneWeatherSets {
 
 impl ZoneWeatherSets {
     pub fn is_empty(&self) -> bool {
-        self.by_type.is_empty() && self.flat.is_empty()
+        self.by_type.is_empty()
     }
 
     /// The environment retail draws with for `area`.
@@ -671,17 +706,7 @@ pub fn collect_zone_weather_sets(dat_bytes: &[u8]) -> ZoneWeatherSets {
             .chain(by_area.values_mut().flat_map(|a| a.values_mut())),
     );
 
-    let flat = if by_type.is_empty() {
-        collect_weather_records(dat_bytes)
-    } else {
-        Vec::new()
-    };
-
-    ZoneWeatherSets {
-        by_type,
-        flat,
-        by_area,
-    }
+    ZoneWeatherSets { by_type, by_area }
 }
 
 /// The area environments an interior DAT ships. Its root dir holds no `weat` container, so each
@@ -923,6 +948,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
     WeatherRecord {
         time_minutes,
         indoors: a.indoors,
+        overhead_light: a.overhead_light,
         sunlight_diffuse_entity: lerp4(a.sunlight_diffuse_entity, b.sunlight_diffuse_entity),
         moonlight_diffuse_entity: lerp4(a.moonlight_diffuse_entity, b.moonlight_diffuse_entity),
         environment_light: a.environment_light.lerp(&b.environment_light, t),
@@ -1735,6 +1761,7 @@ mod tests {
         WeatherRecord {
             time_minutes: time,
             indoors: false,
+            overhead_light: false,
             sunlight_diffuse_entity: [0.0; 4],
             moonlight_diffuse_entity: [0.0; 4],
             environment_light: EnvironmentLight::default(),
@@ -1869,10 +1896,6 @@ mod tests {
         buf.extend(dir_close());
 
         let sets = collect_zone_weather_sets(&buf);
-        assert!(
-            sets.flat.is_empty(),
-            "weat subtree present => no flat fallback"
-        );
         assert_eq!(sets.by_type.len(), 2);
 
         let clod = sets.by_type.get(b"clod").expect("clod set");
@@ -2144,11 +2167,54 @@ mod tests {
     }
 
     #[test]
-    fn weather_sets_fall_back_to_flat_without_weat_subtree() {
+    fn a_record_outside_a_weat_subtree_belongs_to_no_weather() {
         let buf = synth_chunk(b"1200", 0x2F, &weather_body(0x10));
-        let sets = collect_zone_weather_sets(&buf);
-        assert!(sets.by_type.is_empty());
-        assert_eq!(sets.flat.len(), 1);
+        assert!(collect_zone_weather_sets(&buf).is_empty());
+    }
+
+    #[test]
+    fn the_record_without_weather_is_grey_overhead_light_and_near_fog() {
+        let rec = sample_weather(&[WeatherRecord::without_weather()], 720).unwrap();
+        assert!(rec.overhead_light && !rec.indoors && !rec.draws_sky());
+        let grey: f32 = 128.0 / 255.0;
+        for light in [
+            rec.sunlight_diffuse_entity,
+            rec.moonlight_diffuse_entity,
+            rec.sunlight_diffuse_landscape,
+            rec.moonlight_diffuse_landscape,
+        ] {
+            for (channel, tint) in light.iter().zip(DIFFUSE_TINT) {
+                assert!((channel - grey * tint).abs() < 1e-6);
+            }
+        }
+        assert_eq!(rec.ambient_landscape, ambient_to_color(0x8080_8080));
+        assert_eq!(rec.ambient_entity, rec.ambient_landscape);
+        assert_eq!(rec.fog_landscape[..3], [grey; 3]);
+        assert_eq!(rec.background_color[..3], [0.0; 3]);
+        assert_eq!(
+            (rec.min_fog_dist_landscape, rec.max_fog_dist_landscape),
+            (80.0, 100.0)
+        );
+        assert_eq!(rec.max_far_clip, 100.0);
+    }
+
+    /// The installed weather directories of Pso'Xja and Tavnazian Safehold.
+    #[test]
+    fn real_dat_psoxja_ships_neither_fine_nor_the_fallback() {
+        const PSOXJA: u32 = 109;
+        const TAVNAZIAN_SAFEHOLD: u32 = 126;
+        let (Some(psoxja), Some(safehold)) = (
+            ambient_zone_dat(PSOXJA),
+            ambient_zone_dat(TAVNAZIAN_SAFEHOLD),
+        ) else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let mut tags: Vec<_> = psoxja.by_type.keys().copied().collect();
+        tags.sort_unstable();
+        assert_eq!(tags, [*b"bliz", *b"clod", *b"fogd", *b"mist", *b"snow"]);
+        assert!(!safehold.by_type.contains_key(b"fine"));
+        assert!(safehold.by_type.contains_key(&WEATHER_TYPE_FALLBACK));
     }
 
     #[test]
