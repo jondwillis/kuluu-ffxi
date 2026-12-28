@@ -346,7 +346,7 @@ fn root_entry_help_id(label: &str) -> Option<u16> {
         "Party" => 326,
         "Trade" => 327,
         "Search" => 328,
-        "Map" => 332,
+        "Map" => 40,
         "Missions" => 468,
         "Quests" => 469,
         "Key Items" => 470,
@@ -422,7 +422,7 @@ fn root_entry_help(label: &str) -> &'static str {
         // 17f frame 03.
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
-        "Map" => "View a map of the current area.",
+        "Map" => "View map of current area.",
         "Missions" => "View list of current missions.",
         "Quests" => "View list of current quests.",
         "Bazaar" => super::own_bazaar::ROOT_HELP,
@@ -2481,7 +2481,7 @@ mod tests {
             "Select merchandise from your inventory to place on sale in your bazaar."
         );
         assert_eq!(root_entry_help("Magic"), "View spell and song lists.");
-        assert_eq!(root_entry_help("Map"), "View a map of the current area.");
+        assert_eq!(root_entry_help("Map"), "View map of current area.");
         assert_eq!(
             root_entry_help(menu::ROOT_COMMUNICATION),
             "Display the Friend List and the Emote List."
@@ -2500,7 +2500,7 @@ mod tests {
     #[test]
     fn root_help_reads_the_menu_help_table() {
         let text = crate::hud::status_text::StatusText {
-            help: crate::hud::status_text::test_table(&[(332, "Table map line.")]),
+            help: crate::hud::status_text::test_table(&[(40, "Table map line.")]),
             ..Default::default()
         };
         assert_eq!(root_help_line("Map", Some(&text)), "Table map line.");
@@ -2509,10 +2509,7 @@ mod tests {
             root_help_line("Graphics", Some(&text)),
             "Adjust graphics settings."
         );
-        assert_eq!(
-            root_help_line("Map", None),
-            "View a map of the current area."
-        );
+        assert_eq!(root_help_line("Map", None), "View map of current area.");
     }
 
     #[test]
