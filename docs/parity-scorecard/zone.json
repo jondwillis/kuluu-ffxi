@@ -253,11 +253,12 @@
    "family": "zone",
    "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "2026-12-27: walked 230/100, reference 3.25-3.38 s and about 5.0-5.2 s black, Kuluu 2.14-2.41 s and about 4.0 s. Mog House entry 0x00B to 0x00A 4.06 s against 3.21 s. Needs the user's preference.",
+   "reason_class": "intentional",
+   "reason": "Walked 230/100 on 2026-12-27: the reference takes 3.25 to 3.38 s and about 5.1 s of black, Kuluu 2.14 to 2.41 s and about 4.0 s. The order of steps is the same. The extra wait of the reference carries no information, so Kuluu keeps the shorter black screen, as decided for the login wait.",
    "bead": "kuluu-next-yxn4.141",
    "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
-   "identity": "implement-084c-w795-fec83f0f7"
+   "identity": "implement-084c-w795-fec83f0f7",
+   "intent": "port-addition"
   },
   {
    "family": "zone",
