@@ -949,6 +949,16 @@
    "bead": "kuluu-next-f6s0.135",
    "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case camera-crossing-legs",
    "identity": "b64a-w142-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Cast voice end when the caster is removed or dies mid-cast, or the listener zones",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference fades in 25 steps; Kuluu stops at once on death and zone, and plays the whole clip after a removal.",
+   "bead": "kuluu-next-zm81.62",
+   "evidence": "docs/action-wait-ranged-spark-cast-despawn-paired-survey-b64a-w147-20261228.json",
+   "identity": "b64a-w147-c2bbe071a"
   }
  ]
 }
