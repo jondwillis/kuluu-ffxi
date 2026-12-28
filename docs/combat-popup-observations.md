@@ -322,3 +322,9 @@ A first coefficient of 0.887 left the right-hand samples 3 px short (+43.5 and +
 - All four are within 2 px of the reference. Kuluu's name centre is itself 22 px nearer the screen centre than the reference's at lateral 6 (`kuluu-next-tmsm`), so the pixel positions differ even though the offsets agree.
 - Not paired: 20 yalms (the Kuluu hare was behind a tree trunk and could not be cast on), "Miss!" and melee off axis.
 - Vertical placement is unchanged. At 15 yalms in this layout the number top touches the name's lower edge in both clients (reference rows 171 to 184 under a name at row 171); this was not measured to better than a few pixels.
+
+## Placement rule read from the reference
+
+Bead `kuluu-next-fk50.241`. `docs/combat-popup-placement-rule-static-read-implement-2d89-w4-20261228.json`
+replaces the fitted world drop, screen lift and sideways push of the sections above.
+The number stands on the nameplate reference point and is drawn one yalm nearer along the view axis.
