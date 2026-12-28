@@ -725,6 +725,10 @@ pub struct SessionState {
 
     #[serde(default)]
     pub ability_recasts: Vec<(u16, u32)>,
+    /// (recast group id, s2c 0x119 `Calc2`) from the packet that set
+    /// `ability_recasts`.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
 
     #[serde(default)]
     pub logout_countdown: Option<LogoutCountdown>,
@@ -3809,6 +3813,8 @@ pub enum AgentEvent {
 
     AbilityRecastsUpdated {
         recasts: Vec<(u16, u32)>,
+        #[serde(default)]
+        charge_adjustments: Vec<(u16, i16)>,
     },
 
     JobInfoUpdated {

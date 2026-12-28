@@ -100,6 +100,7 @@ impl AbilRecast {
     pub const ENTRY_STRIDE: usize = 8;
     pub const TIMER_OFFSET: usize = 0;
     pub const TIMER_ID_OFFSET: usize = 3;
+    pub const CALC2_OFFSET: usize = 4;
     pub const MOUNT_RECAST_OFFSET: usize = 0xF8;
     pub const MOUNT_RECAST_ID_OFFSET: usize = 0xFC;
 }
@@ -123,6 +124,11 @@ pin_s2c_offset!(
     AbilRecast::TIMER_ID_OFFSET,
     lsb::TIMERS_TIMER_ID,
     "recasttimer_t.TimerId"
+);
+pin_s2c_offset!(
+    AbilRecast::CALC2_OFFSET,
+    lsb::TIMERS_CALC2,
+    "recasttimer_t.Calc2"
 );
 pin_s2c_offset!(
     AbilRecast::MOUNT_RECAST_OFFSET,

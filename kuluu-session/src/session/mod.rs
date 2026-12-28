@@ -3199,6 +3199,29 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
     out
 }
 
+// vendor/server/src/map/packets/s2c/0x119_abil_recast.cpp writes `Calc2` as a
+// signed 16-bit number: the change of a charge group's full recharge time. The
+// reference reads it so
+// (docs/runsheets/charge-time-reductions-survey-b64a-w51.md).
+fn decode_abil_charge_adjustments(data: &[u8]) -> Vec<(u16, i16)> {
+    use ffxi_proto::decode::AbilRecast;
+    data.chunks_exact(AbilRecast::ENTRY_STRIDE)
+        .take(AbilRecast::ENTRY_COUNT)
+        .filter_map(|entry| {
+            let timer = u16::from_le_bytes([
+                entry[AbilRecast::TIMER_OFFSET],
+                entry[AbilRecast::TIMER_OFFSET + 1],
+            ]);
+            let adjustment = i16::from_le_bytes([
+                entry[AbilRecast::CALC2_OFFSET],
+                entry[AbilRecast::CALC2_OFFSET + 1],
+            ]);
+            (timer != 0 && adjustment != 0)
+                .then_some((u16::from(entry[AbilRecast::TIMER_ID_OFFSET]), adjustment))
+        })
+        .collect()
+}
+
 /// The event tick's drive of an active scene: the readiness update owed by an
 /// earlier tick's initialization, or the carry of a timed wait (0x1C/0x6F).
 /// An event that the participant load began on this tick runs only its

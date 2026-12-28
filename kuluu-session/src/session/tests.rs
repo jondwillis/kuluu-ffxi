@@ -6416,6 +6416,24 @@ fn abil_recast_decodes_running_timers() {
 }
 
 #[test]
+fn abil_recast_charge_adjustment_reaches_the_viewer_snapshot() {
+    let mut data = vec![0u8; 8 * 31 + 8];
+    data[0..2].copy_from_slice(&116u16.to_le_bytes());
+    data[3] = 231;
+    data[4..6].copy_from_slice(&(-75i16).to_le_bytes());
+    data[8..10].copy_from_slice(&30u16.to_le_bytes());
+    data[11] = 5;
+    let mut state = crate::state::SessionState::default();
+    state.apply_event(&AgentEvent::AbilityRecastsUpdated {
+        recasts: super::decode_abil_recast(&data),
+        charge_adjustments: super::decode_abil_charge_adjustments(&data),
+    });
+    let snapshot = crate::wire_translate::state_to_snapshot(&state);
+    assert_eq!(snapshot.ability_charge_adjustments, vec![(231, -75)]);
+    assert_eq!(snapshot.ability_recasts.len(), 2);
+}
+
+#[test]
 fn miscdata_status_icons_rejects_wrong_type() {
     let mut data = vec![0u8; 4 + 64 + 128];
     data[0..2].copy_from_slice(&0x0005u16.to_le_bytes());

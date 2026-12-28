@@ -95,7 +95,12 @@ pub(super) fn charges(snapshot: &SceneSnapshot, ability_id: u16, now: u32) -> Op
         .iter()
         .find(|(id, _)| *id == group)
         .map_or(0, |(_, expiry)| expiry.saturating_sub(now));
-    Some(profile.state(remaining))
+    let adjustment = snapshot
+        .ability_charge_adjustments
+        .iter()
+        .find(|(id, _)| *id == group)
+        .map_or(0, |(_, secs)| *secs);
+    Some(profile.reduced(adjustment).state(remaining))
 }
 
 /// The ability a list row stands for: an action row, or the group it opens.
@@ -148,6 +153,7 @@ pub(super) fn recast_dim(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::menu_navigation::MenuActionId;
 
     // Kinds as the November install records them: Phantom Roll groups 8,
     // Quick Draw groups 9, Stratagems group 15.
@@ -254,6 +260,47 @@ mod tests {
         );
         snapshot.ability_recasts = vec![(231, now + 163)];
         assert_eq!(unavailable_secs(&snapshot, 216, now), Some(43));
+    }
+
+    /// The recast box of the three observed reductions: Stratagems under the
+    /// 550 job point gift, Quick Draw and Ready under five merits.
+    #[test]
+    fn the_recast_box_divides_the_reduced_full_time() {
+        let now = 1000;
+        for (job, level, ability, group, adjustment, remaining, charges, next) in [
+            (20, 99, 216, 231, 0, 39, 4, 39),
+            (20, 99, 216, 231, -75, 108, 1, 9),
+            (17, 75, 125, 195, -20, 63, 0, 13),
+            (9, 75, 672, 102, -30, 33, 1, 13),
+        ] {
+            let snapshot = SceneSnapshot {
+                received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                    main_job: job,
+                    main_level: level,
+                    sub_job: 1,
+                    sub_level: level / 2,
+                }),
+                ability_recasts: vec![(group, now + remaining)],
+                ability_charge_adjustments: vec![(group, adjustment)],
+                ..Default::default()
+            };
+            let row = MenuProviderRow {
+                id: kuluu_render::hud::menu_navigation::MenuRowId(ability),
+                label: String::new(),
+                help: String::new(),
+                enabled: true,
+                action: MenuRowAction::Domain(MenuActionId(ability)),
+                note: None,
+            };
+            assert_eq!(
+                recast_counters(&snapshot, Some(&row), now),
+                vec![
+                    CatalogueCounter::Charge(charges),
+                    CatalogueCounter::Next(next)
+                ],
+                "job {job} adjustment {adjustment}"
+            );
+        }
     }
 
     #[test]

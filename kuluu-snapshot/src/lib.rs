@@ -2231,6 +2231,12 @@ pub struct SceneSnapshot {
     /// the Feretory and excludes the one model that keeps the server's songs.
     #[serde(default)]
     pub mog_house_music: bool,
+
+    /// (recast group id, s2c 0x119 `Calc2`) for the running timers of
+    /// [`Self::ability_recasts`] whose `Calc2` is not zero. It comes from the
+    /// same packet and changes the charge time of a charge ability.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -6367,6 +6373,7 @@ mod tests {
             self_server_status: 0,
             self_charmed: false,
             mog_house_music: false,
+            ability_charge_adjustments: Vec::new(),
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7301,6 +7308,7 @@ mod tests {
             "room_login",
             "ballista_gauges",
             "mog_house_music",
+            "ability_charge_adjustments",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
