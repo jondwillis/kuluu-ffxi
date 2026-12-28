@@ -2125,8 +2125,9 @@ fn reference_matrix_index(eid: u8) -> usize {
 }
 
 /// The attach frame of modes 9 and 10: the full world matrix of reference `eid` on the source
-/// (9) or the target (10), the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
-/// 1, the frame turns with the animated joint, not with the actor yaw. With no actor the
+/// (9) or the target (10), the joint's posed matrix times the reference record's own rotation
+/// and offset. Unlike mode 1, the frame turns with the animated joint, not with the actor yaw.
+/// With no actor the
 /// frame is the identity. It is the identity too for a skeleton whose motion never resolved:
 /// the reference draws those elements at the world origin, away from the actor
 /// (docs/reference-matrix-motionless-implement-b978-w29-20261222.json). An actor with no pose
