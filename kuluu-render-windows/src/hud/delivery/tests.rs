@@ -30,9 +30,10 @@ fn the_item_pick_and_the_count_control_have_their_own_titles() {
     );
 }
 
-/// A parcel is staged, yet the grid's OK and Cancel name no state.
+/// A parcel is staged, yet the grid's OK and Cancel and the item list name
+/// no state.
 #[test]
-fn the_grid_buttons_read_a_bare_recipient() {
+fn the_grid_buttons_and_the_item_list_read_a_bare_recipient() {
     let mut d = status_of(None, RecipientStatus::Unset);
     d.slots = vec![None; GRID_SLOTS];
     d.slots[0] = Some(DeliverySlot {
@@ -40,9 +41,14 @@ fn the_grid_buttons_read_a_bare_recipient() {
         quantity: 1,
         ..Default::default()
     });
-    for focus in [DeliveryFocus::SendOk, DeliveryFocus::GridCancel] {
+    for focus in [
+        DeliveryFocus::SendOk,
+        DeliveryFocus::GridCancel,
+        DeliveryFocus::InvRow(0),
+    ] {
         let screen = DeliveryScreenState {
             focus,
+            pick_slot: Some(1),
             ..Default::default()
         };
         assert_eq!(recipient_label(&d, &screen), "Recipient");

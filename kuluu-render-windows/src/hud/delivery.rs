@@ -1742,11 +1742,11 @@ fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
 /// on the grid's buttons.
 fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     use ffxi_proto::map::pbx::stat;
-    // The grid's OK and Cancel are on no parcel, and the reference names no
-    // state there even with a parcel staged.
+    // The grid's OK, its Cancel and the open item list are on no parcel, and
+    // the reference names no state there even with a parcel staged.
     if matches!(
         screen.focus,
-        DeliveryFocus::SendOk | DeliveryFocus::GridCancel
+        DeliveryFocus::SendOk | DeliveryFocus::GridCancel | DeliveryFocus::InvRow(_)
     ) {
         return "Recipient".to_string();
     }
