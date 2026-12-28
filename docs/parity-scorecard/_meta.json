@@ -3646,6 +3646,17 @@
    "server": "private local slot 1 (--why overlay), synthetic provider fixtures",
    "host": "laptop",
    "date": "2026-12-28"
+  },
+  "deck-pad-494e8133a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, live, --virtual-gamepad; root reference-vpad-4cb22de1",
+   "kuluu_commit": "494e8133a",
+   "kuluu_profile": "run-client.py baseline, --timing, from the uncommitted tree of this commit before the Main Menu button change; the Main Menu button row ran on the final tree with the enhanced profile and saved graphics",
+   "server": "private local slot 2",
+   "host": "MacBook",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

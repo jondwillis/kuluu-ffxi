@@ -3008,6 +3008,15 @@
    "bead": "kuluu-next-u1a63",
    "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
    "identity": "survey-1bba-w8-6ce364a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Melee kill with a second attacker: the fight, the target and the combat list move to the next enemy",
+   "status": "matched",
+   "reason": "Both clients get 0x058 with the next mob and then 0x058 with zero. Status stays 1, the target box stays locked on the next mob, and the list stays on Switch Target.",
+   "bead": "kuluu-next-tbfg5",
+   "evidence": "docs/pad-combat-reference-20261228.json",
+   "identity": "deck-pad-494e8133a"
   }
  ]
 }
