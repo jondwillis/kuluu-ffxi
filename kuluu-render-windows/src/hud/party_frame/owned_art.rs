@@ -26,8 +26,8 @@ impl PartyArtSources<'_> {
 
 /// Draws the shared side pointer inside a row pointer box.
 /// The reference marker is a half-size arrow cell, so the shared geometry
-/// shrinks to fit the box and stays centred on it.
-pub(super) fn spawn_row_pointer(pointer: &mut ChildSpawnerCommands) {
+/// shrinks to fit the box and stays centred on it. `light` colours its light parts.
+pub(super) fn spawn_row_pointer(pointer: &mut ChildSpawnerCommands, light: Color) {
     let size = ROW_POINTER_SIZE;
     let fit = (size.x / SIDE_POINTER.x).min(size.y / SIDE_POINTER.y);
     let offset = (size - SIDE_POINTER) / 2.0;
@@ -44,7 +44,9 @@ pub(super) fn spawn_row_pointer(pointer: &mut ChildSpawnerCommands) {
             UiTransform::from_scale(Vec2::splat(fit)),
             Pickable::IGNORE,
         ))
-        .with_children(crate::hud::menu_cell_art::spawn_owned_pointer_graphic);
+        .with_children(|graphic| {
+            crate::hud::menu_cell_art::spawn_tinted_pointer_graphic(graphic, light);
+        });
 }
 
 /// Draws the mark of Rearrange's first pick: a red wedge in the row pointer

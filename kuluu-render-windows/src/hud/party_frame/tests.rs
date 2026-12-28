@@ -1097,12 +1097,12 @@ fn the_invite_sign_is_drawn_on_the_opaque_plate() {
     assert!(plates.iter(world).any(|plate| plate == (&fill, &edge)));
 }
 
-/// A party-row cursor takes the marker off the main target and puts it on its
-/// own row, or on the pet gauge's marker.
+/// A party-row cursor takes the marker off the main target, puts it on its own
+/// row and colours it; without the cursor the marker is plain again.
 #[test]
 fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     use kuluu_render_ui::input_mode::{
-        InputMode, PartyRowCursor, PartyRowList, SubTargetAction, SubTargetState, PARTY_ROWS,
+        InputMode, PartyRowCursor, SubTargetAction, SubTargetState, ALLIANCE_ROWS, PARTY_ROWS,
     };
     let mut app = App::new();
     app.init_resource::<HudCursorArt>()
@@ -1117,15 +1117,18 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
         .world_mut()
         .spawn((PartyRowPointer(8), Visibility::Hidden))
         .id();
-    let pet = app.world_mut().spawn(pet_row_pointer()).id();
-
-    let mut list = PartyRowList {
-        pet: Some(9),
-        ..default()
+    let coloured = |app: &mut App| {
+        let mut fills = app.world_mut().query::<&BackgroundColor>();
+        fills
+            .iter(app.world())
+            .any(|fill| fill.0 == theme::SUB_TARGET_ARROW)
     };
-    list.rows[0] = Some(8);
+
+    let mut rows = [None; ALLIANCE_ROWS];
+    rows[0] = Some(8);
+    rows[1] = Some(7);
     let mut cursor = PartyRowCursor::new(PARTY_ROWS, None);
-    cursor.publish(list);
+    cursor.publish(rows);
     let mut state = SubTargetState::open(SubTargetAction::HeldLine, 0, InputMode::World);
     state.party = Some(cursor);
     app.insert_resource(InputMode::SubTarget(state));
@@ -1133,16 +1136,19 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     app.update();
     app.update();
     let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
-    assert!(shown(&app, row) && !shown(&app, targeted) && !shown(&app, pet));
+    assert!(shown(&app, row) && !shown(&app, targeted));
+    assert!(coloured(&mut app));
 
     let InputMode::SubTarget(state) = &mut *app.world_mut().resource_mut::<InputMode>() else {
         panic!("the cursor stays open");
     };
     state.party.as_mut().unwrap().step(true);
     app.update();
-    assert!(shown(&app, pet) && !shown(&app, row));
+    assert!(shown(&app, targeted) && !shown(&app, row));
 
     *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
     app.update();
-    assert!(shown(&app, targeted) && !shown(&app, pet) && !shown(&app, row));
+    app.update();
+    assert!(shown(&app, targeted) && !shown(&app, row));
+    assert!(!coloured(&mut app));
 }

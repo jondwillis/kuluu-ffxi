@@ -133,7 +133,7 @@ fn held_line_key(
         }
     }
     if let Some(cursor) = state.party.as_mut() {
-        if party_cursor::row_key(key, shift, bindings, cursor) {
+        if party_cursor::row_key(key, bindings, cursor) {
             return HeldKey::Stay;
         }
     }

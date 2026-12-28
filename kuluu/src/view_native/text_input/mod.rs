@@ -2557,7 +2557,7 @@ fn handle_sub_target_key(
     }
 
     if let Some(cursor) = state.party.as_mut() {
-        if party_cursor::row_key(key, false, bindings, cursor) {
+        if party_cursor::row_key(key, bindings, cursor) {
             return None;
         }
     }

@@ -6,7 +6,7 @@ use ffxi_vocab::valid_target::TargetFlags;
 use kuluu_render::hud::party_frame::party_cursor_rows;
 use kuluu_render::hud::party_menu::PartyRowOrder;
 use kuluu_render::input_mode::{
-    PartyRowCursor, PartyRowList, SubTargetAction, SubTargetState, ALLIANCE_ROWS, PARTY_ROWS,
+    PartyRowCursor, SubTargetAction, SubTargetState, ALLIANCE_ROWS, PARTY_ROWS,
 };
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 
@@ -59,17 +59,12 @@ pub(crate) fn party_cursor_rows_system(
         return;
     };
     let snap = &scene.snapshot;
-    let pet = snap.self_pet_targid.and_then(|targid| {
-        snap.entities
-            .iter()
-            .find(|e| e.act_index == targid)
-            .map(|e| e.id)
-    });
     let mut next = cursor.clone();
-    next.publish(PartyRowList {
-        rows: party_cursor_rows(&snap.party, snap.self_char_id, order.as_deref()),
-        pet,
-    });
+    next.publish(party_cursor_rows(
+        &snap.party,
+        snap.self_char_id,
+        order.as_deref(),
+    ));
     if next == *cursor {
         return;
     }
@@ -83,21 +78,22 @@ pub(crate) fn party_cursor_rows_system(
     }
 }
 
-/// One key on the open cursor. Up and Down, and Tab with or without Shift, walk
-/// the rows. Left and Right are taken and do nothing, as the reference's list
-/// does. Returns whether the key was taken.
+/// One key on the open cursor. Up and Down walk the rows. Left, Right and Tab
+/// are taken and do nothing: the reference's list ignores the Left and Right
+/// codes, and no menu code is bound to Tab (`f_101acdf0`, game 30261102_0;
+/// docs/stage45-checks-implement-d433-w299-20261227.json). Returns whether the
+/// key was taken.
 pub(crate) fn row_key(
     key: &bevy::input::keyboard::Key,
-    shift: bool,
     bindings: &Bindings,
     cursor: &mut PartyRowCursor,
 ) -> bool {
-    let tab = bindings.matches_logical(Action::CycleTarget, key);
-    let back = bindings.matches_logical(Action::NavUp, key) || (tab && shift);
-    if back || tab || bindings.matches_logical(Action::NavDown, key) {
+    let back = bindings.matches_logical(Action::NavUp, key);
+    if back || bindings.matches_logical(Action::NavDown, key) {
         cursor.step(back);
         return true;
     }
-    bindings.matches_logical(Action::NavLeft, key)
-        || bindings.matches_logical(Action::NavRight, key)
+    [Action::NavLeft, Action::NavRight, Action::CycleTarget]
+        .into_iter()
+        .any(|action| bindings.matches_logical(action, key))
 }
