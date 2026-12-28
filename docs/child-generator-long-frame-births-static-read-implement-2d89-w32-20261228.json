@@ -1,0 +1,35 @@
+{
+ "title": "Later bursts of a child generator near the end of its parent element, and long frames",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w32",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "method": "Static read of the generator update 0x100496F0 and the element updater ops, the generator records of ROM3/0/17.DAT (zone 18), and the live census of docs/promyvion-orb-paired-implement-2d89-20261228.json. No client was launched.",
+ "data": {
+  "kso1 o105 (81 parents)": "life 2000, period 1998, one sec2 0x53 link to kod1. kod1: period 1998, life 2000, one element for each burst.",
+  "kso2 o106 (81 parents)": "life 2700, period 2698, one 0x53 link to kod1. kod1: period 2698, life 2700, one element for each burst.",
+  "kdnr oyk2": "life 300, period 150, one 0x53 link to kod1. kod1: period 338, life 500, two elements for each burst."
+ },
+ "rule": {
+  "second_orb": "The child clone updates while its parent element lives. Its countdown runs out for the second time at parent age 1998 (kso1) or 2698 (kso2), 2 frames before the parent ends. That second orb outlives its parent by a full life, so it stands beside the first orb of the next light. In kdnr the period is longer than the parent's life, so there is no second burst.",
+  "census": "In the live census one orb has the age of the live parent and the other is zero or two frames from it, at each of the 10 kso1 and 9 kso2 parents. The two orbs hold different frame turns, because one belongs to the ended parent.",
+  "long_frames": "The element life and the generator age take the whole frame delta, but the countdown takes at most 10 frames of it (0x1004A633, limit at 0x1032ACEC). One frame longer than about 12 units inside the parent's life delays the second burst past the parent's end."
+ },
+ "kuluu": {
+  "before": "Kuluu has the same limit of 10. An offline model of its clocks gives the second orb always at steady rates of 60 to 12 FPS. With one frame in 200 at 14 units it gives it for 8 percent of the parents, and with one in 50 for none. The performance log of the next session on the same loaded host, 5 minutes after the pair, shows a longest frame of at least 128 ms (7.7 units), and often over 190 ms (11 units), in each 5 s. This is the inferred cause: the paired census itself holds no frame times.",
+  "decision": "A child generator's countdown takes the whole frame, and the number of bursts in one update stays that of a 10-frame countdown. A child whose parent element expired in this update still takes that update, inside its window. So a stalled frame does not remove a burst that the reference gives at its own rate."
+ },
+ "census_of_shipped_data": {
+  "links": "11769 resolved pairs of a parent and a 0x44, 0x53 or 0x6A child",
+  "on_the_ordinary_clock": 6713,
+  "more_than_one_burst_per_parent": "5497 pairs, 4758 child generators: the change can reach only these, and only in a frame longer than 10 units or a frame that steps over the parent's end",
+  "one_to_four_bursts_with_the_last_in_the_final_6_frames": "1556 pairs. Four child generators have a long period: kso1 and kso2 kod1 of ROM3/0/17.DAT, kso0 and kso1 kod1 of ROM3/0/15.DAT (250 pairs together). The others have parent lives of some tens of frames."
+ },
+ "not_established": "What the reference shows after its own long frames was not observed.",
+ "camera_test_and_phase": {
+  "reference": "A failed camera test (section 1 ops 0x0A and 0x15) sets a flag in the generator update (0x1004988B, 0x1004A583). The countdown still runs and still takes the period when it runs out; only the burst is skipped (0x1004A6AD to 0x1004A6DA). So a generator that comes into range waits for its running period.",
+  "census": "Zone 18: the 10 live kso1 lights all have age 136 in the reference. In the Kuluu series one group of 6 kso1 orbs was born at 12.2 s and 5 more at 23.5 s.",
+  "kuluu": "The emission clock of an auto-run zone generator does not run while the camera test fails, and a new generator is ready to burst. The link to the two groups of the census is inferred from the code.",
+  "shipped": "60898 auto-run generators that are not continuous carry a camera test. 12913 of them have a period of 60 frames or more, in 277 files."
+ }
+}

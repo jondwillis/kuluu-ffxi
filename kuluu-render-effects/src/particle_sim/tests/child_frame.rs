@@ -190,3 +190,31 @@ fn an_element_child_draws_one_reference_tick_late() {
         assert!(offset.distance(expected) < 1e-3, "{offset} at age {age}");
     }
 }
+
+/// The bursts that a child of period 58 gives while its parent element lives 60 frames, over
+/// updates of `steps` frames each.
+fn bursts_of_an_overlapping_child(steps: &[f32]) -> u32 {
+    const PERIOD: f32 = 58.0;
+    let mut child = def(60.0, PERIOD, 0);
+    child.resource_scope = ffxi_dat::particle_gen::ParticleResourceScope::Ordinary;
+    let mut world = child_test_world(moving_parent(child, ChildPlacement::Element));
+    let mut bursts = 0;
+    for step in steps {
+        tick_world(&mut world, step / ROUTINE_FPS);
+        let sim = world.resource::<ParticleSimulator>();
+        bursts = sim.generators.get(1).map_or(bursts, |g| g.elements_emitted);
+    }
+    bursts
+}
+
+// The second burst is due 2 frames before the parent element ends. A stalled frame inside the
+// parent's life, and one that steps over the burst and the end together, both keep it.
+#[test]
+fn a_burst_due_just_before_the_parents_end_survives_long_frames() {
+    let steady = [2.0_f32; 35];
+    let stalled: Vec<f32> = [[2.0_f32; 9].as_slice(), &[14.0], &[2.0; 20]].concat();
+    let over_the_end: Vec<f32> = [[2.0_f32; 28].as_slice(), &[6.0], &[2.0; 3]].concat();
+    for steps in [steady.as_slice(), &stalled, &over_the_end] {
+        assert_eq!(bursts_of_an_overlapping_child(steps), 2, "{steps:?}");
+    }
+}

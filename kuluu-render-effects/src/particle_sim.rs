@@ -1372,6 +1372,11 @@ fn ordinary_due_threshold(pre_age: f32, frames: f32) -> f32 {
 // starts at the full window and loses one period per burst, reaches the pre-update age.
 // The reference ages in whole ticks, so a burst due on the window's last frame is judged at the
 // tick boundary at or before it. A fractional frame step would add a burst there.
+//
+// The countdown of a child generator takes the whole frame, as its parent element's life does, so
+// that a stalled frame does not push a burst past the parent's end. The countdown limit then holds
+// the number of bursts instead
+// (docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json).
 fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     let window = g.emit_window_frames;
     if g.stopped || pre_age >= window {
@@ -1392,13 +1397,20 @@ fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
     clock.sample_rate((pre_age / window).min(1.0), tick_offset);
     let tick = frames.round().clamp(1.0, ORDINARY_COUNTDOWN_CAP_FRAMES);
     let mut due = pre_age + clock.countdown;
-    clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut bursts_left = u32::MAX;
+    if g.parent.is_some() && frames > ORDINARY_COUNTDOWN_CAP_FRAMES {
+        clock.countdown -= frames;
+        bursts_left = (ORDINARY_COUNTDOWN_CAP_FRAMES / clock.period).ceil() as u32;
+    } else {
+        clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
+    }
     let mut budget = window;
     let threshold = ordinary_due_threshold(pre_age, frames);
     while clock.countdown < threshold {
         // A culled update skips its bursts but still advances the countdown and budget.
         let reference_age = (due.round() / tick).floor() * tick;
-        if !g.emit_culled && reference_age < window {
+        if bursts_left > 0 && !g.emit_culled && reference_age < window {
+            bursts_left -= 1;
             for _ in 0..=clock.count {
                 emit_ordinary(g);
             }
