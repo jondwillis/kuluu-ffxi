@@ -1362,7 +1362,7 @@
    "reachability": "GM pair, West Ronfaure with zone:100: a Monk or a counter effect, and one retaliation; capture both clients at 28 fps or more with the 0x028 log.",
    "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
    "scorecard_rows": [
-    "Combat popup of a counter and a retaliation: number over the struck attacker"
+    "combat: Combat popup of a counter and a retaliation: number over the struck attacker"
    ]
   },
   {
@@ -1494,7 +1494,7 @@
    "reachability": "Kuluu only: Sleepga staging of docs/area-action-targets-paired-implement-d433-w217-20261227.json at 25 fps or more.",
    "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
    "scorecard_rows": [
-    "Area spell completely resisted by one target: popup over that target"
+    "effects: Area spell completely resisted by one target: popup over that target"
    ]
   },
   {
@@ -1508,7 +1508,7 @@
    "reachability": "Local server, synmob hold model 268, West Ronfaure staging of docs/combat-popup-paired-survey-1bba-w1-20261228.json; same camera pose in both clients, two distances.",
    "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
    "scorecard_rows": [
-    "Rest height of a damage number over a mob"
+    "combat: Rest height of a damage number over a mob"
    ]
   }
  ]
