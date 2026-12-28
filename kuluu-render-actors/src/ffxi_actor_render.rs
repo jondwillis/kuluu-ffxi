@@ -2459,6 +2459,10 @@ pub struct FfxiRenderActor {
 
     /// The name rise of a rider that a mount other than a chocobo holds at its seat.
     seat_name_rise: Option<f32>,
+
+    /// The factor on the clip rate of a ridden mount ([`crate::mount_scale::ridden_clip_rate`]);
+    /// 1 for every other actor.
+    mount_clip_rate: f32,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -5113,6 +5117,11 @@ pub fn make_render_actor(
         chocobo_race: loaded.chocobo_race,
         mount_seats: loaded.mount_seats,
         seat_name_rise: None,
+        mount_clip_rate: crate::mount_scale::ridden_clip_rate(
+            world_id,
+            loaded.mount_seats.is_some(),
+            loaded.cib,
+        ),
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -6298,6 +6307,7 @@ fn advance_native_layers(
         last_frame,
         model_dat,
         event_hand_back,
+        mount_clip_rate,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -6486,6 +6496,12 @@ fn advance_native_layers(
             .map(|a| a.id);
     }
 
+    let mount_rate = if matches!(selected_tier, PoseTier::Locomotion) {
+        *mount_clip_rate
+    } else {
+        1.0
+    };
+
     // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
     // scales walk/run clip playback relative to the authored rate; idle and override tiers play
     // at their authored pace, so only a winning non-idle locomotion tier takes the scale.
@@ -6500,11 +6516,11 @@ fn advance_native_layers(
                 },
             );
         }
-        elapsed_frames
+        elapsed_frames * mount_rate
     } else if matches!(selected_tier, PoseTier::Locomotion) && !is_idle {
-        elapsed_frames * inputs.playback_rate
+        elapsed_frames * inputs.playback_rate * mount_rate
     } else {
-        elapsed_frames
+        elapsed_frames * mount_rate
     };
     let trace = anim_traced(actor.world_id);
     let before = trace.then(|| anim_playheads(coordinator));
@@ -22032,6 +22048,29 @@ mod pose_resolution_tests {
         assert!((slot_frame(&actor, 0) - before_handoff - 1.2).abs() < 1e-5);
         advance_actor_pose_standalone(&mut actor, 5.0 / 1.2, None);
         assert!(!actor.coordinator.is_transitioning());
+    }
+
+    #[test]
+    fn a_ridden_mount_clip_advances_at_its_own_share_of_the_rider_rate() {
+        let advance = |pose, mount_clip_rate| {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![
+                keyed_test_anim(b"idl0", 0, 100),
+                keyed_test_anim(b"wlk0", 0, 100),
+            ]);
+            actor.mount_clip_rate = mount_clip_rate;
+            actor.inputs = inputs_for_pose(pose, false);
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            let start = slot_frame(&actor, 0);
+            advance_actor_pose_standalone(&mut actor, 4.0, None);
+            slot_frame(&actor, 0) - start
+        };
+        for pose in [PoseState::Idle, PoseState::Walk] {
+            let rider = advance(pose, 1.0);
+            assert!(rider > 0.0);
+            assert!((advance(pose, 0.5) - rider * 0.5).abs() < 1e-4);
+            assert_eq!(advance(pose, 0.0), 0.0);
+        }
     }
 
     #[test]

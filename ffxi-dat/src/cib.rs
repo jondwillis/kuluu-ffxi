@@ -187,6 +187,20 @@ pub struct Cib {
 
     /// The Info range byte (viewer parseInspectInfo b[14]).
     pub range_type: RangeType,
+
+    /// The percent of its rider's clip rate at which a ridden mount plays its clips
+    /// (docs/charts/movement-mount-clip-rate.md). `None` when no chunk sets it; a chunk of
+    /// [`CIB_LEN`] bytes does not hold it.
+    pub mount_rate_percent: Option<u8>,
+}
+
+/// Where [`Cib::mount_rate_percent`] sits, just past the fields every chunk holds.
+const MOUNT_RATE_AT: usize = CIB_LEN;
+
+fn mount_rate_byte(body: &[u8]) -> Option<u8> {
+    body.get(MOUNT_RATE_AT)
+        .copied()
+        .filter(|&byte| byte != CIB_UNSET)
 }
 
 /// The leading body bytes (movement, footstep material and size, motion index and option) whose
@@ -206,23 +220,29 @@ impl Cib {
     /// A model can split its Info over several chunks, also in nested directories. Each field
     /// takes the value of the first chunk that sets it
     /// (docs/ripple-actor-gate-and-large-fade-radius-static-implement-084c-w382-20261225.json).
-    /// A field that no chunk sets keeps the first chunk's byte. A chunk shorter than [`CIB_LEN`]
+    /// A field that no chunk sets keeps the first chunk's byte. The mount rate takes the last
+    /// chunk that sets it (docs/charts/movement-mount-clip-rate.md). A chunk shorter than [`CIB_LEN`]
     /// is skipped, and so is a [`MOUNT_SEATS_NAME`] chunk. `None` without any Info chunk.
     pub fn merged<'a>(chunks: impl IntoIterator<Item = ([u8; 4], &'a [u8])>) -> Option<Self> {
         let mut chunks = chunks
             .into_iter()
             .filter(|&(name, _)| name != MOUNT_SEATS_NAME)
-            .filter_map(|(name, body)| Some((name, body.first_chunk::<CIB_LEN>()?)));
-        let (name, first) = chunks.next()?;
+            .filter_map(|(name, body)| Some((name, body, body.first_chunk::<CIB_LEN>()?)));
+        let (name, body, first) = chunks.next()?;
         let mut merged = *first;
-        for (_, body) in chunks {
-            for (index, (field, later)) in merged.iter_mut().zip(body).enumerate() {
+        let mut mount_rate = mount_rate_byte(body);
+        for (_, body, fields) in chunks {
+            for (index, (field, later)) in merged.iter_mut().zip(fields).enumerate() {
                 if !field_is_set(index, *field) && field_is_set(index, *later) {
                     *field = *later;
                 }
             }
+            mount_rate = mount_rate_byte(body).or(mount_rate);
         }
-        Self::parse(name, &merged).ok()
+        Self::parse(name, &merged).ok().map(|cib| Self {
+            mount_rate_percent: mount_rate,
+            ..cib
+        })
     }
 
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
@@ -247,7 +267,14 @@ impl Cib {
             body_armour_waist: body[0x09],
             scale: [body[0x0A], body[0x0B], body[0x0C], body[0x0D]],
             range_type: RangeType::from_u8(body[0x0E]),
+            mount_rate_percent: mount_rate_byte(body),
         })
+    }
+
+    /// The factor on its rider's clip rate for a ridden mount's clips. 0 holds the frame.
+    pub fn mount_clip_rate(&self) -> f32 {
+        self.mount_rate_percent
+            .map_or(1.0, |percent| f32::from(percent) / 100.0)
     }
 
     /// Which of a mount's sizes a rider of this race gets: the last scale byte of a playable race
@@ -340,6 +367,44 @@ impl MountSeats {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_mount_rate_is_a_percent_that_the_last_setting_chunk_gives() {
+        let chunk = |byte: Option<u8>| {
+            let mut body = vec![0u8; CIB_LEN];
+            body.extend(byte);
+            body
+        };
+        let merged = |bytes: &[Option<u8>]| {
+            let bodies: Vec<_> = bytes.iter().copied().map(chunk).collect();
+            Cib::merged(bodies.iter().map(|body| (*b"info", body.as_slice())))
+                .unwrap()
+                .mount_clip_rate()
+        };
+        assert_eq!(merged(&[None]), 1.0);
+        assert_eq!(merged(&[Some(CIB_UNSET)]), 1.0);
+        assert_eq!(merged(&[Some(100)]), 1.0);
+        assert_eq!(merged(&[Some(0)]), 0.0);
+        assert_eq!(merged(&[Some(50)]), 0.5);
+        assert_eq!(merged(&[Some(50), Some(150)]), 1.5);
+        assert_eq!(merged(&[Some(50), Some(CIB_UNSET), None]), 0.5);
+    }
+
+    #[test]
+    fn shipped_mounts_2_12_and_26_hold_their_clip_rates() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        const FIRST_MOUNT_DAT: u32 = 0x1_9131;
+        for (mount_id, rate) in [(2, 1.0), (12, 0.5), (26, 1.5)] {
+            let loc = root.resolve(FIRST_MOUNT_DAT + mount_id - 1).unwrap();
+            let dir = crate::resource_dir::ResourceDir::from_bytes(
+                std::fs::read(loc.path_under(&root)).unwrap(),
+            );
+            let cib = dir.merged_cib().unwrap();
+            assert_eq!(cib.mount_clip_rate(), rate, "mount {mount_id}");
+        }
+    }
 
     /// Mounts 12, 24 and 36 keep `moun` before `info`. Read as an Info, its bytes give the
     /// model a scale of 2 to 5 percent, and the mount cannot be seen.
