@@ -915,6 +915,12 @@ pub struct ActorAutoRunEffects {
     pub assets: std::sync::Arc<ActionAssets>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+/// Marks an actor whose model load and gate resume start no auto-run generator. Its routines
+/// still start them. Insert it with [`ActorAutoRunEffects`].
+#[derive(Component)]
+pub struct NoModelLoadStarts;
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -49,7 +49,7 @@ use kuluu_render_core::env_flags::env_flag;
 #[cfg(test)]
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_core::view_camera::ZoneViewCamera;
-pub use kuluu_render_gfx::action_assets::ActorAutoRunEffects;
+pub use kuluu_render_gfx::action_assets::{ActorAutoRunEffects, NoModelLoadStarts};
 use kuluu_render_gfx::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
 use kuluu_render_gfx::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
 use position_proxy::{PositionProxies, RoutineScope};
@@ -3315,7 +3315,12 @@ fn auto_run_step(
 /// generators unseen. When its body draws again, only the generators that no stage stopped
 /// meanwhile show again; none start anew.
 pub fn spawn_actor_auto_run_particles(
-    q_actors: Query<(Entity, &ActorAutoRunEffects, Option<&ActorAutoRunState>)>,
+    q_actors: Query<(
+        Entity,
+        &ActorAutoRunEffects,
+        Option<&ActorAutoRunState>,
+        Has<NoModelLoadStarts>,
+    )>,
     q_parent: Query<&ChildOf>,
     suspension: AutoRunSuspension,
     global: Option<Res<GlobalEffectDir>>,
@@ -3325,7 +3330,7 @@ pub fn spawn_actor_auto_run_particles(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
 ) {
-    for (actor_root, fx, state) in &q_actors {
+    for (actor_root, fx, state, skip_model_load) in &q_actors {
         let state = state.copied();
         let hold = suspension.hold(actor_root);
         // An actor the event has not shown yet starts as a new one, at its first show.
@@ -3356,6 +3361,7 @@ pub fn spawn_actor_auto_run_particles(
                     actor_root,
                     owner,
                     resuming,
+                    skip_model_load,
                 },
                 global.as_deref(),
                 &mut meshes,
@@ -3385,6 +3391,8 @@ struct ActorAutoRunStart<'a> {
     owner: Entity,
     /// Rerun only the model-load starts.
     resuming: bool,
+    /// The actor carries [`NoModelLoadStarts`].
+    skip_model_load: bool,
 }
 
 fn start_actor_auto_run(
@@ -3401,6 +3409,7 @@ fn start_actor_auto_run(
         actor_root,
         owner,
         resuming,
+        skip_model_load,
     } = start;
     // The reference walks the directory in file order. The decoded map does not keep that
     // order, so names order the starts and choose which model-load starts pass the cap.
@@ -3423,7 +3432,7 @@ fn start_actor_auto_run(
             continue;
         }
         if when == ActorAutoStart::ModelLoad {
-            if model_load_starts == ACTOR_MODEL_LOAD_CAP {
+            if skip_model_load || model_load_starts == ACTOR_MODEL_LOAD_CAP {
                 continue;
             }
             model_load_starts += 1;
@@ -16668,6 +16677,47 @@ mod tests {
         assert!(!started.contains(b"idle"));
         let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
         assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
+    }
+
+    // docs/charts/world-render-airship-deck-lamps.md: the skip covers model-load starts only.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_actor_without_model_load_starts_keeps_its_resource_build_starts() {
+        let mut lamp = synthetic_attached_def();
+        lamp.auto_run = true;
+        assert_eq!(ActorAutoStart::of(&lamp), Some(ActorAutoStart::ModelLoad));
+        let mut built = lamp;
+        built.attach_mode = 0;
+
+        let started = |skip: bool| {
+            let mut assets = synthetic_assets(lamp, *b"spl1");
+            assets.particle_defs.insert(*b"rb00", built);
+            let mut app = particle_app();
+            app.add_systems(Update, spawn_actor_auto_run_particles);
+            let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+            let mut root = app.world_mut().spawn((
+                Transform::IDENTITY,
+                ChildOf(wire),
+                ActorAutoRunEffects {
+                    assets: std::sync::Arc::new(assets),
+                },
+            ));
+            if skip {
+                root.insert(NoModelLoadStarts);
+            }
+            app.update();
+            let mut names: Vec<[u8; 4]> = app
+                .world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+                .collect();
+            names.sort_unstable();
+            names
+        };
+        assert_eq!(started(false), [*b"rb00", *b"spl1"]);
+        assert_eq!(started(true), [*b"rb00"]);
     }
 
     // Throne Room yam_ ds00 and un01 are auto-run 0x22 haze generators of the Shadow Lord model.

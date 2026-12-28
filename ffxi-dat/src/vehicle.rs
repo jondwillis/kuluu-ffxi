@@ -76,6 +76,17 @@ pub fn transport_file_id(selector: u32) -> Option<u32> {
     TRANSPORT_FILE_BASE.checked_add(selector)
 }
 
+/// Transport selectors whose ship starts no generator by itself at model load
+/// (docs/charts/world-render-airship-deck-lamps.md, "Rule").
+const ROUTINE_ONLY_TRANSPORTS: [u32; 5] = [0, 1, 2, 5, 6];
+
+/// Whether only routines start the actor-attached generators of this transport file.
+pub fn transport_effects_need_routine(file_id: u32) -> bool {
+    file_id
+        .checked_sub(TRANSPORT_FILE_BASE)
+        .is_some_and(|selector| ROUTINE_ONLY_TRANSPORTS.contains(&selector))
+}
+
 /// The entity animation that makes the reference build a look size 4
 /// entity from [`static_model_file_id`] instead of the transport loader.
 pub const STATIC_MODEL_ANIMATION: u8 = 55;
@@ -524,6 +535,14 @@ mod tests {
         chunk(&mut dat, *b"end\0", ChunkKind::Terminate);
         assert_eq!(hull_mesh_chunks(&dat), [2]);
         assert!(hull_mesh_chunks(&[]).is_empty());
+    }
+
+    #[test]
+    fn only_the_five_airship_files_wait_for_a_routine() {
+        let waiting: Vec<u32> = (TRANSPORT_FILE_BASE - 1..TRANSPORT_FILE_BASE + 32)
+            .filter(|file_id| transport_effects_need_routine(*file_id))
+            .collect();
+        assert_eq!(waiting, [31004, 31005, 31006, 31009, 31010]);
     }
 
     #[test]
