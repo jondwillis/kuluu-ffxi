@@ -12086,22 +12086,20 @@
   {
    "family": "world-render",
    "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu 29fae3e3a paired: the reference started no routine-driven tori generator in about 3 minutes on deck, so neither client drew them.",
+   "status": "matched",
+   "reason": "No LSB state starts routine tori; staged with s2c 0x039 in both. Same generators, scale, colour, life and speed; spawn points vary.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
   },
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu 29fae3e3a paired, timed: swirl clouds, beam and core match. A blue light is absent (own row); whether mkb2-mkb5 draw it is not identified.",
+   "status": "matched",
+   "reason": "Per-generator census: mkw and mkb sheets and kma planes agree in count, scale and colour. The missing blue light has its own row.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
-   "identity": "b64a-w110-29fae3e3a"
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
   },
   {
    "family": "world-render",

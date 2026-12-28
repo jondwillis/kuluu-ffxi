@@ -1355,6 +1355,14 @@
    "bead": "kuluu-next-fk50.226",
    "evidence": "docs/survey-b64a-w119-paired-20261227.json",
    "identity": "b64a-w119-29fae3e3a"
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: clip choice and start frame between idle, walk and run",
+   "status": "matched",
+   "bead": "kuluu-next-wws.16.3.1.1.1",
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
   }
  ]
 }

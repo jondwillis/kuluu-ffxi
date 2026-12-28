@@ -570,8 +570,8 @@
    "owner_bead": "kuluu-next-wws.16.3.1.1.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
-   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
+   "state": "scored 2026-12-28",
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
@@ -582,7 +582,11 @@
     "The visible weight curve of the 16-step blend",
     "The 1.0 value clamp under entity word +0x210 also limits run playback"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "movement: Patrolling NPC motion: clip choice and start frame between idle, walk and run"
+   ]
   },
   {
    "family": "movement",
