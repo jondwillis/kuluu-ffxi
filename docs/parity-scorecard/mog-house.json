@@ -1628,12 +1628,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remodel list: cursor on reopen",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference reopens on No changes; Kuluu reopens on the last chosen style.",
+   "reason": "Kuluu f4a62b8ed reopens on No changes after Escape from Bastokan style, as the survey-b64a-w28 reference observation.",
    "bead": "kuluu-next-f6s0.24.44",
-   "evidence": "artifacts/survey-b64a-w28/rm5.jpg",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
+   "identity": "implement-d433-w343-f4a62b8ed"
   },
   {
    "family": "mog-house",
@@ -1672,22 +1672,22 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remodel: Help window while Make changes? is open",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference removes the Help window; Kuluu keeps an empty Help bar.",
+   "reason": "Kuluu f4a62b8ed draws no Help window while Make changes? is open, as the survey-b64a-w28 reference frame.",
    "bead": "kuluu-next-f6s0.24.46",
-   "evidence": "artifacts/survey-b64a-w28/rm6.jpg",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
+   "identity": "implement-d433-w343-f4a62b8ed"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House Moogle menu: Up on the first row wraps to the last row",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference wraps Storage to Remodel; Kuluu stays on Storage. Down from Remodel wraps in both.",
+   "reason": "Kuluu f4a62b8ed: Up on Storage selects Remodel and Down on Remodel selects Storage, as the survey-b64a-w28 reference observation.",
    "bead": "kuluu-next-f6s0.24.43",
-   "evidence": "artifacts/survey-b64a-w28/w4.jpg",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
+   "identity": "implement-d433-w343-f4a62b8ed"
   },
   {
    "family": "mog-house",
@@ -1708,12 +1708,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Remove All with a growing plant asks before disposing of it",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference asks Dispose of what is currently growing? and removes nothing on No; Kuluu removes everything and the plant is lost.",
+   "reason": "Kuluu f4a62b8ed asks the question with No selected; No removes nothing, as the survey-b64a-w28 reference frames.",
    "bead": "kuluu-next-f6s0.24.47",
-   "evidence": "artifacts/survey-b64a-w28/ra2.jpg",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
+   "identity": "implement-d433-w343-f4a62b8ed"
   },
   {
    "family": "mog-house",
