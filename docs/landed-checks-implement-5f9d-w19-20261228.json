@@ -1,0 +1,36 @@
+{
+ "title": "Zone 31 !cs 15 gds0 haze start: the reference refuses the first str0 start on the actor effect block",
+ "actor": "implement-5f9d-w19",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-f6s0.18.117",
+ "mode": "cause-only (reference measurement; no Kuluu code change, no Kuluu launch)",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing, local slot 1",
+  "kuluu": "not launched; main 4ea082909 binary build/implement-5f9d/bin/kuluu-c39b6f376 untouched",
+  "server": "local slot 1 (synthetic_provider.py local any lock acquire --why inject --zones 31), released"
+ },
+ "measurement": {
+  "tool": "artifacts/implement-5f9d-w19/haze_listen.py (read-only reference frame listener through the control port lua command)",
+  "logged": "every frame: the str0 routine task (step, command pointer, elapsed, wait, context +0x90, +0x146, cached gds0 handle at start+36, link actor pointers and bytes +0xb2/+0xb3, the str0 command dwords), every kind-5 generator node named gds0/g101 or a clone of them (slot, +0x1a, +0xd8, +0xdc, +0xb0, +0xc8, +0xcc, +0xd0, directory, +0x34 attach type, +0x36, +0xe4 and word +0xe4+0x22), the kind-5 generator list head [0x1047e130+20], the last registered generator [0x1047e2d4], and event actor 16904370 state bytes +0xb2/+0xb3.",
+  "runs": {
+   "ref-cs15-w4.json": "fresh !cs 15 with the w744 Enter schedule (2.0 s after each new mode 150-152 line). First str0 at 3.60 s after the send (before page 1): task reaches the end command (step 10), cached gds0 handle 244654056 resolved, gds0 template loaded, g101 started (running, elements), NO gds0 clone in any frame. Second str0 at 30.22 s (5.6 s after the page-5 Enter): gds0 clone created at slot 244661160 (name clon, parent gds0, +0x1a=5, +0xd8=0x1800, +0x34=1) with the first element head at 30.25 s; it persists and emits 1 element every ~0.14 s.",
+   "ref-cs15-w7.json": "same event, with the per-kind-5 list head and last registered generator. At the first str0 frame the kind-5 list head is the gds0 template handle 244654308 and the last registered generator is a gef2 node: no clone was registered after the gds0 template, so no clone was created and removed in the same frame.",
+   "ref-cs15-w9.json": "str0 command dwords at the task start: type01, g101 (opcode 2, delay word 0, word+6 0), gds0 (opcode 2, delay word 5, word+6 5), end. Cached gds0 handle set. gds0 node fields identical at both str0 starts: +0x1a=9, +0xd8=0x1000 (auto-run), +0xdc=0, attach type +0x34=1, +0x36=0, word +0xe4+0x22=90.",
+   "ref-cs15-w12.json": "actor 16904370 state byte +0xb2 per frame: 3 (bits 0x1 and 0x2 set) before the first str0, still 3 at the first str0 tick frame (frame 125), and 1 in the frame-125 sample because the event's show clears bit 0x2 later in the same frame. The link actor in the str0 task is that actor object (243844768, vtable 0x10331f40, +0xb2=1 at the frame sample, +0xb3=0)."
+  }
+ },
+ "cause": "The reference's generator-start command (routine interpreter opcode 2, tick handler 0x100576c7) skips the start when a linked actor's model state byte +0xb2 has bit 0x2 set (VA 0x10057840 test byte [actor+0xb2], 2 -> skip; same test in the executor at 0x10059a44). At the first str0 the event actor 16904370 still has +0xb2=3 during the event pass (the event VM starts and immediately ticks the routine at VA 0x10056b20 before the actor's model update applies the 0x4E show that clears bit 0x2 later in the same frame). The gds0 attach type is 1, which the gate tests (attach types 1..0xd and >0x14 are tested; 0, 0xe, 0xf, 0x14 are not). So the first str0 resolves the gds0 template and starts g101 (attach type 0, not tested) but starts no gds0 clone. At the second str0, 5.6 s after the page-5 Enter, the actor +0xb2 is 1, so the clone starts. Kuluu does not model this actor effect-block gate: spawn_particle_generators checks only the Config effect relation filter (EffectGate::removes), so it starts the first gds0 generator.",
+ "kuluu_fix_plan": "Gate the StageKind::Particle start in kuluu-render-effects/src/particle_sim.rs spawn_particle_generators (or at the stage dispatch in scheduler_runtime.rs) on the actor effect-block state: skip when the generator's attach type is 1..=0xd or >0x14 and the linked caster or target actor is event-hidden as of the event pass that started the routine (the reference reads the model hidden word before the actor's model update applies the same frame's show cue). The second str0 after the page-5 Enter must still start.",
+ "next_check": "Implement the effect-block gate with a unit test (first str0 on an event-hidden actor starts no gds0; the same stage after the show starts it), build build/implement-5f9d-w19/kuluu-<commit>, then repeat the paired capture with the w744 Enter schedule and score 'Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts'.",
+ "evidence": [
+  "artifacts/implement-5f9d-w19/haze_listen.py",
+  "artifacts/implement-5f9d-w19/ref-cs15-w4.json",
+  "artifacts/implement-5f9d-w19/ref-cs15-w7.json",
+  "artifacts/implement-5f9d-w19/ref-cs15-w9.json",
+  "artifacts/implement-5f9d-w19/ref-cs15-w12.json"
+ ],
+ "limits": [
+  "No Kuluu client ran in this session; the scorecard row stays different/needs-fix.",
+  "The reference read-only listener samples once per host frame; the +0xb2 pre-tick value is from the previous frame's sample and from the fact that the clone was not registered (w7)."
+ ]
+}

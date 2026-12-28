@@ -13,6 +13,11 @@ Shared state lives on the Mac mini, which is always on, and on GitHub.
 | Cargo build slots | 2 | 1 (`KULUU_BUILD_SLOTS=1` in `~/.zshenv`) |
 | Shared services | none | Beads, shared leases, trial server, lock server |
 
+The MacBook mounts the mini's volume at `/Volumes/Kuluu`, so it can read the mini's clone, branches, and `artifacts/`.
+Before you file a row or gap for another session's Bead, read that session's unpushed work there.
+Example: `git -C /Volumes/Kuluu/src/kuluu grep '"<bead-id>"' main -- docs/parity-scorecard docs/feature-census-gaps`.
+When the volume is not mounted, run the same command over ssh to the mini's address below. Only read there: the clone belongs to the session that runs on it.
+
 Build the reference app on the host that runs it.
 MacBook patched reference builds at the pin 4cb22de1 (built 2026-12-27): `/Users/jon/src/kuluu/build/reference-vpad-4cb22de1` (virtual gamepad) and `/Users/jon/src/kuluu/build/reference-sound-log` (sound log).
 The earlier builds `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-ref-userdir`, and `/Users/jon/src/xi-ref-vpad` (virtual gamepad, exe sha256 `75b23616...2d177bb`) are no longer on its disk.

@@ -13426,12 +13426,20 @@
   {
    "family": "world-render",
    "scenario": "Child particle with creation op 0x9B moves in its own attach frame (weapon model file 63668 mist)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "miz1 moves nearly straight down in the reference (unit 0.17,0.99,-0.01) and along the parent's axes in Kuluu (0.67,0.33,-0.67).",
+   "reason": "Stage 56, paired: position fitted against age over all miz1 elements gives unit (-0.32,0.95,-0.07) in the reference (94 elements) and (-0.22,0.98,-0.01) in Kuluu (124), about 7 degrees apart; it was 60. Tracked Kuluu elements give (0.08,1.0,-0.04). Speed is too noisy to compare.",
    "bead": "kuluu-next-fk50.254",
-   "evidence": "docs/particle-hand-off-paired-survey-b64a-w145-20261228.json; artifacts/survey-b64a-w145/",
-   "identity": "b64a-w145-f95938931"
+   "evidence": "artifacts/implement-2d89/s56/checks/fk50.254/census.json; artifacts/implement-2d89/s56/checks/fk50.254/sheet.png; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
+   "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
   }
  ]
 }

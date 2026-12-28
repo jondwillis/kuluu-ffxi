@@ -5806,11 +5806,25 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks with the camera at its farthest zoom",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-uv3r",
    "basis": "Open part (d) of kuluu-next-uv3r; not compared.",
-   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses."
+   "reachability": "Any sand or snow zone: run with the camera fully out (eye below 30 yalms) and compare live footmark count in both censuses.",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks at the reference's maximum camera zoom, if it passes 7.4 yalms",
+   "state": "excluded 2026-12-28 (survey-b64a): no such state",
+   "priority": 4,
+   "owner_bead": "kuluu-next-uv3r",
+   "basis": "Residual of the farthest zoom gap: the pitch keys reached an eye distance of 7.4 yalms only.",
+   "reachability": "Find the reference zoom input, pull the camera fully out, run 4.5 s on Valkurm sand and compare both fmrk censuses.",
+   "evidence": "docs/camera-wheel-zoom-observations.json",
+   "reason": "The zoom keys and the wheel change only the vertical field of view in both clients (matched rows 'combat: Third-person zoom-out limit and distance after a first-person round trip' and 'input: Scroll-wheel zoom: step size and far limit'). They do not move the eye, so the pitched pose of 7.4 yalms is the far case, and it matched. The footmark rule tests the eye distance (under 30 yalms), not the field of view."
   }
  ]
 }

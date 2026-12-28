@@ -920,12 +920,12 @@
   {
    "family": "hud",
    "scenario": "Compass rose face over bright and dark ground: fill, spokes and letters",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference: filled translucent grey disc with darker spokes. Kuluu: thin light lines that vanish over snow.",
+   "reason": "Stage 56: translucent grey disc with darker spokes and readable letters in both. Disc mean differs 3 to 4 percent over snow (zone 112) and 4 to 5.4 percent over dark ground (zone 101), where the ground itself differs by 13 levels.",
    "bead": "kuluu-next-zqlo.31.187",
-   "evidence": "artifacts/implement-2d89/s55/xarc.png; artifacts/implement-2d89/s55/xcomp.png",
-   "identity": "implement-2d89-62ce949ed"
+   "evidence": "artifacts/implement-2d89/s56/checks/zqlo.31.187/rose.png; artifacts/implement-2d89/s56/checks/zqlo.31.187/result.txt",
+   "identity": "implement-2d89-d5fd880d0"
   }
  ]
 }
