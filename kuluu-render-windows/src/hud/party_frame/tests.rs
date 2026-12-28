@@ -1174,3 +1174,47 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     assert!(shown(&app, targeted) && !shown(&app, row));
     assert!(!coloured(&mut app));
 }
+
+#[test]
+fn the_row_marker_reads_the_members_distance_against_the_command_range() {
+    use kuluu_render_ui::input_mode::SPELL_COMMAND_RANGE;
+    let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+    snapshot.entities.push(kuluu_snapshot::Entity {
+        id: 8,
+        act_index: 8,
+        kind: kuluu_snapshot::EntityKind::Pc,
+        name: None,
+        pos: Default::default(),
+        heading: 0,
+        hp_pct: None,
+        bt_target_id: 0,
+        name_vis: None,
+        face_target: 0,
+        position_update: None,
+        claim_id: 0,
+        speed: 0,
+        speed_base: 0,
+        look: None,
+        animation: 0,
+        animationsub: 0,
+        mount: None,
+        status: 0,
+        char_flags: Default::default(),
+        monstrosity: false,
+        monster_name: None,
+        costume: None,
+    });
+    for (x, want) in [
+        (10.0, CommandReach::Within),
+        (24.7, CommandReach::AtLimit),
+        (25.5, CommandReach::Beyond),
+    ] {
+        snapshot.entities[0].pos.x = x;
+        assert_eq!(member_reach(&snapshot, 8, SPELL_COMMAND_RANGE), want);
+    }
+    assert_eq!(
+        member_reach(&snapshot, 9, SPELL_COMMAND_RANGE),
+        CommandReach::Within,
+        "a member with no actor in the zone"
+    );
+}

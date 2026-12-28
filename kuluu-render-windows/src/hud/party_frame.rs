@@ -22,7 +22,7 @@ use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
-use kuluu_render_ui::input_mode::{ALLIANCE_ROWS, PARTY_ROWS};
+use kuluu_render_ui::input_mode::{CommandReach, ALLIANCE_ROWS, PARTY_ROWS};
 use kuluu_render_ui::nameplate_color::{ncol, NameColorTable};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
@@ -406,16 +406,33 @@ fn row_pointer_node() -> (Node, Visibility) {
     )
 }
 
-/// The member under a party-row cursor, also under a chat line opened over it.
-/// The outer `None` means no such cursor is up.
-fn party_cursor_mark(mode: &kuluu_render_ui::input_mode::InputMode) -> Option<Option<u32>> {
+/// The member under a party-row cursor and the range of its pending command,
+/// also under a chat line opened over it. The outer `None` means no such cursor
+/// is up.
+fn party_cursor_mark(
+    mode: &kuluu_render_ui::input_mode::InputMode,
+) -> Option<(Option<u32>, Option<f32>)> {
     use kuluu_render_ui::input_mode::InputMode;
-    let cursor = match mode {
-        InputMode::SubTarget(st) => st.party.as_ref(),
-        InputMode::Chat(buffer) => buffer.under_sub_target.as_ref()?.party.as_ref(),
+    let state = match mode {
+        InputMode::SubTarget(st) => Some(st),
+        InputMode::Chat(buffer) => buffer.under_sub_target.as_deref(),
         _ => None,
     }?;
-    Some(cursor.member())
+    Some((state.party.as_ref()?.member(), state.command_range()))
+}
+
+/// A member with no actor in the zone reads as within range.
+fn member_reach(snapshot: &kuluu_snapshot::SceneSnapshot, member: u32, range: f32) -> CommandReach {
+    let Some(actor) = snapshot.entities.iter().find(|e| e.id == member) else {
+        return CommandReach::Within;
+    };
+    let own = snapshot.self_pos.pos;
+    let (dx, dy, dz) = (
+        actor.pos.x - own.x,
+        actor.pos.y - own.y,
+        actor.pos.z - own.z,
+    );
+    CommandReach::of((dx * dx + dy * dy + dz * dz).sqrt(), range)
 }
 
 const ROW_POINTER_TEXTURE: &str = "anc     anc";
@@ -432,9 +449,11 @@ const ROW_POINTER_VERTEX: u8 = 0x7f;
 
 /// The gain the reference's marker takes while a party-row cursor is up: the colour
 /// `0xa04040d0` that `f_10204390` sets for `f_10203720` (`FFXiMain.dll`, game 30261102_0),
-/// where `0x80` is one. The reference turns the marker red for a member beyond the held
-/// command's range; that range is not known here.
+/// where `0x80` is one.
 const PARTY_CURSOR_GAIN: Color = Color::linear_rgb(0.2176, 0.2176, 2.91);
+/// The gains of 0xe0d0d040 and 0xe0d04040, the colours at and beyond the range.
+const PARTY_CURSOR_LIMIT_GAIN: Color = Color::linear_rgb(2.91, 2.91, 0.2176);
+const PARTY_CURSOR_BEYOND_GAIN: Color = Color::linear_rgb(2.91, 0.2176, 0.2176);
 
 /// The art provider whose sign an invitation icon holds.
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
@@ -444,21 +463,23 @@ struct PartyArtProvider(HudCursorArt);
 #[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
 struct RowPointerArt {
     provider: HudCursorArt,
-    /// Coloured for a party-row cursor.
-    party_cursor: bool,
+    /// Coloured for a party-row cursor, by the member's reach.
+    party_cursor: Option<CommandReach>,
 }
 
 /// Shows the row marker on the main target's row and steps it through the
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
 /// shows the picker's row instead, and a typed `<st>`, `<stpt>` or `<stal>`
 /// cursor shows its own row. The party-row cursor of the last two colours the
-/// marker blue-violet. The owned marker needs no installed art.
+/// marker blue-violet, yellow at the pending command's range and red beyond it.
+/// The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
 fn update_party_row_pointer_system(
     mut commands: Commands,
     sources: owned_art::PartyArtSources,
     target: Res<Target>,
     mode: Option<Res<kuluu_render_ui::input_mode::InputMode>>,
+    scene: Option<Res<SceneState>>,
     time: Res<Time>,
     mut pointers: Query<(
         Entity,
@@ -496,7 +517,7 @@ fn update_party_row_pointer_system(
     };
     let party_mark = mode.as_deref().and_then(party_cursor_mark);
     let marked = match mode.as_deref() {
-        _ if party_mark.is_some() => party_mark.flatten(),
+        _ if party_mark.is_some() => party_mark.and_then(|(member, _)| member),
         Some(kuluu_render_ui::input_mode::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())
         }
@@ -507,12 +528,18 @@ fn update_party_row_pointer_system(
     };
     let art = RowPointerArt {
         provider: selection,
-        party_cursor: party_mark.is_some(),
+        party_cursor: party_mark.map(|mark| match (mark, scene.as_deref()) {
+            ((Some(member), Some(range)), Some(scene)) => {
+                member_reach(&scene.snapshot, member, range)
+            }
+            _ => CommandReach::Within,
+        }),
     };
-    let (light, gain) = if art.party_cursor {
-        (theme::SUB_TARGET_ARROW, PARTY_CURSOR_GAIN)
-    } else {
-        (theme::TEXT, Color::WHITE)
+    let (light, gain) = match art.party_cursor {
+        Some(CommandReach::Within) => (theme::SUB_TARGET_ARROW, PARTY_CURSOR_GAIN),
+        Some(CommandReach::AtLimit) => (theme::SUB_TARGET_LIMIT, PARTY_CURSOR_LIMIT_GAIN),
+        Some(CommandReach::Beyond) => (theme::DANGER, PARTY_CURSOR_BEYOND_GAIN),
+        None => (theme::TEXT, Color::WHITE),
     };
     for (entity, pointer, held, image, mut visibility) in &mut pointers {
         let current = held == Some(&art);
