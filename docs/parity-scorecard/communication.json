@@ -2106,22 +2106,18 @@
   {
    "family": "communication",
    "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference highlights on hover and opens on click; Kuluu does neither.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.156",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/sea/hover_kuluu.png artifacts/implement-d433-w307/sea/click_kuluu.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "communication",
    "scenario": "Search > Area zone list: a mouse click runs the search",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs the search on a zone row click; Kuluu does nothing.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.156",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/sea/zhover_kuluu.png artifacts/implement-d433-w307/sea/zclick_kuluu.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "communication",

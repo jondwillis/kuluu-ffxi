@@ -13186,6 +13186,14 @@
    "bead": "kuluu-next-w7r7.187",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
    "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: the idle alternates between dft and df1 on a model that has both clips",
+   "status": "matched",
+   "bead": "kuluu-next-16kj.2",
+   "evidence": "artifacts/implement-d433-w307/idle/ref_dft.json artifacts/implement-d433-w307/idle/kuluu_dft.json",
+   "identity": "d433-w307-8b6a342ba"
   }
  ]
 }
