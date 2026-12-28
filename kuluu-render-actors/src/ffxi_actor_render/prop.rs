@@ -118,6 +118,7 @@ fn load_mannequin(root: &DatRoot, look: kuluu_snapshot::Mannequin) -> Result<Loa
         main_weapon,
         sub_weapon,
         sub_model,
+        None,
     )?;
     let bytes = read_dat(root, motion_file)
         .ok_or_else(|| format!("read mannequin motion dat {motion_file}"))?;

@@ -133,6 +133,7 @@ impl SessionState {
                 self.mh_guest = None;
                 self.sub_area = None;
                 self.voyage = None;
+                self.arrival_entities_awaited = 0;
                 self.concierge_listing.clear();
 
                 self.logout_countdown = None;
@@ -311,6 +312,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::SubAreaDropped
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. } => false,
@@ -319,6 +321,9 @@ impl SessionState {
                 true
             }
             AgentEvent::RoomLogin => !std::mem::replace(&mut self.room_login, true),
+            AgentEvent::ArrivalEntitiesAwaited { remaining } => {
+                std::mem::replace(&mut self.arrival_entities_awaited, *remaining) != *remaining
+            }
             AgentEvent::MogHouseMusic => !std::mem::replace(&mut self.mog_house_music, true),
             AgentEvent::ZoneAreaSynced { area_zone } => {
                 let changed = self.area_zone != Some(*area_zone);
@@ -391,6 +396,7 @@ impl SessionState {
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::EventMusicRestart
+            | AgentEvent::ItemNamesLookedUp { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -497,10 +503,13 @@ impl SessionState {
                     self.pending_weather = Some((*weather_number, *transition_minutes));
                     return false;
                 }
-                let changed = self.current_weather != Some(*weather_number);
                 self.current_weather = Some(*weather_number);
                 self.current_weather_transition_minutes = *transition_minutes;
-                changed
+                // A repeat is a change too: in a zone that lacks the weather's directory the
+                // reference starts it again
+                // (docs/charts/world-render-weather-change.md#drawn-weather-from-s2c-0x057-and-0x00a).
+                self.weather_requests = self.weather_requests.wrapping_add(1);
+                true
             }
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
             AgentEvent::ZoneRoutineStart { .. }
@@ -1166,6 +1175,11 @@ impl SessionState {
     }
 
     /// Party invitations, the party table and party member lists.
+    ///
+    /// `party` stays in the reference's list order: arrival order, where a member who
+    /// leaves closes the gap and one who joins or comes back goes last. A member who only
+    /// changes zone keeps the place (`f_100ea020` and `f_100e9bb0`, `FFXiMain.dll`, game
+    /// 30261102_0). The readers put the player first.
     fn apply_party_roster_event(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::PartyInvitation { from, .. } => {
@@ -1245,7 +1259,18 @@ impl SessionState {
                     || before != self.party
                     || effects_before != self.party_status_effects.len()
             }
-            AgentEvent::PartyMemberUpdated { member } => self.upsert_party_member(member),
+            AgentEvent::PartyMemberUpdated { member } => {
+                // A GROUP_ATTR has no name. Like the reference (`f_100e9e00`), it creates no
+                // other member's record, or it would take a place ahead of the table's order.
+                let other = self.char_id.is_some_and(|own| own != member.id);
+                if member.name.is_none()
+                    && other
+                    && self.party.iter().all(|listed| listed.id != member.id)
+                {
+                    return false;
+                }
+                self.upsert_party_member(member)
+            }
             AgentEvent::PartyListReceived { member } => {
                 let listed = self.party.iter().any(|m| m.id == member.id);
                 let own = self.char_id == Some(member.id);

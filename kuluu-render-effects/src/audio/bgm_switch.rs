@@ -21,10 +21,6 @@ pub const BGM_SWITCH_FADE_DB: f32 = 38.9;
 /// (zm81.20: the new stream starts about 0.2 s after the old one stops).
 pub const BGM_SWITCH_GAP_SECS: f32 = 0.2;
 
-/// Seconds the new track ramps in when music returns to the zone track after battle or
-/// fishing. Every other switch starts at full level.
-pub const BGM_RETURN_FADE_IN_SECS: f32 = 1.0;
-
 /// Gain of a dB-linear fade at `t` (0..=1 of its duration): `1.0` at the start, silence at the
 /// end after falling [`BGM_SWITCH_FADE_DB`] decibels.
 pub fn db_linear_gain(t: f32) -> f32 {
@@ -55,7 +51,8 @@ pub struct PendingBgm {
     pub(super) start_at: f32,
     pub(super) slot: u8,
     pub(super) track_id: u16,
-    pub(super) ramp_in: bool,
+    /// The sample a returning zone track continues from.
+    pub(super) resume_from: Option<usize>,
     /// The level the stream starts at, under the player's volume.
     pub(super) level: f32,
     /// Started by the first unmuted frame.
@@ -98,17 +95,6 @@ fn decode_bgm(install: &Path, track_id: u16) -> Option<DecodedBgm> {
             None
         }
     }
-}
-
-/// Whether a switch from `prev` to `new` is a return to the zone track after battle or
-/// fishing, which ramps in instead of starting at full level.
-pub(super) fn is_return_to_field(prev: Option<(u8, u16)>, new: Option<(u8, u16)>) -> bool {
-    let from_special = matches!(
-        prev,
-        Some((BATTLE_SOLO_SLOT | BATTLE_PARTY_SLOT | FISHING_SLOT, _))
-    );
-    let to_field = matches!(new, Some((ZONE_DAY_SLOT | ZONE_NIGHT_SLOT, _)));
-    from_special && to_field
 }
 
 /// The earliest start for a new track: now, or after the fade-out of the track it replaces.
@@ -219,8 +205,9 @@ pub struct StreamStop {
     pub(super) restart_asked: bool,
 }
 
-/// Queue the selected song again when an event asked and its stream stopped. The restarted
-/// stream takes no slot volume and no earlier ramp.
+/// Queue the selected song again when an event asked and its stream stopped: it never
+/// started, or a track with no loop point ran out. The restarted stream takes no slot volume
+/// and no earlier ramp.
 pub(super) fn restart_stopped_stream(
     slots: &mut BgmSlots,
     pending: &mut Option<PendingBgm>,
@@ -232,17 +219,24 @@ pub(super) fn restart_stopped_stream(
     }
     let runs = slots
         .active_entity
-        .is_some_and(|voice| commands.get_entity(voice).is_ok());
+        .is_some_and(|voice| commands.get_entity(voice).is_ok())
+        && !slots.stream_ran_out();
     let Some((slot, track_id)) = slots.active.filter(|_| !runs) else {
         return;
     };
-    slots.active_entity = None;
+    if let Some(voice) = slots.active_entity.take() {
+        if let Ok(mut ended) = commands.get_entity(voice) {
+            ended.despawn();
+        }
+    }
+    slots.bgm_cursor = None;
+    slots.bgm_end = None;
     slots.stream.failed = None;
     *pending = Some(PendingBgm {
         start_at: now,
         slot,
         track_id,
-        ramp_in: false,
+        resume_from: None,
         level: UNITY_SLOT_GAIN,
         decode: None,
         held: false,
@@ -398,23 +392,6 @@ mod tests {
         let end_db = 20.0 * end.log10();
         assert!((end_db + BGM_SWITCH_FADE_DB).abs() < 0.2, "{end_db}");
         assert!(db_fade_level(0.0, 0.5) > db_fade_level(0.0, 0.0));
-    }
-
-    #[test]
-    fn only_a_return_to_the_zone_track_ramps_in() {
-        let battle = Some((BATTLE_SOLO_SLOT, 101));
-        let zone = Some((ZONE_DAY_SLOT, 109));
-        assert!(is_return_to_field(battle, zone));
-        assert!(is_return_to_field(Some((BATTLE_PARTY_SLOT, 101)), zone));
-        assert!(
-            !is_return_to_field(zone, battle),
-            "battle starts at full level"
-        );
-        assert!(
-            !is_return_to_field(None, zone),
-            "a zone change starts at full level"
-        );
-        assert!(!is_return_to_field(Some((MOG_HOUSE_SLOT, 126)), zone));
     }
 
     #[test]

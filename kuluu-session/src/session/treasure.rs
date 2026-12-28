@@ -30,6 +30,8 @@ pub(super) struct SysMesResolver {
     area_names: Option<Arc<[String]>>,
     /// Lines held until the end of the datagram that carried them.
     pub(super) held: Vec<ChatLine>,
+    /// Items a composed line named since the last take.
+    pub(super) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
 
 /// The install's title line format and its title names.
@@ -102,6 +104,18 @@ impl SysMesResolver {
             area_short_names: None,
             area_names: None,
             held: Vec::new(),
+            item_lookups: Default::default(),
+        }
+    }
+
+    /// A line with an item name looked `item_id` up.
+    pub(super) fn note_item_macro(&self, item_id: u16, lines: &[ChatLine]) {
+        if lines
+            .iter()
+            .flat_map(|line| &line.spans)
+            .any(|span| span.kind == ChatSpanKind::Item)
+        {
+            self.item_lookups.note(item_id);
         }
     }
 
@@ -198,9 +212,8 @@ impl SysMesResolver {
         strings: &[Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
         tail: [u32; 2],
     ) -> Option<Vec<ChatLine>> {
-        let item = u16::try_from(message.para)
-            .ok()
-            .and_then(|id| self.item_forms(id));
+        let item_id = u16::try_from(message.para).ok();
+        let item = item_id.and_then(|id| self.item_forms(id));
         let mut params = SysMesParams::default();
         // s2c 0x053 copies the two parameters into both the battle array B
         // and the event array E. The reference prints them signed: the
@@ -228,6 +241,9 @@ impl SysMesResolver {
         // (docs/system-message-rows-and-zone-line-retrial-implement-1462-w75-20261222.json).
         let mut lines = chat_lines(&line);
         super::battle_log_mode::join_rows(&mut lines);
+        if let Some(item_id) = item_id {
+            self.note_item_macro(item_id, &lines);
+        }
         (!lines.is_empty()).then_some(lines)
     }
 
@@ -269,6 +285,7 @@ impl SysMesResolver {
         params.e_numbers[1] = i64::from(quantity);
         let line = self.table()?.message(sysmes::bazaar::SALE, &params)?;
         let lines = chat_lines(&line);
+        self.note_item_macro(item_id, &lines);
         (!lines.is_empty()).then_some(lines)
     }
 
@@ -291,6 +308,7 @@ impl SysMesResolver {
         }
         let line = self.table()?.message(message, &params)?;
         let lines = chat_lines(&line);
+        self.note_item_macro(item_id, &lines);
         (!lines.is_empty()).then_some(lines)
     }
 
@@ -374,6 +392,7 @@ impl SysMesResolver {
             (ParcelAction::Return, Some(item)) => DeliveryLine::ReturnItem { slot, item },
         };
         let lines = chat_lines(&delivery.compose(self.table()?)?);
+        self.note_item_macro(line.item.item_no, &lines);
         (!lines.is_empty()).then_some(lines)
     }
 
@@ -407,6 +426,14 @@ impl SysMesResolver {
         self.items
             .get_or_insert_with(|| root.map(|r| ffxi_dat::item_dat::ItemTable::open(r.root())))
             .as_ref()
+    }
+
+    /// The furnishing table, or `None` without an install that has one.
+    pub(super) fn furnishing_table(&self) -> Option<ffxi_dat::furnishing::FurnishingTable> {
+        use ffxi_dat::furnishing::{FurnishingTable, FURNISHING_DATA_FILE_ID};
+        let root = self.root.as_ref()?;
+        let location = root.resolve(FURNISHING_DATA_FILE_ID).ok()?;
+        FurnishingTable::parse(&std::fs::read(location.path_under(root)).ok()?)
     }
 
     /// The DAT item type of `item_id`, which tells flowerpots and seeds apart.

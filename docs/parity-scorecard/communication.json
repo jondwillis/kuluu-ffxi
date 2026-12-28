@@ -841,11 +841,12 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-zdd.113",
    "evidence": "artifacts/implement-b978-w41/search/sea-rows.jpg; docs/search-result-row-marks-20261222.json",
    "identity": "november",
-   "reason": "Reference 4cb22de1 baseline and Kuluu branch implement-b978-w41, local server slot, 2026-12-22: self yellow and party cyan, language letters J E G F on seeking and auto-party rows including anonymous ones, and green, orange, away and hidden marks. Kuluu draws whole names where the reference cuts coloured names short (scalable column), and square marks where the reference draws orbs."
+   "reason": "Self yellow, party cyan, the language letters and the mark colours agreed on 2026-12-22. Kuluu now draws the seeking, auto party and away marks round and cuts long names by their drawn width, as the reference does; no paired look shows them yet. The mark of a player with several flags was not observed.",
+   "reason_class": "undecided"
   },
   {
    "family": "communication",
@@ -1898,22 +1899,20 @@
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list viewed by the shell holder: dim To Sack and Kick rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Tell, dim To Sack, dim Kick (Enter sends nothing). Kuluu lists only Tell.",
+   "status": "matched",
+   "reason": "Tell, dim To Sack and dim Kick for a pearl holder in No.1 and in No.2.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
-   "identity": "survey-b64a-w29-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/B_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
    "scenario": "Link List To Sack on a No.1 list for a member whose pearl is in No.2",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws To Sack dim and Kick enabled. Kuluu draws both enabled.",
+   "status": "matched",
+   "reason": "To Sack dim and Kick enabled.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
-   "identity": "survey-b64a-w29-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/D_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
@@ -1927,12 +1926,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell Link List open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the compass and clock while the Link List is open, also under the member menu; Kuluu draws both.",
+   "status": "matched",
+   "reason": "The Link List and member menu hide the compass and clock; the item list keeps them; both return after Escape.",
    "bead": "kuluu-next-mwmc.3.10",
-   "evidence": "artifacts/survey-b64a-w29/b2/k-no1-list_ref.png, k-no1-list_kuluu.png, k-no2-member-no2_ref.png, k-no2-member-no2_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/A_list_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
@@ -2018,8 +2016,8 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/E_pearl_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
@@ -2096,32 +2094,28 @@
   {
    "family": "communication",
    "scenario": "Search Results rows shorten a 10-letter character name with an ellipsis",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference prints 'Surveysix...'; Kuluu prints the whole name.",
+   "reason": "The cut follows the drawn width. Kuluu 924ff2bb8 drew Surveyfoun whole and Surveyfounx cut, as the reference frames. A unit test covers this row's name, Surveysixr; it was not shown on screen.",
    "bead": "kuluu-next-5szd9",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "evidence": "artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference highlights on hover and opens on click; Kuluu does neither.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.156",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/sea/hover_kuluu.png artifacts/implement-d433-w307/sea/click_kuluu.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "communication",
    "scenario": "Search > Area zone list: a mouse click runs the search",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs the search on a zone row click; Kuluu does nothing.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.156",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/sea/zhover_kuluu.png artifacts/implement-d433-w307/sea/zclick_kuluu.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "communication",
@@ -2147,6 +2141,16 @@
    "bead": "kuluu-next-5szd9",
    "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Busy state, post-close print, header and lines agree within 5 s. Kuluu drops a reply after its 5 s search timeout; the reference printed replies delayed 8 s and 20 s.",
+   "bead": "kuluu-next-zdd.7.4",
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }

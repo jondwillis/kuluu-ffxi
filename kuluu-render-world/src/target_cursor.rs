@@ -5,11 +5,10 @@
 //! target panel: about 2.8% by 4.4% of the viewport height whatever the distance, its tip on the
 //! name, stepping through six frames at 15 per second. It jumps between
 //! targets without a transition and keeps its colour when engaged. While an
-//! action asks for a sub-target, the same cursor moves to the candidate and is
-//! tinted blue in range or red out of range, without blinking. While a typed `<st>` line or
-//! Switch Target waits for its pick, the main-target cursor stays on the current target beside the
-//! blue sub-target arrow (kuluu-next-1yjl.31,
-//! docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).
+//! action asks for a sub-target, a second arrow stands a little higher on the
+//! candidate, tinted blue in range, yellow at the command's range and red beyond
+//! it, without blinking. The main-target cursor stays on the current target
+//! (docs/solo-combat-paired-observations-survey-b64a-w35-20261227.json).
 
 use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
@@ -21,6 +20,7 @@ use kuluu_render_core::components::{MountedRider, WorldEntity};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::target_state::TargetMarksHidden;
 use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
+use kuluu_render_ui::input_mode::CommandReach;
 use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
 use kuluu_render_ui::ui_element_atlas::{
     load_corner_rgba, PreparedUiQuad, UiElementAtlas, UiElementDatRoot,
@@ -81,18 +81,25 @@ fn layout_colour([r, g, b, alpha]: [u8; 4]) -> Color {
 /// linear space, as `ImageNode` multiplies there.
 const SUB_TARGET_IN_RANGE: LinearRgba = LinearRgba::rgb(0.2176, 0.2176, 2.910);
 const SUB_TARGET_OUT_OF_RANGE: LinearRgba = LinearRgba::rgb(2.910, 0.2176, 0.2176);
+/// The same gains for the reference's ffd0d040, the band at the range.
+const SUB_TARGET_AT_LIMIT: LinearRgba = LinearRgba::rgb(2.910, 2.910, 0.2176);
 
-// Max target distance per action family (yalms). Unverified: all three, against
-// the reference. Check: over one actor, step the distance until the sub-target
-// arrow turns red, for a spell, an ability and an item.
-const RANGE_SPELL_RANGED: f32 = 24.0;
+/// How far the reference lifts the sub-target arrow over the projected point,
+/// in points at the 720-line design size (`FFXiMain.dll` 30261102_0 VA
+/// 0x10151660). The main arrow under it keeps the point, so it shows below.
+const SUB_CURSOR_RISE: f32 = 10.0;
+
+// Max target distance for the actions with no command range. Unverified:
+// all three, against the reference. Check: over one actor, step the distance until
+// the sub-target arrow turns red, for a ranged attack, an ability and an item.
+const RANGE_RANGED: f32 = 24.0;
 const RANGE_ABILITY_WS: f32 = 8.0;
 const RANGE_ITEM: f32 = 10.0;
 
 fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32 {
     use kuluu_render_ui::input_mode::SubTargetAction as S;
     match action {
-        S::Spell(_) | S::Ranged => RANGE_SPELL_RANGED,
+        S::Spell(_) | S::Ranged => RANGE_RANGED,
         S::Ability(_) | S::WeaponSkill(_) | S::MonsterSkill(_) => RANGE_ABILITY_WS,
         S::Item { .. } => RANGE_ITEM,
         // "Switch Target" is bound to no action range: the candidate radius
@@ -103,14 +110,19 @@ fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32
     }
 }
 
-/// The colour gain for the cursor over `candidate` while choosing a
-/// sub-target: two states only. `/attack <st>` showed blue to 21.2 yalms
-/// and red from 27.5, with no third colour between.
-fn sub_target_tint(distance: f32, max_range: f32) -> LinearRgba {
-    if distance < max_range {
-        SUB_TARGET_IN_RANGE
-    } else {
-        SUB_TARGET_OUT_OF_RANGE
+/// The colour gain for the cursor over its candidate while choosing a
+/// sub-target. A command with a known range has the band at that range; the
+/// others have two states.
+fn sub_target_tint(distance: f32, st: &kuluu_render_ui::input_mode::SubTargetState) -> LinearRgba {
+    let reach = match st.command_range() {
+        Some(range) => CommandReach::of(distance, range),
+        None if distance < action_max_range(st.action) => CommandReach::Within,
+        None => CommandReach::Beyond,
+    };
+    match reach {
+        CommandReach::Within => SUB_TARGET_IN_RANGE,
+        CommandReach::AtLimit => SUB_TARGET_AT_LIMIT,
+        CommandReach::Beyond => SUB_TARGET_OUT_OF_RANGE,
     }
 }
 
@@ -226,6 +238,8 @@ fn owned_colors(tint: LinearRgba) -> (Color, Color) {
         theme::SUB_TARGET_ARROW
     } else if tint == SUB_TARGET_OUT_OF_RANGE {
         theme::DANGER
+    } else if tint == SUB_TARGET_AT_LIMIT {
+        theme::SUB_TARGET_LIMIT
     } else {
         return (theme::TARGET_ARROW_SHADE, theme::TARGET_ARROW_LIGHT);
     };
@@ -521,9 +535,8 @@ pub fn cursor_subject(
     match mode {
         Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) => {
             let candidate = st.candidate?;
-            let tint = distance_to(candidate).map_or(SUB_TARGET_IN_RANGE, |d| {
-                sub_target_tint(d, action_max_range(st.action))
-            });
+            let tint =
+                distance_to(candidate).map_or(SUB_TARGET_IN_RANGE, |d| sub_target_tint(d, st));
             Some((candidate, tint))
         }
         Some(kuluu_render_ui::input_mode::InputMode::Trade) => None,
@@ -531,18 +544,16 @@ pub fn cursor_subject(
     }
 }
 
-/// The current target the beside cursor keeps marking while a typed line
-/// waits for its `<st>` pick or Switch Target for its mob: the reference leaves
-/// the main-target cursor on it next to the sub-target arrow.
+/// The current target the beside cursor keeps marking while the sub-target
+/// arrow walks the world: the reference draws the main-target arrow for as long
+/// as a command waits for its pick (`FFXiMain.dll` 30261102_0 VA 0x10151660).
+/// A party-row cursor has no world candidate and is not covered.
 fn beside_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
-        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st))
-            if st.action == kuluu_render_ui::input_mode::SubTargetAction::HeldLine
-                || st.action.switches_battle_target() =>
-        {
+        Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) if st.candidate.is_some() => {
             target.id.map(|id| (id, LinearRgba::WHITE))
         }
         _ => None,
@@ -667,8 +678,13 @@ fn place_target_cursor(
             continue;
         };
         let tip = tip / ui_scale.as_ref().map_or(1.0, |s| s.0);
+        let lifted = role == CursorRole::Subject
+            && matches!(
+                mode.as_deref(),
+                Some(kuluu_render_ui::input_mode::InputMode::SubTarget(_))
+            );
         node.left = Val::Px(tip.x);
-        node.top = Val::Px(tip.y);
+        node.top = Val::Px(tip.y - if lifted { SUB_CURSOR_RISE } else { 0.0 });
         shown.set_if_neq(Visibility::Inherited);
         for (frame, mut vis, owned_frame) in &mut frames {
             if frame.1 == role {
@@ -969,7 +985,7 @@ mod tests {
         let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(st.clone());
         let near = cursor_subject(Some(&mode), &target, |_| Some(3.0));
         assert_eq!(near, Some((9, SUB_TARGET_IN_RANGE)));
-        let far = cursor_subject(Some(&mode), &target, |_| Some(RANGE_SPELL_RANGED));
+        let far = cursor_subject(Some(&mode), &target, |_| Some(RANGE_RANGED));
         assert_eq!(far, Some((9, SUB_TARGET_OUT_OF_RANGE)));
         st.candidate = None;
         let none = kuluu_render_ui::input_mode::InputMode::SubTarget(st);
@@ -981,36 +997,52 @@ mod tests {
     }
 
     #[test]
-    fn a_held_line_and_switch_target_keep_the_main_cursor_beside_the_sub_target_arrow() {
+    fn every_world_sub_target_keeps_the_main_cursor_under_its_arrow() {
         use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState};
         let target = Target { id: Some(7) };
-        for action in [SubTargetAction::HeldLine, SubTargetAction::PickSub] {
-            let mut held =
+        for action in [
+            SubTargetAction::HeldLine,
+            SubTargetAction::PickSub,
+            SubTargetAction::Ranged,
+        ] {
+            let mut st =
                 SubTargetState::open(action, 0, kuluu_render_ui::input_mode::InputMode::World);
-            held.candidate = Some(9);
-            let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(held);
-            assert_eq!(
-                cursor_subject(Some(&mode), &target, |_| Some(3.0)),
-                Some((9, SUB_TARGET_IN_RANGE))
-            );
+            st.candidate = Some(7);
+            let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(st);
             assert_eq!(
                 beside_subject(Some(&mode), &target),
                 Some((7, LinearRgba::WHITE)),
-                "the main target keeps its untinted cursor"
+                "also with the sub cursor on the main target itself"
             );
             assert_eq!(beside_subject(Some(&mode), &Target { id: None }), None);
         }
         assert_eq!(beside_subject(None, &target), None);
-        let menu_pick = kuluu_render_ui::input_mode::InputMode::SubTarget(SubTargetState::open(
-            SubTargetAction::Ranged,
+    }
+
+    #[test]
+    fn the_arrow_colour_follows_the_range_of_the_pending_command() {
+        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState, ATTACK_COMMAND_RANGE};
+        let held = |range: Option<f32>| {
+            let mut st = SubTargetState::open(
+                SubTargetAction::HeldLine,
+                0,
+                kuluu_render_ui::input_mode::InputMode::World,
+            );
+            st.held_range = range;
+            st
+        };
+        let attack = held(Some(ATTACK_COMMAND_RANGE));
+        assert_eq!(sub_target_tint(24.9, &attack), SUB_TARGET_IN_RANGE);
+        assert_eq!(sub_target_tint(25.1, &attack), SUB_TARGET_OUT_OF_RANGE);
+        assert_eq!(sub_target_tint(29.0, &held(None)), SUB_TARGET_IN_RANGE);
+        let spell = SubTargetState::open(
+            SubTargetAction::Spell(1),
             0,
             kuluu_render_ui::input_mode::InputMode::World,
-        ));
-        assert_eq!(
-            beside_subject(Some(&menu_pick), &target),
-            None,
-            "a menu action's pick moves the single cursor"
         );
+        assert_eq!(sub_target_tint(24.4, &spell), SUB_TARGET_IN_RANGE);
+        assert_eq!(sub_target_tint(24.7, &spell), SUB_TARGET_AT_LIMIT);
+        assert_eq!(sub_target_tint(25.0, &spell), SUB_TARGET_OUT_OF_RANGE);
     }
 
     #[test]
@@ -1049,6 +1081,30 @@ mod tests {
             ))
             .id();
         (app, actor)
+    }
+
+    #[test]
+    fn the_sub_target_arrow_stands_above_the_main_arrow_on_the_same_actor() {
+        use kuluu_render_ui::input_mode::{InputMode, SubTargetAction, SubTargetState};
+        let (mut app, actor) = owned_world();
+        app.world_mut()
+            .entity_mut(actor)
+            .remove::<NameplateLocator>()
+            .insert(TargetCursorAnchor(Vec3::ZERO));
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        let mut st = SubTargetState::open(SubTargetAction::HeldLine, 0, InputMode::World);
+        st.candidate = Some(7);
+        app.insert_resource(InputMode::SubTarget(st));
+        app.update();
+        app.update();
+        let mut roots = app.world_mut().query::<(&TargetCursor, &Node)>();
+        for (cursor, node) in roots.iter(app.world()) {
+            let rise = match cursor.0 {
+                CursorRole::Subject => SUB_CURSOR_RISE,
+                CursorRole::Beside => 0.0,
+            };
+            assert_eq!(node.top, px(360.0 - rise), "{:?}", cursor.0);
+        }
     }
 
     #[test]
@@ -1108,6 +1164,7 @@ mod tests {
         );
         assert_eq!(owned_colors(SUB_TARGET_IN_RANGE).0, theme::SUB_TARGET_ARROW);
         assert_eq!(owned_colors(SUB_TARGET_OUT_OF_RANGE).0, theme::DANGER);
+        assert_eq!(owned_colors(SUB_TARGET_AT_LIMIT).0, theme::SUB_TARGET_LIMIT);
         let (mut app, _) = owned_world();
         app.world_mut().resource_mut::<Target>().id = Some(7);
         app.update();

@@ -386,6 +386,36 @@ fn band_seconds(dt: f32, carry: &mut f32) -> f32 {
     (ticks + FRAME_TICK_TOLERANCE).floor() / super::input::RETAIL_MOVE_TICKS_PER_SEC
 }
 
+/// How far over the player's feet the rig seats: on the sent height, also far under the floor, as
+/// in [`settle_placement`]. A placement in the zone spends a seed under the floor at once.
+fn placement_seat_rise(chase: &mut ChaseCamera, in_zone: bool) -> f32 {
+    let rise = chase.seat_rise;
+    if in_zone {
+        chase.seat_rise = rise.max(0.0);
+    }
+    rise
+}
+
+/// The height holdoff across a placement in the zone: whether the eye's height is held on the
+/// placement's own frame, and the ticks left after it.
+///
+/// The reference's placement does not clear the count, so it runs on from the spot before
+/// (docs/charts/camera-mounted-settle.md, "The height holdoff outlives the placement"). An eye at
+/// rest at the inner distance never quite reaches it, so there the count is always full. The
+/// reference's look point stays for one frame after its first risen one. Kuluu's does not, so that
+/// frame's ticks are spent here.
+fn holdoff_over_placement(last: Option<EyeHeight>, dt: f32) -> (bool, f32) {
+    const PLACEMENT_FRAMES: f32 = 2.0;
+    let ticks = (dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC + FRAME_TICK_TOLERANCE)
+        .floor()
+        .max(REFERENCE_FRAME_TICKS);
+    let holdoff = last.map_or(0.0, |height| height.holdoff);
+    (
+        holdoff <= ticks,
+        (holdoff - ticks * PLACEMENT_FRAMES).max(0.0),
+    )
+}
+
 /// One frame of the reference's free eye. It keeps its spot while the focus moves inside the
 /// distance band. Past 6.0 yalms it is drawn toward the focus in proportion to the excess. Inside
 /// 3.0 it is pushed away, in 3D and then horizontally. The eye has no height follow of its own.
@@ -719,17 +749,18 @@ const EYE_CLEARANCE_MOVED: f32 = 0.01;
 /// focus rises toward the body.
 const PLACEMENT_LOOK_RISE: f32 = 0.5;
 
-/// Clock ticks of the first frame of a rise from a placement. Only the lead stage moves on it; the
-/// look point holds.
-const PLACEMENT_LEAD_TICKS: f32 = 3.0;
+/// Clock ticks of each frame of a rise from a placement, the lead stage's own frame first.
+type PlacementTicks = [f32; 9];
 
-/// Clock ticks of each later frame of the rise, on which the look point moves. Reference
-/// observation (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): these
-/// counts, fitted to the logged look heights, repeat the runs at Ru'Lude Gardens and Dangruf Wadi;
-/// one of those runs had a slow frame of 4 ticks. The heights matter to about 0.01 yalm: at Ru'Lude
-/// Gardens rotation 224 a look point that much higher let the side test take the eye behind the tip
-/// of a branch, where it stayed.
-const PLACEMENT_RISE_TICKS: [f32; 8] = [3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+/// The frames of Kuluu's rise from a placement.
+///
+/// The reference counts a frame as the whole part of the mean of its last four frame times, from 2 to
+/// 20 ticks. The zone's load is one long frame, so the four frames after it share one count, and the
+/// load time sets it: 3 to 11 in the recorded runs. Kuluu loads a zone over many short frames and has
+/// no such frame, so it takes one count from that range for every host. Of the counts from 2 to 20,
+/// only 4 gives every recorded rest (docs/charts/camera-ceiling-collision.md, "The ticks of a
+/// placement's first frames").
+const PLACEMENT_RISE_TICKS: PlacementTicks = [4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
@@ -1238,28 +1269,31 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     // the seed's feet and rises for SEAT_HOLD_TICKS before it follows the body down. The eye rides
     // that short rise and then holds its height. A zone-in frame seats the same way but does not
     // start the rise, because the drop arrives while the zone is still loading.
-    let seat = Vec3::Y * chase.seat_rise;
     // A placement inside the zone, and the position it asked for, which the body may have slid from.
     // Reference observation (docs/camera-low-furniture-rule-implement-084c-w212-20261224.json): the
     // eye and look point seat on that position, the look point PLACEMENT_LOOK_RISE over it. Both then
     // run one whole frame of the rise before the first terrain test, so the ray clears low geometry
     // that a zone-in's test from the low look point meets.
     let in_zone = std::mem::take(&mut chase.snap_in_zone) && chase.snap_to_anchor;
+    let seat = Vec3::Y * placement_seat_rise(chase, in_zone);
     let shift = std::mem::take(&mut chase.seat_shift);
     let requested = player_pos + seat + Vec3::new(shift.x, 0.0, shift.y);
+    let placed_look = requested + Vec3::Y * PLACEMENT_LOOK_RISE;
     let ticks = dt * super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let mut seat_hold = 0.0;
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
-        _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
+        // The placement comes before the lock: the reference moves its one camera to the seat, and a
+        // lock then carries on from there.
         _ if in_zone => {
             let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
             follow_focus(
                 requested + anchor_y,
-                requested + Vec3::Y * PLACEMENT_LOOK_RISE,
+                placed_look,
                 player_anchor,
                 dt.max(frame),
             )
         }
+        _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
         _ if chase.snap_to_anchor => {
             seat_hold = (SEAT_HOLD_TICKS - ticks).max(0.0);
             follow_focus(
@@ -1297,7 +1331,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     let lock_target = lock_on
         .held_target()
         .and_then(|id| target_q.iter().find(|(we, ..)| we.id == id))
-        .filter(|_| !chase.snap_to_anchor);
+        .filter(|_| in_zone || !chase.snap_to_anchor);
     let locked_view = match lock_target {
         Some((target_we, target_t, target_baked, target_children)) => {
             let target_feet = target_t.translation;
@@ -1317,7 +1351,12 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             };
             // A lock begins from the camera as it stands: the eye where it rendered, the look point where
             // it looked. A new target carries on from wherever the last one left the camera.
+            // A placement in the zone moves the locked camera to its seat, with no turn or tilt owed.
             let held = match leash_state.locked {
+                _ if in_zone => LockedCamera {
+                    eye: placed_look + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+                    look: placed_look,
+                },
                 Some(lock) => lock.view,
                 None => LockedCamera {
                     eye: cam_t.translation,
@@ -1344,7 +1383,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             } else {
                 (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC
             };
-            let turned = held.orbit(orbit).lift(rise);
+            let turned = if in_zone {
+                held
+            } else {
+                held.orbit(orbit).lift(rise)
+            };
             let mut carry = leash_state.locked.map_or(0.0, |lock| lock.carry);
             let (mut view, mut drawn) = turned.advance(&world, dt, &mut carry);
             // Retail's wall test runs from just above the player's feet to the eye and keeps the eye
@@ -1576,16 +1619,28 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         }
         _ if in_zone => {
             // The eye rides the look point's rise, but not its drop or its slide toward the body.
-            let look = requested + Vec3::Y * PLACEMENT_LOOK_RISE;
-            let seated = look + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius();
-            let risen = seated + Vec3::Y * (pivot.y - look.y).max(0.0);
-            match terrain {
+            // Until the holdoff of the spot before runs out, it does not ride the rise either.
+            let seated = placed_look + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius();
+            let (held, left) = holdoff_over_placement(leash_state.eye_height, dt);
+            eye_holdoff = left;
+            let rise = if held {
+                (pivot.y - placed_look.y).max(0.0)
+            } else {
+                0.0
+            };
+            let risen = seated + Vec3::Y * rise;
+            match terrain.filter(|_| !locked) {
                 Some(terrain) => {
-                    meet_terrain(seated, risen, pivot, 0.0, false, &mut trail, &terrain)
+                    meet_terrain(seated, risen, pivot, left, false, &mut trail, &terrain)
                 }
                 None => risen,
             }
         }
+        (Some(_), Some(_)) => posed_eye(
+            pivot,
+            boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+            terrain.as_ref().filter(|_| !locked),
+        ),
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
     };
     // A free frame that ran the terrain test ends on its last steps, and the eye they leave is the
@@ -1618,7 +1673,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (None, None) => eye,
     };
     let to_eye = eye - pivot;
-    if !locked {
+    // An eye on the look point has no direction. The rig keeps the one it has.
+    if !locked && to_eye != Vec3::ZERO {
         let ground = Vec2::new(to_eye.x, to_eye.z);
         chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
         chase.pitch = to_eye.y.atan2(ground.length());
@@ -1827,22 +1883,18 @@ fn meet_terrain(
 /// The frames of the look point's rise from a placement at `base` up to `look`, each as its seconds
 /// and look point. They run [`follow_focus`]'s two stages. The lead starts `rise` over `base`, as
 /// high as `look` stands over the feet, and the look point [`PLACEMENT_LOOK_RISE`] over it. The lead
-/// moves alone for [`PLACEMENT_LEAD_TICKS`], then both move for each count in `ticks`. A last
+/// moves alone for the first count in `ticks`, then both move for each count after it. A last
 /// reference frame at `look` closes the gap that is left.
 fn placement_rise(
     base: Vec3,
     look: Vec3,
     rise: f32,
-    ticks: &[f32],
+    ticks: &PlacementTicks,
 ) -> impl Iterator<Item = (f32, Vec3)> + '_ {
     let seconds = |ticks: f32| ticks / super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
-    let (lead, _) = follow_focus(
-        base + Vec3::Y * rise,
-        low_look,
-        look,
-        seconds(PLACEMENT_LEAD_TICKS),
-    );
+    let [lead_ticks, ticks @ ..] = ticks;
+    let (lead, _) = follow_focus(base + Vec3::Y * rise, low_look, look, seconds(*lead_ticks));
     ticks
         .iter()
         .scan((lead, low_look), move |stages, &ticks| {
@@ -1863,36 +1915,64 @@ fn placement_rise(
 /// an overhang, where an eye that rose without collision is above its edge and gets pulled in.
 /// Kuluu's collision can arrive after the rise, so those frames all run here in one solve.
 ///
-/// A first hit nearer the look point than [`EYE_HIT_STANDOFF`] carries the eye past it, which leaves
-/// the camera in front of the player, as the reference's does. That eye runs its frames as they are
-/// drawn. So does an eye whose look point has no rise to run, as on a seed above the floor.
+/// The first frame ends on [`finish_free_eye`] as every other does. Inside a closed door box its first
+/// hit carries the eye past the look point, and the last test then meets the box's other face and
+/// brings the eye back (docs/charts/camera-ceiling-collision.md, "A placement inside a closed door").
+/// An eye still past the look point after that leaves the camera in front of the player, as the
+/// reference's does. That eye runs its frames as they are drawn, and so does one whose look point
+/// stays where it is. A seed above the floor runs its frames here too, while its look point sinks.
 ///
 /// A low look point under the floor, with the eye over it, meets the floor from below on the first
 /// test, which folds the eye beside it. The reference does that and lets the eye come out again
-/// (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json). A seed so far under
-/// the floor that the eye is under it too starts from the feet. There the floor cuts the ray only
-/// after the look point rises through it, and Kuluu's eye then stayed under the look point.
+/// (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json). So does a seed so far
+/// under the floor that the eye is under it too. There the floor cuts the ray only after the look
+/// point rises through it. From about 6 yalms under, the count of [`PLACEMENT_RISE_TICKS`] leaves
+/// that eye folded onto the look point, where the reference's recorded counts at such a seed, 6 to
+/// 11, bring it out again. Only a folded eye starts again from the feet.
 fn settle_placement(
     placement: Placement,
     look: Vec3,
     rise: f32,
-    ticks: &[f32],
+    ticks: &PlacementTicks,
+    outer_pull: bool,
+    trail: &mut EyeTrail,
+    world: &impl CameraGeometry,
+) -> Option<(Vec3, f32)> {
+    let feet = look.y - rise;
+    let settled = settle_from_seat(placement, look, rise, ticks, outer_pull, trail, world);
+    let eye_under_floor = placement.base.y + PLACEMENT_LOOK_RISE + placement.offset.y < feet;
+    let folded = settled.is_some_and(|(eye, _)| {
+        Vec2::new(eye.x - look.x, eye.z - look.z).length() < EYE_HIT_STANDOFF
+    });
+    if !(eye_under_floor && folded) {
+        return settled;
+    }
+    let on_feet = Placement {
+        base: placement.base.with_y(feet),
+        ..placement
+    };
+    settle_from_seat(on_feet, look, rise, ticks, outer_pull, trail, world)
+}
+
+/// The frames of [`settle_placement`] from the seat over `placement`.
+fn settle_from_seat(
+    placement: Placement,
+    look: Vec3,
+    rise: f32,
+    ticks: &PlacementTicks,
     outer_pull: bool,
     trail: &mut EyeTrail,
     world: &impl CameraGeometry,
 ) -> Option<(Vec3, f32)> {
     *trail = EyeTrail::default();
-    let feet = look.y - rise;
-    let mut base = placement.base;
-    if base.y + PLACEMENT_LOOK_RISE + placement.offset.y < feet {
-        base.y = feet;
-    }
+    let base = placement.base;
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
     let seat = low_look + placement.offset;
-    let mut eye = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
+    let met = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
+    let mut eye = finish_free_eye(Some(seat), met, low_look, world);
     let carried_past = (eye - low_look).dot(placement.offset) < 0.0;
     let mut touched = eye != seat;
-    if carried_past || look.y <= low_look.y {
+    if carried_past || look.y == low_look.y {
         return touched.then_some((eye, 0.0));
     }
     let band = FreeBand {
@@ -2030,6 +2110,21 @@ fn tilt_free_eye(
         };
     }
     (eye, height.map_or(0.0, |height| height.holdoff))
+}
+
+/// The eye of a harness pose request, `offset` from `look`, or in front of the first surface on the
+/// way. Player input never asks for a pose, so this has no reference counterpart. The eye stops
+/// [`EYE_HIT_STANDOFF`] before the surface but at least half the way to it, so a surface near `look`
+/// cannot carry it past and turn the requested yaw round. With `look` on a surface the eye starts on
+/// `look`, and the next frame's push leaves along the requested yaw.
+fn posed_eye(look: Vec3, offset: Vec3, world: Option<&impl CameraGeometry>) -> Vec3 {
+    const NEAR_SURFACE_SHARE: f32 = 0.5;
+    let reach = offset.length();
+    let dir = offset.normalize_or_zero();
+    match world.and_then(|world| world.ray_cast(look, dir, reach)) {
+        Some(t) => look + dir * (t - EYE_HIT_STANDOFF).max(t * NEAR_SURFACE_SHARE),
+        None => look + offset,
+    }
 }
 
 /// The end of every unfrozen free frame, recovery included: [`hold_in_front`], then an eye that

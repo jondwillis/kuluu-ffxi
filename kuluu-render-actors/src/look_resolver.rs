@@ -7,7 +7,7 @@ use crate::held_look_change::{HeldLookAbsent, HeldLookBuild, HeldLooks};
 use crate::routine_colour::RoutineActorColour;
 use crate::routine_timeline::{ActionTarget, ActiveScheduler, ActiveSchedulers};
 use crate::scene::TrackedEntities;
-use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
+use kuluu_render_core::components::{BodylessLook, EntityModel, LookComp, WorldEntity};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::action_assets::ActionAssets;
@@ -290,6 +290,7 @@ pub(crate) fn equipped_subject(
         main_weapon: equipment_dat_id(dll, EQUIP_SLOT_MAIN, main, race),
         sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
         sub_model: Some(sub),
+        ranged_model: Some(ranged),
         ranged_weapon: equipment_dat_id(dll, EQUIP_SLOT_RANGED, ranged, race),
         scale_percent,
     };
@@ -532,6 +533,41 @@ fn mount_dat_id(mount_id: u8) -> u32 {
     MOUNT_BLOCK_BASE + u32::from(mount_id.saturating_sub(FIRST_MODELLED_MOUNT))
 }
 
+/// Whether the NPC model `subject` can draw: a skinned mesh, and its own skeleton.
+fn has_drawable_body(
+    root: &ffxi_dat::DatRoot,
+    skinned: bool,
+    subject: &crate::ffxi_actor_render::ActorSubject,
+) -> bool {
+    skinned
+        && match subject {
+            crate::ffxi_actor_render::ActorSubject::Npc { file_id, .. } => {
+                crate::ffxi_actor_render::dat_has_skeleton(root, *file_id)
+            }
+            _ => true,
+        }
+}
+
+/// Drops the old model of an actor whose look changed to one with no body.
+fn release_bodyless_look(
+    commands: &mut Commands,
+    bevy_e: Entity,
+    render_root: Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
+    signature: EntityModel,
+) {
+    if let Some(old_root) = render_root {
+        commands.entity(old_root.0).try_despawn();
+    }
+    commands
+        .entity(bevy_e)
+        .try_remove::<(
+            crate::ffxi_actor_render::FfxiRenderRoot,
+            RedirectedModel,
+            Mesh3d,
+        )>()
+        .try_insert((signature, BodylessLook));
+}
+
 /// Dispatches look-driven model loads. Every PC part is named by the wired
 /// install's equipment table, so until `ActionMainDll` lands (it loads
 /// off-thread after the root is wired) the look is left unsigned and comes
@@ -771,7 +807,9 @@ pub fn dispatch_look_driven_models(
                         .try_remove::<crate::ffxi_actor_render::FfxiRenderRoot>();
                 }
                 commands.entity(bevy_e).try_insert(signature);
-                commands.entity(bevy_e).try_remove::<RedirectedModel>();
+                commands
+                    .entity(bevy_e)
+                    .try_remove::<(RedirectedModel, BodylessLook)>();
             }
             continue;
         }
@@ -782,12 +820,16 @@ pub fn dispatch_look_driven_models(
 
         let dat_id = npc_dat_id(modelid);
         let _ = zone_id;
-        if !skinned {
+        if !has_drawable_body(root, skinned, &subject) {
             warn!(
-                "actor dispatch (npc): no skinned mesh at dat_id={} for modelid={} \
-                 (entity_id={}) — spawns as a nameplate with no body",
+                "actor dispatch (npc): no drawable body at dat_id={} for modelid={} \
+                 (entity_id={})",
                 dat_id, modelid, we.id
             );
+            // A look update replaces the old visual even when the new model has no body.
+            if let (true, Some(&bevy_e)) = (look_changed, tracked.by_id.get(&we.id)) {
+                release_bodyless_look(&mut commands, bevy_e, render_root, signature);
+            }
             continue;
         }
         debug_assert!(tracked.by_id.contains_key(&we.id));
@@ -814,7 +856,10 @@ pub fn dispatch_look_driven_models(
                     .entity(bevy_e)
                     .try_remove::<crate::ffxi_actor_render::FfxiRenderRoot>();
             }
-            commands.entity(bevy_e).try_insert(signature);
+            commands
+                .entity(bevy_e)
+                .try_insert(signature)
+                .try_remove::<BodylessLook>();
             if redirected {
                 commands.entity(bevy_e).try_insert(RedirectedModel);
             } else {
@@ -1280,6 +1325,60 @@ mod tests {
                 .world()
                 .resource::<Messages<crate::ffxi_actor_render::LoadActorRequest>>();
             assert_eq!(requests.len(), sent, "status {status}, look {component:?}");
+        }
+    }
+
+    /// Models 46 and 48 hold no drawable body, so the update takes the equipped body with it;
+    /// model 2361 draws again.
+    #[test]
+    fn a_look_update_to_a_model_with_no_body_releases_the_old_one() {
+        use crate::ffxi_actor_render::{FfxiRenderRoot, LoadActorRequest};
+        use bevy::ecs::message::Messages;
+        const DRAWN_MODEL: u16 = 2361;
+        let gear = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 8,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        for bodyless in [46, 48] {
+            let Some((mut app, wire)) = pc_dispatch_app("npc-bodyless", gear) else {
+                return;
+            };
+            app.update();
+            let mut old_root = None;
+            for (modelid, drawn) in [(bodyless, false), (DRAWN_MODEL, true)] {
+                let root = app.world_mut().spawn_empty().id();
+                old_root.get_or_insert(root);
+                let look = EntityLook::Standard { modelid };
+                app.world_mut()
+                    .resource_mut::<Messages<LoadActorRequest>>()
+                    .clear();
+                let mut actor = app.world_mut().entity_mut(wire);
+                actor.insert(LookComp(look));
+                if !drawn {
+                    actor.insert(FfxiRenderRoot(root));
+                }
+                {
+                    let mut state = app.world_mut().resource_mut::<SceneState>();
+                    state.snapshot.entities[0].kind = kuluu_snapshot::EntityKind::Npc;
+                    state.snapshot.entities[0].look = Some(look);
+                    state.dirty = true;
+                }
+                app.update();
+                let requests = app.world().resource::<Messages<LoadActorRequest>>().len();
+                assert_eq!(requests, usize::from(drawn), "model {modelid}");
+                let actor = app.world().entity(wire);
+                assert_eq!(actor.contains::<BodylessLook>(), !drawn, "model {modelid}");
+                assert!(!actor.contains::<FfxiRenderRoot>(), "model {modelid}");
+            }
+            assert!(app.world().get_entity(old_root.unwrap()).is_err());
         }
     }
 

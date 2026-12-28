@@ -93,6 +93,10 @@ pub struct WeatherTransition {
     /// The (zone DAT, weather) the last [`Self::observe`] saw. A weather change counts as
     /// a transition only when the zone stays the same and both weathers are known.
     observed: Option<(Option<u32>, Option<Weather>)>,
+    /// The server's weather packet count at the last [`Self::note_requests`].
+    requests: u32,
+    /// A weather packet came since the last observation.
+    requested: bool,
 }
 
 impl WeatherTransition {
@@ -241,6 +245,12 @@ impl WeatherTransition {
         }
     }
 
+    /// Notes the server's weather packet count. The next observation reads a new count as a
+    /// request, also for the weather it saw last.
+    pub fn note_requests(&mut self, requests: u32) {
+        self.requested |= std::mem::replace(&mut self.requests, requests) != requests;
+    }
+
     /// Feeds one frame's zone DAT, weather and fade length in Vana'diel minutes.
     ///
     /// A weather change within one zone, between two known weathers, starts a fade.
@@ -275,9 +285,12 @@ impl WeatherTransition {
             _ => None,
         };
         let continuous = weather.is_some() && previous.is_some();
+        let requested = std::mem::take(&mut self.requested);
         self.observed = Some((zone, weather));
         if continuous {
-            let changed = crate::weather::weather_type_fourcc(previous) != want;
+            // A repeat of a weather the zone lacks names a directory that differs from the one
+            // drawn, so it starts that one again.
+            let changed = requested || crate::weather::weather_type_fourcc(previous) != want;
             if changed && resolve(want).is_some() && self.to().and_then(&resolve) != Some(want) {
                 self.push(want, now, duration);
             }
@@ -330,6 +343,7 @@ pub fn track_weather_transition(
         snapshot.weather_transition_minutes,
     );
     *previous_event = snapshot.event_weather.is_some();
+    transition.note_requests(snapshot.weather_requests);
     transition.observe_over(
         zone,
         current_weather.0,
@@ -592,6 +606,33 @@ mod tests {
         // weather arrives into an unknown sky.
         t.observe(Some(250), None, 0, 3.0, everywhere);
         t.observe(Some(250), Some(Weather::Sunshine), 25, 4.0, everywhere);
+        assert!(!t.is_transitioning());
+    }
+
+    #[test]
+    fn a_repeated_request_for_a_missing_weather_makes_a_new_object() {
+        let without_rain = |id: WeatherTypeId| Some(if id == RAIN { *b"suny" } else { id });
+        let rain = Some(Weather::Rain);
+        let newest = |t: &WeatherTransition| t.set_shares(without_rain)[b"suny"].object;
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), rain, 0, 0.0, without_rain);
+        let first = newest(&t);
+        t.observe(Some(248), rain, 0, 1.0, without_rain);
+        assert_eq!(newest(&t), first, "no packet, no new weather");
+        t.note_requests(1);
+        t.observe(Some(248), rain, 0, 2.0, without_rain);
+        assert_ne!(newest(&t), first);
+    }
+
+    #[test]
+    fn a_repeated_request_for_a_shipped_weather_changes_nothing() {
+        let rain = Some(Weather::Rain);
+        let mut t = WeatherTransition::default();
+        t.observe(Some(248), rain, 0, 0.0, Some);
+        let first = t.set_shares(Some)[&RAIN].object;
+        t.note_requests(1);
+        t.observe(Some(248), rain, 18, 1.0, Some);
+        assert_eq!(t.set_shares(Some)[&RAIN].object, first);
         assert!(!t.is_transitioning());
     }
 }

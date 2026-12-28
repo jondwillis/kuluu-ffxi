@@ -24,6 +24,7 @@ use crate::view_native::launcher_backdrop::creation_movie::CreationRace;
 use crate::view_native::launcher_backdrop::nation::NationBackdrop;
 use crate::view_native::launcher_ui::async_work::NameChecked;
 use crate::view_native::launcher_ui::char_create_preview::{self, PreviewStyle};
+use crate::view_native::launcher_ui::lobby_dialog::PendingLobbyNotice;
 use crate::view_native::launcher_ui::{CharCreateForm, LauncherState};
 
 /// Whether a creation is under way. It spans the confirm, progress and
@@ -85,11 +86,31 @@ impl Plugin for CharacterCreationPlugin {
             LauncherState::CharList,
             LauncherState::AuthInFlight,
             LauncherState::Login,
+            LauncherState::LoginError,
         ] {
             app.add_systems(OnEnter(left), abandon);
         }
+        hold_nation_scene(app);
         char_create_preview::register(app, PreviewStyle::STAGED);
     }
+}
+
+/// Keeps the city and crest from the register confirm to the answer of the
+/// registered notice.
+fn hold_nation_scene(app: &mut App) {
+    for held in [
+        LauncherState::CharCreateInFlight,
+        LauncherState::AuthInFlight,
+        LauncherState::LobbyNotice,
+    ] {
+        app.add_systems(OnEnter(held.clone()), view::spawn_held_crest.after(abandon))
+            .add_systems(OnExit(held), view::despawn_held_crest);
+    }
+    app.add_systems(OnExit(LauncherState::LobbyNotice), release_nation_scene);
+}
+
+fn release_nation_scene(mut backdrop: ResMut<NationBackdrop>) {
+    backdrop.set_if_neq(NationBackdrop(None));
 }
 
 /// The lobby request state of one creation.
@@ -153,15 +174,22 @@ fn show_nation(
 }
 
 /// Ends the creation on a screen outside it. Escape on the first stage ends the flow
-/// before this runs, so the backdrop and the movie reset for every arrival.
+/// before this runs, so the backdrop and the movie reset for every arrival. The sign-in
+/// that follows a registration keeps the city for the notice.
 fn abandon(
     mut commands: Commands,
     mut flow: ResMut<CreationFlow>,
     mut backdrop: ResMut<NationBackdrop>,
     mut movie: ResMut<CreationRace>,
     form: Option<ResMut<CharCreateForm>>,
+    state: Res<State<LauncherState>>,
+    notice: Option<Res<PendingLobbyNotice>>,
 ) {
-    backdrop.set_if_neq(NationBackdrop(None));
+    let registered = *state.get() == LauncherState::AuthInFlight
+        && notice.is_some_and(|notice| notice.enters_world());
+    if !registered {
+        backdrop.set_if_neq(NationBackdrop(None));
+    }
     movie.set_if_neq(CreationRace(None));
     if let Some(mut form) = form.filter(|_| flow.active) {
         flow.end(&mut form);
@@ -412,6 +440,43 @@ mod tests {
         goto(&mut app, LauncherState::TitleMenu);
         assert!(crests(&mut app).is_empty());
         assert_eq!(city(&app), None);
+    }
+
+    #[test]
+    fn the_city_and_crest_stay_until_the_registered_notice_is_answered() {
+        for nation in 0..3 {
+            let mut app = creation_app();
+            app.add_systems(OnEnter(LauncherState::AuthInFlight), abandon);
+            hold_nation_scene(&mut app);
+            *app.world_mut().resource_mut::<CreationStage>() = CreationStage::Nation;
+            app.world_mut().resource_mut::<CharCreateForm>().nation = nation;
+            app.update();
+            let crests = |app: &mut App| {
+                let world = app.world_mut();
+                world
+                    .query::<(&crest::NationCrest, &Node)>()
+                    .iter(world)
+                    .filter(|(_, node)| node.display != Display::None)
+                    .map(|(crest, _)| crest.0)
+                    .collect::<Vec<_>>()
+            };
+
+            goto(&mut app, LauncherState::CharCreateInFlight);
+            assert_eq!(city(&app), Some(nation));
+            assert_eq!(crests(&mut app), [nation]);
+            app.insert_resource(PendingLobbyNotice(Some(PendingLobbyNotice::registered(
+                None,
+                "Kuluunew".into(),
+            ))));
+            for held in [LauncherState::AuthInFlight, LauncherState::LobbyNotice] {
+                goto(&mut app, held);
+                assert_eq!(city(&app), Some(nation));
+                assert_eq!(crests(&mut app), [nation]);
+            }
+            goto(&mut app, LauncherState::ConnectInFlight);
+            assert_eq!(city(&app), None);
+            assert!(crests(&mut app).is_empty());
+        }
     }
 
     #[test]

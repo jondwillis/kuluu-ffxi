@@ -5206,12 +5206,11 @@
   {
    "family": "npc",
    "scenario": "Event dialogue message window: earlier event lines after a query answer or a new event (synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The answer clears nothing. While a message waits for its confirm the reference keeps removing one older line about every 5 s and keeps the waited message (event 71: 9, 7, 5, 3 lines; ordinary LSB Ailevia event 615: 8, 6, 4, 2), and Kuluu held all of them (9 and 9). Under an open selection both remove none. Fix written, not compiled; needs a paired re-check.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Ailevia 615, measured capture times 8.1, 17.8, 28.1, 43.1 s: 9, 7, 5, 2 drawn lines (reference 8, 6, 4, 2 at 9, 19, 29, 40 s); the waited message stays; the selection menu holds its count for 15 s. A first run with unmeasured capture times is not used.",
    "bead": "kuluu-next-f6s0.27.99",
-   "evidence": "docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json; artifacts/implement-084c-w789/; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build fec83f0f7 --menu-profile baseline; private local stack, event 71 on a synthetic provider (not LSB-produced behaviour), Ailevia 615 ordinary LSB; 2026-12-27 implement-084c-w789",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/ail3_8_kuluu.png, artifacts/implement-d433-w300/frames/ail3_18_kuluu.png, artifacts/implement-d433-w300/frames/ail3_28_kuluu.png, artifacts/implement-d433-w300/frames/ail3_39_kuluu.png, artifacts/implement-d433-w300/frames/ail_menu1_kuluu.png, artifacts/implement-d433-w300/frames/ail_menu2_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "npc",
@@ -5270,12 +5269,11 @@
   {
    "family": "npc",
    "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: Kuluu 176b6a6db cuts the final '?' of the prompt; the reference shows it.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
    "bead": "kuluu-next-y8lyn",
-   "evidence": "docs/solo-town-paired-observations-survey-b64a-w11-20261227.json",
-   "identity": "b64a-w11-176b6a6db"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "npc",
@@ -5375,12 +5373,10 @@
   {
    "family": "npc",
    "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no body and no nameplate, on any of the four actors tried; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
-   "identity": "d433-w287-a6301f049"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/look/m46_48_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744-inject"
   },
   {
    "family": "npc",

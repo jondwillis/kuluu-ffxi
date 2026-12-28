@@ -5,7 +5,10 @@
 //! paired `/echo` observations of 2026-12-20 show the reference printing the
 //! player's own party as `<p0>`..`<p5>` with the player first, then the other
 //! parties as `<a10>`..`<a15>` and `<a20>`..`<a25>` in ascending server party
-//! order. Both token text and slash targets read this one order. FFXiMain.dll
+//! order. The tokens read the party window rows (`f_102042a0`, game 30261102_0),
+//! where the first other party in the list comes first; a fresh server table
+//! lists the parties in ascending order. Both token text and slash targets read
+//! this one order. FFXiMain.dll
 //! carries the token list in .data as 8-byte records (char* name, u32 packed
 //! kind and slot index); the slot index runs straight through all eighteen
 //! without restarting per party (KNOWN_CLIENTS retail-2026-09, RVA 0x00357860).
@@ -34,8 +37,8 @@ pub enum SlotOccupant<'a> {
 
 /// The occupants of the eighteen slots, in slot order. `<p0>`..`<p5>`
 /// are the player's own party with the player first, then the other alliance
-/// parties in ascending server party order, members in server order. Empty
-/// slots are `None`.
+/// parties in the order their first members stand in `party`, members in list
+/// order. Empty slots are `None`.
 pub fn slot_occupants<'a>(
     party: &'a [PartyMember],
     self_char_id: Option<u32>,
@@ -57,13 +60,12 @@ pub fn slot_occupants<'a>(
             slots[slot] = Some(SlotOccupant::Member(member));
         }
     }
-    let mut other_party_nos: Vec<u8> = party
-        .iter()
-        .map(|m| m.party_no)
-        .filter(|no| *no != own_party_no)
-        .collect();
-    other_party_nos.sort_unstable();
-    other_party_nos.dedup();
+    let mut other_party_nos: Vec<u8> = Vec::new();
+    for no in party.iter().map(|m| m.party_no) {
+        if no != own_party_no && !other_party_nos.contains(&no) {
+            other_party_nos.push(no);
+        }
+    }
     for (party_index, party_no) in other_party_nos
         .iter()
         .take(ALLIANCE_PARTIES - 1)
@@ -129,7 +131,7 @@ mod tests {
     }
 
     #[test]
-    fn own_party_is_first_and_alliance_parties_follow_in_server_order() {
+    fn own_party_is_first_and_alliance_parties_follow_in_list_order() {
         let party = [
             member(1, 0),
             member(2, 0),

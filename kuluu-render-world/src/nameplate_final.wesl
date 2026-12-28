@@ -10,10 +10,12 @@ struct VsIn {
 };
 
 // Per-plate data, rewritten by the CPU each frame before the pass. Byte layout
-// (80 total): model mat4 at 0, fade alpha f32 at 64, pad to 80.
+// (96 total): model mat4 at 0, fade alpha f32 at 64, fade region vec4 at 80.
 struct PlateUniform {
     model: mat4x4<f32>,
     fade_alpha: f32,
+    // Texture box (u0, v0, u1, v1) that takes the fade; the rest is opaque.
+    fade_region: vec4<f32>,
 };
 
 // Per-view data for this frame's run of the pass: the clip matrix of the view
@@ -59,6 +61,7 @@ struct VsOut {
     // projection: near -> 1, far -> 0, closer = LARGER); a pre-computed ratio
     // would NOT survive interpolation (~12% off mid-quad), so only d travels.
     @location(2) view_dist: f32,
+    @location(3) fade_region: vec4<f32>,
 };
 
 @vertex
@@ -68,6 +71,7 @@ fn vs(v: VsIn) -> VsOut {
     out.clip = view_u.clip_from_world * world;
     out.uv = v.uv;
     out.alpha = plate.fade_alpha;
+    out.fade_region = plate.fade_region;
     out.view_dist = out.clip.w;
     return out;
 }
@@ -151,5 +155,7 @@ fn fs(in: VsOut) -> @location(0) vec4<f32> {
     // sample; premultiplied BEFORE mips per kuluu-zxxb), then color and coverage
     // scale together by the fade alpha — so a target pulse can't turn additive.
     let texel = textureSample(plate_tex, plate_smp, in.uv);
-    return vec4<f32>(texel.rgb * in.alpha, texel.a * in.alpha);
+    let faded = all(in.uv >= in.fade_region.xy) && all(in.uv <= in.fade_region.zw);
+    let alpha = select(1.0, in.alpha, faded);
+    return vec4<f32>(texel.rgb * alpha, texel.a * alpha);
 }

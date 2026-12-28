@@ -23,18 +23,19 @@
 //! nothing for it. A landing therefore steps only while the actor moves or is engaged. A
 //! flying actor is the exception: it sounds at each wing beat while it is still.
 //!
-//! Other actors follow the same trigger, with the reference rule recorded in
-//! docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json.
-//! Their step is mixed by the positional law from the camera eye, at a lower base while
-//! walking. An actor more than about a yalm behind the camera in view depth makes none. The
-//! local player's step keeps the client point-source law.
+//! Every actor's motion step, the local player's too, is mixed by the positional law from
+//! the camera eye, at a lower base while walking, centred and once
+//! (docs/charts/audio-own-footstep-volume.md, static reading, and
+//! docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json).
+//! No step starts [`STEP_START_YALMS`] or more from the eye. Another actor more than about
+//! a yalm behind the camera in view depth makes none.
 //!
 //! A routine can request a step itself (stage [`ffxi_dat::scheduler::FOOTSTEP_SOUND_OPCODE`],
 //! the `dead` routine's body fall). That step serves every actor and reads terrain
 //! [`BODY_FALL_TERRAIN`], not the surface under it.
 //!
-//! Not reproduced: the self step's reference volume (-557..-643 mB), and the two earlier
-//! fallbacks for a missing name, to material 2 and to the model's own directory.
+//! Not reproduced: the two earlier fallbacks for a missing name, to material 2 and to the
+//! model's own directory.
 
 use std::collections::HashMap;
 
@@ -65,7 +66,7 @@ const FEET: [usize; 4] = [
 ];
 const BIPED_FEET: usize = 2;
 
-/// Volume bases of another actor's motion step on the 127-step index
+/// Volume bases of an actor's motion step on the 127-step index
 /// (docs/other-actor-footstep-rule-reference-observations-implement-0e8f-w62-20261224.json).
 const RUN_BASE_INDEX: f32 = 127.0;
 const WALK_BASE_INDEX: f32 = 101.6;
@@ -73,6 +74,10 @@ const WALK_BASE_INDEX: f32 = 101.6;
 /// View depth from the camera eye below which the reference does not pose an actor, so it
 /// makes no step at any distance (the same record). Negative depth is behind the eye.
 const UNPOSED_VIEW_DEPTH: f32 = -1.0;
+
+/// The unweighted distance from the camera eye at which no step starts
+/// (docs/charts/audio-own-footstep-volume.md).
+const STEP_START_YALMS: f32 = 30.0;
 
 /// Pose-space height of the ground plane. The pose space is y-down, so a raised foot
 /// reads below it.
@@ -287,8 +292,14 @@ fn foot_heights(actor: &FfxiRenderActor) -> [Option<f32>; FEET.len()] {
     })
 }
 
-/// Another actor's motion step, mixed by the positional law from the camera eye.
-fn other_actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
+/// Whether a step at `position` is near enough to the eye to start. With no camera,
+/// every step starts.
+fn step_starts(camera: Option<&super::SfxCameraEar>, position: Vec3) -> bool {
+    camera.is_none_or(|camera| camera.eye().distance(position) < STEP_START_YALMS)
+}
+
+/// An actor's motion step, mixed by the positional law from the camera eye.
+fn actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
     let base = if running {
         RUN_BASE_INDEX
     } else {
@@ -302,6 +313,7 @@ fn other_actor_step(se_id: u32, position: Vec3, running: bool) -> SfxEvent {
         ATTACHED_VERTICAL_WEIGHT,
     );
     step.volume = base / f32::from(super::se_mixer::FULL_INDEX);
+    step.actor_step = true;
     step
 }
 
@@ -380,9 +392,7 @@ pub fn emit_motion_footsteps(
             continue;
         };
         let player = entity.kind == kuluu_snapshot::EntityKind::Pc;
-        if crate::footmark::landing_is_drawn(is_self, player, terrain) {
-            landings.write(crate::footmark::FootLanded { position, terrain });
-        }
+        let running = actor.inputs.moving && !actor.inputs.walking;
         let info = actor_foot_info(
             look,
             Some(actor),
@@ -390,6 +400,18 @@ pub fn emit_motion_footsteps(
             dat_root.get().map(AsRef::as_ref),
             &mut equipped,
         );
+        let step = crate::footmark::StepTests {
+            eye_yalms: camera.map(|c| c.eye().distance(position)),
+            footstep_group: info.map_or(0, |info| info.material),
+            directory_loaded: tables.file_id.is_some(),
+        };
+        if crate::footmark::landing_is_drawn(is_self, player, terrain, step) {
+            landings.write(crate::footmark::FootLanded {
+                position,
+                terrain,
+                running,
+            });
+        }
         let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
         let Some(se_id) = info
             .filter(|_| tables.file_id.is_some())
@@ -397,7 +419,6 @@ pub fn emit_motion_footsteps(
         else {
             continue;
         };
-        let running = actor.inputs.moving && !actor.inputs.walking;
         debug!(
             target: "audio::footstep",
             world_id = actor.world_id,
@@ -412,11 +433,9 @@ pub fn emit_motion_footsteps(
             view_depth = ?camera.map(|c| c.view_depth(position)),
             "motion step"
         );
-        writer.write(if is_self {
-            SfxEvent::at(se_id, position)
-        } else {
-            other_actor_step(se_id, position, running)
-        });
+        if step_starts(camera.as_ref(), position) {
+            writer.write(actor_step(se_id, position, running));
+        }
     }
 }
 
@@ -550,7 +569,7 @@ mod tests {
             )),
         };
         let index = |d: f32, running: bool| {
-            let step = other_actor_step(1, Vec3::new(d, 0.0, 0.0), running);
+            let step = actor_step(1, Vec3::new(d, 0.0, 0.0), running);
             crate::audio::sfx_mix(&step, &listeners, 1.0).index
         };
         let run = [(9.59, 95), (20.34, 45), (24.59, 25), (28.97, 4)];
@@ -565,6 +584,42 @@ mod tests {
         }
         assert_eq!(index(2.0, true), 127);
         assert_eq!(index(2.0, false), 101);
+    }
+
+    // The chart's examples: eye offset (horizontal, height) and the index of a source
+    // in front at base 127.
+    #[test]
+    fn a_step_is_measured_from_the_eye_and_stays_centred() {
+        let listeners = |eye: Vec3| crate::audio::SfxListeners {
+            player: Some(Vec3::ZERO),
+            camera: Some(crate::audio::SfxCameraEar::new(
+                &GlobalTransform::from(
+                    Transform::from_translation(eye).looking_to(Vec3::X, Vec3::Y),
+                ),
+                None,
+            )),
+        };
+        for (back, height, want) in [(2.0, 0.5, 127), (6.0, 2.0, 101), (12.0, 4.0, 61)] {
+            let step = actor_step(1, Vec3::ZERO, true);
+            let mix = crate::audio::sfx_mix(&step, &listeners(Vec3::new(-back, height, 0.0)), 1.0);
+            assert_eq!(
+                (mix.index, mix.pan),
+                (want, crate::audio::se_mixer::CENTRE_PAN)
+            );
+        }
+        let aside = actor_step(1, Vec3::new(0.0, 0.0, 4.0), true);
+        let mix = crate::audio::sfx_mix(&aside, &listeners(Vec3::new(-6.0, 0.0, 0.0)), 1.0);
+        assert_eq!(mix.pan, crate::audio::se_mixer::CENTRE_PAN);
+    }
+
+    #[test]
+    fn no_step_starts_thirty_yalms_or_more_from_the_eye() {
+        let camera = crate::audio::SfxCameraEar::new(&GlobalTransform::IDENTITY, None);
+        assert!(step_starts(Some(&camera), Vec3::new(29.9, 0.0, 0.0)));
+        assert!(!step_starts(Some(&camera), Vec3::new(30.0, 0.0, 0.0)));
+        // Height is not weighted here.
+        assert!(step_starts(Some(&camera), Vec3::new(0.0, 29.0, 0.0)));
+        assert!(step_starts(None, Vec3::new(99.0, 0.0, 0.0)));
     }
 
     #[test]
@@ -618,7 +673,6 @@ mod tests {
             stage: SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 animation_mode: None,
                 hand: None,

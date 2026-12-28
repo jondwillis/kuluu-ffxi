@@ -895,6 +895,28 @@ fn own_party_rows_start_with_the_player_whoever_leads() {
     assert_eq!(own_party_rows(&[], Some(9)), [9]);
 }
 
+/// Rows follow the list, not the target index, and the first allied party in the list
+/// takes the first allied window.
+#[test]
+fn party_windows_keep_the_list_order() {
+    let indexed = |id, party_no, act_index| {
+        let mut member = member(id, party_no);
+        member.act_index = act_index;
+        member
+    };
+    let party = [
+        indexed(7, 0, 1025),
+        indexed(9, 0, 1024),
+        indexed(31, 2, 1030),
+        indexed(8, 0, 0),
+        indexed(21, 1, 3),
+        indexed(32, 2, 2),
+    ];
+    let ids = party_windows(&party, Some(9))
+        .map(|window| window.iter().map(|m| m.id).collect::<Vec<_>>());
+    assert_eq!(ids, [vec![9, 7, 8], vec![31, 32], vec![21]]);
+}
+
 #[test]
 fn allied_party_leaders_follow_the_allied_windows() {
     let mut own_leader = member(1, 0);
@@ -1097,12 +1119,12 @@ fn the_invite_sign_is_drawn_on_the_opaque_plate() {
     assert!(plates.iter(world).any(|plate| plate == (&fill, &edge)));
 }
 
-/// A party-row cursor takes the marker off the main target and puts it on its
-/// own row, or on the pet gauge's marker.
+/// A party-row cursor takes the marker off the main target, puts it on its own
+/// row and colours it; without the cursor the marker is plain again.
 #[test]
 fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     use kuluu_render_ui::input_mode::{
-        InputMode, PartyRowCursor, PartyRowList, SubTargetAction, SubTargetState, PARTY_ROWS,
+        InputMode, PartyRowCursor, SubTargetAction, SubTargetState, ALLIANCE_ROWS, PARTY_ROWS,
     };
     let mut app = App::new();
     app.init_resource::<HudCursorArt>()
@@ -1117,15 +1139,18 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
         .world_mut()
         .spawn((PartyRowPointer(8), Visibility::Hidden))
         .id();
-    let pet = app.world_mut().spawn(pet_row_pointer()).id();
-
-    let mut list = PartyRowList {
-        pet: Some(9),
-        ..default()
+    let coloured = |app: &mut App| {
+        let mut fills = app.world_mut().query::<&BackgroundColor>();
+        fills
+            .iter(app.world())
+            .any(|fill| fill.0 == theme::SUB_TARGET_ARROW)
     };
-    list.rows[0] = Some(8);
+
+    let mut rows = [None; ALLIANCE_ROWS];
+    rows[0] = Some(8);
+    rows[1] = Some(7);
     let mut cursor = PartyRowCursor::new(PARTY_ROWS, None);
-    cursor.publish(list);
+    cursor.publish(rows);
     let mut state = SubTargetState::open(SubTargetAction::HeldLine, 0, InputMode::World);
     state.party = Some(cursor);
     app.insert_resource(InputMode::SubTarget(state));
@@ -1133,16 +1158,63 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     app.update();
     app.update();
     let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
-    assert!(shown(&app, row) && !shown(&app, targeted) && !shown(&app, pet));
+    assert!(shown(&app, row) && !shown(&app, targeted));
+    assert!(coloured(&mut app));
 
     let InputMode::SubTarget(state) = &mut *app.world_mut().resource_mut::<InputMode>() else {
         panic!("the cursor stays open");
     };
     state.party.as_mut().unwrap().step(true);
     app.update();
-    assert!(shown(&app, pet) && !shown(&app, row));
+    assert!(shown(&app, targeted) && !shown(&app, row));
 
     *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
     app.update();
-    assert!(shown(&app, targeted) && !shown(&app, pet) && !shown(&app, row));
+    app.update();
+    assert!(shown(&app, targeted) && !shown(&app, row));
+    assert!(!coloured(&mut app));
+}
+
+#[test]
+fn the_row_marker_reads_the_members_distance_against_the_command_range() {
+    use kuluu_render_ui::input_mode::SPELL_COMMAND_RANGE;
+    let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+    snapshot.entities.push(kuluu_snapshot::Entity {
+        id: 8,
+        act_index: 8,
+        kind: kuluu_snapshot::EntityKind::Pc,
+        name: None,
+        pos: Default::default(),
+        heading: 0,
+        hp_pct: None,
+        bt_target_id: 0,
+        name_vis: None,
+        face_target: 0,
+        position_update: None,
+        claim_id: 0,
+        speed: 0,
+        speed_base: 0,
+        look: None,
+        animation: 0,
+        animationsub: 0,
+        mount: None,
+        status: 0,
+        char_flags: Default::default(),
+        monstrosity: false,
+        monster_name: None,
+        costume: None,
+    });
+    for (x, want) in [
+        (10.0, CommandReach::Within),
+        (24.7, CommandReach::AtLimit),
+        (25.5, CommandReach::Beyond),
+    ] {
+        snapshot.entities[0].pos.x = x;
+        assert_eq!(member_reach(&snapshot, 8, SPELL_COMMAND_RANGE), want);
+    }
+    assert_eq!(
+        member_reach(&snapshot, 9, SPELL_COMMAND_RANGE),
+        CommandReach::Within,
+        "a member with no actor in the zone"
+    );
 }

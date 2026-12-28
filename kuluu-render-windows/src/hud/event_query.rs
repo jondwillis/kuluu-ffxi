@@ -113,6 +113,7 @@ impl BaselineEventDialogPlugin {
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
         crate::hud::tinted_text::add_tinted_text(app);
+        crate::hud::detail_line_fit::add_detail_line_fit(app);
         crate::hud::dialog::add_dialog_choice_pointer(app);
         app.insert_resource(CentredDialogScope::UnobservedKinds)
             .add_plugins(
@@ -1783,6 +1784,11 @@ mod tests {
         for mut area in world.query::<&mut chat_panel::ChatArea>().iter_mut(world) {
             area.panel_height = chat_panel::PANEL_MAX_HEIGHT_PX;
         }
+        // The clock stands still between updates; this step lets lines logged together
+        // all enter the log.
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs(1));
         app
     }
 

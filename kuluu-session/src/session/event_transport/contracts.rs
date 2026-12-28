@@ -53,6 +53,8 @@ const COMPARE_LESS: u8 = 4;
 /// The position fixture's heading, in event units; the value coincides with
 /// ffxi-event's motion band edge, which is unrelated.
 const HEADING_EVENT_UNITS_PINNED: u32 = 3072;
+mod pending_tag;
+
 const WORK_GIL: u16 = 0x1002;
 const WORK_FARE: u16 = 0x1003;
 const REFERENCE: u16 = 0x8000;

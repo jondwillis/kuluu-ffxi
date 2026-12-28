@@ -66,18 +66,64 @@ fn an_eye_pulled_off_a_ledge_rides_the_rise_of_its_look_point() {
     }
 }
 
-/// North Gustaberg `!pos -212.9 11.5 459.4 106` asks for a point 4.48 yalms under the floor the body
-/// lands on. The eye keeps its distance behind the player, as from a seed on that floor.
+/// North Gustaberg `!pos -212.9 Y 459.4 106` at Y 9 and 11.5 asks for a point 1.98 and 4.48 yalms
+/// under the floor. The reference eye rests behind the player, 3.0 back and 0.17 up
+/// (docs/charts/camera-ceiling-collision.md, "The ticks of a placement's first frames"). At 6.98
+/// yalms under, the eye that starts from the sent point ends folded onto the look point, so it
+/// starts from the feet.
 #[test]
-fn a_seed_far_under_the_floor_does_not_fold_the_eye_onto_the_look_point() {
-    const SEED: f32 = -4.48;
+fn a_seed_far_under_the_floor_rests_the_eye_behind_the_player() {
     let floor = || [slab_behind(-2.0, 0.0), slab_behind(3.0, 0.0)].concat();
-    let [_, arrival, rest] = eyes_after_placement(SEED, floor());
-    let [_, level_arrival, level_rest] = eyes_after_placement(0.0, floor());
-    for (eye, level) in [(arrival, level_arrival), (rest, level_rest)] {
-        let back = Vec2::new(eye.x, eye.z).length();
-        assert!(back > 3.0, "{eye}");
-        assert!(eye.distance(level) < 0.1, "{eye} against {level}");
+    let out = Vec3::new(-3.0, EYE_CLEARANCE, 0.0);
+    for (seed, world, reference) in [
+        (-1.983, level_slab(0.0).to_vec(), out),
+        (-4.48, level_slab(0.0).to_vec(), out),
+        (-4.48, floor(), out),
+        (-6.98, level_slab(0.0).to_vec(), Vec3::new(-4.0, 2.64, 0.0)),
+    ] {
+        let [_, _, rest] = eyes_after_placement(seed, world);
+        assert!(
+            rest.distance(reference) < 0.05,
+            "{rest} against {reference} from seed {seed}"
+        );
+    }
+}
+
+/// The same placements against the zone's own collision, with the level seed of Y 7.0. Skips without
+/// a retail DAT.
+#[test]
+fn the_north_gustaberg_placements_rest_the_eye_where_the_reference_does() {
+    const NORTH_GUSTABERG: u16 = 106;
+    let Some(triangles) = zone_camera_triangles(NORTH_GUSTABERG) else {
+        return;
+    };
+    let feet = from_ffxi(-212.9, 7.0169, 459.4);
+    for (sent, reference) in [
+        (7.0, Vec3::new(-4.0, 2.64, 0.0)),
+        (9.0, Vec3::new(-3.0, EYE_CLEARANCE, 0.0)),
+        (11.5, Vec3::new(-3.0, EYE_CLEARANCE, 0.0)),
+    ] {
+        let world = CollisionBvh::from_world_triangles(triangles.clone());
+        let seed = from_ffxi(-212.9, sent, 459.4);
+        let [_, _, rest] = eyes_after_teleport(seed, feet, 0, world);
+        let eye = rest - feet;
+        assert!(
+            eye.distance(reference) < 0.05,
+            "{eye} against {reference} from sent height {sent}"
+        );
+    }
+}
+
+/// A placement inside the zone seats on the sent height as a zone-in does, also with the eye under
+/// the floor.
+#[test]
+fn a_placement_in_the_zone_far_under_the_floor_seats_on_the_sent_height() {
+    for ticks in [2, 4] {
+        let eye = rest_after_leaving_a_near_spot(1.14, -4.48, false, ticks);
+        assert!(
+            eye.distance(Vec3::new(-3.0, EYE_CLEARANCE, 0.0)) < 0.05,
+            "{eye} at {ticks} ticks"
+        );
     }
 }
 
@@ -106,15 +152,19 @@ fn a_seed_just_under_the_floor_folds_the_eye_as_the_reference_does() {
 }
 
 /// The look point heights over the feet, from a placement `seed` over them, on frames of `ticks`.
-fn rise_heights(seed: f32, ticks: &[f32]) -> Vec<f32> {
+fn rise_heights(seed: f32, ticks: &PlacementTicks) -> Vec<f32> {
     let look = Vec3::Y * 1.14;
     placement_rise(Vec3::Y * seed, look, look.y, ticks)
         .map(|(_, rising)| rising.y)
         .collect()
 }
 
-/// The frames of the recorded run at Ru'Lude Gardens rotation 224, whose third ran 4 ticks.
-const SLOW_THIRD_FRAME: [f32; 8] = [3.0, 3.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+/// The frames of the recorded run at Dangruf Wadi, after a shorter load than
+/// [`PLACEMENT_RISE_TICKS`] stands for.
+const SHORT_LOAD: PlacementTicks = [3.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+
+/// The frames of the recorded run at Ru'Lude Gardens rotation 224, whose third rise frame ran 4 ticks.
+const SLOW_THIRD_FRAME: PlacementTicks = [3.0, 3.0, 3.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
 /// The reference's look point after a placement
 /// (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): the recorded run at
@@ -136,7 +186,7 @@ fn the_placement_rise_repeats_the_recorded_reference_look_heights() {
         [2.1106, 1.9411, 1.8661, 1.8409, 1.8258, 1.8165].map(|down: f32| DANGRUF_FEET - down);
     for (seed, ticks, recorded) in [
         (-0.098, &SLOW_THIRD_FRAME, rulude.as_slice()),
-        (-0.061, &PLACEMENT_RISE_TICKS, dangruf.as_slice()),
+        (-0.061, &SHORT_LOAD, dangruf.as_slice()),
     ] {
         let heights = rise_heights(seed, ticks);
         assert!(heights.len() > recorded.len(), "{heights:?}");
@@ -156,7 +206,7 @@ fn the_placement_rise_repeats_the_recorded_reference_look_heights() {
 
 /// Ru'Lude Gardens rotation 224 as a stand-in: one face that only the ray of the third rise frame
 /// meets pulls the eye in to the recorded 1.474, and the 3.0 inner distance pushes it back out.
-/// The reference rests 3.0 back and 1.935 up, with that third frame 3 or 4 ticks long.
+/// The reference rests 3.0 back and 1.935 up, with its first frames 3 or 4 ticks long.
 #[test]
 fn a_pull_in_during_the_placement_rise_pushes_back_out() {
     let bvh = CollisionBvh::from_world_triangles(wall_behind(1.942, 1.75, 1.9).to_vec());
@@ -165,7 +215,7 @@ fn a_pull_in_during_the_placement_rise_pushes_back_out() {
         base: Vec3::Y * -0.098,
         offset: Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius(),
     };
-    for ticks in [PLACEMENT_RISE_TICKS, SLOW_THIRD_FRAME] {
+    for ticks in [PLACEMENT_RISE_TICKS, SHORT_LOAD, SLOW_THIRD_FRAME] {
         let trail = &mut EyeTrail::default();
         let (eye, _) = settle_placement(placement, Vec3::Y * 1.14, 1.14, &ticks, true, trail, &bvh)
             .expect("the face moves the eye");
@@ -357,4 +407,266 @@ fn a_rotate_turn_before_the_collision_arrives_keeps_its_bearing() {
     let eye = camera_of(&app, camera).translation;
     assert!(turned.z.abs() > 1.0, "the turn swung the eye: {turned}");
     assert!(eye.distance(turned) < 0.01, "{eye} against {turned}");
+}
+
+/// The closed door box `_260` in Hazhalm Testing Grounds (zone 78), as its RID entry gives it.
+fn hazhalm_door_box() -> ffxi_dat::zone_interaction::ZoneInteraction {
+    ffxi_dat::zone_interaction::ZoneInteraction {
+        position: [486.0, -227.6, -20.0],
+        orientation: [0.0, std::f32::consts::PI, 0.0],
+        size: [0.3, 3.2, 5.0],
+        source_id: ffxi_dat::datid::DatId(*b"_260"),
+        ..cargo_ship_door_box()
+    }
+}
+
+/// The camera at rest after a `!pos` to the centre of [`hazhalm_door_box`] with `heading`, 1.5 over
+/// the floor the body lands on, on frames of `ticks` clock ticks.
+fn app_in_the_hazhalm_door(heading: u8, ticks: u32) -> (App, Entity) {
+    let (mut app, player, camera) = lock_app(false, hazhalm_seed(), Vec3::Z * 50.0);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_pos
+        .heading = heading;
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * ticks,
+    ))
+    .insert_resource(CameraDoorBoxes::from_closed(vec![hazhalm_door_box()]));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: 1.9,
+        skeleton_span: Some(1.9),
+        riding_span: None,
+    });
+    app.update();
+    app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+    app.update();
+    app.world_mut()
+        .get_mut::<Transform>(player)
+        .unwrap()
+        .translation = hazhalm_feet();
+    eye_after(&mut app, camera, 45);
+    let floor = level_slab(0.0).map(|triangle| triangle.map(|p| p + hazhalm_feet()));
+    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+        floor.to_vec(),
+    ))));
+    eye_after(&mut app, camera, 60);
+    (app, camera)
+}
+
+fn hazhalm_seed() -> Vec3 {
+    from_ffxi(486.0, -227.6, -20.0)
+}
+
+fn hazhalm_feet() -> Vec3 {
+    from_ffxi(486.0, -226.1, -20.0)
+}
+
+/// The first frame of the reference's camera after `!pos 486 -227.6 -20 78`, inside the closed door
+/// `_260`: the first hit carries the eye past the look point and the last test brings it back
+/// (docs/charts/camera-ceiling-collision.md).
+#[test]
+fn a_placement_inside_a_closed_door_ends_its_first_frame_behind_the_look_point() {
+    let doors = CameraDoorBoxes::from_closed(vec![hazhalm_door_box()]);
+    let zone = CollisionBvh::from_world_triangles(Vec::new());
+    let world = CameraWorld {
+        zone: &zone,
+        doors: doors.bvh(),
+        furniture: &[],
+    };
+    let chase = ChaseCamera::default();
+    let look = hazhalm_seed() + Vec3::Y * PLACEMENT_LOOK_RISE;
+    let seat = look + Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius();
+    let trail = &mut EyeTrail::default();
+    let met = meet_terrain(seat, seat, look, 0.0, false, trail, &world);
+    assert!(met.x > look.x, "the first hit carries the eye past: {met}");
+    let eye = finish_free_eye(Some(seat), met, look, &world);
+    let reference = from_ffxi(485.9627, -228.114, -20.0);
+    assert!(eye.distance(reference) < 0.001, "{eye} against {reference}");
+}
+
+/// The recorded reference eye rests at x 485.95 for heading 0, behind the player. The side must not
+/// depend on the frame length: 4 ticks is the 15 FPS trial launch.
+#[test]
+fn a_placement_inside_a_closed_door_rests_the_eye_behind_the_player() {
+    for ticks in [2, 4] {
+        for (heading, side) in [(0, -1.0), (128, 1.0)] {
+            let (app, camera) = app_in_the_hazhalm_door(heading, ticks);
+            let eye = camera_of(&app, camera).translation - hazhalm_feet();
+            let rest = Vec3::new(0.05 * side, 1.14, 0.0);
+            assert!(
+                eye.distance(rest) < 0.01,
+                "{eye} against {rest} for heading {heading} at {ticks} ticks"
+            );
+        }
+    }
+}
+
+/// A harness pose request reads back the yaw it asked for, also where a closed door holds the eye
+/// nearer the look point than its standoffs.
+#[test]
+fn a_posed_yaw_inside_a_closed_door_reads_back_as_requested() {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let (mut app, camera) = app_in_the_hazhalm_door(0, 4);
+    let read_back = |app: &mut App| {
+        for yaw in [FRAC_PI_2, -FRAC_PI_2, 0.8, -2.3] {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.yaw = yaw;
+            chase.pitch = 0.0;
+            chase.seat_pose = true;
+            eye_after(app, camera, 25);
+            let read = app.world().resource::<ChaseCamera>().yaw;
+            let off = (read - yaw + PI).rem_euclid(2.0 * PI) - PI;
+            assert!(off.abs() < 0.1, "asked {yaw}, read {read}");
+        }
+    };
+    read_back(&mut app);
+
+    // The same with the look point exactly on a wall plane.
+    let plane = wall_behind(0.0, -0.5, 3.5).map(|triangle| triangle.map(|p| p + hazhalm_feet()));
+    app.insert_resource(CameraDoorBoxes::from_closed(Vec::new()))
+        .insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+            plane.to_vec(),
+        ))));
+    read_back(&mut app);
+}
+
+/// Western Adoulin (-84, 18), height 2.85: the player stands exactly on a wall plane, with a wall 0.4
+/// to the east and one 0.579 to the west. The recorded reference eye rests 0.2 behind the player at
+/// headings 0 and 128 (docs/open-world-leftovers-paired-observations-survey-b64a-w42-20261227.json).
+#[test]
+fn a_look_point_on_a_wall_plane_rests_the_eye_behind_the_player() {
+    const WESTERN_ADOULIN: u16 = 256;
+    let slot = [(0.0, -0.5, 3.5), (-0.4, 0.0, 3.4), (0.579, -0.5, 3.65)]
+        .map(|(back, bottom, top)| wall_behind(back, bottom, top))
+        .concat();
+    let slot = [slot, level_slab(0.0).to_vec()].concat();
+    let in_zone = from_ffxi(-84.0, 2.85, 18.0);
+    let mut places = vec![(Vec3::ZERO, slot)];
+    places.extend(zone_camera_triangles(WESTERN_ADOULIN).map(|triangles| (in_zone, triangles)));
+    for (feet, triangles) in places {
+        for (heading, side) in [(0, -1.0), (128, 1.0)] {
+            let world = CollisionBvh::from_world_triangles(triangles.clone());
+            let [_, _, eye] = eyes_after_teleport(feet, feet, heading, world);
+            let rest = Vec3::new(0.2 * side, 1.14, 0.0);
+            assert!(
+                (eye - feet).distance(rest) < 0.01,
+                "{} against {rest} for heading {heading}",
+                eye - feet
+            );
+        }
+    }
+}
+
+/// Seats the camera by a placement in the zone at the origin, `seed` over the feet, for a body whose
+/// look point stands `look` over them. With `near`, a wall holds the eye inside the inner distance
+/// until the placement, which leads to open ground. Frames last `ticks`. Returns the rested eye.
+fn rest_after_leaving_a_near_spot(look: f32, seed: f32, near: bool, ticks: u32) -> Vec3 {
+    let span = look / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+    let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        TEST_FRAME * ticks,
+    ));
+    app.world_mut().entity_mut(player).insert(BakedActor {
+        min_mesh_y: 0.0,
+        actor_height: span,
+        skeleton_span: Some(span),
+        riding_span: Some(span),
+    });
+    let ground = |walls: &[[Vec3; 3]]| {
+        let triangles = [walls, &level_slab(0.0)].concat();
+        ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(triangles)))
+    };
+    let wall = wall_behind(if near { 2.0 } else { 7.0 }, -1.0, 9.0);
+    app.insert_resource(ground(&wall));
+    let before = eye_after(&mut app, camera, 60);
+    assert_eq!(
+        Vec2::new(before.x, before.z).length() < 3.0,
+        near,
+        "{before}"
+    );
+    app.insert_resource(ground(&[]));
+    {
+        let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+        chase.seat_behind(kuluu_render::yaw_for_server_heading(0));
+        chase.snap_in_zone = true;
+        chase.seat_rise = seed;
+    }
+    let eye = eye_after(&mut app, camera, 90);
+    assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    eye
+}
+
+/// The reference's placement keeps the height holdoff of the spot before, so the eye misses the
+/// first part of the look point's rise (docs/charts/camera-mounted-settle.md, "The height holdoff
+/// outlives the placement"). On foot at 15 FPS the recorded eye rests 2.202 up. The mounted eye, sent
+/// 0.17 under the floor, misses the whole rise and rests 1.83 up. From a spot at full distance both
+/// ride it.
+#[test]
+fn a_placement_from_a_near_spot_keeps_the_eye_off_the_rise_as_the_reference_does() {
+    const STANDING: f32 = 1.14;
+    const MOUNTED: f32 = 2.10;
+    for (look, seed, near, ticks, up) in [
+        (STANDING, 0.0, true, 4, 2.202),
+        (STANDING, 0.0, true, 2, 2.114),
+        (STANDING, 0.0, false, 4, 2.64),
+        (MOUNTED, -0.17, true, 2, 1.83),
+        (MOUNTED, -0.17, true, 4, 1.83),
+        (MOUNTED, -0.17, false, 2, 3.6),
+    ] {
+        let eye = rest_after_leaving_a_near_spot(look, seed, near, ticks);
+        assert!(
+            eye.distance(Vec3::new(-4.0, up, 0.0)) < 0.02,
+            "{eye} against {up} up for look {look}, near {near}, {ticks} ticks"
+        );
+    }
+}
+
+/// West Ronfaure (-202, 195) facing north with the locked rabbit 6.5 ahead, placed again on the same
+/// spot (docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json). The recorded
+/// reference eye rests 3.186 south and 1.77 up at pitch 11.1. A camera that first rode the look
+/// point's rise rested 2.32 up at 16.1.
+#[test]
+fn a_placement_under_a_lock_seats_the_locked_camera_low() {
+    const SEED: f32 = -0.07;
+    const LOOK: f32 = 0.507;
+    const RECORDED: Vec3 = Vec3::new(-0.022, 1.77, 3.186);
+    let target = Vec3::new(-0.5, 0.0, -6.5);
+    for ticks in [2, 4] {
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, target);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            TEST_FRAME * ticks,
+        ));
+        let span = LOOK / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
+        let body = BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: span,
+            skeleton_span: Some(span),
+            riding_span: None,
+        };
+        app.world_mut().entity_mut(player).insert(body);
+        let mut others = app
+            .world_mut()
+            .query_filtered::<Entity, With<kuluu_render::components::WorldEntity>>();
+        let rabbit = others.iter(app.world()).next().unwrap();
+        app.world_mut().entity_mut(rabbit).insert(body);
+        app.world_mut()
+            .resource_mut::<kuluu_render::lock_on::LockOn>()
+            .target_id = Some(7);
+        eye_after(&mut app, camera, 60);
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.seat_behind(0.0);
+            chase.snap_in_zone = true;
+            chase.seat_rise = SEED;
+        }
+        let eye = eye_after(&mut app, camera, 90);
+        assert!(
+            eye.distance(RECORDED) < 0.05,
+            "{eye} against {RECORDED} at {ticks} ticks"
+        );
+        let pitch = -camera_of(&app, camera).forward().y.asin().to_degrees();
+        assert!((pitch - 11.1).abs() < 0.5, "{pitch} at {ticks} ticks");
+    }
 }

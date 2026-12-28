@@ -12,6 +12,7 @@ mod group;
 mod scheduler;
 mod smove;
 pub use ground::EventGround;
+pub(in crate::vm) use ground::FloorlessStep;
 pub(crate) use group::MemberSelector;
 pub use group::{GroupMember, GroupRoster};
 pub use scheduler::ActorDispatch;
@@ -47,6 +48,7 @@ impl Default for super::ActorMovement {
             walk_spatial: false,
             floor_snap_hold: false,
             skip_ground: false,
+            floorless_step: None,
         }
     }
 }
@@ -1065,7 +1067,14 @@ impl EventVm {
     }
 
     pub(super) fn tick_tasks(&mut self, dt: f32) {
-        self.for_each_child_vm(&mut |vm| vm.tick(dt));
+        let ground = self.event_ground.clone();
+        let holds = self.server_height_holds.clone();
+        self.for_each_child_vm(&mut |vm| {
+            // A task's walk asks the floor query of its event.
+            vm.event_ground = ground.clone();
+            vm.server_height_holds = holds.clone();
+            vm.tick(dt);
+        });
     }
 
     /// Advance this task's MOVE goal while its case-1 poll holds, using the
@@ -1078,6 +1087,11 @@ impl EventVm {
     /// Each step writes the shared actor work position. The player publishes
     /// it as a scene action. Another actor publishes it as
     /// [`EventCue::ActorTransform`], the only transform source for its walk.
+    ///
+    /// A 0x1F step of another actor is committed only over floor. Over no floor the
+    /// actor is drawn one step from the last committed position, and the walk stays
+    /// polled (measured, record
+    /// docs/combined-build-checks-implement-d433-w277-20261227.json, `event_779`).
     pub(super) fn tick_scene(&mut self, dt: f32) {
         let Some(scene) = &mut self.scene else { return };
         if !scene.held {
@@ -1095,8 +1109,14 @@ impl EventVm {
             ));
         }
         let player = scene.actor == ZONE_PLAYER_ACTOR;
+        // Only 0x1F was measured: 0x5A, SMOVE and the player keep every step.
+        let commits_over_floor = !player && !scene.motion_spatial && scene.smove_budget.is_none();
         let position = {
             let mut actor = self.actor_state.lock().unwrap();
+            // An actor that keeps its server or 0x33 height is not expected on a floor.
+            let height_held =
+                actor.movement.floor_snap_hold || self.server_height_holds.contains(&scene.actor);
+            let floorless_step = actor.movement.floorless_step;
             let speed = actor.movement.speed;
             if !player && speed <= 0 && scene.smove_budget.is_none() {
                 // A zero-speed walk never arrives. Abandon it so the poll
@@ -1113,7 +1133,16 @@ impl EventVm {
                 return;
             };
             let spatial = scene.motion_spatial;
+            let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
+            // A pass too short to step keeps the drawn position.
+            let steps = travel >= 1.0;
+            if let Some(held) = floorless_step
+                .filter(|held| commits_over_floor && steps && held.drawn == (current.x, current.z))
+            {
+                (current.x, current.z) = held.from;
+            }
             let start = (current.x, current.z);
+            let start_height = current.y;
             let dx = (goal.x - current.x) as f32;
             let dz = (goal.z - current.z) as f32;
             let dy = if spatial {
@@ -1123,7 +1152,6 @@ impl EventVm {
             };
             let planar = dx.hypot(dz);
             let distance = planar.hypot(dy);
-            let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             if player || planar > 0.0 {
                 current.heading = heading_toward(dx, dz);
             }
@@ -1153,10 +1181,22 @@ impl EventVm {
             // Reference actor 682 in Jugner Forest stops over its goal for four
             // frames and then arrives; what ends the wait is not recorded
             // (docs/event-move2-reground-reference-observations-20261221.json).
-            if spatial && travel >= 1.0 && (position.x, position.z) == start {
+            if spatial && steps && (position.x, position.z) == start {
                 scene.motion_settling = true;
             }
             actor.movement.skip_ground = scene.motion_settling && scene.motion.is_some();
+            if commits_over_floor && steps {
+                let drawn = (position.x, position.z);
+                let held = scene.motion.is_some()
+                    && !height_held
+                    && ground::floorless_under(
+                        self.event_ground.as_deref(),
+                        drawn,
+                        [position.y, start_height],
+                    );
+                actor.movement.floorless_step =
+                    held.then_some(FloorlessStep { from: start, drawn });
+            }
             position
         };
         if player {

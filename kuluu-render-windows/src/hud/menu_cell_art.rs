@@ -107,9 +107,9 @@ struct OwnedListMenuPointer;
 #[derive(Component)]
 struct OwnedCursorPhase(usize);
 
-/// The tail of a pointer, with the pointer's opacity.
+/// The tail of a pointer, with the pointer's own colour and opacity.
 #[derive(Component)]
-struct OwnedCursorDiamond(f32);
+struct OwnedCursorDiamond(Color);
 
 /// Compatibility name for the shared cursor art selection.
 pub type MenuListCursorArt = HudCursorArt;
@@ -571,7 +571,12 @@ pub(crate) const POINTER_COLUMN: crate::hud::style::Length =
 
 /// Spawns the shared scalable pointer geometry.
 pub(crate) fn spawn_owned_pointer_graphic(pointer: &mut ChildSpawnerCommands) {
-    spawn_pointer_graphic(pointer, 1.0);
+    spawn_tinted_pointer_graphic(pointer, crate::hud::style::theme::TEXT);
+}
+
+/// Spawns the shared scalable pointer geometry with its light parts in `light`.
+pub(crate) fn spawn_tinted_pointer_graphic(pointer: &mut ChildSpawnerCommands, light: Color) {
+    spawn_pointer_graphic(pointer, light, 1.0);
 }
 
 /// Spawns a half-size, translucent pointer, hidden, whose tip meets the left edge of a cell with a
@@ -610,14 +615,19 @@ pub(crate) fn spawn_small_pointer(
     };
     cell.spawn((mark, anchor, Visibility::Hidden))
         .with_children(|anchor| {
-            anchor
-                .spawn(graphic)
-                .with_children(|pointer| spawn_pointer_graphic(pointer, ALPHA));
+            anchor.spawn(graphic).with_children(|pointer| {
+                spawn_pointer_graphic(pointer, crate::hud::style::theme::TEXT, ALPHA)
+            });
         });
 }
 
-fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
+fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, light: Color, alpha: f32) {
     use crate::hud::style::{theme, Length};
+    let glaze = if light == theme::TEXT {
+        theme::CURSOR
+    } else {
+        light
+    };
     let diamond = |size, left, top| Node {
         position_type: PositionType::Absolute,
         left: Length::points(left).val(),
@@ -629,7 +639,7 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
     let rotation = || UiTransform::from_rotation(Rot2::radians(std::f32::consts::FRAC_PI_4));
     pointer.spawn((
         diamond(7.0, 2.5, 5.5),
-        BackgroundColor(theme::TEXT.with_alpha(alpha)),
+        BackgroundColor(light.with_alpha(alpha)),
         rotation(),
     ));
     pointer.spawn((
@@ -638,9 +648,9 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
         rotation(),
     ));
     pointer.spawn((
-        OwnedCursorDiamond(alpha),
+        OwnedCursorDiamond(light.with_alpha(alpha)),
         diamond(5.0, 3.5, 6.5),
-        BackgroundColor(theme::TEXT.with_alpha(alpha)),
+        BackgroundColor(light.with_alpha(alpha)),
         rotation(),
     ));
     let wedge_node = || Node {
@@ -669,10 +679,7 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
             ..default()
         })
         .with_children(|wedge| {
-            wedge.spawn((
-                wedge_node(),
-                wedge_color(theme::TEXT.with_alpha(0.7 * alpha)),
-            ));
+            wedge.spawn((wedge_node(), wedge_color(light.with_alpha(0.7 * alpha))));
             let inner = || Node {
                 left: Length::points(1.5).val(),
                 top: Length::points(2.0).val(),
@@ -685,7 +692,7 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
                 ..wedge_node()
             };
             wedge.spawn((inner(), wedge_color(theme::FRAME_BG.with_alpha(alpha))));
-            wedge.spawn((inner(), wedge_color(theme::CURSOR.with_alpha(0.35 * alpha))));
+            wedge.spawn((inner(), wedge_color(glaze.with_alpha(0.35 * alpha))));
             for (phase, top, height) in [
                 (0, 8.0, 2.0),
                 (1, 6.0, 6.0),
@@ -713,7 +720,7 @@ fn spawn_pointer_graphic(pointer: &mut ChildSpawnerCommands, alpha: f32) {
                                 top: Length::points(-top).val(),
                                 ..wedge_node()
                             },
-                            wedge_color(theme::TEXT.with_alpha(0.9 * alpha)),
+                            wedge_color(light.with_alpha(0.9 * alpha)),
                         ));
                     });
             }
@@ -725,7 +732,6 @@ fn animate_owned_list_pointer(
     mut phases: Query<(&OwnedCursorPhase, &mut Visibility)>,
     mut diamonds: Query<(&OwnedCursorDiamond, &mut BackgroundColor)>,
 ) {
-    use crate::hud::style::theme;
     let step = time.as_deref().map_or(0, |time| {
         (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES
     });
@@ -738,7 +744,7 @@ fn animate_owned_list_pointer(
     }
     let alpha = [0.25, 0.5, 0.75, 1.0, 0.0, 0.35][step];
     for (tail, mut color) in &mut diamonds {
-        color.0 = theme::TEXT.with_alpha(alpha * tail.0);
+        color.0 = tail.0.with_alpha(alpha * tail.0.alpha());
     }
 }
 

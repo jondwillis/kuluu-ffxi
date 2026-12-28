@@ -96,6 +96,16 @@ pub(crate) fn weather_type_preference(want: WeatherTypeId) -> impl Iterator<Item
 }
 
 impl ZoneWeather {
+    /// Weather that gives every area the one `record`, for tests of what reads an area.
+    #[doc(hidden)]
+    pub fn of_record(record: WeatherRecord) -> Self {
+        Self {
+            current: Some(record),
+            direct_scene_light: true,
+            ..Default::default()
+        }
+    }
+
     /// Swaps the interior's areas into `sets`. An area the zone DAT already ships stays the
     /// zone's.
     fn set_interior_areas(
@@ -906,7 +916,7 @@ pub fn apply_zone_weather(
     if !panels.fog_off {
         if let Ok((cam_entity, dist_slot, vol_slot)) = cam_q.single_mut() {
             #[cfg(not(target_arch = "wasm32"))]
-            let clip_scale = clipping.map_or(1.0, |c| c.world);
+            let clip_scale = clipping.map_or(1.0, |c| c.in_zone(Some(&area_rec)).world);
             #[cfg(target_arch = "wasm32")]
             let clip_scale = 1.0;
             let want = zone_distance_fog(&area_rec, settings.draw_distance_scale * clip_scale);

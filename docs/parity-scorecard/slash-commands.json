@@ -2985,10 +2985,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference uses the species name; Kuluu uses the character name.",
+   "reason": "Readies and wears-off lines now use the species name. Reference prints 'Rabbit' for its own uses, defeats and experience lines; Kuluu prints the character name.",
    "bead": "kuluu-next-fk50.228",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/monster/ref-kill-chat.json, artifacts/implement-d433-w319/monster/kuluu-kill-chat.json",
+   "identity": "implement-d433-w319-c3e188f29"
   },
   {
    "family": "slash-commands",
@@ -3018,12 +3018,12 @@
   {
    "family": "slash-commands",
    "scenario": "Monstrosity Wild Oats: projectile glow and impact burst",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a large green glow and smoke at the impact; Kuluu draws neither: generators pou0 and smk0 never start. Checked with a synmob Mandragora on the same skill file.",
+   "reason": "Paired on a synmob Mandragora with the same skill file: projectile glow, green cloud and smoke at about the reference time and size.",
    "bead": "kuluu-next-1yjl.11.7",
-   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/oats-pair-sheet.jpg",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364"
   },
   {
    "family": "slash-commands",

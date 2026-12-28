@@ -35,6 +35,7 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use ffxi_dat::mzb::TerrainType;
+use kuluu_render_actors::actor_draw_budget::BudgetCulled;
 use kuluu_render_actors::actor_visibility::ActorVisibility;
 use kuluu_render_actors::ffxi_actor_render::{
     CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
@@ -667,6 +668,24 @@ fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_ligh
     .unwrap_or(Vec3::Y)
 }
 
+/// The minutes of the Vana'diel day.
+fn vana_minutes(clock: &kuluu_render_core::vana_time::VanaClock) -> u32 {
+    const MINUTES_PER_HOUR: f32 = 60.0;
+    (kuluu_render_gfx::sun_moon::vana_sky_from_clock(clock).hour * MINUTES_PER_HOUR) as u32
+}
+
+/// The weather record of the area under `feet`.
+fn area_under(
+    feet: Vec3,
+    geom: &Res<MzbCollisionGeometry>,
+    ground_memo: &mut GroundLightingMemo,
+    weather: Option<&ZoneWeather>,
+    minutes: Option<u32>,
+) -> Option<ffxi_dat::weather::WeatherRecord> {
+    let ground = ground_memo.lighting_at(geom, feet)?;
+    weather?.sample_for_area(ground.area, minutes?)
+}
+
 /// An event took this drawn model's ground shadow (opcode 0xC0). The reference
 /// keeps it off when the event clears the bit again, until the model is replaced.
 #[derive(Component)]
@@ -838,10 +857,12 @@ fn update_character_shadows(
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
         With<FfxiActorMeshChild>,
     >,
-    (parents, render_actors, taken): (
+    (parents, render_actors, taken, over_limit): (
         Query<&ChildOf>,
         Query<&FfxiRenderActor>,
         Query<(), With<ShadowTakenByEvent>>,
+        // Marked after this frame's view pass, which runs later: the shadow lags it by one frame.
+        Query<(), With<BudgetCulled>>,
     ),
     self_worlds: Query<&WorldEntity, (DrawnActor, With<IsSelf>)>,
     others: Query<(Entity, &WorldEntity), (DrawnActor, Without<IsSelf>)>,
@@ -873,10 +894,7 @@ fn update_character_shadows(
     let eye = eye.translation();
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
-    let minutes = clock.map(|clock| {
-        const MINUTES_PER_HOUR: f32 = 60.0;
-        (kuluu_render_gfx::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32
-    });
+    let minutes = clock.as_deref().map(vana_minutes);
 
     // Only High asks what the view drew, because only a drawn actor casts a silhouette.
     let (mut bounds, in_view) = actor_bounds(
@@ -953,6 +971,10 @@ fn update_character_shadows(
             || caster.is_some_and(|caster| caster.casts_nothing);
         if !shown.get()
             || switched_off
+            // The reference asks for a body's shadow inside its draw call, which a body over the
+            // Character Models Displayed limit never reaches
+            // (docs/charts/config-hidden-body-shadow.md#shadow-of-a-body-over-the-model-limit).
+            || over_limit.contains(entity)
             || (nothing_under_normal && !high)
             || body.is_some_and(FfxiRenderActor::body_without_motion)
         {
@@ -962,17 +984,12 @@ fn update_character_shadows(
         if feet.y > eye.y + ABOVE_EYE_CUTOFF {
             continue;
         }
-        let area = weather
-            .as_deref()
-            .zip(minutes)
-            .and_then(|(weather, minutes)| {
-                ground_memo
-                    .lighting_at(&geom, feet)
-                    .and_then(|ground| weather.sample_for_area(ground.area, minutes))
-            });
         let light = body
             .and_then(FfxiRenderActor::shadow_point_light)
-            .unwrap_or_else(|| actor_toward_light(area.as_ref(), zone_light));
+            .unwrap_or_else(|| {
+                let area = area_under(feet, &geom, &mut ground_memo, weather.as_deref(), minutes);
+                actor_toward_light(area.as_ref(), zone_light)
+            });
         let dir = match shadow_light {
             Some(mut s) => s.advance(light, ticks),
             None => {
@@ -1083,30 +1100,50 @@ fn light_actor_highlights(
         (&DirectionalLight, &GlobalTransform, Has<IsSun>),
         Or<(With<IsSun>, With<IsMoon>)>,
     >,
-    actors: Query<(&FfxiRenderRoot, Option<Ref<ShadowLight>>)>,
+    (geom, weather, clock, mut ground_memo): (
+        Option<Res<MzbCollisionGeometry>>,
+        Option<Res<ZoneWeather>>,
+        Option<Res<kuluu_render_core::vana_time::VanaClock>>,
+        Local<GroundLightingMemo>,
+    ),
+    actors: Query<(&FfxiRenderRoot, &GlobalTransform, Option<Ref<ShadowLight>>)>,
     bodies: Query<(&FfxiSkinSlot, Option<&FfxiRenderActor>)>,
 ) {
     let Some(mut registry) = registry else {
         return;
     };
     let zone_light = toward_light(zone_lighting.as_deref(), &lights);
-    for (root, shadow_light) in &actors {
+    let minutes = clock.as_deref().map(vana_minutes);
+    for (root, transform, shadow_light) in &actors {
         let Ok((slot, body)) = bodies.get(root.0) else {
             continue;
         };
-        let direction = highlight_direction(
-            shadow_light
-                .filter(|light| light.is_changed())
-                .map(|light| light.direction()),
+        let eased = shadow_light
+            .filter(|light| light.is_changed())
+            .map(|light| light.direction());
+        let direction = highlight_direction(eased, || {
             body.and_then(FfxiRenderActor::shadow_point_light)
-                .unwrap_or(zone_light),
-        );
+                .unwrap_or_else(|| {
+                    let area = geom.as_ref().and_then(|geom| {
+                        area_under(
+                            transform.translation(),
+                            geom,
+                            &mut ground_memo,
+                            weather.as_deref(),
+                            minutes,
+                        )
+                    });
+                    actor_toward_light(area.as_ref(), zone_light)
+                })
+        });
         registry.set_skin_shadow_light(slot.0, direction);
     }
 }
 
-fn highlight_direction(eased: Option<Vec3>, toward_light: Vec3) -> Vec3 {
-    eased.unwrap_or_else(|| ShadowLight::default().advance(toward_light, f32::MAX))
+/// The direction is never exactly vertical, as [`ShadowLight::advance`] keeps it. The shader
+/// needs that to make the axes of the light.
+fn highlight_direction(eased: Option<Vec3>, toward_light: impl FnOnce() -> Vec3) -> Vec3 {
+    eased.unwrap_or_else(|| ShadowLight::default().advance(toward_light(), f32::MAX))
 }
 
 /// The gain that restores full silhouette coverage from a body drawn at a partial opacity, by the
@@ -1570,6 +1607,24 @@ mod tests {
             [Visibility::Hidden, Visibility::Inherited]
         );
         assert_eq!(flat_quad_grays(&world).len(), QUAD_VERTICES);
+    }
+
+    #[test]
+    fn a_body_over_the_model_limit_lays_no_shadow() {
+        for setting in [SHADOWS_NORMAL, SHADOWS_HIGH] {
+            let mut world = floor_world(setting);
+            let (hidden, _) = mob_ahead(&mut world, 5.0);
+            world.entity_mut(hidden).insert(BudgetCulled);
+            run_ground_shadows(&mut world);
+            assert_eq!(live_silhouettes(&world), HashSet::new(), "{setting}");
+            assert_eq!(blob_and_quad(&world), [Visibility::Hidden; 2], "{setting}");
+
+            world.entity_mut(hidden).remove::<BudgetCulled>();
+            run_ground_shadows(&mut world);
+            let cast = !live_silhouettes(&world).is_empty()
+                || blob_and_quad(&world).contains(&Visibility::Inherited);
+            assert!(cast, "{setting}");
+        }
     }
 
     const SELF_ID: u32 = 7;
@@ -2332,10 +2387,16 @@ mod tests {
         let sun = Vec3::new(0.5, 1.0, 0.0).normalize();
         eased.advance(sun, 1.0);
         assert_eq!(
-            highlight_direction(Some(eased.direction()), sun),
+            highlight_direction(Some(eased.direction()), || sun),
             eased.direction()
         );
-        assert!(highlight_direction(None, sun).distance(sun) < 1e-5);
+        assert!(highlight_direction(None, || sun).distance(sun) < 1e-5);
+    }
+
+    #[test]
+    fn a_highlight_under_an_overhead_light_has_light_axes() {
+        let light = highlight_direction(None, || Vec3::Y);
+        assert!(Vec3::Y.cross(-light).length() > 5e-3, "{light}");
     }
 
     #[test]
@@ -2346,7 +2407,8 @@ mod tests {
         app.insert_resource(registry)
             .add_systems(Update, light_actor_highlights);
         let body = app.world_mut().spawn(FfxiSkinSlot(slot)).id();
-        app.world_mut().spawn(FfxiRenderRoot(body));
+        app.world_mut()
+            .spawn((FfxiRenderRoot(body), GlobalTransform::default()));
         app.update();
         let light = app
             .world()
@@ -2354,6 +2416,50 @@ mod tests {
             .skin(slot)
             .shadow_light;
         assert!(light.truncate().distance(Vec3::Y) < 0.02, "{light}");
+    }
+
+    /// A building in an outdoor zone has its own light, and Shadows Off leaves no eased one.
+    #[test]
+    fn a_highlight_without_a_shadow_follows_the_light_of_its_area() {
+        use kuluu_render_gfx::dat_mzb::{GroundLighting, MzbCollisionBlock};
+        let mut block = MzbCollisionBlock::default();
+        block.positions = vec![
+            Vec3::new(-1.0, 0.0, -1.0),
+            Vec3::new(-1.0, 0.0, 3.0),
+            Vec3::new(3.0, 0.0, -1.0),
+        ];
+        block.indices = vec![0, 1, 2];
+        block.tri_normals = vec![Vec3::Y];
+        block.tri_lighting = vec![Some(GroundLighting::default())];
+        for cell in [(-1, -1), (-1, 0), (0, -1), (0, 0)] {
+            block.cell_index.insert(cell, vec![0]);
+        }
+        let record = ffxi_dat::weather::WeatherRecord {
+            indoors: true,
+            indoor_light_dir_entity: [0.6, -0.8, 0.0],
+            ..default()
+        };
+        let expected = highlight_direction(None, || actor_toward_light(Some(&record), Vec3::Z));
+        assert!(expected.x.abs() > 0.1, "{expected}");
+
+        let mut registry = FfxiSkinRegistry::default();
+        let slot = registry.alloc_skin();
+        let mut app = App::new();
+        app.insert_resource(registry)
+            .insert_resource(MzbCollisionGeometry::from_block(block))
+            .insert_resource(ZoneWeather::of_record(record))
+            .init_resource::<kuluu_render_core::vana_time::VanaClock>()
+            .add_systems(Update, light_actor_highlights);
+        let body = app.world_mut().spawn(FfxiSkinSlot(slot)).id();
+        app.world_mut()
+            .spawn((FfxiRenderRoot(body), GlobalTransform::default()));
+        app.update();
+        let light = app
+            .world()
+            .resource::<FfxiSkinRegistry>()
+            .skin(slot)
+            .shadow_light;
+        assert!(light.truncate().distance(expected) < 1e-4, "{light}");
     }
 
     #[test]

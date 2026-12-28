@@ -330,3 +330,96 @@ fn the_pass_leaves_the_local_player_alone() {
     }
     assert_eq!(floor.queries.load(Ordering::Relaxed), 0);
 }
+
+/// Zone collision the host cannot answer for, such as under a platform it keeps apart.
+struct Unsure;
+
+impl EventGround for Unsure {
+    fn ground(&self, _x: f32, _z: f32, _ref_y: f32) -> Option<f32> {
+        None
+    }
+
+    fn floorless(&self, _x: f32, _z: f32, _ref_y: f32) -> bool {
+        false
+    }
+}
+
+/// The drawn (x, height) of the first 0x1F step of the walk in [`REFS`] from the origin.
+fn first_step() -> (i32, i32) {
+    frame(&mut walker(&[], OP_MOVE, REFS), TICK)[0]
+}
+
+#[test]
+fn a_0x1f_step_over_no_floor_is_not_committed() {
+    let mut vm = walker(&[], OP_MOVE, REFS);
+    vm.set_event_ground(Some(Arc::new(NoFloor)));
+    assert_eq!(
+        frames(&mut vm, WHOLE_WALK),
+        vec![vec![first_step()]; WHOLE_WALK],
+        "every step starts from the committed position"
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_some(), "still polled");
+
+    // The floor can load late: the walk then goes on from the drawn step and arrives.
+    vm.set_event_ground(Some(Ramp::new(Ramp::FLOOR)));
+    let drawn = frames(&mut vm, WHOLE_WALK);
+    assert_eq!(
+        drawn.iter().flatten().last(),
+        Some(&(REFS[1] as i32, REFS[3] as i32))
+    );
+    assert!(vm.scene.as_ref().unwrap().motion.is_none());
+}
+
+/// Only a floor query that knows of no floor holds a walk.
+#[test]
+fn a_0x1f_walk_arrives_where_the_floor_cannot_decide() {
+    let goal = Some((REFS[1] as i32, REFS[3] as i32));
+    let arrival = |mut vm: EventVm| frames(&mut vm, WHOLE_WALK).into_iter().flatten().last();
+    let with = |prefix: &[u8], ground: Option<Arc<dyn EventGround>>| {
+        let mut vm = walker(prefix, OP_MOVE, REFS);
+        vm.set_event_ground(ground);
+        vm
+    };
+    assert_eq!(arrival(with(&[], None)), goal, "no collision loaded");
+    assert_eq!(arrival(with(&[], Some(Arc::new(Unsure)))), goal, "platform");
+    let snap_hold = [OP_EVENT_FLAG_SNAP_HOLD, 1];
+    assert_eq!(arrival(with(&snap_hold, Some(Arc::new(NoFloor)))), goal);
+    let mut server_held = with(&[], Some(Arc::new(NoFloor)));
+    server_held.set_server_height_holds(Arc::new(HashSet::from([ACTOR])));
+    assert_eq!(arrival(server_held), goal);
+}
+
+#[test]
+fn a_placement_ends_the_floorless_hold() {
+    const PLACE_X: i32 = 4_000;
+    let mut vm = walker(&[], OP_MOVE, REFS);
+    vm.set_event_ground(Some(Arc::new(NoFloor)));
+    frames(&mut vm, 3);
+    let (step_x, height) = first_step();
+    vm.actor_state.lock().unwrap().movement.position = Some(EventPosition {
+        x: PLACE_X,
+        ..EventPosition::default()
+    });
+    assert_eq!(
+        frames(&mut vm, 3),
+        vec![vec![(PLACE_X + step_x, height)]; 3]
+    );
+}
+
+/// A requested task walks in its own interpreter, which must ask the same floor query.
+#[test]
+fn a_requested_walk_holds_over_no_floor() {
+    let mut vm = event(vec![
+        block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]),
+        block(OTHER, walk_program(&[], OP_MOVE), vec![0, 0], REFS.to_vec()),
+    ]);
+    vm.set_event_ground(Some(Arc::new(NoFloor)));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert!(vm.push_request(OTHER, 8, 1));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.take_cues();
+    let drawn: Vec<_> = frames(&mut vm, WHOLE_WALK).into_iter().flatten().collect();
+    assert!(drawn.len() > 5, "the other actor walks");
+    let first = first_step();
+    assert!(drawn.iter().all(|&step| step == first), "{drawn:?}");
+}

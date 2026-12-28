@@ -19,6 +19,37 @@ pub trait EventGround: Send + Sync {
     /// upward search: the reference missed a floor 2.5 yalms above the actor
     /// (docs/event-move2-reground-reference-observations-20261221.json, `floor`).
     fn ground(&self, x: f32, z: f32, ref_y: f32) -> Option<f32>;
+
+    /// Whether the host knows that no floor lies under `x`, `z`. A walk holds on this
+    /// answer, so a host answers `false` where its collision cannot tell, such as under
+    /// a platform that [`Self::ground`] does not cover.
+    fn floorless(&self, x: f32, z: f32, ref_y: f32) -> bool {
+        self.ground(x, z, ref_y).is_none()
+    }
+}
+
+/// A walk step that stayed over no floor. The next step starts from `from` again while
+/// the work position still holds `drawn`. A placement moves the work position and so
+/// ends the hold. Both are (x, z).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::vm) struct FloorlessStep {
+    pub(in crate::vm) from: (i32, i32),
+    pub(in crate::vm) drawn: (i32, i32),
+}
+
+/// Whether the host knows of no floor under (x, z) at any of `heights`, in event units.
+/// Without a floor query the answer is `false`.
+pub(super) fn floorless_under(
+    ground: Option<&dyn EventGround>,
+    (x, z): (i32, i32),
+    heights: [i32; 2],
+) -> bool {
+    let yalms = |axis: i32| axis as f32 / EVENT_COORD_UNITS;
+    ground.is_some_and(|ground| {
+        heights
+            .iter()
+            .all(|&y| ground.floorless(yalms(x), yalms(z), yalms(y)))
+    })
 }
 
 impl EventVm {

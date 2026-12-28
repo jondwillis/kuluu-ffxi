@@ -31,6 +31,7 @@ impl Plugin for ServerActorRoutinePlugin {
                     .after(dispatch_level_up)
                     .before(dispatch_cutscene_motion),
                 dispatch_equipment_motion_stages.after(dispatch_target_routine_stages),
+                counter_swing::dispatch_counter_swing_stages.after(dispatch_target_routine_stages),
                 dispatch_chocobo_dig_motion.after(dispatch_server_actor_routines),
             ),
         );

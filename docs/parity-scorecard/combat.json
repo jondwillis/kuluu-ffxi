@@ -1519,9 +1519,9 @@
    "family": "combat",
    "scenario": "Solo melee kill log colours: defeat (36) yellow, own experience (131) and level-up (121) white, in that order",
    "status": "matched",
-   "bead": "kuluu-next-f6s0.19",
-   "evidence": "Reference artifacts/w39/ref/d-16.png (implement-cf72-w39, pin 4cb22de baseline, game 30261102_0); Kuluu artifacts/implement-9367-wf/a4.png (target/debug/kuluu built at a25397ab, contains a841184b; minimal-ui 30 FPS; Shadenative WAR5 kills Wild Rabbit in West Ronfaure, 2026-12-01)",
-   "identity": "november",
+   "bead": "kuluu-next-ptu4.33",
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116",
    "reason": "Both clients print defeat in yellow, then experience and level-up in white, in the same order. One paired trial; brightest-pixel samples within antialiasing. Banner timing, AoE, spells and weapon skills are not covered."
   },
   {
@@ -2741,21 +2741,21 @@
   {
    "family": "combat",
    "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference runs damv dam0 and dam1 with each critical hit. Kuluu runs hit1 but no damv routine and no dam0 or dam1 generator. Synthetic mob, real server hits. Kuluu 176b6a6db.",
+   "reason": "The routine draws the damage number: each dam0 or dam1 element is one combat text. Kuluu draws the number with its own popup, and the paired popup row is matched.",
    "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-dam-sampler.py",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
    "identity": "november"
   },
   {
    "family": "combat",
    "scenario": "Server melee miss by a player on a mob runs misv (damv mis0, mis1)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "On a miss the reference runs misv with mis0 and mis1. Kuluu runs only the evasion sway and no misv or mis generator. Synthetic mob, real server misses. Kuluu 176b6a6db.",
+   "reason": "The routine draws the word Miss!: each mis0 or mis1 element is one combat text. Kuluu draws it with its own popup, and the paired popup row is matched.",
    "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a4-ref-census-misses.txt",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
    "identity": "november"
   },
   {
@@ -2764,8 +2764,8 @@
    "status": "matched",
    "reason": "Three fights: both clients print in party order, not own first.",
    "bead": "kuluu-next-ptu4.33",
-   "evidence": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json; artifacts/survey-b64a-w37/a2_fight3.tap.json | shared xi-trial, ref 4cb22de1 baseline game 30261102_0, Kuluu fec83f0f7",
-   "identity": "november"
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116"
   },
   {
    "family": "combat",
@@ -2861,12 +2861,12 @@
   {
    "family": "combat",
    "scenario": "Damage popup colour on the local player for a monster skill hit (s2c 0x028 category 11, message 185); synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws the number red; Kuluu draws it white, on every injected skill line.",
+   "reason": "Paired 2026-12-27: each victim's own client draws the number red, the other client white. The earlier white number was a bystander.",
    "bead": "kuluu-next-w7r7.183",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/popup_colour_1916.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "artifacts/implement-d433-w311/w7r7/pop_k2.png, pop_r.png, pop_k.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae-inject"
   },
   {
    "family": "combat",
@@ -2980,6 +2980,15 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "artifacts/survey-b64a-w120/blockhelp_ref.png, artifacts/survey-b64a-w120/blockhelp_kuluu.png, artifacts/survey-b64a-w120/blockhelp_kuluu_blocked.png",
    "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Visible spacing of two 'attains level' lines from one experience award",
+   "status": "matched",
+   "bead": "kuluu-next-ptu4.33",
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116",
+   "reason": "Second line 0.37 and 0.33 s after the first, against about 0.33 s; one burst frame is 0.048 s."
   }
  ]
 }

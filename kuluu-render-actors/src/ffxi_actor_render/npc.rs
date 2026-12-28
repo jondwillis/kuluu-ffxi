@@ -41,6 +41,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
             ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
         })
         .unwrap_or(ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE);
+    let cib = dir.merged_cib();
     Ok(LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes,
@@ -54,7 +55,8 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         model_dat: model_dat_label(root, file_id),
         chocobo_race: None,
         mount_seats: dir.mount_seats(),
-        cib: dir.merged_cib(),
+        ranged_info: crate::ranged_motion::own_range_byte(cib.as_ref()),
+        cib,
         body_waist: None,
         fixed_light: dir.first_fixed_light(),
         outline: dir.first_outline().map(Arc::new),
@@ -62,7 +64,6 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
-        ranged_info: None,
         swing_order: swing_dat_order([dir]),
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
@@ -970,6 +971,7 @@ mod tests {
             main_weapon,
             sub_weapon,
             sub_model,
+            None,
             false,
         )
         .expect("race-1 look loads");
@@ -998,8 +1000,9 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let galka = load_pc_with_motion_family(&root, 8, false, &[], None, None, None, None, true)
-            .expect("galka npc");
+        let galka =
+            load_pc_with_motion_family(&root, 8, false, &[], None, None, None, None, None, true)
+                .expect("galka npc");
         assert!(has_prefix(&galka.animations, "idl0"));
         assert!(!has_prefix(&galka.animations, "gdi"));
         assert!(galka.server_search.npc_default_motion);
@@ -1014,8 +1017,9 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let taru = load_pc_with_motion_family(&root, 5, false, &[], None, None, None, None, true)
-            .expect("taru npc");
+        let taru =
+            load_pc_with_motion_family(&root, 5, false, &[], None, None, None, None, None, true)
+                .expect("taru npc");
         let idle = taru.server_search.idle.as_ref().expect("idle set");
         let engaged = taru.server_search.engaged.as_ref().expect("engaged set");
         for key in [b"atb0", b"ati0", b"out0"] {

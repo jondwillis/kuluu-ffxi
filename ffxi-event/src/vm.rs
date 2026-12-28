@@ -997,11 +997,16 @@ const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
 /// parameters (docs/event-map-query-observations.md).
 const PARAM_EXT_BASE: u32 = 0x1700;
 const PARAM_EXT_LEN: usize = 32;
+/// The script words, client memory that only event scripts write and that outlives the event
+/// (docs/charts/content-garden-node-model.md: Mog Garden keeps its node bits at 0x1100 and 0x1108).
+const SCRIPT_WORD_BASE: u32 = 0x1100;
+const SCRIPT_WORD_LEN: usize = 64;
 /// The shared cell holds Work_Zone, then the parameter extension, then one
-/// flag that is nonzero after the first extension write.
-const WORK_STORE_LEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN + 1;
+/// flag that is nonzero after the first extension write, then the script words.
+const WORK_STORE_LEN: usize = SCRIPT_WORD_STORE + SCRIPT_WORD_LEN;
 const PARAM_EXT_STORE: usize = WORK_ZONE_LEN;
 const PARAM_EXT_WRITTEN: usize = WORK_ZONE_LEN + PARAM_EXT_LEN;
+const SCRIPT_WORD_STORE: usize = PARAM_EXT_WRITTEN + 1;
 /// Option rows a query window can describe.
 const QUERY_ROW_SLOTS: u32 = 32;
 /// 0x9D cases that read or write a work operand through a table in the event
@@ -1260,6 +1265,8 @@ struct ActorMovement {
     floor_snap_hold: bool,
     /// The last walk step asks the next ground pass to leave the height alone.
     skip_ground: bool,
+    /// The latest 0x1F step is over no floor and is not committed.
+    floorless_step: Option<scene::FloorlessStep>,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -5623,12 +5630,17 @@ impl EventVm {
                             self.parked_on_move_hold = false;
                         }
                         // 0x75 case 0: the work operand at +2 names the
-                        // sub-area interior to open. Cases 1 and 2 wait for
-                        // it; this VM does not model the load, so they pass.
+                        // sub-area interior to open. Case 1 waits for it;
+                        // this VM does not model the load, so it passes.
                         (OP_LOADROOM, 0x00) => {
                             self.cues.push(EventCue::SceneSubArea {
                                 sub_area: self.getworkofs(2, 0) as u16,
                             });
+                        }
+                        (OP_LOADROOM, 0x02) => {
+                            if let Some(sub_area) = self.loadroom_opened_id() {
+                                self.cues.push(EventCue::SceneSubAreaReport { sub_area });
+                            }
                         }
                         // 0xCC cases 0, 1 and 3 share the 0x93 item-information
                         // card: the +2 work operand is the item id, and 0
@@ -6055,6 +6067,20 @@ impl EventVm {
 
     /// `XiEvent::getworkofs`: route the bytecode value at `ExecPointer +
     /// index`, plus `shift`, to its backing store.
+    /// The sub-area id of the case 0 and case 1 pair ahead of this 0x75
+    /// case 2, which reports that id to the server
+    /// (docs/charts/world-render-sub-area-interior.md).
+    fn loadroom_opened_id(&self) -> Option<u16> {
+        const CASE_0_AND_1_LEN: usize = 6;
+        let start = self.exec_pointer.checked_sub(CASE_0_AND_1_LEN)?;
+        let case0 = self.event_data.get(start..start + 4)?;
+        if case0[..2] != [OP_LOADROOM, 0x00] {
+            return None;
+        }
+        let operand = u32::from(u16::from_le_bytes([case0[2], case0[3]]));
+        Some(self.operand_value(operand, &self.references) as u16)
+    }
+
     fn getworkofs(&self, index: usize, shift: i32) -> i32 {
         let val = (self.eventgetcode(index) as i32).wrapping_add(shift) as u32;
         self.operand_value(val, &self.references)
@@ -6094,7 +6120,16 @@ impl EventVm {
             let index = PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize;
             return self.work_zone.lock().unwrap()[index] as i32;
         }
+        if let Some(index) = Self::script_word_index(val) {
+            return self.work_zone.lock().unwrap()[index] as i32;
+        }
         0
+    }
+
+    /// The shared-store index of the script word `val` selects.
+    fn script_word_index(val: u32) -> Option<usize> {
+        let offset = val.checked_sub(SCRIPT_WORD_BASE)? as usize;
+        (offset < SCRIPT_WORD_LEN).then_some(SCRIPT_WORD_STORE + offset)
     }
 
     /// `XiEvent::setworkofs`: write `value` to the store the bytecode value at
@@ -6121,6 +6156,9 @@ impl EventVm {
             let mut store = self.work_zone.lock().unwrap();
             store[PARAM_EXT_STORE + (val - PARAM_EXT_BASE) as usize] = value as u32;
             store[PARAM_EXT_WRITTEN] = 1;
+        }
+        if let Some(index) = Self::script_word_index(val) {
+            self.work_zone.lock().unwrap()[index] = value as u32;
         }
     }
 
@@ -9467,6 +9505,23 @@ mod tests {
         assert_eq!(
             event.take_cues(),
             [EventCue::SceneSubArea { sub_area: 329 }]
+        );
+    }
+
+    /// The case 2 that follows the open and its poll reports the same id once.
+    #[test]
+    fn load_room_case_2_reports_the_opened_sub_area() {
+        let mut data = vec![OP_LOADROOM, 0x00];
+        data.extend_from_slice(&0x8001u16.to_le_bytes());
+        data.extend_from_slice(&[OP_LOADROOM, 0x01, OP_LOADROOM, 0x02, OP_END]);
+        let mut event = vm(data, vec![0, 329]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert_eq!(
+            event.take_cues(),
+            [
+                EventCue::SceneSubArea { sub_area: 329 },
+                EventCue::SceneSubAreaReport { sub_area: 329 }
+            ]
         );
     }
 

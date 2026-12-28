@@ -12,11 +12,12 @@ use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::death_prompt::is_dead;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
+use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::software_keyboard::{
     KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
 };
 use kuluu_render::hud_hide::HudHidden;
-use kuluu_render::keybinds::pad::{apply_camera_stick_deadzone, apply_stick_deadzone};
+use kuluu_render::keybinds::pad::{apply_axial_stick_deadzone, apply_stick_deadzone};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
 
 use super::held_repeat::{FrameClock, Repeat};
@@ -139,8 +140,7 @@ fn primary_gamepad<'a>(
     primary.primary.and_then(|e| gamepads.get(e).ok())
 }
 
-/// Deadzone-processed stick state (the camera stick by the reference's
-/// per-axis rule, movement by Kuluu's radial one), refreshed every render frame and consumed
+/// Stick state past the reference's per-axis dead zone, refreshed every render frame and consumed
 /// by `dispatch_movement_system` / `camera_polish_system` as true analog
 /// axes — never digitized into synthetic key holds. `movement` is
 /// (right, forward) in the camera/lock frame; `camera` is (yaw, pitch) with
@@ -429,12 +429,12 @@ pub(super) fn gamepad_stick_system(
         return;
     };
     let dz = pad_bindings.stick_deadzone;
-    let mut camera = apply_camera_stick_deadzone(gamepad.right_stick(), dz);
+    let mut camera = apply_axial_stick_deadzone(gamepad.right_stick(), dz);
     if pad_bindings.invert_camera_y {
         camera.y = -camera.y;
     }
     *intent = PadStickIntent {
-        movement: apply_stick_deadzone(gamepad.left_stick(), dz),
+        movement: apply_axial_stick_deadzone(gamepad.left_stick(), dz),
         camera,
     };
 }
@@ -526,9 +526,11 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
     }
 }
 
-/// In the macro edit window the reference's Active Window press opens the Line Edit Options
-/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), as Numpad + does.
-const LINE_EDIT_EFFECT: PadEffect = PadEffect {
+/// In a window with its own use for the window key, the reference's Active Window press does
+/// what Numpad + does: the macro edit window opens the Line Edit Options
+/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), and the Items and Magic lists
+/// move focus into and out of their Options box (docs/charts/input-gamepad-options-box.md).
+const WINDOW_KEY_EFFECT: PadEffect = PadEffect {
     presses: &[],
     key: Some(Action::SelectActiveWindow),
 };
@@ -557,6 +559,24 @@ fn line_edit_opens(mode: &InputMode) -> bool {
     stack
         .current()
         .is_some_and(|level| matches!(level.kind, MenuKind::MacroEdit { .. }))
+}
+
+/// The Items list and a Magic list page, box pages included. Which other menus take the
+/// window key from the pad is unobserved.
+fn options_box_window(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.current().is_some_and(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Items
+                | MenuKind::Provided {
+                    route: MenuRoute::Magic,
+                    ..
+                }
+        )
+    })
 }
 
 fn bound_key(bindings: &Bindings, action: Action) -> Option<KeyCode> {
@@ -759,8 +779,9 @@ pub(super) fn gamepad_action_system(
             }
             continue;
         }
-        let effect = if pad_action == PadAction::ActiveWindow && line_edit_opens(&mode) {
-            LINE_EDIT_EFFECT
+        let takes_window_key = line_edit_opens(&mode) || options_box_window(&mode);
+        let effect = if pad_action == PadAction::ActiveWindow && takes_window_key {
+            WINDOW_KEY_EFFECT
         } else if pad_action == PadAction::MainMenu && root_menu_on_top(&mode) {
             ROOT_PAGE_EFFECT
         } else {
@@ -1065,6 +1086,50 @@ mod tests {
             .unwrap()
             .1;
         assert_eq!(tap(&mut app, pad, button), [menu_key]);
+    }
+
+    #[test]
+    fn the_window_key_reaches_the_options_box_of_the_items_and_magic_lists() {
+        let (mut app, pad) = ko_app(100);
+        let window_key = bound_key(
+            app.world().resource::<Bindings>(),
+            Action::SelectActiveWindow,
+        )
+        .expect("the window key is a plain key");
+        let button = app
+            .world()
+            .resource::<PadBindings>()
+            .iter()
+            .find(|(bound, _)| *bound == PadAction::ActiveWindow)
+            .unwrap()
+            .1;
+        let magic = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: kuluu_render::hud::menu_navigation::MenuPageId(1),
+        };
+        for list in [MenuKind::Items, magic] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(kuluu_render::MenuStack::direct(list));
+            for press in ["into the box", "back to the list"] {
+                assert_eq!(
+                    tap(&mut app, pad, button),
+                    [window_key],
+                    "{list:?}: {press}"
+                );
+                assert!(!app
+                    .world()
+                    .resource::<PadPressed>()
+                    .just_pressed(Action::TogglePassiveCursor));
+            }
+        }
+
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render::MenuStack::root());
+        assert_eq!(tap(&mut app, pad, button), Vec::<KeyCode>::new());
+        assert!(app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::TogglePassiveCursor));
     }
 
     #[test]
@@ -1405,6 +1470,25 @@ mod tests {
         assert!(app.world().resource::<PadPressed>().fired.is_empty());
     }
 
+    /// A fully deflected axis reads 127 of 128 steps.
+    const FULL_RIGHT: Vec2 = Vec2::new(127.0 / 128.0, 0.0);
+
+    #[test]
+    fn a_movement_stick_inside_the_axis_dead_zone_does_not_move() {
+        use bevy::input::gamepad::GamepadAxis;
+        let mut app = virtual_input_app();
+        let pad = app.world_mut().spawn_empty().id();
+        connect(&mut app, pad);
+        let mut movement = |deflection: f32| {
+            virtual_axis(&mut app, pad, GamepadAxis::LeftStickY, deflection);
+            app.update();
+            app.world().resource::<PadStickIntent>().movement
+        };
+        assert_eq!(movement(0.3), Vec2::ZERO);
+        assert!(movement(0.6).y > 0.5);
+        assert!(movement(0.95).y > 0.9);
+    }
+
     #[test]
     fn virtual_pads_transfer_actual_input_without_reconnecting_the_survivor() {
         use bevy::input::gamepad::GamepadAxis;
@@ -1419,7 +1503,10 @@ mod tests {
         virtual_axis(&mut app, b, GamepadAxis::LeftStickX, -1.0);
         virtual_button(&mut app, b, confirm, 1.0);
         app.update();
-        assert_eq!(app.world().resource::<PadStickIntent>().movement, Vec2::X);
+        assert_eq!(
+            app.world().resource::<PadStickIntent>().movement,
+            FULL_RIGHT
+        );
         assert!(!app
             .world()
             .resource::<PadPressed>()
@@ -1434,7 +1521,7 @@ mod tests {
         assert!(app.world().get::<Gamepad>(a).is_none());
         assert_eq!(
             app.world().resource::<PadStickIntent>().movement,
-            Vec2::NEG_X
+            -FULL_RIGHT
         );
         assert_eq!(
             launcher_messages(&mut app),
@@ -1455,7 +1542,7 @@ mod tests {
         assert_eq!(primary(&app), Some(b));
         assert_eq!(
             app.world().resource::<PadStickIntent>().movement,
-            Vec2::NEG_X
+            -FULL_RIGHT
         );
         assert!(!app
             .world()

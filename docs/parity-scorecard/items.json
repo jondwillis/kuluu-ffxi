@@ -1072,12 +1072,12 @@
   {
    "family": "items",
    "scenario": "Item help for Tukuku whiteshell: authored line breaks in the trade window",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu wraps one word onto an extra line.",
+   "reason": "Kuluu e4e3d7744 keeps authored line 4 on one row.",
    "bead": "kuluu-next-fkzw9",
-   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   }
  ]
 }

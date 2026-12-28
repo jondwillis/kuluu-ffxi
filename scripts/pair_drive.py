@@ -416,12 +416,25 @@ def _on_circle(name, r, k):
     return r + math.remainder(k - r, math.tau)
 
 
-def diff_values(ref_values, kuluu_values, loose=False, tol=0.0):
+def spec_tolerances(specs, tol=0.0):
+    """{name: tolerance} for the specs that carry their own "tol". `tol` can only widen one."""
+    own = {}
+    for spec in specs or ():
+        if isinstance(spec, dict) and "tol" in spec:
+            value = spec["tol"]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < math.inf:
+                raise DriveError(f"a path tolerance is a number of 0 or more, not {value!r}")
+            own[parse_path_spec(spec)[0]] = max(tol, value)
+    return own
+
+
+def diff_values(ref_values, kuluu_values, loose=False, tol=0.0, specs=None):
     """Compare two {name: value} maps. MISSING on either side counts as a difference."""
     diffs = []
+    own = spec_tolerances(specs, tol)
     for name in ref_values:
         r, k = ref_values[name], kuluu_values.get(name, MISSING)
-        if r is MISSING or k is MISSING or not _same(r, _on_circle(name, r, k), loose, tol):
+        if r is MISSING or k is MISSING or not _same(r, _on_circle(name, r, k), loose, own.get(name, tol)):
             diffs.append({"path": name, "ref": None if r is MISSING else r, "kuluu": None if k is MISSING else k,
                           "missing": [s for s, v in (("ref", r), ("kuluu", k)) if v is MISSING]})
     return diffs
@@ -1884,7 +1897,7 @@ class Pair:
 
     def compare(self, specs, loose=False, require_match=False, tol=0.0):
         """Read each path on both sides now and report the differences. `tol` is the allowed numeric gap."""
-        diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose, tol)
+        diffs = diff_values(self.side_values("ref", specs), self.side_values("kuluu", specs), loose, tol, specs)
         result = {"match": not diffs, "paths": len(specs), "diffs": diffs}
         if diffs and require_match:
             raise StateMismatch(json.dumps(result))
@@ -1923,7 +1936,7 @@ class Pair:
             mode = "check"
         result = {"mode": mode, "golden": str(path)}
         if self.kuluu:
-            diffs = diff_values(values, self.side_values("kuluu", specs), loose, tol)
+            diffs = diff_values(values, self.side_values("kuluu", specs), loose, tol, specs)
             result.update(match=not diffs, paths=len(specs), diffs=diffs)
             if diffs and require_match:
                 raise StateMismatch(json.dumps(result))
@@ -1934,7 +1947,7 @@ class Pair:
         diffs = []
         sides = [name for name, _ in self.sides(side)]
         for name in sides:
-            for diff in diff_values(values, self.side_values(name, specs), loose, tol):
+            for diff in diff_values(values, self.side_values(name, specs), loose, tol, specs):
                 diffs.append({"side": name, "path": diff["path"], "golden": diff["ref"], "live": diff["kuluu"],
                               "missing": ["golden" if s == "ref" else "live" for s in diff["missing"]]})
         result = {"mode": "check", "golden": str(path), "sides": sides, "match": not diffs, "paths": len(specs),

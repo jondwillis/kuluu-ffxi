@@ -10,6 +10,7 @@
 //! writes the rows into the frame; the dialog input owns the cursor; this
 //! module only draws.
 
+use crate::hud::detail_line_fit::FitDetailLines;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_snapshot::{MogHouseMenuLevel, SceneSnapshot};
@@ -160,6 +161,7 @@ pub(super) fn spawn_layout_list(mut commands: Commands, mut images: ResMut<Asset
                 for line in 0..=DETAIL_LINES {
                     text.spawn((
                         CardLine(line),
+                        FitDetailLines,
                         TintedText::default(),
                         detail_text_style(),
                         TextLayout::default(),

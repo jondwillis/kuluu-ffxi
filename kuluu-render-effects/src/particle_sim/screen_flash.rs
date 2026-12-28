@@ -108,6 +108,19 @@ fn generator_owner(g: &LiveGenerator) -> Option<Entity> {
         .or(g.auto_owner.map(|(owner, _)| owner))
 }
 
+/// The [`ScreenFlash::weight`] multiplier of `g`. Each pass of an area action weighs its own
+/// target.
+pub(super) fn relation_weight(
+    g: &LiveGenerator,
+    flash: &ScreenFlash,
+    is_self: impl Fn(Option<Entity>) -> bool,
+    target_of: impl Fn(Entity) -> Option<Entity>,
+) -> f32 {
+    let owner = generator_owner(g);
+    let target = g.stage_target.or_else(|| target_of(owner?));
+    flash.weight.base_value(is_self(owner), is_self(target))
+}
+
 /// The sum of this frame's sec3 0x60 element colours, in bytes.
 fn flash_sum(
     sim: &ParticleSimulator,
@@ -126,10 +139,7 @@ fn flash_sum(
         if g.particles.is_empty() {
             continue;
         }
-        let owner = generator_owner(g);
-        let weight = flash
-            .weight
-            .base_value(is_self(owner), is_self(owner.and_then(&target_of)));
+        let weight = relation_weight(g, &flash, &is_self, &target_of);
         for p in g.drawn_elements() {
             let draw = particle_draw(g, p, &clock);
             let (view, world) = element_view(g, p, draw.world, camera);

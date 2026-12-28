@@ -1,5 +1,6 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+mod area_light;
 mod model_ready;
 mod npc;
 mod prop;
@@ -89,6 +90,8 @@ pub enum ActorSubject {
         /// The look's sub slot word, when the PC came from one: retail decides dual wield from the sub slot's model
         /// ([`load_pc_with_sub_model`]).
         sub_model: Option<u16>,
+        /// The look's ranged slot word. A held rod's model id picks the character fishing file.
+        ranged_model: Option<u16>,
         /// Ranged slot, kept apart from `equipment` because its Info range byte names the
         /// ranged charge and release routines ([`crate::ranged_motion`]).
         ranged_weapon: Option<u32>,
@@ -572,8 +575,9 @@ pub struct LoadedActor {
     /// and the equipment DATs' idle routines ([`equipment_idle`]).
     pub weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte, which names the ranged charge and release
-    /// routines ([`crate::ranged_motion`]). `None` without a ranged model, which reads as
+    /// The Info range byte that names the ranged charge and release routines
+    /// ([`crate::ranged_motion`]): the ranged slot model's for a player look, the model's own
+    /// for a monster or NPC. `None` for a player look without a ranged model, which reads as
     /// [`crate::ranged_motion::NO_RANGED_MODEL_BYTE`].
     pub ranged_info: Option<u8>,
 
@@ -920,6 +924,7 @@ pub enum ActorPrepKey {
         main_weapon: Option<u32>,
         sub_weapon: Option<u32>,
         sub_model: Option<u16>,
+        ranged_model: Option<u16>,
         ranged_weapon: Option<u32>,
         scale_percent: Option<u16>,
         mipmaps: bool,
@@ -959,6 +964,7 @@ impl ActorPrepKey {
                 anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_model: _,
                 ranged_weapon: _,
             },
             Self::Pc {
@@ -974,6 +980,7 @@ impl ActorPrepKey {
                 anisotropy: other_anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_model: _,
                 ranged_weapon: _,
             },
         ) = (self, other)
@@ -1104,6 +1111,7 @@ fn prep_key(
             main_weapon,
             sub_weapon,
             sub_model,
+            ranged_model,
             ranged_weapon,
             scale_percent,
         } => ActorPrepKey::Pc {
@@ -1116,6 +1124,7 @@ fn prep_key(
             main_weapon: *main_weapon,
             sub_weapon: *sub_weapon,
             sub_model: *sub_model,
+            ranged_model: *ranged_model,
             ranged_weapon: *ranged_weapon,
             scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
@@ -1216,6 +1225,11 @@ fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
         .map(ResourceDir::from_bytes)
         .and_then(|d| d.merged_cib())
         .map(|c| c.range_type.to_u8())
+}
+
+/// Whether the model DAT `file_id` holds the skeleton that [`load_npc`] needs.
+pub(crate) fn dat_has_skeleton(root: &DatRoot, file_id: u32) -> bool {
+    read_dat(root, file_id).is_some_and(|bytes| first_skeleton(&bytes).is_some())
 }
 
 pub(crate) fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
@@ -1321,6 +1335,19 @@ fn mount_equipment_table_index(race: u8) -> Option<u8> {
 /// clip (docs/chocobo-stall-motion-question-implement-084c-w100-20261224.json).
 fn idles_on_chocobo_clip(mounted: bool, chocobo_race: Option<u8>) -> bool {
     mounted || chocobo_race.is_some()
+}
+
+/// Whether a mounted actor takes the mount clips yet. Another player's rider of a mount other than
+/// a chocobo keeps its on-foot clip until the mount's seat names its pose: the reference blends it
+/// from `idl` to `5hi0` or `6hi0` with no `chi0` between. The own view does play `chi0` there, and
+/// stays as it is. `mount_is_chocobo` is `None` for an actor that has no mount actor.
+fn takes_mount_clip(
+    mounted: bool,
+    own: bool,
+    mount_is_chocobo: Option<bool>,
+    seated: bool,
+) -> bool {
+    mounted && (own || seated || mount_is_chocobo != Some(false))
 }
 
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
@@ -1452,6 +1479,27 @@ fn action_anim_dat(
     read_dat(root, u32::from(base + offset))
 }
 
+/// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
+/// any time, and an actor is built once, so the fishing DAT rides along for every PC. It is a
+/// quarter the size of the race base and carries the `fsh*` routines the pose selector resolves
+/// through. The held rod's model id picks which of the two character fishing files.
+fn push_fishing_clips(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    ranged_model: Option<u16>,
+    anim_dirs: &mut Vec<ResourceDir>,
+) {
+    let rod_index = ranged_model.map_or(0, |word| {
+        word & crate::look_resolver::EQUIP_SLOT_ID_MODEL_MASK
+    });
+    let offset = ffxi_dat::main_dll::fishing_animation_offset(rod_index);
+    match action_anim_dat(root, dll, race, offset) {
+        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
+        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
+    }
+}
+
 /// Any PC can take a chair at any time, so its clips load with every PC.
 fn push_chair_clips(
     root: &DatRoot,
@@ -1545,6 +1593,7 @@ pub fn load_pc(
         body,
         main_weapon,
         sub_weapon,
+        None,
         None,
     )
 }
@@ -1729,6 +1778,7 @@ pub fn load_pc_with_sub_model(
     main_weapon: Option<u32>,
     sub_weapon: Option<u32>,
     sub_model: Option<u16>,
+    ranged_model: Option<u16>,
 ) -> Result<LoadedActor, String> {
     // One parsed FFXiMain.dll per install root, shared with every other consumer;
     // `None` (unreadable) degrades to the shipped fallback tables for the
@@ -1830,19 +1880,7 @@ pub fn load_pc_with_sub_model(
 
     push_chair_clips(root, dll.as_deref(), race, &mut anim_dirs);
 
-    // Fishing is not a load-time property the way mounting is — any PC in view
-    // can start a cast at any time, and an actor is built once — so the fishing
-    // DAT rides along for every PC. It is a quarter the size of the race base
-    // and carries the `fsh*` routines the pose selector resolves through.
-    match action_anim_dat(
-        root,
-        dll.as_deref(),
-        race,
-        ffxi_dat::main_dll::ACTION_ANIM_FISHING_OFFSET,
-    ) {
-        Some(bytes) => anim_dirs.push(ResourceDir::from_bytes(bytes)),
-        None => warn!("load_pc race={race}: no fishing DAT — fishing poses unavailable"),
-    }
+    push_fishing_clips(root, dll.as_deref(), race, ranged_model, &mut anim_dirs);
 
     let resolved_default;
     let equipment = if equipment.is_empty() {
@@ -2024,6 +2062,7 @@ pub fn load_pc_with_motion_family(
     main_weapon: Option<u32>,
     sub_weapon: Option<u32>,
     sub_model: Option<u16>,
+    ranged_model: Option<u16>,
     npc_motion: bool,
 ) -> Result<LoadedActor, String> {
     let mut loaded = load_pc_with_sub_model(
@@ -2035,6 +2074,7 @@ pub fn load_pc_with_motion_family(
         main_weapon,
         sub_weapon,
         sub_model,
+        ranged_model,
     )?;
     if !npc_motion || mounted || !(1..=8).contains(&race) {
         return Ok(loaded);
@@ -2525,6 +2565,8 @@ pub struct FfxiRenderActor {
     base_pick: Option<DatId>,
     base_replay: base_replay::BaseReplay,
     event_idle: Option<DatId>,
+    /// The event end gave an event motion back and no pose pass has picked the gait clip since.
+    event_hand_back: bool,
     action_clips: Vec<SkeletonAnimation>,
 
     head_look: HeadLook,
@@ -2597,10 +2639,13 @@ pub struct FfxiRenderActor {
 
     weapon_effects: crate::weapon_routines::WeaponEffects,
 
-    /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     ranged_info: Option<u8>,
 
     point_light_selection: Option<ActorPointLightSelection>,
+
+    area_light: area_light::EasedAreaLight,
+    last_ground: area_light::LastGround,
 
     /// Toward the point light that beats the area's directional light, for the ground shadow.
     shadow_point_light: Option<Vec3>,
@@ -2664,7 +2709,7 @@ impl FfxiRenderActor {
         self.engage_routines.main_motion_index
     }
 
-    /// The ranged slot model's Info range byte, None with no ranged model.
+    /// The Info range byte ([`LoadedActor::ranged_info`]).
     pub fn ranged_range_byte(&self) -> Option<u8> {
         self.ranged_info
     }
@@ -2935,6 +2980,18 @@ impl FfxiRenderActor {
         self.action = None;
         self.action_clips.clear();
         self.coordinator.clear();
+        self.current_clip = None;
+        self.event_hand_back = false;
+    }
+
+    /// The event end gives a finished or held event motion back and keeps its layers. The next pose
+    /// pass picks the gait clip afresh and blends it over them, in step with the outgoing clip
+    /// (docs/charts/movement-actor-first-pose.md#event-end-hand-back).
+    pub fn hand_back_event_action(&mut self) {
+        self.event_hand_back |= self.action.is_some() || self.event_idle.is_some();
+        self.event_idle = None;
+        self.action = None;
+        self.action_clips.clear();
         self.current_clip = None;
     }
 
@@ -3686,6 +3743,28 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
     }
 
+    /// The id and local clips that a Motion stage for `clip_id` shares with a stage of the same
+    /// family that started on this frame, before any pose pass. Such stages are layers of one
+    /// motion (`wz10` the body, `wz11` six extra bones): each registers its own clips when it
+    /// fires, so the later one does not replace the earlier.
+    fn same_frame_layers(&self, clip_id: DatId) -> Option<(DatId, Vec<SkeletonAnimation>)> {
+        let held = self.action.filter(|a| a.elapsed == 0.0)?.clip_id;
+        let family = held.0[..3] == clip_id.0[..3]
+            && held != clip_id
+            && clip_id.final_digit().is_some()
+            && (held.final_digit().is_some() || held.is_parameterized());
+        family.then(|| {
+            let [a, b, c, _] = clip_id.0;
+            let earlier = self
+                .action_clips
+                .iter()
+                .filter(|clip| !clip.id.parameterized_match(&clip_id))
+                .cloned()
+                .collect();
+            (DatId::from_name(&[a, b, c, b'?']), earlier)
+        })
+    }
+
     fn start_completion_motion(
         &mut self,
         clip_id: DatId,
@@ -3702,12 +3781,20 @@ impl FfxiRenderActor {
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
         // select_pose_clips_layered finds them ahead of the actor's own pose set.
+        let layers = self.same_frame_layers(clip_id);
         self.action_clips = motion
             .local_clips
             .iter()
             .filter(|a| a.id.parameterized_match(&clip_id))
             .cloned()
             .collect();
+        let clip_id = match layers {
+            Some((family, earlier)) => {
+                self.action_clips.extend(earlier);
+                family
+            }
+            None => clip_id,
+        };
 
         let len = rest_clip_len_frames(&self.action_clips, clip_id)
             .max(rest_clip_len_frames(&self.battle_clips, clip_id))
@@ -4991,6 +5078,7 @@ pub fn make_render_actor(
         base_pick: None,
         base_replay: Default::default(),
         event_idle: None,
+        event_hand_back: false,
         action_clips: Vec::new(),
         head_look: HeadLook::of_new_model(),
         event_head_look: EventHeadLook::default(),
@@ -5017,6 +5105,8 @@ pub fn make_render_actor(
         weapon_effects: loaded.weapon_effects.clone(),
         ranged_info: loaded.ranged_info,
         point_light_selection: None,
+        area_light: Default::default(),
+        last_ground: Default::default(),
         shadow_point_light: None,
         fixed_light: loaded.fixed_light,
         outline: loaded.outline.clone(),
@@ -6008,6 +6098,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.current_clip = None;
     actor.registered_slots = [None; 8];
     actor.pending_idle_registrations = [None; 8];
+    actor.event_hand_back = false;
     actor.side_step_latch = actor_state::SideStepFlipLatch::default();
     advance_actor_pose(
         actor,
@@ -6099,6 +6190,7 @@ fn advance_native_layers(
         last_clip,
         last_frame,
         model_dat,
+        event_hand_back,
         ..
     } = actor;
     let animations: &[SkeletonAnimation] = animations;
@@ -6218,7 +6310,7 @@ fn advance_native_layers(
         }
 
         if let Some(rate) =
-            presentation_playback.filter(|_| matches!(selected_tier, PoseTier::Locomotion))
+            live_retarget_rate(*presentation_playback, event_hand_back, selected_tier)
         {
             let layers = NativeLayers {
                 coordinator: &mut *coordinator,
@@ -8050,6 +8142,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    ranged_model,
                     npc_motion,
                     ranged_weapon,
                     ..
@@ -8062,6 +8155,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    ranged_model,
                     npc_motion && !mounted,
                 )
                 .map(|mut loaded| {
@@ -10373,7 +10467,15 @@ pub fn tick_live_ffxi_actors(
                 fishing_phase,
                 special,
                 mount_or_chocobo: idles_on_chocobo_clip(
-                    snap.is_some_and(|s| s.mount_or_chocobo),
+                    takes_mount_clip(
+                        snap.is_some_and(|s| s.mount_or_chocobo),
+                        is_self,
+                        index
+                            .by_id
+                            .get(&crate::scene::mount_actor_id(world_id))
+                            .map(|mount| mount.mount_is_chocobo),
+                        mount_attach_by_rider.contains_key(&world_id),
+                    ),
                     actor.chocobo_race,
                 ),
                 mount_pose: mount_attach_by_rider
@@ -10874,7 +10976,11 @@ pub fn update_ffxi_render_actor_lighting(
             Without<kuluu_render_gfx::sun_moon::IsSun>,
         ),
     >,
-    q_actors: Query<(&FfxiRenderActor, &GlobalTransform)>,
+    (mut q_actors, parts): (
+        Query<(&mut FfxiRenderActor, &GlobalTransform)>,
+        Query<(&FfxiInstanceSlot, &ViewVisibility)>,
+    ),
+    time: Res<Time>,
     (collision, mut ground_memo): (
         Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
         Local<kuluu_render_gfx::dat_mzb::GroundLightingMemo>,
@@ -10981,9 +11087,10 @@ pub fn update_ffxi_render_actor_lighting(
     let minutes =
         (kuluu_render_gfx::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32;
     // Actors fog through the entity range of the area they stand in, not the terrain range.
-    let fog_scale =
-        graphics.map_or(1.0, |g| g.draw_distance_scale) * clipping.map_or(1.0, |c| c.actors);
+    let settings_scale = graphics.map_or(1.0, |g| g.draw_distance_scale);
+    let clipping = clipping.as_deref().copied().unwrap_or_default();
     let entity_fog = |record: &ffxi_dat::weather::WeatherRecord| {
+        let fog_scale = settings_scale * clipping.in_zone(Some(record)).actors;
         kuluu_render_gfx::weather::fog_range(
             record,
             kuluu_render_gfx::weather::FogClass::Entity,
@@ -10996,11 +11103,20 @@ pub fn update_ffxi_render_actor_lighting(
         .or(weather.current)
         .map_or(Vec4::ZERO, |record| entity_fog(&record));
     let fixed_light_on = blur_effect_on(config.as_deref());
-    for (actor, transform) in &q_actors {
+    let elapsed_frames = time.delta_secs() * FRAME_RATE;
+    // `PostUpdate` writes the visibility, so here it tells what the last frame drew.
+    let drawn_slots: std::collections::HashSet<u32> = parts
+        .iter()
+        .filter(|(_, visibility)| visibility.get())
+        .map(|(slot, _)| slot.0)
+        .collect();
+    for (mut actor, transform) in &mut q_actors {
         let mut lighting = lighting.clone();
         lighting.fog_range = zone_fog;
-        if let Some(record) = ground_memo
-            .lighting_at(&collision, transform.translation())
+        let found = ground_memo.lighting_at(&collision, transform.translation());
+        if let Some(record) = actor
+            .last_ground
+            .resolve(collision.source_file_id(), found)
             .and_then(|ground| weather.sample_for_area(ground.area, minutes))
         {
             lighting.fog_range = entity_fog(&record);
@@ -11012,6 +11128,11 @@ pub fn update_ffxi_render_actor_lighting(
             lighting.dir1_dir = Vec4::ZERO;
             lighting.dir1_color = Vec4::ZERO;
         }
+        let drawn = actor
+            .instance_slots
+            .iter()
+            .any(|slot| drawn_slots.contains(slot));
+        actor.area_light.apply(&mut lighting, drawn, elapsed_frames);
         if let Some(fixed) = actor.fixed_light.filter(|_| fixed_light_on) {
             apply_fixed_light(&mut lighting, fixed);
         }
@@ -11094,7 +11215,13 @@ pub fn update_ffxi_actor_point_lights(
         }
         return;
     }
-    let count = settings.model_light_count as usize;
+    // The baseline takes an actor's lamps from the floor only
+    // (docs/charts/world-render-actor-light-and-shadow.md, "Rule: actor draw").
+    let count = if settings.point_shadows() {
+        settings.model_light_count as usize
+    } else {
+        0
+    };
     let fixed_light_on = blur_effect_on(config.as_deref());
     for (mut actor, gt) in &mut q_actors {
         actor.shadow_point_light = None;
@@ -11102,7 +11229,8 @@ pub fn update_ffxi_actor_point_lights(
             continue;
         }
         let pos = gt.translation();
-        let ground = ground_memo.lighting_at(&collision, pos);
+        let found = ground_memo.lighting_at(&collision, pos);
+        let ground = actor.last_ground.resolve(collision.source_file_id(), found);
         let cached_valid = actor
             .point_light_selection
             .as_ref()
@@ -11678,6 +11806,7 @@ mod actor_texture_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_model: None,
             ranged_weapon: None,
             scale_percent: None,
         };
@@ -16569,7 +16698,6 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
-                            target_height: None,
                             routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -16654,7 +16782,6 @@ mod pose_resolution_tests {
                         stage: SchedulerStage {
                             clock_window: None,
                             hand_off_to: None,
-                            target_height: None,
                             routine_call: 0,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
@@ -17793,7 +17920,6 @@ mod pose_resolution_tests {
                 stage: ffxi_dat::scheduler::SchedulerStage {
                     clock_window: None,
                     hand_off_to: None,
-                    target_height: None,
                     routine_call: 0,
                     id: *b"mi1?",
                     ..stage.stage
@@ -20556,6 +20682,25 @@ mod pose_resolution_tests {
         );
     }
 
+    #[test]
+    fn real_dat_rod_index_twelve_loads_the_second_fishing_file() {
+        const ROD_SLOT: u16 = 8 << 12;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (rod_index, second) in [(10, false), (12, true), (13, false)] {
+            let word = Some(ROD_SLOT | rod_index);
+            let loaded = load_pc_with_sub_model(&root, 1, false, &[], None, None, None, None, word)
+                .expect("load Hume M");
+            // The give-up routine's motion in the second file alone.
+            assert_eq!(
+                is_fishing_routine_motion(&loaded.routines, DatId::from_str("rx2?")),
+                second,
+                "rod index {rod_index}"
+            );
+        }
+    }
+
     /// The Elvaan male model and the clips of its fishing DAT, or `None` without an install.
     fn load_elvaan_m_fishing() -> Option<(LoadedActor, Vec<SkeletonAnimation>)> {
         use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET};
@@ -22071,6 +22216,7 @@ mod look_key_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_model: None,
             ranged_weapon: None,
             scale_percent: None,
             mipmaps: true,
@@ -22115,6 +22261,16 @@ mod look_key_tests {
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn another_players_rider_waits_for_the_seat_of_a_mount_that_is_no_chocobo() {
+        assert!(!takes_mount_clip(true, false, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(false), true));
+        assert!(takes_mount_clip(true, true, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(true), false));
+        assert!(takes_mount_clip(true, false, None, false));
+        assert!(!takes_mount_clip(false, false, Some(false), true));
     }
 
     #[test]
@@ -22204,6 +22360,7 @@ mod actor_dat_root_tests {
                 main_weapon: None,
                 sub_weapon: None,
                 sub_model: None,
+                ranged_model: None,
                 ranged_weapon: None,
                 scale_percent: None,
             },
@@ -22300,8 +22457,8 @@ mod native_layers;
 mod pop_routine;
 pub use motion_playback::{MotionLayerSample, MotionPlaybackSample, MotionStageSample};
 use native_layers::{
-    register_idle_layers, register_presentation_locomotion, register_selected_layers,
-    trace_stale_layers, NativeLayers,
+    live_retarget_rate, register_idle_layers, register_presentation_locomotion,
+    register_selected_layers, trace_stale_layers, NativeLayers,
 };
 
 #[cfg(test)]

@@ -215,7 +215,7 @@ fn text_input_prompt(window: i32) -> &'static str {
 }
 
 /// Ticks of the reference's frame-delta clock in one second.
-const TICKS_PER_SECOND: f32 = 60.0;
+const TICKS_PER_SECOND: f32 = ffxi_dat::dmsg::TICKS_PER_SECOND as f32;
 
 /// The delivery inputs of one event update. The clock is whole sixtieths of
 /// measured wall time with the fraction carried; it is distinct from the
@@ -410,6 +410,8 @@ pub struct DialogSession {
     /// message frame that is up, through the same gate as a player confirm.
     /// Cleared when the event ends.
     auto_confirm: bool,
+    /// Sub-area ids from event 0x75 case 2 that the map connection has not sent.
+    sub_area_reports: Vec<u16>,
     pub(crate) walk_pacer: crate::session::event_transport::WalkPacer,
     /// Server requests that wait for the periodic send. Cleared with the event.
     pub(crate) held_requests: crate::session::event_transport::HeldRequests,
@@ -504,6 +506,7 @@ impl DialogSession {
             emote_files: EmoteFiles::default(),
             model_loader: Default::default(),
             auto_confirm: false,
+            sub_area_reports: Vec::new(),
             walk_pacer: Default::default(),
             held_requests: Default::default(),
             chocobet_refresh: None,
@@ -807,7 +810,7 @@ impl DialogSession {
         note_player_control(&mut self.player_released, &raw_cues);
         note_local_mode(&mut self.secondary_flags, &raw_cues);
         self.zone_songs.note_cues(&raw_cues);
-        let raw_cues = self.take_auto_confirm(raw_cues);
+        let raw_cues = self.take_session_cues(raw_cues);
         let raw_cues = arm_motion_holds(
             &mut runner,
             raw_cues,
@@ -954,6 +957,11 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
+            // With an event update sent and not yet released, the reference
+            // ignores Escape and shows its menu again when the reply arrives
+            // (kuluu-session/src/session/event_transport/contracts/pending_tag.rs
+            // `cancel_waits_for_the_pending_tag`). The cancel is not latched.
+            Drive::BackCancel | Drive::Cancel if self.has_pending_tag() => Advance::Waiting,
             // 0x42 locks the event, not its list window: the reference leaves
             // event 6100's list on Escape
             // (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
@@ -2568,13 +2576,22 @@ const EVENT_END_RETURN_BIT: u32 = 1;
 
 /// Keep the flags a 0x38 local-mode write sets, for the idle release gate.
 impl DialogSession {
-    /// Apply the auto-confirm cues to the flag and drop them: they have no
-    /// wire form.
-    fn take_auto_confirm(&mut self, cues: Vec<EventCue>) -> Vec<EventCue> {
+    /// The sub-area ids the running event asked to report to the server.
+    pub(crate) fn take_sub_area_reports(&mut self) -> Vec<u16> {
+        std::mem::take(&mut self.sub_area_reports)
+    }
+
+    /// Consume the cues that only change session state and drop them: they
+    /// have no wire form.
+    fn take_session_cues(&mut self, cues: Vec<EventCue>) -> Vec<EventCue> {
         cues.into_iter()
             .filter(|cue| match cue {
                 EventCue::AutoConfirm { on } => {
                     self.auto_confirm = *on;
+                    false
+                }
+                EventCue::SceneSubAreaReport { sub_area } => {
+                    self.sub_area_reports.push(*sub_area);
                     false
                 }
                 _ => true,
@@ -3094,8 +3111,8 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         | EventCue::SoundVolume { .. } => {
             unreachable!("window and audio cues resolve before this match")
         }
-        EventCue::AutoConfirm { .. } => {
-            unreachable!("auto-confirm cues are consumed before resolution")
+        EventCue::AutoConfirm { .. } | EventCue::SceneSubAreaReport { .. } => {
+            unreachable!("session cues are consumed before resolution")
         }
         EventCue::ZoneSchedulerStop { .. } => {
             unreachable!("arm_motion_holds rewrites zone-routine stops before resolution")
@@ -4490,6 +4507,8 @@ pub struct ItemWording {
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
     statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
+    /// Items a message named since the last take.
+    pub(crate) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
 
 impl std::fmt::Debug for ItemWording {
@@ -4523,6 +4542,7 @@ impl ItemWording {
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
             statuses: std::sync::OnceLock::new(),
+            item_lookups: Default::default(),
         }
     }
 
@@ -4761,6 +4781,7 @@ impl ItemWording {
         // Id 0 names no item, though the DAT row carries a lone ".". Other
         // ids print that "." as the reference does (items 11 and 44,
         // docs/ballista-survey-131d-w118-20261205.json).
+        self.item_lookups.note(item_id);
         let name = self
             .table()?
             .lookup(item_id)
@@ -4772,6 +4793,7 @@ impl ItemWording {
     /// The install's plural log name for an item ("pickaxes"), else its
     /// singular slot name. Id 0 names no item.
     fn plural_name(&self, item_id: u16) -> Option<String> {
+        self.item_lookups.note(item_id);
         self.table()?
             .lookup(item_id)
             .filter(|_| item_id != 0)
@@ -7797,7 +7819,7 @@ pub(crate) mod tests {
             session.begin_ready(trigger).unwrap(),
             Begin::Frame(_)
         ));
-        let kept = session.take_auto_confirm(vec![
+        let kept = session.take_session_cues(vec![
             EventCue::AutoConfirm { on: true },
             EventCue::LocalMode { mode: 1 },
         ]);
@@ -7815,9 +7837,9 @@ pub(crate) mod tests {
             matches!(session.tick(0.0), Advance::Waiting | Advance::Frame(_)),
             "the last segment's confirm reaches the script"
         );
-        session.take_auto_confirm(vec![EventCue::AutoConfirm { on: false }]);
+        session.take_session_cues(vec![EventCue::AutoConfirm { on: false }]);
         assert!(!session.auto_confirm);
-        session.take_auto_confirm(vec![EventCue::AutoConfirm { on: true }]);
+        session.take_session_cues(vec![EventCue::AutoConfirm { on: true }]);
         session.finish();
         assert!(!session.auto_confirm, "the event end clears the flag");
     }

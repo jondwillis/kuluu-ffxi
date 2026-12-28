@@ -360,7 +360,7 @@
     "The states that double speed, lock-on movement and the virtual slot 0x198 branch were not read through",
     "Host timeGetTime and Sleep behaviour not read"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",
@@ -664,7 +664,7 @@
     "whether selection is delayed while actor word +0x80 is not zero, or by a running event routine",
     "when the server sets event mode bit 0x8000, and whether it sends patrol updates to a player in an event"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",

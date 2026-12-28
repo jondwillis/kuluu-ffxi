@@ -304,10 +304,15 @@ fn sequence_routine(asset: &TransportAsset, animation: u8) -> Option<&Scheduler>
     asset.routines.iter().find(|r| r.name == name)
 }
 
+/// The position and facing that the sequence's path stages give the ship, or `None` when no
+/// stage places it. A path stage that was over when this client caught the sequence up places
+/// nothing, so a ship that was already docked keeps its wire position and heading
+/// (docs/ship-sequence-seek-static-implement-084c-w610-20261226.json).
 fn transport_pose(
     asset: &TransportAsset,
     animation: u8,
     elapsed_frames: f32,
+    caught_up_frames: f32,
 ) -> Option<(Vec3, Option<f32>)> {
     let routine = sequence_routine(asset, animation)?;
     let mut position = None;
@@ -323,6 +328,9 @@ fn transport_pose(
             continue;
         };
         let duration = stage.stage.duration_u32() as f32;
+        if caught_up_frames > 0.0 && stage.frame as f32 + duration <= caught_up_frames {
+            continue;
+        }
         let progress = if duration > 0.0 {
             ((elapsed_frames - stage.frame as f32) / duration).clamp(0.0, 1.0)
         } else {
@@ -371,6 +379,9 @@ pub struct RenderedTransportPose {
 struct TransportPlayback {
     key: Option<(u8, Option<u32>)>,
     offset_frames: f32,
+    /// The age the sequence already had when this client started it part-way, or zero when it
+    /// started at its first frame.
+    caught_up_frames: f32,
     /// The sequence this client last drew the ship in.
     drawn: Option<(u8, Option<u32>)>,
     /// The sequence whose file routine this model last started. A rebuilt model runs its
@@ -409,10 +420,10 @@ impl TransportPlayback {
         let key = Some((animation, start));
         if self.key != key {
             self.key = key;
-            self.offset_frames = if frames < SEEK_THRESHOLD_FRAMES {
-                frames
+            (self.offset_frames, self.caught_up_frames) = if frames < SEEK_THRESHOLD_FRAMES {
+                (frames, 0.0)
             } else {
-                0.0
+                (0.0, frames)
             };
         }
         (frames - self.offset_frames).max(0.0)
@@ -479,7 +490,7 @@ fn pose_transports(
         let length = sequence_routine(asset, wire.animation).map(Scheduler::end_frame);
         *visibility = shown(playback.draws(record, animation_start, age, length));
         let (position, yaw) = age
-            .and_then(|age| transport_pose(asset, wire.animation, age))
+            .and_then(|age| transport_pose(asset, wire.animation, age, playback.caught_up_frames))
             .unwrap_or((native, None));
         let yaw = yaw.unwrap_or_else(|| heading_yaw(wire.heading));
         *transform = native_model_transform(position, yaw);
@@ -711,7 +722,6 @@ mod tests {
                 local_dir: [0; 4],
                 motion_clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
                 random_gate_bit: None,
-                target_height: None,
                 routine_call: 0,
             },
         }
@@ -1292,16 +1302,16 @@ mod tests {
             ]),
             ..Default::default()
         };
-        let start = transport_pose(&asset, FIRST_SHIP_ANIMATION, 0.0).unwrap();
+        let start = transport_pose(&asset, FIRST_SHIP_ANIMATION, 0.0, 0.0).unwrap();
         assert!(start.0.distance(Vec3::new(110.0, 0.0, 0.0)) < 0.001);
-        let mid = transport_pose(&asset, FIRST_SHIP_ANIMATION, 30.0).unwrap();
+        let mid = transport_pose(&asset, FIRST_SHIP_ANIMATION, 30.0, 0.0).unwrap();
         assert!(mid.0.distance(Vec3::new(39.289_32, 0.0, 0.0)) < 0.001);
         assert!((mid.1.unwrap().abs() - std::f32::consts::PI).abs() < 0.001);
-        let dock = transport_pose(&asset, FIRST_SHIP_ANIMATION, 90.0).unwrap();
+        let dock = transport_pose(&asset, FIRST_SHIP_ANIMATION, 90.0, 0.0).unwrap();
         assert!(dock.0.distance(Vec3::new(10.0, 0.0, 15.0)) < 0.001);
-        let late = transport_pose(&asset, FIRST_SHIP_ANIMATION, 9000.0).unwrap();
+        let late = transport_pose(&asset, FIRST_SHIP_ANIMATION, 9000.0, 0.0).unwrap();
         assert!(late.0.distance(Vec3::new(10.0, 0.0, 30.0)) < 0.001);
-        assert!(transport_pose(&asset, 0, 0.0).is_none());
+        assert!(transport_pose(&asset, 0, 0.0, 0.0).is_none());
 
         assert!((eased_progress(0.5, 1) - std::f32::consts::FRAC_1_SQRT_2).abs() < 0.0001);
         let mut playback = TransportPlayback::default();
@@ -1309,6 +1319,13 @@ mod tests {
         assert_eq!(playback.elapsed(18, Some(100), 360.0), 60.0);
         assert_eq!(playback.elapsed(19, Some(200), 900.0), 900.0);
         assert_eq!(playback.elapsed(18, Some(300), 600.0), 600.0);
+        assert_eq!(playback.caught_up_frames, 600.0);
+        // Both path stages are over at a catch-up of 600 frames, so neither places the ship.
+        assert!(transport_pose(&asset, FIRST_SHIP_ANIMATION, 600.0, 600.0).is_none());
+        // A catch-up in the middle of the first stage still follows it.
+        assert!(transport_pose(&asset, FIRST_SHIP_ANIMATION, 30.0, 30.0).is_some());
+        assert_eq!(playback.elapsed(19, Some(400), 599.0), 0.0);
+        assert_eq!(playback.caught_up_frames, 0.0);
         voyage_frame_contract();
 
         // vendor/server/data/zones/mhaura/zone.yaml mhaura_selbina_boat: every 1152,

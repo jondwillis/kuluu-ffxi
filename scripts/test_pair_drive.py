@@ -750,6 +750,16 @@ class CompareGoldenTest(unittest.TestCase):
         self.assertTrue(pd.diff_values({"camera.chase_yaw": 1.571}, {"camera.chase_yaw": -1.571}, tol=0.05))
         self.assertTrue(pd.diff_values({"camera.distance": 1.571}, {"camera.distance": -4.712}, tol=0.05))
 
+    def test_a_path_keeps_its_own_tolerance(self):
+        specs = [{"path": "camera.a", "tol": 0.1}, "camera.b"]
+        ref = {"camera.a": 1.0, "camera.b": 1.0}
+        self.assertEqual(pd.diff_values(ref, {"camera.a": 1.09, "camera.b": 1.0}, specs=specs), [])
+        self.assertEqual([d["path"] for d in pd.diff_values(ref, {"camera.a": 1.2, "camera.b": 1.09}, specs=specs)],
+                         ["camera.a", "camera.b"])
+        self.assertEqual(pd.diff_values(ref, {"camera.a": 1.2, "camera.b": 1.2}, tol=0.3, specs=specs), [])
+        with self.assertRaises(pd.DriveError):
+            pd.diff_values(ref, ref, specs=[{"path": "camera.a", "tol": -1}])
+
     def test_compare_reports_differences_and_missing(self):
         p = self.pair({"menu": "equip", "cur": 2, "only_ref": 1}, {"menu": "equip", "ui": {"cur": 3}})
         out = p.compare(["menu", "cur=ui.cur", "only_ref"])

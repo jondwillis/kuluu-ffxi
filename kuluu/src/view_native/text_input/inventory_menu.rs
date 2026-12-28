@@ -191,6 +191,24 @@ fn inventory_menu_input_system(
     }
 }
 
+/// The Items Options box's reading of `key`. Only Cancel leaves it here: the reference box
+/// ignores every direction (docs/charts/input-gamepad-options-box.md). The window key leaves
+/// it before this.
+fn options_box_key(bindings: &Bindings, key: &Key) -> kuluu_render::hud::item_detail::SortPaneKey {
+    use kuluu_render::hud::item_detail::SortPaneKey;
+    if bindings.matches_logical(Action::NavUp, key) {
+        SortPaneKey::Up
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        SortPaneKey::Down
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        SortPaneKey::Confirm
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        SortPaneKey::Exit
+    } else {
+        SortPaneKey::Other
+    }
+}
+
 /// One key on an Items level.
 pub(super) fn inventory_key(
     key: &Key,
@@ -210,7 +228,7 @@ pub(super) fn inventory_key(
     // the enhanced bag tabs add the other bags to that cycle. Up/Down clamp at
     // both ends, and Left/Right shift cursor and page together by a full row
     // count.
-    use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
+    use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId};
     use kuluu_render::hud::item_screen::step_cursor;
     if let MenuKind::ItemRetrieve {
         index, quantity, ..
@@ -235,19 +253,7 @@ pub(super) fn inventory_key(
             return InventoryKey::Claimed(None);
         }
         if t.item_menu_focus.sort_focused() {
-            let pane_key = if t.bindings.matches_logical(Action::NavUp, key) {
-                SortPaneKey::Up
-            } else if t.bindings.matches_logical(Action::NavDown, key) {
-                SortPaneKey::Down
-            } else if t.bindings.matches_logical(Action::NavConfirm, key) {
-                SortPaneKey::Confirm
-            } else if t.bindings.matches_logical(Action::NavLeft, key)
-                || t.bindings.matches_logical(Action::NavCancel, key)
-            {
-                SortPaneKey::Exit
-            } else {
-                SortPaneKey::Other
-            };
+            let pane_key = options_box_key(t.bindings, key);
             match sort_pane_key(t.item_menu_focus, t.sort_options, pane_key) {
                 Some(SortOptionId::RecycleBin) => {
                     if kuluu_render::hud::item_screen::open_recycle_bin(
@@ -560,6 +566,16 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_direction_does_not_leave_the_items_options_box() {
+        use kuluu_render::hud::item_detail::SortPaneKey;
+        let bindings = Bindings::default();
+        for key in [Key::ArrowLeft, Key::ArrowRight] {
+            assert_eq!(options_box_key(&bindings, &key), SortPaneKey::Other);
+        }
+        assert_eq!(options_box_key(&bindings, &Key::Escape), SortPaneKey::Exit);
+    }
 
     #[test]
     fn the_page_key_turns_the_items_card_and_the_equipment_candidate_card() {

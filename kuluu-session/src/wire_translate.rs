@@ -78,6 +78,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         status_icon_expiries: s.status_icon_expiries.clone(),
 
         ability_recasts: s.ability_recasts.clone(),
+        ability_charge_adjustments: s.ability_charge_adjustments.clone(),
 
         logout_countdown: s.logout_countdown.map(|c| wire::LogoutCountdown {
             seconds_remaining: c.seconds_remaining,
@@ -88,6 +89,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         weather: s.current_weather.map(wire::Weather::from_lsb),
         weather_transition_minutes: s.current_weather_transition_minutes,
+        weather_requests: s.weather_requests,
 
         equipped: resolve_equipment(s),
         equipped_refs: s.equipment.map(|reference| {
@@ -147,6 +149,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
         player_comment: s.player_comment.clone(),
+        arrival_entities_awaited: s.arrival_entities_awaited,
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
         campaign: s.campaign.clone(),
@@ -712,6 +715,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             fade_frames,
         }),
         AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
+        AgentEvent::ItemNamesLookedUp { ids } => Some(wire::ViewerEvent::ItemNamesLookedUp { ids }),
         AgentEvent::EventSoundVolume {
             mask,
             permille,
@@ -744,6 +748,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::ZoneLineEntered { line_id })
         }
         AgentEvent::ZoneLineRefused => Some(wire::ViewerEvent::ZoneLineRefused),
+        AgentEvent::SubAreaDropped => Some(wire::ViewerEvent::SubAreaDropped),
         AgentEvent::MapGroupMember { id, zone, pos } => Some(wire::ViewerEvent::MapGroupMember {
             id,
             zone,

@@ -239,6 +239,7 @@ impl LocalMenuSession {
 
 #[cfg(test)]
 mod tests {
+    use ffxi_dat::furnishing::FurnishingTable;
     use kuluu_snapshot::{LayoutCell, MogHouseMenuLevel};
 
     use super::super::tests::{layout_safe_chooser, pick};
@@ -293,6 +294,56 @@ mod tests {
             .map(|p| (p.slot, p.column, p.level, p.row))
             .collect();
         assert_eq!(sent, [(3, 4, 5, 4), (1, 4, 0, 4)]);
+    }
+
+    /// The desk, a three by three surface, and the pitcher, a single stackable cell, as the
+    /// install's table has them.
+    fn stacking_table() -> FurnishingTable {
+        let mut body = vec![0u8; 0x400 * 8];
+        for row in [[2, 0, 21, 0, 3, 3, 50, 0], [4, 0, 91, 0, 1, 1, 50, 0]] {
+            let at = usize::from(row[2]) * 8;
+            body[at..at + 8].copy_from_slice(&row);
+        }
+        let mut dat = b"furn".to_vec();
+        let units = (16 + body.len()) / 16;
+        dat.extend_from_slice(&(0x59u32 | (units as u32) << 7).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend_from_slice(&body);
+        FurnishingTable::parse(&dat).unwrap()
+    }
+
+    #[test]
+    fn without_a_viewer_remove_is_dim_on_a_surface_that_carries_something() {
+        // The desk is on columns 0 to 2 and rows 6 to 8, and the pitcher above row 6.
+        for (column, level, dim) in [(0, 5, true), (8, 5, false), (0, 0, false)] {
+            let (mut s, _) = layout_safe_chooser();
+            let mut pitcher = BED.to_vec();
+            pitcher[6] = column;
+            pitcher[7] = level;
+            let safe = s.furnishings_mut();
+            safe.apply_attr(&attr(1, 1, 21, BED));
+            safe.apply_attr(&attr(1, 3, 91, &pitcher));
+            safe.read_table(|| Some(stacking_table()));
+            s.back();
+            let Back::Frame(view) = s.back() else {
+                panic!("the view with no menu");
+            };
+            let menu = match pick(&mut s, &view, "") {
+                Advance::Frame(frame) => frame,
+                other => panic!("{other:?}"),
+            };
+            let remove = menu
+                .choices
+                .iter()
+                .position(|row| row == REMOVE_ROW)
+                .expect("a Remove row");
+            let runs = menu.choice_colors.get(remove);
+            assert_eq!(
+                runs.is_some_and(|runs| !runs.is_empty()),
+                dim,
+                "column {column}, level {level}"
+            );
+        }
     }
 
     #[test]

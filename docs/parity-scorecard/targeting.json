@@ -1064,12 +1064,12 @@
   {
    "family": "targeting",
    "scenario": "/attack <st> while not engaged opens the sub-target cursor",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference opens the arrow (on self with no target, on the targeted partner). Kuluu opens nothing. The red-distance threshold is not yet measured.",
+   "reason": "Paired 2026-12-27: the cursor opens on self with no target and on a targeted PC; Escape sends nothing; Enter on a mob engages.",
    "bead": "kuluu-next-hzud1",
-   "evidence": "artifacts/implement-084c-w770/dwfc/nt2_ref.png, nt2_kuluu.png, j3_ref.png, j3_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w311/hzud1/nt1_ref.png, nt1_kuluu.png, pt1_ref.png, pt2_kuluu.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
   },
   {
    "family": "targeting",
@@ -1232,12 +1232,12 @@
   {
    "family": "targeting",
    "scenario": "Untargeted idle player hit by a monster skill from a dynamic mob (s2c 0x028 category 11): target switches to the attacker; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference sets the Target box and arrow on the mob; Kuluu keeps no target (target.id read back after every skill line).",
+   "reason": "Paired again 2026-12-27, both directions: the victim's client targets the mob, the bystander stays untargeted. The earlier run sent the line from the other client.",
    "bead": "kuluu-next-w7r7.184",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/target_box_4.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png",
+   "identity": "implement-d433-w311-c9b6a26ae-inject"
   },
   {
    "family": "targeting",
@@ -1248,6 +1248,73 @@
    "bead": "kuluu-next-f6s0.37.20",
    "evidence": "artifacts/survey-b64a-w115/tab/hud.png, subs.png; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
    "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt> on a typed line: party rows, start row, Up and Down wrap, Left and Right, Escape, Enter casts on an in-zone member",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: own pet in the cycle and Tab stepping",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference cycles party rows only and ignores Tab; Kuluu adds the pet and steps on Tab",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: confirm on a member in another zone",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference refuses with 'You cannot attack that target.'; Kuluu casts on the caster",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <st> with a monster as main target: default sub-target candidate",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference opens the cursor on self. Kuluu opens it on the monster.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-d433-w311/hzud1/mob_cand.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <st> sub-target arrow turns red past attack range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference arrow blue at 24.9 yalms and red at 25.1, 26 and 29. Kuluu stays blue.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-d433-w311/hzud1/arrows.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor on the main target: the main target arrow stays drawn under it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the gold main arrow under the sub arrow. Kuluu draws the sub arrow only.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-d433-w311/hzud1/arrow_zoom.png, arrows.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Untargeted idle player hit by a monster skill (category 11): target switches to the attacker; synthetic provider (not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Both directions: the victim's client targets the Synmob, the bystander stays untargeted.",
+   "bead": "kuluu-next-w7r7.184",
+   "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png, r_after.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae-inject"
   }
  ]
 }

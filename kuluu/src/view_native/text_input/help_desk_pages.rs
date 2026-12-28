@@ -9,8 +9,8 @@
 //! topic's entries, the four support requests, the first question and the
 //! Config menu. Enter on an entry with pages opens its illustrated page in the viewer
 //! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the install's `cg_e` page
-//! images (see `ffxi_dat::primer`). While a page is open the held movement keys pan it, and
-//! the movement owner holds the character
+//! images (see `ffxi_dat::primer`). While a page is open the held movement keys or left pad stick pan it,
+//! PageUp, PageDown or the right pad stick zoom it, and the movement owner holds the character
 //! (docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json). A support row with no child node stays read-only, because its
 //! reference result was not observed. Cancel in the support tree moves the cursor to Return, and
 //! Return leaves the tree in one step (docs/help-desk-paired-observations-20261201.json).
@@ -47,15 +47,22 @@ use kuluu_snapshot::PlayerSearchScope;
 use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 
+use crate::view_native::gamepad_input::PadStickIntent;
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::{SlashCommandRegistry, PRIMER_COMMANDS};
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-help-desk");
 
-/// How fast a held movement key pans a primer page, in UI units a second. A
-/// Kuluu choice: the reference pan step is not measured.
-const PRIMER_PAN_SPEED: f32 = 480.0;
+/// How fast a held key or stick pans a primer page, in surface widths a second:
+/// about 460 pixels a second at 1280 wide
+/// (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
+const PRIMER_PAN_SPEED: f32 = 460.0 / 1280.0;
+/// How fast the page's side grows or shrinks, in surface widths a second.
+const PRIMER_ZOOM_SPEED: f32 = 1.0;
+/// The stick deflection that counts as held. The reference ignores 0.3 and
+/// moves at full deflection; nothing between was read.
+const PRIMER_STICK_HELD: f32 = 0.5;
 
 /// Notice table entries `Go back.` and `Return.` (ROM/165/72.DAT, game
 /// 30261102_0).
@@ -253,7 +260,7 @@ fn reset(
     mut config: ResMut<HelpDeskConfig>,
 ) {
     pages.clear();
-    page_view.close();
+    *page_view = PrimerPageView::default();
     *config = HelpDeskConfig::default();
 }
 
@@ -570,12 +577,13 @@ fn open_mentor_search(
     }
 }
 
-/// Pans the open primer page with the held movement keys. Forward shows more
-/// of the top of the page, as a view that moves with the key does.
+/// Pans and zooms the open primer page from the held keys and pad sticks.
+/// Forward and left show the page's top and left.
 fn pan_primer_page(
     time: Res<Time>,
     keys: Option<Res<ButtonInput<KeyCode>>>,
     bindings: Option<Res<Bindings>>,
+    stick: Option<Res<PadStickIntent>>,
     mut page_view: ResMut<PrimerPageView>,
 ) {
     let (Some(keys), Some(bindings)) = (keys, bindings) else {
@@ -584,15 +592,29 @@ fn pan_primer_page(
     if !page_view.is_open() {
         return;
     }
+    let stick = stick.map(|stick| *stick).unwrap_or_default();
+    let pushed = |axis: f32| {
+        if axis.abs() > PRIMER_STICK_HELD {
+            axis.signum()
+        } else {
+            0.0
+        }
+    };
     let held = |action| f32::from(u8::from(bindings.pressed(action, &keys)));
     let left = held(Action::TurnLeft).max(held(Action::StrafeLeft));
     let right = held(Action::TurnRight).max(held(Action::StrafeRight));
-    let delta = Vec2::new(
-        left - right,
-        held(Action::MoveForward) - held(Action::MoveBackward),
-    );
-    if delta != Vec2::ZERO {
-        page_view.pan_by(delta * PRIMER_PAN_SPEED * time.delta_secs());
+    let pan = Vec2::new(
+        right - left + pushed(stick.movement.x),
+        held(Action::MoveBackward) - held(Action::MoveForward) - pushed(stick.movement.y),
+    )
+    .clamp(Vec2::NEG_ONE, Vec2::ONE);
+    let zoom =
+        (held(Action::PageUp) - held(Action::PageDown) + pushed(stick.camera.y)).clamp(-1.0, 1.0);
+    if zoom != 0.0 {
+        page_view.zoom_by(zoom * PRIMER_ZOOM_SPEED * time.delta_secs());
+    }
+    if pan != Vec2::ZERO {
+        page_view.pan_by(pan * PRIMER_PAN_SPEED * time.delta_secs());
     }
 }
 
@@ -923,7 +945,7 @@ mod tests {
     }
 
     #[test]
-    fn a_held_movement_key_pans_the_open_primer_page() {
+    fn held_keys_and_sticks_pan_and_zoom_the_open_primer_page() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
@@ -931,19 +953,63 @@ mod tests {
             ))
             .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings())
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<PadStickIntent>()
             .init_resource::<PrimerPageView>()
             .add_systems(Update, pan_primer_page);
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::Numpad2);
+        fn view(app: &App) -> (Vec2, f32) {
+            let view = app.world().resource::<PrimerPageView>();
+            (view.corner(), view.zoom())
+        }
+        let step = |app: &mut App, key: Option<KeyCode>, stick: PadStickIntent| {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.reset_all();
+            if let Some(key) = key {
+                keys.press(key);
+            }
+            app.insert_resource(stick);
+            let before = view(app);
+            app.update();
+            let after = view(app);
+            (after.0 - before.0, after.1 - before.1)
+        };
+        let still = PadStickIntent::default();
         app.update();
         app.update();
-        assert_eq!(app.world().resource::<PrimerPageView>().pan(), Vec2::ZERO);
+        let (moved, _) = step(&mut app, Some(KeyCode::Numpad2), still);
+        assert_eq!(moved, Vec2::ZERO, "no page is open");
         app.world_mut().resource_mut::<PrimerPageView>().show(1, 1);
-        app.update();
-        let pan = app.world().resource::<PrimerPageView>().pan();
-        assert_eq!(pan.x, 0.0);
-        assert!(pan.y < 0.0, "back shows more of the page's foot: {pan}");
+
+        let (moved, _) = step(&mut app, Some(KeyCode::Numpad2), still);
+        assert!(moved.y > 0.0 && moved.x == 0.0, "back shows the foot");
+        let (moved, _) = step(&mut app, Some(KeyCode::Numpad4), still);
+        assert!(moved.x < 0.0 && moved.y == 0.0);
+        let weak = PadStickIntent {
+            movement: Vec2::new(0.3, 0.3),
+            camera: Vec2::new(0.0, 0.3),
+        };
+        assert_eq!(step(&mut app, None, weak), (Vec2::ZERO, 0.0));
+        let (moved, _) = step(
+            &mut app,
+            None,
+            PadStickIntent {
+                movement: Vec2::Y,
+                camera: Vec2::X,
+            },
+        );
+        assert!(moved.y < 0.0, "stick up shows the top");
+        let (_, grown) = step(&mut app, Some(KeyCode::PageUp), still);
+        assert!(grown > 0.0);
+        let (_, shrunk) = step(&mut app, Some(KeyCode::PageDown), still);
+        assert!(shrunk < 0.0);
+        let (_, grown) = step(
+            &mut app,
+            None,
+            PadStickIntent {
+                movement: Vec2::ZERO,
+                camera: Vec2::Y,
+            },
+        );
+        assert!(grown > 0.0);
     }
 
     #[test]

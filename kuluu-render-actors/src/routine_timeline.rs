@@ -8,6 +8,7 @@ use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
 use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
+use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::vana_time::VanaClock;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
@@ -60,6 +61,10 @@ pub struct ModelRoutineContext {
     /// The caster's target index, for the ready-spark field. `None` when the routine runs on an
     /// entity without a world identity.
     pub act_index: Option<u16>,
+
+    /// The caster is a trust (s2c 0x00E `Flags3.TrustFlag`). An entity without a snapshot record
+    /// is not one.
+    pub trust: bool,
 }
 
 // Condition field selectors a model routine reads from its caster
@@ -72,6 +77,11 @@ const MODEL_FIELD_PREVIOUS_MODE: u32 = 0x3c;
 // 2348; neither condition has an identified meaning yet, so Kuluu reads only the index.
 pub const MODEL_FIELD_READY_SPARKS_SUPPRESSED: u32 = 0x3d;
 const FIRST_DYNAMIC_ACT_INDEX: u16 = 0x700;
+// FFXiMain.dll 30261102_0 condition field 0x3E (read at VA 0x10062A21): 1 for a trust caster, else
+// 0. It tests entity +0x12C bit 22, which the entity packet handlers (stores at VA 0x1009A8AF and
+// 0x1009C576) copy from bit 0 of packet byte 0x28. A skill DAT's `fai0` picks `ft10` for a trust
+// and `ft00` for any other caster with it.
+pub const MODEL_FIELD_TRUST: u32 = 0x3e;
 // The value the previous-mode field reads when no mode was applied before.
 const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 
@@ -170,7 +180,10 @@ impl ModelRoutineContext {
     fn answers(selector: u32) -> bool {
         matches!(
             selector,
-            MODEL_FIELD_MODE | MODEL_FIELD_PREVIOUS_MODE | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+            MODEL_FIELD_MODE
+                | MODEL_FIELD_PREVIOUS_MODE
+                | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+                | MODEL_FIELD_TRUST
         )
     }
 
@@ -181,6 +194,7 @@ impl ModelRoutineContext {
             displayed_mode: actor.inputs.special.sub,
             previous_mode: actor.inputs.special.previous_mode,
             act_index: None,
+            trust: false,
         }
     }
 
@@ -194,6 +208,7 @@ impl ModelRoutineContext {
             MODEL_FIELD_READY_SPARKS_SUPPRESSED => self
                 .act_index
                 .map(|index| u32::from(index >= FIRST_DYNAMIC_ACT_INDEX)),
+            MODEL_FIELD_TRUST => Some(u32::from(self.trust)),
             _ => None,
         }
     }
@@ -274,6 +289,7 @@ fn routine_reaches_stage(
         displayed_mode: mode,
         previous_mode: None,
         act_index: None,
+        trust: false,
     };
     for frame in 0..=routine.end_frame() {
         routine.branches.decide_with(frame, |test| {
@@ -1227,6 +1243,27 @@ impl ActiveScheduler {
         })
     }
 
+    /// The 0x7A stage that holds this routine's actor on `frame`, with the actor that it holds to.
+    /// The stage that fired last wins. A stage without a target holds nothing.
+    fn target_point_at(&self, frame: u32) -> Option<(Entity, ffxi_dat::scheduler::TargetPoint)> {
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(|(index, t)| {
+                self.branches.stage_admitted(*index) == Some(true)
+                    && t.frame <= frame
+                    && frame < t.frame + t.stage.duration_u32()
+            })
+            .filter_map(|(index, t)| match t.stage.kind {
+                StageKind::TargetPointHold(point) => {
+                    Some((t.frame, self.stage_target(index)?, point))
+                }
+                _ => None,
+            })
+            .max_by_key(|(fired, ..)| *fired)
+            .map(|(_, target, point)| (target, point))
+    }
+
     pub fn actor_rotation_intervals_at(
         &self,
         frame: u32,
@@ -1617,6 +1654,15 @@ impl ActiveSchedulers {
             .any(|r| r.blink_held_at(r.current_frame()))
     }
 
+    /// The 0x7A hold on this entity ([`ActiveScheduler::target_point_at`]), from the routine that
+    /// was queued last. The hold lasts only while its routine runs.
+    pub fn target_point_now(&self) -> Option<(Entity, ffxi_dat::scheduler::TargetPoint)> {
+        self.routines
+            .iter()
+            .rev()
+            .find_map(|r| r.target_point_at(r.current_frame()))
+    }
+
     /// Every 0x89 LockLookAt interval this entity's running routines cover, each read at its own
     /// routine clock.
     pub fn lock_look_at_intervals_now(&self) -> Vec<crate::look_at_gates::LockLookAtInterval> {
@@ -1786,6 +1832,7 @@ pub fn tick_active_schedulers(
     #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     q_building: Query<(), With<ActorBuildPending>>,
+    scene: Option<Res<SceneState>>,
 ) {
     let dt = routine_delta_secs(&time, routine_clock.as_deref());
     for (entity, mut scheds) in &mut q {
@@ -1797,7 +1844,16 @@ pub fn tick_active_schedulers(
             .map_or_else(ModelRoutineContext::default, ModelRoutineContext::of_actor);
         #[cfg(target_arch = "wasm32")]
         let mut context = ModelRoutineContext::default();
-        context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
+        if let Ok(world) = q_world.get(entity) {
+            context.act_index = Some(world.act_index);
+            context.trust = scene.as_deref().is_some_and(|scene| {
+                scene
+                    .snapshot
+                    .entities
+                    .iter()
+                    .any(|record| record.id == world.id && record.char_flags.trust)
+            });
+        }
         let mut passes = Vec::new();
         let building = q_building.contains(entity);
         for sched in &mut scheds.routines {
@@ -2175,9 +2231,16 @@ impl RoutineCompiler<'_, '_> {
 
     /// Enters the scope of a child that `link` starts and returns the caller's, which the call
     /// site puts back. Every routine inlined so far is in `calls` or still open in `path`.
-    fn enter_child(&mut self, link: u8) -> ProxyScope {
+    fn enter_child(&mut self, link: &TimedStage, guards: &[Guard]) -> ProxyScope {
         let call = (self.calls.len() + self.path.len()) as u32;
-        let child = self.scope.of_child(link, call);
+        let (child, inherit) = self.scope.of_child(&link.stage, call);
+        if let Some(stage) = inherit {
+            let inherit = TimedStage {
+                stage,
+                frame: link.frame,
+            };
+            self.out.push((inherit, guards.to_vec(), self.target));
+        }
         std::mem::replace(&mut self.scope, child)
     }
 
@@ -2306,7 +2369,7 @@ impl RoutineCompiler<'_, '_> {
                 // name does not replace it. The child's own links reach past the caster, so they
                 // inline through `lookup`.
                 if let Some(child) = caster.get(&timed.stage.id) {
-                    let caller = self.enter_child(timed.stage.raw_type);
+                    let caller = self.enter_child(&timed, &guards);
                     self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
                     self.scope = caller;
                     let reach = self.lookup.after(caster);
@@ -2344,7 +2407,7 @@ impl RoutineCompiler<'_, '_> {
                             } else {
                                 0
                             };
-                            let caller = self.enter_child(timed.stage.raw_type);
+                            let caller = self.enter_child(&timed, &guards);
                             self.inline(&timed.stage.id, timed.frame, birth, &guards);
                             self.scope = caller;
                         }

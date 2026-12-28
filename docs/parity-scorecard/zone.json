@@ -276,6 +276,14 @@
    "bead": "kuluu-next-f6s0.73",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json case zone_sample; artifacts/survey-b64a-w56/zones/",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Ordinary zone line arrival: fade-in duration from first light to full brightness",
+   "status": "matched",
+   "bead": "kuluu-next-yxn4.147",
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   }
  ]
 }

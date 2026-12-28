@@ -55,7 +55,6 @@ fn attach_pet_gauge(
                 },
             ))
             .with_children(|root| {
-                root.spawn(crate::hud::party_frame::pet_row_pointer());
                 style::spawn_outlined(
                     root,
                     Node::default(),

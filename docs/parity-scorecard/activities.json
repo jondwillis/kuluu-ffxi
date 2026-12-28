@@ -939,12 +939,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk card scene: chocobo and event camera on the card pages (confirmation and paddock entry) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The first card page shows bare ground in Kuluu; the reference draws the chocobo. Later framing differs.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.8",
-   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/A2, A7, A2d",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/race/a2_kuluu.png artifacts/implement-d433-w307/race/a2_ref.png artifacts/implement-d433-w307/race/p2_kuluu.png artifacts/implement-d433-w307/race/p2_ref.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "activities",
@@ -1177,12 +1175,10 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
-   "identity": "d433-w287-a6301f049",
-   "reason_class": "needs-fix",
-   "reason": "Synthetic provider. 50 agrees (nothing seen in both). For 49 the reference draws no body and no nameplate on Phamelise and on Pourette; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build."
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/look/m49_47_kuluu.png, artifacts/implement-d433-w313/l2/look/m50_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744-inject"
   },
   {
    "family": "activities",

@@ -728,12 +728,12 @@
   {
    "family": "quests-roe",
    "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
-   "status": "different",
+   "status": "matched",
    "reason_class": "undecided",
-   "reason": "Kuluu plays a shrinking close effect for the detail window over the list. The stored reference sheet shows only the prompt's effect; a full-rate reference capture has not confirmed it.",
+   "reason": "Kuluu e4e3d7744: the detail is gone in the next frame; only the prompt draws a close effect, as in the implement-d433-w272 reference reading.",
    "bead": "kuluu-next-i8s67",
-   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg against artifacts/implement-084c-w737/roe/ref_claim_transition.png",
-   "identity": "084c-w822-30935b64b"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "quests-roe",

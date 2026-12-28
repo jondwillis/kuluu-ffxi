@@ -809,22 +809,22 @@
   {
    "family": "audio",
    "scenario": "Ferry voyage music after its track ends (a track with no loop point)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference plays 106 once, 198 s, and is then silent (two voyages). Kuluu logs no loop point and its code loops the track; its audible output was not recorded.",
+   "reason": "Kuluu cbccdf364 starts 106 once with no loop point and reports no loop or restart over 262 s; a looping track still loops. Audible output was not recorded.",
    "bead": "kuluu-next-zm81.59",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l1-bgm.txt; artifacts/implement-d433-w327/l1-chat_log.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "audio",
    "scenario": "Music level and position when the zone track returns after battle: ramp and restart versus continue",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference continues 109 from the saved position at the set volume. Kuluu plays 109 again; its code starts from the beginning with a 1 s fade-in (position not observable in its log).",
+   "reason": "Paired 2026-12-28: the reference and Kuluu both continue 109 from the saved position at the set level, with no ramp.",
    "bead": "kuluu-next-zm81.27.1",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   },
   {
    "family": "audio",
@@ -854,6 +854,22 @@
    "bead": "kuluu-next-zm81.60",
    "evidence": "artifacts/survey-b64a-w125/k2-sound.txt (reference), artifacts/survey-b64a-w125/k4-sound.txt (Kuluu)",
    "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Player footstep sound ids on dry ground and in rain (La Theine Plateau)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.129",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Feretory zone-in song is track 126",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.27.3",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
   }
  ]
 }

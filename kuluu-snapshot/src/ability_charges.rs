@@ -62,13 +62,14 @@ const fn charge_row(
 
 /// The server builds a group timer from these charge times (LandSandBoat
 /// `sql/abilities_charges.sql`), so the client needs them to read it back.
+/// They are unreduced; [`ChargeProfile::reduced`] applies merits and job
+/// point gifts.
 ///
 /// The reference (pin 4cb22de, game 30261102_0) showed these maxima: SCH40 2,
 /// SCH75 4, SCH99 5, COR75 Quick Draw 2, BST75 Ready 3
 /// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json),
 /// and a 48 s charge at SCH99. The other charge times and the level
 /// thresholds are the server's and are unverified against the reference.
-/// Merit reductions of the charge time (packet 0x119 Calc2) are not applied.
 static CHARGE_TABLE: [ChargeRow; 7] = [
     charge_row(READY_RECAST_GROUP, JOB_BEASTMASTER, 25, 3, 30),
     charge_row(QUICK_DRAW_RECAST_GROUP, JOB_CORSAIR, 40, 2, 60),
@@ -99,6 +100,19 @@ pub fn charge_profile(recast_group: u16, main: (u8, u8), sub: (u8, u8)) -> Optio
 }
 
 impl ChargeProfile {
+    /// The profile under the group's s2c 0x119 `Calc2`, the signed change in
+    /// seconds of the time all charges take to come back. The reference
+    /// divides that reduced time by the charge count
+    /// (docs/runsheets/charge-time-reductions-survey-b64a-w51.md).
+    pub fn reduced(self, adjustment_secs: i16) -> ChargeProfile {
+        let max = u32::from(self.max_charges);
+        let full = (max * self.charge_secs).saturating_add_signed(i32::from(adjustment_secs));
+        ChargeProfile {
+            charge_secs: full / max.max(1),
+            ..self
+        }
+    }
+
     /// State for a recast group whose server timer has `remaining_secs` left.
     pub fn state(self, remaining_secs: u32) -> ChargeState {
         if remaining_secs == 0 || self.charge_secs == 0 {

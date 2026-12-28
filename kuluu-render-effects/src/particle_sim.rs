@@ -1,5 +1,6 @@
 mod census;
 mod child_frame;
+mod child_links;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
 mod emit_gate;
@@ -13,6 +14,7 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod velocity_tracks;
 mod voyage;
 mod weighted;
 
@@ -754,6 +756,8 @@ struct ChildDraw {
     mat: Handle<FfxiParticleMaterial>,
     draw_path: D3mDrawPath,
     tracks: GeneratorTracks,
+    /// The generators that sec2 0x3C links to this one, each a [`ChildPayload::Draw`].
+    links: Vec<ChildFactory>,
 }
 
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
@@ -798,6 +802,8 @@ struct GeneratorTracks {
     emission_rate: Option<KeyFrameTrack>,
     // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
     clock_emission_rate: Option<KeyFrameTrack>,
+    // The section-1 0x12..0x14 birth-velocity curves, sampled at the generator's life progress.
+    velocity: [Option<KeyFrameTrack>; 3],
 }
 
 impl GeneratorTracks {
@@ -871,6 +877,9 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
+            velocity: std::array::from_fn(|axis| {
+                resolve_curve(def.velocity_tracks[axis], def.velocity_track_curves[axis])
+            }),
         }
     }
 
@@ -998,11 +1007,9 @@ struct LiveGenerator {
     origin_routine: Option<RoutineOrigin>,
     /// The routine call that started this generator, whose position proxies place it.
     scope: Option<RoutineScope>,
-    /// The target of the stage that started the generator, for an action on several targets.
-    /// `None` follows the owner's [`crate::scheduler_runtime::ActionTarget`].
-    area_target: Option<Entity>,
-    /// The fixed height of the target that the generator follows; see [`AttachTarget`].
-    target_height: Option<f32>,
+    /// The target of the routine that started the generator. `None` follows the owner's
+    /// [`crate::scheduler_runtime::ActionTarget`].
+    stage_target: Option<Entity>,
     /// For a sec4 0x01 expiry child: the owner and routine of the generator that expired into
     /// it, with the child's own name as `gen_id`. Stop, dampen and owner stages reach the child
     /// by the resource they name, not by its parent (rule B of
@@ -1437,8 +1444,7 @@ impl LiveGenerator {
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
             scope: None,
-            area_target: None,
-            target_height: None,
+            stage_target: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -1882,6 +1888,14 @@ struct AttachActor<'a> {
     /// The fit size of a host with no pose; see [`EffectHostBounds`].
     host_bounds: Option<EffectHostBounds>,
     pose: Option<AttachPose<'a>>,
+    /// The Bevy height that every reference point of a fixed-height position proxy takes.
+    fixed_height: Option<f32>,
+}
+
+impl AttachActor<'_> {
+    fn at_fixed_height(&self, point: Vec3) -> Vec3 {
+        self.fixed_height.map_or(point, |y| point.with_y(y))
+    }
 }
 
 fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachActor<'a>> {
@@ -1892,6 +1906,7 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
         yaw: pose.as_ref().map_or(xf.rotation, AttachPose::yaw),
         host_bounds: q.host_bounds.get(entity).ok().copied(),
         pose,
+        fixed_height: None,
     })
 }
 
@@ -1901,6 +1916,15 @@ fn attach_actor<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Atta
 // nearest the camera eye. An actor without a pose, or an index the table lacks, gives its feet.
 // Unverified: read the reference's resolved point for index 2.
 fn reference_point(
+    actor: &AttachActor<'_>,
+    reference: u8,
+    other: Option<Vec3>,
+    camera_eye: Option<Vec3>,
+) -> Vec3 {
+    actor.at_fixed_height(posed_reference_point(actor, reference, other, camera_eye))
+}
+
+fn posed_reference_point(
     actor: &AttachActor<'_>,
     reference: u8,
     other: Option<Vec3>,
@@ -2048,7 +2072,7 @@ fn two_point_rotation(span: Vec3) -> Quat {
 }
 
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (10-12 and 16-31): the caster's source reference, or for a target-side type the target's ring
+// (11, 12 and 16-31): the caster's source reference, or for a target-side type the target's ring
 // entry nearest the caster unless the source reference is itself a selector; the celestial and
 // unattached types sit at the caster's feet.
 fn legacy_attach_point(
@@ -2073,19 +2097,19 @@ fn legacy_attach_point(
         AttachType::SourceActor
         | AttachType::SourceActorTargetFacing
         | AttachType::SourceToTargetBasis
-        | AttachType::ZoneActorA
         | AttachType::ZoneActorB
         | AttachType::ZoneActorC => {
             reference_point(caster, def.attach_eid, Some(target.world), camera_eye)
         }
         AttachType::SourceReferenceMatrix
+        | AttachType::TargetReferenceMatrix
         | AttachType::None
         | AttachType::Sun
         | AttachType::Moon => caster.world,
     }
 }
 
-// Mode 9 remaps only these source references, in this order. Every other value, the plain
+// Modes 9 and 10 remap only these references, in this order. Every other value, the plain
 // 0x30-0x35 included, names a reference directly; the 49-51 nearest-ring selectors and the
 // static nameplate rule of `reference_point` do not apply here
 // (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
@@ -2100,9 +2124,10 @@ fn reference_matrix_index(eid: u8) -> usize {
     }
 }
 
-/// The attach frame of mode 9: the full world matrix of the source actor's reference `eid`,
-/// the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
-/// 1, the frame turns with the animated joint, not with the actor yaw. With no source actor the
+/// The attach frame of modes 9 and 10: the full world matrix of reference `eid` on the source
+/// (9) or the target (10), the joint's posed matrix times the reference record's own rotation
+/// and offset. Unlike mode 1, the frame turns with the animated joint, not with the actor yaw.
+/// With no actor the
 /// frame is the identity. It is the identity too for a skeleton whose motion never resolved:
 /// the reference draws those elements at the world origin, away from the actor
 /// (docs/reference-matrix-motionless-implement-b978-w29-20261222.json). An actor with no pose
@@ -2135,13 +2160,15 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
                     * kuluu_render_core::coords::ffxi_to_bevy_basis().inverse(),
             ))
         });
-    frame.unwrap_or((actor.world, actor.yaw))
+    let (translation, rotation) = frame.unwrap_or((actor.world, actor.yaw));
+    (actor.at_fixed_height(translation), rotation)
 }
 
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
 // turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
-// length replacing the X position fit. An untracked target stands in as the caster so a routine
+// length replacing the X position fit. 9 and 10 take the full matrix of the caster's source
+// reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
 /// The frame a generator from `assets` spawns in. An unattached generator of a set flagged
@@ -2168,8 +2195,6 @@ fn generator_frame(
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct AttachTarget {
     entity: Option<Entity>,
-    /// The fixed height of [`ffxi_dat::scheduler::SchedulerStage::target_height`].
-    height: Option<f32>,
     /// The routine call whose position proxies stand in for the caster and the target.
     scope: Option<RoutineScope>,
 }
@@ -2191,6 +2216,7 @@ fn attach_frame(
             yaw: Quat::IDENTITY,
             host_bounds: None,
             pose: None,
+            fixed_height: None,
         });
         let target = q.attach_target(target, owner, caster);
         return Some(AttachFrame {
@@ -2207,13 +2233,7 @@ fn attach_frame(
         });
     }
     let caster = q.attach_caster(owner, target.scope)?;
-    let target_height = target.height;
-    let mut target = q.attach_target(target, owner, caster);
-    if let Some(height) = target_height {
-        // FFXI heights grow downward.
-        target.world.y = -height;
-        target.pose = None;
-    }
+    let target = q.attach_target(target, owner, caster);
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2236,6 +2256,10 @@ fn attach_frame(
             };
             let span = end - start;
             (start, two_point_rotation(span), Some(span.length()))
+        }
+        mode::TARGET_REFERENCE_MATRIX => {
+            let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
+            (point, turn, None)
         }
         _ => (
             legacy_attach_point(def, &caster, &target, camera_eye),
@@ -2462,6 +2486,7 @@ fn arm_rumble_effect(
     envelope: ffxi_dat::particle_gen::KeyFrameTrack,
     scale: ffxi_dat::particle_gen::RumbleScale,
     caster: Option<Entity>,
+    target: Option<Entity>,
     near: f32,
     far: f32,
     camera_factor: f32,
@@ -2486,7 +2511,8 @@ fn arm_rumble_effect(
             camera_factor,
             life_frames,
         )
-        .with_scale_rule(scale, caster),
+        .with_scale_rule(scale, caster)
+        .with_scale_target(target),
     ));
 }
 
@@ -2573,14 +2599,12 @@ pub fn spawn_particle_generators(
         {
             sim.event_stages.insert(message.id);
         }
-        let area_target = ev.target.filter(|_| {
-            q_scheds
-                .get(ev.actor)
-                .is_ok_and(|s| s.is_area_action(ev.identity.routine_instance))
-        });
+        // The routine's own target first: the actor's ActionTarget keeps its first writer, so a
+        // self-target skill that starts during an auto-attack would draw on the victim
+        // (docs/paired-effect-readings-implement-d433-w295-20261227.json, howl).
+        let stage_target = ev.target;
         let target = AttachTarget {
-            entity: area_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
-            height: ev.stage.stage.target_height,
+            entity: stage_target.or_else(|| q_action_target.get(ev.actor).ok()?.0),
             scope: Some(RoutineScope::of(ev)),
         };
         let Ok((actor_xf, entity_assets, zone_routine)) = q_actors.get(ev.actor) else {
@@ -2702,8 +2726,7 @@ pub fn spawn_particle_generators(
                                     routine: ev.scheduler,
                                 },
                                 scope: RoutineScope::of(ev),
-                                area_target,
-                                target_height: ev.stage.stage.target_height,
+                                stage_target,
                                 duration: ev.stage.stage.duration_u16(),
                                 message: message.id,
                             },
@@ -2747,8 +2770,7 @@ pub fn spawn_particle_generators(
                                 routine: ev.scheduler,
                             },
                             scope: RoutineScope::of(ev),
-                            area_target,
-                            target_height: ev.stage.stage.target_height,
+                            stage_target,
                             duration: ev.stage.stage.duration_u16(),
                             message: message.id,
                         },
@@ -2845,6 +2867,7 @@ pub fn spawn_particle_generators(
                 def.rumble_scale
                     .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
                 Some(ev.actor),
+                stage_target,
                 near,
                 far,
                 camera_factor,
@@ -2975,8 +2998,7 @@ pub fn spawn_particle_generators(
                 routine: ev.scheduler,
             }),
             scope: Some(RoutineScope::of(ev)),
-            area_target,
-            target_height: ev.stage.stage.target_height,
+            stage_target,
             def_directory: def_dir,
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
@@ -4103,9 +4125,8 @@ pub fn track_attached_origins(
         }
         let target = AttachTarget {
             entity: g
-                .area_target
+                .stage_target
                 .or_else(|| q_action_target.get(origin_routine.owner).ok()?.0),
-            height: g.target_height,
             scope: g.scope,
         };
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
@@ -4115,8 +4136,7 @@ pub fn track_attached_origins(
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
-        // A target with a fixed height keeps the yaw it started with.
-        if follow.follow_facing && g.target_height.is_none() {
+        if follow.follow_facing {
             g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
         }
     }
@@ -4285,21 +4305,10 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
             if entities.contains(&parent) && !births.contains_key(&parent) {
                 return true;
             }
-            let mut emitted = Vec::new();
-            if frames > 0.0 {
-                for position in births.get(&parent).into_iter().flatten() {
-                    for _ in 0..emission_count(g) {
-                        let life = varied_life(g);
-                        emit(g, life);
-                        if let Some(particle) = g.particles.last_mut() {
-                            if g.def.parent_position_copy {
-                                particle.pos += *position;
-                            }
-                            emitted.push(particle.pos);
-                        }
-                    }
-                }
-            }
+            let emitted = match births.get(&parent) {
+                Some(at) if frames > 0.0 => child_links::emit_at_births(g, at),
+                _ => Vec::new(),
+            };
             births.insert(g.entity, emitted);
             false
         });
@@ -4571,6 +4580,7 @@ fn instantiate_child_generators(
         // A child's field answers to the generator holding its factory, so a dampen on that generator
         // takes the haze with the rest of the effect instead of only its particles.
         let factory_origin = sim.generators[r.factory_owner].origin_routine;
+        let stage_target = sim.generators[r.factory_owner].stage_target;
         let lineage = lineage_origin(&sim.generators, r.factory_owner);
         match &f.payload {
             ChildPayload::Sound {
@@ -4665,6 +4675,7 @@ fn instantiate_child_generators(
                     envelope.clone(),
                     *scale,
                     factory_origin.map(|o| o.owner),
+                    stage_target,
                     *near,
                     *far,
                     *camera_factor,
@@ -4692,19 +4703,9 @@ fn instantiate_child_generators(
                 )
                 .filter(|_| r.owner.is_some())
                 .map_or(EmissionClock::Legacy, EmissionClock::Ordinary);
+                let links = std::mem::take(&mut d.links);
                 let mesh = meshes.add(empty_mesh());
-                let entity = commands
-                    .spawn((
-                        InGameEntity,
-                        Mesh3d(mesh.clone()),
-                        MeshMaterial3d(d.mat.clone()),
-                        Transform::IDENTITY,
-                        Visibility::default(),
-                        bevy::camera::visibility::NoFrustumCulling,
-                        bevy::light::NotShadowCaster,
-                        bevy::light::NotShadowReceiver,
-                    ))
-                    .id();
+                let entity = child_links::spawn_mesh_entity(commands, &mesh, &d.mat);
                 let single = r.owner.is_none() && range_exempt(&d.def);
                 let expiry_origin = lineage
                     .filter(|_| r.owner.is_none())
@@ -4724,6 +4725,7 @@ fn instantiate_child_generators(
                 };
                 let mut child = LiveGenerator {
                     expiry_origin,
+                    stage_target,
                     setup_position,
                     emission,
                     emit_window_frames: r.window,
@@ -4768,6 +4770,7 @@ fn instantiate_child_generators(
                         p.child_gens.push(new_idx);
                     }
                 }
+                child_links::spawn_links(sim, new_idx, links, commands, meshes);
                 // The reference updates the clone once inside the parent's creation, and a
                 // single-element expiry child once before it stops it.
                 if r.owner.is_some() || single {
@@ -4781,6 +4784,7 @@ fn instantiate_child_generators(
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
                     advance_generator(&mut sim.generators[new_idx], first);
+                    child_links::emit_linked_births(sim, new_idx);
                     sim.generators[new_idx].stopped |= single || r.one_update;
                     updated = true;
                 }
@@ -4896,8 +4900,9 @@ fn resolve_child_bindings(
             }
             continue;
         };
-        // A cycle in the binding chain would recurse forever; retail data has none.
-        if !visited.insert((child_dir, id)) {
+        // A cycle in the binding chain would recurse forever; retail data has none. Two parents
+        // may bind the same generator, so an id leaves the set after its own chain.
+        if visited.contains(&(child_dir, id)) {
             error!(
                 "child generator '{}' of gen '{}' [{}] forms a binding cycle — chain dropped",
                 String::from_utf8_lossy(&id),
@@ -4932,9 +4937,21 @@ fn resolve_child_bindings(
             });
             continue;
         }
-        let Some((template, sprite_frames, tex, draw_path)) =
-            resolve_mesh(tier, global, child_dir, child_def, images, false)
-        else {
+        visited.insert((child_dir, id));
+        let child = child_links::drawable_child(
+            child_def,
+            tier,
+            global,
+            ChunkLabel {
+                directory: child_dir,
+                name: id,
+            },
+            images,
+            mats,
+            visited,
+        );
+        visited.remove(&(child_dir, id));
+        let Some(child) = child else {
             error!(
                 "child generator '{}' of gen '{}' [{}] has no drawable mesh — binding dropped",
                 String::from_utf8_lossy(&id),
@@ -4943,31 +4960,10 @@ fn resolve_child_bindings(
             );
             continue;
         };
-        let specular = specular_layer(child_def, draw_path, tier, global, images);
-        let mat = mats.add(
-            FfxiParticleMaterial::for_def(child_def, tex, NO_DAT_ORDER, draw_path)
-                .with_specular(specular),
-        );
         out.push(ChildFactory {
-            name: id,
-            children: resolve_child_bindings(
-                child_def, tier, global, child_dir, images, mats, visited,
-            ),
             on_expiry,
             placement,
-            payload: ChildPayload::Draw(Box::new(ChildDraw {
-                label: ChunkLabel {
-                    directory: child_dir,
-                    name: id,
-                },
-                def: *child_def,
-                template,
-                sprite_frames,
-                mat,
-                draw_path,
-                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None)
-                    .with_point_spawn(child_def, child_dir, tier, global),
-            })),
+            ..child
         });
     }
     out
@@ -5296,6 +5292,7 @@ fn update_births(sim: &mut ParticleSimulator, first_new_child: usize, frames: f3
         } else if index >= first_new_child && parent_updated == Some(true) {
             refresh_child(sim, index, step);
             advance_generator(&mut sim.generators[index], step);
+            child_links::emit_linked_births(sim, index);
         }
     }
 }
@@ -5328,6 +5325,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
+
+    velocity_tracks::apply(g, pre_age);
 
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
@@ -7872,6 +7871,8 @@ mod tests {
     mod camera_space_mesh;
     mod census;
     mod child_frame;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod child_links;
     mod cleanup_capture;
     mod clock_emission_rate;
     #[cfg(not(target_arch = "wasm32"))]
@@ -7897,10 +7898,13 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     #[cfg(not(target_arch = "wasm32"))]
+    mod routine_target;
+    #[cfg(not(target_arch = "wasm32"))]
     mod sandoria_lamp_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
@@ -8041,6 +8045,8 @@ mod tests {
             emission_rate_track: None,
             clock_emission_rate_track: None,
             clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            velocity_tracks: [None; 3],
+            velocity_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
@@ -8259,8 +8265,7 @@ mod tests {
             vel_basis: Vec3::ONE,
             origin_routine: None,
             scope: None,
-            area_target: None,
-            target_height: None,
+            stage_target: None,
             expiry_origin: None,
             auto_owner: None,
             stopped: false,
@@ -8309,6 +8314,40 @@ mod tests {
             def_directory: [0; 4],
             haze_offset: None,
         }
+    }
+
+    #[test]
+    fn a_flash_of_an_area_pass_weighs_the_target_of_that_pass() {
+        let mut world = World::new();
+        let [mob, first, player] = [(); 3].map(|()| world.spawn_empty().id());
+        let flash = ffxi_dat::particle_gen::ScreenFlash {
+            near: 700.0,
+            far: 1000.0,
+            inner_r2: 4096.0,
+            outer_r2: 65536.0,
+            weight: ffxi_dat::particle_gen::RumbleScale {
+                other_scale: 0.25,
+                flags: 0,
+            },
+        };
+        let mut generator = live(def(1.0, 1.0, 1), 1.0);
+        generator.origin_routine = Some(RoutineOrigin {
+            owner: mob,
+            gen_id: *b"fls2",
+            routine: *b"main",
+        });
+        let mut weight = |stage_target: Option<Entity>| {
+            generator.stage_target = stage_target;
+            screen_flash::relation_weight(
+                &generator,
+                &flash,
+                |e| e == Some(player),
+                |caster| (caster == mob).then_some(first),
+            )
+        };
+        assert_eq!(weight(None), 0.25, "the caster's action target");
+        assert_eq!(weight(Some(first)), 0.25);
+        assert_eq!(weight(Some(player)), 1.0);
     }
 
     // Drive the emission math directly (no Bevy world), one tick's worth of frames per call.
@@ -15955,6 +15994,7 @@ mod tests {
                 world: VICTIM_WORLD,
                 yaw,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,
@@ -16023,7 +16063,6 @@ mod tests {
             stage: ffxi_dat::scheduler::SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
@@ -16199,6 +16238,7 @@ mod tests {
             yaw: Quat::IDENTITY,
             host_bounds: None,
             pose: None,
+            fixed_height: None,
         };
         assert_eq!(
             reference_point(&unposed, selector, Some(Vec3::X), None),
@@ -16208,6 +16248,7 @@ mod tests {
             world: FEET,
             yaw: Quat::IDENTITY,
             host_bounds: None,
+            fixed_height: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -16243,6 +16284,7 @@ mod tests {
                 world: FEET,
                 yaw: Quat::IDENTITY,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: actor.world_pose(),
                     skeleton: &actor.skeleton,
@@ -17520,22 +17562,39 @@ mod tests {
                 factor: 0x3FF,
             });
             let mut app = particle_app();
-            app.init_resource::<Time>();
+            app.init_resource::<Time>()
+                .init_resource::<PositionProxies>()
+                .add_systems(
+                    Update,
+                    crate::particle_sim::position_proxy::dispatch_position_proxy_stages
+                        .before(spawn_particle_generators),
+                );
             let player =
                 spawn_turned_actor(&mut app, &skeleton, &pose, ffxi(PLAYER[0]), Quat::IDENTITY);
             app.world_mut().entity_mut(player).insert((
                 synthetic_assets(d, SYNTHETIC_GENERATOR),
                 crate::scheduler_runtime::ActionTarget(None),
             ));
-            let mut stage = particle_stage(SYNTHETIC_GENERATOR);
-            stage.stage.target_height = target_height;
-            app.world_mut().write_message(SchedulerStageEvent {
-                identity: Default::default(),
-                actor: player,
-                target: None,
-                stage,
-                scheduler: SYNTHETIC_GENERATOR,
-            });
+            let mut stages = Vec::new();
+            if let Some(height) = target_height {
+                let mut proxy = particle_stage(SYNTHETIC_GENERATOR);
+                proxy.stage.kind = StageKind::PositionProxy {
+                    side: ProxySide::Target,
+                    follows_position: true,
+                    fixed_height: Some(ffxi_dat::scheduler::FixedHeight::new(height)),
+                };
+                stages.push(proxy);
+            }
+            stages.push(particle_stage(SYNTHETIC_GENERATOR));
+            for stage in stages {
+                app.world_mut().write_message(SchedulerStageEvent {
+                    identity: Default::default(),
+                    actor: player,
+                    target: None,
+                    stage,
+                    scheduler: SYNTHETIC_GENERATOR,
+                });
+            }
             app.update();
             for place in PLAYER {
                 app.world_mut()
@@ -18348,6 +18407,66 @@ mod tests {
         }
     }
 
+    // Modes 9 and 10 read the same matrix on opposite actors, and mode 2 keeps the target's yaw
+    // on the same reference.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn matrix_modes_turn_with_the_joint_of_the_caster_or_the_target() {
+        use ffxi_dat::particle_gen::attach_mode as mode;
+        const WAIST_REFERENCE: u8 = 1;
+        let mut skeleton = synthetic_skeleton();
+        let bend = Quat::from_rotation_x(std::f32::consts::FRAC_PI_2);
+        skeleton.joints[1].rotation = bend.to_array();
+        let caster_yaw = Quat::from_rotation_y(CASTER_FACING);
+        let target_yaw = Quat::from_rotation_y(TARGET_FACING);
+        for (attach_mode, world, yaw, turn) in [
+            (
+                mode::SOURCE_REFERENCE_MATRIX,
+                CASTER_WORLD,
+                caster_yaw,
+                bend,
+            ),
+            (
+                mode::TARGET_REFERENCE_MATRIX,
+                TARGET_WORLD,
+                target_yaw,
+                bend,
+            ),
+            (mode::TARGET, TARGET_WORLD, target_yaw, Quat::IDENTITY),
+        ] {
+            let mut d = synthetic_attached_def();
+            d.attach_mode = attach_mode;
+            d.attach_type =
+                ffxi_dat::particle_gen::AttachType::from_flag(u16::from(attach_mode)).unwrap();
+            // The side a mode does not read names the chest, so a swapped side misses the waist.
+            let chest = SYNTHETIC_CHEST_REFERENCE as u8;
+            let reads_caster = attach_mode == mode::SOURCE_REFERENCE_MATRIX;
+            (d.attach_eid, d.attach_target_reference) = if reads_caster {
+                (WAIST_REFERENCE, chest)
+            } else {
+                (chest, WAIST_REFERENCE)
+            };
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let (translation, rotation, position_fit, model_fit) = spawned_frame(&scene.app);
+            assert_eq!((position_fit, model_fit), (Vec3::ONE, Vec3::ONE));
+            let frame = AttachFrame {
+                translation,
+                rotation,
+                position_fit,
+                model_fit,
+            };
+            for offset in [Vec3::ZERO, Vec3::X, Vec3::Y, Vec3::Z] {
+                let element = frame.point(offset);
+                let expected = placed(world, yaw, SYNTHETIC_WAIST_JOINT + turn * offset);
+                assert!(
+                    element.distance(expected) < FRAME_TOLERANCE,
+                    "mode {attach_mode} offset {offset:?}: {element:?}, expected {expected:?}"
+                );
+            }
+        }
+    }
+
     // A routine stage's non-billboard element keeps its DAT rotation in the attach frame, as an
     // auto-run one does. The black-magic finish column `ge30` (rotation -pi/2 about x) stands
     // upright around the caster only through that orientation; a billboard element stays free.
@@ -18542,6 +18661,7 @@ mod tests {
                 height: 1.5,
             }),
             pose: None,
+            fixed_height: None,
         };
         let FitScales { width, height } = actor_fit_scales(&host);
         assert!((width - 6.0 / FIT_WIDTH_DIVISOR).abs() < 1e-6, "{width}");
@@ -18572,6 +18692,7 @@ mod tests {
             world: Vec3::ZERO,
             yaw: Quat::IDENTITY,
             host_bounds: None,
+            fixed_height: None,
             pose: Some(AttachPose {
                 pose: &pose,
                 skeleton: &skeleton,
@@ -18637,6 +18758,7 @@ mod tests {
                 world: Vec3::ZERO,
                 yaw: Quat::IDENTITY,
                 host_bounds: None,
+                fixed_height: None,
                 pose: Some(AttachPose {
                     pose: &pose,
                     skeleton: &skeleton,
@@ -18851,6 +18973,7 @@ mod tests {
                 mat: Handle::default(),
                 draw_path: D3mDrawPath::D3m,
                 tracks: GeneratorTracks::default(),
+                links: Vec::new(),
             })),
             children: Vec::new(),
         }

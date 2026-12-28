@@ -754,6 +754,9 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
+    /// The smallest size an item card shrinks to so an authored description line stays on one
+    /// row.
+    pub const LIST_FIT_MIN: Length = Length::points(12.5);
     /// Letter spacing, in logical pixels, of a list row in the proportional list face at [`LIST`]
     /// size: Config page and colour lists, Currencies, phrase picker and spell or attachment
     /// lists.
@@ -973,6 +976,8 @@ pub mod theme {
     /// The in-range sub-target arrow: the reference's blue-violet, hue about 247 degrees
     /// (docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json).
     pub const SUB_TARGET_ARROW: Color = Color::srgb_u8(110, 98, 200);
+    /// A sub-target mark at the pending command's range.
+    pub const SUB_TARGET_LIMIT: Color = Color::srgb_u8(208, 196, 72);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
     /// Neutral grey of the reference status EXP and NEXT Level lines, about (111, 111, 115).
     pub const NEUTRAL_GREY: Color = Color::srgb_u8(111, 111, 115);
@@ -1057,8 +1062,9 @@ pub mod theme {
         [Color::srgb_u8(95, 43, 48), Color::srgb_u8(78, 17, 40)];
     /// Fill behind the active numeric field (stack count, digit spinner).
     pub const FIELD_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
-    /// Tint on an item icon whose delivery slot is already sent.
-    pub const SENT_ICON_TINT: Color = Color::srgba(1.0, 1.0, 1.0, 0.35);
+    /// Tint on an item icon whose delivery slot is already sent: opaque, at
+    /// half the staged icon's brightness.
+    pub const SENT_ICON_TINT: Color = Color::srgb(0.5, 0.5, 0.5);
     /// The mid tones of the two Search rows the reference sets apart, red for
     /// Monstrosity and olive for Edit Comment.
     pub const PILL_TINT_RED: Color = Color::srgb_u8(150, 62, 70);

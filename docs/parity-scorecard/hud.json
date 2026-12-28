@@ -646,22 +646,20 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: cursor clamps where the map starts scrolling (left, right, upper, lower)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): reference x 100 to 1130 and y 104 to 430 at 1280x720; Kuluu x 256 to 1022 and y 288 to 430. Only the lower edge agrees.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: cursor box clamps x100..1130, y104..430; sheet covers the window at all four ends; panel stays top right.",
    "bead": "kuluu-next-zdd.23.10",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/conq_r_kuluu.png, artifacts/implement-d433-w300/frames/conq_d_kuluu.png, artifacts/implement-d433-w300/frames/conq_l_kuluu.png, artifacts/implement-d433-w300/frames/conq_u_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: the scroll stops with the sheet covering the window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): the reference map stops at its sheet edge; Kuluu scrolls on and shows the 3D world past the edge.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: cursor box clamps x100..1130, y104..430; sheet covers the window at all four ends; panel stays top right.",
    "bead": "kuluu-next-zdd.23.10",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/conq_r_kuluu.png, artifacts/implement-d433-w300/frames/conq_d_kuluu.png, artifacts/implement-d433-w300/frames/conq_l_kuluu.png, artifacts/implement-d433-w300/frames/conq_u_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "hud",
@@ -750,12 +748,12 @@
   {
    "family": "hud",
    "scenario": "Compass draws no NPC dot for an Auction Counter",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws no dot for Auction Counter entities; Kuluu draws one each (6 dots against 3).",
+   "reason": "Kuluu e4e3d7744 draws 3 dots at !pos -18 -3 -52 234, as recorded for the reference.",
    "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/shared-server-leftovers-paired-observations-survey-b64a-w47-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",
@@ -797,12 +795,12 @@
   {
    "family": "hud",
    "scenario": "Compass dots: Door:House entity and actors 8 yalm above the player",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws dots for them; the reference does not (pose !pos 4 -1 -20, zone 234).",
+   "reason": "Kuluu e4e3d7744 draws 2 dots at !pos 4 -1 -20 234, as in p1_ref.",
    "bead": "kuluu-next-rvly.47",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",
@@ -834,12 +832,10 @@
   {
    "family": "hud",
    "scenario": "Compass monster dot as NIN: fade with distance",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44: still too strong far out. Opacity Kuluu/reference 0.96/1.0 (23), 0.82/0.74 (26), 0.57/0.53 (30), 0.30/0.13 (34), 0.08/0 (35.5). The alpha fits the model but is blended in linear space.",
+   "status": "matched",
    "bead": "kuluu-next-wsj6g",
-   "evidence": "artifacts/implement-d433-w263/ng34_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/s46/compass/d23_kuluu.png, artifacts/implement-d433-w313/s46/compass/d26_kuluu.png, artifacts/implement-d433-w313/s46/compass/d30_kuluu.png, artifacts/implement-d433-w313/s46/compass/d34_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "hud",
@@ -847,12 +843,10 @@
    "needs": [
     "kuluu-next-rvly.53"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference (231,195,251) lavender; Kuluu (255,77,204) magenta.",
+   "status": "matched",
    "bead": "kuluu-next-rvly.53",
-   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/party/above0_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "hud",
@@ -860,12 +854,12 @@
    "needs": [
     "kuluu-next-rvly.54"
    ],
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference draws no dot for a party member 5.6 yalms away in height or for that member's pet; Kuluu draws both.",
+   "reason": "Paired 2026-12-28: at 3.4 yalms both fade the partner dot alike; at 6.5 neither draws the partner or partner-pet dot.",
    "bead": "kuluu-next-rvly.54",
-   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   },
   {
    "family": "hud",
@@ -890,12 +884,12 @@
   {
    "family": "hud",
    "scenario": "Compass NPC dot at 23 yalm",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. The reference draws a faded dot for NPC Gelzerio at 23.4 yalm; Kuluu cuts at 22.",
+   "reason": "Kuluu e4e3d7744 draws Gelzerio at 23.4 yalm faint, strength about 0.45 (reference about 0.39).",
    "bead": "kuluu-next-rvly.53",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/compass/p1_ref.png, p1_kuluu.png",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
   },
   {
    "family": "hud",

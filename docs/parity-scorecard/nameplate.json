@@ -535,12 +535,12 @@
   {
    "family": "nameplate",
    "scenario": "NPC name hidden by name_vis bit 0x08 (GM hideName)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference hides the name; Kuluu 176b6a6db keeps it. Fix written, not built or re-trialled.",
+   "reason": "Kuluu cbccdf364 hides the name while set, keeps the Target gauge and shows the name again, as recorded for the reference.",
    "bead": "kuluu-next-xwgdy",
-   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_kul2.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/hn3/f000000.png; artifacts/implement-d433-w327/hn4/f000000.png; reference docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "nameplate",
@@ -564,12 +564,12 @@
   {
    "family": "nameplate",
    "scenario": "Chair sitter: nameplate height above the standing anchor, scaled by the rider's size",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu already raised the name by 0.5 for the chair statuses; the rise now scales by the rider's model scale as the static read gives. No live height comparison of a scaled rider.",
+   "reason": "Within tolerance: matched camera, Galka /sitchair own view. Name rise from standing is 207 px in the reference and 203 px in Kuluu (under 0.05 yalm).",
    "bead": "kuluu-next-f6s0.116",
-   "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w306/chair/m.png, artifacts/implement-d433-w306/chair/r_stand_ref.png, artifacts/implement-d433-w306/chair/r_sit_ref.png, artifacts/implement-d433-w306/chair/k_stand_kuluu.png, artifacts/implement-d433-w306/chair/k_sit_kuluu.png",
+   "identity": "implement-d433-w306-8b6a342ba"
   },
   {
    "family": "nameplate",
@@ -645,6 +645,16 @@
    "bead": "kuluu-next-f6s0.37.9",
    "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
    "identity": "b64a-w122-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overhead name: width of the dark outline and solidity of the letters",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both, beside them 2.7 against 2.1 to 2.5, and names are solid.",
+   "bead": "kuluu-next-vca1u",
+   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
+   "identity": "d433-e4e3d7744"
   }
  ]
 }

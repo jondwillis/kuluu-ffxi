@@ -686,7 +686,7 @@ fn update_prices_texts(
             PricesText::RowName(slot) => match rows.get(start + slot) {
                 Some(row) => (
                     super::item_detail::list_name(table.as_deref(), row.item_no),
-                    row_color(start + slot == cursor && row.eligible, row.eligible),
+                    row_color(row.eligible),
                     Color::NONE,
                 ),
                 None => (String::new(), theme::TEXT, Color::NONE),
@@ -699,11 +699,7 @@ fn update_prices_texts(
                 Color::NONE,
             ),
             PricesText::RowPrice(slot) => match rows.get(start + slot) {
-                Some(row) => (
-                    row_price(row),
-                    row_color(start + slot == cursor && row.eligible, row.eligible),
-                    Color::NONE,
-                ),
+                Some(row) => (row_price(row), row_color(row.eligible), Color::NONE),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
             PricesText::DetailName => (detail_name.clone(), theme::TEXT, Color::NONE),

@@ -555,3 +555,45 @@ fn model_replacement_releases_old_requests_and_rebuilds_admission() {
         sequence
     );
 }
+
+// A skill routine starts two Motion stages on one frame for the two halves of a model: Final Exam's
+// `mot1` starts `wz10` (body) and `wz11` (six extra bones) together.
+#[test]
+fn motion_stages_of_one_family_on_one_frame_keep_both_clips() {
+    let local: Vec<SkeletonAnimation> = ["wz10", "wz11", "wz20"]
+        .into_iter()
+        .map(|id| (*clip(id)).clone())
+        .collect();
+    let local_clips: &[SkeletonAnimation] = &local;
+    let stage = || CompletionMotion {
+        local_clips,
+        duration_frames: 80.0,
+        max_loops: 1,
+        transition_in: HalfFrames::ZERO,
+        transition_out: HalfFrames::ZERO,
+        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+    };
+    let held = |actor: &FfxiRenderActor| {
+        let mut ids: Vec<String> = actor.action_clips.iter().map(|c| c.id.as_str()).collect();
+        ids.sort();
+        (actor.active_action_clip().map(|id| id.as_str()), ids)
+    };
+
+    let mut actor = actor_with_membership(Some(vec![0]));
+    actor.begin_completion_motion(DatId::from_name(b"wz10"), stage());
+    actor.begin_completion_motion(DatId::from_name(b"wz11"), stage());
+    assert_eq!(
+        held(&actor),
+        (
+            Some("wz1?".to_string()),
+            vec!["wz10".to_string(), "wz11".to_string()]
+        )
+    );
+
+    motion_selection::select_motion(&mut actor, 1.0, false, None);
+    actor.begin_completion_motion(DatId::from_name(b"wz20"), stage());
+    assert_eq!(
+        held(&actor),
+        (Some("wz20".to_string()), vec!["wz20".to_string()])
+    );
+}

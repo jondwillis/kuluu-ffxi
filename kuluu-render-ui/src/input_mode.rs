@@ -55,9 +55,7 @@ pub enum InputMode {
     Shop,
 }
 
-pub use crate::party_row_cursor::{
-    PartyRowCursor, PartyRowList, PartyRowSpot, ALLIANCE_ROWS, PARTY_ROWS,
-};
+pub use crate::party_row_cursor::{PartyRowCursor, PartyRowList, ALLIANCE_ROWS, PARTY_ROWS};
 
 /// The action pending behind a sub-target cursor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -156,6 +154,43 @@ impl GroundPoint {
     }
 }
 
+/// The range a spell puts on its sub-target cursor, in yalms
+/// (`FFXiMain.dll` 30261102_0 VA 0x10140A30).
+pub const SPELL_COMMAND_RANGE: f32 = 25.0;
+/// The range `/attack` puts on its sub-target cursor (`FFXiMain.dll` 30261102_0
+/// VA 0x1007A7A0, record 0x10336388).
+pub const ATTACK_COMMAND_RANGE: f32 = 30.0;
+/// Any command range reads out of range from here on.
+const REACH_CEILING: f32 = 25.0;
+/// Half-width of the band at the range.
+const REACH_BAND: f32 = 0.5;
+
+/// How a sub-target stands against the range of the pending command. The world
+/// arrow and the party row marker share this one rule (`FFXiMain.dll`
+/// 30261102_0 VA 0x10151BE0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CommandReach {
+    #[default]
+    Within,
+    AtLimit,
+    Beyond,
+}
+
+impl CommandReach {
+    /// `distance` is between the two actors' feet in three dimensions. The
+    /// reference also subtracts both actors' radius for `/attack`; that radius
+    /// is not known here.
+    pub fn of(distance: f32, range: f32) -> Self {
+        if distance > range + REACH_BAND || distance >= REACH_CEILING {
+            Self::Beyond
+        } else if distance > range - REACH_BAND {
+            Self::AtLimit
+        } else {
+            Self::Within
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SubTargetState {
     pub provider_origin: Option<ProviderTargetOrigin>,
@@ -200,6 +235,9 @@ pub struct SubTargetState {
     /// When `pending_switch` was armed; the wait lapses if no 0x058 lands.
     /// research/XiPackets/world/server/0x0058/README.md
     pub pending_since: Option<bevy::platform::time::Instant>,
+
+    /// The range of the command whose line is held for this pick.
+    pub held_range: Option<f32>,
 }
 
 impl InputMode {
@@ -322,6 +360,17 @@ impl SubTargetState {
             return_to: Box::new(return_to),
             pending_switch: None,
             pending_since: None,
+            held_range: None,
+        }
+    }
+
+    /// The range the pending command puts on the cursor, where it is known.
+    pub fn command_range(&self) -> Option<f32> {
+        match self.action {
+            SubTargetAction::Spell(_) => Some(SPELL_COMMAND_RANGE),
+            SubTargetAction::TypedAttack => Some(ATTACK_COMMAND_RANGE),
+            SubTargetAction::HeldLine => self.held_range,
+            _ => None,
         }
     }
 }
@@ -1090,6 +1139,8 @@ pub struct MenuStack {
     /// party request owner consumes it.
     pub row_action: Option<Box<(crate::menu_nav::RowAction, String)>>,
     pub level_sync: Option<Box<crate::menu_nav::LevelSyncState>>,
+    /// The request-history question while Autogroup waits for its answer.
+    pub autogroup_question: Option<crate::menu_nav::AutoGroupQuestion>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
     pub search_area: Option<crate::menu_nav::ListFocus>,
@@ -1222,6 +1273,7 @@ impl MenuStack {
             member_options: None,
             row_action: None,
             level_sync: None,
+            autogroup_question: None,
             search_area: None,
             search_zones: None,
             search_results: None,
@@ -1403,9 +1455,13 @@ impl MenuStack {
         })
     }
 
-    /// The member picker, the Member List or the Level Sync window owns the keys.
+    /// The member picker, the Member List, the Level Sync window or the
+    /// Autogroup question owns the keys.
     pub fn party_window_open(&self) -> bool {
-        self.party_pick.is_some() || self.party_member_list.is_some() || self.level_sync.is_some()
+        self.party_pick.is_some()
+            || self.party_member_list.is_some()
+            || self.level_sync.is_some()
+            || self.autogroup_question.is_some()
     }
 
     pub fn pop(&mut self) -> bool {
@@ -1427,6 +1483,7 @@ impl MenuStack {
                         self.member_options = None;
                         self.search_results = None;
                         self.level_sync = None;
+                        self.autogroup_question = None;
                     }
                     MenuKind::Search => {
                         self.search_area = None;
@@ -1964,6 +2021,21 @@ mod window_variant_tests {
 
 #[cfg(test)]
 mod equipment_viewport_tests {
+    #[test]
+    fn a_command_range_has_a_band_under_the_ceiling() {
+        use super::{CommandReach, ATTACK_COMMAND_RANGE, SPELL_COMMAND_RANGE};
+        for (distance, range, want) in [
+            (24.4, SPELL_COMMAND_RANGE, CommandReach::Within),
+            (24.7, SPELL_COMMAND_RANGE, CommandReach::AtLimit),
+            (25.0, SPELL_COMMAND_RANGE, CommandReach::Beyond),
+            (24.9, ATTACK_COMMAND_RANGE, CommandReach::Within),
+            (25.1, ATTACK_COMMAND_RANGE, CommandReach::Beyond),
+            (8.6, 8.0, CommandReach::Beyond),
+        ] {
+            assert_eq!(CommandReach::of(distance, range), want, "{distance}");
+        }
+    }
+
     use super::*;
 
     fn list() -> MenuStack {

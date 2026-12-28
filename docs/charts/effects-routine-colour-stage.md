@@ -18,7 +18,8 @@ How does it enter the final lighting of the body, does it saturate, and is a pla
 - Each byte moves linearly from the value the actor has when the stage starts to the stage value, over the stage duration. The result is truncated to an integer.
 - A new colour stage replaces the running one and starts from the current value. So an interrupted fade never reaches its target.
 - The colour stays at the last value. These two stage types do not restore it when they end.
-- Other writers can restore it. Stages `0xB1` and `0xB2` write neutral to the source or target of actor type 2 or 3.
+- Other writers can restore it. Stages `0xB1` and `0xB2` write neutral to the source or target whose server status is 2 or 3 (defeated).
+  The test reads `f_10084390`, entity `+0x170`, inside `f_100618a0`.
 - A lock stage (`0x88`) from another routine makes a new colour stage do nothing. The lock restores neutral when it ends.
 - Red, green and blue become the D3D material ambient of the body: `Ma = byte / 128`, from 0 to 1.99.
 - The material diffuse stays 0.5. Emissive and specular are 0. The texture factor colour stays neutral.
@@ -31,6 +32,16 @@ How does it enter the final lighting of the body, does it saturate, and is a pla
 - The alpha byte also feeds opacity. `a = alpha / 128`, times a camera distance factor. When `a < 0.8` the draw gets `1.25 * a`, else 1.0.
 - A second fade value (spawn and despawn) multiplies that value before the draw.
 - A player and a monster use the same colour store and the same body draw. Seven actor vtables share the setter and the getter.
+
+### Shipped use of the lock and reset stages
+
+A scan of every routine chunk in the 30261102_0 install (304287 routines):
+
+- `0x88`: 497 stages in 175 files, all 3 words. Most are `main`, `maix`, `jh01`, `jh02`, `js01` and `js02`. The commonest duration is 10.
+- `0xB1`: none.
+- `0xB2`: 9 stages in 7 files, all 2 words, for example `ROM/11/2.DAT` `sub0` and `ROM/155/119.DAT` `main`.
+
+A blocked colour stage also ends the running colour task in `f_1005f6c0`, so the colour may stay where it was. No client run has checked this.
 
 ### Routine `clor` (file 51103, `ROM/185/73.DAT`)
 

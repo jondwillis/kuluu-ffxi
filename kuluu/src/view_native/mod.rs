@@ -8,6 +8,7 @@ pub mod bridge;
 pub mod camera_collision;
 mod camera_plugins;
 mod camera_trace;
+pub mod chain_stage_report;
 #[cfg(feature = "change-trace")]
 mod change_trace;
 mod chocobo_race_data;
@@ -644,6 +645,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         chocobo_race_data::ChocoboRaceDataPlugin,
         event_aspect::EventAspectPlugin,
         cutscene_session::CutsceneSessionPlugin,
+        chain_stage_report::ChainStageReportPlugin,
         text_input::frozen::FrozenMenusPlugin,
     ));
 
@@ -906,6 +908,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
             input::engage_locks_target_system,
             input::sync_target_lock_system,
             input::publish_self_facing_system,
+            sub_area_report::drop_sub_area_system,
             sub_area_report::report_sub_area_system,
             battle_status_report::report_battle_status_system
                 .after(kuluu_render::self_battle_status::SelfBattleStatusSet),

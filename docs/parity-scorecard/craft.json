@@ -1280,12 +1280,11 @@
   {
    "family": "craft",
    "scenario": "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db kept the fixed window width and cut the final '?'. Widening fix written, not compiled; needs a paired re-check.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
    "bead": "kuluu-next-y8lyn",
-   "evidence": "artifacts/survey-b64a-w11/craft/rec_ref.png vs rec_kuluu.png; reference pin 4cb22de1 baseline",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "craft",
@@ -1332,12 +1331,11 @@
   {
    "family": "craft",
    "scenario": "Fishing fight: the own rod and body lean to the side while a fish direction arrow shows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays fhc (left arrow) or fhd (right arrow) from arrow onset and returns to fhb at arrow end; Kuluu picks the side routines at random",
+   "status": "matched",
+   "reason": "fsh8 leans right under a left arrow and fsh9 left under a right arrow, from the arrow onset frame. Two fights against stored reference readings.",
    "bead": "kuluu-next-dwfc.2.19",
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116"
   },
   {
    "family": "craft",
@@ -1348,6 +1346,16 @@
    "bead": "kuluu-next-dwfc.2.17",
    "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Goldfish Basket: cast, wait and release motions of the second file and the release time match; the slot 2 wait loop is missing and another player's direct give-up keeps the wait pose",
+   "bead": "kuluu-next-f6s0.29.4.3",
+   "evidence": "artifacts/implement-d433-w325/fish/r3_gaveup_kuluu.jpg",
+   "identity": "implement-d433-w325-cbccdf364"
   }
  ]
 }

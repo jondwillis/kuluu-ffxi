@@ -131,7 +131,7 @@ const MSG_TIME_LEFT: u16 = 202;
 /// "<target> is no longer <status>."
 const MSG_STATUS_NO_LONGER: u16 = 204;
 /// "<target>'s <status> effect wears off."
-const MSG_STATUS_WEARS_OFF: u16 = 206;
+pub(super) const MSG_STATUS_WEARS_OFF: u16 = 206;
 /// "<target> gains the effect of <status>.", as the server sends it for an
 /// effect applied outside an action. Ids 205 and 266 share the wording but
 /// their modes were not observed.
@@ -147,7 +147,7 @@ const CASTS_ON_MODE: u8 = 122;
 /// "<caster> starts casting <spell> on <target>."
 const MSG_STARTS_CASTING: u16 = 327;
 /// "<entity> readies <skill>.", the start of a weapon skill.
-const MSG_READIES: u16 = 43;
+pub(super) const MSG_READIES: u16 = 43;
 /// "Unable to see <target>.", an auto-attack swing refused out of sight.
 const MSG_UNABLE_TO_SEE: u16 = 5;
 /// "You cannot see <target>.", a weapon skill refused out of sight.

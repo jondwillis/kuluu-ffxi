@@ -23,6 +23,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
+mod chain_lines;
 pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
@@ -32,6 +33,7 @@ pub(crate) use battle_text::{
     MSG_BASIC_CANNOT_ON_THAT_TARGET, MSG_BASIC_TOO_FAR_AWAY, MSG_BASIC_WAIT_LONGER,
 };
 mod codec;
+mod combine;
 mod context;
 mod equipset;
 mod handlers;
@@ -76,6 +78,7 @@ pub use codec::{
     build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
+pub(crate) use combine::*;
 use equipset::*;
 
 struct NpcNameResolver {
@@ -248,6 +251,9 @@ struct SelfMogState {
     zone_in_event: Option<decode::ZoneInEvent>,
     /// Actor indexes of the King NPCs seen since the last 0x00A.
     zone_in_king_npcs: std::collections::BTreeSet<u16>,
+    /// The King NPC count that the viewer's fade-in waits for. Zero after a 0x00A with a
+    /// zone-in event, whose script owns the fade.
+    arrival_send_count: u16,
     /// Event triggers (0x032/0x033/0x034) that arrived during the zone-in
     /// bootstrap, before the event VM runs. The keepalive loop begins them in
     /// arrival order, as it does triggers that arrive later.
@@ -879,6 +885,8 @@ async fn run_map_session(
         config_flags,
         self_race,
         self_server_status: ffxi_proto::decode::animation::NONE,
+        self_charmed: false,
+        self_costume: false,
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
@@ -921,6 +929,7 @@ async fn run_map_session(
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
         party_names: Default::default(),
+        chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(
         map,
@@ -1237,6 +1246,22 @@ fn should_break_flood(break_on_idle: bool, self_pos_seeded: bool) -> bool {
 /// exactly the next fresh ack and there is no reason to keep waiting for idle.
 /// Every received datagram refreshes `*server_last_seq` so the next c2s can
 /// carry a fresh ack (see parse()'s retransmit guard).
+/// Reports the items whose names the last packets looked up, in chat tokens or
+/// in a message's item macro.
+fn report_item_lookups<const N: usize>(
+    event_tx: &EventSender,
+    lookups: [Option<&ffxi_dat::autotranslate_names::ItemLookups>; N],
+) {
+    let ids: Vec<u16> = lookups
+        .into_iter()
+        .flatten()
+        .flat_map(|source| source.take())
+        .collect();
+    if !ids.is_empty() {
+        let _ = event_tx.send(AgentEvent::ItemNamesLookedUp { ids });
+    }
+}
+
 /// When a zone-in drain stops.
 struct FloodDrain<'a> {
     names: &'a ffxi_dat::autotranslate_names::InstalledNames,
@@ -1282,6 +1307,14 @@ async fn drain_zone_flood(
                     handle_sub_packet(&sub, ctx, drain.names, chat_receipts);
                 }
                 ctx.sysmes_resolver.release_held(&ctx.event_tx);
+                report_item_lookups(
+                    &ctx.event_tx,
+                    [
+                        Some(&drain.names.item_lookups),
+                        Some(&ctx.sysmes_resolver.item_lookups),
+                        ctx.mes_basic_resolver.item_lookups(),
+                    ],
+                );
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
                 // (vendor/server/src/map/map_networking.cpp MapNetworking::parse), so any datagram stamped differently
                 // from the ack we just sent proves acceptance — break instead of waiting for idle.
@@ -1348,6 +1381,24 @@ fn track_self_server_status(opcode: u16, body: &[u8], self_char_id: u32, status:
     if let Some((unique_no, server_status)) = own {
         if unique_no == self_char_id {
             *status = server_status;
+        }
+    }
+}
+
+fn track_self_jump_flags(
+    opcode: u16,
+    body: &[u8],
+    self_char_id: u32,
+    charmed: &mut bool,
+    costume: &mut bool,
+) {
+    if opcode != ffxi_proto::map::s2c::CHAR_STATUS {
+        return;
+    }
+    if let Ok(own) = decode::CharStatus::decode(body) {
+        if own.unique_no == self_char_id {
+            *charmed = own.charmed;
+            *costume = own.costume_id != 0;
         }
     }
 }
@@ -1486,6 +1537,8 @@ fn handle_sub_packet(
         blue_magic_receipts,
         pending_linkshell_requests,
         self_server_status,
+        self_charmed,
+        self_costume,
         pending_actor_requests,
         conquest_awaiting,
         ..
@@ -1497,6 +1550,13 @@ fn handle_sub_packet(
         *conquest_awaiting = false;
     }
     track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
+    track_self_jump_flags(
+        sub.opcode,
+        sub.data,
+        self_char_id,
+        self_charmed,
+        self_costume,
+    );
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
     if sub.opcode == ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE {
@@ -2951,6 +3011,39 @@ impl ZoneInHold {
     }
 }
 
+/// Starts the King NPC count of a new zone. The fade-in waits for the 0x00A `SendCount`
+/// only without a zone-in event, whose script owns the fade
+/// (docs/charts/zone-change-timing.md).
+fn reset_arrival_gate(mog: &mut SelfMogState, login: &decode::ServerLogin) {
+    let ungated = login
+        .myroom
+        .is_some_and(|room| room.map_number == decode::ServerLoginMyroom::MYROOM_UNGATED_ARRIVAL);
+    mog.zone_in_king_npcs.clear();
+    mog.arrival_send_count = if login.zone_in_event.is_some() || ungated {
+        0
+    } else {
+        login.send_count
+    };
+}
+
+/// Publishes the King NPCs that the viewer's fade-in still waits for. It must follow
+/// [`AgentEvent::ZoneChanged`], which clears the last zone's count.
+fn publish_arrival_entities(mog: &SelfMogState, event_tx: &EventSender) {
+    if mog.arrival_send_count == 0 {
+        return;
+    }
+    let seen = u16::try_from(mog.zone_in_king_npcs.len()).unwrap_or(u16::MAX);
+    let _ = event_tx.send(AgentEvent::ArrivalEntitiesAwaited {
+        remaining: mog.arrival_send_count.saturating_sub(seen),
+    });
+}
+
+fn note_king_npc(mog: &mut SelfMogState, act_index: u16, event_tx: &EventSender) {
+    if mog.zone_in_king_npcs.insert(act_index) {
+        publish_arrival_entities(mog, event_tx);
+    }
+}
+
 /// Whether `pos` is the origin a LOGIN leaves the player at when an event has to place it.
 fn is_unplaced(pos: Vec3) -> bool {
     const EPS: f32 = 1e-2;
@@ -3202,6 +3295,31 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
         out.push((timer_id, now_unix.saturating_add(timer as u32)));
     }
     out
+}
+
+// vendor/server/src/map/packets/s2c/0x119_abil_recast.cpp writes `Calc2` as a
+// signed 16-bit number: the change of a charge group's full recharge time. The
+// reference reads it so
+// (docs/runsheets/charge-time-reductions-survey-b64a-w51.md).
+fn decode_abil_charge_adjustments(data: &[u8]) -> Vec<(u16, i16)> {
+    use ffxi_proto::decode::AbilRecast;
+    data.as_chunks::<{ AbilRecast::ENTRY_STRIDE }>()
+        .0
+        .iter()
+        .take(AbilRecast::ENTRY_COUNT)
+        .filter_map(|entry| {
+            let timer = u16::from_le_bytes([
+                entry[AbilRecast::TIMER_OFFSET],
+                entry[AbilRecast::TIMER_OFFSET + 1],
+            ]);
+            let adjustment = i16::from_le_bytes([
+                entry[AbilRecast::CALC2_OFFSET],
+                entry[AbilRecast::CALC2_OFFSET + 1],
+            ]);
+            (timer != 0 && adjustment != 0)
+                .then_some((u16::from(entry[AbilRecast::TIMER_ID_OFFSET]), adjustment))
+        })
+        .collect()
 }
 
 /// The event tick's drive of an active scene: the readiness update owed by an

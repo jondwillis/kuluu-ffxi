@@ -1487,6 +1487,25 @@ pub struct PartyMember {
     pub is_level_sync: bool,
 }
 
+impl PartyMember {
+    /// Whether the member is in another zone than `zone_id`, the player's. A `zone_no` of 0
+    /// means the player's own zone.
+    pub fn is_out_of_zone(&self, zone_id: Option<u16>) -> bool {
+        self.zone_no != 0 && Some(self.zone_no) != zone_id
+    }
+
+    /// The target index a request about the member carries. An index counts within one zone, so
+    /// the stored index of a member elsewhere could name another actor here: it is 0, which names
+    /// none (docs/stage45-checks-implement-d433-w299-20261227.json).
+    pub fn target_index(&self, zone_id: Option<u16>) -> u16 {
+        if self.is_out_of_zone(zone_id) {
+            0
+        } else {
+            self.act_index
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PartyStatusEffects {
     pub id: u32,
@@ -2248,6 +2267,22 @@ pub struct SceneSnapshot {
     /// the Feretory and excludes the one model that keeps the server's songs.
     #[serde(default)]
     pub mog_house_music: bool,
+
+    /// The King NPCs that the zone arrival's fade-in still waits for: the 0x00A `SendCount`
+    /// less those received. Zero when the arrival has none to wait for.
+    #[serde(default)]
+    pub arrival_entities_awaited: u16,
+
+    /// (recast group id, s2c 0x119 `Calc2`) for the running timers of
+    /// [`Self::ability_recasts`] whose `Calc2` is not zero. It comes from the
+    /// same packet and changes the charge time of a charge ability.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
+
+    /// Counts the weather packets the session has applied. The renderer reads a change as a new
+    /// request, also when [`Self::weather`] repeats.
+    #[serde(default)]
+    pub weather_requests: u32,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -5619,6 +5654,14 @@ pub enum ViewerEvent {
         actor_id: u32,
         targets: Vec<ActionTargetResult>,
     },
+
+    /// Item ids whose names a chat token or a game message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
+
+    /// The server dropped the local player's sub-area interior.
+    SubAreaDropped,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6400,6 +6443,9 @@ mod tests {
             self_server_status: 0,
             self_charmed: false,
             mog_house_music: false,
+            arrival_entities_awaited: 0,
+            ability_charge_adjustments: Vec::new(),
+            weather_requests: 0,
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7336,6 +7382,9 @@ mod tests {
             "room_login",
             "ballista_gauges",
             "mog_house_music",
+            "arrival_entities_awaited",
+            "ability_charge_adjustments",
+            "weather_requests",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7490,7 +7539,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

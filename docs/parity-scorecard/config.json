@@ -1757,10 +1757,10 @@
    "family": "config",
    "scenario": "Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno",
    "status": "matched",
-   "bead": "kuluu-next-vxne.6",
-   "evidence": "docs/config-clipping-models-w96-20261203.json; artifacts/survey-f8a8/w96/ref_clip_0.png, ref_clip_25_16014.png, k_clip_min.png, k_clip_25.png",
-   "identity": "november",
-   "reason": "Both clients drop far geometry at Min and show it at 25 in the same view; clocks and window sizes differ, within tolerance."
+   "bead": "kuluu-next-hch8b",
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364",
+   "reason": "Within tolerance: both drop far geometry at Min and draw it at 25. At Min the reference keeps a dark door opening in the far arch that Kuluu does not show."
   },
   {
    "family": "config",
@@ -3703,12 +3703,12 @@
   {
    "family": "config",
    "scenario": "Config > Misc. 2 Clipping Plane 12 in zone 291: whether the distant en_ya ridge below the dome is culled",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "At 12 the reference culls the ridge and distant foliage; Kuluu draws them.",
+   "reason": "Paired at 12 and 25: both clients cull and draw the same ridge and foliage groups.",
    "bead": "kuluu-next-hch8b",
-   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json clipping_291_vxne_15_2; artifacts/survey-b64a-w92/vxne/",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
+   "identity": "implement-d433-w323-cbccdf364"
   },
   {
    "family": "config",
@@ -3719,6 +3719,14 @@
    "bead": "kuluu-next-znnrh",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "config",
+   "scenario": "Ground shadow under a body hidden by Character Models Displayed, at close range with matched lighting, limit 25",
+   "status": "matched",
+   "bead": "kuluu-next-agai.1",
+   "evidence": "artifacts/implement-d433-w325/shadow/high_crops.png",
+   "identity": "implement-d433-w325-cbccdf364"
   }
  ]
 }

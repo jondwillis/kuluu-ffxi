@@ -17,7 +17,7 @@ pub fn publish_music_readout_system(slots: Res<BgmSlots>, readout: Option<Res<Ev
     };
     let selected = slots.active.filter(|&(slot, _)| slot != TITLE_SLOT);
     readout.0.publish(MusicState {
-        playing: selected.is_some() && selected != slots.stream.failed,
+        playing: selected.is_some() && selected != slots.stream.failed && !slots.stream_ran_out(),
         slot: selected.map(|(slot, _)| slot),
         track: selected.map(|(_, track)| track),
     });
@@ -52,6 +52,14 @@ mod tests {
             !readout.0.state().unwrap().playing,
             "the song never started"
         );
+        {
+            let mut slots = app.world_mut().resource_mut::<BgmSlots>();
+            slots.stream.failed = None;
+            slots.bgm_end = Some(4);
+            slots.bgm_cursor = Some(std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(4)));
+        }
+        app.update();
+        assert!(!readout.0.state().unwrap().playing, "the song ran out");
         app.world_mut().resource_mut::<BgmSlots>().active = Some((TITLE_SLOT, 10));
         app.update();
         assert_eq!(readout.0.state(), Some(MusicState::default()));

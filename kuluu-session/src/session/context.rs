@@ -68,6 +68,9 @@ pub(super) struct MapConnectionContext {
     /// The character's own animation byte as the server last sent it
     /// (see `track_self_server_status`).
     pub(super) self_server_status: u8,
+    /// The charm flag and costume of the own character from the last s2c 0x037.
+    pub(super) self_charmed: bool,
+    pub(super) self_costume: bool,
     pub(super) pending_event_end: Vec<(u32, u16, u16)>,
     /// Shells reported equipped by s2c 0x0E0 whose message the client has not
     /// requested yet, as (inventory index, equipped as No.2). The drain appends
@@ -137,6 +140,8 @@ pub(super) struct MapConnectionContext {
     pub(super) party_poll: super::party_poll::PartyPollState,
     /// Party-table records that still wait for a name.
     pub(super) party_names: super::party_names::PartyNames,
+    /// Chain lines that wait for the viewer to report their effect.
+    pub(super) chain_lines: super::chain_lines::ChainLines,
 }
 
 impl MapConnectionContext {
@@ -172,6 +177,8 @@ impl MapConnectionContext {
             config_flags: 0,
             self_race: None,
             self_server_status: ffxi_proto::decode::animation::NONE,
+            self_charmed: false,
+            self_costume: false,
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
             pending_actor_requests: Default::default(),
@@ -218,6 +225,7 @@ impl MapConnectionContext {
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
             party_names: Default::default(),
+            chain_lines: Default::default(),
             event_tx,
         }
     }

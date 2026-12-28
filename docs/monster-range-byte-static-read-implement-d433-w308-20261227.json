@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-w7r7.188",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w308",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the generated build plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "What do the equipment-motion stages 0x76 and 0x77 play on a monster, which has no ranged slot?",
+ "rule": [
+  "The stage reads the range byte of the actor's merged Info block as a signed value. A negative byte plays nothing in the ranged and song modes. The geomancy mode replaces any byte but 11 with 10.",
+  "A model's own Info chunks fill the block. The first nonnegative byte wins.",
+  "Only a player look then loads a ranged slot model, whose byte replaces the block's. An empty slot loads ranged model 0 (file 9416 for the race read), whose byte is 0. That is why a player without an instrument sings with lc00.",
+  "A monster keeps its own byte. Model 1443 (file 2743) ships 0xFF in both Info chunks, so calg and shlg play no motion on it."
+ ],
+ "read": {
+  "stage": "0x1005adb5 in 0x10057fb0",
+  "info merge": "0x100cf210",
+  "ranged slot": "0x100d0b50"
+ },
+ "census": {
+  "stages_0x76_0x77": 199,
+  "files": 62,
+  "files_with_a_set_range_byte": 18,
+  "examples": {
+   "models 1843-1846 and 1852": 6,
+   "file 99941": 3,
+   "file 99954": 4,
+   "file 100003": 11,
+   "file 100028": 5
+  }
+ },
+ "live_check_only": [
+  "Model 1443: calg, then shlg, moves nothing. The lc01 control still moves the arm."
+ ]
+}

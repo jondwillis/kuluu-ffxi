@@ -103,6 +103,7 @@ impl Scene {
             StageKind::PositionProxy {
                 side,
                 follows_position,
+                fixed_height: None,
             },
             NO_LOCAL_DIR,
             PROXIED_CALL,
@@ -282,9 +283,42 @@ fn a_despawned_source_takes_the_effects_on_its_proxy_along() {
         .run_system_once(release_position_proxies)
         .unwrap();
     assert_eq!(scene.proxies(), 0);
-    for g in &scene.sim().generators {
-        let on_proxy = g.scope.is_some_and(|scope| scope.call == PROXIED_CALL);
+    let generators = &scene.sim().generators;
+    assert_eq!(generators.len(), 4);
+    for g in generators {
+        let on_proxy = g.scope.is_some_and(|scope| scope.call == PROXIED_CALL)
+            && g.def.attach_type == AttachType::TargetActor;
         assert_eq!(g.stopped, on_proxy);
+    }
+}
+
+#[test]
+fn a_child_routine_takes_a_copy_of_its_callers_proxy() {
+    for (side, _) in SIDES {
+        let id = generator_on(side);
+        let [start, moved] = live_anchors(id);
+        let mut scene = Scene::new();
+        scene.start_proxy(side, FROZEN);
+        scene.start_generators(PROXIED_CALL);
+        scene.fire(
+            StageKind::PositionProxyInherit {
+                caller: PROXIED_CALL,
+            },
+            NO_LOCAL_DIR,
+            SIBLING_CALL,
+        );
+        scene.start_generators(SIBLING_CALL);
+        scene.app.update();
+        scene.move_and_turn();
+        assert_anchor(scene.anchor(id, SIBLING_CALL), start, "on the copy");
+        scene.fire(
+            StageKind::PositionProxyEnd { side },
+            NO_LOCAL_DIR,
+            SIBLING_CALL,
+        );
+        scene.app.update();
+        assert_anchor(scene.anchor(id, SIBLING_CALL), moved, "the child's end");
+        assert_anchor(scene.anchor(id, PROXIED_CALL), start, "the caller's proxy");
     }
 }
 
@@ -309,6 +343,42 @@ fn a_target_proxy_of_a_self_cast_stays_apart_from_the_caster() {
         live_anchors(ON_CASTER)[1],
         "the caster",
     );
+}
+
+/// 0x9C and 0x9D: the copy keeps the facing and pose of its first frame, follows x and z, and
+/// stands at the command's height.
+#[test]
+fn a_fixed_height_proxy_follows_x_and_z_at_its_height_with_a_frozen_facing() {
+    const HEIGHT: f32 = -5.0;
+    for (side, _) in SIDES {
+        let id = generator_on(side);
+        let [start, _] = live_anchors(id);
+        let mut scene = Scene::new();
+        scene.fire(
+            StageKind::PositionProxy {
+                side,
+                follows_position: FOLLOWING,
+                fixed_height: Some(ffxi_dat::scheduler::FixedHeight::new(HEIGHT)),
+            },
+            NO_LOCAL_DIR,
+            PROXIED_CALL,
+        );
+        scene.start_generators(PROXIED_CALL);
+        scene.app.update();
+        let level = Vec3::new(start.0.x, -HEIGHT, start.0.z);
+        assert_anchor(
+            scene.anchor(id, PROXIED_CALL),
+            (level, start.1),
+            "at the stage",
+        );
+        scene.move_and_turn();
+        let moved = level + Vec3::new(STEP.x, 0.0, STEP.z);
+        assert_anchor(
+            scene.anchor(id, PROXIED_CALL),
+            (moved, start.1),
+            "after a move",
+        );
+    }
 }
 
 /// Two targets of one area action: each routine call has a proxy and a generator of its own.
@@ -347,6 +417,7 @@ fn each_target_of_an_area_action_has_its_own_proxy() {
         let frozen = StageKind::PositionProxy {
             side: ProxySide::Target,
             follows_position: FROZEN,
+            fixed_height: None,
         };
         scene.fire(frozen, NO_LOCAL_DIR, call);
         scene.fire(StageKind::Particle, ON_TARGET, call);

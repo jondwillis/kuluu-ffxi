@@ -1773,6 +1773,14 @@
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "docs/event-lines-and-status-pages-paired-survey-b64a-w126-20261227.json; artifacts/survey-b64a-w126/event/",
    "identity": "b64a-w126-29fae3e3a"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-Translate Items category after an unscrolled auction category view, a received item token and an obtained-item line: added names and order",
+   "status": "matched",
+   "bead": "kuluu-next-0x8c.9.1",
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
   }
  ]
 }

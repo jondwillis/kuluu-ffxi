@@ -642,7 +642,7 @@
    "owner_bead": "kuluu-next-zm81.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-27 (survey-b64a-w97): different needs-fix kuluu-next-zm81.27.1; solo battle, West Ronfaure",
+   "state": "scored 2026-12-28 (implement-d433-w318): matched",
    "triage": {
     "fixture_group": "audio-silent-log",
     "provider": "lsb"
@@ -658,7 +658,7 @@
     "Which party members decide slot 2 or 3",
     "Why one zone-change log reads a fade-in from -4351"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "scorecard_rows": [
     "audio: Music level and position when the zone track returns after battle: ramp and restart versus continue"
    ],
@@ -752,7 +752,7 @@
     "Whether retail servers answer the furniture event the way LSB does",
     "A present but damaged file"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",

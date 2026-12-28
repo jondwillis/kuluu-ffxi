@@ -18,8 +18,8 @@ use crate::view_native::target_selection::party_cursor;
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
 pub(super) use crate::view_native::target_selection::sub_target::{
-    gather_filtered_sub_targets, gather_sub_target_entities, open_sub_target,
-    open_sub_target_narrowed, open_typed_spell_sub_target,
+    gather_filtered_sub_targets, gather_sub_target_entities, open_held_line_sub_target,
+    open_sub_target, open_sub_target_narrowed, open_typed_spell_sub_target,
 };
 
 mod ability_groups;
@@ -75,6 +75,7 @@ mod item_name_cache;
 mod link_menu_session;
 mod phrase_picker;
 mod player_search;
+mod search_link;
 pub use assist_moderation::AssistModerationPlugin;
 pub use item_name_cache::ItemNameCachePlugin;
 pub use link_menu_session::LinkMenuSessionPlugin;
@@ -1618,6 +1619,8 @@ fn self_state_facts<'a>(
         mounted: snapshot.self_mount.is_some(),
         healing: snapshot.self_server_status == ffxi_proto::decode::animation::HEALING,
         on_chair: ffxi_proto::decode::animation::chair_index(snapshot.self_server_status).is_some(),
+        own_status: snapshot.self_server_status,
+        charmed: snapshot.self_charmed,
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
@@ -1860,12 +1863,11 @@ fn apply_chat_action_in(
                         fishing_gate.is_ready(),
                     ),
                     SlashOutcome::HoldForSubTarget { narrow } => {
-                        let pick = open_sub_target_narrowed(
-                            kuluu_render::input_mode::SubTargetAction::HeldLine,
+                        let pick = open_held_line_sub_target(
+                            trimmed,
                             *narrow,
                             current_target,
                             scene_state,
-                            InputMode::World,
                         );
                         if let (Some(_), Some(tokens)) =
                             (&pick, slash_writers.text_tokens.as_deref_mut())
@@ -2487,14 +2489,14 @@ const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_mil
 /// in another zone has no entity here.
 fn named_target(
     entities: &[kuluu_snapshot::Entity],
-    party: &[kuluu_snapshot::PartyMember],
+    snapshot: &kuluu_snapshot::SceneSnapshot,
     id: Option<u32>,
 ) -> Option<(u32, u16)> {
     let id = id?;
     let entity = entities.iter().find(|e| e.id == id);
     entity.map(|e| (e.id, e.act_index)).or_else(|| {
-        let member = party.iter().find(|m| m.id == id);
-        member.map(|m| (m.id, m.act_index))
+        let member = snapshot.party.iter().find(|m| m.id == id);
+        member.map(|m| (m.id, m.target_index(snapshot.zone_id)))
     })
 }
 
@@ -2556,7 +2558,7 @@ fn handle_sub_target_key(
     }
 
     if let Some(cursor) = state.party.as_mut() {
-        if party_cursor::row_key(key, false, bindings, cursor) {
+        if party_cursor::row_key(key, bindings, cursor) {
             return None;
         }
     }
@@ -2732,7 +2734,7 @@ fn dispatch_dynamic_menu_action(
         return DynamicActionSubmission::NotSubmitted;
     }
     let self_char_id = scene_state.snapshot.self_char_id;
-    let named = named_target(entities, &scene_state.snapshot.party, target_id);
+    let named = named_target(entities, &scene_state.snapshot, target_id);
     let pick_target = |require: bool| -> Option<(u32, u16)> {
         if let Some(named) = named {
             return Some(named);
@@ -5506,11 +5508,15 @@ mod sub_target_pick_tests {
     }
 
     #[test]
-    fn a_typed_cursor_opens_on_the_main_target_of_any_kind() {
+    fn a_typed_cursor_keeps_a_friendly_main_target_and_leaves_a_hostile_one() {
         let mut scene = party_scene();
-        for id in [PARTY_ID, NPC_ID, MOB_ID] {
+        for id in [PARTY_ID, NPC_ID] {
             assert_eq!(typed_open(&mut scene, Some(id)).candidate, Some(id));
         }
+        assert_eq!(
+            typed_open(&mut scene, Some(MOB_ID)).candidate,
+            Some(SELF_ID)
+        );
     }
 
     #[test]

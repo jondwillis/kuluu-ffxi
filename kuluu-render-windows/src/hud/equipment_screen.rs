@@ -26,7 +26,7 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{CardPage, EquipmentDetailPage, ItemDetailPage};
 use crate::hud::item_screen::{
-    detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_padding, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::status_panel;
@@ -580,7 +580,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     body.spawn(detail_card_text(EquipText(EquipRole::DetailName)));
                                     for i in 0..style::DETAIL_ROWS {
                                         body.spawn((
-                                            detail_card_text(EquipText(EquipRole::DetailRow(i))),
+                                            detail_body_text(EquipText(EquipRole::DetailRow(i))),
                                             TintedText::default(),
                                             Node {
                                                 display: Display::None,

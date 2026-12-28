@@ -1300,12 +1300,12 @@
   {
    "family": "movement",
    "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
+   "reason": "Kuluu cbccdf364 reads own height -0.101 after 60 s; the reference read -0.08 to -0.10.",
    "bead": "kuluu-next-dwfc.5.61",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l1.log; reference docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "movement",
@@ -1349,12 +1349,11 @@
   {
    "family": "movement",
    "scenario": "Own walk clip rate with a light stick push (stick length 0.05 to 0.9)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, pad stick 0.5: reference plays wlk0 and moves at about one third of full push; Kuluu 29fae3e3a plays run0 at full speed. The fix on kuluu-next-fk50.226 is not in this build.",
+   "status": "matched",
+   "reason": "Within tolerance: stick 0.5 to 0.85 plays wlk0 at about one third of full speed; 0.95 and 1.0 play run0; 0.3 does not move.",
    "bead": "kuluu-next-fk50.226",
-   "evidence": "docs/survey-b64a-w119-paired-20261227.json",
-   "identity": "b64a-w119-29fae3e3a"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/stick/",
+   "identity": "implement-d433-w326-cbccdf364"
   }
  ]
 }

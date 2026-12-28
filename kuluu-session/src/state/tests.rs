@@ -948,7 +948,7 @@ fn own_zone_change_recomputes_member_zones() {
     );
 }
 
-fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
+pub(super) fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
     PartyMember {
         id,
         act_index: 1,
@@ -3511,19 +3511,14 @@ fn apply_event_reports_real_mutations_only() {
     assert!(!s.apply_event(&AgentEvent::HumanReleased));
     assert!(!s.apply_event(&AgentEvent::FishingEnded));
 
-    // Scalar fields: first fold mutates, identical resend is a no-op.
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 6,
-        transition_minutes: 0,
-    }));
-    assert!(!s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 6,
-        transition_minutes: 0,
-    }));
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
-        weather_number: 7,
-        transition_minutes: 0,
-    }));
+    // A repeated weather packet is a new request, which the renderer must see.
+    for requests in 1..=2 {
+        assert!(s.apply_event(&AgentEvent::WeatherUpdated {
+            weather_number: 6,
+            transition_minutes: 0,
+        }));
+        assert_eq!(s.weather_requests, requests);
+    }
 
     assert!(s.apply_event(&AgentEvent::StageChanged {
         stage: Stage::Authenticating,
@@ -4078,6 +4073,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ReportSubArea { .. } => (),
         AgentCommand::BattleStatusApplied { .. } => (),
         AgentCommand::CutsceneMotionDone { .. } => (),
+        AgentCommand::AdditionalEffectReached { .. } => (),
         AgentCommand::EndEvent { .. } => (),
         AgentCommand::ZoneArrivalReady => (),
         AgentCommand::ZoneInPlacementRelease => (),
@@ -4271,6 +4267,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ChocobetToteboard { .. } => (),
         AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
+        AgentEvent::ArrivalEntitiesAwaited { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::RoomLogin => (),
@@ -4323,6 +4320,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::StatusIconsUpdated { .. } => (),
         AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
+        AgentEvent::ItemNamesLookedUp { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
@@ -4397,6 +4395,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),
+        AgentEvent::SubAreaDropped => (),
         AgentEvent::MapGroupMember { .. } => (),
         AgentEvent::MogHouseExitRequested => (),
         AgentEvent::SetFps { .. } => (),
@@ -7606,8 +7605,12 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
             },
             AgentEvent::AbilityRecastsUpdated {
                 recasts: vec![(1, 999)],
+                charge_adjustments: vec![(1, -1)],
             },
-            AgentEvent::AbilityRecastsUpdated { recasts: vec![] },
+            AgentEvent::AbilityRecastsUpdated {
+                recasts: vec![],
+                charge_adjustments: vec![],
+            },
             AgentEvent::StatusTimerSlotsReceived {
                 slots: vec![(47, 0)],
             },

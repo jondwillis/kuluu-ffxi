@@ -44,6 +44,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
 #[cfg(not(target_arch = "wasm32"))]
+mod counter_swing;
+#[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
 mod geo_indi;
@@ -2429,7 +2431,7 @@ impl PendingKnockbacks {
 }
 
 /// The actor that a target stage of `ev`'s routine acts on: the target of the stage's pass for an
-/// area action, else the caster's [`ActionTarget`].
+/// area action, else the routine's own target, else the caster's [`ActionTarget`].
 #[cfg(not(target_arch = "wasm32"))]
 fn stage_action_target(
     ev: &SchedulerStageEvent,
@@ -2438,7 +2440,7 @@ fn stage_action_target(
 ) -> Option<Entity> {
     match q_scheds.get(ev.actor) {
         Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
-        _ => q_target.get(ev.actor).ok()?.0,
+        _ => ev.target.or_else(|| q_target.get(ev.actor).ok()?.0),
     }
 }
 
@@ -2907,10 +2909,10 @@ pub fn queue_turns_from_stages(
 /// Steps every queued turn and hands the heading on. Retail's consumer lives in the actor's own update
 /// (`FFXiMain.dll retail-2026-09` RVA 0xC63D0 body; law at RVA 0xC66CA..0xC67DA) behind four gates, in this
 /// order: no orientation refcount (RVA 0xC6693), `[actor+0x102] == 0` (RVA 0xC66A1), `[actor+0x7A4] == -1`
-/// (RVA 0xC66AF) and the turn-enable counter `[actor+0x86C] != 0` (RVA 0xC66BC). Three are modelled here: a
+/// (RVA 0xC66AF) and the turn-enable counter `[actor+0x86C] != 0` (RVA 0xC66BC). All four are modelled here: a
 /// live HoldRotation blocks stepping (its kuluu stand-in is `orientation_hold_frames`), an in-flight
-/// knock-back blocks it as [`ActorAirborne`], and the enable counter is the companion list. `[actor+0x7A4]`
-/// is authored by stage `0x7A`, which kuluu does not run, so that one stays at its constructor `-1`. Which of
+/// knock-back blocks it as [`ActorAirborne`], stage `0x7A` authors `[actor+0x7A4]` as
+/// [`kuluu_render_actors::target_point_hold::HeldAtTarget`], and the enable counter is the companion list. Which of
 /// this and the walker's facing update runs last each frame is unread in this build, as it is for ActorRotation.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn step_pending_turns(
@@ -2918,7 +2920,13 @@ pub fn step_pending_turns(
     state: Res<kuluu_render_core::snapshot::SceneState>,
     mut prediction: Option<ResMut<kuluu_render_actors::combat_stance::EntityPrediction>>,
     mut q_turns: Query<(Entity, &WorldEntity, &mut PendingTurn)>,
-    q_airborne: Query<(), With<ActorAirborne>>,
+    q_blocked: Query<
+        (),
+        Or<(
+            With<ActorAirborne>,
+            With<kuluu_render_actors::target_point_hold::HeldAtTarget>,
+        )>,
+    >,
     mut self_heading: ResMut<SelfAuthoredHeading>,
     mut commands: Commands,
 ) {
@@ -2935,8 +2943,8 @@ pub fn step_pending_turns(
         {
             continue;
         }
-        // In the air retail takes no step at all of the queued turn.
-        if q_airborne.get(entity).is_ok() {
+        // In the air, or held at its target, an actor takes no step at all of the queued turn.
+        if q_blocked.get(entity).is_ok() {
             continue;
         }
         let Some(current_heading_rad) = live_actor_heading(&state, prediction.as_deref(), world.id)
@@ -3134,17 +3142,23 @@ const WEAPON_SKILL_RACE_ROWS: u8 = 9;
 /// The race byte a skeleton actor keys the weapon-skill table with, or `None` for an actor the
 /// reference does not build as a skeleton actor.
 ///
-/// The pinned reference reads the byte after the look's face byte. An equipped look carries the
-/// race there. A model look stores its model id in the same two bytes (little-endian), so the
-/// race byte is the model id's high byte. A Huge Wasp (model 272 = 0x0110) therefore keys row 1
-/// and plays the Hume dagger Wasp Sting effect for its category-3 Wasp Sting.
+/// An equipped look carries the race. For a model look the reference's entity update
+/// (0x1009b550) stores 0, or 3 for the models in [`ELVAAN_ROW_MODELS`], whatever the model id.
+/// Row 0 names the Hume male files, so a model 3007 Red Lotus Blade plays the Hume male effect.
 /// Kuluu treats only equipped and plain model looks as skeleton actors; doors, transports and
 /// the appearance variants take the shared non-skeleton base.
 #[cfg(not(target_arch = "wasm32"))]
 fn skeleton_race_byte(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
+    const ELVAAN_ROW_MODELS: std::ops::RangeInclusive<u16> = 0x213..=0x228;
     match look {
         kuluu_snapshot::EntityLook::Equipped { race, .. } => Some(*race),
-        kuluu_snapshot::EntityLook::Standard { modelid } => Some(modelid.to_le_bytes()[1]),
+        kuluu_snapshot::EntityLook::Standard { modelid } => {
+            Some(if ELVAAN_ROW_MODELS.contains(modelid) {
+                3
+            } else {
+                0
+            })
+        }
         _ => None,
     }
 }
@@ -5328,7 +5342,7 @@ pub fn dispatch_damage_callback_stages(
             continue;
         }
         commands.entity(ev.actor).remove::<PendingHitReaction>();
-        let Some(victim) = target.0 else {
+        let Some(victim) = ev.target.or(target.0) else {
             tracing::debug!(target: "combat", "COMBAT_CB actor={} no-victim", ev.actor.index());
             continue;
         };
@@ -5407,7 +5421,9 @@ pub fn dispatch_target_routine_stages(
         }
         let linked = match q_active.get(ev.actor) {
             Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
-            _ => q_target.get(ev.actor).ok().and_then(|t| t.0),
+            _ => ev
+                .target
+                .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
         match run_routine_on(
@@ -5589,10 +5605,9 @@ pub fn dispatch_spell_effect_stages(
         let Some(world) = q_id.get(ev.actor).ok() else {
             continue;
         };
-        let target_id = q_target
-            .get(ev.actor)
-            .ok()
-            .and_then(|t| t.0)
+        let target_id = ev
+            .target
+            .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0))
             .and_then(|target| q_id.get(target).ok())
             .map(|world| world.id)
             .unwrap_or(0);
@@ -6230,6 +6245,10 @@ mod area_action_tests;
 #[path = "scheduler_runtime/target_clip_tests.rs"]
 mod target_clip_tests;
 
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "scheduler_runtime/routine_target_tests.rs"]
+mod routine_target_tests;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -6453,20 +6472,25 @@ mod tests {
         assert!(action_dat_file_id(16, Some(31), SKILL, Some(8), Some(&dll)).is_some());
     }
 
-    // A model look keeps its model id where an equipped look keeps face and race, so the race
-    // byte is the model id's high byte. Doors and transports are not skeleton actors.
+    // A model look takes row 0, or row 3 for one model block, never a byte of its model id.
+    // Doors and transports are not skeleton actors.
     #[test]
-    fn skeleton_race_byte_reads_the_model_id_high_byte() {
+    fn a_model_look_takes_a_fixed_race_row() {
         use kuluu_snapshot::EntityLook;
-        assert_eq!(
-            skeleton_race_byte(&EntityLook::Standard { modelid: 272 }),
-            Some(1),
-            "Huge Wasp model 0x0110"
-        );
-        assert_eq!(
-            skeleton_race_byte(&EntityLook::Standard { modelid: 0x0A05 }),
-            Some(0x0A)
-        );
+        for (modelid, race) in [
+            (272, 0),
+            (3007, 0),
+            (0x212, 0),
+            (0x213, 3),
+            (0x228, 3),
+            (0x229, 0),
+        ] {
+            assert_eq!(
+                skeleton_race_byte(&EntityLook::Standard { modelid }),
+                Some(race),
+                "model {modelid}"
+            );
+        }
         assert_eq!(
             skeleton_race_byte(&EntityLook::Door {
                 size: 0,
@@ -6542,8 +6566,8 @@ mod tests {
         );
     }
 
-    // Huge Wasp (model 272, race byte 1) finishing Wasp Sting (category 3, animation 31) plays
-    // the Hume dagger Wasp Sting file 0x81CB + 31, not the shared-base file 0xD67.
+    // Huge Wasp (model 272, row 0) finishing Wasp Sting (category 3, animation 31) plays the
+    // Hume dagger Wasp Sting file 0x81CB + 31, not the shared-base file 0xD67.
     #[test]
     fn installed_huge_wasp_sting_resolves_the_hume_weapon_skill_dat() {
         const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
@@ -7662,7 +7686,6 @@ mod tests {
             stage: SchedulerStage {
                 clock_window: None,
                 hand_off_to: None,
-                target_height: None,
                 routine_call: 0,
                 animation_mode: None,
                 hand: None,
@@ -14757,6 +14780,7 @@ mod tests {
             displayed_mode: mode,
             previous_mode: None,
             act_index: None,
+            trust: false,
         };
         routine.branches.decide_with(frame, |test| {
             context.field(test.field).map(|value| test.matches(value))

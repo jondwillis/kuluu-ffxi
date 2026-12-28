@@ -493,6 +493,26 @@
     "name flag or icon for the auto party state"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "party",
+   "scenario": "Rearranged party order after a member leaves or joins, and the <pN> tokens that follow it",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.37.21",
+   "basis": "Static reading f_100e9a60, f_100e9af0, f_102042a0 (Bead kuluu-next-f6s0.37.19 notes, commit 348f3b876)",
+   "confidence": "charted",
+   "reachability": "LSB trial/private"
+  },
+  {
+   "family": "party",
+   "scenario": "Party row cursor marker colour beyond the command's range and at its limit",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.37.22",
+   "basis": "Static reading f_10204390 (Bead kuluu-next-f6s0.37.18 notes, commit 25e18b8c2)",
+   "confidence": "charted",
+   "reachability": "LSB trial/private"
   }
  ]
 }

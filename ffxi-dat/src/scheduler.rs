@@ -1,12 +1,15 @@
 use crate::{DatError, DatRoot, Result};
 
 mod clock_gate;
+mod target_point;
 
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
     CLOCK_TICKS_PER_VANA_SECOND,
 };
 use clock_gate::{CLOCK_GATE_OPCODE, CLOCK_GATE_PAYLOAD_LEN};
+pub use target_point::TargetPoint;
+use target_point::{TARGET_POINT_HOLD_OPCODE, TARGET_POINT_HOLD_PAYLOAD_LEN};
 
 // The effect list of a routine whose control-flow section (section 1) is empty. Kept as the
 // fallback for chunks whose section table reads implausibly — see `effect_section_start`.
@@ -81,6 +84,11 @@ const DEFEND_POSE_TARGET_OPCODE: u8 = 0x5B;
 const TRANSITION_TO_IDLE_OPCODE: u8 = 0x28;
 const ACTOR_FADE_CASTER_OPCODE: u8 = 0x29;
 const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
+// FFXiMain.dll 30261102_0 handlers 0x1005B1DE, 0x1005BDD8 and 0x1005BDF6
+// (docs/charts/effects-routine-colour-stage.md).
+const ACTOR_COLOUR_LOCK_OPCODE: u8 = 0x88;
+const ACTOR_COLOUR_RESET_CASTER_OPCODE: u8 = 0xB1;
+const ACTOR_COLOUR_RESET_TARGET_OPCODE: u8 = 0xB2;
 const KNOCKBACK_OPCODE: u8 = 0x5E;
 const KNOCKBACK_ALT_OPCODE: u8 = 0xBF;
 const STOP_ROUTINE_OPCODE: u8 = 0x5F;
@@ -148,6 +156,8 @@ const SET_MODEL_VISIBILITY_PAYLOAD_LEN: usize = 16;
 const SET_MODEL_SLOT_HIDE_OPCODE: u8 = 0xA3;
 const CASTER_FOLLOWING_PROXY_OPCODE: u8 = 0x22;
 const TARGET_FOLLOWING_PROXY_OPCODE: u8 = 0x23;
+const CASTER_FIXED_HEIGHT_PROXY_OPCODE: u8 = 0x9C;
+const TARGET_FIXED_HEIGHT_PROXY_OPCODE: u8 = 0x9D;
 // research/xim EffectRoutineParser.kt parseSection2 0x1E ParticleDampenRoutine: genRef
 // (DatId) + zero32 after delay/duration - a 4-dword stage.
 pub const PARTICLE_DAMPEN_OPCODE: u8 = 0x1E;
@@ -1065,11 +1075,6 @@ pub struct SchedulerStage {
     /// `Some` exactly for [`StageKind::GeneratorHandOff`]: the generator that replaces `id`.
     pub hand_off_to: Option<[u8; 4]>,
 
-    /// The fixed height of the stage's target, in FFXI axes, from the last
-    /// [`TARGET_FIXED_HEIGHT_OPCODE`] before the stage. The target then keeps its actor's x and z
-    /// and stands at this height. `None` leaves the target at its actor.
-    pub target_height: Option<f32>,
-
     /// The routine call a flattened timeline took the stage from, unique within that timeline. A
     /// [`StageKind::PositionProxy`] covers only the stages of its own call. The parser writes 0.
     pub routine_call: u32,
@@ -1158,6 +1163,21 @@ pub enum ProxySide {
 pub struct ControlFlowArg {
     pub op: u32,
     pub operand: Option<u32>,
+}
+
+/// A proxy height in FFXI axes, where height grows downward. It keeps the authored bits, so
+/// [`StageKind`] stays `Eq`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct FixedHeight(u32);
+
+impl FixedHeight {
+    pub fn new(height: f32) -> Self {
+        Self(height.to_bits())
+    }
+
+    pub fn get(self) -> f32 {
+        f32::from_bits(self.0)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1310,6 +1330,11 @@ pub enum StageKind {
     /// not strictly positive (RVA 0xC66CA..0xC66DD).
     TurnToward,
 
+    /// 0x7A - for `duration_frames`, the routine's actor stands at a point of the routine's target
+    /// and faces against the target's yaw. It has no effect without a target, or when the actor is
+    /// its own target.
+    TargetPointHold(TargetPoint),
+
     /// 0x79 (battle) / 0x8C (idle) / 0xA4 (walking) / 0xA5 (running) — AdjustAnimationModeRoutine
     /// (`research/xim EffectRoutineParser.kt parseSection2`): from this stage on the actor resolves that
     /// slot's motion ids against a variant family and keeps the unmarked id as fallback, so `btl?` becomes
@@ -1392,13 +1417,26 @@ pub enum StageKind {
     /// that actor. The copy keeps the facing and pose of this frame. With `follows_position`
     /// (0x22, 0x23) it moves with the actor; without it, it stays where it was made. Motion
     /// stages keep the real actor. The +8 dword of the 0x22 and 0x23 stages is unused.
+    ///
+    /// 0x9C and 0x9D are 0x22 and 0x23 with a `fixed_height`, the f32 at +8: the copy follows
+    /// its actor's x and z only and stands at that height. Al'Taieu's `spec/on00` holds its two
+    /// horizon disks at height 0 this way
+    /// (docs/charts/effects-position-proxy.md#commands-0x9c-and-0x9d-fixed-height-proxy).
     PositionProxy {
         side: ProxySide,
         follows_position: bool,
+        fixed_height: Option<FixedHeight>,
     },
     /// 0x17 and 0x18: the routine takes `side` from the real actor again.
     PositionProxyEnd {
         side: ProxySide,
+    },
+    /// Not a DAT stage. The timeline puts it before the first stage of a routine that a link
+    /// starts on its caller's proxies. The routine then has copies of its own, so its proxy
+    /// stages do not reach the caller. `caller` is the caller's
+    /// [`SchedulerStage::routine_call`].
+    PositionProxyInherit {
+        caller: u32,
     },
 
     /// 0x19 - SpellEffect: `spell_effect` is the spell animation index; the handler loads
@@ -1486,6 +1524,14 @@ pub enum StageKind {
     ActorFadeOnCaster,
     ActorFadeOnTarget,
 
+    /// 0x88 - for `duration_frames`, a colour stage of another routine does nothing to the
+    /// routine's actor. Its colour returns to neutral when the lock ends.
+    ActorColourLock,
+
+    /// 0xB1 (caster) / 0xB2 (target) - write the neutral colour to a defeated actor.
+    ActorColourResetCaster,
+    ActorColourResetTarget,
+
     /// 0x54, or 0x40 which omits the record's trailing dword - attach the texture named by the
     /// stage's [`SchedulerStage::id`] to the routine's actor as its
     /// body overlay for `duration_frames`. While a texture is attached, each body mesh is drawn
@@ -1545,11 +1591,7 @@ pub const fn is_structural_opcode(raw_type: u8) -> bool {
     is_control_flow_opcode(raw_type)
         || matches!(
             raw_type,
-            END_ROUTINE_OPCODE
-                | RANDOM_BLOCK_OPEN
-                | RANDOM_BLOCK_CLOSE
-                | RANDOM_BLOCK_GATED_OPEN
-                | TARGET_FIXED_HEIGHT_OPCODE
+            END_ROUTINE_OPCODE | RANDOM_BLOCK_OPEN | RANDOM_BLOCK_CLOSE | RANDOM_BLOCK_GATED_OPEN
         )
 }
 
@@ -1585,6 +1627,8 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | ADDITIONAL_EFFECT_OPCODE
             | BEARING_SWING_OPCODE
             | BLINK_HOLD_OPCODE
+            | ACTOR_COLOUR_RESET_CASTER_OPCODE
+            | ACTOR_COLOUR_RESET_TARGET_OPCODE
     )
 }
 
@@ -1592,18 +1636,6 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
 /// express: sweeping this range is how a consumer discovers the handled opcode set without
 /// restating the match arms.
 pub const STAGE_WORDS_RANGE: std::ops::RangeInclusive<usize> = 1..=STAGE_LENGTH_MASK as usize;
-
-/// Gives the routine's target a fixed height, the f32 at +8, for the stages after it; see
-/// [`SchedulerStage::target_height`]. Al'Taieu's `spec/on00` holds its two horizon disks at
-/// height 0 this way (docs/altaieu-doll-target-creators-static-implement-d433-w130-20261226.json).
-pub const TARGET_FIXED_HEIGHT_OPCODE: u8 = 0x9D;
-/// The commands that replace the target after [`TARGET_FIXED_HEIGHT_OPCODE`] and so end its
-/// height: a frozen copy, the plain actor, and a copy that follows every axis.
-const TARGET_REPLACING_OPCODES: [u8; 3] = [
-    TARGET_FROZEN_PROXY_OPCODE,
-    TARGET_PROXY_END_OPCODE,
-    TARGET_FOLLOWING_PROXY_OPCODE,
-];
 
 /// The additive screen colour stage; see [`StageKind::ScreenColorAdd`].
 pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
@@ -1672,6 +1704,9 @@ impl StageKind {
             // actor's orientation for its duration; see `StageKind::HoldRotation`.
             FACING_LOCK_OPCODE => Self::HoldRotation,
             TURN_TOWARD_OPCODE => Self::TurnToward,
+            TARGET_POINT_HOLD_OPCODE if length_words * 4 >= TARGET_POINT_HOLD_PAYLOAD_LEN => {
+                Self::TargetPointHold(TargetPoint::default())
+            }
             // research/xim EffectRoutineParser.kt parseSection2 - SetModelVisibilityRoutine:
             // hidden u32, slot u16, ifEngaged u16 after delay/duration; no DatId.
             SET_MODEL_VISIBILITY_OPCODE if length_words * 4 >= SET_MODEL_VISIBILITY_PAYLOAD_LEN => {
@@ -1683,18 +1718,32 @@ impl StageKind {
             CASTER_FROZEN_PROXY_OPCODE => Self::PositionProxy {
                 side: ProxySide::Caster,
                 follows_position: false,
+                fixed_height: None,
             },
             TARGET_FROZEN_PROXY_OPCODE => Self::PositionProxy {
                 side: ProxySide::Target,
                 follows_position: false,
+                fixed_height: None,
             },
             CASTER_FOLLOWING_PROXY_OPCODE => Self::PositionProxy {
                 side: ProxySide::Caster,
                 follows_position: true,
+                fixed_height: None,
             },
             TARGET_FOLLOWING_PROXY_OPCODE => Self::PositionProxy {
                 side: ProxySide::Target,
                 follows_position: true,
+                fixed_height: None,
+            },
+            CASTER_FIXED_HEIGHT_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Caster,
+                follows_position: true,
+                fixed_height: Some(FixedHeight::default()),
+            },
+            TARGET_FIXED_HEIGHT_PROXY_OPCODE => Self::PositionProxy {
+                side: ProxySide::Target,
+                follows_position: true,
+                fixed_height: Some(FixedHeight::default()),
             },
             CASTER_PROXY_END_OPCODE => Self::PositionProxyEnd {
                 side: ProxySide::Caster,
@@ -1725,6 +1774,9 @@ impl StageKind {
             // over `duration_frames` (SE `ActorColorDriveTask`).
             ACTOR_FADE_CASTER_OPCODE => Self::ActorFadeOnCaster,
             ACTOR_FADE_TARGET_OPCODE => Self::ActorFadeOnTarget,
+            ACTOR_COLOUR_LOCK_OPCODE => Self::ActorColourLock,
+            ACTOR_COLOUR_RESET_CASTER_OPCODE => Self::ActorColourResetCaster,
+            ACTOR_COLOUR_RESET_TARGET_OPCODE => Self::ActorColourResetTarget,
             // research/xim EffectRoutineParser.kt parseSection2 - KnockBackEffect (SE tag table);
             // the alternate opcode dispatches the same payload.
             KNOCKBACK_OPCODE | KNOCKBACK_ALT_OPCODE => Self::Knockback,
@@ -1795,6 +1847,25 @@ impl StageKind {
         }
     }
 
+    /// The kind after its +8 dword, for the kinds that the opcode alone does not settle.
+    /// `operand` reads that dword; it is called only for those kinds.
+    fn with_operand(self, operand: impl Fn() -> u32) -> Self {
+        match self {
+            Self::MotionEndHold if operand() == 0 => Self::MotionEndRelease,
+            Self::ActorCamera if operand() == 0 => Self::ActorCameraRelease,
+            Self::PositionProxy {
+                side,
+                follows_position,
+                fixed_height: Some(_),
+            } => Self::PositionProxy {
+                side,
+                follows_position,
+                fixed_height: Some(FixedHeight::new(f32::from_bits(operand()))),
+            },
+            kind => kind,
+        }
+    }
+
     pub fn is_model_transform(self) -> bool {
         matches!(self, Self::ModelTranslation | Self::ModelRotation)
     }
@@ -1824,6 +1895,10 @@ pub const ADJUST_ANIM_MODE_RUNNING_OPCODE: u8 = 0xA5;
 pub const EQUIPMENT_CHARGE_OPCODE: u8 = 0x76;
 /// Starts the matching `ls??` release routine; `shlg`, `shso` and `shge` carry it.
 pub const EQUIPMENT_RELEASE_OPCODE: u8 = 0x77;
+
+/// Starts the actor's own counter routine for its movement. Every shipped record is the first stage
+/// of a `cnt0`, and its operand is 0.
+pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
 
 /// Which slot an animation-mode opcode switches, or `None` for any other opcode.
 pub fn anim_mode_slot_of_opcode(raw_type: u8) -> Option<AnimModeSlot> {
@@ -1924,11 +1999,9 @@ fn parse_stage_fields(
     } else {
         StageKind::Unknown
     };
-    let kind = match kind {
-        StageKind::MotionEndHold if read_u32(ID_OFFSET) == 0 => StageKind::MotionEndRelease,
-        StageKind::ActorCamera if read_u32(ID_OFFSET) == 0 => StageKind::ActorCameraRelease,
-        kind => kind,
-    };
+    let kind = kind
+        .with_operand(|| read_u32(ID_OFFSET))
+        .with_target_point(&body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {
@@ -2104,6 +2177,7 @@ fn parse_stage_fields(
                 | StageKind::DefendPoseOnTarget
                 | StageKind::Knockback
                 | StageKind::PositionProxy { .. }
+                | StageKind::TargetPointHold(_)
                 | StageKind::SpellEffect
                 | StageKind::WeaponHoldFor
                 | StageKind::WeaponHold
@@ -2114,6 +2188,7 @@ fn parse_stage_fields(
                 | StageKind::ActorCamera
                 | StageKind::ActorCameraRelease
                 | StageKind::ClockGate
+                | StageKind::ActorColourLock
         );
     let id = match payload {
         Some(bytes) if !non_id_payload => bytes,
@@ -2171,7 +2246,6 @@ fn parse_stage_fields(
             light_multiplier,
             clock_window,
             hand_off_to,
-            target_height: None,
             routine_call: 0,
             sound_range,
             control_flow,
@@ -2207,7 +2281,6 @@ impl Scheduler {
         let mut block_gate_bit: Option<u32> = None;
         let mut block_frame: u32 = 0;
         let mut next_group: u16 = 0;
-        let mut target_height: Option<f32> = None;
 
         while cursor + 4 <= body.len() {
             let raw_type = body[cursor];
@@ -2247,16 +2320,7 @@ impl Scheduler {
                 } else {
                     None
                 };
-                if raw_type == TARGET_FIXED_HEIGHT_OPCODE && stage_bytes >= STAGE_WITH_ID_LEN {
-                    let operand = cursor + ID_OFFSET;
-                    target_height = body[operand..operand + 4]
-                        .try_into()
-                        .ok()
-                        .map(f32::from_le_bytes);
-                } else if TARGET_REPLACING_OPCODES.contains(&raw_type) {
-                    target_height = None;
-                }
-                let (delay, _duration, random_gate_bit, mut stage) = parse_stage_fields(
+                let (delay, _duration, random_gate_bit, stage) = parse_stage_fields(
                     body,
                     cursor,
                     stage_bytes,
@@ -2265,7 +2329,6 @@ impl Scheduler {
                     member_gate_bit,
                     local_dir,
                 );
-                stage.target_height = target_height;
                 let in_block_member = member_of_group.is_some();
                 // A random block's opener and members dispatch at the opener's frame. The block
                 // charges only the closer delay, added when the opener dispatches; member delays
@@ -2526,6 +2589,7 @@ mod tests {
         let proxy = |side, follows_position| StageKind::PositionProxy {
             side,
             follows_position,
+            fixed_height: None,
         };
         let end = |side| StageKind::PositionProxyEnd { side };
         let cases = [
@@ -3566,32 +3630,28 @@ mod tests {
     // The first record holds the shipped bytes of zone 33 `f_si/effe/spec/on00`
     // (docs/altaieu-doll-target-creators-static-implement-d433-w130-20261226.json).
     #[test]
-    fn a_fixed_target_height_holds_until_the_target_is_replaced() {
+    fn the_fixed_height_commands_are_following_proxies_at_their_operand() {
         let shipped = [0x9D, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0];
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
-        let mut particle = timed_stage_bytes(0x02, 3, 0, 0);
-        particle.extend(b"grd2");
-        body.extend(&particle);
         body.extend(shipped);
-        body.extend(&particle);
-        for replacing in TARGET_REPLACING_OPCODES {
-            let mut raised = timed_stage_bytes(TARGET_FIXED_HEIGHT_OPCODE, 3, 0, 0);
-            raised.extend(5.0f32.to_le_bytes());
-            body.extend(raised);
-            body.extend(&particle);
-            body.extend(timed_stage_bytes(replacing, 2, 0, 0));
-            body.extend(&particle);
-        }
-        let heights: Vec<_> = Scheduler::parse(*b"on00", &body)
+        let mut raised = timed_stage_bytes(CASTER_FIXED_HEIGHT_PROXY_OPCODE, 3, 0, 0);
+        raised.extend(5.0f32.to_le_bytes());
+        body.extend(raised);
+        let kinds: Vec<_> = Scheduler::parse(*b"on00", &body)
             .unwrap()
             .stages
             .iter()
-            .filter(|t| t.stage.kind == StageKind::Particle)
-            .map(|t| t.stage.target_height)
+            .map(|t| t.stage.kind)
             .collect();
-        let mut expected = vec![None, Some(0.0)];
-        expected.extend([Some(5.0), None].repeat(TARGET_REPLACING_OPCODES.len()));
-        assert_eq!(heights, expected);
+        let proxy = |side, height| StageKind::PositionProxy {
+            side,
+            follows_position: true,
+            fixed_height: Some(FixedHeight::new(height)),
+        };
+        assert_eq!(
+            kinds,
+            [proxy(ProxySide::Target, 0.0), proxy(ProxySide::Caster, 5.0)]
+        );
     }
 
     // research/xim EffectRoutineParser.kt parseSection2 AnimationLockEffect — an argument-less opcode,
@@ -3955,6 +4015,17 @@ mod tests {
             (BELL_SOUND_OPCODE, 8, StageKind::SoundOnCaster),
             (TRANSITION_TO_IDLE_OPCODE, 3, StageKind::TransitionToIdle),
             (ACTOR_FADE_TARGET_OPCODE, 4, StageKind::ActorFadeOnTarget),
+            (ACTOR_COLOUR_LOCK_OPCODE, 3, StageKind::ActorColourLock),
+            (
+                ACTOR_COLOUR_RESET_CASTER_OPCODE,
+                2,
+                StageKind::ActorColourResetCaster,
+            ),
+            (
+                ACTOR_COLOUR_RESET_TARGET_OPCODE,
+                2,
+                StageKind::ActorColourResetTarget,
+            ),
         ] {
             assert_eq!(
                 StageKind::from_stage(opcode, words),
@@ -3962,6 +4033,26 @@ mod tests {
                 "opcode {opcode:#x}"
             );
         }
+    }
+
+    #[test]
+    fn colour_lock_and_neutral_reset_decode_with_no_id() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(ACTOR_COLOUR_LOCK_OPCODE, 3, 0, 10));
+        body.extend_from_slice(&[1, 0, 0, 0]);
+        body.extend(timed_stage_bytes(ACTOR_COLOUR_RESET_TARGET_OPCODE, 2, 0, 0));
+        body.extend(timed_stage_bytes(END_ROUTINE_OPCODE, 2, 0, 0));
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let kinds: Vec<_> = s.stages.iter().map(|t| t.stage.kind).take(2).collect();
+        assert_eq!(
+            kinds,
+            [
+                StageKind::ActorColourLock,
+                StageKind::ActorColourResetTarget
+            ]
+        );
+        assert_eq!(s.stages[0].stage.duration_u16(), 10);
+        assert_eq!(s.stages[0].stage.id, NO_STAGE_ID);
     }
 
     // Effect DAT 3431 `main` ends `31 02 00 00 | 01 00 00 00`, a `tgt0` call, then

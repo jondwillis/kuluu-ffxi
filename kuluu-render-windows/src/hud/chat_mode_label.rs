@@ -25,8 +25,9 @@ const CENTRE_INSET_PX: f32 = 56.5;
 const DROP_PX: f32 = 2.0;
 /// Holder width; the label is centred in it.
 const HOLDER_WIDTH_PX: f32 = 80.0;
-/// Room between the label and the faded end of the border rule on each side
-/// (docs/chat-world-selbina-paired-implement-084c-w544-20261225.json).
+/// Room between the label and the faded end of the border rule on each side. Kuluu's own value:
+/// docs/chat-world-selbina-paired-implement-084c-w544-20261225.json measures the fade beside
+/// the label, not a gap.
 const RULE_CLEARANCE: style::Length = style::Length::points(2.5);
 
 /// Shows the chat mode label on the log window's top border.

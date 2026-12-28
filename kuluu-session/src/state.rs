@@ -737,6 +737,10 @@ pub struct SessionState {
 
     #[serde(default)]
     pub ability_recasts: Vec<(u16, u32)>,
+    /// (recast group id, s2c 0x119 `Calc2`) from the packet that set
+    /// `ability_recasts`.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
 
     #[serde(default)]
     pub logout_countdown: Option<LogoutCountdown>,
@@ -775,6 +779,10 @@ pub struct SessionState {
     #[serde(default)]
     pub current_weather_transition_minutes: u16,
 
+    /// [`kuluu_snapshot::SceneSnapshot::weather_requests`].
+    #[serde(default)]
+    pub weather_requests: u32,
+
     /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
     /// it. `None` until the first list arrives, which hides every gated actor
     /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
@@ -797,6 +805,9 @@ pub struct SessionState {
     #[serde(default)]
     pub currencies_2: Vec<u8>,
 
+    /// [`kuluu_snapshot::SceneSnapshot::arrival_entities_awaited`].
+    #[serde(default)]
+    pub arrival_entities_awaited: u16,
     #[serde(default)]
     pub conquest_world: Option<kuluu_snapshot::ConquestWorld>,
     #[serde(default)]
@@ -2820,10 +2831,10 @@ impl SessionState {
         let Some((weather, minutes)) = self.pending_weather.take() else {
             return false;
         };
-        let changed = self.current_weather != Some(weather);
         self.current_weather = Some(weather);
         self.current_weather_transition_minutes = minutes;
-        changed
+        self.weather_requests = self.weather_requests.wrapping_add(1);
+        true
     }
 
     /// NPC dialogue, vendor stock, and the owned pet's target index belong to
@@ -3099,6 +3110,7 @@ impl SessionState {
             | AgentEvent::BlueMagicContextEnded { .. }
             | AgentEvent::ZoneLineEntered { .. }
             | AgentEvent::ZoneLineRefused
+            | AgentEvent::SubAreaDropped
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
@@ -3113,6 +3125,7 @@ impl SessionState {
             | AgentEvent::RoomLogin
             | AgentEvent::MogHouseMusic
             | AgentEvent::SubAreaSynced { .. }
+            | AgentEvent::ArrivalEntitiesAwaited { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
             | AgentEvent::StyleLockSet { .. }
@@ -3132,6 +3145,7 @@ impl SessionState {
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::EventMusicRestart
+            | AgentEvent::ItemNamesLookedUp { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -3503,6 +3517,11 @@ pub enum AgentEvent {
     SubAreaSynced {
         sub_area: Option<u16>,
     },
+    /// The King NPCs that the arrival's fade-in still waits for, after the
+    /// [`AgentEvent::ZoneChanged`] of a 0x00A with a `SendCount`.
+    ArrivalEntitiesAwaited {
+        remaining: u16,
+    },
     /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
     /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears
     /// it. The terrain follows this; the dialog and NPC tables follow `ZoneNo`.
@@ -3839,6 +3858,8 @@ pub enum AgentEvent {
 
     AbilityRecastsUpdated {
         recasts: Vec<(u16, u32)>,
+        #[serde(default)]
+        charge_adjustments: Vec<(u16, i16)>,
     },
 
     JobInfoUpdated {
@@ -4034,7 +4055,8 @@ pub enum AgentEvent {
         stats: NetStats,
     },
 
-    /// GROUP_ATTR (s2c 0x0DF): one member's vitals.
+    /// GROUP_ATTR (s2c 0x0DF): one member's vitals. Without a name it creates no record,
+    /// except the local player's own.
     PartyMemberUpdated {
         member: PartyMember,
     },
@@ -4199,6 +4221,9 @@ pub enum AgentEvent {
     /// The server refused a zone-line request: s2c 0x053 message 0-4 ("You
     /// could not enter the next area."), sent with a 0x065 position reset.
     ZoneLineRefused,
+
+    /// s2c 0x05B/0x065 mode 7 for the own player: the sub-area interior goes.
+    SubAreaDropped,
 
     SetFps {
         max: u32,
@@ -4856,6 +4881,11 @@ pub enum AgentEvent {
 
     /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
     EventMusicRestart,
+
+    /// Item ids whose names a chat token or a message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -5097,6 +5127,12 @@ pub enum AgentCommand {
     CutsceneMotionDone {
         actor: CutsceneActor,
         key: ffxi_event::FourCc,
+    },
+
+    /// The viewer ran the additional-effect stage of this actor's action routine: the chain
+    /// lines the session holds for that actor print now. No server traffic.
+    AdditionalEffectReached {
+        actor_id: u32,
     },
 
     EndEvent,
@@ -6785,5 +6821,7 @@ fn gauge_ms_for_cast_ms(cast_ms: u32) -> u32 {
 /// action animation?
 pub const INSTANT_ACTION_LOCK_MS: u32 = 1000;
 
+#[cfg(test)]
+mod party_order_tests;
 #[cfg(test)]
 pub(crate) mod tests;

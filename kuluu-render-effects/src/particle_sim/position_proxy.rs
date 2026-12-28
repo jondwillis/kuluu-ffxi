@@ -8,8 +8,10 @@
 //! replaces or ends the copy also moves the generators that the call started before.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use super::*;
+use ffxi_dat::scheduler::FixedHeight;
 
 /// Owns the simulator and the proxies that place its generators. The proxies run between the tick
 /// that emits the stages and the systems that place effects.
@@ -51,7 +53,7 @@ impl RoutineScope {
 /// The pose of the copied actor, taken once.
 struct ProxyPose {
     joints: Vec<Mat4>,
-    skeleton: std::sync::Arc<ffxi_dat::skel::Skeleton>,
+    skeleton: Arc<ffxi_dat::skel::Skeleton>,
     root: bevy::math::Affine3A,
     facing_dir: f32,
     scale: f32,
@@ -59,15 +61,26 @@ struct ProxyPose {
     motionless: bool,
 }
 
+#[derive(Clone)]
 pub(super) struct PositionProxy {
     /// The entity the routine runs on.
     host: Entity,
     source: Entity,
     follows_position: bool,
+    /// The Bevy height of a proxy from 0x9C or 0x9D, which follows x and z only.
+    fixed_y: Option<f32>,
     world: Vec3,
     yaw: Quat,
     host_bounds: Option<EffectHostBounds>,
-    pose: Option<ProxyPose>,
+    pose: Option<Arc<ProxyPose>>,
+}
+
+/// What one proxy stage does to the proxies of its routine call.
+enum ProxyChange {
+    Start(ProxySide, PositionProxy),
+    End(ProxySide),
+    /// Takes copies of the proxies that this caller has now.
+    Inherit(RoutineScope),
 }
 
 impl PositionProxy {
@@ -75,25 +88,30 @@ impl PositionProxy {
         host: Entity,
         source: Entity,
         follows_position: bool,
+        fixed_height: Option<FixedHeight>,
         q: &AttachQueries<'_, '_>,
     ) -> Option<Self> {
         let actor = attach_actor(source, q)?;
         let pose = actor
             .pose
             .zip(render_holder(source, q))
-            .map(|(pose, (holder, _))| ProxyPose {
-                joints: pose.pose.to_vec(),
-                skeleton: std::sync::Arc::clone(&holder.skeleton),
-                root: pose.root,
-                facing_dir: pose.facing_dir,
-                scale: pose.scale,
-                posed: pose.posed,
-                motionless: pose.motionless,
+            .map(|(pose, (holder, _))| {
+                Arc::new(ProxyPose {
+                    joints: pose.pose.to_vec(),
+                    skeleton: Arc::clone(&holder.skeleton),
+                    root: pose.root,
+                    facing_dir: pose.facing_dir,
+                    scale: pose.scale,
+                    posed: pose.posed,
+                    motionless: pose.motionless,
+                })
             });
         Some(Self {
             host,
             source,
             follows_position,
+            // FFXI heights grow downward.
+            fixed_y: fixed_height.map(|height| -height.get()),
             world: actor.world,
             yaw: actor.yaw,
             host_bounds: actor.host_bounds,
@@ -102,10 +120,12 @@ impl PositionProxy {
     }
 
     fn world(&self, xf: &Query<&Transform>) -> Vec3 {
-        xf.get(self.source)
+        let world = xf
+            .get(self.source)
             .ok()
             .filter(|_| self.follows_position)
-            .map_or(self.world, |xf| xf.translation)
+            .map_or(self.world, |xf| xf.translation);
+        self.fixed_y.map_or(world, |y| world.with_y(y))
     }
 
     fn actor(&self, xf: &Query<&Transform>) -> AttachActor<'_> {
@@ -113,6 +133,7 @@ impl PositionProxy {
         let moved = bevy::math::Vec3A::from(world - self.world);
         AttachActor {
             world,
+            fixed_height: self.fixed_y,
             yaw: self.yaw,
             host_bounds: self.host_bounds,
             pose: self.pose.as_ref().map(|pose| {
@@ -198,10 +219,12 @@ pub fn dispatch_position_proxy_stages(
     {
         let attach = world.p0();
         for ev in events.read() {
-            let (side, proxy) = match ev.stage.stage.kind {
+            let scope = RoutineScope::of(ev);
+            let change = match ev.stage.stage.kind {
                 StageKind::PositionProxy {
                     side,
                     follows_position,
+                    fixed_height,
                 } => {
                     let source = match side {
                         ProxySide::Caster => ev.actor,
@@ -210,25 +233,59 @@ pub fn dispatch_position_proxy_stages(
                             .or_else(|| q_action_target.get(ev.actor).ok()?.0)
                             .unwrap_or(ev.actor),
                     };
-                    let proxy =
-                        PositionProxy::of_actor(ev.actor, source, follows_position, &attach);
-                    (side, proxy)
+                    PositionProxy::of_actor(
+                        ev.actor,
+                        source,
+                        follows_position,
+                        fixed_height,
+                        &attach,
+                    )
+                    .map_or(ProxyChange::End(side), |proxy| {
+                        ProxyChange::Start(side, proxy)
+                    })
                 }
-                StageKind::PositionProxyEnd { side } => (side, None),
+                StageKind::PositionProxyEnd { side } => ProxyChange::End(side),
+                StageKind::PositionProxyInherit { caller } => ProxyChange::Inherit(RoutineScope {
+                    call: caller,
+                    ..scope
+                }),
                 _ => continue,
             };
-            changes.push(((RoutineScope::of(ev), side), proxy));
+            changes.push((scope, change));
         }
     }
     if changes.is_empty() {
         return;
     }
     let mut proxies = world.p1();
-    for (key, proxy) in changes {
-        match proxy {
-            Some(proxy) => proxies.0.insert(key, proxy),
-            None => proxies.0.remove(&key),
-        };
+    for (scope, change) in changes {
+        match change {
+            ProxyChange::Start(side, proxy) => {
+                proxies.0.insert((scope, side), proxy);
+            }
+            ProxyChange::End(side) => {
+                proxies.0.remove(&(scope, side));
+            }
+            ProxyChange::Inherit(caller) => {
+                for side in [ProxySide::Caster, ProxySide::Target] {
+                    if let Some(proxy) = proxies.0.get(&(caller, side)).cloned() {
+                        proxies.0.insert((scope, side), proxy);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Whether `def` is attached to the actor on `side`. A generator that takes only its yaw from an
+/// actor is attached to it too.
+fn stands_on(def: &ParticleGeneratorDef, side: ProxySide) -> bool {
+    use ffxi_dat::particle_gen::attach_mode as mode;
+    match def.attach_mode {
+        mode::UNATTACHED => false,
+        mode::SOURCE | mode::SOURCE_REFERENCE_MATRIX => side == ProxySide::Caster,
+        mode::TARGET => side == ProxySide::Target,
+        _ => true,
     }
 }
 
@@ -246,9 +303,9 @@ pub fn release_position_proxies(
     }
     let used: HashSet<RoutineScope> = sim.generators.iter().filter_map(|g| g.scope).collect();
     let mut sourceless = HashSet::new();
-    proxies.0.retain(|(scope, _), proxy| {
+    proxies.0.retain(|(scope, side), proxy| {
         if !q_alive.contains(proxy.source) {
-            sourceless.insert(*scope);
+            sourceless.insert((*scope, *side));
             return false;
         }
         used.contains(scope)
@@ -257,6 +314,12 @@ pub fn release_position_proxies(
                 .is_ok_and(|scheds| scheds.runs_instance(scope.instance))
     });
     if !sourceless.is_empty() {
-        sim.clear_where(|g| g.scope.is_some_and(|scope| sourceless.contains(&scope)));
+        sim.clear_where(|g| {
+            g.scope.is_some_and(|scope| {
+                [ProxySide::Caster, ProxySide::Target]
+                    .into_iter()
+                    .any(|side| sourceless.contains(&(scope, side)) && stands_on(&g.def, side))
+            })
+        });
     }
 }

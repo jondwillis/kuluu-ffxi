@@ -5,6 +5,7 @@
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
+use super::marquee::{MenuHelpBusy, MenuHelpScrollSet};
 use crate::hud::downloading_indicator::spawn_downloading_indicator;
 use crate::hud::player_search::{results_focus, results_pending, ResultsWindow};
 use crate::hud::style::{self, theme};
@@ -36,10 +37,11 @@ pub(super) fn spawn_slot(body: &mut ChildSpawnerCommands) {
 }
 
 pub(super) fn install(app: &mut App) {
-    app.add_systems(
+    app.init_resource::<MenuHelpBusy>().add_systems(
         PostUpdate,
         show_downloading
             .after(WindowEffectSet)
+            .before(MenuHelpScrollSet)
             .before(bevy::ui::UiSystems::Layout),
     );
 }
@@ -50,6 +52,7 @@ pub(super) fn install(app: &mut App) {
 pub(super) fn show_downloading(
     mode: Res<InputMode>,
     mut downloading: Local<bool>,
+    busy: Option<ResMut<MenuHelpBusy>>,
     held_back: Query<(), (With<ResultsWindow>, With<WindowHeldBack>)>,
     mut hints: Query<&mut Node, (With<HintSlot>, Without<DownloadingSlot>)>,
     mut slots: Query<&mut Node, (With<DownloadingSlot>, Without<HintSlot>)>,
@@ -57,6 +60,9 @@ pub(super) fn show_downloading(
     let mode = mode.menu_presentation();
     let held = results_focus(mode).is_some() && !held_back.is_empty();
     *downloading = results_pending(mode) || (*downloading && held);
+    if let Some(mut busy) = busy {
+        busy.0 = *downloading;
+    }
     let (hint, slot) = if *downloading {
         (Display::None, Display::Flex)
     } else {

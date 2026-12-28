@@ -191,6 +191,10 @@ pub struct SlashFacts<'a> {
     pub healing: bool,
     /// The server reports the player seated on a chair.
     pub on_chair: bool,
+    /// The server animation byte of the own character.
+    pub own_status: u8,
+    /// The server has charmed the player.
+    pub charmed: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// What the `/dig` rule reads. `None` sends every `/dig`.
@@ -1311,8 +1315,9 @@ enum LayoutAnswer {
 /// The observed words in the Layout view, by their answer
 /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json and a
 /// later sweep of the view in both clients). A word in no row is left to the
-/// event refusal. Each row also holds the other spellings of its commands that
-/// a handler here claims, for an install with no command table.
+/// event refusal. Some commands are listed under one spelling only. Their other
+/// spellings reach this gate as the listed word when the install has a command
+/// table.
 const LAYOUT_ANSWERS: &[(LayoutAnswer, &[&str])] = &[
     (
         LayoutAnswer::Runs,
@@ -3145,7 +3150,7 @@ fn party_slot_target(slot: usize, ctx: &SlashCtx) -> Option<(u32, u16)> {
     let occupants = crate::view_native::party_slots::slot_occupants(ctx.party, ctx.self_char_id);
     match (*occupants.get(slot)?)? {
         crate::view_native::party_slots::SlotOccupant::Member(member) => {
-            Some((member.id, member.act_index))
+            Some((member.id, member.target_index(ctx.zone_id)))
         }
         crate::view_native::party_slots::SlotOccupant::SelfPlayer => {
             let id = ctx.self_char_id?;
@@ -10220,6 +10225,65 @@ pub(crate) mod tests {
                         if got == index
                 ),
                 "{line}: {out:?}"
+            );
+        }
+        let status = |own_status| SlashFacts {
+            own_status,
+            ..Default::default()
+        };
+        for (facts, index) in [
+            (
+                status(ffxi_proto::decode::animation::DEATH),
+                error_message::WHILE_UNCONSCIOUS,
+            ),
+            (
+                status(ffxi_proto::decode::animation::SYNTH),
+                error_message::DURING_SYNTHESIS,
+            ),
+            (
+                SlashFacts {
+                    mounted: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_MOUNTED,
+            ),
+            (
+                SlashFacts {
+                    fishing: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_FISHING,
+            ),
+            (
+                SlashFacts {
+                    in_event: true,
+                    ..Default::default()
+                },
+                error_message::NOT_AT_THIS_TIME,
+            ),
+            (
+                SlashFacts {
+                    charmed: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_CHARMED,
+            ),
+            (
+                SlashFacts {
+                    costume: true,
+                    ..Default::default()
+                },
+                error_message::WHILE_IN_COSTUME,
+            ),
+        ] {
+            let out = parse("/jump", facts);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage { index: got, .. })
+                        if got == index
+                ),
+                "{index}: {out:?}"
             );
         }
         assert!(matches!(

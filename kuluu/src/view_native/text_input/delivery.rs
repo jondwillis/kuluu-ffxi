@@ -495,6 +495,7 @@ pub(super) fn handle_delivery_key(
             DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn => {
                 screen.leave_parcel_actions()
             }
+            DeliveryFocus::CancelSentBtn => screen.leave_cancel_button(),
             DeliveryFocus::InvRow(_) => screen.leave_item_list(),
             DeliveryFocus::Slot(_)
             | DeliveryFocus::Gil
@@ -534,9 +535,7 @@ pub(super) fn handle_delivery_key(
                     screen.enter_item_list(i, inv.rows.len());
                 }
             }
-            Some(item) if item.stat == sent => {
-                send(kuluu_session::state::DeliveryBoxOp::Cancel { slot: i as u8 });
-            }
+            Some(item) if item.stat == sent => screen.offer_cancel(i),
             // The reference takes a staged item back at once, with no prompt.
             // The server's Get reply prints no line for the Send box, so the
             // client prints it here.
@@ -639,6 +638,18 @@ pub(super) fn handle_delivery_key(
         },
         // The grid's Cancel has no observed action.
         DeliveryFocus::GridCancel => {}
+        DeliveryFocus::CancelSentBtn => {
+            let slot = screen.last_out_slot;
+            // The recipient can take the parcel while the button is offered.
+            if d.slots
+                .get(slot)
+                .and_then(Option::as_ref)
+                .is_some_and(|item| item.stat == sent)
+            {
+                send(kuluu_session::state::DeliveryBoxOp::Cancel { slot: slot as u8 });
+            }
+            screen.leave_cancel_button();
+        }
         DeliveryFocus::Exit => close(),
         DeliveryFocus::TakeBtn => {
             let _ = cmd_tx.try_send(AgentCommand::DeliveryTake {
@@ -1080,6 +1091,52 @@ mod plugin_tests {
             take_out_line("adventurer coupon", false, 2).text,
             "You take the adventurer coupon out of delivery slot 3."
         );
+    }
+
+    /// Enter on a sent parcel moves to the red Cancel button, Escape returns
+    /// to the parcel, and only Enter on the button sends the cancel.
+    #[test]
+    fn a_sent_parcel_cancels_through_the_cancel_button() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .delivery_box
+            .as_mut()
+            .unwrap()
+            .slots = vec![
+            None,
+            Some(kuluu_snapshot::DeliverySlot {
+                item_no: 4096,
+                quantity: 1,
+                stat: ffxi_proto::map::pbx::stat::SENT,
+                ..Default::default()
+            }),
+        ];
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Slot(1);
+        let focus = |app: &App| app.world().resource::<DeliveryScreenState>().focus;
+
+        press(&mut app, Key::Enter);
+        assert_eq!(focus(&app), DeliveryFocus::CancelSentBtn);
+        press(&mut app, Key::Escape);
+        assert_eq!(focus(&app), DeliveryFocus::Slot(1));
+        assert!(drain(&mut rx).is_empty(), "nothing is cancelled yet");
+
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let sent = drain(&mut rx);
+        assert!(
+            matches!(
+                sent.as_slice(),
+                [AgentCommand::DeliveryBox {
+                    op: kuluu_session::state::DeliveryBoxOp::Cancel { slot: 1 }
+                }]
+            ),
+            "got {sent:?}"
+        );
+        assert_eq!(focus(&app), DeliveryFocus::Slot(1));
     }
 
     /// Enter on the grid OK sends every staged slot at once, with no prompt,

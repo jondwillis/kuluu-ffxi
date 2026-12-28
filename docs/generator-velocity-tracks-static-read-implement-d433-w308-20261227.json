@@ -1,0 +1,97 @@
+{
+ "bead": "kuluu-next-w7r7.186",
+ "date": "2026-12-27",
+ "actor": "implement-d433-w308",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the generated build plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "What do the section-1 generator updaters 0x12, 0x13 and 0x14 do?",
+ "rule": [
+  "Each one samples a keyframe track at the generator's life progress and writes the value into the X (0x12), Y (0x13) or Z (0x14) of the generator's section-2 0x02 velocity. Elements born from then on take it. Live elements keep theirs.",
+  "Progress is age over window, clamped to 1. It is 0 without a window. Progress 0 is sampled too, unlike the 0x04 rate updater.",
+  "The update runs before the emission test of the same tick.",
+  "A track that is not found writes 0. A generator with no section-2 0x02 record is left alone."
+ ],
+ "record": {
+  "words": 5,
+  "+4": "track slot",
+  "+8": "track name",
+  "+0xC": "curve selector: low nibble 0 is linear, any other value is eased",
+  "+0x10": "a float that this code does not read"
+ },
+ "read": {
+  "updater": "0x100496f0",
+  "jump table": "0x1004a814",
+  "0x12": "0x10049e5e",
+  "0x13": "0x10049ec2",
+  "0x14": "0x10049f26",
+  "0x02 lookup": "0x100492f0"
+ },
+ "census": {
+  "generators_and_files": {
+   "0x12": [
+    19,
+    7
+   ],
+   "0x13": [
+    1,
+    1
+   ],
+   "0x14": [
+    158,
+    62
+   ],
+   "any": [
+    159,
+    63
+   ]
+  },
+  "files_with_0x12": [
+   50302,
+   50609,
+   50612,
+   50615,
+   50864,
+   50992,
+   60830
+  ],
+  "no_0x02_record": 0,
+  "track_not_in_file": 0,
+  "record_words": "5 in all 178 records"
+ },
+ "example": {
+  "file": 50302,
+  "generators": "sh04 and sh01 in cas0, 107 frames each",
+  "psx0": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0.02
+   ],
+   [
+    0.5062,
+    0.18
+   ],
+   [
+    1,
+    0.02
+   ]
+  ],
+  "fpz0": [
+   [
+    0,
+    -0.24
+   ],
+   [
+    1,
+    0.28
+   ]
+  ],
+  "authored_z": 0.28,
+  "meaning": "The breath sweeps from one side to the other. The authored Z equals the last key, so a client that ignores the track fires along the final side for the whole window."
+ },
+ "live_check_only": [
+  "Dragon Breath on model 608: the smoke starts on the target side and sweeps across in the 107-frame window."
+ ]
+}

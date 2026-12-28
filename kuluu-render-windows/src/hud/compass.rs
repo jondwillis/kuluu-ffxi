@@ -53,12 +53,15 @@ const CARDINAL_SIZE_PX: f32 = 13.0;
 const DOT_DIAMETER_PX: f32 = 4.0;
 /// Dot offset on the long axis per yalm; the reference dot reaches 44 px at the cutoff.
 const RADAR_PX_PER_YALM: f32 = 2.0;
-/// Measured cutoff between 22 and 22.5 yalm; a dot at the cutoff is still drawn.
-const RADAR_RANGE_YALMS: f32 = 22.0;
-/// Dots keep full opacity up to this distance, then dim linearly.
-const RADAR_FADE_START_YALMS: f32 = 16.0;
-/// Opacity of a dot at the cutoff, measured as about half at 21.5 yalm.
-const RADAR_EDGE_OPACITY: f32 = 0.5;
+/// Dot range of every kind: 36 yalm with NIN as main or support job, else 0.8 of it
+/// (reference setup 0x10220570, constants 0x103355b4 and 0x1032aa34).
+const RADAR_RANGE_YALMS: f32 = 28.8;
+const NIN_RADAR_RANGE_YALMS: f32 = 36.0;
+/// Dots keep their full fade byte to this share of the range (0x1032aa08).
+const RADAR_FADE_START_SHARE: f32 = 0.5;
+/// The fade byte of a near dot, and the loaded alpha of the dot sprite's vertices.
+const DOT_FADE_FULL: f32 = 128.0;
+const DOT_SPRITE_ALPHA: u32 = 145;
 /// Height difference where a dot starts to dim, and where it is gone.
 const RADAR_HEIGHT_FADE_START_YALMS: f32 = 2.0;
 const RADAR_HEIGHT_LIMIT_YALMS: f32 = 4.0;
@@ -370,29 +373,19 @@ fn camera_facing(camera: &GlobalTransform) -> Option<Vec2> {
     Vec2::new(forward.x, forward.z).try_normalize()
 }
 
-/// Dot opacity at a horizontal distance, or `None` beyond the cutoff.
-#[cfg(test)]
-fn radar_opacity(distance: f32) -> Option<f32> {
-    radar_opacity_within(distance, RADAR_RANGE_YALMS)
-}
-
-/// As [`radar_opacity`] for a dot with its own range. The player and NPC dots keep their
-/// measured 16 yalm start and half-opacity edge. Monster dots at the NIN range stay full to
-/// 22 yalm and fade to nothing at 36. The THF range is not measured: its dots fade from half
-/// the range to half opacity.
-fn radar_opacity_within(distance: f32, range: f32) -> Option<f32> {
+/// The alpha a dot adds with, or `None` beyond the range. The reference draw (0x102219c0)
+/// fades a byte linearly from half the range to nothing at its edge, scales it by the
+/// height factor, and its sprite stage turns it into (145 * byte >> 7) * 2 of 255, so a
+/// near dot stays at full strength.
+fn dot_strength(distance: f32, range: f32, height_opacity: f32) -> Option<f32> {
     if distance.is_nan() || distance > range {
         return None;
     }
-    let (fade_start, edge_opacity) = if range == RADAR_RANGE_YALMS {
-        (RADAR_FADE_START_YALMS, RADAR_EDGE_OPACITY)
-    } else if range == NIN_MOB_RANGE_YALMS {
-        (NIN_MOB_FADE_START_YALMS, NIN_MOB_EDGE_OPACITY)
-    } else {
-        (range * 0.5, RADAR_EDGE_OPACITY)
-    };
-    let past = ((distance - fade_start) / (range - fade_start)).clamp(0.0, 1.0);
-    Some(1.0 - (1.0 - edge_opacity) * past)
+    let start = range * RADAR_FADE_START_SHARE;
+    let past = ((distance - start) / (range - start)).clamp(0.0, 1.0);
+    let fade = (DOT_FADE_FULL * (1.0 - past)) as u32;
+    let fade = (fade as f32 * height_opacity) as u32;
+    Some((((DOT_SPRITE_ALPHA * fade) >> 7) * 2).min(255) as f32 / 255.0)
 }
 
 fn radar_offset(facing: Vec2, delta: Vec2) -> Vec2 {
@@ -424,18 +417,38 @@ pub(super) fn update_compass(
     }
 }
 
-// The PC and NPC dots are translucent pale tints. On the reference compass over a neutral
-// grey of 110, the PC dot peaks at (121, 151, 227) and the NPC dot at (120, 204, 148).
-// Alpha 0.85 is the round value near the lowest alpha (0.81) that keeps the blue source
-// in gamut; the sources below reproduce both peaks on that background. A live mob dot reads
-// (233, 127, 123) on the reference, targeted or not. Party and pet tints are not yet observed
-// on the reference; they keep unverified legacy values from community descriptions of the radar.
-const DOT_ALPHA: f32 = 0.85;
-const PC_DOT_COLOR: Color = Color::srgba(0.48, 0.62, 0.97, DOT_ALPHA);
-const NPC_DOT_COLOR: Color = Color::srgba(0.48, 0.86, 0.61, DOT_ALPHA);
-const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
-const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
-const MOB_DOT_COLOR: Color = Color::srgb_u8(233, 127, 123);
+/// Texel at the core of the dot sprite (`menu    compass ` element 5, texture
+/// `menu    marker`): one red disc that every kind of dot tints.
+const DOT_SPRITE_TEXEL: [u32; 3] = [255, 56, 49];
+
+/// What a dot of packed RGB `tint` adds to the screen at full strength: the sprite texel
+/// times the tint, doubled by the reference's texture stage.
+const fn dot_color(tint: u32) -> Color {
+    const fn channel(texel: u32, tint: u32) -> u8 {
+        let value = texel * (tint & 0xff) * 2 / 255;
+        if value > 255 {
+            255
+        } else {
+            value as u8
+        }
+    }
+    Color::srgb_u8(
+        channel(DOT_SPRITE_TEXEL[0], tint >> 16),
+        channel(DOT_SPRITE_TEXEL[1], tint >> 8),
+        channel(DOT_SPRITE_TEXEL[2], tint),
+    )
+}
+
+// Vertex tints of the reference draw (0x102219c0). The dead monster tint is not yet seen
+// live.
+const PC_DOT_COLOR: Color = dot_color(0x0040f0);
+const PARTY_DOT_COLOR: Color = dot_color(0x3060e0);
+const PET_DOT_COLOR: Color = dot_color(0x30d000);
+const NPC_DOT_COLOR: Color = dot_color(0x00b040);
+const MOB_DOT_COLOR: Color = dot_color(0x808080);
+const DEAD_MOB_DOT_COLOR: Color = dot_color(0x206060);
+/// The background that a dot is composed over when the UI must draw it source-over.
+const DOT_UNLIT_BACKGROUND: f32 = 110.0 / 255.0;
 
 /// The byte-space quad tint that leaves the loaded corner colour as it is.
 const DOT_NEUTRAL_TINT: u32 = 0x8080_8080;
@@ -483,12 +496,15 @@ fn dot_mask_image() -> Image {
     )
 }
 
-/// How a dot of `color` is drawn. With a `mask` it blends on the displayed bytes, as the
-/// reference blends its dots and as the dot colours and fades were measured. Without the
-/// byte-space pass the UI draws it, and a faded dot reads stronger.
+/// How a dot of `color` is drawn. With a `mask` it adds to the displayed bytes by its
+/// alpha, as the reference sprite blends (source alpha, one). Without the byte-space pass
+/// the UI draws source-over, with the colour the dot would reach over a middle grey.
 fn dot_paint(color: Color, mask: Option<&Handle<Image>>) -> (Color, Option<ByteSpaceUiQuad>) {
     let Some(mask) = mask else {
-        return (color, None);
+        let added = color.to_srgba();
+        let [red, green, blue] = [added.red, added.green, added.blue]
+            .map(|channel| (channel + DOT_UNLIT_BACKGROUND).min(1.0));
+        return (Color::srgba(red, green, blue, added.alpha), None);
     };
     let stored = color.to_srgba();
     let corner = [stored.red, stored.green, stored.blue, stored.alpha]
@@ -503,7 +519,7 @@ fn dot_paint(color: Color, mask: Option<&Handle<Image>>) -> (Color, Option<ByteS
             material: None,
         },
         tint_argb: DOT_NEUTRAL_TINT,
-        blend: ByteSpaceUiBlend::SourceAlphaOver,
+        blend: ByteSpaceUiBlend::SourceAlphaAdditive,
     };
     (Color::NONE, Some(quad))
 }
@@ -520,17 +536,8 @@ fn job_is_ninja(job: u8) -> bool {
     ffxi_vocab::job_names::abbrev(u16::from(job)) == Some("NIN")
 }
 
-/// Range of monster dots for a job without NIN.
-const MOB_RANGE_YALMS: f32 = 28.8;
 const MOB_SCALE: f32 = 0.8;
-/// Range and scale when the main or support job is NIN.
-const NIN_MOB_RANGE_YALMS: f32 = 36.0;
 const NIN_MOB_SCALE: f32 = 1.0;
-/// Fit to the reference dot at 23, 26, 30, 33, 34 and 35.5 yalm as NIN.
-const NIN_MOB_FADE_START_YALMS: f32 = 22.0;
-const NIN_MOB_EDGE_OPACITY: f32 = 0.0;
-/// Dead monster dots take this tint, from the reference binary; not yet seen live.
-const DEAD_MOB_DOT_COLOR: Color = Color::srgba_u8(0x20, 0x60, 0x60, 217);
 
 /// What the Compass decided about monster dots when it last appeared
 /// (docs/alliance-map-marker-research-20261202.md, "Compass monster dots").
@@ -552,9 +559,9 @@ impl MobGate {
             || (jobs.sub_level != 0 && job_has_enemy_radar(jobs.sub));
         let ninja = job_is_ninja(jobs.main) || job_is_ninja(jobs.sub);
         let (range, scale) = if ninja {
-            (NIN_MOB_RANGE_YALMS, NIN_MOB_SCALE)
+            (NIN_RADAR_RANGE_YALMS, NIN_MOB_SCALE)
         } else {
-            (MOB_RANGE_YALMS, MOB_SCALE)
+            (RADAR_RANGE_YALMS, MOB_SCALE)
         };
         Self {
             enabled,
@@ -721,11 +728,8 @@ pub(super) fn update_compass_dots(
             let Some(height_opacity) = radar_height_opacity(separation.y) else {
                 continue;
             };
-            let range = match (entity.kind, latch.gate) {
-                (EntityKind::Mob, Some(gate)) => gate.range,
-                _ => RADAR_RANGE_YALMS,
-            };
-            let Some(opacity) = radar_opacity_within(delta.length(), range) else {
+            let range = latch.gate.map_or(RADAR_RANGE_YALMS, |gate| gate.range);
+            let Some(strength) = dot_strength(delta.length(), range, height_opacity) else {
                 continue;
             };
             let offset = radar_offset(facing, delta) * RADAR_PX_PER_YALM;
@@ -738,13 +742,7 @@ pub(super) fn update_compass_dots(
             ) else {
                 continue;
             };
-            pending.insert(
-                entity.id,
-                (
-                    offset,
-                    color.with_alpha(color.alpha() * opacity * height_opacity),
-                ),
-            );
+            pending.insert(entity.id, (offset, color.with_alpha(strength)));
         }
     }
     let mask = images

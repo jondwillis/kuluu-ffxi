@@ -1530,51 +1530,6 @@ pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
     buf
 }
 
-/// Material slots of c2s 0x096.
-pub(crate) const COMBINE_SLOTS: usize = 8;
-
-/// HashNo of c2s 0x096, over the materials in wire order. Read statically from
-/// the reference request builder and equal to the two requests
-/// in docs/synthesis-order-impl-syn-w25-20261205.json. The two crystal id
-/// runs are folded onto the eight elemental ids before the product.
-fn combine_hash(crystal: u16, materials: &[(u16, u8)]) -> u8 {
-    let crystal = match crystal {
-        0x196A..=0x1971 => crystal - 0x96A,
-        0x108E..=0x1095 => crystal - 0x8E,
-        _ => crystal,
-    };
-    let first = materials.first().map_or(0, |&(item_no, _)| item_no);
-    let product = (materials.len() as u64 + 5) * (u64::from(first) + 7) * (u64::from(crystal) + 3);
-    (product % 127) as u8
-}
-
-// GP_CLI_COMMAND_COMBINE_ASK (docs/synthesis-observations.md "Wire formats"):
-// HashNo u8, padding u8, Crystal u16, CrystalIdx u8, Items u8,
-// ItemNo u16[8], TableNo u8[8], padding u16. Materials past eight are dropped.
-pub(crate) fn build_subpacket_combine_ask(
-    sync: u16,
-    crystal: u16,
-    crystal_index: u8,
-    materials: &[(u16, u8)],
-) -> Vec<u8> {
-    let mut buf = vec![0u8; 36];
-    buf[0..4].copy_from_slice(&build_subpacket_header(
-        ffxi_proto::map::c2s::COMBINE_ASK,
-        9,
-        sync,
-    ));
-    buf[6..8].copy_from_slice(&crystal.to_le_bytes());
-    buf[8] = crystal_index;
-    let materials = &materials[..materials.len().min(COMBINE_SLOTS)];
-    buf[4] = combine_hash(crystal, materials);
-    buf[9] = materials.len() as u8;
-    for (slot, &(item_no, index)) in materials.iter().enumerate() {
-        buf[0x0A + 2 * slot..0x0C + 2 * slot].copy_from_slice(&item_no.to_le_bytes());
-        buf[0x1A + slot] = index;
-    }
-    buf
-}
-
 pub(crate) fn build_subpacket_conquest(sync: u16) -> [u8; 4] {
     build_subpacket_header(ffxi_proto::map::c2s::CONQUEST, 1, sync)
 }

@@ -11,9 +11,9 @@ use bevy::prelude::*;
 use kuluu_render::audio::SfxEvent;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigKey};
 use kuluu_render::hud::party_menu::{
-    level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit,
-    PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction, PartyRole,
-    PartyRowOrder,
+    level_sync_designee, AutoGroupQuestion, LevelSyncQuestion, LevelSyncState, PartyIntent,
+    PartyLanguagesEdit, PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction,
+    PartyRole, PartyRowOrder, AUTO_PARTY_FLAG,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuStack};
@@ -54,6 +54,7 @@ impl Plugin for PartyMenuActionsPlugin {
                     send_party_languages,
                     apply_party_pick,
                     apply_level_sync,
+                    apply_autogroup_question,
                     publish_level_sync_question,
                 )
                     .chain()
@@ -191,9 +192,11 @@ fn apply_party_request(
                 stack.push(MenuKind::PartyAlliance);
             }
         }
-        // The reference sent the alliance breakup and returned to the Party rows.
+        // Only the alliance leader sends the breakup; anyone else sends nothing
+        // and prints nothing. Both return to the Party rows
+        // (docs/charts/party-menu-actions.md#alliance-dissolve).
         PartyIntent::AllianceDissolve => {
-            if send(AgentCommand::AllianceBreakup) {
+            if !own_alliance_leader(&scene.snapshot) || send(AgentCommand::AllianceBreakup) {
                 stack.pop();
             }
         }
@@ -251,6 +254,7 @@ fn apply_party_request(
                 PartyPickAction::ChangeLeader,
                 &scene,
                 order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
             );
         }
         PartyIntent::RemoveMember => {
@@ -259,13 +263,26 @@ fn apply_party_request(
                 PartyPickAction::RemoveMember,
                 &scene,
                 order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
             );
         }
         PartyIntent::Rearrange => {
-            open_pick(stack, PartyPickAction::Rearrange, &scene, order.as_deref());
+            open_pick(
+                stack,
+                PartyPickAction::Rearrange,
+                &scene,
+                order.as_deref(),
+                None,
+            );
         }
         PartyIntent::Focus => {
-            open_pick(stack, PartyPickAction::Focus, &scene, order.as_deref());
+            open_pick(
+                stack,
+                PartyPickAction::Focus,
+                &scene,
+                order.as_deref(),
+                None,
+            );
         }
         // The reference sent one config-flag packet for the raised or lowered
         // bit and kept the Party rows open; the server's 0x0B4 reply sets the
@@ -276,11 +293,16 @@ fn apply_party_request(
                 change: FlagChange::Toggle,
             });
         }
+        // Turning it on over stored join requests asks first
+        // (docs/charts/party-menu-actions.md#autogroup-when-solo).
         PartyIntent::AutoGroup => {
-            let _ = send(AgentCommand::SetConfigFlag {
-                flag: ConfigFlag::AutoParty,
-                change: FlagChange::Toggle,
-            });
+            let turning_on = scene.snapshot.config_word.unwrap_or(0) & AUTO_PARTY_FLAG == 0;
+            if turning_on && !scene.snapshot.party_requests.is_empty() {
+                stack.autogroup_question =
+                    Some(AutoGroupQuestion::new(scene.snapshot.zone_generation));
+            } else {
+                let _ = send(autogroup_toggle());
+            }
         }
         // The reference sent the same config-flag packet with bit 0x20000000
         // (docs/party-request-packets-20261220.json).
@@ -293,18 +315,24 @@ fn apply_party_request(
     }
 }
 
+fn own_alliance_leader(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snapshot
+        .party
+        .iter()
+        .any(|member| Some(member.id) == snapshot.self_char_id && member.is_alliance_leader)
+}
+
 fn open_pick(
     stack: &mut MenuStack,
     action: PartyPickAction,
     scene: &kuluu_render::SceneState,
     order: Option<&PartyRowOrder>,
+    target: Option<u32>,
 ) {
     let fallback = PartyRowOrder::default();
-    stack.party_pick = Some(PartyMemberPick::open(
-        action,
-        &scene.snapshot,
-        order.unwrap_or(&fallback),
-    ));
+    let mut pick = PartyMemberPick::open(action, &scene.snapshot, order.unwrap_or(&fallback));
+    pick.start_on(target);
+    stack.party_pick = Some(pick);
 }
 
 /// Puts a freshly pushed list on the row it was left on.
@@ -405,6 +433,51 @@ fn apply_level_sync(
         } else if let Some(state) = stack.level_sync.as_mut() {
             state.submit = false;
         }
+    }
+}
+
+fn autogroup_toggle() -> AgentCommand {
+    AgentCommand::SetConfigFlag {
+        flag: ConfigFlag::AutoParty,
+        change: FlagChange::Toggle,
+    }
+}
+
+/// Acts on the answered request-history question: Yes clears the history, and
+/// either answer then sends the toggle. A zone change or a disconnect drops it.
+fn apply_autogroup_question(
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<kuluu_render::SceneState>>,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    let (Some(mut mode), Some(scene)) = (mode, scene) else {
+        return;
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let Some(question) = stack.autogroup_question else {
+        return;
+    };
+    let stale = question.zone_generation != scene.snapshot.zone_generation
+        || scene.snapshot.self_char_id.is_none();
+    if !stale && !question.answered {
+        return;
+    }
+    let send = |command: AgentCommand| {
+        cmd_tx
+            .as_ref()
+            .is_some_and(|tx| tx.0.try_send(command).is_ok())
+    };
+    let done = stale
+        || ((question.choice != AutoGroupQuestion::YES
+            || send(AgentCommand::PartyRequestDelete { id: None }))
+            && send(autogroup_toggle()));
+    if let InputMode::Menu(stack) = &mut *mode {
+        stack.autogroup_question = (!done).then_some(AutoGroupQuestion {
+            answered: false,
+            ..question
+        });
     }
 }
 
@@ -750,6 +823,13 @@ mod tests {
     #[test]
     fn dissolve_sends_the_alliance_breakup_and_returns_to_the_party_rows() {
         let mut trial = trial(true, PartyIntent::Unobserved);
+        trial
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .party[0]
+            .is_alliance_leader = true;
         set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
         trial.app.update();
         assert!(matches!(
@@ -757,6 +837,104 @@ mod tests {
             Ok(AgentCommand::AllianceBreakup)
         ));
         assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    #[test]
+    fn a_party_leader_outside_an_alliance_dissolves_nothing_and_leaves_the_rows() {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        set_target_and_request(&mut trial, PartyIntent::AllianceDissolve, true);
+        trial.app.update();
+        assert!(trial.rx.try_recv().is_err());
+        assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    /// Autogroup chosen solo with the config word `word` and `requests` stored
+    /// join requests.
+    fn autogroup(word: u32, requests: usize) -> Trial {
+        let mut trial = trial(false, PartyIntent::Unobserved);
+        let world = trial.app.world_mut();
+        {
+            let mut scene = world.resource_mut::<kuluu_render::SceneState>();
+            scene.snapshot.config_word = Some(word);
+            scene.snapshot.party_requests = (0..requests)
+                .map(|i| kuluu_snapshot::PartyRequestRow {
+                    id: i as u32 + 7,
+                    index: 0x401,
+                    name: "Shadecheck".into(),
+                })
+                .collect();
+        }
+        let InputMode::Menu(menu) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu closed");
+        };
+        menu.party_request = Some(PartyIntent::AutoGroup);
+        trial.app.add_systems(PostUpdate, apply_autogroup_question);
+        trial.app.update();
+        trial
+    }
+
+    fn answer(trial: &mut Trial, choice: usize) {
+        {
+            let mut menu = stack(&mut trial.app);
+            let question = menu.autogroup_question.as_mut().expect("question up");
+            assert_eq!(question.choice, AutoGroupQuestion::NO);
+            question.choice = choice;
+            question.answered = true;
+        }
+        trial.app.update();
+    }
+
+    fn is_toggle(command: &AgentCommand) -> bool {
+        matches!(
+            command,
+            AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::AutoParty,
+                change: FlagChange::Toggle,
+            }
+        )
+    }
+
+    #[test]
+    fn autogroup_with_stored_requests_asks_and_yes_clears_then_sends() {
+        let mut trial = autogroup(0, 1);
+        assert!(trial.rx.try_recv().is_err(), "the question sends nothing");
+        answer(&mut trial, AutoGroupQuestion::YES);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyRequestDelete { id: None })
+        ));
+        assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+        assert!(stack(&mut trial.app).autogroup_question.is_none());
+    }
+
+    #[test]
+    fn autogroup_no_sends_the_toggle_only() {
+        let mut trial = autogroup(0, 1);
+        answer(&mut trial, AutoGroupQuestion::NO);
+        assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+        assert!(trial.rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn autogroup_asks_nothing_without_requests_or_when_turning_off() {
+        for mut trial in [autogroup(0, 0), autogroup(AUTO_PARTY_FLAG, 1)] {
+            assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+            assert!(stack(&mut trial.app).autogroup_question.is_none());
+        }
+    }
+
+    #[test]
+    fn a_zone_change_drops_the_autogroup_question() {
+        let mut trial = autogroup(0, 1);
+        trial
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        trial.app.update();
+        assert!(stack(&mut trial.app).autogroup_question.is_none());
+        assert!(trial.rx.try_recv().is_err());
     }
 
     #[test]
@@ -930,6 +1108,33 @@ mod tests {
         }
         trial.app.update();
         trial
+    }
+
+    /// The member picker's row after `intent` with `target` targeted.
+    fn opening_row(intent: PartyIntent, target: Option<u32>) -> usize {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        let world = trial.app.world_mut();
+        world.insert_resource(kuluu_render::Target { id: target });
+        let InputMode::Menu(menu) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu closed");
+        };
+        menu.party_request = Some(intent);
+        trial.app.update();
+        stack(&mut trial.app)
+            .party_pick
+            .as_ref()
+            .expect("picker open")
+            .row
+    }
+
+    #[test]
+    fn the_leader_and_remove_picks_open_on_the_targeted_member() {
+        for intent in [PartyIntent::ChangeLeader, PartyIntent::RemoveMember] {
+            assert_eq!(opening_row(intent, Some(2)), 1);
+            assert_eq!(opening_row(intent, Some(99)), 0);
+            assert_eq!(opening_row(intent, None), 0);
+        }
+        assert_eq!(opening_row(PartyIntent::Focus, Some(2)), 0);
     }
 
     #[test]

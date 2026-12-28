@@ -263,11 +263,12 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-rvly.28",
    "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
    "identity": "implement-084c-w581-77c2d1965",
-   "reason": "Members listed by name with blue icons and drawn as blue squares. The change that lost the party page on stage 17 is undone; the restored files equal those of 839504a3c, which showed the page in the same fixture."
+   "reason": "The marker code changed after 839504a3c, the last build that a frame shows with a member in the zone. The case waits for a new paired look with a nearby party member.",
+   "reason_class": "undecided"
   },
   {
    "family": "map",
@@ -644,15 +645,6 @@
   },
   {
    "family": "map",
-   "scenario": "Wide Scan list open: the map shows the whole zone map",
-   "status": "matched",
-   "reason": "Scenario wording is superseded by kuluu-next-dn6eo (stage 20, f5e4a367e): the reference keeps the map zoom when Wide Scan opens (w580 live, w593 static). The w39 frame showed the whole map; its reference zoom was not recorded. Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
-   "bead": "kuluu-next-8nzq.2",
-   "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
-   "identity": "november"
-  },
-  {
-   "family": "map",
    "scenario": "Full Map Markers lists no allied-party member who is on another map region of the same zone",
    "status": "matched",
    "reason": "Both clients omit the ally's row and square, from either map, and list it on the same map.",
@@ -794,10 +786,10 @@
    "scenario": "Grid cell label for a position off the map sheet",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "reason": "Paired 2026-12-27: past O, past row 15, row 0 and negative rows match. Left of A the reference prints the character 'A'+n ('@', '8'); Kuluu prints A. Past Z not read.",
    "bead": "kuluu-next-l05qz",
-   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w311/l05qz/offs.png, offs2.png, north3_c.png, e1200b_clock.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
   },
   {
    "family": "map",
@@ -814,7 +806,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
-   "bead": "kuluu-next-rvly.7",
+   "bead": "kuluu-next-wounw",
    "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
    "identity": "implement-084c-w816-fec83f0f7"
   },
@@ -930,6 +922,25 @@
    "bead": "kuluu-next-rvly.16",
    "evidence": "artifacts/survey-b64a-w125/ws80-ref-label.jpg, ws80-sheet.jpg: 80 yalms, both clear about 4.0 s after the DespawnMob line. artifacts/survey-b64a-w125/ws50c-label.jpg: 50 yalms, both clear 3.2-3.9 s. First 50 yalm run: reference about 1.9 s, Kuluu 3.3 s (ws50-sheet.jpg). Forest Hare.",
    "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list open: the map keeps the zoom the player set",
+   "status": "matched",
+   "reason": "The reference keeps the map zoom when Wide Scan opens, seen live in Selbina and read in its code (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json). Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
+   "bead": "kuluu-next-8nzq.2",
+   "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan map: NPC dot colour over light and dark ground",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a fixed (46,157,59). The reference runs from (78,164,84) to (85,173,95) with the ground under it. Two stored frames; the mob dot was not compared.",
+   "bead": "kuluu-next-scfv7",
+   "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
+   "identity": "d433-e4e3d7744"
   }
  ]
 }

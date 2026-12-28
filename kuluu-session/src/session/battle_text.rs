@@ -9,6 +9,11 @@ pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
     (data.len() >= 24).then_some((target, message))
 }
 
+/// The source id of a 0x029 or 0x02D body.
+pub(super) fn battle_message_source(data: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(data.get(0..4)?.try_into().ok()?))
+}
+
 /// The target id of a 0x029 or 0x02D body.
 pub(super) fn battle_message_target(data: &[u8]) -> Option<u32> {
     Some(u32::from_le_bytes(data.get(4..8)?.try_into().ok()?))
@@ -1140,7 +1145,11 @@ pub(super) fn compose_mes_basic(
     let item_slots = table.item_refs(index);
     let item_names: Vec<String> = item_slots
         .iter()
-        .map(|&slot| tables.item_log_name(numbers.get(slot).copied().unwrap_or(0) as u16))
+        .map(|&slot| {
+            let item_id = numbers.get(slot).copied().unwrap_or(0) as u16;
+            tables.item_lookups.note(item_id);
+            tables.item_log_name(item_id)
+        })
         .collect();
     let mut params = sysmes::SysMesParams {
         b_numbers: numbers,
@@ -1214,10 +1223,12 @@ pub(super) fn mes_basic_resource_name(
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
-        // Monster TP moves read the install table ("Sandblast", "Ka-thwack");
-        // weapon skills and unread installs keep the built-in names.
+        // Monster TP moves read the install's monster table ("Sandblast",
+        // "Ka-thwack") and weapon skills its command names ("Tachi: Kagero");
+        // unread installs keep the built-in names.
         sysmes::MesBasicResource::WeaponSkill => tables
             .mob_skill_name(id)
+            .or_else(|| tables.weapon_skill_name(id))
             .or_else(|| ffxi_vocab::tp_move_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::JobAbility => tables.ability_log_name(id as u16),
@@ -1254,6 +1265,9 @@ pub(crate) struct MesBasicTables {
     /// The install's job ability names by ability id, which keep the
     /// apostrophe the built-in table drops ("Corsair's Roll").
     ability_names: Option<std::collections::HashMap<u16, String>>,
+    /// The install's weapon skill names by skill id, which keep the colon the
+    /// built-in table drops ("Tachi: Kagero").
+    weapon_skill_names: Option<std::collections::HashMap<u16, String>>,
     /// The install's status-effect name table, which holds the noun and
     /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
@@ -1268,6 +1282,8 @@ pub(crate) struct MesBasicTables {
     job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+    /// Items a composed line named since the last take.
+    pub(super) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
 
 impl MesBasicTables {
@@ -1320,6 +1336,29 @@ pub(super) fn install_ability_names(
     )
 }
 
+/// Weapon skill ids in the install's command name table, where an id is its own
+/// ordinal. Id 0 names no skill.
+const INSTALL_WEAPON_SKILL_IDS: std::ops::Range<u16> = 1..256;
+
+/// The install's weapon skill names by skill id, read from the command name
+/// table. A nameless slot holds "." or nothing and has no entry.
+pub(super) fn install_weapon_skill_names(
+    root: &ffxi_dat::DatRoot,
+) -> Option<std::collections::HashMap<u16, String>> {
+    use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+    let text = OriginalCommandTextTable::open(root)
+        .map_err(|e| tracing::warn!(error = %e, "no install weapon skill names; battle lines use the built-in names"))
+        .ok()?;
+    Some(
+        INSTALL_WEAPON_SKILL_IDS
+            .filter_map(|id| {
+                let name = text.entry(CommandOrdinal(id))?.name;
+                (!name.is_empty() && name != ".").then(|| (id, name.to_owned()))
+            })
+            .collect(),
+    )
+}
+
 pub(super) fn spell_display_name(
     install: Option<&std::collections::HashMap<u16, String>>,
     spell_id: u16,
@@ -1338,12 +1377,14 @@ impl MesBasicTables {
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
             ability_names: install_ability_names(root),
+            weapon_skill_names: install_weapon_skill_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
             job_points: ffxi_dat::job_points::JobPointTable::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
+            item_lookups: Default::default(),
         })
     }
 
@@ -1355,11 +1396,13 @@ impl MesBasicTables {
             trust_speech: None,
             spell_names: None,
             ability_names: None,
+            weapon_skill_names: None,
             status_names: None,
             skill_names: None,
             mob_skill_names: None,
             alter_ego_categories: None,
             job_points: Default::default(),
+            item_lookups: Default::default(),
             roe_objectives: Default::default(),
         }
     }
@@ -1376,6 +1419,13 @@ impl MesBasicTables {
     /// A monster TP move's name from the install table.
     pub(super) fn mob_skill_name(&self, id: u32) -> Option<String> {
         self.mob_skill_names.as_ref()?.name(id)
+    }
+
+    /// A weapon skill's name from the install table. A monster's skills below
+    /// 256 share this id space.
+    pub(super) fn weapon_skill_name(&self, id: u32) -> Option<String> {
+        let id = u16::try_from(id).ok()?;
+        self.weapon_skill_names.as_ref()?.get(&id).cloned()
     }
 
     /// What the combat-skill tag names for `id` in the install table: a
@@ -1440,9 +1490,22 @@ impl MesBasicResolver {
             })
             .as_ref()
     }
+
+    /// The items battle lines named since the last take.
+    pub(super) fn item_lookups(&self) -> Option<&ffxi_dat::autotranslate_names::ItemLookups> {
+        Some(&self.table.as_ref()?.as_ref()?.item_lookups)
+    }
 }
 
-/// The species a monipulator wears, which its own defeat line names in place of the character.
+/// The message and actors of one battle line.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct OwnLine {
+    pub(super) message_num: u16,
+    pub(super) source_id: u32,
+    pub(super) target_id: u32,
+}
+
+/// The species a monipulator wears, which its own battle lines name in place of the character.
 pub(super) struct OwnMonster {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     table: Option<Option<ffxi_dat::monipulator::MonipulatorTable>>,
@@ -1463,21 +1526,25 @@ impl OwnMonster {
         self.species = Some(species);
     }
 
-    /// The own name cache for a defeat line: `name_cache` with the species name in place of the
-    /// character's own. None while the main job is not Monstrosity or the species is unknown,
-    /// and for any other message or target.
-    pub(super) fn defeat_names(
+    /// The name cache for one of the own character's lines: `name_cache` with the species name in
+    /// place of its own. None while the main job is not Monstrosity or the species is unknown, and
+    /// for a line that does not name the own character in a way the reference was observed to
+    /// rename: it readies a skill, a status effect of its wears off, or it falls to the ground.
+    pub(super) fn species_names(
         &mut self,
-        message_num: u16,
-        target_id: u32,
+        line: OwnLine,
         self_id: u32,
         main_job: Option<u8>,
         name_cache: &std::collections::HashMap<u32, String>,
     ) -> Option<std::collections::HashMap<u32, String>> {
-        if message_num != battle_log_mode::MSG_FALLS_TO_GROUND
-            || target_id != self_id
-            || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB)
-        {
+        let named = match line.message_num {
+            battle_log_mode::MSG_READIES => line.source_id,
+            battle_log_mode::MSG_STATUS_WEARS_OFF | battle_log_mode::MSG_FALLS_TO_GROUND => {
+                line.target_id
+            }
+            _ => return None,
+        };
+        if named != self_id || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB) {
             return None;
         }
         let species = self.species?;

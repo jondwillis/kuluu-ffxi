@@ -814,6 +814,9 @@
   "world/buburimu-surf": [
    {"path": "artifacts/implement-084c-w735/s38/bpR/bpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 118, -150 19.1 -340, weather 1; first of 24 frames"}
   ],
+  "world/commands-list-call-for-help": [
+   {"path": "artifacts/implement-d433-w306/disengage/r_enter2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/landed-checks-implement-d433-w306-20261227.json", "note": "Engaged Commands list with Call for Help; stays open after Enter"}
+  ],
   "world/hazhalm-entry-gate": [
    {"path": "artifacts/implement-d433-w277/78/z78c_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 78/z78c_ref.png"}
   ],
@@ -834,6 +837,9 @@
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
+  ],
+  "world/own-nameplate-chair": [
+   {"path": "artifacts/implement-d433-w306/chair/r_sit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720, Galka M, default camera", "date": "2026-12-27", "record": "docs/landed-checks-implement-d433-w306-20261227.json", "note": "Own name over a /sitchair sitter"}
   ],
   "world/oztroja-torch-stand": [
    {"path": "artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 151, routine eva1 on the Torch Stand"}
