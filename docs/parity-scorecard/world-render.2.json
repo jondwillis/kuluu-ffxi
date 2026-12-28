@@ -12079,12 +12079,10 @@
   {
    "family": "world-render",
    "scenario": "Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider",
-   "status": "unverified",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew every ridden personal chocobo plain yellow. The decode is implemented from a static read and is not compiled or observed.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "docs/personal-chocobo-fixture-note-implement-084c-w802-20261227.md (static read, no paired trial)",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",

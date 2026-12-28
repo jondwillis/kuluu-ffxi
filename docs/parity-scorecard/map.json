@@ -915,6 +915,13 @@
    "bead": "kuluu-next-rvly.57",
    "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, reopen_kuluu.png",
    "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Zone 230 event 503: cancel lock, event map with the Ailevia marker, close, and the marker kept for the Map menu",
+   "status": "matched",
+   "evidence": "artifacts/survey-b64a-w110/rvly30-event503-map-at-coupon-line.jpg, rvly30-event503-escape-and-close.jpg and rvly30-marker-after-event.jpg: paired zone 230 !cs 503 at 1280x720; Escape ignored, map opens on the coupon line with the Ailevia marker, Enter closes it, and the marker stays in Markers after scrolling right",
+   "identity": "b64a-w110-29fae3e3a"
   }
  ]
 }

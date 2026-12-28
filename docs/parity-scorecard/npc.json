@@ -5311,15 +5311,10 @@
   {
    "family": "npc",
    "scenario": "Personal chocobo mount: colour and parts from the custom properties",
-   "needs": [
-    "One own and one remote personal chocobo with a non-yellow colour in both clients"
-   ],
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Static reading: the reference decodes colour and parts from CustomProperties[0]; Kuluu draws plain yellow. Not observed live.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "kuluu-next-f6s0.30.25 notes",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "npc",
