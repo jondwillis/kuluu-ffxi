@@ -1716,7 +1716,7 @@
    "family": "transport",
    "scenario": "Port San d'Oria airship arrival: first ship shot after zone-in",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "One sample on a loaded host: 25 to 30 s after zone-in the reference shows the airship and Kuluu is black.",
    "bead": "kuluu-next-f6s0.30.31",
    "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
