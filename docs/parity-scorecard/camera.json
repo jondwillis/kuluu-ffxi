@@ -277,11 +277,12 @@
    "family": "camera",
    "scenario": "Held left turn beside a Mog House 1F bookshelf: frame-to-frame chase eye distance",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu a6301f049, two sets of 8 held turns against the w39 reference turns, share within 0.2: solved eye 0.79 at -110..-80 (reference self 0.82) and 0.93 at -75..-55 (0.94). The drawn camera is 0.54/0.44 and 0.76/0.84. The remaining difference is mostly the drawn blend.",
+   "reason_class": "intentional",
+   "reason": "The solved eye agrees with the reference: share within 0.2 is 0.79 at -110..-80 (reference against itself 0.82) and 0.93 at -75..-55 (0.94). Kuluu draws a blend of the two latest 30 Hz camera steps, so the eye glides where the reference jumps between about 0.6 and 2.9 from frame to frame. The blend stays: without it the camera would step at 30 Hz beside a blended player.",
    "bead": "kuluu-next-i6k9",
    "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
-   "identity": "d433-w287-a6301f049"
+   "identity": "d433-w287-a6301f049",
+   "intent": "remaster-presentation"
   },
   {
    "family": "camera",
