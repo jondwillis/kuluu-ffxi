@@ -2609,10 +2609,10 @@
    "family": "combat",
    "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
    "status": "matched",
-   "reason": "Paired 2026-12-26, Kuluu 176b6a6db: mob hits on the player from the side and the rear quarter draw the spark and smoke on the upper torso in both clients. Player hits on a mob from the side were not tried.",
+   "reason": "Paired 2026-12-27, Kuluu 29fae3e3a: sword hits on a held hare from its front, back and side put the hit1 spark origin at the same offset in both clients, on the side that faces the player. Player as victim matched 2026-12-26.",
    "bead": "kuluu-next-dwfc.7.2",
-   "evidence": "artifacts/implement-084c-w775/cmp_side.jpg, artifacts/implement-084c-w775/hit.jpg",
-   "identity": "november"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json, artifacts/survey-b64a-w114/spark/census_summary.txt, artifacts/implement-084c-w775/cmp_side.jpg",
+   "identity": "b64a-w114-29fae3e3a"
   },
   {
    "family": "combat",
@@ -2943,6 +2943,25 @@
    "bead": "kuluu-next-dwfc.7.16",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
    "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Particle generators of a non-critical damaging melee hit by a player with a sword or other blade",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: hit1 g010-g013 run in both clients; the damage number shows in both.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: the reference draws sho1 gs10-gs12 and plays se006095-006102 at bow and gun shots; Kuluu draws no shot generator and requests none of these sounds. Chakram not run.",
+   "bead": "kuluu-next-f6s0.22.22",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "identity": "b64a-w114-29fae3e3a"
   }
  ]
 }

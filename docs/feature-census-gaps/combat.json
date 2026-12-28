@@ -1123,12 +1123,15 @@
    "owner_bead": "kuluu-next-f6s0.22.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w114)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "LSB ranged attack"
    },
-   "evidence": "docs/ranged-attack-motion-observations.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "scorecard_rows": [
+    "combat: Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues"
+   ]
   },
   {
    "family": "combat",
