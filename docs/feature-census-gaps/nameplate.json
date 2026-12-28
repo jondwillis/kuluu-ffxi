@@ -534,7 +534,7 @@
    "owner_bead": "kuluu-next-r023",
    "residual_of": "nameplate: Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
    "basis": "survey-b64a-w136 scored size at 960x720 and 640x720 with Kuluu at 2x device scale only",
-   "reachability": "Kuluu on a 1x display or scale override beside the reference at the same window size",
+   "reachability": "Run a copy of the trial binary as X.app/Contents/MacOS/kuluu with an Info.plist that sets NSHighResolutionCapable to false; the window then has one device pixel per logical pixel on a Retina display. No macOS setting changes. Else use a host with a 1x display. Compare with the reference at 1280x720.",
    "confidence": "exists",
    "triage": {
     "fixture_group": "solo-town",

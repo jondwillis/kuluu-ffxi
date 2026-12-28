@@ -670,7 +670,6 @@
    "family": "nameplate",
    "scenario": "Name lettering size and glyph width in 960x720 and 640x720 windows",
    "status": "matched",
-   "reason_class": "n/a",
    "reason": "Own name plate: cap height matches, and the width scales with the window width on both. Letter spacing is scored elsewhere.",
    "bead": "kuluu-next-r023",
    "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
