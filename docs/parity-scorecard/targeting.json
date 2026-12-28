@@ -1250,22 +1250,18 @@
   {
    "family": "targeting",
    "scenario": "Party sub-target cursor <stpt>: own pet in the cycle and Tab stepping",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference cycles party rows only and ignores Tab; Kuluu adds the pet and steps on Tab",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.18",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "targeting",
    "scenario": "Party sub-target cursor <stpt>: confirm on a member in another zone",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference refuses with 'You cannot attack that target.'; Kuluu casts on the caster",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.18",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "targeting",
@@ -1315,6 +1311,16 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png, r_after.png; docs/landed-checks-implement-d433-w311-20261227.json",
    "identity": "implement-d433-w311-c9b6a26ae-inject"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Party sub-target cursor <stpt>: marker colour on a member beyond the spell range",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the row marker red with the member about 30 yalms away; Kuluu keeps it blue-violet.",
+   "bead": "kuluu-next-f6s0.37.18",
+   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
+   "identity": "implement-d433-w332-a428e09cc"
   }
  ]
 }

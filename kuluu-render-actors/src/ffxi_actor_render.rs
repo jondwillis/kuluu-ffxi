@@ -1350,6 +1350,20 @@ fn takes_mount_clip(
     mounted && (own || seated || mount_is_chocobo != Some(false))
 }
 
+/// Whether the mount that `world_id` rides is a chocobo, `None` when it rides none. A mount actor
+/// rides nothing: its own id already carries the mount bit, so a plain lookup would find itself.
+fn ridden_mount_is_chocobo(
+    by_id: &HashMap<u32, SnapshotActorState>,
+    world_id: u32,
+) -> Option<bool> {
+    if crate::scene::mount_actor_rider(world_id).is_some() {
+        return None;
+    }
+    by_id
+        .get(&crate::scene::mount_actor_id(world_id))
+        .map(|mount| mount.mount_is_chocobo)
+}
+
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
 /// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
@@ -10525,10 +10539,7 @@ pub fn tick_live_ffxi_actors(
                     takes_mount_clip(
                         snap.is_some_and(|s| s.mount_or_chocobo),
                         is_self,
-                        index
-                            .by_id
-                            .get(&crate::scene::mount_actor_id(world_id))
-                            .map(|mount| mount.mount_is_chocobo),
+                        ridden_mount_is_chocobo(&index.by_id, world_id),
                         mount_attach_by_rider.contains_key(&world_id),
                     ),
                     actor.chocobo_race,
@@ -22436,6 +22447,25 @@ mod look_key_tests {
         assert!(takes_mount_clip(true, false, Some(true), false));
         assert!(takes_mount_clip(true, false, None, false));
         assert!(!takes_mount_clip(false, false, Some(false), true));
+    }
+
+    #[test]
+    fn a_mount_takes_its_own_clip_while_its_rider_waits_for_the_seat() {
+        const RIDER: u32 = 7;
+        let mount = crate::scene::mount_actor_id(RIDER);
+        for chocobo in [false, true] {
+            let by_id = HashMap::from([(
+                mount,
+                SnapshotActorState {
+                    mount_is_chocobo: chocobo,
+                    ..SnapshotActorState::fishing_rod(None)
+                },
+            )]);
+            let takes =
+                |id| takes_mount_clip(true, false, ridden_mount_is_chocobo(&by_id, id), false);
+            assert!(takes(mount), "the mount is posed, chocobo {chocobo}");
+            assert_eq!(takes(RIDER), chocobo);
+        }
     }
 
     #[test]

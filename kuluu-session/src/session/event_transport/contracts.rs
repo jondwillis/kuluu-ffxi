@@ -54,7 +54,6 @@ const COMPARE_LESS: u8 = 4;
 /// ffxi-event's motion band edge, which is unrelated.
 const HEADING_EVENT_UNITS_PINNED: u32 = 3072;
 mod pending_tag;
-use pending_tag::{assert_cancel_held, talk_dat};
 
 const WORK_GIL: u16 = 0x1002;
 const WORK_FARE: u16 = 0x1003;
@@ -659,7 +658,7 @@ async fn submap_rejected_reply_preserves_result_during_dialogue() {
 
 #[tokio::test]
 async fn an_event_holds_the_player_from_its_start_to_its_end() {
-    let mut host = Host::new(talk_dat(), FARE).await;
+    let mut host = Host::new(position_dat(true), FARE).await;
     assert!(host.dialog.holds_player());
     end_event(&mut host).await;
     assert!(!host.dialog.holds_player());
@@ -1055,9 +1054,15 @@ async fn abort_contract() {
             host.request();
             host.position_ack(PLAYER, PosMode::Event);
         }
-        assert_cancel_held(&mut host);
-        // The accepted position is the server's, so the held cancel keeps it.
+        let step = host.step(Drive::Cancel);
+        assert!(matches!(step.advance, Advance::Ended { .. }));
+        assert_eq!(
+            packets(&step).iter().map(|p| p.opcode).collect::<Vec<_>>(),
+            [map::c2s::EVENT_END]
+        );
+        // The accepted position is the server's, so the cancel keeps it.
         assert_eq!(host.position, if queued_ack { ACCEPTED } else { INITIAL });
+        assert!(host.dialog.drain_scene_actions(&DrivePermit(())).is_empty());
     }
     // 0x52 case 2 with another key is not admitted; with the event's key the
     // receipt only stores the request. The driver cancels after its actor pass
@@ -1162,7 +1167,7 @@ async fn end_event(host: &mut Host) {
 async fn action_event_gate_contract() {
     const ACTION_ID: std::ops::Range<usize> = 10..12;
 
-    let mut host = Host::new(talk_dat(), FARE).await;
+    let mut host = Host::new(position_dat(true), FARE).await;
     let open = super::super::in_event(&host.dialog, &host.pending);
     assert!(open, "the fixture event is open before its EVENT_END");
     for (kind, blocked) in action_kinds() {
@@ -1199,7 +1204,7 @@ async fn item_stack_gate_contract() {
     use ffxi_proto::map::container;
     const CATEGORY: std::ops::Range<usize> = 4..8;
 
-    let mut host = Host::new(talk_dat(), FARE).await;
+    let mut host = Host::new(position_dat(true), FARE).await;
     let open = super::super::in_event(&host.dialog, &host.pending);
     assert!(open, "the fixture event is open before its EVENT_END");
     for container in 0..=container::MAX_CONTAINER_ID {
