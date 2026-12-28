@@ -873,6 +873,9 @@ pub mod theme {
     /// The name of a recruitment listing of the linkshell in slot 1.
     pub const WORN_LISTING_NAME: Color = Color::srgb_u8(169, 249, 197);
 
+    /// The countdown digits under a status icon: the reference draws them light grey, not white.
+    pub const STATUS_COUNTDOWN: Color = Color::srgb_u8(208, 208, 208);
+
     /// The roster name of a character that must be renamed.
     pub const ROSTER_RENAME_NAME: Color = Color::Srgba(css::YELLOW);
     /// The race change mark left of a roster name.
