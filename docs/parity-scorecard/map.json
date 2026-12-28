@@ -957,16 +957,6 @@
    "bead": "kuluu-next-rvly.61",
    "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
    "identity": "b64a-w136-f95938931"
-  },
-  {
-   "family": "map",
-   "scenario": "Marker placement: held movement keys move the cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference numpad4/6 move the placement cursor with the map fixed. Kuluu pans the map and the cursor stays. Reference on Compact 2, Kuluu on Standard.",
-   "bead": "kuluu-next-rvly.62",
-   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
-   "identity": "b64a-w136-f95938931"
   }
  ]
 }

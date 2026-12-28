@@ -582,7 +582,7 @@
    "basis": "static read of 0x101F0670 on kuluu-next-rvly.56; not observed",
    "scorecard_rows": [
     "map: Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
-    "map: Marker placement: held movement keys move the cursor"
+    "map: Markers: placement cursor, Enter fixes the marker, then name entry"
    ]
   }
  ]
