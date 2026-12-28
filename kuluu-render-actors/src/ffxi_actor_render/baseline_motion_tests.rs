@@ -250,6 +250,19 @@ fn an_engaged_stop_with_a_stance_clip_or_without_a_chase_is_unchanged() {
 }
 
 #[test]
+fn a_ridden_mount_asks_for_idle_and_walk_at_its_share_of_the_rider_rate() {
+    let mut actor = baseline_actor(&["idl0", "wlk0"], &[]);
+    actor.mount_clip_rate = 0.5;
+    actor.inputs = inputs_for_pose(PoseState::Idle, false);
+    step(&mut actor, 1);
+    assert_eq!(body(&actor).last().unwrap().speed, 0.5);
+    actor.inputs = inputs_for_pose(PoseState::Walk, false);
+    actor.inputs.playback_rate = 1.2;
+    step(&mut actor, 2);
+    assert_eq!(body(&actor).last().unwrap().speed, 0.6);
+}
+
+#[test]
 fn an_attack_plays_once_and_completes_through_retirement() {
     let mut actor = baseline_actor(&["idl0", "atk0"], &[]);
     step(&mut actor, 1);

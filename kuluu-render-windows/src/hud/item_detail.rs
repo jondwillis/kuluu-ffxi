@@ -9,7 +9,7 @@ use crate::hud::item_meta::{ItemDetail, ItemStatic};
 use crate::hud::style::theme;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
-/// Pale yellow of the augment line on the description's second page.
+/// Pale yellow of the augment line on the augment page.
 const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
 
 pub(crate) mod flag {
@@ -116,7 +116,7 @@ pub(crate) fn stack_size(table: Option<&ffxi_dat::item_dat::ItemTable>, item_no:
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct DetailCard {
     pub rows: Vec<String>,
-    /// The description lines. Only these move to the second page.
+    /// The description lines. Only these move to the next page.
     pub description: std::ops::Range<usize>,
     /// The right-aligned last row: `<Item Level:N>` or the furnishing
     /// storage line.
@@ -134,7 +134,7 @@ pub(crate) struct DetailCard {
 }
 
 /// What one item instance adds to its card: the summary field and the lines
-/// of the description page.
+/// of the augment page.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct InstanceDetail {
     pub summary: Option<String>,
@@ -262,21 +262,27 @@ fn jobs_lines(level: u16, jobs: &str) -> Vec<String> {
 
 impl DetailCard {
     /// How many description lines the first page keeps when the card has
-    /// `capacity` rows below the name; `None` when every row fits.
-    fn first_page_description(&self, capacity: usize) -> Option<usize> {
-        if self.rows.len() <= capacity {
-            return None;
-        }
+    /// `capacity` rows below the name; `None` when it keeps them all. With `has_extra` the card
+    /// pages even when its own rows fit, so an arrow row of its own also takes a line.
+    fn first_page_description(&self, capacity: usize, has_extra: bool) -> Option<usize> {
         let fixed = self.rows.len() - self.description.len();
         // With no usage, summary, signature or item-level row, the page arrow takes a line of
         // its own (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
         let shares = [self.charge, self.summary, self.signature, self.footer];
         let arrow = usize::from(shares.iter().all(Option::is_none));
-        Some(capacity.saturating_sub(fixed + arrow))
+        let needed = self.rows.len() + if has_extra { arrow } else { 0 };
+        if needed <= capacity {
+            return None;
+        }
+        let kept = capacity.saturating_sub(fixed + arrow);
+        (kept < self.description.len()).then_some(kept)
     }
 
-    pub fn has_second_page(&self, capacity: usize, extra: &[String]) -> bool {
-        !extra.is_empty() || self.first_page_description(capacity).is_some()
+    /// The pages of the card: the main page, one for the description lines it cuts, and one
+    /// for `extra` (`FFXiMain.dll` 30261102_0 VA 0x1013D900).
+    pub fn page_count(&self, capacity: usize, extra: &[String]) -> usize {
+        let cut = self.first_page_description(capacity, !extra.is_empty());
+        1 + usize::from(cut.is_some()) + usize::from(!extra.is_empty())
     }
 
     /// The card with the summary field in angle brackets. The reference's page builder
@@ -293,12 +299,12 @@ impl DetailCard {
         card
     }
 
-    /// Page `page` (0 or 1) of the card. The second page repeats the
-    /// equipment header, then shows the description lines the first page
-    /// cut, then `extra`. Both pages end with the item-level row.
+    /// Page `page` of [`Self::page_count`]. A later page repeats the equipment header, then
+    /// shows either the description lines the first page cut or `extra`. Every page ends with
+    /// the item-level row.
     pub fn page(&self, page: usize, capacity: usize, extra: Vec<String>) -> CardPage {
-        let kept = self.first_page_description(capacity);
-        let continues = !extra.is_empty() || kept.is_some();
+        let kept = self.first_page_description(capacity, !extra.is_empty());
+        let continues = self.page_count(capacity, &extra) > 1;
         let cut = self.description.start + kept.unwrap_or(self.description.len());
         let tail_end = self.footer.unwrap_or(self.rows.len());
         let mut rows: Vec<String>;
@@ -320,9 +326,11 @@ impl DetailCard {
             charge = self.charge.and_then(placed);
             signature = self.signature.and_then(placed);
             summary = self.summary.and_then(placed);
-        } else {
+        } else if page == 1 && kept.is_some() {
             rows = self.rows[..self.description.start].to_vec();
             rows.extend_from_slice(&self.rows[cut..self.description.end]);
+        } else {
+            rows = self.rows[..self.description.start].to_vec();
             let start = rows.len();
             rows.extend(extra);
             extra_rows = start..rows.len();
@@ -358,7 +366,7 @@ impl DetailCard {
             Some(summary) => self.with_summary(summary),
             None => self.clone(),
         };
-        let index = turn.resolve(focus, card.has_second_page(capacity, &instance.page));
+        let index = turn.resolve(focus, card.page_count(capacity, &instance.page));
         let mut page = card.page(index, capacity, instance.page);
         page.summary_capped = page.summary.is_some() && instance.summary_capped;
         page
@@ -439,7 +447,7 @@ impl CardPage {
 }
 
 /// Which page of the focused item's description shows. The numpad Minus key
-/// turns it (`request_turn`); only an item with a continuation page turns.
+/// turns it (`request_turn`) through the item's pages and back to the first.
 /// The page returns to the first when the focused item instance changes or
 /// the Items window closes.
 #[derive(Resource, Default, Debug)]
@@ -458,17 +466,17 @@ impl ItemDetailPage {
         *self = Self::default();
     }
 
-    /// The page to draw for `focus`, given whether it has a second page.
-    pub fn resolve(&mut self, focus: Option<(u8, u8, u16)>, has_second_page: bool) -> usize {
+    /// The page to draw for `focus`, which has `pages` pages.
+    pub fn resolve(&mut self, focus: Option<(u8, u8, u16)>, pages: usize) -> usize {
         if self.focus != focus {
             self.focus = focus;
             self.page = 0;
         }
         let turn = std::mem::take(&mut self.turn);
-        if !has_second_page {
+        if self.page >= pages {
             self.page = 0;
         } else if turn {
-            self.page = 1 - self.page;
+            self.page = (self.page + 1) % pages.max(1);
         }
         self.page
     }
@@ -1131,25 +1139,21 @@ mod tests {
     fn the_page_turns_only_with_a_continuation_and_resets_on_a_new_focus() {
         let cap = Some((0, 5, 12448));
         let mut page = ItemDetailPage::default();
-        assert_eq!(page.resolve(cap, true), 0);
+        assert_eq!(page.resolve(cap, 2), 0);
         page.request_turn();
-        assert_eq!(page.resolve(cap, true), 1);
-        assert_eq!(page.resolve(cap, true), 1, "no turn without a press");
+        assert_eq!(page.resolve(cap, 2), 1);
+        assert_eq!(page.resolve(cap, 2), 1, "no turn without a press");
         page.request_turn();
-        assert_eq!(page.resolve(cap, true), 0);
+        assert_eq!(page.resolve(cap, 2), 0);
         page.request_turn();
-        assert_eq!(page.resolve(cap, true), 1);
-        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 0, "another slot");
+        assert_eq!(page.resolve(cap, 2), 1);
+        assert_eq!(page.resolve(Some((0, 6, 12448)), 2), 0, "another slot");
         page.request_turn();
-        assert_eq!(
-            page.resolve(Some((0, 6, 12448)), false),
-            0,
-            "no second page"
-        );
+        assert_eq!(page.resolve(Some((0, 6, 12448)), 1), 0, "no second page");
         page.request_turn();
-        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 1);
+        assert_eq!(page.resolve(Some((0, 6, 12448)), 2), 1);
         page.reset();
-        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 0, "window closed");
+        assert_eq!(page.resolve(Some((0, 6, 12448)), 2), 0, "window closed");
     }
 
     #[test]
@@ -1165,7 +1169,7 @@ mod tests {
             }),
             ..Default::default()
         });
-        assert!(card.has_second_page(11, &["HP+11".into()]));
+        assert_eq!(card.page_count(11, &["HP+11".into()]), 2);
         let page = card.page(1, 11, vec!["HP+11".into()]);
         assert_eq!(page.rows, ["[Head]All Races", "HP+11"]);
         assert_eq!(page.extra, 1..2);
@@ -1783,30 +1787,60 @@ mod tests {
         });
         // Eleven rows below the name: slot, two jobs lines and the item level
         // leave seven description lines on the first page.
-        assert!(card.has_second_page(11, &[]));
+        assert_eq!(card.page_count(11, &[]), 2);
         let first = card.page(0, 11, Vec::new());
         assert_eq!(first.rows.len(), 11);
         assert_eq!(first.rows[7], "line 7");
         assert_eq!(first.rows[8], "Lv.99 WAR/RDM/THF/PLD/DRK/BST/");
         assert_eq!(first.right_aligned, Some(10));
         assert!(first.continues);
-        let second = card.page(1, 11, vec!["DMG+5".into()]);
+        let augments = vec!["DMG+5".to_string()];
+        assert_eq!(card.page_count(11, &augments), 3);
+        let second = card.page(1, 11, augments.clone());
         assert_eq!(
             second.rows,
-            [
-                "(Sword)All Races",
-                "line 8",
-                "line 9",
-                "DMG+5",
-                "<Item Level:119>"
-            ]
+            ["(Sword)All Races", "line 8", "line 9", "<Item Level:119>"]
         );
-        assert_eq!(second.extra, 3..4);
-        assert_eq!(second.right_aligned, Some(4));
+        assert!(second.extra.is_empty());
+        assert_eq!(second.right_aligned, Some(3));
+        let third = card.page(2, 11, augments);
+        assert_eq!(
+            third.rows,
+            ["(Sword)All Races", "DMG+5", "<Item Level:119>"]
+        );
+        assert_eq!(third.extra, 1..2);
+        assert_eq!(third.right_aligned, Some(2));
+        assert!(second.continues && third.continues);
+        let mut turn = ItemDetailPage::default();
+        let shown: Vec<_> = (0..4)
+            .map(|_| {
+                let page = turn.resolve(None, 3);
+                turn.request_turn();
+                page
+            })
+            .collect();
+        assert_eq!(shown, [0, 1, 2, 0]);
         assert_eq!(
             first.rows_with_arrow()[10],
             format!("<Item Level:119> {}", crate::hud::chat_panel::PROMPT_MARKER)
         );
+    }
+
+    #[test]
+    fn augments_on_a_full_card_without_a_shared_row_cut_a_line_for_the_arrow() {
+        let card = detail_card(&ItemDetail {
+            static_: Some(ItemStatic {
+                item_level: 0,
+                ..long_weapon()
+            }),
+            ..Default::default()
+        });
+        let capacity = card.rows.len();
+        assert_eq!(card.page_count(capacity, &[]), 1);
+        let augments = vec!["DMG+5".to_string()];
+        assert_eq!(card.page_count(capacity, &augments), 3);
+        let first = card.page(0, capacity, augments);
+        assert_eq!(first.rows_with_arrow().len(), capacity);
     }
 
     #[test]
@@ -1896,7 +1930,7 @@ mod tests {
             }),
             ..Default::default()
         });
-        assert!(!card.has_second_page(11, &[]));
+        assert_eq!(card.page_count(11, &[]), 1);
         let page = card.page(0, 11, Vec::new());
         assert_eq!(page.rows, card.rows);
         assert_eq!(page.rows_with_arrow(), card.rows);

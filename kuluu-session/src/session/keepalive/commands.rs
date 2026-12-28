@@ -65,10 +65,12 @@ impl Keepalive<'_> {
                 zone_id,
                 target_index,
             } => {
-                if zone_id == self.ctx.current_zone_id {
-                    self.cursor_target_index =
-                        face_target_for(target_index, self.ctx.self_act_index);
-                }
+                self.cursor_target_index = face_target_after_selection(
+                    self.cursor_target_index,
+                    zone_id,
+                    self.ctx.current_zone_id,
+                    target_index,
+                );
             }
             // The viewer stands at the drawn pose, and the player's own position waits
             // where the event began.
