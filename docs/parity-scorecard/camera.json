@@ -520,6 +520,16 @@
    "bead": "kuluu-next-fk50.221",
    "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/rala/",
    "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "camera",
+   "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu eye is past the look point and views the opposite way",
+   "bead": "kuluu-next-ujbtu",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }

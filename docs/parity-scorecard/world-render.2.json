@@ -10961,10 +10961,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
    "status": "matched",
-   "reason": "Live pair at one camera, 26 samples over 44 s: far water 1.005 and 0.998, mid 0.94 and 0.91, near 0.98 and 0.94 of the reference.",
+   "reason": "d5b13aeec, Vana 23.87 to 0.50, 21 wave-aligned pairs: far 1.008, mid 1.003, near 0.995",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/npR; artifacts/implement-084c-w735/s38/npK",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12549,6 +12549,14 @@
    "bead": "kuluu-next-fk50.215",
    "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }

@@ -3984,6 +3984,24 @@
    "bead": "kuluu-next-f6s0.27.15.5",
    "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: camera route after Yes for Talk parameter 0 = 243, 231, 236, 238 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.6",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: fellow position and facing after the camera route for Talk parameter 0 = 243, 236 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the fellow about 1.4 yalms from the reference position, facing the camera",
+   "bead": "kuluu-next-f6s0.27.15.10",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }
