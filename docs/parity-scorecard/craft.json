@@ -1322,12 +1322,11 @@
   {
    "family": "craft",
    "scenario": "Fishing fight: the own rod and body lean to the side while a fish direction arrow shows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays fhc (left arrow) or fhd (right arrow) from arrow onset and returns to fhb at arrow end; Kuluu picks the side routines at random",
+   "status": "matched",
+   "reason": "fsh8 leans right under a left arrow and fsh9 left under a right arrow, from the arrow onset frame. Two fights against stored reference readings.",
    "bead": "kuluu-next-dwfc.2.19",
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116"
   },
   {
    "family": "craft",

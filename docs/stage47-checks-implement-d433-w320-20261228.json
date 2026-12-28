@@ -1,0 +1,263 @@
+{
+ "record": "Stage 47 L1 checks (Kuluu only): event 779 walk, locked and mounted camera after a placement, level-up lines, fishing fight lean, target name pulse",
+ "actor": "implement-d433-w320",
+ "date": "2026-12-28",
+ "identity": "implement-d433-w320-ca1ee1116",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "note": "stored reference readings only; no reference client run"
+ },
+ "kuluu": {
+  "commit": "ca1ee1116",
+  "sha256_prefix": "2ae646378a80",
+  "profile": "run-client.py baseline, --timing (30 FPS cap); host loaded (load 12-27), achieved rate lower",
+  "server": "private local slot 1 (--why overlay)",
+  "characters": "Surveynat (GM), headless partner Shadenative"
+ },
+ "event_779": {
+  "bead": "kuluu-next-f6s0.27.15.10",
+  "verdict": "pass",
+  "method": "overlay rendezvous-point-talk-779-781, synE 779, synP7 3089, synP0 varied; Talk, Up, Enter; key-drive actor_joints root of 17723651, guest (x, north)",
+  "values": {
+   "243": {
+    "kuluu": [
+     -39.427,
+     -65.268
+    ],
+    "reference": [
+     -39.427,
+     -65.268
+    ]
+   },
+   "236": {
+    "kuluu": [
+     54.375,
+     -242.986
+    ],
+    "reference": [
+     54.42,
+     -242.98
+    ]
+   },
+   "50": {
+    "kuluu": [
+     -102.05,
+     -69.491
+    ],
+    "reference": [
+     -102.05,
+     -69.45
+    ]
+   },
+   "231": {
+    "kuluu": [
+     108.392,
+     -13.292
+    ],
+    "reference": [
+     108.392,
+     -13.292
+    ]
+   },
+   "238": {
+    "kuluu": [
+     135.305,
+     -8.296
+    ],
+    "reference": [
+     135.305,
+     -8.296
+    ]
+   }
+  },
+  "note": "243 reference is the w277 30 FPS trace; the others are the w270 record. 243 camera eye end equals the stored value. Top-menu frames show the same facing and placement, within about 10 px. At 236 the first line shows no actor, as the reference record says.",
+  "frames": [
+   "artifacts/implement-d433-w320/779/top243.png",
+   "artifacts/implement-d433-w320/779/top236.png",
+   "artifacts/implement-d433-w320/779/top50.png",
+   "artifacts/implement-d433-w270/779/menu243_ref.png",
+   "artifacts/implement-d433-w270/779/menu236_ref.png",
+   "artifacts/implement-d433-w270/779/menu50_ref.png"
+  ],
+  "traces": [
+   "artifacts/implement-d433-w320/779/f243.json",
+   "artifacts/implement-d433-w320/779/f236.json",
+   "artifacts/implement-d433-w320/779/f50.json",
+   "artifacts/implement-d433-w320/779/f231.json",
+   "artifacts/implement-d433-w320/779/f238.json"
+  ]
+ },
+ "locked_placement": {
+  "bead": "kuluu-next-rlxx8",
+  "verdict": "pass",
+  "fresh_engage_then_lock": {
+   "pitch_deg": -16.32,
+   "eye_height": 52.779,
+   "reference": [
+    -16.38,
+    52.79
+   ]
+  },
+  "after_setpos": {
+   "kuluu": {
+    "eye_offset_east_north": [
+     -0.03,
+     -3.187
+    ],
+    "eye_height": 52.187,
+    "pitch_deg": -11.02
+   },
+   "reference": {
+    "eye_offset_east_north": [
+     -0.022,
+     -3.186
+    ],
+    "eye_height": 52.206,
+    "pitch_deg": -11.1
+   }
+  },
+  "lock_released_pitch_deg": {
+   "kuluu": -11.23,
+   "reference": -11.3
+  },
+  "frames": [
+   "artifacts/implement-d433-w320/rl_locked.png",
+   "artifacts/implement-d433-w320/rl_released.png"
+  ],
+  "golden": "docs/trial-goldens/lock-pose-placed.json (recorded from the w37 record, not yet checked by golden run)"
+ },
+ "mounted_placement": {
+  "bead": "kuluu-next-wws.38",
+  "verdict": "fail",
+  "method": "102 !mount 25 at (383, 41.72, 272); Up held until chase pitch -0.56 (eye 3.0 back), then setPos and then !pos to the same spot",
+  "kuluu": {
+   "pitch": 0.359,
+   "eye_height_bevy": -38.12,
+   "feet_height_bevy": -41.72,
+   "eye_over_feet": 3.6,
+   "settled_by_s": 0.5
+  },
+  "reference": {
+   "pitch": -0.067,
+   "eye_over_feet": 1.83
+  },
+  "result": "2 of 2 placements: the tilted case still ends at the untilted pose. Cause not established: b7babf1e3 keeps the holdoff in the in-zone seat path, but settle_placement or a lost holdoff may replace it (not instrumented).",
+  "frames": [
+   "artifacts/implement-d433-w320/w38_tilted_pre.png",
+   "artifacts/implement-d433-w320/w38_tilted_post.png"
+  ]
+ },
+ "level_up_lines": {
+  "bead": "kuluu-next-ptu4.33",
+  "verdict": "pass",
+  "fights": [
+   {
+    "leader": "Surveynat",
+    "order": [
+     "Surveynat",
+     "Shadenative"
+    ],
+    "onset_gap_s": 0.373
+   },
+   {
+    "leader": "Shadenative",
+    "order": [
+     "Shadenative",
+     "Surveynat"
+    ],
+    "onset_gap_s": 0.326
+   }
+  ],
+  "expected": "party order; second line 0.33 s after the first, within one frame (burst frame 0.048 s)",
+  "colours": "defeat yellow, experience and level-up white",
+  "slide": "each line slides in",
+  "frames": [
+   "artifacts/implement-d433-w320/lv/lvtile.png",
+   "artifacts/implement-d433-w320/lv/changes.txt",
+   "artifacts/implement-d433-w320/lv2/f000160.png",
+   "artifacts/implement-d433-w320/lv2/changes.txt"
+  ]
+ },
+ "fishing_fight": {
+  "bead": "kuluu-next-dwfc.2.19",
+  "verdict": "pass",
+  "method": "Selbina (44.5,1.04,-44.5) facing east, Galka M (char_look race 8), Bamboo rod and lugworm, two fights; screenshots after each queued routine, and a 300 frame burst of the second fight",
+  "left_arrow": {
+   "routine": "fsh8",
+   "rod_tip_x_640_approx": [
+    448,
+    475
+   ],
+   "reference": [
+    452,
+    462
+   ]
+  },
+  "right_arrow": {
+   "routine": "fsh9",
+   "rod_tip_x_640_approx": [
+    216,
+    243
+   ],
+   "reference": [
+    210,
+    234
+   ]
+  },
+  "no_arrow": {
+   "routine": "fsh7",
+   "rod_tip_x_640_approx": [
+    377,
+    383
+   ],
+   "reference": [
+    320,
+    375
+   ],
+   "note": "tip above the frame top; x read at the edge; 12 px tolerance"
+  },
+  "onset": "the rod starts to move on the burst frame where the arrow appears or goes (fb.txt)",
+  "not_checked": "previous clip end 0.27-0.29 s after the switch; idle and nudge motions during the wait",
+  "frames": [
+   "artifacts/implement-d433-w320/fish/04_fsh8.png",
+   "artifacts/implement-d433-w320/fish/06_fsh8.png",
+   "artifacts/implement-d433-w320/fish/08_fsh9.png",
+   "artifacts/implement-d433-w320/fish/09_fsh7.png",
+   "artifacts/implement-d433-w320/fish/fb.txt",
+   "artifacts/implement-d433-w320/fish/log.txt",
+   "artifacts/implement-d433-w320/fish/events.json"
+  ]
+ },
+ "name_pulse": {
+  "bead": "kuluu-next-f6s0.37.9",
+  "verdict": "period per rendered frame confirmed; 30 FPS period and candidate roles not observed",
+  "period_rendered_frames": [
+   23,
+   22,
+   23,
+   22
+  ],
+  "expected_frames": 22.5,
+  "capture_mean_frame_s": 0.115,
+  "icon_luminance_range": [
+   180.2,
+   183.4
+  ],
+  "curve": "the name luminance is a smooth wave with no flat top (lum.txt); the w100 reference holds full brightness about 13 of 22.5 frames",
+  "frames": [
+   "artifacts/implement-d433-w320/pulse/lum.txt",
+   "artifacts/implement-d433-w320/pulse/f000024.png"
+  ]
+ },
+ "other_observations": [
+  "Selbina fishing fight and wait print synergy lines ('Synergy rank', 'That recipe is impossible at your ... skill level', 'This area is currently affected by the Super Kupower') in the chat log; cause not examined (local server message ids or Kuluu message table).",
+  "pair_drive golden ignores per-spec tol inside specs, so lock-pose-ahead reads match:false though pitch and height are inside the written tolerance."
+ ],
+ "not_run": [
+  "sfv4.3 (scored in L2)",
+  "event walks at risk: 54 cs240 and cs13, 230 chocobo report golden, 31 cs15, Bastok Mines ev1 control goldens, Jugner, Southern San d'Oria [S] 175",
+  "wws.38 at-risk camera goldens in 230 and 234",
+  "chat 25-line and nameplate icon steps of the sheet"
+ ]
+}
