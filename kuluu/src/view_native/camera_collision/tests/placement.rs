@@ -66,18 +66,64 @@ fn an_eye_pulled_off_a_ledge_rides_the_rise_of_its_look_point() {
     }
 }
 
-/// North Gustaberg `!pos -212.9 11.5 459.4 106` asks for a point 4.48 yalms under the floor the body
-/// lands on. The eye keeps its distance behind the player, as from a seed on that floor.
+/// North Gustaberg `!pos -212.9 Y 459.4 106` at Y 9 and 11.5 asks for a point 1.98 and 4.48 yalms
+/// under the floor. The reference eye rests behind the player, 3.0 back and 0.17 up
+/// (docs/charts/camera-ceiling-collision.md, "The ticks of a placement's first frames"). At 6.98
+/// yalms under, the eye that starts from the sent point ends folded onto the look point, so it
+/// starts from the feet.
 #[test]
-fn a_seed_far_under_the_floor_does_not_fold_the_eye_onto_the_look_point() {
-    const SEED: f32 = -4.48;
+fn a_seed_far_under_the_floor_rests_the_eye_behind_the_player() {
     let floor = || [slab_behind(-2.0, 0.0), slab_behind(3.0, 0.0)].concat();
-    let [_, arrival, rest] = eyes_after_placement(SEED, floor());
-    let [_, level_arrival, level_rest] = eyes_after_placement(0.0, floor());
-    for (eye, level) in [(arrival, level_arrival), (rest, level_rest)] {
-        let back = Vec2::new(eye.x, eye.z).length();
-        assert!(back > 3.0, "{eye}");
-        assert!(eye.distance(level) < 0.1, "{eye} against {level}");
+    let out = Vec3::new(-3.0, EYE_CLEARANCE, 0.0);
+    for (seed, world, reference) in [
+        (-1.983, level_slab(0.0).to_vec(), out),
+        (-4.48, level_slab(0.0).to_vec(), out),
+        (-4.48, floor(), out),
+        (-6.98, level_slab(0.0).to_vec(), Vec3::new(-4.0, 2.64, 0.0)),
+    ] {
+        let [_, _, rest] = eyes_after_placement(seed, world);
+        assert!(
+            rest.distance(reference) < 0.05,
+            "{rest} against {reference} from seed {seed}"
+        );
+    }
+}
+
+/// The same placements against the zone's own collision, with the level seed of Y 7.0. Skips without
+/// a retail DAT.
+#[test]
+fn the_north_gustaberg_placements_rest_the_eye_where_the_reference_does() {
+    const NORTH_GUSTABERG: u16 = 106;
+    let Some(triangles) = zone_camera_triangles(NORTH_GUSTABERG) else {
+        return;
+    };
+    let feet = from_ffxi(-212.9, 7.0169, 459.4);
+    for (sent, reference) in [
+        (7.0, Vec3::new(-4.0, 2.64, 0.0)),
+        (9.0, Vec3::new(-3.0, EYE_CLEARANCE, 0.0)),
+        (11.5, Vec3::new(-3.0, EYE_CLEARANCE, 0.0)),
+    ] {
+        let world = CollisionBvh::from_world_triangles(triangles.clone());
+        let seed = from_ffxi(-212.9, sent, 459.4);
+        let [_, _, rest] = eyes_after_teleport(seed, feet, 0, world);
+        let eye = rest - feet;
+        assert!(
+            eye.distance(reference) < 0.05,
+            "{eye} against {reference} from sent height {sent}"
+        );
+    }
+}
+
+/// A placement inside the zone seats on the sent height as a zone-in does, also with the eye under
+/// the floor.
+#[test]
+fn a_placement_in_the_zone_far_under_the_floor_seats_on_the_sent_height() {
+    for ticks in [2, 4] {
+        let eye = rest_after_leaving_a_near_spot(1.14, -4.48, false, ticks);
+        assert!(
+            eye.distance(Vec3::new(-3.0, EYE_CLEARANCE, 0.0)) < 0.05,
+            "{eye} at {ticks} ticks"
+        );
     }
 }
 
@@ -106,15 +152,19 @@ fn a_seed_just_under_the_floor_folds_the_eye_as_the_reference_does() {
 }
 
 /// The look point heights over the feet, from a placement `seed` over them, on frames of `ticks`.
-fn rise_heights(seed: f32, ticks: &[f32]) -> Vec<f32> {
+fn rise_heights(seed: f32, ticks: &PlacementTicks) -> Vec<f32> {
     let look = Vec3::Y * 1.14;
     placement_rise(Vec3::Y * seed, look, look.y, ticks)
         .map(|(_, rising)| rising.y)
         .collect()
 }
 
-/// The frames of the recorded run at Ru'Lude Gardens rotation 224, whose third ran 4 ticks.
-const SLOW_THIRD_FRAME: [f32; 8] = [3.0, 3.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+/// The frames of the recorded run at Dangruf Wadi, after a shorter load than
+/// [`PLACEMENT_RISE_TICKS`] stands for.
+const SHORT_LOAD: PlacementTicks = [3.0, 3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+
+/// The frames of the recorded run at Ru'Lude Gardens rotation 224, whose third rise frame ran 4 ticks.
+const SLOW_THIRD_FRAME: PlacementTicks = [3.0, 3.0, 3.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
 /// The reference's look point after a placement
 /// (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): the recorded run at
@@ -136,7 +186,7 @@ fn the_placement_rise_repeats_the_recorded_reference_look_heights() {
         [2.1106, 1.9411, 1.8661, 1.8409, 1.8258, 1.8165].map(|down: f32| DANGRUF_FEET - down);
     for (seed, ticks, recorded) in [
         (-0.098, &SLOW_THIRD_FRAME, rulude.as_slice()),
-        (-0.061, &PLACEMENT_RISE_TICKS, dangruf.as_slice()),
+        (-0.061, &SHORT_LOAD, dangruf.as_slice()),
     ] {
         let heights = rise_heights(seed, ticks);
         assert!(heights.len() > recorded.len(), "{heights:?}");
@@ -156,7 +206,7 @@ fn the_placement_rise_repeats_the_recorded_reference_look_heights() {
 
 /// Ru'Lude Gardens rotation 224 as a stand-in: one face that only the ray of the third rise frame
 /// meets pulls the eye in to the recorded 1.474, and the 3.0 inner distance pushes it back out.
-/// The reference rests 3.0 back and 1.935 up, with that third frame 3 or 4 ticks long.
+/// The reference rests 3.0 back and 1.935 up, with its first frames 3 or 4 ticks long.
 #[test]
 fn a_pull_in_during_the_placement_rise_pushes_back_out() {
     let bvh = CollisionBvh::from_world_triangles(wall_behind(1.942, 1.75, 1.9).to_vec());
@@ -165,7 +215,7 @@ fn a_pull_in_during_the_placement_rise_pushes_back_out() {
         base: Vec3::Y * -0.098,
         offset: Vec3::new(-chase.pitch.cos(), chase.pitch.sin(), 0.0) * chase.orbit_radius(),
     };
-    for ticks in [PLACEMENT_RISE_TICKS, SLOW_THIRD_FRAME] {
+    for ticks in [PLACEMENT_RISE_TICKS, SHORT_LOAD, SLOW_THIRD_FRAME] {
         let trail = &mut EyeTrail::default();
         let (eye, _) = settle_placement(placement, Vec3::Y * 1.14, 1.14, &ticks, true, trail, &bvh)
             .expect("the face moves the eye");

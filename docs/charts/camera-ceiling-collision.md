@@ -58,7 +58,7 @@ Offline replay with the zone's own triangles. Distances are from the look point'
 - Kuluu rest: measured (-271, -8.407, -380). The same rules give (-271, -8.4075, -380) from a pose that stands on the floor.
 - The frame lengths used for rows 2 and 3 are a fit to the logged look heights. Row 1 and the rest need no fit.
 - The side on which the eye comes out depends on the frame lengths. Of 125 patterns of 2 to 6 ticks, 100 rest behind the player and 25 in front.
-  Kuluu's fixed pattern rests behind.
+  Kuluu's fixed pattern rests behind, before and after its change from 3 to 4 ticks.
 
 ### Where Kuluu parts
 
@@ -168,11 +168,58 @@ Share of samples within 0.2 of a stored reference sample. The reference ran at 1
 
 The blend keeps the camera beside a player who is drawn with the same blend, so it was not changed here. The replay is `artifacts/implement-d433-w285/shelf/`.
 
+### The ticks of a placement's first frames
+
+North Gustaberg `!pos -212.9 Y 459.4 106`, floor y 7.017. The reference rests at (-3.0, 0.17) in 3 of 3 runs at Y 9 and 2 of 3 at Y 11.5. The other run rests at (+3.0, 0.17).
+In each run the lead step and the first three rise frames share one tick count `k`, and each later frame takes 2.
+
+Where `k` comes from:
+
+- The frame pacer in `f_10011a00` measures each frame in sixtieths, waits up to the frame divisor, and puts the raw value in a ring of four (`0x10012bf8`-`0x10012c0f`, ring `0x10457B14`). No cap applies to the ring.
+- It takes the mean of the ring (`0x10012c1e`-`0x10012c33`, 0.25 at `0x1032ACE4`) and drops the fraction (`0x10012c3c`).
+- It limits the result to the divisor at least (`0x10012c49`-`0x10012c62`, 2 at 30 FPS) and 20 at most (`0x10012c65`-`0x10012c77`, 20.0 at `0x1032ACE0`).
+- `f_10014cf0` returns that value, at least 1.0. The camera reads it for its band and look point (`0x1001FA38`, `0x1001F711`).
+
+The zone load is one long frame. It stays in the ring for four frames, so four frames share `k`. A load of L ticks among frames of 2 gives `k` = whole part of (L + 6) / 4.
+The logged load frames were 39.4, 34.1 and 31.8 ticks at Y 9, and 20.0, 30.6 and 41.6 at Y 11.5. The rule gives 11, 10, 9 and 6, 9, 11. The fit to the look heights gives 11, 9, 9 and 6, 8, 11.
+The log stamps each frame at another point than the pacer does, which can explain the two differences of 1. This was not checked.
+So `k` measures the load time of the host. It can be 2 to 20. The recorded runs hold 3, 4 and 5 (Ru'Lude Gardens, Dangruf Wadi, Whitegate) and 6 to 11 (here).
+
+Rests by `k`, each with one count for the four frames. The recorded rests were read at different `k`:
+
+| Place | Recorded | `k` that give it | Others |
+| --- | --- | --- | --- |
+| 106, Y 9 | -3.0, 0.17 | 2, 4 to 20 | 3: +3.0 |
+| 106, Y 11.5 | -3.0, 0.17 (majority) | 4, 6, 7, 9 to 20 | 2, 5, 8: +3.0. 3: folded onto the look point |
+| Ru'Lude Gardens, 12 placements | see its record | 3, 4, 5 | 2 misses rotation 224. 6 and up miss index 9 (3.5 back for 4.0) |
+| Whitegate berth, Rala Waterways | -3.0, 0.17 | 3 to 20 | 2: +3.0 |
+| 230 (123.4, 82) zone-in | 3.0 back, 0.35 up | 4 (0.351) | 3: 0.24. 5: 0.45. 9: 0.72 |
+| 106 Y 7, 7, 61, 78 door, 130, 172, 234, 256, 268 | as before | 2 to 20 | none |
+
+The rule for Kuluu:
+
+- Kuluu loads a zone over many short frames and runs the rise in one step when the collision arrives. It has no load frame, and its own load time says nothing about the reference's.
+- A measured or clamped frame would let the rest follow the host. One constant gives one rest on each host and at each frame rate.
+- `k` = 4 is the only count that gives every recorded rest. It stands for a load of 10 to 14 ticks (0.17 to 0.23 s). Kuluu used 3.
+- The rest is not the same for all `k`, so a constant cannot repeat the runs that end in front at Y 11.5.
+
+The seat:
+
+- The reference seats on the sent point at Y 11.5 too. Its first two logged eyes are 4.0 back and 2.48 under the floor.
+- Kuluu started from the feet there because the eye of the seat was under the floor. That branch covered the fold that `k` = 3 gives from 3.55 yalms under.
+- With `k` = 4 the fold starts at 6.25 yalms under. With 6, 7, 9 and 11 there is none down to 8 yalms, and with 6 to 11 none at the sampled heights down to 53.
+- Kuluu now starts from the sent point. It starts again from the feet only if the eye was under the floor and ends folded, less than 0.5 level from the look point.
+- A placement inside the zone has no load frame, so both clients run 2 ticks at 30 FPS. It seats on the sent point too, with no fold test.
+  Replay at Y 11.5: -3.0 from a spot at full distance. With a full holdoff the reference's own rules fold the eye onto the look point. Neither was recorded.
+
+Limits: Y 9 is 0.017 above the height where the seat's eye meets the floor. From 9.02 to 9.03, `k` = 4 rests in front. A look point lower than 1.11 also rests in front at Y 11.5.
+Ru'Lude Gardens `!pos -0.025 -1.585 -107.26` changes from 2.69 back to 2.20. The other counts give 2.69. No reference rest is recorded there.
+The replay is `artifacts/implement-d433-w293/` (`sweep.py`, `rest.py`, `fine.py`, `depth.py`, `margin.py`, `stand.py`). The record is `docs/paired-questions-implement-d433-w287-20261227.json` on another branch when this was written.
+
 ### Other open camera differences
 
 - Engaged lock after a server position change (West Ronfaure): explained, not a collision rule. See `docs/charts/camera-mounted-settle.md`, "A placement under a lock".
-- North Gustaberg, sent y 9: the same rule, but not the same cause. Kuluu does start from the sent point there, and its frame lengths bring the eye out in front.
-- North Gustaberg, sent y 11.5: open. Kuluu gives (-4.0, 2.64) from the sent point and from the floor, so the readings cannot tell them apart.
+- North Gustaberg, sent y 9 and 11.5: explained. See "The ticks of a placement's first frames".
 
 ### Inputs
 

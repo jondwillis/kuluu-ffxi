@@ -386,21 +386,14 @@ fn band_seconds(dt: f32, carry: &mut f32) -> f32 {
     (ticks + FRAME_TICK_TOLERANCE).floor() / super::input::RETAIL_MOVE_TICKS_PER_SEC
 }
 
-/// How far over the player's feet the rig seats. A placement in the zone spends a seed under the
-/// floor at once. A seed so far under it that the eye is under it too seats on the feet, as in
-/// [`settle_placement`].
+/// How far over the player's feet the rig seats: on the sent height, also far under the floor, as
+/// in [`settle_placement`]. A placement in the zone spends a seed under the floor at once.
 fn placement_seat_rise(chase: &mut ChaseCamera, in_zone: bool) -> f32 {
-    const EYE_OVER_SEED: f32 = PLACEMENT_LOOK_RISE + ChaseCamera::RESTING_RISE;
     let rise = chase.seat_rise;
-    if !in_zone {
-        return rise;
+    if in_zone {
+        chase.seat_rise = rise.max(0.0);
     }
-    chase.seat_rise = rise.max(0.0);
-    if rise < -EYE_OVER_SEED {
-        0.0
-    } else {
-        rise
-    }
+    rise
 }
 
 /// The height holdoff across a placement in the zone: whether the eye's height is held on the
@@ -756,17 +749,18 @@ const EYE_CLEARANCE_MOVED: f32 = 0.01;
 /// focus rises toward the body.
 const PLACEMENT_LOOK_RISE: f32 = 0.5;
 
-/// Clock ticks of the first frame of a rise from a placement. Only the lead stage moves on it; the
-/// look point holds.
-const PLACEMENT_LEAD_TICKS: f32 = 3.0;
+/// Clock ticks of each frame of a rise from a placement, the lead stage's own frame first.
+type PlacementTicks = [f32; 9];
 
-/// Clock ticks of each later frame of the rise, on which the look point moves. Reference
-/// observation (docs/camera-placement-push-out-rule-implement-084c-w140-20261224.json): these
-/// counts, fitted to the logged look heights, repeat the runs at Ru'Lude Gardens and Dangruf Wadi;
-/// one of those runs had a slow frame of 4 ticks. The heights matter to about 0.01 yalm: at Ru'Lude
-/// Gardens rotation 224 a look point that much higher let the side test take the eye behind the tip
-/// of a branch, where it stayed.
-const PLACEMENT_RISE_TICKS: [f32; 8] = [3.0, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0, 2.0];
+/// The frames of Kuluu's rise from a placement.
+///
+/// The reference counts a frame as the whole part of the mean of its last four frame times, from 2 to
+/// 20 ticks. The zone's load is one long frame, so the four frames after it share one count, and the
+/// load time sets it: 3 to 11 in the recorded runs. Kuluu loads a zone over many short frames and has
+/// no such frame, so it takes one count from that range for every host. Of the counts from 2 to 20,
+/// only 4 gives every recorded rest (docs/charts/camera-ceiling-collision.md, "The ticks of a
+/// placement's first frames").
+const PLACEMENT_RISE_TICKS: PlacementTicks = [4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
@@ -1889,22 +1883,18 @@ fn meet_terrain(
 /// The frames of the look point's rise from a placement at `base` up to `look`, each as its seconds
 /// and look point. They run [`follow_focus`]'s two stages. The lead starts `rise` over `base`, as
 /// high as `look` stands over the feet, and the look point [`PLACEMENT_LOOK_RISE`] over it. The lead
-/// moves alone for [`PLACEMENT_LEAD_TICKS`], then both move for each count in `ticks`. A last
+/// moves alone for the first count in `ticks`, then both move for each count after it. A last
 /// reference frame at `look` closes the gap that is left.
 fn placement_rise(
     base: Vec3,
     look: Vec3,
     rise: f32,
-    ticks: &[f32],
+    ticks: &PlacementTicks,
 ) -> impl Iterator<Item = (f32, Vec3)> + '_ {
     let seconds = |ticks: f32| ticks / super::input::RETAIL_MOVE_TICKS_PER_SEC;
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
-    let (lead, _) = follow_focus(
-        base + Vec3::Y * rise,
-        low_look,
-        look,
-        seconds(PLACEMENT_LEAD_TICKS),
-    );
+    let [lead_ticks, ticks @ ..] = ticks;
+    let (lead, _) = follow_focus(base + Vec3::Y * rise, low_look, look, seconds(*lead_ticks));
     ticks
         .iter()
         .scan((lead, low_look), move |stages, &ticks| {
@@ -1934,24 +1924,48 @@ fn placement_rise(
 ///
 /// A low look point under the floor, with the eye over it, meets the floor from below on the first
 /// test, which folds the eye beside it. The reference does that and lets the eye come out again
-/// (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json). A seed so far under
-/// the floor that the eye is under it too starts from the feet. There the floor cuts the ray only
-/// after the look point rises through it, and Kuluu's eye then stayed under the look point.
+/// (docs/camera-berth-under-floor-placement-implement-d433-w196-20261227.json). So does a seed so far
+/// under the floor that the eye is under it too. There the floor cuts the ray only after the look
+/// point rises through it. From about 6 yalms under, the count of [`PLACEMENT_RISE_TICKS`] leaves
+/// that eye folded onto the look point, where the reference's recorded counts at such a seed, 6 to
+/// 11, bring it out again. Only a folded eye starts again from the feet.
 fn settle_placement(
     placement: Placement,
     look: Vec3,
     rise: f32,
-    ticks: &[f32],
+    ticks: &PlacementTicks,
+    outer_pull: bool,
+    trail: &mut EyeTrail,
+    world: &impl CameraGeometry,
+) -> Option<(Vec3, f32)> {
+    let feet = look.y - rise;
+    let settled = settle_from_seat(placement, look, rise, ticks, outer_pull, trail, world);
+    let eye_under_floor = placement.base.y + PLACEMENT_LOOK_RISE + placement.offset.y < feet;
+    let folded = settled.is_some_and(|(eye, _)| {
+        Vec2::new(eye.x - look.x, eye.z - look.z).length() < EYE_HIT_STANDOFF
+    });
+    if !(eye_under_floor && folded) {
+        return settled;
+    }
+    let on_feet = Placement {
+        base: placement.base.with_y(feet),
+        ..placement
+    };
+    settle_from_seat(on_feet, look, rise, ticks, outer_pull, trail, world)
+}
+
+/// The frames of [`settle_placement`] from the seat over `placement`.
+fn settle_from_seat(
+    placement: Placement,
+    look: Vec3,
+    rise: f32,
+    ticks: &PlacementTicks,
     outer_pull: bool,
     trail: &mut EyeTrail,
     world: &impl CameraGeometry,
 ) -> Option<(Vec3, f32)> {
     *trail = EyeTrail::default();
-    let feet = look.y - rise;
-    let mut base = placement.base;
-    if base.y + PLACEMENT_LOOK_RISE + placement.offset.y < feet {
-        base.y = feet;
-    }
+    let base = placement.base;
     let low_look = base + Vec3::Y * PLACEMENT_LOOK_RISE;
     let seat = low_look + placement.offset;
     let met = meet_terrain(seat, seat, low_look, 0.0, false, trail, world);
