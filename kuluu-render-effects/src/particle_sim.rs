@@ -1712,6 +1712,8 @@ struct Particle {
     // The colour the element was created with, kept for an `environment_relit` generator: the
     // relight reads it at each update, and the colour tracks start from it.
     unlit_rgb: Option<Vec3>,
+    // The alpha that sec2 0x48 copied from the parent element. It replaces the 0x16 alpha.
+    copied_alpha: Option<f32>,
 
     // Some while the generator carries the sec2 0x3D block, which allocates the oscillation slot.
     osc: Option<Oscillation>,
@@ -5402,7 +5404,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
                 p.rgb.x = apply_color_transform_channel(p.rgb.x, ct.words[0], step);
                 p.rgb.y = apply_color_transform_channel(p.rgb.y, ct.words[1], step);
                 p.rgb.z = apply_color_transform_channel(p.rgb.z, ct.words[2], step);
-                let alpha = ct.alpha.unwrap_or(g.def.init_color[3]);
+                let alpha = ct.alpha.or(p.copied_alpha).unwrap_or(g.def.init_color[3]);
                 ct.alpha = Some(apply_color_transform_channel(alpha, ct.words[3], step));
             }
         }
@@ -6144,6 +6146,7 @@ fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
         rgb,
         color_transform,
         unlit_rgb: None,
+        copied_alpha: None,
         scale,
         rotation_seed: rotation,
         scale_seed: scale,
@@ -6565,6 +6568,42 @@ fn element_view_depth(g: &LiveGenerator, p: &Particle) -> f32 {
     })
 }
 
+/// The element colour and alpha that the life-progress tracks leave, before the time-of-day,
+/// day-of-week and moon-phase steps. A child with sec2 0x48 copies them.
+fn life_colour(g: &LiveGenerator, p: &Particle, progress: f32) -> (Vec3, f32) {
+    // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
+    // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
+    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
+    // and never written, so retail applies no life-based fade: the authored alpha holds for the
+    // whole element life; fades come from explicit keyframe tracks, sampled below.
+    // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
+    // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
+    // doubling happens in the fixed-function stages, not here.
+    let base_alpha = p
+        .color_transform
+        .and_then(|ct| ct.alpha)
+        .or(p.copied_alpha)
+        .unwrap_or(g.def.init_color[3]);
+    let alpha = g
+        .tracks
+        .alpha
+        .as_ref()
+        .map(|t| t.sample_from(progress, Some(base_alpha)))
+        .unwrap_or(base_alpha);
+    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
+    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
+    let mut rgb = p.rgb;
+    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
+    for (channel, track) in g.tracks.color.iter().enumerate() {
+        if let Some(track) = track {
+            rgb[channel] = track
+                .sample_from(progress, Some(seed_rgb[channel]))
+                .max(0.0);
+        }
+    }
+    (rgb, alpha)
+}
+
 fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> ParticleDraw {
     let progress = particle_progress(p);
     // A SpriteSheet particle flipbooks its frames over life (research/xim
@@ -6605,35 +6644,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         .order_key_scale
         .map(|k| k.scale(g.def.order_key(element_view_depth(g, p))));
     let (sx, sy) = order_scale.map_or((sx, sy), |[x, y, _]| (x, y));
-    // research/XIClient CMoElem.cpp VirtOt1: the element's draw colour is field_F8 (the 0x16
-    // ColorSetup RGBA, CYyGenerator.cpp ElemGenerate) with alpha scaled by field_138 * field_134.
-    // field_138 is set to 1.0 in ElemIdle and field_134 is initialised to 1.0 (CMoElem ctor)
-    // and never written, so retail applies no life-based fade: the authored alpha holds for the
-    // whole element life; fades come from explicit keyframe tracks, sampled above.
-    // Alpha is a raw D3DCOLOR byte/255: the 0x16 base and the alpha track's points share that
-    // space (the seed must stay in it for the opening-segment override), and the PS2 half-scale
-    // doubling happens in the fixed-function stages, not here.
-    let base_alpha = p
-        .color_transform
-        .and_then(|ct| ct.alpha)
-        .unwrap_or(g.def.init_color[3]);
-    let alpha = g
-        .tracks
-        .alpha
-        .as_ref()
-        .map(|t| t.sample_from(progress, Some(base_alpha)))
-        .unwrap_or(base_alpha);
-    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
-    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
-    let mut rgb = p.rgb;
-    let seed_rgb = p.unlit_rgb.unwrap_or(p.rgb);
-    for (channel, track) in g.tracks.color.iter().enumerate() {
-        if let Some(track) = track {
-            rgb[channel] = track
-                .sample_from(progress, Some(seed_rgb[channel]))
-                .max(0.0);
-        }
-    }
+    let (mut rgb, alpha) = life_colour(g, p, progress);
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
     // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
     // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
@@ -10481,6 +10492,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
+                copied_alpha: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -11762,6 +11774,7 @@ mod tests {
             motion: None,
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             osc: Some(Oscillation { amplitude, heading }),
             id: 0,
             child_gens: Vec::new(),
@@ -11915,6 +11928,7 @@ mod tests {
                 rgb: Vec3::ONE,
                 color_transform: None,
                 unlit_rgb: None,
+                copied_alpha: None,
                 scale: Vec2::ONE,
                 rotation_seed: Vec3::ZERO,
                 scale_seed: Vec2::ONE,
@@ -13187,6 +13201,7 @@ mod tests {
             rgb: Vec3::from_slice(&g.def.init_color[..3]),
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             scale: Vec2::ONE,
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::ONE,
@@ -15350,6 +15365,7 @@ mod tests {
             rgb: Vec3::ONE,
             color_transform: None,
             unlit_rgb: None,
+            copied_alpha: None,
             scale: Vec2::splat(0.1),
             rotation_seed: Vec3::ZERO,
             scale_seed: Vec2::splat(0.1),
@@ -20020,6 +20036,45 @@ mod tests {
         ));
         emit(&mut child, 30.0);
         child
+    }
+
+    // sec2 0x48 copies the colour the parent's tracks have written, not its 0x16 colour, and the
+    // copied alpha seeds the child's own alpha track (ROM/1/14.DAT mt_d: moji -> moj2 and moj3).
+    #[test]
+    fn parent_colour_copies_what_the_parents_tracks_wrote() {
+        const HALF_LIFE: f32 = 5.0;
+        let track = |points: Vec<(f32, f32)>| {
+            Some(KeyFrameTrack {
+                curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+                points,
+            })
+        };
+        let clock = CelestialClock::default();
+        let mut parent = live(def(2.0 * HALF_LIFE, 1.0, 0), 0.0);
+        parent.def.init_color = [0.4, 0.3, 0.2, 0.0];
+        parent.tracks.alpha = track(vec![(0.0, 0.0), (1.0, 0.8)]);
+        parent.tracks.color[2] = track(vec![(0.0, 0.0), (1.0, 0.6)]);
+        emit(&mut parent, 2.0 * HALF_LIFE);
+        parent.particles[0].age_frames = HALF_LIFE;
+
+        let mut cd = def(2.0 * HALF_LIFE, 1.0, 0);
+        cd.init_color = [1.0, 1.0, 1.0, 0.0];
+        let plain = anchored_child(&parent, cd);
+        assert_eq!(
+            particle_draw(&plain, &plain.particles[0], &clock).factor_alpha,
+            0.0
+        );
+
+        cd.parent_color = true;
+        let mut child = anchored_child(&parent, cd);
+        let draw = particle_draw(&child, &child.particles[0], &clock);
+        assert!((draw.factor_alpha - expected_factor_alpha(0.4)).abs() < 1e-6);
+        assert!(draw.factor_rgb.distance(Vec3::new(0.4, 0.3, 0.4)) < 1e-6);
+
+        child.tracks.alpha = track(vec![(0.0, 0.0), (1.0, 0.0)]);
+        child.particles[0].age_frames = HALF_LIFE;
+        let faded = particle_draw(&child, &child.particles[0], &clock).factor_alpha;
+        assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
     }
 
     // sec2 0x46 replaces the 0x02 velocity with the anchor's unrotated velocity slot; a later 0x08

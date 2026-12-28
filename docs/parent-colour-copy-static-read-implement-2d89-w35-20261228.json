@@ -1,0 +1,40 @@
+{
+ "title": "The colour that a child element copies from its parent (sec2 0x48), and the texture offset (sec2 0x4A)",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w35",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "method": "Static read of the creation interpreter 0x1004E8D0 (op table 0x1005247C) and the element updater 0x1004A980, the generator records and keyframes of ROM/1/14.DAT, and a scan of all shipped generators. No client was launched. Live values are from docs/apparatus-monitor-paired-implement-2d89-20261228.json.",
+ "rule": {
+  "copy": "Op 0x48 (0x1004FE57) copies the whole stored colour of the parent element, red, green, blue and alpha (element +0xF8). It replaces the 0x16 colour (0x10051CF1).",
+  "stored_colour_is_live": "The life-progress tracks write that same colour in each update: blue 0x1004BC69, green 0x1004BCB6, red 0x1004BD03, alpha 0x1004BD50, each truncated to a byte. So the child takes the value the tracks have reached, not the authored one.",
+  "alpha_track_of_the_child": "Creation op 0x2D (0x10050C82) reads its seed from the stored alpha. In shipped data it follows 0x48, so a child's own alpha track starts from the copied alpha."
+ },
+ "strange_apparatus": {
+  "moji": "0x16 colour 44 4E 3A, alpha 0. Alpha track 'j rg' ends at 0.5098. Life 160. Its sec4 0x01 record starts moj2 at its end.",
+  "moj2": "Life 0 (endless), 0x16 alpha 0, no alpha track, ops 0x48 and 0x4A. Its alpha is the 0x82 that moji reached: 0.5098 x 255.",
+  "moj3": "0x48 and a track to 0: it fades from the copied alpha when the routine ends.",
+  "second_check": "mnt2 has 0x23 as its own alpha and the reference shows 0x22. The track of its parent mntr ends just below 0x23 / 255 and is truncated to 0x22. The copy explains the difference; the authored alpha does not."
+ },
+ "kuluu": {
+  "before": "A child copied the parent's red, green and blue as they were at the parent's birth. It kept its own authored alpha.",
+  "after": "The child copies the colour and alpha after the parent's life-progress tracks. The copied alpha seeds its alpha track and its colour transform. The byte truncation is not modelled; it is at most 1 / 255."
+ },
+ "census_of_shipped_data": {
+  "generators_with_0x48": 1973,
+  "of_these_started_by_a_parent_element": "523, by a sec4 0x01 (537 pairs), 0x53 (32) or 0x44 (31) record",
+  "alpha_changes": "67 generators",
+  "colour_changes": "70 generators, whose parent has a red, green or blue track",
+  "total": "131 generators in 44 files; 6 are in both groups.",
+  "main_groups": "moj2 and cro1 of the Strange Apparatus zones (12 files), 2pba and 2pbb (10 generators in each of 6 effect directories, 5 files), 1pba and 1pbb g0a2, tmd2 and tms2 of the soke smoke, grw1 of brd0 and of the moogle effect"
+ },
+ "texture_offset": {
+  "reference": "Op 0x4A (0x1004FF28) copies the parent element's texture offset (+0x120, +0x124).",
+  "kuluu": "The child's texture offset starts at 0.",
+  "shipped": "204 generators with 0x4A are started by a parent element; 176 of them have a parent whose offset moves."
+ },
+ "colour_variance_after_the_copy": {
+  "reference": "Op 0x17 (0x10051DAF) adds its draw to the stored colour in record order. 25 generators started by a parent element have 0x17 after 0x48, so their draw changes the copied colour.",
+  "kuluu": "The copy replaces the colour after the draw, so the draw is lost."
+ }
+}

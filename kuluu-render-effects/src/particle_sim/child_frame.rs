@@ -29,7 +29,9 @@ pub(super) struct AnchorState {
     /// The parent element's stored 0x02 velocity slot, unrotated, in the child's velocity basis.
     pub(super) vel: Vec3,
     pub(super) rotation: Vec3,
+    /// The parent element's colour and alpha after its life-progress tracks.
     pub(super) rgb: Vec3,
+    pub(super) alpha: f32,
     pub(super) scale: Vec2,
     pub(super) scale_z: f32,
     /// The parent element's age in frames and its life.
@@ -41,6 +43,7 @@ pub(super) struct AnchorState {
 impl AnchorState {
     pub(super) fn from_particle(g: &LiveGenerator, p: &Particle, child_basis: Vec3) -> Self {
         let to_child = g.vel_basis * child_basis;
+        let (rgb, alpha) = life_colour(g, p, particle_progress(p));
         let frame = BirthFrame {
             origin: particle_origin(g, p),
             ..particle_frame(g, p)
@@ -52,7 +55,8 @@ impl AnchorState {
             element_frame: g.def.camera_attached_base,
             vel: p.vel * to_child,
             rotation: p.rotation,
-            rgb: p.rgb,
+            rgb,
+            alpha,
             scale: p.scale,
             scale_z: p.scale_z,
             age_frames: p.age_frames,
@@ -81,6 +85,7 @@ impl AnchorState {
         }
         if def.parent_color {
             p.rgb = self.rgb;
+            p.copied_alpha = Some(self.alpha);
         }
         if def.parent_scale {
             p.scale = self.scale;

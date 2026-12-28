@@ -245,12 +245,13 @@ fn real_blade_ten_emits_the_link_of_a_grandchild_generator() {
     assert_linked(app.world().resource::<ParticleSimulator>(), GLOW, LINKED);
 }
 
+const KING_RANPERRES_TOMB_FILE: u32 = 290;
+const APPARATUS_MONITOR: [u8; 4] = *b"mt_d";
+
 /// The Strange Apparatus monitor of zone 190: each child generator of its effect directory links
 /// an MMB of the enclosing directory, and the glyph ones take the 4-bit texture `ji`.
 #[test]
 fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
-    const KING_RANPERRES_TOMB_FILE: u32 = 290;
-    const DIRECTORY: [u8; 4] = *b"mt_d";
     const CHILDREN: [[u8; 4]; 4] = [*b"moj2", *b"mnt2", *b"fuc2", *b"fut2"];
     let Some(assets) = retail_assets(KING_RANPERRES_TOMB_FILE) else {
         return;
@@ -258,13 +259,13 @@ fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
     let mut images = Assets::<Image>::default();
     let mut mats = Assets::<FfxiParticleMaterial>::default();
     for name in CHILDREN {
-        let def = assets.particle_defs_by_dir[&(DIRECTORY, name)];
+        let def = assets.particle_defs_by_dir[&(APPARATUS_MONITOR, name)];
         let child = crate::particle_sim::child_links::drawable_child(
             &def,
             &assets,
             None,
             ChunkLabel {
-                directory: DIRECTORY,
+                directory: APPARATUS_MONITOR,
                 name,
             },
             &mut images,
@@ -283,6 +284,28 @@ fn real_apparatus_monitor_children_draw_their_mmb_meshes() {
             String::from_utf8_lossy(&name)
         );
     }
+}
+
+/// The glyph text `moj2` has no alpha of its own. It starts as `moji` ends, and its sec2 0x48 takes
+/// the alpha that the track of `moji` reached
+/// (docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json).
+#[test]
+fn real_apparatus_glyphs_keep_the_alpha_their_parent_faded_to() {
+    const REFERENCE_ALPHA: f32 = 0x82 as f32 / 255.0;
+    let Some(assets) = retail_assets(KING_RANPERRES_TOMB_FILE) else {
+        return;
+    };
+    let def_of = |name: [u8; 4]| assets.particle_defs_by_dir[&(APPARATUS_MONITOR, name)];
+    let (parent_def, child_def) = (def_of(*b"moji"), def_of(*b"moj2"));
+    let mut parent = live(parent_def, 0.0);
+    parent.tracks = GeneratorTracks::resolve(&parent_def, APPARATUS_MONITOR, &assets, None);
+    emit(&mut parent, parent_def.max_life_frames);
+    parent.particles[0].age_frames = parent_def.max_life_frames;
+    let mut child = anchored_child(&parent, child_def);
+    child.draw_path = D3mDrawPath::Mmb;
+    let draw = particle_draw(&child, &child.particles[0], &CelestialClock::default());
+    assert_eq!(child_def.init_color[3], 0.0);
+    assert!((draw.factor_alpha - expected_factor_alpha(REFERENCE_ALPHA)).abs() < 1e-3);
 }
 
 const PROMYVION_DEM: u16 = 18;
