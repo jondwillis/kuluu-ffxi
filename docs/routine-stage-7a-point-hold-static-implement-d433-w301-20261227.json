@@ -1,0 +1,73 @@
+{
+ "id": "routine-stage-7a-point-hold-static-implement-d433-w301-20261227",
+ "date": "2026-12-27",
+ "method": "static only: no client launched",
+ "identity": {
+  "image": "xi-on-anything 4cb22de1, game 30261102_0",
+  "data": "routine DATs in file ids 2800-5499, 50400-51299 and 60300-61299; other ids were not scanned"
+ },
+ "rule": {
+  "stage": "command 0x7A, 12 dwords (handler 0x1005C7C9, task 0x10061FD0, task end 0x10061F50)",
+  "operands": {
+   "0x06": "duration in 1/60 s frames",
+   "0x10": "offset x, y, z (f32, FFXI axes)",
+   "0x20": "skeleton reference of the target"
+  },
+  "effect": "While the task lives, the actor update (0x100C6F4A) places the source actor at the target's reference point plus the offset turned by the target's yaw. The source's yaw becomes the target's yaw plus pi.",
+  "pair_points": "References 0x30 to 0x3C are resolved for the two actors (0x1003BA20). They take the height of the target's position and leave the source's yaw alone.",
+  "no_effect": "No target, or a target that is the source.",
+  "end": "The task end copies the source's own position back at once. It does not write the yaw.",
+  "turn_stage": "The bounded turn of stage 0x62 takes no step during the hold (0x100C66AF)."
+ },
+ "shipped": [
+  {
+   "file": 50683,
+   "routines": [
+    "ft00",
+    "ft10"
+   ],
+   "duration": 98,
+   "reference": 0,
+   "offset": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "file": 4117,
+   "routines": [
+    "main"
+   ],
+   "reference": 2,
+   "offset": [
+    1.0,
+    1.2,
+    0
+   ]
+  },
+  {
+   "file": 50703,
+   "routines": [
+    "main"
+   ],
+   "reference": 0,
+   "offset": [
+    1.2,
+    0,
+    0
+   ]
+  },
+  {
+   "file": 61017,
+   "routines": [
+    "mot0"
+   ],
+   "reference": 7
+  }
+ ],
+ "unverified": [
+  "Reference 2 is read as the unposed above-head table entry, as particle generators read it.",
+  "The drawn position during the hold was not read from a running reference."
+ ]
+}

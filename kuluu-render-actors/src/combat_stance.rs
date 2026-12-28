@@ -1103,9 +1103,9 @@ pub struct PredictSample {
     /// does in retail - only facing is held.
     pub orientation_hold_frames: f32,
 
-    /// Whether the actor's weapon draw holds the drawn yaw this frame. [`predict_entities_system`] copies it from the
-    /// render actor before each step, so the hold ends with the draw, however the draw ends.
-    yaw_held_by_draw: bool,
+    /// Whether the actor's weapon draw or a [`crate::target_point_hold`] holds the drawn yaw this frame.
+    /// [`predict_entities_system`] sets it again before each step, so the hold ends with its owner.
+    yaw_held: bool,
 
     /// The drawn yaw is on a turn that a weapon draw interrupts, and eases at [`EntityPrediction::ENGAGE_TURN_TAU`].
     /// It clears when the yaw reaches the heading or the actor moves off.
@@ -1202,7 +1202,7 @@ impl PredictSample {
         let turn_due = stands && self.turn_is_due();
         actor.set_turn_due(turn_due);
         let elapsed_frames = dt * crate::ffxi_actor_render::FRAME_RATE;
-        self.yaw_held_by_draw = stands && actor.draw_holds_yaw(elapsed_frames);
+        self.yaw_held = stands && actor.draw_holds_yaw(elapsed_frames);
         // The engage machine steps after this ease, so the turn's first frame reads the status itself.
         self.turns_into_draw = stands
             && (self.turns_into_draw
@@ -1243,7 +1243,7 @@ impl PredictSample {
             idle_frames: 0,
             rendered_heading_rad: heading_to_rad(heading),
             orientation_hold_frames: 0.0,
-            yaw_held_by_draw: false,
+            yaw_held: false,
             turns_into_draw: false,
             sample_age: 0.0,
             // One AI tick per slot (vendor/server/src/map/map_constants.h kLogicUpdateRate):
@@ -1843,7 +1843,7 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         }
     }
 
-    if !s.yaw_held_by_draw {
+    if !s.yaw_held {
         ease_heading(s, dt);
     }
 
@@ -1890,20 +1890,21 @@ pub struct RemoteTransformSet;
 /// its transform. A running cutscene owns a touched entity's transform until
 /// CutsceneEnded releases it, so those are skipped. The probe's travel direction
 /// is [`PredictSample::chase_velocity`] while chasing, still otherwise. The render actor of an engaging monster
-/// says when its weapon draw holds the yaw.
+/// says when its weapon draw holds the yaw, and a target point hold sets the yaw while it lasts.
 pub fn predict_entities_system(
     time: Res<Time>,
     mut prediction: ResMut<EntityPrediction>,
     mut probe: ResMut<MotionProbe>,
     cutscene: Res<crate::cutscene_actor_state::CutsceneActorState>,
     #[cfg(not(target_arch = "wasm32"))] scene: Option<Res<SceneState>>,
-    mut q: Query<(&WorldEntity, &mut Transform, Option<&Children>), Without<IsSelf>>,
+    mut q: Query<(Entity, &WorldEntity, &mut Transform, Option<&Children>), Without<IsSelf>>,
     #[cfg(not(target_arch = "wasm32"))] mut q_render: Query<
         &mut crate::ffxi_actor_render::FfxiRenderActor,
     >,
+    #[cfg(not(target_arch = "wasm32"))] held: Query<&crate::target_point_hold::HeldAtTarget>,
 ) {
     let dt = time.delta_secs().max(1e-4);
-    for (world, mut transform, children) in &mut q {
+    for (entity, world, mut transform, children) in &mut q {
         if !matches!(
             world.kind,
             EntityKind::Mob | EntityKind::Pc | EntityKind::Pet | EntityKind::Npc
@@ -1925,8 +1926,8 @@ pub fn predict_entities_system(
         if !sample.initialized {
             continue;
         }
-        // Without a render actor nothing draws a weapon, so nothing holds the yaw.
-        sample.yaw_held_by_draw = false;
+        // Without a render actor nothing draws a weapon, so no draw holds the yaw.
+        sample.yaw_held = false;
         #[cfg(not(target_arch = "wasm32"))]
         for child in children.into_iter().flatten() {
             if let Ok(mut actor) = q_render.get_mut(*child) {
@@ -1941,8 +1942,13 @@ pub fn predict_entities_system(
                 sample.share_engage_turn(world.kind, dt, engaged, &mut actor);
             }
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(heading_rad) = held.get(entity).ok().and_then(|hold| hold.heading_rad) {
+            sample.rendered_heading_rad = heading_rad;
+            sample.yaw_held = true;
+        }
         #[cfg(target_arch = "wasm32")]
-        let _ = children;
+        let _ = (entity, children);
         let (pos, heading_rad) = advance_prediction(sample, dt, probe.enabled);
         if probe.enabled {
             if let Some(u) = sample.last_update {

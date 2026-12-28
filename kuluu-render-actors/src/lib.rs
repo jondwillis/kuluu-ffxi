@@ -88,6 +88,8 @@ pub mod self_facing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod target_point_hold;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod teleport_body;
 #[cfg(not(target_arch = "wasm32"))]
 mod unbuilt_travel;
