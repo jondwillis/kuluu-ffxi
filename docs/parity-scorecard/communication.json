@@ -2102,6 +2102,16 @@
    "bead": "kuluu-next-5szd9",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 44 cuts after 9 letters. The reference cuts by width: Surveyfoun, Surveysixn, 15 i and Wwwwwwww print whole; Surveyfounx and 10 W are cut.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "artifacts/implement-d433-w263/sea1_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }

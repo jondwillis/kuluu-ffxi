@@ -3920,12 +3920,10 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference '...a serving of icecap rolanberry', Kuluu '...A serving'.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.15.7",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/f7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "content",
@@ -3938,12 +3936,10 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws nameplate 'Feliz'; the reference draws none.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.15.8",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/p2_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "content",
