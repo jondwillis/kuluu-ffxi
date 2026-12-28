@@ -194,6 +194,7 @@ pub(super) fn poll_auth_system(
     agreement: Res<super::agreement::AgreementAccepted>,
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     route: super::SignInRoute,
+    delete_return: Option<Res<super::char_list::DeleteReturn>>,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
@@ -202,6 +203,9 @@ pub(super) fn poll_auth_system(
                 "auth succeeded, transitioning to CharList"
             );
             chars.0 = ok.handle.chars().to_vec();
+            if let Some(delete_return) = &delete_return {
+                delete_return.restore_slots(&mut chars.0);
+            }
 
             if let Ok(mut slot) = opened.0.lock() {
                 slot.handle = Some(ok.handle);
@@ -1297,7 +1301,10 @@ pub(super) fn poll_char_delete_system(
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
+            let delete_return = super::char_list::DeleteReturn::of(&chars.0);
             chars.0 = ok.handle.chars().to_vec();
+            delete_return.restore_slots(&mut chars.0);
+            commands.insert_resource(delete_return);
             if ok.handle.unused_content_ids() > 0 {
                 notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::unused_content_ids(
                     dat.as_deref(),

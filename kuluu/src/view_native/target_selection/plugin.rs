@@ -55,6 +55,7 @@ impl Plugin for TargetSelectionPlugin {
                 Update,
                 (
                     actor_order::update_actor_order_system,
+                    sub_target::publish_undrawn_actors_system,
                     selection_input::map_target_input_system,
                     selection_input::apply_target_request_system,
                 )

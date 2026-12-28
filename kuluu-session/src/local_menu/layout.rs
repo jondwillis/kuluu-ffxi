@@ -160,7 +160,9 @@ pub(super) fn remove_all_menu() -> Menu {
 }
 
 /// The question that follows Yes while a plant is growing. With No the
-/// reference removed nothing and sent nothing.
+/// reference removed nothing and sent nothing. With Yes it removed the pot and
+/// left the bed beside it placed
+/// (docs/shared-server-leftovers-paired-observations-survey-b64a-w36-20261227.json).
 fn dispose_growing_menu() -> Menu {
     question(
         MogHouseMenuLevel::LayoutDisposeGrowing,
@@ -184,7 +186,7 @@ impl LocalMenuSession {
     /// Yes to Remove All: the second question while a plant is growing, else
     /// the removal.
     pub(super) fn confirm_remove_all(&mut self) -> Advance {
-        if !self.furniture.plant_growing(self.layout_floor) {
+        if self.furniture.growing_pots(self.layout_floor).is_empty() {
             return self.remove_floor();
         }
         self.object_select();
@@ -195,6 +197,15 @@ impl LocalMenuSession {
     pub(super) fn remove_floor(&mut self) -> Advance {
         Advance::LayoutRemoved {
             removed: self.furniture.placed(self.layout_floor),
+            frame: self.object_select(),
+        }
+    }
+
+    /// Yes to the second question: removes only the pots that hold a plant.
+    /// The other furnishings stay, and Remove All does not resume.
+    pub(super) fn dispose_growing(&mut self) -> Advance {
+        Advance::LayoutRemoved {
+            removed: self.furniture.growing_pots(self.layout_floor),
             frame: self.object_select(),
         }
     }
@@ -398,7 +409,11 @@ mod tests {
             reask(&mut s);
             match pick(&mut s, &second, CONFIRM_YES_ROW) {
                 Advance::LayoutRemoved { removed, .. } => {
-                    assert_eq!(removed.iter().map(|p| p.slot).collect::<Vec<_>>(), [1, 3]);
+                    assert_eq!(
+                        removed.iter().map(|p| p.slot).collect::<Vec<_>>(),
+                        [3],
+                        "the pot goes, the bed stays"
+                    );
                 }
                 other => panic!("{other:?}"),
             }

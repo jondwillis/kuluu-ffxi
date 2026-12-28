@@ -366,7 +366,39 @@ pub struct PetTexts {
     pub tp: String,
 }
 
+/// The names in the eighteen `<pN>`/`<aNN>` slots, the own party in
+/// `row_order`.
+fn party_slot_names(
+    snapshot: &SceneSnapshot,
+    self_name: Option<&String>,
+    row_order: &[u32],
+) -> Vec<Option<String>> {
+    use crate::view_native::party_slots::{slot_occupants, SlotOccupant};
+    slot_occupants(&snapshot.party, snapshot.self_char_id, row_order)
+        .iter()
+        .map(|occupant| match occupant {
+            Some(SlotOccupant::Member(member)) => {
+                member.name.clone().filter(|n| !n.is_empty()).or_else(|| {
+                    self_name
+                        .filter(|_| Some(member.id) == snapshot.self_char_id)
+                        .cloned()
+                })
+            }
+            Some(SlotOccupant::SelfPlayer) => self_name.cloned(),
+            None => None,
+        })
+        .collect()
+}
+
 impl TokenValues {
+    /// Puts the `<pN>` names in the order Party > Rearrange gave the own
+    /// party's list.
+    pub fn with_party_order(mut self, snapshot: &SceneSnapshot, row_order: &[u32]) -> Self {
+        let self_name = self.self_name.clone();
+        self.party_slots = party_slot_names(snapshot, self_name.as_ref(), row_order);
+        self
+    }
+
     /// Values from the published scene. `grid_cell` is the selected map cell's
     /// label (`CurrentMapCell::label`); without one `<pos>` has no value.
     pub fn from_scene(
@@ -388,23 +420,7 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
-        let party_slots =
-            crate::view_native::party_slots::slot_occupants(&snapshot.party, snapshot.self_char_id)
-                .iter()
-                .map(|occupant| match occupant {
-                    Some(crate::view_native::party_slots::SlotOccupant::Member(member)) => {
-                        member.name.clone().filter(|n| !n.is_empty()).or_else(|| {
-                            self_name
-                                .clone()
-                                .filter(|_| Some(member.id) == snapshot.self_char_id)
-                        })
-                    }
-                    Some(crate::view_native::party_slots::SlotOccupant::SelfPlayer) => {
-                        self_name.clone()
-                    }
-                    None => None,
-                })
-                .collect();
+        let party_slots = party_slot_names(snapshot, self_name.as_ref(), &[]);
         let self_row = snapshot
             .self_char_id
             .filter(|_| snapshot.self_vitals_ready)
@@ -1053,6 +1069,7 @@ pub(crate) mod tests {
             bearing: 0.0,
             ahead: true,
             in_range: dist <= kuluu_render::sub_target::SUB_TARGET_RANGE,
+            drawn: true,
         }
     }
 
