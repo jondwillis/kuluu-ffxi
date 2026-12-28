@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w105",
+ "reference": "pin 4cb22de1, game 30261102_0, build/reference-vpad-4cb22de1 (virtual-gamepad.patch), --controller-trial-seed --timing, FFXI_RUMBLELOG",
+ "kuluu": "29fae3e3a (build/implement-084c-stage40), run-client.py baseline --timing (30 FPS)",
+ "server": "shared xi-trial, zone:100 lease",
+ "host_load": "about 40 to 47 on 10 cores",
+ "characters": "reference Shadecheck (7), Kuluu Shadenative (8), own unkillable Forest Funguar each (17187262, 17187263)",
+ "observations": {
+  "vibration_skillchain": {
+   "chart": "docs/charts/input-controller-vibration.md#skillchain-vibration",
+   "inputs": "Ash Club 17024, !tp 3000, Brainshaker, !tp 3000, Shining Strike: Impaction. Also Brainshaker alone, auto-attacks, critical hits. Impaction chains with a rumble record: reference 4, Kuluu 3.",
+   "reference": "Impaction: both motors, peak 17812 of 65535, 0.72 to 0.82 s, two-step decay to 2184 or lower, 1.00 to 1.16 s after the Shining Strike vibration starts. Brainshaker and Shining Strike vibrate by themselves (peak 40000, 1.03 s and 0.62 to 0.72 s), with or without a chain. Ordinary hits and misses: no motor value. Critical hits: peak about 31000 to 34700, about 1 s.",
+   "kuluu": "Impaction: peak 20312, 0.73 to 0.80 s, linear decay, 1.15 to 1.19 s after the Shining Strike vibration starts. Weapon skills: peak 40000, 1.01 s and 0.67 to 0.68 s. Ordinary hits: none. Critical hits: peak about 33400 to 34400, about 1 s. Readback: key-drive {\"query\":\"rumble\"}.",
+   "level": "The chart rule (gain 0.3, near 2, far 10) gives 23748 at full falloff. Kuluu 20312 means a camera 3.17 yalm from the effect; the measured Kuluu camera was 3.30 yalm from the monster's feet. Reference 17812 means 4.0 yalm; the reference camera position was not read.",
+   "verdict": "matched",
+   "chart_result": "held",
+   "not_run": "Other skillchain kinds; a chain seen by a non-caster.",
+   "other_difference": "The reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line; Kuluu prints both together (kuluu-next-ptu4.41).",
+   "evidence": [
+    "artifacts/survey-b64a-w105/vib-events.jsonl",
+    "artifacts/survey-b64a-w105/rumble-ref.log",
+    "artifacts/survey-b64a-w105/vibration-timeline.txt"
+   ]
+  },
+  "menu_repeat_30fps": {
+   "chart": "docs/charts/input-menu-repeat.md#held-direction-repeat",
+   "inputs": "Virtual pad D-pad down held 4.0 s twice (and 1.2 s once) in the White Magic list.",
+   "frame_rate": "reference 34.2 ms a frame (3-frame rumble-call interval 102.6 ms), about 29 FPS; Kuluu 28 to 29 FPS in most holds, 16 to 20 FPS in two.",
+   "reference": "56 rows in 4.10 s and in 4.12 s: 14.2 rows/s after the first repeat; first repeat 275 ms after the press step; 15 rows in a 1.2 s hold.",
+   "kuluu_under_test": "29fae3e3a lacks the fix f65d56e5c: 51, 43, 49, 42 and 35 rows in 4.0 s (about 9 to 13 rows/s, falling with the frame rate).",
+   "kuluu_with_fix": "88ad545a1, docs/stage43-check-implement-d433-w260-20261227.json: 14.2 to 14.5 rows/s at 28.5 to 29 FPS, first repeat about 0.32 s. Not run again here.",
+   "verdict": "matched at 30 FPS for 88ad545a1",
+   "chart_result": "held",
+   "not_run": "60 FPS in either client (host load); arrow keys on the reference.",
+   "evidence": [
+    "artifacts/survey-b64a-w105/repeat-results.txt",
+    "artifacts/survey-b64a-w105/rep.py"
+   ]
+  },
+  "empty_magic_list": {
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "inputs": "Spells 288-307, 355 and 847 removed with !exec delSpell and restored with addSpell. Magic > Summoning; pad North, then Numpad +.",
+   "reference": "'No spells learned.' with the Options box drawn. North and Numpad + leave the focus on the list. Control on White Magic with rows: North and Numpad + both focus the box.",
+   "kuluu": "The same window. North does nothing (it does nothing on a list with rows too, kuluu-next-zdd.158). Numpad + focuses the box on Auto.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zdd.99",
+   "chart_result": "held",
+   "evidence": [
+    "artifacts/survey-b64a-w105/e1_ref.png",
+    "artifacts/survey-b64a-w105/e1_kuluu.png",
+    "artifacts/survey-b64a-w105/n1_ref.png",
+    "artifacts/survey-b64a-w105/k1_ref.png",
+    "artifacts/survey-b64a-w105/k1_kuluu.png",
+    "artifacts/survey-b64a-w105/c1_ref.png"
+   ]
+  }
+ }
+}

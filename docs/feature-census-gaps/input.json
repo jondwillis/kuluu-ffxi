@@ -357,12 +357,12 @@
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w105)",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
    },
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
    "chart": "docs/charts/input-controller-vibration.md#skillchain-vibration",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -371,7 +371,11 @@
     "That vtable slot 0x304 means the local player",
     "Seconds per life tick and particle count per generator"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: a skillchain that lands on the fought monster vibrates the controller"
+   ]
   },
   {
    "family": "input",
@@ -491,7 +495,7 @@
   {
    "family": "input",
    "scenario": "Held D-pad repeat rate in a menu at a low frame rate (30 to 40 FPS)",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w105)",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.21",
    "basis": "User report 2026-12-27 on a Steam Deck: Kuluu steps about 12 times a second. The matched D-pad repeat row was read at a high frame rate, about 70 ms a step.",
@@ -506,7 +510,12 @@
     "Measured repeat times on screen, and frame time when the host frame rate is uncapped",
     "How Kuluu behaves at run time: the difference was read from code, not run"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "scorecard_rows": [
+    "input: Gamepad: held D-pad repeat rate in a menu at 30 FPS"
+   ]
   },
   {
    "family": "input",
@@ -546,18 +555,22 @@
   {
    "family": "input",
    "scenario": "Gamepad Y on a Magic List with no rows: whether the Options box takes focus",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w105)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.99",
    "confidence": "exists",
    "basis": "survey-b64a-w101 2026-12-27: not run; the reference fixture has spells in every category.",
    "reachability": "Virtual pad on a character with no spells of one category (addspell/delspell on a leased fixture, restore by addspell), compare after North.",
-   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
    "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "chart_unknowns": [
     "none for this branch; the reading is not tried on an empty list"
+   ],
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Magic List with no spells: Gamepad Y or Numpad + leaves the focus on the list"
    ]
   }
  ]
