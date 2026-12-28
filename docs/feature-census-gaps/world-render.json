@@ -4625,12 +4625,15 @@
    "owner_bead": "kuluu-next-dwfc.5.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w113): matched on the body slot, Hume M",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
    },
-   "evidence": "docs/reference-citation-formats-dat-contracts.json"
+   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json",
+   "scorecard_rows": [
+    "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot"
+   ]
   },
   {
    "family": "world-render",
