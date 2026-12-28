@@ -171,6 +171,16 @@
    "bead": "kuluu-next-dwfc.4.47",
    "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 190 Strange Apparatus event 13: the reference draws a framed monitor with glyph text; Kuluu draws a faint panel only, because it drops child generators moj2, mnt2, fuc2 and fut2 as having no drawable mesh.",
+   "bead": "kuluu-next-fk50.242",
+   "evidence": "docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json | artifacts/survey-1bba-w10/ji/run1_ref.png, artifacts/survey-1bba-w10/ji/run1_kuluu.png",
+   "identity": "1bba-w10-6ce364a52"
   }
  ]
 }

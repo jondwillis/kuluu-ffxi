@@ -4480,7 +4480,7 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-28 (survey-1bba-w10)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.12",
    "basis": "The outdoor case is compared on stage 24; the indoor case was never compared in either client",
@@ -4492,7 +4492,11 @@
     "Whether another pass clears or covers the scene between the Clear and the sky step"
    ],
    "chart_kuluu": "differs",
-   "reachability": "Compare zone 32 (Sealions Den), pose !pos -140 -23.3 -446 32, weather none or fine. Natural weather stayed clod for two Vana mornings on 2026-12-28, so use a local server (--why weather) with !setweather none at Vana 05:30 to 06:30; expect ring 0 (221,215,168), not black."
+   "reachability": "Compare zone 32 (Sealions Den), pose !pos -140 -23.3 -446 32, weather none or fine. Natural weather stayed clod for two Vana mornings on 2026-12-28, so use a local server (--why weather) with !setweather none at Vana 05:30 to 06:30; expect ring 0 (221,215,168), not black.",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)"
+   ]
   },
   {
    "family": "world-render",
@@ -5734,6 +5738,24 @@
    "scorecard_rows": [
     "world-render: Non-chocobo mount standing idle (tiger, morbol, fenrir): idle loop, own view and another player"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 09:00 and 17:00)",
+   "state": "charted 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8.12",
+   "confidence": "exists",
+   "basis": "Read from code only: ffxi-dat/src/weather.rs lerp_records takes byte 94 from the earlier record, and the reference blends it. Computed for zone 155 mist: the reference dome shows from about 07:48 to 16:48, Kuluu's from 12:00 to 18:00. Zone 32 cannot show it (byte 94 is 16 in all its fine records).",
+   "reachability": "Local server (--why weather), zone 155 (Castle Zvahl Keep [S]), !setweather mist, Vana 09:00 and 17:00, a pose with open sky, same view in both. Kuluu is expected to differ until the fix of the owner Bead lands.",
+   "chart": "docs/charts/world-render-indoor-sky.md#indoor-background-colour",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Where open sky is visible in zone 155",
+    "Whether another pass covers the scene between the Clear and the sky step"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
   }
  ]
 }

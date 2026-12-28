@@ -220,6 +220,7 @@ pub use kuluu_render_gfx::zone_vegetation_sway;
 pub use kuluu_render_ui::config_ids;
 pub use kuluu_render_ui::entity_typography;
 pub use kuluu_render_ui::hud_hide;
+pub use kuluu_render_ui::input_hints;
 pub use kuluu_render_ui::input_mode;
 pub use kuluu_render_ui::keybinds;
 pub use kuluu_render_ui::list_cursor;

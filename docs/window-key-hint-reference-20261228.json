@@ -1,0 +1,33 @@
+{
+  "title": "Window key hint: fixed + label, and the pad's Active Window button in windows with an Options box",
+  "date": "2026-12-28",
+  "bead": "kuluu-next-kva4.23",
+  "identity": {
+    "reference": "pin 4cb22de1 with scripts/reference-patches/virtual-gamepad.patch (build/reference-vpad-4cb22de1), baseline profile, 30 FPS, game 30261102_0",
+    "server": "synthetic local slot 0, character Surveythrr, La Theine"
+  },
+  "method": "Virtual pad only; no keyboard input in the session segment. Focused menu name from the control port state, screenshots for the hint text.",
+  "observed": {
+    "hint_text": "Items Options reads '+ :Sort' with only the virtual pad in use. Compact 2, where F is the window key, also prints '+' (docs/config-client-local-paired-observations-20261130.json).",
+    "north_button": {
+      "Items": "list to itmsort2 and back",
+      "Magic list": "magic to mgcsortw and back",
+      "Job Abil. list": "ability to abisortw and back",
+      "Job Traits list, which draws no Option box": "no change",
+      "Weapon Skl. list": "no change on this character",
+      "Status, Trade, Party, Region Info, Linkshell": "no change"
+    }
+  },
+  "static_rule": "docs/charts/input-gamepad-options-box.md: the pad function and the window key send one command, code 8, to the focused window.",
+  "not_observed": [
+    "The pad button in the emote list, the macro grid, Blue Magic, the storage windows and Synthesis. Kuluu follows the static rule there.",
+    "The pad button on the launcher name entry."
+  ],
+  "decision": {
+    "by": "user, 2026-12-28",
+    "text": "Kuluu shows the real input that changes the focus, here and in the UI in general.",
+    "class": "intentional",
+    "intent": "port-addition",
+    "scope": "Enhanced profile, which a direct launch uses. The baseline profile prints the reference's fixed '+'."
+  }
+}

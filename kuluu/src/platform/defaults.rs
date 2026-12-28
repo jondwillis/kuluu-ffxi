@@ -3,7 +3,7 @@
 use bevy::window::WindowResolution;
 use kuluu_render::graphics_settings::GraphicsSettings;
 
-use super::{FormFactor, PlatformProfile};
+use super::{FormFactor, Os, PlatformProfile};
 
 /// The Steam Deck panel. Game Mode presents the client at this size.
 const DECK_WINDOW_SIZE: (u32, u32) = (1280, 800);
@@ -29,6 +29,19 @@ pub fn initial_resolution(profile: &PlatformProfile, size: (u32, u32)) -> Window
         resolution.with_scale_factor_override(1.0)
     } else {
         resolution
+    }
+}
+
+/// Whether the GPU builds the mesh draw lists. `choice` is `FFXI_GPU_PREPROCESS`:
+/// `0` selects the CPU and any other value the GPU.
+///
+/// The GPU path adds compute dispatches for each view, shadow views included, and
+/// wgpu tracks every live buffer for each dispatch. That cost is on the CPU, so it
+/// is off where the CPU limits the frame rate: macOS and the Steam Deck.
+pub fn gpu_mesh_preprocessing(profile: &PlatformProfile, choice: Option<&str>) -> bool {
+    match choice {
+        Some(choice) => choice != "0",
+        None => profile.os != Os::MacOs && profile.form_factor != FormFactor::SteamDeck,
     }
 }
 
@@ -77,6 +90,23 @@ mod tests {
         assert_eq!(resolution.physical_height(), 800);
         let desktop_mode = initial_resolution(&deck(), (1280, 800));
         assert_eq!(desktop_mode.scale_factor_override(), None);
+    }
+
+    #[test]
+    fn the_cpu_builds_draw_lists_on_a_deck_and_a_mac_unless_overridden() {
+        let on = |os, form_factor, choice| {
+            let profile = PlatformProfile {
+                os,
+                form_factor,
+                ..PlatformProfile::default()
+            };
+            gpu_mesh_preprocessing(&profile, choice)
+        };
+        assert!(!on(Os::Linux, FormFactor::SteamDeck, None));
+        assert!(!on(Os::MacOs, FormFactor::Desktop, None));
+        assert!(on(Os::Linux, FormFactor::Desktop, None));
+        assert!(on(Os::Linux, FormFactor::SteamDeck, Some("1")));
+        assert!(!on(Os::Linux, FormFactor::Desktop, Some("0")));
     }
 
     #[test]

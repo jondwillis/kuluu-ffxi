@@ -1177,6 +1177,17 @@
    "bead": "kuluu-next-zdd.99",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "input",
+   "scenario": "Input hints name the key or pad button in use",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "User decision 2026-12-28. The reference prints a fixed '+' with any keyboard size or pad. The enhanced profile prints the bound key or pad button of the last device; the baseline profile prints '+'.",
+   "bead": "kuluu-next-kva4.23",
+   "evidence": "docs/window-key-hint-reference-20261228.json",
+   "identity": "november",
+   "intent": "port-addition"
   }
  ]
 }

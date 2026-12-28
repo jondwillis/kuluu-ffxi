@@ -23,6 +23,7 @@ use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
 use super::trade::PLACED_TINT;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 pub const ROOT_HELP: &str = "View the list of synthesis-related options.";
@@ -43,7 +44,7 @@ pub const CANCEL_HELP: &str = "Cancel.";
 pub const OK_HELP: &str = "Synthesize this combination of items.";
 pub const OPTIONS_TITLE: &str = "Options";
 /// The key hint under the Options title.
-pub const OPTIONS_HINT: &str = "+ : Synthesis Options";
+pub const OPTIONS_HINT: HintText = HintText::Window("Synthesis Options");
 /// The History window's option rows. Kuluu shows them; their activation is
 /// not observed.
 pub const OPTION_ROWS: [&str; 2] = ["Favorite", "Unfavorite"];
@@ -985,7 +986,8 @@ fn spawn_options_box(commands: &mut Commands) {
                 TextColor(theme::MUTED),
             ));
             options.spawn((
-                Text::new(OPTIONS_HINT),
+                OPTIONS_HINT,
+                Text::new(OPTIONS_HINT.fixed()),
                 style::text_font(text_size::SMALL),
                 TextColor(theme::TEXT),
                 TextLayout::no_wrap(),

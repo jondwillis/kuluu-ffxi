@@ -71,6 +71,9 @@ It is synthetic-provider behaviour, not LSB behaviour. Pose of the recorded tria
   the monitor. Trade path: event 13.
 - Compare: glyph strokes, alpha, mirroring of the monitor text, in matched frames. Golden `strange-apparatus-glyphs`, path `chat`.
 - Expect (decode notes on the Bead): text lines right-aligned as decoded. Unchecked: which option runs `moji`.
+- Route that works (survey-1bba-w10, 2026-12-28): `!pos -260 7 -144 190`; `pair_drive.py face -260 7 -145 -260.01 -142.05`; `/targetnpc`;
+  Enter and finish event 11; `!cs 13 0 0 1474 0 0 0 0 0`; Enter once on the first message, then wait. The monitor and `moji` run.
+  The eighth value must be 0; with 190 the event prints a refusal and ends. Events 11 and 12 have no `moji`. Fix: `kuluu-next-fk50.242`.
 - The Bead shows a claim by `implement-084c-w522` with no live lease. Check before you claim it.
 
 ## D. Bastok Mines 234: Survival Guide departure colour (`kuluu-next-f6s0.20.39`), shared

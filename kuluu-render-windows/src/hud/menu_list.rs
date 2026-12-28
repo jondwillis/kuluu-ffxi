@@ -33,6 +33,7 @@ use super::menu_cell_art::{self, MenuCellCursor, FOCUS_TINT};
 use super::pixel_shape::{self, Span};
 use super::style::{self, theme, Length};
 use super::typography::{MenuLabelFace, ProportionalFace};
+use kuluu_render_ui::input_hints::HintText;
 use kuluu_render_ui::ui_font::{drawable_text, tint_runs, TextRun};
 
 #[cfg(test)]
@@ -683,15 +684,21 @@ pub(super) fn present_with_min_width(
 #[derive(Component)]
 pub(super) struct MenuSubtitle;
 
-/// Spawns the title on a list frame's top rule, and the "+ : <name>" line
+/// Spawns the title on a list frame's top rule, and the window key's hint line
 /// under it when `subtitle` names one. Spawn it before [`spawn_slots`].
-pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtitle: Option<&str>) {
+pub(super) fn spawn_heading(
+    pane: &mut ChildSpawnerCommands,
+    title: &str,
+    subtitle: Option<&'static str>,
+) {
     spawn_title_row(pane, |row| style::spawn_title(row, (), title));
     let Some(name) = subtitle else {
         return;
     };
+    let hint = HintText::Window(name);
     pane.spawn((
         MenuSubtitle,
+        hint,
         // The menu face is narrow enough that the line does not widen the list.
         MenuLabelFace,
         Node {
@@ -700,7 +707,7 @@ pub(super) fn spawn_heading(pane: &mut ChildSpawnerCommands, title: &str, subtit
             align_items: AlignItems::Center,
             ..default()
         },
-        Text::new(format!("+ : {name}")),
+        Text::new(hint.fixed()),
         style::text_font(LABEL_SIZE),
         TextColor(theme::TEXT),
         TextLayout::no_wrap(),
