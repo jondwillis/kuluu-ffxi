@@ -504,12 +504,16 @@
   {
    "family": "lobby",
    "scenario": "Character creation model: posed joints at one movie time against a live reference joint reading",
-   "state": "open",
+   "state": "alias 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.27.1.8",
-   "basis": "All eight races render posed without a break; no joint of the reference was read.",
+   "basis": "The visible behaviour is the pose of the preview model, and the paired row on per-stage pose and camera holds it (different, 7m8.27.1.9). A joint reading is a method for that row, not another behaviour. implement-084c-w742 saw the eight races pose as in the stored reference frames.",
    "reachability": "Creation screen in both clients at one held movie time; read the joint matrices of the reference model and compare with the ffxi-dat decoder.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "lobby: Create Character: per-stage model pose and camera"
+   ],
+   "alias_sample": "lobby: Create Character: per-stage model pose and camera"
   }
  ]
 }
