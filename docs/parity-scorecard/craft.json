@@ -1342,12 +1342,11 @@
   {
    "family": "craft",
    "scenario": "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db kept the fixed window width and cut the final '?'. Widening fix written, not compiled; needs a paired re-check.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
    "bead": "kuluu-next-y8lyn",
-   "evidence": "artifacts/survey-b64a-w11/craft/rec_ref.png vs rec_kuluu.png; reference pin 4cb22de1 baseline",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   }
  ]
 }

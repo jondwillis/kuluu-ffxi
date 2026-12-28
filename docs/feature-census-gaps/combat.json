@@ -977,12 +977,21 @@
    "owner_bead": "kuluu-next-dwfc.5.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial"
    },
-   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
+   "chart": "docs/charts/combat-low-frame-rate-clocks.md#knock-back-shove-actor-turn-and-rotation-drive",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Knock-back code not found; its clock is not established",
+    "Rotation-drive task clock not read",
+    "Which angle set is the drawn heading for each actor kind",
+    "Host frame times and jitter at 30, 15 and 10 FPS"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "combat",
@@ -1123,12 +1132,15 @@
    "owner_bead": "kuluu-next-f6s0.22.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w114)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "LSB ranged attack"
    },
-   "evidence": "docs/ranged-attack-motion-observations.json"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "scorecard_rows": [
+    "combat: Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues"
+   ]
   },
   {
    "family": "combat",
@@ -1330,11 +1342,14 @@
   {
    "family": "combat",
    "scenario": "/help while engaged with /blockhelp on",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-1yjl.20",
    "basis": "Menu action observed: with the block on the reference does not offer Call for Help (no notice 247). Typed /help while engaged on a claimed mob is still unobserved",
-   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help"
+   "reachability": "Engage a mob that survives several hits, then the menu action and typed /help",
+   "scorecard_rows": [
+    "combat: /help while engaged with /blockhelp on"
+   ]
   },
   {
    "family": "combat",
@@ -1411,12 +1426,44 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit during a melee swing",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.7.14",
+   "owner_bead": "kuluu-next-dwfc.7.17",
    "confidence": "exists",
    "basis": "survey-b64a-w109: one reference hit landed in a swing and flinched; no Kuluu hit landed in a swing.",
-   "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips."
+   "reachability": "Hare setDamage(1,0), attack and sample 2 min or change the hare delay so hits fall in at?? clips.",
+   "scorecard_rows": [
+    "combat: Flinch admission for a player hit during a melee swing"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Hip cloth of a trouser body and a robe body in the battle stance and swings, with one weapon and with two",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.5.2",
+   "basis": "Static tables implemented in 1e50e4f7b (skirt motion selector and off-hand table); no paired view of an engaged player with a waist type 1 or type 2 body.",
+   "reachability": "Hume male engaged on a held monster under a zone lease, first with a trouser body and then with a robe body; one weapon, then two (NIN or DNC). Side camera burst through two swings of each hand in both clients with --timing.",
+   "confidence": "likely"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack residual: thrown chakram effect and sounds, the gun case, and the idle chakram at the hip",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.22.22",
+   "basis": "survey-b64a-w114 paired bow and gun shots only (bug f6s0.22.22).",
+   "reachability": "Ranger with a thrown chakram, then a gun with the case, on a held hare; side camera, idle and shot, both clients.",
+   "confidence": "likely",
+   "chart": "docs/charts/combat-thrown-weapon.md#thrown-chakram-routines-gun-case-and-idle-weapon",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "na2 scale tick times",
+    "a flying chakram (atpr not followed)",
+    "what runs lhit or hitl",
+    "shuriken with an empty ranged slot"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

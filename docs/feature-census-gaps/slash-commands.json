@@ -280,16 +280,20 @@
   {
    "family": "slash-commands",
    "scenario": "/jump own hop start time after Enter, hop count, and the motion when the server refuses the jump",
-   "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. Kuluu plays on s2c 0x11E; delay not measured. Refused case not observed.",
+   "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. 2026-12-27 survey-b64a-w115: start and hop count observed; row undecided (late-echo resend, kuluu-next-1yjl.141). The refused case is its own gap. Close this gap when 1yjl.141 is decided.",
    "reachability": "Both clients outdoors, type /jump and capture frames with send times; repeat in a state where the server refuses the jump.",
    "owner_bead": "kuluu-next-1yjl.131",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "slash-commands: /jump: own hop start after Enter, hop count and resend when the echo is late"
+   ],
+   "evidence": "artifacts/survey-b64a-w115/jump/"
   },
   {
    "family": "slash-commands",
@@ -366,6 +370,24 @@
     "slash-commands: Monstrosity Foot Kick: motion, impact effects, damage and return to idle",
     "slash-commands: Monstrosity Wild Oats: projectile glow and impact burst"
    ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/jump while the server refuses it (in an event): own motion",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-1yjl.131.1",
+   "confidence": "exists",
+   "basis": "Split from the /jump timing gap (survey-b64a-w115). The server drops 0x11D InEvent (build/lsb-server/src/map/packets/c2s/0x11d_jump.cpp); the prison refusal needs GM level 0.",
+   "reachability": "Start an event in both clients, send /jump by chat_send and the agent, and read the jmp clip with motion_trace.",
+   "chart": "docs/charts/slash-commands-jump-refused.md#jump-during-an-event-or-another-refusing-state",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "writers of the command state mask 0x1047e5ac",
+    "condition of byte 0x1047e850",
+    "whether a 0x11E echo to the sender starts a second hop or resend"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

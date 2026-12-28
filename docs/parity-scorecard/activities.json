@@ -911,12 +911,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk card scene: chocobo and event camera on the card pages (confirmation and paddock entry) (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The first card page shows bare ground in Kuluu; the reference draws the chocobo. Later framing differs.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.8",
-   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json section A; artifacts/survey-b64a-w25/A2, A7, A2d",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w307/race/a2_kuluu.png artifacts/implement-d433-w307/race/a2_ref.png artifacts/implement-d433-w307/race/p2_kuluu.png artifacts/implement-d433-w307/race/p2_ref.png",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "activities",
@@ -1137,12 +1135,12 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
+   "reason": "Kuluu 29fae3e3a paired: eight runners match the reference in order, colour, heads, feet, tails and tack in the line-up and running shots.",
    "bead": "kuluu-next-f6s0.27.5.4",
-   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/race-lineup.png; artifacts/survey-b64a-w118/race-run.png",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "activities",
@@ -1200,6 +1198,15 @@
    "bead": "kuluu-next-f6s0.27.8.5",
    "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json race_70_427_f6s0_27_8_5; artifacts/survey-b64a-w92/race/ (synthetic provider)",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo mounted Commands list Dig row in a town zone and a dungeon zone (Bastok Markets, Gusgen Mines)",
+   "status": "matched",
+   "reason": "2026-12-27: both clients list Chat and Dismount in Bastok Markets and Gusgen Mines, and Chat, Dig and Dismount in South Gustaberg.",
+   "bead": "kuluu-next-zdd.32.26",
+   "evidence": "docs/survey-b64a-w119-paired-20261227.json",
+   "identity": "b64a-w119-29fae3e3a"
   }
  ]
 }

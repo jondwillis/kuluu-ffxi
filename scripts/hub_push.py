@@ -79,6 +79,13 @@ CONFLICT_MARKER = re.compile(r"^\+(<<<<<<<|>>>>>>>) ")
 # Permissively licensed font files may publish when SOURCES.md beside them lists their SHA-256.
 FONT_FILE = re.compile(r"kuluu-render/assets/fonts/[^/]+\.(ttf|otf)")
 FONT_SOURCES = "kuluu-render/assets/fonts/SOURCES.md"
+# Kuluu's own Steam library artwork, which the user approved for publication. Only these exact files may publish.
+APPROVED_ART = {
+    "kuluu/assets/branding/steam/hero.png": "c27032cc4e527521afdf1f55376a440b10f2440a6056ff995626264e623c8ef1",
+    "kuluu/assets/branding/steam/logo.png": "2b579ebf93d11a72ff13d76adf0f94c8d274fe79150e2cddea8b2ead39da1e6f",
+    "kuluu/assets/branding/steam/portrait.png": "b4e7590e73f5af5f8f7f44b42f39ab138012c38ccd2ccaaedf5adbf0ce376874",
+    "kuluu/assets/branding/steam/wide.png": "3582708ccb3908fccb824f400d7d9e68137f42695f543b73443a8aba0ddd5fe2",
+}
 
 
 def font_listed(path, data, sources):
@@ -91,6 +98,17 @@ def listed_font_at(tip, path):
         return False
     data = subprocess.run(["git", "cat-file", "blob", f"{tip}:{path}"], capture_output=True).stdout
     return font_listed(path, data, git("show", f"{tip}:{FONT_SOURCES}", check=False).stdout)
+
+
+def art_approved(path, data):
+    """True when path is an approved picture and data is the approved version of it."""
+    return path in APPROVED_ART and hashlib.sha256(data).hexdigest() == APPROVED_ART[path]
+
+
+def approved_art_at(tip, path):
+    if path not in APPROVED_ART:
+        return False
+    return art_approved(path, subprocess.run(["git", "cat-file", "blob", f"{tip}:{path}"], capture_output=True).stdout)
 
 
 def git(*args, check=True, timeout=None, env=None):
@@ -163,7 +181,7 @@ def scan(base, tip="HEAD"):
             problems.append(f"blocked path: {path}")
         size = git("cat-file", "-s", f"{tip}:{path}", check=False).stdout.strip()
         # A deleted file has no blob at the tip, and the hub already holds what it contained.
-        if added == "-" and size and not listed_font_at(tip, path):
+        if added == "-" and size and not listed_font_at(tip, path) and not approved_art_at(tip, path):
             problems.append(f"binary file: {path}")
         if size.isdigit() and int(size) > MAX_BYTES:
             problems.append(f"file over {MAX_BYTES} bytes: {path}")

@@ -156,11 +156,16 @@ def deploy(binary):
            f"if [ -f {shlex.quote(exe)} ]; then cp -p {shlex.quote(exe)} {shlex.quote(previous)}; fi")
     staged = f"{exe}.deploying"
     subprocess.run(["scp", "-q", "-o", "BatchMode=yes", str(binary), f"{host()}:{staged}"], check=True)
-    remote(f"chmod +x {shlex.quote(staged)} && mv -f {shlex.quote(staged)} {shlex.quote(exe)}")
+    # A writer left by an interrupted copy makes Linux refuse to run the file ("Text file busy").
+    # `cp` gives the installed file an inode that no earlier copy has open.
+    fresh = f"{exe}.fresh"
+    remote(f"cp {shlex.quote(staged)} {shlex.quote(fresh)} && chmod +x {shlex.quote(fresh)} && "
+           f"mv -f {shlex.quote(fresh)} {shlex.quote(exe)} && rm -f {shlex.quote(staged)}")
     local = subprocess.run(["shasum", "-a", "256", str(binary)], capture_output=True, text=True).stdout.split()[0]
     deployed = remote(f"sha256sum {shlex.quote(exe)}", capture=True).stdout.split()[0]
     if local != deployed:
         sys.exit(f"deck: checksum mismatch after copy: local {local[:16]} deck {deployed[:16]}")
+    remote(f"{shlex.quote(exe)} --help >/dev/null")
     print(f"deck: deployed {local[:16]} to {host()}:{exe} (previous binary in {previous})")
 
 

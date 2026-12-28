@@ -528,16 +528,24 @@
   {
    "family": "mog-house",
    "scenario": "Mannequin Equip view: two gear changes within 1 s, worn state in the menu, the model and the server",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": "4",
-   "owner_bead": "kuluu-next-17wcy",
+   "owner_bead": "kuluu-next-zdd.159",
    "basis": "Kuluu aec13be26, 2026-12-26 (implement-d433-w187): the server's packet rate limit drops the second c2s 0x03B, but Kuluu has already drawn it as worn. The reference was not checked under the limit.",
    "reachability": "Own Mog House with a dressed mannequin; in Equip change one slot twice within 1 s in both clients; compare the menu, the model and the stored item, and the c2s 0x03B send times.",
    "confidence": "exists",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/mog-house-mannequin-equip.md#two-gear-changes-within-1-s",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Queue flush interval",
+    "Other sources of the drawn model",
+    "What the player sees when the server drops a change"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "mog-house",

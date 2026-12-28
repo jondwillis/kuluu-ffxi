@@ -590,12 +590,12 @@
   {
    "family": "nameplate",
    "scenario": "Chair sitter: nameplate height above the standing anchor, scaled by the rider's size",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu already raised the name by 0.5 for the chair statuses; the rise now scales by the rider's model scale as the static read gives. No live height comparison of a scaled rider.",
+   "reason": "Within tolerance: matched camera, Galka /sitchair own view. Name rise from standing is 207 px in the reference and 203 px in Kuluu (under 0.05 yalm).",
    "bead": "kuluu-next-f6s0.116",
-   "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w306/chair/m.png, artifacts/implement-d433-w306/chair/r_stand_ref.png, artifacts/implement-d433-w306/chair/r_sit_ref.png, artifacts/implement-d433-w306/chair/k_stand_kuluu.png, artifacts/implement-d433-w306/chair/k_sit_kuluu.png",
+   "identity": "implement-d433-w306-8b6a342ba"
   },
   {
    "family": "nameplate",
@@ -616,6 +616,16 @@
    "bead": "kuluu-next-f6s0.114",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
    "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plate is lower than the reference: about 0.15 yalm on mount 37 and 0.1-0.2 on mount 1 (pose 6); mount 29 and pose 3 not measured",
+   "bead": "kuluu-next-f6s0.115",
+   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/s37-2_ref.png k37-2_kuluu.png",
+   "identity": "b64a-w113-29fae3e3a"
   }
  ]
 }

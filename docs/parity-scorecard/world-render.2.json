@@ -11945,12 +11945,11 @@
   {
    "family": "world-render",
    "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "0x4000 alone has its own matched row. For batched 0x4001, Kuluu puts the sheet on the screen plane at two pitches, but no live reference draw of hi has been observed.",
+   "status": "matched",
+   "reason": "Live pair, eva1 on NPC 17396183. Batched 0x4001 hi: X and Y lie on the screen plane (view Z 0) and Z on view -Z in both clients at pitch 20.5 and 60 degrees. 0x4000 in10: Y is world vertical and Z is (0,0,0.4) in both; at pitch 56.7 Y is (0,-0.659,-1.003) in both. Generator hi2 was not observed.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -12151,26 +12150,6 @@
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
-   "status": "matched",
-   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
-   "bead": "kuluu-next-fk50.225",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
-   "status": "different",
-   "bead": "kuluu-next-vxne.6.14",
-   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
-   "reason_class": "intentional",
-   "reason": "The reference has no radius: it gives bodies to the 50 nearest actors, and in Lower Jeuno that list was full at about 35 yalms. By the user's decision of 2026-12-25 the Kuluu baseline has no actor limit; ActorLimitPlugin offers it as an option.",
-   "identity": "d433-w277-a6301f049",
-   "intent": "reference-defect"
   },
   {
    "family": "world-render",
@@ -12434,6 +12413,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
    "status": "different",
    "reason_class": "needs-fix",
@@ -12505,10 +12493,10 @@
    "family": "world-render",
    "scenario": "Particle sheet orientation: setup word 0x4000 alone (Western Altepa in10) at two camera pitches",
    "status": "matched",
-   "reason": "Kuluu view axes at pitch 0.312 are Y (0,-1.142,0.369) and Z (0,0,0.4), equal to the recorded reference matrix. Level view agrees with the same rule.",
+   "reason": "Live pair at matched pitch 56.7 degrees: view Y (0,-0.659,-1.003) and Z (0,0,0.4) in both clients. The first pitch, 20.5 degrees, gives (0,-1.12,-0.42) in both.",
    "bead": "kuluu-next-fk50.151",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -12523,32 +12511,30 @@
   {
    "family": "world-render",
    "scenario": "Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider",
-   "status": "unverified",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew every ridden personal chocobo plain yellow. The decode is implemented from a static read and is not compiled or observed.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "docs/personal-chocobo-fixture-note-implement-084c-w802-20261227.md (static read, no paired trial)",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
    "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "By DAT and code reading Kuluu drew nothing for 86 of 103 such routine generators and a wrong same-named D3m for 17, in 16 zones. Fixed uncompiled; no live pair yet.",
+   "reason": "Kuluu 29fae3e3a paired: the reference started no routine-driven tori generator in about 3 minutes on deck, so neither client drew them.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "Opcode 0x2D starts the routine from the whole zone DAT; Kuluu found no weighted mesh for the 12 generators. Fixed uncompiled; no live pair yet.",
+   "reason": "Kuluu 29fae3e3a paired, timed: swirl clouds, beam and core match. A blue light is absent (own row); whether mkb2-mkb5 draw it is not identified.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -13197,6 +13183,41 @@
    "bead": "kuluu-next-w7r7.187",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
    "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: the idle alternates between dft and df1 on a model that has both clips",
+   "status": "matched",
+   "bead": "kuluu-next-16kj.2",
+   "evidence": "artifacts/implement-d433-w307/idle/ref_dft.json artifacts/implement-d433-w307/idle/kuluu_dft.json",
+   "identity": "d433-w307-8b6a342ba"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
+   "status": "matched",
+   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
+   "identity": "b64a-w113-29fae3e3a",
+   "bead": "kuluu-next-dwfc.5.2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone placements drawn on an upper and a lower floor (zone 230 !pos -133.33 -8.8 and -2 23.42, visibility list selection)",
+   "status": "matched",
+   "reason": "Placement draws matched by world translation. Every reference placement draw (181 upper, 103 lower) is in the Kuluu drawn set. The reference drew 84 of 105 upper-only placements from the upper floor and none of them from the lower floor. Frames match.",
+   "bead": "kuluu-next-fk50.157",
+   "evidence": "artifacts/survey-b64a-w116/draw_u230.log.gz; artifacts/survey-b64a-w116/lod_u230.json; artifacts/survey-b64a-w116/draw_l230.log.gz; artifacts/survey-b64a-w116/lod_l230.json; artifacts/survey-b64a-w116/v230c_pair.png; artifacts/survey-b64a-w116/v230d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: blue light on the core rings and fortress pods in the sky shots",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 29fae3e3a paired: the reference lights the rings round the core and the fortress pod rims blue; Kuluu draws neither.",
+   "bead": "kuluu-next-fk50.233",
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
+   "identity": "b64a-w110-29fae3e3a"
   }
  ]
 }

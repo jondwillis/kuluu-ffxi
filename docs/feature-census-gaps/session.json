@@ -180,11 +180,18 @@
    "owner_bead": "kuluu-next-b6ax",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "\"charted 2026-12-27\"",
    "triage": {
     "fixture_group": "network-private-proxy",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/session-unanswered-requests.md#map-login-before-the-session-exists",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the screen draws during the 120 s wait",
+    "A limit for an unanswered login at a zone change"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "session",
