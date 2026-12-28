@@ -1336,6 +1336,19 @@ fn idles_on_chocobo_clip(mounted: bool, chocobo_race: Option<u8>) -> bool {
     mounted || chocobo_race.is_some()
 }
 
+/// Whether a mounted actor takes the mount clips yet. Another player's rider of a mount other than
+/// a chocobo keeps its on-foot clip until the mount's seat names its pose: the reference blends it
+/// from `idl` to `5hi0` or `6hi0` with no `chi0` between. The own view does play `chi0` there, and
+/// stays as it is. `mount_is_chocobo` is `None` for an actor that has no mount actor.
+fn takes_mount_clip(
+    mounted: bool,
+    own: bool,
+    mount_is_chocobo: Option<bool>,
+    seated: bool,
+) -> bool {
+    mounted && (own || seated || mount_is_chocobo != Some(false))
+}
+
 /// A mount built from a PC race config: the skeleton and its `chi?`/run/walk
 /// clips come from the race DAT, the body parts from the race's equipment table
 /// row at the ids in `models`, one for each of slots 1 to 5. Body 0 carries the
@@ -10453,7 +10466,15 @@ pub fn tick_live_ffxi_actors(
                 fishing_phase,
                 special,
                 mount_or_chocobo: idles_on_chocobo_clip(
-                    snap.is_some_and(|s| s.mount_or_chocobo),
+                    takes_mount_clip(
+                        snap.is_some_and(|s| s.mount_or_chocobo),
+                        is_self,
+                        index
+                            .by_id
+                            .get(&crate::scene::mount_actor_id(world_id))
+                            .map(|mount| mount.mount_is_chocobo),
+                        mount_attach_by_rider.contains_key(&world_id),
+                    ),
                     actor.chocobo_race,
                 ),
                 mount_pose: mount_attach_by_rider
@@ -22239,6 +22260,16 @@ mod look_key_tests {
             anisotropy: 1,
         };
         assert!(!mount.differs_only_in_seat(&pc_key(false, 8)));
+    }
+
+    #[test]
+    fn another_players_rider_waits_for_the_seat_of_a_mount_that_is_no_chocobo() {
+        assert!(!takes_mount_clip(true, false, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(false), true));
+        assert!(takes_mount_clip(true, true, Some(false), false));
+        assert!(takes_mount_clip(true, false, Some(true), false));
+        assert!(takes_mount_clip(true, false, None, false));
+        assert!(!takes_mount_clip(false, false, Some(false), true));
     }
 
     #[test]
