@@ -4635,17 +4635,17 @@
   {
    "family": "world-render",
    "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
-   "basis": "Not covered 2026-12-03 (survey-f8a8-w102): the remote runner moved only after the rings ended.",
+   "basis": "2026-12-27 survey-b64a-w102: paired with Viruna in both runner directions; follows in both clients.",
    "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
    "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/particle-scheduler-paired-w102-20261203.json",
+   "evidence": "docs/position-proxy-run-paired-survey-b64a-w102-20261227.json",
    "chart": "docs/charts/effects-position-proxy.md#command-0x23-position-proxy",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -4653,7 +4653,11 @@
     "Whether the proxy updates before or after its actor in a frame",
     "Whether every routine start that Kuluu treats as self-targeted fills the second slot; with an empty slot the reference makes no proxy"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Viruna (0x23 position proxy) on a party member who runs for the whole effect: the effect follows the runner"
+   ]
   },
   {
    "family": "world-render",
