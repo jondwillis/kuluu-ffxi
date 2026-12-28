@@ -24,11 +24,14 @@ Which packet creates the player
 - So four of the five bits, sent across several packets, do not add up. One packet must carry all five.
 - After one full packet, later partial packets update only their own blocks.
 
-Request for missing data
+Request for missing data (not settled)
 
-- On the discard path the client marks the entity to request data, but the reset also clears the entity id.
-- The per-frame entity update skips an entity with id 0. So no c2s `0x016` was found to leave the client from this path.
-- The client therefore waits for the server to send a full packet. It applies no retry timer to such a player.
+- On the discard path the client marks the entity to request data with c2s `0x016`.
+- The reset in the same step clears the entity id, and the sender skips an entity with id 0.
+- So static reading alone finds no `0x016` for a discarded player.
+- A recorded s2c 0x00E trial did see a `0x016` for a discarded static NPC and none for a dynamic one
+  (`docs/despawn-partial-update-paired-observations-20261226.md`). The path that restores that request was not found.
+- A full packet from the server draws the player in either case.
 
 Delay after the full packet
 
@@ -68,7 +71,8 @@ Leave
 ### Unknowns
 
 - How long the file load takes, in frames or seconds.
-- Whether another path sends c2s `0x016` for a discarded player. The other two callers of the sender were not followed.
+- Whether the client sends c2s `0x016` for a discarded player, and after what delay.
+  The other two callers of the sender (`0x100AEEA0`, `0x100BB180`) appear to serve events; they were not followed fully.
 - The order of packet handling and the entity pass within one frame.
 - What the mode with a limit of 130 is.
 - One zone setting adds a height and distance cull (`0x10096040`); it was not charted.
