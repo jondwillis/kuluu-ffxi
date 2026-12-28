@@ -30,7 +30,7 @@ Where the pointer is after the move:
 
 - The client also calls `SetCursorPos` in window-mode values 0 and 3, with a hardware cursor and an active window (`0x10125b90`).
 - In other windowed modes the system pointer stays put. The next mouse message puts the client pointer back under it (`0x100016c0`).
-- That message also sets the flag, so the control under the system pointer then takes the focus.
+- That message also sets the flag. The control under the system pointer then takes the focus, unless its number equals `+0x52`.
 - In full screen, movements are relative, so they continue from the focused control (`0x10005a40`).
 
 Ordinary list menus and item grids:
