@@ -34,7 +34,12 @@
 //! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json); its dust puff is the
 //! same step's ground effect by the chart, not yet seen paired.
 //!
-//! Not reproduced: the other water step generator `0800`, the walking `w` variants, the wet
+//! In shallow water (nibble 8) a step runs the zone's `0800`, which starts `a801` to `a804`.
+//! The same handler puts `w` in place of the `0` while the actor's motion value is below 0.5
+//! (docs/charts/movement-patrol-npc-gait.md, actor `+0x824`); Kuluu takes `w800` for every
+//! step that is not a run.
+//!
+//! Not reproduced: the walking `w` variants of the other materials, the `fmrk` of shallow water, the wet
 //! directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
 //! lets them fade). `0900` carries a follow word and no
 //! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
@@ -73,6 +78,11 @@ pub const PATH_PUFF_GENERATOR: [u8; 4] = *b"0100";
 /// The splash generator a water step starts from the zone DAT's footstep directory.
 pub const WATER_STEP_GENERATOR: [u8; 4] = *b"0900";
 
+/// The splash generators a shallow water step starts from the zone DAT's footstep directory:
+/// running, and walking or standing.
+pub const SHALLOW_STEP_GENERATOR: [u8; 4] = *b"0800";
+pub const SHALLOW_WALK_STEP_GENERATOR: [u8; 4] = *b"w800";
+
 /// Where a landing generator's definition comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GeneratorSource {
@@ -101,13 +111,24 @@ const PATH_LANDING_GENERATORS: [LandingGenerator; 1] =
 const WATER_LANDING_GENERATORS: [LandingGenerator; 1] =
     [(GeneratorSource::Zone, SNOW_PUFF_DIR, WATER_STEP_GENERATOR)];
 
+const SHALLOW_LANDING_GENERATORS: [LandingGenerator; 1] =
+    [(GeneratorSource::Zone, SNOW_PUFF_DIR, SHALLOW_STEP_GENERATOR)];
+
+const SHALLOW_WALK_LANDING_GENERATORS: [LandingGenerator; 1] = [(
+    GeneratorSource::Zone,
+    SNOW_PUFF_DIR,
+    SHALLOW_WALK_STEP_GENERATOR,
+)];
+
 /// The generators a landing on `terrain` starts. Terrains Kuluu draws nothing for give none.
-pub fn landing_generators(terrain: TerrainType) -> &'static [LandingGenerator] {
+pub fn landing_generators(terrain: TerrainType, running: bool) -> &'static [LandingGenerator] {
     match terrain {
         TerrainType::Snow => &SNOW_LANDING_GENERATORS,
         TerrainType::Sand => &SAND_LANDING_GENERATORS,
         TerrainType::Path => &PATH_LANDING_GENERATORS,
         TerrainType::DeepWater => &WATER_LANDING_GENERATORS,
+        TerrainType::ShallowWater if running => &SHALLOW_LANDING_GENERATORS,
+        TerrainType::ShallowWater => &SHALLOW_WALK_LANDING_GENERATORS,
         _ => &[],
     }
 }
@@ -122,6 +143,8 @@ const EMIT_UPDATES: u8 = 120;
 pub struct FootLanded {
     pub position: Vec3,
     pub terrain: TerrainType,
+    /// Moving at the run pace.
+    pub running: bool,
 }
 
 /// The camera eye distance from which an actor takes no step, in yalms
@@ -178,7 +201,7 @@ pub fn footstep_effects_on(values: Option<&ConfigFieldValues>) -> bool {
 
 /// Whether a landing on `terrain` leaves a puff.
 pub fn leaves_mark(effects_on: bool, terrain: TerrainType) -> bool {
-    effects_on && !landing_generators(terrain).is_empty()
+    effects_on && !landing_generators(terrain, true).is_empty()
 }
 
 /// Puff generators still inside their emitting window, with the updates left.
@@ -224,7 +247,7 @@ fn place_footmarks(
                 geometry.water_surface_nearest(step.position.xz(), step.position.y)
             }),
         );
-        for &(source, directory, name) in landing_generators(step.terrain) {
+        for &(source, directory, name) in landing_generators(step.terrain, step.running) {
             let (assets, fallback) = match source {
                 GeneratorSource::Global => (global, None),
                 GeneratorSource::Zone => (zone, global),
@@ -306,7 +329,7 @@ mod tests {
     #[test]
     fn a_snow_landing_starts_the_footprint_and_the_white_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Snow),
+            landing_generators(TerrainType::Snow, true),
             &[
                 (GeneratorSource::Global, *b"fbib", *b"fmrk"),
                 (GeneratorSource::Global, *b"fefs", *b"0400"),
@@ -317,7 +340,7 @@ mod tests {
     #[test]
     fn a_sand_landing_starts_the_footprint_and_the_zone_dust_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Sand),
+            landing_generators(TerrainType::Sand, true),
             &[
                 (GeneratorSource::Global, *b"fbib", *b"fmrk"),
                 (GeneratorSource::Zone, *b"fefs", *b"0300"),
@@ -328,7 +351,7 @@ mod tests {
     #[test]
     fn a_path_landing_starts_only_the_zone_dust_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Path),
+            landing_generators(TerrainType::Path, true),
             &[(GeneratorSource::Zone, *b"fefs", *b"0100")]
         );
     }
@@ -336,12 +359,25 @@ mod tests {
     #[test]
     fn a_water_landing_starts_only_the_zone_water_step() {
         assert_eq!(
-            landing_generators(TerrainType::DeepWater),
+            landing_generators(TerrainType::DeepWater, true),
             &[(GeneratorSource::Zone, *b"fefs", *b"0900")]
         );
         assert!(leaves_mark(true, TerrainType::DeepWater));
         assert!(!leaves_mark(false, TerrainType::DeepWater));
-        assert!(!leaves_mark(true, TerrainType::ShallowWater));
+    }
+
+    #[test]
+    fn a_shallow_water_landing_starts_the_run_or_walk_splash() {
+        assert_eq!(
+            landing_generators(TerrainType::ShallowWater, true),
+            &[(GeneratorSource::Zone, *b"fefs", *b"0800")]
+        );
+        assert_eq!(
+            landing_generators(TerrainType::ShallowWater, false),
+            &[(GeneratorSource::Zone, *b"fefs", *b"w800")]
+        );
+        assert!(leaves_mark(true, TerrainType::ShallowWater));
+        assert!(!leaves_mark(false, TerrainType::ShallowWater));
     }
 
     #[test]
@@ -350,12 +386,14 @@ mod tests {
         let water = FootLanded {
             position,
             terrain: TerrainType::DeepWater,
+            running: true,
         };
         assert_eq!(landing_origin(water, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
         assert_eq!(landing_origin(water, None), position);
         let sand = FootLanded {
             position,
             terrain: TerrainType::Sand,
+            running: true,
         };
         assert_eq!(landing_origin(sand, Some(-0.5)), position);
     }
