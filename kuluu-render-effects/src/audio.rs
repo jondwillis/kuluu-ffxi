@@ -791,12 +791,18 @@ impl SfxMix {
 /// Mix `ev` with the reference SE law at the Sound Effects Volume `effects` (0..=1).
 ///
 /// A 2D cue is centred and in front. A world emitter takes its behind-camera factor and pan
-/// from the camera, and its falloff from [`SfxListeners::distance_origin`].
+/// from the camera, and its falloff from [`SfxListeners::distance_origin`]. An actor's
+/// footstep stays centred.
 pub fn sfx_mix(ev: &SfxEvent, listeners: &SfxListeners, effects: f32) -> SfxMix {
     let falloff = sfx_falloff(ev, listeners.distance_origin(ev));
     let (behind, pan) = match (ev.emitter, listeners.camera) {
         (Some(emitter), Some(camera)) => camera.place(emitter),
         _ => (false, se_mixer::CENTRE_PAN),
+    };
+    let pan = if ev.actor_step {
+        se_mixer::CENTRE_PAN
+    } else {
+        pan
     };
     let index = se_mixer::volume_index(1.0, falloff, behind, effects);
     SfxMix {
@@ -997,7 +1003,8 @@ pub fn play_sfx_system(
             debug!(target: "audio::sfx", se_id = ev.se_id, busy = pool.busy(), "sfx refused, voices full");
             continue;
         }
-        let voice = ev.emitter.map(|_| SfxVoice {
+        // A footstep keeps no voice, so later listener moves do not remix it.
+        let voice = ev.emitter.filter(|_| !ev.actor_step).map(|_| SfxVoice {
             request: *ev,
             ears: EarGains::new(mix.ear_gains()),
         });
