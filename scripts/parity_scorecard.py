@@ -326,8 +326,10 @@ def chart_errors(scenario, gap):
     chart = str(gap.get('chart') or '')
     if not chart.startswith('docs/') or not (census_wait.ROOT / chart.split('#')[0]).is_file():
         errors.append(f'{scenario}: charted census gap needs chart, a file under docs/ ({chart!r})')
-    if not gap.get('chart_game'):
-        errors.append(f'{scenario}: charted census gap needs chart_game, the game version that was read')
+    game = gap.get('chart_game')
+    if not re.fullmatch(r'\d{8}_\d+', str(game or '')):
+        errors.append(f'{scenario}: charted census gap needs chart_game, the game version that was read, '
+                      f'written like game_version in reference/baseline.json ({game!r})')
     unknowns = gap.get('chart_unknowns')
     if (not isinstance(unknowns, list) or not unknowns
             or any(not isinstance(item, str) or not item.strip() for item in unknowns)):

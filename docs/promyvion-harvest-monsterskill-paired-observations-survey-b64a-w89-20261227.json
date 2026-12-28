@@ -1,0 +1,25 @@
+{
+ "actor": "survey-b64a-w89",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour) for cases 1 and 2; case 3 results are LSB-produced",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit dcaa04d5f (build/implement-084c-stage39), --menu-profile baseline, 15 FPS",
+  "server": "local server slot 1, lazy, --why inject, --from trial, harvest-festival-2005-settings",
+  "characters": "Surveyfivr (reference), Surveyfivn (Kuluu), private copies"
+ },
+ "cases": [
+  {"id": "event54", "bead": "kuluu-next-f6s0.27.15.9", "result": "matched", "observation": "Promyvion-Dem, 11 draws per side in one login (one pair before the loop, ten in it; one Kuluu read hit a debug line). Both clients drew all three first lines: 'What's this...?', '...Something from outside?', 'The outside world is somehow being reflected...'. This agrees with opcode 0x13 (operand 2). The earlier 5-of-5 reference run was chance.", "evidence": ["artifacts/survey-b64a-w89/event54-draws.txt"]},
+  {"id": "events55-58", "bead": "kuluu-next-f6s0.27.15.9", "result": "matched", "observation": "Promyvion-Holla. Events 55, 56, 57, 58 (personality word 3089): one of the three first lines, then 'I guess that's enough for now. Ready to go?', query 'Head back?' with 'Yes, we're done.' and default 'Not just yet.'. Personality 12 (rpWord 12305) on event 54: each side drew one of its own random first lines; the second line and query match.", "evidence": ["artifacts/survey-b64a-w89/events55-58-draws.txt", "artifacts/survey-b64a-w89/holla-event57-ref.png", "artifacts/survey-b64a-w89/holla-event57-kuluu.png"]},
+  {"id": "unnamed-nameplate", "result": "different, row already recorded", "observation": "Kuluu draws the nameplate 'Feliz' over the unnamed actor; the reference draws none.", "evidence": ["artifacts/survey-b64a-w89/promyvion-unnamed-ref.png", "artifacts/survey-b64a-w89/promyvion-unnamed-kuluu.png"]},
+  {"id": "wire-17719306", "bead": "kuluu-next-f6s0.27.105", "result": "server question answered", "observation": "With HALLOWEEN_2005 the s2c 0x00E holds look.size 1, face = model id, race 0 (17719306 face 46, 17719305 face 48, 17719493 face 49). Both clients draw the normal equipped body.", "evidence": ["artifacts/survey-b64a-w89/harvest-0x00e-tap-ref.json", "artifacts/survey-b64a-w89/sA1_ref.png", "artifacts/survey-b64a-w89/sA1_kuluu.png"]},
+  {"id": "costume-47", "bead": "kuluu-next-f6s0.27.108", "result": "different", "observation": "Reference keeps the equipped body; Kuluu draws DAT 1347. State look is [47] on both.", "evidence": ["artifacts/survey-b64a-w89/machielle-before-ref.png", "artifacts/survey-b64a-w89/machielle-before-kuluu.png", "artifacts/survey-b64a-w89/machielle-47-after-ref.png", "artifacts/survey-b64a-w89/machielle-47-after-kuluu.png"]},
+  {"id": "costume-49", "bead": "kuluu-next-f6s0.27.105", "result": "matched", "observation": "Both keep Pourette's equipped body and nameplate. Kuluu logs no skinned mesh at dat_id=1349.", "evidence": ["artifacts/survey-b64a-w89/pourette-49-ref-kuluu.png"]},
+  {"id": "costume-50", "bead": "kuluu-next-f6s0.27.105", "result": "matched", "observation": "Corua, look [50] on both: neither draws a body or nameplate that shows from 5 yalms. No frame of Corua before the inject.", "evidence": ["artifacts/survey-b64a-w89/corua-50-ref-kuluu.png"]},
+  {"id": "costume-talk", "bead": "kuluu-next-f6s0.27.105", "result": "matched", "observation": "Talk on Machielle (47), Corua (50) and Pourette (49) prints the same line on both. The reference targets each by name. Kuluu talked by entity id; its targeting keys were not tried."},
+  {"id": "monsterskill-request", "bead": "kuluu-next-1yjl.11.5", "result": "matched", "observation": "Zone 100, Wild Rabbit, /monsterskill \"Foot Kick\" <t>: both send c2s 0x01A ActionID 0x19 with skill word 0x0101 and the same target and index.", "evidence": ["artifacts/survey-b64a-w89/monsterskill-c2s-mob-ref.json", "artifacts/survey-b64a-w89/monsterskill-c2s-kuluu.txt"]},
+  {"id": "monsterskill-own-name", "bead": "kuluu-next-fk50.228", "result": "different", "observation": "Own actor: reference 'Rabbit readies Foot Kick.', Kuluu 'Surveyfivn readies Foot Kick.'. Other players' lines use the character name on both.", "evidence": ["artifacts/survey-b64a-w89/monsterskill-chat.json"]},
+  {"id": "monsterskill-animation", "bead": "kuluu-next-1yjl.11.5", "result": "unverified", "observation": "The server sent a real result ('uses Foot Kick', 1660 damage). One still per side at about 1.6 s cannot compare the motion; it needs a paired burst from one actor.", "evidence": ["artifacts/survey-b64a-w89/monsterskill-footkick-ref-kuluu.png"]}
+ ],
+ "staging": "The Gestation effect makes the server refuse the action; !exec player:delStatusEffect(xi.effect.GESTATION) removes it."
+}

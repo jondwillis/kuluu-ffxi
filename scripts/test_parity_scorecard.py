@@ -196,7 +196,7 @@ class CensusTests(unittest.TestCase):
     def test_a_charted_gap_needs_its_chart_game_unknowns_and_kuluu_verdict(self):
         self.assertEqual(self.errors(**self.charted()), [])
         for field, bad in (('chart', None), ('chart', 'docs/no-such-chart.md'), ('chart', 'build/x.md'),
-                           ('chart_game', None), ('chart_unknowns', []), ('chart_unknowns', [' ']),
+                           ('chart_game', None), ('chart_game', '2026-11-02'), ('chart_unknowns', []), ('chart_unknowns', [' ']),
                            ('chart_unknowns', 'fade length'), ('chart_kuluu', 'matched')):
             with self.subTest(field=field, bad=bad):
                 self.assertIn(f'needs {field}', self.errors(**self.charted(**{field: bad}))[0])
