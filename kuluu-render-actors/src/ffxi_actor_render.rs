@@ -2784,6 +2784,11 @@ impl FfxiRenderActor {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn floor_normal_for_test(&self) -> Option<Vec3> {
+        self.ground.floor_normal
+    }
+
     /// Selects roles before the first pose pass. Late changes preserve all motion state and return an error.
     pub fn configure_role_admission(
         &mut self,
