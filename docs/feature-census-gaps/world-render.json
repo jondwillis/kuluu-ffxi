@@ -5639,13 +5639,18 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w132",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.30.29",
    "confidence": "exists",
    "residual_of": "world-render: Remote mount idle: mount ids 1, 3, 8, 10, 18 and 19, the full reference view of 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
    "basis": "survey-b64a-w122 paired ids 1, 3, 8, 10, 18 and 19; the rest were not run, and loop period needs a quiet host.",
-   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name> (75 s recast per character), motion traces and a 10 s capture per view."
+   "reachability": "Quiet host, La Theine pair, level both cameras before each round, /mount <name> (75 s recast per character), motion traces and a 10 s capture per view.",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "scorecard_rows": [
+    "world-render: Remote mount idle: model, rider pose and rider idle clip for mount ids 6, 12, 13, 14, 17, 20, 21, 22, 23 and 26 seen by another player",
+    "world-render: Non-chocobo mount model is drawn under the rider, own view and seen by another player (ids 2, 13, 14)"
+   ]
   },
   {
    "family": "world-render",
@@ -5676,6 +5681,17 @@
    "confidence": "exists",
    "basis": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips: the reference reads the variant from the dword; Kuluu ignores it.",
    "reason": "LSB always sends 0 in these bits (char_status.cpp Flags2.unknown_3_29), so no reachable server sets the variant."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount model idle loop period, per id, own view and another player",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "residual_of": "world-render: Remote mount idle: the full reference view of ids 13, 14, 17, 21 and 23, the rider pose of 6, 12, 20, 22 and 26, and the mount loop period",
+   "basis": "survey-b64a-w132 compared rider clips; motion_trace records no mount actor.",
+   "reachability": "After kuluu-next-f6s0.30.34 is fixed: La Theine pair, /mount, burst_capture both views 10 s, period of the mount region.",
+   "confidence": "exists"
   }
  ]
 }

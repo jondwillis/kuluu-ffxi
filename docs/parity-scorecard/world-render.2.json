@@ -12301,10 +12301,12 @@
   {
    "family": "world-render",
    "scenario": "Mount idle standing, own view, the other mount ids (1, 2, 4 to 7, 9, 11 to 33, 35 to 37): the mount animates in a loop and the rider pose",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.30.29",
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.34",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "identity": "b64a-w132-18601b48a",
+   "reason_class": "needs-fix",
+   "reason": "Regression: Kuluu 18601b48a draws no mount model (observed ids 2, 13, 14)."
   },
   {
    "family": "world-render",
@@ -13001,11 +13003,12 @@
   {
    "family": "world-render",
    "scenario": "Remote mount idle: model and rider idle clip for mount ids 2, 4, 5, 7, 9, 11, 15, 16, 24, 25, 27 to 33 and 35 to 37 seen by another player",
-   "status": "matched",
-   "reason": "Both clients draw the same mount model for the other player, animate it while standing and play the same rider clip. Loop period is not covered.",
-   "bead": "kuluu-next-f6s0.30.29",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "status": "different",
+   "reason": "Regression: Kuluu 18601b48a draws no mount model (observed ids 2, 13, 14).",
+   "bead": "kuluu-next-f6s0.30.34",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "identity": "b64a-w132-18601b48a",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -13271,6 +13274,25 @@
    "bead": "kuluu-next-n3hr",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount model is drawn under the rider, own view and seen by another player (ids 2, 13, 14)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 18601b48a draws no mount model; the reference and Kuluu 29fae3e3a draw it.",
+   "bead": "kuluu-next-f6s0.30.34",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "identity": "b64a-w132-18601b48a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: model, rider pose and rider idle clip for mount ids 6, 12, 13, 14, 17, 20, 21, 22, 23 and 26 seen by another player",
+   "status": "matched",
+   "reason": "Paired views and motion traces on Kuluu 29fae3e3a; regression kuluu-next-f6s0.30.34 hides the models on 18601b48a.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "identity": "b64a-w122-29fae3e3a"
   }
  ]
 }

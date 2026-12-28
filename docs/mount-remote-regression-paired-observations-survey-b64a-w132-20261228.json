@@ -1,0 +1,282 @@
+{
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w132",
+ "beads": [
+  "kuluu-next-f6s0.30.29",
+  "kuluu-next-f6s0.30.34"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu_new": "kuluu-18601b48a --timing",
+  "kuluu_old": "kuluu-29fae3e3a --timing",
+  "server": "shared xi-trial",
+  "host": "laptop, load 9 to 18"
+ },
+ "cases": [
+  {
+   "case": "mount model on 18601b48a",
+   "steps": "La Theine, Surveyfivr (reference) at !pos 381 41.7 276, Surveyfivn (Kuluu) at 387 41.7 273.5; /mount Raptor, Magic Pot, Tulfaire; each client watches the other.",
+   "result": "Reference draws each mount. Kuluu draws none, own view and other player; rider takes the seated or standing pose. The same launch method with 29fae3e3a draws the raptor.",
+   "verdict": "different",
+   "evidence": [
+    "artifacts/survey-b64a-w132/mount-raptor-18601b48a-not-drawn.jpg",
+    "artifacts/survey-b64a-w132/mount-magicpot-18601b48a-not-drawn.jpg",
+    "artifacts/survey-b64a-w132/mount-raptor-29fae3e3a-drawn.jpg"
+   ]
+  },
+  {
+   "case": "remote mount views and rider poses on 29fae3e3a, ids 6, 12, 13, 14, 17, 20, 21, 22, 23, 26",
+   "steps": "Kuluu mounts and the reference watches, then the reference mounts and Kuluu watches. motion_trace on both and one frame pair per round.",
+   "result": "Same mount model and rider pose in both views. Same rider clip and length; rider clip period within 5 percent (table).",
+   "verdict": "matched",
+   "rider_clips_[clip,extent,frames_per_s,period_s,sample_fps]": {
+    "13": {
+     "kuluurides/ref": [
+      "5hi0",
+      14.0,
+      7.39,
+      1.895,
+      29.3
+     ],
+     "kuluurides/kul": [
+      "5hi0",
+      14.0,
+      7.35,
+      1.904,
+      29.5
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "5hi0",
+      14.0,
+      7.33,
+      1.91,
+      29.4
+     ]
+    },
+    "14": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.81,
+      2.54,
+      29.3
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.74,
+      2.555,
+      29.5
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.75,
+      2.553,
+      29.5
+     ]
+    },
+    "17": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.83,
+      2.535,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.65,
+      2.574,
+      29.1
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.79,
+      2.545,
+      29.5
+     ]
+    },
+    "21": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.82,
+      2.538,
+      29.3
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.63,
+      2.579,
+      29.0
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.18,
+      2.682,
+      27.5
+     ]
+    },
+    "23": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.75,
+      2.552,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.65,
+      2.575,
+      29.2
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.77,
+      2.55,
+      29.4
+     ]
+    },
+    "6": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.84,
+      2.534,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.37,
+      2.639,
+      28.5
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.6,
+      2.586,
+      29.0
+     ]
+    },
+    "12": {
+     "kuluurides/ref": [
+      "3hi0",
+      28.0,
+      14.8,
+      1.892,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "3hi0",
+      28.0,
+      14.1,
+      1.986,
+      28.3
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "3hi0",
+      28.0,
+      14.19,
+      1.974,
+      28.3
+     ]
+    },
+    "20": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.85,
+      2.531,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.45,
+      2.621,
+      28.7
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.75,
+      2.552,
+      29.7
+     ]
+    },
+    "22": {
+     "kuluurides/ref": [
+      "2hi0",
+      15.0,
+      5.89,
+      2.548,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "2hi0",
+      15.0,
+      5.87,
+      2.554,
+      29.7
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "2hi0",
+      15.0,
+      5.88,
+      2.552,
+      29.7
+     ]
+    },
+    "26": {
+     "kuluurides/ref": [
+      "6hi0",
+      30.0,
+      11.8,
+      2.542,
+      29.4
+     ],
+     "kuluurides/kul": [
+      "6hi0",
+      30.0,
+      11.73,
+      2.558,
+      29.5
+     ],
+     "refrides/ref": null,
+     "refrides/kul": [
+      "6hi0",
+      30.0,
+      11.75,
+      2.552,
+      29.7
+     ]
+    }
+   },
+   "evidence": [
+    "artifacts/survey-b64a-w132/mount-views-29fae3e3a.jpg",
+    "artifacts/survey-b64a-w132/mount-views-reference.jpg",
+    "artifacts/survey-b64a-w132/mount-rider-clips.json"
+   ]
+  }
+ ],
+ "not_covered": "Loop period of the mount model itself (motion_trace records rider actors only)."
+}
