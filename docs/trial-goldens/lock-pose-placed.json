@@ -1,0 +1,23 @@
+{
+ "name": "lock-pose-placed",
+ "specs": [
+  "camera.view_euler_yxz[1]",
+  "camera.view_translation[1]"
+ ],
+ "loose": false,
+ "tol": 0.02,
+ "note": "A1 server position set while engaged and locked: settled locked-camera pitch and eye height (reference -11.1 deg, 52.206)",
+ "recorded_at": 1798329600,
+ "ref": {
+  "camera.view_euler_yxz[1]": -0.1937,
+  "camera.view_translation[1]": 52.206
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}
