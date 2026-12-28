@@ -63,5 +63,59 @@
    "after_release": "3 of 3: the OS arrow at the press point (content 600,300) and Kuluu's sprite at the drag end (700,300): two pointers, 100 px apart. Picture jupb6/held-vs-after.png.",
    "reference": "The reference does not lock: its pointer and sprite stay at the drag end (w80). Its host OS arrow is visible over the window beside the sprite (matched Mouse pointer OS icon rows), so there it is at one place."
   }
+ },
+ "clip_timing": {
+  "bead": "kuluu-next-iu3jg",
+  "method": "motion_trace.py on both clients, --timing; synmob mobs in West Ronfaure (zone 100). Frame rate in the swing trace: reference 29.2, Kuluu 28.5.",
+  "death_model_2882": {
+   "clip": "ded0 start to cor0 start, 3 mobs killed with setHP(0)",
+   "reference_s": [
+    1.99,
+    1.99,
+    1.99
+   ],
+   "kuluu_s": [
+    2.03,
+    1.98,
+    2.01
+   ],
+   "paced_s": 2.0,
+   "natural_s": 3.83
+  },
+  "swing_model_3646": {
+   "clip": "single attacks, start to end; each client picks the variant itself",
+   "reference_s": {
+    "at0": [
+     3.0,
+     2.99
+    ],
+    "at1": [
+     2.43
+    ],
+    "at2": [
+     2.47,
+     2.46,
+     2.46
+    ]
+   },
+   "kuluu_s": {
+    "at0": [
+     2.9
+    ],
+    "at1": [
+     2.34,
+     2.34,
+     2.35
+    ],
+    "at2": [
+     2.39,
+     2.39
+    ]
+   },
+   "natural_s": 1.37,
+   "note": "Both clients play at0 near 2.9 to 3.0 s, so the earlier Kuluu read was not a fault."
+  },
+  "traces": "artifacts/survey-1bba-w9/iu3/",
+  "row": "matched"
  }
 }

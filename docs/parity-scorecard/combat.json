@@ -2663,11 +2663,11 @@
   {
    "family": "combat",
    "scenario": "Playback rate of event, death and swing clips whose stage duration differs from the clip length",
-   "status": "unverified",
-   "reason": "Event clips checked on a6301f049: ae20 loop 1.69 s (predicted 1.6, natural 2.0), ae30 1.50 s (predicted 1.4, natural 2.53). Death (dd00) and swing (at00) not checked in Kuluu.",
+   "status": "matched",
+   "reason": "Kuluu 6ce364a52 and reference, paired: death of model 2882 1.98 to 2.03 s and 1.99 s (natural 3.83); single swings of model 3646 within 4 percent per variant (natural 1.37). Event clips were checked against the prediction on a6301f049.",
    "bead": "kuluu-next-iu3jg",
-   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/motion/",
-   "identity": "d433-w283-a6301f049"
+   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/iu3/; docs/combined-build-checks-implement-d433-w283-20261227.json",
+   "identity": "survey-1bba-w9-6ce364a52"
   },
   {
    "family": "combat",
