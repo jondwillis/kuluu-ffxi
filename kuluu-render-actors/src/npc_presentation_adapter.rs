@@ -328,12 +328,10 @@ const UNBUILT_INCARNATION: u64 = 0;
 const MOUNTED_GAIT_BASE_SCALE: f32 = 1.6;
 
 /// The animation base speed, in yalms per second, that the gait filter divides the measured
-/// ground speed by. A relayed player whose current speed is 0 gets a base that no ground speed
-/// reaches, so its measured ratio is zero.
+/// ground speed by. The current speed takes no part for a relayed player on foot or mounted: the
+/// reference keeps its walk and run at current speed 0
+/// (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
 fn gait_base_speed(entity: &kuluu_snapshot::Entity, relayed: bool) -> f32 {
-    if relayed && entity.speed == 0 {
-        return f32::MAX;
-    }
     let scale = if relayed && entity.mount.is_some() {
         MOUNTED_GAIT_BASE_SCALE
     } else {
@@ -701,8 +699,12 @@ mod tests {
         }
     }
 
-    /// The gait a watched player shows after running 0.2 yalm a gameplay frame.
-    fn watched_gait(speed: u8, mount: Option<kuluu_snapshot::Mount>) -> Option<LocomotionGait> {
+    /// The gait a watched player shows after moving at `yps` yalms per second.
+    fn watched_gait(
+        speed: u8,
+        yps: f32,
+        mount: Option<kuluu_snapshot::Mount>,
+    ) -> Option<LocomotionGait> {
         const ID: u32 = 3;
         const FRAME: Duration = Duration::from_nanos(33_333_334);
         let (mut app, _, _) = setup(false);
@@ -732,7 +734,7 @@ mod tests {
                 .resource_mut::<EntityPrediction>()
                 .observe_moved_by(
                     ID,
-                    Vec3::new(frame as f32 * 0.2, 0.0, 0.0),
+                    Vec3::new(frame as f32 * yps / 30.0, 0.0, 0.0),
                     0,
                     speed,
                     50,
@@ -754,9 +756,16 @@ mod tests {
     }
 
     #[test]
-    fn a_watched_player_with_no_current_speed_idles() {
-        assert_eq!(watched_gait(50, None), Some(LocomotionGait::Run));
-        assert_eq!(watched_gait(0, None), Some(LocomotionGait::Idle));
+    fn a_watched_player_with_no_current_speed_walks_and_runs_as_at_its_base_speed() {
+        for (yps, gait) in [(4.0, LocomotionGait::Run), (1.6, LocomotionGait::Walk)] {
+            for speed in [0, 50] {
+                assert_eq!(
+                    watched_gait(speed, yps, None),
+                    Some(gait),
+                    "speed {speed} at {yps}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -767,7 +776,7 @@ mod tests {
         rider.speed_base = 50;
         rider.mount = mount;
         assert!((gait_base_speed(&rider, true) - 8.0).abs() < 1e-5);
-        assert_eq!(watched_gait(75, mount), Some(LocomotionGait::Run));
+        assert_eq!(watched_gait(75, 6.0, mount), Some(LocomotionGait::Run));
     }
 
     #[test]
