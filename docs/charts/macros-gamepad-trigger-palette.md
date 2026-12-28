@@ -88,7 +88,10 @@ A pull that the gate or the threshold rejected would also leave the palette open
 - The trigger threshold of a DirectInput pad. The XInput reader was followed; the DirectInput branch was not.
 - The host reads SDL triggers and drops the low 7 bits, so a value under 128 of 32767 is 0 there.
 - What the gate states at `0x10579924` (`+0x59`, `+0x68`, `+0xc4`), `0x1066438c` (`+0x1c`) and `0x10579384` (`+0x48`) mean.
-- Which player actions show the two non-palette windows that still allow a pull (objects `0x10579328` and `0x10579408`).
+- The two non-palette windows that still allow a pull (objects `0x10579328` and `0x10579408`).
+  Their nearby names in `f_10159bc0` are `playermo` and `mp_pmode`; the link was not followed.
+- Up and Down with an open palette (codes 1 and 2) act only while a trigger, Ctrl or Alt is held.
+  They look like the macro set step of the keyboard rows; the step itself was not followed.
 - A window that closes earlier in the same frame hides presses for the rest of that frame (`0x104e2df4`).
   The pull is then lost and only the hold rule applies. When this occurs in play was not followed.
 - Whether another window or a zone change can remove the palette window while the open-palette value stays set.
