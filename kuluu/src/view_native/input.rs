@@ -2760,6 +2760,20 @@ pub fn dispatch_movement_system(
             if (floor_z - basis_pos.z).abs() > 1e-3
                 || (x - basis_pos.x).hypot(y - basis_pos.y) > 1e-3
             {
+                // The session drops moves while a server reposition runs and keeps the server
+                // height, which a later event would then draw. It takes a height correction.
+                if let Some((zone_id, self_id)) =
+                    state.snapshot.zone_id.zip(state.snapshot.self_char_id)
+                {
+                    let _ = cmd_tx.0.try_send(ground_recovery_command(
+                        zone_id,
+                        self_id,
+                        basis_pos.x,
+                        basis_pos.y,
+                        floor_z,
+                        self_pos.heading,
+                    ));
+                }
                 (basis_pos.x, basis_pos.y, basis_pos.z) = (x, y, floor_z);
                 prediction.pos = basis_pos;
                 prediction.teleported = true;
@@ -4002,6 +4016,40 @@ mod tests {
         assert!(prediction.teleported);
         assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
         assert!(app.world().resource::<ChaseCamera>().snap_in_zone);
+    }
+
+    /// The session drops a plain move while a server reposition runs, so the floor under a
+    /// warp into the air has to reach it as a height correction.
+    #[test]
+    fn a_warp_into_the_air_reports_the_floor_as_a_height_correction() {
+        const SEED_Z: f32 = -2.0;
+        const FLOOR_Z: f32 = 0.0;
+        const ZONE: u16 = 100;
+        let (mut app, mut commands) = movement_app();
+        let file_id = {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.zone_id = Some(ZONE);
+            kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(-FLOOR_Z, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        while commands.try_recv().is_ok() {}
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, SEED_Z), 0));
+        app.update();
+        let sent: Vec<_> = std::iter::from_fn(|| commands.try_recv().ok()).collect();
+        assert!(
+            sent.iter().any(|command| matches!(
+                command,
+                AgentCommand::GroundCorrection { zone_id: ZONE, self_id: 1, z, .. }
+                    if (z - FLOOR_Z).abs() < 1e-3
+            )),
+            "no height correction in {sent:?}"
+        );
     }
 
     /// The login seats the near eye in a Mog House; a same-zone reposition there seats the

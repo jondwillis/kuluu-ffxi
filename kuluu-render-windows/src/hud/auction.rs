@@ -36,6 +36,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
+mod bid_scroll;
 #[path = "auction/market.rs"]
 pub mod market;
 mod menu_memory;
@@ -768,6 +769,7 @@ impl Plugin for AuctionPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        bid_scroll::add_bid_scroll(app);
         app.init_resource::<AuctionScreenState>()
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionEventCursor>()
@@ -1626,6 +1628,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     for i in 0..CATALOG_ROWS {
                         spawn_list_row(p, i, placeholder.clone());
                     }
+                    bid_scroll::spawn_bid_scrollbar(p);
                 });
 
             // Price-history table.

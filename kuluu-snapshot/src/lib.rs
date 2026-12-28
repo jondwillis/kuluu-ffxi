@@ -2222,6 +2222,10 @@ pub struct SceneSnapshot {
     /// The chocobo index of the player's own s2c 0x037, which the `/dig` rule reads.
     #[serde(default)]
     pub self_chocobo_index: u8,
+
+    /// 0x037 `Flags1.CharmFlag`: the server has charmed the player.
+    #[serde(default)]
+    pub self_charmed: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -2841,7 +2845,9 @@ pub struct CheckMessage {
     pub message: String,
 }
 
-/// The reference sentence for a play time in seconds, with singular units.
+/// The reference sentence for a play time in seconds, with singular units. Under one day the
+/// reference leaves the day count out, and it prints a zero hour count after a day count
+/// (docs/stage41-check-implement-d433-w250-20261227.json). Not observed: zero hours without days.
 pub fn play_time_sentence(total_s: u64) -> String {
     fn unit(n: u64, one: &str, many: &str) -> String {
         format!("{n} {}", if n == 1 { one } else { many })
@@ -2850,9 +2856,12 @@ pub fn play_time_sentence(total_s: u64) -> String {
     let hours = total_s % 86_400 / 3_600;
     let minutes = total_s % 3_600 / 60;
     let seconds = total_s % 60;
+    let days = match days {
+        0 => String::new(),
+        days => unit(days, "day", "days") + ", ",
+    };
     format!(
-        "Total time played is: {}, {}, {} and {}.",
-        unit(days, "day", "days"),
+        "Total time played is: {days}{}, {} and {}.",
         unit(hours, "hour", "hours"),
         unit(minutes, "minute", "minutes"),
         unit(seconds, "second", "seconds")
@@ -2930,6 +2939,17 @@ impl SceneSnapshot {
     /// Container 0 (the main inventory bag), or empty if not yet received.
     pub fn inventory_main(&self) -> &[InventoryItem] {
         self.container(0).map(|c| c.items.as_slice()).unwrap_or(&[])
+    }
+
+    /// Whether the server locks the player: the freeze flag, the charm flag, or
+    /// status 6 and the pre-overhaul fishing statuses 38-43 and 50-53. The
+    /// reference closes its general windows and hides the compass and clock
+    /// (docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md). Current
+    /// fishing (56-62) has its own owner.
+    pub fn self_server_locked(&self) -> bool {
+        self.self_frozen
+            || self.self_charmed
+            || matches!(self.self_server_status, 6 | 38..=43 | 50..=53)
     }
 
     /// Whether the self player is inside their Mog House. The s2c 0x00A myroom
@@ -6337,6 +6357,7 @@ mod tests {
             objective: ObjectiveView::default(),
             self_fishing: None,
             self_server_status: 0,
+            self_charmed: false,
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7239,6 +7260,7 @@ mod tests {
             "self_blue_magic_sources",
             "self_automaton",
             "self_chocobo_index",
+            "self_charmed",
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",
@@ -7423,7 +7445,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {
@@ -7485,7 +7507,11 @@ mod tests {
         );
         assert_eq!(
             play_time_sentence(1),
-            "Total time played is: 0 days, 0 hours, 0 minutes and 1 second."
+            "Total time played is: 0 hours, 0 minutes and 1 second."
+        );
+        assert_eq!(
+            play_time_sentence(3 * 3_600 + 23 * 60 + 10),
+            "Total time played is: 3 hours, 23 minutes and 10 seconds."
         );
         assert_eq!(
             play_time_sentence(86_400 + 60 + 2),
@@ -7493,7 +7519,7 @@ mod tests {
         );
         assert_eq!(
             play_time_sentence(0),
-            "Total time played is: 0 days, 0 hours, 0 minutes and 0 seconds."
+            "Total time played is: 0 hours, 0 minutes and 0 seconds."
         );
     }
 

@@ -86,6 +86,9 @@ pub(super) struct MapConnectionContext {
     pub(super) current_zone_sub_no: Option<u16>,
     /// The songs of the zone's music slots, handed to the event session the keepalive loop starts.
     pub(super) zone_songs: crate::zone_songs::ZoneSongs,
+    /// A c2s 0x05A went out and its s2c 0x05E has not arrived. A 0x05E outside that wait is
+    /// dropped (docs/charts/hud-region-info.md).
+    pub(super) conquest_awaiting: bool,
     /// The zone-entry chat lines held when InZone was claimed before the
     /// 0x00A LOGIN zone id arrived; the login handler emits them.
     pub(super) deferred_zone_lines: Option<DeferredZoneLines>,
@@ -175,6 +178,7 @@ impl MapConnectionContext {
             current_zone_id: 0,
             current_zone_sub_no: None,
             zone_songs: Default::default(),
+            conquest_awaiting: false,
             deferred_zone_lines: None,
             self_pos: Position::default(),
             self_pos_seeded: false,

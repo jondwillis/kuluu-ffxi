@@ -23,6 +23,7 @@ pub(super) fn handle(
     let MapConnectionContext {
         event_tx,
         zone_songs,
+        conquest_awaiting,
         ..
     } = ctx;
     match sub.opcode {
@@ -61,6 +62,9 @@ pub(super) fn handle(
             if let Ok(response) = decode::ConquestResponse::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                if !std::mem::take(conquest_awaiting) {
+                    return true;
+                }
                 use decode::ConquestControl as Source;
                 use kuluu_snapshot::ConquestControl as Target;
                 let controls = response.controls.map(|value| match value {

@@ -164,6 +164,18 @@ class ScorecardStoreTest(unittest.TestCase):
                 self.assertEqual(set(merged['identities']), {*our_identities, 'probe'})
                 self.assertEqual([r['scenario'] for r in merged['rows']], ['1', 'ours-new', 'theirs-new'])
 
+    def test_resolve_merge_takes_only_the_picked_commit_of_a_cherry_pick(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(['git', 'init', '-q', '-b', 'main', tmp], check=True)
+            commit(tmp, {'identities': {}, 'rows': [row('a', '1')]})
+            git(tmp, 'checkout', '-q', '-b', 'worker')
+            commit(tmp, {'identities': {}, 'rows': [row('a', '1'), row('a', 'not-picked')]})
+            commit(tmp, {'identities': {}, 'rows': [row('a', '1'), row('a', 'not-picked'), row('a', 'picked')]})
+            git(tmp, 'checkout', '-q', 'main')
+            commit(tmp, {'identities': {'mine': {}}, 'rows': [row('a', '1')]})
+            self.assertNotEqual(git(tmp, 'cherry-pick', 'worker', check=False).returncode, 0)
+            self.assertEqual(store.resolve_merge(root=tmp)[1], [])
+            self.assertEqual([r['scenario'] for r in store.load(root=tmp)['rows']], ['1', 'picked'])
 
 
 class SetRowTest(unittest.TestCase):

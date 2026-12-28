@@ -507,9 +507,9 @@ fn bind_held_with_ctrl_alt(b: &KeyBind, keys: &ButtonInput<KeyCode>) -> bool {
 
 /// Inverse of [`nav_keycode_for`] over the same fixed table: the `Key` a
 /// synthesized `KeyboardInput` must carry so `matches_logical` resolves it
-/// back to `key`. `None` means the key is outside the navigable set and no
-/// event should be synthesized for it (kuluu-obha: a silent fallback here
-/// misdispatched pad buttons after a rebind).
+/// back to `key`. `None` means the key is outside the navigable set. A caller must not
+/// put another navigable key in its place (kuluu-obha: that misdispatched pad buttons
+/// after a rebind).
 pub fn logical_key_for(key: KeyCode) -> Option<Key> {
     let named = match key {
         KeyCode::Enter => Some(Key::Enter),
