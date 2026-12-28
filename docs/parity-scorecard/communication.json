@@ -2081,8 +2081,8 @@
    "status": "matched",
    "reason": "Yellow, cyan and white in both.",
    "bead": "kuluu-next-mwmc.9",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-29fae3e3a"
   },
   {
    "family": "communication",
@@ -2147,6 +2147,16 @@
    "bead": "kuluu-next-5szd9",
    "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List: the menu shown after Cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "One cancel: the reference returns to the linkshell item list; Kuluu returns to the Link List submenu.",
+   "bead": "kuluu-next-mwmc.13",
+   "evidence": "docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-29fae3e3a"
   }
  ]
 }

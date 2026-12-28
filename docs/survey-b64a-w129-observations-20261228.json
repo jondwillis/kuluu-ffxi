@@ -1,0 +1,78 @@
+{
+ "actor": "survey-b64a-w129",
+ "date": "2026-12-28",
+ "kuluu": "29fae3e3a (implement-084c-stage40)",
+ "reference_pin": "4cb22de1",
+ "game": "30261102_0",
+ "level_up_cue_other": {
+  "setup": "local slot 0 (--why db), reference build/reference-sound-log --silent-audio --timing FFXI_SOUND_LOG=1, Kuluu --sound --master-volume 0.001 --timing. West Ronfaure, both level 10+, 5 yalms apart along z at (147,116)/(147,121), headings A and A+128 so each hears the other on the same side. !givexp on one, both logs read; then the other.",
+  "units": "gain in hundredths of a dB (Kuluu volume/0.001 converted); pan: reference mB, Kuluu byte 0-127",
+  "cue": "se012094; own cue centred: -367 both at volume 100, -1058 (se000007 -1241) both at 50",
+  "rows": [
+   {
+    "pose": "rotations 0/128",
+    "volume": 100,
+    "reference": {
+     "gain": -159,
+     "pan": -8095
+    },
+    "kuluu": {
+     "gain": -154,
+     "pan_byte": 11
+    }
+   },
+   {
+    "pose": "rotations 32/160",
+    "volume": 100,
+    "reference": {
+     "gain": -59,
+     "pan": -10000
+    },
+    "kuluu": {
+     "gain": -59,
+     "pan_byte": 0
+    }
+   },
+   {
+    "pose": "rotations 224/96",
+    "volume": 100,
+    "reference": {
+     "gain": -330,
+     "pan": -3174
+    },
+    "kuluu": {
+     "gain": -330,
+     "pan_byte": 43
+    }
+   },
+   {
+    "pose": "rotations 224/96",
+    "volume": 50,
+    "reference": {
+     "gain": -1023,
+     "pan": -3174
+    },
+    "kuluu": {
+     "gain": -1023,
+     "pan_byte": 43
+    }
+   }
+  ],
+  "note": "At volume 50 the reference's play call carries the setting twice (-1705 other, -1751 own, -1934 se000007) and a volume update 24 to 28 ms later sets the steady level above. Kuluu starts at the steady level. Not filed: 28 ms, already recorded in docs/se-mixer-reference-observations-20261201.md.",
+  "raw": "artifacts/survey-b64a-w129/ref-se-levels.log, kuluu-se-levels.log, p3_ref.png, p3_kuluu.png"
+ },
+ "link_list_name_colour": {
+  "setup": "shared xi-trial, Surveyls pearls by !givels (unequipped and dropped after), Shadecheck (reference) and Shadenative (Kuluu, !setmentor 1, reverted to 0).",
+  "alone": "both clients: both characters white; another session's Surveythrr yellow",
+  "party": "/pcmd add + /join: Shadecheck (leader) yellow, Shadenative (member) cyan, others unchanged, both clients",
+  "not_staged": "alliance, disconnecting; the mentor bit in the search entry was not read back",
+  "raw": "artifacts/survey-b64a-w129/ll-alone_*.png, ll-party_*.png"
+ },
+ "link_list_cancel": {
+  "reference": "one Escape on the Link List returns to the linkshell item list; the Link List/Unequip/Create Pearl submenu is closed",
+  "kuluu": "one Escape returns to that submenu",
+  "samples": 2,
+  "raw": "artifacts/survey-b64a-w129/ll-cancel_*.png"
+ },
+ "local_link_list": "On a local slot the reference Link List prints 'Search failed.' (artifacts/survey-b64a-w129/linklist-local-ref-search-failed.png); Kuluu lists members. Use the shared server."
+}
