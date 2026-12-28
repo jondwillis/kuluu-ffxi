@@ -33,6 +33,13 @@ An ordinary zone-line arrival therefore starts on the floor.
 Every zone-in runs this rule, also a `!pos` that names the zone the player is in: the server sends 0x00A for it.
 A `!pos` without a zone sends 0x05B, which has no box test. Its mode 5 always takes the floor (`docs/charts/camera-mounted-settle.md`).
 
+### The look point after the seat
+
+The look point follows the body in the two stages of a normal frame, from the seat on the start point.
+The reference seats in one frame, and the body is on its floor by the next one.
+So a drop never gives the look point time to rise to the anchor over the sent point.
+At 3 yalms of drop the eye rests 5.0 over the feet at pitch 0.768, in 4 of 4 reference runs on 2026-12-28.
+
 ### Checked against the measured points
 
 Each sent point against the boxes of the zone file. "Floor" means that the first camera frame, or the rest height, is the one of a start on the floor.
@@ -63,6 +70,13 @@ Each sent point against the boxes of the zone file. "Floor" means that the first
 - Kuluu leaves out the 0.001.
 - Kuluu lost the seat of some arrivals into the zone the player was in. The zone's collision was still loaded, so the movement step grounded the body first.
   The camera reset of the same frame then cleared the seat. The order depends on the fixed step, so other runs kept it. The seat now ends when the player leaves a zone.
+- Kuluu waits for the zone's collision over many frames. The camera seats again on each solve while the body waits (`ChaseCamera::awaiting_floor`).
+- After the seat, the look point runs whole reference frames until it rests (`SeatSettle`). The frame times do not move the rest.
+- The body counts as dropped 1.5 ticks into the seat's frame (`SEAT_HOLD_TICKS`, a fit to the Port San d'Oria seabed).
+- Arithmetic for a 3 yalm drop, anchor 1.139: the look point reaches 0.399 over the sent point in 1.5 ticks, then 0.472.
+  The eye is 1.5 over the look point at the seat and rides only its rises: 3 + 1.5 + 0.472 = 4.97 over the feet.
+- Before this rule the look point rose toward the anchor for as long as the load took, up to the whole 1.139.
+  The fallback anchor 1.38 of a body without a skeleton added to it. Stage 56 rested at 4.76 to 5.62.
 
 ### Inputs
 
@@ -72,4 +86,5 @@ Each sent point against the boxes of the zone file. "Floor" means that the first
 
 - The boxes of sub-area files. Kuluu reads only the main zone file.
 - A sent point in a box and more than 0.51 under its floor. The probe can then take a lower floor. No such arrival was recorded.
+- A login over a drop, where the stage is still loading when the body lands, keeps the older seat path.
 - The new code was not compiled or run when this chart was written.

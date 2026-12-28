@@ -145,6 +145,22 @@ impl DispatchLocals {
     fn placement_holds_travel(&self) -> bool {
         self.floorless_hold || self.grounding_failure.is_some()
     }
+
+    fn identity_of(
+        snapshot: &kuluu_snapshot::SceneSnapshot,
+    ) -> (Option<u32>, Option<u16>, Option<u32>, u64) {
+        (
+            snapshot.self_char_id,
+            snapshot.zone_id,
+            kuluu_render::snapshot::effective_zone_file_id(snapshot),
+            snapshot.zone_generation,
+        )
+    }
+
+    /// Whether the movement step has already resolved the ground seed of this zone-in.
+    fn has_placed(&self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+        self.identity == Some(Self::identity_of(snapshot)) && self.zone_in_seed && !self.ground_seed
+    }
 }
 
 #[derive(SystemParam)]
@@ -352,6 +368,7 @@ pub struct HeadingTurnAccum {
 pub fn reset_interaction_flags_on_zone_change(
     state: Res<SceneState>,
     events: Option<Res<kuluu_render::EventLog>>,
+    movement: Option<Res<DispatchLocals>>,
     camera_mode: Res<CameraMode>,
     mut prev_zone: Local<Option<Option<u16>>>,
     mut next_event: Local<u64>,
@@ -453,6 +470,8 @@ pub fn reset_interaction_flags_on_zone_change(
     }
     chase.snap_to_anchor = true;
     chase.snap_in_zone = false;
+    // With the collision still loaded, the movement step can place the player before this runs.
+    chase.awaiting_floor = !movement.is_some_and(|movement| movement.has_placed(&state.snapshot));
 }
 
 /// `/automove` was submitted. [`automove_latch_system`] answers it.
@@ -1994,12 +2013,7 @@ pub fn dispatch_movement_system(
         .take()
         .map(kuluu_render::combat_stance::heading_byte_for_rad);
 
-    let identity = (
-        state.snapshot.self_char_id,
-        state.snapshot.zone_id,
-        kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
-        state.snapshot.zone_generation,
-    );
+    let identity = DispatchLocals::identity_of(&state.snapshot);
     if locals.identity != Some(identity) {
         *locals = DispatchLocals {
             identity: Some(identity),
@@ -2040,6 +2054,8 @@ pub fn dispatch_movement_system(
         state.snapshot.self_pos
     };
     if snapshot_driven || prediction.snapshot_driven {
+        // No ground seed resolves on this path, so the zone-in camera must not wait for one.
+        chase.awaiting_floor = false;
         let target = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
         if dialog_driven && prediction.initialized {
             let current = prediction.pos;
@@ -2983,6 +2999,9 @@ pub fn dispatch_movement_system(
             locals.grounding_failure = Some(failure);
         }
     }
+    if !locals.ground_seed {
+        chase.awaiting_floor = false;
+    }
     let geometry_ready = geometry_ready && !locals.ground_seed && !locals.floorless_hold;
 
     let locked_bearing: Option<f32> = lock_on.held_target().and_then(|id| {
@@ -3907,8 +3926,10 @@ mod tests {
         app.world_mut()
             .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
             .file_id = file_id;
+        app.world_mut().resource_mut::<ChaseCamera>().awaiting_floor = true;
         app.update();
         assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        assert!(!app.world().resource::<ChaseCamera>().awaiting_floor);
         let sent =
             std::iter::from_fn(|| commands.try_recv().ok()).find_map(|command| match command {
                 AgentCommand::Move { z, .. } => Some(z),

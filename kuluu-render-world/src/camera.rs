@@ -264,6 +264,11 @@ pub struct ChaseCamera {
     /// inside a zone-line box leaves it at zero (docs/charts/zone-arrival-floor.md).
     pub seat_rise: f32,
 
+    /// A zone-in has seated the camera and its ground seed has not resolved: the body still stands
+    /// on the sent point while the zone's collision loads. Every solve seats again meanwhile, so
+    /// the load time does not move the rest (docs/charts/zone-arrival-floor.md).
+    pub awaiting_floor: bool,
+
     /// Yaw a Q/E turn has given the camera that it has yet to swing through:
     /// the chase update pays it round the player at the lock-release catch,
     /// so the camera trails the turn a little and settles once the keys come
@@ -511,6 +516,7 @@ impl Default for ChaseCamera {
             snap_in_zone: false,
             seat_shift: Vec2::ZERO,
             seat_rise: 0.0,
+            awaiting_floor: false,
             turn_owed: 0.0,
             tilt_axis: 0.0,
             seat_pose: false,

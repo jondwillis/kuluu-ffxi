@@ -753,3 +753,79 @@ fn a_body_put_on_its_floor_after_the_seat_takes_the_rig_down() {
     let eye = camera_of(&app, camera).translation;
     assert!((eye.y - 2.64).abs() < 0.05, "eye={eye:?}");
 }
+
+/// A zone-in three yalms over the floor, where the reference rests the eye 5.0 over the feet in
+/// every run (docs/charts/zone-arrival-floor.md). The body waits on the sent point for any number
+/// of frames of any length, and its skeleton arrives before or after it lands.
+#[test]
+fn a_seat_over_a_drop_rests_alike_at_every_frame_pattern() {
+    const DROP: f32 = 3.0;
+    const REFERENCE_UP: f32 = 5.0;
+    let ms = std::time::Duration::from_millis;
+    let rest = |frames: &[std::time::Duration], loading: usize, skeleton_after: Option<usize>| {
+        let (mut app, player, camera) = lock_app(false, Vec3::Y * DROP, Vec3::Z * 50.0);
+        app.world_mut()
+            .resource_mut::<Time<bevy::time::Virtual>>()
+            .set_max_delta(ms(1000));
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.snap_to_anchor = true;
+            chase.awaiting_floor = true;
+        }
+        let skeleton = |app: &mut App| {
+            app.world_mut().entity_mut(player).insert(BakedActor {
+                min_mesh_y: 0.0,
+                actor_height: 1.9,
+                skeleton_span: Some(1.9),
+                riding_span: None,
+            });
+        };
+        let mut times = frames.iter().cycle();
+        let mut step = |app: &mut App| {
+            let time = *times.next().unwrap();
+            app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(time));
+            app.update();
+        };
+        if skeleton_after.is_none() {
+            skeleton(&mut app);
+        }
+        for _ in 0..loading {
+            step(&mut app);
+        }
+        app.world_mut()
+            .get_mut::<Transform>(player)
+            .unwrap()
+            .translation = Vec3::ZERO;
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.seat_rise = DROP;
+            chase.awaiting_floor = false;
+        }
+        for solve in 0..120 {
+            if skeleton_after == Some(solve) {
+                skeleton(&mut app);
+            }
+            step(&mut app);
+        }
+        camera_of(&app, camera).translation.y
+    };
+    let even_60 = [TEST_FRAME];
+    let even_15 = [TEST_FRAME * 4];
+    let uneven = [TEST_FRAME, ms(300), TEST_FRAME * 2, ms(7)];
+    for (name, frames) in [
+        ("60 Hz", &even_60[..]),
+        ("15 Hz", &even_15[..]),
+        ("uneven", &uneven[..]),
+    ] {
+        for loading in [1, 2, 3, 40] {
+            for skeleton_after in [None, Some(0), Some(4)] {
+                let up = rest(frames, loading, skeleton_after);
+                assert!(
+                    (up - REFERENCE_UP).abs() < 0.05,
+                    "{up} at {name}, {loading} loading frames, skeleton after {skeleton_after:?}"
+                );
+            }
+        }
+    }
+}
