@@ -1,0 +1,112 @@
+{
+ "schema_version": 1,
+ "actor": "survey-1bba-w8",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-lzfe9",
+  "kuluu-next-iu3jg"
+ ],
+ "reference": "4cb22de baseline, game 30261102_0, --timing",
+ "kuluu": "6ce364a52 (kuluu-stage51), baseline, --timing",
+ "server": "local slot 0 (--why inject), zone 100, two held model 268 mobs",
+ "clock": "seconds from the finish 0x028 (reference packet tap), 30 fps window video of both clients; Kuluu 26.3 to 27.8 capture fps",
+ "circle_blade": {
+  "runs": [
+   "plain (no skillchain)",
+   "cb3",
+   "cb4"
+  ],
+  "evidence": "artifacts/survey-1bba-w8/{plain,cb3,cb4}, sheets/",
+  "main_effect_start_s": {
+   "cb3": {
+    "reference": 0.17,
+    "kuluu": 0.04
+   },
+   "cb4": {
+    "reference": 0.21,
+    "kuluu": 0.26
+   },
+   "plain": {
+    "reference": 0.18,
+    "kuluu": 0.22,
+    "note": "coarse, 0.2 s sampling"
+   }
+  },
+  "skillchain_effect": "once, on the primary (skillchain) mob only, in both clients",
+  "skillchain_flash_s": {
+   "cb3": {
+    "reference": 2.36,
+    "kuluu": 2.4
+   },
+   "cb4": {
+    "reference": 2.38,
+    "kuluu": 2.57
+   }
+  },
+  "numbers_first_visible_s": {
+   "plain": {
+    "reference": [
+     1.46,
+     1.49
+    ],
+    "kuluu": [
+     1.53,
+     1.53
+    ]
+   },
+   "cb3": {
+    "reference": [
+     1.48,
+     1.5
+    ],
+    "kuluu": [
+     1.32,
+     1.32
+    ]
+   },
+   "cb4": {
+    "reference": [
+     1.46,
+     1.49
+    ],
+    "kuluu": [
+     1.54,
+     1.54
+    ]
+   }
+  },
+  "skillchain_number_s": {
+   "cb3": {
+    "reference": 2.75,
+    "kuluu": 2.29
+   },
+   "cb4": {
+    "reference": 2.74,
+    "kuluu": 2.57
+   }
+  }
+ },
+ "combo": {
+  "note": "LSB sends one result; one run. A first run was overwritten.",
+  "evidence": "artifacts/survey-1bba-w8/combo",
+  "main_effect_start_s": {
+   "reference": 0.33,
+   "kuluu": 0.18
+  },
+  "target_burst_s": {
+   "reference": 0.82,
+   "kuluu": 0.66
+  },
+  "number_s": {
+   "reference": 1.83,
+   "kuluu": 1.85
+  }
+ },
+ "not_run": {
+  "kuluu-next-iu3jg": "context limit; model 2882 death and model 3646 swing not trialled"
+ },
+ "observed_not_scored": [
+  "Kuluu damage number 331 is clipped by the Circle Blade rock meshes in cb3; the reference draws the number whole",
+  "Hand-to-hand auto-attack numbers: one run showed Kuluu first number at 0.88 s against 0.56 s"
+ ]
+}
