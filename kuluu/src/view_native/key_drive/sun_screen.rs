@@ -19,9 +19,9 @@ pub(super) struct View<'a> {
     pub transform: &'a GlobalTransform,
 }
 
-/// The sun's position in physical target pixels (y down), or `None` when it is behind the eye.
+/// The position of a sky body in physical target pixels (y down), or `None` when it is behind the eye.
 /// The world point sits at the sky radius, as the flare pass places it.
-fn project(view: &View, direction: Vec3, target: Vec2) -> Option<Vec2> {
+pub(super) fn project(view: &View, direction: Vec3, target: Vec2) -> Option<Vec2> {
     let eye = view.transform.translation();
     let world = eye + direction * SKY_RADIUS;
     let clip =

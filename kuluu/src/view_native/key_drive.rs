@@ -47,6 +47,8 @@
 //!   {"query":"distortion_draws"} read the last screen-space haze draw: per-field displacement in pixels
 //!   {"query":"effect_draws"} list live effect elements: id, class (screen-copy or particle), screen rect, age
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
+//!   {"query":"moon_screen"} read the moon's screen position, direction, elevation, focal length and which moon
+//!     is drawn
 //!   {"query":"event_actors"} list the event 0xAE per-actor fields of every entity
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings, each nameplate's visibility and each dead mob's
@@ -100,6 +102,7 @@ mod layout_keys;
 mod listener;
 mod menu_stack;
 mod model_draws;
+mod moon_screen;
 mod particle_census;
 mod point_lights;
 mod recasts;
@@ -394,6 +397,7 @@ impl KeyMsg {
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
+                "moon_screen" => Some(Self::Query(StateQuery::MoonScreen)),
                 "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
                 "event_actors" => Some(Self::Query(StateQuery::EventActors)),
                 "routine_clock" => Some(Self::Query(StateQuery::RoutineClock)),
@@ -628,6 +632,7 @@ async fn queued_state_query_response(
             StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(Draw::Haze, reply),
             StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(Draw::Effects, reply),
             StateQuery::SunScreen => KeyMsg::ReadDistortionDraws(Draw::SunScreen, reply),
+            StateQuery::MoonScreen => KeyMsg::ReadDistortionDraws(Draw::MoonScreen, reply),
             StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
             StateQuery::ActorJoints(id) => {
                 KeyMsg::ReadDistortionDraws(Draw::ActorJoints(id), reply)
@@ -688,6 +693,8 @@ pub struct HostControlRequests<'w, 's> {
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     view_fov: Option<ResMut<'w, kuluu_render::ViewFov>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
+    dat_celestials: Option<Res<'w, kuluu_render::sun_moon::DatCelestials>>,
+    moon_discs: Query<'w, 's, &'static Visibility, With<kuluu_render::sun_moon::MoonDisc>>,
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     routine_clock: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineClock>>,
     routine_census: Option<Res<'w, kuluu_render::scheduler_runtime::RoutineCensus>>,
