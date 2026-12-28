@@ -86,8 +86,8 @@
    "family": "map",
    "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
    "status": "different",
-   "evidence": "artifacts/survey-b64a-w108/marker/",
-   "reason": "Movement keys move the reference cursor; in Kuluu they pan the map and only arrows move it. After a pan the cursor starts at a different point. Enter and name entry match.",
+   "evidence": "artifacts/survey-b64a-w115/marker/, artifacts/survey-b64a-w108/marker/",
+   "reason": "At Compact 2 on both, w a s d and numpad 8/4/6/2 move the reference cursor; in Kuluu they pan the map and only arrows move it. Arrows do not move the reference cursor. Enter and name entry matched (w108).",
    "identity": "b64a-w108-29fae3e3a",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-rvly.56"
