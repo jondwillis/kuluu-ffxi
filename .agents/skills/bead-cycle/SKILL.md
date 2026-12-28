@@ -153,10 +153,12 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
    Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
 6. Keep your build. When the stored reference half covers the scenario, run the Kuluu check and score the rows in the same launch.
    A worker records `Ready to close:` on the Bead; the coordinator, the session that dispatches workers, closes it after merge and push.
+   Before `bd close`, the coordinator runs `python3 scripts/close_check.py <id>...` in the main worktree. It exits 1 when the close would strand an open row.
+   Score that row, move it to an open Bead with `scorecard_store.py set "<scenario>" --bead <id>`, or keep the Bead open.
    On a shard conflict at merge, keep both sides' rows: `python3 scripts/scorecard_store.py merge` merges them by scenario.
    `python3 scripts/census_gaps_store.py merge` does the same for the shards in `docs/feature-census-gaps/`.
    For a row or gap that both sides changed, compare the two versions and rerun it with `--take ours` or `--take theirs`.
-   Leave a row to the [re-trial pass](#re-trial-pass) only if it needs a live reference or no slot is free.
+   A row that needs a live reference, or had no free slot, waits for the [re-trial pass](#re-trial-pass) under an open Bead.
    Without the check, record `Build: <path>` and `Next check: <command>`.
    A landed Bead that stays open after its check gets a note `<actor> <YYYY-MM-DD> landed check ...` with the reason.
    `next_batch.py` then leaves it out of the landed list until a newer commit cites it.
@@ -189,6 +191,8 @@ Resume that worker for the compile; it keeps its context and its binary. Claude 
 ## Re-trial pass
 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
+Most rows need one check: the Kuluu check of the fix scores them against the stored reference half. This pass is for the rest.
+The re-trial queue holds open rows whose fix Beads are closed. Its target is 0, because `close_check.py` runs before each close.
 Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
 The scorecard lives in `docs/parity-scorecard/<family>.json`. Add a row to its family's shard and edit rows by `scenario` text. Scripts use `scripts/scorecard_store.py`.
 Score one row with `python3 scripts/scorecard_store.py set "<scenario>" --status ... --evidence ...`. It validates the row before it saves.
