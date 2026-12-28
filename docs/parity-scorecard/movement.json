@@ -1202,7 +1202,6 @@
    "family": "movement",
    "scenario": "Camera rest distance after a wall stop in Selbina (22.9, 82.5)",
    "status": "matched",
-   "reason_class": "undecided",
    "reason": "Both clients end near or full at this stop, and the split into frames decides which. At one hold time (2.6 s) the reference rested near in 2 of 3 runs and Kuluu in 3 of 4. The charted rules replay all recorded rests of both clients (reference within 0.02 over frame splits, Kuluu within 0.011 on its own frames).",
    "bead": "kuluu-next-wws.34",
    "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",

@@ -1465,6 +1465,16 @@
     "shuriken with an empty ranged slot"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "combat",
+   "scenario": "Time from the finish 0x028 to the Miss! popup of a completely resisted area spell",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-umu25",
+   "confidence": "exists",
+   "basis": "Presence matched on Kuluu aceff6ba2; the popup time was not measured (6 to 8 fps under load). Reference 3.18 s.",
+   "reachability": "Kuluu only: Sleepga staging of docs/area-action-targets-paired-implement-d433-w217-20261227.json at 25 fps or more."
   }
  ]
 }

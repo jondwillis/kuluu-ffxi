@@ -180,7 +180,7 @@
    "owner_bead": "kuluu-next-b6ax",
    "priority": 3,
    "confidence": "exists",
-   "state": "\"charted 2026-12-27\"",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "network-private-proxy",
     "provider": "xi-trial"
