@@ -336,13 +336,17 @@
    "owner_bead": "kuluu-next-1yjl.139",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w88); third member was a trust",
    "residual_of": "slash-commands: Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
    "triage": {
     "fixture_group": "command-sweep-args",
     "provider": "xi-trial"
    },
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "scorecard_rows": [
+    "slash-commands: Party commands with a member name (/pcmd add, kick, leader, breakup)",
+    "slash-commands: Valid /ws, /range and /shoot in battle"
+   ]
   }
  ]
 }

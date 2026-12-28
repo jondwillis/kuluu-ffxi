@@ -2932,6 +2932,22 @@
    "bead": "kuluu-next-1yjl.140",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Party commands with a member name (/pcmd add, kick, leader, breakup)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.139",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Valid /ws, /range and /shoot in battle",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.139",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -762,6 +762,27 @@
    "bead": "kuluu-next-zdd.153",
    "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/b1b.jpg",
    "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ready Charge row with Beastmaster as support job",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.29.65.1",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Ready Charge row before any Ready recast entry",
+   "needs": [
+    "kuluu-next-zdd.29.65.2"
+   ],
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference shows Charge 0 and refuses the move until a recast 102 entry exists; Kuluu shows Charge 3 and sends it.",
+   "bead": "kuluu-next-zdd.29.65.2",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
   }
  ]
 }
