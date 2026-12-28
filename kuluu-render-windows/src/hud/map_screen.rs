@@ -60,7 +60,7 @@ use kuluu_render_ui::hud_hide::HudHideExempt;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use kuluu_render_ui::nameplate_color::NameColorTable;
 
-use super::style::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
+use super::style::{map_backdrop_alpha, MAP_IMAGE_ALPHA};
 
 /// The full Map window: its entities and every system that draws or lays it
 /// out. `HudPlugin` keeps the shared map-screen state (`MapScreenState`,
@@ -1150,7 +1150,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             MapScreenRoot,
             HudHideExempt,
             HudPlace::at(HudRegion::Window),
-            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
+            BackgroundColor(Color::BLACK.with_alpha(map_backdrop_alpha(MAP_IMAGE_ALPHA))),
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
@@ -1460,7 +1460,7 @@ pub(crate) fn update_map_screen_image(
     let (image_alpha, backdrop_alpha) = if map_state.event_view || map_state.route_chart {
         OPAQUE_MAP_ALPHAS
     } else {
-        (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)
+        (MAP_IMAGE_ALPHA, map_backdrop_alpha(MAP_IMAGE_ALPHA))
     };
     if let Ok(mut background) = backdrop.single_mut() {
         background.set_if_neq(BackgroundColor(Color::BLACK.with_alpha(backdrop_alpha)));

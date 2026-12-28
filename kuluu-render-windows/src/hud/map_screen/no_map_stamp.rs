@@ -9,8 +9,8 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
 /// Blank parchment the Map window shows without the zone's map key item. It is
-/// the plain-parchment reading of [`crate::hud::style::MAP_IMAGE_ALPHA`] over the scrim, so the
-/// window keeps its tone with or without a map
+/// the reference's plain-parchment reading, near the tone of a drawn zone map,
+/// so the window keeps its tone with or without a map
 /// (docs/map-ownership-observations.md).
 const NO_MAP_PARCHMENT: Color = Color::srgb_u8(112, 97, 61);
 
