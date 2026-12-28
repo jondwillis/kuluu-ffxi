@@ -2926,7 +2926,7 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest open and close animation during event 362",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w91): docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.26",
    "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",
@@ -3156,6 +3156,13 @@
     "content: Adventuring Fellow: random first line of Promyvion fellow event 54",
     "content: Adventuring Fellow: Promyvion-Holla fellow events 55 to 58 lines, Head back? menu and default"
    ]
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Garden node model when no harvests remain, and on zone entry with depleted words set",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.15"
   }
  ]
 }

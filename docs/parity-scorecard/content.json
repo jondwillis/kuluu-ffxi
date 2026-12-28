@@ -4005,6 +4005,23 @@
    "bead": "kuluu-next-f6s0.27.15.9",
    "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
    "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest lid: closed, open and close animation during event 362 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.26",
+   "evidence": "docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json chest; artifacts/survey-b64a-w91/chest/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Garden grove and vein node model after a harvest result event with harvests remaining (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Neither client changes the grove plants or the vein rock after the harvest result event. A depleted-node model was not observed in either client.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json garden_nodes; artifacts/survey-b64a-w91/garden/",
+   "identity": "november"
   }
  ]
 }
