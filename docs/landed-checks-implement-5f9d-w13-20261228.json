@@ -1,0 +1,94 @@
+{
+ "title": "Landed on-screen checks for three Party menu fixes (Alliance Dissolve gate, member pick start row, Autogroup reset question)",
+ "actor": "implement-5f9d-w13",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-zdd.6.15",
+  "kuluu-next-zdd.6.16",
+  "kuluu-next-zdd.6.17"
+ ],
+ "identity": {
+  "kuluu": "main 94380ec44 (includes stage 50 merge 57c1b9f6d with a281ba646, 944a39114, f26d9b9f8), /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-94380ec44 (native-window, debug optimized), run-client.py --menu-profile baseline, minimal-ui 15 FPS",
+  "reference": "not launched; recorded reference halves: docs/party-alliance-observations-implement-084c-w773-20261226.json (pin 4cb22de1, game 30261102_0), docs/party-menu-observations.json, docs/charts/party-menu-actions.md",
+  "server": "shared xi-trial, zone 230 Southern San d'Oria at (-110..-116, 0, -55); Kuluu Trialkk (charid 61, tp11nat1203) with RUST_LOG=info,map_packet=trace KULUU_TRACE_OUT_IDS=0x070,0x0DC; headless Kuluu partners Trialyk (89), Trialwk (85), Trialxk (87) on the same binary and shared ports 58431,58430,58001,58002",
+  "host": "laptop",
+  "fixture": "All four characters moved with !pos to (-110..-116, 0, -55) in zone 230; party K+H1 and H2+H3 formed for the checks, then disbanded; autogroup flag toggled during the checks and returned off; request history cleared. Restored after the launch: positions via UPDATE, char_flags.disconnecting and accounts_sessions rows, accounts_parties empty (0 rows), chars.settings 0x08000000 (auto-party bit clear)."
+ },
+ "kuluu-next-zdd.6.15": {
+  "result": "matched the recorded reference rule; Ready to close: yes",
+  "row": "none (triage Bead; gap row 'Party menu Alliance > Dissolve: confirmation, request sent, lines and party list on both sides' not scored here)",
+  "fixture": "K leader of party Trialkk + Trialyk (no alliance), target Trialyk so the Alliance row is lit",
+  "inputs": "Commands (numpad minus) > Party > Alliance: submenu Form / Dissolve; Enter on Dissolve.",
+  "observed": {
+   "non_alliance_leader": "No c2s 0x070 (0 opcode=112 lines in build/implement-5f9d-w13/kuluu.log lines 3060..3593). The Alliance submenu closed and the Party Leader rows returned with the cursor on Alliance (menu_stack top title Party, row 10, label Alliance). No chat line. Party box still Trialkk + Trialyk.",
+   "alliance_leader": "Formed an alliance with Trialwk's party (Trialwk + Trialxk) by Alliance > Form targeting Trialwk and H2 party_respond accept: Party Leader rows drew Disband dim and the second party in the alliance frame. Alliance > Dissolve sent c2s 0x070: trace opcode=112 bytes 70049e0905000000 (Kind 5 at offset 4), one subpacket sequence 2462 (datagram retransmits 2463, 2464 share sequence 2462). The Alliance submenu closed to Party Leader on Alliance; no chat line; the second party left the alliance frame and Disband was enabled again.",
+   "cleanup_packet": "party_breakup for each party sent 0x070 Kind 0: opcode=112 bytes 70044e0a00000000 (sequence 2638)."
+  },
+  "expected_reference": "w773: reference alliance leader Alliance > Dissolve sent c2s 0x070 kind 5 (70 04 .. 05) and returned to Party Leader on the Alliance row. Chart: a party leader outside an alliance sends nothing and prints nothing, and closes the submenu either way; no confirmation; no chat line.",
+  "evidence": [
+   "artifacts/implement-5f9d-w13/zdd.6.15/alliance_submenu_no_alliance_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.15/dissolve_no_alliance_after_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.15/alliance_formed_rows_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.15/alliance_submenu_in_alliance_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.15/dissolve_alliance_leader_after_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.15/trace-070-excerpt.log"
+  ],
+  "note": "Scorecard row 'Party menu in an alliance: Disband dim, and the Dissolve row of a leader that does not lead the alliance' stays different/needs-fix: Disband dim was observed while in the alliance, but the non-alliance-leading party leader's Dissolve (AllianceLeave, 0x06F kind 5) row was not exercised by this Bead.",
+  "ready_to_close": "yes: non-alliance Dissolve sends nothing, closes the submenu and prints nothing; alliance leader Dissolve sends one 0x070 Kind 5 and returns to the Party rows"
+ },
+ "kuluu-next-zdd.6.16": {
+  "result": "matched the recorded reference rule; Ready to close: yes",
+  "row": "none (triage Bead; gap row 'Party menu Chg. Leader and Rmv. Member: the member pick result, request sent, lines and party list' not scored here)",
+  "fixture": "K leader of party Trialkk (row 0) + Trialyk (row 1)",
+  "inputs": "With Trialyk targeted (/ta Trialyk) and with no target (/target), Commands > Party Leader > Rmv. Member Enter, then Escape and Chg. Leader Enter.",
+  "observed": {
+   "targeted": "Party box pointer on Trialyk (second row, row 1) for both picks: Rmv. Member and Chg. Leader. menu_stack top Party row 8 Rmv. Member / row 5 Chg. Leader; help bar empty while the pick is open.",
+   "no_target": "Party box pointer on Trialkk (first row, own row 0) for both picks: Rmv. Member and Chg. Leader. Alliance row dim in the Party Leader list without a target.",
+   "note": "The party row pointer follows the picker's row while the picker is open, so the no-target frame shows the picker's own row rather than the hidden target pointer."
+  },
+  "expected_reference": "Chart (party-menu-actions.md#change-leader-and-remove-member): the Chg. Leader and Rmv. Member cursor starts on the current target when the target is a party member, otherwise on the first row.",
+  "evidence": [
+   "artifacts/implement-5f9d-w13/zdd.6.16/leader_rows_targeted_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.16/rmv_pick_targeted_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.16/chg_pick_targeted_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.16/leader_rows_no_target_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.16/rmv_pick_no_target_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.16/chg_pick_no_target_kuluu.png"
+  ],
+  "ready_to_close": "yes: both picks open on the targeted second member (row 1) and on the own first row (row 0) with no target"
+ },
+ "kuluu-next-zdd.6.17": {
+  "result": "matched the recorded reference rule; Ready to close: yes",
+  "row": "none (triage Bead; gap row 'Party menu Autogroup row when solo: toggle result, chat line, row label and flag' not scored here)",
+  "fixture": "K solo in zone 230; H1 Trialyk sends c2s 0x11C join request via the partner agent (party_request name Trialkk); View Request shows [1] Trialyk and chat 'You have received a request to join your party from Trialyk.'",
+  "inputs": "Commands > Party > Autogroup Enter with stored request: capture question, Enter on Yes, then toggle off; Enter with no stored request; with a new stored request, Enter and Enter on No; Escape with the question up.",
+  "observed": {
+   "question": "Enter on Autogroup with a stored request opened 'Really reset request history?' with Yes / No and the pointer on No; no c2s 0x0DC left while the question was up (0 opcode=220 lines between log lines 819 and 948). The Party rows stayed open on Autogroup.",
+   "yes": "After Up (pointer on Yes) and Enter: one 0x0DC op=1 (bytes dc0a9a0100800000000000000000000001000000, sequence 410), chat line 'All requests to join have been deleted.', row relabelled Play Solo, question closed; View Request then showed Search Results [0] ('0 people found in all known areas.').",
+   "no": "Enter on the default No: one 0x0DC op=1 (sequence 730), no chat line, question closed, row Play Solo, and View Request still showed [1] Trialyk (history kept).",
+   "no_stored_requests": "With the history empty, Enter on Autogroup sent one 0x0DC op=1 at once (sequence 566), no question, row Play Solo.",
+   "toggle_off": "Enter on Play Solo sent one 0x0DC op=2 (sequences 483, 620, 970, 1094) and relabelled the row Autogroup.",
+   "escape": "With the question up, one Escape closed the question and sent no 0x0DC (0 opcode=220 lines between log lines 1788 and 1895), and printed no line. The reference Escape path is still unread (chart unknown)."
+  },
+  "expected_reference": "Chart (party-menu-actions.md#autogroup-when-solo) and w773: turning on with stored requests asks 'Really reset request history?' (default row No per the static read); Yes clears and prints 'All requests to join have been deleted.'; either answer sends the 0x0DC toggle; with no requests it sends at once; the row relabels when s2c 0x0B4 returns the new flag.",
+  "evidence": [
+   "artifacts/implement-5f9d-w13/zdd.6.17/view_request_stored_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_question_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_yes_selected_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_yes_done_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/view_request_empty_after_yes_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_off_after_yes_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_none_on_immediate_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_no_question_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_no_done_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/view_request_kept_after_no_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_escape_before_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/autogroup_escape_after_kuluu.png",
+   "artifacts/implement-5f9d-w13/zdd.6.17/trace-0DC-excerpt.log"
+  ],
+  "note": "The chart unknown for Escape is not part of the Bead AC. Kuluu's observed behavior is recorded above; a reference measurement would need the reference with the question up and one Escape with a c2s 0x0DC tap.",
+  "ready_to_close": "yes: question with default No and no packet, Yes clears and sends, No sends only, no stored requests sends at once; Escape observation recorded"
+ },
+ "fixture_restore": "Clients stopped (stop_client.py --key-drive 61796 exited; headless_partner stop sent SIGTERM to pids 11737, 11845, 11979; host_capacity.running_clients showed none of them). Both parties disbanded (accounts_parties 0 rows for charids 61,85,87,89). Positions restored by UPDATE: 61 (159,-2,158.7), 85 (46.672,2,-36.172), 87 (-110,0,-55), 89 (-98,0,-50), zone 230. char_flags.disconnecting restored (61=1, 85=0, 87=1, 89=0); accounts_sessions rows for the four charids deleted. Autogroup flag off (chars.settings 0x08000000, bit 0x8000 clear) and request history empty (View Request [0]). Remaining DB diffs are session timestamps only (char_effects, char_recast, char_history, playtime/last_logout).",
+ "next_step": "None for the three Beads; coordinator merges this record and closes them."
+}
