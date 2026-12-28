@@ -473,6 +473,10 @@ python3 scripts/synthetic_provider.py local N synmob --zone Z --model M [--pool 
   The aggressive forms engage at once. The reference draws no body for a model that has played no clip since it was built.
   A model that ships only `idl0` then shows nothing until it goes idle
   ([observations](monster-motionless-body-observations-20261220.json)).
+- `!synmob skill <id>` makes every live `!synmob` mob use that mob skill on the GM. A held mob stays in place and gains no enmity.
+  Use it for a skill aimed at an enemy: `!mobskill` alone takes the mob's battle target, and a held mob has none.
+  Stand within the skill's range, or the server drops the request without a message.
+  For a self-target skill, target the mob and use `!mobskill <id>`. Not run live yet.
 - The model `M` is the 16-bit model id. Re-run the command with another `M` to change the model.
 - `--race R [--face F]` adds one static mob for each player race to the zone's `mobs.yaml` in the map container.
   `!synmob r3,1036,2005,3066,4066,5066,610c` then spawns race 3 with hex slot words head to ranged. One seeding serves every race and gear set.
