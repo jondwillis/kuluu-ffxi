@@ -94,8 +94,6 @@ impl Plugin for AlterEgoPanelPlugin {
 /// The highlight, 0x802060a0 in the reference's half-scale colour.
 const HIGHLIGHT: Color = Color::Srgba(Srgba::new(0.25, 0.75, 1.0, 1.0));
 const DIM: Color = Color::Srgba(Srgba::new(0.62, 0.62, 0.70, 1.0));
-/// The cursor row's name, as the other Kuluu lists draw it.
-const CURSOR: Color = Color::Srgba(Srgba::new(1.0, 0.44, 0.69, 1.0));
 
 fn tone_color(tone: CellTone) -> Color {
     match tone {
@@ -246,7 +244,7 @@ fn spawn_row(list: &mut ChildSpawnerCommands, row: &AlterEgoRow, cursor: bool) {
     })
     .with_children(|line| {
         let name_color = if cursor {
-            CURSOR
+            theme::CURSOR_ROW_TEXT
         } else {
             tone_color(row.name.tone)
         };
