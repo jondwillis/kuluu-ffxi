@@ -523,16 +523,6 @@
   },
   {
    "family": "camera",
-   "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu eye is past the look point and views the opposite way",
-   "bead": "kuluu-next-ujbtu",
-   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
-   "identity": "d433-w270-d5b13aeec"
-  },
-  {
-   "family": "camera",
    "scenario": "Settled camera of a mounted player after a server position set from an untilted view",
    "status": "matched",
    "reason": "Both clients settle 4.0 behind, 3.6 above the feet, 20.6 degrees down on an adamantoise in La Theine.",
@@ -558,6 +548,16 @@
    "bead": "kuluu-next-f6s0.30.29",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
    "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu eye is past the look point and views the opposite way",
+   "bead": "kuluu-next-ujbtu",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }

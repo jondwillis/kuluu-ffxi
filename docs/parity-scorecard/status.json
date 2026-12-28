@@ -1354,14 +1354,6 @@
   },
   {
    "family": "status",
-   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.9.8",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
-  },
-  {
-   "family": "status",
    "scenario": "Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
    "status": "matched",
    "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): all five values show identically.",
@@ -1465,6 +1457,14 @@
   },
   {
    "family": "status",
+   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
+  },
+  {
+   "family": "status",
    "scenario": "Status icon hour label from 1h30m to 2h left",
    "status": "matched",
    "reason": "Kuluu e8acf8492 matches the stored reference half (docs/stage38-kuluu-check-a-implement-d433-w235-20261227.json).",
@@ -1497,6 +1497,14 @@
    "bead": "kuluu-next-f6s0.35.13",
    "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Levels with locked jobs and one newly unlocked job: rows, order and levels",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9",
+   "evidence": "artifacts/survey-b64a-w108/joblevels/",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }

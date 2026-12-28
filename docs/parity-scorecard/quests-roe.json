@@ -727,6 +727,16 @@
   },
   {
    "family": "quests-roe",
+   "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Kuluu plays a shrinking close effect for the detail window over the list. The stored reference sheet shows only the prompt's effect; a full-rate reference capture has not confirmed it.",
+   "bead": "kuluu-next-i8s67",
+   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg against artifacts/implement-084c-w737/roe/ref_claim_transition.png",
+   "identity": "084c-w822-30935b64b"
+  },
+  {
+   "family": "quests-roe",
    "scenario": "Records of Eminence Current row and detail with nonzero progress after kills and after relog",
    "status": "matched",
    "reason": "1/200 after one kill and 3/200 after relaunch, in row and detail, in both.",
@@ -759,16 +769,6 @@
    "bead": "kuluu-next-zdd.152",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
-  },
-  {
-   "family": "quests-roe",
-   "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
-   "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu plays a shrinking close effect for the detail window over the list. The stored reference sheet shows only the prompt's effect; a full-rate reference capture has not confirmed it.",
-   "bead": "kuluu-next-i8s67",
-   "evidence": "docs/stage39-checks-sheet1-implement-084c-w822-20261227.json; artifacts/implement-084c-w822/15-claim-sheet.jpg against artifacts/implement-084c-w737/roe/ref_claim_transition.png",
-   "identity": "084c-w822-30935b64b"
   }
  ]
 }

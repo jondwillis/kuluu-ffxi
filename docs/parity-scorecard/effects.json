@@ -47,23 +47,6 @@
   },
   {
    "family": "effects",
-   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
-   "status": "matched",
-   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
-   "bead": "kuluu-next-un5mp",
-   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
-   "identity": "d433-w217-61316ac48"
-  },
-  {
-   "family": "effects",
-   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.5.11",
-   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
-   "identity": "d433-w202-b9ace6dae"
-  },
-  {
-   "family": "effects",
    "scenario": "Routine colour stage clor (RGB 3,2,7, mob skill 1456) on a player caster in dim cave ambient: no visible body tint during or after",
    "status": "matched",
    "reason": "Both run clor on the caster 1.95 s after the cast start for 0.8 s. Lit skin does not darken in either client and matches its start value after. Kuluu draws only alpha. Injected action packet. Kuluu 176b6a6db.",
@@ -79,6 +62,23 @@
    "bead": "kuluu-next-b3hg",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/b-junction-side-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
+   "status": "matched",
+   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
   },
   {
    "family": "effects",

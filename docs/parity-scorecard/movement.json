@@ -1191,6 +1191,16 @@
   },
   {
    "family": "movement",
+   "scenario": "Door reach: distance at which Enter on a door stops working",
+   "status": "matched",
+   "reason": "Guild door 17723540: Enter opens at 5.80 yalms, refuses at 6.20, and refuses at 5.00 while off screen, as the reference does.",
+   "bead": "kuluu-next-f6s0.31.14",
+   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/door.log",
+   "identity": "084c-w755-2f425ea6d",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "movement",
    "scenario": "Remote running player on foot and mounted: drawn trail behind the newest relayed report (paired per-frame trace)",
    "status": "matched",
    "reason": "Paired 2026-12-26: trail median reference 0.657/1.057 y, Kuluu 0.609/0.975 y (foot/mounted), ratio 0.93 and 0.92.",
@@ -1207,25 +1217,6 @@
    "bead": "kuluu-next-wws.34",
    "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
    "identity": "d433-w287-a6301f049"
-  },
-  {
-   "family": "movement",
-   "scenario": "Whitegate Silver Sea boarding area: player standing height after !pos 20 2 152 50",
-   "status": "matched",
-   "reason": "Kuluu 218f6561a 2026-12-26: 1.289 at sent y 2 and 2.075, 3.363 at 2.12, 2.0 and 3.363 at (22,-106); the recorded reference reach.",
-   "bead": "kuluu-next-ze5qx",
-   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p2",
-   "identity": "d433-w183-stored"
-  },
-  {
-   "family": "movement",
-   "scenario": "Door reach: distance at which Enter on a door stops working",
-   "status": "matched",
-   "reason": "Guild door 17723540: Enter opens at 5.80 yalms, refuses at 6.20, and refuses at 5.00 while off screen, as the reference does.",
-   "bead": "kuluu-next-f6s0.31.14",
-   "evidence": "docs/target-enter-reach-live-reading-implement-084c-w732-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/door.log",
-   "identity": "084c-w755-2f425ea6d",
-   "reason_class": "needs-fix"
   },
   {
    "family": "movement",
@@ -1246,12 +1237,75 @@
   },
   {
    "family": "movement",
+   "scenario": "Another player running, stopping and turning: idle gaps inside the run (one sender seen by both clients)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.86",
+   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
+   "identity": "084c-w752-bbd6f612c"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own character facing and camera yaw after walk back, back plus left, left and forward plus left held 0.5, 1.5 and 3 s from a camera-behind start",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.31.18",
+   "evidence": "docs/movement-key-turn-yaw-paired-implement-084c-w757-20261226.json",
+   "identity": "084c-w757-2f425ea6d"
+  },
+  {
+   "family": "movement",
+   "scenario": "Whitegate Silver Sea boarding area: player standing height after !pos 20 2 152 50",
+   "status": "matched",
+   "reason": "Kuluu 218f6561a 2026-12-26: 1.289 at sent y 2 and 2.075, 3.363 at 2.12, 2.0 and 3.363 at (22,-106); the recorded reference reach.",
+   "bead": "kuluu-next-ze5qx",
+   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p2",
+   "identity": "d433-w183-stored"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote running player with uneven position reports: run, walk and idle clip changes at each long gap (paired trace, headless and window runner)",
+   "status": "matched",
+   "reason": "Both clients change run0, wlk0 and idl0 at the same report gaps.",
+   "bead": "kuluu-next-f6s0.67.86.10",
+   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/r2",
+   "identity": "084c-w776-176b6a6db"
+  },
+  {
+   "family": "movement",
+   "scenario": "Remote player whose position report lies more than 12 yalms away is placed there with the idle clip",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 176b6a6db runs the player there. Fix uncompiled.",
+   "bead": "kuluu-next-f6s0.67.86.10",
+   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/w1",
+   "identity": "084c-w776-176b6a6db"
+  },
+  {
+   "family": "movement",
    "scenario": "Chase camera eye and target at the Whitegate Silver Sea berth directly after !pos 20 2 152 50",
    "status": "matched",
    "reason": "Kuluu eye (-3.0,0.17,0) and look 1.14 up equal the reference.",
    "bead": "kuluu-next-f6s0.30.19",
    "evidence": "docs/switch-target-camera-door-box-kuluu-check-implement-d433-w203-20261227.json; artifacts/implement-d433-w190/motion-b1.log; artifacts/implement-d433-w203/berth_kuluu_kuluu.png",
    "identity": "d433-w203-b9ace6dae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Own run and walk clip rate under Gravity",
+   "status": "matched",
+   "reason": "2026-12-27: run0 1.463 against 1.42 cycles/s under GRAVITY 50; wlk0 1.219 against 1.165 at speed 25 under WEIGHT 50.",
+   "bead": "kuluu-next-fk50.21",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
+  },
+  {
+   "family": "movement",
+   "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
+   "bead": "kuluu-next-dwfc.5.61",
+   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "november"
   },
   {
    "family": "movement",
@@ -1285,66 +1339,12 @@
   },
   {
    "family": "movement",
-   "scenario": "Another player running, stopping and turning: idle gaps inside the run (one sender seen by both clients)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.67.86",
-   "evidence": "docs/animation-gaps-send-time-event36-20fps-implement-084c-w752-20261226.json",
-   "identity": "084c-w752-bbd6f612c"
-  },
-  {
-   "family": "movement",
-   "scenario": "Own character facing and camera yaw after walk back, back plus left, left and forward plus left held 0.5, 1.5 and 3 s from a camera-behind start",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.31.18",
-   "evidence": "docs/movement-key-turn-yaw-paired-implement-084c-w757-20261226.json",
-   "identity": "084c-w757-2f425ea6d"
-  },
-  {
-   "family": "movement",
-   "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
-   "bead": "kuluu-next-dwfc.5.61",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "movement",
    "scenario": "Opening the Map while standing on a lift deck: refusal line and map window",
    "status": "matched",
    "reason": "golden lift-map-refusal --require-match passes: mode 123 line, no map window, menu kept on Map.",
    "bead": "kuluu-next-f6s0.30.28",
    "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/lift-rest_kuluu.png",
    "identity": "d433-w249-1507a25b5"
-  },
-  {
-   "family": "movement",
-   "scenario": "Remote running player with uneven position reports: run, walk and idle clip changes at each long gap (paired trace, headless and window runner)",
-   "status": "matched",
-   "reason": "Both clients change run0, wlk0 and idl0 at the same report gaps.",
-   "bead": "kuluu-next-f6s0.67.86.10",
-   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/r2",
-   "identity": "084c-w776-176b6a6db"
-  },
-  {
-   "family": "movement",
-   "scenario": "Remote player whose position report lies more than 12 yalms away is placed there with the idle clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db runs the player there. Fix uncompiled.",
-   "bead": "kuluu-next-f6s0.67.86.10",
-   "evidence": "docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/w1",
-   "identity": "084c-w776-176b6a6db"
-  },
-  {
-   "family": "movement",
-   "scenario": "Own run and walk clip rate under Gravity",
-   "status": "matched",
-   "reason": "2026-12-27: run0 1.463 against 1.42 cycles/s under GRAVITY 50; wlk0 1.219 against 1.165 at speed 25 under WEIGHT 50.",
-   "bead": "kuluu-next-fk50.21",
-   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
-   "identity": "implement-084c-w795-fec83f0f7"
   }
  ]
 }

@@ -3,12 +3,30 @@
   {
    "family": "events",
    "scenario": "Event opcode 0xDA: event scripts read the Background Aspect Ratio step (zone 112 event 68 branches on it)",
-   "status": "unverified",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu supplies the step nearest its window aspect; entry 67's identity is a static reading and no event run compares it.",
+   "status": "matched",
    "bead": "kuluu-next-v9i9",
-   "evidence": "Static read of 30261102_0 (0x100b7c10, option table 0x10194322, Misc. 2 page handler 0x1019b3b5); docs/config-page-observations.md Misc. 2; no client run",
-   "identity": "november"
+   "evidence": "artifacts/survey-b64a-w110/v9i9-event68-s1-s8-ref-left-kuluu-right.jpg; paired !zone 112 !cs 68 at 1280x720, 9 captures over 3 minutes: the same paintings at the same screen rectangle and times in both clients. The models beside them are a separate row. The branch is judged from the painting layout; its bytecode was not decoded.",
+   "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "events",
+   "scenario": "Zone 112 event 68: character models drawn beside the storybook paintings",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a model group on the right half of each painting page; Kuluu draws none, though its entity list holds the event actors.",
+   "bead": "kuluu-next-f6s0.18.118",
+   "evidence": "artifacts/survey-b64a-w110/v9i9-event68-s1-s8-ref-left-kuluu-right.jpg; paired !zone 112 !cs 68 at 1280x720, 9 captures over 3 minutes",
+   "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "events",
+   "scenario": "Event opcodes 0x6E and 0x99: emotes 41 and 39 in order and the wait between them (zone 123 event 105)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays dig0, waits about 2.5 s, then plays rx00, rs00 and rx20; Kuluu plays dig0 only (no routine for emote 39).",
+   "bead": "kuluu-next-dwfc.3.18",
+   "evidence": "artifacts/survey-b64a-w110/dwfc33-event105-clips.txt; motion traces of two runs in each client, artifacts/survey-b64a-w110/dwfc33-c2bref.json.gz and dwfc33-c2bkul.json.gz",
+   "identity": "b64a-w110-29fae3e3a"
   }
  ]
 }

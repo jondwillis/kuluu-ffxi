@@ -1820,16 +1820,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
-   "bead": "kuluu-next-zdd.7.15",
-   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
-   "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
    "scenario": "Commands list on the player's own pet: no Chat row",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1840,6 +1830,16 @@
   },
   {
    "family": "communication",
+   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
+   "bead": "kuluu-next-zdd.7.15",
+   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
    "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1847,14 +1847,6 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1959,6 +1951,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -2105,15 +2105,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
-   "status": "matched",
-   "reason": "Kuluu 924ff2bb8: whole Surveyfoun, 15 narrow letters and 8 W; cut Surveyfou... and Wwwwwwww..., as the reference frames.",
-   "bead": "kuluu-next-5szd9",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "communication",
    "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
    "status": "different",
    "reason_class": "needs-fix",
@@ -2146,6 +2137,15 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.110",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: whole Surveyfoun, 15 narrow letters and 8 W; cut Surveyfou... and Wwwwwwww..., as the reference frames.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/sea/Surveyfoun_kuluu.png; artifacts/implement-d433-w290/s45/sea/Surveyfounx_kuluu.png; artifacts/implement-d433-w290/s45/sea/Iiiiiiiiiiiiiii_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwww_kuluu.png; artifacts/implement-d433-w290/s45/sea/Wwwwwwwwww_kuluu.png; reference artifacts/implement-d433-w263/sea1_ref.png",
    "identity": "november"
   }
  ]

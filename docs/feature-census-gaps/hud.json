@@ -397,6 +397,22 @@
    "scorecard_rows": [
     "hud: Compass own pet, member and member pet dots in a town, and for observers without a monster-dot job"
    ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Help caption under a busy animation: hint hidden and its wait held; a focus change to the same hint restarts the wait",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-sfv4.3",
+   "basis": "Residual of the caption scroll gap (survey-b64a-w100 paired the first hint and the hover only). implement-d433-w282 wrote points 1 and 2 of the fix on its branch, uncompiled.",
+   "reachability": "Search Results download with a long row hint; then two menu levels with the same long hint. Compare the caption clock in both clients after the fix lands.",
+   "confidence": "likely",
+   "chart": "docs/charts/hud-help-caption-scroll.md#first-long-hint-and-pointer-hover",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which menus besides the Search Results download raise the busy animation"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

@@ -599,6 +599,16 @@
   },
   {
    "family": "jobs",
+   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Left/Right toggle the two pages. Header, Combo Total 27/0/2100, ten rows, points, reached/dim split and description match; four-digit points and both arrows are whole; every SMN name is on one line.",
+   "bead": "kuluu-next-f6s0.23.1.6",
+   "evidence": "artifacts/implement-084c-w703/whm_gift.png, whm_end.png, blm_gift.png, smn_sheet.png vs artifacts/implement-b978-w71/n1_ref.png and m5_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "jobs",
    "scenario": "Blue Magic Set Spells: Remove All confirmation placement",
    "status": "matched",
    "reason": "Kuluu 5434f66d7: Lower left, help bar hidden, cursor on No; Left moves to Yes; Escape closes and the help bar returns.",
@@ -623,16 +633,6 @@
    "bead": "kuluu-next-xfr0.1",
    "evidence": "artifacts/implement-084c-w669/blu/n7.png",
    "identity": "w669-1aa804447"
-  },
-  {
-   "family": "jobs",
-   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Left/Right toggle the two pages. Header, Combo Total 27/0/2100, ten rows, points, reached/dim split and description match; four-digit points and both arrows are whole; every SMN name is on one line.",
-   "bead": "kuluu-next-f6s0.23.1.6",
-   "evidence": "artifacts/implement-084c-w703/whm_gift.png, whm_end.png, blm_gift.png, smn_sheet.png vs artifacts/implement-b978-w71/n1_ref.png and m5_ref.png",
-   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "jobs",
@@ -784,6 +784,30 @@
    "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
    "identity": "november",
    "intent": "port-addition"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: choosing a spell that would pass the points limit",
+   "status": "matched",
+   "reason": "BLU8 at 9/10, Sprout Smack (2) into empty slot 05: both keep the list, slot and points, print no line; reference sends no c2s 0x102 and neither server value changes. The error sound was not compared.",
+   "evidence": "artifacts/survey-b64a-w111/xfr-points-limit.png",
+   "identity": "b64a-w111-29fae3e3a"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: two confirms within 1 s",
+   "status": "matched",
+   "reason": "Enter three times on the slot's own spell: both clients remove it once and keep it removed; reference sends one c2s 0x102.",
+   "evidence": "artifacts/survey-b64a-w111/xfr-double-confirm.png",
+   "identity": "b64a-w111-29fae3e3a"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: slot state while the server reply to a change is withheld",
+   "status": "matched",
+   "reason": "s2c blackholed 30 s: both leave the slot empty and points unchanged at 4 s and 18 s, then show the spell after the block clears. Kuluu send times were not observed.",
+   "evidence": "artifacts/survey-b64a-w111/xfr-blackhole-18s.png, xfr-after-clear.png",
+   "identity": "b64a-w111-29fae3e3a"
   }
  ]
 }

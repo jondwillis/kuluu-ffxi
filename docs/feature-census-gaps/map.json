@@ -428,11 +428,16 @@
    "owner_bead": "kuluu-next-rvly.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w108)",
    "triage": {
     "fixture_group": "map-markers",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "map: Change Map region list with part of the maps owned: regions, counts, order and a region's zone list",
+    "map: Map: Change Map picker (Search by Area region list)"
+   ],
+   "evidence": "artifacts/survey-b64a-w108/mapall/"
   },
   {
    "family": "map",
@@ -475,11 +480,15 @@
    "owner_bead": "kuluu-next-rvly.24",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w108)",
    "triage": {
     "fixture_group": "map-markers",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "map: Markers: placement cursor, Enter fixes the marker, then name entry"
+   ],
+   "evidence": "artifacts/survey-b64a-w108/marker/"
   },
   {
    "family": "map",
@@ -489,12 +498,15 @@
    "owner_bead": "kuluu-next-rvly.25",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w108)",
    "triage": {
     "fixture_group": "map-markers",
     "provider": "client-local"
    },
-   "evidence": "docs/world-npc-mog-house-paired-observations-20261128.json"
+   "evidence": "artifacts/survey-b64a-w108/marker/",
+   "scorecard_rows": [
+    "map: Markers: rename and deletion kept across a relog"
+   ]
   },
   {
    "family": "map",
@@ -504,12 +516,15 @@
    "owner_bead": "kuluu-next-rvly.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/reference-citation-map-contracts.json"
+   "evidence": "artifacts/survey-b64a-w110/rvly30-event503-map-at-coupon-line.jpg, rvly30-event503-escape-and-close.jpg and rvly30-marker-after-event.jpg: paired zone 230 !cs 503 at 1280x720; Escape ignored, map opens on the coupon line with the Ailevia marker, Enter closes it, and the marker stays in Markers after scrolling right",
+   "scorecard_rows": [
+    "map: Zone 230 event 503: cancel lock, event map with the Ailevia marker, close, and the marker kept for the Map menu"
+   ]
   },
   {
    "family": "map",
