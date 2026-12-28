@@ -83,12 +83,11 @@
   {
    "family": "effects",
    "scenario": "Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static reading: the reference shortens a finish with several result entries on one target and repeats its target block per result. Kuluu does the same from the commit on kuluu-next-lzfe9, not checked on screen. LSB sends one result for a multi-hit weapon skill, so both clients play it at the authored clock there; the row needs an injected two-result 0x028.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28 on one mob, one result then two results on the same target (injected category 3 0x028, --timing). Reference (pin 4cb22de1, 29.2-29.3 fps, 2 routine frames per host frame): Combo main 2.387 s to 1.671 s (0.700), mdam 1.639 to 1.124 s (0.686), g005 spawn 1.228 to 0.817 s; Circle Blade main 3.136 to 2.217 s (0.707), hit1 1.500 to 1.023 and 1.057 s (0.682, 0.705), mdam 1.978 to 1.364 and 1.398 s (0.689, 0.707), proc 1.943 to 1.364 s (0.702), g060 spawn 1.432 to 0.955 and 0.989 s; g060 plays twice on the mob. Kuluu b6d61345e: Combo main 2.378 to 1.664 s (0.700), mdam 1.701 to 1.175 s (0.690), g005 1.316 to 0.914 s; Circle Blade main 3.134 to 2.264 s (0.723), hit1 1.537 to 1.088 and 1.156 s (0.708, 0.752), mdam 1.977 to 1.386 and 1.482 s (0.701, 0.749), proc 2.046 to 1.482 s (0.724), g060 1.502 to 1.018 s (first element); g060 plays twice on the mob. Stage times agree within 1.00 to 1.09 of the reference. Difference: the second result's hit1 and mdam follow 34 ms after the first in the reference and 68 to 96 ms in Kuluu; the two g060 elements are 34 ms apart in the reference and 60 ms in Kuluu.",
    "bead": "kuluu-next-lzfe9",
-   "evidence": "docs/action-result-loop-implement-d433-w218-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w6/lzfe9_summary.json, artifacts/implement-5f9d-w6/lzfe9_ref_summary.json, artifacts/implement-5f9d-w6/lzfe9_ref_combo1.routines.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_combo1.census.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_combo2.routines.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_combo2.census.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_cb1.routines.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_cb1.census.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_cb2.routines.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_cb2.census.jsonl, artifacts/implement-5f9d-w6/lzfe9_ref_run.py, artifacts/implement-5f9d-w6/lzfe9_combo1.json, artifacts/implement-5f9d-w6/lzfe9_combo2.json, artifacts/implement-5f9d-w6/lzfe9_cb1.json, artifacts/implement-5f9d-w6/lzfe9_cb2.json, artifacts/implement-5f9d-w6/lzfe9_packets.txt, docs/action-result-loop-implement-d433-w218-20261227.json",
+   "identity": "implement-5f9d-w6-b6d61345e"
   },
   {
    "family": "effects",
