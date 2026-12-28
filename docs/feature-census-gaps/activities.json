@@ -1273,14 +1273,24 @@
   {
    "family": "activities",
    "scenario": "Chocobo race desk keep-polling entry wait: poll interval and total wait time (synPoll 3)",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.8.5",
    "confidence": "exists",
    "residual_of": "activities: Chocobo race desk running-race camera shots and the keep-polling entry wait (event 427)",
    "basis": "2026-12-27: both polled 31 times; interval 1.62 s reference, 1.21 s Kuluu at host load about 40.",
    "reachability": "Zone 70 Alangriche, synE 427, synPoll 3 on a quiet host; compare 0x05B times from reference_packet_tap.py and the Kuluu map_packet trace.",
-   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json"
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json",
+   "chart": "docs/charts/activities-race-entry-poll.md#keep-polling-interval-and-total-wait",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "retail server reply values and latency",
+    "event tick rate per game frame not traced",
+    "pacer arithmetic read from the host description",
+    "wait counter value at event start",
+    "whether a player cancel leaves the loop"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

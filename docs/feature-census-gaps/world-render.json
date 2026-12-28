@@ -4635,17 +4635,17 @@
   {
    "family": "world-render",
    "scenario": "Effect through a 0x23 position proxy on a target that keeps moving for the whole effect: stays or follows",
-   "basis": "Not covered 2026-12-03 (survey-f8a8-w102): the remote runner moved only after the rings ended.",
+   "basis": "2026-12-27 survey-b64a-w102: paired with Viruna in both runner directions; follows in both clients.",
    "reachability": "Cast Ice Spikes or Blink on a partner already running, or use a wandering mob, and capture both clients.",
    "owner_bead": "kuluu-next-dwfc.5.62",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/particle-scheduler-paired-w102-20261203.json",
+   "evidence": "docs/position-proxy-run-paired-survey-b64a-w102-20261227.json",
    "chart": "docs/charts/effects-position-proxy.md#command-0x23-position-proxy",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -4653,7 +4653,11 @@
     "Whether the proxy updates before or after its actor in a frame",
     "Whether every routine start that Kuluu treats as self-targeted fills the second slot; with an empty slot the reference makes no proxy"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Viruna (0x23 position proxy) on a party member who runs for the whole effect: the effect follows the runner"
+   ]
   },
   {
    "family": "world-render",
@@ -4835,12 +4839,20 @@
    "owner_bead": "kuluu-next-fk50.78",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
    },
-   "evidence": "docs/thunder-lightning-paired-observations-20261129.json"
+   "evidence": "docs/thunder-lightning-paired-observations-20261129.json",
+   "chart": "docs/charts/effects-thunder-bolt.md#thunder-bolt-size-peak-and-fade-out",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "unknown",
+   "chart_unknowns": [
+    "peak colour before the random addition",
+    "mesh extent, so the bolt size in yalms",
+    "the draw-distance factor of the recorded reference run"
+   ]
   },
   {
    "family": "world-render",
@@ -4850,7 +4862,7 @@
    "owner_bead": "kuluu-next-fk50.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched under load; walking return not run",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -4865,7 +4877,11 @@
     "Name plate timing relative to the body",
     "The measured paired delay"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "world-render: Body of a player who re-enters the zone draws within 2 s of the first 0x00D"
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5335,24 +5351,53 @@
   {
    "family": "world-render",
    "scenario": "Monster-family signature actions not yet paired (queue from liza on, and hydr)",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w94): the queue from liza through wyve and hydr are paired, 18 matched and 5 needs-fix (kuluu-next-w7r7.173 to .177). Families with no scripted skill are a separate gap.",
    "priority": 1,
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "basis": "Residual of the 52-line queue docs/runsheet-scripts/signature-queue-survey-b64a-w33.tsv after 2026-12-27. Next queue line: liza, model 328, skill 366 (tail_blow). hydr (model 1796, pyric_blast) ran but the camera sat inside the mob, so it needs a farther or raised view.",
    "reachability": "docs/runsheets/gap-solo-combat-survey-b64a-w33-20261227.md section D3; local server --why inject, synmob in zone 270, about 30 s for each family.",
-   "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs"
+   "residual_of": "Monster-family signature actions (mobskill ready pose, animation and effect) for families that have only idle, melee or death pairs",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json",
+   "scorecard_rows": [
+    "world-render: Monster family liza (model 328): signature mob skill tail_blow (skill 366): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family m_po (model 412): signature mob skill double_ray (skill 520): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mame (model 300): signature mob skill head_butt (skill 300): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mand (model 416): signature mob skill vicious_claw (skill 288): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family mico (model 376): signature mob skill frogkick (skill 308): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family min (model 1775): signature mob skill mind_blast (skill 1963): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family moru (model 380): signature mob skill impale_bind (skill 316): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family ogre (model 320): signature mob skill whip_tongue (skill 486): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family orks (model 1057): signature mob skill seismostomp (skill 1110): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family owm (model 428): signature mob skill burst (skill 635): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family para (model 276): signature mob skill suction (skill 414): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family peng (model 1723): signature mob skill yawn (skill 1713): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family raaz (model 2600): signature mob skill howl (skill 766): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family sabo (model 372): signature mob skill needleshot (skill 321): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family shad (model 421): signature mob skill flame_breath (skill 642): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family shan (model 3110): signature mob skill final_exam (skill 3740): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tige (model 308): signature mob skill roar (skill 270): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tita (model 19): signature mob skill rock_throw (skill 849): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family toad (model 1811): signature mob skill frog_song (skill 1957): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family tren (model 388): signature mob skill drill_branch (skill 328): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family vamp (model 1845): signature mob skill bloodrake (skill 2106): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family wyve (model 316): signature mob skill ripper_fang (skill 374): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+    "world-render: Monster family hydr (model 1796): signature mob skill pyric_blast (skill 1828): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Player who re-enters the zone: seconds from the first s2c 0x00D to the first drawn frame, paired on a quiet host",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w96, docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json): matched under load; walking return not run",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.85",
    "confidence": "exists",
    "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
    "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
-   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
+   "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each.",
+   "scorecard_rows": [
+    "world-render: Body of a player who re-enters the zone draws within 2 s of the first 0x00D"
+   ]
   },
   {
    "family": "world-render",
@@ -5380,6 +5425,70 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families with no scripted mob skill have no signature-action pair",
+   "state": "open",
+   "priority": 2,
+   "owner_bead": "kuluu-next-w7r7",
+   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds class c: 84 families with at least one effect or motion mechanism that no compared family exercises. Classes a, b and d have their own gaps.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 30 queued actions in 22 families cover all 51 new mechanisms. Local server --why inject, synmob hold in zone 270; !exec target:injectActionPacket (0x028) or target:entityAnimationPacket (0x038). Twelve class c families also hold clips whose effect DAT is unknown; see the class d gap.",
+   "confidence": "exists",
+   "evidence": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families without a scripted mob skill whose model files hold no special action",
+   "state": "excluded 2026-12-27 (desk)",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class a of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 130 families.",
+   "reason": "Read from game 30261102_0: the model DATs of these families hold no routine outside the generic lifecycle, damage, casting, swing and turn set, and no unnamed clip that any mob-skill DAT names. LSB gives them no mob skill list, also not through an identical skeleton. There is no own special action to compare. Their idle, melee and death rows are the family rows. A retail server could send them a shared skill; the game data does not say so.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families without a scripted mob skill whose special actions add no new mechanism",
+   "state": "open",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: no family of this class has a paired special action yet.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: queue lines 31 and 32 (map2 sp00, tonb long). After a paired row of one of them, set alias with that row as alias_sample.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families with special motion clips and no known effect resource",
+   "state": "open",
+   "priority": 2,
+   "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
+   "basis": "Class d of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: corp, eve, gilg, rouj and sid hold clips that only a mob-skill DAT can name. Twelve class c families hold such clips too. No server skill list, skeleton match or model routine says which DAT plays them.",
+   "reachability": "No exact trigger yet. Next: find a mob-skill DAT whose motion stage names the clip prefix and inject it with injectActionPacket, labelled as a chosen resource; or find the retail skill of the family.",
+   "owner_bead": "kuluu-next-w7r7",
+   "confidence": "exists",
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A partial s2c 0x00D for a player the client does not hold: discarded or drawn",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.85",
+   "confidence": "exists",
+   "basis": "Residual of the re-entry delay gap. The chart reads that the reference discards a 0x00D without all five update bits; Kuluu creates a record from it. survey-b64a-w96 paired full packets only.",
+   "reachability": "Local server --why inject: inject one 0x00D with flags 0x0F for an unknown player index, then one with 0x1F. Compare the entity list and a frame in both clients.",
+   "chart": "docs/charts/world-render-remote-player-appear.md#remote-player-appear",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether the reference asks for the missing data with c2s 0x016"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
   }
  ]
 }

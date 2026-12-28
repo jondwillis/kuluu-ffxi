@@ -114,13 +114,17 @@
    "owner_bead": "kuluu-next-zdd.111",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "xi-trial"
    },
-   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
-   "residual_of": "Adventuring Primer page view scrolled with the pad right or left stick and with the mouse wheel"
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "residual_of": "Adventuring Primer page view scrolled with the pad right or left stick and with the mouse wheel",
+   "scorecard_rows": [
+    "help-desk: Adventuring Primer page view: the pad left stick pans the page and the character stays",
+    "help-desk: Adventuring Primer page view: the pad right stick zooms the page and the camera stays"
+   ]
   }
  ]
 }

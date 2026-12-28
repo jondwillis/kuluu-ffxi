@@ -5420,6 +5420,15 @@
    "bead": "kuluu-next-f6s0.28.17.3",
    "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category with no current guild and with guild 4: six pages of reward rows and counts",
+   "status": "matched",
+   "reason": "Paired at guild absent and 4: the same six pages, rows, order and counts. Long-row overflow is its own row (kuluu-next-4x80e).",
+   "bead": "kuluu-next-f6s0.27.106",
+   "evidence": "docs/pell-guild-flowerpot-paired-observations-survey-b64a-w99-20261227.json",
+   "identity": "november"
   }
  ]
 }

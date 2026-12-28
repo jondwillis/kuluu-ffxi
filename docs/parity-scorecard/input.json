@@ -1081,8 +1081,37 @@
    "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
    "status": "matched",
    "bead": "kuluu-next-kva4.20",
-   "evidence": "artifacts/implement-d433-w263/kv2_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json; artifacts/survey-b64a-w101/q2/w3.png",
+   "identity": "d433-w263-d5b13aeec",
+   "reason": "Reference pad half observed live 2026-12-27; it agrees with the Kuluu d5b13aeec check of the same row."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: Y moves focus into and out of the Options box in Items and Magic List",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Y enters and leaves the box in the Items and Magic lists; Kuluu pad North does nothing there.",
+   "bead": "kuluu-next-zdd.158",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: D-pad directions inside the Items Options box keep the focus in the box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference ignores left and right in the box; Kuluu D-pad left leaves it for the list.",
+   "bead": "kuluu-next-zdd.99",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: East in the Items Options box returns to the list and keeps the window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.99",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
   }
  ]
 }

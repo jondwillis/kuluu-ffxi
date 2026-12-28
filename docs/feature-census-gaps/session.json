@@ -212,11 +212,14 @@
    "owner_bead": "kuluu-next-luq3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w97): matched on a local server, both login orders",
    "triage": {
     "fixture_group": "network-private-proxy",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "session: Session stays connected when a second client behind the same relay address logs in to the map server"
+   ]
   },
   {
    "family": "session",
