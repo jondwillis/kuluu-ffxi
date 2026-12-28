@@ -12076,12 +12076,11 @@
   {
    "family": "world-render",
    "scenario": "Own GM-hidden character: translucent colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12095,12 +12094,11 @@
   {
    "family": "world-render",
    "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hidden and Invisible: reference torso mean 7 to 9, Kuluu 27 to 52; visible bodies match (13/13/18). Kuluu's translucent body is brighter than its own opaque body.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/hide/",
-   "identity": "d433-w241-1507a25b5"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12131,12 +12129,11 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 19:10: both door lamps unlit, same presence, colour and size as the reference; particle census has no spl1 or spl2. x differs by about 40 px from the docked ship heading (kuluu-next-fk50.224).",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/air_1845_kuluu.png; artifacts/implement-d433-w290/s45/l3/lamp_k.png; reference artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12420,12 +12417,11 @@
   {
    "family": "world-render",
    "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
    "bead": "kuluu-next-fk50.225",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
