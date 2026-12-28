@@ -608,7 +608,7 @@
    "existing_row": null,
    "residual_of": "movement: Opening the Map while riding an elevator: refusal line and whether the map window opens",
    "reachability": "Next check: both clients on the Metalworks deck press the map hotkey; then command menu > Map on a ferry deck (221).",
-   "owner_bead": "kuluu-next-f6s0.30.28",
+   "owner_bead": "kuluu-next-rvly.59",
    "priority": 3,
    "confidence": "exists",
    "state": "open",
