@@ -769,8 +769,8 @@
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.135",
    "confidence": "exists",
-   "basis": "2026-12-27: no Large actor picked; neither client cadence compared (reference needs a sound log build).",
-   "reachability": "Reference with FFXI_SOUND_LOG (xi-ref-audio) and Kuluu audio::footstep=debug near an Orc and a Large model.",
+   "basis": "2026-12-28 survey-b64a-w140: sound ids (115005, 126005) and Orc run interval are scored. Open: step count on a 2 s pathTo run. In frame, model 401 gave no reference step and 10 to 18 Kuluu steps in three runs; model 614 gave 3 to 6 against 5 to 10. Engaged-mob windows agreed (14/13, 14/15). Walking cadence not measured. docs/footstep-gaps-paired-survey-b64a-w140-20261228.json",
+   "reachability": "Local server: !synmob hold 401, set xi.mobMod.NO_MOVE 0, pathTo; reference FFXI_SOUND_LOG. Then find why the reference stays silent (view cull, actor +0xB2, run clip) and compare a walking mob.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "lsb"
@@ -838,11 +838,15 @@
   {
    "family": "audio",
    "scenario": "Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w140)",
    "priority": 3,
-   "owner_bead": "kuluu-next-f6s0.135",
+   "owner_bead": "kuluu-next-f6s0.137",
    "basis": "implement-d433-w299 2026-12-27, West Ronfaure gate, server weather 6: Kuluu 8b6a342ba played se101014 (wet table); the reference environment stayed suny and opened no new footstep file (docs/stage45-checks-implement-d433-w299-20261227.json). Reference sound id not measured.",
-   "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6."
+   "reachability": "xi-trial or local --why weather; reference with FFXI_SOUND_LOG and Kuluu audio::footstep=debug, one walk at the West Ronfaure gate under weather 6.",
+   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json",
+   "scorecard_rows": [
+    "audio: Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny"
+   ]
   }
  ]
 }
