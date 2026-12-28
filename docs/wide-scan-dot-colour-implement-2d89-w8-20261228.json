@@ -1,0 +1,22 @@
+{
+ "title": "Wide Scan map dot colour, alpha and shape, fitted from a stored reference frame",
+ "date": "2026-12-28",
+ "actor": "implement-2d89-w8",
+ "bead": "kuluu-next-scfv7",
+ "frame": "artifacts/implement-b978-w39/wide-scan/ref_top.png (reference, 1280x720, West Ronfaure whole map)",
+ "method": "Dots that stand alone on even ground: 57 mob dots and 4 NPC dots. For each of the 4x4 dot pixels, a linear fit of the pixel against the surrounding ground over all dots gives its alpha and colour. No client run.",
+ "found": [
+  "The dot is a 4x4 sprite with faint corners, so its area weighted by alpha is about 9 to 12 pixels.",
+  "It is a lit bead: the pixel one in and one down from the top left is the brightest.",
+  "The three channels give the same alpha when the blend is fitted on sRGB values, not on linear light: the reference blends in sRGB space."
+ ],
+ "srgb_fit": {
+  "mob": {"highlight_pixel": {"rgb": [201, 77, 56], "alpha": 0.75}, "other_centre_pixels_mean": {"rgb": [175, 41, 32], "alpha": 0.76}},
+  "npc": {"highlight_pixel": {"rgb": [79, 183, 91], "alpha": 0.84}, "other_centre_pixels_mean": {"rgb": [43, 150, 60], "alpha": 0.77}}
+ },
+ "kuluu_values": {
+  "note": "Bevy UI blends in linear light. These give the sRGB fit within 5 levels over grounds from (80,67,36) to (118,98,58) and (117,109,89). The highlight is one point, drawn over the body.",
+  "mob": {"body_rgba": [165, 42, 33, 217], "highlight_rgba": [212, 119, 83, 77]},
+  "npc": {"body_rgba": [43, 142, 59, 217], "highlight_rgba": [121, 222, 125, 77]}
+ }
+}

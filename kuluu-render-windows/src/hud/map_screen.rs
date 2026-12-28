@@ -241,6 +241,8 @@ pub(crate) const TRACKED_MARKER_COLOR: Color = Color::srgb(1.0, 0.30, 0.95);
 /// The reference draws each Wide Scan hit as a small filled dot about 0.56% of the
 /// viewport height across (4 px on a 720-line frame).
 const WIDESCAN_DOT_PX: f32 = 4.0;
+/// The side of the dot's bright spot, and its distance from the dot's left and top edges.
+const WIDESCAN_HIGHLIGHT_PX: f32 = 1.0;
 
 /// The reference marks the Wide Scan list's selected entry with an orange
 /// crosshair centred on the entity. Each arm is about 16% of the viewport height
