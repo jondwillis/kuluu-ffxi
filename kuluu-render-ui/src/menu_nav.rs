@@ -408,7 +408,8 @@ impl LevelSyncState {
 }
 
 /// The cursor on the own party's list while a [`PartyPickAction`] waits for a
-/// member. It opens on the player's row and follows the drawn row order. Enter
+/// member. It opens on the player's row, or where
+/// [`PartyMemberPick::start_on`] puts it, and follows the drawn row order. Enter
 /// marks it confirmed; the party command owner then acts on it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartyMemberPick {
@@ -432,6 +433,22 @@ impl PartyMemberPick {
             zone_generation: snap.zone_generation,
             confirmed: false,
             mark: None,
+        }
+    }
+
+    /// Puts the Chg. Leader and Rmv. Member cursor on `target` when it is one
+    /// of the rows, else it stays on the first row
+    /// (docs/charts/party-menu-actions.md#change-leader-and-remove-member).
+    /// The start row of Rearrange and Focus was not read.
+    pub fn start_on(&mut self, target: Option<u32>) {
+        if !matches!(
+            self.action,
+            PartyPickAction::ChangeLeader | PartyPickAction::RemoveMember
+        ) {
+            return;
+        }
+        if let Some(row) = self.rows.iter().position(|&id| Some(id) == target) {
+            self.row = row;
         }
     }
 

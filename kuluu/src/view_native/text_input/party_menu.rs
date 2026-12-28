@@ -253,6 +253,7 @@ fn apply_party_request(
                 PartyPickAction::ChangeLeader,
                 &scene,
                 order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
             );
         }
         PartyIntent::RemoveMember => {
@@ -261,13 +262,26 @@ fn apply_party_request(
                 PartyPickAction::RemoveMember,
                 &scene,
                 order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
             );
         }
         PartyIntent::Rearrange => {
-            open_pick(stack, PartyPickAction::Rearrange, &scene, order.as_deref());
+            open_pick(
+                stack,
+                PartyPickAction::Rearrange,
+                &scene,
+                order.as_deref(),
+                None,
+            );
         }
         PartyIntent::Focus => {
-            open_pick(stack, PartyPickAction::Focus, &scene, order.as_deref());
+            open_pick(
+                stack,
+                PartyPickAction::Focus,
+                &scene,
+                order.as_deref(),
+                None,
+            );
         }
         // The reference sent one config-flag packet for the raised or lowered
         // bit and kept the Party rows open; the server's 0x0B4 reply sets the
@@ -307,13 +321,12 @@ fn open_pick(
     action: PartyPickAction,
     scene: &kuluu_render::SceneState,
     order: Option<&PartyRowOrder>,
+    target: Option<u32>,
 ) {
     let fallback = PartyRowOrder::default();
-    stack.party_pick = Some(PartyMemberPick::open(
-        action,
-        &scene.snapshot,
-        order.unwrap_or(&fallback),
-    ));
+    let mut pick = PartyMemberPick::open(action, &scene.snapshot, order.unwrap_or(&fallback));
+    pick.start_on(target);
+    stack.party_pick = Some(pick);
 }
 
 /// Puts a freshly pushed list on the row it was left on.
@@ -955,6 +968,33 @@ mod tests {
         }
         trial.app.update();
         trial
+    }
+
+    /// The member picker's row after `intent` with `target` targeted.
+    fn opening_row(intent: PartyIntent, target: Option<u32>) -> usize {
+        let mut trial = trial(true, PartyIntent::Unobserved);
+        let world = trial.app.world_mut();
+        world.insert_resource(kuluu_render::Target { id: target });
+        let InputMode::Menu(menu) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu closed");
+        };
+        menu.party_request = Some(intent);
+        trial.app.update();
+        stack(&mut trial.app)
+            .party_pick
+            .as_ref()
+            .expect("picker open")
+            .row
+    }
+
+    #[test]
+    fn the_leader_and_remove_picks_open_on_the_targeted_member() {
+        for intent in [PartyIntent::ChangeLeader, PartyIntent::RemoveMember] {
+            assert_eq!(opening_row(intent, Some(2)), 1);
+            assert_eq!(opening_row(intent, Some(99)), 0);
+            assert_eq!(opening_row(intent, None), 0);
+        }
+        assert_eq!(opening_row(PartyIntent::Focus, Some(2)), 0);
     }
 
     #[test]
