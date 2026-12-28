@@ -10837,11 +10837,19 @@ pub fn dispatch_action_overlay(
                     use crate::ranged_motion::{resolve_equipment_routine, EquipmentRoutine};
                     match resolve_equipment_routine(&actor.routines, routine, actor.ranged_info) {
                         EquipmentRoutine::NotEquipment => {}
-                        // The aim winds up and then holds its second stage (`settle` below);
-                        // the shot plays once.
+                        // The aim and the instrument songs wind up and then hold their second
+                        // stage (`settle` below); the shot plays once. The voice song has one
+                        // stage, which loops until the release
+                        // (docs/stage49-checks-implement-d433-w330-20261228.json).
                         EquipmentRoutine::Named(named) => {
                             routine = named;
-                            looping = false;
+                            looping = action_kind == MAGIC_START_CATEGORY
+                                && first_motion_stage(&actor.routines, named).is_some_and(
+                                    |stage| {
+                                        settle_motion_stage(&actor.routines, named, stage.clip)
+                                            .is_none()
+                                    },
+                                );
                         }
                         EquipmentRoutine::Unresolved => {
                             if actor.action.is_some_and(|a| a.held()) {
@@ -18894,24 +18902,30 @@ mod pose_resolution_tests {
         caso.stages[0].stage.kind = StageKind::Unknown;
         caso.stages[0].stage.raw_type = ffxi_dat::scheduler::EQUIPMENT_CHARGE_OPCODE;
         caso.stages[0].stage.id = 1u32.to_le_bytes();
+        let instrument = routines.get_mut(&DatId::from_str("lc01")).unwrap();
+        let mut hold = instrument.stages[0];
+        hold.stage.id = *b"sf1?";
+        instrument.stages.push(hold);
         actor.routines = Arc::new(routines);
         let (mut world, ent) = ranged_overlay_world(actor);
 
         push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
         let song = world.get::<FfxiRenderActor>(ent).unwrap().action;
+        let song = song.expect("the song arms");
+        assert_eq!(song.clip_id, DatId::from_str("sf0?"));
+        assert!(!song.looping, "the wind-up plays once");
         assert_eq!(
-            song.expect("the song arms").clip_id,
-            DatId::from_str("sf0?")
+            song.settle.map(|stage| stage.clip),
+            Some(DatId::from_str("sf1?"))
         );
 
         // With no instrument the reference sings with the `lc00` voice pose.
         world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = None;
         push_and_dispatch(&mut world, 7, MAGIC_START_CATEGORY, None);
         let voice = world.get::<FfxiRenderActor>(ent).unwrap().action;
-        assert_eq!(
-            voice.expect("the voice song arms").clip_id,
-            DatId::from_str("sk1?")
-        );
+        let voice = voice.expect("the voice song arms");
+        assert_eq!(voice.clip_id, DatId::from_str("sk1?"));
+        assert!(voice.looping, "the one stage loops until the release");
     }
 
     // With the installed Hume data, each ranged weapon draws its weapon only while the aim and the
