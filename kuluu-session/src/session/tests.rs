@@ -12800,6 +12800,28 @@ fn an_install_ability_named_with_a_period_reads_as_empty_text() {
     assert_eq!(super::ability_display_name(install.as_ref(), 1), "");
 }
 
+/// Weapon skill 147 keeps the colon the server's SQL name drops, also when a
+/// monster uses it.
+#[test]
+fn weapon_skill_names_come_from_the_install_command_table() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let names = super::install_weapon_skill_names(&root).expect("command text");
+    assert_eq!(names.get(&147).map(String::as_str), Some("Tachi: Kagero"));
+    assert_eq!(names.get(&32).map(String::as_str), Some("Fast Blade"));
+    assert!(!names.contains_key(&0));
+    let Some(table) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    assert_eq!(
+        super::mes_basic_resource_name(&table, sysmes::MesBasicResource::WeaponSkill, 147),
+        "Tachi: Kagero"
+    );
+}
+
 /// Spell finish category of a 0x028 action packet (cast completes).
 const SPELL_FINISH_CATEGORY: u8 = 4;
 

@@ -30,9 +30,18 @@
 //! droplet and ring generators `a901` to `a904` that it starts, for the local player and for
 //! other players (docs/water-ripple-trail-step-splash-20261224.json).
 //!
-//! Not reproduced: the other water step generator `0800`, the walking `w` variants, the wet
-//! directory, steps of other actors on dry ground, non-player actors in water, and whether OFF
-//! removes marks already placed (Kuluu lets them fade). `0900` carries a follow word and no
+//! Another player's runner leaves the footmarks too
+//! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json); its dust puff is the
+//! same step's ground effect by the chart, not yet seen paired.
+//!
+//! In shallow water (nibble 8) a step runs the zone's `0800`, which starts `a801` to `a804`.
+//! The same handler puts `w` in place of the `0` while the actor's motion value is below 0.5
+//! (docs/charts/movement-patrol-npc-gait.md, actor `+0x824`); Kuluu takes `w800` for every
+//! step that is not a run.
+//!
+//! Not reproduced: the walking `w` variants of the other materials, the `fmrk` of shallow water, the wet
+//! directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
+//! lets them fade). `0900` carries a follow word and no
 //! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
 //! leaves it where the step landed. The step cadence is the sound plugin's landing test. The
 //! zone footstep assets come from [`crate::water_ripple`].
@@ -69,6 +78,11 @@ pub const PATH_PUFF_GENERATOR: [u8; 4] = *b"0100";
 /// The splash generator a water step starts from the zone DAT's footstep directory.
 pub const WATER_STEP_GENERATOR: [u8; 4] = *b"0900";
 
+/// The splash generators a shallow water step starts from the zone DAT's footstep directory:
+/// running, and walking or standing.
+pub const SHALLOW_STEP_GENERATOR: [u8; 4] = *b"0800";
+pub const SHALLOW_WALK_STEP_GENERATOR: [u8; 4] = *b"w800";
+
 /// Where a landing generator's definition comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GeneratorSource {
@@ -97,13 +111,24 @@ const PATH_LANDING_GENERATORS: [LandingGenerator; 1] =
 const WATER_LANDING_GENERATORS: [LandingGenerator; 1] =
     [(GeneratorSource::Zone, SNOW_PUFF_DIR, WATER_STEP_GENERATOR)];
 
+const SHALLOW_LANDING_GENERATORS: [LandingGenerator; 1] =
+    [(GeneratorSource::Zone, SNOW_PUFF_DIR, SHALLOW_STEP_GENERATOR)];
+
+const SHALLOW_WALK_LANDING_GENERATORS: [LandingGenerator; 1] = [(
+    GeneratorSource::Zone,
+    SNOW_PUFF_DIR,
+    SHALLOW_WALK_STEP_GENERATOR,
+)];
+
 /// The generators a landing on `terrain` starts. Terrains Kuluu draws nothing for give none.
-pub fn landing_generators(terrain: TerrainType) -> &'static [LandingGenerator] {
+pub fn landing_generators(terrain: TerrainType, running: bool) -> &'static [LandingGenerator] {
     match terrain {
         TerrainType::Snow => &SNOW_LANDING_GENERATORS,
         TerrainType::Sand => &SAND_LANDING_GENERATORS,
         TerrainType::Path => &PATH_LANDING_GENERATORS,
         TerrainType::DeepWater => &WATER_LANDING_GENERATORS,
+        TerrainType::ShallowWater if running => &SHALLOW_LANDING_GENERATORS,
+        TerrainType::ShallowWater => &SHALLOW_WALK_LANDING_GENERATORS,
         _ => &[],
     }
 }
@@ -118,12 +143,44 @@ const EMIT_UPDATES: u8 = 120;
 pub struct FootLanded {
     pub position: Vec3,
     pub terrain: TerrainType,
+    /// Moving at the run pace.
+    pub running: bool,
+}
+
+/// The camera eye distance from which an actor takes no step, in yalms
+/// (docs/charts/audio-large-model-footsteps.md).
+pub const STEP_EYE_RANGE_YALMS: f32 = 30.0;
+
+/// What the reference footstep handler tests of a landing before it draws anything
+/// (docs/charts/effects-footmark-lifetime.md).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StepTests {
+    /// Camera eye to actor, `None` without a camera.
+    pub eye_yalms: Option<f32>,
+    /// The footstep group of the actor's feet Info, 0 without one.
+    pub footstep_group: u8,
+    /// The zone's step directory is loaded.
+    pub directory_loaded: bool,
+}
+
+impl StepTests {
+    fn pass(self) -> bool {
+        self.eye_yalms
+            .is_some_and(|yalms| yalms < STEP_EYE_RANGE_YALMS)
+            && self.footstep_group > 0
+            && self.directory_loaded
+    }
 }
 
 /// Whether an actor's landing reaches the footstep effects: every landing of the local player,
-/// and the water landings of other players.
-pub fn landing_is_drawn(is_self: bool, player: bool, terrain: TerrainType) -> bool {
-    is_self || (player && terrain == TerrainType::DeepWater)
+/// every water landing of another player, and its dry landings that pass `step`.
+pub fn landing_is_drawn(
+    is_self: bool,
+    player: bool,
+    terrain: TerrainType,
+    step: StepTests,
+) -> bool {
+    is_self || (player && (terrain == TerrainType::DeepWater || step.pass()))
 }
 
 /// Where a landing's generators start: a water step on the water surface over the feet, any
@@ -144,7 +201,7 @@ pub fn footstep_effects_on(values: Option<&ConfigFieldValues>) -> bool {
 
 /// Whether a landing on `terrain` leaves a puff.
 pub fn leaves_mark(effects_on: bool, terrain: TerrainType) -> bool {
-    effects_on && !landing_generators(terrain).is_empty()
+    effects_on && !landing_generators(terrain, true).is_empty()
 }
 
 /// Puff generators still inside their emitting window, with the updates left.
@@ -190,7 +247,7 @@ fn place_footmarks(
                 geometry.water_surface_nearest(step.position.xz(), step.position.y)
             }),
         );
-        for &(source, directory, name) in landing_generators(step.terrain) {
+        for &(source, directory, name) in landing_generators(step.terrain, step.running) {
             let (assets, fallback) = match source {
                 GeneratorSource::Global => (global, None),
                 GeneratorSource::Zone => (zone, global),
@@ -272,7 +329,7 @@ mod tests {
     #[test]
     fn a_snow_landing_starts_the_footprint_and_the_white_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Snow),
+            landing_generators(TerrainType::Snow, true),
             &[
                 (GeneratorSource::Global, *b"fbib", *b"fmrk"),
                 (GeneratorSource::Global, *b"fefs", *b"0400"),
@@ -283,7 +340,7 @@ mod tests {
     #[test]
     fn a_sand_landing_starts_the_footprint_and_the_zone_dust_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Sand),
+            landing_generators(TerrainType::Sand, true),
             &[
                 (GeneratorSource::Global, *b"fbib", *b"fmrk"),
                 (GeneratorSource::Zone, *b"fefs", *b"0300"),
@@ -294,7 +351,7 @@ mod tests {
     #[test]
     fn a_path_landing_starts_only_the_zone_dust_puff() {
         assert_eq!(
-            landing_generators(TerrainType::Path),
+            landing_generators(TerrainType::Path, true),
             &[(GeneratorSource::Zone, *b"fefs", *b"0100")]
         );
     }
@@ -302,12 +359,25 @@ mod tests {
     #[test]
     fn a_water_landing_starts_only_the_zone_water_step() {
         assert_eq!(
-            landing_generators(TerrainType::DeepWater),
+            landing_generators(TerrainType::DeepWater, true),
             &[(GeneratorSource::Zone, *b"fefs", *b"0900")]
         );
         assert!(leaves_mark(true, TerrainType::DeepWater));
         assert!(!leaves_mark(false, TerrainType::DeepWater));
-        assert!(!leaves_mark(true, TerrainType::ShallowWater));
+    }
+
+    #[test]
+    fn a_shallow_water_landing_starts_the_run_or_walk_splash() {
+        assert_eq!(
+            landing_generators(TerrainType::ShallowWater, true),
+            &[(GeneratorSource::Zone, *b"fefs", *b"0800")]
+        );
+        assert_eq!(
+            landing_generators(TerrainType::ShallowWater, false),
+            &[(GeneratorSource::Zone, *b"fefs", *b"w800")]
+        );
+        assert!(leaves_mark(true, TerrainType::ShallowWater));
+        assert!(!leaves_mark(false, TerrainType::ShallowWater));
     }
 
     #[test]
@@ -316,24 +386,56 @@ mod tests {
         let water = FootLanded {
             position,
             terrain: TerrainType::DeepWater,
+            running: true,
         };
         assert_eq!(landing_origin(water, Some(-0.5)), Vec3::new(4.0, -0.5, 7.0));
         assert_eq!(landing_origin(water, None), position);
         let sand = FootLanded {
             position,
             terrain: TerrainType::Sand,
+            running: true,
         };
         assert_eq!(landing_origin(sand, Some(-0.5)), position);
     }
 
+    const NEAR_STEP: StepTests = StepTests {
+        eye_yalms: Some(8.0),
+        footstep_group: 1,
+        directory_loaded: true,
+    };
+
     #[test]
-    fn other_players_reach_the_effects_only_in_water() {
+    fn another_players_dry_step_draws_within_the_eye_range() {
         for terrain in [TerrainType::DeepWater, TerrainType::Sand, TerrainType::Snow] {
-            assert!(landing_is_drawn(true, true, terrain));
+            assert!(landing_is_drawn(true, true, terrain, NEAR_STEP));
+            assert!(landing_is_drawn(false, true, terrain, NEAR_STEP));
+            assert!(!landing_is_drawn(false, false, terrain, NEAR_STEP));
         }
-        assert!(landing_is_drawn(false, true, TerrainType::DeepWater));
-        assert!(!landing_is_drawn(false, true, TerrainType::Sand));
-        assert!(!landing_is_drawn(false, false, TerrainType::DeepWater));
+        for step in [
+            StepTests {
+                eye_yalms: Some(STEP_EYE_RANGE_YALMS),
+                ..NEAR_STEP
+            },
+            StepTests {
+                eye_yalms: None,
+                ..NEAR_STEP
+            },
+            StepTests {
+                footstep_group: 0,
+                ..NEAR_STEP
+            },
+            StepTests {
+                directory_loaded: false,
+                ..NEAR_STEP
+            },
+        ] {
+            assert!(
+                !landing_is_drawn(false, true, TerrainType::Sand, step),
+                "{step:?}"
+            );
+            assert!(landing_is_drawn(true, true, TerrainType::Sand, step));
+            assert!(landing_is_drawn(false, true, TerrainType::DeepWater, step));
+        }
     }
 
     const SELBINA_ZONE: u16 = 248;

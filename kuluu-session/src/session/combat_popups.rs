@@ -529,6 +529,19 @@ mod tests {
     }
 
     #[test]
+    fn a_monster_skill_that_hits_the_player_numbers_the_player() {
+        let mut w = Bits::header(HARE, 1, 11);
+        w.put(PC, 32);
+        w.put(1, 4);
+        w.result(5, 185, None);
+        let (actor, _, results) = decode_battle2_popups(&w.bytes).expect("damage popup");
+        assert_eq!(actor, HARE as u32);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].target_id, PC as u32);
+        assert_eq!(results[0].text, CombatPopupText::Damage(5));
+    }
+
+    #[test]
     fn a_parry_and_an_absorbing_shadow_show_miss() {
         let mut w = Bits::header(PC, 1, 1);
         w.put(HARE, 32);
