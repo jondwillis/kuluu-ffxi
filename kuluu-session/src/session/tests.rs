@@ -6442,7 +6442,7 @@ fn a_received_item_token_reports_its_id_and_not_its_name() {
     data.extend([0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD]);
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
     super::decode_chat_text(&data[4 + 15..], &names);
-    let (event_tx, mut rx) = tokio::sync::broadcast::channel(4);
+    let (event_tx, mut rx) = crate::event_bus::EventSender::channel(4);
     super::report_item_lookups(&event_tx, [Some(&names.item_lookups)]);
     let Ok(AgentEvent::ItemNamesLookedUp { ids }) = rx.try_recv() else {
         panic!("no lookup report");

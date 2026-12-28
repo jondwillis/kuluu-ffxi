@@ -103,7 +103,7 @@ fn hold_nation_scene(app: &mut App) {
         LauncherState::AuthInFlight,
         LauncherState::LobbyNotice,
     ] {
-        app.add_systems(OnEnter(held), view::spawn_held_crest.after(abandon))
+        app.add_systems(OnEnter(held.clone()), view::spawn_held_crest.after(abandon))
             .add_systems(OnExit(held), view::despawn_held_crest);
     }
     app.add_systems(OnExit(LauncherState::LobbyNotice), release_nation_scene);
