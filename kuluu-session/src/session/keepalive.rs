@@ -1764,6 +1764,7 @@ impl<'a> Keepalive<'a> {
             // A stale sequence is echoed too: a server that numbers from a
             // lower sequence only advances while the client acknowledges it.
             self.server_last_seq = header.id_and_size;
+            let mut previous_datagram = self.receive.last_accepted();
 
             match self
                 .receive
@@ -1787,12 +1788,14 @@ impl<'a> Keepalive<'a> {
                     );
                     self.map
                         .restart_server_sequence(header.id_and_size, header.sync_in);
+                    previous_datagram = None;
                 }
             }
             let buf = self.inbound_injection.splice_into(buf);
             let mut subs: Vec<_> = framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..])
                 .flatten()
                 .collect();
+            drop_already_taken_sub_packets(&mut subs, previous_datagram);
             drop_lines_before_their_speaker(&mut subs, &self.ctx.kind_cache);
             for sub in super::battle_log_mode::log_order(subs) {
                 let Some(body) = self

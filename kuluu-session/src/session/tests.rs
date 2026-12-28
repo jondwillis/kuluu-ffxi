@@ -3364,6 +3364,26 @@ fn a_zone_line_ahead_of_its_speaker_in_one_datagram_is_dropped() {
     );
 }
 
+#[test]
+fn a_sub_packet_numbered_at_or_below_the_previous_datagram_is_dropped() {
+    use ffxi_proto::framing::SubPacket;
+    let kept = |previous, numbers: &[u16]| {
+        let mut subs: Vec<_> = numbers
+            .iter()
+            .map(|&sequence| SubPacket {
+                opcode: 0,
+                sequence,
+                data: &[],
+            })
+            .collect();
+        drop_already_taken_sub_packets(&mut subs, previous);
+        subs.iter().map(|sub| sub.sequence).collect::<Vec<_>>()
+    };
+    assert_eq!(kept(Some(100), &[99, 100, 101, 102]), [101, 102]);
+    assert_eq!(kept(Some(0xFFFF), &[0xFFFE, 0xFFFF, 0]), [0]);
+    assert_eq!(kept(None, &[0, 100]), [0, 100]);
+}
+
 /// The three newly-handled family members must each reach chat. Every LSB
 /// fishing line arrives on one of them
 /// (vendor/server/src/map/utils/fishingutils.cpp), so a silently-unhandled
