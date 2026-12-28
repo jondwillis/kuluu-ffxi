@@ -32,6 +32,7 @@ pub mod hud_settings;
 pub mod input_feedback_settings;
 pub mod launcher_filter;
 pub mod lcg;
+pub mod live_dead;
 pub mod lock_on;
 pub mod logout_flow;
 #[cfg(not(target_arch = "wasm32"))]

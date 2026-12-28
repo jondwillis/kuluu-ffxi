@@ -240,6 +240,7 @@ fn party_claims(snap: &kuluu_snapshot::SceneSnapshot) -> (Vec<u32>, Vec<u32>) {
         self_id: snap.self_char_id,
         party: &snap.party,
         self_server_status: snap.self_server_status,
+        live_dead: None,
     };
     let claimed: Vec<_> = snap
         .entities
@@ -290,6 +291,7 @@ pub fn derive_bgm_playback_state(
     battle_status: Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
     mut status_confirmed: Local<bool>,
     self_only: Option<Res<BattleMusicSelfOnly>>,
+    live_dead: Option<Res<kuluu_render_core::live_dead::LiveDead>>,
 ) {
     let snap = &scene.snapshot;
     // The reference selector keeps its choice from the zone-out to the arrival, so a battle or
@@ -342,7 +344,11 @@ pub fn derive_bgm_playback_state(
     // The same K.O. state poses the self and starts its `dead` routine and death voice
     // (scheduler_runtime/death.rs). The switch starts on its frame: the reference opens the
     // defeat track 1.31 s after a K.O., which is the fade and gap (kuluu-next-txo02).
-    let dead = kuluu_render_core::snapshot::self_knocked_out(snap);
+    // A Raise clears that state at once; the reference keeps the track until the get-up ends.
+    let dead = kuluu_render_core::snapshot::self_knocked_out(snap)
+        || self_id
+            .zip(live_dead.as_deref())
+            .is_some_and(|(id, live)| live.contains(id));
     let mounted = icons.contains(&EFFECT_MOUNTED);
     let fishing = icons.contains(&EFFECT_FISHING_IMAGERY);
 
@@ -1797,6 +1803,36 @@ mod tests {
             s.zone_id = Some(230);
             s.zone_generation = 3;
         }));
+    }
+
+    #[test]
+    fn defeat_music_lasts_until_the_raised_player_leaves_the_live_defeat() {
+        use kuluu_render_core::live_dead::LiveDead;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<BgmPlaybackState>()
+            .init_resource::<LiveDead>()
+            .init_resource::<Time>()
+            .insert_resource(kuluu_render_core::vana_time::VanaClock::anchored_at_hour(
+                12.0,
+            ))
+            .add_systems(Update, derive_bgm_playback_state);
+        let mut dead_with = |homepoint: Option<u32>, live: &[u32]| {
+            let mut scene = app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_char_id = Some(SELF_ID);
+            scene.snapshot.death_homepoint_secs = homepoint;
+            app.world_mut().resource_mut::<LiveDead>().0 = live.iter().copied().collect();
+            app.update();
+            app.world().resource::<BgmPlaybackState>().dead
+        };
+        assert!(dead_with(Some(1800), &[]));
+        assert!(dead_with(None, &[SELF_ID]), "the get-up keeps the track");
+        assert!(!dead_with(None, &[MATE_ID]), "a mate's get-up does not");
+        assert!(!dead_with(None, &[]));
     }
 
     #[test]

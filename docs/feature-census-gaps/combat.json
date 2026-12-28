@@ -1510,6 +1510,14 @@
    "scorecard_rows": [
     "combat: Rest height of a damage number over a mob"
    ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Status change during a running action (rest, sit, engage): wait for the action's busy hold before the new pose",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.134",
+   "basis": "Static read 2026-12-28 of the status apply gate; docs/charts/audio-battle-music-return.md. Reference not observed."
   }
  ]
 }
