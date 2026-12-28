@@ -7,7 +7,8 @@
 //! set when the session starts, and it is not part of any reference behavior.
 //!
 //! Queued subpackets are spliced in front of the subpackets of the next real
-//! datagram, after that datagram passes the freshness check. The datagram
+//! datagram, after that datagram passes the freshness check. Each takes that
+//! datagram's number, so it is not skipped as one already taken. The datagram
 //! header, acknowledgement sequence and network-health accounting stay those
 //! of the real datagram, so injection never changes the transport state.
 
@@ -83,7 +84,9 @@ impl InboundInjection {
         let injected: usize = self.queue.iter().map(Vec::len).sum();
         let mut out = Vec::with_capacity(datagram.len() + injected);
         out.extend_from_slice(&datagram[..framing::FFXI_HEADER_SIZE]);
-        for packet in self.queue.drain(..) {
+        let number = [datagram[0], datagram[1]];
+        for mut packet in self.queue.drain(..) {
+            number_sub_packets(&mut packet, number);
             tracing::info!(
                 target: "inbound_injection",
                 bytes = %hex::encode(&packet),
@@ -96,6 +99,21 @@ impl InboundInjection {
     }
 }
 
+/// Writes `number` into each sub-packet of `packets`, which [`InboundInjection::queue_hex`]
+/// has checked to be whole sub-packets.
+fn number_sub_packets(packets: &mut [u8], number: [u8; 2]) {
+    let mut at = 0;
+    while at + framing::SUBPACKET_HEADER_SIZE <= packets.len() {
+        let size =
+            framing::subpacket_size_bytes(u16::from_le_bytes([packets[at], packets[at + 1]]));
+        if size == 0 {
+            break;
+        }
+        packets[at + 2..at + 4].copy_from_slice(&number);
+        at += size;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -105,13 +123,15 @@ mod tests {
         assert_eq!(size % 4, 0);
         let word = framing::subpacket_header_word(opcode, framing::subpacket_size_words(size));
         let mut out = word.to_le_bytes().to_vec();
-        out.extend_from_slice(&[0, 0]);
+        out.extend_from_slice(&[HEADER_FILL, HEADER_FILL]);
         out.resize(size, fill);
         out
     }
 
+    const HEADER_FILL: u8 = 0xAA;
+
     fn datagram(subpackets: &[Vec<u8>]) -> Vec<u8> {
-        let mut out = vec![0xAA; framing::FFXI_HEADER_SIZE];
+        let mut out = vec![HEADER_FILL; framing::FFXI_HEADER_SIZE];
         for sub in subpackets {
             out.extend_from_slice(sub);
         }
@@ -139,6 +159,20 @@ mod tests {
         assert_eq!(spliced, datagram(&[first, second, real.clone()]));
         let next = datagram(&[real]);
         assert_eq!(injection.splice_into(next.clone()), next);
+    }
+
+    #[test]
+    fn an_injected_subpacket_takes_the_number_of_its_datagram() {
+        let mut injection = InboundInjection::new(true);
+        let mut queued = subpacket(0x00E, 8, 1);
+        queued[2..4].copy_from_slice(&[0, 0]);
+        assert_eq!(
+            injection.queue_hex(&hex::encode(queued.repeat(2))),
+            Ok(vec![0x00E, 0x00E])
+        );
+        let spliced = injection.splice_into(datagram(&[]));
+        let numbered = subpacket(0x00E, 8, 1);
+        assert_eq!(spliced, datagram(&[numbered.clone(), numbered]));
     }
 
     #[test]
