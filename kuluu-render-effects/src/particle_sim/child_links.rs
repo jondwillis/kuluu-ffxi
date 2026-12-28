@@ -19,7 +19,7 @@ pub(super) fn drawable_child(
 ) -> Option<ChildFactory> {
     let directory = label.directory;
     let (template, sprite_frames, tex, draw_path) =
-        resolve_mesh(tier, global, directory, def, images, false)?;
+        resolve_routine_mesh(tier, global, directory, def, images)?;
     let specular = specular_layer(def, draw_path, tier, global, images);
     let mat = mats.add(
         FfxiParticleMaterial::for_def(def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),

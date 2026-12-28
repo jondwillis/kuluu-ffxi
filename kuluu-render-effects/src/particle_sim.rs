@@ -7600,11 +7600,13 @@ fn mmb_mesh(
     Some((template, tex, path))
 }
 
-/// The drawable mesh of a generator a routine stage starts, and the stage table it draws
-/// with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
+/// The drawable mesh of a generator that a routine stage starts, or of its child or linked
+/// generator, and the stage table it draws with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
 /// that names no D3m then falls back to an MMB of the same name, the routine tier before the
 /// global one. A street lamp's glass glow `RR09` links the MMB `rnp2` this way
-/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout).
+/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout). The
+/// Strange Apparatus monitor links its child generators to MMBs this way
+/// (docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json).
 type RoutineMesh = (
     SpriteTemplate,
     Vec<SpriteTemplate>,
