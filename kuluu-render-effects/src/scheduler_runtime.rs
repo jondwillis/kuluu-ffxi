@@ -716,6 +716,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, key: u32) -> ParsedActi
         keep_job_directory(&mut tree, job);
     }
     let (schedulers, mut assets, report, cameras) = parse_action_tree_reporting(&tree);
+    ffxi_dat::motion_prepare::prepare_clips(file_id, &bytes, &mut assets.animations);
     let auto_starts = if ffxi_dat::zone_dat::is_zone_model_file(file_id)
         || ffxi_dat::zone_dat::is_moghouse_model_file(file_id)
     {

@@ -21,6 +21,7 @@ Marker branch, NPC models 8-15 and 436-443 (files 1308-1315, 1736-1743) and mode
 - It applies to clips whose name ends `l1`, `m1` or `p1`.
 - A joint qualifies when its x, y, z rotation is zero and every keyed translation channel is zero.
 - Constant translation values are not tested.
+- A constant x, y or z rotation must be 0. A keyed rotation or translation channel is read up to, not including, its last key.
 - The client sets the top bit of the joint's x translation channel offset word.
 
 ### How the pose code reads the marker

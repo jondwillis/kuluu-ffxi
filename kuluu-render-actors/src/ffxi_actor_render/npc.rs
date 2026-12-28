@@ -34,8 +34,10 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         kuluu_render_gfx::action_assets::parse_action_bytes(bytes);
     action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
 
-    let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
+    let (mut animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(std::slice::from_ref(dir), &[]);
+    ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, Arc::make_mut(&mut animations));
+    ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, &mut action_assets.animations);
     let plate_reference = init_timeline(&schedulers, &[])
         .and_then(|init| {
             ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
