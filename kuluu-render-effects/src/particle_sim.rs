@@ -20172,7 +20172,7 @@ mod tests {
         assert!(draw.factor_rgb.distance(Vec3::new(0.4, 0.3, 0.4)) < 1e-6);
 
         child.tracks.alpha = track(vec![(0.0, 0.0), (1.0, 0.0)]);
-        child.particles[0].age_frames = HALF_LIFE;
+        child.particles[0].age_frames = child.particles[0].life_frames / 2.0;
         let faded = particle_draw(&child, &child.particles[0], &clock).factor_alpha;
         assert!((faded - expected_factor_alpha(0.2)).abs() < 1e-6);
     }
