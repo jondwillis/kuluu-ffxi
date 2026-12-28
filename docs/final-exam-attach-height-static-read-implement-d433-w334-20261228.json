@@ -1,0 +1,104 @@
+{
+ "bead": "kuluu-next-w7r7.177",
+ "date": "2026-12-28",
+ "actor": "implement-d433-w334",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of the generated build, the installed DAT files and the stored census of implement-d433-w331. No client was launched and nothing was compiled.",
+ "question": "Why do htz1, ppz1 and ppz2 of final_exam (mobskill 3740, model 3110) stand 1.2 yalms higher in Kuluu?",
+ "answer": "They carry the section-2 opcode 0x42. The reference births such an element on the zone surface under it. Kuluu ignored the opcode, so the element stayed at the attach point.",
+ "rule": [
+  "0x42 has no payload. It runs once, when the element is created, at its place in the section-2 list.",
+  "It takes the element's position so far (setup position, spread, parent copy) through the frame that places the element: its own birth frame, else its generator's frame. The position fit is not applied.",
+  "It traces the zone collision straight down from 1 yalm above that point to 6 yalms below it, and takes the hit nearest to the start.",
+  "On a hit the element's position becomes the hit point, taken back into the frame. Without a hit the position does not change.",
+  "The element is not traced again. It keeps the local position, so it still moves with a frame that follows an actor.",
+  "A 0x3C link after 0x42 takes the settled position. In final_exam htz1 links ghr3 this way."
+ ],
+ "premise_check": {
+  "time": "Constant over the whole life. Reference local y 1.246 in every sample (f1: htz1 31, ppz1 26, ppz2 28 elements; f2: 31, 26, 30). Kuluu local y 0.0 in every sample (f1: 42, 36, 31; f2: 42, 36, 34).",
+  "frame": "Both clients use the same frame origin, y 28.79 (reference 28.788, Kuluu 28.791), at the same x and z. The target reference point and so the model scale agree.",
+  "size": "Position scale 1 in the reference and model fit 1 in Kuluu.",
+  "hit": "28.788 + 1.246 = 30.034, the floor under the target.",
+  "ghr3": "Mean local y: reference 0.45 and -0.01, Kuluu -1.14 and -1.26 (f1, f2). The linked generator shows the same shift."
+ },
+ "field_compare": {
+  "same_in_all_eight": "attach mode 2, target reference 20, section-1 0x11 follow, header, flags",
+  "different": "htz1, ppz1, ppz2 hold 0x42 and setup position y 0. itp1, snc1, pp02, ghr9, aur1 hold no 0x42 and setup position y -7 or -7.5.",
+  "not_the_cause": "Attach mode 10 and the velocity tracks of stage 49: no generator here uses either."
+ },
+ "read": {
+  "section-2 switch": "0x1004e933, table 0x1005247c",
+  "0x42": "0x1004f7d6",
+  "element frame helper": "0x100473f0",
+  "trace": "0x10182b60 to 0x1016a980",
+  "trace start and depth constants": "0x1032a61c (1.0), 0x1032b3e8 (6.0)",
+  "note": "Attach reference 48 uses the same trace and range."
+ },
+ "census": {
+  "generators": 3549,
+  "files": 788,
+  "attach_modes": {
+   "2": 1828,
+   "1": 1121,
+   "4": 497,
+   "18": 82,
+   "9": 17,
+   "20": 3,
+   "13": 1
+  },
+  "setup_y_0": 3138
+ },
+ "kuluu": {
+  "change": "ParticleGeneratorDef::ground_snap; kuluu-render-effects/src/particle_sim/ground_snap.rs settles each newborn with MzbCollisionGeometry::terrain_ground_probe. Uncompiled.",
+  "limits": [
+   "An actor-local (model auto-run) generator settles nothing before its first draw sync, because its root transform is unknown until then.",
+   "Whether the probe and the reference trace choose the same face for two faces less than 0.0001 apart was not compared."
+  ]
+ },
+ "risk": {
+  "scope": "Every effect with 0x42 now stands on the floor. An element at floor height does not move. The largest change is on a raised attach point (hit ring 49, waist, hands) and on a slope.",
+  "spells": [
+   "quake",
+   "stone_vi",
+   "stoneja",
+   "stonera_ii",
+   "blizzard_vi",
+   "blizzaja",
+   "blizzara_ii"
+  ],
+  "weapon_skills": "67 names in weapon_skills.sql, among them circle_blade, savage_blade, ground_strike, rampage, calamity, earth_crusher, cyclone, aeolian_edge, tachi_kaiten",
+  "abilities": [
+   "vallation",
+   "valiance",
+   "liement"
+  ],
+  "mob_skill_files_from_mob_skills_sql": 97,
+  "matched_rows": [
+   {
+    "row": "Quake (spell 210) hit elements g003, g004 and g005",
+    "move": "none expected: those generators hold no 0x42. Only g007 does, 0.2 yalm beside the target's feet.",
+    "check": "One Quake on a flat floor: census g007 y equals the floor, g003 to g005 unchanged."
+   },
+   {
+    "row": "Monster family leafkin: Sacred Caper (2979)",
+    "move": "tut1 to tut4, gl01, ht01 and tkm1 stand on the floor.",
+    "check": "!mobskill 2979: vines and glow stand on the floor as in the stored pair of implement-b978-w40."
+   }
+  ],
+  "open_rows": [
+   {
+    "row": "dragon_breath smoke (skill 3438, file 87173, kuluu-next-w7r7.186)",
+    "move": "fr*, tb05: source feet, spread down to the floor.",
+    "check": "The smoke still sweeps and is not cut at the floor."
+   }
+  ]
+ },
+ "pyric_blast": {
+  "answer": "No. File 50955 (animation 1308) has no 0x42 generator, and the stored census (s1796b) has the same median heights: bya0 28.79 and 28.79, fr20 28.88 and 28.83, sh01 30.29 and 30.18 (reference, Kuluu). The cover difference 0.98 against 0.52 has another cause."
+ },
+ "live_check": "!synmob 3110, !mobskill 3740, both censuses: htz1, ppz1, ppz2 drawn y 30.03 in both; ghr3 mean local y within 0.3. Then repeat the bfe and bfek luma.",
+ "evidence": [
+  "artifacts/implement-d433-w331/f1",
+  "artifacts/implement-d433-w331/f2",
+  "artifacts/implement-d433-w331/s1796b"
+ ]
+}

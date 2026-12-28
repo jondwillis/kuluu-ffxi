@@ -696,6 +696,7 @@ const BLEND_BYTE_SUBTRACT_43: u8 = 0x43;
 const BLEND_BYTE_DARKEN_47: u8 = 0x47;
 // The blend of the zone pass of a projected element. The word has the layout of the 0x1E word.
 const SEC2_OPCODE_GROUND_BLEND: u8 = 0x43;
+const SEC2_OPCODE_GROUND_SNAP: u8 = 0x42;
 
 // Vana'diel's elemental week (research/xim EnvironmentManager.kt DayOfWeek) and the
 // 12 moon-phase buckets the 0x45/0x4F celestial opcodes index.
@@ -1288,6 +1289,10 @@ pub struct ParticleGeneratorDef {
     /// ([`RENDER_STATE_ZONE_PROJECTED`]). The element is not drawn in place: the reference
     /// renders it into an offscreen target and adds that target to the zone geometry under it.
     pub zone_projected: bool,
+    /// The sec2 0x42 marker, which has no payload: each element is born on the zone surface under
+    /// its birth position
+    /// (docs/final-exam-attach-height-static-read-implement-d433-w334-20261228.json).
+    pub ground_snap: bool,
     /// The sec2 0x43 word of a projected element. Read it through [`Self::ground_blend`].
     pub ground_blend_word: Option<u16>,
     /// The element alpha that the 0x1E word fixes.
@@ -2003,6 +2008,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) specular: Option<SpecularParams>,
     pub(crate) distortion_model: bool,
     pub(crate) zone_projected: bool,
+    pub(crate) ground_snap: bool,
     pub(crate) ground_blend_word: Option<u16>,
     pub(crate) fixed_blend_alpha: Option<u8>,
     pub(crate) specular_rot_y_track: Option<[u8; 4]>,
@@ -2271,6 +2277,7 @@ impl ParticleGeneratorDef {
             specular: s.specular,
             distortion_model: s.distortion_model,
             zone_projected: s.zone_projected,
+            ground_snap: s.ground_snap,
             ground_blend_word: s.ground_blend_word,
             fixed_blend_alpha: s.fixed_blend_alpha,
             chunk_rank: 0,
@@ -2475,6 +2482,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut birth_frame = false;
     let mut distortion_model_flag = false;
     let mut zone_projected_flag = false;
+    let mut ground_snap = false;
     let mut ground_blend_word = None;
     let mut fixed_alpha = None;
     let mut specular_rot_y_track = None;
@@ -3136,6 +3144,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     }
                 };
             }
+            SEC2_OPCODE_GROUND_SNAP => ground_snap = true,
             SEC2_OPCODE_GROUND_BLEND if payload + 2 <= body.len() => {
                 ground_blend_word = Some(u16_le(body, payload));
             }
@@ -3806,6 +3815,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         | LinkedDataKind::RING_MESH
                 ),
             zone_projected: zone_projected_flag && kind_byte == LinkedDataKind::STATIC_MESH,
+            ground_snap,
             ground_blend_word,
             fixed_blend_alpha: fixed_alpha,
             specular_rot_y_track,
@@ -7911,6 +7921,20 @@ mod tests {
         let both = with_flag(LinkedDataKind::STATIC_MESH, 0x0030);
         assert!(both.zone_projected && !both.distortion_model);
         assert!(with_flag(LinkedDataKind::WEIGHTED_MESH, 0x0030).distortion_model);
+    }
+
+    #[test]
+    fn op_0x42_marks_an_element_that_is_born_on_the_ground() {
+        let plain = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut marked = plain.clone();
+        marked.extend(op(0x42, 1, &[]));
+        let parsed = |setup: &[u8]| {
+            ParticleGeneratorDef::parse(&build(setup, 1, 1))
+                .unwrap()
+                .unwrap()
+        };
+        assert!(parsed(&marked).ground_snap);
+        assert!(!parsed(&plain).ground_snap);
     }
 
     /// The words of the shipped projected generators. The Planar Rift `pou0` and `pou4`

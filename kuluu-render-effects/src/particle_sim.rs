@@ -4,6 +4,7 @@ mod child_links;
 use child_frame::{refresh_child, AnchorState, FrameTrail, REFERENCE_TICK_FRAMES};
 mod distortion_mesh;
 mod emit_gate;
+mod ground_snap;
 mod mesh_parts;
 pub mod position_proxy;
 pub use mesh_parts::attach_particle_mesh_parts;
@@ -78,6 +79,8 @@ pub struct ParticleSimulator {
     camera_rot: Option<Quat>,
     // The zone's voyage matrix in Bevy axes (`VoyageState::frame`), for attach mode 20.
     voyage_frame: Mat4,
+    // The loaded zone collision, for the generators that settle their elements on it.
+    ground: Option<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     // The start stages (`LiveGenerator::start_stage`) that event routines wrote in this zone.
     event_stages: std::collections::HashSet<usize>,
 }
@@ -1049,6 +1052,8 @@ struct LiveGenerator {
     emit_culled: bool,
     // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
+    // The zone collision, set by `take_ground` for a def that reads it.
+    ground: Option<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     // The Vana'diel day fraction of this step, set by `advance_simulator`.
     day_fraction: f32,
     // Under the zone's `weat` container. FFXiMain.dll 30261102_0 Open() VA 0x10047E0D sets
@@ -1462,6 +1467,7 @@ impl LiveGenerator {
             footprint: None,
             emit_culled: false,
             environment_light: None,
+            ground: None,
             day_fraction: 0.0,
             weather_container: false,
             emit_rng: emit_seed(entity),
@@ -4165,6 +4171,7 @@ pub fn tick_particle_simulator(
     mut trace_writer: MessageWriter<crate::scheduler_runtime::ParticleSpawnTrace>,
     mut sfx_writer: MessageWriter<crate::audio::SfxEvent>,
     mut distortion: ResMut<kuluu_render_gfx::distortion_pass::ActiveDistortion>,
+    ground: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4184,6 +4191,7 @@ pub fn tick_particle_simulator(
     }
     let frames = time.delta_secs() * ROUTINE_FPS;
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
+    sim.ground = ground.as_deref().cloned();
     advance_simulator(&mut sim, frames);
     detach_expired_parent_children(&mut sim);
     release_lingering_parents(&mut sim);
@@ -4265,6 +4273,7 @@ fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
         }
         g.day_fraction = day_fraction;
         g.take_zone_light(light);
+        g.take_ground(sim.ground.as_ref());
     }
     let parents: std::collections::HashSet<_> = sim
         .generators
@@ -4793,6 +4802,7 @@ fn instantiate_child_generators(
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
+                    sim.generators[new_idx].take_ground(sim.ground.as_ref());
                     advance_generator(&mut sim.generators[new_idx], first);
                     child_links::emit_linked_births(sim, new_idx);
                     sim.generators[new_idx].stopped |= single || r.one_update;
@@ -5743,6 +5753,12 @@ fn point_spawn_offset(g: &mut LiveGenerator) -> Vec3 {
 }
 
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
+    emit_unsettled(g, life_frames);
+    ground_snap::settle_newborn(g);
+}
+
+/// [`emit`] without the 0x42 trace, for a caller that still moves the element.
+fn emit_unsettled(g: &mut LiveGenerator, life_frames: f32) {
     // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
     // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
     let batched = is_batched_sheet(&g.def);
@@ -7891,6 +7907,8 @@ mod tests {
     mod expiry_cleanup;
     mod generator_hand_off;
     #[cfg(not(target_arch = "wasm32"))]
+    mod ground_snap;
+    #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
     #[cfg(not(target_arch = "wasm32"))]
     mod keyframe_scope;
@@ -8082,6 +8100,7 @@ mod tests {
             specular: None,
             distortion_model: false,
             zone_projected: false,
+            ground_snap: false,
             ground_blend_word: None,
             fixed_blend_alpha: None,
             chunk_rank: 0,
@@ -8286,6 +8305,7 @@ mod tests {
             footprint: None,
             emit_culled: false,
             environment_light: None,
+            ground: None,
             day_fraction: 0.0,
             weather_container: false,
             emit_rng: emit_seed(Entity::PLACEHOLDER),
@@ -8413,6 +8433,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            ground: None,
             event_stages: Default::default(),
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
@@ -19961,6 +19982,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            ground: None,
             event_stages: Default::default(),
         };
         advance(&mut sim.generators[0], 1.0);
@@ -20002,6 +20024,7 @@ mod tests {
             camera_pos: None,
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
+            ground: None,
             event_stages: Default::default(),
         };
         sim.set_generator_weather_weight(root, 0.25);
