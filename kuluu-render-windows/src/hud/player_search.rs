@@ -2047,6 +2047,7 @@ mod tests {
         use crate::hud::list_hover::test_pointer::move_mouse;
         use bevy::camera::NormalizedRenderTarget;
         use bevy::picking::backend::HitData;
+        use bevy::picking::events::Pointer;
         use bevy::picking::pointer::{Location, PointerButton, PointerId, PointerInput};
 
         let mut stack = MenuStack::root();
@@ -2078,14 +2079,16 @@ mod tests {
         assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
         app.world_mut().write_message(PointerPress {
             entity: row,
-            pointer_id: PointerId::Mouse,
-            pointer_location: Location {
-                target: NormalizedRenderTarget::None {
-                    width: 1280,
-                    height: 720,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1280,
+                        height: 720,
+                    },
+                    position: Vec2::ZERO,
                 },
-                position: Vec2::ZERO,
-            },
+            ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
             count: 1,
