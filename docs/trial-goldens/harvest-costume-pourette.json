@@ -1,0 +1,21 @@
+{
+ "name": "harvest-costume-pourette",
+ "specs": [
+  "entities[id=17719493].model",
+  "entities[id=17719493].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798415810,
+ "ref": {
+  "entities[id=17719493].model": {
+   "race": null,
+   "look": [
+    49
+   ]
+  },
+  "entities[id=17719493].name": "Pourette"
+ },
+ "ref_missing": []
+}

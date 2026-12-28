@@ -513,12 +513,24 @@
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-zqlo.31.182",
    "confidence": "exists",
    "basis": "Kuluu 09449686f gives focus to the cell under the resting pointer (artifacts/implement-d433-w250/tr1.png to tr4.png). The reference half is not observed.",
-   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test."
+   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test.",
+   "chart": "docs/charts/input-resting-pointer-focus.md#trade-window-opened-by-keyboard-over-a-resting-pointer",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Trade cells being ordinary window controls was not read from the menu resources or classes",
+    "Window-mode values of 0x10457c2c and the meaning of 0x10457da8 were not named",
+    "Length of the 18-unit delay in seconds was not timed",
+    "Window offset that the hit test adds but the pointer target omits",
+    "Wheel step in a windowed mode",
+    "Inputs behind 0x100a6240, 0x101f0670, 0x101b3fc0 and pad actions 0x89 and 0x8a",
+    "Behaviour during a button drag"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

@@ -840,6 +840,32 @@
    "bead": "kuluu-next-wsj6g",
    "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of a party member",
+   "needs": [
+    "kuluu-next-rvly.53"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference (231,195,251) lavender; Kuluu (255,77,204) magenta.",
+   "bead": "kuluu-next-rvly.53",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots of players and pets more than 4 yalms above or below",
+   "needs": [
+    "kuluu-next-rvly.54"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no dot for a party member 5.6 yalms away in height or for that member's pet; Kuluu draws both.",
+   "bead": "kuluu-next-rvly.54",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
   }
  ]
 }
