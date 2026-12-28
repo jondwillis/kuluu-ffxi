@@ -62,6 +62,17 @@
     "artifacts/survey-1bba-w2/selbina/sel0935_ref.png",
     "artifacts/survey-1bba-w2/selbina/sel0935_kuluu.png"
    ]
+  },
+  {
+   "bead": "kuluu-next-dwfc.8.12",
+   "result": "not observed: natural weather never none/fine",
+   "pose": "zone 32, !pos -140 -23.3 -446 32, airship deck with open sky past the rails; reference area 'Sealion's Den'",
+   "reading": "Weather stayed clod (2) from Vana 20:30 to the next day 05:53, both mornings included. One pair at 05:34 under clod: sky boxes reference (112.4,103.4,74.3), (116.0,107.2,77.6); Kuluu (117.4,108.7,80.1), (122.1,114.4,84.6). It does not separate ring 0 from bytes 76 to 78, so no row is scored from it.",
+   "next_check": "Local server (--why weather), zone 32, !setweather none, Vana 05:30 to 06:30, the same pose: sky box [400,20,620,80] in both clients; expect ring 0 (221,215,168), not black.",
+   "evidence": [
+    "artifacts/survey-1bba-w2/sky/sky0530_ref.png",
+    "artifacts/survey-1bba-w2/sky/sky0530_kuluu.png"
+   ]
   }
  ]
 }
