@@ -2968,6 +2968,43 @@
    "bead": "kuluu-next-iyf3",
    "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
    "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11.5",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Monstrosity: name of your own monster in action and status lines",
+   "needs": [
+    "kuluu-next-fk50.228"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the species name; Kuluu uses the character name.",
+   "bead": "kuluu-next-fk50.228",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Party commands with a member name (/pcmd add, kick, leader, breakup)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.139",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Valid /ws, /range and /shoot in battle",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.139",
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
   }
  ]
 }

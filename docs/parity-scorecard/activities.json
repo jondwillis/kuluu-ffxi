@@ -1143,6 +1143,35 @@
    "bead": "kuluu-next-f6s0.27.5.4",
    "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
    "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival town NPC standard look 47: drawn body after the swap",
+   "needs": [
+    "kuluu-next-f6s0.27.108"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps the equipped body; Kuluu draws DAT 1347.",
+   "bead": "kuluu-next-f6s0.27.108",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.105",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival town NPC swapped looks 47, 49 and 50: Talk line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.105",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
   }
  ]
 }

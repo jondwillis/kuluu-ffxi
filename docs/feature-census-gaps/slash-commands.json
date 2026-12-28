@@ -188,14 +188,15 @@
    "owner_bead": "kuluu-next-1yjl.11.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: request (c2s 0x01A action 0x19, parameter 257) and the absence of a chat line are paired and matched (implement-084c-w437, w454). Open branch: the skill animation, because the server sent no result for either client",
+   "state": "scored 2026-12-27 survey-b64a-w89 (animation split)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "xi-trial"
    },
-   "evidence": "docs/action-shorthand-observations.json",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
    "scorecard_rows": [
-    "content: Monstrosity: using a monster skill in a field zone (menu select and /monsterskill)"
+    "slash-commands: /monsterskill with a skill and target as a Monstrosity character: request sent",
+    "slash-commands: Monstrosity: name of your own monster in action and status lines"
    ]
   },
   {
@@ -336,13 +337,27 @@
    "owner_bead": "kuluu-next-1yjl.139",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w88); third member was a trust",
    "residual_of": "slash-commands: Commands with arguments not covered on 2026-12-27: emotes, map and menu windows, action commands, /target identity, and three-member party commands",
    "triage": {
     "fixture_group": "command-sweep-args",
     "provider": "xi-trial"
    },
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json"
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "scorecard_rows": [
+    "slash-commands: Party commands with a member name (/pcmd add, kick, leader, breakup)",
+    "slash-commands: Valid /ws, /range and /shoot in battle"
+   ]
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Monstrosity /monsterskill skill motion and effects",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-1yjl.11.5",
+   "basis": "survey-b64a-w89 2026-12-27: request matched; one still per side cannot compare the motion.",
+   "reachability": "Local server, zone 100, !addallmonstrosity, !monstrosity, delStatusEffect(GESTATION), !tp 3000, /monsterskill on a near mob; paired burst with --timing. The server sends a real result.",
+   "residual_of": "slash-commands: /monsterskill with a skill and target as a Monstrosity character: request sent, chat line and animation"
   }
  ]
 }
