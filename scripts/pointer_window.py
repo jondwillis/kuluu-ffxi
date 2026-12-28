@@ -179,23 +179,36 @@ def post_right(kind, point, delta=(0, 0)):
     Q.CGEventPost(Q.kCGHIDEventTap, ev)
 
 
-def right_drag(start, dest, steps, settle):
+def drag_events(start, dest, steps, locked):
+    """(event location, delta) for each drag step.
+
+    While an app dissociates the pointer (CGAssociateMouseAndMouseCursorPosition false), hardware
+    events keep one location and carry the motion in the delta fields. locked posts that shape.
+    """
+    out, at = [], start
+    for p in interpolate(start, dest, steps):
+        out.append((start if locked else p, (round(p[0] - at[0]), round(p[1] - at[1]))))
+        at = p
+    return out
+
+
+def right_drag(start, dest, steps, settle, locked=False, held_out=None):
     """Drag with the right button held. The button always goes up, also on an error."""
     Q = quartz()
     post_move(start)
     time.sleep(0.2)
     out = {"before": cursor_location(), "during": []}
-    at = start
     post_right(Q.kCGEventRightMouseDown, start)
     try:
         time.sleep(settle)
-        for p in interpolate(start, dest, steps):
-            post_right(Q.kCGEventRightMouseDragged, p, (round(p[0] - at[0]), round(p[1] - at[1])))
-            at = p
+        for location, delta in drag_events(start, dest, steps, locked):
+            post_right(Q.kCGEventRightMouseDragged, location, delta)
             time.sleep(0.03)
             out["during"].append(cursor_location())
         time.sleep(settle)
         out["held"] = cursor_location()
+        if held_out:
+            subprocess.call(["screencapture", "-x", "-C", held_out])
     finally:
         # The release carries the pointer's own position, so it does not move the pointer.
         post_right(Q.kCGEventRightMouseUp, cursor_location())
@@ -287,7 +300,8 @@ def run(args):
         if args.dry_run:
             return 0
         require_trusted()
-        print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle)))
+        print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle,
+                                    locked=args.locked, held_out=args.held_out)))
         if args.out:
             return capture_with_cursor(win["bounds"], args.out)
         return 0
@@ -323,6 +337,9 @@ def main(argv=None):
             s.add_argument("--from", dest="start", required=True)
             s.add_argument("--to", required=True)
             s.add_argument("--steps", type=int, default=10)
+            s.add_argument("--locked", action="store_true",
+                           help="post drag events as a dissociated pointer does: location at --from, motion in the deltas")
+            s.add_argument("--held-out", help="full-display picture with the OS pointer while the button is held")
             s.add_argument("--settle", type=float, default=0.5, help="seconds held before, after and past the drag")
             s.add_argument("--out", help="picture of the window's screen area with the OS pointer, after the release")
         if name == "capture":
