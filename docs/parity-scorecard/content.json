@@ -3969,6 +3969,22 @@
    "bead": "kuluu-next-f6s0.27.59.6",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: random first line of Promyvion fellow event 54",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Holla fellow events 55 to 58 lines, Head back? menu and default",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
   }
  ]
 }
