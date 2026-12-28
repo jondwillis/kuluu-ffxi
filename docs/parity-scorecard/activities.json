@@ -979,8 +979,8 @@
    "status": "matched",
    "reason": "Synthetic overlay starts event 232; both print message 9482 from the clerk and end.",
    "bead": "kuluu-next-f6s0.27.6.1",
-   "evidence": "docs/race-brenner-paired-observations-survey-b64a-w60-20261227.json section C; artifacts/survey-b64a-w60/; Kuluu fec83f0f7; reference 4cb22de1 game 30261102_0; local server (synthetic provider overlay, not LSB-produced behaviour for event 232)",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "activities",

@@ -1,0 +1,180 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w263",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "note": "Baseline profile, --timing; launched for zdd.23.12, rvly.52, wsj6g, 5szd9, fk50.220, fk50.223, fk50.225."
+ },
+ "kuluu": {
+  "commit": "d5b13aeec",
+  "sha256_prefix": "7d7a1c132f59",
+  "profile": "run-client.py baseline, --timing, --chat-keep-visible on the first launch"
+ },
+ "server": "local slot 0 (--why db, then --why transport, full); event overlays are synthetic provider (not LSB-produced behaviour); released",
+ "evidence_root": "artifacts/implement-d433-w263",
+ "cases": [
+  {
+   "bead": "kuluu-next-kva4.20",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Pad West opens the menu. With root page 1 open West shows page 2 and again page 1, cursor row kept (row 4 Items and View House). In the Party submenu West does nothing. Stored reference reading of implement-d433-w241.",
+   "evidence": [
+    "artifacts/implement-d433-w263/kv1_kuluu.png",
+    "artifacts/implement-d433-w263/kv2_kuluu.png",
+    "artifacts/implement-d433-w263/kv3_kuluu.png",
+    "artifacts/implement-d433-w263/kv4_kuluu.png",
+    "artifacts/implement-d433-w263/kv5_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.124",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 280 !pos -12 -1.5 0.9: self z 0.5 at 1 s and 10 s. Talk 17924131: cutscene session opens; self z 0.5 and camera view_translation (-16,3.564,-0.9), pitch 0.631 unchanged over 5 s. Stored reference observation.",
+   "evidence": [
+    "artifacts/implement-d433-w263/g_before_kuluu.png",
+    "artifacts/implement-d433-w263/g_during_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.21.8",
+   "result": "conforms to the chart (not a paired trial)",
+   "ready_to_close": "yes",
+   "reading": "Vana'Bout Remove objective (synthetic 0x111 log). Requests in audio::sfx: cursor to Yes 1; tap 3 and the prompt stays; full Enter hold 2 once, no 3, prompt closes; Enter hold then cursor to No 3 (then cursor 1); No 2; mouse hold completes about 3.4 s after button down (0.5 s lead plus 2.5 s; host busy); mouse hold moved off Yes 3 and the prompt stays. Timing not scored. Reference is the static chart only, so no scorecard row.",
+   "evidence": [
+    "artifacts/implement-d433-w263/kuluu_sfx_requests.log",
+    "artifacts/implement-d433-w263/h2_kuluu.png",
+    "artifacts/implement-d433-w263/h8_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zdd.23.12",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Both on the Conquest map. After the DB change and !updateconquest 1 Kuluu receives 0x05E and the map stays. Reopen inside 120 s: unchanged in both. After 120 s Kuluu receives one 0x05E for the reopen, shows a blank map until the reply, then the same markers as the reference. The reference blank state was not captured; c2s 0x05A was not tapped.",
+   "evidence": [
+    "artifacts/implement-d433-w263/c1_ref.png",
+    "artifacts/implement-d433-w263/c1_kuluu.png",
+    "artifacts/implement-d433-w263/c3_ref.png",
+    "artifacts/implement-d433-w263/c3_kuluu.png",
+    "artifacts/implement-d433-w263/c4_kuluu.png",
+    "artifacts/implement-d433-w263/c5_ref.png",
+    "artifacts/implement-d433-w263/c5_kuluu.png",
+    "artifacts/implement-d433-w263/kuluu_0x05e_recv.log"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.15.8",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Promyvion-Dem, rpReveal 1 rpProm 53: no plate over the unnamed actor before its Talk or after its event; the event line reads 'Beatrice : ...'. Stored reference rule.",
+   "evidence": [
+    "artifacts/implement-d433-w263/p2_kuluu.png",
+    "artifacts/implement-d433-w263/p3_kuluu.png",
+    "artifacts/implement-d433-w263/p4_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.28.17.3",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Erudite Moogle, synS 7: confirm lines colour 'pinches of pungent powder II' and '... III' whole. Stored reference record. Seen beside it, not checked: the menu title reads 'Purchase 0 ? (100 pt.)' and 'Cost: 0 pt.'.",
+   "evidence": [
+    "artifacts/implement-d433-w263/e5_kuluu.png",
+    "artifacts/implement-d433-w263/e7_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.27.15.7",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Zone 231 event 779, rpScen 1 rpQuest 2: '...a serving of icecap rolanberry, and a pot of San d'Orian tea.' Stored reference record.",
+   "evidence": [
+    "artifacts/implement-d433-w263/f7_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.52",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Paired /map with key items 387 and 404. Windurst Walls: blue ring with dot at the same place, same colour (65,159,224 ref, 62,156,224 Kuluu). Fort Ghelsba: up and down arrows at the table places, blue-teal (20,130,174 ref, 70,130,180 Kuluu). Kuluu draws a thinner arrow with no dark outline; scored inside the tolerance as remaster art. Zone change itself: both clients load the zones. Blink timing not checked.",
+   "evidence": [
+    "artifacts/implement-d433-w263/w239b_ref.png",
+    "artifacts/implement-d433-w263/w239b_kuluu.png",
+    "artifacts/implement-d433-w263/w141_ref.png",
+    "artifacts/implement-d433-w263/w141_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-wsj6g",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "North Gustaberg NIN99, hornet 17211416 held. Dot red peak (reference / Kuluu): 23 (255,104,100)/(226,123,119); 26 (203,70,72)/(201,109,106); 30 (165,85,87)/(158,85,84); 34 (86,51,58)/(115,72,79); 35.5 none/(72,51,63); 38 none/none. Opacity 0.74/0.82 at 26, 0.53/0.57 at 30, 0.13/0.30 at 34. First wrong value: the dot at 34 yalm. Owner: compass dot blend in kuluu-render-windows hud/compass.rs; the model alpha 0.14 is blended in linear space (inferred from 115 = linear 0.155).",
+   "evidence": [
+    "artifacts/implement-d433-w263/ng23_ref.png",
+    "artifacts/implement-d433-w263/ng26_ref.png",
+    "artifacts/implement-d433-w263/ng30_ref.png",
+    "artifacts/implement-d433-w263/ng34_ref.png",
+    "artifacts/implement-d433-w263/ng34_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-5szd9",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "The reference cuts by width, not by letter count. Whole: Surveyfoun, Surveyfour, Surveysixn, Surveysixr, Iiiiiiiiii, 15-letter Iiiiiiiiiiiiiii, 8-letter Wwwwwwww. Cut: Surveyfounx and Surveyfounxy to 'Surveyfou...', 10-letter Wwwwwwwwww to 'Wwwwwwww...'. Kuluu stage 44 cuts Surveyfoun (10 letters) and the 15 narrow letters. First wrong value: name text 'Surveyfou...' for Surveyfoun. Owner: the ellipsize call of the player search window. Names were changed in chars on the private server while logged in. Inferred: the w78 cut of 'Surveysixn' came from a narrower column with the Petra list column.",
+   "evidence": [
+    "artifacts/implement-d433-w263/sea1_ref.png",
+    "artifacts/implement-d433-w263/sea1_kuluu.png",
+    "artifacts/implement-d433-w263/sea2_ref.png",
+    "artifacts/implement-d433-w263/sea3_ref.png",
+    "artifacts/implement-d433-w263/sea3_kuluu.png",
+    "artifacts/implement-d433-w263/sea4_ref.png",
+    "artifacts/implement-d433-w263/sea5_ref.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.220",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Both eyes (138,5.381,-2.008) and Vana 1.95/1.96. Crop x100-300 y450-600: reference (119.2,90.7,49.0), Kuluu (118.6,90.4,49.1). Unlit floor x450-600 y560-690: (65.2,61.4,67.7) and (65.3,61.5,67.7). The stage 42 blue difference came from unequal views.",
+   "evidence": [
+    "artifacts/implement-d433-w263/l3_ref.png",
+    "artifacts/implement-d433-w263/l3_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.225",
+   "result": "cause-only",
+   "ready_to_close": "no",
+   "reading": "Zone 238: both settle at height -5.0. Reference light at 0x1048b4b8 with only the own actor drawn (Vana 2:32): the own actor's slot 5, type 3 directional (0.634,0.773,0), sun/moon; not LT24, which sits in slot 4.",
+   "evidence": [
+    "artifacts/implement-d433-w263/shadow238_ref_slots.json",
+    "artifacts/implement-d433-w263/s238b_ref.png",
+    "artifacts/implement-d433-w263/s238_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-fk50.223",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Both clients docked at zone 236 !pos -40 9 -77.3, Vana 6:33 and 7:03, equal clock (reference eye (-44,6.487,-77.3)). Reference door lamps unlit, Kuluu lit. Reference census --id splt --elements, twice: spl1 and spl2 have nodes 1, instances 0, running 0, live 0: the start did not run (answer 1 of the four). Ship actor (slot 99, actor at -36.458,6.365,-77.322) bytes +0xB0..+0xB3 are all 0, so the +0xB2 bit 1 test of the chart does not explain the skip; the skip cause is not found.",
+   "evidence": [
+    "artifacts/implement-d433-w263/d5_ref.png",
+    "artifacts/implement-d433-w263/d5_kuluu.png",
+    "artifacts/implement-d433-w263/splt_ref_census.json",
+    "artifacts/implement-d433-w263/splt_ref_census2.json",
+    "artifacts/implement-d433-w263/ship_actor_ref.json"
+   ]
+  }
+ ],
+ "notes": [
+  "The stage 42 statement 'no census row projects within 60 px of either lamp' is wrong: implement-d433-w262 found splt spl1 and spl2 on the lamps (docs/charts/world-render-airship-deck-lamps.md)."
+ ],
+ "not_run": [
+  "kuluu-next-i8s67",
+  "kuluu-next-2j8rv"
+ ]
+}

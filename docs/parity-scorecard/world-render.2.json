@@ -10961,10 +10961,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
    "status": "matched",
-   "reason": "Live pair at one camera, 26 samples over 44 s: far water 1.005 and 0.998, mid 0.94 and 0.91, near 0.98 and 0.94 of the reference.",
+   "reason": "d5b13aeec, Vana 23.87 to 0.50, 21 wave-aligned pairs: far 1.008, mid 1.003, near 0.995",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/npR; artifacts/implement-084c-w735/s38/npK",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12196,10 +12196,10 @@
    "scenario": "Own GM-hidden character: translucent colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Both translucent; Kuluu draws the legs light olive where the reference keeps them dark.",
+   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
+   "identity": "d433-w259-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12213,12 +12213,10 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Pools now draw; floor (114,87,50) against (124,89,34): blue outside 0.9.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.220",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/l3_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12243,10 +12241,10 @@
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu still draws flame and halo on both door lamps; the reference draws dark lamps in the same paired frame at Vana 18:48 (artifacts/survey-b64a-w91/bastok/). No hiku generator in the particle census, so another producer draws them.",
+   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12570,6 +12568,24 @@
    "bead": "kuluu-next-f6s0.30.29",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
    "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }

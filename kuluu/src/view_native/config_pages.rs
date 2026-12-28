@@ -283,8 +283,8 @@ fn config_page_pointer_system(
 }
 
 /// Owns every key while a page is open. A held Left or Right steps a grabbed
-/// slider at the reference rate rather than the system's key repeat rate;
-/// other held keys repeat at the system rate, as in other menus.
+/// slider at its own reference rate; other held keys repeat as
+/// [`MenuKeyRepeatPlugin`](super::text_input::MenuKeyRepeatPlugin) sends them.
 fn config_page_input_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,

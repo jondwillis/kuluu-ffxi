@@ -3803,12 +3803,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: faculty list '(Remove All)' row colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu (255,209,77), reference (255,255,177).",
+   "status": "matched",
+   "reason": "(255,255,177) as the reference.",
    "bead": "kuluu-next-f6s0.27.23.13",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/mon3_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "content",
@@ -3941,12 +3940,10 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference '...a serving of icecap rolanberry', Kuluu '...A serving'.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.15.7",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/f7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "content",
@@ -3959,12 +3956,10 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws nameplate 'Feliz'; the reference draws none.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.15.8",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/p2_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "content",
@@ -4031,6 +4026,24 @@
    "bead": "kuluu-next-f6s0.27.11",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
    "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: camera route after Yes for Talk parameter 0 = 243, 231, 236, 238 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.6",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point event 779: fellow position and facing after the camera route for Talk parameter 0 = 243, 236 and 50 (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the fellow about 1.4 yalms from the reference position, facing the camera",
+   "bead": "kuluu-next-f6s0.27.15.10",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   }
  ]
 }

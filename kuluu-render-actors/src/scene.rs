@@ -1771,7 +1771,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
+    fn a_talk_releases_the_target_and_remembers_its_npc() {
         let mut last = LastTalkTarget::default();
         let mut target = Target { id: Some(8) };
         let mut lock_on = kuluu_render_core::lock_on::LockOn {
@@ -1781,22 +1781,6 @@ pub(crate) mod tests {
         last.release_for_talk(8, &mut target, &mut lock_on);
         assert_eq!((target.id, lock_on.target_id), (None, None));
         assert_eq!(last, LastTalkTarget(Some(8)));
-
-        let entities = [pc_entity(8, false)];
-        assert_eq!(last.take_reselect(&entities), Some(8));
-        assert_eq!(last.take_reselect(&entities), None);
-    }
-
-    #[test]
-    fn a_talk_target_that_left_or_cannot_be_targeted_is_forgotten() {
-        let mut last = LastTalkTarget(Some(8));
-        assert_eq!(last.take_reselect(&[pc_entity(9, false)]), None);
-        assert_eq!(last, LastTalkTarget(None));
-
-        let mut hidden = pc_entity(8, false);
-        hidden.status = kuluu_snapshot::status_type::DISAPPEAR;
-        let mut last = LastTalkTarget(Some(8));
-        assert_eq!(last.take_reselect(&[hidden]), None);
     }
 
     pub(crate) fn pc_entity(id: u32, invis: bool) -> kuluu_snapshot::Entity {

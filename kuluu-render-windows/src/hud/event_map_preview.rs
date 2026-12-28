@@ -67,10 +67,10 @@ const HOME_POINT_CATEGORY: u16 = 0;
 const SURVIVAL_GUIDE_CATEGORY: u16 = 2;
 /// The Beginner markers are always registered. The reference draws them as
 /// a yellow-green tick on the Survival Guide sheet.
-const BEGINNER_CATEGORY: u16 = 4;
+pub(crate) const BEGINNER_CATEGORY: u16 = 4;
 const ATMOS_CATEGORY: u16 = 6;
-const UP_CATEGORY: u16 = 7;
-const DOWN_CATEGORY: u16 = 8;
+pub(crate) const UP_CATEGORY: u16 = 7;
+pub(crate) const DOWN_CATEGORY: u16 = 8;
 
 /// Other markers drawn as ticks beside the hovered one. The November install
 /// places at most this many markers of the tick categories on a map that has a
@@ -563,7 +563,7 @@ fn spawn_preview_when_first_shown(
 const TICK_BLUE: Color = theme::PANEL_HIGHLIGHT;
 
 /// The yellow-green of a Beginner marker tick on the sheet.
-const TICK_YELLOW_GREEN: Color = Color::Srgba(bevy::color::palettes::css::YELLOW_GREEN);
+pub(crate) const TICK_YELLOW_GREEN: Color = Color::Srgba(bevy::color::palettes::css::YELLOW_GREEN);
 
 /// The warm grey of an Atmos marker tick. The reference draws a pale figure
 /// near (190, 176, 162); the CSS tan is the nearest named colour.
@@ -571,7 +571,7 @@ const TICK_TAN: Color = Color::Srgba(bevy::color::palettes::css::TAN);
 
 /// The teal-blue of an Up or Down marker tick. The reference draws (18, 133, 183); the
 /// CSS steel blue is the nearest named colour.
-const TICK_TEAL: Color = Color::Srgba(bevy::color::palettes::css::STEEL_BLUE);
+pub(crate) const TICK_TEAL: Color = Color::Srgba(bevy::color::palettes::css::STEEL_BLUE);
 
 /// A small upright tick in title-text units.
 fn tick_node(display: Display) -> Node {

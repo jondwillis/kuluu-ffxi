@@ -888,6 +888,7 @@ async fn run_map_session(
         current_zone_id,
         current_zone_sub_no: None,
         zone_songs: Default::default(),
+        conquest_awaiting: false,
         deferred_zone_lines: None,
         self_pos,
         self_pos_seeded,
@@ -1481,12 +1482,14 @@ fn handle_sub_packet(
         pending_linkshell_requests,
         self_server_status,
         pending_actor_requests,
+        conquest_awaiting,
         ..
     } = &mut *ctx;
     let self_char_id = *self_char_id;
     use ffxi_proto::map::s2c;
     if sub.opcode == s2c::LOGIN {
         pending_actor_requests.clear();
+        *conquest_awaiting = false;
     }
     track_self_server_status(sub.opcode, sub.data, self_char_id, self_server_status);
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
@@ -3494,23 +3497,36 @@ fn event_speech_item_ranges(
     let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
     // Id 0 names no item. Without this filter, a zero parameter matched the
     // closing full stop of Azette's license line and coloured it as an item.
-    for id in nums
+    let mut candidates: Vec<_> = nums
         .iter()
         .filter_map(|&n| u16::try_from(n).ok())
         .filter(|&id| id != 0)
-    {
-        let names = [
-            (items.item_log_name(id), ChatSpanKind::Item),
-            (items.item_log_plural_name(id), ChatSpanKind::Item),
-            (
-                ffxi_vocab::item_names::lookup(id).map(str::to_string),
-                ChatSpanKind::Item,
-            ),
-            // The plural comes first: "Moglophones II" would otherwise match
-            // only its singular stem and leave the rest of the name plain.
-            (items.key_item_plural_text(id), ChatSpanKind::KeyItem),
-            (items.key_item_name(id), ChatSpanKind::KeyItem),
-        ];
+        .map(|id| {
+            let names = [
+                (items.item_log_name(id), ChatSpanKind::Item),
+                (items.item_log_plural_name(id), ChatSpanKind::Item),
+                (
+                    ffxi_vocab::item_names::lookup(id).map(str::to_string),
+                    ChatSpanKind::Item,
+                ),
+                // The plural comes first: "Moglophones II" would otherwise match
+                // only its singular stem and leave the rest of the name plain.
+                (items.key_item_plural_text(id), ChatSpanKind::KeyItem),
+                (items.key_item_name(id), ChatSpanKind::KeyItem),
+            ];
+            let longest = names
+                .iter()
+                .filter_map(|(name, _)| name.as_ref())
+                .filter(|name| folded.contains(&name.to_ascii_lowercase()))
+                .map(String::len)
+                .max();
+            (longest, names)
+        })
+        .collect();
+    // A menu's parameters list "pungent powder" before "pungent powder II".
+    // The longest name claims its text first, so the suffix stays in its span.
+    candidates.sort_by_key(|(longest, _)| std::cmp::Reverse(*longest));
+    for (_, names) in candidates {
         let hit = names.into_iter().find_map(|(name, kind)| {
             // Unused ids carry the name ".", which would colour a full stop.
             let name = name.filter(|n| n.chars().any(char::is_alphanumeric))?;

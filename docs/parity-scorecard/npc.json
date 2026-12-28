@@ -5341,12 +5341,10 @@
   {
    "family": "npc",
    "scenario": "Talk event: height of the local player when the server height is above the floor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After an in-zone warp the grounded height does not persist; Kuluu draws the server height.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.124",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/g_before_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "npc",
@@ -5392,6 +5390,14 @@
    "bead": "kuluu-next-f6s0.24.49",
    "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/first_line.png",
    "identity": "b64a-w95-dcaa04d5f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm line for pungent powder II and III: the whole item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.3",
+   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }

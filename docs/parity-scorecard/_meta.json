@@ -2736,6 +2736,49 @@
    "host": "laptop",
    "date": "2026-12-27"
   },
+  "d433-w259-e5344e35b": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline 1280x720; xi-ref-fog drawlog build, xi-ref-audio silent sink for music",
+   "kuluu_commit": "e5344e35b",
+   "kuluu_profile": "run-client.py baseline, --chat-keep-visible; stage 42 build, sha256 8ced8d051cc3",
+   "server": "local slot 0, time changes",
+   "host": "mini",
+   "date": "2026-12-27"
+  },
+  "d433-w260-88ad545a1": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "88ad545a1",
+   "kuluu_profile": "run-client.py baseline menu profile, minimal-ui; stage 43 build",
+   "reference_profile": "stored observations, baseline",
+   "server": "local lazy stack",
+   "date": "2026-12-27"
+  },
+  "d433-w263-d5b13aeec": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline --timing on the local server for map, compass, search, conquest, lamp pool; stored records for the other rows",
+   "kuluu_commit": "d5b13aeec",
+   "kuluu_profile": "run-client.py baseline --timing; stage 44 build, sha256 7d7a1c132f59",
+   "server": "local slot 0 (--why db, then --why transport), synthetic provider event overlays",
+   "host": "mini",
+   "date": "2026-12-27"
+  },
+  "d433-w270-d5b13aeec": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline 1280x720, 15 FPS",
+   "kuluu_commit": "d5b13aeec",
+   "kuluu_profile": "run-client.py baseline, 15 FPS; stage 44 build, sha256 7d7a1c132f59",
+   "server": "local server slot 1 (lazy, --why overlay), synthetic event overlays",
+   "host": "mini",
+   "date": "2026-12-27"
+  },
   "survey-b64a-w89-dcaa04d5f": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
