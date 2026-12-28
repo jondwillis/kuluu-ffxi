@@ -169,7 +169,7 @@
    },
    "evidence": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json",
    "chart": "docs/charts/zone-change-timing.md#zone-line-and-mog-house-entry-timing",
-   "chart_game": "2026-11-02",
+   "chart_game": "30261102_0",
    "chart_unknowns": [
     "drawn length of fdo0 and fdi0; only the 60-unit client timers were followed",
     "base send interval and interval on the new connection",
