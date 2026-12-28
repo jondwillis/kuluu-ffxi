@@ -2144,12 +2144,11 @@
   {
    "family": "communication",
    "scenario": "Search result Options comment reply delayed until after the Options box closes or a new search replaces the results: whether and when the lines print",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Busy state, post-close print, header and lines agree within 5 s. Kuluu drops a reply after its 5 s search timeout; the reference printed replies delayed 8 s and 20 s.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: Kuluu b6d61345e on local slot 0 with fault_proxy s2c delay on the search port, against the reference half of implement-d433-w321. Delay 8 s: header and comment print at 8.17 s (reference 9.15 s); delay 20 s: 20.17 s (reference 20.9 s); both after the box closed. Second Options opening while pending sends no new request (proxy c2s +1 in total) and the first reply prints at 8.11 s. Kuluu prints 0.7 to 1.0 s earlier because it sends the request at Options open.",
    "bead": "kuluu-next-zdd.7.4",
-   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
-   "identity": "implement-d433-w321-ca1ee1116"
+   "evidence": "artifacts/implement-5f9d-w3/zdd74; docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "communication",

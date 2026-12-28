@@ -546,10 +546,10 @@
    "family": "nameplate",
    "scenario": "Target name label pulse period",
    "status": "matched",
-   "reason": "Within tolerance: main target NPC, reference period 0.758 s and Kuluu 0.750 s, dim level 0.83 and 0.84 of peak. The reference holds full brightness longer than the Kuluu sine.",
+   "reason": "Within tolerance: main target NPC, Kuluu b6d61345e pulse period 22.5 rendered frames (0.750 s at 30 FPS; reference 0.758 s), solid top 13 frames of 22.5, one dip per cycle, glyph fill 0.74 of peak (stored reference fill 0.80, ratio 0.93). The flat top now matches the reference's longer hold.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -600,12 +600,11 @@
   {
    "family": "nameplate",
    "scenario": "Target name label pulse moves to the sub-target candidate while a sub-target is open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "During /wave <stnpc> with the candidate moved off the main target, the reference pulses the candidate name and holds the main target steady. Kuluu pulses the main target and holds the candidate steady.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: with /wave <stnpc> and the candidate moved off the main target (main Melledanne, candidate Gizel), Kuluu b6d61345e pulses the candidate name (period 22.5 frames, solid top 13, fill 0.77 of peak; reference candidate Authere 0.79) and holds the main target steady (1.000; reference Blendare steady). After Escape the pulse returns to the main target (0.78) and the other name holds.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
-   "identity": "b64a-w100-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",
@@ -639,12 +638,11 @@
   {
    "family": "nameplate",
    "scenario": "Target pulse on another player's name: the icons hold while the letters pulse",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Both pulse at about 0.75 s. Kuluu pulses the icon too; the reference icon holds.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28: hard-targeted another player (Trialfr), Kuluu b6d61345e pulses the name letters (189 to 255, 0.74 of peak; reference 0.73), period 22.5 frames, solid top 13, and holds the icon constant (R 207.0 to 207.1, B 80.6 to 80.7 over 90 frames; reference icon mean blue 148 to 149). The Kuluu icon is the red New Adventurer '?' marker in this fixture.",
    "bead": "kuluu-next-f6s0.37.9",
-   "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
-   "identity": "b64a-w122-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/pulse; docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "nameplate",

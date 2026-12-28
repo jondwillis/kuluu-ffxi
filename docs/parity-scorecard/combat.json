@@ -2854,10 +2854,10 @@
    "scenario": "Battle log: the Skillchain line prints with the chain effect, about 1 s after the weapon skill line",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu 29fae3e3a prints both at the same moment.",
+   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu b6d61345e prints it 0.07 s after: the held line releases on the AdditionalEffect (0x80) stage, which runs in the same frame as the weapon skill's DamageCallback stage that releases 'uses' (+78 to 84 us). The chain's damage number is already scheduled 0.9 s after that stage.",
    "bead": "kuluu-next-ptu4.41",
-   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
-   "identity": "b64a-w105-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w3/ptu441; docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "implement-5f9d-w3-b6d61345e"
   },
   {
    "family": "combat",
