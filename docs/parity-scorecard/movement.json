@@ -1302,12 +1302,12 @@
   {
    "family": "movement",
    "scenario": "Server position change into a narrow cleft (!pos, Escha - Zi'Tah): the own actor keeps the server height",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu read height -6.61 and -6.22, the reference -0.10 (2026-12-27).",
+   "reason": "Kuluu cbccdf364 reads own height -0.101 after 60 s; the reference read -0.08 to -0.10.",
    "bead": "kuluu-next-dwfc.5.61",
-   "evidence": "docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l1.log; reference docs/escha-einherjar-paired-observations-survey-b64a-w23-20261227.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "movement",

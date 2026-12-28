@@ -12146,12 +12146,12 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27 survey-b64a-w91: camera position and yaw read equal from both clients. The reference shows the pillar; Kuluu does not. Kuluu draws the airship hall offset to the right, more with distance (door centre 705 px against 641, lamp centre 682 against 642, of 1280), so the hall wall hides the pillar. The pillar itself is not shown to be missing. Next: compare the docked ship model transform (yaw) with the reference.",
+   "reason": "Kuluu cbccdf364 at Vana 18:40: lamp fixtures at x 483 and 800, door centre 640, and the pillar and crossed timbers show through the door, as the reference frame.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "artifacts/survey-b64a-w91/bastok/",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l2_dock1/f000000.png; reference artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "world-render",
@@ -12437,12 +12437,12 @@
   {
    "family": "world-render",
    "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db drops a tree whose model middle is left of the view, and trees beyond 35 yalms. The reference gives bodies to the nearest 50 actors at any distance. Both fixes are uncompiled.",
+   "reason": "Kuluu cbccdf364 submits 17725440, 17725441 and 17725449 at both recorded poses, as the reference draws them.",
    "bead": "kuluu-next-6456g",
-   "evidence": "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; docs/actor-body-limit-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/tree",
-   "identity": "084c-w776-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/model_draws_231.json; artifacts/implement-d433-w327/model_draws_231_near.json; reference docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "world-render",
