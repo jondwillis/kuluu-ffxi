@@ -2914,7 +2914,7 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest open and close animation during event 362",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w91): docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.26",
    "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",
@@ -3139,6 +3139,13 @@
    "residual_of": "content: Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
    "basis": "The 2026-12-27 pair covered Dem events 53 and 54. The reference drew one first line five times; Kuluu drew three.",
    "reachability": "Fixture promyvion-fellow-talk-53-58; runsheet step P5. Kuluu talks to the unnamed actor with the agent action talk (Tab does not select it)."
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Garden node model when no harvests remain, and on zone entry with depleted words set",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.15"
   }
  ]
 }
