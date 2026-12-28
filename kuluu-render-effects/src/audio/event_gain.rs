@@ -112,8 +112,12 @@ impl EventSoundGains {
         })
     }
 
+    /// Starts a group's fade. A running fade ends first, at its own target.
     fn set(&mut self, group: SoundGroup, to: f32, frames: u16) {
         let gain = &mut self.gains[group as usize];
+        if let Some(ramp) = gain.ramp.take() {
+            gain.current = ramp.to;
+        }
         if frames == 0 {
             *gain = Gain {
                 current: to,
@@ -129,10 +133,17 @@ impl EventSoundGains {
         });
     }
 
+    /// Starts one fade for each group bit, then one for every group when the master bit is
+    /// set, so a mask with both puts the named group at the target at once.
     fn apply(&mut self, mask: u8, permille: u16, frames: u16) {
         let to = f32::from(permille) / f32::from(SOUND_GAIN_UNITY_PERMILLE);
         for group in SoundGroup::ALL {
-            if mask & (group.bit() | SOUND_TYPE_MASTER) != 0 {
+            if mask & group.bit() != 0 {
+                self.set(group, to, frames);
+            }
+        }
+        if mask & SOUND_TYPE_MASTER != 0 {
+            for group in SoundGroup::ALL {
                 self.set(group, to, frames);
             }
         }
@@ -256,6 +267,54 @@ mod tests {
             step(&mut app, 0);
             assert_eq!(gains(&app), want, "mask {mask:#x}");
         }
+    }
+
+    #[test]
+    fn a_master_bit_with_every_group_bit_steps_at_once() {
+        let mut app = app();
+        let every_bit = SOUND_TYPE_EFFECT | SOUND_TYPE_SYSTEM | SOUND_TYPE_ZONE | SOUND_TYPE_MASTER;
+        push(&mut app, volume(every_bit, 0, 60));
+        step(&mut app, 0);
+        assert_eq!(gains(&app), [0.0; 3]);
+    }
+
+    #[test]
+    fn group_bits_alone_and_the_master_bit_alone_ramp() {
+        for (mask, want) in [
+            (SOUND_TYPE_SYSTEM | SOUND_TYPE_ZONE, [1.0, 0.5, 0.5]),
+            (SOUND_TYPE_MASTER, [0.5, 0.5, 0.5]),
+        ] {
+            let mut app = app();
+            push(&mut app, volume(mask, 0, 60));
+            step(&mut app, 0);
+            step(&mut app, 30);
+            for (gain, want) in gains(&app).into_iter().zip(want) {
+                assert!(
+                    (gain - want).abs() < 0.01,
+                    "mask {mask:#x}: {:?}",
+                    gains(&app)
+                );
+            }
+            step(&mut app, 31);
+            assert_eq!(gains(&app)[2], 0.0, "mask {mask:#x}");
+        }
+    }
+
+    #[test]
+    fn a_second_fade_starts_at_the_first_ones_target() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_ZONE, 0, 60));
+        step(&mut app, 0);
+        step(&mut app, 30);
+        push(&mut app, volume(SOUND_TYPE_ZONE, 500, 60));
+        step(&mut app, 0);
+        let ramp = app
+            .world()
+            .resource::<EventSoundGains>()
+            .ramp(SoundGroup::Zone)
+            .expect("the second fade is running");
+        assert_eq!((ramp.from, ramp.to), (0.0, 0.5));
+        assert_eq!(gains(&app)[2], 0.0);
     }
 
     #[test]
