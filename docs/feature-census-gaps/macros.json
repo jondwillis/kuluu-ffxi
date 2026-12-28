@@ -315,13 +315,24 @@
   {
    "family": "macros",
    "scenario": "Gamepad: a second trigger pull while the macro palette of that trigger is open",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-kva4.26",
    "confidence": "exists",
    "basis": "2026-12-28, reference only: a second pull closed the left palette in one run and left the right palette open in another.",
    "reachability": "Virtual pad reference (build/reference-vpad-4cb22de1) and Kuluu: pull, release and pull each trigger again at several intervals. Client code decides it: chart first.",
-   "evidence": "docs/autorun-stick-steer-reference-20261228.json"
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json",
+   "chart": "docs/charts/macros-gamepad-trigger-palette.md#second-trigger-pull-on-an-open-palette",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The hold times of the two recorded second pulls, and whether the right palette closed and opened again on screen",
+    "The trigger threshold of a DirectInput pad",
+    "The meaning of the gate states and the two non-palette windows that still allow a pull",
+    "Whether a press is lost in play when another window closes in the same frame",
+    "Whether a window or zone change can remove the palette while the open value stays set",
+    "What Up and Down do on an open palette while a trigger is held"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
