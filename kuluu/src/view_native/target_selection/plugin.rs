@@ -8,7 +8,7 @@ use crate::view_native::AppPhase;
 
 use super::actor_order::{self, ActorOrder};
 use super::model::TargetRequest;
-use super::{ground_target, input as selection_input, party_cursor, sub_target};
+use super::{command_range, ground_target, input as selection_input, party_cursor, sub_target};
 
 /// The target selection stages, ordered after world input mapping and before
 /// text input, command dispatch, and the target HUD. Text input reads the

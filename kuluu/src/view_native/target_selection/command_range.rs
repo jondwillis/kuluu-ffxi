@@ -59,6 +59,7 @@ pub(crate) fn pick_range_system(
     let range = match state.action {
         SubTargetAction::Spell(spell) => catalog
             .as_deref()
+            .and_then(|c| c.catalog().ok())
             .and_then(|c| c.metadata(ffxi_dat::spell_catalog::SpellId(spell)).ok())
             .and_then(|record| CommandRange::of_record_code(record.range_code)),
         SubTargetAction::WeaponSkill(skill) => command(skill),

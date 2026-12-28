@@ -1620,6 +1620,30 @@ mod tests {
         assert_eq!(far.world_pos, AUTHORED);
     }
 
+    /// Limits read from the reference light table over two periods:
+    /// docs/zone-light-life-track-paired-implement-2d89-20261228.json.
+    #[test]
+    fn real_dat_promyvion_dem_light_moves_as_far_as_the_reference_light() {
+        const PROMYVION_DEM_DAT: u32 = 118;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let path = root.resolve(PROMYVION_DEM_DAT).unwrap().path_under(&root);
+        let lights = point_lights_from_dat(&std::fs::read(path).unwrap());
+        let light = lights
+            .iter()
+            .find(|light| light.light_id == u32::from_le_bytes(*b"se25"))
+            .unwrap();
+        let at = |age: u32| light.evaluate(0.0, f64::from(age), None).world_pos;
+        let period = light.life.as_ref().unwrap().frames as u32;
+        let (low, high) = (0..period).fold((Vec3::MAX, Vec3::MIN), |(low, high), age| {
+            (low.min(at(age)), high.max(at(age)))
+        });
+        let near = |value: f32, reference: f32| (value - reference).abs() < 0.2;
+        assert!(near(low.y, 6.50) && near(high.y, 7.82), "{low} {high}");
+        assert!(near(low.x, 312.12) && near(high.x, 317.82), "{low} {high}");
+    }
+
     #[test]
     fn a_light_with_no_authored_theta_is_dark_until_its_track_rises() {
         let lamp = ZonePointLight {

@@ -6471,6 +6471,7 @@ mod tests {
             item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
             item_help_lines: Vec::new(),
+            model_radii: Default::default(),
             item_signatures: Vec::new(),
             stats: None,
             bazaar: None,
