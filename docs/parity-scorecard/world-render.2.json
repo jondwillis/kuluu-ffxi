@@ -13206,6 +13206,13 @@
    "bead": "kuluu-next-w7r7.187",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26_orbs.png",
    "identity": "b64a-w107-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
+   "status": "matched",
+   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
+   "identity": "b64a-w113-29fae3e3a"
   }
  ]
 }

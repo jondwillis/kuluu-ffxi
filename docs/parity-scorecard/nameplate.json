@@ -616,6 +616,16 @@
    "bead": "kuluu-next-f6s0.114",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
    "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu plate is lower than the reference: about 0.15 yalm on mount 37 and 0.1-0.2 on mount 1 (pose 6); mount 29 and pose 3 not measured",
+   "bead": "kuluu-next-f6s0.115",
+   "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/s37-2_ref.png k37-2_kuluu.png",
+   "identity": "b64a-w113-29fae3e3a"
   }
  ]
 }
