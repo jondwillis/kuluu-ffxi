@@ -131,6 +131,17 @@
    "host": "laptop",
    "date": "2026-12-26"
   },
+  "2d89-w29-desk-e4e3d7744": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored survey-b64a-w90 delivery frames, run-reference.py --timing",
+   "kuluu_commit": "e4e3d7744",
+   "kuluu_profile": "stored implement-d433-w313 delivery frames",
+   "server": "stored frames; no server run",
+   "host": "mini",
+   "date": "2026-12-28"
+  },
   "d433-w96-bb2e88e0c": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
