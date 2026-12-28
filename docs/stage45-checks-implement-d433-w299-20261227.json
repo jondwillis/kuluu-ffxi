@@ -1,0 +1,42 @@
+{
+  "title": "Stage 45 checks, L4 pair with a live reference",
+  "actor": "implement-d433-w299",
+  "date": "2026-12-27",
+  "identity": {
+    "kuluu": "8b6a342ba, sha256 2ff6c9a9d8dc, --timing, --master-volume 1 with host output muted",
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing; party launch used the pinned app, later launches /Volumes/Kuluu/src/xi-ref-audio (pin plus sound-log host patch) with --silent-audio FFXI_SOUND_LOG=1",
+    "server": "private local slot 0, --why weather (full); discarded at release, no shared-server state changed"
+  },
+  "runsheet": "docs/runsheets/stage45-checks-implement-d433-w286-20261227.md",
+  "results": {
+    "kuluu-next-f6s0.37.18": {
+      "fixture": "Surveyref leader, Surveynat, Surveyfivn in Northern San d'Oria; SMN99/WHM49, each with its own Carbuncle; typed line /ma \"Cure\" <stpt>",
+      "same": "cursor on party rows; starts on row 0 with self targeted and on a targeted member's row; Up and Down step and wrap over the rows; Left and Right do nothing; Escape drops the command; Enter casts on the chosen in-zone member",
+      "differs": [
+        "pet: the reference cycle was rows 0,1,2 only in 7 steps; Kuluu includes the pet (chart says the pet is a candidate)",
+        "Tab: the reference cursor did not move on an injected Tab; Kuluu steps",
+        "confirm on the out-of-zone member: reference prints 'You cannot attack that target.' and casts nothing; Kuluu casts Cure on the caster (member act_index 1024 equals the caster's zone index)",
+        "marker colour: reference blue-violet, Kuluu white",
+        "party window order in the member's view: Kuluu lists the out-of-zone member (joined third) above the leader; the reference half of this view was not captured"
+      ],
+      "not_run": "macro line continuation and cancel",
+      "evidence": ["artifacts/implement-d433-w299/pc/cursor_grid.png", "artifacts/implement-d433-w299/pc/up_grid.png", "artifacts/implement-d433-w299/pc/lr_tab.png", "artifacts/implement-d433-w299/pc/start_target_grid.png", "artifacts/implement-d433-w299/pc/zoned_log.png"]
+    },
+    "kuluu-next-f6s0.129": {
+      "same": "La Theine Plateau, same walk: dry se101006 on both, rain se101015 on both; West Ronfaure gate dry se101005 on both",
+      "observation": "West Ronfaure gate with server weather 6: Kuluu played se101014, the reference environment stayed suny and opened no new footstep file (not scored; material equality is inferred from the same input path)",
+      "not_run": "material 3 or 4 fallback sound",
+      "evidence": ["artifacts/implement-d433-w299/logs/ref-sound-opens.log", "artifacts/implement-d433-w299/logs/kuluu-audio.log", "artifacts/implement-d433-w299/foot/lathene_rain_ref.png"]
+    },
+    "kuluu-next-zm81.27.3": {
+      "same": "Feretory zone-in opens music126 on both (Kuluu slot 6, mog_house true)",
+      "kuluu_only": "after !monstrosity, zone 100 login slots 2 and 3 are track 70",
+      "not_run": "engage as a monstrosity on the reference (/attack did not engage); Kuluu engage; Mog House from 230",
+      "evidence": ["artifacts/implement-d433-w299/logs/ref-sound-opens.log", "artifacts/implement-d433-w299/logs/kuluu-audio.log"]
+    },
+    "kuluu-next-zm81.27.2": {
+      "not_run": "case B. Every 5C A0 event in zones 102 and 182 (102 event 19, 182 events 123, 124, 127, 26) is held by several actor blocks, so !cs with the player as actor cannot select it. Talking to Walk of Echoes ??? (17523345) first was tried; no NPC entity loaded there"
+    },
+    "not_run": ["kuluu-next-16kj.2", "kuluu-next-f6s0.130", "kuluu-next-zdd.156", "kuluu-next-f6s0.18.11.8.12"]
+  }
+}
