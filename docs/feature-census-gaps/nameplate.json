@@ -337,12 +337,12 @@
    "owner_bead": "kuluu-next-f6s0.37.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "reachable"
    },
-   "evidence": "docs/config-targeting-paired-observations-20261202.json",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "chart": "docs/charts/nameplate-target-pulse.md#target-name-label-pulse",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -353,7 +353,12 @@
     "Whether other code writes the actor pulse flag",
     "What the unpulsed second string drawn with the name holds"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "scorecard_rows": [
+    "nameplate: Target name label pulse period",
+    "nameplate: Target name label pulse moves to the sub-target candidate while a sub-target is open"
+   ]
   },
   {
    "family": "nameplate",

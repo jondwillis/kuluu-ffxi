@@ -913,6 +913,15 @@
    "bead": "kuluu-next-rvly.37",
    "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/compass/",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Help caption scroll: one-second pause on the first long hint of a new process and on pointer hover, then 60 px/s",
+   "status": "matched",
+   "reason": "Within tolerance: reference 30 frames at 30 FPS to the first movement in both cases, Kuluu 1.07 s and 1.09 s; both scroll 60 px/s.",
+   "bead": "kuluu-next-sfv4.3",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   }
  ]
 }
