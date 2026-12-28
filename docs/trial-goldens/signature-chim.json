@@ -1,0 +1,32 @@
+{
+ "name": "signature-chim",
+ "specs": [
+  {
+   "name": "uses",
+   "path": "chat",
+   "contains": "uses Tenebrous Mist"
+  },
+  {
+   "name": "readies",
+   "path": "chat",
+   "contains": "readies Tenebrous Mist"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "combat lines of !mobskill 2022 on model 1805",
+ "recorded_at": 1798329600,
+ "ref": {
+  "uses": true,
+  "readies": true
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/signature-action-observations-survey-b64a-w87-20261227.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "platform": "macOS"
+  }
+ }
+}
