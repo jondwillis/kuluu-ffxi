@@ -1,0 +1,35 @@
+{
+ "title": "Viruna 0x23 position proxy on a running party member, and a partial watched-gait trial",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w102",
+ "beads": ["kuluu-next-dwfc.5.62", "kuluu-next-fk50.226"],
+ "identities": {
+  "server": "shared xi-trial",
+  "game": "30261102_0",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py --timing, baseline",
+  "kuluu": "kuluu-29fae3e3a sha256 b963008827f0, run-client.py baseline --timing",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), one party, West Ronfaure from (-440,-50.06,405/409), runner heading +x"
+ },
+ "load_note": "Host load 45 to 86 on 10 cores. Effects started 4 to 12 s after the cast command, and remote positions arrived in bursts. Effect timing is not judged.",
+ "viruna_run": {
+  "method": "Per-generator census of directory cyua in both clients at about 6 to 10 Hz against the runner's drawn position in the same client. dx is element x minus actor x; samples are not simultaneous, so dx carries the sampling skew of a 5 yalm/s runner.",
+  "kuluu_runs_reference_casts": {
+   "reference_observer": "0x23 generators un00 un01 sh00 sh01 sid0 sid1 tm00 pps0 move with the runner: dx -1.14..0.00, north offset 0.01, elements travel 4.9 to 8.9 yalms; height follows the climb",
+   "kuluu_self": "the same generators move with the runner: dx 0.19..0.49, north offset -0.02, elements travel 5.5 to 10.2 yalms; height follows the climb"
+  },
+  "reference_runs_kuluu_casts": {
+   "reference_self": "same generators follow: dx -0.30..-0.25, north offset 0.01, elements travel 4.2 to 8.1 yalms",
+   "kuluu_observer": "same generators follow: dx 0.02..1.93, north offset -0.05..0.00, elements travel 7.5 yalms (un00 un01 ended before the remote runner moved)"
+  },
+  "standing_control": "Kuluu target standing: offsets x 0.02 and height 1.05 in both clients",
+  "frames": "artifacts/survey-b64a-w102/B7_ref2.png, B7_ref3.png, B7_kuluu1.png, B7_kuluu2.png",
+  "series": "artifacts/survey-b64a-w102/runA2.json, runA3.json, runB7.json",
+  "result": "matched; chart held (follows on three axes)"
+ },
+ "watched_gait_partial": {
+  "scope": "Reference watches the Kuluu runner at base speed only. Not scored.",
+  "observed": "The reference took idl0, run0 and wlk0 with a layer rate that moved between 0.5 and 3.0. The runner held the walk key for 7 s, and the reference drew the travel in about 3.5 s. Clip loops per yalm could not be measured: the 10 Hz position poll did not line up with the trace.",
+  "not_run": "!speed 75 and 25, and the Kuluu watcher. A rate comparison needs a lower host load, or per-frame actor position in the motion trace.",
+  "series": "artifacts/survey-b64a-w102/g_k50.trace.json, g_k50.pos.json"
+ }
+}
