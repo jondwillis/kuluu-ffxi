@@ -589,11 +589,11 @@
   },
   {
    "family": "input",
-   "scenario": "/heal or heal key under a costume: refusal line and no request",
+   "scenario": "/heal, /sit or their keys under a costume: refusal line and no request",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.139",
-   "basis": "Static read implement-2d89-w55: the reference /heal handler prints error message 177 under a costume and sends nothing; Kuluu has no costume test. Not observed."
+   "basis": "Static read implement-2d89-w55 and w59: the reference /heal and /sit handlers print error message 177 under a costume and send nothing. Kuluu has the test since implement-2d89-w59 (uncompiled). Not observed."
   }
  ]
 }

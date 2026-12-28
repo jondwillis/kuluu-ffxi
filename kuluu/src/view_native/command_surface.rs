@@ -509,6 +509,7 @@ pub mod error_message {
     pub const WHILE_FISHING: u16 = 77;
     pub const DURING_SYNTHESIS: u16 = 78;
     pub const WHILE_CHARMED: u16 = 151;
+    /// `/heal` and `/sit` also print it under a costume.
     pub const WHILE_IN_COSTUME: u16 = 177;
     /// "You cannot use that command while unconscious." The reference printed
     /// it for `/heal`, `/ma` and say text typed while defeated.

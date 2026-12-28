@@ -1507,9 +1507,11 @@ pub fn handle_input_system(
     // That retail's action never engages is unverified.
 
     if bindings.just_pressed(Action::Sit, keys) {
-        // Refused from a heal rest like a typed /sit.
+        // Refused from a heal rest and under a costume like a typed /sit.
         if rest_stance.kind == kuluu_render::combat_stance::RestKind::Heal {
             refuse_rest_key(&mut output, error_message::WHILE_HEALING);
+        } else if state.snapshot.self_wears_costume() {
+            refuse_rest_key(&mut output, error_message::WHILE_IN_COSTUME);
         } else {
             let _ = cmd_tx.0.try_send(AgentCommand::Sit {
                 mode: kuluu_session::state::HealMode::Toggle,
@@ -1527,7 +1529,8 @@ pub fn handle_input_system(
         );
     }
     if just(Action::ChordHeal) {
-        toggle_heal(rest_stance.kind, &mut output, &cmd_tx);
+        let costume = state.snapshot.self_wears_costume();
+        toggle_heal(rest_stance.kind, costume, &mut output, &cmd_tx);
     }
 
     if just(Action::ChordAttack) {
@@ -1602,7 +1605,7 @@ fn press_lock_or_rest(
         }
         LockOnToggle::Cleared => "lock-on cleared".into(),
         LockOnToggle::NoTarget => {
-            toggle_heal(rest, output, cmd_tx);
+            toggle_heal(rest, state.snapshot.self_wears_costume(), output, cmd_tx);
             return;
         }
     };
@@ -1610,14 +1613,19 @@ fn press_lock_or_rest(
 }
 
 /// Asks the server for the other rest state. The pose changes when the server status does. A
-/// sit refuses the request, as a typed /heal does.
+/// sit or a costume refuses the request, as a typed /heal does.
 fn toggle_heal(
     rest: kuluu_render::combat_stance::RestKind,
+    costume: bool,
     output: &mut WorldOutputParams,
     cmd_tx: &CommandTx,
 ) {
     if rest == kuluu_render::combat_stance::RestKind::Sit {
         refuse_rest_key(output, error_message::WHILE_SITTING);
+        return;
+    }
+    if costume {
+        refuse_rest_key(output, error_message::WHILE_IN_COSTUME);
         return;
     }
     let _ = cmd_tx.0.try_send(AgentCommand::Heal {

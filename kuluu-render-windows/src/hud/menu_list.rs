@@ -550,7 +550,7 @@ fn wrap_questions(
 }
 
 /// Gives the row labels of a list whose [`RowText`] changed after they spawned that role's
-/// face and size.
+/// face and size. Notes follow a change to or from [`RowText::Tagged`].
 fn restyle_row_faces(
     mut commands: Commands,
     lists: Query<(Entity, &RowText), Changed<RowText>>,
@@ -564,9 +564,31 @@ fn restyle_row_faces(
         let menu = role.menu_face();
         let size = bevy::text::FontSize::from(role.label_size());
         for label in children.iter_descendants(list) {
-            let Ok((RowPart::Label, menu_face)) = labels.get(label) else {
+            let Ok((part, menu_face)) = labels.get(label) else {
                 continue;
             };
+            if matches!(part, RowPart::Note) {
+                let tagged = *role == RowText::Tagged;
+                if tagged == menu_face {
+                    continue;
+                }
+                if tagged {
+                    commands
+                        .entity(label)
+                        .insert((MenuLabelFace, style::text_outline()));
+                } else {
+                    commands
+                        .entity(label)
+                        .remove::<(MenuLabelFace, TextShadow)>();
+                }
+                if let Ok(mut font) = fonts.get_mut(label) {
+                    *font = style::text_font(role.note_size());
+                }
+                continue;
+            }
+            if !matches!(part, RowPart::Label) {
+                continue;
+            }
             if menu_face == menu {
                 continue;
             }

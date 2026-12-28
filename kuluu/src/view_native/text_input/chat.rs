@@ -879,6 +879,30 @@ mod plugin_tests {
             .collect()
     }
 
+    /// The refusal reads the worn costume model, so it holds without the Costume effect.
+    #[test]
+    fn rest_under_a_costume_is_refused_and_sends_nothing() {
+        const OWN_ID: u32 = 7;
+        let (mut app, mut rx) = app(true);
+        let mut own = super::super::text_tokens::tests::named_entity(OWN_ID, "Me");
+        own.costume = Some(1);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(OWN_ID);
+        scene.snapshot.entities = vec![own];
+        for line in ["/heal", "/sit"] {
+            submit_line(&mut app, line);
+            assert_eq!(
+                emitted_feedback(&mut app),
+                [CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WHILE_IN_COSTUME
+                )],
+                "{line}"
+            );
+            assert!(sent(&mut rx).is_empty(), "{line}");
+        }
+    }
+
     /// `/chatmode shout` sets the default; the next plain line is a shout
     /// (kuluu-next-1yjl.58).
     #[test]
