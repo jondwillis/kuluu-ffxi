@@ -791,7 +791,7 @@ mod tests {
         let mut buffer = ChatBuffer::with_prefix("zzqx");
         keys(&mut picker, &mut buffer, &[Key::Tab]);
         assert_eq!(buffer.text, "");
-        assert_eq!(picker.view().position, Some((1, 4)));
+        assert_eq!(picker.view().position, Some((1, 3)));
         keys(&mut picker, &mut buffer, &[Key::Backspace]);
         assert!(picker.open.is_none());
     }

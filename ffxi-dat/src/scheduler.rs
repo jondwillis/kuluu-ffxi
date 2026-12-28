@@ -2276,7 +2276,7 @@ impl Scheduler {
                 } else {
                     None
                 };
-                let (delay, _duration, random_gate_bit, mut stage) = parse_stage_fields(
+                let (delay, _duration, random_gate_bit, stage) = parse_stage_fields(
                     body,
                     cursor,
                     stage_bytes,
