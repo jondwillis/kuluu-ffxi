@@ -209,7 +209,7 @@ fn update_blacklist_panels(
             let color = if dimmed {
                 theme::MUTED
             } else {
-                list_view::row_color(on_cursor, true)
+                list_view::row_color(true)
             };
             p.spawn(Node {
                 padding: UiRect::new(NAME_INSET.val(), NAME_END.val(), Val::ZERO, Val::ZERO),

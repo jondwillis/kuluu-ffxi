@@ -1463,10 +1463,6 @@ pub(crate) fn update_delivery_screen(
     }
 
     let total = inv.rows.len();
-    let inv_cursor = match focus {
-        DeliveryFocus::InvRow(i) => i,
-        _ => screen.last_inv_row.min(total.saturating_sub(1)),
-    };
     let inv_start = list_start(&screen, total);
 
     // Text nodes.
@@ -1490,7 +1486,6 @@ pub(crate) fn update_delivery_screen(
             button_art,
             &inv.rows,
             inv_start,
-            inv_cursor,
             &detail_name,
             &detail_rows,
         );
@@ -1623,7 +1618,6 @@ fn text_value(
     button_art: bool,
     rows: &[InvRow],
     inv_start: usize,
-    inv_cursor: usize,
     detail_name: &str,
     detail_rows: &[String],
 ) -> (String, Color, bool) {
@@ -1687,18 +1681,10 @@ fn text_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
-        Role::InvRow(i) => {
-            let list_idx = inv_start + i;
-            match rows.get(list_idx) {
-                Some(r) => {
-                    let on_cursor =
-                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
-                    let cursor = list_view::row_lit(on_cursor, screen.selector.is_some());
-                    (r.name.clone(), inv_row_color(r, cursor), true)
-                }
-                None => (String::new(), theme::TEXT, false),
-            }
-        }
+        Role::InvRow(i) => match rows.get(inv_start + i) {
+            Some(r) => (r.name.clone(), list_view::row_color(!r.dim), true),
+            None => (String::new(), theme::TEXT, false),
+        },
         Role::InvQty(i) => match rows.get(inv_start + i) {
             Some(r) => match crate::hud::item_screen::stack_count_label(r.item_no, r.quantity) {
                 Some(label) => (label, theme::TEXT, true),
@@ -1708,10 +1694,6 @@ fn text_value(
         },
         Role::Button(id) => (id.caption().to_string(), theme::TEXT, !button_art),
     }
-}
-
-fn inv_row_color(row: &InvRow, cursor: bool) -> Color {
-    list_view::row_color(cursor && !row.dim, !row.dim)
 }
 
 /// The grid cell the panel is acting on: the focused cell, or the cell the

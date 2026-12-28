@@ -170,7 +170,7 @@ fn receive_sender_is_a_label_with_a_yellow_name_below() {
         ..Default::default()
     };
     let value = |role, screen: &DeliveryScreenState| {
-        text_value(role, &d, screen, false, 0, false, &[], 0, 0, "", &[])
+        text_value(role, &d, screen, false, 0, false, &[], 0, "", &[])
     };
     assert_eq!(
         value(Role::RecipientLabel, &screen),
@@ -244,7 +244,7 @@ fn a_box_cell_counts_a_single_item_that_stacks() {
         };
         let screen = DeliveryScreenState::default();
         let role = Role::CellQty(0);
-        text_value(role, &d, &screen, false, 0, false, &[], 0, 0, "", &[]).0
+        text_value(role, &d, &screen, false, 0, false, &[], 0, "", &[]).0
     };
     assert_eq!(cell(FIRE_CRYSTAL, 1), "1");
     assert_eq!(cell(FIRE_CRYSTAL, 12), "12");
@@ -829,7 +829,6 @@ fn button_text(id: BtnId, button_art: bool) -> (String, bool) {
         button_art,
         &[],
         0,
-        0,
         "",
         &[],
     );
@@ -1379,7 +1378,6 @@ fn committed_names_are_coloured_and_edits_are_plain() {
             false,
             &[],
             0,
-            0,
             "",
             &[],
         )
@@ -1409,7 +1407,6 @@ fn the_label_reads_preparing_only_while_an_item_is_staged_unsent() {
             0,
             false,
             &[],
-            0,
             0,
             "",
             &[],
@@ -1504,9 +1501,30 @@ fn rows_grey_by_the_send_rule_and_worn_rows_grey() {
         rows.iter().map(|r| r.dim).collect::<Vec<_>>(),
         vec![true, true, false]
     );
-    assert_eq!(inv_row_color(&rows[0], true), theme::FAINT);
-    assert_eq!(inv_row_color(&rows[1], false), theme::FAINT);
-    assert_eq!(inv_row_color(&rows[2], false), theme::TEXT);
+    let d = status_of(None, RecipientStatus::Unset);
+    let cursor_on_the_bright_row = DeliveryScreenState {
+        focus: DeliveryFocus::InvRow(2),
+        ..Default::default()
+    };
+    let color = |row| {
+        let screen = &cursor_on_the_bright_row;
+        text_value(
+            Role::InvRow(row),
+            &d,
+            screen,
+            true,
+            0,
+            false,
+            &rows,
+            0,
+            "",
+            &[],
+        )
+        .1
+    };
+    assert_eq!(color(0), theme::FAINT);
+    assert_eq!(color(1), theme::FAINT);
+    assert_eq!(color(2), theme::TEXT);
 }
 
 fn list_rows(len: u8) -> Vec<InvRow> {
