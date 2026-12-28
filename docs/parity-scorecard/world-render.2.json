@@ -13013,22 +13013,22 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: footmarks in shallow water (ground material 8)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Reference draws fmrk on material 8 (scale 0.15, 0.19 on Galka and Tarutaru); Kuluu draws none.",
    "bead": "kuluu-next-uv3r",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/shallow-water-steps-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "world-render",
    "scenario": "Footstep step splash generators on shallow water (ground material 8)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Reference runs 0800, w800 and a801 to a804 behind a runner; Kuluu draws none.",
    "bead": "kuluu-next-fk50.231",
-   "evidence": "docs/mount-footmark-spirit-paired-survey-b64a-w106-20261227.json",
-   "identity": "b64a-w106-29fae3e3a"
+   "evidence": "docs/shallow-water-steps-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "world-render",
