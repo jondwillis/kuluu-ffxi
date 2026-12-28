@@ -814,24 +814,18 @@ mod tests {
         assert_eq!(halo_depth_shift(&ParticleGeneratorDef::default()), 0.0);
     }
 
-    // The reference near planes in docs/particle-depth-offset-observations-20261221.json, less the
-    // 0.0003 that every blended draw adds, over the camera near of 0.1.
+    // The reference near planes in docs/particle-depth-offset-observations-20261221.json over the
+    // opaque near of 0.1.
     #[test]
     fn the_near_plane_scale_matches_the_reference_draws() {
         use kuluu_render_core::element_sort::near_plane_scale;
         let close = |actual: f32, expected: f32| (actual - expected).abs() < 2.0e-4;
         // A gate lamp glow (-0.4) at view depth 3.05: near 0.109185.
-        assert!(close(
-            near_plane_scale(0.4, 3.05),
-            (0.109185 - 0.0003) / 0.1
-        ));
+        assert!(close(near_plane_scale(0.4, 3.05), 0.109185 / 0.1));
         // Selbina lt11 (-3.0) at 15.76: near 0.112058.
-        assert!(close(
-            near_plane_scale(3.0, 15.76),
-            (0.112058 - 0.0003) / 0.1
-        ));
+        assert!(close(near_plane_scale(3.0, 15.76), 0.112058 / 0.1));
         // Selbina lt10 (-3.0) at 35.05: near 0.1003, no offset term past 32 yalms.
-        assert_eq!(near_plane_scale(3.0, 35.05), 1.0);
+        assert!(close(near_plane_scale(3.0, 35.05), 0.1003 / 0.1));
     }
 
     // Potion kir0 and kira carry sec2 0x72 projection bias -1.0, so the torso around the star's
