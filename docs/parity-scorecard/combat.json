@@ -2678,11 +2678,11 @@
   {
    "family": "combat",
    "scenario": "Combat popup of a drain and of recovery on the player: fill, trail colour and rest height",
-   "status": "unverified",
-   "reason": "Static reading: blue fill with a red trail at damage height, darker blue for the player's own drain and recovery; Kuluu draws one blue, a blue trail and a lower rest height. No paired trial yet.",
+   "status": "matched",
+   "reason": "Paired: own Drain and Cure light blue, others' white, red trail on Drain and blue on Cure in both; Drain rests at damage height. Kuluu numbers on mobs rest 8 to 15 px higher at 720p for all numbers, plain damage too.",
    "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
-   "identity": "november"
+   "evidence": "docs/combat-popup-paired-survey-1bba-w1-20261228.json",
+   "identity": "survey-1bba-w1-6ce364a52"
   },
   {
    "family": "combat",

@@ -1364,11 +1364,15 @@
   {
    "family": "combat",
    "scenario": "Drain numbers and recovery on the player: fill colour, trailing copy colour and rest height",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-1bba-w1)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
    "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
-   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height."
+   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height.",
+   "evidence": "docs/combat-popup-paired-survey-1bba-w1-20261228.json",
+   "scorecard_rows": [
+    "combat: Combat popup of a drain and of recovery on the player: fill, trail colour and rest height"
+   ]
   },
   {
    "family": "combat",
