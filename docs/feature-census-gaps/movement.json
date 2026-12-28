@@ -343,7 +343,7 @@
    "scenario": "Held run under a low and uneven frame rate on open ground and along one wall: distance per second, per-update step length and end point against the same run at the normal rate",
    "basis": "Not compared. 2026-12-13 and 2026-12-25 records list variable render cadence and queued partial-frame input as not covered; only a single 200 ms stall on a curb walk-off was paired.",
    "reachability": "Local server, zone 231 or 232 wall start points from the movement rows; hold forward 3 s in both clients at the normal cap and under a lowered frame cap or injected stalls; sample position per update and wall-clock time.",
-   "owner_bead": "kuluu-next-0cy.30.1",
+   "owner_bead": "kuluu-next-0cy.30.2",
    "priority": 3,
    "confidence": "exists",
    "state": "charted 2026-12-27",
