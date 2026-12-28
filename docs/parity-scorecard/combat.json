@@ -2858,6 +2858,16 @@
    "bead": "kuluu-next-ptu4.41",
    "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
    "identity": "b64a-w105-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Damage popup colour on the local player for a monster skill hit (s2c 0x028 category 11, message 185); synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the number red; Kuluu draws it white, on every injected skill line.",
+   "bead": "kuluu-next-w7r7.183",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/popup_colour_1916.jpg",
+   "identity": "b64a-w104-29fae3e3a"
   }
  ]
 }
