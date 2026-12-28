@@ -4013,6 +4013,37 @@ impl SelfLookTarget {
     }
 }
 
+/// Gives the actor's model the idle motion of 0x5E or 0x6B; an actor with no model takes nothing.
+/// The local player takes it too: at the scene change after its wave, zone 261 event 36 returns the
+/// player to idl0 with this cue.
+#[cfg(not(target_arch = "wasm32"))]
+fn apply_idle_motion_cue(
+    tracked: &kuluu_render_actors::scene::TrackedEntities,
+    q_children: &Query<&Children>,
+    q_actors: &mut Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
+    self_id: Option<u32>,
+    actor: kuluu_snapshot::CutsceneActor,
+    key: [u8; 4],
+) {
+    let Some(id) = cutscene_actor_server_id(self_id, actor) else {
+        return;
+    };
+    let Some(&entity) = tracked.by_id.get(&id) else {
+        return;
+    };
+    for &child in q_children.get(entity).into_iter().flatten() {
+        if let Ok(mut render) = q_actors.get_mut(child) {
+            render.set_event_idle_motion(key);
+        }
+    }
+    tracing::debug!(
+        target: "kuluu_render::scheduler_runtime",
+        id,
+        key = %fourcc(key),
+        "cutscene actor idle motion"
+    );
+}
+
 /// Applies one 0xAE write. The reference writes only while the named slot holds that actor, and
 /// a follow only while the leader exists too.
 #[cfg(not(target_arch = "wasm32"))]
@@ -4399,8 +4430,6 @@ pub fn apply_cutscene_actor_cues(
             CutsceneCue::ActorEventField { actor, change } => {
                 apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
             }
-            // The local player's action stops too: at the scene change after its wave, zone 261
-            // event 36 returns the player to idl0 with this cue.
             CutsceneCue::ActorStopAction { actor, key } => {
                 let Some(id) = cutscene_actor_server_id(self_id, actor) else {
                     continue;
@@ -4438,6 +4467,9 @@ pub fn apply_cutscene_actor_cues(
                     key = %key.map(fourcc).unwrap_or_default(),
                     "cutscene actor stop action"
                 );
+            }
+            CutsceneCue::ActorIdleMotion { actor, key } => {
+                apply_idle_motion_cue(&tracked, &q_children, &mut q_actors, self_id, actor, key);
             }
             CutsceneCue::ActorHide { target, hide } => {
                 // Hiding the local player model is a valid ask (the EVENT_HIDE_SELF opcode
@@ -13563,13 +13595,66 @@ mod tests {
 
         push_cue(
             &mut app,
-            CutsceneCue::ActorStopAction {
+            CutsceneCue::ActorIdleMotion {
                 actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
-                key: Some(*b"idl0"),
+                key: *b"idl0",
             },
         );
         app.update();
+        kuluu_render_actors::ffxi_actor_render::test_support::advance_actor_pose_standalone_locked(
+            &mut app
+                .world_mut()
+                .get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+                .unwrap(),
+            1.0,
+            false,
+        );
         assert!(!has_action(&app));
+    }
+
+    /// 0x6B on an actor that is not drawn does nothing: a model that loads after it starts with
+    /// its own idle motion and keeps the motion it plays.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn an_idle_motion_cue_on_an_actor_with_no_model_does_nothing() {
+        const NPC: u32 = 7;
+        let mut app = actor_cue_app();
+        let entity = spawn_tracked_actor(&mut app, NPC);
+        push_cue(
+            &mut app,
+            CutsceneCue::ActorIdleMotion {
+                actor: kuluu_snapshot::CutsceneActor::Entity { server_id: NPC },
+                key: *b"idl0",
+            },
+        );
+        app.update();
+
+        let mut render =
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_skeleton_clips(
+                NPC,
+                Vec::new(),
+            );
+        render.begin_fitted_motion(
+            ffxi_dat::datid::DatId::from_name(b"wav?"),
+            kuluu_render_actors::ffxi_actor_render::CompletionMotion {
+                local_clips: &[],
+                duration_frames: 148.0,
+                max_loops: 1,
+                transition_in: kuluu_render_actors::ffxi_actor_render::HalfFrames::ZERO,
+                transition_out: kuluu_render_actors::ffxi_actor_render::HalfFrames::ZERO,
+                clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+            },
+        );
+        let child = app.world_mut().spawn((render, ChildOf(entity))).id();
+        app.update();
+        let mut actor = app
+            .world_mut()
+            .get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(child)
+            .unwrap();
+        kuluu_render_actors::ffxi_actor_render::test_support::advance_actor_pose_standalone_locked(
+            &mut actor, 1.0, false,
+        );
+        assert!(actor.has_action());
     }
 
     /// EVENT_HIDE_SELF routes here: the motion cues' `moved` closure excludes self, but a

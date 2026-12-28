@@ -603,6 +603,9 @@ pub struct SessionState {
     /// named them, by server id.
     #[serde(default)]
     pub chocobo_mounts: std::collections::BTreeMap<u32, kuluu_snapshot::Mount>,
+    /// Each actor's latest radius byte, which a command's range test subtracts.
+    #[serde(default)]
+    pub model_radii: std::collections::BTreeMap<u32, u8>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -693,6 +696,10 @@ pub struct SessionState {
     pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
     /// The item help's extra lines, in container and slot order.
     pub item_help_lines: Vec<kuluu_snapshot::ItemHelpLine>,
+
+    /// The signature names of held items, in container and slot order.
+    #[serde(default)]
+    pub item_signatures: Vec<kuluu_snapshot::ItemSignature>,
 
     /// Augment kind and sub-kind of container items with an augment header,
     /// in container and slot order. Follows the item like `item_augments`.
@@ -2033,10 +2040,15 @@ pub enum CutsceneCue {
         /// Whether an NPC that turns far enough plays its turn step.
         turn_step: bool,
     },
-    /// Stop the current action; `key` supplies the replacement idle motion.
+    /// Stop the routine that `key` names, or every routine.
     ActorStopAction {
         actor: CutsceneActor,
         key: Option<ffxi_event::FourCc>,
+    },
+    /// Make `key` the idle motion of `actor` and end its held or looping motion.
+    ActorIdleMotion {
+        actor: CutsceneActor,
+        key: ffxi_event::FourCc,
     },
     /// 0xB5 case 0 (research/XiEvents/OpCodes/0x00B5.md): set `actor`'s display
     /// name to `name` (the event's work string, filled from an inline literal
@@ -2294,6 +2306,9 @@ pub enum InventoryUpdate {
         /// The item help's extra line, from the item's exdata.
         #[serde(default)]
         help_line: Option<ExdataHelpLine>,
+        /// The names the item is signed with, from its exdata.
+        #[serde(default)]
+        signature: Option<kuluu_snapshot::ItemSignatureNames>,
     },
 
     /// The extdata of a Maze Tabula from an authoritative ITEM_ATTR for this
@@ -2861,6 +2876,7 @@ impl SessionState {
             || self.ballista_gauges.is_some()
             || !self.geo_indi.is_empty()
             || !self.chocobo_mounts.is_empty()
+            || !self.model_radii.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2886,6 +2902,7 @@ impl SessionState {
         self.ballista_gauges = None;
         self.geo_indi.clear();
         self.chocobo_mounts.clear();
+        self.model_radii.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -3184,6 +3201,7 @@ impl SessionState {
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::GeoIndiUpdated { .. }
             | AgentEvent::ActorChocoboMountUpdated { .. }
+            | AgentEvent::ActorModelRadiusReceived { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
@@ -4888,6 +4906,12 @@ pub enum AgentEvent {
     /// Item ids whose names a chat token or a message looked up.
     ItemNamesLookedUp {
         ids: Vec<u16>,
+    },
+
+    /// An actor's radius byte from s2c 0x00D, 0x00E or 0x037, in tenths of a yalm.
+    ActorModelRadiusReceived {
+        id: u32,
+        tenths: u8,
     },
 }
 

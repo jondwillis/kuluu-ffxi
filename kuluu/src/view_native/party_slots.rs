@@ -8,7 +8,8 @@
 //! order. The tokens read the party window rows (`f_102042a0`, game 30261102_0),
 //! where the first other party in the list comes first; a fresh server table
 //! lists the parties in ascending order. Both token text and slash targets read
-//! this one order. FFXiMain.dll
+//! this one order. The own party also follows the order Party > Rearrange gave
+//! its list (docs/parity-scorecard/party.json). FFXiMain.dll
 //! carries the token list in .data as 8-byte records (char* name, u32 packed
 //! kind and slot index); the slot index runs straight through all eighteen
 //! without restarting per party (KNOWN_CLIENTS retail-2026-09, RVA 0x00357860).
@@ -36,12 +37,14 @@ pub enum SlotOccupant<'a> {
 }
 
 /// The occupants of the eighteen slots, in slot order. `<p0>`..`<p5>`
-/// are the player's own party with the player first, then the other alliance
-/// parties in the order their first members stand in `party`, members in list
-/// order. Empty slots are `None`.
+/// are the player's own party with the player first, then in the order of
+/// `row_order` (`PartyRowOrder`; a member outside it follows in list order).
+/// The other alliance parties follow in the order their first members stand in
+/// `party`, members in list order. Empty slots are `None`.
 pub fn slot_occupants<'a>(
     party: &'a [PartyMember],
     self_char_id: Option<u32>,
+    row_order: &[u32],
 ) -> [Option<SlotOccupant<'a>>; SLOT_COUNT] {
     let mut slots = [None; SLOT_COUNT];
     let own_party_no = party
@@ -52,7 +55,10 @@ pub fn slot_occupants<'a>(
         .iter()
         .filter(|m| m.party_no == own_party_no)
         .collect();
-    own.sort_by_key(|m| Some(m.id) != self_char_id);
+    own.sort_by_key(|m| {
+        let row = row_order.iter().position(|&id| id == m.id);
+        (Some(m.id) != self_char_id, row.unwrap_or(usize::MAX))
+    });
     if own.is_empty() {
         slots[0] = Some(SlotOccupant::SelfPlayer);
     } else {
@@ -131,6 +137,13 @@ mod tests {
     }
 
     #[test]
+    fn the_own_party_follows_the_rearranged_order() {
+        let party = [member(1, 0), member(2, 0), member(3, 0), member(4, 0)];
+        let got = ids(&slot_occupants(&party, Some(1), &[1, 3, 2]));
+        assert_eq!(&got[0..5], &[Some(1), Some(3), Some(2), Some(4), None]);
+    }
+
+    #[test]
     fn own_party_is_first_and_alliance_parties_follow_in_list_order() {
         let party = [
             member(1, 0),
@@ -139,7 +152,7 @@ mod tests {
             member(4, 1),
             member(6, 2),
         ];
-        let slots = slot_occupants(&party, Some(4));
+        let slots = slot_occupants(&party, Some(4), &[]);
         let got = ids(&slots);
         assert_eq!(&got[0..6], &[Some(4), Some(5), None, None, None, None]);
         assert_eq!(&got[6..12], &[Some(1), Some(2), None, None, None, None]);
@@ -148,7 +161,7 @@ mod tests {
 
     #[test]
     fn solo_player_occupies_p0() {
-        let slots = slot_occupants(&[], Some(4));
+        let slots = slot_occupants(&[], Some(4), &[]);
         let got = ids(&slots);
         assert_eq!(got[0], Some(0));
         assert!(got[1..].iter().all(Option::is_none));

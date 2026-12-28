@@ -1900,6 +1900,13 @@ pub const EQUIPMENT_RELEASE_OPCODE: u8 = 0x77;
 /// of a `cnt0`, and its operand is 0.
 pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
 
+/// Releases one held result number of the action; the +8 dword names its result slot. `sb00` to
+/// `sb09` carry it for spikes and `dcnt` for a counter or a retaliation
+/// (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
+pub const RESULT_RELEASE_OPCODE: u8 = 0x71;
+/// The [`RESULT_RELEASE_OPCODE`] slot of the spikes block.
+pub const RESULT_RELEASE_SPIKES_SLOT: u32 = 2;
+
 /// Which slot an animation-mode opcode switches, or `None` for any other opcode.
 pub fn anim_mode_slot_of_opcode(raw_type: u8) -> Option<AnimModeSlot> {
     match raw_type {

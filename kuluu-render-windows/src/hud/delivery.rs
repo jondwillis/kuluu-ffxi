@@ -272,6 +272,10 @@ pub struct DeliveryScreenState {
     /// The Send grid was left from its OK button, which keeps the grid cursor
     /// there while the Recipient pane has focus.
     pub resting_send_ok: bool,
+    /// The cursor has been on a Send grid slot since the window opened.
+    /// Until then [`Self::last_out_slot`] is only the default, and the
+    /// Recipient label takes no sent or canceled state from it.
+    pub out_slot_visited: bool,
 }
 
 /// A recipient check in flight.
@@ -303,6 +307,7 @@ impl DeliveryScreenState {
     pub fn enter_item_list(&mut self, slot: usize, inv_len: usize) {
         self.pick_slot = Some(slot);
         self.last_out_slot = slot;
+        self.out_slot_visited = true;
         let row = clamp_row(self.last_inv_row, inv_len);
         self.focus = DeliveryFocus::InvRow(row);
         self.viewport.follow(row, inv_len);
@@ -343,6 +348,7 @@ impl DeliveryScreenState {
     /// Enter on a sent parcel: the cursor goes to the red Cancel button.
     pub fn offer_cancel(&mut self, slot: usize) {
         self.last_out_slot = slot;
+        self.out_slot_visited = true;
         self.resting_send_ok = false;
         self.focus = DeliveryFocus::CancelSentBtn;
     }
@@ -411,7 +417,10 @@ impl DeliveryScreenState {
     fn remember(&mut self, box_no: DeliveryBoxNo) {
         match self.focus {
             DeliveryFocus::Slot(i) => match box_no {
-                DeliveryBoxNo::Outgoing => self.last_out_slot = i,
+                DeliveryBoxNo::Outgoing => {
+                    self.last_out_slot = i;
+                    self.out_slot_visited = true;
+                }
                 DeliveryBoxNo::Incoming => self.last_in_slot = i,
             },
             DeliveryFocus::InvRow(i) => self.last_inv_row = i,
@@ -1812,7 +1821,9 @@ fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
 
 /// "Recipient", with the state of the parcel under the grid cursor; an empty
 /// slot under it names no state. A staged parcel anywhere reads as preparing
-/// while the cursor is off the grid, except on the item list.
+/// while the cursor is off the grid, except on the item list. A window not yet
+/// taken to the grid rests on no parcel, so a canceled one names no state on a
+/// reopen (docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json).
 fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     use ffxi_proto::map::pbx::stat;
     // The grid's OK, its Cancel and the open item list are on no parcel, and
@@ -1823,7 +1834,8 @@ fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String
     ) {
         return "Recipient".to_string();
     }
-    let slot = focused_slot(screen).or_else(|| resting_slot(screen, true));
+    let slot = focused_slot(screen)
+        .or_else(|| resting_slot(screen, true).filter(|_| screen.out_slot_visited));
     let state =
         slot.and_then(|i| d.slots.get(i))
             .and_then(|c| c.as_ref())

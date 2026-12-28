@@ -270,6 +270,20 @@ pub enum DeferredTaskResult {
 }
 
 impl EventVm {
+    /// The cue of 0x5E and 0x6B: the key as `actor`'s idle motion, or, with no key, a stop of
+    /// every routine.
+    fn push_idle_motion(&mut self, actor: ActorLookup) {
+        let cue = if self.eventgetcode2(STOP_ACTION_KEY_OFS) != 0 {
+            EventCue::ActorIdleMotion {
+                actor,
+                key: self.fourcc_at(STOP_ACTION_KEY_OFS),
+            }
+        } else {
+            EventCue::ActorStopAction { actor, key: None }
+        };
+        self.cues.push(cue);
+    }
+
     pub(super) fn event_tasks_idle(&self) -> bool {
         if self.scene.is_none() {
             return self.finished;
@@ -2110,24 +2124,16 @@ impl EventVm {
                 });
                 self.advance(op);
             }
-            // `OP_STOP_ACTION`: stop the event entity's current action and
-            // return it to idle (research/XiEvents/OpCodes/0x005E.md).
+            // `OP_STOP_ACTION`: the key becomes the event entity's idle motion
+            // (FFXiMain.dll retail-2026-09 RVA 0xB71E0).
             OP_STOP_ACTION => {
-                let key = (self.eventgetcode2(STOP_ACTION_KEY_OFS) != 0)
-                    .then(|| self.fourcc_at(STOP_ACTION_KEY_OFS));
-                self.cues.push(EventCue::ActorStopAction {
-                    actor: ActorLookup::EVENT_ENTITY,
-                    key,
-                });
+                self.push_idle_motion(ActorLookup::EVENT_ENTITY);
                 self.advance(op);
             }
-            // `OP_STOP_NAMED_ACTION`: stop the named action on the second
-            // named actor (research/XiEvents/OpCodes/0x006B.md).
+            // `OP_STOP_NAMED_ACTION`: the same on the named actor (RVA 0xB7070).
             OP_STOP_NAMED_ACTION => {
                 let actor = ActorLookup(self.eventgetcode2(STOP_NAMED_ACTOR_OFS));
-                let key = (self.eventgetcode2(STOP_ACTION_KEY_OFS) != 0)
-                    .then(|| self.fourcc_at(STOP_ACTION_KEY_OFS));
-                self.cues.push(EventCue::ActorStopAction { actor, key });
+                self.push_idle_motion(actor);
                 self.advance(op);
             }
             // `OP_LOOK_AND_TALK`: the motion half turns the event entity

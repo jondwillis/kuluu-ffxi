@@ -117,6 +117,9 @@ pub enum VanaboutRowClass {
     /// The objective id is also in log slot 63 or 42.
     Pinned,
     InLog,
+    /// A category of the Records of Eminence Objective List, which holds no
+    /// objective state: the in-log mark beside a plain list name.
+    Category,
 }
 
 /// How a row class is drawn.
@@ -150,6 +153,10 @@ impl VanaboutRowClass {
                 orb: ORB_IN_LOG,
                 orb_size: ORB_LARGE,
                 gauge_fill: GAUGE_FILL,
+            },
+            Self::Category => RowLook {
+                text: theme::TEXT,
+                ..Self::InLog.look()
             },
         }
     }
@@ -1068,6 +1075,11 @@ mod tests {
         assert_eq!(done.text_colour(true), CURSOR_ROW);
         assert_eq!(log.text_colour(true), CURSOR_ROW);
         assert_eq!(done.text_colour(false), TEXT_COMPLETABLE);
+        let category = VanaboutRowClass::Category;
+        assert_eq!(category.text_colour(false), theme::TEXT);
+        assert_eq!(category.text_colour(true), CURSOR_ROW);
+        assert_eq!(category.look().orb, log.look().orb);
+        assert_eq!(category.look().orb_size, log.look().orb_size);
     }
 
     #[test]

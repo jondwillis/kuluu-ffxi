@@ -78,3 +78,13 @@ Speed `f_100c8930`, choice `f_100c8bb0`, play `f_100c83c0`, caller `f_100c63d0`,
 
 A remote monipulator was observed in `idl0` while it walked. This rule predicts walk.
 Read actor +0x824, +0x98, +0x94 and +0x7d8 during one such walk to decide.
+
+### Play gates after the choice
+
+`f_100c83c0` writes the current name (+0x7d8) only after a play succeeds. Two gates and the play can stop it.
+
+- `f_100845f0` passes the object at actor +0x70 to `f_1008f250`. It stops the play when +0x120 has bit 0x200 and either +0x170 is 0x22 or `f_10087dc0` returns 3. The gate is skipped when `f_10085490` finds the actor among that object's own actors.
+- `f_10087dc0` returns bits 20 to 21 of +0x12c when its bit 19 is set, else bits 13 to 14 of +0x124.
+- `f_100d12d0` stops the play when actor +0x8a4 is set, or when a motion resource of the actor is absent or not loaded.
+
+Which one holds for the monipulator is not known. Read +0x120, +0x124, +0x128, +0x12c and +0x170 of that object during one walk.

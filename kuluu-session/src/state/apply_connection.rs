@@ -702,6 +702,7 @@ impl SessionState {
                 // other change mark.
                 self.geo_indi.remove(id);
                 self.chocobo_mounts.remove(id);
+                self.model_radii.remove(id);
                 self.overwritten_server_looks.remove(id);
                 if let Some(act_index) = self
                     .entities
@@ -764,6 +765,9 @@ impl SessionState {
                 } else {
                     self.geo_indi.remove(id).is_some()
                 }
+            }
+            AgentEvent::ActorModelRadiusReceived { id, tenths } => {
+                self.model_radii.insert(*id, *tenths) != Some(*tenths)
             }
             AgentEvent::ActorChocoboMountUpdated { id, mount } => match mount {
                 Some(mount) => self.chocobo_mounts.insert(*id, *mount) != Some(*mount),

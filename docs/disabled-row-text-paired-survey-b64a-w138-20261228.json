@@ -1,0 +1,23 @@
+{
+  "what": "Text colour of greyed menu and list rows",
+  "reference_build": "4cb22de1",
+  "kuluu_build": "f95938931",
+  "frames": {
+    "root_pill": "survey-b64a-w136 root_ref.png, root_kuluu.png (monster form greys Synthesis and Party)",
+    "magic_list": "survey-b64a-w138 wm01_ref.png, wm01_kuluu.png (RDM99/BLM37, Cure V and Curaga greyed)"
+  },
+  "method": "Median of the brightest twentieth of the pixels in a crop of the label, 1280x720 reference frame. Background is the median of the darker two thirds.",
+  "reference_letter_core_rgb": {
+    "root_synthesis": [191, 196, 255],
+    "root_party": [188, 192, 255],
+    "list_cure_v": [154, 153, 191],
+    "list_cure_vi": [155, 155, 195],
+    "list_curaga_iii": [160, 158, 205],
+    "enabled_rows": [255, 255, 255]
+  },
+  "reference_background_rgb": {
+    "root_pill": [49, 51, 94],
+    "list_panel": [18, 13, 53]
+  },
+  "decision": "Two opaque colours. The two readings differ more than the two backgrounds, so no single alpha of one colour gives both."
+}

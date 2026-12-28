@@ -2469,6 +2469,20 @@ fn procedural_half_extent(
     ))
 }
 
+// The sound effect of a sound generator's Sep: the copy of the tier that holds the generator,
+// else the global effect directory's. The `sefl` and `sehp` generators of a race base file name
+// Seps that only ROM/0/0.DAT holds (docs/charts/audio-server-routine-lc01-lc02.md).
+fn generator_se_id(
+    own: &ActionAssets,
+    global: Option<&ActionAssets>,
+    sep_id: &[u8; 4],
+) -> Option<u32> {
+    own.seps
+        .get(sep_id)
+        .or_else(|| global.and_then(|g| g.seps.get(sep_id)))
+        .map(|sep| sep.se_id)
+}
+
 // Retail sets the unattached flag exactly when the attach code is 0.
 fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
     if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
@@ -2732,7 +2746,8 @@ pub fn spawn_particle_generators(
                 .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
-                if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
+                let global_assets = global.as_ref().map(|g| &g.assets);
+                if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
                         Some(origin) => play_generator_sound(
                             se_id,
@@ -3812,7 +3827,8 @@ fn spawn_zone_generator(
         ))
         .id();
 
-    let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
+    let child_factories =
+        resolve_child_factories(&def, assets, global, opts.directory, images, mats);
     let bounds_half_extent = match link.map(|l| &l.mesh) {
         Some(LinkedMesh::Mmb(mmb)) => Vec3::from_array(mmb.bounds_half_extent),
         Some(_) => Vec3::ZERO,
@@ -4905,12 +4921,7 @@ fn resolve_child_bindings(
                 .get(&id)
                 .or_else(|| global.and_then(|g| g.sound_defs.get(&id)))
             {
-                let se_id = assets.seps.get(&sound.sep_id).map(|s| s.se_id).or_else(|| {
-                    global
-                        .and_then(|g| g.seps.get(&sound.sep_id))
-                        .map(|s| s.se_id)
-                });
-                if let Some(se_id) = se_id {
+                if let Some(se_id) = generator_se_id(assets, global, &sound.sep_id) {
                     out.push(ChildFactory {
                         name: id,
                         on_expiry,
@@ -7600,11 +7611,13 @@ fn mmb_mesh(
     Some((template, tex, path))
 }
 
-/// The drawable mesh of a generator a routine stage starts, and the stage table it draws
-/// with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
+/// The drawable mesh of a generator that a routine stage starts, or of its child or linked
+/// generator, and the stage table it draws with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
 /// that names no D3m then falls back to an MMB of the same name, the routine tier before the
 /// global one. A street lamp's glass glow `RR09` links the MMB `rnp2` this way
-/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout).
+/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout). The
+/// Strange Apparatus monitor links its child generators to MMBs this way
+/// (docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json).
 type RoutineMesh = (
     SpriteTemplate,
     Vec<SpriteTemplate>,
@@ -18211,6 +18224,22 @@ mod tests {
     fn fire_sound_stage(
         sound: ffxi_dat::particle_gen::SoundGeneratorDef,
     ) -> Vec<crate::audio::SfxEvent> {
+        fire_sound_stage_with(sound, Some(SYNTHETIC_SE), None)
+    }
+
+    // [`fire_sound_stage`] with the Sep in the caster's own set, the global effect directory,
+    // both or neither, each under its own sound effect id.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn fire_sound_stage_with(
+        sound: ffxi_dat::particle_gen::SoundGeneratorDef,
+        own_se: Option<u32>,
+        global_se: Option<u32>,
+    ) -> Vec<crate::audio::SfxEvent> {
+        let synthetic_sep = |se_id: u32| {
+            let mut sep = vec![0u8; 16];
+            sep[8..12].copy_from_slice(&se_id.to_le_bytes());
+            ffxi_dat::sep::Sep::parse(SYNTHETIC_SEP, &sep).unwrap()
+        };
         let skeleton = synthetic_skeleton();
         let pose = synthetic_pose(&skeleton);
         let mut app = particle_app();
@@ -18224,12 +18253,17 @@ mod tests {
                 ..sound
             },
         );
-        let mut sep = vec![0u8; 16];
-        sep[8..12].copy_from_slice(&SYNTHETIC_SE.to_le_bytes());
-        assets.seps.insert(
-            SYNTHETIC_SEP,
-            ffxi_dat::sep::Sep::parse(SYNTHETIC_SEP, &sep).unwrap(),
-        );
+        if let Some(se_id) = own_se {
+            assets.seps.insert(SYNTHETIC_SEP, synthetic_sep(se_id));
+        }
+        if let Some(se_id) = global_se {
+            let mut global = crate::scheduler_runtime::GlobalEffectDir::default();
+            global
+                .assets
+                .seps
+                .insert(SYNTHETIC_SEP, synthetic_sep(se_id));
+            app.insert_resource(global);
+        }
         app.world_mut()
             .entity_mut(caster)
             .insert((assets, crate::scheduler_runtime::ActionTarget(Some(target))));
@@ -18257,6 +18291,18 @@ mod tests {
         assert_eq!(cues.len(), 1, "one cue per sound stage: {cues:?}");
         assert_eq!(cues[0].se_id, se_id);
         cues[0].emitter.expect("a generator sound is positional")
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_sound_stage_takes_a_sep_it_lacks_from_the_global_tier() {
+        const GLOBAL_SE: u32 = 21001;
+        let sound = ffxi_dat::particle_gen::SoundGeneratorDef::default();
+        let cues = fire_sound_stage_with(sound, None, Some(GLOBAL_SE));
+        only_emitter(&cues, GLOBAL_SE);
+        let cues = fire_sound_stage_with(sound, Some(SYNTHETIC_SE), Some(GLOBAL_SE));
+        only_emitter(&cues, SYNTHETIC_SE);
+        assert!(fire_sound_stage_with(sound, None, None).is_empty());
     }
 
     // An attached sound generator sounds from the attach frame a particle generator with the

@@ -458,7 +458,33 @@ mod tests {
             self_id: Some(SELF_ID),
             party,
             self_server_status: 0,
+            live_dead: None,
         }
+    }
+
+    #[test]
+    fn a_revived_player_stays_grey_while_the_live_status_is_defeated() {
+        let live = kuluu_render_core::live_dead::LiveDead([SELF_ID, STRANGER_ID].into());
+        let mut player = mob(0);
+        player.kind = EntityKind::Pc;
+        player.hp_pct = Some(50);
+        player.animation = ffxi_proto::decode::animation::NONE;
+        for id in [SELF_ID, STRANGER_ID] {
+            player.id = id;
+            let mut ctx = solo(&[]);
+            ctx.live_dead = Some(&live);
+            assert_eq!(
+                name_color_choice(&player, ctx),
+                NameColorChoice::Row(ncol::DEAD)
+            );
+        }
+        player.id = MATE_ID;
+        let mut ctx = solo(&[]);
+        ctx.live_dead = Some(&live);
+        assert_ne!(
+            name_color_choice(&player, ctx),
+            NameColorChoice::Row(ncol::DEAD)
+        );
     }
 
     #[test]

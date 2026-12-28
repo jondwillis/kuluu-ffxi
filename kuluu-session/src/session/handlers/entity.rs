@@ -31,6 +31,9 @@ fn publish_self_extras(data: &[u8], id: u32, own_monster: &mut OwnMonster, event
         }
         let _ = event_tx.send(AgentEvent::MonstrosityNameReceived { tokens });
     }
+    if let Some(tenths) = decode::CharStatus::model_radius(data) {
+        let _ = event_tx.send(AgentEvent::ActorModelRadiusReceived { id, tenths });
+    }
     if let Some(indi) = decode::GeoIndi::from_char_status(data) {
         let _ = event_tx.send(AgentEvent::GeoIndiUpdated {
             id,

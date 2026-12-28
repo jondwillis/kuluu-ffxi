@@ -10,6 +10,8 @@ use ffxi_event::{
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_snapshot::ViewerEvent;
 
+use super::se_mixer;
+
 /// The frame rate the event cues count their ramp times in.
 const RAMP_FPS: f32 = 60.0;
 
@@ -63,6 +65,19 @@ impl Default for Gain {
     }
 }
 
+/// The amplitude factor of a group gain on a sound at full voice volume.
+///
+/// The reference truncates voice volume times gain to a volume index, and the mixer's volume
+/// curve turns that index into the level, so the factor is not the gain itself
+/// (docs/event-zone-mute-paired-survey-b64a-w137-20261228.json). A sound that reaches the
+/// mixer through [`se_mixer::volume_index`] follows the curve already and takes the plain gain.
+fn level_factor(gain: f32) -> f32 {
+    let full = f32::from(se_mixer::FULL_INDEX);
+    let index = (full * gain).clamp(0.0, full).trunc() as u8;
+    se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN)
+        / se_mixer::index_amplitude(se_mixer::FULL_INDEX, se_mixer::CENTRE_PAN)
+}
+
 /// A running ramp as a reader sees it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GainRamp {
@@ -82,6 +97,12 @@ impl EventSoundGains {
         self.gains[group as usize].current
     }
 
+    /// The linear amplitude factor of `group`'s gain for a full-volume sound whose sink level
+    /// is set directly, such as the zone ambient bed.
+    pub fn amplitude_factor(&self, group: SoundGroup) -> f32 {
+        level_factor(self.gain(group))
+    }
+
     /// The ramp `group` is running, `None` at a steady gain.
     pub fn ramp(&self, group: SoundGroup) -> Option<GainRamp> {
         self.gains[group as usize].ramp.map(|ramp| GainRamp {
@@ -91,8 +112,12 @@ impl EventSoundGains {
         })
     }
 
+    /// Starts a group's fade. A running fade ends first, at its own target.
     fn set(&mut self, group: SoundGroup, to: f32, frames: u16) {
         let gain = &mut self.gains[group as usize];
+        if let Some(ramp) = gain.ramp.take() {
+            gain.current = ramp.to;
+        }
         if frames == 0 {
             *gain = Gain {
                 current: to,
@@ -108,10 +133,17 @@ impl EventSoundGains {
         });
     }
 
+    /// Starts one fade for each group bit, then one for every group when the master bit is
+    /// set, so a mask with both puts the named group at the target at once.
     fn apply(&mut self, mask: u8, permille: u16, frames: u16) {
         let to = f32::from(permille) / f32::from(SOUND_GAIN_UNITY_PERMILLE);
         for group in SoundGroup::ALL {
-            if mask & (group.bit() | SOUND_TYPE_MASTER) != 0 {
+            if mask & group.bit() != 0 {
+                self.set(group, to, frames);
+            }
+        }
+        if mask & SOUND_TYPE_MASTER != 0 {
+            for group in SoundGroup::ALL {
                 self.set(group, to, frames);
             }
         }
@@ -238,6 +270,54 @@ mod tests {
     }
 
     #[test]
+    fn a_master_bit_with_every_group_bit_steps_at_once() {
+        let mut app = app();
+        let every_bit = SOUND_TYPE_EFFECT | SOUND_TYPE_SYSTEM | SOUND_TYPE_ZONE | SOUND_TYPE_MASTER;
+        push(&mut app, volume(every_bit, 0, 60));
+        step(&mut app, 0);
+        assert_eq!(gains(&app), [0.0; 3]);
+    }
+
+    #[test]
+    fn group_bits_alone_and_the_master_bit_alone_ramp() {
+        for (mask, want) in [
+            (SOUND_TYPE_SYSTEM | SOUND_TYPE_ZONE, [1.0, 0.5, 0.5]),
+            (SOUND_TYPE_MASTER, [0.5, 0.5, 0.5]),
+        ] {
+            let mut app = app();
+            push(&mut app, volume(mask, 0, 60));
+            step(&mut app, 0);
+            step(&mut app, 30);
+            for (gain, want) in gains(&app).into_iter().zip(want) {
+                assert!(
+                    (gain - want).abs() < 0.01,
+                    "mask {mask:#x}: {:?}",
+                    gains(&app)
+                );
+            }
+            step(&mut app, 31);
+            assert_eq!(gains(&app)[2], 0.0, "mask {mask:#x}");
+        }
+    }
+
+    #[test]
+    fn a_second_fade_starts_at_the_first_ones_target() {
+        let mut app = app();
+        push(&mut app, volume(SOUND_TYPE_ZONE, 0, 60));
+        step(&mut app, 0);
+        step(&mut app, 30);
+        push(&mut app, volume(SOUND_TYPE_ZONE, 500, 60));
+        step(&mut app, 0);
+        let ramp = app
+            .world()
+            .resource::<EventSoundGains>()
+            .ramp(SoundGroup::Zone)
+            .expect("the second fade is running");
+        assert_eq!((ramp.from, ramp.to), (0.0, 0.5));
+        assert_eq!(gains(&app)[2], 0.0);
+    }
+
+    #[test]
     fn a_ramp_reaches_its_level_after_its_frames() {
         let mut app = app();
         push(&mut app, volume(SOUND_TYPE_ZONE, 0, 60));
@@ -275,6 +355,16 @@ mod tests {
         step(&mut app, 0);
         step(&mut app, RESTORE_FRAMES + 1);
         assert_eq!(gains(&app), [1.0; 3]);
+    }
+
+    #[test]
+    fn a_gain_lowers_a_full_volume_sound_along_the_mixer_curve() {
+        assert_eq!(level_factor(0.0), 0.0);
+        assert_eq!(level_factor(1.0), 1.0);
+        for (gain, want_db) in [(0.1f32, -22.9f32), (0.5, -7.0), (0.999, -0.1)] {
+            let db = 20.0 * level_factor(gain).log10();
+            assert!((db - want_db).abs() < 0.05, "gain {gain}: {db} dB");
+        }
     }
 
     #[test]

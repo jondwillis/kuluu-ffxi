@@ -3773,7 +3773,7 @@ mod tests {
             // A disabled row is dim under the cursor and keeps the pointer.
             assert!(
                 shown_rows(&mut app).iter().any(|row| row.label == label
-                    && row.color == style::theme::MUTED
+                    && row.color == style::theme::DISABLED_PILL_TEXT
                     && row.pointer),
                 "{label}"
             );

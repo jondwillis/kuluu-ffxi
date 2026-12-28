@@ -7,6 +7,7 @@ use ffxi_dat::{
     kind::ChunkKind,
     mzb,
     particle_gen::KeyFrameTrack,
+    weather::{WeatherTypeId, WEATHER_TYPE_FALLBACK},
 };
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -17,6 +18,9 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::ZoneViewCamera;
 
 const FAITHFUL_LIGHT_INTENSITY: f32 = 25_000.0;
+
+// The directory whose children hold a zone's generators of one weather each.
+const WEAT_DIR: [u8; 4] = *b"weat";
 
 // FFXiMain.dll retail-2026-09 RVA 0x178610 InitLight zeroes Attenuation0/1.
 const SCENE_LIGHT_CONST_ATTEN: f32 = 0.0;
@@ -86,14 +90,17 @@ impl PluginGroup for ZoneLightingPlugins {
 /// ZoneRenderer.cpp ZoneRenderer::GetOrAllocateLight).
 pub const UNAUTHORED_LIGHT_ID: mzb::LightId = 0;
 
-/// Theta, range and position over the lives of the elements that carry a light, one element after
-/// another (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json,
+/// Theta, range, red and position over the lives of the elements that carry a light, one element
+/// after another (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json,
 /// docs/zone-light-position-track-static-read-20261228.json).
 #[derive(Debug, Clone)]
 pub struct LightLife {
     theta: std::sync::Arc<KeyFrameTrack>,
     range: Option<std::sync::Arc<KeyFrameTrack>>,
     position: [Option<std::sync::Arc<KeyFrameTrack>>; 3],
+    red: Option<std::sync::Arc<KeyFrameTrack>>,
+    /// The authored red byte as a fraction of 255, the scale of the red track.
+    base_red: f32,
     base_theta: f32,
     base_range: f32,
     range_multiplier: f32,
@@ -117,6 +124,8 @@ impl LightLife {
             theta: bind(life.theta)?,
             range: life.range.and_then(bind),
             position: life.position.map(|track| track.and_then(bind)),
+            red: life.red.and_then(bind),
+            base_red: def.authored_color[0] * 128.0 / 255.0,
             base_theta: def.base_theta,
             base_range: def.base_range,
             range_multiplier: def.range_multiplier,
@@ -151,6 +160,16 @@ impl LightLife {
         mzb_to_bevy(WireVec3 { x, y, z })
     }
 
+    /// The red channel of the living element. None without a red track, or while no element
+    /// lives. The authored red stands in for the first key.
+    pub fn red(&self, age: f64) -> Option<f32> {
+        let fraction = self.fraction(age)?;
+        let track = self.red.as_ref()?;
+        Some(track_light_channel(
+            track.sample_from(fraction, Some(self.base_red)),
+        ))
+    }
+
     /// The part of its life that the living element has passed.
     fn fraction(&self, age: f64) -> Option<f32> {
         let age = self.repeat.map_or(age, |r| age.rem_euclid(f64::from(r))) as f32;
@@ -181,8 +200,26 @@ pub struct ZonePointLight {
     /// Time-of-day red, green and blue tracks; each replaces its channel of `color`.
     pub color_tracks: [Option<std::sync::Arc<ffxi_dat::particle_gen::KeyFrameTrack>>; 3],
     pub fade: PointLightFade,
-    /// Replaces theta and the range, and moves a light that runs from the load of its file.
+    /// Replaces theta, the range and the red channel, and moves a light that runs from the
+    /// load of its file.
     pub life: Option<LightLife>,
+    /// Set for a generator in a weather directory of its file. The light is in the scene only
+    /// while the sky shows that set.
+    pub weather: Option<LightWeather>,
+}
+
+/// The weather directory that holds a light, and every weather directory of the same file.
+#[derive(Debug, Clone)]
+pub struct LightWeather {
+    set: WeatherTypeId,
+    file_sets: std::sync::Arc<[WeatherTypeId]>,
+}
+
+impl LightWeather {
+    /// Whether this light's set is the one its file shows for `weathers`, the target first.
+    fn shown(&self, weathers: &[WeatherTypeId]) -> bool {
+        light_weather_set(&self.file_sets, weathers.iter().copied()) == Some(self.set)
+    }
 }
 
 #[derive(Resource, Default)]
@@ -213,20 +250,54 @@ pub struct RoutineDrivenLights {
 pub struct LightsStart {
     file_id: Option<u32>,
     secs: f64,
+    weather: Option<WeatherTypeId>,
+    weather_secs: f64,
 }
 
 impl LightsStart {
     /// Routine frames since the lights of `file_id` started.
     fn age(&mut self, file_id: Option<u32>, now: f64) -> f64 {
         if self.file_id != file_id {
-            *self = Self { file_id, secs: now };
+            *self = Self {
+                file_id,
+                secs: now,
+                ..Self::default()
+            };
         }
         (now - self.secs) * f64::from(ROUTINE_FPS)
     }
+
+    /// Routine frames since the lights of `weather` started. A new weather restarts them.
+    fn weather_age(&mut self, weather: Option<WeatherTypeId>, now: f64) -> f64 {
+        if self.weather != weather {
+            self.weather = weather;
+            self.weather_secs = now;
+        }
+        (now - self.weather_secs) * f64::from(ROUTINE_FPS)
+    }
+}
+
+/// The weather set whose lights are in the scene. As for the other weather layers, a weather
+/// reads its own set, else the fallback set, and one with neither leaves the weather before it.
+/// During a change the incoming set holds the lamps; the reference runs both until the change
+/// settles, and which one writes a shared lamp is not observed.
+fn light_weather_set(
+    sets: &[WeatherTypeId],
+    weathers: impl Iterator<Item = WeatherTypeId>,
+) -> Option<WeatherTypeId> {
+    weathers.chain([WEATHER_TYPE_FALLBACK]).find_map(|weather| {
+        [weather, WEATHER_TYPE_FALLBACK]
+            .into_iter()
+            .find(|set| sets.contains(set))
+    })
 }
 
 pub fn build_active_scene_lights(
-    (time, mut start): (Option<Res<bevy::time::Time>>, Local<LightsStart>),
+    (time, mut start, transition): (
+        Option<Res<bevy::time::Time>>,
+        Local<LightsStart>,
+        Option<Res<crate::weather_transition::WeatherTransition>>,
+    ),
     faithful: Res<ZonePointLights>,
     driven: Option<Res<RoutineDrivenLights>>,
     vana_clock: Res<kuluu_render_core::vana_time::VanaClock>,
@@ -238,6 +309,17 @@ pub fn build_active_scene_lights(
     let day = kuluu_render_core::vana_time::full_day_fraction(vana_clock.earth_unix_secs_now());
     let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
     let age = start.age(faithful.file_id, now);
+    let weathers: Vec<WeatherTypeId> = transition
+        .iter()
+        .flat_map(|t| t.weights().map(|(weather, _)| weather))
+        .collect();
+    let weather_age = start.weather_age(weathers.first().copied(), now);
+    let in_scene = |light: &&ZonePointLight| {
+        light
+            .weather
+            .as_ref()
+            .is_none_or(|weather| weather.shown(&weathers))
+    };
     let enabled = settings.dynamic_lights.faithful_enabled();
     let source = if enabled {
         faithful.lights.as_slice()
@@ -255,10 +337,11 @@ pub fn build_active_scene_lights(
     }
     let mut authored = std::collections::HashSet::new();
     if !driven.is_empty() {
-        authored.extend(source.iter().map(|light| light.light_id));
+        authored.extend(source.iter().filter(in_scene).map(|light| light.light_id));
     }
     let merged = source
         .iter()
+        .filter(in_scene)
         .map(|light| driven_by_id.get(&light.light_id).copied().unwrap_or(light))
         .chain(driven.iter().filter(|d| !authored.contains(&d.light_id)));
     let mut changed = false;
@@ -266,6 +349,11 @@ pub fn build_active_scene_lights(
         let target = &mut active.bypass_change_detection().lights;
         let mut count = 0;
         for (index, light) in merged.enumerate() {
+            let age = if light.weather.is_some() {
+                weather_age
+            } else {
+                age
+            };
             let evaluated = light.evaluate(day, age, eye);
             if let Some(old) = target.get_mut(index) {
                 changed |= old.light_id != evaluated.light_id
@@ -310,6 +398,9 @@ impl ZonePointLight {
         if let Some(life) = &self.life {
             let (theta, range) = life.at(age).unwrap_or_default();
             let range_multiplier = life.range_multiplier;
+            if let Some(red) = life.red(age) {
+                self.color.x = red;
+            }
             self.set_theta(theta * self.theta_multiplier);
             self.range = (range * range_multiplier).max(0.0);
         }
@@ -566,7 +657,8 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
     let tree = walk_tree(bytes);
     let mut by_dir = Tracks::new();
     let mut by_name = std::collections::HashMap::new();
-    visit_chunks(&tree, [0; 4], &mut |dir, chunk| {
+    visit_chunks(&tree, &mut Vec::new(), &mut |path, chunk| {
+        let dir = innermost(path);
         if chunk.kind == ChunkKind::KeyFrame as u8 {
             let track =
                 std::sync::Arc::new(ffxi_dat::particle_gen::KeyFrameTrack::parse(chunk.data));
@@ -574,8 +666,10 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
             by_name.entry(chunk.name).or_insert(track);
         }
     });
+    let file_sets: std::sync::Arc<[WeatherTypeId]> = weather_sets(&tree).into();
     let mut lights = Vec::new();
-    visit_chunks(&tree, [0; 4], &mut |dir, chunk| {
+    visit_chunks(&tree, &mut Vec::new(), &mut |path, chunk| {
+        let dir = innermost(path);
         if ChunkKind::from_u8(chunk.kind) != Some(ChunkKind::Generator) {
             return;
         }
@@ -611,24 +705,51 @@ fn point_lights_from_dat(bytes: &[u8]) -> Vec<ZonePointLight> {
             color_tracks: pl.color_tracks.map(track),
             fade: pl.fade,
             life: life.filter(|_| pl.life.is_some_and(|life| life.auto_run)),
+            weather: path
+                .windows(2)
+                .find(|pair| pair[0] == WEAT_DIR)
+                .map(|pair| LightWeather {
+                    set: pair[1],
+                    file_sets: file_sets.clone(),
+                }),
         });
     });
     lights
 }
 
+/// The names of the weather directories of a zone file, those without a light too.
+fn weather_sets(tree: &ChunkNode<'_>) -> Vec<WeatherTypeId> {
+    let mut sets = Vec::new();
+    visit_chunks(tree, &mut Vec::new(), &mut |path, chunk| {
+        if chunk.kind == ChunkKind::Rmp as u8 && path.last() == Some(&WEAT_DIR) {
+            sets.push(chunk.name);
+        }
+    });
+    sets
+}
+
+/// The name of the directory a chunk sits in, zeros at the top of the file.
+fn innermost(path: &[[u8; 4]]) -> [u8; 4] {
+    path.last().copied().unwrap_or_default()
+}
+
+/// Calls `visit` with every chunk below `node` and the names of the directories that hold it,
+/// outermost first.
 fn visit_chunks<'a>(
     node: &ChunkNode<'a>,
-    dir: [u8; 4],
-    visit: &mut impl FnMut([u8; 4], &Chunk<'a>),
+    path: &mut Vec<[u8; 4]>,
+    visit: &mut impl FnMut(&[[u8; 4]], &Chunk<'a>),
 ) {
     for child in &node.children {
-        visit(dir, &child.chunk);
-        let inner = if child.chunk.kind == ChunkKind::Rmp as u8 {
-            child.chunk.name
-        } else {
-            dir
-        };
-        visit_chunks(child, inner, visit);
+        visit(path, &child.chunk);
+        let is_dir = child.chunk.kind == ChunkKind::Rmp as u8;
+        if is_dir {
+            path.push(child.chunk.name);
+        }
+        visit_chunks(child, path, visit);
+        if is_dir {
+            path.pop();
+        }
     }
 }
 
@@ -834,7 +955,8 @@ impl Plugin for ZonePointLightsPlugin {
                         .after(crate::zone_dat::ZoneDatSet)
                         .after(crate::sub_area_activation::drive_sub_area_activation),
                     sync_faithful_zone_light_entities,
-                    build_active_scene_lights,
+                    build_active_scene_lights
+                        .after(crate::weather_transition::WeatherTransitionSet),
                     animate_faithful_zone_lights,
                 )
                     .chain(),
@@ -1123,6 +1245,7 @@ mod tests {
             color_tracks: Default::default(),
             fade: PointLightFade::default(),
             life: None,
+            weather: None,
         };
         let lights = [make(FAR), make(NEAR)];
         let (positions, colors, attenuation) =
@@ -1316,6 +1439,7 @@ mod tests {
             color_tracks: Default::default(),
             fade: PointLightFade::default(),
             life: None,
+            weather: None,
         }
     }
 
@@ -1325,6 +1449,8 @@ mod tests {
             theta: std::sync::Arc::new(track(vec![(0.0, 0.0), (0.5, 14.0), (1.0, 10.0)])),
             range: range.map(std::sync::Arc::new),
             position: Default::default(),
+            red: None,
+            base_red: 0.0,
             base_theta: 10.0,
             base_range: 8.0,
             range_multiplier: 1.0,
@@ -1348,6 +1474,88 @@ mod tests {
         assert_eq!(life.at(600.0), life.at(0.0));
         assert_eq!(life.at(900.0), life.at(300.0));
         assert!(!life.ended(6000.0));
+    }
+
+    #[test]
+    fn a_red_track_replaces_the_red_channel_over_the_life() {
+        const BASE_RED: f32 = 38.0 / 255.0;
+        let lamp = ZonePointLight {
+            color: Vec3::new(38.0 / 128.0, 0.5, 1.0),
+            life: Some(LightLife {
+                red: Some(std::sync::Arc::new(track(vec![
+                    (0.0, 0.0),
+                    (0.5, 1.0),
+                    (1.0, 0.0),
+                ]))),
+                base_red: BASE_RED,
+                ..pulse(Some(600.0), None)
+            }),
+            ..light(Vec3::ZERO, 8.0)
+        };
+        let peak = lamp.evaluate(0.0, 300.0, None).color;
+        assert_eq!(peak, Vec3::new(255.0 / 128.0, 0.5, 1.0));
+        let start = lamp.evaluate(0.0, 0.0, None).color;
+        assert!((start.x - 38.0 / 128.0).abs() <= 1.0 / 128.0);
+    }
+
+    #[test]
+    fn a_weather_reads_its_own_light_set_then_the_fallback() {
+        let sets = [*b"aura", *b"rain", *b"suny"];
+        let set = |weathers: &[[u8; 4]]| light_weather_set(&sets, weathers.iter().copied());
+        assert_eq!(set(&[*b"rain", *b"aura"]), Some(*b"rain"));
+        assert_eq!(set(&[*b"thdr", *b"aura"]), Some(*b"suny"));
+        assert_eq!(set(&[]), Some(*b"suny"));
+        let bare = [*b"aura"];
+        assert_eq!(
+            light_weather_set(&bare, [*b"thdr", *b"aura"].into_iter()),
+            Some(*b"aura")
+        );
+        assert_eq!(light_weather_set(&bare, std::iter::empty()), None);
+    }
+
+    #[test]
+    fn only_the_light_set_of_the_sky_is_in_the_scene() {
+        let file_sets: std::sync::Arc<[[u8; 4]]> = [*b"aura", *b"clod", *b"rain"].into();
+        let lamp = |set: Option<[u8; 4]>, range| ZonePointLight {
+            light_id: u32::from_le_bytes(*b"plt1"),
+            weather: set.map(|set| LightWeather {
+                set,
+                file_sets: file_sets.clone(),
+            }),
+            ..light(Vec3::ZERO, range)
+        };
+        let mut transition = crate::weather_transition::WeatherTransition::default();
+        transition.snap(*b"clod");
+        let mut app = App::new();
+        app.insert_resource(ZonePointLights {
+            file_id: None,
+            sub_area_file_id: None,
+            lights: vec![
+                lamp(Some(*b"aura"), 4.0),
+                lamp(Some(*b"clod"), 6.0),
+                lamp(None, 8.0),
+            ],
+        })
+        .insert_resource(transition)
+        .init_resource::<ActiveSceneLights>()
+        .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
+        .insert_resource(kuluu_render_core::vana_time::VanaClock::default())
+        .add_systems(Update, build_active_scene_lights);
+        let ranges = |app: &App| {
+            app.world()
+                .resource::<ActiveSceneLights>()
+                .lights
+                .iter()
+                .map(|l| l.range)
+                .collect::<Vec<_>>()
+        };
+        app.update();
+        assert_eq!(ranges(&app), [6.0, 8.0]);
+        app.world_mut()
+            .resource_mut::<crate::weather_transition::WeatherTransition>()
+            .snap(*b"rain");
+        app.update();
+        assert_eq!(ranges(&app), [8.0]);
     }
 
     #[test]
@@ -1410,6 +1618,30 @@ mod tests {
 
         let far = lamp.evaluate(0.0, 300.0, Some(AUTHORED + Vec3::X * 60.0));
         assert_eq!(far.world_pos, AUTHORED);
+    }
+
+    /// Limits read from the reference light table over two periods:
+    /// docs/zone-light-life-track-paired-implement-2d89-20261228.json.
+    #[test]
+    fn real_dat_promyvion_dem_light_moves_as_far_as_the_reference_light() {
+        const PROMYVION_DEM_DAT: u32 = 118;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let path = root.resolve(PROMYVION_DEM_DAT).unwrap().path_under(&root);
+        let lights = point_lights_from_dat(&std::fs::read(path).unwrap());
+        let light = lights
+            .iter()
+            .find(|light| light.light_id == u32::from_le_bytes(*b"se25"))
+            .unwrap();
+        let at = |age: u32| light.evaluate(0.0, f64::from(age), None).world_pos;
+        let period = light.life.as_ref().unwrap().frames as u32;
+        let (low, high) = (0..period).fold((Vec3::MAX, Vec3::MIN), |(low, high), age| {
+            (low.min(at(age)), high.max(at(age)))
+        });
+        let near = |value: f32, reference: f32| (value - reference).abs() < 0.2;
+        assert!(near(low.y, 6.50) && near(high.y, 7.82), "{low} {high}");
+        assert!(near(low.x, 312.12) && near(high.x, 317.82), "{low} {high}");
     }
 
     #[test]

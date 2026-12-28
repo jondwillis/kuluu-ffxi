@@ -2283,6 +2283,14 @@ pub struct SceneSnapshot {
     /// request, also when [`Self::weather`] repeats.
     #[serde(default)]
     pub weather_requests: u32,
+
+    /// Each actor's radius byte, in tenths of a yalm, which a command's range test subtracts.
+    #[serde(default)]
+    pub model_radii: std::collections::BTreeMap<u32, u8>,
+
+    /// The signature names of held items, in container and slot order.
+    #[serde(default)]
+    pub item_signatures: Vec<ItemSignature>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -3760,6 +3768,36 @@ pub struct ItemHelpLine {
     pub greyed: bool,
 }
 
+/// The names one held item is signed with, from its exdata.
+#[derive(Debug, Clone, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemSignature {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub names: ItemSignatureNames,
+}
+
+/// The names an item's exdata can be signed with. The DAT item type picks which one shows.
+#[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemSignatureNames {
+    /// The name of general items, weapons, armor and usable items.
+    pub name: Option<String>,
+    /// The name of a furnishing.
+    pub furnishing_name: Option<String>,
+}
+
+impl ItemSignatureNames {
+    /// The name the item help shows for an item of this DAT type. The reference shows none for
+    /// the other types (`FFXiMain.dll` 30261102_0 VA 0x100FE490).
+    pub fn name_for_item_type(&self, item_type: u8) -> Option<&str> {
+        match item_type {
+            1 | 2 | 4 | 5 | 7 | 16 | 28 | 31 => self.name.as_deref(),
+            10 => self.furnishing_name.as_deref(),
+            _ => None,
+        }
+    }
+}
+
 /// The standard augments of one item instance: five packed words, augment id
 /// in the low 11 bits and value in the high 5 (`ffxi_vocab::augments`).
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
@@ -5139,7 +5177,7 @@ pub enum CutsceneCue {
         /// plays it either way.
         turn_step: bool,
     },
-    /// Stop the current action; `key` supplies the replacement idle motion.
+    /// Stop the routine that `key` names, or every routine.
     ActorStopAction {
         actor: CutsceneActor,
         key: Option<FourCc>,
@@ -5184,6 +5222,9 @@ pub enum CutsceneCue {
     /// Opcode 0x37 put the local player at the event ground position `x`, `z`. Sent before the
     /// drawn position that carries the change, which is no walk step.
     SelfPlaced { x: i32, z: i32 },
+    /// Make `key` the idle motion of `actor` and end its held or looping motion, whichever
+    /// routine started it. The name lasts to [`ViewerEvent::CutsceneEnded`].
+    ActorIdleMotion { actor: CutsceneActor, key: FourCc },
 }
 
 /// The text one 0x028 result shows over its target.
@@ -6430,6 +6471,8 @@ mod tests {
             item_augment_headers: Vec::new(),
             item_escutcheons: Vec::new(),
             item_help_lines: Vec::new(),
+            model_radii: Default::default(),
+            item_signatures: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7385,6 +7428,8 @@ mod tests {
             "arrival_entities_awaited",
             "ability_charge_adjustments",
             "weather_requests",
+            "model_radii",
+            "item_signatures",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7539,7 +7584,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -3060,12 +3060,36 @@ impl FfxiRenderActor {
         else {
             return false;
         };
-        action.remaining = 0.0;
-        action.looping = false;
-        action.num_loops = None;
-        action.settle = None;
-        action.chain = [None; 2];
+        action.end_now();
         true
+    }
+
+    /// 0x5E and 0x6B with a key: `key` names the idle motion until the event ends, and the motion
+    /// in flight ends, whichever routine started it
+    /// (docs/event36-idle-return-paired-survey-b64a-w134-20261228.json).
+    pub fn set_event_idle_motion(&mut self, key: [u8; 4]) {
+        let idle = idle_motion_family(key);
+        self.event_idle = Some(idle);
+        self.event_motion = None;
+        let Some(action) = self.action.as_mut() else {
+            return;
+        };
+        // A counted motion of the idle's own name has to be asked for again, or its last frame
+        // stays.
+        let asks_again = action.clip_id == idle && !action.looping;
+        action.end_now();
+        if asks_again {
+            self.baseline_motion.requested = None;
+            self.current_clip = None;
+        }
+    }
+
+    /// The event end gives the actor back its own idle motion
+    /// (FFXiMain.dll retail-2026-09 RVA 0xAE3F0).
+    pub fn release_event_idle(&mut self) {
+        if self.event_idle.take().is_some() {
+            self.event_hand_back = true;
+        }
     }
 
     /// Releases the pose for a stop cue on `key` (`None` stops every routine). The pose of a
@@ -3672,11 +3696,7 @@ impl FfxiRenderActor {
             return;
         };
         let time = time.max(0.0);
-        action.remaining = 0.0;
-        action.looping = false;
-        action.num_loops = None;
-        action.settle = None;
-        action.chain = [None; 2];
+        action.end_now();
         let clip = action.clip_id;
         self.idle_blend = Some(time);
         self.coordinator.set_transition_out(
@@ -4659,6 +4679,15 @@ impl ActionPlayback {
     /// countdown ends it.
     fn unlimited(&self) -> bool {
         self.remaining.is_infinite()
+    }
+
+    /// Ends the motion in place, so that the next pose pass hands its layers to the base pick.
+    fn end_now(&mut self) {
+        self.remaining = 0.0;
+        self.looping = false;
+        self.num_loops = None;
+        self.settle = None;
+        self.chain = [None; 2];
     }
 }
 
@@ -6182,6 +6211,12 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.death_deferred = false;
     actor.deferred_action_slot = None;
     actor.death_holds_action = false;
+}
+
+/// The clip family of an idle motion name: its last digit picks a layer, not a motion.
+fn idle_motion_family(key: [u8; 4]) -> DatId {
+    let [a, b, c, d] = key;
+    DatId::from_name(&[a, b, c, if d.is_ascii_digit() { b'?' } else { d }])
 }
 
 /// The standing pose (`idl?`) from the actor's own sets, the pose that faces the target when a crossfade turns
@@ -9099,6 +9134,8 @@ pub struct SnapshotActorState {
     /// A PC's animationSpeed byte, the base its seen ground speed is measured against when choosing
     /// its locomotion clip and rate (`crate::actor_motion::observed_motion_speed`). `None` for other kinds.
     pc_speed_base: Option<u8>,
+    /// [`crate::actor_motion::packet_walk_limit`] of a player on foot.
+    pc_walk_limit: Option<f32>,
     /// This entity's half of the look-at gate chain: whether its stamped record Type makes it aimable
     /// at all (`crate::look_at_gates::look_at_target_record_allows`, over the byte retail stamps at
     /// `ent+0xEE` from the 0x0E `look.size`; doors, lifts and ships are never look-at targets).
@@ -9128,6 +9165,7 @@ impl SnapshotActorState {
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
             pc_speed_base: None,
+            pc_walk_limit: None,
             look_at_target_record_allowed: false,
         }
     }
@@ -9692,6 +9730,9 @@ pub fn tick_live_ffxi_actors(
                     .then(|| (e.speed, e.speed_base)),
                     pc_speed_base: (e.kind == kuluu_snapshot::EntityKind::Pc)
                         .then_some(e.speed_base),
+                    pc_walk_limit: (e.kind == kuluu_snapshot::EntityKind::Pc && e.mount.is_none())
+                        .then(|| crate::actor_motion::packet_walk_limit(e.speed, e.speed_base))
+                        .flatten(),
                     look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
                         e.drawn_look().as_ref(),
                     ),
@@ -9732,6 +9773,7 @@ pub fn tick_live_ffxi_actors(
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         pc_speed_base: None,
+                        pc_walk_limit: None,
                         // A mount actor mirrors its rider's entity look, and retail has no separate
                         // record for a mount at all (the rider is the entity), so it inherits the
                         // rider's verdict rather than inventing one.
@@ -10368,7 +10410,8 @@ pub fn tick_live_ffxi_actors(
                     world_id: motion_id,
                     incarnation: _entity.to_bits(),
                 })
-            }).flatten();
+            }).flatten().copied();
+            let walk_limit = snap.and_then(|s| s.pc_walk_limit);
             // A server-paced actor that keeps its own placement, a relayed player and a relayed
             // rider's mount take only the gait from the speed filter. Flying and sliding bodies
             // keep the wire-byte pick.
@@ -10384,7 +10427,8 @@ pub fn tick_live_ffxi_actors(
                     motion.presentations.gait_of(motion_id)
                 }
             })
-            .flatten();
+            .flatten()
+            .map(|sample| sample.limited(walk_limit));
             // Input-driven self picks walk or run from its packet speed and plays the clip at its rate
             // (actor_motion::locomotion_for_motion_speed). A seen PC takes the same from the speed
             // filter, and from its motion speed where no filter frame exists yet.
@@ -10416,6 +10460,7 @@ pub fn tick_live_ffxi_actors(
             {
                 snap.and_then(|s| s.pc_speed_base)
                     .and_then(|base| crate::actor_motion::observed_motion_speed(sample.speed, base))
+                    .map(|seen| walk_limit.map_or(seen, |limit| seen.min(limit)))
                     .map(crate::actor_motion::locomotion_for_motion_speed)
             } else {
                 None
@@ -21775,6 +21820,85 @@ mod pose_resolution_tests {
         // Another routine's Motion stage still owns the pose through a new pick.
         actor.begin_completion_motion(DatId::from_str("idl?"), turn());
         assert_eq!(play(&mut actor, PoseState::Run).as_deref(), Some("idl?"));
+    }
+
+    fn idle_motion_actor() -> FfxiRenderActor {
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"tlk0", 0, 100),
+            keyed_test_anim(b"sha0", 0, 100),
+        ]);
+        actor.inputs = inputs_for_pose(PoseState::Idle, false);
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        actor
+    }
+
+    fn settled_clip(actor: &mut FfxiRenderActor) -> Option<String> {
+        for _ in 0..8 {
+            advance_actor_pose_standalone(actor, 1.0, None);
+        }
+        actor.current_clip_id().map(|id| id.as_str())
+    }
+
+    fn looping_motion() -> CompletionMotion<'static> {
+        CompletionMotion {
+            local_clips: &[],
+            duration_frames: 30.0,
+            max_loops: 0,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        }
+    }
+
+    #[test]
+    fn an_idle_motion_name_ends_a_loop_that_another_routine_started() {
+        let mut actor = idle_motion_actor();
+        actor.begin_event_motion(DatId::from_str("tlk?"), looping_motion());
+        actor.tag_action_routine(*b"tlk0");
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("tlk?"));
+
+        actor.set_event_idle_motion(*b"idl0");
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("idl?"));
+        assert!(!actor.has_action());
+    }
+
+    #[test]
+    fn an_idle_motion_name_stands_until_the_event_end() {
+        let mut actor = idle_motion_actor();
+        actor.set_event_idle_motion(*b"sha0");
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("sha?"));
+
+        actor.begin_event_motion(
+            DatId::from_str("tlk?"),
+            CompletionMotion {
+                max_loops: 1,
+                ..looping_motion()
+            },
+        );
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("tlk?"));
+        for _ in 0..200 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(
+            actor.current_clip_id().map(|id| id.as_str()).as_deref(),
+            Some("sha?")
+        );
+
+        actor.release_event_idle();
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("idl?"));
+    }
+
+    #[test]
+    fn an_idle_motion_name_keeps_a_loop_of_that_name() {
+        let mut actor = idle_motion_actor();
+        actor.begin_event_motion(DatId::from_str("sha?"), looping_motion());
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("sha?"));
+
+        actor.set_event_idle_motion(*b"sha0");
+        assert_eq!(settled_clip(&mut actor).as_deref(), Some("sha?"));
+        assert!(!actor.has_action());
     }
 
     #[test]

@@ -46,7 +46,7 @@ impl Plugin for PartyMenuPlugin {
                         .before(super::menu_help_bar::MenuHelpContentSet)
                         .before(crate::hud::command_menu::CommandMenuMemorySet),
                     close_party_menu_on_role_change,
-                    drop_lapsed_row_order.before(super::party_frame::PartyFrameSet),
+                    follow_party_membership.before(super::party_frame::PartyFrameSet),
                     remember_party_row
                         .in_set(crate::hud::command_menu::CommandMenuMemorySet)
                         .after(close_party_menu_on_role_change),
@@ -138,6 +138,8 @@ fn close_party_menu_on_role_change(
 
 /// The order Party > Rearrange gave the own party's list, the player first.
 /// It is client-local: no packet carries it. Empty draws the server's order.
+/// A join or a leave edits it, as the reference did
+/// (docs/parity-scorecard/party.json), and the `<pN>` tokens read it.
 #[derive(Resource, Default, Debug, Clone, PartialEq, Eq)]
 pub struct PartyRowOrder(pub Vec<u32>);
 
@@ -150,10 +152,23 @@ impl PartyRowOrder {
             .unwrap_or(usize::MAX)
     }
 
-    /// Whether the party no longer has exactly the ordered members.
-    fn lapsed(&self, rows: &[u32]) -> bool {
-        !self.0.is_empty()
-            && (self.0.len() != rows.len() || rows.iter().any(|id| !self.0.contains(id)))
+    /// The order after a membership change to `rows`: a member who left drops
+    /// out and one who joined goes to the end. `None` when nothing changes; an
+    /// empty order stays empty, and no rows end it.
+    fn followed(&self, rows: &[u32]) -> Option<Vec<u32>> {
+        if self.0.is_empty() {
+            return None;
+        }
+        let mut next: Vec<u32> = self
+            .0
+            .iter()
+            .copied()
+            .filter(|id| rows.contains(id))
+            .collect();
+        if !next.is_empty() {
+            next.extend(rows.iter().copied().filter(|id| !self.0.contains(id)));
+        }
+        (next != self.0).then_some(next)
     }
 }
 
@@ -164,8 +179,9 @@ pub fn drawn_party_rows(snap: &SceneSnapshot, order: &PartyRowOrder) -> Vec<u32>
     rows
 }
 
-/// A member joining or leaving, or a disconnect, ends the player's order.
-fn drop_lapsed_row_order(
+/// Edits the player's order as members join and leave. Without a self id, as
+/// after a disconnect, the order ends.
+fn follow_party_membership(
     scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     mut order: ResMut<PartyRowOrder>,
 ) {
@@ -174,8 +190,8 @@ fn drop_lapsed_row_order(
     };
     let rows =
         super::party_frame::own_party_rows(&scene.snapshot.party, scene.snapshot.self_char_id);
-    if order.lapsed(&rows) {
-        order.0.clear();
+    if let Some(next) = order.followed(&rows) {
+        order.0 = next;
     }
 }
 
@@ -1050,7 +1066,7 @@ mod tests {
     }
 
     #[test]
-    fn a_rearranged_order_survives_vitals_and_lapses_with_the_party() {
+    fn a_rearranged_order_survives_vitals_joins_and_leaves() {
         let mut app = menu_app(1, vec![member(1, true), member(2, false), member(3, false)]);
         app.world_mut().resource_mut::<PartyRowOrder>().0 = vec![1, 3, 2];
         let drawn = |app: &App| {
@@ -1077,8 +1093,31 @@ mod tests {
             .party
             .push(member(4, false));
         app.update();
+        assert_eq!(drawn(&app), [1, 3, 2, 4], "a member who joins goes last");
+
+        let left = app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party
+            .remove(2);
+        app.update();
+        assert_eq!(drawn(&app), [1, 2, 4], "a member who leaves drops out");
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .party
+            .insert(1, left);
+        app.update();
+        assert_eq!(drawn(&app), [1, 2, 4, 3], "a member who rejoins goes last");
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .self_char_id = None;
+        app.update();
         assert!(app.world().resource::<PartyRowOrder>().0.is_empty());
-        assert_eq!(drawn(&app), [1, 2, 3, 4]);
     }
 
     #[test]

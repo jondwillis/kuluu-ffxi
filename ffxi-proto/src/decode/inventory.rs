@@ -599,6 +599,62 @@ impl EscutcheonExtdata {
     }
 }
 
+/// The names an item's extdata can be signed with. The DAT item type picks which of the two
+/// the item help shows.
+///
+/// The reference reads a name as 6-bit codes, most significant bit first: 0 ends it, 1 to 10
+/// are the digits, 11 to 36 the capitals, 37 and up the small letters. A name exists only when
+/// its first byte is not zero, and a few item numbers never have one (`FFXiMain.dll`
+/// 30261102_0 VA 0x100FE490 and 0x100FE2A0). The server packs the same layout
+/// (vendor/server/src/common/utils.cpp `EncodeStringSignature`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SignatureExtdata {
+    /// The name of general items, weapons, armor and usable items.
+    pub name: Option<String>,
+    /// The name of a furnishing, which sits two bytes earlier.
+    pub furnishing_name: Option<String>,
+}
+
+impl SignatureExtdata {
+    const NAME_OFFSET: usize = 0x0C;
+    const FURNISHING_NAME_OFFSET: usize = 0x0A;
+    /// Linkshells and the chocobo and lottery tickets, whose bytes hold other data.
+    const UNSIGNED_ITEMS: [u16; 10] = [
+        0, 0x200, 0x201, 0x202, 0x203, 0x108C, 0x108D, 0x1525, 0x1526, 0xFFFF,
+    ];
+
+    pub fn decode(item_no: u16, extdata: &[u8; 24]) -> Option<Self> {
+        if Self::UNSIGNED_ITEMS.contains(&item_no) {
+            return None;
+        }
+        let signature = Self {
+            name: Self::name_at(&extdata[Self::NAME_OFFSET..]),
+            furnishing_name: Self::name_at(&extdata[Self::FURNISHING_NAME_OFFSET..]),
+        };
+        (signature.name.is_some() || signature.furnishing_name.is_some()).then_some(signature)
+    }
+
+    /// The end of the extdata also ends a name; a server writes a terminator long before it.
+    fn name_at(bytes: &[u8]) -> Option<String> {
+        if *bytes.first()? == 0 {
+            return None;
+        }
+        let bit = |at: usize| (bytes[at / 8] >> (7 - at % 8)) & 1;
+        let name = (0..bytes.len() * 8 / 6)
+            .map(|i| (i * 6..i * 6 + 6).fold(0u8, |code, at| (code << 1) | bit(at)))
+            .take_while(|&code| code != 0)
+            .map(|code| {
+                char::from(match code {
+                    1..=10 => b'0' + (code - 1),
+                    11..=36 => b'A' + (code - 11),
+                    _ => b'a' + (code - 37),
+                })
+            })
+            .collect();
+        Some(name)
+    }
+}
+
 impl ItemAttr {
     pub(crate) const SIZE: usize = 37;
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -685,6 +741,53 @@ mod item_tests {
         let mut out = [0u8; 24];
         out[..prefix.len()].copy_from_slice(prefix);
         out
+    }
+
+    fn signed(offset: usize, packed: &[u8]) -> [u8; 24] {
+        let mut extdata = [0; 24];
+        extdata[offset..offset + packed.len()].copy_from_slice(packed);
+        extdata
+    }
+
+    #[test]
+    fn signature_reads_six_bit_codes_most_significant_bit_first() {
+        let packed = [0x76, 0xc9, 0x68, 0xa6, 0x7d, 0xa5, 0xab, 0x8a, 0x76];
+        let signature = SignatureExtdata::decode(12289, &signed(0x0C, &packed)).unwrap();
+        assert_eq!(signature.name.as_deref(), Some("Shadecrafter"));
+
+        let signature = SignatureExtdata::decode(12289, &signed(0x0C, &[0x2f, 0xe0, 0x4a]));
+        assert_eq!(signature.unwrap().name.as_deref(), Some("Az09"));
+    }
+
+    #[test]
+    fn a_character_the_server_cannot_encode_ends_the_signature() {
+        let packed = [0xe6, 0xd0, 0x38, 0x96, 0xbd, 0xc2, 0x08, 0x11];
+        let signature = SignatureExtdata::decode(12289, &signed(0x0C, &packed)).unwrap();
+        assert_eq!(signature.name.as_deref(), Some("ui"));
+    }
+
+    #[test]
+    fn a_furnishing_name_sits_two_bytes_earlier() {
+        let signature = SignatureExtdata::decode(12289, &signed(0x0A, &[0x2f, 0xe0, 0x4a]));
+        assert_eq!(signature.unwrap().furnishing_name.as_deref(), Some("Az09"));
+    }
+
+    #[test]
+    fn unsigned_extdata_and_linkshell_items_have_no_signature() {
+        assert_eq!(SignatureExtdata::decode(12289, &[0; 24]), None);
+        let extdata = signed(0x0C, &[0x2f, 0xe0, 0x4a]);
+        for item in [0x201, 0x108D] {
+            assert_eq!(SignatureExtdata::decode(item, &extdata), None);
+        }
+    }
+
+    #[test]
+    fn a_name_without_a_terminator_stops_at_the_extdata_end() {
+        let packed = [
+            0x2e, 0x69, 0xe8, 0xa6, 0xaa, 0xec, 0xb6, 0xeb, 0xf0, 0xc7, 0x2c, 0xda,
+        ];
+        let signature = SignatureExtdata::decode(12289, &signed(0x0C, &packed)).unwrap();
+        assert_eq!(signature.name.as_deref(), Some("AbcdefghijklmnoP"));
     }
 
     #[test]

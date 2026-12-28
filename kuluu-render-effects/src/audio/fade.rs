@@ -95,7 +95,7 @@ pub fn tick_audio_fades(
 ) {
     let dt = time.delta_secs();
     // Only the zone ambient bed fades on the effects gain.
-    let zone_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
+    let zone_gain = gains.map_or(1.0, |g| g.amplitude_factor(SoundGroup::Zone));
     for (entity, mut fade, sink) in q.iter_mut() {
         fade.t += dt;
         let t = (fade.t / fade.duration).clamp(0.0, 1.0);

@@ -4298,6 +4298,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::GeoIndiUpdated { .. } => (),
         AgentEvent::ActorChocoboMountUpdated { .. } => (),
+        AgentEvent::ActorModelRadiusReceived { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),
@@ -8248,6 +8249,7 @@ fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> Invento
         escutcheon: None,
         augment_header: None,
         help_line: None,
+        signature: None,
     }
 }
 
@@ -8271,6 +8273,7 @@ fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
                 escutcheon: Some(progress),
                 augment_header: None,
                 help_line: None,
+                signature: None,
             },
         );
         apply_inventory(&mut state, augment_slot(5, item, 1));
@@ -8281,6 +8284,36 @@ fn escutcheon_progress_refreshes_and_only_survives_the_same_occupied_slot() {
     }
     apply_inventory(&mut state, augment_slot(5, 12289, 1));
     assert!(state.item_escutcheons.is_empty());
+}
+
+#[test]
+fn a_signature_follows_its_instance_until_the_slot_empties() {
+    let mut state = SessionState::default();
+    let names = kuluu_snapshot::ItemSignatureNames {
+        name: Some("Shadecrafter".into()),
+        furnishing_name: None,
+    };
+    apply_inventory(&mut state, augment_slot(5, 12289, 1));
+    apply_inventory(
+        &mut state,
+        InventoryUpdate::EquipmentDetailChanged {
+            index: 5,
+            item_no: 12289,
+            words: None,
+            escutcheon: None,
+            augment_header: None,
+            help_line: None,
+            signature: Some(names.clone()),
+        },
+    );
+    // ITEM_LIST carries no extdata: the same item keeps its signature.
+    apply_inventory(&mut state, augment_slot(5, 12289, 1));
+    let published = crate::wire_translate::state_to_snapshot(&state).item_signatures;
+    assert_eq!(published.len(), 1);
+    assert_eq!((published[0].slot, published[0].item), (5, 12289));
+    assert_eq!(published[0].names, names);
+    apply_inventory(&mut state, augment_slot(5, 12289, 0));
+    assert!(state.item_signatures.is_empty());
 }
 
 #[test]

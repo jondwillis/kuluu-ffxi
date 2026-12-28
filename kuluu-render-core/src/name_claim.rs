@@ -6,6 +6,7 @@
 
 use kuluu_snapshot::{Entity, EntityKind, PartyMember};
 
+use crate::live_dead::LiveDead;
 use crate::snapshot::defeated_status;
 
 /// Semantic names for the `ncol` indices `NameColorSet` selects. Only the ones
@@ -67,6 +68,8 @@ pub struct SelfContext<'a> {
     /// The player's server status byte. The player's own entity receives no 0x00D, so its
     /// `animation` and `hp_pct` do not follow a defeat.
     pub self_server_status: u8,
+    /// The actors whose defeat outlasts the server's status, when the caller draws a name.
+    pub live_dead: Option<&'a LiveDead>,
 }
 
 impl SelfContext<'_> {
@@ -159,8 +162,12 @@ pub fn team_color(entity: &Entity, ctx: SelfContext<'_>) -> Option<NameColorChoi
 }
 
 /// The defeated state the grey row follows. The player reads its own status byte; anyone else
-/// reads its broadcast status byte or [`Entity::is_dead`].
+/// reads its broadcast status byte or [`Entity::is_dead`]. [`LiveDead`] keeps the row through a
+/// Raise get-up, after the status byte has left the defeat.
 fn is_defeated(entity: &Entity, ctx: SelfContext<'_>) -> bool {
+    if ctx.live_dead.is_some_and(|live| live.contains(entity.id)) {
+        return true;
+    }
     if ctx.self_id == Some(entity.id) {
         return defeated_status(ctx.self_server_status);
     }

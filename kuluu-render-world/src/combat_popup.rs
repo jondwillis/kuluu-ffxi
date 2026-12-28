@@ -21,22 +21,29 @@
 //!   red; "Miss!" is light green and also stands for a full resist and "no effect". All have a
 //!   dark outline and bold oblique glyphs, filled with a vertical gradient. A popup shrinks with
 //!   distance as the nameplate does, staying about twice the nameplate's letter height.
-//! - Near the camera a settled number sits under the nameplate; far from it, the number rises
-//!   onto the nameplate line. A world drop below the nameplate anchor plus a fixed screen lift
-//!   reproduces both (docs/combat-popup-observations.md, "Placement, size and fill").
+//! - A popup stands a fixed world drop below the target's nameplate reference point, and is
+//!   drawn and depth-tested one yalm nearer the camera along the view axis, at the size of the
+//!   unmoved point. So a number above the screen centre rises toward the name as the distance
+//!   grows, and a number off the view axis sits farther from the screen centre than the name
+//!   (docs/combat-popup-placement-rule-static-read-implement-2d89-w4-20261228.json).
 //! - Where a popup and a name overlap, the name's letters cover the number. Scenery and actors
-//!   in front hide a popup, but it is tested about a yalm nearer than the number stands: the
-//!   player's own head and a torso 0.8 yalm ahead of a monster do not cover its number, a head
-//!   1.3 yalms ahead does. A name has no such lead.
+//!   in front hide a popup: the player's own head and a torso 0.8 yalm ahead of a monster do
+//!   not cover its number, a head 1.3 yalms ahead does. A name has no such lead.
 //! - Each popup lives 21 frames at 30 fps: one fading-in frame, opaque to frame 13, then a
 //!   linear fade. During the first ten frames it bounces vertically in world space (a number
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
 //!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
 //!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
-//! - An additional effect's number follows its hit's number by about 0.35 s, and the number for
-//!   spikes damage over the attacker by about 0.9 s
+//! - A result with several entries (several targets, or several results on one target) shows one
+//!   entry per damage callback. What the routine has not shown when it ends shows together
+//!   (docs/action-result-loop-implement-d433-w218-20261227.json).
+//! - An additional effect's number follows its hit's number by about 0.35 s
 //!   (docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json).
+//! - The number of a spikes block (spikes, counter, retaliation) shows over the attacker when the
+//!   struck actor's `sb??` or `dcnt` routine reaches its release stage, with or without a main
+//!   number. Without that stage it shows nothing
+//!   (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json).
 //!
 //! docs/combat-popup-observations.md records the action-type and observer trials.
 //!
@@ -48,7 +55,9 @@ use std::collections::{HashMap, VecDeque};
 use ab_glyph::FontArc;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use ffxi_dat::scheduler::StageKind;
+use ffxi_dat::scheduler::{
+    SchedulerStage, StageKind, RESULT_RELEASE_OPCODE, RESULT_RELEASE_SPIKES_SLOT,
+};
 use ffxi_vocab::battle_message_class::is_transfer;
 use kuluu_snapshot::{BattleResultSlot, CombatPopupResult, CombatPopupText, ViewerEvent};
 
@@ -64,7 +73,7 @@ use kuluu_render_core::damage_display::{DamageDisplayPolicy, DamageDisplayPolicy
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_effects::scheduler_runtime::{
-    tick_active_schedulers, SchedulerStageEvent, SwinglessRounds,
+    tick_active_schedulers, ActiveSchedulers, SchedulerStageEvent, SwinglessRounds,
 };
 use kuluu_render_ui::ui_style::Length;
 
@@ -93,9 +102,8 @@ const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
 /// Delay from a hit's number to its additional-effect number (reference: 0.3 to 0.4 s).
 const ADDED_EFFECT_DELAY_SECS: f32 = 0.35;
-/// Delay from a hit's number to the spikes number over its attacker (reference: the hit about
-/// 0.5 s after the 0x028, the spikes number about 1.4 s).
-const SPIKES_DELAY_SECS: f32 = 0.9;
+/// How long a spikes-block number waits for its release stage before it is dropped.
+const REACTION_WAIT_SECS: f32 = 8.0;
 
 /// Horizontal stretch of the glyphs. A reference numeral is about as wide as it is tall: a
 /// two-digit number spans about 2.1 times its height, and "Miss!" four times.
@@ -113,9 +121,10 @@ const MISS_SIZE: Length = Length::points(28.0);
 /// How far a popup sorts behind the name at its anchor's depth, in yalms. The name then blends
 /// over it.
 const SORT_BEHIND_NAME: f32 = 0.05;
-/// How far a popup is pulled toward the eye for the depth test, in yalms. It keeps its place
-/// and size on screen. The reference bounds it between about 0.95 and 1.4.
-const POPUP_DEPTH_LEAD: f32 = 1.1;
+/// How far a popup is drawn and depth-tested nearer the camera than it stands, in yalms along
+/// the view axis. Read from the reference's text element draw
+/// (docs/combat-popup-placement-rule-static-read-implement-2d89-w4-20261228.json).
+const POPUP_VIEW_LEAD: f32 = 1.0;
 
 /// The fill styles, as the (top, bottom) ends of their vertical gradient. The damage-on-monster
 /// ends are measured; the self-damage and miss ends extend the measured upper and lower half
@@ -165,52 +174,27 @@ const ECHO_STILL_YALMS: f32 = 1e-4;
 /// How far an echo sorts behind its own number, in yalms, so the fill covers it.
 const ECHO_SORT_STEP: f32 = 0.01;
 
-/// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
-/// number's settled bounce it rests 0.5 yalm under the anchor, then [`POPUP_LIFT`] raises it on
-/// screen. The reference offset below the name fits that pair at every observed depth: about
-/// 34 px under a near hare's name, on the name line over far hares and large models. "Miss!" is
-/// fitted on the player only.
-const NUMBER_DROP: f32 = 0.41;
+/// World-space drop below the nameplate anchor of the popup's first opaque frame. The settled
+/// bounce adds to it: a number rests 0.51 yalm under the anchor, the sum of the reference's
+/// attach drop (0.18) and its damage element's height (0.33), and "Miss!" rests 0.58 under it.
+const NUMBER_DROP: f32 = 0.43;
 const MISS_DROP: f32 = 0.65;
 /// How much lower than damage a recovery number rests: the reference places its recovery element
 /// 0.11 yalm below its damage element
 /// (docs/cure-heal-number-paired-observations-implement-084c-w37-20261224.json).
 const RECOVERY_EXTRA_DROP: f32 = 0.11;
-/// Screen-space rise of every popup above its projected point: half the full-size numeral
-/// height. It does not shrink with distance, which is what brings a far number up to the name.
-/// A point of a 720-line frame, like the sizes.
-const POPUP_LIFT: Length = Length::points(12.0);
-/// Sideways push of a popup away from the view centre line: this fraction of the anchor's
-/// lateral view offset, divided by its view depth less [`POPUP_PUSH_DEPTH_BIAS`].
-/// The reference draws every number centred on its own x, but that x sits a little farther from
-/// the screen centre than the name above it: 49 px right at 9.4 yalms and 6 yalms right of the
-/// view axis, 16 px at 20 yalms and 10 yalms right, the mirror on the left, and nothing on the
-/// axis. Digit count does not change it. The coefficient is fitted against Kuluu's own
-/// projection, so it folds in the horizontal scale difference recorded for the wider reference
-/// projection; revisit it if that projection changes.
-const POPUP_PUSH: f32 = 0.94;
-/// Depth removed before the push divides by it, in yalms. The fit makes the push fall as
-/// `1 / (depth - 1.5)`, as if the number were drawn about that much nearer than the name.
-const POPUP_PUSH_DEPTH_BIAS: f32 = 1.5;
-/// Smallest divisor of the push, so a popup on an actor at the camera does not fly off.
-const POPUP_PUSH_MIN_DEPTH: f32 = 1.0;
 
-/// World shift along the camera's right axis for an anchor at `lateral` yalms right of the view
-/// axis and `depth` yalms in front of the eye.
-fn popup_push(lateral: f32, depth: f32) -> f32 {
-    POPUP_PUSH * lateral / (depth - POPUP_PUSH_DEPTH_BIAS).max(POPUP_PUSH_MIN_DEPTH)
-}
-
-/// Moves a popup centred at `center` [`POPUP_DEPTH_LEAD`] nearer the `eye` along its own line
-/// of sight. Returns the new centre and the factor its size takes to look unchanged. A popup
-/// close to the eye keeps at least half its depth.
-fn lead_toward_eye(eye: Vec3, forward: Vec3, center: Vec3) -> (Vec3, f32) {
+/// Moves a popup centred at `center` [`POPUP_VIEW_LEAD`] nearer the camera along the view axis,
+/// which also carries it away from the screen centre. Returns the new centre and the factor its
+/// size takes to look as large as at `center`. A popup close to the eye keeps at least half its
+/// depth.
+fn lead_along_view(eye: Vec3, forward: Vec3, center: Vec3) -> (Vec3, f32) {
     let depth = (center - eye).dot(forward);
     if depth <= 0.0 {
         return (center, 1.0);
     }
-    let factor = (depth - POPUP_DEPTH_LEAD).max(depth * 0.5) / depth;
-    (eye + (center - eye) * factor, factor)
+    let lead = POPUP_VIEW_LEAD.min(depth * 0.5);
+    (center - forward * lead, (depth - lead) / depth)
 }
 
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
@@ -438,13 +422,25 @@ struct PendingBatch {
     swings: bool,
     results: VecDeque<CombatPopupResult>,
     deadline: f32,
+    /// An action other than a basic attack with more than one entry: what its damage callbacks
+    /// leave shows when the caster's routine ends.
+    ends_with_routine: bool,
+    /// The caster's routine has run a stage since the packet arrived, so its end is this
+    /// batch's end.
+    armed: bool,
 }
 
 /// A number that shows at its own time: a skillchain's, after the chain effect, or an
-/// additional effect's or spikes', after the hit that carried it.
+/// additional effect's, after the hit that carried it.
 struct PendingChain {
     result: CombatPopupResult,
     show_at: Option<f32>,
+    deadline: f32,
+}
+
+/// A spikes-block number. The struck actor's release stage shows it over the attacker.
+struct PendingReaction {
+    result: CombatPopupResult,
     deadline: f32,
 }
 
@@ -453,23 +449,39 @@ struct PendingChain {
 pub struct PendingCombatPopups {
     batches: HashMap<u32, VecDeque<PendingBatch>>,
     chains: HashMap<u32, Vec<PendingChain>>,
+    reactions: HashMap<u32, VecDeque<PendingReaction>>,
 }
 
 impl PendingCombatPopups {
     pub fn is_empty(&self) -> bool {
-        self.batches.is_empty() && self.chains.is_empty()
+        self.batches.is_empty() && self.chains.is_empty() && self.reactions.is_empty()
     }
 
     fn clear(&mut self) {
         self.batches.clear();
         self.chains.clear();
+        self.reactions.clear();
     }
 
     fn park(&mut self, actor_id: u32, action_kind: u8, results: &[CombatPopupResult], now: f32) {
-        let (chain, main): (Vec<_>, Vec<_>) = results.iter().partition(|r| r.skillchain);
+        let (chain, rest): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) =
+            results.iter().partition(|r| r.skillchain);
+        let (reactions, main): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) = rest
+            .into_iter()
+            .partition(|r| r.battle.slot == BattleResultSlot::Reaction);
+        if !reactions.is_empty() {
+            self.reactions
+                .entry(actor_id)
+                .or_default()
+                .extend(reactions.into_iter().map(|result| PendingReaction {
+                    result,
+                    deadline: now + REACTION_WAIT_SECS,
+                }));
+        }
         if !main.is_empty() {
             let swings = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
             let wait = callback_wait(action_kind);
+            let entries = main.iter().filter(|r| follow_delay(r).is_none()).count();
             self.batches
                 .entry(actor_id)
                 .or_default()
@@ -477,6 +489,8 @@ impl PendingCombatPopups {
                     swings,
                     results: main.into_iter().collect(),
                     deadline: now + wait,
+                    ends_with_routine: !swings && entries > 1,
+                    armed: false,
                 });
         }
         if !chain.is_empty() {
@@ -491,25 +505,21 @@ impl PendingCombatPopups {
         }
     }
 
-    /// The attacker's routine reached a damage callback: its oldest batch shows one swing, or
-    /// every result of a non-swing action.
+    /// The attacker's routine reached a damage callback: its oldest batch shows its next entry,
+    /// a hit with the numbers that follow it.
     fn hit(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
         let mut released = Vec::new();
         if let Some(batch) = queue.front_mut() {
-            if batch.swings {
+            released.extend(batch.results.pop_front());
+            while batch
+                .results
+                .front()
+                .is_some_and(|result| follow_delay(result).is_some())
+            {
                 released.extend(batch.results.pop_front());
-                while batch
-                    .results
-                    .front()
-                    .is_some_and(|result| follow_delay(result).is_some())
-                {
-                    released.extend(batch.results.pop_front());
-                }
-            } else {
-                released.extend(batch.results.drain(..));
             }
             if batch.results.is_empty() {
                 queue.pop_front();
@@ -521,9 +531,90 @@ impl PendingCombatPopups {
         self.release(actor_id, released, now, out);
     }
 
+    /// `struck_id`'s routine reached the release stage of a spikes block: the oldest such number
+    /// of a result that struck it shows. `attacker_id` is the routine's target, when it has one.
+    fn release_reaction(
+        &mut self,
+        struck_id: u32,
+        attacker_id: Option<u32>,
+        out: &mut Vec<CombatPopupResult>,
+    ) {
+        let struck = |held: &PendingReaction| held.result.battle.target_id == struck_id;
+        let key = attacker_id
+            .filter(|id| {
+                self.reactions
+                    .get(id)
+                    .is_some_and(|queue| queue.iter().any(struck))
+            })
+            .or_else(|| {
+                self.reactions
+                    .iter()
+                    .filter_map(|(&id, queue)| {
+                        queue
+                            .iter()
+                            .find(|held| struck(held))
+                            .map(|held| (id, held.deadline))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|(id, _)| id)
+            });
+        let Some(key) = key else {
+            return;
+        };
+        let Some(queue) = self.reactions.get_mut(&key) else {
+            return;
+        };
+        if let Some(held) = queue.iter().position(struck).and_then(|i| queue.remove(i)) {
+            out.push(held.result);
+        }
+        if queue.is_empty() {
+            self.reactions.remove(&key);
+        }
+    }
+
+    /// The attacker's routine ran a stage: every batch already waiting is now in a routine.
+    fn arm(&mut self, actor_id: u32) {
+        for batch in self.batches.get_mut(&actor_id).into_iter().flatten() {
+            batch.armed = true;
+        }
+    }
+
+    /// The attackers with a batch that would show if their routine has ended.
+    fn awaiting_routine_end(&self) -> Vec<u32> {
+        self.batches
+            .iter()
+            .filter(|(_, queue)| {
+                queue
+                    .iter()
+                    .any(|batch| batch.ends_with_routine && batch.armed)
+            })
+            .map(|(&actor_id, _)| actor_id)
+            .collect()
+    }
+
+    /// The attacker's routine ended: its armed batches show what they still hold.
+    fn routine_ended(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        let mut released = Vec::new();
+        queue.retain_mut(|batch| {
+            if !(batch.ends_with_routine && batch.armed) {
+                return true;
+            }
+            released.extend(batch.results.drain(..));
+            false
+        });
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+        self.release(actor_id, released, now, out);
+    }
+
     /// The attacker drew no swing: every waiting swing batch shows its main hits now. The reference
     /// applies no add-effect or spikes number for such a result ([`SwinglessRounds`]).
     fn flush_swings(&mut self, actor_id: u32, out: &mut Vec<CombatPopupResult>) {
+        self.reactions.remove(&actor_id);
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
@@ -570,7 +661,8 @@ impl PendingCombatPopups {
         }
     }
 
-    /// Releases everything whose wait ran out, and held numbers whose delay passed.
+    /// Releases everything whose wait ran out, and held numbers whose delay passed. A spikes-block
+    /// number whose release stage never ran is dropped.
     fn expire(&mut self, now: f32, out: &mut Vec<CombatPopupResult>) {
         let mut expired: Vec<(u32, Vec<CombatPopupResult>)> = Vec::new();
         self.batches.retain(|&actor_id, queue| {
@@ -596,20 +688,18 @@ impl PendingCombatPopups {
             });
             !chains.is_empty()
         });
+        self.reactions.retain(|_, queue| {
+            queue.retain(|held| held.deadline > now);
+            !queue.is_empty()
+        });
     }
 }
 
 /// How long after its hit's number `result` shows, or `None` for a number that is the hit's own
 /// or waits for the chain effect.
 fn follow_delay(result: &CombatPopupResult) -> Option<f32> {
-    if result.skillchain {
-        return None;
-    }
-    match result.battle.slot {
-        BattleResultSlot::Main => None,
-        BattleResultSlot::AdditionalEffect => Some(ADDED_EFFECT_DELAY_SECS),
-        BattleResultSlot::Reaction => Some(SPIKES_DELAY_SECS),
-    }
+    (!result.skillchain && result.battle.slot == BattleResultSlot::AdditionalEffect)
+        .then_some(ADDED_EFFECT_DELAY_SECS)
 }
 
 /// How long a 0x028 of category `action_kind` waits for its attacker's damage callback before
@@ -665,6 +755,12 @@ pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
         ) && stage.id == kuluu_render_effects::scheduler_runtime::DADA_IMPACT_MARKER
 }
 
+/// Whether `stage` releases the number of a spikes block.
+fn releases_reaction(stage: &SchedulerStage) -> bool {
+    stage.raw_type == RESULT_RELEASE_OPCODE
+        && u32::from_le_bytes(stage.id) == RESULT_RELEASE_SPIKES_SLOT
+}
+
 fn release_combat_popups(
     time: Res<Time>,
     state: Res<SceneState>,
@@ -673,7 +769,7 @@ fn release_combat_popups(
     chat_filters: Option<Res<ChatFilterPolicy>>,
     mut images: ResMut<Assets<Image>>,
     mut stages: MessageReader<SchedulerStageEvent>,
-    q_id: Query<&WorldEntity>,
+    q_id: Query<(&WorldEntity, Has<ActiveSchedulers>)>,
     mut pending: ResMut<PendingCombatPopups>,
     swingless: Option<Res<SwinglessRounds>>,
     mut commands: Commands,
@@ -684,13 +780,28 @@ fn release_combat_popups(
         pending.flush_swings(actor_id, &mut due);
     }
     for ev in stages.read() {
-        let Ok(actor) = q_id.get(ev.actor) else {
+        let Ok((actor, _)) = q_id.get(ev.actor) else {
             continue;
         };
-        if is_damage_callback(ev) {
+        pending.arm(actor.id);
+        if releases_reaction(&ev.stage.stage) {
+            let attacker = ev
+                .target
+                .and_then(|target| q_id.get(target).ok())
+                .map(|(world, _)| world.id);
+            pending.release_reaction(actor.id, attacker, &mut due);
+        } else if is_damage_callback(ev) {
             pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {
             pending.chain_effect(actor.id, now);
+        }
+    }
+    for actor_id in pending.awaiting_routine_end() {
+        if !q_id
+            .iter()
+            .any(|(actor, running)| running && actor.id == actor_id)
+        {
+            pending.routine_ended(actor_id, now, &mut due);
         }
     }
     pending.expire(now, &mut due);
@@ -929,13 +1040,8 @@ fn layout_combat_popups(
             // World height of the whole viewport at this depth.
             let view_height = 2.0 * depth * half_fov_tan;
             let em = style.size().pt() / FRAME_LINES * view_height * scale;
-            let lift = POPUP_LIFT.pt() / FRAME_LINES * view_height;
             let anchor_depth = (anchor - cam.translation).dot(forward);
-            let lateral = (anchor - cam.translation).dot(Vec3::from(cam.right()));
-            let center = world
-                + Vec3::from(cam.up()) * lift
-                + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
-            let (center, size) = lead_toward_eye(cam.translation, forward, center);
+            let (center, size) = lead_along_view(cam.translation, forward, world);
             Some(Placed {
                 transform: Transform {
                     translation: center,

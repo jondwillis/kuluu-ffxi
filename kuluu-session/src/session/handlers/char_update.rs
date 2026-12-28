@@ -228,8 +228,8 @@ pub(super) fn handle(
                 }
 
                 // Ahead of the record, so a new rider is published with its parts.
-                if op == s2c::CHAR_PC && send_flag & UPDATE_HP != 0 {
-                    send_chocobo_mount(event_tx, head.unique_no, sub.data);
+                if send_flag & UPDATE_HP != 0 {
+                    send_general_block_facts(event_tx, op, head.unique_no, sub.data);
                 }
                 let pos_present = send_flag & UPDATE_POS != 0;
                 let _ = event_tx.send(AgentEvent::EntityUpserted {
@@ -320,6 +320,24 @@ fn update_look(op: u16, body: &[u8], send_flag: u8) -> Option<decode::LookData> 
                 | decode::LookData::InitializedAppearance { .. }
         ) || decode::PosHead::marks_char_npc_look(send_flag)
     })
+}
+
+/// Publishes what a General block carries beside the entity record itself.
+fn send_general_block_facts(
+    event_tx: &crate::event_bus::EventSender,
+    op: u16,
+    id: u32,
+    body: &[u8],
+) {
+    let radius = if op == s2c::CHAR_PC {
+        send_chocobo_mount(event_tx, id, body);
+        decode::PosHead::pc_model_radius(body)
+    } else {
+        decode::PosHead::npc_model_radius(body)
+    };
+    if let Some(tenths) = radius {
+        let _ = event_tx.send(AgentEvent::ActorModelRadiusReceived { id, tenths });
+    }
 }
 
 /// Publishes the personal chocobo parts of a CHAR_PC General block. A block with no chocobo

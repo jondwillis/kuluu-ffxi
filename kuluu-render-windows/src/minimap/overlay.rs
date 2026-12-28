@@ -7,6 +7,7 @@ use kuluu_snapshot::EntityKind;
 use kuluu_render_core::components::{InGameEntity, IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::hud_settings::MinimapRadar;
+use kuluu_render_core::live_dead::LiveDead;
 use kuluu_render_core::lock_on::LockOn;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
@@ -306,6 +307,7 @@ impl<'a> MarkerContext<'a> {
         lock_on: &'a LockOn,
         filters: &'a MarkerFilters,
         name_colors: &'a NameColorTable,
+        live_dead: Option<&'a LiveDead>,
     ) -> Self {
         let snapshot = &scene_state.snapshot;
         Self {
@@ -325,6 +327,7 @@ impl<'a> MarkerContext<'a> {
                 self_id: snapshot.self_char_id,
                 party: &snapshot.party,
                 self_server_status: snapshot.self_server_status,
+                live_dead,
             },
         }
     }
@@ -353,21 +356,33 @@ fn fill_fallback(kind: EntityKind) -> Color {
     }
 }
 
-/// Wide Scan NPC dot colour, sampled from the centre of reference dots.
-const WIDESCAN_NPC_COLOR: Color = Color::srgb_u8(0x2e, 0x9d, 0x3b);
-/// Wide Scan mob dot colour, sampled from the centre of reference dots.
-const WIDESCAN_MOB_COLOR: Color = Color::srgb_u8(0xa5, 0x35, 0x24);
+// The Wide Scan NPC and mob dots let the map show through and carry one brighter spot. The
+// reference blends in sRGB space and Bevy UI in linear light, so these are the values that give
+// the measured pixels over the map's grounds
+// (docs/wide-scan-dot-colour-implement-2d89-w8-20261228.json).
+const WIDESCAN_NPC_COLOR: Color = Color::srgba_u8(43, 142, 59, 217);
+const WIDESCAN_NPC_HIGHLIGHT: Color = Color::srgba_u8(121, 222, 125, 77);
+const WIDESCAN_MOB_COLOR: Color = Color::srgba_u8(165, 42, 33, 217);
+const WIDESCAN_MOB_HIGHLIGHT: Color = Color::srgba_u8(212, 119, 83, 77);
 
 /// Wide Scan dot colour for the packed `Type` byte of the tracking list
-/// (0 = char, 1 = npc, 2 = mob). The reference draws NPC hits dark green and
-/// mob hits dark red, not in the live map palette. Other kinds keep the map
-/// palette until observed.
+/// (0 = char, 1 = npc, 2 = mob). The reference draws NPC hits green and mob hits red, not in the
+/// live map palette. Other kinds keep the map palette until observed.
 pub fn widescan_color(kind: u8) -> Color {
     match kind {
         1 => WIDESCAN_NPC_COLOR,
         2 => WIDESCAN_MOB_COLOR,
         0 => fill_fallback(EntityKind::Pc),
         _ => fill_fallback(EntityKind::Other),
+    }
+}
+
+/// The bright spot drawn over the upper left of a Wide Scan dot, for the kinds that have one.
+pub fn widescan_highlight(kind: u8) -> Option<Color> {
+    match kind {
+        1 => Some(WIDESCAN_NPC_HIGHLIGHT),
+        2 => Some(WIDESCAN_MOB_HIGHLIGHT),
+        _ => None,
     }
 }
 
@@ -379,6 +394,7 @@ pub fn update_minimap_overlay(
     lock_on: Res<LockOn>,
     filters: Res<MarkerFilters>,
     name_colors: Res<NameColorTable>,
+    live_dead: Option<Res<LiveDead>>,
     q_overlay_layer: Query<Entity, With<MinimapOverlayLayer>>,
     q_self: Query<&Transform, With<IsSelf>>,
     q_transform: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
@@ -399,6 +415,7 @@ pub fn update_minimap_overlay(
         &lock_on,
         &filters,
         &name_colors,
+        live_dead.as_deref(),
     );
     sync_marker_layer(
         aabb,
@@ -669,6 +686,40 @@ mod tests {
         assert!(npc.green > npc.red && npc.green > npc.blue);
         assert!(mob.red > mob.green && mob.red > mob.blue);
         assert_eq!(widescan_color(0), fill_fallback(EntityKind::Pc));
+        assert_eq!(widescan_highlight(0), None);
+    }
+
+    /// The sRGB pixel Bevy UI leaves when `top` is blended over `under` in linear light.
+    fn over(top: Color, under: Color) -> Color {
+        let (top, under) = (top.to_linear(), under.to_linear());
+        let mix = |a: f32, b: f32| top.alpha * a + (1.0 - top.alpha) * b;
+        Color::linear_rgb(
+            mix(top.red, under.red),
+            mix(top.green, under.green),
+            mix(top.blue, under.blue),
+        )
+    }
+
+    /// The brightest pixel of a reference dot over the ground around it.
+    #[test]
+    fn a_wide_scan_dot_lands_on_the_reference_pixels_over_light_and_dark_ground() {
+        for (kind, ground, want) in [
+            (1, [90, 82, 49], [78_u8, 164, 84]),
+            (1, [117, 109, 89], [85, 173, 95]),
+            (2, [106, 89, 51], [178, 80, 55]),
+        ] {
+            let [r, g, b] = ground;
+            let body = over(widescan_color(kind), Color::srgb_u8(r, g, b));
+            let highlight = widescan_highlight(kind).expect("a highlight");
+            let pixel = over(highlight, body).to_srgba();
+            for (got, want) in [pixel.red, pixel.green, pixel.blue].into_iter().zip(want) {
+                let want = f32::from(want);
+                assert!(
+                    (got * 255.0 - want).abs() <= want * 0.1,
+                    "kind {kind} over {ground:?}: {pixel:?}"
+                );
+            }
+        }
     }
 
     #[test]
@@ -831,6 +882,7 @@ mod tests {
                 &lock_on,
                 &filters,
                 &name_colors,
+                None,
             );
             sync_marker_layer(
                 aabb,

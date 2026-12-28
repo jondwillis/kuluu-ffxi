@@ -266,20 +266,6 @@ pub(super) fn screen_root() -> impl Bundle {
     screen_root_node()
 }
 
-/// A full-window screen root laid over the screen behind it, so that screen
-/// stays drawn.
-pub(super) fn overlay_root() -> impl Bundle {
-    (
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::ZERO,
-            top: Val::ZERO,
-            ..screen_root_node()
-        },
-        GlobalZIndex(10),
-    )
-}
-
 fn screen_root_node() -> Node {
     Node {
         width: Val::Percent(100.0),

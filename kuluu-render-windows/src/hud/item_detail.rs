@@ -125,6 +125,8 @@ pub(crate) struct DetailCard {
     /// `charge_color`.
     pub charge: Option<usize>,
     pub charge_color: Color,
+    /// The signature line `[name]`, drawn right-aligned between the usage line and the footer.
+    pub signature: Option<usize>,
     /// The footer draws in grey.
     pub footer_greyed: bool,
 }
@@ -148,6 +150,8 @@ pub(crate) struct CardPage {
     /// The usage line row on this page, drawn right-aligned in `charge_color`.
     pub charge: Option<usize>,
     pub charge_color: Color,
+    /// The signature row on this page, drawn right-aligned.
+    pub signature: Option<usize>,
     /// The instance lines (augments, escutcheon objectives) on this page.
     pub extra: std::ops::Range<usize>,
     /// The card has another page, so the window shows the page arrow.
@@ -194,6 +198,15 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         rows.push(line);
         rows.len() - 1
     });
+    // The reference's order is the usage line, then the signature, then the item level
+    // (`FFXiMain.dll` 30261102_0 VA 0x1013D900).
+    let signature = detail.signature.as_ref().map(|name| {
+        rows.push(format!(
+            "[{}]",
+            kuluu_render_ui::ui_font::drawable_text(name)
+        ));
+        rows.len() - 1
+    });
     let footer = if let Some(line) = &detail.help_line {
         rows.push(kuluu_render_ui::ui_font::drawable_text(line).into_owned());
         Some(rows.len() - 1)
@@ -215,6 +228,7 @@ pub(crate) fn detail_card(detail: &ItemDetail) -> DetailCard {
         footer,
         charge,
         charge_color: charge_color(detail),
+        signature,
         footer_greyed: detail.help_line.is_some() && detail.help_line_greyed,
     }
 }
@@ -253,7 +267,7 @@ impl DetailCard {
         let fixed = self.rows.len() - self.description.len();
         // With no right-aligned row the page arrow takes a line of its own
         // (identified binary FFXiMain 2026-11-02, page builder 0x1013d900).
-        let arrow = usize::from(self.footer.is_none());
+        let arrow = usize::from(self.footer.is_none() && self.signature.is_none());
         Some(capacity.saturating_sub(fixed + arrow))
     }
 
@@ -272,17 +286,20 @@ impl DetailCard {
         let mut rows: Vec<String>;
         let mut extra_rows = 0..0;
         let mut charge = None;
+        let mut signature = None;
         if page == 0 || !continues {
             rows = self.rows[..cut].to_vec();
             let tail_start = rows.len();
             rows.extend_from_slice(&self.rows[self.description.end..tail_end]);
-            charge = self.charge.and_then(|row| {
+            let placed = |row: usize| {
                 if row >= self.description.end && row < tail_end {
                     Some(tail_start + (row - self.description.end))
                 } else {
                     (row < cut).then_some(row)
                 }
-            });
+            };
+            charge = self.charge.and_then(placed);
+            signature = self.signature.and_then(placed);
         } else {
             rows = self.rows[..self.description.start].to_vec();
             rows.extend_from_slice(&self.rows[cut..self.description.end]);
@@ -299,6 +316,7 @@ impl DetailCard {
             right_aligned,
             charge,
             charge_color: self.charge_color,
+            signature,
             extra: extra_rows,
             continues,
             greyed: right_aligned.filter(|_| self.footer_greyed),
@@ -332,7 +350,13 @@ impl DetailCard {
 impl CardPage {
     /// Whether a window draws `row` at the right.
     pub fn right_aligns(&self, row: usize) -> bool {
-        [self.right_aligned, self.charge, self.summary].contains(&Some(row))
+        [
+            self.right_aligned,
+            self.charge,
+            self.signature,
+            self.summary,
+        ]
+        .contains(&Some(row))
     }
 
     /// How `row` breaks and sits in the card's column. The summary field keeps
@@ -358,14 +382,19 @@ impl CardPage {
         }
     }
 
+    /// The row the page arrow shares.
+    fn arrow_row(&self) -> Option<usize> {
+        self.summary.or(self.right_aligned).or(self.signature)
+    }
+
     /// The rows of a window that draws no separate page arrow: the arrow
-    /// follows the summary field or the right-aligned row, or ends the card on
-    /// a row of its own.
+    /// follows the summary field, the right-aligned row or the signature, or
+    /// ends the card on a row of its own.
     pub fn rows_with_arrow(&self) -> Vec<String> {
         let mut rows = self.rows.clone();
         if self.continues {
             let arrow = crate::hud::chat_panel::PROMPT_MARKER;
-            let last_right = self.summary.or(self.right_aligned);
+            let last_right = self.arrow_row();
             match last_right.and_then(|row| rows.get_mut(row)) {
                 Some(row) => {
                     row.push(' ');
@@ -380,7 +409,7 @@ impl CardPage {
     /// The row a window right-aligns once [`Self::rows_with_arrow`] adds the
     /// arrow.
     pub fn right_aligned_with_arrow(&self) -> Option<usize> {
-        match self.summary.or(self.right_aligned) {
+        match self.arrow_row() {
             Some(row) => Some(row),
             None if self.continues => Some(self.rows.len()),
             None => None,
@@ -1671,6 +1700,35 @@ mod tests {
             skill: 3,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn the_signature_line_sits_between_the_usage_line_and_the_item_level() {
+        let detail = ItemDetail {
+            static_: Some(ItemStatic {
+                max_charges: Some(1),
+                recast_base: Some(3600),
+                ..long_weapon()
+            }),
+            charges_remaining: Some(1),
+            recast: Some((0, 3600)),
+            signature: Some("Shadecrafter".to_string()),
+            ..Default::default()
+        };
+        let card = detail_card(&detail);
+        let signature = card.signature.expect("signature row");
+        assert_eq!(card.rows[signature], "[Shadecrafter]");
+        assert_eq!(card.charge, Some(signature - 1));
+        assert_eq!(card.footer, Some(signature + 1));
+
+        let first = card.page(0, crate::hud::style::DETAIL_ROWS, Vec::new());
+        let row = first.signature.expect("signature row on the first page");
+        assert_eq!(first.rows[row], "[Shadecrafter]");
+        assert!(first.right_aligns(row));
+
+        let second = card.page(1, 11, vec!["DMG+5".into()]);
+        assert_eq!(second.signature, None);
+        assert!(!second.rows.iter().any(|row| row == "[Shadecrafter]"));
     }
 
     #[test]

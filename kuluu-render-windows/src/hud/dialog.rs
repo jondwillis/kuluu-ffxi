@@ -1285,7 +1285,7 @@ mod tests {
             run_draw(&mut app);
             let rows = shown_rows(app.world_mut());
             assert_eq!(rows[1].color, theme::TEXT);
-            assert_eq!(rows[2].color, theme::MUTED);
+            assert_eq!(rows[2].color, theme::DISABLED_LIST_TEXT);
         }
 
         /// Event 503's A6 HIDE_HUD is live through every narration beat (B1–B8)

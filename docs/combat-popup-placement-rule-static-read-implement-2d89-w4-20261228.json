@@ -1,0 +1,126 @@
+{
+  "title": "Where the reference places a damage, recovery and 'Miss!' number",
+  "date": "2026-12-28",
+  "actor": "implement-2d89-w4",
+  "bead": "kuluu-next-fk50.241",
+  "method": "Static reading of the reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, and of ROM/0/27.DAT (directory damv). Checked by arithmetic against stored trial readings. No client run. No generated code is copied here.",
+  "inputs": [
+    "A: the target's skeleton reference point 2 (the nameplate reference), world yalms",
+    "the element's base height and position keyframes from file 27",
+    "the camera view and projection",
+    "the screen size"
+  ],
+  "rule": [
+    {
+      "step": "Attach",
+      "text": "The popup generators have attach mode 19: the element stands on reference point 2 of the target, 0.18 yalm below it, with no model fit and no position fit.",
+      "addresses": [
+        "0x1003BE10 (switch), 0x1003C06B (mode 19)",
+        "0x1032BB24 = 0.18"
+      ]
+    },
+    {
+      "step": "Element height",
+      "text": "Below the attach point: dam0 and dam1 0.33, cur0 and cur1 0.44, mis0 0.40, mis1 0.398 yalm. dam0 then adds its position track c0py (fraction of life: offset, down positive): 0.136: -0.094; 0.363: +0.026; 0.486: 0; 1.0: 0. So a damage number settles 0.51 yalm below A.",
+      "addresses": [
+        "file 27 damv, generator initializer 0x01 and 0x22"
+      ]
+    },
+    {
+      "step": "Depth fade and size",
+      "text": "The element position is projected. z is the projected depth times 4096. Above 4100 nothing is drawn; w is 1 below 4020 and falls linearly to 0 at 4100. A glyph unit is screen width * w * 3/1280 pixels across and screen height * w * 3/1280 down.",
+      "addresses": [
+        "0x100830C0, 0x10082FB0",
+        "0x103591D4 = 4020, 0x103591D8 = 4100",
+        "0x10041AF0, 0x1032BDE0 = 3/1280"
+      ]
+    },
+    {
+      "step": "Screen position",
+      "text": "The element position goes to view space, 1.0 yalm is added toward the camera along the view axis, and the result is projected. The string is centred on that point, horizontally and vertically. There is no screen lift.",
+      "addresses": [
+        "0x10041C20 (string draw)",
+        "0x1032A61C = 1.0"
+      ]
+    }
+  ],
+  "consequences": [
+    "The number's offset from the screen centre grows by d/(d-1) at view depth d. This is the recorded sideways push and the rise of a far number toward the name.",
+    "The popup is depth-tested one yalm nearer than it stands."
+  ],
+  "check": {
+    "unit": "pixels of a 720-line frame, projection scale 656",
+    "readings": [
+      {
+        "source": "survey-1bba-w7 rest_height, 5 and 12 yalms",
+        "reference": [
+          62.5,
+          38
+        ],
+        "rule": [
+          63.1,
+          36.3
+        ],
+        "note": "anchor rows taken from the Kuluu frames of the same pose"
+      },
+      {
+        "source": "91aj matched camera, hare at 9.53 and 15.14 yalms, number below name",
+        "reference": [
+          21,
+          8
+        ],
+        "rule": [
+          19.6,
+          10
+        ]
+      },
+      {
+        "source": "ptu4.19 far hare, ptu4.24 far Goobbue and ram, number below name",
+        "reference": [
+          4.5,
+          2,
+          0
+        ],
+        "rule": [
+          5.6,
+          0.6,
+          -1
+        ],
+        "note": "camera height estimated; the focal is taken from the recorded pixels per yalm"
+      },
+      {
+        "source": "ptu4.26 sideways offsets (6, -3, 5, -6, 10 yalms lateral)",
+        "reference": [
+          48.5,
+          -22,
+          15.5,
+          -15.5,
+          16
+        ],
+        "rule": [
+          49.4,
+          -25.2,
+          15.3,
+          -18.7,
+          17.1
+        ]
+      },
+      {
+        "source": "ptu4.24 near hare, number below name",
+        "reference": [
+          33.5
+        ],
+        "rule": null,
+        "note": "not decidable: the record has no camera pose. The rule gives 33.5 when the name is about 50 px above the screen centre."
+      }
+    ]
+  },
+  "not_read": [
+    "The glyph cell metrics, so a digit's ink can stand a pixel or two off the cell centre.",
+    "Kuluu's bounce keyframes were measured and differ in amplitude from c0py; they are unchanged.",
+    "Kuluu sizes a popup with the nameplate depth ramp; the w ramp above was not compared with it."
+  ],
+  "live_check_only": [
+    "Stone on model 268 at 5 and 12 yalms, one hare and one large model: rest height within 10 percent."
+  ]
+}

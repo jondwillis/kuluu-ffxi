@@ -161,6 +161,22 @@ pub(crate) fn update_map_widescan_dots(
                         ChildOf(overlay_layer),
                     ))
                     .id();
+                if let Some(highlight) = overlay::widescan_highlight(kind) {
+                    commands.spawn((
+                        Node {
+                            margin: UiRect {
+                                left: pt(WIDESCAN_HIGHLIGHT_PX),
+                                top: pt(WIDESCAN_HIGHLIGHT_PX),
+                                ..default()
+                            },
+                            width: pt(WIDESCAN_HIGHLIGHT_PX),
+                            height: pt(WIDESCAN_HIGHLIGHT_PX),
+                            ..default()
+                        },
+                        BackgroundColor(highlight),
+                        ChildOf(dot),
+                    ));
+                }
                 dots.by_index.insert(act_index, dot);
             }
         }

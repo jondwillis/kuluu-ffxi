@@ -421,6 +421,7 @@ pub struct RasterInputs<'w> {
     pub enhanced_owners:
         Option<Res<'w, kuluu_render_core::graphics_settings::EnhancedGraphicsOwners>>,
     pub hud: Res<'w, kuluu_render_core::hud_settings::HudSettings>,
+    pub live_dead: Option<Res<'w, kuluu_render_core::live_dead::LiveDead>>,
     /// Set between an event's scene-map load and its next camera move.
     pub scene_load: Option<Res<'w, kuluu_render_core::view_camera::SceneLoadEye>>,
 }
@@ -976,6 +977,7 @@ pub fn update_nameplate_billboards_system(
             self_id: self_char_id,
             party: &state.snapshot.party,
             self_server_status: state.snapshot.self_server_status,
+            live_dead: raster.live_dead.as_deref(),
         };
         let mut key = raster_key_for(
             &rec.entity,
@@ -2394,6 +2396,7 @@ mod tests {
                     self_id: None,
                     party: &[],
                     self_server_status: 0,
+                    live_dead: None,
                 },
                 &colors,
                 false,
@@ -2421,6 +2424,7 @@ mod tests {
                 self_id: None,
                 party: &[],
                 self_server_status: 0,
+                live_dead: None,
             };
             raster_key_for(e, ctx, &colors, false, None)
         };

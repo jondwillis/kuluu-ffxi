@@ -348,6 +348,7 @@ pub(super) fn synthetic_metadata(recast_ms: u32) -> SpellMetadata {
         preparation_scalar: 8,
         area_radius_code: 0,
         area_shape: 0,
+        range_code: 0,
         cast_time_ms: 2000,
         recast_ms,
     };

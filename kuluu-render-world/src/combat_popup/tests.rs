@@ -104,7 +104,7 @@ fn each_damage_callback_of_a_melee_round_shows_one_swing() {
 }
 
 #[test]
-fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
+fn a_weapon_skill_shows_one_target_per_callback_and_its_chain_later() {
     let chain = CombatPopupResult {
         skillchain: true,
         ..damage(HARE, 383)
@@ -118,7 +118,10 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
     );
     let mut out = Vec::new();
     pending.hit(PLAYER, 0.0, &mut out);
-    assert_eq!(out, vec![damage(HARE, 591), damage(PLAYER, 12)]);
+    assert_eq!(out, vec![damage(HARE, 591)]);
+    out.clear();
+    pending.hit(PLAYER, 0.0, &mut out);
+    assert_eq!(out, vec![damage(PLAYER, 12)]);
     out.clear();
     pending.chain_effect(PLAYER, 2.0);
     pending.expire(2.5, &mut out);
@@ -126,6 +129,72 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
     pending.expire(2.0 + SKILLCHAIN_DELAY_SECS, &mut out);
     assert_eq!(out, vec![chain]);
     assert!(pending.is_empty());
+}
+
+#[test]
+fn each_callback_of_an_area_skill_takes_its_targets_added_effect_with_it() {
+    let added = follower(HARE, 25, 229, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 324), added, damage(OTHER, 328)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.hit(PLAYER, 1.0, &mut out);
+    assert_eq!(out, vec![damage(HARE, 324)]);
+    out.clear();
+    pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS, &mut out);
+    assert_eq!(out, vec![added]);
+    out.clear();
+    pending.hit(PLAYER, 2.0, &mut out);
+    assert_eq!(out, vec![damage(OTHER, 328)]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn the_end_of_the_routine_shows_what_its_callbacks_left() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 324), damage(OTHER, 328), damage(PLAYER, 331)],
+        0.0,
+    );
+    assert!(
+        pending.awaiting_routine_end().is_empty(),
+        "no routine has run yet"
+    );
+    let mut out = Vec::new();
+    pending.arm(PLAYER);
+    pending.hit(PLAYER, 1.0, &mut out);
+    assert_eq!(pending.awaiting_routine_end(), vec![PLAYER]);
+    out.clear();
+    pending.routine_ended(PLAYER, 1.5, &mut out);
+    assert_eq!(out, vec![damage(OTHER, 328), damage(PLAYER, 331)]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn a_single_entry_and_a_melee_round_do_not_end_with_the_routine() {
+    let added = follower(HARE, 25, 229, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 46), added],
+        0.0,
+    );
+    pending.park(
+        OTHER,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[damage(HARE, 37), damage(HARE, 41)],
+        0.0,
+    );
+    pending.arm(PLAYER);
+    pending.arm(OTHER);
+    assert!(pending.awaiting_routine_end().is_empty());
 }
 
 fn follower(
@@ -143,10 +212,84 @@ fn follower(
     }
 }
 
+/// A spikes-block number: over `attacker`, from a result that struck `struck`.
+fn reaction(attacker: u32, struck: u32, value: u32, message_id: u16) -> CombatPopupResult {
+    CombatPopupResult {
+        target_id: attacker,
+        battle: BattleResultMeta {
+            slot: BattleResultSlot::Reaction,
+            ..meta(attacker, struck, message_id)
+        },
+        ..damage(attacker, value)
+    }
+}
+
 #[test]
-fn an_added_effect_and_spikes_follow_the_swing_that_carried_them() {
+fn a_counter_number_shows_at_the_struck_actors_release_stage_without_a_main_number() {
+    let counter = reaction(HARE, PLAYER, 24, 33);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[counter],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.hit(HARE, 0.5, &mut out);
+    pending.release_reaction(OTHER, Some(HARE), &mut out);
+    assert!(out.is_empty());
+    pending.release_reaction(PLAYER, None, &mut out);
+    assert_eq!(out, vec![counter]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn a_spikes_number_with_no_release_stage_is_dropped() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        HARE,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[reaction(HARE, PLAYER, 24, 33)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(REACTION_WAIT_SECS, &mut out);
+    assert!(out.is_empty());
+    assert!(pending.is_empty());
+}
+
+/// The one stage of a routine that releases result slot `slot`.
+fn release_stage(slot: u32) -> ffxi_dat::scheduler::TimedStage {
+    let mut body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+    body.extend([
+        ffxi_dat::scheduler::RESULT_RELEASE_OPCODE,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ]);
+    body.extend(slot.to_le_bytes());
+    ffxi_dat::scheduler::Scheduler::parse(*b"dcnt", &body)
+        .expect("routine")
+        .stages[0]
+}
+
+#[test]
+fn only_the_spikes_slot_of_the_release_stage_releases_a_spikes_number() {
+    use ffxi_dat::scheduler::RESULT_RELEASE_SPIKES_SLOT;
+    assert!(releases_reaction(
+        &release_stage(RESULT_RELEASE_SPIKES_SLOT).stage
+    ));
+    assert!(!releases_reaction(&release_stage(1).stage));
+}
+
+#[test]
+fn an_added_effect_follows_its_swing_and_spikes_wait_for_their_release_stage() {
     let added = follower(HARE, 1, 163, BattleResultSlot::AdditionalEffect);
-    let spikes = follower(PLAYER, 30, 44, BattleResultSlot::Reaction);
+    let spikes = reaction(PLAYER, HARE, 30, 44);
     let mut pending = PendingCombatPopups::default();
     pending.park(
         PLAYER,
@@ -163,7 +306,8 @@ fn an_added_effect_and_spikes_follow_the_swing_that_carried_them() {
     pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS, &mut out);
     assert_eq!(out, vec![added]);
     out.clear();
-    pending.expire(1.0 + SPIKES_DELAY_SECS, &mut out);
+    assert!(out.is_empty(), "the attacker's hit does not release spikes");
+    pending.release_reaction(HARE, Some(PLAYER), &mut out);
     assert_eq!(out, vec![spikes]);
     out.clear();
     pending.hit(PLAYER, 2.0, &mut out);
@@ -625,8 +769,7 @@ fn a_popup_numeral_is_a_cap_height_of_its_font_size() {
 #[test]
 fn a_settled_number_rests_half_a_yalm_under_the_anchor() {
     let settled = popup_rise(PopupStyle::OtherDamage, 12.0);
-    assert!((settled + 0.49).abs() < 0.01, "{settled}");
-    assert!(POPUP_LIFT.pt() > 0.0);
+    assert!((settled + 0.51).abs() < 0.01, "{settled}");
 }
 
 #[test]
@@ -697,32 +840,59 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     // Drawn in front of the actor, so its own head does not hide the number.
     let quad_depth = (placed.translation - cam.translation).dot(forward);
     assert!(
-        quad_depth < anchor_depth - 0.5 * POPUP_DEPTH_LEAD,
+        quad_depth < anchor_depth - 0.5 * POPUP_VIEW_LEAD,
         "{quad_depth} vs {anchor_depth}"
     );
 }
 
 #[test]
-fn a_popup_leads_the_world_by_the_depth_lead_without_moving_on_screen() {
+fn a_popup_leads_along_the_view_axis_and_keeps_its_size_on_screen() {
     let eye = Vec3::new(1.0, 3.0, 4.0);
     let forward = Vec3::new(0.0, -0.3, -1.0).normalize();
     let center = Vec3::new(-2.0, 1.2, -6.0);
-    let (led, size) = lead_toward_eye(eye, forward, center);
+    let (led, size) = lead_along_view(eye, forward, center);
     let depth = (center - eye).dot(forward);
-    assert!(((led - eye).dot(forward) - (depth - POPUP_DEPTH_LEAD)).abs() < 1e-4);
-    assert!((led - eye)
-        .normalize()
-        .abs_diff_eq((center - eye).normalize(), 1e-5));
-    assert!((size - (depth - POPUP_DEPTH_LEAD) / depth).abs() < 1e-6);
+    assert!(led.abs_diff_eq(center - forward * POPUP_VIEW_LEAD, 1e-5));
+    assert!((size - (depth - POPUP_VIEW_LEAD) / depth).abs() < 1e-6);
     // Near the eye it stops at half the depth.
     let near = eye + forward;
-    assert_eq!(lead_toward_eye(eye, forward, near).1, 0.5);
+    assert_eq!(lead_along_view(eye, forward, near).1, 0.5);
+}
+
+/// Pixels per unit of view offset over view depth, on a 720-line frame at the recorded focal.
+const RECORD_FOCAL_PX: f32 = 656.0;
+/// Half of the 720 lines.
+const RECORD_CENTRE_ROW: f32 = 360.0;
+
+#[test]
+fn the_settled_number_reproduces_the_recorded_reference_heights() {
+    // docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json, rest_height: camera pitch
+    // 0.359. Per pose: view depth of the name anchor, its pixels above the screen centre, the
+    // row of the mob's feet, and the reference number centre above the feet.
+    let pitch = 0.359_f32;
+    let forward = Vec3::new(0.0, -pitch.sin(), -pitch.cos());
+    let up = Vec3::new(0.0, pitch.cos(), -pitch.sin());
+    let eye = Vec3::new(0.0, 2.866, 0.0);
+    for (depth, anchor_px, feet_row, reference_px) in [
+        (9.0_f32, 33.5_f32, 424.5_f32, 62.5_f32),
+        (16.8, 67.4, 345.0, 38.0),
+    ] {
+        let anchor = eye + forward * depth + up * (anchor_px * depth / RECORD_FOCAL_PX);
+        let world = anchor + Vec3::Y * popup_rise(PopupStyle::OtherDamage, 12.0);
+        let (led, _) = lead_along_view(eye, forward, world);
+        let above_centre = RECORD_FOCAL_PX * (led - eye).dot(up) / (led - eye).dot(forward);
+        let above_feet = feet_row - (RECORD_CENTRE_ROW - above_centre);
+        assert!(
+            (above_feet - reference_px).abs() <= 3.0,
+            "depth {depth}: {above_feet} px vs {reference_px}"
+        );
+    }
 }
 
 #[test]
-fn popup_push_follows_the_measured_reference_offsets() {
-    // Reference samples at 1280 px: (lateral yalms, depth, number centre minus name centre).
-    // Kuluu's name centre sits 656 px per unit of lateral / depth from the view axis.
+fn the_view_lead_reproduces_the_recorded_sideways_offsets() {
+    // docs/combat-popup-observations.md, "Horizontal offset of the number from the name":
+    // (lateral yalms, view depth, number centre minus name centre in pixels).
     for (lateral, depth, reference_px) in [
         (6.0_f32, 9.439_f32, 48.5_f32),
         (-3.0, 9.353, -22.0),
@@ -730,22 +900,14 @@ fn popup_push_follows_the_measured_reference_offsets() {
         (-6.0, 15.0, -15.5),
         (10.0, 20.09, 16.0),
     ] {
-        let px = popup_push(lateral, depth) * 656.0 / depth;
-        // The coefficient is fitted to live Kuluu captures; left-side samples land about 3 px
-        // wider than the reference.
+        let point = Vec3::new(lateral, 0.0, -depth);
+        let (led, _) = lead_along_view(Vec3::ZERO, Vec3::NEG_Z, point);
+        let px = RECORD_FOCAL_PX * (led.x / -led.z - lateral / depth);
         assert!(
             (px - reference_px).abs() <= 3.5,
             "lateral {lateral} depth {depth}: {px} px vs {reference_px}"
         );
     }
-}
-
-#[test]
-fn popup_push_vanishes_on_the_view_axis_and_stays_finite_near_the_eye() {
-    assert_eq!(popup_push(0.0, 12.0), 0.0);
-    assert!(popup_push(1.0, 0.2).is_finite());
-    assert!(popup_push(1.0, 0.2) < 1.0);
-    assert!(popup_push(-4.0, 9.0) < 0.0, "mirrors to the left");
 }
 
 #[test]

@@ -806,6 +806,34 @@ fn only_a_look_and_talk_turn_asks_for_the_turn_step() {
     assert_eq!(step_of(dtura), Some(false));
 }
 
+/// 0x5E on the event entity and 0x6B on a named actor give a key as the idle motion; with no key
+/// both stop every routine.
+#[test]
+fn a_keyed_stop_opcode_names_the_idle_motion() {
+    for key in [*b"idl0", [0; 4]] {
+        let event_entity = [&[OP_STOP_ACTION][..], &key, &[OP_YIELD_FOREVER]].concat();
+        let named = [
+            &[OP_STOP_NAMED_ACTION][..],
+            &key,
+            &OTHER.to_le_bytes(),
+            &[OP_YIELD_FOREVER],
+        ]
+        .concat();
+        for (program, actor) in [
+            (event_entity, ActorLookup(ACTOR)),
+            (named, ActorLookup(OTHER)),
+        ] {
+            let expected = if key == [0; 4] {
+                EventCue::ActorStopAction { actor, key: None }
+            } else {
+                EventCue::ActorIdleMotion { actor, key }
+            };
+            let cues = turn_cues_of(program);
+            assert!(cues.contains(&expected), "{cues:?}");
+        }
+    }
+}
+
 #[test]
 fn a_look_and_talk_start_turns_the_body_but_a_lookat_sub_0_talk_start_does_not() {
     let mut look_and_talk = vec![OP_LOOK_AND_TALK];

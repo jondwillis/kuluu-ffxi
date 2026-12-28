@@ -567,6 +567,14 @@
     "map: Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba"
    ],
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers"
+  },
+  {
+   "family": "map",
+   "scenario": "marker placement cursor follows the mouse, and a held modifier pans the map at double speed",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly.61",
+   "basis": "static read of 0x101F0670 on kuluu-next-rvly.56; not observed"
   }
  ]
 }
