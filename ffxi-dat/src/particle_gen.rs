@@ -243,7 +243,7 @@ pub enum AttachType {
     SourceActorTargetFacing,
     TargetToSourceBasis,
     SourceReferenceMatrix,
-    ZoneActorA,
+    TargetReferenceMatrix,
     ZoneActorB,
     ZoneActorC,
     Sun,
@@ -261,7 +261,7 @@ impl AttachType {
             0x5 => Self::SourceActorTargetFacing,
             0x6 => Self::TargetToSourceBasis,
             0x9 => Self::SourceReferenceMatrix,
-            0xA => Self::ZoneActorA,
+            0xA => Self::TargetReferenceMatrix,
             0xB => Self::ZoneActorB,
             0xC => Self::ZoneActorC,
             0xE => Self::Sun,
@@ -326,6 +326,10 @@ pub mod attach_mode {
     /// not a weapon point
     /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
     pub const SOURCE_REFERENCE_MATRIX: u8 = 9;
+    /// [`SOURCE_REFERENCE_MATRIX`] on the other side: the full world matrix of the target's
+    /// target reference
+    /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
+    pub const TARGET_REFERENCE_MATRIX: u8 = 10;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
@@ -1158,6 +1162,13 @@ pub struct ParticleGeneratorDef {
     pub clock_emission_rate_track: Option<[u8; 4]>,
     pub clock_emission_rate_curve: KeyFrameCurve,
 
+    /// Section 1 generator-level updaters 0x12..0x14: per axis, the keyframe track that replaces
+    /// that component of `init_velocity`, sampled at the generator's life progress. Only elements
+    /// born after the update take the new velocity
+    /// (docs/generator-velocity-tracks-static-read-implement-d433-w308-20261227.json).
+    pub velocity_tracks: [Option<[u8; 4]>; 3],
+    pub velocity_track_curves: [KeyFrameCurve; 3],
+
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
     // stops following the generator (research/xim Particle.kt updateAssociatedPosition /
@@ -1687,6 +1698,10 @@ const EMISSION_RATE_MIN_WORDS: usize = 3;
 const SEC1_OPCODE_CLOCK_EMISSION_RATE: u8 = 0x17;
 /// The opcode word, the leading zero, the keyframe id and the curve selector.
 const CLOCK_EMISSION_RATE_MIN_WORDS: usize = 4;
+const SEC1_OPCODE_VELOCITY_X_TRACK: u8 = 0x12;
+const SEC1_OPCODE_VELOCITY_Z_TRACK: u8 = 0x14;
+/// The opcode word, the track slot, the keyframe id and the curve selector.
+const VELOCITY_TRACK_MIN_WORDS: usize = 4;
 // docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
 // a track-slot word, the track name, a selector byte and an authored initial value.
 const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
@@ -1958,6 +1973,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_track: Option<[u8; 4]>,
     pub(crate) clock_emission_rate_curve: KeyFrameCurve,
+    pub(crate) velocity_tracks: [Option<[u8; 4]>; 3],
+    pub(crate) velocity_track_curves: [KeyFrameCurve; 3],
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -2223,6 +2240,8 @@ impl ParticleGeneratorDef {
             emission_rate_track: s.emission_rate_track,
             clock_emission_rate_track: s.clock_emission_rate_track,
             clock_emission_rate_curve: s.clock_emission_rate_curve,
+            velocity_tracks: s.velocity_tracks,
+            velocity_track_curves: s.velocity_track_curves,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -3484,6 +3503,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emission_rate_track = None;
     let mut clock_emission_rate_track = None;
     let mut clock_emission_rate_curve = KeyFrameCurve::Linear;
+    let mut velocity_tracks = [None; 3];
+    let mut velocity_track_curves = [KeyFrameCurve::Linear; 3];
     let mut rate_track: Option<ParticleRateTrack> = None;
     let mut rate_records = 0usize;
     let mut sec1_terminated = false;
@@ -3542,6 +3563,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC1_OPCODE_CLOCK_EMISSION_RATE if size_words >= CLOCK_EMISSION_RATE_MIN_WORDS => {
                     clock_emission_rate_track = track_id(body, payload + 4);
                     clock_emission_rate_curve =
+                        KeyFrameCurve::from_flags(u32_le(body, payload + 8));
+                }
+                SEC1_OPCODE_VELOCITY_X_TRACK..=SEC1_OPCODE_VELOCITY_Z_TRACK
+                    if size_words >= VELOCITY_TRACK_MIN_WORDS =>
+                {
+                    let axis = usize::from(opcode - SEC1_OPCODE_VELOCITY_X_TRACK);
+                    velocity_tracks[axis] = track_id(body, payload + 4);
+                    velocity_track_curves[axis] =
                         KeyFrameCurve::from_flags(u32_le(body, payload + 8));
                 }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
@@ -3738,6 +3767,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             emission_rate_track,
             clock_emission_rate_track,
             clock_emission_rate_curve,
+            velocity_tracks,
+            velocity_track_curves,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -8594,6 +8625,39 @@ mod tests {
         let mut short = op(SEC1_OPCODE_CLOCK_EMISSION_RATE, 2, &[0; 4]);
         short.extend(op(OPCODE_END, 0, &[]));
         assert_eq!(parse(&short).clock_emission_rate_track, None);
+    }
+
+    // Dragon Breath `sh04` (file 50302) ships 0x12 with `psx0` and 0x14 with `fpz0`, 5 words each.
+    #[test]
+    fn velocity_tracks_read_one_axis_from_each_section_1_block() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let record = |opcode: u8, track: &[u8; 4], selector: u32| {
+            let mut p = Vec::new();
+            p.extend_from_slice(&0u32.to_le_bytes());
+            p.extend_from_slice(track);
+            p.extend_from_slice(&selector.to_le_bytes());
+            p.extend_from_slice(&0.0f32.to_le_bytes());
+            op(opcode, 5, &p)
+        };
+        let parse = |sec1: &[u8]| {
+            ParticleGeneratorDef::parse(&with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), sec1))
+                .unwrap()
+                .unwrap()
+        };
+        let mut sec1 = record(SEC1_OPCODE_VELOCITY_X_TRACK, b"psx0", 0);
+        sec1.extend(record(SEC1_OPCODE_VELOCITY_Z_TRACK, b"fpz0", 1));
+        sec1.extend(op(OPCODE_END, 0, &[]));
+        let def = parse(&sec1);
+        assert_eq!(def.velocity_tracks, [Some(*b"psx0"), None, Some(*b"fpz0")]);
+        assert_eq!(
+            def.velocity_track_curves,
+            [
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Linear,
+                KeyFrameCurve::Eased
+            ]
+        );
+        assert_eq!(parse(&op(OPCODE_END, 0, &[])).velocity_tracks, [None; 3]);
     }
 
     #[test]
