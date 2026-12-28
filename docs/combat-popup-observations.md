@@ -61,8 +61,8 @@ Kuluu times come from the same trial: it logged the 0x028 arrival and the caster
   Kuluu's caster routine reached its damage-callback stage 4.57 s after arrival.
 - Ranged: the finish 0x028 arrives about 2.8 s after the command.
   The number fades in at frame 107, with the impact spark, about 3.76 s after the command (0.9 s after arrival).
-  Kuluu runs no routine with a damage callback for another player's ranged finish.
-  So Kuluu shows ranged results a fixed 0.9 s after the 0x028; `kuluu-next-ptu4.21` tracks the impact-stage release.
+  Kuluu releases ranged results at the damage callback of the shot's own routine,
+  with a 3 s fallback for an actor that runs none. No paired trial of that release yet.
 - Jump: the number appears with the pink impact burst, about 2.2 s after the command (ja1 frames 62 to 65).
   Kuluu's caster routine reached its damage callback 1.93 s after the command.
 

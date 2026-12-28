@@ -9437,6 +9437,21 @@ fn model_routine_timeline(
     }
 }
 
+/// Where a model routine resolves: the model's own routines, and for the arrival routine the
+/// global system DAT's after them. The reference (30261102_0) looks `spop` up in that order, and
+/// its global `spop` draws a model that has none (docs/avatar-summon-arrival-spec-20261221.md).
+fn model_routine_lookup<'a>(
+    routines: &'a HashMap<DatId, Scheduler>,
+    routine: &[u8; 4],
+    global: Option<&'a [Scheduler]>,
+) -> crate::routine_timeline::RoutineLookup<'a> {
+    let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(routines);
+    match global.filter(|_| *routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE) {
+        Some(global) => lookup.with_dat(global),
+        None => lookup,
+    }
+}
+
 /// The model routine a monster or NPC actor starts when its animation byte changes to attack, or
 /// from attack to idle or death. The reference (30261102_0) starts `ntob` on any change to attack,
 /// also from the resting byte (docs/paired-measurements-implement-084c-w652-20261226.json), and
@@ -9992,12 +10007,19 @@ pub fn tick_live_ffxi_actors(
             continue;
         };
         crate::routine_timeline::end_routines(&mut commands, wire_e, routines_ended_by(&routine));
-        let lookup = crate::routine_timeline::RoutineLookup::new().with_actor(actor.routines());
+        let lookup = model_routine_lookup(
+            actor.routines(),
+            &routine,
+            context
+                .global_effects
+                .as_ref()
+                .map(|global| global.schedulers.as_slice()),
+        );
         let Some(active) = model_routine_timeline(&lookup, &routine, at_death) else {
             continue;
         };
         // The reference builds a spawn-flagged non-PC model transparent; the arrival burst's
-        // caster fade stages then fade it in. A model with no `spop` of its own stays visible.
+        // caster fade stages then fade it in. With no `spop` to run, the model stays visible.
         if routine == ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE
             && state
                 .snapshot
@@ -22957,3 +22979,47 @@ mod engage_turn_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/clip_handover_tests.rs"]
 mod clip_handover_tests;
+
+#[cfg(test)]
+mod arrival_routine_lookup_tests {
+    use super::*;
+    use ffxi_actor::actor_state::SPECIAL_SPAWN_ROUTINE;
+
+    fn named(name: [u8; 4]) -> Scheduler {
+        Scheduler {
+            name,
+            stages: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_the_arrival_routine_falls_back_to_the_global_dat() {
+        let global = [named(SPECIAL_SPAWN_ROUTINE), named(*b"init")];
+        let bare = HashMap::new();
+        let found = |routine: &[u8; 4]| {
+            model_routine_lookup(&bare, routine, Some(&global))
+                .get(routine)
+                .is_some()
+        };
+
+        assert!(found(&SPECIAL_SPAWN_ROUTINE));
+        assert!(!found(b"init"));
+    }
+
+    #[test]
+    fn a_models_own_arrival_routine_wins_over_the_global_one() {
+        let global = [named(SPECIAL_SPAWN_ROUTINE)];
+        let own = HashMap::from([(
+            DatId::from_name(&SPECIAL_SPAWN_ROUTINE),
+            named(SPECIAL_SPAWN_ROUTINE),
+        )]);
+
+        let lookup = model_routine_lookup(&own, &SPECIAL_SPAWN_ROUTINE, Some(&global));
+        let got = lookup.get(&SPECIAL_SPAWN_ROUTINE).expect("the routine");
+
+        assert!(std::ptr::eq(
+            got,
+            &own[&DatId::from_name(&SPECIAL_SPAWN_ROUTINE)]
+        ));
+    }
+}

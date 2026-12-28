@@ -8,8 +8,9 @@
 //! Selection is game data. The step's id is the zone DAT `fses` entry named by
 //! [`ffxi_dat::footstep::footstep_dat_id`] from the collision terrain under the player and
 //! the feet Info material and size bytes. Those three inputs reproduce every observed id.
-//! In rain, squall and thunderstorms the `fser` table stands in for `fses`, and a name the
-//! table lacks plays [`FALLBACK_FOOT_SOUND`] (static reading,
+//! While the zone draws its `rain`, `squl` or `bolt` weather set, the `fser` table stands in
+//! for `fses`. A zone that draws `suny` under server rain stays dry
+//! (docs/footstep-gaps-paired-survey-b64a-w140-20261228.json). A name the table lacks plays [`FALLBACK_FOOT_SOUND`] (static reading,
 //! docs/charts/audio-large-model-footsteps.md; no trial).
 //!
 //! Timing comes from the motion. The footstep routine of `FFXiMain.dll` (reference recomp
@@ -44,6 +45,7 @@ use ffxi_dat::cib::MovementType;
 use ffxi_dat::footstep::{footstep_dat_id, FootstepTables, BODY_FALL_TERRAIN};
 use ffxi_dat::scheduler::StageKind;
 use ffxi_dat::skel::standard_position;
+use ffxi_dat::weather::WeatherTypeId;
 
 use super::{
     SfxEvent, SfxListenerQuery, ATTACHED_VERTICAL_WEIGHT, SOUND_FAR_DEFAULT, SOUND_NEAR_DEFAULT,
@@ -53,8 +55,7 @@ use ffxi_actor::actor_state::EngageAnimationState;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderActor;
 use kuluu_render_actors::look_resolver;
 use kuluu_render_core::components::LookComp;
-use kuluu_render_gfx::weather_fx::CurrentWeather;
-use kuluu_snapshot::Weather;
+use kuluu_render_gfx::weather::ZoneWeather;
 
 /// Foot standard joints whose landing the routine tests. The first [`BIPED_FEET`] serve
 /// every actor; a Large model adds the other two.
@@ -125,12 +126,15 @@ pub struct FootInfo {
     pub size: u8,
 }
 
-/// Whether a step reads the wet table in this weather.
-fn wet_ground(weather: Option<Weather>) -> bool {
-    matches!(
-        weather,
-        Some(Weather::Rain | Weather::Squall | Weather::Thunderstorms)
-    )
+/// The `weat/<type>` sets under which a step reads the wet table
+/// (docs/charts/audio-large-model-footsteps.md).
+const WET_WEATHER_SETS: [WeatherTypeId; 3] = [*b"rain", *b"squl", *b"bolt"];
+
+/// Whether a step reads the wet table. The set the zone draws decides, not the server weather.
+fn wet_ground(weather: Option<&ZoneWeather>) -> bool {
+    weather
+        .and_then(ZoneWeather::active_weather_type)
+        .is_some_and(|set| WET_WEATHER_SETS.contains(&set))
 }
 
 /// The sound a step on `terrain` (the MZB terrain nibble) requests. Terrain 0, the generic
@@ -241,7 +245,7 @@ pub fn emit_routine_footsteps(
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     q_actor: Query<(&Transform, Option<&LookComp>, Option<&Children>)>,
     q_render: Query<&FfxiRenderActor>,
-    weather: Option<Res<CurrentWeather>>,
+    weather: Option<Res<ZoneWeather>>,
     mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
 ) {
@@ -263,7 +267,7 @@ pub fn emit_routine_footsteps(
             dat_root.get().map(AsRef::as_ref),
             &mut equipped,
         );
-        let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
+        let wet = wet_ground(weather.as_deref());
         if let Some(se_id) = info
             .filter(|_| tables.file_id.is_some())
             .and_then(|info| footstep_sound(&tables.tables, BODY_FALL_TERRAIN, info, wet))
@@ -339,7 +343,7 @@ pub fn emit_motion_footsteps(
         Option<&InheritedVisibility>,
     )>,
     q_owner: Query<(&GlobalTransform, Option<&LookComp>)>,
-    weather: Option<Res<CurrentWeather>>,
+    weather: Option<Res<ZoneWeather>>,
     mut steps: ResMut<ActorFootsteps>,
     mut equipped: ResMut<EquippedFootInfo>,
     mut writer: MessageWriter<SfxEvent>,
@@ -413,7 +417,7 @@ pub fn emit_motion_footsteps(
                 running,
             });
         }
-        let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
+        let wet = wet_ground(weather.as_deref());
         let Some(se_id) = info
             .filter(|_| tables.file_id.is_some())
             .and_then(|info| footstep_sound(&tables.tables, terrain as u8, info, wet))
@@ -481,6 +485,32 @@ mod tests {
         let file_id = land_empty_dat(&mut app);
         let loaded = app.world().resource::<ZoneFootstepTables>().file_id;
         assert_eq!(loaded, Some(file_id));
+    }
+
+    #[test]
+    fn the_wet_table_follows_the_drawn_weather_set_not_the_server_weather() {
+        use kuluu_render_gfx::weather::sample_zone_weather;
+        use kuluu_render_gfx::weather_fx::CurrentWeather;
+        use kuluu_snapshot::Weather;
+
+        let drawn_wet = |shipped: &[WeatherTypeId], server: Weather| {
+            let mut zone_weather = ZoneWeather::default();
+            for &set in shipped {
+                zone_weather.sets.by_type.insert(set, Default::default());
+            }
+            let mut app = App::new();
+            app.insert_resource(zone_weather)
+                .insert_resource(CurrentWeather(Some(server)))
+                .init_resource::<kuluu_render_core::vana_time::VanaClock>()
+                .add_systems(Update, sample_zone_weather);
+            app.update();
+            wet_ground(app.world().get_resource::<ZoneWeather>())
+        };
+
+        assert!(!drawn_wet(&[*b"suny"], Weather::Rain));
+        assert!(drawn_wet(&[*b"suny", *b"rain"], Weather::Rain));
+        assert!(!drawn_wet(&[*b"suny", *b"rain"], Weather::Sunshine));
+        assert!(!wet_ground(None));
     }
 
     const HUME_FEET: FootInfo = FootInfo {
@@ -719,6 +749,9 @@ mod tests {
     #[test]
     fn a_routine_step_follows_the_weather_and_falls_back_to_the_foot_sound() {
         use crate::scheduler_runtime::SchedulerStageEvent;
+        use kuluu_render_gfx::weather::sample_zone_weather;
+        use kuluu_render_gfx::weather_fx::CurrentWeather;
+        use kuluu_snapshot::Weather;
         const RACE: u8 = 1;
         // `0a11`, the body-fall name for these feet.
         const NAME: [u8; 4] = *b"0a11";
@@ -750,8 +783,17 @@ mod tests {
             .insert_resource(equipped)
             .init_resource::<kuluu_render_core::dat_root::SharedDatRoot>()
             .init_resource::<CurrentWeather>()
+            .init_resource::<kuluu_render_core::vana_time::VanaClock>()
             .init_resource::<Heard>()
-            .add_systems(Update, (emit_routine_footsteps, hear).chain());
+            .add_systems(
+                Update,
+                (sample_zone_weather, emit_routine_footsteps, hear).chain(),
+            );
+        let mut zone_weather = ZoneWeather::default();
+        for set in [*b"suny", *b"rain", *b"squl", *b"bolt"] {
+            zone_weather.sets.by_type.insert(set, Default::default());
+        }
+        app.insert_resource(zone_weather);
         let actor = app
             .world_mut()
             .spawn((
