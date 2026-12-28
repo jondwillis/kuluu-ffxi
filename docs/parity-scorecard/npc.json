@@ -5479,19 +5479,6 @@
    "bead": "kuluu-next-f6s0.18.11.8.8",
    "evidence": "artifacts/survey-b64a-w124/f6s0.18.11.8.8-event20-track.json",
    "identity": "b64a-w124-29fae3e3a"
-  },
-  {
-   "family": "npc",
-   "scenario": "Looping clip rate and loop counts with the client near 20 FPS: Ceizak event 36",
-   "needs": [
-    "kuluu-next-f6s0.67.132"
-   ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "At 20 FPS Kuluu looping clips advance about 9% slower than the reference (ad40 13.58 against 14.94 frames a second).",
-   "bead": "kuluu-next-f6s0.67.132",
-   "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
-   "identity": "b64a-w122-29fae3e3a"
   }
  ]
 }

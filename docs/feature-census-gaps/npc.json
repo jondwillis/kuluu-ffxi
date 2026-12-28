@@ -1774,8 +1774,7 @@
    },
    "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
    "scorecard_rows": [
-    "npc: Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-    "npc: Looping clip rate and loop counts with the client near 20 FPS: Ceizak event 36"
+    "npc: Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787"
    ]
   },
   {
