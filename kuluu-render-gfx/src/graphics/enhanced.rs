@@ -108,7 +108,24 @@ impl Plugin for EnhancedVolumetricFogPlugin {
                 .run_if(resource_changed::<GraphicsSettings>),
         );
     }
+
+    /// Bevy registers its own shader while the plugins build, so this one goes over it here.
+    fn finish(&self, app: &mut App) {
+        if let Some(embedded) = app
+            .world()
+            .get_resource::<bevy::asset::io::embedded::EmbeddedAssetRegistry>()
+        {
+            embedded.insert_asset(
+                std::path::PathBuf::new(),
+                std::path::Path::new(FOG_SHADER_PATH),
+                include_bytes!("volumetric_fog.wesl").as_slice(),
+            );
+        }
+    }
 }
+
+/// Where Bevy loads its volumetric fog shader from.
+const FOG_SHADER_PATH: &str = "bevy_pbr/volumetric_fog/volumetric_fog.wesl";
 
 /// Bokeh depth of field and its focus tracking.
 pub struct EnhancedDepthOfFieldPlugin;
@@ -191,6 +208,26 @@ impl Plugin for EnhancedCharacterRenderPathPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The replacement keeps Bevy's bindings, so another Bevy version needs a new copy.
+    #[test]
+    fn the_fog_shader_was_copied_from_the_locked_bevy() {
+        let lock = include_str!("../../../Cargo.lock");
+        assert!(lock.contains("name = \"bevy_pbr\"\nversion = \"0.20.0\""));
+    }
+
+    #[test]
+    fn the_fog_plugin_replaces_the_shader_that_bevy_registered() {
+        use bevy::asset::io::embedded::EmbeddedAssetRegistry;
+        let mut app = App::new();
+        app.init_resource::<EmbeddedAssetRegistry>();
+        EnhancedVolumetricFogPlugin.finish(&mut app);
+        let registry = app.world().resource::<EmbeddedAssetRegistry>();
+        let shader = registry
+            .remove_asset(std::path::Path::new(FOG_SHADER_PATH))
+            .expect("the shader is registered");
+        assert_eq!(shader.value(), include_bytes!("volumetric_fog.wesl"));
+    }
 
     fn enhanced_settings() -> GraphicsSettings {
         GraphicsSettings {
