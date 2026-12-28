@@ -1007,6 +1007,26 @@ fn a_tagged_list_draws_upright_labels_beside_oblique_notes() {
 }
 
 #[test]
+fn a_list_that_turns_tagged_and_back_moves_its_note_face() {
+    let (mut app, list) = app(MenuList::default());
+    let note_faces = |app: &mut App| {
+        let world = app.world_mut();
+        let mut parts = world.query::<(&RowPart, &TextFont, Has<MenuLabelFace>)>();
+        parts
+            .iter(world)
+            .filter(|(part, ..)| matches!(part, RowPart::Note))
+            .map(|(_, font, oblique)| (font.font_size, oblique))
+            .collect::<Vec<_>>()
+    };
+    for (role, oblique) in [(RowText::Tagged, true), (RowText::Menu, false)] {
+        app.world_mut().entity_mut(list).insert(role);
+        app.update();
+        let size = bevy::text::FontSize::from(role.note_size());
+        assert_eq!(note_faces(&mut app), [(size, oblique); 4], "{role:?}");
+    }
+}
+
+#[test]
 fn a_plain_cursor_row_keeps_its_ink_on_the_reference_band() {
     let (app, list) = app(MenuList {
         rows: rows(&["Current Area", "All Areas"]),
