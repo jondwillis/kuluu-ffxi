@@ -281,7 +281,7 @@ class NextBatch(unittest.TestCase):
     def test_implement_lists_the_recorded_build_and_next_check_of_a_landed_bead(self):
         notes = 'Build: build/w1/target\nNext check: python3 scripts/pair_drive.py x'
         records = {'k-landed': {'id': 'k-landed', 'status': 'open', 'title': 'landed fix', 'notes': notes}}
-        landed = [{'id': 'k-landed', 'commit': 'abc1234', 'rows': 2, 'assignee': '', 'title': 'landed fix'}]
+        landed = [{'id': 'k-bare', 'commit': 'def5678', 'rows': 0, 'assignee': '', 'title': 'no row'}, {'id': 'k-landed', 'commit': 'abc1234', 'rows': 2, 'assignee': '', 'title': 'landed fix'}]
         out = io.StringIO()
         with mock.patch.object(next_batch, 'ready_beads', return_value=[]), \
                 mock.patch.object(next_batch, 'blocked_beads', return_value=[]), \
@@ -298,6 +298,8 @@ class NextBatch(unittest.TestCase):
         at = next(i for i, line in enumerate(lines) if 'k-landed' in line)
         self.assertEqual([line.strip() for line in lines[at + 1:at + 3]],
                          ['Build: build/w1/target', 'Next check: python3 scripts/pair_drive.py x'])
+        self.assertLess(at, next(i for i, line in enumerate(lines) if 'Triage:' in line))
+        self.assertTrue(any('2 rows on 1 open Beads; 1 more landed Beads have no row' in line for line in lines))
 
 
 class SurveyDue(unittest.TestCase):

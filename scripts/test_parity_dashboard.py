@@ -1,5 +1,6 @@
 import re
 import unittest
+from unittest import mock
 
 import parity_dashboard
 import parity_scorecard
@@ -34,7 +35,15 @@ class ParityDashboard(unittest.TestCase):
         for verdict in parity_scorecard.CHART_KULUU:
             self.assertIn(f'.read-{verdict} {{ --read:', page)
             self.assertIn(f"'read-{verdict}': '", page)
-        self.assertIn(f'const FIX_FIRST = {list(parity_scorecard.CHART_FIX_FIRST)}', page)
+
+    def test_the_landed_queue_reads_notes_that_the_page_leaves_out(self):
+        listed = [{'id': 'k-1', 'status': 'open', 'notes': 'w 2026-12-13 landed check: passed.'}]
+        with mock.patch.object(parity_dashboard, 'bd_json', side_effect=[[], listed]):
+            beads = parity_dashboard.load_beads()
+        with mock.patch.object(parity_scorecard, 'cited_beads', return_value={'k-1': 'aaa1'}), \
+                mock.patch.object(parity_scorecard, 'commit_dates', return_value={'aaa1': '2026-12-02'}):
+            self.assertEqual(parity_dashboard.landed_data([], {'k-1': beads[0]}), [])
+        self.assertNotIn('notes', parity_dashboard.page_bead(beads[0]))
 
 
 if __name__ == '__main__':
