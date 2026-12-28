@@ -13238,6 +13238,32 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg: head lift and wing spread from the same trigger; onset and pose within 0.4 s. Sound not checked.",
    "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant pier lamp halos at the Selbina vista from two distances: outline, quad edges, alpha and size",
+   "status": "matched",
+   "bead": "kuluu-next-lwfe",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier lamp: flare glow over the lower lamp collar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference glow tints the lower collar; Kuluu draws it dark",
+   "bead": "kuluu-next-fk50.240",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: drawn footmark element scale on sand",
+   "status": "matched",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
   }
  ]
 }
