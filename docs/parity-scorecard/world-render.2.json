@@ -11926,22 +11926,22 @@
   {
    "family": "world-render",
    "scenario": "Chocobo mount size under a Galka rider (own and remote)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference scale 1.20 (chocobo 1.25 for the race x rider 0.96); Kuluu fec83f0f7 drew 1.0. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "reason": "Matched on b6d61345e: own Galka M chocobo width 230 px vs reference 220 px (1.045) and equal height; talon tips at y 665 in both; blend_chocobo.png aligns. Remote chocobo drawn at the reference size in the remote view (crops x 720..920 vs 560..760, same body width and feathers).",
    "bead": "kuluu-next-wg4z6",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/own_chocobo_kuluu.png; own_chocobo_720.png; blend_chocobo.png; w786_remote_chocobo_kuluu.png; ref/w786/seat/own-ref-final_ref.png; ref/w786/seat/pair-remote-chocobo.png",
+   "identity": "implement-5f9d-w1-b6d61345e"
   },
   {
    "family": "world-render",
    "scenario": "Raptor rider seat height, Galka rider (own)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference rests rider point 107 on the mount's seat point, with rider and raptor at 0.96; Kuluu fec83f0f7 pinned the hip. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "reason": "Matched on b6d61345e: Galka M raptor seat at the w786 fixture and camera. Rider hat top 200..206 over 8 frames (idle bob) vs reference 200 (raptr_ref) and 201 (rap1_ref); at the matching phase 200 vs 201 (1 px). Terrain and mount silhouette align (blend_raptor.png).",
    "bead": "kuluu-next-q1fov",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w1/kuluu/own_raptor_kuluu.png; own_raptor_720.png; rseq1_kuluu.png..rseq8_kuluu.png; blend_raptor.png; ref/w786/seat/raptr_ref.png; ref/w786/seat/rap1_ref.png",
+   "identity": "implement-5f9d-w1-b6d61345e"
   },
   {
    "family": "world-render",

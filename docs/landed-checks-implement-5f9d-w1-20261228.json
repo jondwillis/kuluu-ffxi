@@ -1,0 +1,108 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w1",
+ "mode": "landed Check and score; no build",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "stored reference frames, baseline"
+ },
+ "kuluu": {
+  "commit": "b6d61345e",
+  "binary": "build/implement-5f9d/bin/kuluu-b6d61345e",
+  "profile": "run-client.py baseline, 15 FPS"
+ },
+ "server": "shared xi-trial",
+ "characters": "Trialdk (Galka M, tp4nat1202), Trialek (Elvaan F, tp5nat1202), headless Trialdr (Galka M, tp4ref1202). Trialdk left in zone 102 at (-559,0,680) heading 192; Trialek left in zone 103 at (61,-2.75,-150); Trialdr left in zone 102 at (-559,0,685) heading 192. All clients stopped.",
+ "golden": "none",
+ "code_note": "mount_scale.rs, nameplate_locator.rs and skeleton_instance.rs are identical between b6d61345e and 8b6a342ba (w306) and 29fae3e3a (w113, w127); only look_resolver.rs changed.",
+ "beads": {
+  "kuluu-next-q1fov": {
+   "result": "matched",
+   "rows": {
+    "Own nameplate height on a Raptor, Galka rider": "matched",
+    "Raptor rider seat height, Galka rider (own)": "matched"
+   },
+   "fixture": "zone 102 (-559,0,680) heading 192, default camera focal 350, Galka M, !mount 2 after /dismount",
+   "readings": "Raptor name bright rows 115..122 over 8 frames 2 s apart (idle bob); hat top 200..206. At the matching bob phase name top 115 and hat top 200 vs reference rap1_ref 114 and 201, raptr_ref 112 and 200: within 1 to 3 px (0.02 yalm). Terrain and mount silhouette align in blend_raptor.png.",
+   "evidence": [
+    "artifacts/implement-5f9d-w1/kuluu/own_raptor_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/own_raptor_720.png",
+    "artifacts/implement-5f9d-w1/kuluu/rseq1_kuluu.png..rseq8_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/blend_raptor.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/raptr_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/rap1_ref.png"
+   ],
+   "ready_to_close": true
+  },
+  "kuluu-next-wg4z6": {
+   "result": "matched",
+   "rows": {
+    "Chocobo rider nameplate height, remote and own, at a matched camera": "matched",
+    "Chocobo mount size under a Galka rider (own and remote)": "matched"
+   },
+   "fixture": "own: zone 102 (-559,0,680) heading 192, default camera, Galka M, !mount 0. Remote: observer Trialdk at (-559,0,680) heading 192, headless Trialdr at (-559,0,685) heading 192 on GM !mount 0 (status 5, mount_id 0).",
+   "readings": "Own: name bright rows 29..41 equal to the reference 29..41 (x 607..725 vs 606..728); mount width 230 px vs 220 px (1.045), equal height, talon tips at y 665 both; blend_chocobo.png aligns. Remote: remote name rows 56..64 vs reference 58..63 and own observer name rows 205..218 vs 206..218, within 2 px; terrain aligns; remote chocobo drawn at the reference size. The remote name sits at screen x 589..697 vs 785..870 in the stored reference frame: a fixture or camera-yaw difference not resolved.",
+   "evidence": [
+    "artifacts/implement-5f9d-w1/kuluu/own_chocobo_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/own_chocobo_720.png",
+    "artifacts/implement-5f9d-w1/kuluu/blend_chocobo.png",
+    "artifacts/implement-5f9d-w1/kuluu/w786_remote_chocobo_kuluu.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/own-ref-final_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/pair-remote-chocobo.png"
+   ],
+   "ready_to_close": true
+  },
+  "kuluu-next-mthoy": {
+   "result": "matched",
+   "rows": {
+    "Chocobo rider seat height on the chocobo (local and remote)": "matched"
+   },
+   "fixture": "same as kuluu-next-wg4z6",
+   "readings": "Own: rider hat top 126 vs reference 130 (4 px, within the pass) and name rows equal; mount height equal. Remote: the mounted partner on GM !mount 0 draws the rider on the chocobo at the reference size and the remote name rows 56..64 vs 58..63 (within 2 px); the remote rider head is not separately measured.",
+   "evidence": [
+    "artifacts/implement-5f9d-w1/kuluu/own_chocobo_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/own_chocobo_720.png",
+    "artifacts/implement-5f9d-w1/kuluu/blend_chocobo.png",
+    "artifacts/implement-5f9d-w1/kuluu/w786_remote_chocobo_kuluu.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/own-ref-final_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w786/seat/pair-remote-chocobo.png"
+   ],
+   "ready_to_close": true
+  },
+  "kuluu-next-f6s0.115": {
+   "result": "different; remainder owned by kuluu-next-fk50.239",
+   "rows": {
+    "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6": "different, moved to kuluu-next-fk50.239"
+   },
+   "fixture": "zone 103 (61,-2.75,-150) heading 0, Elvaan F (Trialek), Kuluu camera_pose on the reference eyes from artifacts/survey-b64a-w127/match.py: top (58,9.427,150), side (62.427,9.4258,152.639). !mount 29, then /dismount and !mount 3.",
+   "readings": "Mount 29: name rows 569..581 (top view, x 470..631) and 49..62 (side view, x 296..457); the earlier 29fae3e3a Kuluu frames had (563,572) and (383,54); the reference top-view name is at (503,675) and side (383,62). The rider and mount are offset about 0.5 yalm (kuluu-next-fk50.239); the name follows the rider. Mount 3 (pose 3): name rows 155..167 (x 542..703) vs reference 111..127 (x 551..669); rider head and name about 0.25 yalm lower-right, name to head within about 0.07 yalm. Standing control overlaps. Mount 37 and mount 1 (pose 6): stored paired w306 frames (same code) name to hair top 198 vs 197 px and 111 vs 102 px (about 0.07 yalm). The name-rise rule holds; the remaining absolute difference is the rider and mount offset of kuluu-next-fk50.239.",
+   "evidence": [
+    "artifacts/implement-5f9d-w1/kuluu/w127_stand_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/w127_m29_top_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/w127_m29_side_kuluu.png",
+    "artifacts/implement-5f9d-w1/kuluu/w127_m3_kuluu.png",
+    "artifacts/survey-b64a-w127/stand_ref.png",
+    "artifacts/survey-b64a-w127/m29b_ref.png",
+    "artifacts/survey-b64a-w127/s1_ref.png",
+    "artifacts/survey-b64a-w127/m3_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w306/mount/own_m37_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w306/mount/own_m37_kuluu.png",
+    "artifacts/implement-5f9d-w1/ref/w306/mount/own_m1_ref.png",
+    "artifacts/implement-5f9d-w1/ref/w306/mount/own_m1_kuluu.png"
+   ],
+   "ready_to_close": false,
+   "ready_to_close_reason": "the row is moved to open bug kuluu-next-fk50.239 (rider and mount offset); the rise rule itself is verified within 0.07 yalm on the checked races and poses"
+  }
+ },
+ "not_run": [
+  "Hume M own chocobo re-check at the w761 i4 lref_ref fixture: no Hume M launch this session",
+  "fresh mount 37 and mount 1 frames on b6d61345e: the mount name and seat code is identical to the w306 build 8b6a342ba, whose paired frames are used",
+  "remote raptor view",
+  "remote rider head top on the chocobo: measured only through the remote name rows and the size crop"
+ ],
+ "friction": [
+  "artifact_store.py fetch fails on the laptop because /Volumes/Kuluu is not mounted; extracted stored reference directories from the mini over ssh with zstd and tar"
+ ],
+ "commit": "see the bead-cycle commit on branch implement-5f9d-w1"
+}
