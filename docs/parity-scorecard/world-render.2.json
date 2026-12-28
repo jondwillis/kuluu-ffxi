@@ -12693,9 +12693,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree; the closing smoke column is light and translucent in the reference and dark with hard rectangular edges in Kuluu, in two runs.",
+   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent; Kuluu's is darker and shows flat panel outlines.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/orks.png artifacts/survey-b64a-w94/signature/orks_run1_smoke.png artifacts/survey-b64a-w94/signature/orks_run2_smoke.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
    "identity": "november"
   },
   {
@@ -12733,9 +12733,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Clip and lines agree; from about 3.3 s the Kuluu blue ground ring is about twice the reference width and yellow motes follow that the reference lacks, in two runs.",
+   "reason": "Clip, lines and generators agree. Kuluu attaches the target generators g006-g009 to the player instead of the skill's target (the mob): a second blue ring and yellow motes.",
    "bead": "kuluu-next-w7r7.176",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/raaz.png artifacts/survey-b64a-w94/signature/raaz_run1.png artifacts/survey-b64a-w94/signature/raaz_ring.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/howl-pair-sheet.jpg",
    "identity": "november"
   },
   {
@@ -12795,9 +12795,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws expanding concentric gold rings and no bubble cloud; the reference draws the bubble cloud and no rings. Charm line and frog costume agree. Three runs, one with the roles swapped.",
+   "reason": "Kuluu runs the action's main routine (gold rings uta0 on the mob, tgt0 bubbles on the target). The reference runs no routine of that file; its bubbles are routine hen0 on the charmed player. Two casts.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/toad.png artifacts/survey-b64a-w94/signature/toad_run1.png artifacts/survey-b64a-w94/signature/toad_pair.png artifacts/survey-b64a-w94/signature/toad_swap_observer.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
    "identity": "november"
   },
   {
