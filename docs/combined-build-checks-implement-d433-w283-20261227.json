@@ -1,0 +1,278 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w283",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "settings": "baseline --timing; xi-ref-fog 7dc1469 (draw log only) for item w7r7.173"
+ },
+ "kuluu": {
+  "commit": "a6301f049",
+  "sha256": "ad82722c143e",
+  "identity": "d433-w283-a6301f049"
+ },
+ "server": "local slot 0, --why inject, synmob group in zone 102",
+ "host": "mini",
+ "checks": {
+  "kuluu-next-w7r7.173": {
+   "scenario": "!synmob hold 344, !mobskill 265, pos -559 0 680 zone 102",
+   "live_at_peak": {
+    "hon1": {
+     "ref": 8,
+     "kuluu": 9
+    },
+    "tub0": {
+     "ref": 10,
+     "kuluu": 10
+    },
+    "syu1": {
+     "ref": 29,
+     "kuluu": 31
+    },
+    "syu0": {
+     "ref": 15,
+     "kuluu": 17
+    }
+   },
+   "alpha_mean_max_at_peak": {
+    "hon1": {
+     "ref": [
+      0.291,
+      0.494
+     ],
+     "kuluu": [
+      0.267,
+      0.497
+     ]
+    },
+    "tub0": {
+     "ref": [
+      0.227,
+      0.463
+     ],
+     "kuluu": [
+      0.236,
+      0.495
+     ]
+    },
+    "syu1": {
+     "ref": [
+      0.171,
+      0.357
+     ],
+     "kuluu": [
+      0.168,
+      0.355
+     ]
+    }
+   },
+   "ref_hon1_draw": {
+    "blend": "SRCALPHA,ONE (1 5/2 op 1)",
+    "texture_factor": "2c3c211e (also 043c1f1e, 003c1f1e)",
+    "texture": "0081a508 64x64",
+    "stage0": "c MODULATE2X(current,texture) a MODULATE2X(diffuse,texture)",
+    "stage1": "c MODULATE2X(current,tfactor) a MODULATE4X(current,tfactor)"
+   },
+   "tgt0_starts_per_use": {
+    "ref": 1,
+    "kuluu": 1
+   },
+   "cloud": {
+    "method": "pixels with added R>15 and R-B>8 over pre-cast median, crop 300..980 x 0..650; see artifacts/implement-d433-w283/rage/cloud.py",
+    "peak_4.3_4.8s": {
+     "ref": {
+      "cover": 0.193,
+      "mean_add_rgb": [
+       13.05,
+       6.25,
+       6.17
+      ]
+     },
+     "kuluu": {
+      "cover": 0.198,
+      "mean_add_rgb": [
+       13.1,
+       6.43,
+       6.96
+      ]
+     }
+    }
+   },
+   "answer": "hon1 and tub0 are present at the same count and alpha, and tgt0 starts once in both. The hypothesis is refuted. The w87 difference was not reproduced on a6301f049; its cause stays unknown.",
+   "evidence": "artifacts/implement-d433-w283/rage/"
+  },
+  "kuluu-next-w7r7.172": {
+   "scenario": "!synmob 3009 and 2181 (engaged), !mobskill 968, zone 102 pos -559 0 680",
+   "generator_directory": "trio (the w279 ids kak1 and caf0 are not the live ids of this skill)",
+   "max_live": {
+    "3009": {
+     "ref": {
+      "g001": 76,
+      "g006": 32,
+      "g008": 20,
+      "g010": 30,
+      "g011": 15,
+      "g012": 26
+     },
+     "kuluu": {
+      "g001": 78,
+      "g006": 28,
+      "g008": 20,
+      "g010": 30,
+      "g011": 15,
+      "g012": 27
+     }
+    },
+    "2181": {
+     "ref": {
+      "g001": 76,
+      "g006": 32,
+      "g008": 20,
+      "g010": 30,
+      "g011": 15,
+      "g012": 26
+     },
+     "kuluu": {
+      "g001": 76,
+      "g006": 30,
+      "g008": 20,
+      "g010": 30,
+      "g011": 15,
+      "g012": 26
+     }
+    }
+   },
+   "g008_element_z_span": {
+    "3009": {
+     "ref": [
+      678.2,
+      681.7
+     ],
+     "kuluu": [
+      678.1,
+      681.8
+     ]
+    },
+    "2181": {
+     "ref": [
+      678.51,
+      681.84
+     ],
+     "kuluu": [
+      678.64,
+      681.87
+     ]
+    }
+   },
+   "attach_joint": "reference joint per tick was not read; element positions agree, so no separate joint read was needed",
+   "frames": "three to four flames each side in both clients",
+   "answer": "neither: the reference has no more elements and they are not born farther apart. The w87 difference was not reproduced on a6301f049; its cause stays unknown.",
+   "evidence": "artifacts/implement-d433-w283/rlb/"
+  },
+  "kuluu-next-w7r7.171": {
+   "reference_half_only": "!synmob 3007, !mobskill 34, zone 102; frames artifacts/implement-d433-w283/rlb/rlb4/ (ref_006..ref_014 hold the flames, columns, ring and trail; 0.3 s spacing); main routine directory 0031",
+   "kuluu": "not checked: the fix is not in this build"
+  },
+  "kuluu-next-iu3jg": {
+   "scenario": "Ceizak event 36 (the stored event30 folder traces event 36), recorded key schedule to 292 s, actor 17846782, motion_trace.py, Kuluu at about 28 fps",
+   "measured_loop_s": {
+    "ae20": {
+     "kuluu": 1.69,
+     "expected": 1.6,
+     "natural": 2.0
+    },
+    "ae30": {
+     "kuluu": 1.5,
+     "expected": 1.4,
+     "natural": 2.53
+    }
+   },
+   "result": "both clips are fitted to the stage duration; 6 to 7 percent longer than predicted, inside the 0.9 tolerance. No host quiet check beyond the frame rate.",
+   "not_checked": [
+    "death dd00 1.30",
+    "swing at00 0.82 (no model with a known paced stage on this host)"
+   ],
+   "evidence": "artifacts/implement-d433-w283/motion/"
+  },
+  "kuluu-next-0ox52": {
+   "scenario": "own Southern San d'Oria Mog House, Commands > Mog House > Layout > Layout > Mog Safe with 11 furnishings (items 2,3,21,22,23,24,26,28,29,30,32)",
+   "result": "neither client scrolls the title; both show 'Mog Safe 11/50' whole. Title crop (18..128 x 18..44) is pixel-identical over 8 captures spanning 20 s in each client.",
+   "frames": "artifacts/implement-d433-w283/mogsafe/",
+   "fix": "a3e81e91b is in a6301f049"
+  },
+  "kuluu-next-f6s0.18.11.8.12": {
+   "scenario": "Mog Garden, !pos 3 0.1 2.053 280, !exec player:startEvent(2044) on both, GM !release (no event 1012 first)",
+   "baseline": {
+    "reference_drawn_actors": 54,
+    "kuluu_drawn_meshes": 64,
+    "green_thumb_moogle": {
+     "ref": false,
+     "kuluu": true
+    },
+    "front_view": "same scene before and after; the Moogle is outside the view"
+   },
+   "actor_limit_on": {
+    "kuluu_drawn_meshes": 60,
+    "green_thumb_moogle": false,
+    "still_drawn_in_kuluu_only": "Garden Furrow x3, groves, veins, Plant00-23, NPCs (see actors_limit.json)",
+    "caveat": "Kuluu counts only actors with a mesh and was relaunched in the zone; the plugin acceptance (same drawn set) is not met in this run, cause not traced"
+   },
+   "evidence": "artifacts/implement-d433-w283/garden/"
+  },
+  "kuluu-next-f6s0.112": {
+   "result": "not verifiable: commit 5e2596f6d (branch implement-084c-w811) is not in this repository on this host",
+   "pair_drive_compare_on_8e8deb048": {
+    "Shadenative_look": {
+     "ref": [
+      4096,
+      8192,
+      12288,
+      16384,
+      20480,
+      24576,
+      28672,
+      32768
+     ],
+     "kuluu": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "Shadecheck_look": {
+     "ref": [
+      4096,
+      8200,
+      12296,
+      16392,
+      20488,
+      24576,
+      28672,
+      32778
+     ],
+     "kuluu": [
+      0,
+      8,
+      8,
+      8,
+      8,
+      0,
+      0,
+      10
+     ]
+    },
+    "rule": "ref word - slot*0x1000 equals the Kuluu value for all 16 slots",
+    "synmob_pos_z": {
+     "ref": -2.98023e-08,
+     "kuluu": 0.0
+    }
+   },
+   "goldens": "not re-checked"
+  }
+ }
+}
