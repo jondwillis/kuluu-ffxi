@@ -977,12 +977,21 @@
    "owner_bead": "kuluu-next-dwfc.5.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "scheduler-fps-pair",
     "provider": "xi-trial"
    },
-   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json"
+   "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
+   "chart": "docs/charts/combat-low-frame-rate-clocks.md#knock-back-shove-actor-turn-and-rotation-drive",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Knock-back code not found; its clock is not established",
+    "Rotation-drive task clock not read",
+    "Which angle set is the drawn heading for each actor kind",
+    "Host frame times and jitter at 30, 15 and 10 FPS"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "combat",
