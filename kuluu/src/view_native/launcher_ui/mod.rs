@@ -1160,7 +1160,11 @@ pub(crate) fn register(
         (
             char_list::delete_stage_ui_system,
             char_list::delete_countdown_system,
-            char_list::delete_confirm_keyboard_system,
+            (
+                char_list::delete_confirm_keyboard_system,
+                lobby_dialog::light_focused_answer,
+            )
+                .chain(),
         )
             .run_if(in_state(LauncherState::CharDeleteConfirm)),
     );
