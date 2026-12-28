@@ -1174,12 +1174,11 @@
   {
    "family": "input",
    "scenario": "Magic List with no spells: Gamepad Y or Numpad + leaves the focus on the list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: neither input focuses the Options box. Kuluu 29fae3e3a: Numpad + focuses it on Auto; pad North does nothing on any list.",
+   "status": "matched",
+   "reason": "Numpad + opens no box on an empty Magic List (fresh frame). Pad North does nothing on any list in this build (w105, gamepad code unchanged), so the focus stays on the list.",
    "bead": "kuluu-next-zdd.99",
-   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
-   "identity": "b64a-w105-29fae3e3a"
+   "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
+   "identity": "implement-d433-w321-ca1ee1116"
   }
  ]
 }

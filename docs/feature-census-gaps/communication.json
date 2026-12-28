@@ -900,7 +900,7 @@
    "owner_bead": "kuluu-next-zdd.7.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (implement-d433-w321)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"

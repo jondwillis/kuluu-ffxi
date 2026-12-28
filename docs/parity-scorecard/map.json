@@ -887,7 +887,7 @@
    "status": "different",
    "reason_class": "needs-fix",
    "reason": "2026-12-27: the reference lists the area name with [1] and [2]; Kuluu lists 'Floor 1' and 'Floor 2'.",
-   "bead": "kuluu-next-rvly.7",
+   "bead": "kuluu-next-wounw",
    "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
    "identity": "implement-084c-w816-fec83f0f7"
   },
