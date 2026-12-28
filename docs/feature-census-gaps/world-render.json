@@ -4894,11 +4894,15 @@
    "owner_bead": "kuluu-next-fk50.151",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches"
+   ],
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json"
   },
   {
    "family": "world-render",
