@@ -5807,8 +5807,8 @@
    "owner_bead": "kuluu-next-uv3r",
    "basis": "Residual of the farthest zoom gap: the pitch keys reached an eye distance of 7.4 yalms only.",
    "reachability": "Find the reference zoom input, pull the camera fully out, run 4.5 s on Valkurm sand and compare both fmrk censuses.",
-   "resolution_reason": "The zoom keys and the wheel change only the vertical field of view in both clients (matched rows 'combat: Third-person zoom-out limit and distance after a first-person round trip' and 'input: Scroll-wheel zoom: step size and far limit'). They do not move the eye, so the pitched pose of 7.4 yalms is the far case, and it matched. The footmark rule tests the eye distance (under 30 yalms), not the field of view.",
-   "evidence": "docs/camera-wheel-zoom-observations.json"
+   "evidence": "docs/camera-wheel-zoom-observations.json",
+   "reason": "The zoom keys and the wheel change only the vertical field of view in both clients (matched rows 'combat: Third-person zoom-out limit and distance after a first-person round trip' and 'input: Scroll-wheel zoom: step size and far limit'). They do not move the eye, so the pitched pose of 7.4 yalms is the far case, and it matched. The footmark rule tests the eye distance (under 30 yalms), not the field of view."
   }
  ]
 }
