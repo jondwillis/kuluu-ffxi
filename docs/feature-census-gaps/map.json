@@ -576,10 +576,14 @@
   {
    "family": "map",
    "scenario": "marker placement cursor follows the mouse, and a held modifier pans the map at double speed",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.61",
-   "basis": "static read of 0x101F0670 on kuluu-next-rvly.56; not observed"
+   "basis": "static read of 0x101F0670 on kuluu-next-rvly.56; not observed",
+   "scorecard_rows": [
+    "map: Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
+    "map: Markers: placement cursor, Enter fixes the marker, then name entry"
+   ]
   }
  ]
 }

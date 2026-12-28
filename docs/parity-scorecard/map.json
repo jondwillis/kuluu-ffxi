@@ -977,6 +977,16 @@
    "bead": "kuluu-next-zqlo.31.186",
    "evidence": "artifacts/implement-2d89/s55/maps.png",
    "identity": "implement-2d89-62ce949ed"
+  },
+  {
+   "family": "map",
+   "scenario": "Marker placement: the mouse moves the cursor, and held Alt pans the map at double speed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference cursor follows the mouse with the box clamp and scroll; Left or Right Alt pans at about twice the cursor speed. Kuluu f95938931 does neither.",
+   "bead": "kuluu-next-rvly.61",
+   "evidence": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }

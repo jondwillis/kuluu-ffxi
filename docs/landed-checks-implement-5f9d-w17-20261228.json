@@ -1,0 +1,24 @@
+{
+ "record": "landed-checks-implement-5f9d-w17-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w17",
+ "base": "c39b6f376",
+ "beads": ["kuluu-next-zm81.58", "kuluu-next-7m8.27.30"],
+ "changes": {
+  "kuluu-next-zm81.58": "kuluu-render-effects/src/audio.rs drain_music_events_system clears the music slots on both halves of ViewerEvent::ZoneChanged, so the zone-out half fades the old track and stops it before the new zone's 0x00A; tests zone_out_clears_the_old_track_before_the_arrival and a_zone_change_restores_the_music_level_and_clears_the_slots updated.",
+  "kuluu-next-7m8.27.30": "no code change; chart-settled fills already in main c39b6f376; Register type 3 fill remains open."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished (1 pre-existing warning in kuluu bin)",
+  "test": "cargo.py test -p kuluu-render-effects --lib audio: 156 passed, 0 failed",
+  "clippy": "cargo.py clippy -p kuluu-render-effects --all-targets -- -D warnings -A clippy::disallowed_methods: finished, no warnings",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: finished",
+  "source_shape": "check-source-shape.py passed; baseline updated (comment_task_id_lines 4 -> 3)",
+  "evidence": "docs/transport-ferry-departure-music-implement-5f9d-w17-20261228.json; artifacts/implement-5f9d-w17/ferry/"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w17/kuluu-13afa9a8d",
+ "next_checks": {
+  "kuluu-next-zm81.58": "paired Selbina to Mhaura departure with this build, both silent sound logs: both fade 112 before the cabin and start 106 at the cabin",
+  "kuluu-next-7m8.27.30": "reference creation through a reply-holding proxy with window capture: measure the 256 px fill under text 22 and text 8"
+ }
+}

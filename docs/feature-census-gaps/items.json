@@ -499,10 +499,14 @@
   {
    "family": "items",
    "scenario": "Item detail card order of augment summary, signature and item level, and arrow row on a usage-line card",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.133",
-   "basis": "static read of page builder 0x1013D900 on kuluu-next-zy7y; Kuluu orders the summary after the item level"
+   "basis": "static read of page builder 0x1013D900 on kuluu-next-zy7y; Kuluu orders the summary after the item level",
+   "scorecard_rows": [
+    "items: Item detail card: order of augment summary, signature and item level, and the page arrow on a usage-line card",
+    "items: Item detail card: pages for an augmented item whose description overflows"
+   ]
   }
  ]
 }

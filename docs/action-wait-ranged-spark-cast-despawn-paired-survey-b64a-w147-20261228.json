@@ -1,0 +1,195 @@
+{
+ "title": "Rest kneel after a running action; cast voice when the caster is removed, dies, or the listener zones",
+ "actor": "survey-b64a-w147",
+ "date": "2026-12-28",
+ "bead": [
+  "kuluu-next-f6s0.134",
+  "kuluu-next-zm81.62",
+  "kuluu-next-f6s0.22.22"
+ ],
+ "identity": {
+  "name": "b64a-w147-c2bbe071a",
+  "kuluu": "c2bbe071a, run-client.py baseline --timing --sound --master-volume 0.001, RUST_LOG=info,audio::sfx=debug",
+  "reference": "pin 4cb22de1, game 30261102_0, build/reference-sound-log, FFXI_SOUND_LOG=1 --silent-audio --timing",
+  "server": "local slot 3, --why db, zone 100, held !synmob (discarded)",
+  "characters": "Surveyfivr SCH99/WHM (reference), Surveyfivn WAR99/WHM (Kuluu)",
+  "host": "laptop, load about 25 with other sessions' clients"
+ },
+ "raw": "artifacts/survey-b64a-w147/",
+ "cases": {
+  "heal_after_killing_swing": {
+   "method": "Held level 1 mob at 1 HP; /attack; /heal typed (chat_send, Kuluu key-drive chat) at N s after the s2c 0x028 of the killing swing. motion_trace on both clients; times in s from that packet.",
+   "reference_own": {
+    "typed_at": [
+     1.5,
+     1.7,
+     2.0
+    ],
+    "status_0x037": [
+     1.7,
+     2.05,
+     2.5
+    ],
+    "kneel": [
+     2.76,
+     2.59,
+     2.67
+    ],
+    "note": "kneel follows the end of the sheathe motion (otk0)"
+   },
+   "reference_typed_early": "/heal typed at 0.6 and 1.0 s: no c2s 0x0E8 left the client and no kneel. Three more samples sent right after the disengage status (about 0.45-0.55 s) had no status 33 either.",
+   "kuluu_own": {
+    "typed_at": [
+     0.6,
+     1.5,
+     1.5,
+     1.5,
+     2.0
+    ],
+    "kneel": [
+     2.14,
+     2.19,
+     2.17,
+     2.18,
+     2.69
+    ],
+    "note": "Kuluu sends /heal at every time; the kneel follows the end of its sheathe motion (ot00, about 2.0 s). Own 0x037 arrival was not captured on Kuluu."
+   },
+   "observed_by_reference_of_kuluu_pc": {
+    "typed_at": [
+     0.6,
+     1.5,
+     1.5,
+     1.5,
+     2.0
+    ],
+    "kneel": [
+     2.29,
+     2.47,
+     2.74,
+     2.94,
+     3.11
+    ],
+    "note": "gated by the late 0x00D for observers"
+   },
+   "observed_by_kuluu_of_reference_pc": {
+    "typed_at": [
+     1.5,
+     1.7,
+     2.0
+    ],
+    "kuluu_kneel": [
+     2.61,
+     2.39,
+     2.88
+    ],
+    "reference_own_kneel": [
+     2.63,
+     2.37,
+     2.63
+    ]
+   },
+   "verdict": "matched for the kneel time: observed differences 0.02, 0.02 and 0.24 s (the last is over the 0.2 s limit, host load about 25). The early-typed command differs (separate row)."
+  },
+  "heal_after_self_cure": {
+   "method": "/ma \"Cure\" <me>; /heal typed N s after the s2c 0x028 finish. Times from the finish.",
+   "reference_own": {
+    "typed_at": [
+     0.1,
+     0.6,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "status_0x037": [
+     0.44,
+     0.84,
+     1.29,
+     1.64,
+     2.21
+    ],
+    "kneel": [
+     2.14,
+     2.12,
+     2.19,
+     1.96,
+     2.24
+    ]
+   },
+   "kuluu_own": {
+    "typed_at": [
+     0.1,
+     0.6,
+     1.0,
+     1.5,
+     2.0
+    ],
+    "kneel": [
+     5.52,
+     5.33,
+     5.24,
+     5.56,
+     5.36
+    ]
+   },
+   "observed_by_reference_of_kuluu_pc": {
+    "kneel": [
+     2.05,
+     1.96,
+     2.09,
+     2.51,
+     2.92
+    ]
+   },
+   "observed_by_kuluu_of_reference_pc": {
+    "typed_at": [
+     0.1,
+     1.0,
+     2.0
+    ],
+    "kuluu_kneel": [
+     5.21,
+     5.35,
+     5.46
+    ],
+    "reference_own_kneel": [
+     1.97,
+     1.95,
+     2.5
+    ]
+   },
+   "verdict": "different, needs-fix (kuluu-next-f6s0.134): Kuluu kneels about 3 s later than the reference, own player and observed."
+  },
+  "control_nothing_running": {
+   "reference": "/heal: 0x037 to kneel 0.033 s; /sit: 0.033 s",
+   "kuluu": "/heal typed to kneel 0.68 s, /sit 0.95 s, within 0.1 s of the server status seen by the reference",
+   "verdict": "both start at once; engage was not timed"
+  },
+  "cast_voice": {
+   "method": "Held mob 614 with added MP; !exec target:castSpell(147) (Fire IV, 5.33 s); about 2.0 s later: nothing, !exec target:setStatus(2) (removal without death), !exec target:setHP(0), !zone 100. Reference voice from [sound] lines, Kuluu from 'voice mixed' / 'sfx stopped'. Times from the cast start packet.",
+   "reference": {
+    "finish": "fade 5.49-5.99 (25 steps to -4459 mB, then stop), 2 samples",
+    "removed": "fade 2.83-3.32, 2.93-3.42, 2.93-3.45, 2.90-3.42 (4 samples)",
+    "death": "fade 2.79-3.33, 2.95-3.47, 2.92-3.42 (3 samples)",
+    "zone": "listener !zone 100: fade 3.44-3.94 (1 sample)"
+   },
+   "kuluu": {
+    "finish": "stopped 5.44 with no fade (1)",
+    "removed": "voice mixed to 13.99, the whole clip; the entity stays with status 2 and motion ma0 (2 samples)",
+    "death": "stopped 2.75 with no fade (1)",
+    "zone": "stopped 3.11 with no fade (1)"
+   },
+   "verdict": "different, needs-fix (kuluu-next-zm81.62). The reference fades at finish, removal, death and zone; it never lets the clip run on.",
+   "limits": [
+    "!despawnmob did not remove the dynamic mob during its cast (the cast finished at 5.73), so removal used setStatus(DISAPPEAR).",
+    "The cast target despawn was not run.",
+    "!mobhere 17186880 did not bring a real hare, so no spawn-point mob was tested."
+   ]
+  }
+ },
+ "not_run": [
+  "kuluu-next-f6s0.22.22 ranged add-effect spark: context limit; inputs in docs/runsheets/open-gap-trials-survey-b64a-20261228.md",
+  "cast target despawn mid-cast",
+  "/sit and engage during a running action"
+ ]
+}
