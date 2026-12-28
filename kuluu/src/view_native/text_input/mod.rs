@@ -323,6 +323,8 @@ pub struct SlashWriters<'w, 's> {
     pub trade_requests: Option<ResMut<'w, Messages<kuluu_render::hud::trade::TradeRequest>>>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
+    /// Absent without the macro execution plugin; no macro then waits on a pick.
+    pub(crate) sub_target_picks: Option<ResMut<'w, macros::SubTargetPicks>>,
     pub dig_spot: Option<Res<'w, kuluu_render::fishing_spot::DigSpot>>,
 
     pub active_chat_tab: ResMut<'w, ActiveChatTab>,
@@ -785,7 +787,7 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
                 if confirmed {
-                    play_target_confirm(&mut slash_writers);
+                    accept_sub_target_pick(&mut slash_writers);
                 }
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
@@ -2466,6 +2468,14 @@ fn open_slash_sub_target(
 /// covers the server refusing with a rejection line instead.
 const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(500);
 
+/// Cues a confirmed sub-target pick and records it for a macro that waits on it.
+fn accept_sub_target_pick(writers: &mut SlashWriters) {
+    play_target_confirm(writers);
+    if let Some(picks) = writers.sub_target_picks.as_deref_mut() {
+        picks.record();
+    }
+}
+
 /// The cue of a confirm the target window accepted.
 fn play_target_confirm(writers: &mut SlashWriters) {
     if let Some(se_id) = writers.sfx_table.as_deref().and_then(|t| t.target_confirm) {
@@ -2603,11 +2613,12 @@ fn handle_sub_target_key(
             return Some(InputMode::World);
         }
         // A confirmed ability becomes the main target when none was set.
-        // The reference keeps the own character targeted after Afflatus
-        // Solace (docs/abilities-menu-level99-observations.json).
+        // A use on the own character waits for its start receipt, in
+        // [`crate::view_native::auto_target::self_use_target_system`].
         if submitted == DynamicActionSubmission::Submitted
             && matches!(state.action, SubTargetAction::Ability(_))
             && target.id.is_none()
+            && scene_state.snapshot.self_char_id != Some(id)
         {
             target.id = Some(id);
         }
@@ -5750,17 +5761,17 @@ mod sub_target_pick_tests {
         assert_eq!(st.candidate, Some(PARTY_ID));
     }
 
-    /// The confirmed ability becomes the main target when none was set. The
-    /// reference keeps the own character targeted after Afflatus Solace
-    /// (docs/abilities-menu-level99-observations.json). An earlier target
-    /// stays, and Escape leaves the target alone.
+    /// The confirmed ability becomes the main target when none was set. An
+    /// earlier target stays, and Escape leaves the target alone. A use on the
+    /// own character sets nothing here; its start receipt does.
     #[test]
     fn confirmed_ability_sets_the_target_only_when_none_was_set() {
-        const AFFLATUS_SOLACE: u16 = 245;
-        let confirm = |prior: Option<u32>, key: Key| {
+        const PROVOKE: u16 = 35;
+        let waltz = ffxi_vocab::ability_names::id_for("Curing Waltz").unwrap();
+        let confirm = |ability: u16, picked: u32, prior: Option<u32>, key: Key| {
             let mut scene = battle_scene();
             let mode = open_sub_target(
-                SubTargetAction::Ability(AFFLATUS_SOLACE),
+                SubTargetAction::Ability(ability),
                 None,
                 &mut scene,
                 InputMode::World,
@@ -5769,7 +5780,7 @@ mod sub_target_pick_tests {
             let InputMode::SubTarget(mut st) = mode else {
                 panic!("expected the sub-target picker");
             };
-            st.candidate = Some(SELF_ID);
+            st.candidate = Some(picked);
             let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
             let entities = scene.snapshot.entities.clone();
             let mut target = Target { id: prior };
@@ -5787,14 +5798,17 @@ mod sub_target_pick_tests {
             );
             (next, target.id, confirmed)
         };
-        let (next, id, confirmed) = confirm(None, Key::Enter);
+        let (next, id, confirmed) = confirm(PROVOKE, MOB_ID, None, Key::Enter);
         assert!(confirmed);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
-        assert_eq!(id, Some(SELF_ID));
-        let (next, id, _) = confirm(Some(MOB_ID), Key::Enter);
+        assert_eq!(id, Some(MOB_ID));
+        let (next, id, _) = confirm(PROVOKE, MOB_ID, Some(MOB2_ID), Key::Enter);
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
-        assert_eq!(id, Some(MOB_ID), "an earlier target stays");
-        let (next, id, confirmed) = confirm(None, Key::Escape);
+        assert_eq!(id, Some(MOB2_ID), "an earlier target stays");
+        let (_, id, confirmed) = confirm(waltz, SELF_ID, None, Key::Enter);
+        assert!(confirmed);
+        assert_eq!(id, None, "a send sets no self target");
+        let (next, id, confirmed) = confirm(PROVOKE, MOB_ID, None, Key::Escape);
         assert!(!confirmed, "a cancel plays no confirm cue");
         assert!(matches!(next, Some(InputMode::World)), "{next:?}");
         assert_eq!(id, None, "cancel leaves the target unset");

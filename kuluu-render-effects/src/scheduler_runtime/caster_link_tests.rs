@@ -30,6 +30,7 @@ pub(super) fn record(kind: StageKind, raw_type: u8, id: [u8; 4], delay: u16) -> 
             actor_fade: None,
             idle_transition_time: None,
             flinch_duration: None,
+            flinch_blend: None,
             knockback: None,
             defend_pose: None,
             model_visibility: None,

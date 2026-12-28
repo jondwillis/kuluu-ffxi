@@ -128,6 +128,15 @@ impl Scene {
         snapshot.self_server_status = status;
     }
 
+    /// The own status in the last 0x037.
+    fn report(&mut self, status: u8) {
+        self.app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .received_self_server_status = Some(status);
+    }
+
     /// Runs `frames` drawn frames at 30 frames per second.
     fn run(&mut self, frames: usize) {
         for _ in 0..frames {
@@ -259,6 +268,19 @@ fn the_players_own_draw_does_not_wait_for_a_turn() {
     assert!(scene.drawing());
     scene.run(1);
     assert!(!scene.drawing());
+}
+
+/// The accept alone publishes the engaged byte; the own draw starts on the status the server reports.
+#[test]
+fn the_players_own_draw_waits_for_the_reported_status() {
+    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    let mut scene = Scene::new(EntityKind::Pc);
+    scene.report(NONE);
+    scene.receive(Vec3::ZERO, 0, true);
+    scene.run(10);
+    assert!(!scene.drawing());
+    scene.report(ATTACK);
+    assert_eq!(scene.run_to_draw(), 0);
 }
 
 /// A clip of `keys` keys that plays `rate` keys per skeleton frame.

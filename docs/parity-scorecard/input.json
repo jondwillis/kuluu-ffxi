@@ -1033,12 +1033,30 @@
   },
   {
    "family": "input",
-   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
+   "scenario": "Full layout: PageUp, PageDown, Numpad 9 and Numpad 3 zoom, period and comma do nothing, bounds 242 and 900",
    "status": "matched",
-   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
-   "bead": "kuluu-next-tjklq",
-   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
-   "identity": "d433-w208-bbbea5c5b"
+   "reason": "Same keys, direction and bounds; 1 s holds move 384 and 360 to 390.",
+   "bead": "kuluu-next-n2df.11",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/zoom-full.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Full layout: numpad 8/2/4/6 with the Commands menu open move the character, arrows move the cursor",
+   "status": "matched",
+   "reason": "Both move the character and keep the cursor; arrows move one row and not the character.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-main.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Full layout: numpad 8/2/4/6 and arrows with the Items list open",
+   "status": "matched",
+   "reason": "Numpad moves the character; Up and Down move one row; Right and Left page by 10, in both.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-items.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
   },
   {
    "family": "input",
@@ -1048,6 +1066,25 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
+   "status": "matched",
+   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
+   "bead": "kuluu-next-tjklq",
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
+   "identity": "d433-w208-bbbea5c5b"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Virtual pad West opens the menu, and the first '-' after a pad open turns the page. West with the root menu open does not turn the page on page 1. The keyboard '-' does. Cause: emit_pad_key returns early because keybinds::logical_key_for(KeyCode::Minus) is None, so ROOT_PAGE_EFFECT sends no event. The unit test checks only the effect value. Submenu West not exercised.",
+   "bead": "kuluu-next-kva4.20",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/m1r_kuluu.png; artifacts/implement-d433-w254/m2_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   }
  ]
 }

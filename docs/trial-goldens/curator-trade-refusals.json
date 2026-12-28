@@ -1,0 +1,30 @@
+{
+ "name": "curator-trade-refusals",
+ "specs": [
+  {
+   "name": "full_bag",
+   "path": "chat",
+   "contains": "You cannot obtain the shadescale talon."
+  },
+  {
+   "name": "full_bag_hint",
+   "path": "chat",
+   "contains": "Try trading again after sorting your inventory."
+  },
+  {
+   "name": "non_offer_greeting",
+   "path": "chat",
+   "contains": "Take a look and see if there"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798407074,
+ "ref": {
+  "full_bag": true,
+  "full_bag_hint": true,
+  "non_offer_greeting": true
+ },
+ "ref_missing": []
+}

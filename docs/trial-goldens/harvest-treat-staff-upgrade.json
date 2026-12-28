@@ -1,0 +1,24 @@
+{
+ "name": "harvest-treat-staff-upgrade",
+ "specs": [
+  {
+   "name": "take",
+   "path": "chat",
+   "contains": "Here, take this..."
+  },
+  {
+   "name": "staff",
+   "path": "chat",
+   "contains": "Obtained: Treat staff."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798409505,
+ "ref": {
+  "take": true,
+  "staff": true
+ },
+ "ref_missing": []
+}

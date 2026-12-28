@@ -1,0 +1,22 @@
+{
+  "beads": ["kuluu-next-dwfc.7.4", "kuluu-next-dwfc.7.10"],
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "kuluu_commit": "176b6a6db",
+    "server": "local lazy LSB, West Ronfaure, synmob model 376",
+    "fixture": "Two Elvaan F characters, Black Cotehardie (model 49), Bronze Sword, baseline profile, --timing"
+  },
+  "knockback": {
+    "scenario": "GM useMobAbility(424, player) (Full-Force Blow, level 1), mob east of the player, player heading set with setPos",
+    "reference": "Source ahead: bf00/bf10 on slots 0 to 2. Source behind (rot 128) and behind-diagonal (rot 96): bb00/bb10. The player's heading is the same before and after. 1.406 y in 0.68 s.",
+    "kuluu_176b6a6db": "Source behind: heading turned to the source (128 to 0) and bf00/bf10 played. 1.395 y in 0.55 to 0.82 s.",
+    "other_actor": "Each client sees the other player's shove at the same distance: reference sees Kuluu 1.395 y in 0.96 s, Kuluu sees reference 1.406 y in 0.93 s.",
+    "draw_in": "drawIn(player,0,0) from 8 y: both clients move 8.000 y in one sample."
+  },
+  "flinch": {
+    "reference": "A landed mob hit for 3 points (reaction level 0) plays no flinch on the player. A hit for 506 to 531 points from behind plays dbi6. Player hits on the mob play dfi0.",
+    "kuluu_176b6a6db": "A 3 point hit from behind plays dbi6."
+  },
+  "evidence": "artifacts/implement-084c-w775/ (kb_*.json, rear_*.json, front_*.json, di_*.json)"
+}

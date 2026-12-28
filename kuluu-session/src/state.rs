@@ -539,6 +539,12 @@ pub struct JobInfoState {
     /// The mentor rank behind the Assist rank icon; zero when not sent.
     #[serde(default)]
     pub mentor_rank: u8,
+    /// Bit N set = the Master Levels window lists JOBTYPE N.
+    #[serde(default)]
+    pub job_mastery_flags: u32,
+    /// Master level per JOBTYPE.
+    #[serde(default)]
+    pub job_mastery_levels: [u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -553,6 +559,8 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             mastery_rank: j.mastery_rank,
             can_thumbs_up_mentor: j.can_thumbs_up_mentor,
             mentor_rank: j.mentor_rank,
+            job_mastery_flags: j.job_mastery_flags,
+            job_mastery_levels: j.job_mastery_levels,
         }
     }
 }
@@ -591,6 +599,10 @@ pub struct SessionState {
     /// s2c 0x037 (self) or 0x00D General block (other players) sets it.
     #[serde(default)]
     pub geo_indi: std::collections::BTreeMap<u32, kuluu_snapshot::GeoIndiAura>,
+    /// The personal chocobo parts of each other player whose latest 0x00D with a chocobo index
+    /// named them, by server id.
+    #[serde(default)]
+    pub chocobo_mounts: std::collections::BTreeMap<u32, kuluu_snapshot::Mount>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -954,9 +966,12 @@ pub struct SessionState {
     #[serde(default)]
     pub self_chocobo_index: u8,
 
-    /// The Noble Chocobo mark of the own 0x067 record, read with `self_chocobo_index`.
+    /// The last nonzero 0x037 chocobo index and the last nonzero 0x067 custom property words
+    /// of the own character. A dismount zeroes both, and the departing chocobo keeps its parts.
     #[serde(default)]
-    pub self_noble_chocobo: bool,
+    pub self_ridden_chocobo_index: u8,
+    #[serde(default)]
+    pub self_chocobo_properties: [u32; 2],
 
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
@@ -973,6 +988,10 @@ pub struct SessionState {
     /// server confirms the mount (vendor/server/scripts/effects/mounted.lua).
     #[serde(default)]
     pub cs_mount_armed: bool,
+    /// Set by [`AgentEvent::CsChocoboParts`]; read only while
+    /// `cs_mount_armed` holds.
+    #[serde(default)]
+    pub cs_chocobo_parts: Option<kuluu_snapshot::Mount>,
 
     /// Latched when s2c 0x052 mode 1 (EventRecvPending) arrives during an active event
     /// (`AgentEvent::EventStatusReleased`). The reference then reads player status 0
@@ -1091,7 +1110,8 @@ pub struct SessionState {
     /// `SubMapNumber` the server reported in 0x00A LOGIN
     /// (`PChar->loc.boundary`): which sub-area interior the character is
     /// standing in on arrival. Cleared by a zone change, so it only ever
-    /// describes the zone currently loaded.
+    /// describes the zone currently loaded. An event's map load or return sets a
+    /// present value to none.
     #[serde(default)]
     pub sub_area: Option<u16>,
     #[serde(default)]
@@ -2820,6 +2840,7 @@ impl SessionState {
             || self.self_conflict != Default::default()
             || self.ballista_gauges.is_some()
             || !self.geo_indi.is_empty()
+            || !self.chocobo_mounts.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2843,6 +2864,7 @@ impl SessionState {
         self.self_conflict = Default::default();
         self.ballista_gauges = None;
         self.geo_indi.clear();
+        self.chocobo_mounts.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -3136,6 +3158,7 @@ impl SessionState {
             AgentEvent::EntityUpserted { .. }
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::GeoIndiUpdated { .. }
+            | AgentEvent::ActorChocoboMountUpdated { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
@@ -3225,10 +3248,11 @@ impl SessionState {
             | AgentEvent::SelfHideFlagUpdated { .. }
             | AgentEvent::SelfCostumeUpdated { .. }
             | AgentEvent::SelfChocoboIndex { .. }
-            | AgentEvent::SelfNobleChocobo { .. }
+            | AgentEvent::SelfChocoboPropertiesReceived { .. }
             | AgentEvent::SelfConflictUpdated { .. }
             | AgentEvent::BallistaGaugesReceived { .. }
             | AgentEvent::CsMountArmed { .. }
+            | AgentEvent::CsChocoboParts { .. }
             | AgentEvent::SelfCastStarted { .. }
             | AgentEvent::SelfCastProgress { .. }
             | AgentEvent::SelfCastEnded { .. } => self.apply_self_status_event(event),
@@ -3592,6 +3616,13 @@ pub enum AgentEvent {
         element: u8,
         size: u8,
         active: bool,
+    },
+
+    /// Another player's 0x00D General block with a chocobo index: the personal chocobo parts
+    /// its words name, or `None` for a default look.
+    ActorChocoboMountUpdated {
+        id: u32,
+        mount: Option<kuluu_snapshot::Mount>,
     },
 
     /// Partial field patch: resolved by wire id first (the common case — the
@@ -4483,12 +4514,13 @@ pub enum AgentEvent {
     SelfHideFlagUpdated {
         hide: bool,
     },
-    SelfNobleChocobo {
-        noble: bool,
-    },
     /// The chocobo index of the own s2c 0x037, which the `/dig` rule reads.
     SelfChocoboIndex {
         index: u8,
+    },
+    /// The custom property words of the own s2c 0x067 type-2 record, zero while not mounted.
+    SelfChocoboPropertiesReceived {
+        properties: [u32; 2],
     },
     /// Self 0x037 Costume model id; 0 is no costume.
     SelfCostumeUpdated {
@@ -4516,6 +4548,14 @@ pub enum AgentEvent {
     CsMountArmed {
         status: u8,
         mount_id: u8,
+    },
+
+    /// The colour and parts a 0x7E case 3 or 6 cue gave the local player's
+    /// chocobo. It follows that cue's [`Self::CsMountArmed`] and lasts as long
+    /// as the arm does.
+    CsChocoboParts {
+        race: u8,
+        models: [u16; 5],
     },
 
     /// The reactor fishing machine's view phase (0..=6, see `ffxi_actor`'s `fishing_clip`),

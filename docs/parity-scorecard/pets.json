@@ -360,9 +360,9 @@
    "scenario": "Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate, target box and pet gauge",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu bbd6f612c shows a space, reads the 0x067 name four bytes late, and keeps the 0x068 name on the gauge. Fix written uncompiled; needs a paired re-check.",
+   "reason": "Kuluu 09449686f reads the name and draws it on the nameplate, but the target box and pet gauge hide the underscore (outline font smoothing is chosen at spawn only).",
    "bead": "kuluu-next-fozq",
-   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/",
+   "evidence": "docs/reopened-rows-kuluu-check-implement-d433-w251-20261227.json",
    "identity": "november"
   }
  ]

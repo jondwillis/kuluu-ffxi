@@ -200,6 +200,7 @@ impl ParticleFog {
 pub struct ParticleUniform {
     pub params: Vec4,
     /// `x` is the view-ray distance that the vertex shader moves the depth toward the camera.
+    /// `y` is 1 for a textured D3m table whose texture did not resolve; its texel is white.
     pub depth: Vec4,
 }
 
@@ -404,6 +405,7 @@ impl FfxiParticleMaterial {
             AlphaMode::Multiply => PREMULTIPLY_MULTIPLY,
             _ => PREMULTIPLY_NONE,
         };
+        let unbound = path == D3mDrawPath::D3m && texture.is_none();
         Self {
             data: ParticleUniform {
                 params: Vec4::new(
@@ -412,7 +414,7 @@ impl FfxiParticleMaterial {
                     f32::from(ignore_texture_alpha),
                     path.stage_selector(blend),
                 ),
-                depth: Vec4::ZERO,
+                depth: Vec4::Y * f32::from(unbound),
             },
             texture,
             alpha_mode,
@@ -541,7 +543,7 @@ impl FfxiParticleMaterial {
 
     fn textured_path(&self) -> bool {
         let path = self.data.params.w;
-        self.texture.is_some() && (path == PATH_D3M_TEXTURED || path == PATH_MMB_TEXTURED)
+        path == PATH_D3M_TEXTURED || path == PATH_MMB_TEXTURED
     }
 
     pub(crate) fn byte_space_target(&self) -> bool {
@@ -1332,6 +1334,31 @@ mod tests {
             PATH_MMB_UNTEXTURED
         );
         assert_eq!(selector(&def, D3mDrawPath::D3m), PATH_D3M_TEXTURED);
+    }
+
+    /// A listed texture that did not resolve keeps the textured table and its blend states.
+    #[test]
+    fn an_unbound_d3m_texture_keeps_the_textured_table() {
+        let material = |blend, blend_byte, texture| {
+            let def = ParticleGeneratorDef {
+                blend,
+                blend_byte,
+                ..Default::default()
+            };
+            FfxiParticleMaterial::for_def(&def, texture, 0, D3mDrawPath::D3m)
+        };
+        for (blend, byte) in [
+            (ParticleBlend::Blend, 0x44),
+            (ParticleBlend::Additive, 0x48),
+            (ParticleBlend::Subtract, 0x42),
+        ] {
+            let unbound = material(blend, byte, None);
+            let bound = material(blend, byte, Some(Handle::default()));
+            assert_eq!(unbound.data.params, bound.data.params);
+            assert_eq!(unbound.data.params.w, PATH_D3M_TEXTURED);
+            assert_eq!([unbound.data.depth.y, bound.data.depth.y], [1.0, 0.0]);
+            assert!(unbound.byte_space_eligible() && bound.byte_space_eligible());
+        }
     }
 
     #[test]

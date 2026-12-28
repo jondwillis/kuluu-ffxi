@@ -1,0 +1,30 @@
+{
+ "name": "chocobet-undecided-ticket-9488",
+ "specs": [
+  {
+   "name": "inquire",
+   "path": "chat",
+   "contains": "inquire as to the status of your chocobet ticket"
+  },
+  {
+   "name": "results",
+   "path": "chat",
+   "contains": "The top two chocobos were No. 1 and No. 1"
+  },
+  {
+   "name": "undecided",
+   "path": "chat",
+   "contains": "The outcome of that race is not yet decided"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798405777,
+ "ref": {
+  "inquire": true,
+  "results": true,
+  "undecided": true
+ },
+ "ref_missing": []
+}

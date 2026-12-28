@@ -126,6 +126,12 @@ pub enum ActorSubject {
     /// tail, legs and feet. A chocobo look carries them in its head to feet words
     /// (docs/chocobo-stall-gear-observations-implement-084c-w42-20261224.json).
     Mount { race: u8, models: [u16; 5] },
+
+    /// Either kind of mount model under a rider, who decides its size.
+    Ridden {
+        mount: Box<ActorSubject>,
+        rider: crate::mount_scale::MountRider,
+    },
 }
 
 #[derive(Message, Debug, Clone)]
@@ -267,6 +273,13 @@ fn entity_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool) -> bool {
         && (entity.is_dead()
             || (entity.kind == kuluu_snapshot::EntityKind::Pc
                 && kuluu_render_core::snapshot::defeated_status(entity.animation)))
+}
+
+/// [`entity_reads_dead`], held for an actor that already read dead while its status byte stays
+/// death ([`kuluu_render_core::snapshot::holds_corpse`]).
+fn corpse_reads_dead(entity: &kuluu_snapshot::Entity, is_self: bool, was_dead: bool) -> bool {
+    entity_reads_dead(entity, is_self)
+        || (!is_self && kuluu_render_core::snapshot::holds_corpse(was_dead, entity.animation))
 }
 
 fn special_log_enabled() -> bool {
@@ -517,10 +530,12 @@ pub struct LoadedActor {
     model_dat: String,
 
     /// The rider fields of a mount DAT; `None` for every other model.
-    moun: Option<ffxi_dat::cib::Moun>,
 
     /// The race config of a model built by [`load_mount_race`]; `None` for every other model.
     chocobo_race: Option<u8>,
+
+    /// How each race sits on this model, when it is a mount.
+    mount_seats: Option<ffxi_dat::cib::MountSeats>,
 
     /// The model's Info, merged over every Info chunk of its primary DAT
     /// ([`ResourceDir::merged_cib`]); `None` when the DAT carries none. Mounts are None on
@@ -891,6 +906,10 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+    Ridden {
+        mount: Box<ActorPrepKey>,
+        rider: crate::mount_scale::MountRider,
+    },
     Pc {
         race: u8,
         graph_size: u8,
@@ -986,7 +1005,6 @@ impl ActorPrepKey {
 fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     if let ActorSubject::Pc {
         scale_percent: Some(percent),
-        mounted: false,
         ..
     }
     | ActorSubject::Npc {
@@ -1003,23 +1021,40 @@ fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
     let graph_size = match subject {
         ActorSubject::Npc { graph_size, .. }
         | ActorSubject::InitializedNpc { graph_size, .. }
-        | ActorSubject::Pc {
-            graph_size,
-            mounted: false,
-            ..
-        } => *graph_size,
-        ActorSubject::Pc { mounted: true, .. } | ActorSubject::Mount { .. } => return 1.0,
+        | ActorSubject::Pc { graph_size, .. } => *graph_size,
+        ActorSubject::Mount { .. } | ActorSubject::Ridden { .. } => return 1.0,
     };
     cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
+}
+
+/// The scale of a loaded model: a ridden mount's comes from its rider, any other from its own size.
+fn prepared_model_scale(
+    root: &DatRoot,
+    subject: &ActorSubject,
+    cib: Option<Cib>,
+    rider: Option<crate::mount_scale::MountRider>,
+) -> f32 {
+    let Some(rider) = rider else {
+        return actor_model_scale(subject, cib);
+    };
+    let mount = match subject {
+        ActorSubject::Mount { race, .. } => race_info(root, *race),
+        _ => cib,
+    };
+    crate::mount_scale::ridden_mount_scale(mount, race_info(root, rider.race), rider.graph_size)
 }
 
 /// The scale the race skeleton's CIB authors for a lobby size class (0 S, 1 M,
 /// 2 L). 1.0 when the install cannot tell.
 pub fn pc_size_scale(root: &DatRoot, race: u8, size: u8) -> f32 {
+    race_info(root, race).map_or(1.0, |cib| cib.scale_factor(size))
+}
+
+/// The Info record of a race's config DAT, for the playable races and the chocobo races.
+pub(crate) fn race_info(root: &DatRoot, race: u8) -> Option<Cib> {
     skeleton_file_id_for_race(main_dll_for_root(root.root()).as_deref(), race)
         .and_then(|file_id| read_dat(root, file_id))
         .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
-        .map_or(1.0, |cib| cib.scale_factor(size))
 }
 
 fn prep_key(
@@ -1048,6 +1083,10 @@ fn prep_key(
             scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
+        },
+        ActorSubject::Ridden { mount, rider } => ActorPrepKey::Ridden {
+            mount: Box::new(prep_key(mount, q)),
+            rider: *rider,
         },
         ActorSubject::Mount { race, models } => ActorPrepKey::Mount {
             race: *race,
@@ -1179,7 +1218,7 @@ fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
         .map(|c| c.range_type.to_u8())
 }
 
-fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
+pub(crate) fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
     let loc = root.resolve(file_id).ok()?;
     fs::read(loc.path_under(root)).ok()
 }
@@ -1349,13 +1388,13 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         chocobo_race: Some(race),
+        mount_seats: None,
         // The mount's own Info chunk uses the `mount` layout (rotation/poseType at +0x02/+0x0A,
         // research/xim resource/InfoSection.kt readMountDefinition); parsing it with the info
         // layout would misread poseType as a scale byte, so none is read. Its rider camera
         // lift is unset in every chocobo file
         // (docs/chase-pivot-mounted-span-static-read-implement-084c-w661-20261226.json).
         cib: None,
-        moun: None,
         body_waist: None,
         fixed_light: None,
         outline: None,
@@ -1755,9 +1794,8 @@ pub fn load_pc_with_sub_model(
             None => warn!("load_pc race={race}: no mount-pose DAT — rider will not sit"),
         }
         // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
-        // mount-pose DAT carries a shorter `coff` without the dismount clips. Which mounts
-        // retail gives which DAT is unobserved, and the model is not keyed on the mount, so
-        // every rider carries both.
+        // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
+        // keyed on the mount, so every rider carries both.
         match action_anim_dat(
             root,
             dll.as_deref(),
@@ -1940,8 +1978,8 @@ pub fn load_pc_with_sub_model(
         rejected_routines,
         model_dat: model_dat_label(root, skel_file_id),
         chocobo_race: None,
+        mount_seats: None,
         cib: race_cib,
-        moun: None,
         body_waist: Some(body_waist),
         fixed_light: None,
         outline: None,
@@ -2319,7 +2357,12 @@ pub struct FfxiRenderActor {
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
     model_dat: String,
     chocobo_race: Option<u8>,
-    moun: Option<ffxi_dat::cib::Moun>,
+
+    /// How each race sits on this model, when it is a mount.
+    mount_seats: Option<ffxi_dat::cib::MountSeats>,
+
+    /// The name rise of a rider that a mount other than a chocobo holds at its seat.
+    seat_name_rise: Option<f32>,
     coordinator: SkeletonAnimationCoordinator,
     motion_roles_started: bool,
     motion_admission: Result<MotionAdmission, MotionAdmissionError>,
@@ -3121,9 +3164,8 @@ impl FfxiRenderActor {
     }
 
     /// The weapon is mid draw or mid sheathe: retail holds the player in
-    /// place for the transition (record:
-    /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
-    /// "The one real player lock is the weapon draw and sheathe").
+    /// place for the transition. Unverified: hold a movement key through a draw and a sheathe
+    /// in the reference and read the position.
     pub fn engage_transition_in_progress(&self) -> bool {
         matches!(
             self.engage,
@@ -3147,7 +3189,7 @@ impl FfxiRenderActor {
         };
         self.shove = Some(shove);
         self.knockback = Some(kb);
-        self.begin_completion_motion(
+        self.begin_natural_motion(
             DatId::from_str(if rear {
                 KNOCKBACK_BACK_DOWN_CLIP
             } else {
@@ -3188,7 +3230,7 @@ impl FfxiRenderActor {
             kb.run_time += elapsed_frames;
             if !kb.stand_up_started && kb.run_time > kb.animation_frames {
                 kb.stand_up_started = true;
-                self.begin_completion_motion(
+                self.begin_natural_motion(
                     DatId::from_str(if kb.rear {
                         KNOCKBACK_BACK_STAND_UP_CLIP
                     } else {
@@ -3291,13 +3333,21 @@ impl FfxiRenderActor {
             .map(|prefix| DatId::from_str(&format!("{prefix}?")))
     }
 
-    /// Starts a Motion stage of a routine no event cue started. A loop count of 0 repeats the
+    /// Starts a Motion stage of a routine no event cue started. One loop of the clip fits the stage
+    /// duration, as in every routine kind
+    /// (docs/ranged-attack-motion-observations.json `stage_rate`). A loop count of 0 repeats the
     /// clip without limit in every routine kind; the hold ends when another motion replaces it
     /// (docs/motion-loop-zero-observations-20261221.json).
     pub fn begin_completion_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, false);
+    }
+
+    /// Plays a clip that no Motion stage paces: a knockback or a flinch, whose duration is a hold
+    /// or a blend time. The clip keeps its natural length.
+    pub fn begin_natural_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
     }
 
     fn hold_unlimited(&mut self, unlimited: bool, from_event: bool) {
@@ -3367,7 +3417,7 @@ impl FfxiRenderActor {
     /// ([`actor_state::corpse_idle`]).
     pub fn begin_corpse_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, false);
         self.corpse_hold = Some(clip_id);
         self.routine_corpse = true;
@@ -3388,7 +3438,7 @@ impl FfxiRenderActor {
     /// (docs/event36-gesture-handover-static-implement-084c-w189-20261224.json).
     pub fn begin_event_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
         let unlimited = motion.max_loops == 0;
-        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
         self.hold_unlimited(unlimited, true);
         self.event_motion = Some(EventMotion::default());
         if let Some(action) = self.action.as_mut() {
@@ -4167,14 +4217,12 @@ impl KnockbackPlayback {
 }
 
 /// The self actor's knockback as the walker sees it: the shove accumulated
-/// since the walker last took it (FFXI x/y yalms), whether the shove still locks
-/// movement, and the attacker's position to face once when the shove begins
-/// (KnockBackInstance `faceToward(source)`).
+/// since the walker last took it (FFXI x/y yalms) and whether the shove still locks
+/// movement. A shove never turns the self actor.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Default)]
 pub struct SelfKnockback {
     pub pending: Vec2,
     pub active: bool,
-    pub face_toward: Option<Vec2>,
 }
 
 /// DAT transition fields are authored in half-frames: a stored value V plays as V/2 whole frames.
@@ -4315,16 +4363,11 @@ fn routine_motion_chain(
     routines: &HashMap<DatId, Scheduler>,
     routine: DatId,
     clip_id: DatId,
-) -> (f32, [Option<ChainedClip>; 2]) {
+) -> [Option<ChainedClip>; 2] {
     let mut chain = [None; 2];
     let Some(sched) = routines.get(&routine) else {
-        return (0.0, chain);
+        return chain;
     };
-    let first_duration = sched
-        .stages
-        .iter()
-        .find(|t| t.stage.kind == StageKind::Motion)
-        .map_or(0.0, |t| t.stage.duration_u32() as f32);
     let mut previous = clip_id;
     let mut slots = chain.iter_mut();
     for t in sched
@@ -4345,7 +4388,7 @@ fn routine_motion_chain(
         });
         previous = stage.clip;
     }
-    (first_duration, chain)
+    chain
 }
 
 /// The rate that fits one pass of `clip` into a `stage_duration` routine-frame stage, or `None`
@@ -4361,6 +4404,75 @@ fn fitted_clip_rate(
         .chain(animations)
         .find(|a| a.id.parameterized_match(&clip))
         .and_then(|a| fitted_loop_rate(a, stage_duration))
+}
+
+/// The later swing stages, the countdown and the play rate of an action routine whose first
+/// Motion stage is `stage`. Each stage of a swing is fitted to its duration, as every other stage
+/// is ([`stage_pacing`]). An item preparation keeps its natural pace.
+fn action_pacing(
+    actor: &FfxiRenderActor,
+    action_kind: u8,
+    routine: DatId,
+    stage: &StageMotion,
+    looping: bool,
+) -> ([Option<ChainedClip>; 2], f32, Option<f32>) {
+    let clip_id = stage.clip;
+    let len = rest_clip_len_frames(&actor.battle_clips, clip_id)
+        .max(rest_clip_len_frames(&actor.animations, clip_id));
+    let remaining = if looping {
+        CAST_TIMEOUT_FRAMES
+    } else {
+        len.max(1.0)
+    };
+    match action_kind {
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK if !looping => {
+            let (remaining, rate) = stage_pacing(
+                &actor.battle_clips,
+                &actor.animations,
+                stage,
+                false,
+                remaining,
+            );
+            let chain = match rate {
+                Some(_) => routine_motion_chain(&actor.routines, routine, clip_id),
+                None => [None; 2],
+            };
+            (chain, remaining, rate)
+        }
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK | ffxi_proto::melee::CATEGORY_ITEM_START => {
+            ([None; 2], remaining, None)
+        }
+        _ => {
+            let (remaining, rate) = stage_pacing(
+                &actor.battle_clips,
+                &actor.animations,
+                stage,
+                looping,
+                remaining,
+            );
+            ([None; 2], remaining, rate)
+        }
+    }
+}
+
+/// The countdown and play rate of an action routine's Motion stage: one loop of its clip fits the
+/// stage duration, as the reference plays it
+/// (docs/ranged-attack-motion-observations.json `stage_rate`). A stage with no duration, or a
+/// model without the clip, keeps the natural pace and `natural_remaining`. A looping pose keeps
+/// `natural_remaining` too: it is a timeout.
+fn stage_pacing(
+    battle_clips: &[SkeletonAnimation],
+    animations: &[SkeletonAnimation],
+    stage: &StageMotion,
+    looping: bool,
+    natural_remaining: f32,
+) -> (f32, Option<f32>) {
+    let rate = fitted_clip_rate(battle_clips, animations, stage.clip, stage.duration);
+    let remaining = match rate {
+        Some(_) if !looping => (stage.duration * 0.5).max(1.0),
+        _ => natural_remaining,
+    };
+    (remaining, rate)
 }
 
 impl ActionPlayback {
@@ -4800,7 +4912,8 @@ pub fn make_render_actor(
         rejected_routines: loaded.rejected_routines.clone(),
         model_dat: loaded.model_dat.clone(),
         chocobo_race: loaded.chocobo_race,
-        moun: loaded.moun,
+        mount_seats: loaded.mount_seats,
+        seat_name_rise: None,
         coordinator: SkeletonAnimationCoordinator::new(),
         motion_roles_started: false,
         motion_admission: loaded.motion_admission(),
@@ -4913,8 +5026,8 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         rejected_routines: Vec::new(),
         model_dat: String::new(),
         chocobo_race: None,
+        mount_seats: None,
         cib,
-        moun: None,
         body_waist: None,
         fixed_light: None,
         outline: None,
@@ -5096,6 +5209,22 @@ pub fn track_joint_nameplate_offsets(
         let Ok(actor) = actors.get(root.0) else {
             continue;
         };
+        let seat_shift = actor
+            .world_pose()
+            .first()
+            .filter(|_| actor.seat_name_rise.is_some())
+            .map_or(Vec3::ZERO, |root| {
+                Vec3::new(root.w_axis.x, -root.w_axis.y, -root.w_axis.z)
+            });
+        if seat_shift.is_finite() && locator.seat_shift != seat_shift {
+            locator.seat_shift = seat_shift;
+        }
+        let name_rise = actor
+            .seat_name_rise
+            .unwrap_or(kuluu_render_core::nameplate_locator::MOUNTED_ANCHOR_RISE);
+        if locator.name_rise != name_rise {
+            locator.name_rise = name_rise;
+        }
         if let Some(mut reference) = locator.plate_reference {
             if let Some(pose) = actor.world_pose().get(reference.joint) {
                 let p = pose.transform_point3(reference.local);
@@ -7889,8 +8018,13 @@ pub fn kick_load_actor_tasks(
         let root_arc = actor_root.0.clone();
         let task = AsyncComputeTaskPool::get().spawn(async move {
             let root = resolve_actor_root(root_arc)?;
+            let (subject, rider) = match subject {
+                ActorSubject::Ridden { mount, rider } => (*mount, Some(rider)),
+                other => (other, None),
+            };
             let scale_subject = subject.clone();
             let mut loaded = match subject {
+                ActorSubject::Ridden { .. } => Err("a mount cannot ride a mount".to_string()),
                 ActorSubject::Mount { race, models } => load_mount_race(&root, race, models),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
                 ActorSubject::InitializedNpc {
@@ -7926,7 +8060,7 @@ pub fn kick_load_actor_tasks(
                     loaded
                 }),
             }?;
-            let scale = actor_model_scale(&scale_subject, loaded.cib);
+            let scale = prepared_model_scale(&root, &scale_subject, loaded.cib, rider);
             // The parts read which texture is the environment one, so they come before the take.
             let mut parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, scale);
             let (texture_names, images) =
@@ -8700,12 +8834,16 @@ fn saddle_joint_index(race: u8) -> Option<usize> {
         .then(|| SADDLE_JOINT_BASE + usize::from(race - 1))
 }
 
-/// The nudge xim applies on top of a joint-derived seat, marked in its source as
-/// an unexplained fudge (research/xim resource/SkeletonInstance.kt,
-/// applyMountAttachTransform).
-const SADDLE_JOINT_NUDGE: Vec3 = Vec3::new(0.0, -0.1, 0.0);
+/// How a rider sits on a mount that holds it.
+#[derive(Clone, Copy)]
+struct RiderSeat {
+    attach: MountAttach,
+    /// The digit on the rider's clip names.
+    pose: u8,
+    name_rise: f32,
+}
 
-/// Where the rider's hip joint is pinned on the mount it is riding, in the
+/// Where the rider's seat point rests on the mount it is riding, in the
 /// mount's skeleton space. Both actors share a world transform, so the mount's
 /// own pose needs no reframing to be read as the rider's.
 ///
@@ -8723,8 +8861,7 @@ pub fn mount_seat_local(
         return None;
     }
     let joint = saddle_joint_index(rider_race)?;
-    let seat = standard_joint_world_position(mount_pose, mount_skeleton, joint)?;
-    Some(seat + SADDLE_JOINT_NUDGE)
+    standard_joint_world_position(mount_pose, mount_skeleton, joint)
 }
 
 // Clone only (not Copy): `name` is a String.
@@ -8771,6 +8908,8 @@ pub struct SnapshotActorState {
     /// Set on a mount actor's entry when it is a ridden chocobo, whose rider is
     /// seated by their animation rather than pinned to a saddle joint.
     mount_is_chocobo: bool,
+    /// Set on a mount actor's entry for a mount other than a chocobo.
+    mount_id: Option<u8>,
     /// Special-pose wire state (raw animationsub, hidden flag, last-triggered routine),
     /// advanced from the entity's status/animationsub transitions by
     /// [`ffxi_actor::actor_state::next_special_pose`]. Drives the named-routine clip override in
@@ -8809,6 +8948,7 @@ impl SnapshotActorState {
             motion_from: None,
             rider_race: 0,
             mount_is_chocobo: false,
+            mount_id: None,
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
             pc_speed_base: None,
@@ -8839,9 +8979,7 @@ pub struct FrameScratch {
     /// Each talking actor's listener point in world space, keyed by the talker's id
     /// (`crate::event_head_look`).
     event_listener_point: HashMap<u32, Vec3>,
-    mount_attach: HashMap<u32, MountAttach>,
-    /// Each rider's mount pose number, keyed by the rider (`ActorAnimInputs::rider_pose`).
-    rider_pose: HashMap<u32, u8>,
+    mount_attach: HashMap<u32, RiderSeat>,
     /// The entity hp_pct last observed per entity id. A 0 -> >0 transition on the next snapshot
     /// is a Raise and clears that entity's Defeated latch (DeadFromAction).
     prev_dead: HashMap<u32, bool>,
@@ -9168,6 +9306,14 @@ fn has_animation_lock_effect(icons: &[u16]) -> bool {
         .any(|icon| ANIMATION_LOCK_EFFECTS.contains(icon))
 }
 
+/// Whether an accepted engage still waits for the own status. The 0x058 accept sets the published byte to
+/// ATTACK while the last 0x037 reports another one, and the reference starts its draw on the 0x037
+/// (docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json).
+fn draw_awaits_status(published: u8, received: Option<u8>) -> bool {
+    let attack = ffxi_proto::decode::animation::ATTACK;
+    published == attack && received.is_some_and(|status| status != attack)
+}
+
 /// Whether self's weapon is drawn: the server's own ATTACK byte AND (an active
 /// main target OR an animation-locked status). The weapon does not go out with
 /// no target to swing at; an animation-locked character is the exception, holding
@@ -9260,8 +9406,10 @@ pub fn tick_live_ffxi_actors(
         let mut dead_now = std::collections::HashSet::<u32>::new();
         for e in &state.snapshot.entities {
             frame_scratch.live_ids.insert(e.id);
-            let reads_dead = entity_reads_dead(e, self_id == Some(e.id));
-            let was_dead = frame_scratch.prev_dead.insert(e.id, reads_dead);
+            let is_self = self_id == Some(e.id);
+            let was_dead = frame_scratch.prev_dead.get(&e.id).copied();
+            let reads_dead = corpse_reads_dead(e, is_self, was_dead == Some(true));
+            frame_scratch.prev_dead.insert(e.id, reads_dead);
             if was_dead == Some(true) && !reads_dead {
                 frame_scratch.raised.insert(e.id);
             }
@@ -9354,6 +9502,7 @@ pub fn tick_live_ffxi_actors(
                     motion_from: None,
                     rider_race: 0,
                     mount_is_chocobo: false,
+                    mount_id: None,
                     special: step.pose,
                     // LSB sends a PC speed 50 over base 50 whether it walks or runs (the walk
                     // toggle rides the 0x00D RunMode bit), so only server-paced kinds read their
@@ -9400,6 +9549,10 @@ pub fn tick_live_ffxi_actors(
                             _ => 0,
                         },
                         mount_is_chocobo: presented_mount.is_chocobo(),
+                        mount_id: match presented_mount {
+                            kuluu_snapshot::Mount::Other { mount_id } => Some(mount_id),
+                            _ => None,
+                        },
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         pc_speed_base: None,
@@ -9440,7 +9593,10 @@ pub fn tick_live_ffxi_actors(
         // match dead_now.
         if !dead_now.is_empty() {
             for (entity, actor, _, _, latch) in q_actors.iter() {
-                if latch.is_none() && dead_now.contains(&actor.world_id) {
+                if latch.is_none()
+                    && dead_now.contains(&actor.world_id)
+                    && !context.death_held(actor.world_id)
+                {
                     commands
                         .entity(entity)
                         .insert(crate::defeat_latch::DeadFromAction::default());
@@ -9580,6 +9736,7 @@ pub fn tick_live_ffxi_actors(
             let wire_dead = index.by_id.get(&world_id).is_some_and(|s| s.dead);
             q_actors.iter().any(|(_, a, ..)| {
                 a.world_id == world_id
+                    && !context.death_held(world_id)
                     && !actor_death_deferred(
                         wire_dead,
                         self_id == Some(world_id),
@@ -9661,7 +9818,6 @@ pub fn tick_live_ffxi_actors(
     let frame_scratch = &mut *frame_scratch;
     let neck_look_scratch = &mut frame_scratch.neck_look_point;
     let mount_attach_scratch = &mut frame_scratch.mount_attach;
-    let rider_pose_scratch = &mut frame_scratch.rider_pose;
 
     // The look-at point is the target's own attach 3 off its posed skeleton, which also puts it at
     // rendered (grounded) height: wire Y for a pathing NPC is a flat reference and diverges from the
@@ -9717,7 +9873,6 @@ pub fn tick_live_ffxi_actors(
     // the two actors are posed in the same pass and a frame of lag on a seat is
     // not visible.
     mount_attach_scratch.clear();
-    rider_pose_scratch.clear();
     for (_, a, _, _, _) in &q_actors {
         let Some(rider_id) = crate::scene::mount_actor_rider(a.world_id) else {
             continue;
@@ -9733,31 +9888,35 @@ pub fn tick_live_ffxi_actors(
         {
             continue;
         }
-        if let Some(pose) = a
-            .moun
-            .and_then(|moun| moun.rider_pose(mount_state.rider_race))
-        {
-            rider_pose_scratch.insert(rider_id, pose);
-        }
         if let Some(seat) = mount_seat_local(
             &a.world_pose,
             &a.skeleton,
             mount_state.rider_race,
             mount_state.mount_is_chocobo,
         ) {
+            let pose = a
+                .mount_seats
+                .map_or(0, |seats| seats.pose(mount_state.rider_race));
             mount_attach_scratch.insert(
                 rider_id,
-                MountAttach {
-                    mount_joint_world: seat,
-                    // Heading lives on the entity Transform here, not in the pose
-                    // frame, so the rider only takes the mount's own seat rotation.
-                    facing_dir: 0.0,
-                    rider_rotation: 0.0,
+                RiderSeat {
+                    attach: MountAttach {
+                        seat,
+                        turn: a
+                            .mount_seats
+                            .map_or(0.0, |seats| seats.turn(mount_state.rider_race)),
+                    },
+                    pose,
+                    name_rise: crate::mount_scale::name_rise(
+                        mount_state.mount_id,
+                        mount_state.rider_race,
+                        pose,
+                    ),
                 },
             );
         }
     }
-    let mount_attach_by_rider: &HashMap<u32, MountAttach> = mount_attach_scratch;
+    let mount_attach_by_rider: &HashMap<u32, RiderSeat> = mount_attach_scratch;
 
     // World ids whose running routine currently holds an AnimationLock (scheduler_runtime.rs
     // is_locked_now): while locked the pose pass does not release the routine's Motion clip - a
@@ -9803,9 +9962,9 @@ pub fn tick_live_ffxi_actors(
         .map(|(id, _)| *id)
         .collect();
 
-    // Self's combat stance is the server's own animation byte: it flips to
-    // ATTACK on an accepted engage (the 0x058 push — the server never sends its
-    // own 0x0E) and back to NONE on a disengage. The reactor goal only predicts
+    // Self's combat stance is the server's own animation byte: the draw starts
+    // once 0x037 reports ATTACK ([`draw_awaits_status`]), and a disengage (the
+    // 0x058 clear or a 0x037) puts it back to NONE. The reactor goal only predicts
     // on send, so it can't be the source of truth: a "wait longer" rejection
     // must not draw the weapon. The byte is additionally gated on an active
     // main target: the weapon is never out with no target to swing at, so a
@@ -9837,6 +9996,11 @@ pub fn tick_live_ffxi_actors(
             self_animation_locked,
         ),
     };
+    let self_server_engaged = self_server_engaged
+        && !draw_awaits_status(
+            state.snapshot.self_server_status,
+            state.snapshot.received_self_server_status,
+        );
     log_self_server_status_change(state.snapshot.self_server_status, self_server_engaged);
     let self_reactor_driven = self_pose_follows_reactor(state.snapshot.current_goal.as_ref());
 
@@ -9982,7 +10146,7 @@ pub fn tick_live_ffxi_actors(
                 .filter(|_| !is_self)
                 .and_then(|cutscene| cutscene.event_engaged(world_id))
                 .unwrap_or(engaged);
-            // A Defeated result latches the death path on this frame (.agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines"); the 0x0E hp_pct
+            // A Defeated result latches the death path on this frame (see `defeat_latch`); the 0x0E hp_pct
             // takes over from there. While the `dead` routine is queued but its
             // fall-over has not started, hold idle instead of flashing cor? for the gap frame;
             // once ded? owns the pose via the completion motion, dead may be true again.
@@ -9993,11 +10157,13 @@ pub fn tick_live_ffxi_actors(
                     is_self,
                     actor.action.is_some() && !actor.death_holds_action,
                 );
+            let death_held = context.death_held(world_id);
             let dead = ((is_self && self_dead)
                 || (wire_dead && !actor.death_deferred)
                 || (dead_from_action.is_some()
                     && !(is_self && state.snapshot.event_ko_deferred)))
-                && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id));
+                && !(dead_from_action.is_some() && dead_fall_pending.contains(&world_id))
+                && !death_held;
 
             let rest_kind = if is_self {
                 self_rest_kind
@@ -10116,7 +10282,7 @@ pub fn tick_live_ffxi_actors(
                 let actor: &mut FfxiRenderActor = &mut actor;
                 let was_sheathing = matches!(actor.engage, EngageMachine::Sheathing { .. });
                 // `dead` waits for the fall to start; the K.O. stops the machine before that.
-                let knocked_out = dead || wire_dead || (is_self && self_dead);
+                let knocked_out = !death_held && (dead || wire_dead || (is_self && self_dead));
                 if !is_self && snap.is_some_and(|s| s.pc_speed_base.is_none()) {
                     settle_first_engage(actor, engaged && !knocked_out);
                 }
@@ -10198,11 +10364,13 @@ pub fn tick_live_ffxi_actors(
                     snap.is_some_and(|s| s.mount_or_chocobo),
                     actor.chocobo_race,
                 ),
+                mount_pose: mount_attach_by_rider
+                    .get(&world_id)
+                    .map_or(0, |seat| seat.pose),
                 battle_mode: modes.battle,
                 idle_mode: modes.idle,
                 walking_mode: modes.walking,
                 running_mode: modes.running,
-                rider_pose: rider_pose_scratch.get(&world_id).copied(),
                 ..Default::default()
             };
             actor.wire_animation = if drives_from_self_input {
@@ -10296,7 +10464,12 @@ pub fn tick_live_ffxi_actors(
                 actor.end_cast_pose_on_move();
             }
 
-            let mount_attach = mount_attach_by_rider.get(&world_id).copied();
+            let mount_attach = mount_attach_by_rider
+                .get(&world_id)
+                .map(|seat| seat.attach);
+            actor.seat_name_rise = mount_attach_by_rider
+                .get(&world_id)
+                .map(|seat| seat.name_rise);
 
             // Owned pose time comes only from published gameplay frames, including every catchup step.
             // An empty owned buffer holds pose; unrelated actors retain the host clock.
@@ -10621,34 +10794,8 @@ pub fn dispatch_action_overlay(
                 };
                 let clip_id = stage.clip;
 
-                let len = rest_clip_len_frames(&actor.battle_clips, clip_id)
-                    .max(rest_clip_len_frames(&actor.animations, clip_id));
-                let remaining = if looping {
-                    CAST_TIMEOUT_FRAMES
-                } else {
-                    len.max(1.0)
-                };
-                // A swing routine that plays several clips fits each to its stage; one clip keeps
-                // its natural pace.
                 let (chain, remaining, authored_rate) =
-                    if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK && !looping {
-                        let (first_duration, chain) =
-                            routine_motion_chain(&actor.routines, routine, clip_id);
-                        let fitted = chain[0].and_then(|_| {
-                            fitted_clip_rate(
-                                &actor.battle_clips,
-                                &actor.animations,
-                                clip_id,
-                                first_duration,
-                            )
-                        });
-                        match fitted {
-                            Some(rate) => (chain, first_duration * 0.5, Some(rate)),
-                            None => ([None; 2], remaining, None),
-                        }
-                    } else {
-                        ([None; 2], remaining, None)
-                    };
+                    action_pacing(&actor, action_kind, routine, &stage, looping);
                 // Only a start (vendor/server/src/map/enums/four_cc.h) holds a pose past its
                 // wind-up; a swing or a completion motion is over when its clip is.
                 let settle = (is_start && !looping)
@@ -11380,8 +11527,8 @@ mod actor_texture_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
+            mount_seats: None,
             cib: None,
-            moun: None,
             body_waist: None,
             fixed_light: None,
             outline: None,
@@ -11517,7 +11664,7 @@ mod actor_texture_tests {
             let subject = pc(size, false);
             assert!((actor_model_scale(&subject, Some(cib)) - expected).abs() < 1e-6);
             assert_eq!(actor_model_scale(&subject, None), 1.0);
-            assert_eq!(actor_model_scale(&pc(size, true), Some(cib)), 1.0);
+            assert!((actor_model_scale(&pc(size, true), Some(cib)) - expected).abs() < 1e-6);
             for other in 0..=2 {
                 assert_eq!(
                     prep_key(&subject, quality) == prep_key(&pc(other, false), quality),
@@ -11533,7 +11680,7 @@ mod actor_texture_tests {
             subject
         };
         assert!((actor_model_scale(&event_sized(false), Some(cib)) - 0.87).abs() < 1e-6);
-        assert_eq!(actor_model_scale(&event_sized(true), Some(cib)), 1.0);
+        assert!((actor_model_scale(&event_sized(true), Some(cib)) - 0.87).abs() < 1e-6);
         assert!(
             prep_key(&event_sized(false), quality) != prep_key(&pc(0, false), quality),
             "an event scale is a separate prepared appearance"
@@ -12094,8 +12241,8 @@ mod mesh_dedup_tests {
             rejected_routines: Vec::new(),
             model_dat: "test.DAT".to_string(),
             chocobo_race: None,
+            mount_seats: None,
             cib: None,
-            moun: None,
             body_waist: None,
             fixed_light: None,
             outline: None,
@@ -16424,6 +16571,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -16508,6 +16656,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            flinch_blend: None,
                             knockback: None,
                             defend_pose: None,
                             model_visibility: None,
@@ -16682,10 +16831,8 @@ mod pose_resolution_tests {
         (dot.abs() - 1.0).abs() <= STATIC_POSE_TOLERANCE
     }
 
-    // Retail-DAT end-to-end (skips without an install) for
-    // .agents/skills/retail-observe/references/death-ko-behavior.md: "Death plays a
-    // collapse motion once and holds the final corpse frame -- it is not a looping
-    // idle."
+    // Retail-DAT end-to-end (skips without an install). Unverified: that death plays a collapse
+    // motion once and holds the final corpse frame; watch a K.O. in the reference.
     #[test]
     fn death_collapse_plays_once_then_holds_the_corpse_frame() {
         let Some(loaded) = load_hume_m() else {
@@ -17085,6 +17232,102 @@ mod pose_resolution_tests {
         }
     }
 
+    /// A death that waits for a spell to land leaves the pose pass with a living actor: no
+    /// corpse input and no latch until the hold ends.
+    #[test]
+    fn a_held_death_neither_latches_nor_poses_the_corpse() {
+        let Some(install_root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<kuluu_render_core::snapshot::SceneState>()
+            .init_resource::<combat_stance::EntityMotion>()
+            .init_resource::<combat_stance::RestStance>()
+            .init_resource::<combat_stance::WalkMode>()
+            .init_resource::<combat_stance::SelfMoveIntent>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<crate::defeat_latch::DeathHolds>()
+            .add_systems(Update, tick_live_ffxi_actors);
+
+        let loaded = load_npc(&install_root, 1568).expect("installed retail NPC DAT"); // Hare
+        let skin = app
+            .world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_skin();
+        let actor_entity = app
+            .world_mut()
+            .spawn((
+                make_render_actor(&loaded, skin, Vec::new(), 1, 0.0, 1.0),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::defeat_latch::DeathHolds>()
+            .0
+            .insert(1);
+        let hare = kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Mob,
+            name: Some("Hare".into()),
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(0),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: ffxi_proto::decode::animation::DEATH,
+            animationsub: 0,
+            mount: None,
+            status: 1,
+            char_flags: Default::default(),
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+            name_vis: None,
+        };
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.zone_id = Some(103);
+        snapshot.entities = vec![hare];
+        app.update();
+        app.update();
+        let actor = app.world().get::<FfxiRenderActor>(actor_entity).unwrap();
+        assert!(!actor.inputs.dead);
+        assert!(!app
+            .world()
+            .entity(actor_entity)
+            .contains::<crate::defeat_latch::DeadFromAction>());
+
+        app.world_mut()
+            .resource_mut::<crate::defeat_latch::DeathHolds>()
+            .0
+            .clear();
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .set_changed();
+        app.update();
+        app.update();
+        let actor = app.world().get::<FfxiRenderActor>(actor_entity).unwrap();
+        assert!(actor.inputs.dead);
+        assert!(app
+            .world()
+            .entity(actor_entity)
+            .contains::<crate::defeat_latch::DeadFromAction>());
+    }
+
     /// A Raise is a 0 -> >0 transition of that entity's hp_pct on the snapshot: the wire owns
     /// death state again, so tick_live_ffxi_actors clears the Defeated latch that a killing
     /// result started (DeadFromAction) and the pose falls back to idle. Self's raise arrives
@@ -17389,7 +17632,7 @@ mod pose_resolution_tests {
             stage.stage.id = *clip;
             sched.stages.push(stage);
         }
-        let (_, chain) = routine_motion_chain(&routines, routine, DatId::from_name(b"atf?"));
+        let chain = routine_motion_chain(&routines, routine, DatId::from_name(b"atf?"));
         assert_eq!(
             chain,
             [
@@ -17412,8 +17655,7 @@ mod pose_resolution_tests {
                 &single,
                 DatId::from_name(b"ati0"),
                 DatId::from_name(b"at0?")
-            )
-            .1,
+            ),
             [None; 2]
         );
     }
@@ -20274,7 +20516,7 @@ mod pose_resolution_tests {
         );
 
         let mut generic = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
-        generic.begin_completion_motion(clip_id, stage());
+        generic.begin_natural_motion(clip_id, stage());
         let mut generic_released = None;
         for frame in 1..=200 {
             advance_actor_pose_standalone(&mut generic, 1.0, None);
@@ -20285,7 +20527,7 @@ mod pose_resolution_tests {
         assert_eq!(
             generic_released,
             Some(natural.ceil() as u32),
-            "generic motion keeps its natural length"
+            "an unpaced motion keeps its natural length"
         );
     }
 
@@ -20514,10 +20756,151 @@ mod pose_resolution_tests {
         assert_eq!(loops[120], Some(3), "three loops by frame 121");
 
         let mut natural = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
-        natural.begin_completion_motion(clip_id, stage());
+        natural.begin_natural_motion(clip_id, stage());
         let loops = loops_at(&mut natural, 121);
         assert_eq!(loops[40], Some(0), "natural loop lasts 60 frames");
         assert_eq!(loops[120], Some(2));
+    }
+
+    fn keyed_span_clip(id: &str, num_frames: usize, key_frame_duration: f32) -> SkeletonAnimation {
+        SkeletonAnimation {
+            id: DatId::from_str(id),
+            num_joints: 0,
+            num_frames,
+            key_frame_duration,
+            key_frame_sets: HashMap::new(),
+            channel_markers: HashMap::new(),
+        }
+    }
+
+    /// Every routine kind paces a clip by its stage: ranged, cast, event, death, swing and ability
+    /// stages. Each row holds the clip's frame count and key-frame duration, the stage duration,
+    /// and the rate the reference trace reports (docs/ranged-attack-motion-observations.json `stage_rate`).
+    #[test]
+    fn fitted_loop_rate_matches_the_recorded_routine_rates() {
+        for (stage, num_frames, key_frame_duration, duration, rate) in [
+            ("lc03 gu00", 16, 0.5, 56.0, 1.0714),
+            ("lc03 gu10", 16, 0.25, 85.0, 1.4118),
+            ("ls03 gu20", 42, 1.0, 84.0, 0.9762),
+            ("lc06 yu00", 28, 0.5, 116.0, 0.931),
+            ("lc06 yu10", 16, 0.25, 85.0, 1.4118),
+            ("ls06 yu20", 44, 1.0, 86.0, 1.0),
+            ("lc04 na00", 16, 0.5, 56.0, 1.0714),
+            ("lc04 na10", 16, 0.25, 85.0, 1.4118),
+            ("ls04 na20", 81, 1.0, 160.0, 1.0),
+            ("cawh mw0?", 15, 0.3, 93.0, 1.0036),
+            ("cabk mb0?", 15, 1.0, 33.0, 0.8485),
+            ("event sor1 ae20", 25, 0.4, 96.0, 1.25),
+            ("event sor2 ae30", 39, 0.5, 84.0, 1.8095),
+            ("event em02 blu0", 41, 0.5, 152.0, 1.0526),
+            ("death dd00", 61, 0.5, 184.0, 1.3043),
+            ("swing ati0 at00", 46, 1.0, 110.0, 0.8182),
+            ("swing ati1 at10", 46, 1.0, 100.0, 0.9),
+            ("ability main b000", 11, 1.0, 35.0, 0.5714),
+            ("ability main b020", 46, 1.0, 70.0, 1.2857),
+        ] {
+            let clip = keyed_span_clip("tmp0", num_frames, key_frame_duration);
+            let fitted = fitted_loop_rate(&clip, duration)
+                .unwrap_or_else(|| panic!("{stage}: a positive stage has a rate"));
+            assert!(
+                (fitted - rate).abs() < 5e-4,
+                "{stage}: fitted {fitted}, reference {rate}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_routine_stage_is_fitted_and_an_unpaced_motion_is_not() {
+        let motion = |duration_frames| CompletionMotion {
+            local_clips: &[],
+            duration_frames,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+        type Begin = fn(&mut FfxiRenderActor, DatId, CompletionMotion<'_>);
+        let fitted = Some(76.0 / 42.0);
+        let cases: [(Begin, f32, Option<f32>); 6] = [
+            (FfxiRenderActor::begin_event_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_corpse_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_swing_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_completion_motion, 84.0, fitted),
+            (FfxiRenderActor::begin_completion_motion, 0.0, None),
+            (FfxiRenderActor::begin_natural_motion, 84.0, None),
+        ];
+        for (begin, duration, rate) in cases {
+            let mut actor = render_actor_stub(1);
+            actor.animations = Arc::new(vec![keyed_span_clip("ae30", 39, 0.5)]);
+            begin(&mut actor, DatId::from_str("ae3?"), motion(duration));
+            assert_eq!(actor.action.unwrap().authored_rate, rate);
+        }
+    }
+
+    #[test]
+    fn a_stage_is_paced_by_its_duration_unless_it_has_none() {
+        let clips = [keyed_span_clip("gu10", 16, 0.25)];
+        let stage = |duration| StageMotion {
+            clip: DatId::from_str("gu1?"),
+            duration,
+            blend: stage_motion::StageBlend {
+                incoming: HalfFrames::ZERO,
+                outgoing: HalfFrames::ZERO,
+            },
+        };
+        let rate = Some(60.0 / 42.5);
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(85.0), false, 60.0),
+            (42.5, rate)
+        );
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(85.0), true, 900.0),
+            (900.0, rate)
+        );
+        assert_eq!(
+            stage_pacing(&[], &clips, &stage(0.0), false, 60.0),
+            (60.0, None)
+        );
+    }
+
+    /// The aim's wind-up and the pose it holds each play at their own stage's rate.
+    #[test]
+    fn the_ranged_aim_fits_its_wind_up_and_its_hold_to_their_stages() {
+        let skeleton = Skeleton {
+            id: DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
+        actor.world_id = 7;
+        actor.ranged_info = Some(6);
+        actor.animations = Arc::new(vec![
+            keyed_span_clip("yu00", 28, 0.5),
+            keyed_span_clip("yu10", 16, 0.25),
+        ]);
+        let mut routines = retail_shaped_ranged_routines();
+        let aim = routines.get_mut(&DatId::from_str("lc06")).unwrap();
+        aim.stages[0].stage.duration_frames = 116;
+        aim.stages[1].stage.duration_frames = 85;
+        actor.routines = Arc::new(routines);
+        let (mut world, ent) = ranged_overlay_world(actor);
+
+        push_and_dispatch(
+            &mut world,
+            7,
+            ffxi_proto::melee::CATEGORY_RANGED_START,
+            None,
+        );
+        let action = |world: &World| world.get::<FfxiRenderActor>(ent).unwrap().action.unwrap();
+        assert_eq!(action(&world).authored_rate, Some(54.0 / 58.0));
+        for _ in 0..90 {
+            let mut actor = world.get_mut::<FfxiRenderActor>(ent).unwrap();
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(action(&world).clip_id, DatId::from_str("yu1?"));
+        assert_eq!(action(&world).authored_rate, Some(60.0 / 42.5));
     }
 
     /// The fitted rate reproduces the reference emote rates from the Hume male emote stages
@@ -21869,6 +22252,8 @@ mod base_replay;
 #[path = "ffxi_actor_render/baseline_motion.rs"]
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
+#[cfg(not(target_arch = "wasm32"))]
+pub use baseline_motion::ReactionMotion;
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]
@@ -21905,7 +22290,7 @@ mod near_camera_range_tests;
 
 #[cfg(test)]
 mod entity_death_tests {
-    use super::entity_reads_dead;
+    use super::{corpse_reads_dead, entity_reads_dead};
     use ffxi_proto::decode::animation;
     use kuluu_snapshot::{Entity, EntityKind};
 
@@ -21962,6 +22347,16 @@ mod entity_death_tests {
         assert!(!entity_reads_dead(&standing, false));
         let second_defeat = entity(EntityKind::Pc, Some(0), animation::DEATH);
         assert!(entity_reads_dead(&second_defeat, false));
+    }
+
+    #[test]
+    fn a_corpse_with_hp_again_holds_while_the_status_byte_is_death() {
+        let healed = entity(EntityKind::Mob, Some(100), animation::DEATH);
+        assert!(corpse_reads_dead(&healed, false, true));
+        assert!(!corpse_reads_dead(&healed, false, false));
+        assert!(!corpse_reads_dead(&healed, true, true));
+        let standing = entity(EntityKind::Mob, Some(100), animation::NONE);
+        assert!(!corpse_reads_dead(&standing, false, true));
     }
 
     #[test]

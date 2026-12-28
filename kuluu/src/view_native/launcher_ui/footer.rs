@@ -45,18 +45,22 @@ const FOOTER_LINK_HOVER_BG: Color = Color::srgba(1.0, 1.0, 1.0, 0.10);
 
 const VERSION_SEP: &str = " | ";
 
-// Dist and release builds both read "optimized": cargo's `PROFILE` is unreliable
-// for custom profiles, and this is the distinction a bug report needs.
+// `[profile.dist]` inherits release, so dist and release both stamp "optimized". The word
+// "release" would read as the published version.
+// Intended: cargo's `PROFILE` is unreliable for custom profiles, and the useful
+// distinction here is optimized-vs-not.
 const BUILD_PROFILE: &str = if cfg!(debug_assertions) {
     "debug"
 } else {
     "optimized"
 };
-/// The short commit, with `-modified` for uncommitted changes, [`RELEASE_COMMIT`]
-/// for a tagged release, or empty when the build did not say.
-const BUILD_COMMIT: &str = env!("KULUU_BUILD_COMMIT");
-const RELEASE_COMMIT: &str = "release";
 const TARGET_TRIPLE: &str = env!("KULUU_TARGET_TRIPLE");
+
+/// What `build.rs` knows of the source: [`RELEASE_SOURCE`], a short commit with an optional
+/// [`DIRTY_SUFFIX`], or nothing.
+const BUILD_SOURCE: &str = env!("KULUU_BUILD_SOURCE");
+const RELEASE_SOURCE: &str = "release";
+const DIRTY_SUFFIX: &str = "-dirty";
 
 struct BrandLink {
     label: &'static str,
@@ -134,21 +138,27 @@ fn link_label(text: &'static str, tint: Color) -> impl Bundle {
     )
 }
 
-/// Only a tagged release shows its version alone; any other build is `-dev` and
-/// names its commit.
-fn version_line(version: &str, commit: &str, profile: &str, target: &str) -> String {
-    let build = match commit {
-        RELEASE_COMMIT => format!("v{version}"),
-        "" => format!("v{version}-dev"),
-        commit => format!("v{version}-dev{VERSION_SEP}{commit}"),
+/// The published version shows alone. Any other build says that it is a development build, because
+/// its version number is that of the last release.
+fn version_line(version: &str, source: &str, profile: &str, target: &str) -> String {
+    let build = match source {
+        RELEASE_SOURCE => String::new(),
+        "" => format!("{VERSION_SEP}development build ({profile})"),
+        source => {
+            let (commit, changes) = match source.strip_suffix(DIRTY_SUFFIX) {
+                Some(commit) => (commit, " with uncommitted changes"),
+                None => (source, ""),
+            };
+            format!("{VERSION_SEP}development build {commit}{changes} ({profile})")
+        }
     };
-    format!("{build}{VERSION_SEP}{profile}{VERSION_SEP}{target}")
+    format!("v{version}{build}{VERSION_SEP}{target}")
 }
 
 fn footer_version_text() -> String {
     version_line(
         env!("CARGO_PKG_VERSION"),
-        BUILD_COMMIT,
+        BUILD_SOURCE,
         BUILD_PROFILE,
         TARGET_TRIPLE,
     )
@@ -343,13 +353,20 @@ mod tests {
     const BRAND_ICON_SOURCE_PX: u32 = 48;
 
     #[test]
-    fn only_a_tagged_release_shows_its_version_alone() {
-        let line = |commit| version_line("0.4.0", commit, "optimized", "x86_64-linux");
-        assert_eq!(line("release"), "v0.4.0 | optimized | x86_64-linux");
-        assert_eq!(line(""), "v0.4.0-dev | optimized | x86_64-linux");
+    fn only_the_published_version_shows_without_a_development_label() {
+        let line = |source, profile| version_line("0.8.0", source, profile, "x86_64-linux");
+        assert_eq!(line("release", "optimized"), "v0.8.0 | x86_64-linux");
         assert_eq!(
-            line("52aaaa536-modified"),
-            "v0.4.0-dev | 52aaaa536-modified | optimized | x86_64-linux"
+            line("52aaaa536", "optimized"),
+            "v0.8.0 | development build 52aaaa536 (optimized) | x86_64-linux"
+        );
+        assert_eq!(
+            line("52aaaa536-dirty", "debug"),
+            "v0.8.0 | development build 52aaaa536 with uncommitted changes (debug) | x86_64-linux"
+        );
+        assert_eq!(
+            line("", "debug"),
+            "v0.8.0 | development build (debug) | x86_64-linux"
         );
     }
 

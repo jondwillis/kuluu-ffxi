@@ -29,6 +29,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
             actor_fade: None,
             idle_transition_time: None,
             flinch_duration: None,
+            flinch_blend: None,
             knockback: None,
             defend_pose: None,
             model_visibility: None,
@@ -237,6 +238,24 @@ fn nested_blocking_keeps_each_caller_held_by_its_own_child() {
         [*b"mid!", *b"top!"],
         "the inner caller resumes first"
     );
+}
+
+#[test]
+fn the_root_ends_while_a_nonblocking_child_still_runs() {
+    let mut tasks = graph(&[
+        (
+            *b"main",
+            vec![link(*b"long", 0), marker(*b"mine", 4), end()],
+        ),
+        (*b"long", vec![marker(*b"dust", 40), end()]),
+    ]);
+    let mut passes = 0;
+    while !tasks.root_ended() {
+        tasks.tick(1.0);
+        passes += 1;
+        assert!(passes < 40, "the child does not hold the root");
+    }
+    assert!(!tasks.is_empty(), "the child outlives the root");
 }
 
 #[test]

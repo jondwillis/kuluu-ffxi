@@ -3639,6 +3639,15 @@
   },
   {
    "family": "config",
+   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
+   "status": "matched",
+   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
+   "bead": "kuluu-next-3fzl",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
+   "identity": "november"
+  },
+  {
+   "family": "config",
    "scenario": "Config field values survive page reopen, logout and client restart for the same character (Sound Effects Volume, gamma, window type, chat filter, font colour, damage display, clipping plane, weapon effect, macro palette size, camera view)",
    "status": "matched",
    "reason": "All ten sampled values read back the same on both clients after reopen, /logout and login, and a restart on the same settings folder.",
@@ -3667,15 +3676,6 @@
   },
   {
    "family": "config",
-   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
-   "status": "matched",
-   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
-   "bead": "kuluu-next-3fzl",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
-   "identity": "november"
-  },
-  {
-   "family": "config",
    "scenario": "Config > Misc. 3 Weapon Effect OFF on an observer: the partner's drawn loop stays until the sheathe, and the partner's next draw shows no glow",
    "status": "matched",
    "reason": "Paired with each client as observer: same in the ON, drawn-after-OFF, sheathed and redraw states; the drawer's own glow is unchanged.",
@@ -3690,6 +3690,14 @@
    "reason": "Paired: draw flash and blade loop in all three conditions in both clients. Flash sound and duration not compared.",
    "bead": "kuluu-next-vxne.6.12",
    "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3 Weapon Effect ON and OFF with a fishing rod drawn by a cast: no glow or flash on the rod",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.6.12",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
    "identity": "november"
   }
  ]

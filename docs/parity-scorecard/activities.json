@@ -902,6 +902,16 @@
   },
   {
    "family": "activities",
+   "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
+   "bead": "kuluu-next-f6s0.27.5.4",
+   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
    "scenario": "Chocobo race desk event 427: card lines, item list and help, free run preparations, paddock list, jockey orders, equipment, skip prompt, result line and 0x05B options (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.8.5",
@@ -1042,6 +1052,97 @@
    "bead": "kuluu-next-f6s0.27.35",
    "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case H1; artifacts/survey-b64a-w57/harvest-apairemant_ref.jpg; commit fec83f0f7",
    "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden furrow and grove first menu: Escape (furrow menu stays open, grove menu closes)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Both clients keep the furrow query and close the grove query on Escape.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein result events 1033 and 1057: no text or event camera, HUD and control return (synthetic provider)",
+   "status": "matched",
+   "reason": "Synthetic overlay. Static end state only; motion not scored (Kuluu about 5 fps).",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Mog Garden grove and vein node scenery after a harvest, from the harvest position (synthetic provider)",
+   "status": "matched",
+   "reason": "Neither client shows a change in one camera pose per node. Other angles and a zone reload not checked.",
+   "bead": "kuluu-next-f6s0.24.15.2",
+   "evidence": "docs/mog-garden-harvest-paired-implement-d433-w246-20261227.json; artifacts/implement-d433-w246/",
+   "identity": "d433-w246-1507a25b5"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk official race: preparations, paddock, race commentary lines and victory line (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk re-run: intro lines, race list, Return (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk entry errors and refused poll: lines and return to preparations (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo race desk results: skip prompt, third place, CRA Classic and no-prize lines (event 427, synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo veteran desk Chualulu: events 491 to 499, seven topic pages and service menu (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.8.5",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobet ticket traded while its race is undecided: event 221 status 4 lines and kept ticket (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.6.1",
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: trade a treat wearing the Trick Staff for the Treat Staff: 'Here, take this...' and obtain line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.104",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H1; artifacts/survey-b64a-w83/harvest-reference-staff.png, harvest-kuluu-staff.png",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Harvest Festival: pitchfork-costume hint line 7401 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.104",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case H2; artifacts/survey-b64a-w83/harvest-hint-7401.png",
+   "identity": "november"
   }
  ]
 }

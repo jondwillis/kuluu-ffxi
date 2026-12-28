@@ -581,7 +581,7 @@ fn apply_sub_area(
     // Handing the id to the latch rather than loading the DAT here keeps one
     // owner of the sub-area block, so a manual load cannot stack a second
     // interior on top of the one the player walked into. The latch governs from
-    // there: an interior the player is not standing in drops again at once.
+    // there: it keeps this one until a trigger that contains the player says otherwise.
     set_sub_area.write(kuluu_render::sub_area_activation::SetSubArea {
         sub_area: Some(s.sub_area.id),
     });

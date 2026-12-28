@@ -111,6 +111,9 @@ Columns 1 and 2 hold values near 1e-13 in the file, so that table is probably fi
 The window is then folded into it. No writer was found in the ATRAC3 code range.
 Next check: read `0x103CB6D0` to `0x103CBED0` from a running reference after ATRAC3 playback starts, and compare with the Kuluu window and twiddles.
 
+Resolved 2026-12-27: the game's own decoder code, run offline, agrees with Kuluu within 1.5 LSB on 40 s of `music143` and `music178`.
+The window and the output scale are therefore confirmed by output. See `docs/atrac3-decode-comparison-survey-b64a-c50-20261227.json`.
+
 ## Provenance
 
 Identified binary: the pinned `FFXiMain.dll` recompilation in `reference/xi-on-anything` (evidence only, not copied).

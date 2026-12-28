@@ -20,6 +20,13 @@ pub enum CommandsTargetKind {
     Door,
 }
 
+/// The row beside Quarry on the self list in a Conflict match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConflictPick {
+    Scout,
+    Sprint,
+}
+
 /// The state the Commands rows come from. It is taken when the list opens.
 /// Afterwards the mount fields follow the world and the engaged-menu owner
 /// sets the fight fields. The list closes when `entry` or `target` stops
@@ -46,6 +53,12 @@ pub struct CommandsContext {
     pub dig_refused: bool,
     /// The player is a monipulator, which shortens the self action list.
     pub monipulator: bool,
+    /// Right turned the Disengage row into Call for Help. The Commands route
+    /// owner writes it; `observe` leaves it false.
+    pub call_for_help: bool,
+    /// The player is in a Conflict match. The Commands route owner writes it;
+    /// `observe` leaves it `None`.
+    pub conflict: Option<ConflictPick>,
     /// Set while the engaged-menu owner keeps the list open through a fight.
     pub engaged_menu: Option<EngagedActionMenuToken>,
 }
@@ -105,6 +118,8 @@ impl CommandsContext {
             chocobo: snapshot.self_mount.is_some_and(|mount| mount.is_chocobo()),
             dig_refused: false,
             monipulator: snapshot.is_monipulator(),
+            call_for_help: false,
+            conflict: None,
             engaged_menu: None,
         })
     }

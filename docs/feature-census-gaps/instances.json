@@ -354,11 +354,15 @@
    "owner_bead": "kuluu-next-f6s0.27.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "needs published actor or GM event start"
-   }
+   },
+   "scorecard_rows": [
+    "instances: Brenner island Pursuivant return (event 3): query, No stays, Yes arrives in Upper Jeuno"
+   ],
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json"
   },
   {
    "family": "instances",
@@ -380,24 +384,31 @@
   {
    "family": "instances",
    "scenario": "Ballista Petra column: which list draws PetraCount with icon 0x2a4 beside the scoreboard HUD",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78): no list draws the count; the HUD scoreboard row covers it",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.2.15",
    "residual_of": "instances: Ballista with PetraCount 3 and 0: Sprint and Scout state in the ability menus, and the list widget that shows the Petra column",
    "basis": "HUD scoreboard 'x 3'/'x 0' matches and may be the widget; party and target windows show no column; /sea all and /blist not opened",
-   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section D2."
+   "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section D2.",
+   "scorecard_rows": [
+    "instances: Ballista: scoreboard shield and Petra icon 'x 3' and 'x 0' under allegiance 3, hidden under allegiance 0 (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists"
   },
   {
    "family": "instances",
    "scenario": "Brenner instruction subjects 2 to 9 and the Return and Quit paths",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w66 (docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json): matched (the query has eight subjects; row 9 is Return)",
    "priority": 3,
    "residual_of": "instances: Brenner instruction subjects (Upper Jeuno text 8607) offered by Afdeen event 179: topic menu and lines",
    "owner_bead": "kuluu-next-f6s0.27.12",
    "confidence": "exists",
    "basis": "Residual of the Brenner subject gap; runsheet steps E4 rows 2 to 9, E5 and E6 not run.",
    "reachability": "Zone 244 Afdeen with synBrenner 1; event 178; runsheet section E.",
-   "evidence": "docs/race-garden-brenner-paired-observations-survey-b64a-w25-20261227.json"
+   "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json",
+   "scorecard_rows": [
+    "instances: Brenner instruction subjects 2 to 8, Return and Quit (Afdeen event 178, synthetic provider)"
+   ]
   }
  ]
 }

@@ -72,8 +72,8 @@ pub struct MenuPresentation {
     pub surface: MenuSurface,
     /// Keep the retained Commands root visible while this page owns input and help.
     pub retain_root_backdrop: bool,
-    /// Keep the route's root list visible, with its cursor on the row that was
-    /// opened, instead of the Commands root.
+    /// Keep the root list of [`MenuRoute::list_route`] visible, with its cursor
+    /// on the row that was opened, instead of the Commands root.
     pub retain_route_root: bool,
     /// Numerator and denominator for the shared header.
     pub counter: Option<(usize, usize)>,
@@ -434,10 +434,13 @@ fn project_provider_menu(
     };
     let parent = projection
         .as_ref()
-        .filter(|projection| {
-            projection.presentation.retain_route_root && projection.key.page != MenuPageId::ROOT
+        .filter(|projection| projection.presentation.retain_route_root)
+        .and_then(|projection| {
+            let list = projection.key.route.list_route();
+            providers
+                .projection(list, MenuPageId::ROOT)
+                .filter(|list| list.key != projection.key)
         })
-        .and_then(|projection| providers.projection(projection.key.route, MenuPageId::ROOT))
         .cloned();
     if dynamic.provider_parent != parent {
         dynamic.provider_parent = parent;
@@ -1232,6 +1235,7 @@ mod tests {
     fn provided_hover_emits_drawn_identity_without_writing_the_stack() {
         let mut app = projection_app();
         app.insert_resource(ProviderMenuInputAvailable)
+            .add_message::<bevy::picking::pointer::PointerInput>()
             .init_resource::<kuluu_render_core::graphics_settings::GraphicsSettings>()
             .add_systems(Update, super::super::menu::menu_mouse_hover_system);
         let kind = MenuKind::Provided {
@@ -1260,6 +1264,14 @@ mod tests {
             },
             bevy::picking::hover::Hovered(true),
         ));
+        app.update();
+        assert!(
+            app.world()
+                .resource::<Messages<MenuProviderHovered>>()
+                .is_empty(),
+            "a list that opens under a resting pointer keeps its row"
+        );
+        crate::hud::list_hover::test_pointer::move_mouse(&mut app);
         app.update();
         let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
             unreachable!()

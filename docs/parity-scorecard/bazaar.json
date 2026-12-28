@@ -267,11 +267,17 @@
   {
    "family": "bazaar",
    "scenario": "Own bazaar side rows and Sell answers draw pills",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/w-bazaar.png vs artifacts/implement-084c-w749/rbazaar_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/bazaar-root_kuluu.png, bazaar-answers_kuluu.png vs ref-bazaar_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Own bazaar Set Prices item card and price box",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.171",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{bz-cesti_kuluu.png, bz-price_kuluu.png, bz-price-up_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-bazaar-price_ref.png. Card x130..495 y240..311, price box x130..495 y239..294, both within 2 px of x130..496 y241..311 and y241..295; cap ratio 1.00. Rare/Ex badges absent on this list card (the shop Sell card draws them). Seen, not part of this row: the list is x16..283 against x16..270 and uses long item names (Arrowwood Log, reference Arrowwood Lbr.).",
    "identity": "november"
   },
   {

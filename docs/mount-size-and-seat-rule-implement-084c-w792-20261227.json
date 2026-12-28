@@ -1,0 +1,137 @@
+{
+ "bead": [
+  "kuluu-next-wg4z6",
+  "kuluu-next-q1fov",
+  "kuluu-next-mthoy"
+ ],
+ "date": "2026-12-27",
+ "reference": "pin 4cb22de1, game 30261102_0, private local slot, La Theine -559,0,680; live reads of model scale, root offset and joints. Rules from a static read of the same build and DAT data.",
+ "rules": {
+  "mount_size": "Mount Info scale byte k (percent) times the rider's own scale. k is the last scale byte of the rider race's Info (0x0D): Elvaan and Galka 1, other races 0. The rider's scale is its race Info byte at its size (S, M, L), also while riding.",
+  "seat": "Status 85 mounts only. The whole rider moves so that rider reference point 107 rests on mount reference point 47 + race. No fixed nudge. A chocobo moves nothing.",
+  "turn_and_pose": "The mount's `moun` chunk: 8 turn bytes (byte x 2 pi / 255 added to the heading) then 8 pose digits, both by race. Digit n names the clips nhi?, nlk?, nun?; 0 keeps chi?, wlk?, run?.",
+  "name": "Actor position + seat move + (head reference + rise) x rider scale. Rise 1.3 on a chocobo and for poses 0 and 6, else 0.5. Mounts 29 and 37 have race tables."
+ },
+ "race_info_percent": {
+  "Hume": [
+   95,
+   100,
+   105
+  ],
+  "Elvaan": [
+   95,
+   100,
+   105
+  ],
+  "Tarutaru": [
+   82,
+   87,
+   92
+  ],
+  "Mithra": [
+   89,
+   93,
+   97
+  ],
+  "Galka": [
+   92,
+   96,
+   100
+  ]
+ },
+ "mount_info_percent": {
+  "chocobo": [
+   100,
+   125,
+   100
+  ],
+  "raptor": [
+   85,
+   100,
+   115
+  ]
+ },
+ "readings": [
+  {
+   "rider": "Galka M, M",
+   "mount": "chocobo",
+   "rider_scale": 0.96,
+   "mount_scale": 1.2,
+   "predicted": 1.2,
+   "root_offset_y": 0.0,
+   "hip_height": [
+    2.197,
+    2.21
+   ]
+  },
+  {
+   "rider": "Galka M, M",
+   "mount": "raptor",
+   "rider_scale": 0.96,
+   "mount_scale": 0.96,
+   "predicted": 0.96,
+   "root_offset_y": [
+    0.426,
+    0.486
+   ],
+   "hip_height": [
+    1.729,
+    1.764
+   ]
+  },
+  {
+   "rider": "Hume M, M",
+   "mount": "chocobo",
+   "rider_scale": 1.0,
+   "mount_scale": 1.0,
+   "predicted": 1.0,
+   "root_offset_y": 0.0,
+   "hip_height": 1.776
+  },
+  {
+   "rider": "Hume M, M",
+   "mount": "raptor",
+   "rider_scale": 1.0,
+   "mount_scale": 0.85,
+   "predicted": 0.85,
+   "root_offset_y": [
+    0.352,
+    0.361
+   ],
+   "hip_height": [
+    1.413,
+    1.428
+   ]
+  },
+  {
+   "rider": "Tarutaru M, M",
+   "mount": "chocobo",
+   "rider_scale": 0.87,
+   "mount_scale": 0.87,
+   "predicted": 0.87,
+   "root_offset_y": 0.0
+  },
+  {
+   "rider": "Tarutaru M, M",
+   "mount": "raptor",
+   "rider_scale": 0.87,
+   "mount_scale": 0.7395,
+   "predicted": 0.7395,
+   "root_offset_y": 0.293,
+   "hip_height": 1.162
+  }
+ ],
+ "units": "yalms; a positive root offset lowers the rider",
+ "kuluu_before_fec83f0f7": "By code: every mounted rider and chocobo at 1.0 and the raptor at 0.85 for all races; hip pinned 0.1 above the seat; name unmoved. No live Kuluu reading was taken.",
+ "not_observed": [
+  "Turn sign and poses other than 6 are from the static read.",
+  "The remote rider was not read; the same actor code serves both.",
+  "Elvaan and Mithra scales are predictions."
+ ],
+ "side_findings": [
+  "Mount Info byte 0x0F is a percent rate for the mount's clips (static read).",
+  "!mount 2 straight from a chocobo keeps the chocobo model in the reference; dismount first.",
+  "Kuluu merged `moun` into the mount's Info, so mount 12 took a scale of 3 percent and most mounts a false 0.06 camera lift."
+ ],
+ "evidence": "artifacts/implement-084c-w792/"
+}

@@ -902,6 +902,11 @@ const RELAY_SETTLED_SECS: f32 = (RELAY_RAMP_FRAMES + 1.0) / RELAY_BASIS_FPS;
 /// Fraction of a reference frame under which a frame time counts as on the frame boundary.
 const RELAY_FRAME_EPSILON: f32 = 0.001;
 
+/// A relayed player whose report lies farther than this from its report position is placed there and
+/// keeps the idle clip. The reference walks 11.8 yalms and places 12.2
+/// (docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json).
+const RELAY_WARP_YALMS: f32 = 12.0;
+
 /// The drawn player takes its report's place inside this distance, once the ramp has ended.
 /// An engineering bound that lets the chase end; the observation does not give one.
 const RELAY_ARRIVED_YALMS: f32 = 0.05;
@@ -913,7 +918,7 @@ pub enum Mover {
     Server,
 
     /// Remote PCs relay their owner's positions, and are drawn by [`PredictSample::advance_relayed`].
-    /// The received mount state selects the existing speed conversion for the snap band.
+    /// The received mount state selects the existing speed conversion for the stretch band.
     Client { mounted: bool },
 }
 
@@ -1722,7 +1727,7 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         // staleness is a timing event, and the position still tweens. The Normal edge carries a
         // float-boundary epsilon so one-step ticks do not split across it.
         // A PC report covers 0.3-1.3 s at its speed-byte rate, which outruns one StepTo step.
-        // Max-of-ring absorbs arrival jitter; the STALE_INTERVAL cap keeps long teleports popping.
+        // Max-of-ring absorbs arrival jitter. A PC pops at a fixed distance, whatever the span.
         let rate_yps = match s.mover {
             Mover::Server => step / EntityPrediction::TICK_SECS,
             Mover::Client { mounted } => {
@@ -1733,9 +1738,15 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
         let spanned_step = rate_yps * spanned_secs.max(EntityPrediction::TICK_SECS);
         let jump = s.wire_jump_sq.sqrt();
         let counter_timed = s.npc_arrival.is_some();
+        let warps = match s.mover {
+            Mover::Server => jump > EntityPrediction::SNAP_STRETCH_RATIO * spanned_step,
+            Mover::Client { .. } => {
+                s.relay_from.xz().distance(s.server_pos.xz()) > RELAY_WARP_YALMS
+            }
+        };
         let band = if counter_timed {
             SnapBand::Normal
-        } else if jump > EntityPrediction::SNAP_STRETCH_RATIO * spanned_step {
+        } else if warps {
             SnapBand::Pop
         } else if jump
             > (EntityPrediction::SNAP_NORMAL_RATIO + EntityPrediction::SNAP_NORMAL_EPS_RATIO)
@@ -1750,6 +1761,10 @@ fn advance_prediction(s: &mut PredictSample, dt: f32, record_outcome: bool) -> (
             s.rendered_pos.x = s.server_pos.x;
             s.rendered_pos.z = s.server_pos.z;
             s.relay_from = s.server_pos;
+            // A placed player has nothing left to walk, so no segment holds the moving flag up.
+            if matches!(s.mover, Mover::Client { .. }) {
+                s.segment_started = false;
+            }
         }
         // Y is fully server-resolved (LSB StepTo walks it along the slope and snaps it onto
         // target.y on arrival), so assign it directly on every update. No smoothing, no ground
@@ -4641,7 +4656,7 @@ mod tests {
             prediction.observe_moved_by(7, Vec3::ZERO, 0, speed, speed, mover);
             let mut confirmed = 0.0;
             let mut previous = 0.0;
-            for frames in [45, 42, 51, 45, 78, 39, 45, 48] {
+            for frames in [45, 42, 51, 45, 70, 39, 45, 48] {
                 confirmed += frames as f32 * DT * rate;
                 for frame in 0..frames {
                     if frame == frames - 1 {
@@ -4677,6 +4692,47 @@ mod tests {
         }
     }
 
+    /// The jumps of a standing player, and one of 9.2 yalms after short reports 0.41 s apart, that both
+    /// clients received (docs/relayed-runner-clips-and-warp-paired-implement-084c-w776-20261226.json).
+    #[test]
+    fn a_relayed_player_is_placed_beyond_twelve_yalms_and_walked_within() {
+        const DT: f32 = 1.0 / RELAY_BASIS_FPS;
+        const REPORT_FRAMES: usize = 12;
+        let mover = Mover::Client { mounted: false };
+        for (short_reports, jump, placed) in [
+            (0, 8.0, false),
+            (0, 11.8, false),
+            (15, 9.2, false),
+            (0, 12.2, true),
+            (0, 13.5, true),
+            (0, 20.0, true),
+            (15, 15.2, true),
+        ] {
+            let mut prediction = EntityPrediction::default();
+            prediction.observe_moved_by(7, Vec3::ZERO, 0, 50, 50, mover);
+            let mut x = 0.0;
+            for _ in 0..short_reports {
+                x += 0.6;
+                prediction.observe_moved_by(7, Vec3::X * x, 0, 50, 50, mover);
+                let sample = prediction.by_id.get_mut(&7).unwrap();
+                for _ in 0..REPORT_FRAMES {
+                    advance_prediction(sample, DT, true);
+                }
+            }
+            prediction.observe_moved_by(7, Vec3::X * (x + jump), 0, 50, 50, mover);
+            let sample = prediction.by_id.get_mut(&7).unwrap();
+            let (position, _) = advance_prediction(sample, DT, true);
+            let what = format!("{jump} yalms after {short_reports} reports");
+            assert_eq!(position.x == x + jump, placed, "{what}");
+            assert_eq!(sample.is_chasing(), !placed, "{what}");
+            assert_eq!(
+                sample.relayed_report() == Some(sample.server_pos),
+                placed,
+                "{what}"
+            );
+        }
+    }
+
     #[test]
     fn remote_mount_changes_refresh_stationary_samples_and_preserve_teleports() {
         let mut prediction = EntityPrediction::default();
@@ -4688,6 +4744,7 @@ mod tests {
         for mounted in [false, true] {
             let mover = Mover::Client { mounted };
             prediction.observe_moved_by(7, Vec3::ZERO, 0, 16, 16, mover);
+            advance_prediction(prediction.by_id.get_mut(&7).unwrap(), 1.0 / 60.0, true);
             prediction.observe_moved_by(7, Vec3::X * 100.0, 0, 16, 16, mover);
             let sample = prediction.by_id.get_mut(&7).unwrap();
             let (position, _) = advance_prediction(sample, 1.0 / 60.0, true);

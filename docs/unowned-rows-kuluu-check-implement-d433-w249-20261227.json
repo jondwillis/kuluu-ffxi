@@ -1,0 +1,212 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w249",
+ "title": "Kuluu-only check of unsettled rows with closed owners",
+ "identity": {
+  "reference": {
+   "pin": "4cb22de1",
+   "note": "stored records and frames only; no reference launch"
+  },
+  "game": "30261102_0",
+  "kuluu_commit": "1507a25b5",
+  "kuluu_binary_sha256_prefix": "739e68fea1c7",
+  "kuluu_profile": "run-client.py --menu-profile baseline, minimal-ui, 15 FPS, 1280x720",
+  "servers": "local slot 0 --why transport (lift), then local lazy --why inject",
+  "character": "Surveysixn (sv6nat1114), local database copy",
+  "host": "Mac mini, load about 17; no timing row scored"
+ },
+ "note": "The MacBook stage 38 sheets cited by several close reasons are not on the hub, so those rows were checked again here.",
+ "rows": [
+  {
+   "scenario": "Auction item detail card: size, text and icon layout",
+   "family": "auction",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.164",
+   "note": "Card x16..382 at the list width, text column x67, line pitch 16 px: equal to artifacts/implement-d433-w221/c4_left.png.",
+   "frames": [
+    "artifacts/implement-d433-w249/ah-body_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Auction Bid item list: row pitch and panel size",
+   "family": "auction",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.165",
+   "note": "Row pitch 18 px and panel x16..382 from y48: equal to c4_left.png. The missing scrollbar is a separate row.",
+   "frames": [
+    "artifacts/implement-d433-w249/ah-body_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Auction Sort: two stacked sort keys kept after category re-entry",
+   "family": "auction",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-56mk.19",
+   "note": "By Defense then By Resistance, Back, Body: pages 3 and 5 equal the local search server order (Defense desc, Resistance desc, item id), checked by SQL; Defense-only differs (Black Cloak vs Heavy Cuirass position). The w30 record names tie positions that this server build does not give; the client keeps the order it receives.",
+   "frames": [
+    "artifacts/implement-d433-w249/u-p3_kuluu.png",
+    "artifacts/implement-d433-w249/t-p5_kuluu.png",
+    "artifacts/implement-d433-w249/ah-p5_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Own bazaar side rows and Sell answers draw pills",
+   "family": "bazaar",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.163",
+   "note": "Set Prices and Edit Comment side rows and the Sell and Cancel answers are pills.",
+   "frames": [
+    "artifacts/implement-d433-w249/bazaar_kuluu.png",
+    "artifacts/implement-d433-w249/bz-ans_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Delivery box grid icon: stack count on a stackable item of quantity 1",
+   "family": "delivery",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-f6s0.28.31",
+   "note": "Add an A Egg qty 1 (or other stackable) to delivery_box box 1 of a leased character, open the Delivery Box, and compare the grid icon count with docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json (reference shows 1)."
+  },
+  {
+   "scenario": "Title Config: music, volume, logout destination, aspect ratio, gamepad, display",
+   "family": "lobby",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-f6s0.32.1.9",
+   "note": "Gamepad and Display need a Kuluu title Config check; the open Bead owns them."
+  },
+  {
+   "scenario": "Settings Management Save/Load round trip restores the portable file set",
+   "family": "lobby",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-7m8.27.19",
+   "note": "Settings Management: Save, change the auction sort and send a /tell, Load; compare the AUCSORT.DAT and acq.dat hashes and the Body order."
+  },
+  {
+   "scenario": "Wide Scan list name for an entry whose 0x0F4 sName has an underscore",
+   "family": "map",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-fozq",
+   "note": "Local --why inject server: run the injections of docs/pet-and-wide-scan-name-observation-20261226.json (Carbu_ncle 0x067 rename; Wide Scan sName Scan_Mob) on Kuluu only and compare the reference column."
+  },
+  {
+   "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
+   "family": "mog-house",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-8lzur",
+   "note": "Own Mog House 2F, place an item on a Desk as in docs/mog-house-stacking-reference-implement-084c-w764-20261226.json (green cells, height, packets)."
+  },
+  {
+   "scenario": "Opening event 367 flat-fill shot: name label of Jack of Spades at 43 yalms",
+   "family": "nameplate",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-5wrru",
+   "note": "Play opening event 367 and capture the flat-fill shot; no Jack of Spades label (docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json)."
+  },
+  {
+   "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
+   "family": "npc",
+   "group": "c",
+   "result": "open",
+   "bead": "kuluu-next-99h4j",
+   "note": "Residue on other actors; paired 20 FPS equal-start run needed."
+  },
+  {
+   "scenario": "Pet name with an underscore after pet sync and rename (s2c 0x067 and 0x068): text on nameplate, target box and pet gauge",
+   "family": "pets",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-fozq",
+   "note": "Local --why inject server: run the injections of docs/pet-and-wide-scan-name-observation-20261226.json (Carbu_ncle 0x067 rename; Wide Scan sName Scan_Mob) on Kuluu only and compare the reference column."
+  },
+  {
+   "scenario": "Records of Eminence: position of the second Remove objective confirmation box",
+   "family": "quests-roe",
+   "group": "waits for publish",
+   "result": "open",
+   "bead": "kuluu-next-zdd.152",
+   "note": "Fix is on unpublished stage 41 (branch implement-d433-w223)."
+  },
+  {
+   "scenario": "PlayOnline request with no answer fails with -260 after 100 s",
+   "family": "session",
+   "group": "c",
+   "result": "open",
+   "bead": "kuluu-next-5wvwb",
+   "note": "Needs a paired PlayOnline trial."
+  },
+  {
+   "scenario": "Key Items and Emote List cursor: pink text and no bar",
+   "family": "ui",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.163",
+   "note": "Cursor row is pink text with no bar in both lists.",
+   "frames": [
+    "artifacts/implement-d433-w249/keyit_kuluu.png",
+    "artifacts/implement-d433-w249/emote_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Linkshell list: row pitch, text size and name face",
+   "family": "ui",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.168",
+   "note": "Root list row at item size in the menu face with the group name in the second column; member rows 18 px apart. The w109 reference frame is not on the mini; pitch from its recorded number.",
+   "frames": [
+    "artifacts/implement-d433-w249/ls_kuluu.png",
+    "artifacts/implement-d433-w249/ls2_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
+   "family": "vendor",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-zqlo.31.163",
+   "note": "Buy/Sell picker and Buy/Cancel answers are pills.",
+   "frames": [
+    "artifacts/implement-d433-w249/shop_kuluu.png",
+    "artifacts/implement-d433-w249/shopa_kuluu.png"
+   ]
+  },
+  {
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
+   "family": "world-render",
+   "group": "c",
+   "result": "open",
+   "bead": "kuluu-next-f6s0.18.115",
+   "note": "Paired or with artifacts/implement-084c-w712/haze_reference_cs15.png (MacBook): zone 31 !cs 15, visible window, no screenshot before the frame; compare the gds0 haze ghosts."
+  },
+  {
+   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "family": "world-render",
+   "group": "b not run",
+   "result": "open",
+   "bead": "kuluu-next-fk50.209",
+   "note": "Local --why weather server: zone 104 at -97 4 385, weather 6, particle_census --elements at two yaws and two pitches; ~1ra axes +-X and +-Y, ~1h +-X and +-Z."
+  },
+  {
+   "scenario": "Opening the Map while standing on a lift deck: refusal line and map window",
+   "family": "movement",
+   "group": "b",
+   "result": "matched",
+   "bead": "kuluu-next-f6s0.30.28",
+   "note": "golden lift-map-refusal --require-match passes: mode 123 line, no map window, menu kept on Map.",
+   "frames": [
+    "artifacts/implement-d433-w249/lift-rest_kuluu.png"
+   ]
+  }
+ ]
+}

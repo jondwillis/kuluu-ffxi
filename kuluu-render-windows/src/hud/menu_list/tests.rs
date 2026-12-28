@@ -285,25 +285,52 @@ fn rows(labels: &[&str]) -> Vec<MenuListRow> {
         .collect()
 }
 
-/// The focus bar each visible row draws, by slot.
+/// The focus bar each visible row draws, by slot: the row's band, or its label cell's fill.
 fn bars(app: &App, list: Entity) -> Vec<bool> {
     let world = app.world();
     shown(world, list)
         .iter()
         .map(|row| {
-            let cell = world
-                .get::<Children>(row.entity)
-                .expect("row parts")
+            let parts = world.get::<Children>(row.entity).expect("row parts");
+            parts
                 .iter()
-                .find(|child| world.get::<MenuCellCursor>(*child).is_some())
-                .expect("label cell");
-            !world
-                .get::<BackgroundGradient>(cell)
-                .expect("cell fill")
-                .0
-                .is_empty()
+                .filter(|child| {
+                    world.get::<MenuCellCursor>(*child).is_some()
+                        || world.get::<RowBand>(*child).is_some()
+                })
+                .any(|child| {
+                    !world
+                        .get::<BackgroundGradient>(child)
+                        .expect("fill")
+                        .0
+                        .is_empty()
+                })
         })
         .collect()
+}
+
+/// The reference cursor band covers the whole row, so a note column does not cut it short.
+#[test]
+fn the_cursor_band_spans_the_row_past_its_note() {
+    let mut row = MenuListRow::new("Current Area");
+    row.note = Some("(Area)".into());
+    let (app, list) = app(MenuList {
+        rows: vec![row],
+        cursor: Some(0),
+        focused: true,
+        ..default()
+    });
+    let world = app.world();
+    let shown = shown(world, list);
+    let band = world
+        .get::<Children>(shown[0].entity)
+        .unwrap()
+        .iter()
+        .find(|child| world.get::<RowBand>(*child).is_some())
+        .unwrap();
+    let node = world.get::<Node>(band).unwrap();
+    assert_eq!((node.left, node.right), (POINTER_ROOM.val(), ROW_END.val()));
+    assert_eq!(bars(&app, list), [true]);
 }
 
 #[test]

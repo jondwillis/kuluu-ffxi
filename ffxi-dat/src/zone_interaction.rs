@@ -162,13 +162,11 @@ impl ZoneInteraction {
                 || self.source_id.starts_with(MOG_HOUSE_PREFIX_WOTG))
     }
 
-    /// A trigger volume that latches a sub-area. `RidManager::InitSubModels`
-    /// (research/XIClient/src/XIClient/source/World/Zone/Triggers/RidManager.cpp RidManager::InitSubModels)
-    /// keeps the `m`-prefixed rects whose dest fourcc is non-zero, and
-    /// `RidManager::Add` hit-checks the `m`-rects only in class
-    /// [`RECT_CLASS_HIT_CHECKED`].
+    /// A trigger volume that latches a sub-area: an `m` or `M` rect of class
+    /// [`RECT_CLASS_HIT_CHECKED`]. The dest fourcc plays no part.
     pub fn is_sub_area_trigger(&self) -> bool {
-        self.is_sub_area() && self.dest_id.is_some() && self.rect_class == RECT_CLASS_HIT_CHECKED
+        (self.is_sub_area() || self.source_id.starts_with("M"))
+            && self.rect_class == RECT_CLASS_HIT_CHECKED
     }
 
     /// The `m`-rects of the other classes: coarse sub-map regions rather than
@@ -420,9 +418,7 @@ mod tests {
     use super::*;
 
     /// The Southern San d'Oria east-Ronfaure gate as the `retail-2026-09` DAT
-    /// ships it (dumped with examples/dat-rid-zoneline-probe.rs, recorded in
-    /// .agents/skills/retail-observe/references/2026-09-18-zone-line-crossing.md
-    /// "What LSB's zonelines table is worth").
+    /// ships it (dumped with examples/dat-rid-zoneline-probe.rs).
     fn sandoria_z6e0() -> ZoneInteraction {
         ZoneInteraction {
             position: [113.458, -4.079, -57.351],

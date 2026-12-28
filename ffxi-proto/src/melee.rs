@@ -24,8 +24,7 @@ pub const CATEGORY_DANCE_FINISH: u8 = 14;
 pub const CATEGORY_RUN_FINISH: u8 = 15;
 
 // vendor/server/src/map/enums/action/info.h - the per-result `info` bits. Defeated means the
-// action killed the target (retail flips StatusServer on the same frame as the HP packet;
-// .agents/skills/retail-observe/references/2026-09-09-wormwatch-runtime.md "First non-burrow routines");
+// action killed the target (Unverified: read the victim's status on the frame of a killing result);
 // CriticalHit marks a critical hit. It is set from outcome.isCritical and is independent of
 // hitDistortion: vendor/server/src/map/action/action.cpp action_result_t::recordDamage derives
 // hitDistortion purely from damage as a percent of target max HP (>=20 Heavy, >=10 Medium, >0

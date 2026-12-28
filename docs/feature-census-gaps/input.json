@@ -352,17 +352,26 @@
   {
    "family": "input",
    "scenario": "Controller vibration when a skillchain lands on the fought monster: onset, duration and level",
-   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330).",
+   "basis": "Neither client observed for a skillchain. Weapon skill, spell and critical hit paired 2026-12-07 (survey-131d-w330). Static chart docs/charts/input-controller-vibration.md: only 0x5F generators drive battle vibration; the skillchain effect files were not identified.",
    "reachability": "Local server with a virtual pad, two weapon skills that chain on a training mob; log rumble calls in both clients.",
    "owner_bead": "kuluu-next-6fme",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
    },
-   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json"
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
+   "chart": "docs/charts/input-controller-vibration.md#skillchain-vibration",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Time of the generator stage inside each skillchain file main routine",
+    "When the weapon skill routine runs the add-effect command 0x80",
+    "That vtable slot 0x304 means the local player",
+    "Seconds per life tick and particle count per generator"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "input",
@@ -378,6 +387,8 @@
     "provider": "client-local"
    },
    "scorecard_rows": [
+    "input: Full layout: numpad 8/2/4/6 with the Commands menu open move the character, arrows move the cursor",
+    "input: Full layout: numpad 8/2/4/6 and arrows with the Items list open",
     "input: Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks"
    ],
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json"
@@ -390,12 +401,15 @@
    "owner_bead": "kuluu-next-n2df.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "evidence": "docs/config-client-local-paired-observations-20261128.json"
+   "evidence": "docs/config-client-local-paired-observations-20261128.json",
+   "scorecard_rows": [
+    "input: Full layout: PageUp, PageDown, Numpad 9 and Numpad 3 zoom, period and comma do nothing, bounds 242 and 900"
+   ]
   },
   {
    "family": "input",
@@ -405,11 +419,23 @@
    "owner_bead": "kuluu-next-zdd.99",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The default row of each Options box menu definition; the DAT was not read.",
+    "Whether the focus callback of the Items box moves the cursor when its second row is disabled.",
+    "Which Items list type opens no box.",
+    "Whether the menu definitions route Cancel to the handlers.",
+    "Whether a keyboard-size setting rebinds action 0x11; compact layouts are recorded to use plain F.",
+    "The button for another pad type or a changed assignment; the numbering is for XInput.",
+    "A mouse or touch route into the box was not followed further."
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",
@@ -419,12 +445,20 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "chart": "docs/charts/input-mouse-camera-drags.md#window-focus-loss-during-a-right-drag",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "a focus gate inside the frame was not searched",
+    "Windows delivery of the release to an inactive window",
+    "SDL release on focus loss in the reference host"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",
@@ -434,12 +468,18 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json"
+   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "chart": "docs/charts/input-mouse-camera-drags.md#keyboard-size-compact-2-left-drag",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Compact 2 taken as keyboard config 0x42 = 2; no menu label read"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "input",
@@ -469,6 +509,16 @@
    "owner_bead": "kuluu-next-kva4.20",
    "basis": "User report 2026-12-27: Kuluu does nothing. The matched West row covers opening only; the reference with the menu open is not recorded.",
    "reachability": "Virtual pad on both clients with the November mapping: open the main menu with West, move to row 3, press West again; compare page and row."
+  },
+  {
+   "family": "input",
+   "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-zqlo.31.182",
+   "confidence": "exists",
+   "basis": "Kuluu 09449686f gives focus to the cell under the resting pointer (artifacts/implement-d433-w250/tr1.png to tr4.png). The reference half is not observed.",
+   "reachability": "NPC trade window at 1280x720, pointer at 106,121 before the window opens; needs a real pointer on both clients, or a static read of the window's first pointer test."
   }
  ]
 }

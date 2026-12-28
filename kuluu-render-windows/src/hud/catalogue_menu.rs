@@ -18,6 +18,7 @@ use super::menu_navigation::{
     MenuRowSelection,
 };
 use super::{chrome, list_view, menu_list, style};
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::window_effect::WindowIdentity;
 use bevy::ecs::change_detection::Tick;
@@ -1371,7 +1372,8 @@ fn pointer_intents(
     mut presses: MessageReader<PointerPress>,
     mode: Option<Res<InputMode>>,
     rows: Query<&Row>,
-    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    mut pointing: ListHover,
+    hovered: Query<(Entity, &Row, &Hovered)>,
     parents: Query<&ChildOf>,
     mut hover: MessageWriter<MenuProviderHovered>,
     mut activate: MessageWriter<MenuRowActivated>,
@@ -1392,8 +1394,9 @@ fn pointer_intents(
                     page: row.selection.projection.page,
                 })
     };
-    for (row, state) in &hovered {
-        if state.0 && !row.sort && valid(row) {
+    let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
+    if let Some((_, row, _)) = pointed.and_then(|row| hovered.get(row).ok()) {
+        if !row.sort && valid(row) {
             hover.write(MenuProviderHovered(row.selection));
         }
     }

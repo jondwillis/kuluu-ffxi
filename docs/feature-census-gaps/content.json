@@ -2470,12 +2470,16 @@
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "fellow-provider",
     "provider": "synthetic-provider (event-overlay)"
    },
-   "evidence": "docs/adventuring-fellow-research-20261202.md"
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json",
+   "scorecard_rows": [
+    "content: Adventuring Fellow: Promyvion-Dem fellow arrival line, two return menus and end options",
+    "content: Adventuring Fellow: nameplate of the unnamed Promyvion fellow actor before Talk"
+   ]
   },
   {
    "family": "content",
@@ -2781,7 +2785,7 @@
    "owner_bead": "kuluu-next-f6s0.27.30",
    "priority": 4,
    "confidence": "exists",
-   "state": "retail-only",
+   "state": "retail-only: implement-084c 2026-12-27: events 451-453 read no parameter and print no text, so a held key cannot change them; prompts, reward and refusal lines are server messages with unknown ids (static decode by survey-b64a-w3). Talk and animation are paired.",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
@@ -2888,11 +2892,23 @@
    "owner_bead": "kuluu-next-f6s0.27.69.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
-   }
+   },
+   "chart": "docs/charts/content-event-fade-ramp.md#einherjar-event-4-fade-in-from-black",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "UI drawn over or under the composite",
+    "frames between the 0x0F stage and the first changed image",
+    "brightness byte 0x10351174 other than 0x80",
+    "second branch of 0x1000c0b0",
+    "host rendering of MODULATE2X",
+    "second draw at 0x100127a7",
+    "total black hold of the event steps"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "content",
@@ -2946,11 +2962,16 @@
   {
    "family": "content",
    "scenario": "Adventuring Fellow: Rendezvous Point quest lines with rpQuest 1, 2, 5 and 14, the rpEmpty entry lines and the other chat topics",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.15.3",
    "basis": "The 2026-12-27 pair covered the quests line at rpScen 1 and one chat topic only.",
-   "reachability": "Fixture rendezvous-point-talk-779-781; runsheet gap-local-server section 1a steps Q2, Q3 and C1. Set the variables before each Talk."
+   "reachability": "Fixture rendezvous-point-talk-779-781; runsheet gap-local-server section 1a steps Q2, Q3 and C1. Set the variables before each Talk.",
+   "scorecard_rows": [
+    "content: Adventuring Fellow: Rendezvous Point quest topics 1, 5 and 14, the Emptiness entry lines and the chat topics",
+    "content: Adventuring Fellow: item name after a leading ellipsis in a Rendezvous Point quest line"
+   ],
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json"
   },
   {
    "family": "content",
@@ -3106,13 +3127,30 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report flow: Signboard and Emblem votes, area-list Cancel and a Clear the way report",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.6",
    "confidence": "exists",
    "basis": "2026-12-27: one Procure report with the Coalition flag vote was walked",
    "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295.",
-   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow"
+   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
+   "scorecard_rows": [
+    "content: Task Delegator report: Signboard and Emblem votes, their reply lines and the compensation line (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Cancel on the area list returns to the assignment type menu (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Clear the way report on Ceizak Battlegrounds, area list, report and referendum lines and vote menu (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Holla and Mea fellow points, events 55 to 58, personality 12 wording and the variation of the first line of event 54",
+   "state": "open",
+   "priority": 4,
+   "confidence": "exists",
+   "owner_bead": "kuluu-next-f6s0.27.15.9",
+   "residual_of": "content: Adventuring Fellow: Promyvion Rendezvous Point talk (Dem, Holla, Mea) and the Emptiness quest entry lines, menu rows and end options",
+   "basis": "The 2026-12-27 pair covered Dem events 53 and 54. The reference drew one first line five times; Kuluu drew three.",
+   "reachability": "Fixture promyvion-fellow-talk-53-58; runsheet step P5. Kuluu talks to the unnamed actor with the agent action talk (Tab does not select it)."
   }
  ]
 }

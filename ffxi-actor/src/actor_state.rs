@@ -55,11 +55,10 @@ pub const WORK_STANCE: u8 = 3;
 /// The wire sub's spawn flag (bit 2), which LSB sets on a spawned mob with a non-zero sub.
 const SPAWN_FLAG: u8 = 4;
 
-/// Retail's sub->routine table ("Sub-to-routine dispatch" in
-/// .agents/skills/retail-observe/references/2026-09-08-worm-burrow-routines.md): the raw
-/// animationsub byte indexes [init, ini1, ini2, ini3] with a
-/// mod-4 wrap that absorbs LSB's spawn flag. The client plays the named routine from the model
-/// DAT through its generic named-play slots; a model that does not ship it simply gets nothing.
+/// The sub->routine table: the raw animationsub byte indexes [init, ini1, ini2, ini3] with a
+/// mod-4 wrap that absorbs LSB's spawn flag. Unverified: set each sub value on a burrowing mob
+/// in the reference and read the routine it runs. The client plays the named routine from the
+/// model DAT through its generic named-play slots; a model that does not ship it gets nothing.
 /// No interpretation of what any particular model does with a sub value lives in the engine:
 /// the DAT decides.
 pub const SPECIAL_ROUTINE_TABLE: [[u8; 4]; 8] = [
@@ -295,10 +294,9 @@ pub struct ActorAnimInputs {
 
     pub owner_is_none: bool,
 
-    /// The pose number of the mount this rider sits on, from the mount DAT's `moun` chunk
-    /// (`ffxi_dat::cib::Moun`). It replaces the first character of the rider's chocobo clip
-    /// names ([`rider_clip`]). `None` for a chocobo rider and for every other actor.
-    pub rider_pose: Option<u8>,
+    /// The digit the mount puts on its rider's clip names; 0 keeps the plain names
+    /// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
+    pub mount_pose: u8,
 
     pub has_dft_idle: bool,
     pub rest: RestKind,
@@ -355,7 +353,7 @@ impl Default for ActorAnimInputs {
             engage_state: EngageAnimationState::NotEngaged,
             dead: false,
             owner_is_none: true,
-            rider_pose: None,
+            mount_pose: 0,
             has_dft_idle: false,
             rest: RestKind::None,
             mount_or_chocobo: false,
@@ -435,12 +433,8 @@ fn rider_clip(pose: u8, stem: &str) -> DatId {
 }
 
 pub fn idle_animation_id(inputs: &ActorAnimInputs) -> Vec<DatId> {
-    if let Some(pose) = inputs.rider_pose {
-        return vec![rider_clip(pose, "hi")];
-    }
-
     if inputs.mount_or_chocobo {
-        return vec![DatId::from_str("chi?")];
+        return animation_mode_variant(DatId::from_str("chi?"), inputs.mount_pose, "hi");
     }
 
     if inputs.static_npc && inputs.has_dft_idle {
@@ -478,6 +472,7 @@ pub fn motion_name_table(inputs: &ActorAnimInputs) -> [DatId; 10] {
     let run_of = |inputs: &ActorAnimInputs| movement_animation(inputs, Direction::Forward)[0];
     let own = ActorAnimInputs {
         mount_or_chocobo: inputs.mount_or_chocobo,
+        mount_pose: inputs.mount_pose,
         static_npc: inputs.static_npc,
         has_dft_idle: inputs.has_dft_idle,
         idle_mode: inputs.idle_mode,
@@ -574,14 +569,14 @@ pub fn movement_direction_toward(
 /// `and eax, 0x100`), the less-than flag, so all four exits are live.
 pub fn movement_animation(inputs: &ActorAnimInputs, travel: Direction) -> Vec<DatId> {
     // A mounted rider has no side step of its own: it walks sideways (VA 0x100C8DC7..0x100C8DD8).
-    if let Some(pose) = inputs.rider_pose {
+    if inputs.mount_pose != 0 {
         let stem = match travel {
             Direction::Backward => "vb",
             Direction::Left | Direction::Right => "lk",
             Direction::None | Direction::Forward if inputs.walking => "lk",
             Direction::None | Direction::Forward => "un",
         };
-        return vec![rider_clip(pose, stem)];
+        return vec![rider_clip(inputs.mount_pose, stem)];
     }
 
     match travel {
@@ -758,8 +753,7 @@ pub fn next_death_phase(
 
     match prev {
         // Already dead on first sighting (zone-in on a corpse, a KO'd player
-        // streaming into range). Inference rather than an observed capture, recorded
-        // as such in .agents/skills/retail-observe/references/death-ko-behavior.md:
+        // streaming into range). Inference rather than an observed capture:
         // replaying `ded?` would pop the corpse upright to fall over again.
         DeathPhase::Unobserved => DeathPhase::Corpse,
         DeathPhase::Alive => {
@@ -843,10 +837,27 @@ mod tests {
     }
 
     #[test]
+    fn a_rider_takes_the_clips_its_mount_names() {
+        for (mount_pose, idle, run) in [
+            (0, "chi?", "run?"),
+            (3, "3hi?", "3un?"),
+            (6, "6hi?", "6un?"),
+        ] {
+            let i = ActorAnimInputs {
+                mount_or_chocobo: true,
+                mount_pose,
+                ..Default::default()
+            };
+            assert_eq!(idstr(idle_animation_id(&i)[0]), idle);
+            assert_eq!(idstr(movement_animation(&i, Direction::Forward)[0]), run);
+        }
+    }
+
+    #[test]
     fn a_mount_pose_number_renames_the_rider_clips() {
         let mut i = ActorAnimInputs {
             mount_or_chocobo: true,
-            rider_pose: Some(3),
+            mount_pose: 3,
             ..Default::default()
         };
         assert_eq!(idstr(idle_animation_id(&i)[0]), "3hi?");
@@ -858,7 +869,7 @@ mod tests {
         i.walking = true;
         assert_eq!(clip(&i, Direction::Forward), "3lk?");
 
-        i.rider_pose = None;
+        i.mount_pose = 0;
         i.walking = false;
         assert_eq!(idstr(idle_animation_id(&i)[0]), "chi?");
         assert_eq!(clip(&i, Direction::Forward), "run?");
@@ -1371,10 +1382,6 @@ mod tests {
         i.mount_or_chocobo = true;
         assert!(!corpse_pose_selected(&i));
         i.mount_or_chocobo = false;
-
-        i.rider_pose = Some(2);
-        assert!(!corpse_pose_selected(&i));
-        i.rider_pose = None;
 
         i.static_npc = true;
         i.has_dft_idle = true;

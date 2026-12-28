@@ -16,8 +16,14 @@
   "auction/price-history": [
    {"path": "artifacts/implement-084c-w575/h4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "Price History with no entries keeps a fixed-height box"}
   ],
+  "bazaar/price-entry": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-bazaar-price_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Set Prices price box at card width"}
+  ],
   "bazaar/set-prices": [
    {"path": "artifacts/implement-084c-w749/rbazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Set Prices list with the side pills"}
+  ],
+  "bazaar/side-menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-bazaar_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Set Prices and Edit Comment pills, 111 px"}
   ],
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
@@ -48,6 +54,9 @@
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
+  ],
+  "communication/menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-communication_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Friend List and Emote List, title and help follow the row"}
   ],
   "config/chatfilters": [
    {"path": "artifacts/implement-084c-w115/config_chatfilters_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Config page: Chat Filters"}
@@ -177,6 +186,9 @@
   "event/opening-367-flat-fill": [
    {"path": "artifacts/implement-084c-w767/e367/r023.0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing 1280x720", "date": "2026-12-26", "record": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json", "note": "Jack of Spades on the flat fill, no name label"}
   ],
+  "event/preference-list-on-off": [
+   {"path": "artifacts/survey-b64a-w78/nvjp6/ef_p_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-27", "record": "docs/dialog-symbol-observations.json", "note": "Event query list with the ON state symbol EF 29; ef_list_ref.png beside it has OFF EF 2A"}
+  ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
@@ -200,6 +212,10 @@
    {"path": "artifacts/implement-d433-w88/chat/r144_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 640x144, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "log top off screen, 8 of 10 rows visible"},
    {"path": "artifacts/implement-d433-w88/chat/r600_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x600, 15 FPS", "date": "2026-12-25", "record": "docs/short-window-chat-log-rows-reference-implement-d433-w88-20261225.json", "note": "10 rows under weather icon, compass, clock"},
    {"path": "artifacts/implement-084c-w647/e2rd/ref-append-hidden.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/evidence-map-final-steps-implement-084c-w647-20261226.json", "note": "A new line slides into the idle-hidden log after a wrapped line: one row only"}
+  ],
+  "hud/compass": [
+   {"path": "artifacts/survey-b64a-w68/compass/heights_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "own and another player's pet dots"},
+   {"path": "artifacts/survey-b64a-w68/compass/d30_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "NIN monster dot fading at 30 yalm"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
@@ -287,6 +303,9 @@
   ],
   "key-item/examine-question": [
    {"path": "artifacts/implement-084c-w412/06-keyitem-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Key item examine question: stacked plain Yes/No inside the key item window, cursor Yes"}
+  ],
+  "linkshell/item-menu": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-lsitem_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Link List, Unequip, Create Pearl"}
   ],
   "linkshell/list": [
    {"path": "artifacts/implement-084c-w109/linkshell-ref-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Linkshell list"}
@@ -480,6 +499,12 @@
   "monstrosity/main-menu": [
    {"path": "artifacts/implement-d433-w221/r4_mainmenu_mon.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720 15fps", "date": "2026-12-27", "record": "docs/monstrosity-menu-reopen-and-engage-implement-d433-w221-20261227.json", "note": "MON main menu reopened after !changejob without zoning"}
   ],
+  "mount/commands": [
+   {"path": "artifacts/implement-084c-w785/ui/cmd-mounted_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Mounted self target: Chat and Dismount"}
+  ],
+  "mount/dismount-question": [
+   {"path": "artifacts/implement-084c-w785/ui/dismount_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Dismount question, pill Yes and No, cursor No, no help bar"}
+  ],
   "nameplate/moghouse-moogle": [
    {"path": "artifacts/implement-084c-w469/ref/mh_f8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/menu-checks-mog-house-implement-084c-w469-20261225.json", "note": "1F Mog House at zone-in rest, F8: player and Moogle plates"}
   ],
@@ -506,6 +531,9 @@
   ],
   "party/member-list": [
    {"path": "artifacts/implement-084c-w351/r19_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Party Member List: bracket, job column and name"}
+  ],
+  "popup/recovery-echo": [
+   {"path": "artifacts/survey-b64a-w68/jyaae/passC/ref/f000201.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "recovery echo over a near-black ceiling"}
   ],
   "question-box/home-point": [
    {"path": "artifacts/implement-084c-w412/05-homepoint-question.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Home Point question after KO: side-by-side Yes and No pills, cursor No"},
@@ -610,8 +638,12 @@
   "shop/buy-answer": [
    {"path": "artifacts/implement-084c-w540/m6_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "Regular shop Buy prompt: Current Gil hidden, item detail box keeps its x"}
   ],
+  "shop/buy-answers": [
+   {"path": "artifacts/implement-084c-w785/ui/ref-shopans_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Buy and Cancel pills"}
+  ],
   "shop/buy-list": [
-   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"}
+   {"path": "artifacts/implement-084c-w749/rshopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Buy list, gil box, item card"},
+   {"path": "artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json", "note": "Boytz Buy list with the blank tenth row"}
   ],
   "shop/buy-ranks": [
    {"path": "artifacts/sir4-guild-rank-20261221/cletae-buy-r0-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-21", "record": "none", "note": "Guild shop Buy list with rank words (Cletae): wider window"}
@@ -703,6 +735,15 @@
   "windows/window2": [
    {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
   ],
+  "world/buburimu-surf": [
+   {"path": "artifacts/implement-084c-w735/s38/bpR/bpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 118, -150 19.1 -340, weather 1; first of 24 frames"}
+  ],
+  "world/home-point-crystal": [
+   {"path": "artifacts/implement-084c-w735/s38/hppR04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 230 home point crystal"}
+  ],
+  "world/leviathan-arrival": [
+   {"path": "artifacts/implement-084c-w735/s38/lev_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 100, near swirl bands across the view"}
+  ],
   "world/lower-jeuno-tower-window": [
    {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
   ],
@@ -711,6 +752,9 @@
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},
    {"path": "artifacts/implement-084c-w421/r3-y012.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -17.1, pillars 300..45, one step after yaw 0"},
    {"path": "artifacts/implement-084c-w421/off6-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "character 3 yalms +X in an r6 ring; pillars 240..345 follow camera forward, not eye-to-centre"}
+  ],
+  "world/oztroja-torch-stand": [
+   {"path": "artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 151, routine eva1 on the Torch Stand"}
   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
@@ -741,9 +785,18 @@
   "world/valkurm-cliff-shallows": [
    {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}
   ],
+  "world/valkurm-night-water": [
+   {"path": "artifacts/implement-084c-w735/s38/npR/npR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 103, Vana 23.5, weather 1; first of 26 frames"}
+  ],
+  "world/valkurm-noon-water": [
+   {"path": "artifacts/implement-084c-w735/s38/dpR/dpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 103, Vana 12.2, weather 1; first of 20 frames"}
+  ],
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
+  ],
+  "world/yahse-surf": [
+   {"path": "artifacts/implement-084c-w735/s38/ypR/ypR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 260 zone-in camera, Vana 9.6, weather 0; first of 30 frames"}
   ],
   "world/zone44-spawn": [
    {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}

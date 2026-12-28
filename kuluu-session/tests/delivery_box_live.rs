@@ -110,6 +110,7 @@ async fn delivery_box_against_live_lsb() {
         event_ground: Default::default(),
         style_lock: Default::default(),
         job_mastery: Default::default(),
+        background_aspect: Default::default(),
         chocobo_race_data: None,
     };
 

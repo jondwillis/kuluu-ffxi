@@ -71,6 +71,13 @@
       "consequence": "The weapon appears for the aim and disappears after the shot without a separate visibility switch. Idle and run keep it collapsed (docs/ranged-weapon-scale-observations.json)."
     }
   ],
+  "stage_rate": {
+    "rule": "A Motion stage with a positive duration plays its clip so that one loop fits the duration: rate = ((frames - 1) / key_frame_duration) / (duration / 2), times the routine speed. A stage without a duration plays at rate 1.",
+    "handler": "Read November Motion handler VA 0x1005CB23 as evidence: it computes 2 / scaled duration (VA 0x1005E590) times the clip span (VA 0x1005E660), else 1.",
+    "observed": "Reference traces, pin 4cb22de1, 2026-12-26: Elvaan female gu00 1.0714, gu10 1.4118, gu20 0.9762, yu00 0.931, yu10 1.4118, yu20 1.0, na00 1.0714, na10 1.4118, na20 1.0 (artifacts/implement-084c-w775/{gun,gun2,bow2,chak,chak2}_ref.json). Hume male casting mw0? 1.0036 (artifacts/implement-084c-w746/run1/ref.json) and mb0? 0.8485 (artifacts/survey-b64a-w10/death/spell2-ref-motion.json).",
+    "routine_kinds": "The rule holds for every routine kind. 441 stored reference traces (315 clip ids) were compared with the 65146 paced stages of the installed DATs, where 10100 stages differ from rate 1 by more than 5 percent. No clip played at rate 1 where its stages predict another rate. Event: ae20 1.25, ae30 1.8095 and blu0 1.0526 (artifacts/implement-084c-w182/event30/{r104,r124}.json, dense30/r056.json). Death: dd00 1.3043 (artifacts/implement-e757-r79/riz1600_motion.json). Swing: at00 0.8182 and at10 0.9. Ability or skill file main: b000 0.5714 and b020 1.2857 (build/survey-131d-w287/t6-ref.json). Swing rates of 1.4286 and more are the routine speed on top of a stage rate of 1.",
+    "kuluu_before": "The action overlay played the ranged and cast stages at rate 1, so the gu1? loop lasted 2.0 s instead of 1.42 s."
+  },
   "reference_trials": "Paired trials ref/nat-sh62 (chakram), sh65 (bow) and sh80 (gun) on kuluu-next-f6s0.22.2 show the aim, the shot and the weapon hidden at idle for bow and gun.",
   "open": [
     "Wind-up timing against the reference within 0.3 s.",

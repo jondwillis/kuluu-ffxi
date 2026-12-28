@@ -249,12 +249,10 @@
   {
    "family": "macros",
    "scenario": "Edit Macros set view: grid panel and macro cell size",
-   "status": "different",
-   "reason": "With Palette Size Full (default) the reference cells are 80 wide at pitch 86; Kuluu drew the Compact size and cut SixLine to SixLin. Fix uncompiled; needs a paired capture.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/grid-after2_kuluu.png artifacts/implement-084c-w787/macro/r-grid_ref.png",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
@@ -327,52 +325,42 @@
   {
    "family": "macros",
    "scenario": "Held macro palette: Enter runs the button under the cursor",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference runs it and keeps the palette; Kuluu does nothing. Fix written uncompiled; needs a re-trial.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case held-palette-enter; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/after-enter_kuluu.png artifacts/implement-084c-w761/i1/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
    "scenario": "Held macro palette: the Ctrl and Alt rows each keep their cursor across holds",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the cursor per row; Kuluu restarts on button 1. Fix written uncompiled; needs a re-trial.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case held-palette-cursor-memory; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/rehold-ctrl_kuluu.png artifacts/implement-084c-w787/macro/rehold-alt_kuluu.png artifacts/implement-084c-w761/i1/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros window: Enter on Prev and Next steps to the neighbouring button and stops at Ctrl1 and Alt0",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does nothing on Enter. Fix written uncompiled; needs a re-trial.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-prev-next; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/next-end_kuluu.png artifacts/implement-084c-w787/macro/prev-end_kuluu.png artifacts/implement-084c-w761/i1/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros window: reopens with the cursor on its last field",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference reopens on Next; Kuluu on Prev. Fix written uncompiled; needs a re-trial.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-and-options-reopen; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/reopen1_kuluu.png artifacts/implement-084c-w787/macro/ed6_kuluu.png artifacts/implement-084c-w761/i1/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros grid: the Options box of a reopened editor starts on Copy",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the last row, Paste. Fix written uncompiled; needs a re-trial.",
+   "status": "matched",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case edit-window-and-options-reopen; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/reopen-opt_kuluu.png artifacts/implement-084c-w761/i2/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
@@ -397,10 +385,10 @@
    "scenario": "Macro running when an event dialogue opens: its later lines still run at their waits",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps running; Kuluu holds the lines until the event ends. Fix written uncompiled; needs a re-trial.",
+   "reason": "!cs 862: A1 and A2 print, A3 is dropped. The first line run while the dialogue is open leaves InputMode::Dialog and macro_run_system clears the run.",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case macro-before-event-dialogue; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/later_kuluu.png artifacts/implement-084c-w761/i3/",
+   "identity": "084c-w787-fec83f0f7"
   },
   {
    "family": "macros",
@@ -419,6 +407,26 @@
    "bead": "kuluu-next-zdd.20",
    "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case macro-keys-inside-event; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro execution: a sub-target line holds the later lines, which run after the pick is confirmed and not after a cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu holds s2 at the <st> cursor but never prints it after Enter; the reference prints it after Enter and not after Escape.",
+   "bead": "kuluu-next-zdd.20.6",
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/rst2-cursor_ref.png",
+   "identity": "084c-w787-fec83f0f7"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros grid: the cursor follows the button stepped to with Prev and Next in the edit window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the grid cursor on the stepped-to button; Kuluu leaves it on the button that opened the window.",
+   "bead": "kuluu-next-zdd.20.7",
+   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/r-grid_ref.png artifacts/implement-084c-w787/macro/grid-after2_kuluu.png",
+   "identity": "084c-w787-fec83f0f7"
   }
  ]
 }

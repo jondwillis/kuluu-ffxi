@@ -85,7 +85,6 @@ jobs:
     # Neutralise the macOS -isysroot CXXFLAGS from .cargo/config.toml on Linux
     # (see ci.yml) so the C++ Recast bridge builds.
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       CXXFLAGS: ""
     steps:
       - uses: actions/checkout@v6
@@ -94,6 +93,9 @@ jobs:
           cache-key: release-linux
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -116,7 +118,6 @@ jobs:
     needs: [setup, ci]
     runs-on: ubuntu-22.04
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       CXXFLAGS: ""
     steps:
       - uses: actions/checkout@v6
@@ -131,6 +132,9 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_check_glibc_floor.py
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package AppImage and check the glibc floor
@@ -153,7 +157,6 @@ jobs:
     # no cross toolchain, unlike the Deck's Rosetta-backed x86_64 pipeline.
     runs-on: ubuntu-24.04-arm
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       CXXFLAGS: ""
     steps:
       - uses: actions/checkout@v6
@@ -162,6 +165,9 @@ jobs:
           cache-key: release-linux-arm
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -182,7 +188,6 @@ jobs:
     needs: [setup, ci]
     runs-on: macos-15
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
       # .cargo/config.toml pins target.aarch64-apple-darwin.rustflags to a
       # dev-machine lld path (--ld-path=/opt/homebrew/opt/lld/bin/ld64.lld) that
@@ -205,6 +210,9 @@ jobs:
           cache-key: release-macos
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -241,7 +249,6 @@ jobs:
     # ubiquity) fails at launch with the missing-DLL dialog (kuluu-ddgn).
     # The cc-built Recast bridge follows the target feature (/MT).
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       CXXFLAGS: ""
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
@@ -254,6 +261,9 @@ jobs:
           cache-key: release-windows
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
@@ -291,7 +301,6 @@ jobs:
     needs: [setup, ci]
     runs-on: windows-11-arm
     env:
-      KULUU_BUILD_COMMIT: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
       CXXFLAGS: ""
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
@@ -304,6 +313,9 @@ jobs:
           cache-key: release-windows-arm
 
       - name: Build binary
+        env:
+          # The checkout can lack the tag, so the footer cannot find it.
+          KULUU_BUILD_SOURCE: ${{ needs.setup.outputs.publish == 'true' && 'release' || '' }}
         run: python scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package

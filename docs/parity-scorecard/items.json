@@ -917,33 +917,6 @@
   },
   {
    "family": "items",
-   "scenario": "Enchanted item charge line with a recast over one hour (h:mm:ss)",
-   "status": "matched",
-   "reason": "Echad Ring after use: <1/1 1:58:52/[2:00:00, 0:05]> (reference) and 1:59:00 (Kuluu), pale blue and right aligned in both.",
-   "bead": "kuluu-next-f9jx",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-echad-used_ref.png artifacts/implement-d433-w159/eq-echad-used_kuluu.png",
-   "identity": "d433-w159-021ad327d"
-  },
-  {
-   "family": "items",
-   "scenario": "Enchanted item charge line colour with partial charges (Caliber Ring 2/3)",
-   "status": "matched",
-   "reason": "Plain text colour in Equipment and Items, as the reference",
-   "bead": "kuluu-next-f9jx",
-   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
-   "identity": "d433-w168-70a5f969c"
-  },
-  {
-   "family": "items",
-   "scenario": "Enchanted item charge line colour with no charges (Warp Ring 0/1)",
-   "status": "matched",
-   "reason": "Salmon 255,166,143 in Equipment and Items, as the reference",
-   "bead": "kuluu-next-f9jx",
-   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
-   "identity": "d433-w168-70a5f969c"
-  },
-  {
-   "family": "items",
    "scenario": "Item detail: Evolith equipment slot lines, dash row and element summary (Bronze Cap E2)",
    "status": "matched",
    "reason": "Both show [1]HP+9, the dash row and <[1]earth diamond 5 [2]light square 2> on the Items card.",
@@ -1034,6 +1007,33 @@
   },
   {
    "family": "items",
+   "scenario": "Enchanted item charge line with a recast over one hour (h:mm:ss)",
+   "status": "matched",
+   "reason": "Echad Ring after use: <1/1 1:58:52/[2:00:00, 0:05]> (reference) and 1:59:00 (Kuluu), pale blue and right aligned in both.",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/eq-echad-used_ref.png artifacts/implement-d433-w159/eq-echad-used_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge line colour with partial charges (Caliber Ring 2/3)",
+   "status": "matched",
+   "reason": "Plain text colour in Equipment and Items, as the reference",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-70a5f969c"
+  },
+  {
+   "family": "items",
+   "scenario": "Enchanted item charge line colour with no charges (Warp Ring 0/1)",
+   "status": "matched",
+   "reason": "Salmon 255,166,143 in Equipment and Items, as the reference",
+   "bead": "kuluu-next-f9jx",
+   "evidence": "docs/item-charge-line-palette-pointer-check-implement-d433-w168-20261226.json",
+   "identity": "d433-w168-70a5f969c"
+  },
+  {
+   "family": "items",
    "scenario": "Key Items window open: compass and clock hidden",
    "status": "matched",
    "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
@@ -1067,6 +1067,16 @@
    "reason": "2026-12-27 paired, --timing: each observer shows the user's bend, arm raise, burst at the hand and falling sparks in step with the user's own view, and the same log line.",
    "bead": "kuluu-next-f6s0.38.4",
    "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/comet/",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Item help for Tukuku whiteshell: authored line breaks in the trade window",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu wraps one word onto an extra line.",
+   "bead": "kuluu-next-fkzw9",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
    "identity": "november"
   }
  ]

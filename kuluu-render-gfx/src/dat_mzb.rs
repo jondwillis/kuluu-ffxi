@@ -4063,7 +4063,9 @@ fn placement_suppressed(link: u32, active_sub_area: Option<u32>, in_layout: bool
 /// Shows the one mesh variant of each placement that [`ZoneMeshLod::is_drawn_from`] picks.
 ///
 /// A placement off the [`ActiveZoneVisibility`] list is hidden before the
-/// distance tests.
+/// distance tests. A door or lift leaf is not: it belongs to the pass for
+/// `_`/`@` groups, and the reference draws a closed door from floors whose list
+/// does not name it.
 pub fn select_zone_mmb_lod(
     camera_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
@@ -4075,6 +4077,7 @@ pub fn select_zone_mmb_lod(
         &ZoneMeshLod,
         Option<&ZoneSubAreaLink>,
         Option<&ZoneBlockSlot>,
+        Has<crate::zone_spawn_tags::ZoneDoorLeaf>,
         &mut Visibility,
     )>,
 ) {
@@ -4085,12 +4088,13 @@ pub fn select_zone_mmb_lod(
 
     let in_layout = layout.is_some_and(|view| view.hides_roof());
 
-    for (chunk_t, lod, link, slot, mut vis) in lod_q.iter_mut() {
+    for (chunk_t, lod, link, slot, door_leaf, mut vis) in lod_q.iter_mut() {
         let suppressed =
             link.is_some_and(|l| placement_suppressed(l.0, active.active(), in_layout));
         let hidden =
             crate::zone_hide_filter::hides_placement(&lod.placement, chunk_t.translation());
-        let unlisted = !listed.admits(slot.map_or(ZONE_SLOT_MAIN, |s| s.0), lod.placement_index);
+        let slot = slot.map_or(ZONE_SLOT_MAIN, |s| s.0);
+        let unlisted = !door_leaf && !listed.admits(slot, lod.placement_index);
         let want =
             if !suppressed && !hidden && !unlisted && lod.is_drawn_from(chunk_t, camera_t, cull) {
                 Visibility::Inherited
@@ -5668,6 +5672,53 @@ mod lod_tests {
         );
     }
 
+    #[test]
+    fn a_door_leaf_is_drawn_from_a_floor_whose_list_does_not_name_it() {
+        let mut app = App::new();
+        app.init_resource::<crate::sub_area_activation::SubAreaActivation>()
+            .init_resource::<crate::graphics::GraphicsSettings>()
+            .init_resource::<ActiveZoneVisibility>()
+            .insert_resource(DrawDistance {
+                world: 1000.0,
+                ..default()
+            })
+            .insert_resource(super::ground_tests::listed_floors())
+            .add_systems(
+                Update,
+                (update_active_zone_visibility, select_zone_mmb_lod).chain(),
+            );
+        app.world_mut().spawn((
+            GlobalTransform::IDENTITY,
+            kuluu_render_core::view_camera::ZoneViewCamera,
+        ));
+        let mut off_list = lod(mzb::MmbLodLevel::High, false);
+        off_list.level_mask = ALL_BANDS;
+        off_list.placement_index = 3;
+        let leaf = app
+            .world_mut()
+            .spawn((
+                GlobalTransform::IDENTITY,
+                off_list,
+                ZoneBlockSlot(ZONE_SLOT_MAIN),
+                crate::zone_spawn_tags::ZoneDoorLeaf {
+                    four_cc: u32::from_le_bytes(*b"_6f9"),
+                    subchunk: 0,
+                    base_scale: Vec3::ONE,
+                    base_rot: Vec3::ZERO,
+                    base_trans: Vec3::ZERO,
+                    world_offset: Vec3::ZERO,
+                },
+                Visibility::Hidden,
+            ))
+            .id();
+
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(leaf).unwrap(),
+            Visibility::Inherited
+        );
+    }
+
     // The three spawned variants of one placement partition the distance line, so
     // exactly one is ever drawn.
     #[test]
@@ -6215,7 +6266,7 @@ mod real_dat_sub_area_tests {
             );
             assert!(
                 build.sub_area_shells.iter().any(|s| s.id == *id),
-                "sub-area {id:#x} has no shell, so the latch could never clear it geometrically"
+                "sub-area {id:#x} has no shell, so nothing tracks it while it is unloaded"
             );
         }
     }
@@ -6241,7 +6292,7 @@ mod real_dat_sub_area_tests {
             inside.sub_area_shells.len(),
             open.sub_area_shells.len(),
             "the shell bounds are measured ahead of the render gate, so the latch keeps \
-             its clear volume for the interior it is standing in"
+             the shell of the interior it is standing in"
         );
     }
 }

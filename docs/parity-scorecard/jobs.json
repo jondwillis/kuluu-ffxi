@@ -599,6 +599,16 @@
   },
   {
    "family": "jobs",
+   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Left/Right toggle the two pages. Header, Combo Total 27/0/2100, ten rows, points, reached/dim split and description match; four-digit points and both arrows are whole; every SMN name is on one line.",
+   "bead": "kuluu-next-f6s0.23.1.6",
+   "evidence": "artifacts/implement-084c-w703/whm_gift.png, whm_end.png, blm_gift.png, smn_sheet.png vs artifacts/implement-b978-w71/n1_ref.png and m5_ref.png",
+   "identity": "084c-w703-3e710153b"
+  },
+  {
+   "family": "jobs",
    "scenario": "Blue Magic Set Spells: Remove All confirmation placement",
    "status": "matched",
    "reason": "Kuluu 5434f66d7: Lower left, help bar hidden, cursor on No; Left moves to Yes; Escape closes and the help bar returns.",
@@ -623,16 +633,6 @@
    "bead": "kuluu-next-xfr0.1",
    "evidence": "artifacts/implement-084c-w669/blu/n7.png",
    "identity": "w669-1aa804447"
-  },
-  {
-   "family": "jobs",
-   "scenario": "Job Points > Gifts page (WHM, BLM, SMN): rows, totals, reached and unreached styling",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Left/Right toggle the two pages. Header, Combo Total 27/0/2100, ten rows, points, reached/dim split and description match; four-digit points and both arrows are whole; every SMN name is on one line.",
-   "bead": "kuluu-next-f6s0.23.1.6",
-   "evidence": "artifacts/implement-084c-w703/whm_gift.png, whm_end.png, blm_gift.png, smn_sheet.png vs artifacts/implement-b978-w71/n1_ref.png and m5_ref.png",
-   "identity": "084c-w703-3e710153b"
   },
   {
    "family": "jobs",
@@ -732,6 +732,36 @@
    "bead": "kuluu-next-zdd.145",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Scholar stratagems with the job point charge-time gift: Charge and Next rows (SCH99, 0x119 Calc2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses 33 s per charge, Kuluu 48 s: Charge 1 Next 0:09 against Charge 2 Next 0:11.",
+   "bead": "kuluu-next-zdd.153",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/s2c.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Corsair Quick Draw with Quick Draw Recast merits: Charge and Next rows (COR75, 0x119 Calc2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Charge 0 Next 0:13 at 50 s per charge; Kuluu fec83f0f7 draws only the full remaining time and ignores Calc2.",
+   "bead": "kuluu-next-zdd.153",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/c2.jpg",
+   "identity": "november"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Beastmaster Ready with Sic Recast merits: Charge and Next rows (BST75, 0x119 Calc2)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Charge 1 Next 0:13 at 20 s per charge; Kuluu fec83f0f7 draws only the full remaining time and ignores Calc2.",
+   "bead": "kuluu-next-zdd.153",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/charge/b1b.jpg",
+   "identity": "november"
   }
  ]
 }

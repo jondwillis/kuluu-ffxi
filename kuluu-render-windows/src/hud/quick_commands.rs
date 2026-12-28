@@ -55,8 +55,6 @@ pub(super) struct RowView {
     pub note_icon: Option<NoteIcon>,
     pub enabled: bool,
     pub sideways: bool,
-    /// Draws the row as a choice bar.
-    pub pill: bool,
     /// The provider row a press or hover addresses.
     pub selection: Option<ProviderHit>,
 }
@@ -141,8 +139,14 @@ fn set_display(node: &mut Mut<Node>, want: Display) {
 
 /// Room left of each Commands choice bar.
 const COMMAND_BAR_INDENT: super::style::Length = super::style::Length::points(18.0);
+/// The choice bar of a list that shows details, the Chat modes: the details stand right of bars of
+/// one width, as the reference Chat selector draws them.
+const DETAIL_BAR_WIDTH: super::style::Length = super::style::Length::points(74.0);
 
+/// Every row of every pane is a choice bar: the reference draws the Commands rows, their
+/// submenus and the Dismount answers as capsules.
 fn list_of(view: &PaneView) -> MenuList {
+    let detailed = view.rows.iter().any(|row| row.note_tint.is_some());
     MenuList {
         question: view.question.clone(),
         rows: view
@@ -152,17 +156,32 @@ fn list_of(view: &PaneView) -> MenuList {
                 note: row.note.clone(),
                 note_tint: row.note_tint,
                 note_icon: row.note_icon,
-                detail_column: row.note_tint.is_some(),
+                label_width: detailed.then_some(DETAIL_BAR_WIDTH),
                 enabled: row.enabled,
                 sideways: row.sideways,
-                pill: row.pill,
-                indent: row.pill.then_some(COMMAND_BAR_INDENT),
-                ..MenuListRow::new(row.label.as_str())
+                // A question's answers stand as the shared Yes | No pills.
+                indent: view.question.is_none().then_some(COMMAND_BAR_INDENT),
+                ..MenuListRow::pill(row.label.as_str())
             })
             .collect(),
         cursor: Some(view.cursor),
         focused: view.focused,
     }
+}
+
+/// A pane that asks a question takes the shared question box, and a list
+/// takes its own shape back.
+fn shape_pane(node: &mut Mut<Node>, question: bool) {
+    let mut want = node.clone();
+    if question {
+        menu_list::shape_question_box(&mut want);
+    } else {
+        let list = Node::default();
+        want.width = list.width;
+        want.min_height = list.min_height;
+        want.align_content = list.align_content;
+    }
+    node.set_if_neq(want);
 }
 
 #[allow(clippy::type_complexity)]
@@ -196,7 +215,14 @@ fn present(
     }
     for (pane, mut node, mut list) in &mut pane_nodes {
         let want = views[pane.0].as_ref().map(list_of);
-        menu_list::present(&mut node, &mut list, want);
+        let question = want.as_ref().is_some_and(|list| list.question.is_some());
+        let width = if question {
+            menu_list::QUESTION_BOX_WIDTH
+        } else {
+            style::space::PANEL_WIDTH
+        };
+        menu_list::present_with_min_width(&mut node, &mut list, want, width.val());
+        shape_pane(&mut node, question);
     }
     // Each drawn row answers the pointer with its provider row.
     for (entity, at, hit) in &rows {
@@ -257,6 +283,8 @@ mod tests {
             chocobo: false,
             dig_refused: false,
             monipulator: false,
+            call_for_help: false,
+            conflict: None,
             engaged_menu: None,
         }
     }
@@ -359,6 +387,15 @@ mod tests {
             .count()
     }
 
+    fn pane_box(app: &mut App, pane: usize) -> Node {
+        app.world_mut()
+            .query::<(&QuickPane, &Node)>()
+            .iter(app.world())
+            .find(|(at, _)| at.0 == pane)
+            .map(|(_, node)| node.clone())
+            .unwrap()
+    }
+
     fn root_display(app: &mut App) -> Display {
         app.world_mut()
             .query_filtered::<&Node, With<QuickCommandsRoot>>()
@@ -434,6 +471,58 @@ mod tests {
         assert_eq!(check.note, None);
     }
 
+    /// A category submenu draws the same choice bars as the list it opens from: a row off the
+    /// cursor takes the bar's ink, and the cursor row the focus colour.
+    #[test]
+    fn magic_categories_draw_choice_bars() {
+        let mut app = app();
+        let on_self = context(CommandsTargetKind::SelfPc);
+        open(&mut app, on_self);
+        let page = crate::hud::world_commands::MAGIC_CATEGORIES;
+        let rows = ["White Magic", "Black Magic"]
+            .into_iter()
+            .zip(1..)
+            .map(|(label, id)| MenuProviderRow {
+                note: None,
+                id: crate::hud::menu_navigation::MenuRowId(id),
+                label: label.into(),
+                help: String::new(),
+                enabled: true,
+                action: MenuRowAction::Domain(MenuActionId(id)),
+            })
+            .collect();
+        let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+        providers.register(MenuRoute::Magic, OWNER).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Magic,
+                OWNER,
+                page,
+                MenuPageContent {
+                    title: String::new(),
+                    rows,
+                    vertical: MenuVerticalPolicy::Wrap,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        ..default()
+                    },
+                },
+            )
+            .unwrap();
+        let mut stack = MenuStack::commands(on_self);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page,
+        });
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let submenu = shown(&mut app, 1);
+        assert_eq!(
+            submenu.iter().map(|row| row.color).collect::<Vec<_>>(),
+            [FOCUS_TINT, theme::PILL_TEXT]
+        );
+    }
+
     #[test]
     fn the_dismount_question_opens_beside_the_kept_list() {
         let mut app = app();
@@ -474,8 +563,9 @@ mod tests {
         assert_eq!(list[1].color, FOCUS_TINT);
         let answers = shown(&mut app, 1);
         assert_eq!(labels(&mut app, 1), ["Yes", "No"]);
-        // The answers are plain rows, which keep their ink on the cursor band.
-        assert_eq!(answers[1].color, theme::TEXT);
+        // The answers are the shared pills, and the cursor one takes the focus colour.
+        assert_eq!(answers[0].color, theme::PILL_TEXT);
+        assert_eq!(answers[1].color, FOCUS_TINT);
         assert_eq!(pointers(&mut app), 1);
         let panes: Vec<(usize, Entity)> = app
             .world_mut()
@@ -498,6 +588,9 @@ mod tests {
             .collect();
         assert!(directions.contains(&(0, FlexDirection::Column)));
         assert!(directions.contains(&(1, FlexDirection::Row)));
+        let boxed = pane_box(&mut app, 1);
+        assert_eq!(boxed.width, menu_list::QUESTION_BOX_WIDTH.val());
+        assert_eq!(boxed.min_height, menu_list::QUESTION_BOX_HEIGHT.val());
         // The second pane is a list again for the next child.
         app.insert_resource(InputMode::Menu(MenuStack::commands(mounted)));
         app.update();
@@ -508,5 +601,8 @@ mod tests {
             .find(|(pane, _)| pane.0 == 1)
             .map(|(_, node)| (node.flex_direction, node.display));
         assert_eq!(pane, Some((FlexDirection::Column, Display::None)));
+        let closed = pane_box(&mut app, 1);
+        assert_eq!(closed.width, Node::default().width);
+        assert_eq!(closed.min_height, Node::default().min_height);
     }
 }

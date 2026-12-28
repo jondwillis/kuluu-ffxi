@@ -1,0 +1,315 @@
+{
+ "schema": "render-regression-walk",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w735",
+ "beads": [
+  "kuluu-next-fk50.198",
+  "kuluu-next-fk50.151",
+  "kuluu-next-fk50.209",
+  "kuluu-next-5wrru"
+ ],
+ "identity": {
+  "kuluu": "fec83f0f7 (stage 38), baseline, --timing; 176b6a6db (stage 37b) as the control in Castle Oztroja",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "server": "local slot 3, lazy, seeded from xi-trial; one server for both clients; not LSB-produced behaviour"
+ },
+ "evidence": "artifacts/implement-084c-w735/s38",
+ "regressions": "None found in the poses below.",
+ "poses": {
+  "1 Valkurm (103, weather 1)": {
+   "result": "pass",
+   "evening_1902_to_1920": {
+    "mid_G_minus_R_median": {
+     "reference_stored": 32.2,
+     "kuluu": 33.7,
+     "stage37": 19.1
+    },
+    "mid_level_swing": {
+     "reference_stored": 9.5,
+     "kuluu": 10.9,
+     "stage37": 26.6
+    },
+    "near_ratio_rgb": [
+     0.99,
+     1.02,
+     1.04
+    ]
+   },
+   "noon_1212_to_1224_live_pair_20_samples": {
+    "far": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "mid": [
+     0.99,
+     0.99,
+     0.99
+    ],
+    "near": [
+     0.93,
+     0.98,
+     1.0
+    ],
+    "near2": [
+     0.99,
+     0.99,
+     1.0
+    ],
+    "shore": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "night_2329_to_2348_live_pair_26_samples": {
+    "far": 1.005,
+    "far2": 0.998,
+    "mid1": 0.936,
+    "mid2": 0.914,
+    "near": 0.976,
+    "near2": 0.94,
+    "sand": 0.996
+   },
+   "night_against_stored_w503_frames": {
+    "far": 0.859,
+    "mid": 1.222,
+    "near": 1.157,
+    "note": "Six frames only, less than one 31 s wave. The live pair at one camera replaces this reading. The stored frames have no recorded view matrix."
+   }
+  },
+  "2 Yahse (260, weather 0)": {
+   "result": "pass",
+   "zone_in_camera_0935_to_0948_live_pair_30_samples": "Row means 60 to 220 within 4 percent; both clients show the same brightness pulse of about 19 s on the sand (swing 57 and 51).",
+   "crest_camera_against_the_2026_12_26_reference_series": {
+    "clear_sky_level_ratio": [
+     0.989,
+     1.003
+    ],
+    "crest_term": {
+     "reference": -3.4,
+     "kuluu": -3.6
+    },
+    "under_canopy_level_ratio": [
+     0.976,
+     1.064
+    ]
+   },
+   "note": "The Kuluu census reports the element age, so the crest age is measured here. The best shift is -40 frames."
+  },
+  "3 Buburimu (118, -150 19.1 -340, rotation 64, pitch -0.349, weather 1)": {
+   "result": "pass",
+   "live_pair_24_samples_median_ratio": {
+    "near_left": [
+     0.98,
+     0.98,
+     0.98
+    ],
+    "near_low_left": [
+     0.99,
+     0.99,
+     0.99
+    ],
+    "mid": [
+     1.02,
+     1.05,
+     1.07
+    ],
+    "sea_below_horizon": [
+     0.95,
+     1.0
+    ],
+    "sky": [
+     0.94,
+     0.99
+    ]
+   },
+   "swing": {
+    "near_left": [
+     10.0,
+     9.5
+    ],
+    "near_low_left": [
+     19.0,
+     22.2
+    ],
+    "mid": [
+     2.7,
+     4.4
+    ]
+   },
+   "note": "Swing of the mid box is 1.6 times the reference, at 4 levels. The reference help bar covers part of the sky, so the sky boxes start below it."
+  },
+  "4 La Theine fog (102, weather 3, Vana 14.5)": {
+   "result": "pass",
+   "view_depth_weight": {
+    "reference": 0.99,
+    "kuluu": 0.97
+   },
+   "edge_fog_fraction_at_view_depth_94": {
+    "reference": 0.609,
+    "kuluu": 0.648
+   },
+   "note": "A first pass 25 s after the weather change read -0.07; its first frame was still in the weather fade. This pass waited 60 s."
+  },
+  "5 Selbina pier (248, weather 1)": {
+   "result": "pass",
+   "strip_rows_143_152": {
+    "0409_kuluu": [
+     86.5,
+     84.8,
+     76.1
+    ],
+    "0357_reference": [
+     78.5,
+     76.4,
+     68.1
+    ],
+    "1211_kuluu": [
+     145.0,
+     172.4,
+     199.7
+    ],
+    "1157_reference": [
+     130.8,
+     157.5,
+     184.6
+    ]
+   },
+   "note": "Up to 11.7 percent at a clock 12 to 14 Vana minutes later. Sea and sky are within 3.5 levels of the stage 37 frames."
+  },
+  "6 Castle Oztroja Torch Stand (151)": {
+   "result": "orientation follows the rule; the fire differs",
+   "hi_and_hi2": "302 element samples at pitch 0 and 0.31: X and Y axes have view z 0.0. Length changes with age. In 176b6a6db Y had view z -0.06.",
+   "difference": "Hard-edged flat squares in Kuluu, a soft flame in the reference. The control build shows the same."
+  },
+  "7 in10 (125)": {
+   "result": "pass",
+   "view_axes_at_pitch_0.312_up": {
+    "kuluu": [
+     [
+      0.449,
+      0,
+      0
+     ],
+     [
+      0,
+      -1.142,
+      0.369
+     ],
+     [
+      0,
+      0,
+      0.4
+     ]
+    ],
+    "reference_recorded": [
+     [
+      0.924,
+      0,
+      0
+     ],
+     [
+      0,
+      -1.142,
+      0.369
+     ],
+     [
+      0,
+      0,
+      0.4
+     ]
+    ]
+   },
+   "level": [
+    [
+     0.52,
+     0,
+     0
+    ],
+    [
+     0,
+     -1.2,
+     0
+    ],
+    [
+     0,
+     0,
+     0.4
+    ]
+   ],
+   "note": "X length follows the element age."
+  },
+  "8 Jugner rain (104, -97 4 385, weather 6)": {
+   "result": "pass",
+   "world_axes_at_4_yaws_x_3_pitches": {
+    "~1ra": "X (0.3,0,0), Y (0,2,0)",
+    "~1h0": "X (s,0,0), Y (0,0,s)"
+   },
+   "reference_recorded": "curtain along world X and Y, splash along X and Z",
+   "note": "Replaces the zone 205 pose; same word."
+  },
+  "Leviathan arrival (100, -80 0 -480.1)": {
+   "result": "slope pass; opacity differs",
+   "slope": "Near bands fall from upper left to lower right in both.",
+   "upper_left_box": {
+    "reference": [
+     238,
+     239,
+     238
+    ],
+    "kuluu": [
+     88,
+     99,
+     86
+    ]
+   }
+  },
+  "Home point crystal (230)": {
+   "result": "pass",
+   "nak1_view_axes": {
+    "kuluu": [
+     [
+      -0.866,
+      0,
+      -0.5
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0.5,
+      0,
+      -0.866
+     ]
+    ],
+    "reference_recorded": "the same turn, artifacts/implement-084c-w769/match.txt line 134"
+   },
+   "frame": "crystal and base glow match by eye in a live pair"
+  },
+  "La Theine rain (102, weather 6)": {
+   "result": "pass",
+   "live_pair_10_samples": {
+    "whole_frame_level": 1.02,
+    "boxes": [
+     1.0,
+     1.06
+    ]
+   },
+   "splash_live": 30,
+   "pond_from_the_rim": 1.04
+  },
+  "Opening event 367 flat-fill shot (241)": {
+   "result": "pass",
+   "jack_of_spades": "Drawn with no name in 6 of 6 frames (0 name-coloured pixels).",
+   "dialog": "Nanaa Mihgo and the own name are drawn."
+  }
+ },
+ "server_note": "!addtime cleared both map sessions in the same second once (FFXI-4001), and the pair was launched again.",
+ "not_run": [
+  "Zone 205 pose of the list",
+  "fk50.168, by instruction"
+ ]
+}

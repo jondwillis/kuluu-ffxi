@@ -524,10 +524,26 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
             narrow: Some(STNPC_FLAGS),
         };
     }
-    let target = match c.rest {
-        "on" => resolve_action_target("", c.entities, c.self_pos, c.current_target),
-        token if token.starts_with('<') => resolve_target_token(token, c).ok(),
-        name => resolve_action_target(name, c.entities, c.self_pos, c.current_target),
+    // `<st>` holds the line for the cursor as `/check <st>` does, so it opens on the
+    // main target or else the caster, and the confirm runs this line again with the pick.
+    // Engaged, the pick switches the battle target; that case and the suffixed forms
+    // are unobserved.
+    let picked = match sub_target_token(c.rest) {
+        Some(narrow) => match c.facts.sub_target_pick {
+            Some(id) => Some(id),
+            None => return SlashOutcome::HoldForSubTarget { narrow },
+        },
+        None => None,
+    };
+    let target = match (picked, c.rest) {
+        (Some(id), _) => c
+            .entities
+            .iter()
+            .find(|e| e.id == id)
+            .map(|e| (e.id, e.act_index)),
+        (None, "on") => resolve_action_target("", c.entities, c.self_pos, c.current_target),
+        (None, token) if token.starts_with('<') => resolve_target_token(token, c).ok(),
+        (None, name) => resolve_action_target(name, c.entities, c.self_pos, c.current_target),
     };
     let Some((id, index)) = target else {
         return SILENT;
@@ -539,7 +555,7 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
         return SlashOutcome::Feedback(crate::view_native::engage::claimed_feedback());
     }
     let current_target_token = c.rest.eq_ignore_ascii_case("<t>");
-    if engaged && current_target_token {
+    if engaged && (current_target_token || picked.is_some()) {
         return SlashOutcome::Command(AgentCommand::Action {
             target_id: id,
             target_index: index,
@@ -1018,6 +1034,17 @@ pub(super) fn check_target(c: &SlashCtx) -> Option<CheckArg> {
             .ok()
             .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
-    let picked = resolve_action_target(arg, c.entities, c.self_pos, c.current_target);
+    // With a player targeted, the reference's `/check` of a name that matches
+    // nobody checked that player. Other targets and the other check words are
+    // unobserved.
+    let picked =
+        resolve_action_target(arg, c.entities, c.self_pos, c.current_target).or_else(|| {
+            let target = c.current_target?;
+            let player = c
+                .entities
+                .iter()
+                .find(|e| e.id == target && e.kind == kuluu_snapshot::EntityKind::Pc)?;
+            (c.cmd == "check").then_some((player.id, player.act_index))
+        });
     picked.map(|(id, idx)| CheckArg::Entity(id, idx))
 }

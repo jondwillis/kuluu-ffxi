@@ -39,7 +39,7 @@ The low 12 bits are the target index. Confirm each id with `discover --all --id 
 
 The 0x3E spline plays while the ship arrives at and leaves the berth. A rider sees it from the dock zone.
 
-1. Stage both characters on the Mhaura dock (zone 249) within about 30 yalms of the berth. An entity beyond about 35 yalms has no actor, and `hook` rows then hold only the entity position. Use the baseline profile and default camera.
+1. Stage both characters on the Mhaura dock (zone 249) within about 30 yalms of the berth. An entity without an actor has `hook` rows that hold only the entity position. The reference gives the nearest 50 entities an actor ([record](actor-body-limit-paired-implement-084c-w776-20261226.json)). Use the baseline profile and default camera.
 2. Reference: `python3 -u scripts/transport_pose_sampler.py reference --port P discover --all --id 17797182`. Note `index` and `actor`.
 3. Reference: `python3 scripts/transport_pose_sampler.py reference --port P --reference-root build/reference-november hook install --ids 17797182`. It fails closed on another build. Pass the same `--reference-root` to `follow`.
 4. Reference: `python3 -u scripts/transport_pose_sampler.py reference --port P --reference-root build/reference-november hook follow --seconds 1200 --every 2 --out build/<actor>/ref-frames.jsonl`. 1200 s covers one 1152 s cycle.

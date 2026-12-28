@@ -15,6 +15,9 @@ pub mod actor_diag;
 pub mod actor_draw_budget;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_highlight;
+/// The optional limit on how many entities own an actor.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod actor_limit;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod actor_motion;
 #[cfg(not(target_arch = "wasm32"))]
@@ -63,6 +66,7 @@ pub mod melee_swing;
 pub mod model_slot_visibility;
 pub mod motion_facing;
 pub mod mount_departure;
+pub mod mount_scale;
 pub mod near_camera_fade;
 pub mod npc_arrival_timing;
 #[cfg(not(target_arch = "wasm32"))]

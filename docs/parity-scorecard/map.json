@@ -761,11 +761,20 @@
   {
    "family": "map",
    "scenario": "Wide Scan list name for an entry whose 0x0F4 sName has an underscore",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference lists the zone table name and ignores sName; Kuluu bbd6f612c lists sName with a space. Fix written uncompiled.",
+   "reason": "Kuluu fec83f0f7 shows the zone table name Forest Hare, as the reference does.",
    "bead": "kuluu-next-fozq",
-   "evidence": "docs/pet-and-wide-scan-name-observation-20261226.json; artifacts/implement-084c-w756/widescan_ref_sname_ignored.png, widescan_kuluu.png",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/pet/widescan_kuluu.png, artifacts/implement-084c-w756/widescan_ref_sname_ignored.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
+   "status": "matched",
+   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
+   "bead": "kuluu-next-zdd.141",
+   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
    "identity": "november"
   },
   {
@@ -775,6 +784,16 @@
    "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): Bastok Mines, same grid pitch, marker position and fitted sheet.",
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell label for a position off the map sheet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "bead": "kuluu-next-l05qz",
+   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
    "identity": "november"
   },
   {
@@ -798,12 +817,11 @@
   {
    "family": "map",
    "scenario": "Map > Change Map list: five rows stay visible at the end of the list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Cursor on the last of seven rows: reference keeps five rows, Kuluu draws three (four on the row before).",
+   "status": "matched",
+   "reason": "Last row keeps five rows and the scroll bar, as the stored reference.",
    "bead": "kuluu-next-rvly.48",
-   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/maplist/cm_end_sheet.png; artifacts/implement-d433-w229/maplist/ml_m.png",
-   "identity": "d433-w237-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "map",
@@ -813,6 +831,26 @@
    "reason": "The reference draws three yellow-green leaves at the category 4 table positions; Kuluu draws none.",
    "bead": "kuluu-next-rvly.50",
    "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the ZoneChange marker (category 5) in Windurst Walls",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a blue segmented ring at the category 5 table position; Kuluu draws none.",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
+   "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a teal up arrow and a teal down arrow at the category 7 and 8 positions; Kuluu draws none.",
+   "bead": "kuluu-next-rvly.52",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
    "identity": "november"
   }
  ]

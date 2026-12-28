@@ -375,6 +375,8 @@ pub struct DialogSession {
     event_work: ffxi_event::EventWork,
     /// The Casting Time pane readout installed on every event VM.
     casting_time: ffxi_event::CastingTimeReadout,
+    /// The host's window aspect, read as each event starts.
+    background_aspect: crate::background_aspect_record::BackgroundAspectRecord,
     /// The music player installed on every event VM, once the host names one.
     music: Option<ffxi_event::MusicReadout>,
     /// The race data installed on every event VM.
@@ -489,6 +491,7 @@ impl DialogSession {
             zone_songs: Default::default(),
             event_work: Default::default(),
             casting_time: Default::default(),
+            background_aspect: Default::default(),
             music: None,
             chocobo_race_data: None,
             pending_motion_holds: std::collections::HashMap::new(),
@@ -747,6 +750,7 @@ impl DialogSession {
                     runner.set_game_clock(clock);
                 }
                 runner.set_casting_time_readout(self.casting_time.clone());
+                runner.set_event_data_entry_67(self.background_aspect.step());
                 if let Some(data) = &self.chocobo_race_data {
                     runner.set_chocobo_race_data(data.clone());
                 }
@@ -1800,6 +1804,14 @@ impl DialogSession {
         self.emote_files = files;
     }
 
+    /// Install the host's Background Aspect Ratio record for every later event.
+    pub fn set_background_aspect(
+        &mut self,
+        record: crate::background_aspect_record::BackgroundAspectRecord,
+    ) {
+        self.background_aspect = record;
+    }
+
     /// Install the host's Casting Time readout for every later event VM.
     pub fn set_casting_time_readout(&mut self, readout: ffxi_event::CastingTimeReadout) {
         self.casting_time = readout;
@@ -2661,7 +2673,8 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
-    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`].
+    /// 0x7E cases 3 and 6 ride [`AgentEvent::EventActorMount`], or
+    /// [`AgentEvent::CsChocoboParts`] for the local player.
     ChocoboMount {
         target: CutsceneActor,
         race: u8,
@@ -3389,8 +3402,13 @@ impl CutsceneScope {
                     mount: Some(kuluu_snapshot::Mount::EventChocobo { race, models }),
                 });
             }
-            // The local player's mount state carries no colour or part words.
-            ResolvedCue::ChocoboMount { .. } => {}
+            ResolvedCue::ChocoboMount {
+                target: CutsceneActor::LocalPlayer,
+                race,
+                models,
+            } => {
+                let _ = event_tx.send(AgentEvent::CsChocoboParts { race, models });
+            }
             ResolvedCue::ActorScale { actor, percent } => {
                 let _ = event_tx.send(AgentEvent::EventActorScale { actor, percent });
             }
@@ -4054,8 +4072,9 @@ fn frame_to_dialog(
         let rows = ffxi_event::split_color_runs(&substitute(text[..at].to_string())).0;
         (rows.len() + 1) as u32
     });
+    let prompt_key_items = key_item_names(&text, &params, items);
     let (prompt_text, prompt_runs) = ffxi_event::split_color_runs(&substitute(text));
-    let prompt_colors = prompt_runs
+    let mut prompt_colors: Vec<kuluu_snapshot::ChoiceColorRun> = prompt_runs
         .into_iter()
         .map(|run| kuluu_snapshot::ChoiceColorRun {
             start: run.start as u32,
@@ -4063,6 +4082,7 @@ fn frame_to_dialog(
             code: run.code,
         })
         .collect();
+    prompt_colors.extend(key_item_runs(&prompt_text, &prompt_key_items));
     let (choices, choice_colors): (Vec<String>, Vec<Vec<kuluu_snapshot::ChoiceColorRun>>) = choices
         .into_iter()
         .map(|choice| {
@@ -4136,7 +4156,7 @@ fn frame_to_dialog(
     }
 }
 
-/// The key-item names a choice row substitutes, in order of appearance.
+/// The key-item names a prompt or a choice row substitutes, in order of appearance.
 fn key_item_names(raw: &str, params: &[i32], items: &ItemWording) -> Vec<String> {
     spanned_entity_names(raw, params, items)
         .into_iter()
@@ -4146,7 +4166,7 @@ fn key_item_names(raw: &str, params: &[i32], items: &ItemWording) -> Vec<String>
 }
 
 /// Colour runs that cover each key-item name in the substituted row `text`.
-/// The reference draws these names in the key-item colour inside choice rows.
+/// The reference draws these names in the key-item colour inside choice rows and query titles.
 fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColorRun> {
     let mut runs = Vec::new();
     let mut from = 0;
@@ -10578,6 +10598,60 @@ pub(crate) mod tests {
             .map(|run| (&prompt[run.start as usize..run.end as usize], run.code))
             .collect();
         assert_eq!(runs, [("new", 5), ("original", 5)]);
+    }
+
+    /// A query title that names a key item carries the key-item run over the
+    /// name alone, so the article and the question stay in the body colour.
+    #[test]
+    fn a_query_title_carries_its_key_item_run() {
+        let active = ActiveEvent {
+            event_zone: 0,
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 9,
+            agent_event_id: (0x0102u32 << 16) | 9,
+            npc_name: Some("Phantom Gems".to_string()),
+        };
+        let frame = ffxi_event::DialogFrame {
+            placement: None,
+            speaker_index: Some(4),
+            text: format!("Receive the {{{MARKER_KEY_ITEM}:0}}?"),
+            choices: vec!["Yes.".to_string(), "No.".to_string()],
+            params: vec![2544],
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            segments: Vec::new(),
+            segment: 0,
+            appended_from: None,
+            default_choice: 1,
+            choice_ids: Vec::new(),
+            map_rows: Vec::new(),
+            item_rows: Vec::new(),
+            item_card: None,
+            maze_view: None,
+            query_serial: 0,
+            string_slots: Default::default(),
+            name_slots: Default::default(),
+            log_mode: None,
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &two_key_item_wording(),
+            &[],
+            false,
+        );
+        let prompt = dialog.prompt.as_deref().expect("prompt");
+        let runs: Vec<_> = dialog
+            .prompt_colors
+            .iter()
+            .map(|run| (&prompt[run.start as usize..run.end as usize], run.code))
+            .collect();
+        let name = two_key_item_wording()
+            .key_item_name(2544)
+            .expect("fixture key item");
+        assert_eq!(runs, [(name.as_str(), kuluu_snapshot::CHOICE_RUN_KEY_ITEM)]);
+        assert!(prompt.starts_with("Receive the "), "{prompt}");
     }
 
     /// The event item-information card's item rides the frame to the viewer.

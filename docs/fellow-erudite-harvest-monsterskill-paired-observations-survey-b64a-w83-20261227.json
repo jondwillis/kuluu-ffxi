@@ -1,0 +1,61 @@
+{
+ "actor": "survey-b64a-w83",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour) for cases that use an overlay or injection",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS, 1280x720",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 15 FPS",
+  "server": "local slot 0, lazy, --why inject, --from trial, settings harvest-festival-2005-settings",
+  "characters": "Shadecheck (reference), Shadenative (Kuluu), private copies"
+ },
+ "cases": [
+  {
+   "id": "Q1",
+   "bead": "kuluu-next-f6s0.28.17.2",
+   "zone": 230,
+   "fixture": "erudite-moogle-talk-3637-3638",
+   "inputs": "synS 7, Talk actor 17719720, view/purchase prizes, rows 2, 3, 4: Enter, confirm default No, Up, Enter; then synEEnd 1 and Yes on row 3.",
+   "result": "matched: lines 16777, confirm 16778 'Purchase 0 ? (N pt.)' / 'Yes. (Cost: 0 pt.)' / 'No.', the list returned at 90 and 80 pt with the cursor on the bought row, and num[7] = 1 closes the event with no line on both. differs: Kuluu draws the II and III suffix of the item name white (reference green); Kuluu list rows 3 and 4 cross the window border.",
+   "limits": "The overlay sends no item and no obtain line. The end_para sent after num[7] was not captured on the wire.",
+   "bugs": [
+    "kuluu-next-f6s0.28.17.3",
+    "kuluu-next-f6s0.28.17.4"
+   ],
+   "goldens": [
+    "docs/trial-goldens/erudite-stack-confirm.json",
+    "docs/trial-goldens/erudite-stack-yes-list.json",
+    "docs/trial-goldens/erudite-stack-end-reply.json"
+   ]
+  },
+  {
+   "id": "H1",
+   "bead": "kuluu-next-f6s0.27.104",
+   "zone": 230,
+   "fixture": "harvest-festival-2005-settings",
+   "inputs": "Trick Staff (17565) equipped with /equip on both; 12 Acorn Cookies; bag size +20; actor 17719306 Apairemant at (69.6, 2, -2.2). Reference: Trade window; Kuluu: agent npc_trade. Repeat until the server roll gives the reward.",
+   "result": "matched: 'Here, take this...' then 'Obtained: Treat staff.' on both (reference on the first trade, Kuluu on the third). The reference chat_log appends a '1' to the message text; its window does not draw it.",
+   "golden": "docs/trial-goldens/harvest-treat-staff-upgrade.json"
+  },
+  {
+   "id": "H2",
+   "bead": "kuluu-next-f6s0.27.104",
+   "zone": 230,
+   "inputs": "!exec player:messageSpecial(7401) on each client. synthetic provider (not LSB-produced behaviour): LSB harvest_festivals.lua compares player:getZoneName() (a string) with numeric zone ids, so the pitchfork hint branch never runs.",
+   "result": "matched: line 7401 drawn with the same text on both.",
+   "golden": "docs/trial-goldens/harvest-pitchfork-hint-7401.json"
+  },
+  {
+   "id": "S1",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "kind": "static DAT read, no trial",
+   "source": "game 30261102_0 event DAT file id 5838 (ROM3/0/84.DAT), block of actor 16851311, event 54; instruction widths from ffxi-event/src/opcode_meta.rs",
+   "result": "Offset 36: opcode 0x13 (random below) stores work[1] in 0..2 (operand References[6]=2, highest result). The work[11]==1 block then prints References[7], [8] or [9] (dialog ids 7276, 7288, 7300) for work[1] = 0, 1, 2 (opcodes 0x02 and 0x1D at offsets 41-97). Later blocks repeat this with other ids. A random opcode picks the first line; work[11] picks the group. Where work[11] is written (calls at offsets 30 and 33) was not read.",
+   "open": "The reference printed one line five times of five, which does not fit a uniform draw. Ten repeats per client were not run."
+  }
+ ],
+ "frames": "artifacts/survey-b64a-w83/",
+ "not_run": [
+  "kuluu-next-f6s0.27.15.9: ten repeats of event 54 per client, events 55 to 58 in Holla or Mea",
+  "kuluu-next-1yjl.11.5: /monsterskill as a Monstrosity character"
+ ]
+}

@@ -1561,12 +1561,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: place a furnishing on top of another one (green surface cells)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference observed; Kuluu code written uncompiled for cells, colours, height, packet level, moving a surface and dim Remove. No live Kuluu check yet.",
+   "reason": "Kuluu fec83f0f7: the eight stored cases match on 2F: cells, colours, grey refusals, rider order in one bundle, Remove dim, Remove All order and height after a new login.",
    "bead": "kuluu-next-8lzur",
-   "evidence": "docs/mog-house-stacking-reference-implement-084c-w764-20261226.json; artifacts/implement-084c-w764/",
-   "identity": "084c-w764-6de35a055"
+   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/ m2-*.jpg against artifacts/implement-084c-w764/",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -1617,13 +1617,12 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 136c7ef4d: only the accepted first change is marked worn and shown, also after a reopen; a single change marks without reopening.",
-   "bead": "kuluu-next-17wcy",
-   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mannequin-rapid-change; docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json; artifacts/implement-d433-w222/mh6_kuluu.png, artifacts/implement-d433-w222/mh9_kuluu.png, artifacts/implement-d433-w222/mh11_kuluu.png",
-   "identity": "d433-w222-136c7ef4d"
+   "scenario": "Mog House Layout list title with a two-digit count (10 or more furnishings)",
+   "status": "unverified",
+   "reason": "Kuluu fec83f0f7 scrolls the title at 11/50; the reference at two digits is not observed.",
+   "bead": "kuluu-next-0ox52",
+   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/m2-list3.jpg",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -1739,6 +1738,16 @@
    "bead": "kuluu-next-f6s0.24.20",
    "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/c2",
    "identity": "survey-b64a-w29-176b6a6db"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House mannequin: a second gear change within 1 s leaves the menu showing what the server holds",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 136c7ef4d: only the accepted first change is marked worn and shown, also after a reopen; a single change marks without reopening.",
+   "bead": "kuluu-next-17wcy",
+   "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case mannequin-rapid-change; docs/mog-house-mannequin-rapid-change-paired-implement-d433-w211-20261227.json; artifacts/implement-d433-w222/mh6_kuluu.png, artifacts/implement-d433-w222/mh9_kuluu.png, artifacts/implement-d433-w222/mh11_kuluu.png",
+   "identity": "d433-w222-136c7ef4d"
   },
   {
    "family": "mog-house",

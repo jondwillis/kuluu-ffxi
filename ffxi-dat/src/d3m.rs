@@ -9,6 +9,15 @@ pub const D3M_MAGIC: u32 = 6;
 const D3M_MARKER_MASK: u16 = 0xF;
 const D3M_VERTEX_ARRAY_MARKERS: std::ops::RangeInclusive<u16> = 5..=6;
 
+// FFXiMain.dll reference-november 0x1003FD70 (vertex array) and 0x1003FCF0 (names): a marker
+// below 5 keeps its material names at payload +0x10 and its vertices at payload +0x50, whatever
+// the material count. Marker 3 is the only such shipped marker whose chunks hold the declared
+// triangles: 234 of them, in zone, furnishing and ship DATs. The rest of the header matches the
+// vertex-array layouts.
+const D3M_FIXED_LAYOUT_MARKER: u16 = 3;
+const D3M_FIXED_NAMES_OFFSET: usize = 0x10;
+const D3M_FIXED_VERTEX_OFFSET: usize = 0x50;
+
 pub const D3M_VERTEX_STRIDE: usize = 36;
 const D3M_MATERIAL_LEN: usize = 16;
 const D3M_MAT_COUNT_OFFSET: usize = 0x04;
@@ -65,14 +74,17 @@ pub struct D3m {
 
     pub num_triangles: u16,
 
+    /// The materials the chunk lists. Each names a texture, which may resolve to nothing. The
+    /// reference picks the stage table from this count, not from the resolved texture
+    /// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
+    pub material_count: u8,
     pub texture_name: [u8; 16],
     pub vertices: Vec<D3mVertex>,
 }
 
 /// The 16 raw bytes of the first material name of a D3m chunk body, the name a texture link
 /// compares. All zero when the chunk lists no material. A marker below 5 keeps its name at
-/// payload +0x10, which [`D3m::parse`] does not decode. `None` for an unknown marker or a
-/// short body.
+/// payload +0x10. `None` for an unknown marker or a short body.
 pub fn raw_texture_name(body: &[u8]) -> Option<[u8; 16]> {
     if body.len() < D3M_COUNT_TABLE_OFFSET {
         return None;
@@ -102,7 +114,8 @@ impl D3m {
             });
         }
         let marker = u16::from_le_bytes([body[0], body[1]]) & D3M_MARKER_MASK;
-        if !D3M_VERTEX_ARRAY_MARKERS.contains(&marker) {
+        let fixed_layout = marker == D3M_FIXED_LAYOUT_MARKER;
+        if !fixed_layout && !D3M_VERTEX_ARRAY_MARKERS.contains(&marker) {
             return Err(DatError::TruncatedChunk {
                 offset: 0,
                 needed: D3M_MAGIC as usize,
@@ -113,8 +126,14 @@ impl D3m {
         let extra_count = body[D3M_EXTRA_COUNT_OFFSET] as usize;
         let num_triangles =
             u16::from_le_bytes([body[D3M_TRI_COUNT_OFFSET], body[D3M_TRI_COUNT_OFFSET + 1]]);
-        let materials_at = material_table_offset(mat_count, extra_count);
-        let vertices_at = vertex_offset(mat_count, extra_count);
+        let (materials_at, vertices_at) = if fixed_layout {
+            (D3M_FIXED_NAMES_OFFSET, D3M_FIXED_VERTEX_OFFSET)
+        } else {
+            (
+                material_table_offset(mat_count, extra_count),
+                vertex_offset(mat_count, extra_count),
+            )
+        };
         if body.len() < vertices_at {
             return Err(DatError::TruncatedChunk {
                 offset: materials_at,
@@ -175,6 +194,7 @@ impl D3m {
         Ok(Self {
             name,
             num_triangles,
+            material_count: body[D3M_MAT_COUNT_OFFSET],
             texture_name,
             vertices,
         })
@@ -290,6 +310,7 @@ mod tests {
 
         let d = D3m::parse(*b"d3m0", &body).unwrap();
         assert_eq!(d.num_triangles, 1);
+        assert_eq!(d.material_count, 1);
         assert_eq!(d.texture_name_str(), "flame_a");
         assert_eq!(d.vertices.len(), 3);
 
@@ -379,6 +400,27 @@ mod tests {
         assert!(D3m::parse(*b"mk5 ", &body).is_ok());
         body[0] = 7;
         assert!(D3m::parse(*b"mk7 ", &body).is_err());
+    }
+
+    /// The layout of Port Bastok's `effe/ligh/lita` and `lihe`: vertices at +0x50 and, with a
+    /// material count, the name at +0x10.
+    #[test]
+    fn marker_3_reads_names_at_0x10_and_vertices_at_0x50() {
+        for (mats, name) in [(0u8, ""), (1, "lt")] {
+            let mut body = vec![0u8; 0x50];
+            body[0] = 3;
+            body[4] = mats;
+            body[6] = 1;
+            body[0x10..0x12].copy_from_slice(b"lt");
+            for x in [1.0f32, 2.0, 3.0] {
+                append_vertex(&mut body, [x, 0.0, 0.0], [128, 64, 0, 64], [0.0, 0.0]);
+            }
+            let d = D3m::parse(*b"lita", &body).unwrap();
+            assert_eq!(d.texture_name_str(), name, "mats={mats}");
+            assert_eq!(d.vertices.len(), 3);
+            assert_eq!(d.vertices[2].pos, [3.0, 0.0, 0.0]);
+            assert_eq!(d.vertices[0].color, [1.0, 0.5, 0.0, 0.5]);
+        }
     }
 
     #[test]

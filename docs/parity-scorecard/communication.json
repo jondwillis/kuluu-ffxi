@@ -1820,16 +1820,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
-   "bead": "kuluu-next-zdd.7.15",
-   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
-   "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
    "scenario": "Commands list on the player's own pet: no Chat row",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1840,6 +1830,16 @@
   },
   {
    "family": "communication",
+   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
+   "bead": "kuluu-next-zdd.7.15",
+   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
    "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1847,14 +1847,6 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1959,6 +1951,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -2068,11 +2068,76 @@
   {
    "family": "communication",
    "scenario": "Link List member name colour by party state (none, in a party, party leader)",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Leader yellow (reference 255,255,190; Kuluu 249,249,189), member cyan and solo white in both.",
+   "bead": "kuluu-next-mwmc.9",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member name colours: leader, member and solo member",
+   "status": "matched",
+   "reason": "Yellow, cyan and white in both.",
+   "bead": "kuluu-next-mwmc.9",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List job column width for a member with a visible job",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27 paired: reference white for no party, cyan in a party, yellow party leader; Kuluu fec83f0f7 white for all, cursor row yellow.",
-   "bead": "kuluu-next-mwmc.9",
-   "evidence": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json, artifacts/survey-b64a-w52/ls/",
+   "reason": "Kuluu text is 1.5-1.65x wider, clips the job and the cursor bar covers only that column.",
+   "bead": "kuluu-next-mwmc.11",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results rows shorten a 10-letter character name with an ellipsis",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'Surveysix...'; Kuluu prints the whole name.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights on hover and opens on click; Kuluu does neither.",
+   "bead": "kuluu-next-zdd.156",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area zone list: a mouse click runs the search",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the search on a zone row click; Kuluu does nothing.",
+   "bead": "kuluu-next-zdd.156",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from zone 274 leaves out a player in zone 277",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from zone 277 lists the region without the searcher's zone",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "identity": "november"
   }
  ]

@@ -16,6 +16,8 @@
 --   When the option is at least 100, synCost cards (default 1) are removed and item synPrize (default 4096) is given
 --     with the zone's obtained line. A character with too few cards is refused with a printed line.
 -- Stage with: !additem 2677 12.
+-- A nonzero synE starts that event with synP0..synP7 and does not advance the cycle.
+-- Event 71 reaches query 8297 only with p0 1 or 2; its scent query needs p2 above 0 (kuluu-next-f6s0.27.53).
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -48,6 +50,15 @@ end
 entity.onTrigger = function(player, npc)
     if player:getLocalVar('synAward') == 1 then
         player:startEvent(72, player:getItemCount(CARD), 0, 0, 0, 0, 0, 0, 0)
+        return
+    end
+    local e = player:getLocalVar('synE')
+    if e ~= 0 then
+        local q = {}
+        for i = 0, 7 do
+            q[i + 1] = player:getLocalVar('synP' .. i)
+        end
+        player:startEvent(e, q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8])
         return
     end
     local n = player:getLocalVar('syntheticEvent')

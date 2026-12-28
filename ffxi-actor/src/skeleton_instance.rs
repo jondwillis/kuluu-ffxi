@@ -102,18 +102,33 @@ impl PoseComposition<'_> {
     }
 }
 
-/// The joint a rider is pinned to when [`MountAttach`] applies — the hip, which
-/// every FFXI skeleton files third and which the rest of the body composes from
-/// (research/xim resource/SkeletonInstance.kt, updateCurrentJointTransform).
+/// The hip, which every FFXI skeleton files third.
 pub const HIP_JOINT: usize = 2;
 
+/// Moves a whole posed rider so that its seat point rests on the mount's
+/// (docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json).
 #[derive(Debug, Clone, Copy)]
 pub struct MountAttach {
-    pub mount_joint_world: Vec3,
+    /// The mount's seat point for the rider's race, in the pose frame both actors share.
+    pub seat: Vec3,
 
-    pub facing_dir: f32,
+    /// The rider's turn away from the mount's heading, in radians.
+    pub turn: f32,
+}
 
-    pub rider_rotation: f32,
+/// Rest the rider's seat point on `mount`. A skeleton without the point stays in place.
+fn seat_rider(world: &mut [Mat4], skeleton: &Skeleton, mount: MountAttach) {
+    let Some(point) = standard_joint_world_position(
+        world,
+        skeleton,
+        ffxi_dat::skel::standard_position::RIDER_SEAT,
+    ) else {
+        return;
+    };
+    let shift = (mount.seat - point).extend(0.0);
+    for joint in world {
+        joint.w_axis += shift;
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -346,6 +361,10 @@ fn compose_pose_into(
         mount,
         policy,
     } = composition;
+    let root = RootTransform {
+        facing_dir: root.facing_dir + mount.map_or(0.0, |mount| mount.turn),
+        ..root
+    };
     let n = skeleton.joints.len();
     out.clear();
     out.resize(n, Mat4::IDENTITY);
@@ -396,19 +415,6 @@ fn compose_pose_into(
             let transform = if override_parent[i].is_some() {
                 let parent = jt[override_parent[i].unwrap()].unwrap();
                 update_with_parent_override(parent, get_anim(i), policy)
-            } else if i == HIP_JOINT {
-                if let Some(m) = mount {
-                    mount_attach_transform(m, policy)
-                } else {
-                    update_joint(
-                        skeleton,
-                        i,
-                        effective_parent.and_then(|p| jt[p]),
-                        &get_anim,
-                        root,
-                        policy,
-                    )
-                }
             } else {
                 update_joint(
                     skeleton,
@@ -426,7 +432,12 @@ fn compose_pose_into(
         }
 
         match missing_parent {
-            None => return Ok(()),
+            None => {
+                if let Some(mount) = mount {
+                    seat_rider(out, skeleton, mount);
+                }
+                return Ok(());
+            }
             Some(joint) if !progressed => {
                 return Err(PoseGraphError::UnresolvedCycle { joint });
             }
@@ -511,15 +522,6 @@ fn update_joint(
             },
         },
     }
-}
-
-fn mount_attach_transform(m: MountAttach, policy: PosePolicy) -> JointTransform {
-    JointTransform::from_srt(
-        Vec3::ONE,
-        Quat::from_rotation_y(m.facing_dir - std::f32::consts::FRAC_PI_2 + m.rider_rotation),
-        m.mount_joint_world,
-        policy,
-    )
 }
 
 fn update_with_parent_override(
@@ -1218,29 +1220,44 @@ mod tests {
     }
 
     #[test]
-    fn mount_attach_overrides_joint_2_and_propagates() {
-        let s = skel(vec![
+    fn a_rider_moves_as_a_whole_until_its_seat_point_rests_on_the_mount() {
+        let mut s = skel(vec![
             joint(None, [0.0, 0.0, 0.0]),
-            joint(Some(0), [0.0, 1.0, 0.0]),
-            joint(Some(1), [9.0, 9.0, 9.0]),
-            joint(Some(2), [0.0, 0.0, 2.0]),
+            joint(Some(0), [0.0, -1.0, 0.0]),
+            joint(Some(1), [0.0, 0.0, 2.0]),
         ]);
-        let mount = MountAttach {
-            mount_joint_world: Vec3::new(3.0, 4.0, 5.0),
-            facing_dir: 0.0,
-            rider_rotation: 0.0,
+        let root = RootTransform {
+            scale: Vec3::splat(0.5),
+            ..RootTransform::identity()
         };
-        let world = pose_world_mounted(&s, |_| None, RootTransform::identity(), &[], Some(mount));
-        let j2 = world[2].transform_point3(Vec3::ZERO);
-
-        assert!(approx(j2, Vec3::new(3.0, 4.0, 5.0), 1e-4), "j2 = {j2}");
-
-        let j3 = world[3].transform_point3(Vec3::ZERO);
-        assert!(
-            approx(j3 - j2, Vec3::new(-2.0, 0.0, 0.0), 1e-4),
-            "j3-j2 = {}",
-            j3 - j2
+        let mount = MountAttach {
+            seat: Vec3::new(3.0, -4.0, 5.0),
+            turn: 0.0,
+        };
+        let on_foot = pose_world_mounted(&s, |_| None, root, &[], None);
+        assert_eq!(
+            pose_world_mounted(&s, |_| None, root, &[], Some(mount)),
+            on_foot,
+            "a skeleton with no seat point stays in place"
         );
+
+        let seat_point = ffxi_dat::skel::standard_position::RIDER_SEAT;
+        s.references.resize(
+            seat_point + 1,
+            JointReference {
+                index: 1,
+                rotation: [0.0; 3],
+                position_offset: [0.0, 0.25, 0.0],
+            },
+        );
+        let mounted = pose_world_mounted(&s, |_| None, root, &[], Some(mount));
+        let rested = standard_joint_world_position(&mounted, &s, seat_point).unwrap();
+        assert!(approx(rested, mount.seat, 1e-4), "{rested}");
+        let shift = mounted[0].w_axis - on_foot[0].w_axis;
+        for (seated, standing) in mounted.iter().zip(&on_foot) {
+            assert!((seated.w_axis - standing.w_axis - shift).length() < 1e-4);
+            assert_eq!(seated.x_axis, standing.x_axis);
+        }
     }
 
     #[test]

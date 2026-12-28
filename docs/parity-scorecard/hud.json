@@ -609,24 +609,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
-   "status": "matched",
-   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
-   "bead": "kuluu-next-ucg3.4.1",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
-   "identity": "d433-w159-021ad327d"
-  },
-  {
-   "family": "hud",
-   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
-   "status": "matched",
-   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
-   "bead": "kuluu-next-cv60c",
-   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
-   "identity": "d433-w174-shared"
-  },
-  {
-   "family": "hud",
    "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
    "status": "matched",
    "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
@@ -642,6 +624,24 @@
    "bead": "kuluu-next-zdd.139",
    "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "status": "matched",
+   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
+   "bead": "kuluu-next-ucg3.4.1",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "hud",
+   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
+   "status": "matched",
+   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
+   "bead": "kuluu-next-cv60c",
+   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-shared"
   },
   {
    "family": "hud",
@@ -723,12 +723,11 @@
   {
    "family": "hud",
    "scenario": "Region Info Conquest map: beastmen crest colour and uncontrolled region marker",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Beastmen crest now matches (dark red ring on grey-blue). Uncontrolled marker: reference orb 14x13 px at 720 lines, Kuluu 9x9 px (the earlier 9 px reference reading did not hold).",
+   "status": "matched",
+   "reason": "Dark red crest and neutral orb match; orb about 13 px against 14-15 px.",
    "bead": "kuluu-next-zdd.149",
-   "evidence": "docs/stage39-kuluu-check-a-implement-d433-w237-20261227.json; artifacts/implement-d433-w237/rmap/markers_sheet.png; artifacts/implement-d433-w229/rmap/out_ref.png",
-   "identity": "d433-w237-561262f8c"
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
   },
   {
    "family": "hud",
@@ -779,11 +778,67 @@
   {
    "family": "hud",
    "scenario": "Compass mob dot colour",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "North Gustaberg, NIN99, one held mob dot: (233,127,123) untargeted and targeted, equal to the recorded reference reading.",
+   "bead": "kuluu-next-rvly.49",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/c1_kuluu.png; artifacts/implement-d433-w254/c2_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "hud",
+   "scenario": "Menu lists opened over a resting pointer keep focus on the first row",
+   "status": "matched",
+   "reason": "White Magic keeps Cure under a resting cursor.",
+   "bead": "kuluu-next-zdd.150",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots: Door:House entity and actors 8 yalm above the player",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference (233,127,123), Kuluu (245,60,51).",
-   "bead": "kuluu-next-rvly.49",
-   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "reason": "Kuluu draws dots for them; the reference does not (pose !pos 4 -1 -20, zone 234).",
+   "bead": "kuluu-next-rvly.47",
+   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
+   "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dot of the player's own pet and of another player's pet at the same height",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: both clients draw both Carbuncles as yellow dots.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dot as NIN: drawn up to 36 yalms",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: held hornet, dot drawn in both to 34 yalm at the same offset; Kuluu 35.5 is inside its 36 cutoff where the reference dot has faded out.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dots after a job change to NIN: shown only after the Map closes",
+   "status": "matched",
+   "reason": "survey-b64a-w68 2026-12-27: no dot in either client after !changejob at 10 to 42 yalm; both draw it after /map and close.",
+   "bead": "kuluu-next-rvly.37",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
+   "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass monster dot as NIN: fade with distance",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "survey-b64a-w68 2026-12-27: reference fades to nothing at 36 yalm (about 0.45 at 30, 0.15 at 34); Kuluu fec83f0f7 keeps more than half opacity.",
+   "bead": "kuluu-next-wsj6g",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/compass/",
    "identity": "november"
   }
  ]

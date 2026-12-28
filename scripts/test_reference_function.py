@@ -66,7 +66,8 @@ class ReferenceFunction(unittest.TestCase):
         self.assertIn('the host can replace', out.getvalue())
         self.assertNotIn('nop', out.getvalue())
 
-    def test_data_reads_the_loaded_address_and_stops_at_the_section_end(self):
+    @staticmethod
+    def image():
         image = bytearray(0x400)
         struct.pack_into('<I', image, 0x3c, 0x80)
         struct.pack_into('<H', image, 0x86, 1)
@@ -74,11 +75,46 @@ class ReferenceFunction(unittest.TestCase):
         struct.pack_into('<I', image, 0xb4, 0x10000000)
         struct.pack_into('<III', image, 0x80 + 24 + 0xe0 + 12, 0x1000, 0x14, 0x200)
         image[0x200:0x214] = struct.pack('<I', 0x1000abcd) + b'Kuluu\0' + bytes(10)
-        lines = rf.dump(bytes(image), 0x10001000, 64)
+        return bytes(image)
+
+    def test_data_reads_the_loaded_address_and_stops_at_the_section_end(self):
+        image = self.image()
+        lines = rf.dump(image, 0x10001000, 64)
         self.assertEqual(len(lines), 2)
         self.assertTrue(lines[0].startswith('10001000: 1000abcd '))
         self.assertTrue(lines[0].endswith('....Kuluu.......'))
-        self.assertEqual(rf.dump(bytes(image), 0x10002000, 16), [])
+        self.assertEqual(rf.dump(image, 0x10002000, 16), [])
+
+    def test_a_table_entry_that_holds_the_address_is_found(self):
+        self.assertEqual(rf.table_entries(self.image(), 0x1000abcd), [0x10001000])
+        self.assertEqual(rf.table_entries(self.image(), 0x1000abce), [])
+
+    def test_a_text_is_found_from_any_part_with_the_address_of_its_start(self):
+        image = self.image().replace(b'\x10Kuluu', b'\x00Kuluu')
+        self.assertEqual(rf.strings(image, 'uluu'), [(0x10001004, 'Kuluu')])
+        self.assertEqual(rf.strings(self.image(), 'absent'), [])
+
+    def test_the_constant_index_finds_the_functions_that_a_scan_finds(self):
+        tree = self.tree('build/ref', '2026-11-02')
+        index = rf.function_index(tree, self.root / 'functions.json')
+        constants = rf.constant_index(tree, self.root / 'constants.json')
+        self.assertEqual([name for name, _ in rf.users(tree, index, constants, 0x1000b000)], ['f_1000abcd'])
+        self.assertEqual(list(rf.users(tree, index, constants, 0x1000)), [])
+
+    def test_an_address_inside_a_function_names_it_and_the_index_follows_a_new_tree(self):
+        tree = self.tree('build/ref', '2026-11-02')
+
+        def run(address):
+            out = io.StringIO()
+            with mock.patch.object(rf.build_storage, 'PRIMARY', self.root), contextlib.redirect_stdout(out):
+                return rf.main([address]), out.getvalue()
+
+        code, text = run('1000abce')
+        self.assertEqual(code, 0)
+        self.assertIn('f_1000abce is inside f_1000abcd', text)
+        self.assertEqual(run('1000abff')[0], 1)
+        (tree / 'all/funcs_000.c').write_text(C.replace('abcd', 'aaaa'))
+        self.assertEqual(run('1000aaaa')[0], 0)
 
 
 if __name__ == '__main__':

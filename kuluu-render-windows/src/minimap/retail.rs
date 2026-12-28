@@ -86,7 +86,7 @@ pub struct CurrentMapCell {
     pub record: Option<ZoneMapRecord>,
     /// `None` when no row matches or the row names no map key item; the
     /// label is then `(?-?)`.
-    pub cell: Option<(char, u8)>,
+    pub cell: Option<(char, i16)>,
     /// A map row applies to the position: the exact row, else the zone's sub 0
     /// row. The current-area Map window refuses when this is false.
     pub available: bool,
@@ -605,6 +605,33 @@ mod tests {
             let feet = server_to_bevy(x, 0.0, north);
             let got = CurrentMapCell::select(zone_id, 0, &rows, feet).label();
             assert_eq!(got.as_deref(), Some(want), "zone {zone_id} at {x}, {north}");
+        }
+    }
+
+    /// Positions off the sheet, by the same static rule: no reading of the reference off the sheet
+    /// exists. The division runs toward zero, so the first 32 px left of the border still read A.
+    #[test]
+    fn a_position_off_the_sheet_reads_past_the_grid() {
+        let selbina = [ZoneMapRecord {
+            zone_id: 248,
+            sub_zone_id: 0,
+            file_id: 0,
+            key_item: Some(1),
+            size: 640,
+            x_offset: -256,
+            y_offset: -288,
+        }];
+        let cases = [
+            ((400.0, 0.0), "(R-9)"),
+            ((-330.0, 0.0), "(A-9)"),
+            ((0.0, 400.0), "(H-0)"),
+            ((0.0, -400.0), "(H-19)"),
+            ((0.0, 900.0), "(H--13)"),
+        ];
+        for ((x, north), want) in cases {
+            let feet = server_to_bevy(x, 0.0, north);
+            let got = CurrentMapCell::select(248, 0, &selbina, feet).label();
+            assert_eq!(got.as_deref(), Some(want), "at {x}, {north}");
         }
     }
 

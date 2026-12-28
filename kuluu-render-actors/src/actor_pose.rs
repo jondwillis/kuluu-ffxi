@@ -176,9 +176,16 @@ pub struct ActorPoseContext<'w> {
     pub(crate) cutscene: Option<Res<'w, crate::cutscene_actor_state::CutsceneActorState>>,
     /// The session events, read for s2c 0x05B pops.
     pub(crate) events: Option<Res<'w, kuluu_render_core::snapshot::EventLog>>,
+    /// Deaths that wait for a spell to land. Without it every wire death applies at once.
+    death_holds: Option<Res<'w, crate::defeat_latch::DeathHolds>>,
 }
 
 impl ActorPoseContext<'_> {
+    pub(crate) fn death_held(&self, world_id: u32) -> bool {
+        self.death_holds
+            .as_ref()
+            .is_some_and(|holds| holds.0.contains(&world_id))
+    }
     pub(crate) fn publication(&self) -> Option<MotionPublication> {
         self.clock.as_ref().and_then(|clock| clock.publication())
     }

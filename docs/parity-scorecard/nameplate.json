@@ -453,20 +453,20 @@
   },
   {
    "family": "nameplate",
-   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
-   "status": "matched",
-   "bead": "kuluu-next-s03a",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
-   "identity": "084c-w717-f901c428c"
-  },
-  {
-   "family": "nameplate",
    "scenario": "Linkshell pearl icon on the observer's own plate",
    "status": "matched",
    "reason": "Pearl on the own plate after equipping as No.1 and after a zone change, gone after unequip, in both clients.",
    "bead": "kuluu-next-h2jju",
    "evidence": "docs/own-linkshell-pearl-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/h2jju/l3-equip_kuluu.png, l5-zoned_kuluu.png, l6-unequip_kuluu.png and the matching _ref frames",
    "identity": "084c-w710-d601a0203"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
+   "status": "matched",
+   "bead": "kuluu-next-s03a",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   },
   {
    "family": "nameplate",
@@ -479,20 +479,21 @@
   {
    "family": "nameplate",
    "scenario": "Chocobo rider nameplate height, remote and own, at a matched camera",
-   "status": "matched",
-   "reason": "Name pixel rows are identical in both clients.",
-   "bead": "kuluu-next-dwfc.7.3",
-   "evidence": "docs/macro-palette-event-chocobo-paired-implement-084c-w761-20261226.json case chocobo-nameplate; artifacts/implement-084c-w761 (Kuluu 2f425ea6d)",
-   "identity": "november"
+   "status": "different",
+   "reason": "The reference name takes the rider's own scale while riding (Galka M 0.96, about 0.16 yalm lower); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "bead": "kuluu-next-wg4z6",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "nameplate",
    "scenario": "Chocobo rider seat height on the chocobo (local and remote)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Fix uncompiled: the rider's own mounted clip now seats him; Kuluu pinned the hip to a calibrated height above the chocobo's back. Needs a paired capture of the rebuilt client.",
+   "reason": "The reference keeps the rider's own scale while riding (Galka M 0.96, hip 2.20); Kuluu fec83f0f7 used 1.0. Hume M is 1.0 in both. Fix committed on implement-084c-w792, not yet compiled or paired.",
    "bead": "kuluu-next-mthoy",
-   "evidence": "docs/chocobo-rider-seat-observations-implement-084c-w761-20261226.json",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
    "identity": "november"
   },
   {
@@ -507,11 +508,67 @@
   {
    "family": "nameplate",
    "scenario": "Opening event 367 flat-fill shot: name label of Jack of Spades at 43 yalms",
+   "status": "matched",
+   "reason": "Kuluu draws Jack of Spades with no name in 6 of 6 flat-fill frames, as the reference does.",
+   "bead": "kuluu-next-5wrru",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/e367",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name of another player under one yalm of view depth (first person, facing)",
+   "status": "matched",
+   "reason": "Both draw the name at view depth about 1.07 yalm and hide it at about 0.93 yalm.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w770/dwfc/f107_ref.png, f107_kuluu.png, f093_ref.png, f093_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name colour of a far actor in zone fog (Korroloka Tunnel, entity fog end 64)",
+   "status": "matched",
+   "reason": "Neither client dims far monster names with fog. Brightest fill near/far: reference 255,255,194 / 253,253,192; Kuluu 234,235,183 / 225,225,171.",
+   "bead": "kuluu-next-dwfc.9.3",
+   "evidence": "artifacts/implement-084c-w770/dwfc/h5_ref.png, h5_kuluu.png, h5_far.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1)",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "NPC name hidden by name_vis bit 0x08 (GM hideName)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 0e76686ff draws the name; the reference places it behind the loaded map's default camera and draws none. Fix uncompiled, needs a live Kuluu check.",
-   "bead": "kuluu-next-5wrru",
-   "evidence": "docs/windurst-367-jack-name-projection-implement-084c-w767-20261226.json; artifacts/implement-084c-w767/e367b/",
+   "reason": "The reference hides the name; Kuluu 176b6a6db keeps it. Fix written, not built or re-trialled.",
+   "bead": "kuluu-next-xwgdy",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_kul2.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Target name label pulse period",
+   "status": "unverified",
+   "reason": "Reference 1.5 s at 15 FPS against Kuluu 0.75 s; needs a --timing run.",
+   "bead": "kuluu-next-f6s0.37.9",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/pulse-series.txt; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Own nameplate height on a Raptor, Galka rider",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference name moves with the seat (0.43 to 0.49 yalm lower) and takes the rider scale; Kuluu fec83f0f7 did neither. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "bead": "kuluu-next-q1fov",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Chair sitter: nameplate height above the standing anchor, scaled by the rider's size",
+   "status": "unverified",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu already raised the name by 0.5 for the chair statuses; the rise now scales by the rider's model scale as the static read gives. No live height comparison of a scaled rider.",
+   "bead": "kuluu-next-f6s0.116",
+   "evidence": "docs/mounted-name-rise-static-read-implement-084c-w798-20261227.json (static read, no paired trial)",
    "identity": "november"
   },
   {

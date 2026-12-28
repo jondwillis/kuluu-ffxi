@@ -23,6 +23,7 @@ use super::{
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_cell_art::{self, MenuCellCursor};
+use crate::hud::menu_list;
 use crate::hud::style::{self, space, text_size, theme, Length};
 use crate::hud::typography::MenuLabelFace;
 use kuluu_render_ui::input_mode::InputMode;
@@ -47,7 +48,6 @@ const TITLE_GAP: Length = space::MARGIN.times(0.5);
 const CLOSE_TITLE_PAGES: &[ConfigPageId] = &[ConfigPageId::Gameplay];
 /// Room the page rows keep clear of the window's right edge.
 const PAGE_RIGHT_PADDING: Length = MARK_GAP.times(2.0);
-const BULLET_SIZE: Length = Length::points(7.0);
 const ROW_GAP: Length = Length::points(2.0);
 const HAIRLINE: Length = Length::points(1.0);
 const MARK_GAP: Length = Length::points(4.0);
@@ -93,8 +93,6 @@ const UNDERLINE: Color = Color::srgb_u8(219, 26, 41);
 const TRACK_FILL: Color = Color::srgb_u8(51, 59, 107);
 const LEVEL_FILL: Color = Color::srgb_u8(168, 201, 255);
 const KNOB_FILL: Color = Color::srgb_u8(143, 158, 71);
-const BULLET_FILL: Color = Color::srgb_u8(149, 179, 90);
-const BULLET_EDGE: Color = Color::srgb_u8(86, 99, 49);
 
 /// Text of the install's menu help table. Empty until the host loads it, and
 /// on clients whose entry indices are unobserved; the help line is then blank.
@@ -318,17 +316,7 @@ fn control_row() -> Node {
 
 fn spawn_bullet(row: &mut ChildSpawnerCommands) {
     row.spawn((
-        Node {
-            width: BULLET_SIZE.val(),
-            height: BULLET_SIZE.val(),
-            border: UiRect::all(HAIRLINE.val()),
-            border_radius: BorderRadius::all(Val::Percent(50.0)),
-            margin: UiRect::right(MARK_GAP.val()),
-            flex_shrink: 0.0,
-            ..default()
-        },
-        BackgroundColor(BULLET_FILL),
-        BorderColor::all(BULLET_EDGE),
+        menu_list::bead(UiRect::right(MARK_GAP.val())),
         bevy::picking::Pickable::IGNORE,
     ));
 }
@@ -380,9 +368,10 @@ fn spawn_page(body: &mut ChildSpawnerCommands, page: ConfigPageId) {
             let mut heading_node = Node::default();
             if first.is_some_and(|field| field.placement == LabelPlacement::BesideHeading) {
                 // The label then starts at the control column.
-                heading_node.width = (CONTROL_INDENT.plus(-HEADING_INDENT.plus(BULLET_SIZE)))
-                    .plus(Length::points(-4.0))
-                    .val();
+                heading_node.width = (CONTROL_INDENT
+                    .plus(-HEADING_INDENT.plus(menu_list::BEAD_SIZE)))
+                .plus(Length::points(-4.0))
+                .val();
             }
             row.spawn((heading_node, label(&heading, theme::TEXT)));
             if let Some(field) =

@@ -415,6 +415,8 @@ fn job_info_and_2f_unlock_fold() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -451,6 +453,8 @@ fn monstrosity_state_folds_and_clears_when_main_job_changes() {
         mastery_rank: 0,
         can_thumbs_up_mentor: 0,
         mentor_rank: 0,
+        job_mastery_flags: 0,
+        job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info: info(23) });
     assert!(s.monstrosity.main().is_some());
@@ -517,6 +521,8 @@ fn an_own_monster_marks_the_self_entity_and_names_the_party_box() {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     };
     let marked = |s: &SessionState, id| {
@@ -3657,6 +3663,84 @@ fn cutscene_mount_latch_releases_on_terminal_lifecycle() {
     }
 }
 
+/// The parts of a 0x7E case 3 or 6 cue dress the local player's chocobo until
+/// the next mount write.
+#[test]
+fn a_cutscene_chocobo_takes_its_cue_parts() {
+    use ffxi_proto::decode::animation::CHOCOBO;
+    let armed = AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 0,
+    };
+    let mount = |state: &SessionState| crate::wire_translate::state_to_snapshot(state).self_mount;
+    let mut state = SessionState::default();
+    state.apply_event(&armed);
+    let plain = mount(&state);
+    state.apply_event(&AgentEvent::CsChocoboParts {
+        race: 36,
+        models: [1, 2, 3, 4, 5],
+    });
+    assert_eq!(
+        mount(&state),
+        Some(kuluu_snapshot::Mount::EventChocobo {
+            race: 36,
+            models: [1, 2, 3, 4, 5]
+        })
+    );
+    state.apply_event(&armed);
+    assert_eq!(mount(&state), plain);
+}
+
+/// The personal chocobo's words stay after a dismount, for the departing bird.
+#[test]
+fn a_plain_cutscene_chocobo_does_not_wear_the_last_personal_one() {
+    use ffxi_proto::decode::animation::{CHOCOBO, NONE};
+    let mount = |state: &SessionState| crate::wire_translate::state_to_snapshot(state).self_mount;
+    let armed = AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 0,
+    };
+    let mut plain = SessionState::default();
+    plain.apply_event(&armed);
+
+    let mut state = SessionState::default();
+    for event in [
+        AgentEvent::SelfChocoboIndex { index: 2 },
+        AgentEvent::SelfChocoboPropertiesReceived {
+            properties: [1 << 9 | 1, 0],
+        },
+        AgentEvent::SelfServerStatus {
+            status: CHOCOBO,
+            mount_id: 0,
+        },
+    ] {
+        state.apply_event(&event);
+    }
+    let personal = mount(&state);
+    assert!(matches!(
+        personal,
+        Some(kuluu_snapshot::Mount::PersonalChocobo { .. })
+    ));
+    state.apply_event(&armed);
+    assert_eq!(mount(&state), personal, "still riding it");
+
+    for event in [
+        AgentEvent::SelfChocoboIndex { index: 0 },
+        AgentEvent::SelfServerStatus {
+            status: CHOCOBO,
+            mount_id: 0,
+        },
+        AgentEvent::SelfServerStatus {
+            status: NONE,
+            mount_id: 0,
+        },
+        armed,
+    ] {
+        state.apply_event(&event);
+    }
+    assert_eq!(mount(&state), mount(&plain));
+}
+
 #[test]
 fn cs_mount_cue_holds_against_stale_on_foot_char_status() {
     use ffxi_proto::decode::animation::{CHOCOBO, NONE};
@@ -4215,6 +4299,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EntityPetSet { .. } => (),
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::GeoIndiUpdated { .. } => (),
+        AgentEvent::ActorChocoboMountUpdated { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),
@@ -4363,7 +4448,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfHideFlagUpdated { .. } => (),
         AgentEvent::SelfCostumeUpdated { .. } => (),
         AgentEvent::SelfChocoboIndex { .. } => (),
-        AgentEvent::SelfNobleChocobo { .. } => (),
+        AgentEvent::SelfChocoboPropertiesReceived { .. } => (),
         AgentEvent::SelfStatusEffectsReceived { .. } => (),
         AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),
@@ -4372,6 +4457,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfAbilityRecastsReceived { .. } => (),
         AgentEvent::SelfJobSupplementReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
+        AgentEvent::CsChocoboParts { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
         AgentEvent::FishingEnded { .. } => (),
@@ -4974,6 +5060,44 @@ fn event_scene_sub_area_goes_with_the_scene_map() {
         assert!(s.apply_event(&end));
         assert_eq!(s.event_scene_sub_area, None);
     }
+}
+
+/// The zone-in sub-area serves one zone-in: an event's map load or return leaves
+/// none, and the next zone-in supplies its own.
+#[test]
+fn a_scene_map_load_spends_the_zone_in_sub_area() {
+    let zone_in = AgentEvent::SubAreaSynced {
+        sub_area: Some(357),
+    };
+    let load = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 230 },
+    };
+    let restore = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapRestore,
+    };
+    let none = Some(ffxi_proto::map::submap::NO_SUB_AREA);
+
+    let mut s = SessionState::default();
+    s.apply_event(&zone_in);
+    for event in [&load, &restore, &AgentEvent::CutsceneEnded] {
+        s.apply_event(event);
+        assert_eq!(s.sub_area, none);
+    }
+
+    s.apply_event(&zone_in);
+    assert!(s.apply_event(&restore), "the spent value is a change");
+    assert_eq!(s.sub_area, none);
+
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(236),
+        to: 237,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    s.apply_event(&load);
+    assert_eq!(s.sub_area, None, "no zone-in value to spend");
+    s.apply_event(&zone_in);
+    assert_eq!(s.sub_area, Some(357));
 }
 
 /// The Ancestry Moogle preview look and size name the local player, and the
@@ -6854,6 +6978,8 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         },
     });
     assert_eq!(
@@ -7463,6 +7589,8 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     mastery_rank: 0,
                     can_thumbs_up_mentor: 0,
                     mentor_rank: 0,
+                    job_mastery_flags: 0,
+                    job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
                 },
             },
             AgentEvent::PartyMemberUpdated {
@@ -7884,6 +8012,38 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert_eq!(snap.party_member_list, Default::default());
 }
 
+/// The Link List rows carry the two party bits that colour a member's name.
+#[test]
+fn linkshell_roster_snapshot_carries_each_members_party_state() {
+    use ffxi_proto::search::{player_flag, SearchPlayer};
+    let member = |flags1| SearchPlayer {
+        flags1,
+        ..Default::default()
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::LinkshellRosterRequested {
+        shell_id: 9,
+        request: 1,
+    });
+    s.apply_event(&AgentEvent::LinkshellRosterResults {
+        shell_id: 9,
+        request: 1,
+        members: vec![
+            member(0),
+            member(player_flag::IN_PARTY),
+            member(player_flag::IN_PARTY | player_flag::PARTY_LEADER),
+        ],
+    });
+    let rows = crate::wire_translate::state_to_snapshot(&s)
+        .linkshell_roster
+        .rows;
+    let standing: Vec<_> = rows
+        .iter()
+        .map(|row| (row.in_party, row.party_leader))
+        .collect();
+    assert_eq!(standing, [(false, false), (true, false), (true, true)]);
+}
+
 /// The zone-in packet's visited set reaches the snapshot, and surviving a
 /// zone change is what lets the Search area list count regions after one.
 #[test]
@@ -8212,6 +8372,8 @@ mod automaton_tests {
             mastery_rank: 0,
             can_thumbs_up_mentor: 0,
             mentor_rank: 0,
+            job_mastery_flags: 0,
+            job_mastery_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
         };
         assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
         assert_eq!(state.self_automaton, None);

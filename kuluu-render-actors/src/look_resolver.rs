@@ -138,7 +138,7 @@ pub fn equipment_dat_id(dll: &MainDll, slot_index: u8, model_id: u16, race: u8) 
         .or_else(|| dll.equipment_model_index(row, slot_index, 0))
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-dam0-offhand-context.md Offhand appearance classification is build-scoped
+// Offhand appearance classification is build-scoped.
 pub fn offhand_model_id(dll: &MainDll, slot_id: u16, race: u8) -> Option<u16> {
     if !PC_LOOK_RACES.contains(&race) {
         return None;
@@ -449,7 +449,10 @@ pub fn dispatch_mount_models(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
     q_spawned: Query<(), Added<WorldEntity>>,
-    q_current: Query<&kuluu_render_core::components::MountModel>,
+    q_current: Query<(
+        &kuluu_render_core::components::MountModel,
+        Option<&crate::mount_scale::MountRider>,
+    )>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut load_actor_tx: MessageWriter<crate::ffxi_actor_render::LoadActorRequest>,
     mut commands: Commands,
@@ -468,7 +471,11 @@ pub fn dispatch_mount_models(
         let Some(&bevy_e) = tracked.by_id.get(&id) else {
             continue;
         };
-        if q_current.get(bevy_e).is_ok_and(|m| m.0 == mount) {
+        let rider = crate::mount_scale::MountRider::of(wire);
+        if q_current
+            .get(bevy_e)
+            .is_ok_and(|(model, sized_for)| model.0 == mount && sized_for.copied() == rider)
+        {
             continue;
         }
 
@@ -479,7 +486,8 @@ pub fn dispatch_mount_models(
                     models: crate::ffxi_actor_render::RIDDEN_CHOCOBO_MODELS,
                 }
             }
-            kuluu_snapshot::Mount::EventChocobo { race, models } => {
+            kuluu_snapshot::Mount::EventChocobo { race, models }
+            | kuluu_snapshot::Mount::PersonalChocobo { race, models } => {
                 crate::ffxi_actor_render::ActorSubject::Mount { race, models }
             }
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one
@@ -492,13 +500,23 @@ pub fn dispatch_mount_models(
                 }
             }
         };
+        let subject = match rider {
+            Some(rider) => crate::ffxi_actor_render::ActorSubject::Ridden {
+                mount: Box::new(subject),
+                rider,
+            },
+            None => subject,
+        };
         load_actor_tx.write(crate::ffxi_actor_render::LoadActorRequest {
             entity_id: id,
             subject,
         });
-        commands
-            .entity(bevy_e)
-            .try_insert(kuluu_render_core::components::MountModel(mount));
+        let mut actor = commands.entity(bevy_e);
+        actor.try_insert(kuluu_render_core::components::MountModel(mount));
+        match rider {
+            Some(rider) => actor.try_insert(rider),
+            None => actor.try_remove::<crate::mount_scale::MountRider>(),
+        };
         info!("actor dispatch (mount): rider={} mount={mount:?}", wire.id);
     }
 }
@@ -607,7 +625,7 @@ pub fn dispatch_look_driven_models(
         table
             .as_deref()
             .and_then(|table| table.get(id))
-            .is_some_and(|record| record.actor_released())
+            .is_some_and(|record| record.actor_released() || record.over_actor_limit())
     };
     let mut was_held = std::mem::take(&mut *held);
     for (we, look, current_model, render_root, routines) in q_changed.iter() {

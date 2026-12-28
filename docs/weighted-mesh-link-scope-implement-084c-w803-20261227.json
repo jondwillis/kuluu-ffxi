@@ -1,0 +1,34 @@
+{
+ "title": "Weighted-mesh links that leave the generator's own directory",
+ "actor": "implement-084c-w803",
+ "date_utc": "2026-12-27",
+ "game": "30261102_0",
+ "method": "Static reading of every DAT that holds a generator (11840 files), scripts wmall.py and trk.py in artifacts/implement-084c-w803. Nothing was compiled or observed live.",
+ "reference_rule": {
+  "text": "A generator links a named resource in its own directory first, then in each enclosing directory's subtree, in file order.",
+  "level": "Static reading recorded earlier for point lists and meshes (nearest_point_list in kuluu-render-gfx/src/action_assets.rs, kuluu-render-gfx/src/mesh_link.rs). Not read again for weighted meshes."
+ },
+ "census": {
+  "weighted_mesh_links": 1762,
+  "links_without_a_mesh_in_the_own_directory": 609,
+  "dats": "zone model DATs only",
+  "candidates": "Every one of the 609 finds its mesh in the same DAT. No link has two different candidates, and the last copy in the file is always the nearest one.",
+  "auto_run": 506,
+  "auto_run_path": "zone_particles.rs starts these at zone load and binds them through mesh_link.rs, which already widens the search. They are not affected.",
+  "routine_started": 103,
+  "routine_started_by_zone": {"3": 1, "23": 10, "24": 8, "46": 12, "47": 12, "58": 6, "59": 6, "68": 3, "72": 3, "148": 4, "150": 4, "152": 4, "169": 4, "170": 2, "179": 14, "208": 10},
+  "same_name_as_a_d3m": 17,
+  "same_name_effect": "Kuluu drew the D3m of that name instead of the weighted mesh. The other 86 generators drew nothing."
+ },
+ "cause": "ActionAssets kept weighted meshes by (directory, name) only. D3m meshes and sprite sheets also have a by-name tier.",
+ "door_generators": {
+  "count": 29,
+  "zones_29_and_30": "15 generators (gr04, gr05, gr06 of bw11, bw19, bw05, bw07 and bw13). They carry the auto-run flag and no routine of the DAT names them, so the zone path draws them. The door asset table does not draw them.",
+  "zone_179": "14 generators of /door/_evt. No door routine starts them: eved and inte run only the kil routines. Events start them with opcode 0x2D: event 17 runs evnt (mkw1 to mkw8, mkb2 to mkb5) and event 6 runs hjm1 (mph1, mph2). That path parses the whole zone DAT, not the door directory.",
+  "weights_and_textures": "Each weight and alpha track lies in the generator's own directory. Each texture lies in the mesh's directory. A weighted mesh is a blend of poses and has no skeleton."
+ },
+ "open": [
+  "No live reference frame of any of the 103 generators beside Kuluu.",
+  "All 15 door copies of zones 29 and 30 are byte-identical to the effe/warp copy of the same name, and both carry the auto-run flag. Kuluu starts both. Whether the reference draws both is not observed."
+ ]
+}

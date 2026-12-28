@@ -296,6 +296,8 @@ const MODEL_TRANSFORM_SUBCHUNK_OFFSET: usize = 20;
 // EffectRoutineInterpolatedEffects.kt FlinchAnimationInstance). Verified against the shipped
 // DATs: Rarab's `damg` carries 10.0 here and its stage is exactly nine dwords.
 const FLINCH_LOOP_OFFSET: usize = 16;
+const FLINCH_STRENGTH_OFFSET: usize = 8;
+const FLINCH_BLEND_IN_OFFSET: usize = 20;
 const DEFEND_LOOP_OFFSET: usize = 12;
 const FLINCH_ANIMATION_DURATION_OFFSET: usize = 24;
 const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
@@ -304,6 +306,7 @@ const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
 // 0xCDE70), nonzero the parry pose (RVA 0xCDF00). They pass the dword at +20 to the pose player where the flinch
 // passes its animationDuration. The guard routines of the shipped PC battle DATs carry 16.0 there.
 const DEFEND_POSE_PARRY_OFFSET: usize = 14;
+const DEFEND_POSE_BLEND_IN_OFFSET: usize = 16;
 const DEFEND_POSE_ANIMATION_DURATION_OFFSET: usize = 20;
 const DEFEND_POSE_PAYLOAD_LEN: usize = DEFEND_POSE_ANIMATION_DURATION_OFFSET + 4;
 
@@ -771,10 +774,22 @@ pub struct AuthoredShove {
     pub timer: f32,
 }
 
+/// How strongly and how fast the clip of a flinch stage blends in
+/// (docs/melee-reaction-motion-20261217.json `strength`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FlinchBlend {
+    /// The f32 at +8, a factor on the strength of the reaction level.
+    pub strength: f32,
+    /// The f32 at +20, in routine units.
+    pub blend_in: f32,
+}
+
 /// The payload of a defend-pose stage.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DefendPose {
     pub motion: DefendMotion,
+    /// The f32 at +16, in routine units.
+    pub blend_in: f32,
     /// The f32 the stage passes in the flinch's animationDuration position.
     pub animation_duration: f32,
 }
@@ -836,6 +851,8 @@ fn defend_pose_payload(kind: StageKind, record: &[u8]) -> Option<DefendPose> {
         return None;
     }
     let selector = record.get(DEFEND_POSE_PARRY_OFFSET..DEFEND_POSE_PARRY_OFFSET + 2)?;
+    let blend_in =
+        record.get(DEFEND_POSE_BLEND_IN_OFFSET..DEFEND_POSE_ANIMATION_DURATION_OFFSET)?;
     let duration = record.get(DEFEND_POSE_ANIMATION_DURATION_OFFSET..DEFEND_POSE_PAYLOAD_LEN)?;
     Some(DefendPose {
         motion: if selector == [0, 0] {
@@ -843,6 +860,7 @@ fn defend_pose_payload(kind: StageKind, record: &[u8]) -> Option<DefendPose> {
         } else {
             DefendMotion::Parry
         },
+        blend_in: f32::from_le_bytes(blend_in.try_into().ok()?),
         animation_duration: f32::from_le_bytes(duration.try_into().ok()?),
     })
 }
@@ -982,6 +1000,9 @@ pub struct SchedulerStage {
     // FlinchAnimationInstance), and for the knockback kind (the f32 at +12,
     // parseSection2 0x5E / 0xBF; the bf0? knock-down's length, KnockBackInstance).
     pub flinch_duration: Option<f32>,
+
+    /// `Some` for the two flinch kinds when the stage carries the full payload.
+    pub flinch_blend: Option<FlinchBlend>,
 
     /// `Some` for [`StageKind::Knockback`] stages that carry the full four-dword payload.
     pub knockback: Option<KnockbackStage>,
@@ -1123,7 +1144,7 @@ pub enum BusyHold {
 // ROM/0/0.DAT dam0 switch-test word ops (LE u32s of the byte runs `1C 00 03 00` / `1C 00 01 00`).
 pub const CF_FIELD_SELECTOR_OP: u32 = 0x0003_001C;
 pub const CF_COMPARE_VALUE_OP: u32 = 0x0001_001C;
-// .agents/skills/retail-observe/references/2026-10-04-crtl-condition-grammar.md Authored rule
+// The authored mask test of a `crtl` condition.
 pub const CF_MASK_TEST_OP: u32 = 0x11;
 
 /// Which of a routine's two actors a position proxy stands in for.
@@ -2051,6 +2072,12 @@ fn parse_stage_fields(
         ),
         _ => None,
     };
+    let flinch_blend = (matches!(kind, StageKind::FlinchOnCaster | StageKind::FlinchOnTarget)
+        && stage_bytes >= FLINCH_PAYLOAD_LEN)
+        .then(|| FlinchBlend {
+            strength: f32::from_bits(read_u32(FLINCH_STRENGTH_OFFSET)),
+            blend_in: f32::from_bits(read_u32(FLINCH_BLEND_IN_OFFSET)),
+        });
     let record = &body[cursor..cursor + stage_bytes];
     let knockback = knockback_payload(kind, record);
     let defend_pose = defend_pose_payload(kind, record);
@@ -2129,6 +2156,7 @@ fn parse_stage_fields(
             actor_fade,
             idle_transition_time,
             flinch_duration,
+            flinch_blend,
             knockback,
             defend_pose,
             model_visibility,
@@ -2567,10 +2595,10 @@ mod tests {
             body.extend_from_slice(&[op, FLINCH_STAGE_WORDS, 0, 0]);
             body.extend_from_slice(&2u16.to_le_bytes());
             body.extend_from_slice(&0u16.to_le_bytes());
-            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&0.75f32.to_le_bytes());
             body.extend_from_slice(&1.0f32.to_le_bytes());
             body.extend_from_slice(&2u32.to_le_bytes());
-            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&3.0f32.to_le_bytes());
             body.extend_from_slice(&10.0f32.to_le_bytes());
             body.extend_from_slice(&0u32.to_le_bytes());
             body.extend_from_slice(&0u32.to_le_bytes());
@@ -2586,6 +2614,13 @@ mod tests {
             assert_eq!(st.kind, want_kind, "opcode of stage {i}");
             assert_eq!(st.max_loops, 2);
             assert_eq!(st.flinch_duration, Some(10.0), "animationDuration at +24");
+            assert_eq!(
+                st.flinch_blend,
+                Some(FlinchBlend {
+                    strength: 0.75,
+                    blend_in: 3.0
+                })
+            );
             assert_eq!(&st.id, &[0; 4]);
         }
     }
@@ -2631,6 +2666,7 @@ mod tests {
                 st.defend_pose,
                 Some(DefendPose {
                     motion,
+                    blend_in: 1.0,
                     animation_duration: 16.0
                 })
             );

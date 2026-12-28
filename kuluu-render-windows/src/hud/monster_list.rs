@@ -245,12 +245,14 @@ fn list_of(
             .iter()
             .map(|row| {
                 let header = row.kind == MonsterRowKind::Header;
-                let tint = (row.kind == MonsterRowKind::RemoveAll).then_some(theme::WARN);
+                let remove_all = row.kind == MonsterRowKind::RemoveAll;
+                let tint = remove_all.then_some(theme::WARN);
                 MenuListRow {
                     note: row.note.clone(),
                     // The reference draws the level as bright as the name.
                     note_tint: row.enabled.then_some(theme::TEXT),
-                    enabled: row.enabled,
+                    // The reference keeps Remove All yellow with nothing equipped.
+                    enabled: row.enabled || remove_all,
                     label_tint: row.set.then_some(SET_ROW_TINT).or(tint),
                     icon: row.icon.and_then(&mut icon),
                     header,
@@ -548,10 +550,12 @@ mod tests {
         );
 
         model.rows[0].set = false;
+        model.rows[0].enabled = false;
         model.rows[0].kind = MonsterRowKind::RemoveAll;
         let remove = list_of(&model, |_| None);
         assert!(!remove.rows[0].header);
         assert_eq!(remove.rows[0].label_tint, Some(theme::WARN));
+        assert!(remove.rows[0].enabled, "it is not dimmed");
     }
 
     #[test]

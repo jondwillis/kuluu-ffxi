@@ -226,14 +226,14 @@ fn the_result_follows_the_target_cursor() {
             .condition_field(Default::default(), ACTION_FIELD_RESOLUTION);
         let mut running = ActiveSchedulers::one(active.clone());
         running.routines[0].instance = instance;
-        (resolution, running.routine_flinch_suppressed(instance))
+        (resolution, running.routine_flinch_level(instance))
     };
     let step = BLOCK_START + BLOCK_LENGTH;
-    assert_eq!(read_at(step - 1), (Some(HIT), false));
-    assert_eq!(read_at(step), (Some(RESIST), true));
+    assert_eq!(read_at(step - 1), (Some(HIT), 1 - HIT as u8));
+    assert_eq!(read_at(step), (Some(RESIST), 1 - RESIST as u8));
     assert_eq!(
         read_at(step + 10 * BLOCK_LENGTH),
-        (Some(RESIST), true),
+        (Some(RESIST), 1 - RESIST as u8),
         "past the block the routine reads the last target's result"
     );
 }

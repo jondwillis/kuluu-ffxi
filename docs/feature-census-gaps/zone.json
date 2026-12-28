@@ -159,15 +159,25 @@
    "scenario": "Ordinary zone line and Mog House entry: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
    "basis": "2026-12-25 implement-d433-w79: reference 3.17 to 3.26 s on zone lines and Mog House entry. Kuluu about 2.0 s by code reading only.",
    "reachability": "Walk zone lines 230/100 and into the Mog House on both clients with packet timestamps; compare 0x00B to 0x00A and black frames.",
-   "owner_bead": "kuluu-next-yxn4.141",
+   "owner_bead": "kuluu-next-yxn4.147",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "xi-trial"
    },
-   "evidence": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json"
+   "evidence": "docs/zone-login-send-time-observation-implement-d433-w79-20261225.json",
+   "chart": "docs/charts/zone-change-timing.md#zone-line-and-mog-house-entry-timing",
+   "chart_game": "2026-11-02",
+   "chart_unknowns": [
+    "drawn length of fdo0 and fdi0; only the 60-unit client timers were followed",
+    "base send interval and interval on the new connection",
+    "waits in game modes 7 and 8 between teardown and the new login",
+    "screen content while the zone is absent",
+    "a fade from other code on a server-ordered change"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "zone",

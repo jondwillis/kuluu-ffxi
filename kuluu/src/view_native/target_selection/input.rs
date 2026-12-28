@@ -55,10 +55,11 @@ pub(crate) fn map_target_input_system(
         }
     }
 
-    let dead = kuluu_render::hud::death_prompt::is_dead(&state);
     let tab = just(Action::CycleTarget);
     let tab_back = bindings.just_pressed_with_shift(Action::CycleTarget, keys);
-    let mut enter_acquire = just(Action::ConfirmAction) && target.id.is_none() && !dead;
+    let mut enter_acquire = just(Action::ConfirmAction)
+        && target.id.is_none()
+        && !kuluu_render::hud::death_prompt::is_dead(&state);
     // After a talk released the target, confirm selects that NPC again.
     if enter_acquire && !target_pinned {
         let reselect = last_talk
@@ -76,9 +77,7 @@ pub(crate) fn map_target_input_system(
             CycleDirection::Forward
         }));
     }
-    // The reference selects nothing with Tab while K.O.
-    // (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json), so the d-pad does the same.
-    if let (Some(step), false) = (input_src.pad.target_step(), target_pinned || dead) {
+    if let (Some(step), false) = (input_src.pad.target_step(), target_pinned) {
         requests.write(TargetRequest::DpadStep(step));
     }
 

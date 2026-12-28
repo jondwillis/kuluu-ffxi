@@ -17,12 +17,11 @@ use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 use super::chrome::{self, apply_panel_chrome};
 use super::list_view;
 use super::menu::{self, DynamicMenu, DynamicMenuAction, DynamicMenuRow};
-use super::menu_list::{self, CursorRow, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, CursorRow, LeadingArt, MenuList, MenuListRow, MenuListSet};
 use super::style::{self, space};
 
 /// Rows the reference window shows at once.
 const VISIBLE_ROWS: usize = 12;
-const ICON_TINT: Color = Color::srgb_u8(196, 214, 120);
 
 pub const MANUAL_LABEL: &str = "Manual";
 /// The Option box line that names the key opening it.
@@ -381,7 +380,7 @@ fn update_window(
         .take(VISIBLE_ROWS)
         .map(|row| {
             let mut out = MenuListRow::new(row.label.clone());
-            out.leading_dot = Some(ICON_TINT);
+            out.leading_art = Some(LeadingArt::Face);
             if picked.is_some() && row_emote(row) == picked {
                 out.label_tint = Some(super::menu_cell_art::FOCUS_TINT);
             }

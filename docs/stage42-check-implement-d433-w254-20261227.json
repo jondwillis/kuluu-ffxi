@@ -1,0 +1,135 @@
+{
+ "schema": 1,
+ "date": "2026-12-27",
+ "actor": "implement-d433-w254",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "note": "Stored reference halves only; the reference was not launched."
+ },
+ "kuluu": {
+  "commit": "e5344e35b",
+  "sha256_prefix": "8ced8d051cc3",
+  "profile": "run-client.py baseline, 15 FPS, --chat-keep-visible"
+ },
+ "server": "local slot 0 (--why db, --from trial copy, lazy zones); event overlays are synthetic provider (not LSB-produced behaviour); released, so its database is discarded",
+ "evidence_root": "artifacts/implement-d433-w254",
+ "cases": [
+  {
+   "bead": "kuluu-next-kva4.20",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Virtual pad West opens the menu, and the first '-' after a pad open turns the page. West with the root menu open does not turn the page on page 1. The keyboard '-' does. Cause: emit_pad_key returns early because keybinds::logical_key_for(KeyCode::Minus) is None, so ROOT_PAGE_EFFECT sends no event. The unit test checks only the effect value. Submenu West not exercised.",
+   "evidence": [
+    "artifacts/implement-d433-w254/m1r_kuluu.png",
+    "artifacts/implement-d433-w254/m2_kuluu.png",
+    "artifacts/implement-d433-w254/m4_kuluu.png",
+    "artifacts/implement-d433-w254/m5_kuluu.png",
+    "artifacts/implement-d433-w254/n2_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.38.13",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Goldens item-use-self-target and ja-ma-self-target pass (Warcry, then Cure after Escape). Potion at full HP: 'Unable to use item.', target stays null. With another target held, /ma Cure <me> keeps it.",
+   "evidence": [
+    "artifacts/implement-d433-w254/start_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.135",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Healing (status 33): all 8 argument forms print only mode 123 'You cannot use that command while healing.' and stay resting.",
+   "evidence": [
+    "artifacts/implement-d433-w254/resting.jsonl",
+    "artifacts/implement-d433-w254/resting_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-1yjl.137",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Solo engaged (status 1 before and after): /returnfaith and /returntrust print nothing; a /playtime control prints. Not engaged, both print '>> /cmd' and the command error. Party and Trust-out not run on this build.",
+   "evidence": [
+    "artifacts/implement-d433-w254/trust.txt",
+    "artifacts/implement-d433-w254/chat-engaged.json"
+   ]
+  },
+  {
+   "bead": "kuluu-next-zqlo.31.181",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Dremi 9701, vsNotes 1052677, Cehuetzi pelt: the reopened card and the dialog card both end line 1 with 'within this' and break all 7 body lines alike. The stored reference frame is not on this host; the w43 record states the reference card does not change after confirm and matches the dialog card.",
+   "evidence": [
+    "artifacts/implement-d433-w254/d_after_kuluu.png",
+    "artifacts/implement-d433-w254/d_reopen_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.125",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Dremi targeted: arrow drawn before Talk, none during the event. Arboreal Grove menu also has no arrow. After the event Kuluu holds no target, so no arrow returns; the reference after-event target is not recorded.",
+   "evidence": [
+    "artifacts/implement-d433-w254/a_before_kuluu.png",
+    "artifacts/implement-d433-w254/a_during_kuluu.png",
+    "artifacts/implement-d433-w254/a_after_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.124",
+   "result": "different",
+   "ready_to_close": "no",
+   "reading": "Mog Garden, !pos to height -1.5 (floor 0.5), Talk Arboreal Grove 17924131: published and entity z stay -1.5 before and during the event and read 0.5 after it (2 runs). Kuluu does not ground the warped player in the world, so the fix's 'where it stood' is the server height. The stored reference stays on the floor before, during and after.",
+   "evidence": [
+    "artifacts/implement-d433-w254/g2_before_kuluu.png",
+    "artifacts/implement-d433-w254/g2_during_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-f6s0.67.130",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Event 460 synP0 65, resign warning: first line ' : Your steadfast efforts ...', continuation lines headerless. Golden event-empty-speaker-prefix-f6s0-67-130 passes. The transfer branch was not reached.",
+   "evidence": [
+    "artifacts/implement-d433-w254/j_warn_kuluu.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-ppdv2",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Virtual pad on a K.O. character, target.id null throughout. Home Point: South opens the prompt, D-pad moves Yes/No, East closes. Raise: D-pad Up/Down move, South on No closes and stays K.O. Tractor: D-pad Left moves to Yes, South accepts. East does not close the Tractor prompt; keyboard Escape does not close it either. No target was held at death.",
+   "evidence": [
+    "artifacts/implement-d433-w254/ko_strip.png",
+    "artifacts/implement-d433-w254/raise_strip.png",
+    "artifacts/implement-d433-w254/tractor_strip.png",
+    "artifacts/implement-d433-w254/tractor2.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-gyh8.5",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "Wild Rabbit setHP(0), then setHP(max) with animation 3 and hp 33 read back: the corpse stays lying with the grey name, as the stored reference holds cor0.",
+   "evidence": [
+    "artifacts/implement-d433-w254/death_strip.png"
+   ]
+  },
+  {
+   "bead": "kuluu-next-rvly.49",
+   "result": "matched",
+   "ready_to_close": "yes",
+   "reading": "North Gustaberg, NIN99, one held mob dot: (233,127,123) untargeted and targeted, equal to the recorded reference reading.",
+   "evidence": [
+    "artifacts/implement-d433-w254/c1_kuluu.png",
+    "artifacts/implement-d433-w254/c2_kuluu.png"
+   ]
+  }
+ ],
+ "not_run": [
+  "kuluu-next-f6s0.27.23.13 (skipped by the brief)"
+ ]
+}

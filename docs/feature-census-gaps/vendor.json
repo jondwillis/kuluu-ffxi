@@ -564,12 +564,15 @@
    "owner_bead": "kuluu-next-f6s0.28.17.2",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "event-overlay"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json",
+   "scorecard_rows": [
+    "vendor: Erudite Moogle stack purchase (rows 2-4): confirm 16778 Yes returns the list at the new balance; a num[7] reply ends the event (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "vendor",
@@ -579,12 +582,17 @@
    "owner_bead": "kuluu-next-f6s0.28.33",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w77",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
     "provider": "no-provider"
    },
-   "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json"
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "scorecard_rows": [
+    "vendor: Curator Moogle accepted offer trade: obtained line, thanks line, traded items removed and reward added (synthetic provider (not LSB-produced behaviour))",
+    "vendor: Curator Moogle offer list of 14 rows with item help, and the requirement lines after a choice (synthetic provider (not LSB-produced behaviour))",
+    "vendor: Curator Moogle offer trade with a full bag: refusal lines, bag unchanged, Commands menu stays on Trade (synthetic provider (not LSB-produced behaviour))"
+   ]
   }
  ]
 }

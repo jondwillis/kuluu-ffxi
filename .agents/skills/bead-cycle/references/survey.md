@@ -86,7 +86,7 @@ Split a gap that mixes both kinds. Chart the decidable part, and keep the rest o
 
 Work in this order. Code comments in Kuluu repeat earlier conclusions, so reading them first makes the chart confirm them:
 
-1. Read the reference: the generated C, the unpacked binary, and the DAT files. `python3 scripts/reference_function.py ADDRESS` lists a function of the pinned game; add `--callers` to go up, `--refs` to find the code that holds a constant or address, or `--data BYTES` to read a table, vtable or string.
+1. Read the reference: the generated C, the unpacked binary, and the DAT files. `python3 scripts/reference_function.py ADDRESS` lists a function of the pinned game; add `--callers` to go up, `--refs` to find the code that holds a constant or address, `--data BYTES` to read a table, vtable or string, or `--string TEXT` to find a menu or resource name and its users.
    The folder `reference/xi-on-anything/generated` can hold another game version, so do not read it directly.
    Do not open Kuluu source, `docs/*observations*`, the Bead's notes, or the gap's `basis`, `evidence` and `reachability` yet. They repeat earlier conclusions.
    This overrides the worker rule to read the Bead first. The brief must hold the question.
@@ -102,6 +102,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    When the reference prevents the scenario, the rule says what stops it. That is an answer, and the gap is charted.
    The input is the action that the scenario names. How the player reaches that screen is an unknown, unless the scenario asks it.
 3. Read the Kuluu code and the Bead. Set `chart_kuluu`. Do not edit the rule to agree with Kuluu; a conflict is a finding.
+   Search `docs/*observations*` for the opcode, packet or function names too. A recorded trial can expose a call that you missed.
    Set `differs` when any stated point differs, and list each point on the Bead. Say that the difference was read from code, not run.
    Judge the code on `main`. When an unmerged branch holds a fix, name the branch and commit on the Bead.
    `same` covers the stated rule only. You may add an unknown here. Change a rule only for new reference evidence.
@@ -113,6 +114,23 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
 5. For `differs`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
    Add no scorecard row: no trial compared the clients. The gap keeps the Bead counted.
    When the fix lands, set `chart_kuluu=same`. The gap stays `charted` until a trial scores it.
+
+### Charting worker brief
+
+A coordinator gives a charting worker only its actor, Bead, gap text, question, chart file and leads.
+Put two lines in the prompt itself: the worktree command as the first step, and "Do not run `bd show` before the chart commit". Workers act before they read this file, and one committed a chart on the coordinator's branch. The rest is here and applies to each charting worker:
+
+- Start no client and no server, build nothing, and edit no `.rs` file. Prefix each `bd` command with `BEADS_ACTOR=<actor>`.
+- Make the worktree with `worker_worktree.py --actor <actor> --base <coordinator branch>` and commit there. The coordinator claimed the Bead, merges and pushes.
+- Follow the five steps above. Do not run `bd show`, or open Kuluu source, observations or the gap record, before the chart commit.
+- Print only the part of a listing that you need. Large dumps made earlier workers use twice their budget.
+- Budget: 150K tokens for the whole task. On 2026-12-27, 34 workers used 107K to 270K. Stop at about 30K with no entry point, leave the gap open, and record what you searched on the Bead.
+  Pipe each listing through `rg` or `sed -n` for the lines you need. Unfiltered listings caused most of the excess.
+- When the Bead owns other gaps, leave them open and keep their scope in the Bead. If Kuluu differs, give this gap a new child bug as its owner.
+- Give each new Bead a parent. Do not use the label `no-parity-row` on a Bead that owns a gap.
+- Before hand-back, `python3 scripts/parity_scorecard.py --check-census` must print no ERROR line, and the claim must be released.
+- Commit trailers: `Bead: <id>`, then the `Co-Authored-By:` line of your own harness, with no blank line between them.
+- Hand back once, in under 250 words: the rule in short, the unknowns, `chart_kuluu` with each point that differs, new Beads, commit hashes, and any fault in these rules or the tool.
 
 A charted gap never justifies its own launch. `next_batch.py --mode survey` lists charted gaps by fixture group.
 Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held`.

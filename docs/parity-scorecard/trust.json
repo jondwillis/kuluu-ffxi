@@ -139,11 +139,11 @@
   {
    "family": "trust",
    "scenario": "/hidetrust on: another player's alter ego, West Ronfaure",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference stops drawing the other player's alter ego and keeps its own. Kuluu 2f425ea6d still draws it. Consumer ef38e2c13 is committed uncompiled.",
+   "reason": "Each client stops drawing only the other player's alter ego. Kuluu fec83f0f7.",
    "bead": "kuluu-next-1yjl.20",
-   "evidence": "artifacts/implement-084c-w762/c2 (before), artifacts/implement-084c-w762/hidetrust-on/pair_ref.png, artifacts/implement-084c-w762/hidetrust-on2/pair_kuluu.png",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/pair-hidetrust.png, artifacts/implement-084c-w762/hidetrust-on/pair_ref.png",
    "identity": "november"
   }
  ]

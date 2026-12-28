@@ -793,11 +793,17 @@
   {
    "family": "vendor",
    "scenario": "Shop Buy/Sell picker and Buy answers draw pills",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu at bbd6f612c drew plain rows; fix committed, not compiled",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.31.163",
-   "evidence": "artifacts/implement-084c-w749/npc-shop.png vs artifacts/implement-084c-w749/rshop_ref.png",
+   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/shop-picker_kuluu.png, shop-count_kuluu.png vs ref-boytz_ref.png, ref-shopans_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "NPC shop Buy list and item card placement",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.175",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png. Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
    "identity": "november"
   },
   {
@@ -840,6 +846,61 @@
    "bead": "kuluu-next-f6s0.28.20",
    "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case S1; artifacts/survey-b64a-w57/shami-h10-obtain_ref.jpg; commit fec83f0f7",
    "identity": "survey-b64a-w57-fec83f0f7"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle accepted offer trade: obtained line, thanks line, traded items removed and reward added (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Offers 1449+897 and 1449+930: same lines, order, log mode and bag change.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle offer list of 14 rows with item help, and the requirement lines after a choice (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Same rows, order, window and help; the Popper choice prints the same requirement lines. Earlier-line retention belongs to kuluu-next-f6s0.27.102.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle offer trade with a full bag: refusal lines, bag unchanged, Commands menu stays on Trade (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Same two lines and menu state through the trade window on both clients.",
+   "bead": "kuluu-next-f6s0.28.33",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle stack purchase (rows 2-4): confirm 16778 Yes returns the list at the new balance; a num[7] reply ends the event (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.2",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-e2.png, erudite-e3.png, erudite-e7.png",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle confirm line: roman-numeral suffix of the item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws II and III white; the reference draws them green with the item name.",
+   "bead": "kuluu-next-f6s0.28.17.3",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Erudite Moogle prize list: long stack rows stay inside the menu window (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws 'pt.' of rows 3 and 4 past the window's right border.",
+   "bead": "kuluu-next-f6s0.28.17.4",
+   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png, erudite-e10.png",
+   "identity": "november"
   }
  ]
 }

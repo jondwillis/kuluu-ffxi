@@ -62,12 +62,13 @@ pub fn visible_rows(dialog: &DialogState) -> usize {
 
 // The selection window in reference pixels on a 720-line frame, scaled with the viewport. The reference body
 // starts at the left margin, and its bottom rule is five rows above the chat
-// log's top rule. A two-row selection keeps this height.
+// log's top rule. A two-row selection keeps this height. The width is the least one: a title wider
+// than it widens the window, as the reference draws the whole title on one line.
 pub(crate) const WINDOW_SIZE: Vec2 = Vec2::new(366.0, 87.0);
 /// Rows between the window's box and the chat log's box.
 pub(crate) const CHAT_GAP_PX: f32 = 2.0;
 /// The window frame's edge; absolute children are placed inside it.
-const BORDER_PX: f32 = 1.0;
+pub(crate) const BORDER_PX: f32 = 1.0;
 
 /// Line box of the title and the rows, the chat log's size and pitch.
 const TEXT_PX: f32 = style::text_size::BODY.pt();
@@ -158,13 +159,16 @@ pub struct EventQueryWindow;
 #[derive(Component)]
 pub struct EventQueryTitle;
 
-/// The title's item-name and remaining runs. A prompt without an item tag
-/// draws its whole text in [`EventQueryTitle`].
+/// Coloured runs the title draws at once. A later run stays in the body colour.
+const TITLE_RUNS: usize = 3;
+/// The title's segments: the text before the first coloured run, then each run and the text after
+/// it.
+const TITLE_SEGMENTS: usize = TITLE_RUNS * 2 + 1;
+
+/// Segment `.0` of the title, from 1. An odd segment is a coloured run. A prompt without a
+/// coloured run draws its whole text in [`EventQueryTitle`], which holds segment 0.
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
-pub enum EventQueryTitleSpan {
-    Item,
-    Rest,
-}
+pub struct EventQueryTitleSpan(pub usize);
 
 /// One row slot. Its [`DialogChoiceButton`] names the choice it shows now.
 #[derive(Component)]
@@ -366,6 +370,24 @@ fn at(offset: Vec2) -> Node {
     }
 }
 
+/// The title is the window's one child in flow besides the scrollbar, so its measured width sizes
+/// the window and leaves the scrollbar its own column.
+fn title_node() -> Node {
+    let inset = TITLE_AT - BORDER_PX;
+    Node {
+        margin: UiRect {
+            left: pt(inset.x),
+            right: pt(inset.x),
+            top: pt(inset.y),
+            bottom: Val::ZERO,
+        },
+        align_self: AlignSelf::FlexStart,
+        flex_grow: 1.0,
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
 fn line_text(text_px: f32) -> impl Bundle {
     (
         Text::new(String::new()),
@@ -379,7 +401,8 @@ fn line_text(text_px: f32) -> impl Bundle {
 pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
     let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
-    node.width = pt(WINDOW_SIZE.x);
+    node.width = Val::Auto;
+    node.min_width = pt(WINDOW_SIZE.x);
     node.height = pt(WINDOW_SIZE.y);
     node.margin = UiRect::bottom(pt(CHAT_GAP_PX));
     node.padding = UiRect::ZERO;
@@ -399,25 +422,16 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
         ))
         .with_children(|window| {
             window
-                .spawn((
-                    EventQueryTitle,
-                    line_text(TEXT_PX),
-                    at(TITLE_AT - BORDER_PX),
-                    ZIndex(1),
-                ))
+                .spawn((EventQueryTitle, line_text(TEXT_PX), title_node(), ZIndex(1)))
                 .with_children(|title| {
-                    title.spawn((
-                        EventQueryTitleSpan::Item,
-                        TextSpan::default(),
-                        style::text_font(TEXT_PX),
-                        TextColor(crate::hud::event_item_help::item_name_color()),
-                    ));
-                    title.spawn((
-                        EventQueryTitleSpan::Rest,
-                        TextSpan::default(),
-                        style::text_font(TEXT_PX),
-                        TextColor(theme::TEXT),
-                    ));
+                    for segment in 1..TITLE_SEGMENTS {
+                        title.spawn((
+                            EventQueryTitleSpan(segment),
+                            TextSpan::default(),
+                            style::text_font(TEXT_PX),
+                            TextColor(theme::TEXT),
+                        ));
+                    }
                 });
             for (slot, top) in ROW_TOPS_PX.into_iter().enumerate() {
                 window
@@ -611,12 +625,59 @@ fn coloured_run(
     choice: usize,
     raw: &str,
 ) -> Option<(std::ops::Range<usize>, Color)> {
-    dialog.choice_colors.get(choice)?.iter().find_map(|run| {
-        let color = dialog_text_color(run.code)?;
-        let start = drawable_offset(raw, run.start as usize)?;
-        let end = drawable_offset(raw, run.end as usize)?;
-        Some((start..end, color))
-    })
+    dialog
+        .choice_colors
+        .get(choice)?
+        .iter()
+        .find_map(|run| drawable_run(raw, run))
+}
+
+/// `run`, which indexes `raw`, as a byte range of the drawable text of `raw`, with its colour.
+fn drawable_run(
+    raw: &str,
+    run: &kuluu_snapshot::ChoiceColorRun,
+) -> Option<(std::ops::Range<usize>, Color)> {
+    let color = dialog_text_color(run.code)?;
+    let start = drawable_offset(raw, run.start as usize)?;
+    let end = drawable_offset(raw, run.end as usize)?;
+    (start < end).then_some((start..end, color))
+}
+
+/// The drawable prompt `title` cut at its coloured runs, each segment with its colour. The item
+/// the prompt tags draws in the item colour; `colors` are the runs of the raw prompt `raw`, for
+/// its key-item names and the colours its event string sets. A run over an earlier one is dropped.
+fn title_segments(
+    title: &str,
+    raw: &str,
+    item_run: Option<std::ops::Range<usize>>,
+    colors: &[kuluu_snapshot::ChoiceColorRun],
+) -> [(String, Color); TITLE_SEGMENTS] {
+    let mut runs: Vec<(std::ops::Range<usize>, Color)> = item_run
+        .map(|run| (run, event_item_help::item_name_color()))
+        .into_iter()
+        .collect();
+    for (range, color) in colors.iter().filter_map(|run| drawable_run(raw, run)) {
+        let overlaps = runs
+            .iter()
+            .any(|(taken, _)| range.start < taken.end && taken.start < range.end);
+        if !overlaps {
+            runs.push((range, color));
+        }
+    }
+    runs.sort_by_key(|(range, _)| range.start);
+    runs.truncate(TITLE_RUNS);
+    let mut segments: [(String, Color); TITLE_SEGMENTS] =
+        std::array::from_fn(|_| (String::new(), theme::TEXT));
+    let mut from = 0;
+    let mut segment = 0;
+    for (range, color) in runs {
+        segments[segment].0 = title[from..range.start].to_string();
+        segments[segment + 1] = (title[range.clone()].to_string(), color);
+        from = range.end;
+        segment += 2;
+    }
+    segments[segment].0 = title[from..].to_string();
+    segments
 }
 
 /// The offset in the drawable text of `raw` of the byte `at` of `raw`.
@@ -661,7 +722,10 @@ fn update_event_query_window(
     >,
     mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
     mut spans: Query<(&EventQueryRowSpan, &mut TextSpan, &mut TextColor)>,
-    mut title_spans: Query<(&EventQueryTitleSpan, &mut TextSpan), Without<EventQueryRowSpan>>,
+    mut title_spans: Query<
+        (&EventQueryTitleSpan, &mut TextSpan, &mut TextColor),
+        Without<EventQueryRowSpan>,
+    >,
     dat_root: Option<Res<ItemDatRoot>>,
     mut item_cache: Option<ResMut<ItemIconCache>>,
     mut pointers: Query<
@@ -725,37 +789,23 @@ fn update_event_query_window(
         }
     }
 
-    let title =
-        kuluu_render_ui::ui_font::drawable_text(dialog.prompt.as_deref().unwrap_or_default());
-    let title_run = dialog.prompt_item_tag.and_then(|item| {
-        crate::hud::event_item_help::item_name_run(
-            &title,
-            item,
-            dat_root.as_deref(),
-            item_cache.as_deref_mut(),
-        )
+    let raw_title = dialog.prompt.as_deref().unwrap_or_default();
+    let title = kuluu_render_ui::ui_font::drawable_text(raw_title);
+    let item_run = dialog.prompt_item_tag.and_then(|item| {
+        event_item_help::item_name_run(&title, item, dat_root.as_deref(), item_cache.as_deref_mut())
     });
-    let title_parts = match title_run {
-        Some(run) => [
-            title[..run.start].to_string(),
-            title[run.clone()].to_string(),
-            title[run.end..].to_string(),
-        ],
-        None => [title.into_owned(), String::new(), String::new()],
-    };
+    let title_parts = title_segments(&title, raw_title, item_run, &dialog.prompt_colors);
     for mut text in &mut titles {
-        if text.as_str() != title_parts[0] {
-            **text = title_parts[0].clone();
+        if text.as_str() != title_parts[0].0 {
+            **text = title_parts[0].0.clone();
         }
     }
-    for (span, mut text) in &mut title_spans {
-        let want = match *span {
-            EventQueryTitleSpan::Item => &title_parts[1],
-            EventQueryTitleSpan::Rest => &title_parts[2],
-        };
+    for (span, mut text, mut color) in &mut title_spans {
+        let (want, want_color) = &title_parts[span.0];
         if text.as_str() != want {
             **text = want.clone();
         }
+        color.set_if_neq(TextColor(*want_color));
     }
     for (row, mut button, mut node) in &mut rows {
         let choice = start + row.slot;
@@ -1258,6 +1308,35 @@ mod tests {
         assert_eq!(labels, vec![bevy::text::LineBreak::NoWrap; QUERY_SLOTS]);
     }
 
+    /// A title wider than the rows widens the window: the title stands in the window's flow, so
+    /// its text is measured into the window's width, and the fixed width is only the least one.
+    #[test]
+    fn a_long_title_sizes_the_window() {
+        let mut app = app(true);
+        show(
+            &mut app,
+            Some(selection(
+                "Which synthesis recipe do you ask about, of all the recipes there are?",
+                &["None.", "Ash staves."],
+            )),
+            0,
+        );
+        let world = app.world_mut();
+        let window = world
+            .query_filtered::<&Node, With<EventQueryWindow>>()
+            .single(world)
+            .expect("one window");
+        assert_eq!(window.width, Val::Auto);
+        assert_eq!(window.min_width, pt(WINDOW_SIZE.x));
+        let title = world
+            .query_filtered::<(&Node, &TextLayout), With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title");
+        assert_eq!(title.0.position_type, PositionType::Relative);
+        assert_eq!(title.0.flex_shrink, 0.0);
+        assert_eq!(title.1.linebreak, bevy::text::LineBreak::NoWrap);
+    }
+
     /// A Magian trial row names its item through a label tag: the name draws
     /// green in log form, and no item card opens. An item-aware query row
     /// still opens its card.
@@ -1366,20 +1445,17 @@ mod tests {
             .0
             .clone();
         assert_eq!(title, "Trade for the ");
-        let span = |world: &mut World, want: EventQueryTitleSpan| {
+        let span = |world: &mut World, want: usize| {
             world
                 .query::<(&EventQueryTitleSpan, &TextSpan, &TextColor)>()
                 .iter(world)
-                .find(|(span, _, _)| **span == want)
+                .find(|(span, _, _)| span.0 == want)
                 .map(|(_, text, color)| (text.0.clone(), color.0))
                 .expect("title span")
         };
+        assert_eq!(span(world, 1), (name, item_name_color()));
         assert_eq!(
-            span(world, EventQueryTitleSpan::Item),
-            (name, item_name_color())
-        );
-        assert_eq!(
-            span(world, EventQueryTitleSpan::Rest),
+            span(world, 2),
             ("? (500 Domain Points)".to_string(), theme::TEXT)
         );
 
@@ -1396,7 +1472,50 @@ mod tests {
             .0
             .clone();
         assert_eq!(title, "Choose a prize?");
-        assert_eq!(span(world, EventQueryTitleSpan::Item).0, "");
+        assert_eq!(span(world, 1).0, "");
+    }
+
+    /// A key item the title names draws in the key-item colour, with the article and the
+    /// question mark in the body colour.
+    #[test]
+    fn a_key_item_run_colours_the_name_in_the_title() {
+        let prompt = "Receive the Shadow Lord phantom gem?";
+        let start = prompt.find("Shadow").expect("name") as u32;
+        let end = prompt.find('?').expect("question mark") as u32;
+        let confirm = DialogState {
+            prompt_colors: vec![kuluu_snapshot::ChoiceColorRun {
+                start,
+                end,
+                code: kuluu_snapshot::CHOICE_RUN_KEY_ITEM,
+            }],
+            ..selection(prompt, &["Yes.", "No."])
+        };
+        let mut app = app(true);
+        show(&mut app, Some(confirm), 1);
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<&Text, With<EventQueryTitle>>()
+            .single(world)
+            .expect("one title")
+            .0
+            .clone();
+        assert_eq!(title, "Receive the ");
+        let mut spans: Vec<(usize, String, Color)> = world
+            .query::<(&EventQueryTitleSpan, &TextSpan, &TextColor)>()
+            .iter(world)
+            .filter(|(_, text, _)| !text.0.is_empty())
+            .map(|(span, text, color)| (span.0, text.0.clone(), color.0))
+            .collect();
+        spans.sort_by_key(|span| span.0);
+        let key_item =
+            dialog_text_color(kuluu_snapshot::CHOICE_RUN_KEY_ITEM).expect("palette colour");
+        assert_eq!(
+            spans,
+            [
+                (1, "Shadow Lord phantom gem".to_string(), key_item),
+                (2, "?".to_string(), theme::TEXT),
+            ]
+        );
     }
 
     /// The reference draws the exit door's four destinations in one window with

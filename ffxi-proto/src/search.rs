@@ -270,10 +270,9 @@ impl SearchCrypto {
         self.encode_ah_list(TCP_AH_REQUEST, category, sorts, client_key)
     }
 
-    /// The follow-up page request. Retail asks for the catalog one 20-item page
-    /// at a time; a server that pages on demand sends nothing further until
-    /// this arrives (observation record
-    /// .agents/skills/retail-observe/references/auction-house.md). Body is the
+    /// The follow-up page request. A server that pages the catalog on demand, 20 items a page,
+    /// sends nothing further until this arrives. Unverified: capture the client's request
+    /// sequence for a category of more than one page. Body is the
     /// original request's — `HandleAuctionHouseRequest` re-reads category and
     /// sort params for both types (search_handler.cpp SearchHandler::read_func TCP_AH_REQUEST).
     pub fn encode_ah_list_more_request(

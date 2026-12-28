@@ -24,9 +24,11 @@ import kuluu_render_gfx::stored_fog::{fog_view_depth, linear_rgba, stored_fog_pa
 // byte/128 (ffxi_dat::d3m::VERTEX_COLOR_DIVISOR), except meshes the client loads outside a
 // zone load, which it never doubles (D3m::keep_raw_vertex_colors, byte/255). Ordinary
 // SpriteSheet input uses byte/255.
-// .agents/skills/retail-observe/references/2026-10-20-sprite-sheet-color-stages.md Vertex color.
+// Unverified: the SpriteSheet vertex colour scale; read the upload colour of one sheet in the reference.
 // NonZeroOneTSS — same with stage 0 alpha SELECTARG1(DIFFUSE): the texture alpha drops out.
-// ZeroOneTSS — untextured (CMoD3m.cpp Draw: `data[0x04] == 0` -> SetTexture(0, nullptr)):
+// A listed texture that did not resolve stays on these tables, and its texel is white
+// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
+// ZeroOneTSS — no material listed (CMoD3m.cpp Draw: `data[0x04] == 0` -> SetTexture(0, nullptr)):
 // single stage MODULATE2X(CURRENT=D, TFACTOR) rgb / MODULATE4X(DIFFUSE, TFACTOR) alpha.
 //
 // research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp DoD3mDraw — the MMB table
@@ -51,6 +53,7 @@ struct ParticleUniform {
     // w = the stage table selector (PATH_*), from ffxi_particle_material.rs.
     params: vec4<f32>,
     // x = the near-plane shift of the element: minus its op 0x30 or 0x72 offset, or 0.
+    // y = 1.0 when a textured D3m table has no texture; the binding then holds a white texel.
     depth: vec4<f32>,
 };
 
@@ -357,7 +360,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // PATH_MMB_UNTEXTURED does; a linear texel times the stored-byte factors reads too dark.
     // On the byte-space target, additive textured sheets do the same. Elsewhere, additive
     // and subtractive sheets keep the sampled linear texel.
-    var stored_stage = textured && data.params.x == PREMULTIPLY_NONE;
+    // A white texel is the same value in both spaces, so an unbound texture runs on stored bytes
+    // in every blend mode, as the textureless tables below do.
+    var stored_stage = textured && (data.params.x == PREMULTIPLY_NONE || data.depth.y > 0.5);
     @if(BYTE_SPACE_TARGET || ZONE_PROJECTED)
     {
         stored_stage = textured;

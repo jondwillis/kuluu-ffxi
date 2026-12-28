@@ -1,3 +1,4 @@
+use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
@@ -1154,37 +1155,12 @@ pub struct ProviderMenuRow {
     pub selection: Option<MenuRowSelection>,
 }
 
-/// The width of a general menu list; the Map screen's wide-scan column
-/// reuses it so the pane widths can't drift.
+/// The least width of a plain text list, such as the Magic List.
 pub const MENU_PANE_WIDTH: f32 = 220.0;
 
 /// The least width of a settings list. Its rows are `label:<16>[value]`
 /// pairs, and the pane must not change width when a value does.
 pub const GRAPHICS_PANE_WIDTH: f32 = 320.0;
-
-/// Kinds drawn in the reference Commands column: the root list and the
-/// submenus that replace it (Status, Party, Search, Macros).
-fn is_root_column(kind: MenuKind) -> bool {
-    matches!(
-        kind,
-        MenuKind::Root
-            | MenuKind::Status
-            | MenuKind::Party(_)
-            | MenuKind::PartyDistribution
-            | MenuKind::PartyAlliance
-            | MenuKind::PartyAlarmType
-            | MenuKind::PartyLanguages
-            | MenuKind::Search
-            | MenuKind::ConfigCategories
-            | MenuKind::ConfigSubmenu(_)
-            | MenuKind::Macros
-            | MenuKind::MacroBooks { .. }
-            | MenuKind::MacroBookOptions { .. }
-            | MenuKind::MacroBookConfirm { .. }
-            | MenuKind::EquipSets { .. }
-            | MenuKind::EquipSetOptions { .. }
-    )
-}
 
 /// The least pane width of a menu kind. A longer label widens the pane.
 fn pane_width_for(kind: MenuKind) -> f32 {
@@ -1193,17 +1169,6 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         // (docs/party-submenu-observations-implement-084c-w13-20261223.json
         // `alarm_type`).
         MenuKind::PartyAlarmType => style::space::PANEL_WIDTH.times(0.5).pt(),
-        kind if is_root_column(kind)
-            || matches!(
-                kind,
-                MenuKind::EquipmentStorage
-                    | MenuKind::EquipmentChoice
-                    | MenuKind::ItemAction { .. }
-                    | MenuKind::FriendList
-            ) =>
-        {
-            style::space::PANEL_WIDTH.pt()
-        }
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name.
@@ -1212,6 +1177,8 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         | MenuKind::KeyItems { .. }
         | MenuKind::KeyItemExamine { .. }
         | MenuKind::KeyItemDetail { .. } => GRAPHICS_PANE_WIDTH,
+        // Every other pill list is a side menu as wide as the Commands column.
+        kind if menu_kind_draws_pill(&kind) => style::space::PANEL_WIDTH.pt(),
         _ => MENU_PANE_WIDTH,
     }
 }
@@ -2736,9 +2703,11 @@ pub fn menu_mouse_hover_system(
     mut mode: ResMut<InputMode>,
     settings: Res<GraphicsSettings>,
     dynamic: Res<DynamicMenu>,
-    rows: Query<(&Hovered, &MainMenuRow, Option<&ProviderMenuRow>), Changed<Hovered>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &MainMenuRow, Option<&ProviderMenuRow>)>,
     mut provided: MessageWriter<MenuProviderHovered>,
 ) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _, _)| (row, hovered.0)));
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
@@ -2752,15 +2721,12 @@ pub fn menu_mouse_hover_system(
     if kind == MenuKind::EquipmentStorage {
         return;
     }
-    for (interaction, row, identity) in &rows {
-        if !interaction.0 {
-            continue;
-        }
+    if let Some((_, _, row, identity)) = pointed.and_then(|row| rows.get(row).ok()) {
         if matches!(kind, MenuKind::Provided { .. }) {
             if let Some(selection) = identity.and_then(|identity| identity.selection) {
                 provided.write(MenuProviderHovered(selection));
             }
-            continue;
+            return;
         }
         let cursor = stack.levels[level_idx].cursor;
         let (total, viewport_start) =
@@ -2768,7 +2734,7 @@ pub fn menu_mouse_hover_system(
         let window = visible_window(kind, total);
         let list_idx = viewport_start + row.slot;
         if list_idx >= total || row.slot >= window {
-            continue;
+            return;
         }
         if stack.levels[level_idx].cursor != list_idx {
             stack.levels[level_idx].cursor = list_idx;
@@ -3616,6 +3582,7 @@ mod tests {
         stack.push(kind);
         app.insert_resource(InputMode::Menu(stack));
         app.add_message::<MenuProviderHovered>()
+            .add_message::<bevy::picking::pointer::PointerInput>()
             .add_message::<MenuRowActivated>()
             .add_message::<PointerPress>()
             .add_systems(
@@ -3631,6 +3598,8 @@ mod tests {
             .map(|(entity, _)| entity)
             .unwrap();
         world.entity_mut(entity).insert(Hovered(true));
+        crate::hud::list_hover::test_pointer::move_mouse(&mut app);
+        let world = app.world_mut();
         world
             .resource_mut::<Messages<PointerPress>>()
             .write(PointerPress {
@@ -3848,6 +3817,26 @@ mod tests {
             pane_width_for(MenuKind::FriendList),
             style::space::PANEL_WIDTH.pt()
         );
+    }
+
+    #[test]
+    fn side_pill_menus_take_the_right_column_width() {
+        let provided = |route| MenuKind::Provided {
+            route,
+            page: crate::hud::menu_navigation::MenuPageId::ROOT,
+        };
+        for kind in [
+            MenuKind::Communication,
+            provided(crate::hud::menu_navigation::MenuRoute::Bazaar),
+            provided(crate::hud::menu_navigation::MenuRoute::Linkshell),
+        ] {
+            assert_eq!(
+                pane_width_for(kind),
+                style::space::PANEL_WIDTH.pt(),
+                "{kind:?}"
+            );
+        }
+        assert_eq!(pane_width_for(MenuKind::Magic), MENU_PANE_WIDTH);
     }
 
     #[test]

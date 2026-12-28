@@ -454,7 +454,6 @@ fn routines(world: &bevy::prelude::World, parent: Entity) -> Vec<[u8; 4]> {
         .unwrap_or_default()
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
 const PC_ATTACKER_CRIT_SPARK: [u8; 4] = *b"hi14";
 const MOB_ATTACKER_CRIT_SPARK: [u8; 4] = *b"hi29";
 
@@ -604,7 +603,6 @@ fn s4_run_gait_selects_run_clip() {
     assert!(first.is_some(), "run gait selected run? within 1 s");
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
 #[test]
 fn s5_swing_impact_runs_authored_reaction_and_flinches_the_pc() {
     let (Some(rarab), Some(humem)) = (load_rarab(), load_humem()) else {
@@ -651,7 +649,6 @@ fn s5_swing_impact_runs_authored_reaction_and_flinches_the_pc() {
     );
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
 #[test]
 fn s5b_mob_victim_normal_hit_runs_authored_reaction_and_flinches() {
     let Some(rarab) = load_rarab() else { return };
@@ -673,7 +670,6 @@ fn s5b_mob_victim_normal_hit_runs_authored_reaction_and_flinches() {
     assert!(active_clip(app.world(), atk_child).is_some());
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Routine actor roles
 #[test]
 fn s6_ordinary_crit_flinches_the_pc_without_ldam() {
     let (Some(rarab), Some(humem)) = (load_rarab(), load_humem()) else {
@@ -727,7 +723,6 @@ fn s6_ordinary_crit_flinches_the_pc_without_ldam() {
     assert!(active_clip(app.world(), atk_child).is_some());
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
 #[test]
 fn s6e_pc_attacker_crit_runs_the_player_spark_on_the_attacker() {
     let (Some(rarab), Some(humem)) = (load_rarab(), load_humem()) else {
@@ -763,7 +758,6 @@ fn s6e_pc_attacker_crit_runs_the_player_spark_on_the_attacker() {
     );
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Conditions selecting reactions
 #[test]
 fn s6b_ordinary_crit_flinches_the_mob_without_ldam() {
     let Some(rarab) = load_rarab() else { return };
@@ -796,7 +790,6 @@ fn s6b_ordinary_crit_flinches_the_mob_without_ldam() {
     assert!(active_clip(app.world(), atk_child).is_some());
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-damage-dispatch.md Authored ordinary melee chain
 #[test]
 fn s6c_ordinary_crit_without_ldam_retains_authored_reaction() {
     let (Some(rarab), Some(nolda)) = (load_rarab(), load_nolda()) else {
@@ -1029,7 +1022,7 @@ fn s7c_parry_plays_gud_clip() {
     );
 }
 
-// .agents/skills/retail-observe/references/2026-10-04-melee-recoil-and-result-fields.md Authored sway is a separate resolution arm
+// Authored sway is a separate resolution arm.
 #[test]
 fn s7d_successful_hit_with_knockback_does_not_select_miss_sway() {
     let Some(rarab) = load_rarab() else { return };

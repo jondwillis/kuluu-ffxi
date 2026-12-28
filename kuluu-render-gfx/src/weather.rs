@@ -342,12 +342,6 @@ impl Plugin for WeatherPlugin {
             app.configure_sets(Update, WeatherTransitionSet.after(load_zone_weather));
         }
 
-        // kuluu-f1hk: remember the app's pre-weather backdrop so the fog
-        // horizon painted by apply_zone_weather can be undone when no weather
-        // record is active (weatherless zones, zone lines, volumetric off).
-        app.init_resource::<DefaultClearColor>()
-            .add_systems(PreStartup, capture_default_clear_color);
-
         // The transition advances before the sample blends with it; the cloud and
         // celestial consumers order themselves after WeatherTransitionSet.
         app.init_resource::<WeatherTransition>()
@@ -361,10 +355,24 @@ impl Plugin for WeatherPlugin {
                     .after(crate::weather_fx::sync_current_weather_from_snapshot),
             );
 
-        app.init_resource::<ZoneWeather>().add_systems(
-            Update,
-            (
-                sample_zone_weather.in_set(WeatherSampleSet),
+        app.init_resource::<ZoneWeather>()
+            .add_systems(Update, sample_zone_weather.in_set(WeatherSampleSet));
+    }
+}
+
+/// Paints the sample that [`WeatherPlugin`] publishes into the backdrop, fog and ambient
+/// light.
+pub struct ZoneWeatherScenePlugin;
+
+impl Plugin for ZoneWeatherScenePlugin {
+    fn build(&self, app: &mut App) {
+        // kuluu-f1hk: remember the app's pre-weather backdrop so the fog
+        // horizon painted by apply_zone_weather can be undone when no weather
+        // record is active (weatherless zones, zone lines, volumetric off).
+        app.init_resource::<DefaultClearColor>()
+            .add_systems(PreStartup, capture_default_clear_color)
+            .add_systems(
+                Update,
                 // research/xim EnvironmentManager.kt computeInterpolatedEnvResource: the 0x2F record is the
                 // authoritative ambient base and weather modulates it. Run AFTER
                 // apply_weather_to_ambient_and_fog (which recomputes ambient from the
@@ -373,8 +381,7 @@ impl Plugin for WeatherPlugin {
                 apply_zone_weather
                     .after(WeatherSampleSet)
                     .after(crate::weather_fx::apply_weather_to_ambient_and_fog_system),
-            ),
-        );
+            );
     }
 }
 

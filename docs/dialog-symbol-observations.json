@@ -84,5 +84,39 @@
     "native": "native-v126-sysmodes 97-sys frames show the same colour per line. Modes 121, 127, 136 and 138 share the echo colour; mode 200 shares the server message colour.",
     "unobserved": "Modes 13, 14 and 214 occur only in poll proposal entries. Message 100 (mode 10) stopped the reference client from answering its control port after one frame; the trial process was ended by hand and the character row restored by UPDATE (reference-v31-sysmodes/cleanup-manual.json).",
     "text_differences": "Native composes ids 7, 19 and 89 from the frozen vocabulary table: id 7 on one line (reference: two lines), id 19 as a source comment string (reference: 'Shadecheck obtains 1 gil.'), id 89 with an empty name (reference: one unknown glyph)."
+  },
+  "nvjp6_ef29_ef2a": {
+    "bead": "kuluu-next-nvjp6",
+    "date": "2026-12-27",
+    "label": "synthetic provider (not LSB-produced behaviour): GM startEvent with chosen parameters",
+    "identities": {
+      "reference": "xi-on-anything 4cb22de1, baseline, 1280x720, 15 FPS",
+      "game_version": "30261102_0",
+      "kuluu": "fec83f0f7 (build/implement-084c-stage38), menu profile baseline",
+      "server": "local server slot 3, lazy"
+    },
+    "zone_id": 50,
+    "dialog_entry": 6210,
+    "inputs": [
+      "!zone 50",
+      "!exec player:startEvent(278,1,0,0,0) for EF 2A; startEvent(278,1,0,0,0,-1,-1,-1,-1) for EF 29",
+      "Vending box explanation. > Set preferences. > Low-grade items."
+    ],
+    "reference_observed": {
+      "EF29": "A light blue disc about 14 px across at 1280x720 with a white italic 'ON' with a dark outline, inline after the item name and colon, about one and a half text cells wide.",
+      "EF2A": "A dark brown disc with a white-grey italic 'OFF' that overhangs the disc on both sides, about 23 px wide at 1280x720, inline after the item name and colon."
+    },
+    "kuluu_observed": {
+      "EF29": "U+FFFD replacement glyph",
+      "EF2A": "U+FFFD replacement glyph"
+    },
+    "frames": [
+      "artifacts/survey-b64a-w78/nvjp6/ef_p_ref.png",
+      "artifacts/survey-b64a-w78/nvjp6/ef_p_kuluu.png",
+      "artifacts/survey-b64a-w78/nvjp6/ef_list_ref.png",
+      "artifacts/survey-b64a-w78/nvjp6/ef_list_kuluu.png",
+      "artifacts/survey-b64a-w78/nvjp6/ref_on_off_x10.png"
+    ],
+    "not_observed": "EF 27, EF 28 and EF 2B to EF 2E."
   }
 }

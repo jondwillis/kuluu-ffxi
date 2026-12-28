@@ -996,26 +996,34 @@
   {
    "family": "communication",
    "scenario": "Search > Area region and zone lists: mouse selection",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w72)",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
    "residual_of": "communication: Search > Area region list: scrolling down and up past the visible rows and mouse selection",
    "basis": "survey-b64a-w40 2026-12-27: scrolling scored; mouse not run.",
    "reachability": "Open Search > Area in both clients. Click a visible region row, then a zone row (reference through pointer_window.py with the window-edge correction; Kuluu key-drive button events). Compare the selected row and what opens.",
    "confidence": "exists",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "communication: Search > Area region list: mouse hover and click open the region's zone list",
+    "communication: Search > Area zone list: a mouse click runs the search"
+   ]
   },
   {
    "family": "communication",
    "scenario": "Current Region from the Ra'Kaznar region (zone 277) and the long Current Region request bytes",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w72); long request bytes are replayed by kuluu-next-zdd.7.17",
    "priority": 3,
    "owner_bead": "kuluu-next-zdd.110",
    "residual_of": "communication: Search by a region with more than 14 zones, and Current Region in a region containing zones 156, 277 or 282: request bytes and results",
    "basis": "survey-b64a-w40 2026-12-27: 156 and 282 omitted by the reference, results only; 277 not tried; bytes not captured.",
    "reachability": "Put one character in 277 and the searcher in 274; run Current Region on the reference. Capture the reference search-port request from a 16-zone region (East Ulbuka, searcher in 267) through fault_proxy.py or a local server.",
    "confidence": "exists",
-   "evidence": "docs/delivery-search-paired-observations-survey-b64a-w40-20261227.json"
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "scorecard_rows": [
+    "communication: Current Region search from zone 274 leaves out a player in zone 277",
+    "communication: Current Region search from zone 277 lists the region without the searcher's zone"
+   ]
   },
   {
    "family": "communication",
@@ -1054,12 +1062,19 @@
    "family": "communication",
    "scenario": "Link List name colour for an alliance member or leader, a mentor and a disconnecting member",
    "basis": "2026-12-27 survey-b64a-w52 paired white, party cyan and leader yellow; these states were not staged",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-mwmc.10",
    "residual_of": "communication: Link List member name colours by member state (cyan, yellow, white)",
    "reachability": "Shared server, two linkshell characters. Form an alliance, set the mentor flag, then end one client uncleanly; open Link List on both and read the name colours",
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart": "docs/charts/communication-link-list-name-colour.md#name-colour-in-the-linkshell-member-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which members the server marks as party leader (0x0008) inside an alliance",
+    "No paired frame of an alliance, mentor or disconnecting member"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }
