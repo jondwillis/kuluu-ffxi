@@ -30,9 +30,13 @@
 //! droplet and ring generators `a901` to `a904` that it starts, for the local player and for
 //! other players (docs/water-ripple-trail-step-splash-20261224.json).
 //!
+//! Another player's runner leaves the footmarks too
+//! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json); its dust puff is the
+//! same step's ground effect by the chart, not yet seen paired.
+//!
 //! Not reproduced: the other water step generator `0800`, the walking `w` variants, the wet
-//! directory, steps of other actors on dry ground, non-player actors in water, and whether OFF
-//! removes marks already placed (Kuluu lets them fade). `0900` carries a follow word and no
+//! directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
+//! lets them fade). `0900` carries a follow word and no
 //! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
 //! leaves it where the step landed. The step cadence is the sound plugin's landing test. The
 //! zone footstep assets come from [`crate::water_ripple`].
@@ -120,10 +124,40 @@ pub struct FootLanded {
     pub terrain: TerrainType,
 }
 
+/// The camera eye distance from which an actor takes no step, in yalms
+/// (docs/charts/audio-large-model-footsteps.md).
+pub const STEP_EYE_RANGE_YALMS: f32 = 30.0;
+
+/// What the reference footstep handler tests of a landing before it draws anything
+/// (docs/charts/effects-footmark-lifetime.md).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StepTests {
+    /// Camera eye to actor, `None` without a camera.
+    pub eye_yalms: Option<f32>,
+    /// The footstep group of the actor's feet Info, 0 without one.
+    pub footstep_group: u8,
+    /// The zone's step directory is loaded.
+    pub directory_loaded: bool,
+}
+
+impl StepTests {
+    fn pass(self) -> bool {
+        self.eye_yalms
+            .is_some_and(|yalms| yalms < STEP_EYE_RANGE_YALMS)
+            && self.footstep_group > 0
+            && self.directory_loaded
+    }
+}
+
 /// Whether an actor's landing reaches the footstep effects: every landing of the local player,
-/// and the water landings of other players.
-pub fn landing_is_drawn(is_self: bool, player: bool, terrain: TerrainType) -> bool {
-    is_self || (player && terrain == TerrainType::DeepWater)
+/// every water landing of another player, and its dry landings that pass `step`.
+pub fn landing_is_drawn(
+    is_self: bool,
+    player: bool,
+    terrain: TerrainType,
+    step: StepTests,
+) -> bool {
+    is_self || (player && (terrain == TerrainType::DeepWater || step.pass()))
 }
 
 /// Where a landing's generators start: a water step on the water surface over the feet, any
@@ -326,14 +360,44 @@ mod tests {
         assert_eq!(landing_origin(sand, Some(-0.5)), position);
     }
 
+    const NEAR_STEP: StepTests = StepTests {
+        eye_yalms: Some(8.0),
+        footstep_group: 1,
+        directory_loaded: true,
+    };
+
     #[test]
-    fn other_players_reach_the_effects_only_in_water() {
+    fn another_players_dry_step_draws_within_the_eye_range() {
         for terrain in [TerrainType::DeepWater, TerrainType::Sand, TerrainType::Snow] {
-            assert!(landing_is_drawn(true, true, terrain));
+            assert!(landing_is_drawn(true, true, terrain, NEAR_STEP));
+            assert!(landing_is_drawn(false, true, terrain, NEAR_STEP));
+            assert!(!landing_is_drawn(false, false, terrain, NEAR_STEP));
         }
-        assert!(landing_is_drawn(false, true, TerrainType::DeepWater));
-        assert!(!landing_is_drawn(false, true, TerrainType::Sand));
-        assert!(!landing_is_drawn(false, false, TerrainType::DeepWater));
+        for step in [
+            StepTests {
+                eye_yalms: Some(STEP_EYE_RANGE_YALMS),
+                ..NEAR_STEP
+            },
+            StepTests {
+                eye_yalms: None,
+                ..NEAR_STEP
+            },
+            StepTests {
+                footstep_group: 0,
+                ..NEAR_STEP
+            },
+            StepTests {
+                directory_loaded: false,
+                ..NEAR_STEP
+            },
+        ] {
+            assert!(
+                !landing_is_drawn(false, true, TerrainType::Sand, step),
+                "{step:?}"
+            );
+            assert!(landing_is_drawn(true, true, TerrainType::Sand, step));
+            assert!(landing_is_drawn(false, true, TerrainType::DeepWater, step));
+        }
     }
 
     const SELBINA_ZONE: u16 = 248;

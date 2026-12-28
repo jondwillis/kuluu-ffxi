@@ -380,9 +380,6 @@ pub fn emit_motion_footsteps(
             continue;
         };
         let player = entity.kind == kuluu_snapshot::EntityKind::Pc;
-        if crate::footmark::landing_is_drawn(is_self, player, terrain) {
-            landings.write(crate::footmark::FootLanded { position, terrain });
-        }
         let info = actor_foot_info(
             look,
             Some(actor),
@@ -390,6 +387,14 @@ pub fn emit_motion_footsteps(
             dat_root.get().map(AsRef::as_ref),
             &mut equipped,
         );
+        let step = crate::footmark::StepTests {
+            eye_yalms: camera.map(|c| c.eye().distance(position)),
+            footstep_group: info.map_or(0, |info| info.material),
+            directory_loaded: tables.file_id.is_some(),
+        };
+        if crate::footmark::landing_is_drawn(is_self, player, terrain, step) {
+            landings.write(crate::footmark::FootLanded { position, terrain });
+        }
         let wet = wet_ground(weather.as_ref().and_then(|w| w.0));
         let Some(se_id) = info
             .filter(|_| tables.file_id.is_some())
