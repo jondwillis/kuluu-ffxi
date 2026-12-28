@@ -48,6 +48,22 @@ class PointerWindowTests(unittest.TestCase):
         big = {"id": 2, "pid": 7, "layer": 0, "bounds": B}
         self.assertEqual(pw.target_window([small, big], 7)["id"], 2)
 
+    def test_only_the_full_display_dock_overlay_is_click_through(self):
+        display = (0, 0, 1920, 1080)
+        self.assertTrue(pw.click_through_overlay("Dock", 20, display, display))
+        self.assertFalse(pw.click_through_overlay("Dock", 20, (600, 1000, 700, 80), display))
+        self.assertFalse(pw.click_through_overlay("Other", 20, display, display))
+
+    def test_crop_takes_offset_as_y_then_x(self):
+        self.assertEqual(pw.crop_args((320.0, 67.0, 1280.0, 748.0), "o.png"),
+                         ["sips", "--cropOffset", "67", "320", "-c", "748", "1280", "o.png"])
+
+    def test_locked_drag_keeps_the_location_and_carries_deltas(self):
+        events = pw.drag_events((10, 20), (110, 20), 10, locked=True)
+        self.assertEqual({at for at, _ in events}, {(10, 20)})
+        self.assertEqual(sum(d[0] for _, d in events), 100)
+        self.assertEqual(pw.drag_events((10, 20), (110, 20), 10, locked=False)[-1][0], (110, 20))
+
     def test_interpolate_ends_at_target(self):
         pts = pw.interpolate((0, 0), (10, 20), 4)
         self.assertEqual(len(pts), 4)
