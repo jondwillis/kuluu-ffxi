@@ -1430,6 +1430,16 @@
    "basis": "Static tables implemented in 1e50e4f7b (skirt motion selector and off-hand table); no paired view of an engaged player with a waist type 1 or type 2 body.",
    "reachability": "Hume male engaged on a held monster under a zone lease, first with a trouser body and then with a robe body; one weapon, then two (NIN or DNC). Side camera burst through two swings of each hand in both clients with --timing.",
    "confidence": "likely"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack residual: thrown chakram effect and sounds, the gun case, and the idle chakram at the hip",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.22.13",
+   "basis": "survey-b64a-w114 paired bow and gun shots only (bug f6s0.22.22).",
+   "reachability": "Ranger with a thrown chakram, then a gun with the case, on a held hare; side camera, idle and shot, both clients.",
+   "confidence": "likely"
   }
  ]
 }
