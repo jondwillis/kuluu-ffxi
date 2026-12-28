@@ -154,11 +154,12 @@
   {
    "family": "audio",
    "scenario": "Zone change: music fade-out and new-track start",
-   "status": "matched",
-   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn) | Kuluu-only re-check implement-e757 2026-12-20: build/implement-e757/kuluu-b83a34e66/kuluu (main b83a34e66), local slot 1 lazy MacBookPro.lan, Surveyfoun --sound, !zone 100 and !zone 230; artifacts/implement-e757/zm8120/kuluu.log (audio::fade millibel steps) | Kuluu-only re-check after the fix implement-e757 2026-12-20: build/implement-e757/kuluu-94399bb5a/kuluu (main 94399bb5a), local slot 0 lazy MacBookPro.lan, Shadenative --sound, !zone 100 and !zone 230; artifacts/implement-e757/zm8141/kuluu.log",
-   "reason": "Kuluu-only re-check 2026-12-20 against the stored reference half: both clients keep the old track through the zone-out and fade it when the new zone's music arrives, linearly in dB over about 1.0 s, then stop it and start the new track at full level with no fade-in. The new track starts 1.28 and 1.33 s after the fade starts in Kuluu, 1.16 to 1.24 s in the reference; about 0.25 s of the Kuluu time is track decode.",
-   "identity": "november-instrumented-audio",
-   "bead": "kuluu-next-zm81.41"
+   "status": "different",
+   "evidence": "artifacts/implement-5f9d-w24/zonechange/kuluu-full.log; artifacts/implement-5f9d-w24/zonechange/reference-full.log; artifacts/implement-5f9d-w24/zonechange/paired-zone-100-230-tap.json; docs/landed-checks-implement-5f9d-w24-20261228.json",
+   "reason": "Paired !zone 100 to 230 (109 to 107) 2026-12-28 with Kuluu 13afa9a8d: the reference keeps 109 through the zone-out (s2c 0x00B 1798500247072) and fades at arrival, 0.62 s after the cabin 0x00A (1798500250288), 107 playing 1.16 s after the fade starts; Kuluu fades 109 at the zone-out (transition 23:24:07.568, fade 07.571 to 08.541) and starts 107 0.91 s after its 0x00A. The landed clear on both halves regresses the reference's keep-through-zone-out behaviour.",
+   "identity": "implement-5f9d-w24-13afa9a8d",
+   "bead": "kuluu-next-zm81.58",
+   "reason_class": "needs-fix"
   },
   {
    "family": "audio",
@@ -655,11 +656,12 @@
   {
    "family": "audio",
    "scenario": "Zone change after a s2c 0x060 volume change: the next zone's music is audible again",
-   "status": "matched",
-   "reason": "Paired: after volume 0 a same-track zone change restores full level in one step with no new stream in both clients; a different-track change fades the old track from full and starts the new one at full. Kuluu 78326630d, reference pin 4cb22de1. Synthetic packet.",
-   "bead": "kuluu-next-zm81.55",
-   "evidence": "docs/music-live-level-zone-change-paired-implement-d433-w26-20261225.json | docs/music-live-level-zone-change-kuluu-check-implement-d433-w22-20261225.json",
-   "identity": "d433-w22-78326630d"
+   "status": "different",
+   "reason": "After 13afa9a8d a same-track zone change starts a new stream: fresh Kuluu 220 to 221 (both track 106) faded 106 at the zone-out (23:23:26.387 to 27.355) and started 106 again at arrival (28.179). The stored reference half has the same-track zone change keep the stream with no stop or play line; a different-track change still fades from full and starts the new track.",
+   "bead": "kuluu-next-zm81.58",
+   "evidence": "artifacts/implement-5f9d-w24/zonechange/kuluu-full.log; docs/music-live-level-zone-change-paired-implement-d433-w26-20261225.json; docs/landed-checks-implement-5f9d-w24-20261228.json",
+   "identity": "implement-5f9d-w24-13afa9a8d",
+   "reason_class": "needs-fix"
   },
   {
    "family": "audio",
@@ -780,11 +782,12 @@
   {
    "family": "audio",
    "scenario": "Airship scheduled crossing music: Port Jeuno dock, boarding change, cabin and Port San d'Oria arrival (track ids and order)",
-   "status": "matched",
-   "reason": "Both play 239, 110, 128 at the boarding event, 128 through the cabin zone change and 107 at the 232 zone-in, with change times within 1 s (survey-b64a-w97, one crossing).",
-   "bead": "kuluu-next-zm81.12",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "status": "different",
+   "reason": "Track ids and order still match (239, 110, 128 at boarding, 128 at the cabin, 107 at the 232 zone-in), but after 13afa9a8d a same-track zone change stops the track: Kuluu fades 128 out at the cabin zone-out and starts a new 128 stream at the cabin zone-in (fresh Kuluu same-track 220 to 221: 106 faded 23:23:26.387 to 27.355, restarted 28.179). The stored reference half has 128 continue through the cabin zone change with no stop or play.",
+   "bead": "kuluu-next-zm81.58",
+   "evidence": "artifacts/implement-5f9d-w24/zonechange/kuluu-full.log; docs/transport-music-paired-observations-survey-b64a-w97-20261227.json; artifacts/survey-b64a-w97/airship-reference.txt; docs/landed-checks-implement-5f9d-w24-20261228.json",
+   "identity": "implement-5f9d-w24-13afa9a8d",
+   "reason_class": "needs-fix"
   },
   {
    "family": "audio",
@@ -798,12 +801,11 @@
   {
    "family": "audio",
    "scenario": "Ferry departure: Selbina field music at the end of the boarding event",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference fades 112 out near the end of event 200 and is silent until the cabin zone-in; Kuluu keeps 112 until the zone-in (two departures).",
+   "status": "matched",
+   "reason": "Paired Selbina to Mhaura departure 2026-12-28 (Kuluu 13afa9a8d, reference 4cb22de1 sound log): both fade 112 out before the cabin zone-in and start 106 at the cabin. Reference fade 112 -726 to -4656 mB in 1.06 s, starting 0.67 s after the c2s 0x05B event end and 3.50 s before the cabin 0x00A; Kuluu fade 1.0 s starting 1.62 s after the event end (0.54 s after 0x00B) and 1.49 s before the cabin 0x00A; 106 starts 1.80 s after 0x00A in the reference and 1.31 s in Kuluu. Residual: Kuluu fade starts 0.95 s later relative to the event end (0.5 s reconnect delay after 0x00B); the reference interval was 0.48 and 0.67 s in two runs and 8.3 s under a zone-out stall.",
    "bead": "kuluu-next-zm81.58",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "artifacts/implement-5f9d-w24/ferry/kuluu.log; artifacts/implement-5f9d-w24/ferry/reference.log; artifacts/implement-5f9d-w24/ferry/tap.json; docs/landed-checks-implement-5f9d-w24-20261228.json",
+   "identity": "implement-5f9d-w24-13afa9a8d"
   },
   {
    "family": "audio",
