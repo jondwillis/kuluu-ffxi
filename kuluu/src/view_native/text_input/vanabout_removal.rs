@@ -19,9 +19,10 @@
 //! cannot be removed (slots 53 to 62, Domain Invasion among them) open the
 //! detail with no prompt and no level; Enter on them does nothing.
 //!
-//! The start of an interaction lock closes the detail and sends nothing. The
-//! end of one closes only the hold gauge: the prompt stays, and Yes does not
-//! fill until the cursor moves on to it again.
+//! The start of an interaction lock closes the detail and sends nothing. No
+//! prompt can open while the player is locked, so the end of a lock has
+//! nothing to do here
+//! (docs/stage45-reference-readings-implement-d433-w272-20261227.json).
 //!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
@@ -124,9 +125,6 @@ struct Removal {
     held_by_mouse: bool,
     /// Frames in a row the pointer has been off Yes during a mouse hold.
     off_yes: u8,
-    /// A lock ended with the cursor on Yes: Yes takes no hold until the
-    /// cursor has left it.
-    yes_stale: bool,
 }
 
 impl Removal {
@@ -268,7 +266,7 @@ fn apply_actions(
                             level.cursor = NO_CURSOR;
                         }
                     }
-                    (YES, Stage::Hold) if !removal.yes_stale => {
+                    (YES, Stage::Hold) => {
                         removal.held = Some(Duration::ZERO);
                         removal.held_by_mouse = false;
                     }
@@ -349,20 +347,9 @@ fn tick_hold(
         removal.clear();
         return;
     }
-    let cursor_left = matches!(&*mode, InputMode::Menu(stack)
-        if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
-    if lock.ended && removal.stage == Stage::Hold {
-        removal.held = None;
-        removal.mouse_lead = None;
-        removal.yes_stale = !cursor_left;
-        return;
-    }
-    if cursor_left {
-        removal.yes_stale = false;
-    }
     if removal.stage != Stage::Hold {
         removal.mouse_lead = None;
-    } else if removal.held.is_none() && !removal.yes_stale && input.pressed_on_yes() {
+    } else if removal.held.is_none() && input.pressed_on_yes() {
         removal.mouse_lead = Some(Duration::ZERO);
         removal.off_yes = 0;
         if let InputMode::Menu(stack) = &mut *mode {
@@ -381,6 +368,8 @@ fn tick_hold(
             removal.off_yes.saturating_add(1)
         };
     }
+    let cursor_left = matches!(&*mode, InputMode::Menu(stack)
+        if stack.current().is_some_and(|level| level.cursor != YES_CURSOR));
     let lost = (by_mouse && removal.off_yes >= OFF_YES_FRAMES) || focus_lost || cursor_left;
     if let Some(lead) = removal.mouse_lead {
         if !input.mouse_held() || lost {
@@ -541,7 +530,6 @@ fn detail_of(
             DetailQuestion::Remove
         },
         hold: removal.hold_fraction(),
-        gauge_closed: removal.yes_stale,
     })
 }
 
@@ -936,35 +924,6 @@ mod tests {
             assert_eq!(top(&app).0, LIST_LEVEL);
             assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
         }
-    }
-
-    #[test]
-    fn a_lock_end_keeps_the_prompt_and_yes_waits_for_the_cursor_to_return() {
-        let mut app = app();
-        scene(&mut app).self_frozen = true;
-        app.update();
-        enter_list_row(&mut app, 44);
-        answer(&mut app, YES);
-        set_cursor(&mut app, YES_CURSOR);
-        app.update();
-        scene(&mut app).self_frozen = false;
-        app.update();
-        app.update();
-        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
-        let detail = |app: &App| app.world().resource::<VanaboutDetailView>().0.clone();
-        assert!(detail(&app).unwrap().gauge_closed);
-        hold_enter(&mut app, 0);
-        answer(&mut app, YES);
-        assert!(run_frames(&mut app, 40).is_empty());
-        assert_eq!(gauge(&app), 0.0);
-        release_enter(&mut app);
-        set_cursor(&mut app, NO_CURSOR);
-        app.update();
-        app.update();
-        assert!(!detail(&app).unwrap().gauge_closed);
-        hold_enter(&mut app, 0);
-        answer(&mut app, YES);
-        assert_eq!(run_frames(&mut app, 40).len(), 1);
     }
 
     /// The removal requests of `frames` updates, read each frame before the

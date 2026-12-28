@@ -136,8 +136,6 @@ pub struct VanaboutDetail {
     pub prompt: bool,
     pub question: DetailQuestion,
     pub hold: f32,
-    /// The hold question keeps its answers and draws no gauge.
-    pub gauge_closed: bool,
 }
 
 impl VanaboutDetail {
@@ -553,7 +551,7 @@ fn spawn_question(surface: &mut ChildSpawnerCommands, detail: &VanaboutDetail, c
                     row.insert(VanaboutYesAnswer);
                 }
             });
-            if detail.question == DetailQuestion::Hold && !detail.gauge_closed {
+            if detail.question == DetailQuestion::Hold {
                 window
                     .spawn(Node {
                         width: Val::Percent(100.0),
@@ -615,7 +613,6 @@ mod tests {
                 DetailQuestion::Remove
             },
             hold: 0.0,
-            gauge_closed: false,
         }
     }
 
