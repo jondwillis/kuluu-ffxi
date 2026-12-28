@@ -1006,12 +1006,12 @@
   {
    "family": "ui",
    "scenario": "Key Items, Emote List, Linkshell and Search area rows: upright list face",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
    "reason": "The reference draws these rows upright; Kuluu draws them in the italic menu style. Kuluu already draws Quests, Currencies and the phrase picker upright with the shared list style.",
    "bead": "kuluu-next-zqlo.31.167",
-   "evidence": "artifacts/implement-084c-w749/w-key-items.png vs artifacts/implement-084c-w749/rkeycat_ref.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s54/k.png; artifacts/implement-2d89/s54/k6.png; artifacts/implement-2d89/s54/k68.png; artifacts/implement-2d89/s54/k910.png; artifacts/implement-2d89/s54/l12.png; artifacts/implement-2d89/s54/l567.png",
+   "identity": "implement-2d89-fb542443e"
   },
   {
    "family": "ui",
