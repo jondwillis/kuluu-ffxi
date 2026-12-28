@@ -6433,6 +6433,27 @@ fn abil_recast_charge_adjustment_reaches_the_viewer_snapshot() {
     assert_eq!(snapshot.ability_recasts.len(), 2);
 }
 
+/// A dictionary phrase that reads like an item name looks no item up; the
+/// item token does.
+#[test]
+fn a_received_item_token_reports_its_id_and_not_its_name() {
+    let mut data = vec![0u8; 4 + 15];
+    data.extend([0xFD, 0x07, 0x02, 0x40, 0x97, 0xFD]);
+    data.extend([0xFD, 0x02, 0x02, 0x01, 0x01, 0xFD]);
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    super::decode_chat_text(&data[4 + 15..], &names);
+    let (event_tx, mut rx) = tokio::sync::broadcast::channel(4);
+    super::report_item_lookups(&event_tx, [Some(&names.item_lookups)]);
+    let Ok(AgentEvent::ItemNamesLookedUp { ids }) = rx.try_recv() else {
+        panic!("no lookup report");
+    };
+    assert_eq!(ids, vec![0x4097]);
+    assert!(matches!(
+        crate::wire_translate::event_to_viewer_event(AgentEvent::ItemNamesLookedUp { ids }),
+        Some(kuluu_snapshot::ViewerEvent::ItemNamesLookedUp { .. })
+    ));
+}
+
 #[test]
 fn miscdata_status_icons_rejects_wrong_type() {
     let mut data = vec![0u8; 4 + 64 + 128];

@@ -1140,7 +1140,11 @@ pub(super) fn compose_mes_basic(
     let item_slots = table.item_refs(index);
     let item_names: Vec<String> = item_slots
         .iter()
-        .map(|&slot| tables.item_log_name(numbers.get(slot).copied().unwrap_or(0) as u16))
+        .map(|&slot| {
+            let item_id = numbers.get(slot).copied().unwrap_or(0) as u16;
+            tables.item_lookups.note(item_id);
+            tables.item_log_name(item_id)
+        })
         .collect();
     let mut params = sysmes::SysMesParams {
         b_numbers: numbers,
@@ -1268,6 +1272,8 @@ pub(crate) struct MesBasicTables {
     job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+    /// Items a composed line named since the last take.
+    pub(super) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
 
 impl MesBasicTables {
@@ -1344,6 +1350,7 @@ impl MesBasicTables {
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
+            item_lookups: Default::default(),
         })
     }
 
@@ -1360,6 +1367,7 @@ impl MesBasicTables {
             mob_skill_names: None,
             alter_ego_categories: None,
             job_points: Default::default(),
+            item_lookups: Default::default(),
             roe_objectives: Default::default(),
         }
     }
@@ -1439,6 +1447,11 @@ impl MesBasicResolver {
                 loaded
             })
             .as_ref()
+    }
+
+    /// The items battle lines named since the last take.
+    pub(super) fn item_lookups(&self) -> Option<&ffxi_dat::autotranslate_names::ItemLookups> {
+        Some(&self.table.as_ref()?.as_ref()?.item_lookups)
     }
 }
 

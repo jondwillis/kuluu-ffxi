@@ -5594,6 +5594,11 @@ pub enum ViewerEvent {
         actor_id: u32,
         targets: Vec<ActionTargetResult>,
     },
+
+    /// Item ids whose names a chat token or a game message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

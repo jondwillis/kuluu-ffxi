@@ -1232,6 +1232,22 @@ fn should_break_flood(break_on_idle: bool, self_pos_seeded: bool) -> bool {
 /// exactly the next fresh ack and there is no reason to keep waiting for idle.
 /// Every received datagram refreshes `*server_last_seq` so the next c2s can
 /// carry a fresh ack (see parse()'s retransmit guard).
+/// Reports the items whose names the last packets looked up, in chat tokens or
+/// in a message's item macro.
+fn report_item_lookups<const N: usize>(
+    event_tx: &EventSender,
+    lookups: [Option<&ffxi_dat::autotranslate_names::ItemLookups>; N],
+) {
+    let ids: Vec<u16> = lookups
+        .into_iter()
+        .flatten()
+        .flat_map(|source| source.take())
+        .collect();
+    if !ids.is_empty() {
+        let _ = event_tx.send(AgentEvent::ItemNamesLookedUp { ids });
+    }
+}
+
 /// When a zone-in drain stops.
 struct FloodDrain<'a> {
     names: &'a ffxi_dat::autotranslate_names::InstalledNames,
@@ -1277,6 +1293,14 @@ async fn drain_zone_flood(
                     handle_sub_packet(&sub, ctx, drain.names, chat_receipts);
                 }
                 ctx.sysmes_resolver.release_held(&ctx.event_tx);
+                report_item_lookups(
+                    &ctx.event_tx,
+                    [
+                        Some(&drain.names.item_lookups),
+                        Some(&ctx.sysmes_resolver.item_lookups),
+                        ctx.mes_basic_resolver.item_lookups(),
+                    ],
+                );
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
                 // (vendor/server/src/map/map_networking.cpp MapNetworking::parse), so any datagram stamped differently
                 // from the ack we just sent proves acceptance — break instead of waiting for idle.

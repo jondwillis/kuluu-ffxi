@@ -141,6 +141,26 @@ fn settle_pool_window(
     }
 }
 
+/// The items of the pool rows the Treasure Pool window draws.
+pub fn drawn_pool_items(
+    stack: &MenuStack,
+    viewport_start: usize,
+    snap: &SceneSnapshot,
+) -> Vec<u16> {
+    if item_list_level(stack).is_none_or(|level| level.kind != MenuKind::TreasurePool) {
+        return Vec::new();
+    }
+    menu::treasure_pool_rows(snap)
+        .into_iter()
+        .skip(viewport_start)
+        .take(LIST_ROWS)
+        .filter_map(|row| match row.action {
+            menu::DynamicMenuAction::TreasureSlot { item_no, .. } => Some(item_no),
+            _ => None,
+        })
+        .collect()
+}
+
 /// The visible pool row the decision window hangs from, and its cursor.
 fn decision_place(stack: &MenuStack, viewport_start: usize) -> Option<(usize, usize)> {
     let current = stack.current()?;

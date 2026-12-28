@@ -4470,6 +4470,8 @@ pub struct ItemWording {
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
     statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
+    /// Items a message named since the last take.
+    pub(crate) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
 
 impl std::fmt::Debug for ItemWording {
@@ -4503,6 +4505,7 @@ impl ItemWording {
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
             statuses: std::sync::OnceLock::new(),
+            item_lookups: Default::default(),
         }
     }
 
@@ -4741,6 +4744,7 @@ impl ItemWording {
         // Id 0 names no item, though the DAT row carries a lone ".". Other
         // ids print that "." as the reference does (items 11 and 44,
         // docs/ballista-survey-131d-w118-20261205.json).
+        self.item_lookups.note(item_id);
         let name = self
             .table()?
             .lookup(item_id)
@@ -4752,6 +4756,7 @@ impl ItemWording {
     /// The install's plural log name for an item ("pickaxes"), else its
     /// singular slot name. Id 0 names no item.
     fn plural_name(&self, item_id: u16) -> Option<String> {
+        self.item_lookups.note(item_id);
         self.table()?
             .lookup(item_id)
             .filter(|_| item_id != 0)

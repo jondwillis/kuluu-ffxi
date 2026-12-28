@@ -996,6 +996,24 @@ pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<Cat
         .collect()
 }
 
+/// The items of the Bid list rows the window draws: the visible page, none
+/// while the list downloads.
+pub fn drawn_catalog_items(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<u16> {
+    let AhScreen::Catalog { cursor, .. } = &state.screen else {
+        return Vec::new();
+    };
+    if !state.active || snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading) {
+        return Vec::new();
+    }
+    let rows = catalog_rows(state, snap);
+    let start = state.catalog_top(*cursor, rows.len());
+    rows.iter()
+        .skip(start)
+        .take(CATALOG_ROWS)
+        .map(|row| row.item_id)
+        .collect()
+}
+
 // ---------------------------------------------------------------------------
 // Sellable inventory
 // ---------------------------------------------------------------------------

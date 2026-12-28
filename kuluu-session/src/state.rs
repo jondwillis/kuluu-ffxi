@@ -3115,6 +3115,7 @@ impl SessionState {
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::EventMusicRestart
+            | AgentEvent::ItemNamesLookedUp { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -4823,6 +4824,11 @@ pub enum AgentEvent {
 
     /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
     EventMusicRestart,
+
+    /// Item ids whose names a chat token or a message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;

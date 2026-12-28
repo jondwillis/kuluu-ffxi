@@ -4238,6 +4238,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::StatusIconsUpdated { .. } => (),
         AgentEvent::PartyStatusEffectsUpdated { .. } => (),
         AgentEvent::AbilityRecastsUpdated { .. } => (),
+        AgentEvent::ItemNamesLookedUp { .. } => (),
         AgentEvent::JobInfoUpdated { .. } => (),
         AgentEvent::MonstrosityRecordReceived { .. } => (),
         AgentEvent::MonstrosityMiscReceived { .. } => (),
