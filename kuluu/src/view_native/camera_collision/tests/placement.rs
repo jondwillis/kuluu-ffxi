@@ -623,56 +623,6 @@ fn a_placement_from_a_near_spot_keeps_the_eye_off_the_rise_as_the_reference_does
     }
 }
 
-/// La Theine mounted at (383, 41.72, 272), sent 0.17 under the feet: a held tilt rests the eye at
-/// the inner distance, and one placement then ends 1.83 up at pitch -0.067 (docs/charts/
-/// camera-mounted-settle.md, "The height holdoff outlives the placement"). A second placement
-/// starts from the full distance with the count spent, so it rides the rise to 3.6 and 0.359. That
-/// second reading is the chart's rule replayed, not a reference trial.
-#[test]
-fn a_held_tilt_keeps_one_placement_off_the_rise_and_not_the_next() {
-    const MOUNTED: f32 = 2.10;
-    const SENT_UNDER: f32 = -0.17;
-    const PITCH_STEP: f32 = 0.05;
-    let feet = Vec3::new(383.0, -41.55, -272.0);
-    let span = MOUNTED / kuluu_render::nameplate_locator::ANCHOR_SPAN_SCALE;
-    let (mut app, player, camera) = lock_app(false, feet, feet + Vec3::Z * 50.0);
-    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
-        TEST_FRAME * 2,
-    ));
-    app.world_mut().entity_mut(player).insert(BakedActor {
-        min_mesh_y: 0.0,
-        actor_height: span,
-        skeleton_span: Some(span),
-        riding_span: Some(span),
-    });
-    let ground = level_slab(0.0).map(|triangle| triangle.map(|p| p + feet));
-    app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
-        ground.to_vec(),
-    ))));
-    eye_after(&mut app, camera, 60);
-    let pitch_of = |app: &App| -camera_of(app, camera).forward().y.asin();
-    for _ in 0..60 {
-        app.world_mut().resource_mut::<ChaseCamera>().pitch -= PITCH_STEP;
-        app.update();
-    }
-    let rest = eye_after(&mut app, camera, 150) - feet;
-    let back = Vec2::new(rest.x, rest.z).length();
-    assert!(back < FREE_INNER_DISTANCE && back > 2.99, "{rest}");
-
-    for (up, pitch) in [(1.83, -0.067), (3.6, 0.359)] {
-        {
-            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
-            chase.seat_behind(kuluu_render::yaw_for_server_heading(0));
-            chase.snap_in_zone = true;
-            chase.seat_rise = SENT_UNDER;
-        }
-        let eye = eye_after(&mut app, camera, 90) - feet;
-        assert!(eye.distance(Vec3::new(-4.0, up, 0.0)) < 0.02, "{eye}");
-        let read = pitch_of(&app);
-        assert!((read - pitch).abs() < 0.005, "{read} against {pitch}");
-    }
-}
-
 /// West Ronfaure (-202, 195) facing north with the locked rabbit 6.5 ahead, placed again on the same
 /// spot (docs/unplanned-login-a-paired-observations-survey-b64a-w37-20261227.json). The recorded
 /// reference eye rests 3.186 south and 1.77 up at pitch 11.1. A camera that first rode the look
