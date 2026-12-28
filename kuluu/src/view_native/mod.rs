@@ -1561,6 +1561,7 @@ mod zone_teardown_tests {
             color_tracks: Default::default(),
             fade: Default::default(),
             life: None,
+            weather: None,
             light_id: u32::from_le_bytes(*b"l_01"),
             world_pos: Vec3::ZERO,
             color: Vec3::ONE,

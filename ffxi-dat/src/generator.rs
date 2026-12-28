@@ -123,6 +123,9 @@ pub struct PointLightLife {
     /// x, y and z offsets from `base_position`, in DAT axes: initializers 0x21..0x23 with
     /// updaters 0x0F..0x11 (docs/zone-light-position-track-static-read-20261228.json).
     pub position: [Option<PointLightTrack>; 3],
+    /// Initializer 0x2A with updater 0x18: the red colour byte over the life, as a fraction of
+    /// 255 (docs/charts/world-render-zone-light-tracks.md).
+    pub red: Option<PointLightTrack>,
     /// The element's life in routine frames.
     pub frames: f32,
     /// Routine frames from the start of one element to the start of the next. None for a
@@ -643,6 +646,8 @@ const POINT_LIGHT_THETA_LIFE_TRACK_SETUP: u8 = 0x7C;
 const POINT_LIGHT_THETA_LIFE_UPDATE: u8 = 0x5B;
 const POINT_LIGHT_RANGE_LIFE_TRACK_SETUP: u8 = 0x7D;
 const POINT_LIGHT_RANGE_LIFE_UPDATE: u8 = 0x5C;
+const POINT_LIGHT_RED_LIFE_TRACK_SETUP: u8 = 0x2A;
+const POINT_LIGHT_RED_LIFE_UPDATE: u8 = 0x18;
 /// The header's emission period, stored one frame short.
 const EMISSION_PERIOD_OFFSET: usize = 0x66;
 const POINT_LIGHT_RED_TRACK_SETUP: u8 = 0x60;
@@ -678,6 +683,7 @@ impl Generator {
         let mut theta_life_track = None;
         let mut range_life_track = None;
         let mut position_life_tracks = [None; 3];
+        let mut red_life_track = None;
         let mut params: Option<(f32, f32, f32, f32)> = None;
 
         while cursor + 4 <= body.len() {
@@ -737,6 +743,9 @@ impl Generator {
                 POINT_LIGHT_RANGE_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
                     range_life_track = life_track(body, payload);
                 }
+                POINT_LIGHT_RED_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
+                    red_life_track = life_track(body, payload);
+                }
                 SEC2_OPCODE_POSITION_X_TRACK..=SEC2_OPCODE_POSITION_Z_TRACK
                     if payload + 12 <= cursor + block_len =>
                 {
@@ -764,6 +773,7 @@ impl Generator {
         let mut theta_life_driven = false;
         let mut range_life_driven = false;
         let mut position_driven = [false; 3];
+        let mut red_life_driven = false;
         let mut fade = PointLightFade::default();
         let tick_offset = u32_le(body, 0x78) as usize;
         if tick_offset >= 16 {
@@ -777,6 +787,7 @@ impl Generator {
                 clock_driven |= opcode == POINT_LIGHT_THETA_CLOCK_UPDATE;
                 theta_life_driven |= opcode == POINT_LIGHT_THETA_LIFE_UPDATE;
                 range_life_driven |= opcode == POINT_LIGHT_RANGE_LIFE_UPDATE;
+                red_life_driven |= opcode == POINT_LIGHT_RED_LIFE_UPDATE;
                 if (SEC3_OPCODE_POSITION_X_APPLIER..=SEC3_OPCODE_POSITION_Z_APPLIER)
                     .contains(&opcode)
                 {
@@ -818,6 +829,7 @@ impl Generator {
                 position: std::array::from_fn(|i| {
                     position_life_tracks[i].filter(|_| position_driven[i])
                 }),
+                red: red_life_track.filter(|_| red_life_driven),
                 frames,
                 repeat,
                 auto_run,
@@ -1196,6 +1208,7 @@ mod tests {
         body.extend(clock_block(POINT_LIGHT_RANGE_LIFE_TRACK_SETUP, b"ltrg"));
         body.extend(clock_block(SEC2_OPCODE_POSITION_X_TRACK, b"ppp1"));
         body.extend(clock_block(SEC2_OPCODE_POSITION_X_TRACK + 1, b"pppp"));
+        body.extend(clock_block(POINT_LIGHT_RED_LIFE_TRACK_SETUP, b"lp1r"));
         body.extend([0; 4]);
         let tick_offset = body.len() as u32 + 16;
         body[0x78..0x7C].copy_from_slice(&tick_offset.to_le_bytes());
@@ -1222,6 +1235,7 @@ mod tests {
                     },
                     range: None,
                     position: [None; 3],
+                    red: None,
                     frames: 2000.0,
                     repeat: None,
                     auto_run: false,
@@ -1265,6 +1279,16 @@ mod tests {
             life.position.map(|track| track.map(|track| track.id)),
             [None, Some(*b"pppp"), None]
         );
+    }
+
+    #[test]
+    fn a_red_life_track_needs_its_updater() {
+        for (updater, want) in [(POINT_LIGHT_RED_LIFE_UPDATE, true), (0x0E, false)] {
+            let body = life_light(10.0, &[updater]);
+            let light = Generator::parse_point_light(&body).unwrap().unwrap();
+            let red = light.life.unwrap().red.map(|track| track.id);
+            assert_eq!(red, want.then_some(*b"lp1r"));
+        }
     }
 
     #[test]
