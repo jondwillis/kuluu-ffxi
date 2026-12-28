@@ -121,20 +121,20 @@
    "scenario": "PlayOnline status request at the lobby (cmd 4 sub 5)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Source reading: the game sends the status request at the lobby; Kuluu sends it once at sign-in, before the lobby connect, with body values from the world-select reply. That order differs and is not a chosen change, so the row is needs-fix. Still open inside the fix: the two static readings name body offsets 0x10..0x18 differently; kuluu-next-7m8.27.20 settles the field meanings before it changes the bytes.",
+   "reason": "Reference observation (pin 4cb22de, game 30261102_0, build/reference-pol-stub --pol-status stdio, local slot 0): the lobby status request follows the lobby TCP connect and precedes the 0x26 login, args (handle -2, chr -1, mode 0, openstat -2, friendauth -1, class 1); body 0x10..0x18 settled as handle, character found, character index, login mode, contents class, open status+1, friend auth, changed. Kuluu now sends the game's lobby form from LobbyClient::open after the view and data connects and before the 0x26 (unit tests), but the baseline local-server trial uses the LSB auth flavor and sends no PlayOnline status request; no automated check reaches the PlayOnline account hosts. Stays needs-fix open until a live PlayOnline check on the user's own account.",
    "bead": "kuluu-next-7m8.27.20",
-   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
-   "identity": "november"
+   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log",
+   "identity": "implement-5f9d-w22-f7c9d3355"
   },
   {
    "family": "session",
    "scenario": "PlayOnline status request at character select (handle and character slot)",
    "status": "missing",
    "reason_class": "needs-fix",
-   "reason": "Source reading: the game sends it on entering the world; Kuluu sends nothing and drops the session after sign-in.",
+   "reason": "Reference observation (pin 4cb22de, game 30261102_0, build/reference-pol-stub --pol-status stdio, local slot 0, fixture pol-lobby.json with content record 0 linked to handle 0): the reference sends a second cmd 4 sub 5 at world entry after 0x07/0x0B with (handle 0, chr 0, mode 0, openstat -2, friendauth -1, class 1) and enters the zone. Kuluu keeps the PlayOnline session after sign-in and can send the character-select status for a linked Content ID (ffxi-pol and pol_inhouse mock tests), but no content-link source exists yet (kuluu-next-7m8.27.23), so nothing is sent at select in a live sign-in, and a local-server trial uses the LSB auth flavor. Stays missing open.",
    "bead": "kuluu-next-7m8.27.21",
-   "evidence": "docs/playonline-request-comparison-implement-0e8f-w3-20261224.md (source reading, no paired trial)",
-   "identity": "november"
+   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log",
+   "identity": "implement-5f9d-w22-f7c9d3355"
   },
   {
    "family": "session",
