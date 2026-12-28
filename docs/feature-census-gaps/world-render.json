@@ -5125,7 +5125,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)",
    "basis": "Static reading of 30261102_0 routine 0x1008A1A0; Kuluu has no route that selects these clips. Neither client observed.",
    "reachability": "Zone 243 !cs 10188, actor index 9 (model 62, has dft0); capture both clients and compare the selected idle clip.",
    "owner_bead": "kuluu-next-16kj.2",
@@ -5138,7 +5138,7 @@
    },
    "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json",
    "scorecard_rows": [
-    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)"
+    "world-render: Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and hsr (witness zone 243 event 10188 actor index 9)"
    ],
    "chart": "docs/charts/world-render-motion-variants.md#actor-model-variant-two-clips",
    "chart_game": "30261102_0",

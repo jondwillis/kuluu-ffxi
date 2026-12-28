@@ -369,6 +369,19 @@ fn sub_packet_events_with_kind_cache(
     )
 }
 
+/// The events of a partial s2c 0x0D for a player the session already holds.
+fn held_pc_events(body: &[u8]) -> Vec<AgentEvent> {
+    let id = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
+    let mut kinds = std::collections::HashMap::from([(id, CachedEntityKind::from(EntityKind::Pc))]);
+    sub_packet_events_with_kind_cache(
+        ffxi_proto::map::s2c::CHAR_PC,
+        body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut kinds,
+    )
+}
+
 fn sub_packet_events_with_npc_names(
     opcode: u16,
     body: &[u8],
@@ -439,7 +452,7 @@ fn char_pc_monstrosity_follows_the_general_block() {
         body[0] = 1;
         body[SEND_FLAGS] = send_flag;
         body[FLAGS].copy_from_slice(&word.to_le_bytes());
-        let marker = sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body)
+        let marker = held_pc_events(&body)
             .into_iter()
             .find_map(|event| match event {
                 AgentEvent::EntityUpserted { entity, .. } => {
@@ -473,7 +486,7 @@ fn a_general_only_update_carries_a_new_team_code_to_the_snapshot() {
         body[0] = 1;
         body[SEND_FLAGS] = GENERAL;
         body[TEAM_BYTE] = code;
-        for event in &sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+        for event in &held_pc_events(&body) {
             state.apply_event(event);
         }
         let snapshot = state_to_snapshot(&state);
@@ -12363,7 +12376,12 @@ fn pc_pet_relationship_survives_position_updates_and_clears_with_zero() {
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect();
     let associations = |opcode, body: &[u8]| {
-        sub_packet_events(opcode, body)
+        let events = if opcode == ffxi_proto::map::s2c::CHAR_PC {
+            held_pc_events(body)
+        } else {
+            sub_packet_events(opcode, body)
+        };
+        events
             .into_iter()
             .filter_map(|event| match event {
                 AgentEvent::EntityPetSet {
@@ -12396,7 +12414,7 @@ async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
         let mut body = [0u8; 60];
         body[0..4].copy_from_slice(&16u32.to_le_bytes());
         body[4..6].copy_from_slice(&1026u16.to_le_bytes());
-        for event in sub_packet_events(ffxi_proto::map::s2c::CHAR_PC, &body) {
+        for event in held_pc_events(&body) {
             initial.apply_event(&event);
         }
         if own_pet {

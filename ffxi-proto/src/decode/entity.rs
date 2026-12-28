@@ -302,6 +302,14 @@ impl PosHead {
         send_flag & required == required
     }
 
+    /// Whether a 0x00D `CHAR_PC` update may bring a player the client does not hold into being.
+    /// One packet must carry the position, claim, general, name and look bits; a lesser one
+    /// stores nothing (docs/charts/world-render-remote-player-appear.md#remote-player-appear).
+    pub fn creates_char_pc(send_flag: u8) -> bool {
+        const FULL: u8 = 0x1F;
+        send_flag & FULL == FULL
+    }
+
     /// Whether a 0x00E update's look bytes are meant to be read: it flags the look block, or it
     /// is a full update. A position or status update on its own leaves them stale or zero.
     pub fn marks_char_npc_look(send_flag: u8) -> bool {
