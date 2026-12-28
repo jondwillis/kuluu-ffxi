@@ -12089,20 +12089,20 @@
    "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "By DAT and code reading Kuluu drew nothing for 86 of 103 such routine generators and a wrong same-named D3m for 17, in 16 zones. Fixed uncompiled; no live pair yet.",
+   "reason": "Kuluu 29fae3e3a paired: the reference started no routine-driven tori generator in about 3 minutes on deck, so neither client drew them.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
    "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "Opcode 0x2D starts the routine from the whole zone DAT; Kuluu found no weighted mesh for the 12 generators. Fixed uncompiled; no live pair yet.",
+   "reason": "Kuluu 29fae3e3a paired, timed: swirl clouds, beam and core match. A blue light is absent (own row); whether mkb2-mkb5 draw it is not identified.",
    "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/weighted-mesh-link-scope-implement-084c-w803-20261227.json",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
@@ -13203,6 +13203,16 @@
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
    "identity": "b64a-w113-29fae3e3a",
    "bead": "kuluu-next-dwfc.5.2"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Stellar Fulcrum event 17: blue light on the core rings and fortress pods in the sky shots",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 29fae3e3a paired: the reference lights the rings round the core and the fortress pod rims blue; Kuluu draws neither.",
+   "bead": "kuluu-next-fk50.233",
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
+   "identity": "b64a-w110-29fae3e3a"
   }
  ]
 }
