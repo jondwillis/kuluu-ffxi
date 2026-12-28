@@ -40,6 +40,12 @@ pub struct InGameEntity;
 #[derive(Component, Debug, Clone, Copy)]
 pub struct MountedRider;
 
+/// On a wire entity whose look changed to a model with no body. The reference then draws neither
+/// a body nor a nameplate
+/// (docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json).
+#[derive(Component, Debug, Clone, Copy)]
+pub struct BodylessLook;
+
 #[derive(Component, Debug, Clone, Copy)]
 pub struct Nameplate {
     pub entity_id: u32,

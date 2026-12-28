@@ -1186,6 +1186,11 @@ fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
         .map(|c| c.range_type.to_u8())
 }
 
+/// Whether the model DAT `file_id` holds the skeleton that [`load_npc`] needs.
+pub(crate) fn dat_has_skeleton(root: &DatRoot, file_id: u32) -> bool {
+    read_dat(root, file_id).is_some_and(|bytes| first_skeleton(&bytes).is_some())
+}
+
 fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
     let loc = root.resolve(file_id).ok()?;
     fs::read(loc.path_under(root)).ok()
