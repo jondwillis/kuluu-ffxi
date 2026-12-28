@@ -4763,16 +4763,28 @@
    "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
    "basis": "survey-485f-w22 2026-12-01 reference draw log: actors carried directionals only, chunks at most 2 point lights; Kuluu per-draw lights not read",
    "reachability": "Northern San d'Oria zone 231 at Vana 22:00 beside two lamps; reference draw log, Kuluu per-draw light readback",
-   "owner_bead": "kuluu-next-fk50.39",
+   "owner_bead": "kuluu-next-fk50.227",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "client-local"
    },
    "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json",
-   "needs": "kuluu-next-5idj"
+   "needs": "kuluu-next-5idj",
+   "chart": "docs/charts/world-render-actor-light-and-shadow.md#lights-on-an-actor-and-a-zone-chunk",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "global light colour factor and its usual value",
+    "DAT origin of the lamp element range and falloff fields",
+    "refresh cadence of an idle actor ground query",
+    "zones that use one directional light",
+    "other zone draw variants and the shader-constant lamp path",
+    "host device range and attenuation",
+    "environment light colour, direction and ambient"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
