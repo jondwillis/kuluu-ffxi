@@ -56,3 +56,24 @@ Rule, from the observation only:
 
 - With no listing under the cursor, the card below the list holds one empty item slot and no text.
 - The observation covers the screen with no listings at all. Kuluu applies it to any empty slot under the cursor.
+
+## Event emote 39 and the other event-only ids
+
+Paired observation: `artifacts/survey-b64a-w110/dwfc33-event105-clips.txt`.
+After `dig0` the reference plays `rx00`, `rs00`, `rx20`.
+
+Rule:
+
+- The client maps an emote id to a routine index through a signed word table at `0x1035c880`.
+  Index N is routine `em0(N % 8)` of emote file N / 8 (`0x100a0d80`, consumed at `0x1008c0a1`).
+- Id 39 is index 39: file 4, `em07`. In the Hume male file (`ROM/32/44.DAT`) that routine names `rx0?`, `rs0?`, `rx2?`.
+  Races 5 and 6 name only `rs0?` there, and race 8 names `rx0?`, `rh0?`, `rx2?`.
+- Ids 37, 38 and 40 to 44 already agree with the table.
+- Ids 45 to 47 are file 10 `em00` to `em02`, 48 to 55 are file 32, 57 to 63 are file 34, and 64 is file 36 `em01`.
+  Kuluu dropped these ids too. Their files hold the named routines for races 1 and 8. No trial covers them.
+- None of these ids has a player command, so the player send gate is unchanged.
+
+Not covered:
+
+- Id 56 takes its index from the weapon (value `0x7D`, base `0x108`).
+- A performer in one other state uses a second table at `0x1035c6f0` (`0x100a0d00`). Kuluu has no such branch.
