@@ -29,7 +29,7 @@ pub struct EntityRecord {
     event_scene: bool,
     /// Set at an event end; see [`EntityRecord::actor_released`].
     released: bool,
-    /// An option keeps this actor from being drawn; see [`EntityTable::set_withheld`].
+    /// An option keeps this record without an actor; see [`EntityTable::set_withheld`].
     withheld: bool,
     /// The optional actor limit left this record without a place; see
     /// [`EntityTable::set_over_actor_limit`].
@@ -103,6 +103,12 @@ impl EntityRecord {
                 && self.revealed
                 && !self.is_disappeared_npc_or_living_mob(),
         )
+    }
+
+    /// Whether a player option keeps this record without an actor; see
+    /// [`EntityTable::set_withheld`].
+    pub fn withheld(&self) -> bool {
+        self.withheld
     }
 
     /// Whether the optional actor limit left this record without an actor.
@@ -256,7 +262,7 @@ impl EntityTable {
         }
     }
 
-    /// Keeps exactly the actors in `ids` from being drawn for a player option. Returns
+    /// Keeps exactly the records in `ids` without an actor for a player option. Returns
     /// whether any record changed.
     pub fn set_withheld(&mut self, ids: &HashSet<u32>) -> bool {
         let mut changed = false;

@@ -447,6 +447,12 @@ impl ParticleSimulator {
         self.clear_where(|g| g.stage_origin().is_some_and(|o| o.owner == owner));
     }
 
+    /// Stops the auto-run generators of `owner`'s model and clears their live elements. Their
+    /// drawn meshes are children of the model root, so they go when the model is released.
+    pub fn clear_owner_auto_run(&mut self, owner: Entity) {
+        self.clear_where(|g| g.auto_owner.is_some_and(|(o, _)| o == owner));
+    }
+
     /// Clears the routine effects of the zone that is left, with their live elements. The local
     /// player's entity and model stay for the next zone, so `player` keeps the generators of its
     /// own routines and loses only those an event started.
@@ -3960,8 +3966,8 @@ pub fn release_effects_of_popped_actors(
     }
 }
 
-/// Ends the routines and routine effects of an actor whose model an event end released
-/// ([`kuluu_render_actors::cutscene_actor_state::EventActorReleased`]). In the reference the
+/// Ends the routines, routine effects and auto-run generators of an actor whose model was
+/// released ([`kuluu_render_actors::cutscene_actor_state::EventActorReleased`]). In the reference the
 /// generator and all its elements are gone with the actor, within 0.5 s of the release
 /// (docs/event-generator-release-paired-implement-084c-w736-20261226.json). An actor that stays
 /// after the event keeps its event routines and their effects.
@@ -3972,6 +3978,7 @@ pub fn release_effects_of_released_event_actors(
 ) {
     for owner in &q_released {
         sim.clear_owner_routines(owner);
+        sim.clear_owner_auto_run(owner);
         commands.entity(owner).try_remove::<(
             kuluu_render_actors::cutscene_actor_state::EventActorReleased,
             kuluu_render_actors::routine_timeline::ActiveSchedulers,
@@ -4013,7 +4020,8 @@ pub fn clear_routine_effects_on_zone_change(
 
 /// Hides the effects of a record that draws no actor: a `DISAPPEAR` record that holds none
 /// ([`kuluu_render_core::entity_table::EntityRecord::disappeared_without_actor`]), an
-/// [`kuluu_snapshot::Entity::is_invisible`] one and one over the optional actor limit. A sparkle, or the model of a crate or a blade,
+/// [`kuluu_snapshot::Entity::is_invisible`] one, one a player option withholds and one over the
+/// optional actor limit. A sparkle, or the model of a crate or a blade,
 /// is often a routine-started generator, which no hidden model root covers. A status that
 /// brings the actor back shows the same generators again.
 pub fn hide_effects_of_actorless_records(
@@ -4030,6 +4038,7 @@ pub fn hide_effects_of_actorless_records(
                 record.disappeared_without_actor()
                     || record.entity.is_invisible()
                     || record.over_actor_limit()
+                    || record.withheld()
             });
         // A running routine can start a generator in any frame, so each frame hides again.
         if actorless {
@@ -17340,6 +17349,31 @@ mod tests {
             let g = &app.world().resource::<ParticleSimulator>().generators[0];
             assert_eq!((g.hidden, g.stopped), (hidden, false));
         }
+        for hidden in [true, false] {
+            let ids = std::collections::HashSet::from_iter(hidden.then_some(1));
+            app.world_mut()
+                .resource_mut::<EntityTable>()
+                .set_withheld(&ids);
+            app.update();
+            let g = &app.world().resource::<ParticleSimulator>().generators[0];
+            assert_eq!((g.hidden, g.stopped), (hidden, false), "withheld");
+        }
+    }
+
+    // The auto-run generators of a released model stop, and the other actor's keep running.
+    #[test]
+    fn releasing_a_model_clears_its_auto_run_generators() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        for who in [owner, other] {
+            let mut g = live(def(100.0, 1.0, 1), 5.0);
+            g.auto_owner = Some((who, *b"rr00"));
+            sim.generators.push(g);
+        }
+        sim.clear_owner_auto_run(owner);
+        let stopped: Vec<_> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(stopped, vec![true, false]);
     }
 
     // A generator that the actor's own routine started with an auto-run definition hides with

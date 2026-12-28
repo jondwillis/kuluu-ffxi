@@ -8000,6 +8000,9 @@ impl Plugin for ActorLoadPlugin {
                 Update,
                 (
                     crate::look_resolver::dispatch_look_driven_models.in_set(ZoneLoadSet::Looks),
+                    crate::cutscene_actor_state::release_withheld_actors
+                        .before(crate::look_resolver::dispatch_look_driven_models)
+                        .before(kick_load_actor_tasks),
                     (
                         kick_load_actor_tasks,
                         tick_look_change_gap,
