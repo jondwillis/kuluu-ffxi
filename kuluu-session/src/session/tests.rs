@@ -8117,6 +8117,13 @@ fn server_takes<'a>(datagram: &'a [u8], taken: &mut u16) -> Vec<framing::SubPack
     packets
 }
 
+/// Sends `packets` as the server does, with the number of their datagram in each sub-packet.
+async fn server_sends(peer: &MapClient, packets: &[u8], number: u16, ack: u16) {
+    let mut packets = packets.to_vec();
+    crate::inbound_injection::number_sub_packets(&mut packets, number.to_le_bytes());
+    peer.send_encrypted(&packets, number, ack).await.unwrap();
+}
+
 fn fixture_packet(opcode: u16, body: &[u8]) -> Vec<u8> {
     let words = framing::subpacket_size_words(body.len() + framing::SUBPACKET_HEADER_SIZE);
     let mut out = build_subpacket_header(opcode, words, 1).to_vec();
@@ -8612,7 +8619,7 @@ async fn enterzone_in_gameok_reply() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, stamp, taken).await.unwrap();
+            server_sends(peer, reply, stamp, taken).await;
             let done = observed
                 .lock()
                 .unwrap()
@@ -8816,7 +8823,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
             }
             stamp += 1;
             let reply: &[u8] = if gameok { &enterzone } else { &[] };
-            peer.send_encrypted(reply, stamp, taken).await.unwrap();
+            server_sends(peer, reply, stamp, taken).await;
             let done = observed
                 .lock()
                 .unwrap()
@@ -10137,9 +10144,7 @@ async fn key_item_late_table_scenario() {
             } else {
                 &[]
             };
-            peer.send_encrypted(reply, (count - 1) as u16, taken)
-                .await
-                .unwrap();
+            server_sends(peer, reply, (count - 1) as u16, taken).await;
         }
     });
     let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
@@ -12646,9 +12651,7 @@ async fn only_the_reply_to_an_own_region_info_request_is_applied() {
                 .iter()
                 .any(|sub| sub.opcode == c2s::CONQUEST);
             if asked {
-                peer.send_encrypted(&answer, count as u16, taken)
-                    .await
-                    .unwrap();
+                server_sends(peer, &answer, count as u16, taken).await;
                 tokio::time::sleep(std::time::Duration::from_millis(500)).await;
                 commands.send(AgentCommand::Disconnect).await.unwrap();
             } else {

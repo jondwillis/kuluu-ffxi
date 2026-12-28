@@ -1,0 +1,90 @@
+{
+ "title": "Landed Kuluu-only checks for four Beads (event escape, periodic sends, fishing rod 12, event scene-map stall)",
+ "actor": "implement-5f9d-w7",
+ "date": "2026-12-28",
+ "identity": {
+  "kuluu": "main b6d61345e, /Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-b6d61345e (native-window, debug optimized), run-client.py --menu-profile baseline, --timing",
+  "reference": "not launched; stored reference halves in the Beads (w117 Home Point pair, d433-w210 periodic-send logs, d433-w325 fishing traces, w26 event 214 timing)",
+  "server": "shared xi-trial (Surveynat char 10); private local slot 3 --why db, zone 230, behind fault_proxy for the event escape check; released",
+  "host": "laptop"
+ },
+ "kuluu-next-f6s0.131": {
+  "result": "different; needs-fix (fix incomplete)",
+  "row": "npc: NPC event with an unacknowledged update: Escape",
+  "fixture": "local slot 3, zone 230 Home Point #1 (17719431, index 135) at (-84, 1, -66.4); zone_settings zoneip 127.0.0.1 zoneport 54313; fault_proxy udp 54313 -> 127.0.0.1:57460; RUST_LOG=info,map_packet=trace,kuluu_session=debug,event_trace=trace; KULUU_TRACE_OUT_IDS=0x05B",
+  "inputs": "Talk (Enter), Other settings, Select by expansion cursor, ctl --blackhole s2c 60, Enter (sends update 0x05B mode 1 EndPara 0x00010004), wait 2 s, Escape x3 and Enter during the fault",
+  "observed": {
+   "before_escape": "Held screen: menu gone, help text kept, compass and clock hidden, player status 4. The update 0x05B repeated unacknowledged in datagrams 369 to 374; proxy dropped 43 s2c datagrams.",
+   "first_escape": "The first Escape ended the event locally: c2s 0x05B mode 0 EndPara 0x40000000 at 19:05:12.739, cutscene session closed exit=ScriptEnded; compass, clock and Target box returned.",
+   "cause": "After the choice the dialog frame is gone (input_mode world, cutscene active), so Escape takes the InputMode::World cancel-input path: AgentCommand::EventCancelInput, log 'event cancel input latched=true', then runner/VM cancel_input arms a cancel that ends the event on the next tick. The guard in DialogSession::step covers Drive::Cancel and Drive::BackCancel only.",
+   "second_run_trace": "event_trace: pending_tag Some(SendTag { end_para: 65540 }) at the Escape; event cancel input latched=true; next steps ended, exit=ScriptEnded."
+  },
+  "expected_reference": "Escape three times and Enter did nothing; player stayed held; after the fault cleared the What will you do? menu returned (w117).",
+  "evidence": [
+   "artifacts/implement-5f9d-w7/f6s0.131/menu.png",
+   "artifacts/implement-5f9d-w7/f6s0.131/other_settings.png",
+   "artifacts/implement-5f9d-w7/f6s0.131/after_enter_update.png",
+   "artifacts/implement-5f9d-w7/f6s0.131/held.png",
+   "artifacts/implement-5f9d-w7/f6s0.131/c2s-05B-trace-excerpt.log",
+   "artifacts/implement-5f9d-w7/f6s0.131/event-trace-excerpt.log",
+   "artifacts/implement-5f9d-w7/f6s0.131/fp-kuluu.jsonl"
+  ],
+  "ready_to_close": "no: the live Escape path still cancels; the step guard must also cover press_cancel_input / the VM cancel_input while a pending tag is held"
+ },
+ "kuluu-next-f6s0.18.11.8.2.1.10": {
+  "result": "rule (2) matched; rule (1) remains intentional, port-addition",
+  "rows": [
+   "movement: 0x015 beside the event participant request 0x016 while an event loads its actors (matched)",
+   "movement: First periodic sends after zone-in: gaps of 1.6, 1.2, 0.8 and 0.4 s (unchanged: intentional, port-addition)"
+  ],
+  "fixture": "shared xi-trial, zone 230, Surveynat; RUST_LOG=info,map_packet=trace; KULUU_TRACE_OUT_IDS=0x016",
+  "inputs": "!cs 30023 (Mog House first-talk event in the street: participants load after the event start, not a zone-in)",
+  "observed": "6 c2s 0x016 requests (act_index 1026 own, 141 to 145) in datagrams 47 to 57; every one of the 6 datagrams also carried a 0x015 position subpacket; no 0x016 datagram lacked 0x015. Event program resolved and ran; end_event released control (player status 0).",
+  "evidence": [
+   "artifacts/implement-5f9d-w7/f6s0.18.11.8.2.1.10-trace-excerpt.log",
+   "artifacts/implement-5f9d-w7/f6s0.18.11.8.2.1.10-ktrace.log"
+  ],
+  "ready_to_close": "yes: both rows matched or settled with reason class and intent"
+ },
+ "kuluu-next-f6s0.29.4.3": {
+  "result": "matched",
+  "row": "craft: Fishing with the rod at rod index 12: character fishing motions of the second file, rod removal at the end",
+  "fixture": "shared xi-trial, Selbina zone 248 (46, 1.04, -47.5), Surveynat Hume M with Hume Tunic (three-layer idle idl0/idl1/idl2), Little Worm ammo; motion_trace.py kuluu --ids 10 on the fisher client",
+  "inputs": "rod 17391 Willow and rod 17013 Goldfish Basket (model 12): /fish, 7 s wait, Escape; then idle read",
+  "observed": {
+   "willow_slot2": "idl2 before cast; fh02 cast, fh12 looping wait, fh92 then fh42 on give-up; idle idl2 after the release; never idl2 during fishing",
+   "rod12_slot2": "idl2 before cast; rx02 then dp02 looping through cast and wait, rx22 on give-up, held finished until rod removal, then idle idl0/idl1/idl2; no missing wait loop and no held rx02 during wait",
+   "log": "phase 0 queued fsh0; phase 6 queued fsh6; left fishing at phase 6, rod removed; Willow and rod 12 both"
+  },
+  "limit": "the fisher's own client was traced; a second Kuluu viewer client was not launched (no free Kuluu slot on the host). The fix path is load_pc for every PC.",
+  "evidence": [
+   "artifacts/implement-5f9d-w7/fish/fish_idle2.json",
+   "artifacts/implement-5f9d-w7/fish/willow1.json",
+   "artifacts/implement-5f9d-w7/fish/willow_after.json",
+   "artifacts/implement-5f9d-w7/fish/rod12_1.json",
+   "artifacts/implement-5f9d-w7/fish/fishA-fishing-lines.log"
+  ],
+  "fixture_restore": "Surveynat range/ammo/body unequipped, rods 17391 and 17013 removed, Hume Tunic and Little Worm stacks unchanged; char 10 back in zone 230 (-110, 0, -55)",
+  "ready_to_close": "yes: slot 2 wait loop and give-up release match the recorded reference clips"
+ },
+ "kuluu-next-f6s0.67.98": {
+  "result": "different; needs-fix (restore frame at the 100 ms boundary)",
+  "row": "performance: Event scene-map load and restore frame stall: zone 82 event 214",
+  "fixture": "shared xi-trial, zone 82 at (-287.6, 0.42, 86.35), quest 7/45 Prog 2, Talk on Mossy Stump (17114033); host quiet hold, --timing, FFXI_PERF_TRACE=1, RUST_LOG=info,kuluu_render_gfx::zone_dat=debug,kuluu_render_gfx::dat_mzb=debug; two runs in one launch; quest and Prog restored afterwards",
+  "observed": {
+   "fps": "29.3 fps steady outside the cues (baseline 34 ms)",
+   "scene_map_load_file_186": {"run1_max_ms": 56.8, "run2_max_ms": 62.4},
+   "scene_map_restore_file_182": {"run1_max_ms": 101.7, "run2_max_ms": 84.6},
+   "restore_tail_frame": "run1 frame seq 4827 dt 101.686 ms main 57.1 ms rprep 46.7 ms ast 37.8 ms; run2 frame seq 9494 dt 84.6 ms main 51.5 ms rprep 37.0 ms"
+  },
+  "expected_reference": "reference holds 30 fps (about 33 ms) through SceneMapLoad and SceneMapRestore (w26).",
+  "evidence": [
+   "artifacts/implement-5f9d-w7/f6s0.67.98-perf214.log"
+  ],
+  "ready_to_close": "no: one of two quiet-host runs has a 101.7 ms restore-tail frame, 1.7 ms over the 100 ms bound; next check on a release build or after trimming the restore tail (main 57 ms + rprep 47 ms)"
+ },
+ "not_run": [
+  "kuluu-next-f6s0.131: reference half not relaunched; compared with the stored w117 observation",
+  "kuluu-next-f6s0.29.4.3: remote-viewer (another player on a Kuluu viewer) half not launched; self actor traced"
+ ]
+}

@@ -15,10 +15,10 @@
    "scenario": "Event scene-map load and restore frame stall: zone 82 event 214",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "implement-0e8f-w26 2026-12-24: the reference holds 30 fps through SceneMapLoad and SceneMapRestore. Kuluu ba4aa9e7f (debug, loaded host) stops presenting frames for about 1.6 to 1.8 s at each; w71 read 0.54 s at restore. Size on an idle host is not measured.",
+   "reason": "Landed Kuluu check on b6d61345e, quiet laptop host (29.3 fps), shared xi-trial zone 82 event 214 (Mossy Stump, quest 7/45 Prog 2), --timing, FFXI_PERF_TRACE=1, two runs. Reference half (w26): holds 30 fps through both cues. Kuluu SceneMapLoad (file 186) max frame 56.8 ms then 62.4 ms (pass); SceneMapRestore (file 182) max frame 101.7 ms then 84.6 ms. The 101.7 ms frame is the restore tail frame (main 57.1 ms, rprep 46.7 ms, ast 37.8 ms), 1.7 ms over the 100 ms acceptance bound; the second run's same frame was 84.6 ms. The 1.6 to 1.8 s stall is gone but the restore frame sits at the 100 ms boundary.",
    "bead": "kuluu-next-f6s0.67.98",
-   "evidence": "Bead kuluu-next-f6s0.67.98 description and notes",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w7/f6s0.67.98-perf214.log",
+   "identity": "implement-5f9d-w7-b6d61345e"
   },
   {
    "family": "performance",

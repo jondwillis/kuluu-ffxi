@@ -897,6 +897,58 @@
    "bead": "kuluu-next-dwfc.3.20",
    "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json; artifacts/survey-b64a-w137/dwfc.3.19-z54-ref-sound.log.gz",
    "identity": "b64a-w137-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Footstep wet or dry table when the server weather is rain but the drawn zone environment stays sunny",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "West Ronfaure under server weather 6: the reference environment stays suny and plays dry se101005; Kuluu plays wet se101014.",
+   "bead": "kuluu-next-f6s0.137",
+   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json case wet-dry-sunny-zone",
+   "identity": "b64a-w140-7ae1040d8"
+  },
+  {
+   "family": "audio",
+   "scenario": "Footstep sound ids of an Orc (model 614) and a movement type 2 model (401) on stone",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.135",
+   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json case orc-and-large-model-sound-ids",
+   "identity": "b64a-w140-7ae1040d8"
+  },
+  {
+   "family": "audio",
+   "scenario": "Running Orc (model 614) step interval",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.135",
+   "evidence": "docs/footstep-gaps-paired-survey-b64a-w140-20261228.json case orc-running-cadence",
+   "identity": "b64a-w140-7ae1040d8"
+  },
+  {
+   "family": "audio",
+   "scenario": "Enemy and player cast sound ends at the finish and at an interrupt",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference fades the 5015/5032 cast voice over about 0.5 s and stops it 0.54-0.78 s after the finish or interrupt packet. Kuluu plays the whole 25 s clip.",
+   "bead": "kuluu-next-zm81.61",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case cast-sound-end",
+   "identity": "b64a-w142-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Step count of Orc (614) and movement type 2 (401) mobs on short directed legs, in view and behind the camera",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.135",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case large-model-and-orc-steps",
+   "identity": "b64a-w142-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Step count of a mob that runs past and behind the camera",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.135",
+   "evidence": "docs/enemy-cast-sound-and-steps-paired-survey-b64a-w142-20261228.json case camera-crossing-legs",
+   "identity": "b64a-w142-f95938931"
   }
  ]
 }

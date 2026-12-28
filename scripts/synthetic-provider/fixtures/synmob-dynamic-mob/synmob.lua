@@ -1,6 +1,6 @@
 -----------------------------------
 -- SYNTHETIC PROVIDER GM COMMAND (kuluu-next-w7r7.17). Not LSB-produced behaviour. Lock server only.
--- func: synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]
+-- func: synmob [off|<model>|hold [model]|skill <id>|r<race>[,<gear word>...]]
 -- desc: Spawns a chaseable, killable level 1 dynamic mob beside the player in a zone without mob_spawn_points rows.
 -- `synthetic_provider.py local N synmob --zone Z --model M` seeds mob_groups group 990000+Z and a mob_pools copy
 -- with model M, then restarts the map. This command uses that group in the zone the player stands in.
@@ -11,6 +11,9 @@
 --   words head..ranged: `!synmob r1,1036,2005,3066,4066,5066,610c`. A new line replaces that race's gear.
 --   hold [model] inserts the mob without enmity, not aggressive and fixed in place, so it stays idle.
 --     Use it for idle rows. The other forms chase at once, so the client never sees the idle state.
+--   skill <id> makes every live mob of this command use mob skill <id> on the player. A held mob has no battle
+--     target, so `!mobskill` alone does nothing for a skill aimed at an enemy. The player must be in the
+--     skill's range. For a self-target skill, target the mob and use `!mobskill <id>`.
 --   off despawns every mob this command inserted.
 -- A GM chat line is limited to about 130 bytes, so a command replaces a long !exec line.
 -----------------------------------
@@ -77,6 +80,19 @@ local function insert(player, model, hold)
     return mob
 end
 
+-- The explicit target makes LSB start the skill without enmity, so a held mob stays idle and in place.
+local function useSkill(player, skillId)
+    local count = 0
+    for _, mob in ipairs(mobs) do
+        if mob:isSpawned() then
+            mob:setTP(1000)
+            mob:useMobAbility(skillId, player)
+            count = count + 1
+        end
+    end
+    player:printToPlayer(string.format('Asked %d mobs to use skill %d.', count, skillId))
+end
+
 local function spawnRace(player, race, words)
     local mob = GetMobByID(0x1000000 + player:getZoneID() * 4096 + RACE_ACT_INDEX + race)
     if not mob then
@@ -98,12 +114,19 @@ local function spawnRace(player, race, words)
     player:printToPlayer(string.format('Spawned race %d as %d.', race, mob:getID()))
 end
 
-commandObj.onTrigger = function(player, mode, heldModel)
+commandObj.onTrigger = function(player, mode, value)
     local hold = mode == 'hold'
     if hold then
-        mode = heldModel
+        mode = value
     end
-    if mode == 'off' then
+    if mode == 'skill' and not hold then
+        local skillId = math.floor(tonumber(value) or 0)
+        if skillId < 1 or skillId > 0xFFFF then
+            player:printToPlayer('!synmob skill <id>: id is 1..65535')
+        else
+            useSkill(player, skillId)
+        end
+    elseif mode == 'off' then
         local count = #mobs
         for _, mob in ipairs(mobs) do
             DespawnMob(mob:getID())
@@ -124,7 +147,7 @@ commandObj.onTrigger = function(player, mode, heldModel)
             player:printToPlayer(string.format('Spawned model %d; mobs: %d.', model, #mobs))
         end
     else
-        player:printToPlayer('!synmob [off|<model>|hold [model]|r<race>[,<gear word>...]]')
+        player:printToPlayer('!synmob [off|<model>|hold [model]|skill <id>|r<race>[,<gear word>...]]')
     end
 end
 

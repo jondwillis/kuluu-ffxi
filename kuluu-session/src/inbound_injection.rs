@@ -101,7 +101,7 @@ impl InboundInjection {
 
 /// Writes `number` into each sub-packet of `packets`, which [`InboundInjection::queue_hex`]
 /// has checked to be whole sub-packets.
-fn number_sub_packets(packets: &mut [u8], number: [u8; 2]) {
+pub(crate) fn number_sub_packets(packets: &mut [u8], number: [u8; 2]) {
     let mut at = 0;
     while at + framing::SUBPACKET_HEADER_SIZE <= packets.len() {
         let size =

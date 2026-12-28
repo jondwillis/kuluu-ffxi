@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-fk50.250",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w144",
+ "identity": "b64a-w144-f95938931",
+ "server": "local server slot 1, synthetic_provider.py --why weather",
+ "pose": {"zone": 201, "server_pos": [-375, 0, -387], "area": "ev01", "vana_time": "13:52 to 14:44",
+  "area_readback": "Kuluu log 'zone area changed ... area=ev01'; the reference holds two environments, the zone and one with name ev01"},
+ "change": "!setweather 11 (no change: zone entry already held stom), then !setweather 0. 0x057 weather 0, offset 20 (48 s).",
+ "reference_state": {
+  "before": {"zone": "stom 1.0", "ev01": "stom 1.0"},
+  "during": "zone stom 1.0; ev01 suny rises linearly over 72000 units (0.09, 0.26, 0.42, 0.58, 0.75, 0.91 at 8 s steps), stom holds the rest",
+  "after": {"zone": "stom 1.0", "ev01": "suny 1.0"},
+  "ev01_colours_before_during_after": {"env+0x64": [0.498, 0.498, 0.498], "env+0x84": [0.4392, 0.4863, 0.5608], "env+0x104": [0.3255, 0.4, 0.5098]},
+  "zone_colours_before_during_after": {"env+0x84": [0.3686, 0.4431, 0.4], "env+0x104": [0.2588, 0.4353, 0.349]},
+  "field_names": "Offsets are raw words of the environment object; which light each one is was not established."
+ },
+ "kuluu_state": {
+  "before_during_after": "one weather object, stom 1.0; server weather 0, offset 20",
+  "ev01_landscape_before_during_after": {"ambient": [0.2278, 0.272, 0.3696], "dir0_color": [0.9579, 0.9365, 1.0, 0.9059], "fog_start": 0, "fog_end": 100}
+ },
+ "frames": {
+  "files": "artifacts/survey-b64a-w144/{pose1,mid,after}_{ref,kuluu}.png",
+  "mean_rgb_floor_box": {"reference_before": [174.6, 167.5, 162.4], "reference_after": [174.6, 167.5, 162.4], "kuluu_before": [174.5, 167.0, 162.1], "kuluu_after": [174.5, 167.0, 162.1]},
+  "boxes": "1280x720 (Kuluu frame box-resized); floor (760,300,1000,560)"
+ },
+ "dat": "Every zone model DAT of the zone table (299 zones) was scanned: only zones 38, 201, 202, 203, 207, 209 and 211 have a zone weat without suny beside an area that ships suny. In each of them every ev01 <type>/0000 record (0x2F, 176 bytes) has the same bytes as ev01 suny/0000. Scripts: artifacts/survey-b64a-w144/recs.py and scan.py.",
+ "result": "The static read holds for state: the reference fades ev01 to suny and keeps the zone weather; Kuluu keeps one weather for both. No light can differ in the shipped data, and none did. Row scored matched.",
+ "not_run": "Zones 38, 202, 203, 207, 209 and 211 were not entered; their result rests on the record bytes."
+}

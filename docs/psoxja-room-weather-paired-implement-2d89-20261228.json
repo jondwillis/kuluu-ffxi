@@ -1,0 +1,17 @@
+{
+ "title": "Pso'Xja room light and Tavnazian Safehold weather swap, paired",
+ "date": "2026-12-28", "actor": "implement-2d89", "host": "Mac mini, local slot 0",
+ "kuluu": "fb542443e (stage 54)", "reference_pin": "4cb22de1", "game": "30261102_0",
+ "evidence": ["artifacts/implement-2d89/s54/pso", "artifacts/implement-2d89/s54/psoxja4.png", "artifacts/implement-2d89/s54/z26a.png", "artifacts/implement-2d89/s54/z26b.png", "artifacts/implement-2d89/s54/z26c.png"],
+ "cases": [
+  {"case": "zone 9, !pos 123.5 16 -288 9, facing -X, 36 s", "result": "different (kuluu-next-fk50.248)",
+   "reference": "env.weather tag null, no object, on two entries; server weather 0. Wall and floor patch mean (150,130,109), range over time (8,10,16).",
+   "kuluu": "tag fine, one object. Same patch mean (45,72,86), range over time (8,11,22)."},
+  {"case": "lamp lb36 of the same room", "result": "pulse agrees in the frames",
+   "reference": "reference_light_slots: red 0.156 to 0.539, theta 4.2 to 44.7, range 7, height 12 at 126.5, -290"},
+  {"case": "zone 26, !setweather 0, 2, 6", "result": "colours agree",
+   "reference": "fine and rain resolve to the object suny; clouds to clod",
+   "kuluu": "the objects are named fine, clod and rain, but the ground colours agree within 3 of 255: (100,97,101)/(101,98,102), (105,110,97)/(105,110,98), (101,101,101)/(101,98,102)"}
+ ],
+ "not_decided": ["which weather light set each client keeps in zone 26: Kuluu has no light query before stage 55"]
+}

@@ -1,0 +1,35 @@
+{
+  "title": "NPC sub-target ring, RoE category colour and storybook event 68, paired 2026-12-28",
+  "actor": "implement-2d89",
+  "kuluu": "fb542443e (stage 54)",
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 1280x720",
+  "host": "Mac mini, private local server slot 0, two other builds or tests running",
+  "cases": [
+    {
+      "bead": "kuluu-next-f6s0.37.20",
+      "scenario": "!pos 31 2 -33 230, /target Blendare, /wave <stnpc>, Tab x7 (Kuluu only; reference ring stored by survey-b64a-w115)",
+      "kuluu": ["Blendare", "Authere", "Home Point #2", "Enigmatic Footprints #1", "Mandragora Assistant", "Phamelise", "Blendare"],
+      "reference": ["Blendare", "Authere", "Home Point #2", "Enigmatic Footprints #1", "Mandragora Assistant", "Phamelise", "Blendare"],
+      "result": "matched"
+    },
+    {
+      "bead": "kuluu-next-zqlo.31.185",
+      "scenario": "Root menu > Quests > Objective List",
+      "observed": "Unselected category rows are white in both; the selected row is pink in both. The rows themselves differ because the two characters have different objective progress.",
+      "frame": "artifacts/implement-2d89/s54/q2.png",
+      "result": "matched"
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.118",
+      "scenario": "!zone 112, !cs 68, painting pages",
+      "observed": "Both draw the same painting on the left and the same character group on the right half over plain black, with no terrain, sky or nameplate. The painting stays lit while the groups fade. Kuluu starts some seconds later, so paired frames show different fade phases.",
+      "frames": ["artifacts/implement-2d89/s54/e68/sheet.png", "artifacts/implement-2d89/s54/e68b/sheet.png"],
+      "result": "matched",
+      "new_difference": "kuluu-next-fk50.253: an actor that fades in from alpha 0 shows as a flat clear-colour shape in Kuluu"
+    }
+  ],
+  "not_checked": [
+    "RoE Other category with no rows (zqlo.31.184): the Kuluu character has objective progress",
+    "White Magic list (zqlo.31.183): the reference listed no spells before a zone change"
+  ]
+}
