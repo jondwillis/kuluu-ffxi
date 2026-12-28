@@ -15,7 +15,7 @@ Only required server inputs are retained. This is not another server checkout.
 Zone settings support build scripts; NPC tables support retained fixture tests.
 Unused monster and region tables are excluded.
 Three existing library patches remain: `cab`, `recastnavigation-rs`, and `bevy_framepace`.
-The AltanaListener track-name catalog retains its existing attribution and licensing qualification in [LEGAL.md](../LEGAL.md).
+The imported music track-name catalog was later removed; [LEGAL.md](../LEGAL.md) records the removal.
 The font license and library licenses remain beside their sources.
 No retail game assets, credentials, generated game code, historical backlog, or agent harness are imported.
 
