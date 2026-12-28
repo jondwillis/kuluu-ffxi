@@ -1,0 +1,48 @@
+{
+  "title": "Stage 45 leftovers and section C3, live pair on a local slot",
+  "actor": "implement-d433-w307",
+  "date": "2026-12-27",
+  "identity": {
+    "kuluu": "8b6a342ba, stage45b build, run-client.py --menu-profile baseline --timing",
+    "reference": "pin 4cb22de1, game 30261102_0, baseline, 1280x720, --timing",
+    "server": "private local slot 0, --why overlay --full; discarded at release, no shared-server state changed"
+  },
+  "results": {
+    "kuluu-next-16kj.2": {
+      "result": "Idle matched. Goblin Footprint 17187545 set with !exec to model 63 and animation sub 2: both clients alternate df10 and dft0 in about 120 s.",
+      "observations": [
+        "A mob (synmob) never takes variant 2 on either client with animation sub 2: the idle stayed idl0. No !mobsub command exists.",
+        "Reference anim_set reads the last variant tag as hsr; the chart and Kuluu use shr. Walk and run were not observed."
+      ],
+      "not_run": "own-character variant from s2c 0x037 (not built); walk and run clips",
+      "golden": "none: the idle pick is random",
+      "evidence": ["artifacts/implement-d433-w307/idle/ref_dft.json", "artifacts/implement-d433-w307/idle/kuluu_dft.json"]
+    },
+    "kuluu-next-f6s0.130": {
+      "result": "Matched for a freeze lock start with the prompt open: prompt, detail and menus close; the menu key opens nothing while frozen; nothing reopens; the objective still shows 1/3.",
+      "limit": "The held Enter started after the lock, so a partly filled gauge at lock start was not reproduced live. No c2s 0x10D trace.",
+      "not_run": "event, charm and status 6 (no reference observation)",
+      "golden": "none recorded",
+      "evidence": ["artifacts/implement-d433-w307/hold/prompt_kuluu.png", "artifacts/implement-d433-w307/hold/locked_menu_key_kuluu.png", "artifacts/implement-d433-w307/hold/list_after_kuluu.png"]
+    },
+    "kuluu-next-zdd.156": {
+      "result": "Matched against the survey-b64a-w72 observation: hover moves the cursor on region and zone rows, a region click opens its zones, a zone click runs the search.",
+      "method": "key-drive cursor and button lines",
+      "golden": "none recorded",
+      "evidence": ["artifacts/implement-d433-w307/sea/hover_kuluu.png", "artifacts/implement-d433-w307/sea/click_kuluu.png", "artifacts/implement-d433-w307/sea/zhover_kuluu.png", "artifacts/implement-d433-w307/sea/zclick_kuluu.png"]
+    },
+    "kuluu-next-f6s0.27.8.8": {
+      "result": "Matched. Zone 70 event 427: the confirmation card and the paddock Entry No. 2 card draw the chocobo on grass with rocks and sky from the first capture, at the reference size. The chocobo walks random points, so positions differ.",
+      "label": "synthetic provider (not LSB-produced behaviour)",
+      "not_run": "chocobo rental scene (file 30906)",
+      "golden": "none: random walk",
+      "evidence": ["artifacts/implement-d433-w307/race/a2_kuluu.png", "artifacts/implement-d433-w307/race/a2_ref.png", "artifacts/implement-d433-w307/race/p2_kuluu.png", "artifacts/implement-d433-w307/race/p2_ref.png"]
+    }
+  },
+  "not_run": {
+    "kuluu-next-f6s0.18.11.8.12": "worker context limit; needs a Kuluu relaunch with KULUU_ACTOR_LIMIT=on on a --full slot",
+    "kuluu-next-f6s0.27.2.40": "worker context limit",
+    "kuluu-next-f6s0.27.70.10": "worker context limit",
+    "kuluu-next-w97nj": "worker context limit"
+  }
+}

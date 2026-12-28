@@ -2772,10 +2772,10 @@
    "family": "combat",
    "scenario": "Melee hit spark position on the victim when attacking from the side and from behind",
    "status": "matched",
-   "reason": "Paired 2026-12-26, Kuluu 176b6a6db: mob hits on the player from the side and the rear quarter draw the spark and smoke on the upper torso in both clients. Player hits on a mob from the side were not tried.",
+   "reason": "Paired 2026-12-27, Kuluu 29fae3e3a: sword hits on a held hare from its front, back and side put the hit1 spark origin at the same offset in both clients, on the side that faces the player. Player as victim matched 2026-12-26.",
    "bead": "kuluu-next-dwfc.7.2",
-   "evidence": "artifacts/implement-084c-w775/cmp_side.jpg, artifacts/implement-084c-w775/hit.jpg",
-   "identity": "november"
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json, artifacts/survey-b64a-w114/spark/census_summary.txt, artifacts/implement-084c-w775/cmp_side.jpg",
+   "identity": "b64a-w114-29fae3e3a"
   },
   {
    "family": "combat",
@@ -2861,12 +2861,12 @@
   {
    "family": "combat",
    "scenario": "Damage popup colour on the local player for a monster skill hit (s2c 0x028 category 11, message 185); synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws the number red; Kuluu draws it white, on every injected skill line.",
+   "reason": "Paired 2026-12-27: each victim's own client draws the number red, the other client white. The earlier white number was a bystander.",
    "bead": "kuluu-next-w7r7.183",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/popup_colour_1916.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "artifacts/implement-d433-w311/w7r7/pop_k2.png, pop_r.png, pop_k.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae-inject"
   },
   {
    "family": "combat",
@@ -2942,6 +2942,44 @@
    "bead": "kuluu-next-dwfc.7.16",
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json, artifacts/survey-b64a-w109/raise/",
    "identity": "b64a-w109-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Particle generators of a non-critical damaging melee hit by a player with a sword or other blade",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: hit1 g010-g013 run in both clients; the damage number shows in both.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack weapon effects and sounds: gun muzzle flash, bow and throw effects and their sound cues",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: the reference draws sho1 gs10-gs12 and plays se006095-006102 at bow and gun shots; Kuluu draws no shot generator and requests none of these sounds. Chakram not run.",
+   "bead": "kuluu-next-f6s0.22.22",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json",
+   "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch admission for a player hit during a melee swing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference flinches on hits in the last quarter of the swing clip; Kuluu only after the clip ends. Neither flinches earlier in the swing. Kuluu seen for a remote player only.",
+   "bead": "kuluu-next-dwfc.7.17",
+   "evidence": "artifacts/survey-b64a-w120/flinch_summary.txt, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_kuluu.json.gz",
+   "identity": "b64a-w114-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "/help while engaged with /blockhelp on",
+   "status": "matched",
+   "reason": "Both clients print the blocked line at /blockhelp on, and a typed /help still calls for help on a claimed Forest Hare (reference sends c2s 0x01A category 5; both show the calls-for-help line).",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "artifacts/survey-b64a-w120/blockhelp_ref.png, artifacts/survey-b64a-w120/blockhelp_kuluu.png, artifacts/survey-b64a-w120/blockhelp_kuluu_blocked.png",
+   "identity": "b64a-w114-29fae3e3a"
   }
  ]
 }

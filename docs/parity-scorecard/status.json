@@ -926,11 +926,11 @@
   {
    "family": "status",
    "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
-   "status": "matched",
+   "status": "different",
    "bead": "kuluu-next-f6s0.27.23.20",
    "evidence": "artifacts/implement-084c-w620/fence_widths.json | artifacts/implement-084c-w620/fence_red_stage21.png | artifacts/implement-084c-w620/fence_camera_circle_stage21.png",
    "identity": "084c-w620-716b61d65",
-   "reason": "Stage 21 (716b61d65): eight pillars follow the camera, only the current colour runs, and removal leaves nothing. Half-brightness width is within 1 px of the reference on four pillars; the core is 1 to 3 px wider.",
+   "reason": "Stage 21 (716b61d65): eight pillars follow the camera, only the current colour runs, and removal leaves nothing. Half-brightness width is within 1 px of the reference on four pillars. The core is 1 to 3 px wider, which is as much as the reference core itself measures.",
    "reason_class": "needs-fix"
   },
   {
@@ -1497,6 +1497,14 @@
    "bead": "kuluu-next-f6s0.35.13",
    "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Job Levels with locked jobs and one newly unlocked job: rows, order and levels",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9",
+   "evidence": "artifacts/survey-b64a-w108/joblevels/",
+   "identity": "b64a-w108-29fae3e3a"
   }
  ]
 }

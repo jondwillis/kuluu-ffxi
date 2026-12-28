@@ -47,7 +47,8 @@ kuluu steam-shortcut remove
 - The shortcut launch option is `play`. A backup of the old file is kept with the suffix `.kuluu-backup`.
 - `status` shows which Steam install and account would change and whether the shortcut points at this binary.
 - Run from an AppImage, `install` names the AppImage file (`$APPIMAGE`) in the shortcut, not the temporary mount path.
-- `remove` deletes the entry. It leaves the controller layout in place.
+- `install` adds the Kuluu background, logo and covers to the Steam library page. It keeps any picture you set yourself. `--live` adds none.
+- `remove` deletes the entry and the Kuluu pictures. It leaves your own pictures and the controller layout in place.
 - The command refuses to quit Steam in Game Mode, because that ends the session. Run it in Desktop Mode.
 
 ## Controller layout

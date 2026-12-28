@@ -85,10 +85,12 @@
   {
    "family": "map",
    "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
-   "status": "matched",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o ; Kuluu scratchpad map/08-markers-row.png, 09-fix.png",
-   "reason": "Re-trial: the empty-slot menu's Markers row starts a pink placement bead that arrows move; Enter fixes it and opens name entry in the slot row, as the reference mp-h/mp-i. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
-   "identity": "november"
+   "status": "different",
+   "evidence": "artifacts/survey-b64a-w115/marker/, artifacts/survey-b64a-w108/marker/",
+   "reason": "At Compact 2 on both, w a s d and numpad 8/4/6/2 move the reference cursor; in Kuluu they pan the map and only arrows move it. Arrows do not move the reference cursor. Enter and name entry matched (w108).",
+   "identity": "b64a-w108-29fae3e3a",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-rvly.56"
   },
   {
    "family": "map",
@@ -153,11 +155,12 @@
   {
    "family": "map",
    "scenario": "Map: Change Map picker (Search by Area region list)",
-   "status": "matched",
-   "bead": "kuluu-next-rvly.3",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png); Kuluu a86cde91 artifacts/rvly.3-c7a1/s2/b-regions.png, c-scrolled.png, s3/d-areas.png",
-   "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-23 after a86cde91: Change Map lists Current Area then the owned-map regions with counts (San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1], ...) in the reference order, then the region's areas with short names; choosing returns to the Map menu with Change Map focused."
+   "status": "different",
+   "bead": "kuluu-next-rvly.55",
+   "evidence": "artifacts/survey-b64a-w108/mapall/",
+   "identity": "b64a-w108-29fae3e3a",
+   "reason": "All maps owned: Kuluu lacks The Adoulin Islands, Abyssea, East Ulbuka Territory, Ra'Kaznar, Escha and Far East, and five region counts differ. Partial ownership matches.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "map",
@@ -260,11 +263,12 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-rvly.28",
    "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
    "identity": "implement-084c-w581-77c2d1965",
-   "reason": "Members listed by name with blue icons and drawn as blue squares. The change that lost the party page on stage 17 is undone; the restored files equal those of 839504a3c, which showed the page in the same fixture."
+   "reason": "The marker code changed after 839504a3c, the last build that a frame shows with a member in the zone. The case waits for a new paired look with a nearby party member.",
+   "reason_class": "undecided"
   },
   {
    "family": "map",
@@ -641,9 +645,9 @@
   },
   {
    "family": "map",
-   "scenario": "Wide Scan list open: the map shows the whole zone map",
+   "scenario": "Wide Scan list open: the map keeps the zoom the player set",
    "status": "matched",
-   "reason": "Scenario wording is superseded by kuluu-next-dn6eo (stage 20, f5e4a367e): the reference keeps the map zoom when Wide Scan opens (w580 live, w593 static). The w39 frame showed the whole map; its reference zoom was not recorded. Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
+   "reason": "The reference keeps the map zoom when Wide Scan opens, seen live in Selbina and read in its code (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json). Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
    "bead": "kuluu-next-8nzq.2",
    "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
    "identity": "november"
@@ -863,10 +867,10 @@
    "scenario": "Grid cell label for a position off the map sheet",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Static rule only, no reading off the sheet: the reference does not clamp. Kuluu clamped to A-O and 1-15; fix written, not compiled. What the reference draws left of A or past Z is unobserved.",
+   "reason": "Paired 2026-12-27: past O, past row 15, row 0 and negative rows match. Left of A the reference prints the character 'A'+n ('@', '8'); Kuluu prints A. Past Z not read.",
    "bead": "kuluu-next-l05qz",
-   "evidence": "docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json (map_cell)",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w311/l05qz/offs.png, offs2.png, north3_c.png, e1200b_clock.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
   },
   {
    "family": "map",
@@ -886,6 +890,39 @@
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json",
    "identity": "implement-084c-w816-fec83f0f7"
+  },
+  {
+   "family": "map",
+   "scenario": "Change Map region list with part of the maps owned: regions, counts, order and a region's zone list",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.7",
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/regions_partial.png, artifacts/survey-b64a-w108/mapcursor/zk2_ref.png, zk2_kuluu.png",
+   "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Markers: rename and deletion kept across a relog",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.25",
+   "evidence": "artifacts/survey-b64a-w108/marker/after0_*.png, after1_*.png, del_*.png, ren1_*.png",
+   "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: side menu keeps its row across close and reopen",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference reopens on the last row; Kuluu reopens on Markers.",
+   "bead": "kuluu-next-rvly.57",
+   "evidence": "artifacts/survey-b64a-w108/mapcursor/reopen_ref.png, reopen_kuluu.png",
+   "identity": "b64a-w108-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Zone 230 event 503: cancel lock, event map with the Ailevia marker, close, and the marker kept for the Map menu",
+   "status": "matched",
+   "evidence": "artifacts/survey-b64a-w110/rvly30-event503-map-at-coupon-line.jpg, rvly30-event503-escape-and-close.jpg and rvly30-marker-after-event.jpg: paired zone 230 !cs 503 at 1280x720; Escape ignored, map opens on the coupon line with the Ailevia marker, Enter closes it, and the marker stays in Markers after scrolling right",
+   "identity": "b64a-w110-29fae3e3a"
   }
  ]
 }

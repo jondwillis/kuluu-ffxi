@@ -71,10 +71,6 @@ impl DeathPromptSelection {
         self.accept = accept;
     }
 
-    pub fn toggle(&mut self) {
-        self.accept = !self.accept;
-    }
-
     pub fn accepts_offer(&self) -> bool {
         self.accept
     }
@@ -149,12 +145,12 @@ const TRACTOR_QUESTION: &str = "Accept Tractor?";
 /// The monipulator's K.O. window
 /// (docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json).
 const MONSTER_KO_HELP: &str = "Retry in the same area?";
-const MONSTER_RETRY_ITEM: &str = "Retry";
-const MONSTER_CANCEL_ITEM: &str = "Cancel";
+/// The rows of the monipulator's K.O. window, by [`DeathPromptSelection::monster_row`].
+pub const MONSTER_KO_ITEMS: [&str; 2] = ["Retry", "Cancel"];
 const CLOCK_LABEL: &str = "Time Left";
 const MONSTER_CLOCK_LABEL: &str = "Time Limit";
 /// The rows of the longer of the two K.O. windows.
-const KO_ROWS: usize = 2;
+const KO_ROWS: usize = MONSTER_KO_ITEMS.len();
 const SECS_PER_MIN: u32 = 60;
 
 fn spawn_death_prompt(mut commands: Commands) {
@@ -290,10 +286,7 @@ fn update_death_prompt_system(
             dead.then(|| {
                 let (rows, cursor) = if monster {
                     (
-                        vec![
-                            MenuListRow::pill(MONSTER_RETRY_ITEM),
-                            MenuListRow::pill(MONSTER_CANCEL_ITEM),
-                        ],
+                        MONSTER_KO_ITEMS.map(MenuListRow::pill).to_vec(),
                         selection.monster_row(),
                     )
                 } else {
@@ -567,7 +560,7 @@ mod tests {
     fn a_monipulators_ko_window_offers_retry_and_cancel() {
         let mut world = knocked_out_world(kuluu_snapshot::MONSTROSITY_JOB);
         let (rows, cursor, clock) = ko_window(&mut world);
-        assert_eq!(rows, [MONSTER_RETRY_ITEM, MONSTER_CANCEL_ITEM]);
+        assert_eq!(rows, MONSTER_KO_ITEMS);
         assert_eq!(cursor, Some(0));
         assert_eq!(clock, "Time Limit: 59:55");
         assert_eq!(

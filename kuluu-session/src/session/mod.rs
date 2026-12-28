@@ -33,6 +33,7 @@ pub(crate) use battle_text::{
     MSG_BASIC_CANNOT_ON_THAT_TARGET, MSG_BASIC_TOO_FAR_AWAY, MSG_BASIC_WAIT_LONGER,
 };
 mod codec;
+mod combine;
 mod context;
 mod equipset;
 mod handlers;
@@ -77,6 +78,7 @@ pub use codec::{
     build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
+pub(crate) use combine::*;
 use equipset::*;
 
 struct NpcNameResolver {
@@ -3272,7 +3274,9 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
 // (docs/runsheets/charge-time-reductions-survey-b64a-w51.md).
 fn decode_abil_charge_adjustments(data: &[u8]) -> Vec<(u16, i16)> {
     use ffxi_proto::decode::AbilRecast;
-    data.chunks_exact(AbilRecast::ENTRY_STRIDE)
+    data.as_chunks::<{ AbilRecast::ENTRY_STRIDE }>()
+        .0
+        .iter()
         .take(AbilRecast::ENTRY_COUNT)
         .filter_map(|entry| {
             let timer = u16::from_le_bytes([

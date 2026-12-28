@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-27",
+ "worker": "implement-d433-w306",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 15 FPS"
+ },
+ "kuluu": {
+  "commit": "8b6a342ba",
+  "binary": "build/implement-d433-w63/kuluu-stage45b",
+  "profile": "baseline"
+ },
+ "server": "shared xi-trial",
+ "characters": "Surveynat (Kuluu), Surveyref (reference); char_look.race changed to 8 then 4, restored to 1; positions and hp restored",
+ "golden": "none: the Commands list and the nameplate height have no state path",
+ "beads": {
+  "kuluu-next-1yjl.132": {
+   "result": "different",
+   "matched": [
+    "Right on Disengage shows Call for Help with help 'Call for help.'",
+    "Left does nothing"
+   ],
+   "different": [
+    "Reference: a second Right toggles back to Disengage. Kuluu keeps Call for Help.",
+    "Reference: Enter sends the request and keeps the list open, also on refusal. Kuluu closes the list."
+   ],
+   "not_run": [
+    "/blockhelp"
+   ],
+   "evidence": [
+    "artifacts/implement-d433-w306/disengage/r_seq.png",
+    "artifacts/implement-d433-w306/disengage/r_seq2.png",
+    "artifacts/implement-d433-w306/disengage/r_enter_ref.png",
+    "artifacts/implement-d433-w306/disengage/r_enter2_ref.png",
+    "artifacts/implement-d433-w306/disengage/k_seq.png",
+    "artifacts/implement-d433-w306/disengage/k_enter_kuluu.png"
+   ],
+   "ready_to_close": false
+  },
+  "kuluu-next-f6s0.116": {
+   "result": "matched",
+   "fixture": "zone 230 (-110,0,-40), Galka M, own view, /sitchair",
+   "measure": "name rise from standing 207 px reference, 203 px Kuluu (under 0.05 yalm)",
+   "evidence": [
+    "artifacts/implement-d433-w306/chair/m.png",
+    "artifacts/implement-d433-w306/chair/r_stand_ref.png",
+    "artifacts/implement-d433-w306/chair/r_sit_ref.png",
+    "artifacts/implement-d433-w306/chair/k_stand_kuluu.png",
+    "artifacts/implement-d433-w306/chair/k_sit_kuluu.png"
+   ],
+   "ready_to_close": true
+  },
+  "kuluu-next-f6s0.115": {
+   "result": "partial: mounts 37 and 1 within 0.1 yalm",
+   "fixture": "Elvaan F, own view, zone 230, !mount",
+   "mount_37": "name to hair top 198 px reference, 197 px Kuluu",
+   "mount_1": "111 px reference, 102 px Kuluu (about 0.07 yalm)",
+   "mount_29": "own name above the frame in both at the default camera: not measured",
+   "mount_3": "no own name drawn in either client, also with self targeted: not measured; rider faces the same side in both",
+   "observer": "the reference drew no model and no name for another player on a GM !mount within 70 s",
+   "evidence": [
+    "artifacts/implement-d433-w306/mount/own_m1_ref.png",
+    "artifacts/implement-d433-w306/mount/own_m1_kuluu.png",
+    "artifacts/implement-d433-w306/mount/own_m37_ref.png",
+    "artifacts/implement-d433-w306/mount/own_m37_kuluu.png",
+    "artifacts/implement-d433-w306/mount/m29b_ref.png",
+    "artifacts/implement-d433-w306/mount/m29_kuluu.png",
+    "artifacts/implement-d433-w306/mount/probe4_ref.png",
+    "artifacts/implement-d433-w306/mount/probe4_kuluu.png",
+    "artifacts/implement-d433-w306/mount/probe3_ref.png"
+   ],
+   "ready_to_close": false
+  }
+ },
+ "not_run": [
+  "kuluu-next-hzud1",
+  "kuluu-next-l05qz",
+  "kuluu-next-fk50.212",
+  "kuluu-next-fk50.211",
+  "kuluu-next-ptu4.14",
+  "kuluu-next-w7r7.183",
+  "kuluu-next-w7r7.184"
+ ],
+ "not_run_reason": "worker context limit"
+}

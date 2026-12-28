@@ -762,21 +762,21 @@
   },
   {
    "family": "audio",
-   "scenario": "Zone music on arrival across a stratified zone sample",
-   "status": "matched",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1 with the silent sound log: every visited runsheet zone opens the same track in both, and none in both.",
-   "bead": "kuluu-next-f6s0.123",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/music/",
-   "identity": "d433-w259-e5344e35b"
-  },
-  {
-   "family": "audio",
    "scenario": "ATRAC3 music (music143 and music178): loudness and spectrum of the decoded output",
    "status": "matched",
    "reason": "Decoder output only, first 40 s. The game's own decoder code (reference translation of the September image, run offline) and Kuluu agree: RMS within 0.001 dB each second, octave bands within 0.0005 dB, samples within 1.5 LSB. ffmpeg agrees too, with inverted polarity. The mixer volume after the decoder and the loop seek are not measured.",
    "bead": "kuluu-next-zm81.47",
    "evidence": "docs/atrac3-decode-comparison-survey-b64a-c50-20261227.json | artifacts/survey-b64a-c50/ (harness, scripts, log); Kuluu PCM from decode_file at commit e139f1280; no live client",
    "identity": "november-atrac3-offline"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone music on arrival across a stratified zone sample",
+   "status": "matched",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1 with the silent sound log: every visited runsheet zone opens the same track in both, and none in both.",
+   "bead": "kuluu-next-f6s0.123",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/music/",
+   "identity": "d433-w259-e5344e35b"
   },
   {
    "family": "audio",
@@ -851,6 +851,15 @@
    "bead": "kuluu-next-zm81.27.3",
    "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
    "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone sound gain that follows the time-of-day volume track, zone 102 at Vana 00:00 and 12:00",
+   "status": "matched",
+   "reason": "Live pair at !pos -681 -22.59 2, silent reference audio. About 00:27: owl (se 2124, td02) base 127 and bird (se 2140, ta01) silent in both. About 11:52 to 12:21: bird base 127 and owl silent in both. Base gain only; distance placement was not compared.",
+   "bead": "kuluu-next-229m9",
+   "evidence": "artifacts/survey-b64a-w116/zone102_ref_volume.jsonl; artifacts/survey-b64a-w116/zone102_kuluu_volume.log",
+   "identity": "b64a-w116-29fae3e3a"
   }
  ]
 }

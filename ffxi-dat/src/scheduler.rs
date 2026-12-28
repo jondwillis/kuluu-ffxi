@@ -1431,6 +1431,13 @@ pub enum StageKind {
     PositionProxyEnd {
         side: ProxySide,
     },
+    /// Not a DAT stage. The timeline puts it before the first stage of a routine that a link
+    /// starts on its caller's proxies. The routine then has copies of its own, so its proxy
+    /// stages do not reach the caller. `caller` is the caller's
+    /// [`SchedulerStage::routine_call`].
+    PositionProxyInherit {
+        caller: u32,
+    },
 
     /// 0x19 - SpellEffect: `spell_effect` is the spell animation index; the handler loads
     /// the effect DAT at the spell file-table offset plus the index and runs its `main`
@@ -2313,7 +2320,7 @@ impl Scheduler {
                 } else {
                     None
                 };
-                let (delay, _duration, random_gate_bit, mut stage) = parse_stage_fields(
+                let (delay, _duration, random_gate_bit, stage) = parse_stage_fields(
                     body,
                     cursor,
                     stage_bytes,

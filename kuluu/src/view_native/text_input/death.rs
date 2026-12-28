@@ -1,5 +1,6 @@
 use super::*;
 
+use ffxi_proto::monstrosity::{KO_ANSWER_CANCEL, KO_ANSWER_RETRY};
 use kuluu_render::hud::death_prompt::{is_dead, DeathPromptSelection};
 use kuluu_snapshot::DeathMenuOffer;
 
@@ -45,12 +46,8 @@ fn close_windows_on_ko(scene_state: Res<SceneState>, mut mode: ResMut<InputMode>
     }
 }
 
-/// The answer of the monipulator's K.O. window: c2s 0x01A category 0x0B with
-/// LSB's MonstrosityCancel (1) or MonstrosityRetry (2)
-/// (vendor/server/src/map/packets/c2s/0x01a_action.h), the values the pinned
-/// reference sends
-/// (docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json,
-/// docs/monstrosity-paired-observations-20261202.json).
+/// The answer of the monipulator's K.O. window
+/// (docs/monstrosity-paired-observations-20261202.json).
 fn monster_ko_command(snapshot: &kuluu_snapshot::SceneSnapshot, retry: bool) -> AgentCommand {
     let self_id = snapshot.self_char_id.unwrap_or(0);
     let act_index = snapshot
@@ -62,7 +59,11 @@ fn monster_ko_command(snapshot: &kuluu_snapshot::SceneSnapshot, retry: bool) -> 
         target_id: self_id,
         target_index: act_index,
         kind: ActionKind::HomepointMenu {
-            status_id: if retry { 2 } else { 1 },
+            status_id: if retry {
+                KO_ANSWER_RETRY
+            } else {
+                KO_ANSWER_CANCEL
+            },
         },
     }
 }
@@ -141,10 +142,9 @@ fn death_input_system(
             }
             // The side-by-side Yes/No moves on Left and Right only; Up and
             // Down do nothing (kuluu-next-ewrr.1).
-            let sideways = bindings.matches_logical(Action::NavLeft, key)
-                || bindings.matches_logical(Action::NavRight, key);
-            if sideways {
-                selection.toggle();
+            let yes = bindings.matches_logical(Action::NavLeft, key);
+            if yes || bindings.matches_logical(Action::NavRight, key) {
+                selection.choose(yes);
                 claims.claim(key);
             } else if toggles {
                 claims.claim(key);
@@ -364,6 +364,17 @@ mod plugin_tests {
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
     }
 
+    /// A held Left repeats, so a second Left must not move back to No.
+    #[test]
+    fn a_repeated_left_in_the_homepoint_confirm_stays_on_yes() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
     fn monster_answer(status_id: u32) -> AgentCommand {
         AgentCommand::Action {
             target_id: SELF_ID,
@@ -384,10 +395,10 @@ mod plugin_tests {
         press(&mut app, Key::Escape);
         assert!(sent(&mut rx).is_empty());
         press(&mut app, Key::Enter);
-        assert_eq!(sent(&mut rx), [monster_answer(2)]);
+        assert_eq!(sent(&mut rx), [monster_answer(KO_ANSWER_RETRY)]);
         press(&mut app, Key::ArrowDown);
         press(&mut app, Key::Enter);
-        assert_eq!(sent(&mut rx), [monster_answer(1)]);
+        assert_eq!(sent(&mut rx), [monster_answer(KO_ANSWER_CANCEL)]);
         assert!(!app.world().resource::<DeathPromptSelection>().confirming());
     }
 

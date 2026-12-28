@@ -1002,10 +1002,10 @@
    "scenario": "Right on Disengage in the engaged Commands list shows Call for Help",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference swaps the row for Call for Help, and Enter sends the request. With /blockhelp on, Right leaves Disengage. Kuluu does nothing on Right (by code, not framed).",
+   "reason": "Kuluu shows the Call for Help row, but two behaviours differ. Reference: a second Right toggles back to Disengage (Left does nothing), and Enter sends the request and keeps the list open. Kuluu: a second Right keeps Call for Help, and Enter closes the list.",
    "bead": "kuluu-next-1yjl.132",
-   "evidence": "artifacts/implement-084c-w762/unblock_menu/pair_ref.png, artifacts/implement-084c-w762/on_menu1/pair_ref.png, artifacts/implement-084c-w762/blockhelp-c2s-tap.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w306/disengage/r_seq.png, artifacts/implement-d433-w306/disengage/r_seq2.png, artifacts/implement-d433-w306/disengage/r_enter2_ref.png, artifacts/implement-d433-w306/disengage/k_seq.png, artifacts/implement-d433-w306/disengage/k_enter_kuluu.png",
+   "identity": "implement-d433-w306-8b6a342ba"
   },
   {
    "family": "menus-level-2",

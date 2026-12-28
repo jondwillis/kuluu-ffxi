@@ -482,6 +482,15 @@ pub fn opaque_plate() -> (BackgroundColor, BorderColor) {
     )
 }
 
+/// The corners of a [`mark_badge`]: a full circle when `round`.
+pub fn mark_radius(round: bool) -> BorderRadius {
+    if round {
+        BorderRadius::MAX
+    } else {
+        BorderRadius::all(Length::points(3.0).val())
+    }
+}
+
 /// A small rounded mark with a frame edge, such as a party member's emblem or
 /// a search result's mark. Its content is centred.
 pub fn mark_badge(size: Length, fill: Color) -> (Node, BackgroundColor, BorderColor) {
@@ -493,7 +502,7 @@ pub fn mark_badge(size: Length, fill: Color) -> (Node, BackgroundColor, BorderCo
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
             border: UiRect::all(Length::points(1.0).val()),
-            border_radius: BorderRadius::all(Length::points(3.0).val()),
+            border_radius: mark_radius(false),
             ..default()
         },
         BackgroundColor(fill),

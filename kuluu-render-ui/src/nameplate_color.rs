@@ -104,7 +104,7 @@ impl NameColorTable {
             .map(|el| {
                 el.components
                     .first()
-                    .map(|c| quad_color(c.colors[0]))
+                    .map(|c| name_color(c.colors[0]))
                     .unwrap_or(Color::WHITE)
             })
             .collect();
@@ -120,8 +120,8 @@ impl NameColorTable {
 /// One menu-shape quad vertex colour → the drawn nameplate colour.
 /// Each RGB byte below 255 goes up by one and then doubles; reference plates show
 /// the resulting rows (docs/own-nameplate-colour-observations-20261220.json).
-/// Partial alpha is rescaled by 1.5. Unverified: that rescale. Every `ncol` quad
-/// has alpha 0x7F, so name colours cannot show the general rule.
+/// Partial alpha is rescaled by 1.5. Unverified: that rescale, for menu shapes.
+/// Names do not use it ([`name_color`]).
 pub fn quad_color(raw: [u8; 4]) -> Color {
     let channel = |v: u8| if v == u8::MAX { v } else { v + 1 };
     let alpha = match raw[3] {
@@ -134,6 +134,14 @@ pub fn quad_color(raw: [u8; 4]) -> Color {
         (f32::from(channel(raw[2])) / f32::from(u8::MAX) * MODULATE_2X).min(1.0),
         f32::from(alpha) / f32::from(u8::MAX),
     )
+}
+
+/// The drawn colour of one `ncol` quad. Every one has alpha 0x7F, and the reference draws it
+/// solid over an actor, in the target window and in the party list: the name pass multiplies
+/// alpha by 4 (docs/charts/nameplate-target-pulse.md,
+/// docs/nameplate-outline-width-20261227.json).
+fn name_color(raw: [u8; 4]) -> Color {
+    quad_color(raw).with_alpha(1.0)
 }
 
 // The partial-alpha rescale of [`quad_color`].
@@ -1092,6 +1100,17 @@ mod tests {
     }
 
     #[test]
+    fn a_name_colour_is_solid_and_keeps_its_channels() {
+        let raw = [0x7F, 0x40, 0x40, 0x7F];
+        let name = name_color(raw).to_srgba();
+        assert_eq!(name.alpha, 1.0);
+        assert_eq!(
+            name.with_alpha(quad_color(raw).alpha()),
+            quad_color(raw).to_srgba()
+        );
+    }
+
+    #[test]
     fn saturated_channels_are_not_nudged_past_full() {
         let c = quad_color([u8::MAX, u8::MAX, u8::MAX, u8::MAX]).to_srgba();
         assert!((c.red - 1.0).abs() < 1e-6);
@@ -1161,6 +1180,9 @@ mod tests {
             "the ncol group must resolve from the retail UI DATs"
         );
         assert_eq!(table.len(), NAME_COLOR_COUNT);
+        for row in 0..NAME_COLOR_COUNT {
+            assert_eq!(table.color(row).alpha(), 1.0, "row {row} draws solid");
+        }
 
         let party_claim = table.color(ncol::CLAIMED_BY_PARTY).to_srgba();
         assert!(

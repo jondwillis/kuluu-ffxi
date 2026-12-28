@@ -432,6 +432,9 @@ impl DialogPrompt {
     }
 }
 
+/// Ticks of an event message's wait clock in one second.
+pub const TICKS_PER_SECOND: u32 = 60;
+
 /// How one prompt segment of an event message ends. A tick is 1/60 s
 /// (docs/event-prompt-codes-research-20261202.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -465,7 +468,7 @@ impl SegmentWait {
             Self::Confirm => DialogPrompt::Manual,
             Self::TicksOrConfirm(0) => DialogPrompt::Unprompted,
             Self::Ticks(t) | Self::TicksOrConfirm(t) => DialogPrompt::Auto {
-                seconds: t.div_ceil(60).min(u32::from(u8::MAX)) as u8,
+                seconds: t.div_ceil(TICKS_PER_SECOND).min(u32::from(u8::MAX)) as u8,
             },
         }
     }
@@ -1049,7 +1052,7 @@ impl StringDat {
                                 i += 2;
                                 continue;
                             };
-                            let ticks = u32::from(seconds) * 60;
+                            let ticks = u32::from(seconds) * TICKS_PER_SECOND;
                             let wait = if kind == 0x35 {
                                 SegmentWait::TicksOrConfirm(ticks)
                             } else {

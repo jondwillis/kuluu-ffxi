@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Result};
 use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Update};
-use kuluu_render::hud::auction::sort_memory::{AuctionSortMemory, SortKey};
+use kuluu_render::hud::auction::sort_memory::{AuctionSortMemory, KeptOrder, SortKey};
 use kuluu_render::hud::auction::AuctionScreenState;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
 use kuluu_render::snapshot::SceneState;
@@ -29,6 +29,7 @@ const COUNTS: Range<usize> = KEYS.end..KEYS.end + CATEGORIES;
 const FILE_LEN: usize = COUNTS.end + 2;
 /// The sort key is the low half of a key byte; the high half holds a parameter.
 const KEY_MASK: u8 = 0x0F;
+const PARAMETER_SHIFT: u32 = KEY_MASK.count_ones();
 
 /// The common CRC-32 (polynomial 0x04C11DB7, reflected).
 fn crc32(bytes: &[u8]) -> u32 {
@@ -39,7 +40,7 @@ fn crc32(bytes: &[u8]) -> u32 {
     })
 }
 
-fn decode(bytes: &[u8]) -> Result<BTreeMap<u8, Vec<SortKey>>> {
+fn decode(bytes: &[u8]) -> Result<BTreeMap<u8, Vec<KeptOrder>>> {
     if bytes.len() != FILE_LEN {
         bail!("expected {FILE_LEN} bytes, found {}", bytes.len());
     }
@@ -51,7 +52,12 @@ fn decode(bytes: &[u8]) -> Result<BTreeMap<u8, Vec<SortKey>>> {
         .zip(keys.as_chunks::<KEYS_PER_CATEGORY>().0.iter().zip(counts))
         .map(|(category, (keys, count))| {
             let keys = keys.iter().take(usize::from(*count));
-            let keys = keys.filter_map(|key| SortKey::from_id(key & KEY_MASK));
+            let keys = keys.filter_map(|byte| {
+                Some(KeptOrder {
+                    key: SortKey::from_id(byte & KEY_MASK)?,
+                    parameter: byte >> PARAMETER_SHIFT,
+                })
+            });
             (category, keys.collect::<Vec<_>>())
         })
         .filter(|(_, keys)| !keys.is_empty())
@@ -67,8 +73,8 @@ fn encode(memory: &AuctionSortMemory) -> Vec<u8> {
         }
         let keys = &keys[..keys.len().min(KEYS_PER_CATEGORY)];
         let start = KEYS.start + category * KEYS_PER_CATEGORY;
-        for (slot, key) in bytes[start..].iter_mut().zip(keys) {
-            *slot = key.id();
+        for (slot, order) in bytes[start..].iter_mut().zip(keys) {
+            *slot = order.key.id() | order.parameter << PARAMETER_SHIFT;
         }
         bytes[COUNTS.start + category] = keys.len() as u8;
     }
@@ -198,13 +204,40 @@ mod tests {
 
     #[test]
     fn the_file_has_the_reference_layout() {
-        let keys = BTreeMap::from([(BODY, vec![SortKey::Resistance])]);
+        let keys = BTreeMap::from([(BODY, vec![SortKey::Resistance.into()])]);
         let bytes = encode(&AuctionSortMemory::loaded(26, keys.clone()));
         assert_eq!(bytes.len(), 0x574);
         assert_eq!(bytes[8 + 18 * 20], 8);
         assert_eq!(bytes[0x530 + 18], 1);
         assert_eq!(bytes.iter().skip(8).filter(|b| **b != 0).count(), 2);
         assert_eq!(decode(&bytes).unwrap(), keys);
+    }
+
+    #[test]
+    fn a_new_choice_keeps_the_parameter_of_a_stored_one() {
+        const PARAMETER: u8 = 0xA;
+        let stored = KeptOrder {
+            key: SortKey::Level,
+            parameter: PARAMETER,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = crate::macro_store::user_dir(root.path(), 26);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = encode(&AuctionSortMemory::loaded(
+            26,
+            BTreeMap::from([(BODY, vec![stored])]),
+        ));
+        std::fs::write(dir.join(FILE_NAME), file).unwrap();
+        let mut memory = AuctionSortMemory::default();
+        opened(root.path(), &mut memory, 26);
+        memory.choose(BODY, SortKey::Defense);
+        settle(root.path(), &mut memory, 26);
+
+        let saved = std::fs::read(dir.join(FILE_NAME)).unwrap();
+        let first = KEYS.start + usize::from(BODY) * KEYS_PER_CATEGORY;
+        assert_eq!(saved[first], PARAMETER << 4 | SortKey::Level.id());
+        assert_eq!(saved[first + 1], SortKey::Defense.id());
+        assert_eq!(decode(&saved).unwrap()[&BODY][0], stored);
     }
 
     #[test]
@@ -278,7 +311,7 @@ mod tests {
     fn a_damaged_file_holds_no_choice_and_the_next_choice_replaces_it() {
         let root = tempfile::tempdir().unwrap();
         let path = crate::macro_store::user_dir(root.path(), 26).join(FILE_NAME);
-        let keys = BTreeMap::from([(BODY, vec![SortKey::Level])]);
+        let keys = BTreeMap::from([(BODY, vec![SortKey::Level.into()])]);
         let good = encode(&AuctionSortMemory::loaded(26, keys));
         let mut flipped_key = good.clone();
         flipped_key[8 + 18 * 20] ^= 1;

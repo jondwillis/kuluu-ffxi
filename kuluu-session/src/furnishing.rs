@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use ffxi_dat::furnishing::FurnishingTable;
 use ffxi_proto::decode::{FlowerpotExtdata, FurnishingExtdata, ItemAttr, ItemList, ItemNum};
 use ffxi_proto::map::container::LOC_STORAGE;
 use kuluu_snapshot::{FurnishingPlacement, GardeningPot};
@@ -184,6 +185,8 @@ pub struct SafeFurnishings {
     storage: BTreeMap<u8, u16>,
     /// The fit of each Storage item seen, or `None` for an item not worn.
     fits: BTreeMap<u16, Option<GearFit>>,
+    /// The install's furnishing table, read once a furnishing stands on another.
+    table: Option<FurnishingTable>,
 }
 
 impl SafeFurnishings {
@@ -357,6 +360,31 @@ impl SafeFurnishings {
             .filter_map(|slot| slot.placement)
             .filter(|placement| placement.floor == floor)
             .collect()
+    }
+
+    /// Reads the furnishing table with `open` when a furnishing first stands above the floor.
+    /// Without an install nothing is known to carry another.
+    pub fn read_table(&mut self, open: impl FnOnce() -> Option<FurnishingTable>) {
+        let stacked = |slot: &SafeItem| slot.placement.is_some_and(|placed| placed.level != 0);
+        if self.table.is_none() && self.slots.values().any(stacked) {
+            self.table = Some(open().unwrap_or_default());
+        }
+    }
+
+    /// Whether another furnishing of the same floor stands on `placed`: it is higher and shares a
+    /// cell. A wall furnishing takes no cell.
+    pub fn carries(&self, placed: &FurnishingPlacement) -> bool {
+        let footprint = |placed: &FurnishingPlacement| {
+            let record = self.table.as_ref()?.record(placed.item)?;
+            (!record.is_wall())
+                .then(|| record.footprint_at(placed.column, placed.row, placed.rotation))
+        };
+        footprint(placed).is_some_and(|cells| {
+            self.placed(placed.floor).iter().any(|other| {
+                other.level > placed.level
+                    && footprint(other).is_some_and(|above| above.overlaps(cells))
+            })
+        })
     }
 
     /// The flowerpots of `container` placed on `floor`, in slot order.
