@@ -1088,6 +1088,8 @@ pub struct MenuStack {
     /// party request owner consumes it.
     pub row_action: Option<Box<(crate::menu_nav::RowAction, String)>>,
     pub level_sync: Option<Box<crate::menu_nav::LevelSyncState>>,
+    /// The request-history question while Autogroup waits for its answer.
+    pub autogroup_question: Option<crate::menu_nav::AutoGroupQuestion>,
     /// The Search > Area list's cursor and scroll while the list is open
     /// beside the Search rows.
     pub search_area: Option<crate::menu_nav::ListFocus>,
@@ -1220,6 +1222,7 @@ impl MenuStack {
             member_options: None,
             row_action: None,
             level_sync: None,
+            autogroup_question: None,
             search_area: None,
             search_zones: None,
             search_results: None,
@@ -1401,9 +1404,13 @@ impl MenuStack {
         })
     }
 
-    /// The member picker, the Member List or the Level Sync window owns the keys.
+    /// The member picker, the Member List, the Level Sync window or the
+    /// Autogroup question owns the keys.
     pub fn party_window_open(&self) -> bool {
-        self.party_pick.is_some() || self.party_member_list.is_some() || self.level_sync.is_some()
+        self.party_pick.is_some()
+            || self.party_member_list.is_some()
+            || self.level_sync.is_some()
+            || self.autogroup_question.is_some()
     }
 
     pub fn pop(&mut self) -> bool {
@@ -1425,6 +1432,7 @@ impl MenuStack {
                         self.member_options = None;
                         self.search_results = None;
                         self.level_sync = None;
+                        self.autogroup_question = None;
                     }
                     MenuKind::Search => {
                         self.search_area = None;

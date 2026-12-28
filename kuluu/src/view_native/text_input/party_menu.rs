@@ -11,9 +11,9 @@ use bevy::prelude::*;
 use kuluu_render::audio::SfxEvent;
 use kuluu_render::hud::config_page::{ConfigFieldEdited, ConfigKey};
 use kuluu_render::hud::party_menu::{
-    level_sync_designee, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit,
-    PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction, PartyRole,
-    PartyRowOrder,
+    level_sync_designee, AutoGroupQuestion, LevelSyncQuestion, LevelSyncState, PartyIntent,
+    PartyLanguagesEdit, PartyMemberPick, PartyMemberPickRows, PartyMenuMemory, PartyPickAction,
+    PartyRole, PartyRowOrder, AUTO_PARTY_FLAG,
 };
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuStack};
@@ -54,6 +54,7 @@ impl Plugin for PartyMenuActionsPlugin {
                     send_party_languages,
                     apply_party_pick,
                     apply_level_sync,
+                    apply_autogroup_question,
                     publish_level_sync_question,
                 )
                     .chain()
@@ -292,11 +293,16 @@ fn apply_party_request(
                 change: FlagChange::Toggle,
             });
         }
+        // Turning it on over stored join requests asks first
+        // (docs/charts/party-menu-actions.md#autogroup-when-solo).
         PartyIntent::AutoGroup => {
-            let _ = send(AgentCommand::SetConfigFlag {
-                flag: ConfigFlag::AutoParty,
-                change: FlagChange::Toggle,
-            });
+            let turning_on = scene.snapshot.config_word.unwrap_or(0) & AUTO_PARTY_FLAG == 0;
+            if turning_on && !scene.snapshot.party_requests.is_empty() {
+                stack.autogroup_question =
+                    Some(AutoGroupQuestion::new(scene.snapshot.zone_generation));
+            } else {
+                let _ = send(autogroup_toggle());
+            }
         }
         // The reference sent the same config-flag packet with bit 0x20000000
         // (docs/party-request-packets-20261220.json).
@@ -427,6 +433,51 @@ fn apply_level_sync(
         } else if let Some(state) = stack.level_sync.as_mut() {
             state.submit = false;
         }
+    }
+}
+
+fn autogroup_toggle() -> AgentCommand {
+    AgentCommand::SetConfigFlag {
+        flag: ConfigFlag::AutoParty,
+        change: FlagChange::Toggle,
+    }
+}
+
+/// Acts on the answered request-history question: Yes clears the history, and
+/// either answer then sends the toggle. A zone change or a disconnect drops it.
+fn apply_autogroup_question(
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<Res<kuluu_render::SceneState>>,
+    cmd_tx: Option<Res<CommandTx>>,
+) {
+    let (Some(mut mode), Some(scene)) = (mode, scene) else {
+        return;
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let Some(question) = stack.autogroup_question else {
+        return;
+    };
+    let stale = question.zone_generation != scene.snapshot.zone_generation
+        || scene.snapshot.self_char_id.is_none();
+    if !stale && !question.answered {
+        return;
+    }
+    let send = |command: AgentCommand| {
+        cmd_tx
+            .as_ref()
+            .is_some_and(|tx| tx.0.try_send(command).is_ok())
+    };
+    let done = stale
+        || ((question.choice != AutoGroupQuestion::YES
+            || send(AgentCommand::PartyRequestDelete { id: None }))
+            && send(autogroup_toggle()));
+    if let InputMode::Menu(stack) = &mut *mode {
+        stack.autogroup_question = (!done).then_some(AutoGroupQuestion {
+            answered: false,
+            ..question
+        });
     }
 }
 
@@ -795,6 +846,95 @@ mod tests {
         trial.app.update();
         assert!(trial.rx.try_recv().is_err());
         assert_ne!(top(&trial.app), MenuKind::PartyAlliance);
+    }
+
+    /// Autogroup chosen solo with the config word `word` and `requests` stored
+    /// join requests.
+    fn autogroup(word: u32, requests: usize) -> Trial {
+        let mut trial = trial(false, PartyIntent::Unobserved);
+        let world = trial.app.world_mut();
+        {
+            let mut scene = world.resource_mut::<kuluu_render::SceneState>();
+            scene.snapshot.config_word = Some(word);
+            scene.snapshot.party_requests = (0..requests)
+                .map(|i| kuluu_snapshot::PartyRequestRow {
+                    id: i as u32 + 7,
+                    index: 0x401,
+                    name: "Shadecheck".into(),
+                })
+                .collect();
+        }
+        let InputMode::Menu(menu) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu closed");
+        };
+        menu.party_request = Some(PartyIntent::AutoGroup);
+        trial.app.add_systems(PostUpdate, apply_autogroup_question);
+        trial.app.update();
+        trial
+    }
+
+    fn answer(trial: &mut Trial, choice: usize) {
+        {
+            let mut menu = stack(&mut trial.app);
+            let question = menu.autogroup_question.as_mut().expect("question up");
+            assert_eq!(question.choice, AutoGroupQuestion::NO);
+            question.choice = choice;
+            question.answered = true;
+        }
+        trial.app.update();
+    }
+
+    fn is_toggle(command: &AgentCommand) -> bool {
+        matches!(
+            command,
+            AgentCommand::SetConfigFlag {
+                flag: ConfigFlag::AutoParty,
+                change: FlagChange::Toggle,
+            }
+        )
+    }
+
+    #[test]
+    fn autogroup_with_stored_requests_asks_and_yes_clears_then_sends() {
+        let mut trial = autogroup(0, 1);
+        assert!(trial.rx.try_recv().is_err(), "the question sends nothing");
+        answer(&mut trial, AutoGroupQuestion::YES);
+        assert!(matches!(
+            trial.rx.try_recv(),
+            Ok(AgentCommand::PartyRequestDelete { id: None })
+        ));
+        assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+        assert!(stack(&mut trial.app).autogroup_question.is_none());
+    }
+
+    #[test]
+    fn autogroup_no_sends_the_toggle_only() {
+        let mut trial = autogroup(0, 1);
+        answer(&mut trial, AutoGroupQuestion::NO);
+        assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+        assert!(trial.rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn autogroup_asks_nothing_without_requests_or_when_turning_off() {
+        for mut trial in [autogroup(0, 0), autogroup(AUTO_PARTY_FLAG, 1)] {
+            assert!(is_toggle(&trial.rx.try_recv().expect("toggle")));
+            assert!(stack(&mut trial.app).autogroup_question.is_none());
+        }
+    }
+
+    #[test]
+    fn a_zone_change_drops_the_autogroup_question() {
+        let mut trial = autogroup(0, 1);
+        trial
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        trial.app.update();
+        assert!(stack(&mut trial.app).autogroup_question.is_none());
+        assert!(trial.rx.try_recv().is_err());
     }
 
     #[test]

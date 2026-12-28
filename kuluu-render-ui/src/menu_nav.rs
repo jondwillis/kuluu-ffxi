@@ -407,6 +407,31 @@ impl LevelSyncState {
     }
 }
 
+/// The question Autogroup asks before it turns on over stored join requests
+/// (docs/charts/party-menu-actions.md#autogroup-when-solo).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AutoGroupQuestion {
+    /// 0 = Yes, 1 = No.
+    pub choice: usize,
+    /// Enter chose a pill. The party command owner then sends.
+    pub answered: bool,
+    /// The zone the question opened in. A zone change drops it.
+    pub zone_generation: u64,
+}
+
+impl AutoGroupQuestion {
+    pub const YES: usize = 0;
+    pub const NO: usize = 1;
+
+    pub fn new(zone_generation: u64) -> Self {
+        Self {
+            choice: Self::NO,
+            answered: false,
+            zone_generation,
+        }
+    }
+}
+
 /// The cursor on the own party's list while a [`PartyPickAction`] waits for a
 /// member. It opens on the player's row, or where
 /// [`PartyMemberPick::start_on`] puts it, and follows the drawn row order. Enter
