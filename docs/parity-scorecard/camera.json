@@ -520,6 +520,34 @@
    "bead": "kuluu-next-fk50.221",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json zone_258_camera",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Settled camera of a mounted player after a server position set from an untilted view",
+   "status": "matched",
+   "reason": "Both clients settle 4.0 behind, 3.6 above the feet, 20.6 degrees down on an adamantoise in La Theine.",
+   "bead": "kuluu-next-wws.37",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Settled camera of a mounted player after a server position set following a camera tilt",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "Reference keeps the eye 2.0 above the set height and pitch -0.067; Kuluu rises to 3.6 and 20.6 degrees down.",
+   "bead": "kuluu-next-wws.38",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Chase camera framing while riding an adamantoise at default distance",
+   "status": "matched",
+   "reason": "Both eyes are 4.0 behind and 3.6 above the feet at pitch 0.359; both cut the rider off at the top and the shell fills about 60% of the width.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
   }
  ]
 }

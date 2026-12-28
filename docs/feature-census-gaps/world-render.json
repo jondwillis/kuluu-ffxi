@@ -5308,12 +5308,15 @@
    "owner_bead": "kuluu-next-f6s0.30.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Remote mount idle: Moogle, Dhalmel, Bomb, Omega and Goobbue seen by another player"
+   ]
   },
   {
    "family": "world-render",
@@ -5336,6 +5339,16 @@
    "residual_of": "world-render: Delay from the first 0x00D of a player who re-enters the zone to the first frame that draws that player",
    "basis": "docs/charts/world-render-remote-player-appear.md: no fixed wait, then a 32-step fade; only model load time is left. One old trial saw no body in Kuluu after 14 s on a loaded host.",
    "reachability": "Quiet host. A watcher in each client; a second character leaves by !zone and returns by walking and by !zone; log the 0x00D time and the first drawn frame, three runs each."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle for the ids not yet paired, and rider pose and loop period for every id",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.30.29",
+   "residual_of": "world-render: Mount idle standing seen by another player, the other mount ids: loop and pose",
+   "basis": "survey-b64a-w93 paired five ids for model and motion; Crab and adamantoise have one view each.",
+   "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame."
   }
  ]
 }
