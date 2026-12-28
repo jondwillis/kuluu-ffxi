@@ -87,7 +87,7 @@ def kind_of(bead):
 
 def coverage(beads, rows, gaps):
     """Return {bead id: {link, kind}} for each Bead that is not closed."""
-    unsettled = [row for row in rows if row.get('status') != 'excluded' and not parity_scorecard.settled(row)]
+    unsettled = [row for row in rows if parity_scorecard.is_open(row)]
     unresolved = parity_scorecard.open_gaps(gaps)
     counted = {row.get('bead') for row in unsettled} | {name for row in unsettled for name in row.get('needs') or []}
     counted |= {gap.get('owner_bead')

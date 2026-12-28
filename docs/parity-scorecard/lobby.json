@@ -1277,14 +1277,6 @@
   },
   {
    "family": "lobby",
-   "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
-   "status": "matched",
-   "bead": "kuluu-next-q1jfv",
-   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png, artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png, artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png",
-   "identity": "implement-d433-w313-e4e3d7744"
-  },
-  {
-   "family": "lobby",
    "scenario": "Create Character: Escape from the race stage to the title menu stops the race movie and its song",
    "status": "matched",
    "reason": "Kuluu 30935b64b: Escape draws the title backdrop and the log moves from bgm 133 to the title schedule's song; the reference leaves the race menu for the title menu (census frame 33-back-out).",
@@ -1295,6 +1287,14 @@
   {
    "family": "lobby",
    "scenario": "Create Character: the nation scene stays behind the 'Player data registered.' notice",
+   "status": "matched",
+   "bead": "kuluu-next-q1jfv",
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png, artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png, artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: scene behind the 'Player data registered.' notice is the chosen nation's city with its crest",
    "status": "matched",
    "bead": "kuluu-next-q1jfv",
    "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/reg_sandoria_kuluu.png, artifacts/implement-d433-w313/l2/reg_bastok_kuluu.png, artifacts/implement-d433-w313/l2/reg_windurst_kuluu.png",

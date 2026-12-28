@@ -1354,14 +1354,6 @@
   },
   {
    "family": "status",
-   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.9.8",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
-  },
-  {
-   "family": "status",
    "scenario": "Status > Currencies 2: non-zero Bayld, Imprimaturs, Kinetic Units, Obsidian Fragments and Mweya Plasm",
    "status": "matched",
    "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): all five values show identically.",
@@ -1462,6 +1454,14 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Currencies and Currencies 2 lists: Left/Right page by the 8-row window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.9.8",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-c2-after-left_ref.png; artifacts/implement-d433-w199/kuluu-c2-after-left_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "status",

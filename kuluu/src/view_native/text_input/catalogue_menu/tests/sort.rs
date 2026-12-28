@@ -226,19 +226,12 @@ pub(super) fn assert_magic_phase(app: &App, expected: CataloguePhase) {
 }
 #[test]
 #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
-pub(super) fn canonical_compact_sort_binding_and_hint_use_configured_f_and_preserve_unbound_controls(
-) {
+pub(super) fn canonical_compact_sort_binding_uses_configured_f_and_preserve_unbound_controls() {
     let (mut app, mut rx) = sort_dispatch_app();
     app.insert_resource(kuluu_render::keybinds::Preset::Compact2.bindings());
     root(&mut app, "Magic");
     sort_key(&mut app, Key::Enter, KeyCode::Enter);
     sort_key(&mut app, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
-            .sort_hint
-            .as_deref(),
-        Some("F :Sort")
-    );
     assert!(
         !app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
             .authored_options
@@ -264,11 +257,6 @@ pub(super) fn canonical_compact_sort_binding_and_hint_use_configured_f_and_prese
         .resource_mut::<Bindings>()
         .remove(Action::SelectActiveWindow);
     app.update();
-    assert!(
-        app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
-            .sort_hint
-            .is_none()
-    );
     sort_key(&mut app, Key::Character("f".into()), KeyCode::KeyF);
     assert_eq!(
         kind(&app),

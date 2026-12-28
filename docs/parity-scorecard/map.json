@@ -263,12 +263,11 @@
   {
    "family": "map",
    "scenario": "Map Markers lists in-zone party members and draws their marker",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-rvly.28",
-   "evidence": "Reference: docs/two-client-party-filter-paired-observations-20261128.json case map-same-party; artifacts/survey-5ef9-w58/m_r2.png, m_r3.png. Kuluu 839504a3c: artifacts/implement-084c-w581/rvly31/s15_3_kuluu.png",
-   "identity": "implement-084c-w581-77c2d1965",
-   "reason": "The marker code changed after 839504a3c, the last build that a frame shows with a member in the zone. The case waits for a new paired look with a nearby party member.",
-   "reason_class": "undecided"
+   "evidence": "artifacts/survey-b64a-w131/m4_pair.png; artifacts/survey-b64a-w131/m2_pair.png",
+   "identity": "b64a-w131-18601b48a",
+   "reason": "Paired, two-member party, zone 100: both Markers lists show one row for the other member (blue square, cut name) and draw a blue square at the member's position (about 22 yalms apart, and at 0). At about 75 yalms (out of entity range) both lists are empty (artifacts/survey-b64a-w131/m3_pair.png)."
   },
   {
    "family": "map",
@@ -645,15 +644,6 @@
   },
   {
    "family": "map",
-   "scenario": "Wide Scan list open: the map keeps the zoom the player set",
-   "status": "matched",
-   "reason": "The reference keeps the map zoom when Wide Scan opens, seen live in Selbina and read in its code (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json). Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
-   "bead": "kuluu-next-8nzq.2",
-   "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
-   "identity": "november"
-  },
-  {
-   "family": "map",
    "scenario": "Full Map Markers lists no allied-party member who is on another map region of the same zone",
    "status": "matched",
    "reason": "Both clients omit the ally's row and square, from either map, and list it on the same map.",
@@ -774,12 +764,48 @@
   },
   {
    "family": "map",
+   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
+   "status": "matched",
+   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
+   "bead": "kuluu-next-zdd.141",
+   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "map",
    "scenario": "Map: Current Area scale at opening and after Change Map > Current Area",
    "status": "matched",
    "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): Bastok Mines, same grid pitch, marker position and fitted sheet.",
    "bead": "kuluu-next-rvly.7",
    "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Grid cell label for a position off the map sheet",
+   "status": "matched",
+   "bead": "kuluu-next-l05qz",
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/map_labels.png",
+   "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: numpad and W/A/S/D pan and the arrow keys do not while a Markers, Wide Scan or Change Map list holds input",
+   "status": "matched",
+   "reason": "2026-12-27: held keys in all four map views move the map the same way on both clients; arrows never pan.",
+   "bead": "kuluu-next-rvly.18",
+   "evidence": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Both list the area name twice with [1] and [2].",
+   "bead": "kuluu-next-wounw",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/map_floor_kuluu.png; reference artifacts/implement-084c-w816/c/floor_ref.png",
+   "identity": "implement-d433-w344-6ce364a52"
   },
   {
    "family": "map",
@@ -855,42 +881,6 @@
   },
   {
    "family": "map",
-   "scenario": "Grid cell letters and numbers on both sides of a cell edge (Selbina 17.752, 59.993)",
-   "status": "matched",
-   "reason": "Both clocks read (H-8) at the edge point. Off-sheet clamp is tracked in kuluu-next-l05qz.",
-   "bead": "kuluu-next-zdd.141",
-   "evidence": "artifacts/implement-084c-w770/zdd141/pair-h8_ref.png, pair-h8_kuluu.png (paired 2026-12-26, Kuluu 176b6a6db, reference 4cb22de1, zone 248, both read (H-8)); edge table in docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "map",
-   "scenario": "Grid cell label for a position off the map sheet",
-   "status": "matched",
-   "bead": "kuluu-next-l05qz",
-   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/map_labels.png",
-   "identity": "implement-d433-w337-95e7c8a2d"
-  },
-  {
-   "family": "map",
-   "scenario": "Map: numpad and W/A/S/D pan and the arrow keys do not while a Markers, Wide Scan or Change Map list holds input",
-   "status": "matched",
-   "reason": "2026-12-27: held keys in all four map views move the map the same way on both clients; arrows never pan.",
-   "bead": "kuluu-next-rvly.18",
-   "evidence": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7"
-  },
-  {
-   "family": "map",
-   "scenario": "Map: Change Map floor page rows for a zone with two maps (Windurst Waters)",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Both list the area name twice with [1] and [2].",
-   "bead": "kuluu-next-wounw",
-   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; artifacts/implement-d433-w344/s51/map_floor_kuluu.png; reference artifacts/implement-084c-w816/c/floor_ref.png",
-   "identity": "implement-d433-w344-6ce364a52"
-  },
-  {
-   "family": "map",
    "scenario": "Change Map region list with part of the maps owned: regions, counts, order and a region's zone list",
    "status": "matched",
    "bead": "kuluu-next-rvly.7",
@@ -924,6 +914,23 @@
   },
   {
    "family": "map",
+   "scenario": "Wide Scan: tracking clears after a despawn about 50 and 80 yalms from the player, and how long it takes",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.16",
+   "evidence": "artifacts/survey-b64a-w125/ws80-ref-label.jpg, ws80-sheet.jpg: 80 yalms, both clear about 4.0 s after the DespawnMob line. artifacts/survey-b64a-w125/ws50c-label.jpg: 50 yalms, both clear 3.2-3.9 s. First 50 yalm run: reference about 1.9 s, Kuluu 3.3 s (ws50-sheet.jpg). Forest Hare.",
+   "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan list open: the map keeps the zoom the player set",
+   "status": "matched",
+   "reason": "The reference keeps the map zoom when Wide Scan opens, seen live in Selbina and read in its code (docs/wide-scan-dot-projection-implement-084c-w593-20261226.json). Kuluu fb1488e79 keeps the player zoom in West Ronfaure.",
+   "bead": "kuluu-next-8nzq.2",
+   "evidence": "artifacts/implement-084c-w623/widescan_command.png; artifacts/implement-084c-w623/widescan_list.png; artifacts/implement-b978-w39/wide-scan/pair_two_down.png",
+   "identity": "november"
+  },
+  {
+   "family": "map",
    "scenario": "Wide Scan map: NPC dot colour over light and dark ground",
    "status": "different",
    "reason_class": "needs-fix",
@@ -931,14 +938,6 @@
    "bead": "kuluu-next-scfv7",
    "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
    "identity": "d433-e4e3d7744"
-  },
-  {
-   "family": "map",
-   "scenario": "Wide Scan: tracking clears after a despawn about 50 and 80 yalms from the player, and how long it takes",
-   "status": "matched",
-   "bead": "kuluu-next-rvly.16",
-   "evidence": "artifacts/survey-b64a-w125/ws80-ref-label.jpg, ws80-sheet.jpg: 80 yalms, both clear about 4.0 s after the DespawnMob line. artifacts/survey-b64a-w125/ws50c-label.jpg: 50 yalms, both clear 3.2-3.9 s. First 50 yalm run: reference about 1.9 s, Kuluu 3.3 s (ws50-sheet.jpg). Forest Hare.",
-   "identity": "b64a-w125-29fae3e3a"
   }
  ]
 }

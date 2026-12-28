@@ -1112,14 +1112,26 @@
   {
    "family": "chat",
    "scenario": "Japanese IME composed text in the chat line: sent bytes and logs",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.44",
    "confidence": "exists",
    "residual_of": "chat: Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
    "basis": "survey-b64a-w20 2026-12-27: SDL text and key-drive text routes send 0x3f for kana in both",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section X1.",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
+   "chart": "docs/charts/chat-ime-text.md#ime-composed-text-in-the-chat-line",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Packet bytes after the command reader, and the log lines of the sender and of other players",
+    "ANSI code page of a non-Japanese Windows",
+    "Whether a current Windows IME posts WM_IME_COMPOSITION",
+    "Clause colours and candidate window look",
+    "Enter, Escape and half-width key with an unfinished composition",
+    "Sound and message when a committed string does not fit",
+    "Host posts no IME message, stubs every IMM call as closed, and turns characters above U+00FF into 0x3F"
+   ],
+   "chart_kuluu": "missing"
   },
   {
    "family": "chat",

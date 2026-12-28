@@ -386,12 +386,12 @@
    "owner_bead": "kuluu-next-r023",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 survey-b64a-w136",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "evidence": "docs/nameplate-size-observations.json",
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json",
    "chart": "docs/charts/nameplate-lettering-size.md#lettering-size-on-screen-and-screen-settings",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -401,7 +401,11 @@
     "background resolution the reference host supplies",
     "special icon code scale factors"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "nameplate: Name lettering size and glyph width in 960x720 and 640x720 windows"
+   ],
+   "chart_held": true
   },
   {
    "family": "nameplate",
@@ -511,12 +515,35 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w127",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.115",
    "basis": "survey-b64a-w113 measured mounts 37 and 1 only; mount 29's plate is off screen at the 3.4 yalm camera and both leased riders are Hume M",
    "reachability": "Zone 102 -559 0 680 with a longer or wider camera for !mount 29, and a Hume or Elvaan female pair for !mount 3; artifacts/survey-b64a-w113/top.py measures the plate row",
-   "confidence": "likely"
+   "confidence": "likely",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "scorecard_rows": [
+    "nameplate: Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)"
+   ]
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering sharpness at one device pixel per logical pixel",
+   "state": "scored 2026-12-28 survey-b64a-w138",
+   "priority": 3,
+   "owner_bead": "kuluu-next-r023",
+   "residual_of": "nameplate: Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
+   "basis": "survey-b64a-w136 scored size at 960x720 and 640x720 with Kuluu at 2x device scale only",
+   "reachability": "Run a copy of the trial binary as X.app/Contents/MacOS/kuluu with an Info.plist that sets NSHighResolutionCapable to false; the window then has one device pixel per logical pixel on a Retina display. No macOS setting changes. Else use a host with a 1x display. Compare with the reference at 1280x720.",
+   "confidence": "exists",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "client-local"
+   },
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json",
+   "scorecard_rows": [
+    "nameplate: Name lettering stroke weight and edge softness at one device pixel per logical pixel"
+   ]
   }
  ]
 }

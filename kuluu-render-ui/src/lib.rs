@@ -13,6 +13,7 @@ pub mod commands_context;
 pub mod config_ids;
 pub mod entity_typography;
 pub mod hud_hide;
+pub mod input_hints;
 pub mod input_mode;
 pub mod keybinds;
 pub mod list_cursor;

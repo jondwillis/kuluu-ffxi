@@ -53,3 +53,28 @@ Does the kind of routine change that?
 - How a blend into the next motion changes what is seen.
 - The clip that the client looks up when the routine file and the actor both lack the id.
 - The measured rate on screen.
+
+## Locomotion motion of a remote player
+
+Static read, 2026-12-28, game 30261102_0. No client was run.
+
+Question: how does the client choose idle, walk or run for another player?
+
+### Rule
+
+- Each frame: new = frame displacement / (speedBase x dt / 60). The speed factor s = 0.75 x previous s + 0.25 x new.
+- speed is the packet Speed byte x 0.1. speedBase is the packet SpeedBase byte x 0.1.
+- new is 0 when the displacement is at most 0.0001 or speed is not above 0.
+- A monstrosity actor clamps s to 1.0. Other actors clamp s to 3.0.
+- s at most 0.0001 gives idle. Otherwise walk plays at rate 3s while 3s is at most 1.5. Above that, run plays at rate s.
+- A clip that the model lacks leaves the current motion playing.
+- The own character uses its intended movement x speed / speedBase, not its displacement.
+
+### Where it was read
+
+Speed `f_100c8930`, choice `f_100c8bb0`, play `f_100c83c0`, caller `f_100c63d0`, speed hand-off `f_1008e3f0`, monstrosity test `f_10084bc0` (entity +0x210).
+
+### Unknown
+
+A remote monipulator was observed in `idl0` while it walked. This rule predicts walk.
+Read actor +0x824, +0x98, +0x94 and +0x7d8 during one such walk to decide.

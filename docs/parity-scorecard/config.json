@@ -3595,11 +3595,12 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 2 visible pointer position after a right-drag release",
-   "status": "unverified",
-   "reason": "Reference pointer stays at the drag end. Kuluu locks the OS cursor, so the pointer is expected at the press point; not observed on real hardware.",
+   "status": "different",
+   "reason": "Kuluu 6ce364a52, 3 synthetic drags in the shape macOS sends for a locked pointer (fixed location, deltas only): after release the OS arrow reappears at the press point and the sprite stays at the drag end, two pointers 100 px apart. The reference shows both at the drag end.",
    "bead": "kuluu-next-jupb6",
-   "evidence": "docs/mouse-cam-type2-still-repress-paired-observations-implement-d433-w80-20261225.json",
-   "identity": "november"
+   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/jupb6/held-vs-after.png",
+   "identity": "survey-1bba-w9-6ce364a52",
+   "reason_class": "needs-fix"
   },
   {
    "family": "config",
@@ -3639,6 +3640,15 @@
   },
   {
    "family": "config",
+   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
+   "status": "matched",
+   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
+   "bead": "kuluu-next-3fzl",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
+   "identity": "november"
+  },
+  {
+   "family": "config",
    "scenario": "Config field values survive page reopen, logout and client restart for the same character (Sound Effects Volume, gamma, window type, chat filter, font colour, damage display, clipping plane, weapon effect, macro palette size, camera view)",
    "status": "matched",
    "reason": "All ten sampled values read back the same on both clients after reopen, /logout and login, and a restart on the same settings folder.",
@@ -3664,15 +3674,6 @@
    "bead": "kuluu-next-x74nm",
    "evidence": "docs/auction-mon-mannequin-checks-implement-d433-w222-20261227.json case volume-per-character; docs/config-persistence-scopes-paired-implement-d433-w211-20261227.json; artifacts/implement-d433-w222/x_b_state.json, artifacts/implement-d433-w222/x74nm-client-config.json",
    "identity": "d433-w222-136c7ef4d"
-  },
-  {
-   "family": "config",
-   "scenario": "/localsettings blureffect off removes the outline and fixed ambient of a 0x5E model (Atomos, model 2325)",
-   "status": "matched",
-   "reason": "Same pose in Cirdas Caverns (synthetic mob, not LSB-produced behaviour). On: both draw the purple outline. Off: both stop it and darken the body alike (patch mean red 24 to 17 reference, 22 to 17 Kuluu). Kuluu 176b6a6db.",
-   "bead": "kuluu-next-3fzl",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/",
-   "identity": "november"
   },
   {
    "family": "config",

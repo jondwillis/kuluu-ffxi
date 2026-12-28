@@ -1,0 +1,39 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w136",
+ "beads": ["kuluu-next-f6s0.30.33", "kuluu-next-zdd.125", "kuluu-next-r023"],
+ "identity": "b64a-w136-f95938931",
+ "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing, Shadecheck (charid 7)",
+ "kuluu": "f95938931, baseline profile, --timing, Shadenative (charid 8)",
+ "server": "shared xi-trial, West Ronfaure (zone 100); laptop",
+ "evidence_root": "artifacts/survey-b64a-w136/",
+ "monipulator_remote_motion": {
+  "setup": "Both characters !monstrosity (species Rabbit), Gestation removed. The walker holds numpad8 for about 3 s; the observer records motion_trace for the walker's server id.",
+  "reference_observes_kuluu_walker": "Three walks (a_ref.json, c_ref.json and a first walk without a trace): the remote Rabbit moves 15 to 20 yalms and stays in idl0 for the whole walk.",
+  "control": "Same observer, walker back in normal form: the remote player plays wlk0..2 and then run0..2 (d_ref.json).",
+  "reference_self": "The reference's own monipulator plays wlk0 at rate 1.5 while it moves (c_ref.json, actor 7).",
+  "kuluu_observes_reference_walker": "Two walks (b_kuluu.json, e_kuluu_mon2.json): the remote Rabbit plays wlk0 and changes between wlk0 and run0 every 0.1 to 0.4 s until it stops.",
+  "kuluu_control": "Reference walker in normal form: a short idl0/wlk0 change at the start, then steady run0 (f_kuluu_normal.json).",
+  "limit": "Each direction has a different walker. No client observed the same walk as the other.",
+  "pair": "different"
+ },
+ "root_help_greyed_rows": {
+  "setup": "Both own characters in monster form, Root menu open. Synthesis and Party are greyed in both.",
+  "party": "Both read 'Organize party settings.' (c3/party).",
+  "synthesis": "Reference reads 'View the list of synthesis-related options.'; Kuluu shows the title Synthesis and an empty help line, twice (c3/synth, c4/synth2).",
+  "map": "Both read 'View map of current area.' (c4/map).",
+  "frames": ["root_ref.png", "root_kuluu.png", "synth_ref.png", "synth_kuluu.png", "party_ref.png", "party_kuluu.png", "synth2_kuluu.png", "map_kuluu.png"],
+  "also_seen": "Greyed row text is blue-violet in the reference and grey in Kuluu.",
+  "pair": "different"
+ },
+ "name_lettering_window_shape": {
+  "setup": "Each client's own name plate at the same spot, heading and camera, windows 960x720 and 640x720. Character names differ (Shadecheck, Shadenative).",
+  "w960": "Cap height about 14 px on both; marker height 24 px on both.",
+  "w640": "Name width scales by 0.67 from 960 to 640 on both (reference 175 to 117 px, Kuluu 165 to 110 px); cap height unchanged. Reference 1280 to 960 is 237 to 175 px (0.74).",
+  "not_in_scope": "Letter spacing differs (glyph advance, kuluu-next-fk50.213). Kuluu draws at 2x device scale; one device pixel per logical pixel was not tried.",
+  "frames": ["w960b_ref.png", "w960_kuluu.png", "w640_ref.png", "w640k_kuluu.png", "w1280_ref.png"],
+  "pair": "matched"
+ },
+ "restore": "Both characters left monster form with !monstrosity. MON entry unequipped items and purged one Linkshell row (location 17) on each; char_equip, char_inventory, char_look, char_jobs and char_stats restored from before.sql by INSERT and UPDATE (restore.sql). Charid 7 keeps a new char_monstrosity row."
+}

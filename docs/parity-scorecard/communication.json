@@ -841,12 +841,12 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "unverified",
-   "bead": "kuluu-next-zdd.113",
-   "evidence": "artifacts/implement-b978-w41/search/sea-rows.jpg; docs/search-result-row-marks-20261222.json",
-   "identity": "november",
-   "reason": "Self yellow, party cyan, the language letters and the mark colours agreed on 2026-12-22. Kuluu now draws the seeking, auto party and away marks round and cuts long names by their drawn width, as the reference does; no paired look shows them yet. The mark of a player with several flags was not observed.",
-   "reason_class": "undecided"
+   "status": "different",
+   "bead": "kuluu-next-zdd.160",
+   "evidence": "artifacts/survey-b64a-w131/sea-away-and-autoparty.png; artifacts/survey-b64a-w131/sea-autoparty-online.png",
+   "identity": "b64a-w131-18601b48a",
+   "reason": "Paired, three-member party: own name pale yellow, party names pale cyan, the '?' anonymous mark, the orange auto-party orb and the E language letter agree. A player with auto party and /away on: reference draws the pale blue away mark, Kuluu the orange auto-party orb. The seeking mark was not reached (/invite gives a command error in both).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "communication",
@@ -1821,16 +1821,6 @@
   },
   {
    "family": "communication",
-   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
-   "bead": "kuluu-next-zdd.7.15",
-   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
-   "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
    "scenario": "Commands list on the player's own pet: no Chat row",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1841,6 +1831,16 @@
   },
   {
    "family": "communication",
+   "scenario": "Search Results window: help box text when the reply arrives inside the open transition",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Five /sea all sur bursts at 15 FPS: Downloading data stays until the title and help line appear in one frame.",
+   "bead": "kuluu-next-zdd.7.15",
+   "evidence": "docs/search-results-help-box-transition-implement-084c-w736-20261226.json (reference half) | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4; artifacts/implement-084c-w755/sea-transition-runs2to5.jpg",
+   "identity": "084c-w755-2f425ea6d"
+  },
+  {
+   "family": "communication",
    "scenario": "Chat: key item obtained line for a name that opens with the music note (Chocobo companion)",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -1848,14 +1848,6 @@
    "bead": "kuluu-next-07gbp",
    "evidence": "artifacts/implement-084c-w738/item-bytes-and-face-gaps.txt | artifacts/implement-084c-w755/keyitem-note.jpg: Kuluu build kuluu-2f425ea6d, local slot 4, implement-084c-w755 2026-12-26",
    "identity": "084c-w755-2f425ea6d"
-  },
-  {
-   "family": "communication",
-   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
-   "status": "matched",
-   "bead": "kuluu-next-zdd.7.16",
-   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
-   "identity": "d433-w199-ec633e95d"
   },
   {
    "family": "communication",
@@ -1960,6 +1952,14 @@
   },
   {
    "family": "communication",
+   "scenario": "Search: Name field takes letters only, a second edit opens empty, Escape keeps the field and window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.7.16",
+   "evidence": "docs/currencies-list-paging-implement-d433-w199-20261227.json; artifacts/implement-d433-w199/ref-name-escape_ref.png; artifacts/implement-d433-w199/kuluu-name-escape_kuluu.png",
+   "identity": "d433-w199-ec633e95d"
+  },
+  {
+   "family": "communication",
    "scenario": "Search > Area list: scrolling down and up past the five visible rows",
    "status": "matched",
    "bead": "kuluu-next-zdd.110",
@@ -2012,21 +2012,20 @@
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list viewed by a Pearlsack holder: Tell and a dim Kick row",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
+   "status": "matched",
+   "reason": "Kuluu f95938931 on the shared server against the stored reference half (survey-b64a-w38): a Pearlsack viewer on a No.2 list gets Tell and a dim Kick on its own row and on the shell holder's row.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/E_pearl_menu_kuluu.png",
-   "identity": "implement-d433-w326-cbccdf364"
+   "evidence": "artifacts/survey-b64a-w131/ls-viewer-pearlsack-self-owner.png",
+   "identity": "b64a-w131-f95938931"
   },
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list for a Pearlsack holder seen by the shell holder: dim To Pearl and Kick",
-   "status": "unverified",
-   "reason": "Reference observed; the Kuluu shell-holder side was not run.",
+   "status": "matched",
+   "reason": "Kuluu f95938931 as shell holder with the shell in No.2, a second character wearing a Pearlsack: Tell, dim To Pearl, dim Kick, as the stored reference half records.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/m1_ref.png",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "artifacts/survey-b64a-w131/ls-owner-pearlsack-menu.png",
+   "identity": "b64a-w131-f95938931"
   },
   {
    "family": "communication",
@@ -2079,8 +2078,8 @@
    "status": "matched",
    "reason": "Yellow, cyan and white in both.",
    "bead": "kuluu-next-mwmc.9",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-29fae3e3a"
   },
   {
    "family": "communication",
@@ -2151,6 +2150,16 @@
    "bead": "kuluu-next-zdd.7.4",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List: the menu shown after Cancel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "One cancel: the reference returns to the linkshell item list; Kuluu returns to the Link List submenu.",
+   "bead": "kuluu-next-mwmc.13",
+   "evidence": "docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-29fae3e3a"
   }
  ]
 }

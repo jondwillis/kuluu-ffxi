@@ -11520,25 +11520,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57 and 11:57, with no per-tile panels",
-   "status": "matched",
-   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at both hours; no panels in either client.",
-   "bead": "kuluu-next-7vt4.1",
-   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 9:35",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "The pair was taken, but its record gives no far sea values for this hour.",
-   "bead": "kuluu-next-7vt4.1",
-   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "Selbina pier (248, 17.981 -14.559 60): sky just above the sea horizon",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -11670,6 +11651,14 @@
   },
   {
    "family": "world-render",
+   "scenario": "Outdoor record with byte 94 <= 2: flat clear colour (zone 190 clouds, Vana 17:00)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.8.11",
+   "evidence": "artifacts/implement-084c-w667/s190cl17_kuluu.png (180,177,160 at 17:00) vs r190b_ref.png (188,178,154 at 17:23, on the 17:00-17:44 ramp) (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
+   "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "world-render",
    "scenario": "Dynamic NPC animation byte 0 to 0x22 and back: ntoe and eton run once with their fade (model 960)",
    "status": "matched",
    "reason": "Both run ntoe (1.55 s against 1.48 s) and eton (1.78 s against 1.68 s) once; the chest fades out and back alike.",
@@ -11685,23 +11674,6 @@
    "bead": "kuluu-next-f6s0.67.122",
    "evidence": "docs/animation-0x22-paired-observations-implement-084c-w676-20261226.json; artifacts/implement-084c-w676/f6s0.67.122/",
    "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins",
-   "status": "matched",
-   "reason": "Three zone-ins: every reference draw position is a Kuluu drawn position (255); inside the view cone both sets have 204 positions. Kuluu 2434 LOD entries, 778 drawn (not frustum culled), stable. The reference loaded set has no probe.",
-   "bead": "kuluu-next-f6s0.67.96",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/draws1.txt artifacts/implement-d433-w159/draws2.txt artifacts/implement-d433-w159/draws3.txt artifacts/implement-d433-w159/kuluu-lod1.json artifacts/implement-d433-w159/zin2_ref.png artifacts/implement-d433-w159/zin2_kuluu.png",
-   "identity": "d433-w159-021ad327d"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Outdoor record with byte 94 <= 2: flat clear colour (zone 190 clouds, Vana 17:00)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.8.11",
-   "evidence": "artifacts/implement-084c-w667/s190cl17_kuluu.png (180,177,160 at 17:00) vs r190b_ref.png (188,178,154 at 17:23, on the 17:00-17:44 ramp) (Kuluu 2b0a693c4, local slot 4, 2026-12-26)",
-   "identity": "084c-w667-2b0a693c4"
   },
   {
    "family": "world-render",
@@ -11752,20 +11724,29 @@
   {
    "family": "world-render",
    "scenario": "Indoor sky colour: weather record byte 94 above 2 with bytes 76 to 78 unlike sky ring 0 (zone 60, Vana 12:00)",
-   "status": "unverified",
-   "reason": "Both clients draw the sky dome in the indoor zone 60 instance, and its sky patches agree within 12 of 255. The record's bytes 76 to 78 differ from sky ring 0 by 1 of 255, so the look cannot tell which of the two each client draws. A zone where the two differ clearly is needed.",
-   "bead": "kuluu-next-dwfc.8.11",
-   "evidence": "artifacts/implement-084c-w709/dwfc811/z60up_ref.png, artifacts/implement-084c-w709/dwfc811/z60up_kuluu.png",
-   "identity": "084c-w709-d601a0203",
-   "reason_class": "undecided"
+   "status": "matched",
+   "reason": "Compared in zone 32 (Sealions Den), not zone 60, where bytes 76 to 78 are black and ring colours are not. Both clients draw a non-black background that follows the sky rings, within 9 of 255 at Vana 05:21 to 06:30 and within 3 at 12:00.",
+   "bead": "kuluu-next-dwfc.8.12",
+   "evidence": "docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json | artifacts/survey-1bba-w10/sky/v0600_ref.png, artifacts/survey-1bba-w10/sky/v0600_kuluu.png",
+   "identity": "1bba-w10-6ce364a52"
   },
   {
    "family": "world-render",
-   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
+   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): vertical side of each element about the screen centre",
    "status": "matched",
-   "bead": "kuluu-next-fk50.206",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
-   "identity": "084c-w717-f901c428c"
+   "reason": "Field centres mean view y -0.0105 against reference DAT y +0.0109.",
+   "bead": "kuluu-next-f6s0.27.5.6",
+   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
+   "identity": "084c-w729-bc9a25b94"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina at night: a house lamp's light pool fades in with camera distance (50 yalms none, 40 and 20 yalms lit)",
+   "status": "matched",
+   "reason": "Paired (Kuluu d6955c7a0, pin 4cb22de1): none at 50 yalms in both; pool brightness within 2 percent at 40 and 20 yalms.",
+   "bead": "kuluu-next-fk50.208",
+   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -11788,66 +11769,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "scenario": "Shadows High: ground shadow extent and slope tilt of another player mounted on a chocobo and on a non-chocobo mount",
    "status": "matched",
-   "reason": "Paired 2026-12-26, zone 243 !cs 10188 actor index 9 (model 62): both clients play dft0 (15 frames), then sit0, mou4, tlk0, tl10; ordinary NPCs keep idl0. Walk (ark), run (shr) and second idle (df1) have no paired observation: no variant-2 actor moves in this event. Those rest on the static record and unit tests.",
-   "bead": "kuluu-next-wxysh",
-   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/wxysh/; Kuluu eef1af17b",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone-projected effect footprint lies on sloped and stepped ground (Raise 12: West Ronfaure slope, Northern San d'Oria 0.5 yalm step)",
-   "status": "matched",
-   "reason": "Paired 2026-12-26 with equal camera and effect age: disc outline follows the slope and both step levels in both clients, edges within 3 px of 640. Lit area 3222 reference against 3017 Kuluu on the slope. The 10 yalm cut was not exercised. Vertical faces are a separate row.",
-   "bead": "kuluu-next-dwfc.21",
-   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/; Kuluu eef1af17b",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone-projected effect footprint on vertical faces (step riser and wall beside the actor)",
-   "status": "matched",
-   "reason": "Kuluu 218f6561a 2026-12-26 Raise 12: the step riser and the gate door column are lit as in the stored reference frames, compared by eye. Frame cost not measured.",
-   "bead": "kuluu-next-xoyp0",
-   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p3",
-   "identity": "d433-w183-stored"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Valkurm Dunes cliff view: shallow water colour and caustic lines in sunshine",
-   "status": "matched",
-   "reason": "Kuluu 67d49150a: caustic net present; shallow box over the stored reference 1.00/1.00/1.02, sea 0.99/0.98/1.01.",
-   "bead": "kuluu-next-cvscq",
-   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/water/",
-   "identity": "d433-w192-67d49150a"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Valkurm Dunes beach pose (-752,-6,216): shallow water colour and caustic net in both surf phases",
-   "status": "matched",
-   "reason": "Kuluu fc2c0a82d: caustic net present; shallow box over reference 1.01/1.00/1.01, sea box 1.10/0.98/1.02 across more than one surf period.",
-   "bead": "kuluu-next-cvscq",
-   "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
-   "identity": "d433-w186-fc2c0a82d"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): vertical side of each element about the screen centre",
-   "status": "matched",
-   "reason": "Field centres mean view y -0.0105 against reference DAT y +0.0109.",
-   "bead": "kuluu-next-f6s0.27.5.6",
-   "evidence": "docs/stage34-live-checks-implement-084c-w729-20261226.json",
-   "identity": "084c-w729-bc9a25b94"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Selbina at night: a house lamp's light pool fades in with camera distance (50 yalms none, 40 and 20 yalms lit)",
-   "status": "matched",
-   "reason": "Paired (Kuluu d6955c7a0, pin 4cb22de1): none at 50 yalms in both; pool brightness within 2 percent at 40 and 20 yalms.",
-   "bead": "kuluu-next-fk50.208",
-   "evidence": "docs/stage33-live-checks-implement-084c-w725-20261226.json; artifacts/implement-084c-w725/shadow",
-   "identity": "november"
+   "bead": "kuluu-next-fk50.206",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   },
   {
    "family": "world-render",
@@ -11879,6 +11805,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Zone placement set loaded after a zone-in at La Theine !pos 383 41.718 272: placement and drawn counts over repeated zone-ins",
+   "status": "matched",
+   "reason": "Three zone-ins: every reference draw position is a Kuluu drawn position (255); inside the view cone both sets have 204 positions. Kuluu 2434 LOD entries, 778 drawn (not frustum culled), stable. The reference loaded set has no probe.",
+   "bead": "kuluu-next-f6s0.67.96",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/draws1.txt artifacts/implement-d433-w159/draws2.txt artifacts/implement-d433-w159/draws3.txt artifacts/implement-d433-w159/kuluu-lod1.json artifacts/implement-d433-w159/zin2_ref.png artifacts/implement-d433-w159/zin2_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "world-render",
    "scenario": "Event haze start (zone 31 !cs 15 gds0): the event page and delay at which the haze starts",
    "status": "different",
    "reason_class": "needs-fix",
@@ -11886,6 +11821,145 @@
    "bead": "kuluu-next-f6s0.18.117",
    "evidence": "docs/event-haze-start-page-paired-implement-084c-w744-20261226.json",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Player character lighting on face, hair and body at noon and dusk in sunny weather",
+   "status": "matched",
+   "reason": "Reference draws carry the same material and the 1.3/1.6 face scales as Kuluu. Paired crops within 2.2/255 on hair and torso at noon and dusk (17:12-17:33) and 4.7 on the face by day; one dusk face sample reads 6.2 on green. Shadow floor not exercised: no reference counterpart, shadow receipt off in the trial profile.",
+   "bead": "kuluu-next-uv06",
+   "evidence": "docs/actor-lighting-paired-implement-084c-w751-20261226.json; artifacts/implement-084c-w751/",
+   "identity": "084c-w751-bbd6f612c"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: idle, second idle, walk and run clips become dft, df1, ark and shr (witness zone 243 event 10188 actor index 9)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26, zone 243 !cs 10188 actor index 9 (model 62): both clients play dft0 (15 frames), then sit0, mou4, tlk0, tl10; ordinary NPCs keep idl0. Walk (ark), run (shr) and second idle (df1) have no paired observation: no variant-2 actor moves in this event. Those rest on the static record and unit tests.",
+   "bead": "kuluu-next-wxysh",
+   "evidence": "docs/model-variant-two-motion-names-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/wxysh/; Kuluu eef1af17b",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone-projected effect footprint lies on sloped and stepped ground (Raise 12: West Ronfaure slope, Northern San d'Oria 0.5 yalm step)",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 with equal camera and effect age: disc outline follows the slope and both step levels in both clients, edges within 3 px of 640. Lit area 3222 reference against 3017 Kuluu on the slope. The 10 yalm cut was not exercised. Vertical faces are a separate row.",
+   "bead": "kuluu-next-dwfc.21",
+   "evidence": "docs/zone-projected-drape-paired-implement-d433-w170-20261226.json; artifacts/implement-d433-w170/drape/; Kuluu eef1af17b",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone-projected effect footprint on vertical faces (step riser and wall beside the actor)",
+   "status": "matched",
+   "reason": "Kuluu 218f6561a 2026-12-26 Raise 12: the step riser and the gate door column are lit as in the stored reference frames, compared by eye. Frame cost not measured.",
+   "bead": "kuluu-next-xoyp0",
+   "evidence": "docs/landed-fix-screen-check-implement-d433-w183-20261226.json; artifacts/implement-d433-w183/p3",
+   "identity": "d433-w183-stored"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "status": "matched",
+   "reason": "Live pair, eva1 on NPC 17396183. Batched 0x4001 hi: X and Y lie on the screen plane (view Z 0) and Z on view -Z in both clients at pitch 20.5 and 60 degrees. 0x4000 in10: Y is world vertical and Z is (0,0,0.4) in both; at pitch 56.7 Y is (0,-0.659,-1.003) in both. Generator hi2 was not observed.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
+   "identity": "b64a-w116-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "status": "matched",
+   "reason": "Kuluu axes at 4 yaws and 3 pitches are fixed in the world: curtain along world X and Y, splash along X and Z, as the reference vertices recorded.",
+   "bead": "kuluu-next-fk50.209",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Leviathan arrival swirl bands (lev_ ras0 and ras1, mesh hyun): slope of the near bands",
+   "status": "matched",
+   "reason": "In a live pair the near bands fall from upper left to lower right in both clients. Their brightness is a separate row.",
+   "bead": "kuluu-next-fk50.151",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/lev_ref.png; artifacts/implement-084c-w735/s38/lev_kuluu.png",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (zone 248, 17.981 -14.5586 60): two tones and a straight seam in the character's ground shadow",
+   "status": "matched",
+   "reason": "Paired at Vana 11.98, weather 1: both clients show the two tones with the seam at row 509. Reference 63 and 126, Kuluu 66 and 132, ground 254 and 253.",
+   "bead": "kuluu-next-0yx5w",
+   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/z4.png",
+   "identity": "084c-w735-176b6a6db"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mandragora Mania rules (event 3628, synthetic provider): the ship-model board props are drawn at the server poses during the event",
+   "status": "matched",
+   "reason": "Both clients draw the two end stands and eight hex areas (entities 17719847-17719856) at the same pose; yellow areas 17719850/17719852 at (522,283) and (758,283) in a 1280x720 frame.",
+   "bead": "kuluu-next-7ox.1",
+   "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
+   "status": "matched",
+   "reason": "Kuluu cbccdf364 submits 17725440, 17725441 and 17725449 at both recorded poses, as the reference draws them.",
+   "bead": "kuluu-next-6456g",
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/model_draws_231.json; artifacts/implement-d433-w327/model_draws_231_near.json; reference docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json",
+   "identity": "implement-d433-w327-cbccdf364"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor bodies in a crowded zone: the nearest 50 actors have one, doors and lifts first",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "The reference gives bodies to the nearest 50 actors. Kuluu draws every actor at any distance by the user decision of 2026-12-25 (kuluu-next-f6s0.18.11.8.12.2); the limit is the optional ActorLimitPlugin, off in the baseline. Kuluu 176b6a6db still had a 35 yalm radius; its removal is not compiled.",
+   "bead": "kuluu-next-6456g",
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/limit",
+   "identity": "084c-w776-local-176b6a6db",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Chocobo mount size under a Galka rider (own and remote)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference scale 1.20 (chocobo 1.25 for the race x rider 0.96); Kuluu fec83f0f7 drew 1.0. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "bead": "kuluu-next-wg4z6",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Raptor rider seat height, Galka rider (own)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference rests rider point 107 on the mount's seat point, with rider and raptor at 0.96; Kuluu fec83f0f7 pinned the hip. Fix committed on implement-084c-w792, not yet compiled or paired.",
+   "bead": "kuluu-next-q1fov",
+   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes cliff view: shallow water colour and caustic lines in sunshine",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: caustic net present; shallow box over the stored reference 1.00/1.00/1.02, sea 0.99/0.98/1.01.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/water/",
+   "identity": "d433-w192-67d49150a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes beach pose (-752,-6,216): shallow water colour and caustic net in both surf phases",
+   "status": "matched",
+   "reason": "Kuluu fc2c0a82d: caustic net present; shallow box over reference 1.01/1.00/1.01, sea box 1.10/0.98/1.02 across more than one surf period.",
+   "bead": "kuluu-next-cvscq",
+   "evidence": "docs/valkurm-beach-caustics-routine-birth-order-implement-d433-w186-20261226.json",
+   "identity": "d433-w186-fc2c0a82d"
   },
   {
    "family": "world-render",
@@ -11946,57 +12020,85 @@
   },
   {
    "family": "world-render",
-   "scenario": "Player character lighting on face, hair and body at noon and dusk in sunny weather",
+   "scenario": "Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)",
    "status": "matched",
-   "reason": "Reference draws carry the same material and the 1.3/1.6 face scales as Kuluu. Paired crops within 2.2/255 on hair and torso at noon and dusk (17:12-17:33) and 4.7 on the face by day; one dusk face sample reads 6.2 on green. Shadow floor not exercised: no reference counterpart, shadow receipt off in the trial profile.",
-   "bead": "kuluu-next-uv06",
-   "evidence": "docs/actor-lighting-paired-implement-084c-w751-20261226.json; artifacts/implement-084c-w751/",
-   "identity": "084c-w751-bbd6f612c"
+   "reason": "Live pair, 20 samples: near water 0.93 to 1.00 per channel, mid 0.99, far 1.00, shore 1.00 of the reference.",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/dpR; artifacts/implement-084c-w735/s38/dpK",
+   "identity": "084c-w735-fec83f0f7"
   },
   {
    "family": "world-render",
-   "scenario": "Particle sheet orientation: setup word 0x4001 batched (Castle Oztroja Torch Stand glow hi) and 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "scenario": "Buburimu Peninsula surf and crest brightness from the shore (zone 118, -150 19.1 -340, weather 1)",
    "status": "matched",
-   "reason": "Live pair, eva1 on NPC 17396183. Batched 0x4001 hi: X and Y lie on the screen plane (view Z 0) and Z on view -Z in both clients at pitch 20.5 and 60 degrees. 0x4000 in10: Y is world vertical and Z is (0,0,0.4) in both; at pitch 56.7 Y is (0,-0.659,-1.003) in both. Generator hi2 was not observed.",
+   "reason": "Live pair, 24 samples over 41 s: water 0.95 to 1.07 of the reference; near water swings 10.0 and 9.5 levels.",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/bpR; artifacts/implement-084c-w735/s38/bpK",
+   "identity": "084c-w735-fec83f0f7"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Leviathan arrival swirl bands (mesh hyun): brightness and opacity of the near bands",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: upper-left box peak 246,248,247 Kuluu, 238,237,238 reference (1.04).",
+   "bead": "kuluu-next-fk50.211",
+   "evidence": "artifacts/implement-d433-w311/fk50_211/peak_ref.jpg, peak_kuluu.png, ref_arr.jpg, k_arr.jpg; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Particle sheet orientation: setup word 0x4000 alone (Western Altepa in10) at two camera pitches",
+   "status": "matched",
+   "reason": "Live pair at matched pitch 56.7 degrees: view Y (0,-0.659,-1.003) and Z (0,0,0.4) in both clients. The first pitch, 20.5 degrees, gives (0,-1.12,-0.42) in both.",
    "bead": "kuluu-next-fk50.151",
    "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
    "identity": "b64a-w116-29fae3e3a"
   },
   {
    "family": "world-render",
-   "scenario": "Batched rain sheet orientation in Jugner Forest (curtain ~1ra 0x0004, splash ~1h 0x0000): quads fixed in the world at every camera yaw and pitch",
+   "scenario": "Castle Oztroja Torch Stand fire (routine eva1): flame and glow shape",
    "status": "matched",
-   "reason": "Kuluu axes at 4 yaws and 3 pitches are fixed in the world: curtain along world X and Y, splash along X and Z, as the reference vertices recorded.",
-   "bead": "kuluu-next-fk50.209",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38",
-   "identity": "084c-w735-fec83f0f7"
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: soft flame and round glow in both, no square edge.",
+   "bead": "kuluu-next-fk50.212",
+   "evidence": "artifacts/implement-d433-w311/fk50_212/flames.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
   },
   {
    "family": "world-render",
-   "scenario": "Leviathan arrival swirl bands (lev_ ras0 and ras1, mesh hyun): slope of the near bands",
+   "scenario": "Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider",
    "status": "matched",
-   "reason": "In a live pair the near bands fall from upper left to lower right in both clients. Their brightness is a separate row.",
-   "bead": "kuluu-next-fk50.151",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/lev_ref.png; artifacts/implement-084c-w735/s38/lev_kuluu.png",
-   "identity": "084c-w735-fec83f0f7"
+   "bead": "kuluu-next-f6s0.30.26",
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "world-render",
-   "scenario": "Selbina pier (zone 248, 17.981 -14.5586 60): two tones and a straight seam in the character's ground shadow",
+   "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
    "status": "matched",
-   "reason": "Paired at Vana 11.98, weather 1: both clients show the two tones with the seam at row 509. Reference 63 and 126, Kuluu 66 and 132, ground 254 and 253.",
-   "bead": "kuluu-next-0yx5w",
-   "evidence": "docs/stage37b-live-checks-implement-084c-w735-20261226.json; artifacts/implement-084c-w735/s37b/z4.png",
-   "identity": "084c-w735-176b6a6db"
+   "reason": "No LSB state starts routine tori; staged with s2c 0x039 in both. Same generators, scale, colour, life and speed; spawn points vary.",
+   "bead": "kuluu-next-fk50.215",
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
   },
   {
    "family": "world-render",
-   "scenario": "Mandragora Mania rules (event 3628, synthetic provider): the ship-model board props are drawn at the server poses during the event",
+   "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
    "status": "matched",
-   "reason": "Both clients draw the two end stands and eight hex areas (entities 17719847-17719856) at the same pose; yellow areas 17719850/17719852 at (522,283) and (758,283) in a 1280x720 frame.",
-   "bead": "kuluu-next-7ox.1",
-   "evidence": "docs/southern-sandoria-ship-event-research-implement-084c-w648-20261226.json; artifacts/implement-084c/mania3628/",
-   "identity": "november"
+   "reason": "Per-generator census: mkw and mkb sheets and kma planes agree in count, scale and colour. The missing blue light has its own row.",
+   "bead": "kuluu-next-fk50.215",
+   "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
+   "identity": "b64a-w130-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame",
+   "status": "matched",
+   "reason": "2026-12-27: both hold the commanded point with no snap, send it unchanged and draw the same frame.",
+   "bead": "kuluu-next-f6s0.62",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
   },
   {
    "family": "world-render",
@@ -12025,6 +12127,17 @@
    "bead": "kuluu-next-ctw2.3.1.5",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "The reference draws no rider, mount or nameplate for a mounted player whose 0x00D has mount index 0. A real /mount always sets the index, so only a GM !mount before the first /mount of a session makes this packet. Kuluu keeps the player visible, because a hidden player helps nobody.",
+   "bead": "kuluu-next-qefrj",
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
@@ -12102,15 +12215,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
-   "status": "matched",
-   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
-   "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
    "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
    "status": "matched",
    "bead": "kuluu-next-fk50.220",
@@ -12156,12 +12260,32 @@
   },
   {
    "family": "world-render",
+   "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
+   "bead": "kuluu-next-fk50.218",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Bastokan Consulate door leaf (231, 30.9,3.45) drawn closed and swinging open",
    "status": "matched",
    "reason": "Closed and open leaf match.",
    "bead": "kuluu-next-fk50.216",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
+   "status": "different",
+   "bead": "kuluu-next-vxne.6.14",
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
+   "reason_class": "intentional",
+   "reason": "The reference has no radius: it gives bodies to the 50 nearest actors, and in Lower Jeuno that list was full at about 35 yalms. By the user's decision of 2026-12-25 the Kuluu baseline has no actor limit; ActorLimitPlugin offers it as an option.",
+   "identity": "d433-w277-a6301f049",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
@@ -12428,159 +12552,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
-   "status": "matched",
-   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
-   "bead": "kuluu-next-fk50.225",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cbccdf364 submits 17725440, 17725441 and 17725449 at both recorded poses, as the reference draws them.",
-   "bead": "kuluu-next-6456g",
-   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/model_draws_231.json; artifacts/implement-d433-w327/model_draws_231_near.json; reference docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json",
-   "identity": "implement-d433-w327-cbccdf364"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Actor bodies in a crowded zone: the nearest 50 actors have one, doors and lifts first",
-   "status": "different",
-   "reason_class": "intentional",
-   "reason": "The reference gives bodies to the nearest 50 actors. Kuluu draws every actor at any distance by the user decision of 2026-12-25 (kuluu-next-f6s0.18.11.8.12.2); the limit is the optional ActorLimitPlugin, off in the baseline. Kuluu 176b6a6db still had a 35 yalm radius; its removal is not compiled.",
-   "bead": "kuluu-next-6456g",
-   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/limit",
-   "identity": "084c-w776-local-176b6a6db",
-   "intent": "reference-defect"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Chocobo mount size under a Galka rider (own and remote)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference scale 1.20 (chocobo 1.25 for the race x rider 0.96); Kuluu fec83f0f7 drew 1.0. Fix committed on implement-084c-w792, not yet compiled or paired.",
-   "bead": "kuluu-next-wg4z6",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Raptor rider seat height, Galka rider (own)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference rests rider point 107 on the mount's seat point, with rider and raptor at 0.96; Kuluu fec83f0f7 pinned the hip. Fix committed on implement-084c-w792, not yet compiled or paired.",
-   "bead": "kuluu-next-q1fov",
-   "evidence": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Valkurm Dunes near water brightness at noon with surf phases matched (zone 103, Vana about 12.3, weather 1)",
-   "status": "matched",
-   "reason": "Live pair, 20 samples: near water 0.93 to 1.00 per channel, mid 0.99, far 1.00, shore 1.00 of the reference.",
-   "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/dpR; artifacts/implement-084c-w735/s38/dpK",
-   "identity": "084c-w735-fec83f0f7"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Buburimu Peninsula surf and crest brightness from the shore (zone 118, -150 19.1 -340, weather 1)",
-   "status": "matched",
-   "reason": "Live pair, 24 samples over 41 s: water 0.95 to 1.07 of the reference; near water swings 10.0 and 9.5 levels.",
-   "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/bpR; artifacts/implement-084c-w735/s38/bpK",
-   "identity": "084c-w735-fec83f0f7"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Leviathan arrival swirl bands (mesh hyun): brightness and opacity of the near bands",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: upper-left box peak 246,248,247 Kuluu, 238,237,238 reference (1.04).",
-   "bead": "kuluu-next-fk50.211",
-   "evidence": "artifacts/implement-d433-w311/fk50_211/peak_ref.jpg, peak_kuluu.png, ref_arr.jpg, k_arr.jpg; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Particle sheet orientation: setup word 0x4000 alone (Western Altepa in10) at two camera pitches",
-   "status": "matched",
-   "reason": "Live pair at matched pitch 56.7 degrees: view Y (0,-0.659,-1.003) and Z (0,0,0.4) in both clients. The first pitch, 20.5 degrees, gives (0,-1.12,-0.42) in both.",
-   "bead": "kuluu-next-fk50.151",
-   "evidence": "artifacts/survey-b64a-w116/hi_p1.json; artifacts/survey-b64a-w116/hi_p3.json; artifacts/survey-b64a-w116/in10_p2_ref.json; artifacts/survey-b64a-w116/in10d_pair.png",
-   "identity": "b64a-w116-29fae3e3a"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Castle Oztroja Torch Stand fire (routine eva1): flame and glow shape",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: soft flame and round glow in both, no square edge.",
-   "bead": "kuluu-next-fk50.212",
-   "evidence": "artifacts/implement-d433-w311/fk50_212/flames.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Personal chocobo: colour and enlarged beak, tail and talons on own and remote rider",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
-   "identity": "b64a-w110-29fae3e3a"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Zone ambient routines with a weighted mesh of the enclosing directory: birds (tori) on the Silver Sea route, zone 58",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu 29fae3e3a paired: the reference started no routine-driven tori generator in about 3 minutes on deck, so neither client drew them.",
-   "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
-   "identity": "b64a-w110-29fae3e3a"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Stellar Fulcrum (zone 179) event 17 routine evnt: weighted-mesh clouds mkw1-mkw8 and mkb2-mkb5",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu 29fae3e3a paired, timed: swirl clouds, beam and core match. A blue light is absent (own row); whether mkb2-mkb5 draw it is not identified.",
-   "bead": "kuluu-next-fk50.215",
-   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json",
-   "identity": "b64a-w110-29fae3e3a"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
-   "identity": "d433-w270-d5b13aeec"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame",
-   "status": "matched",
-   "reason": "2026-12-27: both hold the commanded point with no snap, send it unchanged and draw the same frame.",
-   "bead": "kuluu-next-f6s0.62",
-   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
-   "identity": "implement-084c-w795-fec83f0f7"
-  },
-  {
-   "family": "world-render",
-   "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
-   "status": "different",
-   "reason_class": "intentional",
-   "reason": "The reference draws no rider, mount or nameplate for a mounted player whose 0x00D has mount index 0. A real /mount always sets the index, so only a GM !mount before the first /mount of a session makes this packet. Kuluu keeps the player visible, because a hidden player helps nobody.",
-   "bead": "kuluu-next-qefrj",
-   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7",
-   "intent": "reference-defect"
-  },
-  {
-   "family": "world-render",
    "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
    "status": "matched",
    "reason": "No coplanar flicker patch in either client, including the user's low-sun bridge shot. Reference dusk shots were not captured.",
@@ -12596,6 +12567,23 @@
    "bead": "kuluu-next-f6s0.30.29",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
    "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -13190,14 +13178,6 @@
   },
   {
    "family": "world-render",
-   "scenario": "Actor model variant 2: the idle alternates between dft and df1 on a model that has both clips",
-   "status": "matched",
-   "bead": "kuluu-next-16kj.2",
-   "evidence": "artifacts/implement-d433-w307/idle/ref_dft.json artifacts/implement-d433-w307/idle/kuluu_dft.json",
-   "identity": "d433-w307-8b6a342ba"
-  },
-  {
-   "family": "world-render",
    "scenario": "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot",
    "status": "matched",
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json; artifacts/survey-b64a-w113/body4104_ref.png body4104_kuluu.png",
@@ -13222,6 +13202,49 @@
    "bead": "kuluu-next-fk50.233",
    "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/sf-clouds-timed.png",
    "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: model and rider idle clip for mount ids 1, 3, 8, 10, 18 and 19 seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player, show the rider in the same pose and play the same rider clip. Loop period is not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/mount-ids-remote-paired-observations-survey-b64a-w122-20261227.json",
+   "identity": "b64a-w122-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg: head lift and wing spread from the same trigger; onset and pose within 0.4 s. Sound not checked.",
+   "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 3:57 and 11:57, with no per-tile panels",
+   "status": "matched",
+   "reason": "Kuluu 87d7505a4: far sea box 0.95 to 1.02 per channel at both hours; no panels in either client.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/selbina-far-water-paired-implement-d433-w108-20261226.json; artifacts/implement-d433-w108/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier (248, 17.981 -14.559 60): far sea colour at Vana 9:35",
+   "status": "matched",
+   "reason": "Paired 2026-12-28 at Vana 9:39, weather suny, shared server. Far sea box [470,155,590,200]: reference (45.7,98.0,83.8), Kuluu (45.8,97.8,83.4). Horizon strip [470,143,590,152] agrees within 3 per channel.",
+   "bead": "kuluu-next-7vt4.1",
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json; artifacts/survey-1bba-w2/selbina/",
+   "identity": "survey-1bba-w2-6ce364a52"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Actor model variant 2: the idle alternates between dft and df1 on a model that has both clips",
+   "status": "matched",
+   "bead": "kuluu-next-16kj.2",
+   "evidence": "artifacts/implement-d433-w307/idle/ref_dft.json artifacts/implement-d433-w307/idle/kuluu_dft.json",
+   "identity": "d433-w307-8b6a342ba"
   },
   {
    "family": "world-render",
@@ -13252,20 +13275,47 @@
   },
   {
    "family": "world-render",
-   "scenario": "Remote mount idle: model and rider idle clip for mount ids 1, 3, 8, 10, 18 and 19 seen by another player",
+   "scenario": "Distant pier lamp halos at the Selbina vista from two distances: outline, quad edges, alpha and size",
    "status": "matched",
-   "reason": "Both clients draw the same mount model for the other player, show the rider in the same pose and play the same rider clip. Loop period is not covered.",
-   "bead": "kuluu-next-f6s0.30.29",
-   "evidence": "docs/mount-ids-remote-paired-observations-survey-b64a-w122-20261227.json",
-   "identity": "b64a-w122-29fae3e3a"
+   "bead": "kuluu-next-lwfe",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
   },
   {
    "family": "world-render",
-   "scenario": "Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "scenario": "Selbina pier lamp: flare glow over the lower lamp collar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference glow tints the lower collar; Kuluu draws it dark",
+   "bead": "kuluu-next-fk50.240",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: drawn footmark element scale on sand",
    "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg: head lift and wing spread from the same trigger; onset and pose within 0.4 s. Sound not checked.",
-   "identity": "b64a-w125-29fae3e3a"
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Non-chocobo mount model is drawn under the rider, own view and seen by another player (ids 2, 13, 14)",
+   "status": "matched",
+   "reason": "The stage 51 fix draws the mounts again: every mesh of a Raptor, Tiger, Morbol and Fenrir is drawn, own and remote. Kuluu 18601b48a, between stage 50 and the fix, drew none.",
+   "bead": "kuluu-next-88twm",
+   "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json",
+   "identity": "implement-d433-w344-6ce364a52"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: model, rider pose and rider idle clip for mount ids 6, 12, 13, 14, 17, 20, 21, 22, 23 and 26 seen by another player",
+   "status": "matched",
+   "reason": "Paired views and motion traces on Kuluu 29fae3e3a; regression kuluu-next-f6s0.30.34 hides the models on 18601b48a.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
+   "identity": "b64a-w122-29fae3e3a"
   }
  ]
 }

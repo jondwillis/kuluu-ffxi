@@ -727,6 +727,15 @@
   },
   {
    "family": "quests-roe",
+   "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
+   "status": "matched",
+   "reason": "Kuluu e4e3d7744: the detail is gone in the next frame; only the prompt draws a close effect, as in the implement-d433-w272 reference reading.",
+   "bead": "kuluu-next-i8s67",
+   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
+   "identity": "implement-d433-w312-e4e3d7744"
+  },
+  {
+   "family": "quests-roe",
    "scenario": "Records of Eminence Current row and detail with nonzero progress after kills and after relog",
    "status": "matched",
    "reason": "1/200 after one kill and 3/200 after relaunch, in row and detail, in both.",
@@ -759,16 +768,6 @@
    "bead": "kuluu-next-zdd.152",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
-  },
-  {
-   "family": "quests-roe",
-   "scenario": "Records of Eminence: claim Yes closes the detail over the list with no detail close effect",
-   "status": "matched",
-   "reason_class": "undecided",
-   "reason": "Kuluu e4e3d7744: the detail is gone in the next frame; only the prompt draws a close effect, as in the implement-d433-w272 reference reading.",
-   "bead": "kuluu-next-i8s67",
-   "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
-   "identity": "implement-d433-w312-e4e3d7744"
   }
  ]
 }

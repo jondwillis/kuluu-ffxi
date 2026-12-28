@@ -182,11 +182,15 @@
   {
    "family": "zone",
    "scenario": "Music per zone in the stratified zone sample (reference track opens)",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-1bba-w2)",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0.123",
+   "owner_bead": "kuluu-next-fk50.238",
    "basis": "Residual of the zone sample: no reference sound log in this run",
-   "reachability": "Instrumented audio root with FFXI_SOUND_LOG and --silent-audio; run the w51 runsheet"
+   "reachability": "Instrumented audio root with FFXI_SOUND_LOG and --silent-audio; run the w51 runsheet",
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json",
+   "scorecard_rows": [
+    "audio: Zone music on arrival across a stratified zone sample"
+   ]
   }
  ]
 }

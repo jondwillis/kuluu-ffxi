@@ -1033,33 +1033,6 @@
   },
   {
    "family": "input",
-   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
-   "status": "matched",
-   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
-   "bead": "kuluu-next-tjklq",
-   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
-   "identity": "d433-w208-bbbea5c5b"
-  },
-  {
-   "family": "input",
-   "scenario": "Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks",
-   "status": "matched",
-   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): tapped and held keys move no cursor and page nothing in either client; both characters turn and walk. Path shape of held 4 and 6 was not scored.",
-   "bead": "kuluu-next-n2df.6",
-   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "input",
-   "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
-   "status": "matched",
-   "bead": "kuluu-next-kva4.20",
-   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json; artifacts/survey-b64a-w101/q2/w3.png",
-   "identity": "d433-w263-d5b13aeec",
-   "reason": "Reference pad half observed live 2026-12-27; it agrees with the Kuluu d5b13aeec check of the same row."
-  },
-  {
-   "family": "input",
    "scenario": "Full layout: PageUp, PageDown, Numpad 9 and Numpad 3 zoom, period and comma do nothing, bounds 242 and 900",
    "status": "matched",
    "reason": "Same keys, direction and bounds; 1 s holds move 384 and 360 to 390.",
@@ -1084,6 +1057,33 @@
    "bead": "kuluu-next-n2df.6",
    "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/cursor-items.jsonl; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad 8, 2, 4 and 6 with the Commands menu or the Items list open: the cursor stays and the character turns and walks",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (survey-b64a-w1, Kuluu 176b6a6db): tapped and held keys move no cursor and page nothing in either client; both characters turn and walk. Path shape of held 4 and 6 was not scored.",
+   "bead": "kuluu-next-n2df.6",
+   "evidence": "docs/survey-b64a-w1-gaps-paired-observations-survey-b64a-w1-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "input",
+   "scenario": "Numpad * locks on a targeted party member (Full keyboard)",
+   "status": "matched",
+   "reason": "Kuluu bbbea5c5b locks and unlocks as the reference: member and mob, on foot and mounted, Full and Compact 2.",
+   "bead": "kuluu-next-tjklq",
+   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/tj.json",
+   "identity": "d433-w208-bbbea5c5b"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: West with the main menu open flips the root page and does nothing in a submenu",
+   "status": "matched",
+   "bead": "kuluu-next-kva4.20",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json; artifacts/survey-b64a-w101/q2/w3.png",
+   "identity": "d433-w263-d5b13aeec",
+   "reason": "Reference pad half observed live 2026-12-27; it agrees with the Kuluu d5b13aeec check of the same row."
   },
   {
    "family": "input",
@@ -1177,6 +1177,17 @@
    "bead": "kuluu-next-zdd.99",
    "evidence": "docs/stage47-checks-implement-d433-w321-20261228.json",
    "identity": "implement-d433-w321-ca1ee1116"
+  },
+  {
+   "family": "input",
+   "scenario": "Input hints name the key or pad button in use",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "User decision 2026-12-28. The reference prints a fixed '+' with any keyboard size or pad. The enhanced profile prints the bound key or pad button of the last device; the baseline profile prints '+'.",
+   "bead": "kuluu-next-kva4.23",
+   "evidence": "docs/window-key-hint-reference-20261228.json",
+   "identity": "november",
+   "intent": "port-addition"
   }
  ]
 }

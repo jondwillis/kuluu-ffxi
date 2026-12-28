@@ -1131,7 +1131,7 @@ def row_states(revision):
 
 def unsettled(row):
     """Whether the row still needs work."""
-    return row['status'] != 'excluded' and not parity_scorecard.settled(row)
+    return parity_scorecard.is_open(row)
 
 
 def transitions(before, after):

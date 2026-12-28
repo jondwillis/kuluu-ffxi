@@ -77,9 +77,9 @@
    "scenario": "Level-up sound: mixer gain and positional cue",
    "status": "matched",
    "bead": "kuluu-next-zm81.6",
-   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json; docs/landed-check-impl-zm81-w14-20261205.json; docs/landed-check-impl-lvl-w22-20261205.json; docs/retrial-zm81-implement-cc5-p31-20261207.json",
-   "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-12-07 (implement-cc5-p31, main c0671f04, Kuluu sha256 b413113e, local slot 0, reference pin 4cb22de silent instrumented): reference focal read back 350 (d3d8 projection) and Kuluu default focal 350, mirror geometry, eye 4 yalms west. Own se012094 -367 pan 0 and se000007 -547 match. Other-character se012094: reference -257 pan +3968 (byte 89), Kuluu -262 pan -3809 (byte 39), the mirror within one pan byte and 5 mB, stable over 3 runs. Cues, banner and chat line start together at 10.13 to 10.20 s after the 0x02D in Kuluu against 10.61 to 10.63 s in the reference (0.43 to 0.48 s apart, inside 0.5 s). Tolerance used: level 10 mB, pan one byte, onset 0.5 s. Not covered: slider sweep, second pose. A K.O. leveller releases 1.0 s after the K.O. in the reference and is not implemented in Kuluu (separate needs-fix)."
+   "evidence": "docs/zm81.6-paired-audio-observations-20261201.json; docs/se-mixer-reference-observations-20261201.md; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case C_level_up_sound; docs/landed-check-survey-131d-w68-20261205.json; docs/landed-check-impl-zm81-w14-20261205.json; docs/landed-check-impl-lvl-w22-20261205.json; docs/retrial-zm81-implement-cc5-p31-20261207.json; docs/survey-b64a-w129-observations-20261228.json",
+   "identity": "b64a-w129-sound-29fae3e3a",
+   "reason": "Paired 2026-12-28 (survey-b64a-w129): another character's se012094 at three listener poses at volume 100 and one at volume 50 matches (gain within 5 mB, pan within one byte); own se012094 and se000007 match at 100 and 50."
   },
   {
    "family": "audio",
@@ -753,12 +753,11 @@
   {
    "family": "audio",
    "scenario": "Own-character footstep volume index at two camera distances",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Kuluu requests index 127 at chase distance 3 and 6. The reference value was not read; its static routine has no self test.",
+   "status": "matched",
+   "reason": "Paired 2026-12-28, Ru'Lude Gardens, flat paving, source in front, camera-eye law in both. Near (eye 2.2 yalm back, 1.1 up): reference level -325 mB (index 124), Kuluu 124. Far (eye 3.585 up, z 111.26 in both): reference -721, -745 (index 83, 81), Kuluu 85, 81, 80. Pan centred. The reference log has no index field; it is inverted from the level with se_mixer.rs.",
    "bead": "kuluu-next-f6s0.111",
-   "evidence": "docs/open-world-paired-observations-survey-b64a-w18-20261227.json",
-   "identity": "survey-b64a-w18-176b6a6db"
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json; artifacts/survey-1bba-w2/",
+   "identity": "survey-1bba-w2-6ce364a52"
   },
   {
    "family": "audio",
@@ -773,10 +772,10 @@
    "family": "audio",
    "scenario": "Zone music on arrival across a stratified zone sample",
    "status": "matched",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1 with the silent sound log: every visited runsheet zone opens the same track in both, and none in both.",
+   "reason": "Paired, reference 4cb22de1 with the silent sound log: the 27 zones of 2026-12-27 (Kuluu e5344e35b) and the last three, 258, 260 and 288, on 2026-12-28 (Kuluu 6ce364a52: 61, 60, 80) open the same track in both.",
    "bead": "kuluu-next-f6s0.123",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/music/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; docs/world-looks-paired-survey-1bba-w2-20261228.json",
+   "identity": "survey-1bba-w2-6ce364a52"
   },
   {
    "family": "audio",
@@ -838,22 +837,6 @@
   },
   {
    "family": "audio",
-   "scenario": "Player footstep sound ids on dry ground and in rain (La Theine Plateau)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.129",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
-  },
-  {
-   "family": "audio",
-   "scenario": "Feretory zone-in song is track 126",
-   "status": "matched",
-   "bead": "kuluu-next-zm81.27.3",
-   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
-   "identity": "implement-d433-w299-8b6a342ba"
-  },
-  {
-   "family": "audio",
    "scenario": "Zone sound gain that follows the time-of-day volume track, zone 102 at Vana 00:00 and 12:00",
    "status": "matched",
    "reason": "Live pair at !pos -681 -22.59 2, silent reference audio. About 00:27: owl (se 2124, td02) base 127 and bird (se 2140, ta01) silent in both. About 11:52 to 12:21: bird base 127 and owl silent in both. Base gain only; distance placement was not compared.",
@@ -870,6 +853,50 @@
    "bead": "kuluu-next-zm81.60",
    "evidence": "artifacts/survey-b64a-w125/k2-sound.txt (reference), artifacts/survey-b64a-w125/k4-sound.txt (Kuluu)",
    "identity": "b64a-w125-29fae3e3a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Player footstep sound ids on dry ground and in rain (La Theine Plateau)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.129",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Feretory zone-in song is track 126",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.27.3",
+   "evidence": "docs/stage45-checks-implement-d433-w299-20261227.json",
+   "identity": "implement-d433-w299-8b6a342ba"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ceizak event 29 (0x6A level 100 over 500, mask 6): ramp 8.33 s against about 8.6 s and restore 1.0 s match; the muted floor is 22.8 dB down in the reference and 20 dB down in Kuluu",
+   "bead": "kuluu-next-dwfc.3.19",
+   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json",
+   "identity": "b64a-w134-18601b48a"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.3.4",
+   "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json",
+   "identity": "b64a-w137-f95938931"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference puts the zone bed at the target in one write. Kuluu ramps over 1.0 s. A new fade ends the running one at its target, and mask bit 8 starts a second fade for each group.",
+   "bead": "kuluu-next-dwfc.3.20",
+   "evidence": "docs/event-zone-mute-paired-survey-b64a-w137-20261228.json; artifacts/survey-b64a-w137/dwfc.3.19-z54-ref-sound.log.gz",
+   "identity": "b64a-w137-f95938931"
   }
  ]
 }

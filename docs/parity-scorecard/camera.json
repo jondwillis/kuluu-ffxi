@@ -521,16 +521,6 @@
   },
   {
    "family": "camera",
-   "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu e4e3d7744: eye (485.95,-227.24,-20), forward +x, as the reference.",
-   "bead": "kuluu-next-ujbtu",
-   "evidence": "artifacts/implement-d433-w312/s46/cam/z78_h0_kuluu.png",
-   "identity": "implement-d433-w312-e4e3d7744"
-  },
-  {
-   "family": "camera",
    "scenario": "Settled camera of a mounted player after a server position set from an untilted view",
    "status": "matched",
    "reason": "Both clients settle 4.0 behind, 3.6 above the feet, 20.6 degrees down on an adamantoise in La Theine.",
@@ -556,6 +546,16 @@
    "bead": "kuluu-next-f6s0.30.29",
    "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
    "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "camera",
+   "scenario": "Zone 78 entry pose with collapsed camera: view direction follows the character heading",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu e4e3d7744: eye (485.95,-227.24,-20), forward +x, as the reference.",
+   "bead": "kuluu-next-ujbtu",
+   "evidence": "artifacts/implement-d433-w312/s46/cam/z78_h0_kuluu.png",
+   "identity": "implement-d433-w312-e4e3d7744"
   }
  ]
 }

@@ -62,11 +62,19 @@ def bead_state(bead, blocked):
 
 
 def load_beads():
-    """Return slim Bead records with their `bd stats` bucket and, for blocked Beads, the Beads that block them."""
+    """Return Bead records with their `bd stats` bucket and, for blocked Beads, the Beads that block them.
+
+    `notes` is for the landed queue, which reads recorded checks there; `page_bead` leaves it out of the page.
+    """
     blocked = {bead['id']: bead.get('blocked_by') or [] for bead in bd_json('blocked')}
-    return [{**{key: bead.get(key) for key in BEAD_FIELDS}, 'state': bead_state(bead, blocked),
+    return [{**{key: bead.get(key) for key in (*BEAD_FIELDS, 'notes')}, 'state': bead_state(bead, blocked),
              'blocked_by': blocked.get(bead['id'], [])}
             for bead in bd_json('list', '--all', '--limit', '0')]
+
+
+def page_bead(bead):
+    """Return the Bead without its notes, which would add megabytes to the page."""
+    return {key: value for key, value in bead.items() if key != 'notes'}
 
 
 def gap_record(gap, unresolved, records, bundles):
@@ -180,20 +188,25 @@ def build(out):
     for name, entry in bead_coverage.coverage(beads, scorecard['rows'], gaps).items():
         records[name].update(entry)
     bundles = census_wait.load_bundles(ROOT)
+    landed = landed_data(scorecard['rows'], records)
+    waits = parity_scorecard.row_waits(scorecard['rows'], {name: bead['status'] for name, bead in records.items()},
+                                       {item['id'] for item in landed or []})
     data = {
         'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes'),
         'commit': commit,
-        'rows': scorecard['rows'],
+        'rows': [{**row, 'wait': waits.get(id(row))} for row in scorecard['rows']],
         'history': scorecard_history(scorecard['rows'], gaps if have_gaps else None),
         'gaps': [gap_record(gap, unresolved, records, bundles) for gap in gaps],
         'gap_states': {**parity_scorecard.GAP_STATES, parity_scorecard.UNRECOGNIZED:
                        'The state does not start with a known word. Counts as open; fix the register entry.'},
         'wait_classes': WAIT_TEXT,
+        'row_waits': parity_scorecard.ROW_WAITS,
+        'chart_fix_first': parity_scorecard.CHART_FIX_FIRST,
         'open_gaps': len(unresolved),
-        'beads': beads,
+        'beads': [page_bead(bead) for bead in beads],
         'behaviour_kinds': bead_coverage.BEHAVIOUR,
         'flow': flow_data(),
-        'landed': landed_data(scorecard['rows'], records),
+        'landed': landed,
     }
     # "</" inside the JSON would end the script element early.
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')

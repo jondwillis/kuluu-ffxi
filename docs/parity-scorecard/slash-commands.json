@@ -2816,6 +2816,15 @@
   },
   {
    "family": "slash-commands",
+   "scenario": "/targetbnpc with several monsters ahead: first pick and repeated use",
+   "status": "matched",
+   "reason": "Read from the existing record, no new run. With several monsters ahead both pick the nearest, and a repeat keeps it (case A2). The reference has no cycling order (case 0b).",
+   "bead": "kuluu-next-iyf3",
+   "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
    "scenario": "Layout view typed commands: words the reference answers with the here or usage lines Kuluu also prints (/assistj /assiste /party /linkshell /tell /magic /jobability /clock /map)",
    "status": "matched",
    "bead": "kuluu-next-1yjl.15",
@@ -2959,15 +2968,6 @@
    "bead": "kuluu-next-1yjl.138",
    "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
    "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "slash-commands",
-   "scenario": "/targetbnpc with several monsters ahead: first pick and repeated use",
-   "status": "matched",
-   "reason": "Read from the existing record, no new run. With several monsters ahead both pick the nearest, and a repeat keeps it (case A2). The reference has no cycling order (case 0b).",
-   "bead": "kuluu-next-iyf3",
-   "evidence": "docs/targetbnpc-paired-observations-20261221.json cases A, A2 (other mobs ahead at 20.0 to 24.3 yalms) and reference-only cases 0, 0b; ref 4cb22de game 30261102_0, Kuluu 5206e8b59",
-   "identity": "november"
   },
   {
    "family": "slash-commands",

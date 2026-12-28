@@ -2579,169 +2579,6 @@
   },
   {
    "family": "combat",
-   "scenario": "Own K.O. and Raise III: no second translucent standing figure during the fall, the corpse idle, the raise prompt or the get-up",
-   "status": "matched",
-   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): neither client draws a second figure in K.O. or raise frames.",
-   "bead": "kuluu-next-zm81.22",
-   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
-   "status": "matched",
-   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence.",
-   "bead": "kuluu-next-j5ca5",
-   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-26 (implement-084c-w775, Kuluu 176b6a6db, Elvaan female, Musketoon, 2 runs each): gu10 loops every 1.43 to 1.47 s in the reference and 2.15 to 2.31 s in Kuluu. The shot timing matches.",
-   "bead": "kuluu-next-y2h02",
-   "evidence": "artifacts/implement-084c-w775/gun_ref.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
-   "status": "matched",
-   "reason": "Kuluu 30935b64b live 2026-12-27: 4 Stone kills and Stonega on two mobs, one ded0 each, 4.47 to 4.77 s after the spell finish 0x028 and 1.70 to 1.95 s after the Defeated line (reference 4.5 s and 1.5 to 2.0 s). Melee kill after a Cure collapses at the death status.",
-   "bead": "kuluu-next-gyh8.4.1",
-   "evidence": "artifacts/implement-084c-w828/case2.1/, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse on a ranged attack kill: one collapse at the death status",
-   "status": "matched",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
-   "status": "matched",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Own character death collapse: one collapse at the K.O. status",
-   "status": "matched",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7.170",
-   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "The routine draws the damage number: each dam0 or dam1 element is one combat text. Kuluu draws the number with its own popup, and the paired popup row is matched.",
-   "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Server melee miss by a player on a mob runs misv (damv mis0, mis1)",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "The routine draws the word Miss!: each mis0 or mis1 element is one combat text. Kuluu draws it with its own popup, and the paired popup row is matched.",
-   "bead": "kuluu-next-oloio",
-   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
-   "status": "unverified",
-   "reason": "Static reading: the reference shows the number, released by routine dcnt; Kuluu shows none. No paired trial yet.",
-   "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Combat popup of a drain and of recovery on the player: fill, trail colour and rest height",
-   "status": "unverified",
-   "reason": "Static reading: blue fill with a red trail at damage height, darker blue for the player's own drain and recovery; Kuluu draws one blue, a blue trail and a lower rest height. No paired trial yet.",
-   "bead": "kuluu-next-haqjw",
-   "evidence": "docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Order of the own and another player's 'attains level' lines from one experience award, both party orders",
-   "status": "matched",
-   "reason": "Three fights: both clients print in party order, not own first.",
-   "bead": "kuluu-next-ptu4.33",
-   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
-   "identity": "implement-d433-w320-ca1ee1116"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse start for a kill by weapon skill",
-   "status": "matched",
-   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Fast Blade kill. Both clients play one ded0 at the death status, 0.04 s apart.",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse for a monster loaded after it died: corpse pose with no collapse",
-   "status": "matched",
-   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): both clients first draw the hare in cor0, no ded0.",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Death collapse after a respawn or a raise of the same actor: one collapse per life",
-   "status": "matched",
-   "reason": "Paired 2026-12-27: respawned hare and raised player each play one ded0 per death on both clients.",
-   "bead": "kuluu-next-gyh8.4",
-   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
-   "scenario": "Dead actor with HP restored while the death status stays: corpse pose held",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Wild Rabbit setHP(0), then setHP(max) with animation 3 and hp 33 read back: the corpse stays lying with the grey name, as the stored reference holds cor0.",
-   "bead": "kuluu-next-gyh8.5",
-   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/death_strip.png",
-   "identity": "d433-w254-e5344e35b"
-  },
-  {
-   "family": "combat",
-   "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
-   "bead": "kuluu-next-2j8rv",
-   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
-   "identity": "november"
-  },
-  {
-   "family": "combat",
    "scenario": "Damage popup behind a tree trunk is covered by it, West Ronfaure",
    "status": "matched",
    "reason": "Same observer pose in both clients, mob held behind the trunk and hit: neither draws the number over the trunk. Both draw numbers for the same mob in the open. Kuluu 0e76686ff.",
@@ -2826,11 +2663,175 @@
   {
    "family": "combat",
    "scenario": "Playback rate of event, death and swing clips whose stage duration differs from the clip length",
-   "status": "unverified",
-   "reason": "Event clips checked on a6301f049: ae20 loop 1.69 s (predicted 1.6, natural 2.0), ae30 1.50 s (predicted 1.4, natural 2.53). Death (dd00) and swing (at00) not checked in Kuluu.",
+   "status": "matched",
+   "reason": "Kuluu 6ce364a52 and reference, paired: death of model 2882 1.98 to 2.03 s and 1.99 s (natural 3.83); single swings of model 3646 within 4 percent per variant (natural 1.37). Event clips were checked against the prediction on a6301f049.",
    "bead": "kuluu-next-iu3jg",
-   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/motion/",
-   "identity": "d433-w283-a6301f049"
+   "evidence": "docs/pointer-and-clip-timing-survey-1bba-w9-20261228.json; artifacts/survey-1bba-w9/iu3/; docs/combined-build-checks-implement-d433-w283-20261227.json",
+   "identity": "survey-1bba-w9-6ce364a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own K.O. and Raise III: no second translucent standing figure during the fall, the corpse idle, the raise prompt or the get-up",
+   "status": "matched",
+   "reason": "Paired 2026-12-26 (Kuluu 176b6a6db): neither client draws a second figure in K.O. or raise frames.",
+   "bead": "kuluu-next-zm81.22",
+   "evidence": "docs/ko-petrify-paired-observations-survey-b64a-w4-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Ranged attack with a gun: loop period of the aim hold clip gu10",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-26 (implement-084c-w775, Kuluu 176b6a6db, Elvaan female, Musketoon, 2 runs each): gu10 loops every 1.43 to 1.47 s in the reference and 2.15 to 2.31 s in Kuluu. The shot timing matches.",
+   "bead": "kuluu-next-y2h02",
+   "evidence": "artifacts/implement-084c-w775/gun_ref.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a spell kill: one collapse, held until the spell routine ends",
+   "status": "matched",
+   "reason": "Kuluu 30935b64b live 2026-12-27: 4 Stone kills and Stonega on two mobs, one ded0 each, 4.47 to 4.77 s after the spell finish 0x028 and 1.70 to 1.95 s after the Defeated line (reference 4.5 s and 1.5 to 2.0 s). Melee kill after a Cure collapses at the death status.",
+   "bead": "kuluu-next-gyh8.4.1",
+   "evidence": "artifacts/implement-084c-w828/case2.1/, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a ranged attack kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse on a periodic damage (Poison) kill: one collapse at the death status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own character death collapse: one collapse at the K.O. status",
+   "status": "matched",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Raise III get-up effect: pale vertical light columns around the standing character",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7.170",
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Switch Target to another mob sends one c2s 0x01A category 15",
+   "status": "matched",
+   "reason": "Kuluu stage34c ecec31e65: 5 of 5 switches to another mob with s2c 0x058 1.0 to 4.1 s after the send keep the list on the new enemy and send one category 15 sequence.",
+   "bead": "kuluu-next-j5ca5",
+   "evidence": "docs/switch-target-late-answer-kuluu-check-implement-d433-w214-20261227.json; docs/engaged-attack-subtarget-observations-20261202.json; artifacts/implement-d433-w214/switch_repeats3.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Server melee hit by a player on a mob runs damv (dam0, dam1) on the struck target",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "The routine draws the damage number: each dam0 or dam1 element is one combat text. Kuluu draws the number with its own popup, and the paired popup row is matched.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Server melee miss by a player on a mob runs misv (damv mis0, mis1)",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "The routine draws the word Miss!: each mis0 or mis1 element is one combat text. Kuluu draws it with its own popup, and the paired popup row is matched.",
+   "bead": "kuluu-next-oloio",
+   "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Order of the own and another player's 'attains level' lines from one experience award, both party orders",
+   "status": "matched",
+   "reason": "Three fights: both clients print in party order, not own first.",
+   "bead": "kuluu-next-ptu4.33",
+   "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
+   "identity": "implement-d433-w320-ca1ee1116"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a counter and a retaliation: number over the struck attacker",
+   "status": "different",
+   "reason": "Reference shows the counter number over the struck mob 1.13 to 1.16 s after the 0x028 and the retaliation number at 1.11 to 1.12 s. Kuluu shows no counter number; its retaliation number appears at 1.43 to 1.49 s.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Combat popup of a drain and of recovery on the player: fill, trail colour and rest height",
+   "status": "matched",
+   "reason": "Paired: own Drain and Cure light blue, others' white, red trail on Drain and blue on Cure in both; Drain rests at damage height. Kuluu numbers on mobs rest 8 to 15 px higher at 720p for all numbers, plain damage too.",
+   "bead": "kuluu-next-haqjw",
+   "evidence": "docs/combat-popup-paired-survey-1bba-w1-20261228.json",
+   "identity": "survey-1bba-w1-6ce364a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse start for a kill by weapon skill",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): Fast Blade kill. Both clients play one ded0 at the death status, 0.04 s apart.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/combat-search-paired-observations-survey-b64a-w58-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse for a monster loaded after it died: corpse pose with no collapse",
+   "status": "matched",
+   "reason": "Paired 2026-12-27 (Kuluu fec83f0f7): both clients first draw the hare in cor0, no ded0.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Death collapse after a respawn or a raise of the same actor: one collapse per life",
+   "status": "matched",
+   "reason": "Paired 2026-12-27: respawned hare and raised player each play one ded0 per death on both clients.",
+   "bead": "kuluu-next-gyh8.4",
+   "evidence": "docs/death-orb-search-mount-paired-observations-survey-b64a-w63-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Dead actor with HP restored while the death status stays: corpse pose held",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Wild Rabbit setHP(0), then setHP(max) with animation 3 and hp 33 read back: the corpse stays lying with the grey name, as the stored reference holds cor0.",
+   "bead": "kuluu-next-gyh8.5",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/death_strip.png",
+   "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "combat",
+   "scenario": "Recovery number echo over a very dark background (below 40 per channel)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "survey-b64a-w68 2026-12-27: over a near-black ceiling the reference echo is (38,50,145) over (22,22,24); Kuluu fec83f0f7 draws (52,105,209) over (14,14,18). Green and blue differ by more than 30.",
+   "bead": "kuluu-next-2j8rv",
+   "evidence": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json; artifacts/survey-b64a-w68/jyaae/",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -2989,6 +2990,26 @@
    "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
    "identity": "implement-d433-w320-ca1ee1116",
    "reason": "Second line 0.37 and 0.33 s after the first, against about 0.33 s; one burst frame is 0.048 s."
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest height of a damage number over a mob",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same eye and view in both. A Stone number rests about 1.2 times as high above the mob's feet in Kuluu: 14 px at 5 yalms and 8 px at 12 yalms at 720p.",
+   "bead": "kuluu-next-fk50.241",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Area weapon skill: damage numbers release one per target in turn, the skillchain number after its effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Per-target numbers: reference one frame apart (1.46 and 1.49 s), Kuluu in one frame. Skillchain number: reference 2.75 s, 0.37 s after the chain flash; Kuluu 2.29 to 2.57 s, at or before its flash.",
+   "bead": "kuluu-next-u1a63",
+   "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
+   "identity": "survey-1bba-w8-6ce364a52"
   }
  ]
 }

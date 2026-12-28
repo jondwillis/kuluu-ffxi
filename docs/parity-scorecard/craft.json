@@ -1279,6 +1279,15 @@
   },
   {
    "family": "craft",
+   "scenario": "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
+   "bead": "kuluu-next-y8lyn",
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
+  },
+  {
+   "family": "craft",
    "scenario": "Guild recipe advice at Recruit (Woodworking 12): rank rows, recipe list and the ash staff requirement lines",
    "status": "matched",
    "reason": "Paired 2026-12-27: same rows and lines in both clients.",
@@ -1337,15 +1346,6 @@
    "bead": "kuluu-next-dwfc.2.17",
    "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
    "identity": "november"
-  },
-  {
-   "family": "craft",
-   "scenario": "Event query window: a prompt wider than every row is drawn whole (Ramua recipe advice)",
-   "status": "matched",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
-   "bead": "kuluu-next-y8lyn",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "craft",

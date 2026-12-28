@@ -1,0 +1,29 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w139",
+ "beads": ["kuluu-next-f6s0.27.102", "kuluu-next-f6s0.27.23.23"],
+ "identity": "b64a-w136-f95938931",
+ "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, --timing, Shadecheck (charid 7)",
+ "kuluu": "f95938931, baseline profile, --timing, Shadenative (charid 8)",
+ "server": "shared xi-trial; laptop",
+ "evidence_root": "artifacts/survey-b64a-w139/",
+ "event_last_line_hold": {
+  "setup": "Southern San d'Oria (230), Namonutice talk, three waited lines. The last line is held, then Enter ends the event. Frames at 1 s steps, times from that Enter.",
+  "reference_line_gone_s": {"hold_29s": [4.6, 5.6], "hold_6s": [4.7, 5.7]},
+  "kuluu_line_gone_s": {"hold_29s": [1.2, 2.2], "hold_7s": [3.2, 4.2]},
+  "frames": ["eventlog_h30_ref.png", "eventlog_h30_kuluu.png", "eventlog_h5_ref.png", "eventlog_h5_kuluu.png"],
+  "pair": "different"
+ },
+ "monipulator_remote_walk": {
+  "setup": "West Ronfaure (100). Kuluu walks about 3 s from 147,116; the reference watches and samples the walker's actor every third frame. Monster form (!monstrosity, Rabbit), then normal form.",
+  "packet_speed_speedbase": {"monster_idle": [75, 100], "monster_walking": [50, 100], "normal": [50, 50]},
+  "monster": {"actor_0x824_s": "0.2 to 1.29 while moving", "actor_0x98": 5.0, "actor_0x94": 10.0, "actor_0x7cc": "wlk", "actor_0x7d8": "idl for the whole walk", "entity_0x210_species": 0},
+  "normal": {"actor_0x824_s": "0.2 to 2.36 while moving", "actor_0x98": 5.0, "actor_0x94": 5.0, "actor_0x7cc": "wlk", "actor_0x7d8": "wlk, then run"},
+  "equal_in_both": "actor +0x70, +0x80, +0x102, +0x768, +0x840, +0x8b4, vtable; low byte of +0x8a4 is 0",
+  "traces": ["motion_mon_ref.json", "motion_normal_ref.json", "tap_00d_ref.json"],
+  "not_run": "Reference as walker with Kuluu watching; outgoing position packets of the two clients.",
+  "pair": "not scored again"
+ },
+ "restore": "charid 8 left monster form; char_stats hp and mp, char_jobs unlocked and mon, and the charid 7 recycle-bin item 514 restored from before.sql (restore.sql)."
+}

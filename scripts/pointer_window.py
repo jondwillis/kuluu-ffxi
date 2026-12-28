@@ -3,7 +3,8 @@
 
 macOS only. Needs Accessibility trust for the calling terminal and pyobjc (Quartz, AppKit).
 Content coordinates are relative to the window rect minus --inset-top (title bar height).
-Subcommands: check, move, edge, capture.
+Subcommands: check, move, edge, drag, capture.
+drag holds the right button from --from to --to and prints where the OS pointer is before, during and after.
 check without --point and capture test a grid over the whole content area, not only the centre.
 Every subcommand that raises the window runs under the host focus lease (focus_cue.py). Exit 0 ok, 2 refused (not topmost or occluded), 1 error.
 """
@@ -81,13 +82,23 @@ def quartz():
         sys.exit("pointer_window: pyobjc Quartz is required (pip install pyobjc-framework-Quartz)")
 
 
+def click_through_overlay(owner, layer, bounds, display):
+    """macOS 15 keeps a transparent Dock window over the whole display; events pass through it."""
+    return owner == "Dock" and layer > 0 and tuple(bounds) == tuple(display)
+
+
 def window_stack():
     Q = quartz()
+    d = Q.CGDisplayBounds(Q.CGMainDisplayID())
+    display = (d.origin.x, d.origin.y, d.size.width, d.size.height)
     opts = Q.kCGWindowListOptionOnScreenOnly | Q.kCGWindowListExcludeDesktopElements
     out = []
     for w in Q.CGWindowListCopyWindowInfo(opts, Q.kCGNullWindowID) or []:
         b = w["kCGWindowBounds"]
         if w.get("kCGWindowOwnerName") == "Window Server" and w.get("kCGWindowName") == "Cursor":
+            continue
+        if click_through_overlay(w.get("kCGWindowOwnerName"), int(w.get("kCGWindowLayer", 0)),
+                                 (b["X"], b["Y"], b["Width"], b["Height"]), display):
             continue
         out.append({
             "id": int(w["kCGWindowNumber"]), "pid": int(w["kCGWindowOwnerPID"]),
@@ -160,6 +171,67 @@ def post_move(point):
     Q.CGEventPost(Q.kCGHIDEventTap, ev)
 
 
+def post_right(kind, point, delta=(0, 0)):
+    Q = quartz()
+    ev = Q.CGEventCreateMouseEvent(None, kind, point, Q.kCGMouseButtonRight)
+    Q.CGEventSetIntegerValueField(ev, Q.kCGMouseEventDeltaX, int(delta[0]))
+    Q.CGEventSetIntegerValueField(ev, Q.kCGMouseEventDeltaY, int(delta[1]))
+    Q.CGEventPost(Q.kCGHIDEventTap, ev)
+
+
+def drag_events(start, dest, steps, locked):
+    """(event location, delta) for each drag step.
+
+    While an app dissociates the pointer (CGAssociateMouseAndMouseCursorPosition false), hardware
+    events keep one location and carry the motion in the delta fields. locked posts that shape.
+    """
+    out, at = [], start
+    for p in interpolate(start, dest, steps):
+        out.append((start if locked else p, (round(p[0] - at[0]), round(p[1] - at[1]))))
+        at = p
+    return out
+
+
+def right_drag(start, dest, steps, settle, locked=False, while_held=None):
+    """Drag with the right button held. The button always goes up, also on an error.
+
+    while_held is called once at the drag end, before the release.
+    """
+    Q = quartz()
+    post_move(start)
+    time.sleep(0.2)
+    out = {"before": cursor_location(), "during": []}
+    post_right(Q.kCGEventRightMouseDown, start)
+    try:
+        time.sleep(settle)
+        for location, delta in drag_events(start, dest, steps, locked):
+            post_right(Q.kCGEventRightMouseDragged, location, delta)
+            time.sleep(0.03)
+            out["during"].append(cursor_location())
+        time.sleep(settle)
+        out["held"] = cursor_location()
+        if while_held:
+            while_held()
+    finally:
+        # The release carries the pointer's own position, so it does not move the pointer.
+        post_right(Q.kCGEventRightMouseUp, cursor_location())
+    time.sleep(settle)
+    out["released"] = cursor_location()
+    return out
+
+
+def crop_args(bounds, out):
+    """sips arguments that cut bounds (points, main display) out of a full-display picture at out."""
+    x, y, w, h = (int(v) for v in bounds)
+    return ["sips", "--cropOffset", str(y), str(x), "-c", str(h), str(w), out]
+
+
+def capture_with_cursor(bounds, out):
+    """screencapture -C omits the OS pointer with -R (macOS 15), so capture the display and crop."""
+    rc = subprocess.call(["screencapture", "-x", "-C", out])
+    return rc or subprocess.call(crop_args(bounds, out), stdout=subprocess.DEVNULL)
+
+
 def cursor_location():
     Q = quartz()
     loc = Q.CGEventGetLocation(Q.CGEventCreate(None))
@@ -221,6 +293,22 @@ def run(args):
         time.sleep(0.05)
         print(json.dumps({"cursor": cursor_location()}))
         return 0
+    if args.cmd == "drag":
+        win, points, blockers = locate(args, lambda b: [
+            content_to_screen(b, parse_xy(args.start), args.inset_top),
+            content_to_screen(b, parse_xy(args.to), args.inset_top)], raise_first=not args.no_raise)
+        report(win, points, blockers, {"dry_run": args.dry_run})
+        if blockers:
+            return REFUSED
+        if args.dry_run:
+            return 0
+        require_trusted()
+        shoot = (lambda: capture_with_cursor(win["bounds"], args.held_out)) if args.held_out else None
+        print(json.dumps(right_drag(points[0], points[1], args.steps, args.settle,
+                                    locked=args.locked, while_held=shoot)))
+        if args.out:
+            return capture_with_cursor(win["bounds"], args.out)
+        return 0
     if args.cmd == "capture":
         win, points, blockers = locate(args, lambda b: coverage_points(b, args.inset_top), raise_first=not args.no_raise)
         report(win, points, blockers)
@@ -234,7 +322,7 @@ def run(args):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("check", "move", "edge", "capture"):
+    for name in ("check", "move", "edge", "drag", "capture"):
         s = sub.add_parser(name)
         s.add_argument("--pid", type=int, required=True)
         s.add_argument("--inset-top", type=float, default=0, help="title bar height excluded from content")
@@ -249,6 +337,15 @@ def main(argv=None):
             s.add_argument("--edge", choices=["left", "right", "top", "bottom"], required=True)
             s.add_argument("--hold", type=float, default=0)
             s.add_argument("--steps", type=int, default=8)
+        if name == "drag":
+            s.add_argument("--from", dest="start", required=True)
+            s.add_argument("--to", required=True)
+            s.add_argument("--steps", type=int, default=10)
+            s.add_argument("--locked", action="store_true",
+                           help="post drag events as a dissociated pointer does: location at --from, motion in the deltas")
+            s.add_argument("--held-out", help="picture of the window's screen area with the OS pointer while the button is held")
+            s.add_argument("--settle", type=float, default=0.5, help="seconds held before, after and past the drag")
+            s.add_argument("--out", help="picture of the window's screen area with the OS pointer, after the release")
         if name == "capture":
             s.add_argument("--out", required=True)
     args = p.parse_args(argv)
@@ -258,7 +355,7 @@ def main(argv=None):
         needs_focus = False
     if not needs_focus:
         return run(args)
-    needs = "the mouse" if args.cmd in ("move", "edge") else "to bring a game window to the front"
+    needs = "the mouse" if args.cmd in ("move", "edge", "drag") else "to bring a game window to the front"
     with hold(f"pointer_window {args.cmd} {os.environ.get('BEADS_ACTOR', '')}".strip(), needs=needs):
         return run(args)
 

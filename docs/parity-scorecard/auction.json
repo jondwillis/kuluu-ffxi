@@ -582,6 +582,14 @@
   },
   {
    "family": "auction",
+   "scenario": "Auction price history empty line: text size and face",
+   "status": "matched",
+   "bead": "kuluu-next-zqlo.31.174",
+   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.4, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{ah-hist-empty_kuluu.png}; reference artifacts/implement-084c-w575/h4_ref.png. No applicable entries: cap 11 px (limit 10..12), width 167 px against 167 px. Seen, not part of this row: the line top is about y72 against y79 (7 px higher). The case with a sale was not run (stopped before the capture).",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
    "scenario": "Auction Sort: By Level order on the Body list",
    "status": "matched",
    "reason_class": "needs-fix",
@@ -677,14 +685,6 @@
    "bead": "kuluu-next-77fb8",
    "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/ah_c4left_kuluu.png",
    "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "auction",
-   "scenario": "Auction price history empty line: text size and face",
-   "status": "matched",
-   "bead": "kuluu-next-zqlo.31.174",
-   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.4, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{ah-hist-empty_kuluu.png}; reference artifacts/implement-084c-w575/h4_ref.png. No applicable entries: cap 11 px (limit 10..12), width 167 px against 167 px. Seen, not part of this row: the line top is about y72 against y79 (7 px higher). The case with a sale was not run (stopped before the capture).",
-   "identity": "november"
   },
   {
    "family": "auction",

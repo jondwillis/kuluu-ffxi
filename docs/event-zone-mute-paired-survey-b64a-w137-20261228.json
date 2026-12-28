@@ -1,0 +1,29 @@
+{
+ "id": "event-zone-mute-paired-survey-b64a-w137-20261228",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w137",
+ "beads": ["kuluu-next-dwfc.3.4", "kuluu-next-dwfc.3.19"],
+ "identity": "b64a-w137-f95938931: Kuluu f95938931 --timing --sound --master-volume 0.001; reference 4cb22de1 build/reference-sound-log, --timing --silent-audio, FFXI_SOUND_LOG=1; shared xi-trial; laptop",
+ "event_535": {
+  "inputs": "!zone 231, !cs 535 on both clients at once, Enter every 4 s. Kuluu query event_state sound.groups at 10 Hz. Reference DirectSound volume lines. Times are seconds after the !cs send.",
+  "kuluu": "effects and zone 1.0 to 0 in one sample at 1.29 s (ambient bed volume 0); system stays 1.0; 1.0 again in one sample at 99.18 s. The narration before the restore advances without Enter.",
+  "reference": "playing beds jump to -10000 in one write at 2.18 s (first at 1.65 s); every later one-shot starts at -10000; all return to full volume in one write at 99.63 s. Stereo 48 kHz stream buffers keep their own volumes.",
+  "result": "matched: immediate mute and restore, muted spans 97.9 s (Kuluu) and 97.5 to 98.0 s (reference)",
+  "limit": "no system-channel (non-emitter) sound played during the mute, so the unmuted system group is not observed"
+ },
+ "event_12": {
+  "inputs": "!zone 54, !cs 12 (0x6A level 0 over 60, mask 15, later 999 over 60; 0x5D music 0 and 127 over 60 at the same steps)",
+  "kuluu": "effects, system and zone 1.0 to 0 linear over 1.0 s; 0 to 0.999 over 1.0 s",
+  "reference": "bed buffer 0 goes -298 or -308 to -10000 in one write at the start of the ramp and returns to -308 in one write; music buffer 1 ramps linearly in DirectSound units over 0.96 s",
+  "result": "open: the reference bed steps where Kuluu ramps; cause not traced"
+ },
+ "level_to_volume_rule": {
+  "source": "static read of the 2026-11 recompiled build: handler 0x100b7af0, task 0x10035a00, update 0x10035940, voice volume 0x10036629, sound driver 0x10249f30; tables in the unpacked image",
+  "rule": "the channel gain moves linearly in time from its current value to level/1000; voice volume k = trunc(volume_0_127 * gain); DirectSound attenuation is a fixed log curve of k, silent at k = 0",
+  "values_at_volume_127_centre_pan": {"level_0": -10000, "level_100": -2588, "level_500": -994, "level_999": -308, "level_1000": -298},
+  "fit": "relative attenuation is about 22.5*log10(k/127) dB, within 0.5 dB for k from 8 to 126",
+  "check": "level 100 gives -2588, the muted floor observed in Ceizak event 29; level 999 gives -308, the observed restore value"
+ },
+ "harness_note": "A poller that holds a key-drive connection open blocks pair_drive key sends to that Kuluu client; open one connection per query.",
+ "evidence": ["artifacts/survey-b64a-w137/dwfc.3.4-e535-kuluu-groups.jsonl", "artifacts/survey-b64a-w137/dwfc.3.4-e535-ref-sound.log.gz", "artifacts/survey-b64a-w137/dwfc.3.4-e535-times.txt", "artifacts/survey-b64a-w137/dwfc.3.19-z54-kuluu-groups.jsonl", "artifacts/survey-b64a-w137/dwfc.3.19-z54-ref-sound.log.gz"]
+}

@@ -613,7 +613,7 @@ fn spawn_options_window(
     commands: &mut Commands,
     marker: impl Component,
     drop: Length,
-    subtitle: &str,
+    subtitle: &'static str,
     rows: usize,
 ) {
     let (list, mut node, fill, border) = menu_list::frame();

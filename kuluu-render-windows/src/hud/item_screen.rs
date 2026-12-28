@@ -21,6 +21,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
 use kuluu_render_core::snapshot::SceneState;
+use kuluu_render_ui::input_hints::InputHints;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 
 pub use crate::hud::list_view::{step_cursor, ListViewport, LIST_ROWS as ITEM_LIST_ROWS};
@@ -1295,15 +1296,12 @@ fn list_bar_shown(focus: ItemMenuFocus, mode: &InputMode) -> bool {
         && !mode.items_or_status_under_chat()
 }
 
-/// Retail prints the window-change key's glyph before "Sort" ("+ :Sort"); ours
-/// follows whatever SelectActiveWindow is bound to.
-/// The retail glyph is unverified here.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn update_item_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
     sort: Res<SortOptions>,
-    bindings: Res<kuluu_render_ui::keybinds::Bindings>,
+    hints: Option<Res<InputHints>>,
     mut active_bag: ResMut<ItemScreenContainer>,
     focus: Res<ItemMenuFocus>,
     mut viewport: ResMut<ItemListViewport>,
@@ -1471,10 +1469,7 @@ pub(crate) fn update_item_screen(
         title_width,
         style::text_size::LIST_ROW_TRACKING_PX,
     );
-    let sort_label = options_key_line(
-        bindings.hint_glyph(kuluu_render_ui::keybinds::Action::SelectActiveWindow),
-        screen_mode,
-    );
+    let sort_label = options_key_line(&hints.as_deref().copied().unwrap_or_default(), screen_mode);
 
     // The reference marks the row an amount is being set for by its orange
     // name.
@@ -1581,19 +1576,13 @@ pub(crate) fn update_item_screen(
 }
 
 /// The Options box's key hint, one line: "+ :Sort", or "+ :Spoils Options" in
-/// the pool window. The reference prints "+" under the compact presets too,
-/// where F switches windows, so the F binding reads as "+". Another key reads
-/// by its own name.
-fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
+/// the pool window.
+fn options_key_line(hints: &InputHints, mode: ItemScreenMode) -> String {
     let pane_label = match mode {
         ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
         _ => OPTIONS_SORT_LABEL,
     };
-    match key {
-        Some("F") => format!("+ :{pane_label}"),
-        Some(key) => format!("{key} :{pane_label}"),
-        None => pane_label.to_string(),
-    }
+    hints.window_line(" :", pane_label)
 }
 
 /// Whether the window shows the inventory list beside the active bag: only in
@@ -2245,16 +2234,12 @@ mod tests {
     #[test]
     fn the_pool_option_box_has_one_hint_line_above_done() {
         assert_eq!(
-            options_key_line(Some("F"), ItemScreenMode::Treasure),
+            options_key_line(&InputHints::default(), ItemScreenMode::Treasure),
             "+ :Spoils Options"
         );
         assert_eq!(
-            options_key_line(Some("F"), ItemScreenMode::Inventory),
+            options_key_line(&InputHints::default(), ItemScreenMode::Inventory),
             "+ :Sort"
-        );
-        assert_eq!(
-            options_key_line(None, ItemScreenMode::Treasure),
-            "Spoils Options"
         );
 
         let mut app = App::new();

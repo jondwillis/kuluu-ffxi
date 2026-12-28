@@ -1767,12 +1767,15 @@
    "owner_bead": "kuluu-next-f6s0.67.86",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
    },
-   "evidence": "docs/ship-event-flare-gesture-paired-implement-084c-w430-20261225.json"
+   "evidence": "docs/event36-clip-loop-paired-survey-b64a-w128-20261228.json; artifacts/survey-b64a-w128/f6s0.67.86-segments.json",
+   "scorecard_rows": [
+    "npc: Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787"
+   ]
   },
   {
    "family": "npc",

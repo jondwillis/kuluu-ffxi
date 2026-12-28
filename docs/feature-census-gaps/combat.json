@@ -1355,20 +1355,28 @@
   {
    "family": "combat",
    "scenario": "Counter and retaliation damage numbers: shown or not, and the time from the swing to the number",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-1bba-w7)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
    "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
-   "reachability": "GM pair, West Ronfaure with zone:100: a Monk or a counter effect, and one retaliation; capture both clients at 28 fps or more with the 0x028 log."
+   "reachability": "GM pair, West Ronfaure with zone:100: a Monk or a counter effect, and one retaliation; capture both clients at 28 fps or more with the 0x028 log.",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "scorecard_rows": [
+    "combat: Combat popup of a counter and a retaliation: number over the struck attacker"
+   ]
   },
   {
    "family": "combat",
    "scenario": "Drain numbers and recovery on the player: fill colour, trailing copy colour and rest height",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-1bba-w1)",
    "priority": 3,
    "owner_bead": "kuluu-next-haqjw",
    "basis": "Static reading 2026-12-27 (docs/combat-popup-rule-reference-research-implement-d433-w220-20261227.json); no trial has shown it.",
-   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height."
+   "reachability": "GM pair: Drain on a mob and Cure on the own player; compare settled popup frames by pixel colour and height.",
+   "evidence": "docs/combat-popup-paired-survey-1bba-w1-20261228.json",
+   "scorecard_rows": [
+    "combat: Combat popup of a drain and of recovery on the player: fill, trail colour and rest height"
+   ]
   },
   {
    "family": "combat",
@@ -1474,6 +1482,34 @@
     "shuriken with an empty ranged slot"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "combat",
+   "scenario": "Time from the finish 0x028 to the Miss! popup of a completely resisted area spell",
+   "state": "scored 2026-12-28 (survey-1bba-w7)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-umu25",
+   "confidence": "exists",
+   "basis": "Presence matched on Kuluu aceff6ba2; the popup time was not measured (6 to 8 fps under load). Reference 3.18 s.",
+   "reachability": "Kuluu only: Sleepga staging of docs/area-action-targets-paired-implement-d433-w217-20261227.json at 25 fps or more.",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "scorecard_rows": [
+    "effects: Area spell completely resisted by one target: popup over that target"
+   ]
+  },
+  {
+   "family": "combat",
+   "scenario": "Rest height of a damage number over a mob at two distances, against the mob's head",
+   "state": "scored 2026-12-28 (survey-1bba-w7)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-haqjw",
+   "confidence": "likely",
+   "basis": "survey-1bba-w1 2026-12-28: after the view height difference, Kuluu numbers rest 7.5 to 15 px higher than the reference at 720p on one mob distance, a plain Stone number included. The cause can be the camera.",
+   "reachability": "Local server, synmob hold model 268, West Ronfaure staging of docs/combat-popup-paired-survey-1bba-w1-20261228.json; same camera pose in both clients, two distances.",
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "scorecard_rows": [
+    "combat: Rest height of a damage number over a mob"
+   ]
   }
  ]
 }

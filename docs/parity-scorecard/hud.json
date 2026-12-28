@@ -609,24 +609,6 @@
   },
   {
    "family": "hud",
-   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
-   "status": "matched",
-   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
-   "bead": "kuluu-next-ucg3.4.1",
-   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
-   "identity": "d433-w159-021ad327d"
-  },
-  {
-   "family": "hud",
-   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
-   "status": "matched",
-   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
-   "bead": "kuluu-next-cv60c",
-   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
-   "identity": "d433-w174-shared"
-  },
-  {
-   "family": "hud",
    "scenario": "Draw order: the Macro Book list draws over the party box and Target panel in a short window",
    "status": "matched",
    "reason": "At 800x310 Book01-Book16 are unbroken over Target and Solo and the last row clips at the bottom; the Commands menu draws over Target there and stays under the party box at 640x240.",
@@ -642,6 +624,24 @@
    "bead": "kuluu-next-zdd.139",
    "evidence": "artifacts/implement-084c-w694/equipment_candidates.png; reference artifacts/implement-084c-w673/extdata/eqk2/pair_ref.png",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Ctrl or Alt macro palette x position with Position Dynamic while the battlefield countdown box shows and the player is not engaged",
+   "status": "matched",
+   "reason": "Left edge 147 px and right edge 1007 px of 1280 in both clients with the box; 17 and 877 px without it. Ctrl and Alt.",
+   "bead": "kuluu-next-ucg3.4.1",
+   "evidence": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json; artifacts/implement-d433-w159/box-ctrl_ref.png artifacts/implement-d433-w159/box-ctrl_kuluu.png artifacts/implement-d433-w159/box-alt_ref.png artifacts/implement-d433-w159/box-alt_kuluu.png",
+   "identity": "d433-w159-021ad327d"
+  },
+  {
+   "family": "hud",
+   "scenario": "Macro palette cursor beside the battlefield countdown box does not cover the timer digits",
+   "status": "matched",
+   "reason": "Digits end at x 127 as in the reference; the pointer starts at x 136. No overlap at UI scale 1.5.",
+   "bead": "kuluu-next-cv60c",
+   "evidence": "docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json; artifacts/implement-d433-w174/",
+   "identity": "d433-w174-shared"
   },
   {
    "family": "hud",
@@ -839,6 +839,30 @@
   },
   {
    "family": "hud",
+   "scenario": "Compass dot of a party member",
+   "needs": [
+    "kuluu-next-rvly.53"
+   ],
+   "status": "matched",
+   "bead": "kuluu-next-rvly.53",
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/party/above0_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass dots of players and pets more than 4 yalms above or below",
+   "needs": [
+    "kuluu-next-rvly.54"
+   ],
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-28: at 3.4 yalms both fade the partner dot alike; at 6.5 neither draws the partner or partner-pet dot.",
+   "bead": "kuluu-next-rvly.54",
+   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
+   "identity": "implement-d433-w318-c3e188f29"
+  },
+  {
+   "family": "hud",
    "scenario": "Compass draws no NPC dot for an actor that keeps its server height (position bit 0x8000, such as Door:House)",
    "status": "different",
    "reason_class": "needs-fix",
@@ -874,30 +898,6 @@
    "bead": "kuluu-next-zdd.23.12",
    "evidence": "artifacts/implement-d433-w263/c3_ref.png",
    "identity": "d433-w263-d5b13aeec"
-  },
-  {
-   "family": "hud",
-   "scenario": "Compass dot of a party member",
-   "needs": [
-    "kuluu-next-rvly.53"
-   ],
-   "status": "matched",
-   "bead": "kuluu-next-rvly.53",
-   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/party/above0_kuluu.png",
-   "identity": "implement-d433-w313-e4e3d7744"
-  },
-  {
-   "family": "hud",
-   "scenario": "Compass dots of players and pets more than 4 yalms above or below",
-   "needs": [
-    "kuluu-next-rvly.54"
-   ],
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-28: at 3.4 yalms both fade the partner dot alike; at 6.5 neither draws the partner or partner-pet dot.",
-   "bead": "kuluu-next-rvly.54",
-   "evidence": "docs/stage46-checks-implement-d433-w318-20261228.json",
-   "identity": "implement-d433-w318-c3e188f29"
   },
   {
    "family": "hud",

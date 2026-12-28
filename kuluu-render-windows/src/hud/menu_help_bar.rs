@@ -22,6 +22,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::party_menu::PartyRoleRows;
 use crate::hud::style::{self, theme};
+use kuluu_render_ui::input_hints::{HintText, InputHints};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
 
 #[derive(Component)]
@@ -109,7 +110,7 @@ pub struct MenuHelpHint;
 #[derive(Component)]
 pub struct MenuHelpPaneSwitch;
 
-const PANE_SWITCH_HINT: &str = "- : page";
+const PANE_SWITCH_HINT: HintText = HintText::MenuPage("page");
 
 // The bazaar window titles the bar itself, not the window. Unverified lead:
 // seen on a private-server client (horizonxi-2023), not on the pinned executable.
@@ -246,7 +247,8 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 ))
                 .with_children(|seg| {
                     seg.spawn((
-                        Text::new(PANE_SWITCH_HINT),
+                        PANE_SWITCH_HINT,
+                        Text::new(PANE_SWITCH_HINT.fixed()),
                         text_nowrap(),
                         style::text_font(12.0),
                         TextColor(theme::MUTED),
@@ -1547,7 +1549,11 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
+    // The pad's Main Menu button turns the page only on the main menu itself.
+    let pad_without_page = sources.hints.as_ref().is_some_and(|hints| hints.pad)
+        && !matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::Root));
     let no_page_action = !dynamic.root.page_hint()
+        || pad_without_page
         || matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::MazeTabula | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     let title_size = if handle.is_some() {
         HANDLE_TEXT_SIZE
@@ -1648,6 +1654,7 @@ pub struct HelpBarViews<'w, 's> {
 /// parameter limit.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HelpSources<'w> {
+    hints: Option<Res<'w, InputHints>>,
     mute_gate: Option<Res<'w, crate::hud::player_search::MuteRemoveGate>>,
     maze: Option<Res<'w, crate::hud::maze_monger::MazePickerView>>,
     providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
@@ -2415,6 +2422,23 @@ mod tests {
             .unwrap()
             .display;
         assert_eq!(page, Display::Flex);
+
+        let mut shown_with_pad = |kind| {
+            app.insert_resource(InputHints {
+                pad: true,
+                ..default()
+            });
+            app.insert_resource(InputMode::Menu(MenuStack::direct(kind)));
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+                .single(world)
+                .unwrap()
+                .display
+        };
+        assert_eq!(shown_with_pad(MenuKind::Items), Display::None);
+        assert_eq!(shown_with_pad(MenuKind::Root), Display::Flex);
     }
 
     #[test]

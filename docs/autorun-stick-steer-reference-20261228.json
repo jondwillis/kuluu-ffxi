@@ -1,0 +1,58 @@
+{
+ "title": "Auto-run on a pad: left bumper, stick steering, and what ends the run; triggers and right bumper",
+ "date": "2026-12-28",
+ "bead": "kuluu-next-kva4.24",
+ "identity": {
+  "reference": "pin 4cb22de1 with scripts/reference-patches/virtual-gamepad.patch (build/reference-vpad-4cb22de1), baseline profile, controller trial seed, 30 FPS, game 30261102_0",
+  "server": "synthetic local slot 0, East Sarutabaruta !pos -85 -4.07 -523 116, La Theine and Valkurm; third person, no target"
+ },
+ "method": "Virtual pad. Auto-run starts from a 0.6 s stick-forward run with a bumper press before the stick returns. Positions from FFXI_MOTIONLOG; turn rate from per-frame positions for the light stick, from the direction before and after for the others.",
+ "reference": {
+  "bumper_at_rest": "No movement.",
+  "bumper_while_moving": "Auto-run stays on after the stick returns. A second press stops it.",
+  "stick_keeps_running": {
+   "1,0": "about 120 deg/s",
+   "0.7,-0.7": "0.7 of the full rate",
+   "0.7,0.7": "0.7 of the full rate",
+   "0.4,0": "40.1 deg/s, speed 5.0 y/s",
+   "0.5,0": "40.0 deg/s, speed 5.0 y/s",
+   "0,-1": "direction kept"
+  },
+  "stick_ends_run": {
+   "0,0.4": true,
+   "0,0.6": true,
+   "0,1": true,
+   "0.4,0.9": true,
+   "0.55,0.83": false,
+   "0.7,0.7": false
+  },
+  "long_full_side": "1,0 held for 3 s ends the run, as a held A or D does (docs/movement-autorun-reverse-steer-observations-20261223.json).",
+  "menu": "The run continues with the main menu open and after it closes.",
+  "triggers": "Left trigger opens the Ctrl macro palette (mcr1long), right trigger the Alt palette (mcr2long). The palette stays open after release and B closes it.",
+  "right_bumper": "No menu with Config > Misc. 4 > Software Keyboard at its default."
+ },
+ "kuluu_before": "The bumper cases and the menu case agree. Any sideways stick ended the run after 0.3 s.",
+ "open": [
+  "The back share that ends the run lies between 0.83 and 0.91.",
+  "The rule in first person and while locked on.",
+  "The W key during auto-run.",
+  "A second trigger pull closed the left palette in one run and left the right palette open in another."
+ ],
+ "kuluu_after": {
+  "build": "deck-gamepad with the change that adds this record, macOS debug build, enhanced menu profile, same place and inputs",
+  "turn_deg_per_s": {
+   "1,0": -113,
+   "-1,0": 116,
+   "0.7,-0.7": -86,
+   "0.7,0.7": -80,
+   "0.5,0": -39,
+   "0,-1": 0
+  },
+  "speed_yps": "5.0 to 5.1 in every kept case",
+  "ends_run": [
+   "0.4,0.9",
+   "0,0.4"
+  ],
+  "sign": "Position angle, opposite in sign to the heading."
+ }
+}

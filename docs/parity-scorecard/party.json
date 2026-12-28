@@ -728,10 +728,20 @@
    "scenario": "Party row cursor marker colour beyond the command's range and at its limit",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference yellow at 20.7 and red from 22; Kuluu yellow at 24.7 and red from 25.1. Reference latches the colour at cursor opening.",
+   "reason": "For Cure the reference marker is blue-violet to about 20.3 yalms, yellow to 21.3, then red; Kuluu turns yellow at 24.7 and red from 25.1. The reference colour is live: it turns red while the cursor stays open and the member walks away.",
    "bead": "kuluu-next-f6s0.37.22",
-   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/marker_sheet5.png",
+   "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/survey-b64a-w131/cure-cursor-20-21-22.png; artifacts/survey-b64a-w131/cure-cursor-open-walk.png",
    "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Rearrange: the chosen order is kept when a member joins or leaves, and <pN> tokens follow it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired, three members, rows 2 and 3 swapped in both. Reference: /echo <p0> <p1> <p2> follows the new order at once; a trust join appends at the end and a trust leave keeps the order. Kuluu: the rows swap but the tokens keep join order, and the join clears the chosen order. Self cannot be moved in either.",
+   "bead": "kuluu-next-f6s0.37.21",
+   "evidence": "artifacts/survey-b64a-w131/rearrange-join.png; artifacts/survey-b64a-w131/rearrange-leave.png; artifacts/survey-b64a-w131/ra5_pair.png",
+   "identity": "b64a-w131-18601b48a"
   }
  ]
 }

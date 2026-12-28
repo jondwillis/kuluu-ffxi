@@ -1007,8 +1007,8 @@
    "family": "ui",
    "scenario": "Key Items, Emote List, Linkshell and Search area rows: upright list face",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu draws the italic menu face; font choice needs the user",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws these rows upright; Kuluu draws them in the italic menu style. Kuluu already draws Quests, Currencies and the phrase picker upright with the shared list style.",
    "bead": "kuluu-next-zqlo.31.167",
    "evidence": "artifacts/implement-084c-w749/w-key-items.png vs artifacts/implement-084c-w749/rkeycat_ref.png",
    "identity": "november"
@@ -1019,67 +1019,6 @@
    "status": "matched",
    "bead": "kuluu-next-zqlo.31.168",
    "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w785/ui/linkshell_kuluu.png vs artifacts/implement-084c-w109/linkshell-ref-list.png",
-   "identity": "november"
-  },
-  {
-   "family": "ui",
-   "scenario": "Interaction pair: freeze flag (chest-opening lock) starts with a menu open: menus close, the menu key does nothing, nothing reopens at lock end",
-   "status": "matched",
-   "reason": "Root menu and Party submenu both close at the flag in both clients; the menu key opens nothing during the lock; golden lock-freeze-closes-menus-f6s0-72-34.",
-   "bead": "kuluu-next-f6s0.72.34",
-   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "ui",
-   "scenario": "Interaction pair: compass and clock during a freeze-flag, charm or old-fishing-status lock",
-   "status": "matched",
-   "reason": "Hidden during all three locks and drawn again after.",
-   "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_locked_kuluu.png",
-   "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "ui",
-   "scenario": "Interaction pair: charm starts with the main menu open (menu closure)",
-   "status": "matched",
-   "reason": "The menu closes and the menu key opens nothing.",
-   "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/charm_locked_kuluu.png",
-   "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "ui",
-   "scenario": "Interaction pair: GM old fishing status 6 starts with the main menu open (menu closure)",
-   "status": "matched",
-   "reason": "The menu closes and the menu key opens nothing.",
-   "bead": "kuluu-next-f6s0.126",
-   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_anim6_kuluu.png",
-   "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "ui",
-   "scenario": "Interaction pair: main menu cursor after a lock closed an open submenu",
-   "status": "matched",
-   "reason": "Golden passes: reopen on Party.",
-   "bead": "kuluu-next-f6s0.127",
-   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
-   "identity": "d433-w260-88ad545a1"
-  },
-  {
-   "family": "ui",
-   "scenario": "Casting bar open when a lock ends during the cast (freeze flag)",
-   "status": "matched",
-   "reason": "Kuluu 924ff2bb8: the Casting Time pane stays during the freeze lock, is gone 1 s after unlock, and the cast completes.",
-   "bead": "kuluu-next-f6s0.72.40",
-   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/cast/d_casting_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_locked_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_unlocked_1s_kuluu.png; reference docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "ui",
-   "scenario": "Casting bar open when a lock begins (freeze flag): the bar stays",
-   "status": "matched",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
    "identity": "november"
   },
   {
@@ -1154,10 +1093,10 @@
    "family": "ui",
    "scenario": "Records of Eminence Objective List: bead mark on category rows",
    "status": "matched",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72).",
+   "reason": "Paired f95938931: every category and subcategory row has the bead at the same place on both, with Trust Ascension.",
    "bead": "kuluu-next-zqlo.31.178",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cur1_kuluu.png, artifacts/implement-d433-w300/frames/help_root_kuluu.png, artifacts/implement-d433-w300/frames/help_sub_kuluu.png, artifacts/implement-d433-w300/frames/roe_list_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q6_ref.png, artifacts/survey-b64a-w138/q6_kuluu.png, artifacts/survey-b64a-w138/q7_ref.png, artifacts/survey-b64a-w138/q7_kuluu.png, artifacts/survey-b64a-w138/q8_ref.png, artifacts/survey-b64a-w138/q8_kuluu.png",
+   "identity": "b64a-w136-f95938931"
   },
   {
    "family": "ui",
@@ -1176,6 +1115,67 @@
    "bead": "kuluu-next-zqlo.31.179",
    "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/quests_root_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gameplay_kuluu.png, artifacts/implement-d433-w300/frames/cfg_global_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gamepad_kuluu.png",
    "identity": "implement-d433-w300-8b6a342ba"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: freeze flag (chest-opening lock) starts with a menu open: menus close, the menu key does nothing, nothing reopens at lock end",
+   "status": "matched",
+   "reason": "Root menu and Party submenu both close at the flag in both clients; the menu key opens nothing during the lock; golden lock-freeze-closes-menus-f6s0-72-34.",
+   "bead": "kuluu-next-f6s0.72.34",
+   "evidence": "docs/locks-charges-lamps-paired-observations-survey-b64a-w65-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: compass and clock during a freeze-flag, charm or old-fishing-status lock",
+   "status": "matched",
+   "reason": "Hidden during all three locks and drawn again after.",
+   "bead": "kuluu-next-f6s0.126",
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_locked_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: charm starts with the main menu open (menu closure)",
+   "status": "matched",
+   "reason": "The menu closes and the menu key opens nothing.",
+   "bead": "kuluu-next-f6s0.126",
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/charm_locked_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: GM old fishing status 6 starts with the main menu open (menu closure)",
+   "status": "matched",
+   "reason": "The menu closes and the menu key opens nothing.",
+   "bead": "kuluu-next-f6s0.126",
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/f126_anim6_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: main menu cursor after a lock closed an open submenu",
+   "status": "matched",
+   "reason": "Golden passes: reopen on Party.",
+   "bead": "kuluu-next-f6s0.127",
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json",
+   "identity": "d433-w260-88ad545a1"
+  },
+  {
+   "family": "ui",
+   "scenario": "Casting bar open when a lock ends during the cast (freeze flag)",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: the Casting Time pane stays during the freeze lock, is gone 1 s after unlock, and the cast completes.",
+   "bead": "kuluu-next-f6s0.72.40",
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/cast/d_casting_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_locked_kuluu.png; artifacts/implement-d433-w290/s45/cast/d_unlocked_1s_kuluu.png; reference docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "ui",
+   "scenario": "Casting bar open when a lock begins (freeze flag): the bar stays",
+   "status": "matched",
+   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json, artifacts/survey-b64a-w75/lockbar/d_cast_lock.jpg",
+   "identity": "november"
   },
   {
    "family": "ui",

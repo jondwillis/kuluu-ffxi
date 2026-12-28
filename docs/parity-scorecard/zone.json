@@ -251,6 +251,17 @@
   },
   {
    "family": "zone",
+   "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Walked 230/100 on 2026-12-27: the reference takes 3.25 to 3.38 s and about 5.1 s of black, Kuluu 2.14 to 2.41 s and about 4.0 s. The order of steps is the same. The extra wait of the reference carries no information, so Kuluu keeps the shorter black screen, as decided for the login wait.",
+   "bead": "kuluu-next-yxn4.141",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7",
+   "intent": "port-addition"
+  },
+  {
+   "family": "zone",
    "scenario": "Hazhalm Testing Grounds (zone 78) scene tint and geometry at the Entry Gate",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.69.9",
@@ -265,17 +276,6 @@
    "bead": "kuluu-next-f6s0.73",
    "evidence": "docs/zone-tour-paired-observations-survey-b64a-w56-20261227.json case zone_sample; artifacts/survey-b64a-w56/zones/",
    "identity": "november"
-  },
-  {
-   "family": "zone",
-   "scenario": "Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
-   "status": "different",
-   "reason_class": "intentional",
-   "reason": "Walked 230/100 on 2026-12-27: the reference takes 3.25 to 3.38 s and about 5.1 s of black, Kuluu 2.14 to 2.41 s and about 4.0 s. The order of steps is the same. The extra wait of the reference carries no information, so Kuluu keeps the shorter black screen, as decided for the login wait.",
-   "bead": "kuluu-next-yxn4.141",
-   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
-   "identity": "implement-084c-w795-fec83f0f7",
-   "intent": "port-addition"
   },
   {
    "family": "zone",

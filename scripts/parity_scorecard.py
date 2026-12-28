@@ -52,6 +52,11 @@ def settled(row):
         row.get('status') in ('different', 'missing') and row.get('reason_class') == 'intentional')
 
 
+def is_open(row):
+    """Report whether the row is in scope and needs work."""
+    return not settled(row) and row.get('status') != 'excluded'
+
+
 def validate(doc):
     errors = []
     identities = doc.get('identities', {})
@@ -201,7 +206,7 @@ def checked_since(bead, commit, date):
 
 
 def landed_queue(cited, records, rows, dates=None):
-    """List the cited Beads that hold landed work, each with its count of unsettled rows.
+    """List the cited Beads that hold landed work, each with its count of rows to check.
 
     A commit that cites a Bead usually implements it. While the Bead stays open, its rows are
     not in the re-trial queue, so this list is where that work stays visible.
@@ -210,10 +215,10 @@ def landed_queue(cited, records, rows, dates=None):
     Bead's unsettled rows is left out: a later check already ran on a build that holds it.
     A commit that a dated `landed check` note postdates is left out for the same reason. Such a Bead waits on its
     children, a dependency or a live trial, and its own notes carry that next check.
+    A row in the re-trial queue is not counted here, so the two queues share no row.
     """
-    unsettled = collections.Counter(
-        row['bead'] for row in rows
-        if row.get('bead') and not settled(row) and row.get('status') != 'excluded')
+    waits = row_waits(rows, {name: bead.get('status') for name, bead in records.items()}, cited)
+    to_check = collections.Counter(row['bead'] for row in rows if waits.get(id(row)) == 'check')
     queue = []
     for name, commit in cited.items():
         bead = records.get(name)
@@ -225,7 +230,7 @@ def landed_queue(cited, records, rows, dates=None):
         if dates and checked_since(bead, commit, dates.get(commit, '9999')):
             continue
         queue.append({'id': name, 'status': bead['status'], 'assignee': bead.get('assignee') or '',
-                      'commit': commit, 'title': bead.get('title', ''), 'rows': unsettled[name]})
+                      'commit': commit, 'title': bead.get('title', ''), 'rows': to_check[name]})
     return sorted(queue, key=lambda item: (-item['rows'], item['id']))
 
 
@@ -238,7 +243,7 @@ def retrial_queue(rows, states):
     """
     queue, unknown = [], []
     for row in rows:
-        if settled(row) or row.get('status') == 'excluded' or not row.get('bead'):
+        if not is_open(row) or not row.get('bead'):
             continue
         state = states.get(row['bead'])
         needs = row.get('needs') or []
@@ -247,6 +252,36 @@ def retrial_queue(rows, states):
         elif state == 'closed' or (needs and all(states.get(need) == 'closed' for need in needs)):
             queue.append(row)
     return queue, unknown
+
+
+def split_landed(landed):
+    """Split the landed queue into Beads with rows to check and Beads without one, which need triage."""
+    return [item for item in landed if item['rows']], [item for item in landed if not item['rows']]
+
+
+def landed_line(landed):
+    """Summarize the landed queue in rows and Beads."""
+    check, triage = split_landed(landed)
+    return (f"landed, awaiting a Kuluu check: {sum(item['rows'] for item in check)} rows on {len(check)} open Beads; "
+            f'{len(triage)} more landed Beads have no row to check')
+
+
+# What each open row waits for, with the label that the dashboard shows.
+ROW_WAITS = {'fix': 'waiting for a fix', 'ruling': 'waiting for a ruling', 'check': 'fix landed, to check',
+             'retrial': 'awaiting re-trial', 'trial': 'never trialled'}
+
+
+def row_waits(rows, states, landed):
+    """Map the `id()` of each open row to its one `ROW_WAITS` class, so the classes add up to the open rows.
+
+    `retrial`: its fix Beads are closed. `check`: its open Bead is in `landed`, the ids of the landed queue.
+    `trial`: unverified, with no fix landed. `ruling`: its reason class is undecided. `fix`: Kuluu must change.
+    """
+    due = {id(row) for row in retrial_queue(rows, states)[0]}
+    return {id(row): 'retrial' if id(row) in due else 'check' if row.get('bead') in landed
+            else 'trial' if row['status'] == 'unverified' else 'ruling' if row.get('reason_class') == 'undecided'
+            else 'fix'
+            for row in rows if is_open(row)}
 
 
 RESOLVED_GAP_STATES = ('scored', 'alias', 'excluded')
@@ -655,7 +690,7 @@ def main(argv):
             out(f'  {family:16} {count}')
         for row in queue:
             out(f"    {row['family']}: {row['scenario'][:110]}  [{row.get('bead')}]")
-        out(f'landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites')
+        out(landed_line(landed))
         for item in landed:
             out(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['status']:11} {item['assignee']}")
     if check_census:
@@ -682,7 +717,7 @@ def main(argv):
         scope = f'; {len(listed)} new since {trials_since}' if trials_since else ''
         print(f'  matched rows to re-trial on a newer build: {len(stale)}{scope}')
     if check_beads:
-        print(f'  re-trial queue {len(queue)}; landed awaiting a Kuluu check {len(landed)}')
+        print(f'  re-trial queue {len(queue)} rows; {landed_line(landed)}')
     if check_census:
         resolved = collections.Counter(gap_disposition(gap) for gap in gaps
                                        if isinstance(gap, dict) and gap_disposition(gap) in RESOLVED_GAP_STATES)

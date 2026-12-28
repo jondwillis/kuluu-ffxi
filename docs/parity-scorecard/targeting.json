@@ -1063,6 +1063,45 @@
   },
   {
    "family": "targeting",
+   "scenario": "/attack <st> while not engaged opens the sub-target cursor",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27: the cursor opens on self with no target and on a targeted PC; Escape sends nothing; Enter on a mob engages.",
+   "bead": "kuluu-next-hzud1",
+   "evidence": "artifacts/implement-d433-w311/hzud1/nt1_ref.png, nt1_kuluu.png, pt1_ref.png, pt2_kuluu.png; docs/landed-checks-implement-d433-w311-20261227.json",
+   "identity": "implement-d433-w311-c9b6a26ae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/ignorepet on: Tab target cycle past another player's pet",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Tab skips the other player's automaton and keeps the own Carbuncle. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/p-on.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/hidetrust on with the other alter ego targeted and locked",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Both clients drop the target and the lock and do not restore them on off. Kuluu fec83f0f7 against the w762 reference reading.",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/heldhidetrust_kuluu.png, artifacts/implement-084c-w762/held_ht.png",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target cursor position over an NPC whose name is hidden",
+   "status": "matched",
+   "reason": "The reference tip does not move when the name is hidden; Kuluu tip is 5 px from it at 1280x720 and comes from the actor anchor.",
+   "bead": "kuluu-next-5gx.2",
+   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_ref.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
    "scenario": "Self target (F1): no ground ring on a stair lip or flat ground; overhead arrow and Target window present",
    "status": "matched",
    "reason": "Paired 2026-12-27 at Selbina 248 and Southern San d'Oria: no ring in either client; arrow and Target window in both.",
@@ -1073,15 +1112,6 @@
   {
    "family": "targeting",
    "scenario": "Switch Target sub-target cursor open: the engaged Commands list and help bar stay drawn",
-   "status": "matched",
-   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
-   "bead": "kuluu-next-f6s0.117",
-   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
-   "identity": "d433-w226-aceff6ba2"
-  },
-  {
-   "family": "targeting",
-   "scenario": "Switch Target sub-target cursor on another mob: the main target keeps its own cursor",
    "status": "matched",
    "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
    "bead": "kuluu-next-f6s0.117",
@@ -1109,22 +1139,21 @@
   },
   {
    "family": "targeting",
+   "scenario": "Switch Target sub-target cursor on another mob: the main target keeps its own cursor",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
+   "bead": "kuluu-next-f6s0.117",
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "targeting",
    "scenario": "Self target after a typed /ja or /ma <me> with no target",
    "status": "matched",
    "reason_class": "needs-fix",
    "reason": "Goldens item-use-self-target and ja-ma-self-target pass (Warcry, then Cure after Escape). Potion at full HP: 'Unable to use item.', target stays null. With another target held, /ma Cure <me> keeps it.",
    "bead": "kuluu-next-f6s0.38.13",
    "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/start_kuluu.png",
-   "identity": "d433-w254-e5344e35b"
-  },
-  {
-   "family": "targeting",
-   "scenario": "Talk event: target arrow during lines and menu",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Dremi targeted: arrow drawn before Talk, none during the event. Arboreal Grove menu also has no arrow. After the event Kuluu holds no target, so no arrow returns; the reference after-event target is not recorded.",
-   "bead": "kuluu-next-f6s0.125",
-   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/a_before_kuluu.png; artifacts/implement-d433-w254/a_during_kuluu.png",
    "identity": "d433-w254-e5344e35b"
   },
   {
@@ -1192,42 +1221,13 @@
   },
   {
    "family": "targeting",
-   "scenario": "/attack <st> while not engaged opens the sub-target cursor",
+   "scenario": "Talk event: target arrow during lines and menu",
    "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27: the cursor opens on self with no target and on a targeted PC; Escape sends nothing; Enter on a mob engages.",
-   "bead": "kuluu-next-hzud1",
-   "evidence": "artifacts/implement-d433-w311/hzud1/nt1_ref.png, nt1_kuluu.png, pt1_ref.png, pt2_kuluu.png; docs/landed-checks-implement-d433-w311-20261227.json",
-   "identity": "implement-d433-w311-c9b6a26ae"
-  },
-  {
-   "family": "targeting",
-   "scenario": "/ignorepet on: Tab target cycle past another player's pet",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Tab skips the other player's automaton and keeps the own Carbuncle. A held target and lock stay. Kuluu fec83f0f7 against the w762 reference reading.",
-   "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w762/p-on.png",
-   "identity": "november"
-  },
-  {
-   "family": "targeting",
-   "scenario": "/hidetrust on with the other alter ego targeted and locked",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "Both clients drop the target and the lock and do not restore them on off. Kuluu fec83f0f7 against the w762 reference reading.",
-   "bead": "kuluu-next-1yjl.20",
-   "evidence": "docs/stage38-checks-sheet2-implement-084c-w786-20261227.json, artifacts/implement-084c-w786/trust/heldhidetrust_kuluu.png, artifacts/implement-084c-w762/held_ht.png",
-   "identity": "november"
-  },
-  {
-   "family": "targeting",
-   "scenario": "Target cursor position over an NPC whose name is hidden",
-   "status": "matched",
-   "reason": "The reference tip does not move when the name is hidden; Kuluu tip is 5 px from it at 1280x720 and comes from the actor anchor.",
-   "bead": "kuluu-next-5gx.2",
-   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_ref.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
-   "identity": "november"
+   "reason": "Dremi targeted: arrow drawn before Talk, none during the event. Arboreal Grove menu also has no arrow. After the event Kuluu holds no target, so no arrow returns; the reference after-event target is not recorded.",
+   "bead": "kuluu-next-f6s0.125",
+   "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/a_before_kuluu.png; artifacts/implement-d433-w254/a_during_kuluu.png",
+   "identity": "d433-w254-e5344e35b"
   },
   {
    "family": "targeting",
@@ -1238,6 +1238,16 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png",
    "identity": "implement-d433-w311-c9b6a26ae-inject"
+  },
+  {
+   "family": "targeting",
+   "scenario": "<stnpc> Tab ring from a main-target NPC: which actors it offers and their order",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference ring holds only actors in view; Kuluu also offers Cahaurme (above the view) and Pourette (off to the left). The shared members keep the same order.",
+   "bead": "kuluu-next-f6s0.37.20",
+   "evidence": "artifacts/survey-b64a-w115/tab/hud.png, subs.png; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
+   "identity": "b64a-w108-29fae3e3a"
   },
   {
    "family": "targeting",
@@ -1262,16 +1272,6 @@
    "bead": "kuluu-next-f6s0.37.18",
    "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
    "identity": "implement-d433-w332-a428e09cc"
-  },
-  {
-   "family": "targeting",
-   "scenario": "<stnpc> Tab ring from a main-target NPC: which actors it offers and their order",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference ring holds only actors in view; Kuluu also offers Cahaurme (above the view) and Pourette (off to the left). The shared members keep the same order.",
-   "bead": "kuluu-next-f6s0.37.20",
-   "evidence": "artifacts/survey-b64a-w115/tab/hud.png, subs.png; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
-   "identity": "b64a-w108-29fae3e3a"
   },
   {
    "family": "targeting",
@@ -1305,16 +1305,6 @@
    "bead": "kuluu-next-w7r7.184",
    "evidence": "artifacts/implement-d433-w311/w7r7/k2_after.png, r_after.png; docs/landed-checks-implement-d433-w311-20261227.json",
    "identity": "implement-d433-w311-c9b6a26ae-inject"
-  },
-  {
-   "family": "targeting",
-   "scenario": "Party sub-target cursor <stpt>: marker colour on a member beyond the spell range",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the row marker red with the member about 30 yalms away; Kuluu keeps it blue-violet.",
-   "bead": "kuluu-next-f6s0.37.18",
-   "evidence": "docs/stage49-checks-implement-d433-w332-20261228.json",
-   "identity": "implement-d433-w332-a428e09cc"
   },
   {
    "family": "targeting",

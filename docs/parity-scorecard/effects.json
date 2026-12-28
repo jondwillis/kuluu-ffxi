@@ -47,23 +47,6 @@
   },
   {
    "family": "effects",
-   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
-   "status": "matched",
-   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
-   "bead": "kuluu-next-un5mp",
-   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
-   "identity": "d433-w217-61316ac48"
-  },
-  {
-   "family": "effects",
-   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
-   "status": "matched",
-   "bead": "kuluu-next-dwfc.5.11",
-   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
-   "identity": "d433-w202-b9ace6dae"
-  },
-  {
-   "family": "effects",
    "scenario": "Routine colour stage clor (RGB 3,2,7, mob skill 1456) on a player caster in dim cave ambient: no visible body tint during or after",
    "status": "matched",
    "reason": "Both run clor on the caster 1.95 s after the cast start for 0.8 s. Lit skin does not darken in either client and matches its start value after. Kuluu draws only alpha. Injected action packet. Kuluu 176b6a6db.",
@@ -82,6 +65,23 @@
   },
   {
    "family": "effects",
+   "scenario": "Multi-target spell effects (Curaga, Protectra) draw on every target",
+   "status": "matched",
+   "reason": "Curaga and Protectra on two members: same generators on each, starts within 0.15 s; Cure control unchanged.",
+   "bead": "kuluu-next-un5mp",
+   "evidence": "docs/area-action-targets-paired-implement-d433-w217-20261227.json",
+   "identity": "d433-w217-61316ac48"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect position held through position proxy stages while the actor moves or turns (Curaga primary target, Viruna, Fira hand joint)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.11",
+   "evidence": "docs/mounts-and-position-proxy-paired-implement-d433-w202-20261227.json",
+   "identity": "d433-w202-b9ace6dae"
+  },
+  {
+   "family": "effects",
    "scenario": "Multi-hit weapon skill on one target: effect routine runs at 0.7 of the authored delays",
    "status": "different",
    "reason_class": "needs-fix",
@@ -93,14 +93,11 @@
   {
    "family": "effects",
    "scenario": "Area weapon skill with an additional effect: the effect plays on each target it hits",
-   "needs": [
-    "paired area weapon skill with an additional effect on two mobs"
-   ],
-   "status": "unverified",
-   "reason": "Static reading corrects this scenario: the reference plays the effect once, on the first target, from the first target's result, at 0.7 for several targets. Kuluu does the same from the commit on kuluu-next-lzfe9. Neither client was observed.",
+   "status": "matched",
+   "reason": "Circle Blade closing a skillchain on two mobs: both clients play the chain effect once, on the primary mob only, not on each target. Chain flash 2.36 and 2.38 s reference, 2.40 and 2.57 s Kuluu after the finish 0x028; main effect start 0.17 to 0.21 against 0.04 to 0.26 s.",
    "bead": "kuluu-next-lzfe9",
-   "evidence": "docs/action-result-loop-implement-d433-w218-20261227.json",
-   "identity": "november"
+   "evidence": "docs/area-skill-death-timing-paired-survey-1bba-w8-20261228.json",
+   "identity": "survey-1bba-w8-6ce364a52"
   },
   {
    "family": "effects",
@@ -115,10 +112,10 @@
    "family": "effects",
    "scenario": "Area spell completely resisted by one target: popup over that target",
    "status": "matched",
-   "reason": "Kuluu aceff6ba2 draws the light-green Miss! over the immune mob only, as the stored reference half does. Popup time not measured: host load held Kuluu at 6 to 8 fps.",
+   "reason": "Miss! over the immune mob only in both. Median time after the finish 0x028: reference 3.23 s, Kuluu 3.27 s (three casts, 25 to 27 fps).",
    "bead": "kuluu-next-umu25",
-   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
-   "identity": "d433-w226-aceff6ba2"
+   "evidence": "docs/combat-counter-popup-paired-survey-1bba-w7-20261228.json",
+   "identity": "survey-1bba-w7-6ce364a52"
   },
   {
    "family": "effects",
@@ -174,6 +171,16 @@
    "bead": "kuluu-next-dwfc.4.47",
    "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 190 Strange Apparatus event 13: the reference draws a framed monitor with glyph text; Kuluu draws a faint panel only, because it drops child generators moj2, mnt2, fuc2 and fut2 as having no drawable mesh.",
+   "bead": "kuluu-next-fk50.242",
+   "evidence": "docs/indoor-sky-and-glyphs-paired-survey-1bba-w10-20261228.json | artifacts/survey-1bba-w10/ji/run1_ref.png, artifacts/survey-1bba-w10/ji/run1_kuluu.png",
+   "identity": "1bba-w10-6ce364a52"
   }
  ]
 }

@@ -1,6 +1,9 @@
 use super::super::menu_navigation::{MenuProviderRow, MenuRowId};
 use super::*;
 use crate::hud::window_effect::WindowIdentity;
+use kuluu_render_ui::input_hints::HintText;
+
+const SORT_HINT: HintText = HintText::WindowTight("Sort");
 
 /// Third Blue Magic option row, the Set Spells editor.
 pub const SET_SPELLS_LABEL: &str = "Set Spells";
@@ -52,10 +55,7 @@ pub(super) fn spawn_controls(
                     list,
                     active.map(|sort| sort.controls.as_slice()),
                     Some(title),
-                    Some((
-                        model.sort_hint.as_deref().unwrap_or("Sort"),
-                        route == MenuRoute::Magic && model.sort.is_none(),
-                    )),
+                    Some((SORT_HINT, route == MenuRoute::Magic && model.sort.is_none())),
                 );
             }
             if let Some(sort) = confirmation {
@@ -96,7 +96,7 @@ fn spawn_control_list(
     want: MenuList,
     controls: Option<&[MenuProviderRow]>,
     title: Option<&str>,
-    hint: Option<(&str, bool)>,
+    hint: Option<(HintText, bool)>,
 ) {
     let (mut list, mut node, fill, border) = menu_list::frame();
     menu_list::present_unspawned(&mut node, &mut list, Some(want));
@@ -147,8 +147,8 @@ fn spawn_control_list(
                     style::spawn_outlined(
                         row,
                         Node::default(),
-                        (),
                         hint,
+                        &hint.fixed(),
                         menu_list::LABEL_SIZE,
                         style::theme::TEXT,
                     );
@@ -215,7 +215,6 @@ mod tests {
         for route in [MenuRoute::Magic, MenuRoute::Abilities] {
             let mut model = CataloguePage::new(CataloguePhase::Browse);
             model.options = CatalogueOptions::AutoManual;
-            model.sort_hint = Some("+ :Sort".into());
             let (mut world, key) = spawn(route, &model);
             let list = world.query::<&MenuList>().single(&world).unwrap();
             assert_eq!(

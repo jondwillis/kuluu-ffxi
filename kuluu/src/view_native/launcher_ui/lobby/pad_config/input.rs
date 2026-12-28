@@ -8,8 +8,9 @@ use kuluu_render::{PadAction, PadBindings};
 use super::super::cues::{Cue, LobbyCues};
 use super::super::input::{self, LobbyKey};
 use super::super::{PadConfigOpen, PadConfigRequested};
-use super::model::{assign, row_at, PadConfigEvent, PadCursor, PadRow, ASSIGNABLE};
+use super::model::{assign, row_at, PadConfigEvent, PadCursor, PadRow};
 use crate::view_native::gamepad_input::LauncherNav;
+use kuluu_render::keybinds::ASSIGNABLE_PAD_BUTTONS;
 
 /// Opens the window when asked, moves its cursor, and assigns the next pad button to a row that
 /// waits for one. It runs after launcher focus navigation, so that the key synthesized from a
@@ -36,7 +37,7 @@ pub(super) fn pad_config_keys_system(
         return;
     }
     if cursor.capturing {
-        let button = ASSIGNABLE
+        let button = ASSIGNABLE_PAD_BUTTONS
             .iter()
             .map(|(button, _)| *button)
             .find(|button| gamepads.iter().any(|pad| pad.just_pressed(*button)));

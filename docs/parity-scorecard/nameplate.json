@@ -453,20 +453,20 @@
   },
   {
    "family": "nameplate",
-   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
-   "status": "matched",
-   "bead": "kuluu-next-s03a",
-   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
-   "identity": "084c-w717-f901c428c"
-  },
-  {
-   "family": "nameplate",
    "scenario": "Linkshell pearl icon on the observer's own plate",
    "status": "matched",
    "reason": "Pearl on the own plate after equipping as No.1 and after a zone change, gone after unequip, in both clients.",
    "bead": "kuluu-next-h2jju",
    "evidence": "docs/own-linkshell-pearl-paired-implement-084c-w710-20261226.json; artifacts/implement-084c-w710/h2jju/l3-equip_kuluu.png, l5-zoned_kuluu.png, l6-unequip_kuluu.png and the matching _ref frames",
    "identity": "084c-w710-d601a0203"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name labels while walking along a wall past named NPCs: per-frame visibility and depth of each label",
+   "status": "matched",
+   "bead": "kuluu-next-s03a",
+   "evidence": "docs/compare-bead-paired-checks-implement-084c-w717-20261226.json",
+   "identity": "084c-w717-f901c428c"
   },
   {
    "family": "nameplate",
@@ -513,32 +513,6 @@
    "bead": "kuluu-next-5wrru",
    "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/e367",
    "identity": "084c-w735-fec83f0f7"
-  },
-  {
-   "family": "nameplate",
-   "scenario": "A nearer player's name over a farther NPC's name draws on top",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.87",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a2/c5_ref.png and a2/k2_kuluu.png; Kuluu build at 176b6a6db",
-   "identity": "november"
-  },
-  {
-   "family": "nameplate",
-   "scenario": "Another player's name cap height at 3 and 10 yalms, untargeted and targeted",
-   "status": "matched",
-   "bead": "kuluu-next-r023",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, t3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
-   "identity": "november"
-  },
-  {
-   "family": "nameplate",
-   "scenario": "Another player's name width and letter spacing at 3 and 10 yalms",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Same cap height, but Kuluu's name is 0.80 to 0.88 of the reference width; the reference leaves a clear gap between letters.",
-   "bead": "kuluu-next-fk50.213",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
-   "identity": "november"
   },
   {
    "family": "nameplate",
@@ -599,6 +573,32 @@
   },
   {
    "family": "nameplate",
+   "scenario": "A nearer player's name over a farther NPC's name draws on top",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.87",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a2/c5_ref.png and a2/k2_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name cap height at 3 and 10 yalms, untargeted and targeted",
+   "status": "matched",
+   "bead": "kuluu-next-r023",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, t3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Another player's name width and letter spacing at 3 and 10 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Same cap height, but Kuluu's name is 0.80 to 0.88 of the reference width; the reference leaves a clear gap between letters.",
+   "bead": "kuluu-next-fk50.213",
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a3/u3_*, u10_ref.png, m10b_kuluu.png; Kuluu build at 176b6a6db",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
    "scenario": "Target name label pulse moves to the sub-target candidate while a sub-target is open",
    "status": "different",
    "reason_class": "needs-fix",
@@ -629,16 +629,6 @@
   },
   {
    "family": "nameplate",
-   "scenario": "Overhead name: width of the dark outline and solidity of the letters",
-   "status": "matched",
-   "reason_class": "needs-fix",
-   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both, beside them 2.7 against 2.1 to 2.5, and names are solid.",
-   "bead": "kuluu-next-vca1u",
-   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
-   "identity": "d433-e4e3d7744"
-  },
-  {
-   "family": "nameplate",
    "scenario": "Another player's name size along the depth ramp at 5, 15 and 30 yalms",
    "status": "matched",
    "reason": "The remote name shrinks by the same amount in both clients at 5, 15 and 30 yalms. The width difference is the known glyph advance row.",
@@ -655,6 +645,45 @@
    "bead": "kuluu-next-f6s0.37.9",
    "evidence": "docs/nameplate-depth-pulse-paired-observations-survey-b64a-w122-20261227.json",
    "identity": "b64a-w122-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Overhead name: width of the dark outline and solidity of the letters",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "User report. Kuluu's band was half as wide and every name was 75 percent opaque. Now the band under 14 px capitals is 2.04 px in both, beside them 2.7 against 2.1 to 2.5, and names are solid.",
+   "bead": "kuluu-next-vca1u",
+   "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
+   "identity": "d433-e4e3d7744"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Rider seat offset 0.25 to 0.5 yalm; the name follows the rider",
+   "bead": "kuluu-next-fk50.239",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering size and glyph width in 960x720 and 640x720 windows",
+   "status": "matched",
+   "reason": "Own name plate: cap height matches, and the width scales with the window width on both. Letter spacing is scored elsewhere.",
+   "bead": "kuluu-next-r023",
+   "evidence": "docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json; artifacts/survey-b64a-w136/",
+   "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Name lettering stroke weight and edge softness at one device pixel per logical pixel",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "1280x720 at 1x: cap height 14 px on both, Kuluu edges sharper, but Kuluu vertical stems 5 to 6 px against 3 to 4 px. The 2x frame shows the same weight.",
+   "bead": "kuluu-next-r023.1",
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/n1_ref.png, artifacts/survey-b64a-w138/n1_kuluu.png, artifacts/survey-b64a-w138/name1x_x5.png",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }

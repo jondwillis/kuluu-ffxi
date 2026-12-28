@@ -89,6 +89,29 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([(item['id'], item['rows']) for item in queue], [('kuluu-next-work', 2), ('kuluu-next-bare.2', 0)])
         self.assertEqual(queue[0]['assignee'], 'implement-1')
 
+    def test_each_open_row_waits_for_one_thing(self):
+        rows = [self.different(reason_class='needs-fix', bead='done', status='unverified'),
+                self.different(reason_class='needs-fix', bead='landed', status='unverified'),
+                self.different(reason_class='needs-fix', bead='landed', needs=['done']),
+                self.different(reason_class='undecided', bead='open', status='unverified'),
+                self.different(reason_class='undecided', bead='open'),
+                self.different(reason_class='needs-fix', bead='open'),
+                self.different(reason_class='intentional', bead='open'), row(bead='open')]
+        waits = SCORECARD['row_waits'](rows, {'done': 'closed', 'landed': 'open', 'open': 'open'}, {'landed'})
+        self.assertEqual([waits.get(id(r)) for r in rows],
+                         ['retrial', 'check', 'retrial', 'trial', 'ruling', 'fix', None, None])
+        self.assertEqual(set(waits.values()), set(SCORECARD['ROW_WAITS']))
+
+    def test_the_landed_queue_leaves_out_rows_that_the_retrial_queue_holds(self):
+        rows = [self.different(reason_class='needs-fix', bead='kuluu-next-a'),
+                self.different(reason_class='needs-fix', bead='kuluu-next-a', needs=['fix1']),
+                self.different(reason_class='needs-fix', bead='kuluu-next-b', needs=['fix1'])]
+        records = {'kuluu-next-a': {'status': 'open'}, 'kuluu-next-b': {'status': 'open'}, 'fix1': {'status': 'closed'}}
+        landed = SCORECARD['landed_queue']({'kuluu-next-a': 'aaa1', 'kuluu-next-b': 'bbb2'}, records, rows)
+        check, triage = SCORECARD['split_landed'](landed)
+        self.assertEqual([(i['id'], i['rows']) for i in check], [('kuluu-next-a', 1)])
+        self.assertEqual([i['id'] for i in triage], ['kuluu-next-b'])
+
     def test_a_commit_older_than_the_row_evidence_is_not_landed(self):
         rows = [self.different(reason_class='needs-fix', bead='kuluu-next-old', evidence='trial 2026-12-04',
                                reason='Re-trial docs/x-20261203.json still different'),

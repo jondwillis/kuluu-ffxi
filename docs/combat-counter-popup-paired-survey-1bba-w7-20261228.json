@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-28",
+ "actor": "survey-1bba-w7",
+ "beads": [
+  "kuluu-next-haqjw",
+  "kuluu-next-umu25"
+ ],
+ "title": "Counter and retaliation numbers, resisted-area-spell Miss! time, damage number rest height, paired",
+ "identity": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, run-reference.py baseline --timing, Surveyref RDM99/BLM49",
+  "game": "30261102_0",
+  "kuluu_commit": "6ce364a52",
+  "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage51; Surveynat RDM99/BLM49",
+  "server": "private local slot 0 (--why inject), West Ronfaure, !synmob hold mobs (model 268)",
+  "host": "mini, one other pair; capture 24.6 to 28.6 fps"
+ },
+ "method": "30 fps window video of both clients; times are the first video frame that shows the popup, after that client's receipt of the 0x028.",
+ "counter_retaliation": {
+  "staging": "setMod(COUNTER,100) on engaged Surveynat, mob ACC 3000 and unkillable, updateEnmity; then COUNTER 0 and addStatusEffect RETALIATION",
+  "counter_reference_s": [
+   1.127,
+   1.164
+  ],
+  "counter_kuluu_s": null,
+  "counter_values": [
+   24,
+   18
+  ],
+  "retaliation_reference_s": [
+   1.12,
+   1.111
+  ],
+  "retaliation_kuluu_s": [
+   1.453,
+   1.489,
+   1.426
+  ],
+  "over_actor": "both clients: over the struck mob",
+  "result": "Kuluu shows no counter number. Kuluu shows the retaliation number about 0.33 s after the reference."
+ },
+ "miss_popup": {
+  "staging": "addImmunity(DARK_SLEEP) on mob 17188866, Surveynat castSpell(SLEEPGA)",
+  "reference_s": [
+   3.257,
+   3.227,
+   3.205
+  ],
+  "kuluu_s": [
+   3.449,
+   3.191,
+   3.271
+  ],
+  "kuluu_capture_fps": [
+   24.6,
+   26.6,
+   27.4
+  ],
+  "median": {
+   "reference": 3.227,
+   "kuluu": 3.271
+  },
+  "stored_reference_s": 3.18,
+  "note": "The 24.6 fps run has a 107 ms frame gap before its first Miss! frame.",
+  "result": "matched: medians 0.044 s apart, 0.09 s from the stored value"
+ },
+ "rest_height": {
+  "pose": "eye and view axis read back in both clients; eye equal within 0.002 yalm (99.40, 52.866, 113.5 in Kuluu axes, pitch 0.359, focal 350)",
+  "mob": "head is the horn tips; heights in 720p pixels above the mob's feet",
+  "five_yalms": {
+   "mob_height_px": 44,
+   "number_centre_reference_px": 62.5,
+   "number_centre_kuluu_px": 76.5,
+   "ratio": 1.22
+  },
+  "twelve_yalms": {
+   "mob_height_px": 23,
+   "number_centre_reference_px": 38,
+   "number_centre_kuluu_px": 46,
+   "ratio": 1.21
+  },
+  "result": "different: Kuluu rests about 1.2 times as high (14 px at 5 yalms, 8 px at 12 yalms); number trajectories have the same shape"
+ },
+ "evidence_dir": "artifacts/survey-1bba-w7/ (runs counter4, retal2, sleepga2..4, stone5, stone12d; sheets/)"
+}

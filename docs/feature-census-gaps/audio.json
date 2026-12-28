@@ -413,7 +413,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05: different needs-fix kuluu-next-zm81.26 (survey-131d-w45 paired, synthetic provider)",
+   "state": "scored 2026-12-05: different needs-fix kuluu-next-zm81.26; survey-131d-w45 docs/music-fade-paired-observations-survey-131d-w45-20261205.json",
    "basis": "The reference fades a music slot to a server-given volume on 0x060. The event-script fade (opcode 0x5D) is a separate row. Packets: s2c 0x060.",
    "reachability": "Find an LSB script that sends 0x060, or author a synthetic-provider recipe.",
    "scorecard_rows": [
@@ -564,7 +564,7 @@
    "owner_bead": "kuluu-next-f6s0.111",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28 (survey-1bba-w2)",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
@@ -578,7 +578,12 @@
     "Sound effect scale from a saved configuration",
     "Loudness at the output device; no trial"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches",
+   "evidence": "docs/world-looks-paired-survey-1bba-w2-20261228.json",
+   "scorecard_rows": [
+    "audio: Own-character footstep volume index at two camera distances"
+   ],
+   "chart_held": true
   },
   {
    "family": "audio",
@@ -606,12 +611,15 @@
    "owner_bead": "kuluu-next-zm81.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w129): docs/survey-b64a-w129-observations-20261228.json",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
    },
-   "evidence": "docs/retrial-zm81-implement-cc5-p31-20261207.json"
+   "evidence": "docs/retrial-zm81-implement-cc5-p31-20261207.json",
+   "scorecard_rows": [
+    "audio: Level-up sound: mixer gain and positional cue"
+   ]
   },
   {
    "family": "audio",
@@ -781,12 +789,42 @@
   {
    "family": "audio",
    "scenario": "Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (zone 79 event 29)",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-b64a-w134): 0x6A on Ceizak event 29; 0x69 split off.",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.4",
-   "basis": "Kuluu emits the volume cues since c12e9ec2b; no paired audio comparison.",
+   "basis": "0x6A paired on Ceizak event 29: ramp and restore times match, floor differs by 2.8 dB (kuluu-next-dwfc.3.19).",
    "reachability": "Zone 79, !cs 29: poll Kuluu query event_state sound.groups at 10 Hz; log volumes on the reference with FFXI_SOUND_LOG (build/reference-sound-log).",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "audio: Event opcodes 0x69 and 0x6A: zone sound mute ramp and restore (Ceizak event 29)"
+   ],
+   "evidence": "docs/event-volume-ramp-paired-survey-b64a-w134-20261228.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)",
+   "state": "scored 2026-12-28",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.4",
+   "confidence": "likely",
+   "basis": "Kuluu seen 2026-12-25 (artifacts/implement-084c-w575/); no paired audio comparison of opcode 0x69.",
+   "reachability": "Zone 231, !cs 535 on both (mask 5): poll Kuluu query event_state sound.groups; log reference volumes with build/reference-sound-log and FFXI_SOUND_LOG=1.",
+   "scorecard_rows": [
+    "audio: Event opcode 0x69: immediate zone sound mute and restore (Northern San d'Oria event 535)"
+   ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Event opcode 0x6A to level 0: zone ambient bed ramp shape (Arrapago Reef event 12)",
+   "state": "scored",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.20",
+   "confidence": "likely",
+   "basis": "Paired 2026-12-28 (docs/event-zone-mute-paired-survey-b64a-w137-20261228.json): the reference bed volume steps in one write where Kuluu ramps 1 s; cause not traced, so not scored.",
+   "reachability": "Zone 54, !cs 12 on both; reference volume lines with FFXI_SOUND_LOG=1, Kuluu query event_state sound.groups.",
+   "scorecard_rows": [
+    "audio: Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)"
+   ]
   }
  ]
 }

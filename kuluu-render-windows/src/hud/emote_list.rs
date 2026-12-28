@@ -12,6 +12,7 @@ use bevy::prelude::*;
 use ffxi_dat::menu_text::EMOTE_LIST_FILE_ID;
 use ffxi_dat::{DatRoot, MenuTextTable};
 use kuluu_render_core::dat_root::ItemDatRoot;
+use kuluu_render_ui::input_hints::{HintText, InputHints};
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 
 use super::chrome::{self, apply_panel_chrome};
@@ -25,7 +26,7 @@ const VISIBLE_ROWS: usize = 12;
 
 pub const MANUAL_LABEL: &str = "Manual";
 /// The Option box line that names the key opening it.
-const OPTION_HINT: &str = "+ : Sort";
+const OPTION_HINT: HintText = HintText::Window("Sort");
 const OPTION_TITLE: &str = "Option";
 pub const MANUAL_TITLE: &str = "Manual Sort";
 const MANUAL_HELP: &str = "Manually rearrange emotes.";
@@ -336,6 +337,7 @@ fn drag_grip(
 
 fn update_window(
     mode: Res<InputMode>,
+    hints: Option<Res<InputHints>>,
     dynamic: Res<DynamicMenu>,
     mut state: ResMut<EmoteListState>,
     mut frame_q: Query<&mut Node, FrameFilter>,
@@ -344,6 +346,7 @@ fn update_window(
     mut track_q: Query<&mut Node, TrackFilter>,
     mut thumb_q: Query<&mut Node, ThumbFilter>,
 ) {
+    let hints = hints.as_deref().copied().unwrap_or_default();
     let shown = shown_stack(&mode);
     let want = if shown.is_some() {
         Display::Flex
@@ -398,7 +401,7 @@ fn update_window(
     for mut list in &mut option_q {
         list.set_if_neq(MenuList {
             rows: vec![
-                MenuListRow::new(OPTION_HINT),
+                MenuListRow::new(OPTION_HINT.line(&hints)),
                 MenuListRow::pill(MANUAL_LABEL),
             ],
             cursor: options_focused.then_some(1),

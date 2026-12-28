@@ -4593,12 +4593,15 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "matched",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired 20 FPS equal-start run: 215 matched clip segments, start difference p95 0.37 s; one-shot clips p95 0.17 s against the 0.5 s limit. The visible fault, a turn step and 9.5 s idle of 17846783, is gone in the later paired run (ev36-ref.json, ev36-kuluu.json, Kuluu fec83f0f7). Left inside tolerance: 785 idles 0.25 s in a run, 786 runs 0.2 s before its walk, 781 lacks one 0.1 s aa70, and 780 keeps a clip while hidden.",
-   "bead": "kuluu-next-99h4j",
-   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json; artifacts/implement-084c-w787/ev36-ref.json; artifacts/implement-084c-w787/ev36-kuluu.json",
-   "identity": "084c-w759-2f425ea6d"
+   "reason": "Paired 30 FPS run: aak0, aau0, adm0 and adx0 keep playing in Kuluu after script opcode 0x6B (key idl0) returns those actors to idle in the reference.",
+   "bead": "kuluu-next-f6s0.67.133",
+   "evidence": "docs/event36-idle-return-paired-survey-b64a-w134-20261228.json",
+   "identity": "b64a-w134-18601b48a",
+   "needs": [
+    "kuluu-next-f6s0.67.133"
+   ]
   },
   {
    "family": "npc",
@@ -4914,79 +4917,6 @@
   },
   {
    "family": "npc",
-   "scenario": "Windurst opening event 367, own character before the event and in its shots",
-   "needs": [
-    "kuluu-next-f6s0.67.125"
-   ],
-   "status": "matched",
-   "reason": "Kuluu bbd6f612c draws the own character from the first ground shot until 20.1 s and in the Nanaa Mihgo shot; the reference drops it at 15.0 s from an event start 4.5 s earlier. The own name label has its own row.",
-   "bead": "kuluu-next-f6s0.67.125",
-   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "084c-w739-bbd6f612c"
-  },
-  {
-   "family": "npc",
-   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
-   "needs": [
-    "kuluu-next-f6s0.67.126"
-   ],
-   "status": "matched",
-   "reason": "First 0x016 19.95 s after !zone in Kuluu bbd6f612c, first opcode 19.1 to 19.2 s in the reference; first ground shot 14.7 s against 13.6 to 15 s; later shot changes agree within 1 s.",
-   "bead": "kuluu-next-f6s0.67.126",
-   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
-   "identity": "084c-w739-bbd6f612c"
-  },
-  {
-   "family": "npc",
-   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
-   "needs": [
-    "kuluu-next-f6s0.67.127"
-   ],
-   "status": "matched",
-   "reason": "Kuluu 0e76686ff draws the walking actor (Jack of Spades) in the flat-fill shot as the reference does, in paired full-size frames. The name label over the actor has its own row.",
-   "bead": "kuluu-next-f6s0.67.127",
-   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json",
-   "identity": "084c-w758-0e76686ff"
-  },
-  {
-   "family": "npc",
-   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
-   "status": "matched",
-   "reason": "Kuluu 67d49150a: sf1/sh1 on slots 0-1 only from the first layer, no idle, on two zone-ins, as the recorded reference.",
-   "bead": "kuluu-next-uwpkc",
-   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/seated/",
-   "identity": "d433-w192-67d49150a"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
-   "status": "matched",
-   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
-   "bead": "kuluu-next-c18e4",
-   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event request for the same walk while it runs: no restart, one task record, walk runs on (Jugner 31 actor 682, 0x1F)",
-   "status": "matched",
-   "reason": "One record in slot 15 and a monotonic walk to (-157.378, 0.823, 467.049) in both; 2.00-2.01 s Kuluu, 2.12-2.18 s reference. Kuluu traced the second request 1.3 s into the walk; the reference's refusal is inferred from its record list.",
-   "bead": "kuluu-next-f6s0.18.11.8.8",
-   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
-   "identity": "d433-w164-d32e25ebe"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event MOVE2 (0x5A) walk whose goal is above ground: time from start to arrival (Jugner 31 actor 682)",
-   "status": "matched",
-   "reason_class": "n/a",
-   "reason": "Drawn walk ends at the goal after 5.36-5.40 s in the reference and 5.37 s in Kuluu; the next motion starts at 5.80 s and 5.79 s. The reference keeps the walk task for 137-142 more frames with the figure idle, not walking; nothing drawn waits on it.",
-   "bead": "kuluu-next-f6s0.18.11.8.13",
-   "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
-   "identity": "d433-w165-bf99124562e9"
-  },
-  {
-   "family": "npc",
    "scenario": "Venture Roll: own die animation on the primary roll, double up and bust",
    "status": "matched",
    "reason": "Both play cm00/cm01 then cm10/cm11 on the player at the same message steps. Kuluu lacks motion layer 2 for this actor in idle and in the roll.",
@@ -5106,15 +5036,6 @@
   },
   {
    "family": "npc",
-   "scenario": "Zone 243 event 10188: the player character kneels at Kam'lanaut's prompts",
-   "status": "matched",
-   "reason": "Fresh pair: both kneel (sm0, sm1) and stand (sm2) on the same key; frames match.",
-   "bead": "kuluu-next-kpagi",
-   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
-   "identity": "d433-w197-67d49150a"
-  },
-  {
-   "family": "npc",
    "scenario": "Opening event 367: far pier and trees at the right of the flat-fill shot",
    "status": "matched",
    "reason": "Pier and trees stay for the whole flat-fill shot, as in the reference frames of implement-084c-w741.",
@@ -5139,6 +5060,60 @@
    "bead": "kuluu-next-y3pry",
    "evidence": "docs/windurst-waters-opening-531-clock-implement-084c-w741-20261226.json; artifacts/implement-084c-w741/e531/",
    "identity": "084c-w741-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, own character before the event and in its shots",
+   "needs": [
+    "kuluu-next-f6s0.67.125"
+   ],
+   "status": "matched",
+   "reason": "Kuluu bbd6f612c draws the own character from the first ground shot until 20.1 s and in the Nanaa Mihgo shot; the reference drops it at 15.0 s from an event start 4.5 s earlier. The own name label has its own row.",
+   "bead": "kuluu-next-f6s0.67.125",
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, start of the first shot and later shot changes",
+   "needs": [
+    "kuluu-next-f6s0.67.126"
+   ],
+   "status": "matched",
+   "reason": "First 0x016 19.95 s after !zone in Kuluu bbd6f612c, first opcode 19.1 to 19.2 s in the reference; first ground shot 14.7 s against 13.6 to 15 s; later shot changes agree within 1 s.",
+   "bead": "kuluu-next-f6s0.67.126",
+   "evidence": "docs/windurst-opening-367-stage35-check-implement-084c-w739-20261226.json; reference docs/windurst-opening-367-own-char-and-start-implement-d433-w150-20261226.json",
+   "identity": "084c-w739-bbd6f612c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst opening event 367, walking actor in the flat fill shot",
+   "needs": [
+    "kuluu-next-f6s0.67.127"
+   ],
+   "status": "matched",
+   "reason": "Kuluu 0e76686ff draws the walking actor (Jack of Spades) in the flat-fill shot as the reference does, in paired full-size frames. The name label over the actor has its own row.",
+   "bead": "kuluu-next-f6s0.67.127",
+   "evidence": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json",
+   "identity": "084c-w758-0e76686ff"
+  },
+  {
+   "family": "npc",
+   "scenario": "Seated or status 0x22 NPC: first motion after its model loads",
+   "status": "matched",
+   "reason": "Kuluu 67d49150a: sf1/sh1 on slots 0-1 only from the first layer, no idle, on two zone-ins, as the recorded reference.",
+   "bead": "kuluu-next-uwpkc",
+   "evidence": "docs/stage31-landed-fix-check-implement-d433-w192-20261227.json; artifacts/implement-d433-w192/seated/",
+   "identity": "d433-w192-67d49150a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x70 waits while the event entity turns: zone 252 event 189",
+   "status": "matched",
+   "reason": "Turn from its start (pc 3109, 0x6F) to its end (pc 2401): Kuluu 0.577 and 0.578 s, reference 0.579 s; before the fix 0.305 s. The 0x70 step alone reads 0.271 s against 0.310 and 0.317 s, and the 0x6F step before it 0.306 against 0.269 s: one 33 ms frame at the boundary between the two, which the frame-end trace of the reference cannot resolve.",
+   "bead": "kuluu-next-c18e4",
+   "evidence": "docs/event-0x70-turnwait-event189-check-implement-d433-w156-20261227.json",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -5178,22 +5153,6 @@
   },
   {
    "family": "npc",
-   "scenario": "Zone 233 event 61: the player's walk in uses the walk clip",
-   "status": "matched",
-   "bead": "kuluu-next-rk6au",
-   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
-   "identity": "d433-w219-61316ac48"
-  },
-  {
-   "family": "npc",
-   "scenario": "Personal chocobo mount: colour and parts from the custom properties",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.30.26",
-   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
-   "identity": "b64a-w110-29fae3e3a"
-  },
-  {
-   "family": "npc",
    "scenario": "Event 36 actor clip start times with the client frame rate held near 20",
    "status": "matched",
    "reason": "Paired at 20 FPS with keys timed from each side's first message: one-shot clip starts differ by 0.044 s median and 0.17 s at p95 (108 clips), against a 0.5 s limit.",
@@ -5203,128 +5162,31 @@
   },
   {
    "family": "npc",
+   "scenario": "Event request for the same walk while it runs: no restart, one task record, walk runs on (Jugner 31 actor 682, 0x1F)",
+   "status": "matched",
+   "reason": "One record in slot 15 and a monotonic walk to (-157.378, 0.823, 467.049) in both; 2.00-2.01 s Kuluu, 2.12-2.18 s reference. Kuluu traced the second request 1.3 s into the walk; the reference's refusal is inferred from its record list.",
+   "bead": "kuluu-next-f6s0.18.11.8.8",
+   "evidence": "docs/event-move2-preemption-check-implement-d433-w164-20261226.json",
+   "identity": "d433-w164-d32e25ebe"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event MOVE2 (0x5A) walk whose goal is above ground: time from start to arrival (Jugner 31 actor 682)",
+   "status": "matched",
+   "reason_class": "n/a",
+   "reason": "Drawn walk ends at the goal after 5.36-5.40 s in the reference and 5.37 s in Kuluu; the next motion starts at 5.80 s and 5.79 s. The reference keeps the walk task for 137-142 more frames with the figure idle, not walking; nothing drawn waits on it.",
+   "bead": "kuluu-next-f6s0.18.11.8.13",
+   "evidence": "docs/event-move2-goal-hold-drawn-state-implement-d433-w165-20261227.json; artifacts/implement-d433-w165/ev31/",
+   "identity": "d433-w165-bf99124562e9"
+  },
+  {
+   "family": "npc",
    "scenario": "Event VM 0x5B load step keeps the reference step timing in event ticks (event 821)",
    "status": "matched",
    "reason": "Every paired instruction of the player thread, from the 0x55 hold through 0x5B at 47699 to 0x2B, is within 1 tick of the reference.",
    "bead": "kuluu-next-dwfc.3.7",
    "evidence": "docs/event-821-0x5b-step-ticks-implement-084c-w772-20261226.json; artifacts/implement-084c/ev821-ticks/",
    "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "reason": "Re-trial 2026-12-27 at equal eye distance on shared xi-trial with !cs 3002: the event camera does not move, and a character 0.30 from the eye is translucent in both clients, open and closed (Kuluu factor 0.337).",
-   "bead": "kuluu-next-f6s0.27.101",
-   "evidence": "docs/event-3002-near-fade-paired-implement-d433-w225-20261227.json",
-   "identity": "d433-w225-136c7ef4d"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
-   "status": "matched",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
-   "bead": "kuluu-next-y8lyn",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
-  },
-  {
-   "family": "npc",
-   "scenario": "Guild NPC Ramua plays her hammering animation with the hammer prop",
-   "status": "matched",
-   "reason": "Kuluu 1507a25b5 plays g000 3 to 5 times then g010 with the hammer drawn, as the reference does; play periods are 0.91 and 0.93 of the reference.",
-   "bead": "kuluu-next-8d5kj",
-   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
-   "identity": "d433-w239-1507a25b5"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event walk end: a 1 yalm one-step move on flat ground keeps the idle clip (zone 14 event 155)",
-   "status": "matched",
-   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
-   "bead": "kuluu-next-rk6au",
-   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
-   "identity": "d433-w226-aceff6ba2"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event opening: actor load wait before the event script starts (zone 243 event 10188)",
-   "status": "different",
-   "reason_class": "intentional",
-   "reason": "Reference holds the script at offset 0 while event actors load one at a time (0.16 to 13.34 s). Kuluu does not copy that load time. Later opcodes keep their durations.",
-   "bead": "kuluu-next-5s0fi",
-   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
-   "identity": "d433-w219-61316ac48",
-   "intent": "port-addition"
-  },
-  {
-   "family": "npc",
-   "scenario": "Dangueubert without the Pioneer's Badge: menu rows and stowaway refusal",
-   "status": "matched",
-   "reason": "Reference 4cb22de1, Kuluu fec83f0f7, local server, stock LSB script. Same watercraft line, six rows, default on Send me to my Mog Garden!, refusal line and c2s 0x40000000.",
-   "bead": "kuluu-next-f6s0.24.15",
-   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Talk event: height of the local player when the server height is above the floor",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.124",
-   "evidence": "artifacts/implement-d433-w263/g_before_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event choice window holds a long item name inside its border",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu's droplet row runs past the right border; the reference fits.",
-   "bead": "kuluu-next-yxn4.146",
-   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned",
-   "status": "matched",
-   "reason": "Paired at guild value 2: same rows, order, counts, lines, default and return path; the Kuluu item card wraps one line more.",
-   "bead": "kuluu-next-f6s0.27.28",
-   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/look/m46_48_kuluu.png",
-   "identity": "implement-d433-w313-e4e3d7744-inject"
-  },
-  {
-   "family": "npc",
-   "scenario": "Look update from an equipped NPC to a drawable standard model (2361) (synthetic provider (not LSB-produced behaviour))",
-   "status": "matched",
-   "reason": "Both draw the new model at the same place with the same name.",
-   "bead": "kuluu-next-f6s0.27.105",
-   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
-   "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.24.41",
-   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
-   "identity": "b64a-w90-dcaa04d5f"
-  },
-  {
-   "family": "npc",
-   "scenario": "Erudite Moogle confirm line for pungent powder II and III: the whole item name highlighted (synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.28.17.3",
-   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "npc",
@@ -5373,6 +5235,23 @@
   },
   {
    "family": "npc",
+   "scenario": "Zone 243 event 10188: the player character kneels at Kam'lanaut's prompts",
+   "status": "matched",
+   "reason": "Fresh pair: both kneel (sm0, sm1) and stand (sm2) on the same key; frames match.",
+   "bead": "kuluu-next-kpagi",
+   "evidence": "docs/event-kneel-menu-answer-lock-key-observations-implement-d433-w197-20261227.json",
+   "identity": "d433-w197-67d49150a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 233 event 61: the player's walk in uses the walk clip",
+   "status": "matched",
+   "bead": "kuluu-next-rk6au",
+   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
+   "identity": "d433-w219-61316ac48"
+  },
+  {
+   "family": "npc",
    "scenario": "Chat log rows in a long NPC menu event: older lines leave under a waited message (event 347, Namonutice, Ramua recipe lines)",
    "status": "different",
    "reason_class": "needs-fix",
@@ -5380,6 +5259,33 @@
    "bead": "kuluu-next-f6s0.27.102",
    "evidence": "artifacts/survey-b64a-w15/z236-*; artifacts/survey-b64a-w11/fame/line2_*, craft/recipe2_*; docs/event-message-log-idle-hide-observations-implement-084c-w789-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC event: a player character near the event camera is drawn translucent (Phantom gems Box) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Re-trial 2026-12-27 at equal eye distance on shared xi-trial with !cs 3002: the event camera does not move, and a character 0.30 from the eye is translucent in both clients, open and closed (Kuluu factor 0.337).",
+   "bead": "kuluu-next-f6s0.27.101",
+   "evidence": "docs/event-3002-near-fade-paired-implement-d433-w225-20261227.json",
+   "identity": "d433-w225-136c7ef4d"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event query window with a prompt wider than its rows shows the whole prompt (guild recipe list)",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Which synthesis recipe do you ask about? drawn whole with the ? inside the window (x16..381, 366 wide); the short rank query is 366 wide.",
+   "bead": "kuluu-next-y8lyn",
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/recipes_kuluu.png, artifacts/implement-d433-w300/frames/rank_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
+  },
+  {
+   "family": "npc",
+   "scenario": "Guild NPC Ramua plays her hammering animation with the hammer prop",
+   "status": "matched",
+   "reason": "Kuluu 1507a25b5 plays g000 3 to 5 times then g010 with the hammer drawn, as the reference does; play periods are 0.91 and 0.93 of the reference.",
+   "bead": "kuluu-next-8d5kj",
+   "evidence": "docs/stage40-kuluu-check-implement-d433-w239-20261227.json",
+   "identity": "d433-w239-1507a25b5"
   },
   {
    "family": "npc",
@@ -5405,12 +5311,109 @@
   },
   {
    "family": "npc",
+   "scenario": "Personal chocobo mount: colour and parts from the custom properties",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.26",
+   "evidence": "artifacts/survey-b64a-w110/f6s0.30.26-kuluu-rides-green.jpg, f6s0.30.26-dismount-and-reference-rides-green.jpg and f6s0.30.26-plain-yellow-and-black.jpg: zone 102, !chocobo green head tail feet by each client in turn, the other watching, then !mount 0 and !chocobo black; same colour, beak, tail and talons on own and remote rider",
+   "identity": "b64a-w110-29fae3e3a"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event walk end: a 1 yalm one-step move on flat ground keeps the idle clip (zone 14 event 155)",
+   "status": "matched",
+   "reason": "Kuluu aceff6ba2 frames match the stored reference half (docs/stage37-kuluu-check-implement-d433-w226-20261227.json).",
+   "bead": "kuluu-next-rk6au",
+   "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
+   "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opening: actor load wait before the event script starts (zone 243 event 10188)",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Reference holds the script at offset 0 while event actors load one at a time (0.16 to 13.34 s). Kuluu does not copy that load time. Later opcodes keep their durations.",
+   "bead": "kuluu-next-5s0fi",
+   "evidence": "docs/event-walk-load-wait-menu-answer-zone-out-paired-implement-d433-w219-20261227.json",
+   "identity": "d433-w219-61316ac48",
+   "intent": "port-addition"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dangueubert without the Pioneer's Badge: menu rows and stowaway refusal",
+   "status": "matched",
+   "reason": "Reference 4cb22de1, Kuluu fec83f0f7, local server, stock LSB script. Same watercraft line, six rows, default on Send me to my Mog Garden!, refusal line and c2s 0x40000000.",
+   "bead": "kuluu-next-f6s0.24.15",
+   "evidence": "docs/garden-race-brenner-paired-observations-survey-b64a-w53-20261227.json; artifacts/survey-b64a-w53/",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event choice window holds a long item name inside its border",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu's droplet row runs past the right border; the reference fits.",
+   "bead": "kuluu-next-yxn4.146",
+   "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Talk event: height of the local player when the server height is above the floor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.124",
+   "evidence": "artifacts/implement-d433-w263/g_before_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell, Items category: two pages of reward rows, item card, confirm query, No, None and Nothing with the Pell returned",
+   "status": "matched",
+   "reason": "Paired at guild value 2: same rows, order, counts, lines, default and return path; the Kuluu item card wraps one line more.",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "docs/weapon-pell-commands-paired-observations-survey-b64a-w61-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.107",
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/look/m46_48_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744-inject"
+  },
+  {
+   "family": "npc",
+   "scenario": "Look update from an equipped NPC to a drawable standard model (2361) (synthetic provider (not LSB-produced behaviour))",
+   "status": "matched",
+   "reason": "Both draw the new model at the same place with the same name.",
+   "bead": "kuluu-next-f6s0.27.105",
+   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.41",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "npc",
    "scenario": "Mog House 2F event 3535 after a delivery-box send and cancel: Enter advances every line",
    "status": "matched",
    "reason": "Both clients ran the event to its end with Enter twice after a send and cancel, and twice more without a new one; the stall seen once did not repeat.",
    "bead": "kuluu-next-f6s0.24.49",
    "evidence": "docs/delivery-event3535-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/event/first_line.png",
    "identity": "b64a-w95-dcaa04d5f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Erudite Moogle confirm line for pungent powder II and III: the whole item name highlighted (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.17.3",
+   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "npc",

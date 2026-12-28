@@ -1,0 +1,19 @@
+{
+ "id": "event36-idle-return-paired-survey-b64a-w134-20261228",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w134",
+ "beads": ["kuluu-next-f6s0.67.133"],
+ "identity": "b64a-w134-18601b48a: Kuluu 18601b48a --timing (30 FPS cap, 27.5 samples/s); reference 4cb22de1 --timing (divisor 2, 29.2 samples/s); shared xi-trial; laptop with other client pairs running",
+ "inputs": "!zone 261, !hp 9999, walk 2 s, !cs 36; motion_trace of 17846780-782 on both; replay-keys docs/trial-goldens/event-36-ceizak-keys.json --side both --anchor mark --no-setup. Then a second Kuluu-only run of the same schedule with event_trace.",
+ "result": {
+  "differs": [
+   "17846781 aak0: reference idl0 at 123.36 s; Kuluu keeps aak0 until aaz0 at 142.6 s",
+   "17846780 aau0: reference idl0 at 338.24 s; Kuluu keeps aau0 until wlk0 at 385.2 s",
+   "17846782 adm0: reference idl0 at 338.24 s; Kuluu keeps adm0 until ads0 at 343.1 s",
+   "17846782 adx0: reference idl0 at 381.82 s; Kuluu keeps adx0 until wlk0 at 385.0 s"
+  ],
+  "cause": "Each reference idle return falls on an event opcode 0x6B with key idl0 and that actor as target, run by the task of block 17846829 (script offsets 0x0B07, 0x1888, 0x1891, 0x1ACB). Kuluu emits ActorStopAction with key idl0; stop_routines and FfxiRenderActor::stop_cutscene_action treat the key as the name of the routine to stop, so a gesture under another routine stays.",
+  "other_0x6B": "0x0C8F (781, 156.61), 0x158C-0x159E (780, 784, 785 at 296.93), 0x2299 (782, 404.44), 0x23AE (player, 415.11)"
+ },
+ "evidence": ["artifacts/survey-b64a-w134/ev36/", "artifacts/survey-b64a-w134/segments.json", "artifacts/survey-b64a-w134/ev36/kuluu-event-trace.jsonl.gz", "artifacts/survey-b64a-w134/ev36/op6b-operands.txt"]
+}
