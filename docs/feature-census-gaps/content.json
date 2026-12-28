@@ -3166,9 +3166,19 @@
   {
    "family": "content",
    "scenario": "Mog Garden node model when no harvests remain, and on zone entry with depleted words set",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
-   "owner_bead": "kuluu-next-f6s0.24.15"
+   "owner_bead": "kuluu-next-f6s0.24.15.3",
+   "chart": "docs/charts/content-garden-node-model.md#depleted-model-after-the-last-harvest-and-on-zone-entry",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether a node stays hidden after the event ends",
+    "visible effect of entity +0x120 bit 0x20000",
+    "which actor of a pair looks depleted",
+    "which events and parameters the retail server starts",
+    "when script words 0x1100 and 0x1108 are cleared"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }
