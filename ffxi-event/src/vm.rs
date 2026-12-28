@@ -702,11 +702,14 @@ const STOP_TAG_SPACES: FourCc = *b"    ";
 
 /// The sub-table cases whose reference handler advances and then yields:
 /// 0xB4 cases 0, 1 and 0x13, and 0xB5 case 0
-/// (docs/reference-citation-events-vm3-contracts.json).
+/// (docs/reference-citation-events-vm3-contracts.json). 0xB4 case 0x15 yields
+/// too: its reference handler (FFXiMain retail-2026-11 RVA 0xB1062) stays while
+/// the map window is still there and yields once it is gone. Kuluu closes the
+/// window at 0x8A, so the one yield is all of it.
 fn sub_yields(op: u8, sub: u8) -> bool {
     matches!(
         (op, sub),
-        (OP_WINDOW, 0x00 | 0x01 | 0x13) | (OP_NAMESET, 0x00)
+        (OP_WINDOW, 0x00 | 0x01 | 0x13 | MAP_CLOSE_WAIT) | (OP_NAMESET, 0x00)
     )
 }
 
@@ -896,6 +899,7 @@ const MAP_OPEN_ID_OFS: usize = 1; // 0x00C8
 const MAP_OPEN_SUBMAP_OFS: usize = 3;
 const MAP_OPEN_TUTORIAL_OFS: usize = 5;
 const MAP_VIEW: u8 = 0x14;
+const MAP_CLOSE_WAIT: u8 = 0x15;
 const MAP_VIEW_X_OFS: usize = 2;
 const MAP_VIEW_Y_OFS: usize = 4;
 const MAP_VIEW_ZOOM_OFS: usize = 6;
@@ -12421,6 +12425,27 @@ mod tests {
             cues.contains(&EventCue::MapClose),
             "CLOSE_MAP runs only after dismissal: {cues:?}"
         );
+    }
+
+    /// Zone 102 event 225 closes its picture, runs 0xB4 case 0x15 and then
+    /// starts the fade in. The close leaves one update ahead of what follows.
+    #[test]
+    fn the_map_close_wait_ends_the_update_between_the_close_and_what_follows() {
+        let mut e = vm(
+            vec![
+                OP_CLOSE_MAP,
+                OP_WINDOW,
+                MAP_CLOSE_WAIT,
+                OP_CLOSE_MAP,
+                OP_END,
+            ],
+            vec![],
+        );
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_cues(), [EventCue::MapClose]);
+        assert_eq!(e.exec_pointer(), 3);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_cues(), [EventCue::MapClose]);
     }
 
     /// `OP_HIDE_HUD`/`OP_SHOW_HUD` stage the whole-HUD hide/show; the hide

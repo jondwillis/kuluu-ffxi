@@ -1707,8 +1707,8 @@ pub fn is_input_wait(op: u8, sub: u8) -> bool {
         // 0x31 the numeric/string input buffer; 0x41 the Linkshell Concierge
         // choice. Excludes 0x53 and 0xB4/0x15: those hold only while their UI
         // object EXISTS and advance when it is absent (0x0071.md case 0x53,
-        // 0x00B4.md case 0x15), and this VM never creates one, so retail's own
-        // answer here is the unconditional advance.
+        // 0x00B4.md case 0x15). No Kuluu window of theirs outlives the opcode
+        // that closes it, so the answer here is the advance.
         OP_MENU => matches!(sub, 0x01 | 0x02 | 0x11 | 0x13 | 0x31 | 0x41),
         _ => false,
     }

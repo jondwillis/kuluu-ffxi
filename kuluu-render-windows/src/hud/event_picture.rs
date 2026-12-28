@@ -160,6 +160,12 @@ struct PictureImage;
 
 pub struct EventPicturePlugin;
 
+/// The picture's systems. Whatever opens, moves or closes [`EventPicture`] runs
+/// before this set, so the frame that starts a fade draws the picture as the
+/// event left it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EventPictureSet;
+
 impl Plugin for EventPicturePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<EventPicture>().add_systems(
@@ -170,7 +176,8 @@ impl Plugin for EventPicturePlugin {
                 spawn_picture,
                 draw_picture,
             )
-                .chain(),
+                .chain()
+                .in_set(EventPictureSet),
         );
     }
 }
