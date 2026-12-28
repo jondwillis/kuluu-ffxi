@@ -476,6 +476,41 @@ pub struct FurnishingRecord {
     pub height: u16,
 }
 
+/// A footprint on the floor grid: its south-west cell and its size in cells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Footprint {
+    pub column: i8,
+    pub row: i8,
+    pub width: i8,
+    pub depth: i8,
+}
+
+impl Footprint {
+    pub fn columns(self) -> std::ops::Range<i8> {
+        self.column..self.column.saturating_add(self.width)
+    }
+
+    pub fn rows(self) -> std::ops::Range<i8> {
+        self.row..self.row.saturating_add(self.depth)
+    }
+
+    pub fn overlaps(self, other: Footprint) -> bool {
+        self.column < other.columns().end
+            && other.column < self.columns().end
+            && self.row < other.rows().end
+            && other.row < self.rows().end
+    }
+
+    pub fn covers_closed_cell(self, floor: u8) -> bool {
+        self.columns()
+            .any(|column| self.rows().any(|row| floor_cell_closed(floor, column, row)))
+    }
+
+    pub fn contains(self, column: i8, row: i8) -> bool {
+        self.columns().contains(&column) && self.rows().contains(&row)
+    }
+}
+
 impl FurnishingRecord {
     pub fn is_wall(&self) -> bool {
         self.flags & FLAG_WALL != 0
@@ -514,6 +549,17 @@ impl FurnishingRecord {
             (self.width, self.depth)
         } else {
             (self.depth, self.width)
+        }
+    }
+
+    /// The cells of this floor furnishing with its stored cell at (`column`, `row`).
+    pub fn footprint_at(&self, column: i8, row: i8, rotation: i8) -> Footprint {
+        let (width, depth) = self.rotated_footprint(rotation);
+        Footprint {
+            column,
+            row,
+            width: width as i8,
+            depth: depth as i8,
         }
     }
 

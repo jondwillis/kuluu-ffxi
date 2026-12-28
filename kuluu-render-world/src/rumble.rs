@@ -179,9 +179,11 @@ pub fn update_rumble_system(
     let is_self = |e: Option<Entity>| e.is_some_and(|e| q_relation.get(e).is_ok_and(|(s, _)| s));
     for (entity, xf, mut src) in q_rumble.iter_mut() {
         if let Some((rule, caster)) = src.scale_rule.take() {
-            let target = caster
-                .and_then(|c| q_relation.get(c).ok())
-                .and_then(|(_, t)| t.and_then(|t| t.0));
+            let target = src.area_target.or_else(|| {
+                caster
+                    .and_then(|c| q_relation.get(c).ok())
+                    .and_then(|(_, t)| t.and_then(|t| t.0))
+            });
             src.generator_scale = rule.base_value(is_self(caster), is_self(target));
         }
         src.age_secs += clock.ticks / TICKS_PER_SEC;
@@ -683,6 +685,13 @@ mod tests {
             .spawn(source(RumbleScale::FULL, Some(player)))
             .id();
         let unowned = app.world_mut().spawn(source(RumbleScale::FULL, None)).id();
+        let area_pass = |target: Entity| {
+            let (at, rumble) = source(quake, Some(mob));
+            (at, rumble.with_area_target(Some(target)))
+        };
+        let bystander = app.world_mut().spawn_empty().id();
+        let pass_on_bystander = app.world_mut().spawn(area_pass(bystander)).id();
+        let pass_on_player = app.world_mut().spawn(area_pass(player)).id();
         app.world_mut()
             .entity_mut(mob)
             .insert(ActionTarget(Some(player)));
@@ -690,6 +699,8 @@ mod tests {
         let scale = |e: Entity| app.world().get::<RumbleSource>(e).unwrap().generator_scale;
         assert!((scale(quake_on_mob) - 0.1).abs() < 1e-6);
         assert_eq!(scale(quake_on_player), 1.0);
+        assert!((scale(pass_on_bystander) - 0.1).abs() < 1e-6);
+        assert_eq!(scale(pass_on_player), 1.0);
         assert_eq!(scale(comet), 1.0);
         assert_eq!(scale(unowned), 0.5);
 

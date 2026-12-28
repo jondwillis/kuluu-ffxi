@@ -13,7 +13,7 @@ use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
 use kuluu_render::hud::world_commands::{
     chat_detail_tint, command_rows, pearl_colour, ChatDetailTint, ChatModeDetail, ChatModeDetails,
-    DismountAnswer, WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable,
+    CommandRow, DismountAnswer, WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable,
     WorldCommandsRight, WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM,
     MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
 };
@@ -414,6 +414,16 @@ fn publish(
         .expect("chat mode rows have unique semantic identities");
 }
 
+/// The cursor after the open list changes from `before` to `after` without a key press: on the
+/// same command, so that Enter still does what the player chose. A command that is gone leaves
+/// the cursor at its row. What the reference's cursor does here was not observed.
+fn cursor_on_same_command(cursor: usize, before: &[CommandRow], after: &[CommandRow]) -> usize {
+    before
+        .get(cursor)
+        .and_then(|on| after.iter().position(|row| row.command == on.command))
+        .unwrap_or_else(|| cursor.min(after.len().saturating_sub(1)))
+}
+
 /// Keeps the open list's context in step with the world. Its rows follow the
 /// mount. The list closes when its actor, zone, target or fight is gone, when
 /// it has no rows, and when the route cannot serve it.
@@ -492,10 +502,11 @@ fn session(
         .is_some_and(|context| context.dig_refused != dig_refused);
     if let Some(stack) = owned_stack_mut(&mut mode).filter(|_| outdated) {
         if let Some(context) = stack.commands.as_mut() {
+            let before = command_rows(context);
             context.dig_refused = dig_refused;
-            let last = command_rows(context).len().saturating_sub(1);
+            let rows = command_rows(context);
             if let Some(root) = stack.levels.iter_mut().find(|level| level.kind == ROOT) {
-                root.cursor = root.cursor.min(last);
+                root.cursor = cursor_on_same_command(root.cursor, &before, &rows);
             }
         }
     }
@@ -1660,11 +1671,22 @@ mod tests {
         });
         open_on(&mut app, Some(SELF));
         assert_eq!(listed(&app), [C::Chat, C::Dismount]);
-        app.world_mut()
-            .resource_mut::<kuluu_render::fishing_spot::DigSpot>()
-            .refused = false;
-        app.update();
+        key(&mut app, Key::ArrowDown);
+        let refuse = |app: &mut App, refused| {
+            app.world_mut()
+                .resource_mut::<kuluu_render::fishing_spot::DigSpot>()
+                .refused = refused;
+            app.update();
+            let cursor = stack(app).unwrap().current().unwrap().cursor;
+            listed(app)[cursor]
+        };
+        assert_eq!(refuse(&mut app, false), C::Dismount, "Dig appears above");
         assert_eq!(listed(&app), [C::Chat, C::Dig, C::Dismount]);
+        assert_eq!(refuse(&mut app, true), C::Dismount, "Dig goes");
+        assert_eq!(refuse(&mut app, false), C::Dismount);
+        key(&mut app, Key::ArrowUp);
+        assert_eq!(refuse(&mut app, true), C::Dismount, "the cursor was on Dig");
+        assert_eq!(refuse(&mut app, false), C::Dismount);
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot

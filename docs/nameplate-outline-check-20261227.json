@@ -1,0 +1,47 @@
+{
+ "bead": "kuluu-next-vca1u",
+ "date": "2026-12-27",
+ "identity": {
+  "kuluu": "e4e3d7744",
+  "reference": "4cb22de1",
+  "game": "30261102_0",
+  "window": "1280x720",
+  "profile": "baseline",
+  "server": "shared xi-trial"
+ },
+ "cause_record": "docs/nameplate-outline-width-20261227.json",
+ "measured_px_at_14px_capitals": {
+  "under the letters": {
+   "reference": 2.04,
+   "kuluu_before": 0.93,
+   "kuluu_now": 2.04
+  },
+  "beside the letters": {
+   "reference": [
+    2.1,
+    2.5
+   ],
+   "kuluu_before": 1.2,
+   "kuluu_now": 2.7
+  }
+ },
+ "opacity": {
+  "reference": "letters reach 255 over dark ground",
+  "kuluu_before": "231 over brown, 247 over sand",
+  "kuluu_now": "letters 255 and band 0 over a pale sky; party list name 255 (was 225)"
+ },
+ "limits": [
+  "The names differ: Carbuncle in the reference frame, Lobbykone in Kuluu, at the same letter size.",
+  "The side width rests on 9 pixel rows of one letter.",
+  "The reference band is tinted near (24,38,38); Kuluu's is black.",
+  "Letter spacing is not part of this check.",
+  "Map dots use the same colour table and were not compared."
+ ],
+ "evidence": [
+  "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
+  "artifacts/implement-d433/nameplate-outline/pale.png",
+  "artifacts/implement-d433/nameplate-outline/town.png",
+  "artifacts/implement-d433/nameplate-outline/before/own_350.png",
+  "artifacts/implement-d433-w299/pc/zoned_ref.png"
+ ]
+}

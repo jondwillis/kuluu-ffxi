@@ -171,6 +171,8 @@ pub enum RowMark {
 }
 
 impl RowMark {
+    /// The record has one flag set at a time, so this order for a player with several is
+    /// Kuluu's own (docs/search-result-row-marks-20261222.json).
     fn of(row: &PlayerSearchRow) -> Self {
         if row.anonymous {
             Self::Hidden
@@ -193,6 +195,12 @@ impl RowMark {
             Self::AutoParty => Some(theme::SEARCH_AUTO_PARTY_MARK),
             Self::Away => Some(theme::SEARCH_AWAY_MARK),
         }
+    }
+
+    /// The reference draws a round mark for every flag but the anonymous '?', whose outline is
+    /// not recorded.
+    fn is_round(self) -> bool {
+        matches!(self, Self::Seeking | Self::AutoParty | Self::Away)
     }
 
     fn glyph(self) -> &'static str {
@@ -1123,6 +1131,7 @@ type SlotNodes = (
 );
 type MarkParts = (
     &'static Mark,
+    &'static mut Node,
     &'static mut Visibility,
     &'static mut BackgroundColor,
 );
@@ -1213,9 +1222,15 @@ fn update_results_window(
             *fill = lit;
         }
         for &child in row_children {
-            if let (Ok((mark, mut visibility, mut color)), SlotContent::Player(row)) =
+            if let (Ok((mark, mut node, mut visibility, mut color)), SlotContent::Player(row)) =
                 (marks.get_mut(child), &content)
             {
+                if matches!(mark, Mark::Unknown) {
+                    let radius = crate::hud::chrome::mark_radius(row.mark.is_round());
+                    if node.border_radius != radius {
+                        node.border_radius = radius;
+                    }
+                }
                 let (shown, tint) = match (mark, row.emblem) {
                     (Mark::Unknown, _) => (row.mark != RowMark::None, row.mark.fill()),
                     (Mark::Emblem, Some(e)) => {
@@ -2009,6 +2024,55 @@ mod tests {
         let mode = app.world().resource::<InputMode>();
         assert!(!results_pending(mode));
         assert_eq!(results_help(mode, false), RESULTS_HELP);
+    }
+
+    /// docs/search-result-row-marks-20261222.json records the seeking, auto party and away marks
+    /// as round.
+    #[test]
+    fn the_flag_marks_are_round_and_the_hidden_mark_keeps_the_badge() {
+        use crate::hud::chrome::mark_radius;
+
+        let row = |set: fn(&mut PlayerSearchRow)| {
+            let mut row = hidden("Fixture", 107);
+            row.anonymous = false;
+            set(&mut row);
+            row
+        };
+        let rows = vec![
+            row(|r| r.seeking = true),
+            row(|r| r.auto_party = true),
+            row(|r| r.away = true),
+            row(|r| r.anonymous = true),
+        ];
+        let count = rows.len();
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_results_window)
+            .add_systems(Update, update_results_window);
+        let mut scene = SceneState::default();
+        scene.snapshot.player_search = answer(rows, count as u16);
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            direct: true,
+            ..Default::default()
+        });
+        app.insert_resource(scene)
+            .insert_resource(InputMode::Menu(stack));
+        app.update();
+
+        let world = app.world_mut();
+        let mut round: Vec<(usize, bool)> = world
+            .query::<(&Mark, &Node, &ChildOf)>()
+            .iter(world)
+            .filter(|(mark, ..)| matches!(mark, Mark::Unknown))
+            .filter_map(|(_, node, parent)| {
+                let slot = world.get::<RowSlot>(parent.parent())?.0;
+                (1..=count)
+                    .contains(&slot)
+                    .then(|| (slot, node.border_radius == mark_radius(true)))
+            })
+            .collect();
+        round.sort();
+        assert_eq!(round, [(1, true), (2, true), (3, true), (4, false)]);
     }
 
     #[test]
