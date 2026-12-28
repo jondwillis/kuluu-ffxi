@@ -1811,6 +1811,25 @@ impl StageKind {
         }
     }
 
+    /// The kind after its +8 dword, for the kinds that the opcode alone does not settle.
+    /// `operand` reads that dword; it is called only for those kinds.
+    fn with_operand(self, operand: impl Fn() -> u32) -> Self {
+        match self {
+            Self::MotionEndHold if operand() == 0 => Self::MotionEndRelease,
+            Self::ActorCamera if operand() == 0 => Self::ActorCameraRelease,
+            Self::PositionProxy {
+                side,
+                follows_position,
+                fixed_height: Some(_),
+            } => Self::PositionProxy {
+                side,
+                follows_position,
+                fixed_height: Some(FixedHeight::new(f32::from_bits(operand()))),
+            },
+            kind => kind,
+        }
+    }
+
     pub fn is_model_transform(self) -> bool {
         matches!(self, Self::ModelTranslation | Self::ModelRotation)
     }
@@ -1940,20 +1959,7 @@ fn parse_stage_fields(
     } else {
         StageKind::Unknown
     };
-    let kind = match kind {
-        StageKind::MotionEndHold if read_u32(ID_OFFSET) == 0 => StageKind::MotionEndRelease,
-        StageKind::ActorCamera if read_u32(ID_OFFSET) == 0 => StageKind::ActorCameraRelease,
-        StageKind::PositionProxy {
-            side,
-            follows_position,
-            fixed_height: Some(_),
-        } => StageKind::PositionProxy {
-            side,
-            follows_position,
-            fixed_height: Some(FixedHeight::new(f32::from_bits(read_u32(ID_OFFSET)))),
-        },
-        kind => kind,
-    };
+    let kind = kind.with_operand(|| read_u32(ID_OFFSET));
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {
