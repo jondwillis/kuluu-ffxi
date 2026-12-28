@@ -818,3 +818,23 @@ fn a_dot_without_the_byte_space_pass_keeps_its_ui_colour() {
     assert_eq!(fill, MOB_DOT_COLOR);
     assert!(quad.is_none());
 }
+
+/// The reference party dot is lavender: (92, 16, 0) above the PC dot, within the 0.1
+/// tolerance, on the grey of 110 that the PC peak was measured on.
+#[test]
+fn the_party_dot_sits_above_the_pc_dot_as_on_the_reference() {
+    const GREY: f32 = 110.0;
+    let peak = |color: Color| {
+        let source = color.to_srgba();
+        [source.red, source.green, source.blue]
+            .map(|channel| channel * 255.0 * source.alpha + GREY * (1.0 - source.alpha))
+    };
+    let (party, pc) = (peak(PARTY_DOT_COLOR), peak(PC_DOT_COLOR));
+    for (channel, reference) in [92.0, 16.0, 0.0].into_iter().enumerate() {
+        let difference = party[channel] - pc[channel];
+        assert!(
+            (difference - reference).abs() <= 25.5,
+            "{channel}: {difference}"
+        );
+    }
+}
