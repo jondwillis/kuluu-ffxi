@@ -2827,10 +2827,10 @@
    "scenario": "Layout view typed commands outside the gated set: reference runs, refuses, errors or ignores them",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints You cannot use that command at this time for each; the reference runs them, prints the layout, here or command-error line, or stays silent.",
+   "reason": "Kuluu f4a62b8ed matches the survey-b64a-w28 words except /jump, and answers every survey-b64a-w95 word with 'at this time'.",
    "bead": "kuluu-next-1yjl.133",
-   "evidence": "survey-b64a-w28 and survey-b64a-w95 sweeps: docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/layout/",
-   "identity": "survey-b64a-w28-176b6a6db"
+   "evidence": "docs/mog-house-checks-implement-d433-w343-20261228.json",
+   "identity": "implement-d433-w343-f4a62b8ed"
   },
   {
    "family": "slash-commands",
