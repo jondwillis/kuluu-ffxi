@@ -13432,6 +13432,14 @@
    "bead": "kuluu-next-fk50.254",
    "evidence": "artifacts/implement-2d89/s56/checks/fk50.254/census.json; artifacts/implement-2d89/s56/checks/fk50.254/sheet.png; docs/particle-hand-off-paired-survey-b64a-w145-20261228.json",
    "identity": "implement-2d89-d5fd880d0"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
   }
  ]
 }

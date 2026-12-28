@@ -1,0 +1,34 @@
+{
+ "record": "landed-checks-implement-5f9d-w23-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w23",
+ "base": "bd24ee852",
+ "beads": ["kuluu-next-0cy.13"],
+ "changes": {
+  "kuluu-next-0cy.13": "Paired trial of the zone 232 booth bay convex wall, plain and turn6 cases. No Rust source change. Kuluu bd24ee852 (holds 6c13e4af3 one update per frame below 30 FPS and 0ce960bca measured-interval step) on a private local slot 1 with zone 232, against the stored w29 reference traces copied from artifacts/implement-084c-w497/convex."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished in 1m37s, binary build/implement-5f9d-w23/kuluu-bd24ee852",
+  "test": "not run: no Rust source changed",
+  "clippy": "not run: no Rust source changed",
+  "source_shape": "check-source-shape.py passed",
+  "ci_gate_for_diff": "docs-only diff: no gate stage is needed",
+  "evidence": "artifacts/implement-5f9d-w23/convex/{drive_kul.py, analyze.py, analyze.txt, passrule.txt, summary-plain.json, summary-turn6.json, ref-*.txt (stored w29), kul-plain-26..42.txt, kul-turn6-15..25.txt, runs-plain.jsonl, runs-turn6.jsonl}"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w23/kuluu-bd24ee852",
+ "rows": {
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: slide path and end point": "matched: 3 clean Kuluu runs against 4 stored clean reference runs; path deviation 0.041-0.076 yalm (limit 0.356), rest nearest 0.011-0.058 yalm (limit 0.503)",
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s against the post: drawn facing while held and after release": "different, needs-fix (kuluu-next-0cy.42): release, held max and min inside the reference range widened by 0.098 rad, 0 reversals; rest facing -1.783 in run 41 is 0.05 rad below the widened reference range (-1.733..+0.253); Kuluu rest -1.672, -1.783, +0.173 against reference -1.635..+0.155",
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: slide path and end point": "matched: 3 clean Kuluu runs against 3 stored clean reference runs; path deviation 0.044-0.073 yalm (limit 0.275), rest nearest 0.046-0.080 yalm (limit 0.354)",
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn right (numpad6) at the post: drawn facing while held and after release": "matched: release, rest, held max and min inside the reference range widened by 0.098 rad; 0 reversals both"
+ },
+ "run_notes": {
+  "clean_runs": "plain Kuluu n=40,41,42 at load 8.4-9.2 (largest request 0.170-0.180 yalm); turn6 Kuluu n=15,16,25 at load 5.9-7.7 (largest request 0.170-0.175 yalm); all started at (-10.8, 16.8).",
+  "rejected_runs": "31 Kuluu attempts this session were rejected by the recorded 0.2 yalm request threshold; largest request 0.205-0.435 yalm at load 6.0-18.8. No 0.6-1.0 yalm stall step occurred; each request equals speed times the accumulated fixed-tick span.",
+  "fixture": "character Surveyfoun moved offline into zone 232 on local slot 1 by local sql; slot released after the runs; shared xi-trial untouched."
+ },
+ "next_checks": {
+  "kuluu-next-0cy.13": "none: plain and turn6 are scored; close after merge.",
+  "kuluu-next-0cy.42": "plain booth-bay rest facing adds one run at -1.783 (0.05 rad outside the widened 4-run reference range); the booth-bay facing rows stay needs-fix under 0cy.42."
+ }
+}
