@@ -222,6 +222,7 @@ pub use kuluu_render_ui::entity_typography;
 pub use kuluu_render_ui::hud_hide;
 pub use kuluu_render_ui::input_hints;
 pub use kuluu_render_ui::input_mode;
+pub use kuluu_render_ui::japanese_font;
 pub use kuluu_render_ui::keybinds;
 pub use kuluu_render_ui::list_cursor;
 pub use kuluu_render_ui::menu_nav;
@@ -854,7 +855,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<nameplate_billboard::OverheadNames>()
             .init_resource::<nameplate_billboard::NameplateBillboardDebug>()
             .init_resource::<ui_font::UiFont>()
-            .add_plugins(nameplate_color::NameColorPlugin)
+            .add_plugins((
+                nameplate_color::NameColorPlugin,
+                japanese_font::JapaneseFallbackPlugin::default(),
+            ))
             .add_plugins(PickingPlugin)
             .add_plugins((CursorPlugin, game_pointer::GamePointerSpritePlugin))
             .add_message::<ToastEvent>()

@@ -115,6 +115,7 @@ ffxi-actor = { path = "../ffxi-actor" }
 #   `clock` only; on wasm (no wasmbind) chrono's Local stubs to UTC.
 # - ab_glyph: rasterizes the 3D nameplate billboards. Bevy's text path is 2D only,
 #   so occluded world-space labels are drawn to an image and put on a quad.
+# - parley: the script fallback table of bevy_text's collection, for the Japanese face.
 # - wgpu: a few raw types Bevy does not re-export; share Bevy's version.
 # - uuid: a stable id for the picking pointer of the render-scale target.
 #   `from_u128` only, so no getrandom.
