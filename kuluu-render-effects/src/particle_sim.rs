@@ -80,6 +80,9 @@ pub struct ParticleSimulator {
     voyage_frame: Mat4,
     // The start stages (`LiveGenerator::start_stage`) that event routines wrote in this zone.
     event_stages: std::collections::HashSet<usize>,
+    // (actor, generator name, elements) for each instance whose last elements expired in the
+    // latest update. A stage 0x3F of the next frame still takes them over.
+    expired_elements: Vec<(Entity, [u8; 4], u32)>,
 }
 
 // The Vana'diel clock inputs the celestial particle opcodes read. research/xim
@@ -558,10 +561,43 @@ impl ParticleSimulator {
         }
         // The reference has one template instance. A routine start of it is the same
         // instance there, so its copy here adds no emissions of its own.
-        zone_elements
+        let live = zone_elements
             .filter(|n| *n > 0)
             .or(routine_elements)
-            .or(zone_elements)
+            .or(zone_elements);
+        if live.is_some_and(|n| n > 0) {
+            return live;
+        }
+        let mut expired = 0;
+        self.expired_elements.retain(|&(actor, name, elements)| {
+            let taken = actor == owner && name == gen_id;
+            if taken {
+                expired += elements;
+            }
+            !taken
+        });
+        if expired > 0 {
+            Some(expired)
+        } else {
+            live
+        }
+    }
+
+    // Routine frames advance by the paced clock (34 ms for 2 frames) and element ages by host
+    // time, and a long update passes several frames at once. So an element can run out just
+    // before a stage 0x3F that the reference fires while it still lives (Water Spirit `aper`:
+    // life 124, hand-off at age 120).
+    fn record_expired_elements(&mut self) {
+        self.expired_elements = self
+            .generators
+            .iter()
+            .filter(|g| g.particles.is_empty() && g.expired_in_update > 0)
+            .filter_map(|g| {
+                let started_by = g.stage_origin().map(|o| (o.owner, o.gen_id));
+                let (owner, name) = started_by.or(g.auto_owner)?;
+                Some((owner, name, g.expired_in_update))
+            })
+            .collect();
     }
 
     fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
@@ -1139,6 +1175,8 @@ struct LiveGenerator {
     /// replaced. The first update makes them all and stops the generator, and a life of 0
     /// keeps those elements until a later stage removes them (`advance_generator`).
     hand_off_emissions: u32,
+    /// The elements the latest update removed because their life ran out.
+    expired_in_update: u32,
     /// The `SchedulerStageEvent` message id of the stage that started this generator. Message
     /// ids follow write order, and a routine writes one frame's stages in DAT order, so a stop
     /// or dampen stage reaches only the generators that stages before it started. `None` for
@@ -1491,6 +1529,7 @@ impl LiveGenerator {
             built_key: MeshKey::Empty,
             alpha_scale: 1.0,
             hand_off_emissions: 0,
+            expired_in_update: 0,
             start_stage: None,
             chunk_label: None,
             child_label: None,
@@ -4184,6 +4223,7 @@ pub fn tick_particle_simulator(
     let frames = time.delta_secs() * ROUTINE_FPS;
     sim.voyage_frame = voyage_state.map_or(Mat4::IDENTITY, |v| v.frame);
     advance_simulator(&mut sim, frames);
+    sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
     release_lingering_parents(&mut sim);
     remove_dead_generators(&mut sim, &mut commands, std::collections::BTreeSet::new());
@@ -5317,6 +5357,7 @@ fn update_newborns(g: &mut LiveGenerator, step: f32) {
 
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     g.first_newborn_id = g.next_particle_id;
+    g.expired_in_update = 0;
     if g.hidden {
         g.particles.clear();
         return;
@@ -6072,6 +6113,7 @@ fn reap_expired_within(g: &mut LiveGenerator, limit: usize) {
     g.particles.retain_mut(|p| {
         let dead = index < limit && expired(&*p);
         let lingers = dead && held(&*p);
+        g.expired_in_update += u32::from(dead && !lingers);
         index += 1;
         p.lingering |= lingers;
         !dead || lingers
@@ -8316,6 +8358,7 @@ mod tests {
             bound_radius: 0.0,
             alpha_scale: 1.0,
             hand_off_emissions: 0,
+            expired_in_update: 0,
             start_stage: None,
             chunk_label: None,
             child_label: None,
@@ -8413,6 +8456,7 @@ mod tests {
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
             event_stages: Default::default(),
+            expired_elements: Vec::new(),
         };
         sim.generators[0].origin_routine = Some(RoutineOrigin {
             owner,
@@ -19956,6 +20000,7 @@ mod tests {
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
             event_stages: Default::default(),
+            expired_elements: Vec::new(),
         };
         advance(&mut sim.generators[0], 1.0);
         let clock = CelestialClock::default();
@@ -19997,6 +20042,7 @@ mod tests {
             camera_rot: None,
             voyage_frame: Mat4::IDENTITY,
             event_stages: Default::default(),
+            expired_elements: Vec::new(),
         };
         sim.set_generator_weather_weight(root, 0.25);
         let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
