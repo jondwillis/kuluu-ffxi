@@ -14,6 +14,7 @@ mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod velocity_tracks;
 mod voyage;
 mod weighted;
 
@@ -801,6 +802,8 @@ struct GeneratorTracks {
     emission_rate: Option<KeyFrameTrack>,
     // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
     clock_emission_rate: Option<KeyFrameTrack>,
+    // The section-1 0x12..0x14 birth-velocity curves, sampled at the generator's life progress.
+    velocity: [Option<KeyFrameTrack>; 3],
 }
 
 impl GeneratorTracks {
@@ -874,6 +877,9 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
+            velocity: std::array::from_fn(|axis| {
+                resolve_curve(def.velocity_tracks[axis], def.velocity_track_curves[axis])
+            }),
         }
     }
 
@@ -5319,6 +5325,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
 
+    velocity_tracks::apply(g, pre_age);
+
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
         apply_emission_rate(g, pre_age);
@@ -7895,6 +7903,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
@@ -8035,6 +8044,8 @@ mod tests {
             emission_rate_track: None,
             clock_emission_rate_track: None,
             clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
+            velocity_tracks: [None; 3],
+            velocity_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
