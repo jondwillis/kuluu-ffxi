@@ -277,11 +277,20 @@
    "owner_bead": "kuluu-next-8k3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "\"charted 2026-12-27\"",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/session-unanswered-requests.md#delivery-recipient-lookup",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Effect of the name window byte +0x5d during the wait, and whether Cancel closes it",
+    "Which key or button accepts the name entry",
+    "Whether an odd frame delta can step over 0 and remove the limit",
+    "Table 7 read as 70.DAT (medium confidence)"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "delivery",

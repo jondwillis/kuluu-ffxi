@@ -187,12 +187,20 @@
    "owner_bead": "kuluu-next-xfr0.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "\"charted 2026-12-27\"",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
    },
-   "evidence": "artifacts/survey-b64a-w111/xfr-ref-c2s-0x102.json"
+   "evidence": "artifacts/survey-b64a-w111/xfr-ref-c2s-0x102.json",
+   "chart": "docs/charts/session-unanswered-requests.md#blue-magic-set-with-no-reply",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Remove All and set-equipment callers past the sender",
+    "Any later set list refresh when the server acknowledges but never answers",
+    "Sent intervals in whole frames, not measured"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "jobs",
