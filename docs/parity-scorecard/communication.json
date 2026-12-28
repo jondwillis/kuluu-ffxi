@@ -1907,22 +1907,20 @@
   {
    "family": "communication",
    "scenario": "Link List member menu on a No.2 list viewed by the shell holder: dim To Sack and Kick rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Tell, dim To Sack, dim Kick (Enter sends nothing). Kuluu lists only Tell.",
+   "status": "matched",
+   "reason": "Tell, dim To Sack and dim Kick for a pearl holder in No.1 and in No.2.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
-   "identity": "survey-b64a-w29-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/B_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
    "scenario": "Link List To Sack on a No.1 list for a member whose pearl is in No.2",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws To Sack dim and Kick enabled. Kuluu draws both enabled.",
+   "status": "matched",
+   "reason": "To Sack dim and Kick enabled.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/linkshell-party-paired-observations-survey-b64a-w29-20261227.json; artifacts/survey-b64a-w29/b2",
-   "identity": "survey-b64a-w29-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/D_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
@@ -1936,12 +1934,11 @@
   {
    "family": "communication",
    "scenario": "Linkshell Link List open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference hides the compass and clock while the Link List is open, also under the member menu; Kuluu draws both.",
+   "status": "matched",
+   "reason": "The Link List and member menu hide the compass and clock; the item list keeps them; both return after Escape.",
    "bead": "kuluu-next-mwmc.3.10",
-   "evidence": "artifacts/survey-b64a-w29/b2/k-no1-list_ref.png, k-no1-list_kuluu.png, k-no2-member-no2_ref.png, k-no2-member-no2_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/A_list_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
@@ -2019,8 +2016,8 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu lists only Tell on the pearl holder and self rows.",
    "bead": "kuluu-next-mwmc.3.9",
-   "evidence": "docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json; artifacts/survey-b64a-w38/ls/",
-   "identity": "survey-b64a-w38-fec83f0f7"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/ls/E_pearl_menu_kuluu.png",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "communication",
