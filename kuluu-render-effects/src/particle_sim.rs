@@ -730,9 +730,10 @@ pub(crate) fn d3m_dest_color_blend(def: &ParticleGeneratorDef, path: D3mDrawPath
 
 // The specular class and the weighted-mesh element class set the element colour as TEXTUREFACTOR
 // without the promotion (docs/particle-weighted-mesh-colour-gain-observations-20261219.json).
+// So does a sprite sheet (docs/effect-brightness-paired-implement-d433-w331-20261228.json).
 fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
-        && def.mesh_kind != ParticleMeshKind::WeightedMesh
+        && def.mesh_kind == ParticleMeshKind::StaticMesh
         && !is_specular_element(def)
         && def.blend_byte == D3M_BLEND_BYTE_44
         && alpha >= D3M_TFACTOR_PROMOTE_MIN
@@ -10227,15 +10228,20 @@ mod tests {
                 at_threshold,
                 "DoMMBDraw carries no promotion, textured or not"
             );
-            let mut weighted = def(1.0, 1.0, 1);
-            weighted.blend_byte = promote_byte;
-            weighted.mesh_kind = ParticleMeshKind::WeightedMesh;
             let full = 0x80 as f32 / u8::MAX as f32;
-            assert_eq!(
-                tfactor_alpha(&weighted, D3mDrawPath::D3m, full),
-                full,
-                "the weighted-mesh element class writes TEXTUREFACTOR unchanged"
-            );
+            for kind in [
+                ParticleMeshKind::WeightedMesh,
+                ParticleMeshKind::SpriteSheet,
+            ] {
+                let mut unpromoted = def(1.0, 1.0, 1);
+                unpromoted.blend_byte = promote_byte;
+                unpromoted.mesh_kind = kind;
+                assert_eq!(
+                    tfactor_alpha(&unpromoted, D3mDrawPath::D3m, full),
+                    full,
+                    "{kind:?} writes TEXTUREFACTOR unchanged"
+                );
+            }
         }
 
         // The mesh carries D (template colour, COLOR) and F (per-particle factor, TANGENT
