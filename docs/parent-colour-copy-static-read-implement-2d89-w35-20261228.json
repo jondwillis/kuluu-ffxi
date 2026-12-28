@@ -33,6 +33,11 @@
   "kuluu": "The child's texture offset starts at 0.",
   "shipped": "204 generators with 0x4A are started by a parent element; 176 of them have a parent whose offset moves."
  },
+ "stage_0x3F_replacements": {
+  "reference": "The hand-off 0x100538E0 runs one update of the replacement for each live element it replaces, with that element as the parent, so the parent-copy ops read it.",
+  "kuluu": "The replacement emits once for each replaced element, with no parent, so its parent-copy ops do nothing.",
+  "shipped": "3539 replacement generators. 2012 have a parent-copy op, and 983 of them (173 files) have 0x48. The Strange Apparatus kill routine is one: moj3 and mnt3 have alpha 0 of their own and fade from the copied alpha."
+ },
  "colour_variance_after_the_copy": {
   "reference": "Op 0x17 (0x10051DAF) adds its draw to the stored colour in record order. 25 generators started by a parent element have 0x17 after 0x48, so their draw changes the copied colour.",
   "kuluu": "The copy replaces the colour after the draw, so the draw is lost."
