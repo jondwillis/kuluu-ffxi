@@ -811,12 +811,15 @@
   {
    "family": "audio",
    "scenario": "Event opcode 0x6A to level 0: zone ambient bed ramp shape (Arrapago Reef event 12)",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.3.19",
+   "owner_bead": "kuluu-next-dwfc.3.20",
    "confidence": "likely",
    "basis": "Paired 2026-12-28 (docs/event-zone-mute-paired-survey-b64a-w137-20261228.json): the reference bed volume steps in one write where Kuluu ramps 1 s; cause not traced, so not scored.",
-   "reachability": "Zone 54, !cs 12 on both; reference volume lines with FFXI_SOUND_LOG=1, Kuluu query event_state sound.groups."
+   "reachability": "Zone 54, !cs 12 on both; reference volume lines with FFXI_SOUND_LOG=1, Kuluu query event_state sound.groups.",
+   "scorecard_rows": [
+    "audio: Event opcode 0x6A with mask 15: zone sound step to silence and back (Arrapago Reef event 12)"
+   ]
   }
  ]
 }
