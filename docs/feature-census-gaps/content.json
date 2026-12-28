@@ -3090,11 +3090,14 @@
    "owner_bead": "kuluu-next-f6s0.27.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "LSB battlefield"
-   }
+   },
+   "scorecard_rows": [
+    "content: Battlefield: orb trade after a loss exit without re-zoning"
+   ]
   },
   {
    "family": "content",

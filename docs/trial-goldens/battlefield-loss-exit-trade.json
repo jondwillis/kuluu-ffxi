@@ -1,0 +1,24 @@
+{
+ "name": "battlefield-loss-exit-trade",
+ "specs": [
+  {
+   "name": "admitted",
+   "path": "chat",
+   "contains": "There is a crack in the cloudy orb"
+  },
+  {
+   "name": "left",
+   "path": "chat",
+   "contains": "Now leaving the battlefield"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798418635,
+ "ref": {
+  "admitted": true,
+  "left": true
+ },
+ "ref_missing": []
+}

@@ -3969,6 +3969,15 @@
    "bead": "kuluu-next-f6s0.27.59.6",
    "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield: orb trade after a loss exit without re-zoning",
+   "status": "matched",
+   "reason": "Both clients: after the Charming Trio loss warp, raise and walk back with no re-zone, the first trade is admitted and prints the cracked-orb line.",
+   "bead": "kuluu-next-f6s0.27.11",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
   }
  ]
 }

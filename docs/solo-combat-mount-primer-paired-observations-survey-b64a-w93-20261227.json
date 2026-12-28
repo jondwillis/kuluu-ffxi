@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w93",
+ "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline --timing"},
+ "kuluu": {"commit": "dcaa04d5f", "executable": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f", "profile": "baseline --timing"},
+ "server": "shared xi-trial",
+ "host_load": "about 45-65 on 10 cores; no time values scored",
+ "fixture": "Surveyref (9, reference), Surveynat (10, Kuluu), solo, level cap 20",
+ "cases": [
+  {
+   "case": "C1 loss exit",
+   "bead": "kuluu-next-f6s0.27.11",
+   "steps": "Each client trades its Cloudy Orb through the trade window, enters Charming Trio, !hp 0, is removed from the battlefield, is revived by the other character's !raise (no zone change), walks to the circle and trades the cracked orb through the trade window.",
+   "reference": "first trade after the exit admitted: 'There is a crack in the cloudy orb. It no longer contains a monster.'",
+   "kuluu": "the same line at the first try; no InEvent refusal",
+   "verdict": "matched",
+   "limit": "cracked orb; the entry menu with a fresh orb after the exit was not opened. The reference character was still weakened at the trade; the Kuluu character was not.",
+   "evidence": "artifacts/survey-b64a-w93/c1-ref-loss-trade.png, c1-kuluu-loss-trade.png, c1-ref-chat.json, c1-kuluu-chat.json; docs/trial-goldens/battlefield-loss-exit-trade.json"
+  }
+ ]
+}
