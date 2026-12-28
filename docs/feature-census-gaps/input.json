@@ -445,12 +445,12 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "partial 2026-12-27: paired; the reason class of the difference is undecided",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "chart": "docs/charts/input-mouse-camera-drags.md#window-focus-loss-during-a-right-drag",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -458,7 +458,11 @@
     "Windows delivery of the release to an inactive window",
     "SDL release on focus loss in the reference host"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Real window focus loss during a right-drag: whether camera motion stops"
+   ]
   },
   {
    "family": "input",
@@ -468,18 +472,23 @@
    "owner_bead": "kuluu-next-znnrh",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local"
    },
-   "evidence": "docs/mouse-cam-type2-drag-paired-observations-implement-d433-w78-20261225.json",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "chart": "docs/charts/input-mouse-camera-drags.md#keyboard-size-compact-2-left-drag",
    "chart_game": "30261102_0",
    "chart_unknowns": [
     "Compact 2 taken as keyboard config 0x42 = 2; no menu label read"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Keyboard Size Compact 2 left drag: walk, camera or no action",
+    "input: Mouse Control Type 2 with Keyboard Size Compact 2: a left drag measures the camera drag from the window centre"
+   ]
   },
   {
    "family": "input",
@@ -513,7 +522,7 @@
   {
    "family": "input",
    "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-zqlo.31.182",
    "confidence": "exists",
@@ -530,7 +539,12 @@
     "Inputs behind 0x100a6240, 0x101f0670, 0x101b3fc0 and pad actions 0x89 and 0x8a",
     "Behaviour during a button drag"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true,
+   "scorecard_rows": [
+    "input: Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus"
+   ],
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json"
   }
  ]
 }

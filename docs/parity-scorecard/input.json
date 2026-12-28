@@ -1083,6 +1083,45 @@
    "bead": "kuluu-next-kva4.20",
    "evidence": "artifacts/implement-d433-w263/kv2_kuluu.png",
    "identity": "d433-w263-d5b13aeec"
+  },
+  {
+   "family": "input",
+   "scenario": "Keyboard Size Compact 2 left drag: walk, camera or no action",
+   "status": "matched",
+   "reason": "Both clients turn the camera and the player does not move, with similar rates from a centre press.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Mouse Control Type 2 with Keyboard Size Compact 2: a left drag measures the camera drag from the window centre",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "A still left press 96 px right of centre turns the reference camera about 103 degrees in 2.5 s; Kuluu does not turn.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Real window focus loss during a right-drag: whether camera motion stops",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference port keeps turning until the release; Kuluu stops at the focus loss. Undecided: the port releases DirectInput state but posts no button release, native Windows is not observed, and keeping the Kuluu stop may be preferred.",
+   "bead": "kuluu-next-znnrh",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Trade window opened by keyboard while a still pointer rests over a cell: which cell has focus",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "NPC trade opened with Enter with the pointer resting on the third cell of row two: the reference keeps the first cell, Kuluu focuses the rested cell.",
+   "bead": "kuluu-next-zqlo.31.182",
+   "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   }
  ]
 }
