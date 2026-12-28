@@ -87,3 +87,26 @@ Quick disengage, before the battle track has started:
 - The five installed files whose header id differs from the file name.
 - The volume setting that moves the start level. Recorded logs show -298 and -538 hundredths of a decibel.
 - Why one zone-change log reads "fades in from -4351", a level near the fade target. It was not a battle return.
+
+## Defeat slot
+
+Static read, 2026-12-28, game 30261102_0. No client was run.
+
+Question: what starts and ends the defeat track?
+
+### Rule
+
+- The selector takes slot 5 while the own entity live status is 2 or 3. It does not read HP.
+- A packet status change fills only a pending status.
+- The entity update copies it to the live status when the actor transition allows it.
+- So an early raise accept does not stop the track while the K.O. and raise routines run.
+- The track stops when the live status changes, after the usual slot-switch fade.
+
+### Where it was read
+
+Selector `f_10093e50`, dead test `f_10097a60`, pending status +0x16c (`f_1009d0f0`), live status +0x170.
+Apply step `f_1008e9a0`, transition `f_1008b460`, actor ready test `f_100d12d0`.
+
+### Unknowns
+
+The branch of `f_1008b460` that completes a dead to idle change was not traced.
