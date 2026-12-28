@@ -18,8 +18,8 @@ use crate::view_native::target_selection::party_cursor;
 #[cfg(test)]
 use crate::view_native::target_selection::sub_target::{cursor_ended, sync_sub_target_open};
 pub(super) use crate::view_native::target_selection::sub_target::{
-    gather_filtered_sub_targets, gather_sub_target_entities, open_sub_target,
-    open_sub_target_narrowed, open_typed_spell_sub_target,
+    gather_filtered_sub_targets, gather_sub_target_entities, open_held_line_sub_target,
+    open_sub_target, open_sub_target_narrowed, open_typed_spell_sub_target,
 };
 
 mod ability_groups;
@@ -1861,12 +1861,11 @@ fn apply_chat_action_in(
                         fishing_gate.is_ready(),
                     ),
                     SlashOutcome::HoldForSubTarget { narrow } => {
-                        let pick = open_sub_target_narrowed(
-                            kuluu_render::input_mode::SubTargetAction::HeldLine,
+                        let pick = open_held_line_sub_target(
+                            trimmed,
                             *narrow,
                             current_target,
                             scene_state,
-                            InputMode::World,
                         );
                         if let (Some(_), Some(tokens)) =
                             (&pick, slash_writers.text_tokens.as_deref_mut())
@@ -5507,11 +5506,15 @@ mod sub_target_pick_tests {
     }
 
     #[test]
-    fn a_typed_cursor_opens_on_the_main_target_of_any_kind() {
+    fn a_typed_cursor_keeps_a_friendly_main_target_and_leaves_a_hostile_one() {
         let mut scene = party_scene();
-        for id in [PARTY_ID, NPC_ID, MOB_ID] {
+        for id in [PARTY_ID, NPC_ID] {
             assert_eq!(typed_open(&mut scene, Some(id)).candidate, Some(id));
         }
+        assert_eq!(
+            typed_open(&mut scene, Some(MOB_ID)).candidate,
+            Some(SELF_ID)
+        );
     }
 
     #[test]
