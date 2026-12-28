@@ -4395,6 +4395,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ForcedMove { .. } => (),
         AgentEvent::ZoneLineEntered { .. } => (),
         AgentEvent::ZoneLineRefused { .. } => (),
+        AgentEvent::SubAreaDropped => (),
         AgentEvent::MapGroupMember { .. } => (),
         AgentEvent::MogHouseExitRequested => (),
         AgentEvent::SetFps { .. } => (),
