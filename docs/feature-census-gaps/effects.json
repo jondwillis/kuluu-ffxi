@@ -258,6 +258,14 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
    "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named"
+  },
+  {
+   "family": "effects",
+   "scenario": "Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.251",
+   "basis": "Static read of the reference creation interpreter; no trial: docs/parent-colour-copy-static-read-implement-2d89-w35-20261228.json"
   }
  ]
 }
