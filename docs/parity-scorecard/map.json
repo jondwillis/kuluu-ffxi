@@ -816,22 +816,22 @@
   {
    "family": "map",
    "scenario": "Full Map draws the ZoneChange marker (category 5) in Windurst Walls",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a blue segmented ring at the category 5 table position; Kuluu draws none.",
+   "reason": "d5b13aeec, paired: blue ring with dot at the same place and colour (62,156,224 against 65,159,224).",
    "bead": "kuluu-next-rvly.52",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/w239b_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "map",
    "scenario": "Full Map draws the Up and Down markers (categories 7 and 8) in Fort Ghelsba",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference draws a teal up arrow and a teal down arrow at the category 7 and 8 positions; Kuluu draws none.",
+   "reason": "d5b13aeec, paired: both arrows at the table places in the same blue-teal; the thinner arrow is owned art inside the tolerance.",
    "bead": "kuluu-next-rvly.52",
-   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json map-markers; artifacts/survey-b64a-w78/rvly.51/",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/w141_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "map",

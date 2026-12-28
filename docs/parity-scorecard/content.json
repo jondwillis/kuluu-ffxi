@@ -3980,9 +3980,9 @@
    "scenario": "Rendezvous Point event 779 with Talk parameter 0 = zone id: camera route per fellow race after Yes (synthetic provider)",
    "status": "unverified",
    "reason_class": "undecided",
-   "reason": "The script starts a route of DAT 30739 only when parameter 0 is a zone id; every paired run sent 0.",
-   "bead": "kuluu-next-f6s0.27.15.5",
-   "evidence": "docs/rendezvous-point-event-779-camera-cause-implement-084c-w803-20261227.json",
+   "reason": "One fellow race was paired at 243, 231, 236, 238 and 50 and its camera routes matched; the other races are not paired.",
+   "bead": "kuluu-next-f6s0.27.15.10",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
    "identity": "november"
   },
   {

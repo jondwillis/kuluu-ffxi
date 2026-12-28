@@ -877,12 +877,12 @@
   {
    "family": "vendor",
    "scenario": "Erudite Moogle confirm line: roman-numeral suffix of the item name highlighted (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws II and III white; the reference draws them green with the item name.",
+   "reason": "d5b13aeec: II and III take the item colour with the whole name, as in the stored reference frame.",
    "bead": "kuluu-next-f6s0.28.17.3",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "vendor",
