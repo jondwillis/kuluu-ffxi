@@ -338,12 +338,25 @@
    "owner_bead": "kuluu-next-f6s0.24.31",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "mog house gardening fixture"
    },
-   "evidence": "artifacts/implement-1462-w74 artifacts/implement-1462-w68"
+   "evidence": "artifacts/implement-1462-w74 artifacts/implement-1462-w68",
+   "chart": "docs/charts/mog-house-furnishing-generators.md#mature-flowerpot-glow-generators",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "camera point used by the distance test is inferred to be the eye",
+    "generator transform contents and whether it follows the actor after activation",
+    "whether the first update can emit before the plant actor is placed",
+    "a sample with no generator running is not explained",
+    "bind guards (actor virtual +0x124, byte +0xB2 bit 1) not followed",
+    "whether the update task pauses when the actor is hidden",
+    "element pool exhaustion behaviour",
+    "other plant models and stages not decoded"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",
