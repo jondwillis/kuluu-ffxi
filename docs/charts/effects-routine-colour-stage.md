@@ -46,6 +46,23 @@ The blocked stage's own task writes nothing: `f_1005f820` ends it on its first u
 The destructor `f_1005f990` writes a final value only for tasks built with its restore flag, which `0x29` and `0x2A` do not set.
 Only a lock present when a stage starts blocks it; a task that already runs is not checked again. No client run has checked this.
 
+### Other stages that build the colour task
+
+The constructor takes a channel and a finish-on-end flag. Six stage types call it.
+
+| Stage | Actor | Channel | Flag | Handler |
+|---|---|---|---|---|
+| `0x29` / `0x2A` | source / target | main colour (actor vtable `+0x2C` get, `+0x30` set) | 0 | `0x1005BD1C` / `0x1005BD7A` |
+| `0x46` / `0x47` | source / target, class `CXiSkeletonActor` only | overlay colour (`+0x40C` get, `+0x60` set) | 0 | `0x1005B22B` / `0x1005B2A4` |
+| `0xA0` / `0xA1` | source / target | main colour | 1 | `0x1005B2EE` / `0x1005B34C` |
+
+- A new task ends a running task of its own channel only.
+- A foreign `0x88` lock blocks either channel. The lock restores only the main colour when it ends.
+- With the flag, the destructor writes the stage colour. So a cut or replaced fade jumps to its final colour.
+  A new fade then starts from that colour.
+- A blocked task with the flag also writes the stage colour, when its first update destroys it.
+- Shipped: no `0xA0`, and one `0xA1` stage, in `ROM/199/85.DAT` (file 61548) routine `clor`: black, duration 8.
+
 ### Routine `clor` (file 51103, `ROM/185/73.DAT`)
 
 - `main` runs the routine `tgt1` once for each target, and `tgt1` runs `clor`. All colour stages there are `0x2A`.

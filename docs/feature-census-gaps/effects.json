@@ -242,6 +242,22 @@
     "combat: Melee hit spark position on the victim when attacking from the side and from behind"
    ],
    "evidence": "docs/solo-combat-paired-observations-survey-b64a-w114-20261227.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour stage 0xA1 (file 61548 clor): the target's first black dip and the jump to the final colour when the fade is cut",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.15.2",
+   "basis": "Static read and DAT scan 2026-12-28; no client run"
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour lock 0x88 against overlay colour stages 0x46 and 0x47 of another routine",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.15.3",
+   "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named"
   }
  ]
 }
