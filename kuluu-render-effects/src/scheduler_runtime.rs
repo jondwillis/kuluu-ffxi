@@ -44,6 +44,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
 #[cfg(not(target_arch = "wasm32"))]
+mod counter_swing;
+#[cfg(not(target_arch = "wasm32"))]
 mod death;
 pub use kuluu_render_actors::melee_swing::follow_up_swing;
 mod geo_indi;

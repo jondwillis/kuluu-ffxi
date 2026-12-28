@@ -1889,6 +1889,10 @@ pub const EQUIPMENT_CHARGE_OPCODE: u8 = 0x76;
 /// Starts the matching `ls??` release routine; `shlg`, `shso` and `shge` carry it.
 pub const EQUIPMENT_RELEASE_OPCODE: u8 = 0x77;
 
+/// Starts the actor's own counter routine for its movement. Every shipped record is the first stage
+/// of a `cnt0`, and its operand is 0.
+pub const COUNTER_SWING_OPCODE: u8 = 0x5C;
+
 /// Which slot an animation-mode opcode switches, or `None` for any other opcode.
 pub fn anim_mode_slot_of_opcode(raw_type: u8) -> Option<AnimModeSlot> {
     match raw_type {
