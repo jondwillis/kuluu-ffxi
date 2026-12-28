@@ -3525,6 +3525,7 @@ class LocalServer(unittest.TestCase):
         self.assertEqual(mode(why='db'), 'lazy')
         self.assertEqual(mode(why='transport'), 'full')
         self.assertEqual(mode(why='weather'), 'full')
+        self.assertEqual(mode(why='fishing'), 'full')
         self.assertEqual(mode(why='weather', lazy=True), 'lazy')
         self.assertEqual(mode(why='db', full=True), 'full')
         self.assertEqual(mode(why='db', zones='230'), 'subset')

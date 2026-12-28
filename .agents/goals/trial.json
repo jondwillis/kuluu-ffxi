@@ -237,7 +237,8 @@
     {"date": "2026-12-28", "change": "pointer_window.py ignores the Dock's full-display click-through window, and drag --out captures the display and crops, so the OS pointer is in the picture. Cause: every check on the mini was refused as occluded, and -C with -R drops the pointer. Check: pointer_window.py drag on macOS 15 shows the arrow in --out."},
     {"date": "2026-12-28", "change": "Implement mode alone runs the re-trial pass; the skill had said either mode. parity_scorecard.py refuses unknown flags, names the checks that ran in its result line, and prints open rows by wait. Cause: a mistyped --check-beads skipped the Bead checks and still printed PASS."},
     {"date": "2026-12-28", "change": "Read the other host's unpushed rows on /Volumes/Kuluu (or over ssh) before filing a row or gap for its Bead; docs/hosts.md gives the command. Cause: a survey run waited hours for a push, and started a trial for rows that already existed on the mini."},
-    {"date": "2026-12-28", "change": "hub_push.py --sync stops when a scorecard shard has uncommitted rows, because joining shards rewrote them and dropped a row"}
+    {"date": "2026-12-28", "change": "hub_push.py --sync stops when a scorecard shard has uncommitted rows, because joining shards rewrote them and dropped a row"},
+    {"date": "2026-12-28", "change": "synthetic_provider.py takes --why fishing, which starts every zone. Cause: a lazy map server sends fishing messages without the zone base, so both clients print unrelated lines, and a session filed that as a Kuluu bug."}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
