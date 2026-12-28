@@ -155,6 +155,9 @@ struct SlashCtx<'a> {
 /// grounds.
 #[derive(Clone, Copy, Default)]
 pub struct SlashFacts<'a> {
+    /// The order Party > Rearrange gave the own party's list
+    /// (`PartyRowOrder`), for the `<pN>` targets. Empty is the server's order.
+    pub party_order: &'a [u32],
     /// Spells the player has learned. `None` until the server's list arrives.
     pub spells_known: Option<&'a [u16]>,
     /// Whether the job and level rule refuses the spell. `None`, or an input
@@ -3147,7 +3150,11 @@ fn action_id(word: &str, by_name: fn(&str) -> Option<u16>) -> Option<u32> {
 /// The member in one of the eighteen `<pN>`/`<aNN>` slots, in the same order
 /// as the chat text tokens.
 fn party_slot_target(slot: usize, ctx: &SlashCtx) -> Option<(u32, u16)> {
-    let occupants = crate::view_native::party_slots::slot_occupants(ctx.party, ctx.self_char_id);
+    let occupants = crate::view_native::party_slots::slot_occupants(
+        ctx.party,
+        ctx.self_char_id,
+        ctx.facts.party_order,
+    );
     match (*occupants.get(slot)?)? {
         crate::view_native::party_slots::SlotOccupant::Member(member) => {
             Some((member.id, member.target_index(ctx.zone_id)))

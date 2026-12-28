@@ -237,6 +237,8 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without the target selection plugin; a tie of the nearest picks
     /// then falls to roster order.
     actor_order: Option<Res<'w, crate::view_native::target_selection::actor_order::ActorOrder>>,
+    /// Absent without the party menu; `<pN>` then keeps the server's order.
+    party_order: Option<Res<'w, kuluu_render::hud::party_menu::PartyRowOrder>>,
     /// Absent without a player search owner; the search commands then do nothing.
     pub player_searches: Option<ResMut<'w, Messages<PlayerSearchSubmit>>>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
@@ -1153,6 +1155,14 @@ fn nearest_of(
     )
 }
 
+/// The order Party > Rearrange gave the own party's list, empty without one.
+fn party_row_order<'a>(slash_writers: &'a SlashWriters) -> &'a [u32] {
+    slash_writers
+        .party_order
+        .as_deref()
+        .map_or(&[][..], |order| &order.0[..])
+}
+
 /// Expands the line's text tokens through the token owner, when one is
 /// present, and reports tokens that had no value.
 fn resolve_line_tokens(
@@ -1171,6 +1181,7 @@ fn resolve_line_tokens(
                 .as_ref()
                 .and_then(|cell| cell.label()),
         )
+        .with_party_order(&scene_state.snapshot, party_row_order(slash_writers))
         .with_focus(
             slash_writers
                 .focus_target
@@ -1779,6 +1790,7 @@ fn apply_chat_action_in(
                     },
                     scene_state.snapshot.self_pet_targid,
                     crate::view_native::slash_commands::SlashFacts {
+                        party_order: party_row_order(slash_writers),
                         spells_known: scene_state
                             .snapshot
                             .spells_known_received
