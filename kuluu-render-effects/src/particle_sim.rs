@@ -2532,6 +2532,7 @@ fn generator_sound_origin(
 
 fn play_generator_sound(
     se_id: u32,
+    source: Option<crate::audio::SfxSource>,
     near: f32,
     far: f32,
     vertical_weight: f32,
@@ -2539,13 +2540,10 @@ fn play_generator_sound(
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
 ) {
     // sec2 0x4C AudioRangeSetup: full inside near, linear to silence at far.
-    sfx_writer.write(crate::audio::SfxEvent::at_ranged(
-        se_id,
-        origin_pos,
-        near,
-        far,
-        vertical_weight,
-    ));
+    sfx_writer.write(crate::audio::SfxEvent {
+        source,
+        ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
+    });
 }
 
 fn arm_rumble_effect(
@@ -2748,9 +2746,14 @@ pub fn spawn_particle_generators(
             if let Some((sound_assets, sound)) = sound_pair {
                 let global_assets = global.as_ref().map(|g| &g.assets);
                 if let Some(se_id) = generator_se_id(sound_assets, global_assets, &sound.sep_id) {
+                    let source = Some(crate::audio::SfxSource {
+                        owner: ev.actor,
+                        generator: gen_id,
+                    });
                     match generator_sound_origin(sound, ev.actor, target, &attach) {
                         Some(origin) => play_generator_sound(
                             se_id,
+                            source,
                             sound.near,
                             sound.far,
                             sound_vertical_weight(sound),
@@ -2758,7 +2761,10 @@ pub fn spawn_particle_generators(
                             &mut sfx_writer,
                         ),
                         None => {
-                            sfx_writer.write(crate::audio::SfxEvent::new(se_id));
+                            sfx_writer.write(crate::audio::SfxEvent {
+                                source,
+                                ..crate::audio::SfxEvent::new(se_id)
+                            });
                         }
                     };
                     played_sound = true;
@@ -4675,7 +4681,15 @@ fn instantiate_child_generators(
                     info!("animationtest trace: {line}");
                     trace_writer.write(crate::scheduler_runtime::ParticleSpawnTrace(line));
                 }
-                play_generator_sound(*se_id, *near, *far, *vertical_weight, r.pos, sfx_writer);
+                play_generator_sound(
+                    *se_id,
+                    None,
+                    *near,
+                    *far,
+                    *vertical_weight,
+                    r.pos,
+                    sfx_writer,
+                );
             }
             ChildPayload::Distortion {
                 haze_offset,

@@ -10136,15 +10136,21 @@ pub fn tick_live_ffxi_actors(
     }
     let mount_attach_by_rider: &HashMap<u32, RiderSeat> = mount_attach_scratch;
 
-    // World ids whose running routine currently holds an AnimationLock (scheduler_runtime.rs
-    // is_locked_now): while locked the pose pass does not release the routine's Motion clip - a
+    // World ids that a running routine currently holds an AnimationLock on, their own or as its target
+    // (routine_timeline.rs is_locked_now, locked_targets_now): while locked the pose pass does not release the routine's Motion clip - a
     // one-shot pins its end frame in the coordinator, so this is what holds buried/emerged poses
     // until the lock lapses. Built serially before the parallel pass; the set is read-only
     // inside it.
+    let locked_targets: std::collections::HashSet<Entity> = q_scheds
+        .iter()
+        .flat_map(|s| s.locked_targets_now())
+        .collect();
     let animation_locked: std::collections::HashSet<u32> = tracked
         .by_id
         .iter()
-        .filter(|(_id, e)| q_scheds.get(**e).is_ok_and(|s| s.is_locked_now()))
+        .filter(|(_id, e)| {
+            locked_targets.contains(*e) || q_scheds.get(**e).is_ok_and(|s| s.is_locked_now())
+        })
         .map(|(id, _)| *id)
         .collect();
 
