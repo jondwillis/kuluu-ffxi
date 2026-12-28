@@ -54,6 +54,9 @@
   "chocobo race/banners": [
    {"path": "artifacts/implement-084c-w712/reference_banner_sheet.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json", "note": "Chocobo Races title, countdown 3/2/1 and START, zone 70 event 210"}
   ],
+  "combat/recovery-echo-dark": [
+   {"path": "artifacts/implement-d433-w272/cure/f000245.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Cure echo over a dark background"}
+  ],
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
@@ -212,6 +215,11 @@
   ],
   "help-desk/root": [
    {"path": "artifacts/implement-084c-w749/rhelp_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Help Desk root"}
+  ],
+  "helpdesk/primer-page": [
+   {"path": "artifacts/implement-d433-w272/primer/p_ul.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page panned to the top-left stop, default 2x zoom"},
+   {"path": "artifacts/implement-d433-w272/primer/q1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page at its default view after open"},
+   {"path": "artifacts/implement-d433-w272/primer/y0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page at the minimum (fit width) zoom"}
   ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
@@ -573,6 +581,9 @@
   "question-box/tractor": [
    {"path": "artifacts/implement-084c-w443/h06-tractor-box.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Accept Tractor? question: Home Point box with Yes and No pills"}
   ],
+  "quests/roe-claim-close": [
+   {"path": "artifacts/implement-d433-w272/claim/f000052.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Claim Yes: only the prompt shrinks; the detail is already gone"}
+  ],
   "quests/roe-current": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/roe_current.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Current page with 1/30, page arrows"}
   ],
@@ -605,6 +616,9 @@
    {"path": "artifacts/implement-084c-w302/item4_eminence/quests_root.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Quests root: RoE count, Sparks, Unity Accolades and Deeds rows"},
    {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"},
    {"path": "artifacts/implement-084c-w575/q2r_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-f6s0.21.5: Quests root with Unity Accolades 300"}
+  ],
+  "quests/vanabout-hold-prompt": [
+   {"path": "artifacts/implement-d433-w272/hold/s5.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Vana'Bout hold prompt with the gauge at 40 percent before a freeze lock"}
   ],
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
@@ -735,7 +749,9 @@
   ],
   "trade/item-list": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at maximum"},
-   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"}
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"},
+   {"path": "artifacts/implement-d433-w272/trade/t9.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Filled trade slot reopens the list at the last list row"},
+   {"path": "artifacts/implement-d433-w272/trade/u3.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "New trade window opens the list at row 0"}
   ],
   "trade/items-list-focus-a": [
    {"path": "artifacts/implement-084c-w540/v1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "NPC trade beside Items list; compare v2 for focused and unfocused menu body"}
