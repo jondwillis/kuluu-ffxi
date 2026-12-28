@@ -84,6 +84,7 @@ The reset does not clear the holdoff count (`0x10457F24`). Only the camera setup
 | Rala Waterways, second `setPos`, sent 0.767 under | pitch 0.138 | 0.134 (one follow stage) to 0.208 (two) | 0.359 |
 
 The eye seats on the sent height, not on the ground under the feet. A placement from a spot at full distance has no count left and gives 0.359.
+Sent onto the feet at 30 FPS, the count runs out while the look point still rises. The eye rides that last part and ends 2.28 up, as the reference does (`docs/stage48-checks-implement-d433-w323-20261228.json`).
 Kuluu's look-at has no still frame, so Kuluu takes that frame's ticks off the count at once. The results are equal.
 The replay is `artifacts/implement-d433-w285/`.
 
