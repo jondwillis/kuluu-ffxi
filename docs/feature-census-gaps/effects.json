@@ -134,15 +134,18 @@
    "family": "effects",
    "scenario": "Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring",
    "basis": "implement-3471-w185 census 2026-12-21 and implement-084c-w522 decode 62230f78b (on main); reference not observed; which routine draws them not identified. 2026-12-27 survey-b64a-w116 live: the Strange Apparatus (entity 17555994) is present after about a minute in the zone and the pool frames match in both clients. No event was started: /target by name, /targetnpc and tab did not select it. The server onTrigger starts event 11 and onTrade event 13; try those next.",
-   "reachability": "Strange Apparatus, zone 190, !pos -260 7 -144. Kuluu selects it with Tab, the reference with Enter; events 11 and 13 (after a trigger, !cs 13 0 0 1474 0 0 0 0 190) run in both without monitor text. Next: read events 11 to 13 of actor 17555994 in ROM/20/127.DAT for the branch that runs moji.",
-   "owner_bead": "kuluu-next-fk50.238",
+   "reachability": "Route that runs moji: !pos -260 7 -144 190; pair_drive face -260 7 -145 -260.01 -142.05; /targetnpc; Enter and finish event 11; !cs 13 0 0 1474 0 0 0 0 0; Enter once on the first message, then wait. Event 13 with num[7] not 0 refuses; events 11 and 12 have no moji.",
+   "owner_bead": "kuluu-next-fk50.242",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-28 (survey-1bba-w10)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
-   }
+   },
+   "scorecard_rows": [
+    "effects: Effects that draw the 4-bit 'ji' textures (files 271-304): glyph strokes, alpha and mirroring"
+   ]
   },
   {
    "family": "effects",

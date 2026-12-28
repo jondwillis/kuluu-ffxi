@@ -40,6 +40,23 @@
     "artifacts/survey-1bba-w10/sky/v1200_ref.png",
     "artifacts/survey-1bba-w10/sky/v1200_kuluu.png"
    ]
+  },
+  {
+   "bead": "kuluu-next-fk50.238",
+   "result": "different",
+   "subject": "ji glyph textures, zone 190 Strange Apparatus 17555994, event 13 with num[7]=0",
+   "pose": "zone 190, the face pose above, default follow camera; both frames at the same view",
+   "route": "!pos -260 7 -144 190; pair_drive face -260 7 -145 -260.01 -142.05; /targetnpc; Enter and finish event 11; !cs 13 0 0 1474 0 0 0 0 0; Enter once on the first message, then wait",
+   "reading": "Reference draws a framed dark red monitor above the basin with lines of glyph text. Kuluu draws a faint dark red panel only: no frame and no glyph. Reference census: mt_d moj2, mnt2, fuc2 and fut2 hold one live element each (yaz1, naz1 also run). Kuluu census: only naz1 and yaz1.",
+   "cause": "Kuluu drops the child bindings moj2, mnt2, fuc2 and fut2 of file 290: 'has no drawable mesh' (kuluu log at the routine start; particle_sim.rs). Why resolve_mesh fails is not studied.",
+   "limits": "Default follow camera, so the reference glyphs are about 3 px high; strokes, alpha and mirroring were not compared, because Kuluu draws no glyph.",
+   "fix_bead": "kuluu-next-fk50.242",
+   "evidence": [
+    "artifacts/survey-1bba-w10/ji/run1_ref.png",
+    "artifacts/survey-1bba-w10/ji/run1_kuluu.png",
+    "artifacts/survey-1bba-w10/ji/census_ref.json",
+    "artifacts/survey-1bba-w10/ji/kuluu_dropped.log"
+   ]
   }
  ]
 }
