@@ -5358,6 +5358,23 @@
    "residual_of": "world-render: Mount idle standing seen by another player, the other mount ids: loop and pose",
    "basis": "survey-b64a-w93 paired five ids for model and motion; Crab and adamantoise have one view each.",
    "reachability": "La Theine pair, !addallmounts, /mount <name> alternately (wait 75 s per character); level the reference observer camera so the rider is in frame."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
+   "state": "charted 2026-12-27",
+   "priority": 3,
+   "owner_bead": "kuluu-next-uv3r",
+   "confidence": "exists",
+   "basis": "Residual of the footmark count gap. The chart reads materials 3, 4 and 8 as footmark ground and an actor scale on the generator; Kuluu gives material 8 none and uses the default scale. survey-b64a-w98 ran on sand only.",
+   "reachability": "Two leased characters, one Tarutaru and one Galka. Run 4 s in shallow water with Footstep Effects ON; take reference_particle_census --elements and the Kuluu census, then a frame of one footmark each.",
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-behind-a-running-character",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether actor scale reaches the drawn size"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json"
   }
  ]
 }
