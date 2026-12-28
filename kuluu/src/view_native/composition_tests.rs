@@ -141,6 +141,25 @@ fn only_the_enhanced_profile_names_the_input_in_hints() {
     }
 }
 
+/// The reference's window-change key only toggles the list and Options, so only the enhanced
+/// profile lets it step through the bags.
+#[test]
+fn only_the_enhanced_profile_cycles_item_bags() {
+    use kuluu_render::hud::item_bag_tabs::ItemBagTabsPlugin;
+    use kuluu_render::hud::item_detail::SortOptions;
+    for (profile, cycles) in [
+        (CommandMenuProfile::Baseline, false),
+        (CommandMenuProfile::Enhanced, true),
+    ] {
+        let (app, _runtime) = composed_client(profile);
+        assert_eq!(app.is_plugin_added::<ItemBagTabsPlugin>(), cycles);
+        assert_eq!(
+            app.world().resource::<SortOptions>().window_key_cycles_bags,
+            cycles
+        );
+    }
+}
+
 #[test]
 fn a_conflicting_system_fails_the_initialization() {
     #[derive(Component)]

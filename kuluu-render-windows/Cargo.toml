@@ -31,10 +31,6 @@ enhanced-cast-bar = []
 # opens.
 enhanced-treasure-list = []
 
-# Enhanced (non-retail): a bag tab strip above the Items list. The reference
-# window has no strip; it changes panes with the window-change key.
-enhanced-item-bag-tabs = []
-
 # Enhanced (non-retail): a name and HP card beside the pointer over an actor.
 # The reference draws no card on mouse-over; click targeting is the same either way.
 enhanced-entity-hover-card = []

@@ -106,8 +106,6 @@ impl PluginGroup for HudPresentationPlugins {
         let group = group.add(crate::hud::cast_bar::CastBarPlugin::new(s));
         #[cfg(feature = "enhanced-treasure-list")]
         let group = group.add(crate::hud::treasure_pool::TreasurePoolListPlugin::new(s));
-        #[cfg(feature = "enhanced-item-bag-tabs")]
-        let group = group.add(crate::hud::item_bag_tabs::ItemBagTabsPlugin);
         #[cfg(feature = "enhanced-entity-hover-card")]
         let group = group.add(crate::hud::entity_hover_card::EntityHoverCardPlugin::new(s));
         group
