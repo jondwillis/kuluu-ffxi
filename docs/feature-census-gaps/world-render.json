@@ -4805,7 +4805,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Point lights applied to one actor model and one zone chunk beside two lamps at night"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5006,7 +5007,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Drawn weather at zone-in: the s2c 0x00A current weather draws at once (La Theine)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
