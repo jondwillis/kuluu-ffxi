@@ -3,14 +3,39 @@
 
 use bevy::prelude::*;
 use kuluu_render_actors::scene::Target;
+use kuluu_render_core::frame_clock::RETAIL_FPS;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// The pulse all names share. The counter rises on every rendered frame, so a
-/// new target does not restart it and the period follows the frame rate.
+/// The part of a reference frame a rendered frame may fall short by and still step, so pacing
+/// jitter at 30 FPS does not skip a step.
+const PACING_SLACK: f32 = 0.1;
+
+/// The pulse all names share, so a new target does not restart it.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct NameplatePulse {
     pub actor: Option<u32>,
     pub frame: u32,
+}
+
+/// Paces the counter as the reference's 30 FPS frame loop does: one step a rendered frame, and
+/// no more than [`RETAIL_FPS`] steps a second.
+#[derive(Debug, Default, Clone, Copy)]
+pub(super) struct PulseClock {
+    /// Reference frames of time not yet stepped.
+    owed: f32,
+}
+
+impl PulseClock {
+    /// Whether a rendered frame of `seconds` steps the counter.
+    fn steps(&mut self, seconds: f32) -> bool {
+        self.owed += seconds * RETAIL_FPS;
+        let step = self.owed >= 1.0 - PACING_SLACK;
+        if step {
+            // A slow frame steps once; the time it has over does not pile up.
+            self.owed = (self.owed - 1.0).min(1.0);
+        }
+        step
+    }
 }
 
 /// The part of a plate's texture that takes the pulse, as `(u0, v0, u1, v1)`:
@@ -48,9 +73,13 @@ fn pulse_actor(mode: Option<&InputMode>, target: Option<u32>) -> Option<u32> {
 pub(super) fn step_nameplate_pulse(
     mode: Option<Res<InputMode>>,
     target: Option<Res<Target>>,
+    time: Option<Res<Time>>,
+    mut clock: Local<PulseClock>,
     mut pulse: ResMut<NameplatePulse>,
 ) {
-    pulse.frame = pulse.frame.wrapping_add(1);
+    if time.is_some_and(|time| clock.steps(time.delta_secs())) {
+        pulse.frame = pulse.frame.wrapping_add(1);
+    }
     pulse.actor = pulse_actor(mode.as_deref(), target.and_then(|target| target.id));
 }
 
@@ -73,15 +102,29 @@ mod tests {
         assert_eq!(pulse_actor(Some(&InputMode::World), None), None);
     }
 
-    #[test]
-    fn the_counter_steps_once_a_frame_whatever_the_clock_says() {
+    /// The counter after `seconds` of frames at `fps`.
+    fn counted(fps: u32, seconds: u32) -> u32 {
         let mut app = App::new();
         app.init_resource::<NameplatePulse>()
+            .init_resource::<Time>()
             .add_systems(Update, step_nameplate_pulse);
-        for _ in 0..3 {
+        for _ in 0..fps * seconds {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f64(1.0 / f64::from(fps)));
             app.update();
         }
-        assert_eq!(app.world().resource::<NameplatePulse>().frame, 3);
+        app.world().resource::<NameplatePulse>().frame
+    }
+
+    #[test]
+    fn the_counter_steps_once_a_frame_and_at_most_thirty_times_a_second() {
+        assert_eq!(counted(15, 4), 60, "once a frame below 30 FPS");
+        assert_eq!(counted(30, 4), 120);
+        for fps in [60, 144] {
+            let steps = counted(fps, 4);
+            assert!((119..=121).contains(&steps), "{fps} FPS counted {steps}");
+        }
     }
 
     #[test]

@@ -71,7 +71,7 @@ const NAME_SCREEN_SCALE: f32 = 0.002_343_75;
 pub const NAME_LINE_HEIGHT_UNITS: f32 = 8.0;
 const NAME_LINE_SCREEN_FRACTION: f32 = NAME_SCREEN_SCALE * NAME_LINE_HEIGHT_UNITS;
 
-// Alpha pulse of the selected name, one step per rendered frame
+// Alpha pulse of the selected name, one step per reference frame
 // (docs/charts/nameplate-target-pulse.md, a static read). Unverified on screen:
 // the depth of the pulse. Check: a per-frame luminance series on the reference.
 const TARGET_PULSE_DEGREES_PER_FRAME: u32 = 16;

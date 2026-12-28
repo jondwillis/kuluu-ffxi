@@ -277,8 +277,7 @@ impl ChatPanelDecay {
         } else {
             1.0
         };
-        // A frame counts as one sixtieth at least, as in the reference.
-        self.scroll_secs = (self.scroll_secs - dt.max(1.0 / 60.0) * rate).max(0.0);
+        self.scroll_secs = (self.scroll_secs - dt * rate).max(0.0);
         let before = self.waiting;
         while self.waiting > 0
             && self.scroll_secs < self.waiting as f32 * LINE_SCROLL_SECS - QUEUE_SLACK_SECS
@@ -5555,9 +5554,27 @@ mod tests {
     }
 
     #[test]
+    fn the_wait_between_lines_is_time_not_frames() {
+        for fps in [15_u32, 30, 60, 144] {
+            let dt = 1.0 / fps as f32;
+            let mut decay = drawn_panel();
+            assert_eq!(decay.queue_lines(2, dt, false), 1, "{fps}");
+            let mut frames = 1;
+            while decay.queue_lines(0, dt, false) == 0 {
+                frames += 1;
+            }
+            let secs = frames as f32 * dt;
+            assert!(
+                (LINE_SCROLL_SECS - 1e-3..=LINE_SCROLL_SECS + dt + 1e-3).contains(&secs),
+                "{fps} FPS waited {secs}"
+            );
+        }
+    }
+
+    #[test]
     fn a_single_line_enters_on_its_own_frame() {
         let mut decay = drawn_panel();
-        assert_eq!(decay.queue_lines(1, 0.0, false), 1);
+        assert_eq!(decay.queue_lines(1, 1.0 / 144.0, false), 1);
         assert_eq!(decay.queue_lines(1, 0.5, false), 1);
     }
 
