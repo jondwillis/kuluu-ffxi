@@ -1,8 +1,16 @@
 {
  "date": "2026-12-27",
  "actor": "survey-b64a-w93",
- "reference": {"pin": "4cb22de1", "game": "30261102_0", "profile": "baseline --timing"},
- "kuluu": {"commit": "dcaa04d5f", "executable": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f", "profile": "baseline --timing"},
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline --timing"
+ },
+ "kuluu": {
+  "commit": "dcaa04d5f",
+  "executable": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f",
+  "profile": "baseline --timing"
+ },
  "server": "shared xi-trial",
  "host_load": "about 45-65 on 10 cores; no time values scored",
  "fixture": "Surveyref (9, reference), Surveynat (10, Kuluu), solo, level cap 20",
@@ -16,6 +24,38 @@
    "verdict": "matched",
    "limit": "cracked orb; the entry menu with a fresh orb after the exit was not opened. The reference character was still weakened at the trade; the Kuluu character was not.",
    "evidence": "artifacts/survey-b64a-w93/c1-ref-loss-trade.png, c1-kuluu-loss-trade.png, c1-ref-chat.json, c1-kuluu-chat.json; docs/trial-goldens/battlefield-loss-exit-trade.json"
+  },
+  {
+   "case": "C2a remote mount idle",
+   "bead": "kuluu-next-f6s0.30.29",
+   "steps": "La Theine, riders and watchers 10 yalms apart facing each other. One client uses /mount <name> while the other stands on foot, then the roles swap. Three captures per view.",
+   "verdict": "matched for Moogle, Dhalmel, Bomb, Omega, Goobbue: same mount model in both views and the model moves between frames while standing",
+   "limit": "Loop period not scored. Rider pose not compared where the reference camera cut the rider off (Omega, Goobbue, Dhalmel). Crab: only the reference view of a Kuluu rider shows the mount (the reference rider's /mount was refused by recast). Adamantoise: only the reference view was kept.",
+   "evidence": "artifacts/survey-b64a-w93/c2-remote-moogle-dhalmel.png, c2-remote-bomb-omega-goobbue.png, c2-remote-omega-goobbue-second.png, c2-remote-goobbue-crop.png, c2-adamantoise-remote-ref.png"
+  },
+  {
+   "case": "C2b adamantoise chase framing",
+   "bead": "kuluu-next-f6s0.30.29",
+   "reference": "eye 4.0 behind, 3.6 above the feet, pitch 0.3586; the rider is cut off at the top, shell about 62% of frame width",
+   "kuluu": "eye 4.0 behind, 3.6 above the feet, pitch 0.3588; the rider is cut off at the top, shell about 60% of frame width",
+   "verdict": "matched",
+   "evidence": "artifacts/survey-b64a-w93/c2-m25-own-ref.png, c2-m25-own-kuluu.png, c2-camera-read.sh"
+  },
+  {
+   "case": "chart wws.37 mounted camera settle",
+   "bead": "kuluu-next-wws.37",
+   "steps": "Adamantoise. !pos while mounted, from the default view and after holding the camera-up key for 1 s. Read eye with reference_readback.py --sun, pitch with camera_view.py, Kuluu world_input.",
+   "reference": "default view: eye 4.0 behind, 3.6 above feet, pitch 0.359. After a tilt: eye 2.0 above the set height, pitch -0.067, stable 15 s (2 of 2); a second set then gave 0.359.",
+   "kuluu": "pitch 0.359 and eye 3.6 above feet in both cases (2 of 2)",
+   "verdict": "default view matched; after a tilt different (kuluu-next-wws.38). chart_held false: the chart says nothing of the old view survives the reset."
   }
+ ],
+ "not_run": [
+  "kuluu-next-zdd.111 pad stick on the Primer page",
+  "chart zdd.99 gamepad Options box",
+  "chart f6s0.37.9 target name pulse"
+ ],
+ "notes": [
+  "The virtual-gamepad reference on this host is build/reference-vpad-p3ap (run-reference.py --reference-root); its revision 12803485 has no camera or focal address table. /Users/jon/src/xi-ref-vpad has no built app."
  ]
 }

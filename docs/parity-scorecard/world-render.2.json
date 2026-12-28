@@ -12436,6 +12436,15 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: Moogle, Dhalmel, Bomb, Omega and Goobbue seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player and animate it while standing. Loop period and hidden rider pose are not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
   }
  ]
 }
