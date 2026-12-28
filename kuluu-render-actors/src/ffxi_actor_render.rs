@@ -9134,6 +9134,8 @@ pub struct SnapshotActorState {
     /// A PC's animationSpeed byte, the base its seen ground speed is measured against when choosing
     /// its locomotion clip and rate (`crate::actor_motion::observed_motion_speed`). `None` for other kinds.
     pc_speed_base: Option<u8>,
+    /// [`crate::actor_motion::packet_walk_limit`] of a player on foot.
+    pc_walk_limit: Option<f32>,
     /// This entity's half of the look-at gate chain: whether its stamped record Type makes it aimable
     /// at all (`crate::look_at_gates::look_at_target_record_allows`, over the byte retail stamps at
     /// `ent+0xEE` from the 0x0E `look.size`; doors, lifts and ships are never look-at targets).
@@ -9163,6 +9165,7 @@ impl SnapshotActorState {
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
             pc_speed_base: None,
+            pc_walk_limit: None,
             look_at_target_record_allowed: false,
         }
     }
@@ -9727,6 +9730,9 @@ pub fn tick_live_ffxi_actors(
                     .then(|| (e.speed, e.speed_base)),
                     pc_speed_base: (e.kind == kuluu_snapshot::EntityKind::Pc)
                         .then_some(e.speed_base),
+                    pc_walk_limit: (e.kind == kuluu_snapshot::EntityKind::Pc && e.mount.is_none())
+                        .then(|| crate::actor_motion::packet_walk_limit(e.speed, e.speed_base))
+                        .flatten(),
                     look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
                         e.drawn_look().as_ref(),
                     ),
@@ -9767,6 +9773,7 @@ pub fn tick_live_ffxi_actors(
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
                         pc_speed_base: None,
+                        pc_walk_limit: None,
                         // A mount actor mirrors its rider's entity look, and retail has no separate
                         // record for a mount at all (the rider is the entity), so it inherits the
                         // rider's verdict rather than inventing one.
@@ -10403,7 +10410,8 @@ pub fn tick_live_ffxi_actors(
                     world_id: motion_id,
                     incarnation: _entity.to_bits(),
                 })
-            }).flatten();
+            }).flatten().copied();
+            let walk_limit = snap.and_then(|s| s.pc_walk_limit);
             // A server-paced actor that keeps its own placement, a relayed player and a relayed
             // rider's mount take only the gait from the speed filter. Flying and sliding bodies
             // keep the wire-byte pick.
@@ -10419,7 +10427,8 @@ pub fn tick_live_ffxi_actors(
                     motion.presentations.gait_of(motion_id)
                 }
             })
-            .flatten();
+            .flatten()
+            .map(|sample| sample.limited(walk_limit));
             // Input-driven self picks walk or run from its packet speed and plays the clip at its rate
             // (actor_motion::locomotion_for_motion_speed). A seen PC takes the same from the speed
             // filter, and from its motion speed where no filter frame exists yet.
@@ -10451,6 +10460,7 @@ pub fn tick_live_ffxi_actors(
             {
                 snap.and_then(|s| s.pc_speed_base)
                     .and_then(|base| crate::actor_motion::observed_motion_speed(sample.speed, base))
+                    .map(|seen| walk_limit.map_or(seen, |limit| seen.min(limit)))
                     .map(crate::actor_motion::locomotion_for_motion_speed)
             } else {
                 None

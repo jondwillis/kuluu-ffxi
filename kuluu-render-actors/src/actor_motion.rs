@@ -241,6 +241,19 @@ pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f3
     })
 }
 
+/// The most motion speed a relayed player takes from its seen ground travel, when its packet
+/// speed is a walk. Half the animation base is the walk and run boundary, where the noise of the
+/// seen speed swaps the two clips on every few frames. The reference has no such limit
+/// (docs/event-log-hold-motion-and-defeat-music-paired-observations-survey-b64a-w139-20261228.json).
+/// `None` for a faster packet speed, a zero one and a zero base.
+pub fn packet_walk_limit(packet_speed: u8, speed_base: u8) -> Option<f32> {
+    if packet_speed == 0 || speed_base == 0 {
+        return None;
+    }
+    let ratio = f32::from(packet_speed) / f32::from(speed_base);
+    (ratio <= crate::npc_presentation_motion::WALK_MOTION_SPEED_LIMIT).then_some(ratio)
+}
+
 /// The share of its event context's animation speed that an actor takes while the event runs
 /// (docs/event-op-91-actor-speed-implement-084c-w76-20261224.json).
 const EVENT_ACTOR_SPEED_SCALE: f32 = 0.8;
@@ -285,6 +298,16 @@ pub fn motion_speed_over(ground_speed_yps: f32, animation_speed_yps: f32) -> f32
 mod tests {
     use super::*;
     use crate::npc_presentation_motion::LocomotionGait;
+
+    #[test]
+    fn a_walking_packet_speed_limits_the_seen_motion_speed() {
+        assert_eq!(packet_walk_limit(50, 100), Some(0.5));
+        assert_eq!(packet_walk_limit(12, 50), Some(0.24));
+        assert_eq!(packet_walk_limit(75, 100), None);
+        assert_eq!(packet_walk_limit(50, 50), None);
+        assert_eq!(packet_walk_limit(0, 50), None);
+        assert_eq!(packet_walk_limit(50, 0), None);
+    }
 
     /// Zone 261 event 36 after 0x91 sets 10.0: the reference covers 7.25 yalms per second while
     /// its run clip plays at 27.10 of its 30 nominal frames per second.

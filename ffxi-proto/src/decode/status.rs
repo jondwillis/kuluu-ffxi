@@ -101,6 +101,14 @@ pub struct CharStatus {
 }
 
 impl CharStatus {
+    /// The player's radius byte, in tenths of a yalm (packet byte 0x59,
+    /// vendor/server/src/map/packets/char_status.cpp `model_hitbox_size`).
+    pub fn model_radius(body: &[u8]) -> Option<u8> {
+        body.get(Self::MODEL_RADIUS_OFFSET).copied()
+    }
+
+    const MODEL_RADIUS_OFFSET: usize = 0x59 - 4;
+
     // These payload-relative spans exclude the four-byte subrecord header.
     pub(crate) const EFFECT_LOW_OFFSET: usize = 0;
     pub(crate) const EFFECT_HIGH_OFFSET: usize = 72;

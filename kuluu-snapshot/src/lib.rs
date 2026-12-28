@@ -2283,6 +2283,10 @@ pub struct SceneSnapshot {
     /// request, also when [`Self::weather`] repeats.
     #[serde(default)]
     pub weather_requests: u32,
+
+    /// Each actor's radius byte, in tenths of a yalm, which a command's range test subtracts.
+    #[serde(default)]
+    pub model_radii: std::collections::BTreeMap<u32, u8>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -7388,6 +7392,7 @@ mod tests {
             "arrival_entities_awaited",
             "ability_charge_adjustments",
             "weather_requests",
+            "model_radii",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

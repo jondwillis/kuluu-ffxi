@@ -123,7 +123,7 @@ pub(crate) fn open_held_line_sub_target(
         .next()
         .is_some_and(|word| word.eq_ignore_ascii_case("/attack"));
     if let InputMode::SubTarget(state) = &mut mode {
-        state.held_range = attack.then_some(kuluu_render::input_mode::ATTACK_COMMAND_RANGE);
+        state.pick_range = attack.then_some(kuluu_render::input_mode::ATTACK_COMMAND_RANGE);
     }
     Some(mode)
 }

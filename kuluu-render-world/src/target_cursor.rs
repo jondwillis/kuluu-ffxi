@@ -20,7 +20,7 @@ use kuluu_render_core::components::{MountedRider, WorldEntity};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::target_state::TargetMarksHidden;
 use kuluu_render_ui::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiBlend, ByteSpaceUiQuad};
-use kuluu_render_ui::input_mode::CommandReach;
+use kuluu_render_ui::input_mode::{CommandReach, CommandSpan};
 use kuluu_render_ui::list_cursor::{POINTER_FRAMES, POINTER_FRAME_SECS};
 use kuluu_render_ui::ui_element_atlas::{
     load_corner_rgba, PreparedUiQuad, UiElementAtlas, UiElementDatRoot,
@@ -113,10 +113,13 @@ fn action_max_range(action: kuluu_render_ui::input_mode::SubTargetAction) -> f32
 /// The colour gain for the cursor over its candidate while choosing a
 /// sub-target. A command with a known range has the band at that range; the
 /// others have two states.
-fn sub_target_tint(distance: f32, st: &kuluu_render_ui::input_mode::SubTargetState) -> LinearRgba {
+fn sub_target_tint(
+    span: CommandSpan,
+    st: &kuluu_render_ui::input_mode::SubTargetState,
+) -> LinearRgba {
     let reach = match st.command_range() {
-        Some(range) => CommandReach::of(distance, range),
-        None if distance < action_max_range(st.action) => CommandReach::Within,
+        Some(range) => CommandReach::of(span, range),
+        None if span.full < action_max_range(st.action) => CommandReach::Within,
         None => CommandReach::Beyond,
     };
     match reach {
@@ -530,13 +533,13 @@ fn cursor_tip(
 pub fn cursor_subject(
     mode: Option<&kuluu_render_ui::input_mode::InputMode>,
     target: &Target,
-    distance_to: impl Fn(u32) -> Option<f32>,
+    span_to: impl Fn(u32) -> Option<CommandSpan>,
 ) -> Option<(u32, LinearRgba)> {
     match mode {
         Some(kuluu_render_ui::input_mode::InputMode::SubTarget(st)) => {
             let candidate = st.candidate?;
             let tint =
-                distance_to(candidate).map_or(SUB_TARGET_IN_RANGE, |d| sub_target_tint(d, st));
+                span_to(candidate).map_or(SUB_TARGET_IN_RANGE, |span| sub_target_tint(span, st));
             Some((candidate, tint))
         }
         Some(kuluu_render_ui::input_mode::InputMode::Trade) => None,
@@ -568,7 +571,10 @@ fn place_target_cursor(
         Option<Res<TargetMarksHidden>>,
         Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     ),
-    table: Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+    (table, scene): (
+        Option<Res<kuluu_render_core::entity_table::EntityTable>>,
+        Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    ),
     time: Res<Time>,
     settings: Option<Res<kuluu_render_gfx::graphics::settings::GraphicsSettings>>,
     ui_scale: Option<Res<UiScale>>,
@@ -606,10 +612,8 @@ fn place_target_cursor(
             .find(|(_, w, ..)| w.id == id)
             .map(|(t, ..)| t.translation)
     };
-    let self_pos = table
-        .as_deref()
-        .and_then(|t| t.self_id())
-        .and_then(position);
+    let self_id = table.as_deref().and_then(|t| t.self_id());
+    let self_pos = self_id.and_then(position);
     // In the Mog House Layout view the cursor marks a furnishing, not the target.
     let view = layout.as_deref().filter(|view| view.active);
     let layout = view.is_some();
@@ -623,7 +627,15 @@ fn place_target_cursor(
         None
     } else {
         cursor_subject(mode.as_deref(), &target, |id| {
-            Some(self_pos?.distance(position(id)?))
+            let (from, to) = (self_pos?, position(id)?);
+            let radii = scene.as_deref().zip(self_id).map_or(0.0, |(scene, own)| {
+                CommandSpan::radii_of(&scene.snapshot, own, id)
+            });
+            Some(CommandSpan {
+                flat: Vec2::new(from.x, from.z).distance(Vec2::new(to.x, to.z)),
+                full: from.distance(to),
+                radii,
+            })
         })
     };
     let beside = beside_subject(mode.as_deref(), &target).filter(|_| !layout);
@@ -983,14 +995,15 @@ mod tests {
         );
         st.candidate = Some(9);
         let mode = kuluu_render_ui::input_mode::InputMode::SubTarget(st.clone());
-        let near = cursor_subject(Some(&mode), &target, |_| Some(3.0));
+        let at = |distance| move |_: u32| Some(CommandSpan::level(distance, 0.0));
+        let near = cursor_subject(Some(&mode), &target, at(3.0));
         assert_eq!(near, Some((9, SUB_TARGET_IN_RANGE)));
-        let far = cursor_subject(Some(&mode), &target, |_| Some(RANGE_RANGED));
+        let far = cursor_subject(Some(&mode), &target, at(RANGE_RANGED));
         assert_eq!(far, Some((9, SUB_TARGET_OUT_OF_RANGE)));
         st.candidate = None;
         let none = kuluu_render_ui::input_mode::InputMode::SubTarget(st);
         assert_eq!(
-            cursor_subject(Some(&none), &target, |_| Some(3.0)),
+            cursor_subject(Some(&none), &target, at(3.0)),
             None,
             "no candidate hides the cursor rather than falling back to the target"
         );
@@ -1021,28 +1034,25 @@ mod tests {
 
     #[test]
     fn the_arrow_colour_follows_the_range_of_the_pending_command() {
-        use kuluu_render_ui::input_mode::{SubTargetAction, SubTargetState, ATTACK_COMMAND_RANGE};
-        let held = |range: Option<f32>| {
-            let mut st = SubTargetState::open(
-                SubTargetAction::HeldLine,
-                0,
-                kuluu_render_ui::input_mode::InputMode::World,
-            );
-            st.held_range = range;
+        use kuluu_render_ui::input_mode::{
+            CommandRange, SubTargetAction, SubTargetState, ATTACK_COMMAND_RANGE,
+        };
+        let pick = |action, range: Option<CommandRange>| {
+            let mut st =
+                SubTargetState::open(action, 0, kuluu_render_ui::input_mode::InputMode::World);
+            st.pick_range = range;
             st
         };
-        let attack = held(Some(ATTACK_COMMAND_RANGE));
-        assert_eq!(sub_target_tint(24.9, &attack), SUB_TARGET_IN_RANGE);
-        assert_eq!(sub_target_tint(25.1, &attack), SUB_TARGET_OUT_OF_RANGE);
-        assert_eq!(sub_target_tint(29.0, &held(None)), SUB_TARGET_IN_RANGE);
-        let spell = SubTargetState::open(
-            SubTargetAction::Spell(1),
-            0,
-            kuluu_render_ui::input_mode::InputMode::World,
-        );
-        assert_eq!(sub_target_tint(24.4, &spell), SUB_TARGET_IN_RANGE);
-        assert_eq!(sub_target_tint(24.7, &spell), SUB_TARGET_AT_LIMIT);
-        assert_eq!(sub_target_tint(25.0, &spell), SUB_TARGET_OUT_OF_RANGE);
+        let at = |distance| CommandSpan::level(distance, 0.8);
+        let attack = pick(SubTargetAction::HeldLine, Some(ATTACK_COMMAND_RANGE));
+        assert_eq!(sub_target_tint(at(24.9), &attack), SUB_TARGET_IN_RANGE);
+        assert_eq!(sub_target_tint(at(25.1), &attack), SUB_TARGET_OUT_OF_RANGE);
+        let held = pick(SubTargetAction::HeldLine, None);
+        assert_eq!(sub_target_tint(at(29.0), &held), SUB_TARGET_IN_RANGE);
+        let spell = pick(SubTargetAction::Spell(1), CommandRange::of_record_code(12));
+        assert_eq!(sub_target_tint(at(20.2), &spell), SUB_TARGET_IN_RANGE);
+        assert_eq!(sub_target_tint(at(20.7), &spell), SUB_TARGET_AT_LIMIT);
+        assert_eq!(sub_target_tint(at(21.6), &spell), SUB_TARGET_OUT_OF_RANGE);
     }
 
     #[test]

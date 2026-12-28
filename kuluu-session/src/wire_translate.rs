@@ -242,6 +242,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         event_wind: s.event_wind,
         event_weather: s.event_weather,
         event_actor_flags: event_actor_flags_to_wire(s),
+        model_radii: s.model_radii.clone(),
         event_actor_scales: s
             .event_scales
             .iter()

@@ -8,6 +8,9 @@ use crate::combat_stance::{EntityMotion, MotionSample, NPC_ARRIVAL_WARP_YALMS};
 /// authored rate.
 pub const MAX_MOTION_SPEED: f32 = 3.0;
 
+/// The fastest motion speed that plays the walk clip.
+pub const WALK_MOTION_SPEED_LIMIT: f32 = 0.5;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ActorMotionIdentity {
     pub world_id: u32,
@@ -31,7 +34,7 @@ pub enum LocomotionGait {
 pub fn locomotion_for_motion_speed(motion_speed: f32) -> (LocomotionGait, f32) {
     if motion_speed <= 0.0001 {
         (LocomotionGait::Idle, 1.0)
-    } else if motion_speed <= 0.5 {
+    } else if motion_speed <= WALK_MOTION_SPEED_LIMIT {
         (LocomotionGait::Walk, 3.0 * motion_speed)
     } else {
         (LocomotionGait::Run, motion_speed)
@@ -51,6 +54,22 @@ pub struct ActorMotionPresentation {
 }
 
 impl ActorMotionPresentation {
+    /// This sample with its gait and rate picked from at most `limit`.
+    pub(crate) fn limited(self, limit: Option<f32>) -> Self {
+        match limit {
+            Some(limit) if self.normalized_speed > limit => {
+                let (gait, playback_rate) = locomotion_for_motion_speed(limit);
+                Self {
+                    normalized_speed: limit,
+                    gait,
+                    playback_rate,
+                    ..self
+                }
+            }
+            _ => self,
+        }
+    }
+
     /// The filtered point `game_ticks` after this gameplay frame. The next frame's step is already
     /// fixed, so a host that renders between two frames moves the actor without a stair step.
     pub(crate) fn render_position_after(&self, game_ticks: f32) -> Vec3 {
