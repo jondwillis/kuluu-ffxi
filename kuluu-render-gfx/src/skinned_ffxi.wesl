@@ -217,6 +217,8 @@ const REFLECTION_SPHERE_MAP: f32 = 2.0;
 // Reflection lookup coordinate, made per vertex as fixed-function texture generation does.
 // The sphere map takes the camera-space normal. The cube takes the reflection of a constant view
 // direction, turned into the axes of the actor's shadow light; its camera-space X is mirrored.
+// The turn and the mirrored X are unverified: no record shows how the reference makes this lookup.
+// The light is never exactly vertical (`ShadowLight::advance`), so its axes are always defined.
 fn reflection_coord(mode: f32, world_normal: vec3<f32>, toward_light: vec3<f32>) -> vec3<f32> {
     let n = normalize((view_bindings::view.view_from_world * vec4<f32>(world_normal, 0.0)).xyz);
     if (mode >= REFLECTION_SPHERE_MAP) {
@@ -233,8 +235,8 @@ fn reflection_coord(mode: f32, world_normal: vec3<f32>, toward_light: vec3<f32>)
     return vec3<f32>(dot(world, x), dot(world, y), dot(world, z));
 }
 
-// Reflection colour in stored bytes. Only the cube's -Z face has an image and the other five are
-// black, so a 2D texture and a face test replace the cube. The coordinate clamps to the edge
+// Reflection colour in stored bytes. The cube is taken as one image on its -Z face and five black
+// faces (unverified), so a 2D texture and a face test replace it. The coordinate clamps to the edge
 // texel centres, so the lookup does not depend on the address mode of the borrowed sampler.
 fn reflection_texel(mode: f32, coord: vec3<f32>) -> vec3<f32> {
     var uv = coord.xy;

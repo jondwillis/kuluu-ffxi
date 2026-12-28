@@ -215,6 +215,21 @@ class Ratchet(unittest.TestCase):
         rises, _ = shape.compare(json.loads(self.baseline.read_text()), shape.measure(self.root))
         self.assertEqual(rises, ["comment_ignored_path_citations kuluu/src/tests.rs: 0 -> 2"])
 
+    def test_a_file_that_git_tracks_can_be_cited(self):
+        (self.root / ".gitignore").write_text("artifacts/*\n")
+        self.write("artifacts/kept/audit.json", "{}\n")
+        self.write("artifacts/kept/local.json", "{}\n")
+        self.git("add", "-f", "artifacts/kept/audit.json")
+        self.write(
+            "kuluu/src/ui.rs",
+            "// See artifacts/kept/audit.json.\n"
+            "// artifacts/kept/audit.json.bak\n"
+            "// artifacts/kept/local.json\n"
+            "// artifacts/kept/audit.json and artifacts/kept/local.json\n",
+        )
+        metric = shape.measure(self.root)["comment_ignored_path_citations"]
+        self.assertEqual(metric["files"], {"kuluu/src/ui.rs": 3})
+
     def test_paths_in_strings_and_prose_are_not_citations(self):
         self.write(
             "kuluu/src/ui.rs",

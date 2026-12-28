@@ -391,6 +391,24 @@ PER_FILE_METRICS = (
 )
 
 
+def kept_ignored_paths(root):
+    """Match a whole path that Git tracks below an ignored folder, or None when it tracks none.
+
+    A checkout has such a file, so a comment can cite it.
+    """
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--", "artifacts", "build"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    paths = sorted(filter(None, out.split("\0")))
+    if not paths:
+        return None
+    return re.compile(r"(?<![\w/.-])(?:%s)(?!\.?[\w/-])" % "|".join(map(re.escape, paths)))
+
+
 def tracked_sources(root):
     out = subprocess.run(
         [
@@ -422,11 +440,14 @@ def measure(root, problems=None):
     """Count every metric. Layer map errors are added to `problems` when a list is given."""
     result = {name: {"description": d, "crates": {}, "files": {}} for name, (d, _) in METRICS.items()}
     layers = render_layers.Layers.for_root(root)
+    kept = kept_ignored_paths(root)
     for path, crate in tracked_sources(root):
         text = (root / path).read_text(encoding="utf-8", errors="replace")
         masked = mask(text)
         if layers:
             layers.feed(path, masked)
+        if kept:
+            text = kept.sub(lambda m: " " * len(m.group()), text)
         for name, (_, fn) in METRICS.items():
             count = fn(path, crate, text, masked)
             if count:

@@ -34,6 +34,7 @@ use crate::mog_house::{
     placed_furnishing, plant_pose, shown_placements, FurnishingTableSource, LoadingFurnitureModel,
     PlacedFurniture, PlacedPlant,
 };
+pub use ffxi_dat::furnishing::Footprint;
 use ffxi_dat::furnishing::{is_skeleton_prop, CursorObject, FurnishingRecord};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::mog_view_state::MogLayoutView;
@@ -85,43 +86,6 @@ const VIEW_LIMIT_X: f32 = 4.0;
 const VIEW_LIMIT_Z: [f32; 2] = [5.0, 6.0];
 
 const FREE_CELL_TINT: Color = theme::LAYOUT_FREE_CELL;
-
-/// A footprint on the floor grid: its south-west cell and its size in cells.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Footprint {
-    pub column: i8,
-    pub row: i8,
-    pub width: i8,
-    pub depth: i8,
-}
-
-impl Footprint {
-    fn columns(self) -> std::ops::Range<i8> {
-        self.column..self.column + self.width
-    }
-
-    fn rows(self) -> std::ops::Range<i8> {
-        self.row..self.row + self.depth
-    }
-
-    fn overlaps(self, other: Footprint) -> bool {
-        self.column < other.column + other.width
-            && other.column < self.column + self.width
-            && self.row < other.row + other.depth
-            && other.row < self.row + self.depth
-    }
-
-    fn covers_closed_cell(self, floor: u8) -> bool {
-        self.columns().any(|column| {
-            self.rows()
-                .any(|row| ffxi_dat::furnishing::floor_cell_closed(floor, column, row))
-        })
-    }
-
-    fn contains(self, column: i8, row: i8) -> bool {
-        self.columns().contains(&column) && self.rows().contains(&row)
-    }
-}
 
 /// The cell a new `width` by `depth` placement starts at: the footprint centred
 /// on `selected`, the cell of the selected floor furnishing, or on
@@ -415,23 +379,6 @@ impl MogLayoutCursor {
     }
 }
 
-/// The footprint of `record` with its south-west cell at `column` and `row`,
-/// after `rotation` quarter turns.
-fn footprint_at(
-    record: ffxi_dat::furnishing::FurnishingRecord,
-    column: i8,
-    row: i8,
-    rotation: i8,
-) -> Footprint {
-    let (width, depth) = record.rotated_footprint(rotation);
-    Footprint {
-        column,
-        row,
-        width: width as i8,
-        depth: depth as i8,
-    }
-}
-
 /// Draws the Layout grid and the placement preview, and keeps the placement
 /// cursor.
 pub struct MogLayoutPlugin;
@@ -562,7 +509,7 @@ fn sync_layout_cursor(
         return;
     }
     let rotation = edit.from.map_or(0, |cell| cell.rotation);
-    let size = footprint_at(record, 0, 0, rotation);
+    let size = record.footprint_at(0, 0, rotation);
     let floor = current_floor(snapshot);
     let (column, row) = edit
         .from
@@ -582,7 +529,7 @@ fn sync_layout_cursor(
         .from
         .filter(|_| record.is_surface())
         .map(|from| {
-            let surface = footprint_at(record, from.column, from.row, from.rotation);
+            let surface = record.footprint_at(from.column, from.row, from.rotation);
             riders_on(&table, snapshot, surface)
         })
         .unwrap_or_default();
@@ -621,7 +568,7 @@ fn standing(
         .record(placed.item)
         .filter(|record| !record.is_wall())?;
     Some(Standing {
-        footprint: footprint_at(record, placed.column, placed.row, placed.rotation),
+        footprint: record.footprint_at(placed.column, placed.row, placed.rotation),
         level: placed.level,
         surface: record.is_surface().then_some(record),
     })
@@ -747,7 +694,7 @@ fn cursor_objects(
             let wall = record.is_wall();
             let (width, depth) = record.rotated_footprint(placed.rotation);
             let footprint =
-                (!wall).then(|| footprint_at(record, placed.column, placed.row, placed.rotation));
+                (!wall).then(|| record.footprint_at(placed.column, placed.row, placed.rotation));
             let half = if wall {
                 [0.0, 0.0]
             } else {
@@ -1701,10 +1648,10 @@ mod tests {
             depth: 6,
             height: 0,
         };
-        assert_eq!(footprint_at(bed, 8, 9, 0), BED);
-        let turned = footprint_at(bed, 8, 9, 1);
+        assert_eq!(bed.footprint_at(8, 9, 0), BED);
+        let turned = bed.footprint_at(8, 9, 1);
         assert_eq!((turned.width, turned.depth), (6, 4));
-        let twice = footprint_at(bed, 8, 9, 2);
+        let twice = bed.footprint_at(8, 9, 2);
         assert_eq!((twice.width, twice.depth), (4, 6));
     }
 

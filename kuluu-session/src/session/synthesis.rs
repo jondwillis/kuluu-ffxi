@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn the_request_carries_the_crystal_and_each_material_slot() {
-        let bytes = super::super::codec::build_subpacket_combine_ask(7, 4098, 7, &[(688, 8)]);
+        let bytes = super::super::build_subpacket_combine_ask(7, 4098, 7, &[(688, 8)]);
         assert_eq!(bytes.len(), 36);
         let header = u16::from_le_bytes([bytes[0], bytes[1]]);
         assert_eq!(header & 0x1FF, 0x096);
@@ -427,7 +427,7 @@ mod tests {
     #[test]
     fn the_request_hash_matches_the_recorded_requests() {
         let hash = |materials: &[(u16, u8)]| {
-            super::super::codec::build_subpacket_combine_ask(0, 4103, 31, materials)[4]
+            super::super::build_subpacket_combine_ask(0, 4103, 31, materials)[4]
         };
         assert_eq!(hash(&[(635, 32), (859, 33), (4509, 34)]), 0x42);
         let tied = [

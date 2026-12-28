@@ -6,7 +6,7 @@
 //! ([`SchedulerStage::routine_call`]) and a proxy covers the stages with its number
 //! (docs/scheduler-position-proxy-stages-implement-d433-w189-20261226.json `child_routines`).
 
-use ffxi_dat::scheduler::{ProxySide, SchedulerStage, StageKind};
+use ffxi_dat::scheduler::{ProxySide, SchedulerStage, StageKind, NO_STAGE_ID};
 
 /// The links that copy the caller's slots as they are, proxies included. Link 0x03 passes the
 /// real actors, so its child starts without a proxy.
@@ -27,15 +27,27 @@ impl ProxyScope {
         }
     }
 
-    /// The scope of a child that link opcode `link` starts, `call` its own number. A child that
-    /// gets a proxy from its caller shares the caller's scope.
-    pub(super) fn of_child(self, link: u8, call: u32) -> Self {
+    /// The scope of the child that the link stage `link` starts, `call` its own number. A child
+    /// that starts on its caller's proxies also gets the stage that copies them to it. Its own
+    /// proxy stages then change only its copies.
+    pub(super) fn of_child(
+        self,
+        link: &SchedulerStage,
+        call: u32,
+    ) -> (Self, Option<SchedulerStage>) {
         let proxied = self.caster_proxied || self.target_proxied;
-        if proxied && LINKS_THAT_PASS_PROXIES.contains(&link) {
-            self
-        } else {
-            Self::of_call(call)
+        if !proxied || !LINKS_THAT_PASS_PROXIES.contains(&link.raw_type) {
+            return (Self::of_call(call), None);
         }
+        let inherit = SchedulerStage {
+            kind: StageKind::PositionProxyInherit { caller: self.call },
+            delay_frames: 0,
+            duration_frames: 0,
+            id: NO_STAGE_ID,
+            routine_call: call,
+            ..*link
+        };
+        (Self { call, ..self }, Some(inherit))
     }
 
     /// Numbers `stage` and takes note of a proxy it starts or ends.

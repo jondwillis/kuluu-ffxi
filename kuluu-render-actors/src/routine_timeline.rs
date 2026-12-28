@@ -2175,9 +2175,16 @@ impl RoutineCompiler<'_, '_> {
 
     /// Enters the scope of a child that `link` starts and returns the caller's, which the call
     /// site puts back. Every routine inlined so far is in `calls` or still open in `path`.
-    fn enter_child(&mut self, link: u8) -> ProxyScope {
+    fn enter_child(&mut self, link: &TimedStage, guards: &[Guard]) -> ProxyScope {
         let call = (self.calls.len() + self.path.len()) as u32;
-        let child = self.scope.of_child(link, call);
+        let (child, inherit) = self.scope.of_child(&link.stage, call);
+        if let Some(stage) = inherit {
+            let inherit = TimedStage {
+                stage,
+                frame: link.frame,
+            };
+            self.out.push((inherit, guards.to_vec(), self.target));
+        }
         std::mem::replace(&mut self.scope, child)
     }
 
@@ -2306,7 +2313,7 @@ impl RoutineCompiler<'_, '_> {
                 // name does not replace it. The child's own links reach past the caster, so they
                 // inline through `lookup`.
                 if let Some(child) = caster.get(&timed.stage.id) {
-                    let caller = self.enter_child(timed.stage.raw_type);
+                    let caller = self.enter_child(&timed, &guards);
                     self.inline_routine(&timed.stage.id, child, timed.frame, 0, &guards);
                     self.scope = caller;
                     let reach = self.lookup.after(caster);
@@ -2344,7 +2351,7 @@ impl RoutineCompiler<'_, '_> {
                             } else {
                                 0
                             };
-                            let caller = self.enter_child(timed.stage.raw_type);
+                            let caller = self.enter_child(&timed, &guards);
                             self.inline(&timed.stage.id, timed.frame, birth, &guards);
                             self.scope = caller;
                         }

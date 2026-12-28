@@ -267,7 +267,8 @@ fn push_monster_ko_level(
     }
     let level = serde_json::json!({
         "depth": 0, "kind": "DeathPrompt", "title": "mp_dead", "cursor": prompt.monster_row(),
-        "label": kuluu_render::hud::death_prompt::KO_TITLE, "length": 2,
+        "label": kuluu_render::hud::death_prompt::KO_TITLE,
+        "length": kuluu_render::hud::death_prompt::MONSTER_KO_ITEMS.len(),
     });
     reading["status"] = "ok".into();
     reading["top"] = level.clone();

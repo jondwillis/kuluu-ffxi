@@ -252,25 +252,18 @@ fn unowned_fields_are_kept_per_character_across_a_restart() {
     assert!(saved.is_empty(), "another character keeps its own values");
 }
 
-/// An older build's client-wide volume reaches each character that has none of
+/// An older build's client-wide volume reaches each stored character that has none of
 /// its own, once; from then on each keeps its own.
 #[test]
 fn each_character_keeps_its_own_volumes_after_taking_the_old_ones() {
     let dir = tempfile::tempdir().unwrap();
     let store = ConfigStore::new(dir.path().join("client-config.json"));
     let old = BTreeMap::from([(ConfigKey::EFFECTS_VOLUME, 92)]);
+    for played in [17, 18] {
+        store.save_for(played, &BTreeMap::new()).unwrap();
+    }
     let mut app = app();
     app.insert_resource(ConfigStoreRes::new(Some(store.clone())).inheriting(old));
-    let login = |app: &mut App, id| {
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_char_id = Some(id);
-        // The load frame applies the values; the next one saves them.
-        app.update();
-        app.update();
-        app.world().resource::<AudioMuteState>().effects
-    };
     assert_eq!(login(&mut app, 17), 0.92);
     assert_eq!(store.load_for(17).unwrap()[&ConfigKey::EFFECTS_VOLUME], 92);
     app.world_mut().write_message(ConfigFieldEdited {
@@ -287,6 +280,38 @@ fn each_character_keeps_its_own_volumes_after_taking_the_old_ones() {
         .expect("leave the world");
     assert_eq!(app.world().resource::<AudioMuteState>().effects, 1.0);
     assert_eq!(login(&mut app, 17), 0.4, "a second login reads it again");
+}
+
+/// Logs in as `id` and returns the effects volume that plays.
+fn login(app: &mut App, id: u32) -> f32 {
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(id);
+    // The load frame applies the values; the next one saves them.
+    app.update();
+    app.update();
+    app.world().resource::<AudioMuteState>().effects
+}
+
+/// Settings Reset removes the character's entry, so a reset character looks like a new one.
+#[test]
+fn a_new_or_reset_character_does_not_take_the_old_volumes() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = ConfigStore::new(dir.path().join("client-config.json"));
+    let old = BTreeMap::from([(ConfigKey::EFFECTS_VOLUME, 92)]);
+    let mut app = app();
+    app.insert_resource(ConfigStoreRes::new(Some(store.clone())).inheriting(old));
+    for session in ["first", "second"] {
+        assert_eq!(login(&mut app, 17), 1.0, "{session} login");
+        assert_eq!(
+            store.load_for(17).unwrap()[&ConfigKey::EFFECTS_VOLUME],
+            ConfigKey::EFFECTS_VOLUME.initial()
+        );
+        app.world_mut()
+            .run_system_cached(leave_character)
+            .expect("leave the world");
+    }
 }
 
 #[test]

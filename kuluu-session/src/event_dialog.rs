@@ -215,7 +215,7 @@ fn text_input_prompt(window: i32) -> &'static str {
 }
 
 /// Ticks of the reference's frame-delta clock in one second.
-const TICKS_PER_SECOND: f32 = 60.0;
+const TICKS_PER_SECOND: f32 = ffxi_dat::dmsg::TICKS_PER_SECOND as f32;
 
 /// The delivery inputs of one event update. The clock is whole sixtieths of
 /// measured wall time with the fraction carried; it is distinct from the
