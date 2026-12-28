@@ -13,6 +13,7 @@ pub mod change_map_regions;
 pub mod chunk;
 pub mod cib;
 pub mod client_profile;
+pub mod command_range;
 pub mod command_text;
 pub mod conquest_regions;
 pub mod creation_actor;

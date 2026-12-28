@@ -108,6 +108,7 @@ pub struct OriginalCommandIconTable {
     entries: Vec<CatalogueIconSelectors>,
     kinds: Vec<u8>,
     member_kinds: Vec<u8>,
+    range_codes: Vec<u8>,
 }
 
 impl OriginalCommandIconTable {
@@ -128,6 +129,7 @@ impl OriginalCommandIconTable {
         let mut entries = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         let mut kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         let mut member_kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
+        let mut range_codes = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         for (ordinal, record) in records
             .as_chunks::<COMMAND_RECORD_WIDTH>()
             .0
@@ -149,12 +151,19 @@ impl OriginalCommandIconTable {
             });
             kinds.push(decoded[2]);
             member_kinds.push(decoded[14]);
+            range_codes.push(decoded[16]);
         }
         Ok(Self {
             entries,
             kinds,
             member_kinds,
+            range_codes,
         })
+    }
+
+    /// The record's code into [`crate::command_range`], byte 16.
+    pub fn range_code(&self, ordinal: CommandOrdinal) -> Option<u8> {
+        self.range_codes.get(usize::from(ordinal.0)).copied()
     }
 
     /// Command0 is metadata-backed; membership and action eligibility remain separate.

@@ -154,16 +154,65 @@ impl GroundPoint {
     }
 }
 
-/// The range a spell puts on its sub-target cursor, in yalms
-/// (`FFXiMain.dll` 30261102_0 VA 0x10140A30).
-pub const SPELL_COMMAND_RANGE: f32 = 25.0;
+/// The range a pending command puts on its sub-target cursor.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CommandRange {
+    pub yalms: f32,
+    /// Spells, weapon skills and abilities measure along the ground only.
+    pub uses_height: bool,
+}
+
+impl CommandRange {
+    /// The range of a spell or command record's code, as the table holds it.
+    pub fn of_record_code(code: u8) -> Option<Self> {
+        ffxi_dat::command_range::range_code_yalms(code).map(|yalms| Self {
+            yalms: f32::from(yalms),
+            uses_height: false,
+        })
+    }
+}
+
 /// The range `/attack` puts on its sub-target cursor (`FFXiMain.dll` 30261102_0
 /// VA 0x1007A7A0, record 0x10336388).
-pub const ATTACK_COMMAND_RANGE: f32 = 30.0;
+pub const ATTACK_COMMAND_RANGE: CommandRange = CommandRange {
+    yalms: 30.0,
+    uses_height: true,
+};
 /// Any command range reads out of range from here on.
 const REACH_CEILING: f32 = 25.0;
 /// Half-width of the band at the range.
 const REACH_BAND: f32 = 0.5;
+/// Yalms in one unit of an actor's radius byte.
+const RADIUS_UNIT_YALMS: f32 = 0.1;
+
+/// What a range test reads between the player and the sub-target, in yalms.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct CommandSpan {
+    /// Distance along the ground.
+    pub flat: f32,
+    /// Distance in three dimensions.
+    pub full: f32,
+    /// Both actors' radii together.
+    pub radii: f32,
+}
+
+impl CommandSpan {
+    /// A span between two actors at one height.
+    pub fn level(distance: f32, radii: f32) -> Self {
+        Self {
+            flat: distance,
+            full: distance,
+            radii,
+        }
+    }
+
+    /// Both radii in yalms, from the server's radius bytes. An actor whose
+    /// byte has not arrived has none.
+    pub fn radii_of(snapshot: &kuluu_snapshot::SceneSnapshot, a: u32, b: u32) -> f32 {
+        let tenths = |id| u16::from(snapshot.model_radii.get(&id).copied().unwrap_or(0));
+        f32::from(tenths(a) + tenths(b)) * RADIUS_UNIT_YALMS
+    }
+}
 
 /// How a sub-target stands against the range of the pending command. The world
 /// arrow and the party row marker share this one rule (`FFXiMain.dll`
@@ -177,13 +226,18 @@ pub enum CommandReach {
 }
 
 impl CommandReach {
-    /// `distance` is between the two actors' feet in three dimensions. The
-    /// reference also subtracts both actors' radius for `/attack`; that radius
-    /// is not known here.
-    pub fn of(distance: f32, range: f32) -> Self {
-        if distance > range + REACH_BAND || distance >= REACH_CEILING {
+    /// The band takes the distance less both radii; the ceiling takes the
+    /// distance as it is.
+    pub fn of(span: CommandSpan, range: CommandRange) -> Self {
+        let distance = if range.uses_height {
+            span.full
+        } else {
+            span.flat
+        };
+        let reach = distance - span.radii;
+        if reach > range.yalms + REACH_BAND || distance >= REACH_CEILING {
             Self::Beyond
-        } else if distance > range - REACH_BAND {
+        } else if reach > range.yalms - REACH_BAND {
             Self::AtLimit
         } else {
             Self::Within
@@ -236,8 +290,10 @@ pub struct SubTargetState {
     /// research/XiPackets/world/server/0x0058/README.md
     pub pending_since: Option<bevy::platform::time::Instant>,
 
-    /// The range of the command whose line is held for this pick.
-    pub held_range: Option<f32>,
+    /// The range of the pending command, where it is known. A held line sets it
+    /// at opening; the selection plugin sets it for a spell, ability or weapon
+    /// skill once the cursor is up.
+    pub pick_range: Option<CommandRange>,
 }
 
 impl InputMode {
@@ -360,17 +416,15 @@ impl SubTargetState {
             return_to: Box::new(return_to),
             pending_switch: None,
             pending_since: None,
-            held_range: None,
+            pick_range: None,
         }
     }
 
     /// The range the pending command puts on the cursor, where it is known.
-    pub fn command_range(&self) -> Option<f32> {
+    pub fn command_range(&self) -> Option<CommandRange> {
         match self.action {
-            SubTargetAction::Spell(_) => Some(SPELL_COMMAND_RANGE),
             SubTargetAction::TypedAttack => Some(ATTACK_COMMAND_RANGE),
-            SubTargetAction::HeldLine => self.held_range,
-            _ => None,
+            _ => self.pick_range,
         }
     }
 }
@@ -2023,17 +2077,43 @@ mod window_variant_tests {
 mod equipment_viewport_tests {
     #[test]
     fn a_command_range_has_a_band_under_the_ceiling() {
-        use super::{CommandReach, ATTACK_COMMAND_RANGE, SPELL_COMMAND_RANGE};
-        for (distance, range, want) in [
-            (24.4, SPELL_COMMAND_RANGE, CommandReach::Within),
-            (24.7, SPELL_COMMAND_RANGE, CommandReach::AtLimit),
-            (25.0, SPELL_COMMAND_RANGE, CommandReach::Beyond),
-            (24.9, ATTACK_COMMAND_RANGE, CommandReach::Within),
-            (25.1, ATTACK_COMMAND_RANGE, CommandReach::Beyond),
-            (8.6, 8.0, CommandReach::Beyond),
+        use super::{CommandRange, CommandReach, CommandSpan, ATTACK_COMMAND_RANGE};
+        let cure = CommandRange::of_record_code(12).unwrap();
+        assert_eq!(cure.yalms, 20.0);
+        // Cure between two characters of radius 0.4, as measured.
+        for (distance, want) in [
+            (19.8, CommandReach::Within),
+            (20.0, CommandReach::Within),
+            (20.2, CommandReach::Within),
+            (20.45, CommandReach::AtLimit),
+            (20.7, CommandReach::AtLimit),
+            (21.2, CommandReach::AtLimit),
+            (21.6, CommandReach::Beyond),
+            (22.0, CommandReach::Beyond),
+            (24.2, CommandReach::Beyond),
+            (26.5, CommandReach::Beyond),
         ] {
-            assert_eq!(CommandReach::of(distance, range), want, "{distance}");
+            let span = CommandSpan::level(distance, 0.8);
+            assert_eq!(CommandReach::of(span, cure), want, "{distance}");
         }
+        for (distance, want) in [(24.9, CommandReach::Within), (25.1, CommandReach::Beyond)] {
+            let span = CommandSpan::level(distance, 0.8);
+            assert_eq!(
+                CommandReach::of(span, ATTACK_COMMAND_RANGE),
+                want,
+                "{distance}"
+            );
+        }
+        let above = CommandSpan {
+            flat: 10.0,
+            full: 26.0,
+            radii: 0.0,
+        };
+        assert_eq!(CommandReach::of(above, cure), CommandReach::Within);
+        assert_eq!(
+            CommandReach::of(above, ATTACK_COMMAND_RANGE),
+            CommandReach::Beyond
+        );
     }
 
     use super::*;

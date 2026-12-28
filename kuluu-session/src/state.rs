@@ -603,6 +603,9 @@ pub struct SessionState {
     /// named them, by server id.
     #[serde(default)]
     pub chocobo_mounts: std::collections::BTreeMap<u32, kuluu_snapshot::Mount>,
+    /// Each actor's latest radius byte, which a command's range test subtracts.
+    #[serde(default)]
+    pub model_radii: std::collections::BTreeMap<u32, u8>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
@@ -2858,6 +2861,7 @@ impl SessionState {
             || self.ballista_gauges.is_some()
             || !self.geo_indi.is_empty()
             || !self.chocobo_mounts.is_empty()
+            || !self.model_radii.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
@@ -2883,6 +2887,7 @@ impl SessionState {
         self.ballista_gauges = None;
         self.geo_indi.clear();
         self.chocobo_mounts.clear();
+        self.model_radii.clear();
         // A trade cannot survive a zone change; the counters stay so
         // presentation never mistakes the reset for a new close.
         self.player_trade = kuluu_snapshot::PlayerTrade {
@@ -3181,6 +3186,7 @@ impl SessionState {
             | AgentEvent::EntityRemoved { .. }
             | AgentEvent::GeoIndiUpdated { .. }
             | AgentEvent::ActorChocoboMountUpdated { .. }
+            | AgentEvent::ActorModelRadiusReceived { .. }
             | AgentEvent::NameExtractionMiss { .. } => self.apply_entity_event(event),
             AgentEvent::EntityPetSet { .. }
             | AgentEvent::EntityMasterSet { .. }
@@ -4885,6 +4891,12 @@ pub enum AgentEvent {
     /// Item ids whose names a chat token or a message looked up.
     ItemNamesLookedUp {
         ids: Vec<u16>,
+    },
+
+    /// An actor's radius byte from s2c 0x00D, 0x00E or 0x037, in tenths of a yalm.
+    ActorModelRadiusReceived {
+        id: u32,
+        tenths: u8,
     },
 }
 

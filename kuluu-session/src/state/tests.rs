@@ -4298,6 +4298,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::NameExtractionMiss { .. } => (),
         AgentEvent::GeoIndiUpdated { .. } => (),
         AgentEvent::ActorChocoboMountUpdated { .. } => (),
+        AgentEvent::ActorModelRadiusReceived { .. } => (),
         AgentEvent::EntityPatched { .. } => (),
         AgentEvent::ChatLine { .. } => (),
         AgentEvent::EventStart { .. } => (),

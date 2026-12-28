@@ -1177,7 +1177,7 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
 
 #[test]
 fn the_row_marker_reads_the_members_distance_against_the_command_range() {
-    use kuluu_render_ui::input_mode::SPELL_COMMAND_RANGE;
+    let cure = kuluu_render_ui::input_mode::CommandRange::of_record_code(12).unwrap();
     let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
     snapshot.entities.push(kuluu_snapshot::Entity {
         id: 8,
@@ -1204,16 +1204,19 @@ fn the_row_marker_reads_the_members_distance_against_the_command_range() {
         monster_name: None,
         costume: None,
     });
+    snapshot.self_char_id = Some(7);
+    snapshot.model_radii.insert(7, 4);
+    snapshot.model_radii.insert(8, 4);
     for (x, want) in [
-        (10.0, CommandReach::Within),
-        (24.7, CommandReach::AtLimit),
-        (25.5, CommandReach::Beyond),
+        (20.2, CommandReach::Within),
+        (20.7, CommandReach::AtLimit),
+        (22.0, CommandReach::Beyond),
     ] {
         snapshot.entities[0].pos.x = x;
-        assert_eq!(member_reach(&snapshot, 8, SPELL_COMMAND_RANGE), want);
+        assert_eq!(member_reach(&snapshot, 8, cure), want);
     }
     assert_eq!(
-        member_reach(&snapshot, 9, SPELL_COMMAND_RANGE),
+        member_reach(&snapshot, 9, cure),
         CommandReach::Within,
         "a member with no actor in the zone"
     );

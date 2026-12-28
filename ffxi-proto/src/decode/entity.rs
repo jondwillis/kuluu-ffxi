@@ -309,6 +309,21 @@ impl PosHead {
         send_flag & PosHead::SEND_LOOK != 0 || send_flag & FULL == FULL
     }
 
+    /// The radius byte of a CHAR_PC General block, in tenths of a yalm (packet byte 0x43,
+    /// vendor/server/src/map/packets/char_update.cpp `ModelHitboxSize`).
+    pub fn pc_model_radius(body: &[u8]) -> Option<u8> {
+        body.get(Self::PC_MODEL_RADIUS_OFFSET).copied()
+    }
+
+    /// The radius byte of a CHAR_NPC General block, in tenths of a yalm (packet byte 0x25,
+    /// vendor/server/src/map/packets/entity_update.cpp `Flags2.g`).
+    pub fn npc_model_radius(body: &[u8]) -> Option<u8> {
+        body.get(Self::NPC_MODEL_RADIUS_OFFSET).copied()
+    }
+
+    const PC_MODEL_RADIUS_OFFSET: usize = 0x43 - 4;
+    const NPC_MODEL_RADIUS_OFFSET: usize = 0x25 - 4;
+
     /// `sendflags_t.Model`, the look block follows.
     const SEND_LOOK: u8 = 0x10;
     /// `sendflags_t.Name` — `UPDATE_NAME`, the ordinary "a name follows" bit
@@ -2277,6 +2292,16 @@ mod pos_head_tests {
             u32::from(PosHead::decode(&buf).unwrap().mov_time()),
             PATHFIND_STEP_MOV_TIME
         );
+    }
+
+    #[test]
+    fn the_radius_byte_sits_at_its_own_offset_in_each_update() {
+        let mut body = [0u8; 0x40];
+        body[0x3F] = 4;
+        body[0x21] = 9;
+        assert_eq!(PosHead::pc_model_radius(&body), Some(4));
+        assert_eq!(PosHead::npc_model_radius(&body), Some(9));
+        assert_eq!(PosHead::pc_model_radius(&body[..0x3F]), None);
     }
 
     #[test]

@@ -2,6 +2,7 @@
 //! Enter-with-no-target selection, and sub-target confirm-step start.
 
 pub mod actor_order;
+pub mod command_range;
 pub mod ground_target;
 pub mod input;
 pub mod model;

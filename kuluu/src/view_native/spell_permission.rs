@@ -76,6 +76,7 @@ pub(crate) mod tests {
             preparation_scalar: 0,
             area_radius_code: 0,
             area_shape: 0,
+            range_code: 0,
             cast_time_ms: 0,
             recast_ms: 0,
         }

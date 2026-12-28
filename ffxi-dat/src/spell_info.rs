@@ -52,6 +52,9 @@ const OFF_ALTERNATE_ICON_SELECTOR: usize = 66;
 // reference ring in docs/area-cursor-hostile-radius-paired-observations-20261208.json.
 const OFF_AREA_RADIUS_CODE: usize = 70;
 const OFF_AREA_SHAPE: usize = 71;
+/// Index into [`crate::command_range`], qualified in
+/// docs/sub-target-range-colour-research-implement-d433-w345-20261228.md.
+const OFF_RANGE_CODE: usize = 69;
 /// Shape word of a circle centred on the target.
 const AREA_SHAPE_CIRCLE: u8 = 1;
 const ROTATE_KEY_BYTES: [usize; 3] = [0x02, 0x0B, 0x0C];
@@ -130,6 +133,8 @@ pub struct SpellStatic {
     pub area_radius_code: u8,
     /// Area form. Only the circle around the target is qualified.
     pub area_shape: u8,
+    /// Index into the client's distance table for the casting range.
+    pub range_code: u8,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
 }
@@ -251,6 +256,7 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                 preparation_scalar: block[OFF_CAST_TIME],
                 area_radius_code: block[OFF_AREA_RADIUS_CODE],
                 area_shape: block[OFF_AREA_SHAPE],
+                range_code: block[OFF_RANGE_CODE],
                 cast_time_ms,
                 recast_ms,
             },
@@ -416,6 +422,7 @@ mod tests {
             preparation_scalar: 0,
             area_radius_code: 0,
             area_shape: 0,
+            range_code: 0,
             cast_time_ms: 0,
             recast_ms: 0,
         }
@@ -450,6 +457,15 @@ mod tests {
             assert_eq!(table[&2].preparation_scalar, 8);
             assert_eq!(table[&3].preparation_scalar, 2);
         }
+    }
+
+    #[test]
+    fn the_range_code_is_the_byte_before_the_area_code() {
+        let mut blocks = well_formed_blocks();
+        blocks[1] = encode_block(&[(OFF_SPELL_ID, 1), (69, 12), (OFF_AREA_RADIUS_CODE, 8)]);
+        let record = parse_spell_table(&synth_spell_list(&blocks)).unwrap()[&1];
+        assert_eq!(record.range_code, 12);
+        assert_eq!(record.area_radius_code, 8);
     }
 
     fn encode_spell(position: u16, magic_type: u8, cast: u8, recast: u8) -> Vec<u8> {

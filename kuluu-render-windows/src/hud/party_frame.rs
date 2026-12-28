@@ -22,7 +22,9 @@ use crate::hud::style::{self, theme, Length};
 use crate::hud::HudCursorArt;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::Target;
-use kuluu_render_ui::input_mode::{CommandReach, ALLIANCE_ROWS, PARTY_ROWS};
+use kuluu_render_ui::input_mode::{
+    CommandRange, CommandReach, CommandSpan, ALLIANCE_ROWS, PARTY_ROWS,
+};
 use kuluu_render_ui::nameplate_color::{ncol, NameColorTable};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
@@ -411,7 +413,7 @@ fn row_pointer_node() -> (Node, Visibility) {
 /// is up.
 fn party_cursor_mark(
     mode: &kuluu_render_ui::input_mode::InputMode,
-) -> Option<(Option<u32>, Option<f32>)> {
+) -> Option<(Option<u32>, Option<CommandRange>)> {
     use kuluu_render_ui::input_mode::InputMode;
     let state = match mode {
         InputMode::SubTarget(st) => Some(st),
@@ -422,7 +424,11 @@ fn party_cursor_mark(
 }
 
 /// A member with no actor in the zone reads as within range.
-fn member_reach(snapshot: &kuluu_snapshot::SceneSnapshot, member: u32, range: f32) -> CommandReach {
+fn member_reach(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    member: u32,
+    range: CommandRange,
+) -> CommandReach {
     let Some(actor) = snapshot.entities.iter().find(|e| e.id == member) else {
         return CommandReach::Within;
     };
@@ -432,7 +438,14 @@ fn member_reach(snapshot: &kuluu_snapshot::SceneSnapshot, member: u32, range: f3
         actor.pos.y - own.y,
         actor.pos.z - own.z,
     );
-    CommandReach::of((dx * dx + dy * dy + dz * dz).sqrt(), range)
+    let span = CommandSpan {
+        flat: (dx * dx + dy * dy).sqrt(),
+        full: (dx * dx + dy * dy + dz * dz).sqrt(),
+        radii: snapshot
+            .self_char_id
+            .map_or(0.0, |own| CommandSpan::radii_of(snapshot, own, member)),
+    };
+    CommandReach::of(span, range)
 }
 
 const ROW_POINTER_TEXTURE: &str = "anc     anc";

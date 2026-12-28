@@ -77,6 +77,7 @@ impl Plugin for TargetSelectionPlugin {
                     selection_input::apply_sub_target_start_system,
                     sub_target::sub_target_open_system,
                     ground_target::ground_target_system,
+                    command_range::pick_range_system,
                 )
                     .chain()
                     .in_set(SubTargetStartSet),
