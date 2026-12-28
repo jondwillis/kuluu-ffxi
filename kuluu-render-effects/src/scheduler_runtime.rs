@@ -83,6 +83,10 @@ pub use kuluu_render_actors::routine_colour::{RoutineActorColour, RoutineColourS
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
 mod npc_turn;
+#[cfg(not(target_arch = "wasm32"))]
+mod ranged;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod ranged_tests;
 pub mod routine_tree;
 mod screen_add_stage;
 pub use screen_add_stage::ScreenStagePlugin;
@@ -3191,10 +3195,8 @@ pub fn action_dat_file_id(
         // sp?? clip.
         CATEGORY_MOB_SKILL_FINISH => Some(ffxi_vocab::action_anim::mob_skill_file_id(animation?)),
         CATEGORY_PET_SKILL_FINISH => Some(ffxi_vocab::action_anim::pet_skill_file_id(animation?)),
-        // RangedFinish (2) carries no effect DAT: research/xim EffectDisplayer.kt
-        // displaySkill returns early for the ranged attack ("Displayed as an
-        // auto-attack"); the shot is the actor's own `ls??` routine, which "shlg"
-        // names from the ranged model (kuluu_render_actors::ranged_motion).
+        // RangedFinish (2) carries no effect DAT: the shot is the actor's own `shlg`
+        // routine ([`ranged::dispatch_ranged_action_started`]).
         _ => None,
     }
 }
@@ -4655,8 +4657,9 @@ fn end_cast_routine(
 // VA 0x1009E5A8): the actor's own DATs first, then the global effect directory. A monster's `cate`
 // reaches the global `nerm` ready sparks that way. A `ca??` start first stops a still-stored ready;
 // an `sp??` interrupt plays its own routine (`spte` stops the sparks) and leaves the stored FourCC;
-// a finish plays the stop routine and clears it (`finishes_a_ready`). Item, ability and ranged
-// starts (9, 10, 12) share that reference path but are not routed here yet.
+// a finish plays the stop routine and clears it (`finishes_a_ready`). Item and ability starts
+// (9, 10) share that reference path but are not routed here yet. The ranged start (12) runs from
+// [`ranged::dispatch_ranged_action_started`].
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_cast_routine_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -5378,6 +5381,7 @@ fn fire_hit_reaction(
                 victim,
                 routine,
                 MotionStages::Play,
+                ActionResultFields::default(),
                 hit_distortion,
                 Some(attacker),
                 q_children,
@@ -5604,6 +5608,7 @@ fn run_routine_on(
         entity,
         routine,
         MotionStages::Play,
+        ActionResultFields::default(),
         DEFAULT_FLINCH_LEVEL,
         flipped_target,
         q_children,
@@ -5616,12 +5621,14 @@ fn run_routine_on(
 }
 
 /// [`run_routine_on`] with its Motion stages played or suppressed as `motion` says, and its
-/// flinch stages played at reaction level `flinch_level`.
+/// flinch stages played at reaction level `flinch_level`. `action_result` answers its condition
+/// fields, empty for a routine that reads none.
 #[cfg(not(target_arch = "wasm32"))]
 fn run_routine_with_motion_on(
     entity: Entity,
     routine: &[u8; 4],
     motion: MotionStages,
+    action_result: ActionResultFields,
     flinch_level: u8,
     flipped_target: Option<Entity>,
     q_children: &Query<&Children>,
@@ -5636,10 +5643,8 @@ fn run_routine_with_motion_on(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
-    let active = match motion {
-        MotionStages::Play => ActiveScheduler::from_routine(&lookup, routine)?,
-        MotionStages::Suppress => ActiveScheduler::effects_only(&lookup, routine)?,
-    };
+    let active =
+        ActiveScheduler::from_action_routine_with_motion(&lookup, routine, motion, action_result)?;
     let active = active.with_flinch_level(flinch_level);
     let summary = stage_summary(&active);
     match q_active.get_mut(entity) {
@@ -6128,6 +6133,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     poll_action_main_dll,
                     dispatch_action_started,
                     dispatch_cast_routine_started,
+                    ranged::dispatch_ranged_action_started,
                     dispatch_melee_action_started,
                     death::dispatch_death_transitions
                         .before(kuluu_render_actors::ffxi_actor_render::tick_live_ffxi_actors),

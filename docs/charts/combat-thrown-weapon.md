@@ -44,6 +44,9 @@ No `ls04` command hides slot 2. The clips hide the held chakram by scaling its j
 - `ls04` holds no particle generator command.
 
 Hit effect. Race routine `lhit` and common `hitl` run the weapon's `eflg`, then its `selg` (sound 6114).
+The chain to `lhit`: `ls??` runs common `ldad` (`atpr`, `daml`, damage callback, `crtl`). For a hit,
+`daml` runs `ldam` on the target. The race file's `ldam`, and the `ldam` of the model files that hold
+one with `lhit` (506 files of ROM 0-39), runs `lhit` back on the attacker. So a miss plays no `eflg`.
 The chakram's `eflg` runs common `sho1`, which starts generators `gs11`, `gs10` and `gs12`.
 The bow and gun use the same chain with their own sounds: longbow 6095-6098, matchlock gun 6099-6102.
 
@@ -76,7 +79,7 @@ Category and command argument of s2c 0x028, the ranged model's `info` byte, enga
 
 - Ticks of the `na2` scale changes. At 2 ticks for each frame they are about 62, 122 and 166; the clip rate was not read.
 - Whether the client draws a flying chakram. `ldad` runs `atpr`, which was not followed.
-- What makes `lhit` or `hitl` run for a ranged hit.
+- What runs `hitl`. No routine in common or the Hume male race file links it.
 - The meaning of opcodes 0x56 and 0x89 in `ls04`, and that 0x5F stops and 0x57 runs a weapon routine (inferred from names).
 - The meaning of actor byte `+0xEE`, and whether the update runs before the first change after a model load.
 - The `info` byte when the ranged slot is empty and only ammunition is thrown.
