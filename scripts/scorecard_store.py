@@ -268,15 +268,26 @@ def _meta_of(doc):
     return {key: value for key, value in doc.items() if key != 'rows'}
 
 
+def merge_sides(root=None):
+    """(base, theirs) revisions of the merge or cherry-pick in progress. Exit when there is none."""
+    root = root or ROOT
+    for head in ('MERGE_HEAD', 'CHERRY_PICK_HEAD'):
+        if not subprocess.run(['git', 'rev-parse', '-q', '--verify', head], cwd=root, capture_output=True).returncode:
+            if head == 'CHERRY_PICK_HEAD':
+                return f'{head}^', head
+            return _git(['merge-base', 'HEAD', head], root).decode().strip(), head
+    sys.exit(f'no merge or cherry-pick in progress in {root}')
+
+
 def resolve_merge(root=None, take=None):
-    """Resolve an in-progress Git merge of the scorecard shards by rows. Return (changed files, conflicts).
+    """Resolve an in-progress Git merge or cherry-pick of the scorecard shards by rows. Return (changed files, conflicts).
 
     The metadata merges by key, so an evidence identity that either side added stays for the rows that cite it.
     A conflict is a (family, scenario) row key, or (META_NAME, key path) for a metadata value.
     Rows and values that both sides changed stop the merge unless `take` names the side that wins: 'ours' or 'theirs'.
     """
-    base_rev = _git(['merge-base', 'HEAD', 'MERGE_HEAD'], root).decode().strip()
-    base, ours, theirs = load_at(base_rev, root), load_at('HEAD', root), load_at('MERGE_HEAD', root)
+    base_rev, their_rev = merge_sides(root)
+    base, ours, theirs = (load_at(rev, root) for rev in (base_rev, 'HEAD', their_rev))
     rows, conflicts = merge_rows(base['rows'], ours['rows'], theirs['rows'])
     meta, meta_conflicts = merge_meta(_meta_of(base), _meta_of(ours), _meta_of(theirs), take == 'theirs')
     reported = conflicts + [(META_NAME, path) for path in meta_conflicts]
@@ -381,8 +392,6 @@ if __name__ == '__main__':
                  '       scorecard_store.py set SCENARIO [--family F] [--status S] [--reason-class C] [--reason R] '
                  '[--bead ID] [--evidence E] [--identity I] [--intent I] [--add]  (score one row)')
     take = args[2] if len(args) == 3 else None
-    if subprocess.run(['git', 'rev-parse', '-q', '--verify', 'MERGE_HEAD'], cwd=ROOT, capture_output=True).returncode:
-        sys.exit(f'no merge in progress in {ROOT}')
     changed, conflicts = resolve_merge(take=take)
     for family, scenario in conflicts:
         print(f'conflict: [{family}] {scenario}' + (f' (took {take})' if take else ''))

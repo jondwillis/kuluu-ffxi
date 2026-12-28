@@ -1,0 +1,278 @@
+{
+ "record": "Paired questions: event 779 camera routes, veteran desks and cash-in event, zone 78 scene, Valkurm noon surf",
+ "actor": "implement-d433-w270",
+ "date": "2026-12-27",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 15 FPS"
+ },
+ "kuluu": {
+  "commit": "d5b13aeec",
+  "sha256_prefix": "7d7a1c132f59",
+  "profile": "baseline, 15 FPS"
+ },
+ "identity_label": "d433-w270-d5b13aeec",
+ "server": "local server slot 1 (lazy, --why overlay) on the Mac mini; synthetic provider event overlays, not LSB-produced behaviour",
+ "characters": "Surveythrr (reference), Surveythrn (Kuluu), private slot accounts",
+ "limits": "Host was busy (second pair and a build). No timing was scored. Route durations differed (reference about 2.0 s, Kuluu about 2.7 s in one run) and were not judged.",
+ "event_779_routes": {
+  "method": "!exec synE 779, synP0 value, synP7 3089; Talk, Up, Enter on 'Call for Beatrice?'. Reference eye and look from FFXI_MOTIONLOG; Kuluu eye and forward from key-drive world_input, converted to game axes (y down). Drawn actor positions from reference_readback read_actor_pos and key-drive actor_joints root (x, north).",
+  "values": {
+   "243": {
+    "route_runs": "both",
+    "eye_start": [
+     -37.39,
+     -0.91,
+     -65.64
+    ],
+    "eye_end": [
+     -37.59,
+     -1.54,
+     -65.77
+    ],
+    "dir": [
+     -0.831,
+     0.085,
+     -0.55
+    ],
+    "camera": "equal at start, middle and end",
+    "fellow_ref": [
+     -39.392,
+     -65.294
+    ],
+    "fellow_kuluu": [
+     -38.248,
+     -66.122
+    ]
+   },
+   "231": {
+    "route_runs": "both",
+    "eye_start": [
+     108.03,
+     -1.07,
+     -12.28
+    ],
+    "eye_end": [
+     108.15,
+     -1.79,
+     -12.56
+    ],
+    "dir": [
+     0.392,
+     0.153,
+     -0.907
+    ],
+    "camera": "equal (start samples differ by 0.02 yalm, first sample timing)",
+    "fellow_ref": [
+     108.392,
+     -13.292
+    ],
+    "fellow_kuluu": [
+     108.392,
+     -13.292
+    ]
+   },
+   "236": {
+    "route_runs": "both",
+    "eye_start": [
+     55.62,
+     7.89,
+     -241.72
+    ],
+    "eye_end": [
+     55.68,
+     6.98,
+     -241.95
+    ],
+    "dir": [
+     0.272,
+     0.05,
+     -0.961
+    ],
+    "camera": "equal",
+    "fellow_ref": [
+     54.417,
+     -242.977
+    ],
+    "fellow_kuluu": [
+     55.801,
+     -242.68
+    ]
+   },
+   "238": {
+    "route_runs": "both",
+    "eye_start": [
+     136.18,
+     -0.99,
+     -8.4
+    ],
+    "eye_end": [
+     136.07,
+     -1.92,
+     -8.4
+    ],
+    "dir": [
+     -0.998,
+     0.05,
+     0.044
+    ],
+    "camera": "equal",
+    "fellow_ref": [
+     135.305,
+     -8.296
+    ],
+    "fellow_kuluu": [
+     135.305,
+     -8.296
+    ]
+   },
+   "50": {
+    "route_runs": "both",
+    "eye_start": [
+     -99.23,
+     -0.91,
+     -68.09
+    ],
+    "eye_end": [
+     -99.23,
+     -0.91,
+     -68.09
+    ],
+    "dir_end": [
+     -0.999,
+     -0.045,
+     0.006
+    ],
+    "camera": "equal",
+    "fellow_ref": [
+     -102.051,
+     -69.448
+    ],
+    "fellow_kuluu": [
+     -102.09,
+     -68.011
+    ]
+   }
+  },
+  "difference": "fellow position and facing at 243, 236 and 50: kuluu-next-f6s0.27.15.10",
+  "frames": "artifacts/implement-d433-w270/779/"
+ },
+ "zone_70": {
+  "lafaurelle_473": "matched: same greeting, refusal and monster race lines; a repeating topic page pressed through with Enter in both; ended with !release",
+  "zagied_482": "matched: same first line",
+  "cash_in_232": "matched: 'Laujaquetemps : Bettors may now cash in their chocobet tickets. Please come forward with your winning stubs.' in both",
+  "prior": "The race desk replies and Chualulu were already validated by survey-b64a-w25 and w66. No further reply data was needed.",
+  "frames": "artifacts/implement-d433-w270/70/"
+ },
+ "zone_78": {
+  "pose": "!pos 486 -227.6 -20 78, preflight zone, focal, hour and clipping equal (Vana 20:02)",
+  "camera": "Both cameras collapse to 0.05 yalm. Reference looks +x, Kuluu looks -x (kuluu-next-ujbtu). After a key-drive yaw of +pi/2 Kuluu eye 485.95 equals the reference.",
+  "geometry": "Same view: rock and floor geometry equal. The rock band of the w49 frames is the opposite view.",
+  "tint": "Kuluu browner and darker. Box ratios Kuluu/reference RGB: floor 0.74/0.75/0.60, right rock 0.66/0.72/0.56, left rock 0.78/0.86/0.67, ceiling 0.94/1.12/0.87.",
+  "lead": "Kuluu fog_range: zone light ambient 0.25,0.26,0.25, sun 0.98,1.00,0.82 gain 1.10; per-area 'ev01' ambient 0.22,0.19,0.28, sun 0.85,0.74,1.00. Which record the reference uses for this terrain was not read. Hour 12 was not measured.",
+  "frames": "artifacts/implement-d433-w270/78/"
+ },
+ "valkurm_noon": {
+  "pose": "zone 103 setPos(-752,-11.646,216,138), look yaw matched to the reference motion log (eye -748.81, -14.26, 218.42), weather 1, Vana 12.97 to 13.40 (drifted past 12.3 during setup)",
+  "method": "45 frames a side, reference particle census and Kuluu particle_census age_frames of the umi3 umk2 element read before and after each frame. Pairs are nearest wave age, at most 20 frames apart, each frame used once. Frames at 1280x720.",
+  "boxes": {
+   "near": [
+    180,
+    255,
+    480,
+    320
+   ],
+   "mid": [
+    760,
+    250,
+    1040,
+    300
+   ],
+   "far": [
+    700,
+    145,
+    1000,
+    170
+   ],
+   "dry": [
+    100,
+    450,
+    420,
+    560
+   ]
+  },
+  "pairs": 40,
+  "ratio": {
+   "near": {
+    "mean": 0.994,
+    "min": 0.974,
+    "max": 1.041,
+    "g_minus_r_median_ref_kuluu": [
+     20.8,
+     20.8
+    ]
+   },
+   "mid": {
+    "mean": 1.004,
+    "min": 0.978,
+    "max": 1.054,
+    "g_minus_r_median_ref_kuluu": [
+     43.8,
+     43.7
+    ]
+   },
+   "far": {
+    "mean": 0.999,
+    "min": 0.994,
+    "max": 1.005,
+    "g_minus_r_median_ref_kuluu": [
+     43.4,
+     43.9
+    ]
+   },
+   "dry": {
+    "mean": 0.995,
+    "min": 0.982,
+    "max": 1.013,
+    "g_minus_r_median_ref_kuluu": [
+     0.2,
+     0.1
+    ]
+   }
+  },
+  "answer": "No. Near water is 0.99 with the wave phase aligned (0.974 to 1.041). The earlier 0.71 to 0.86 does not reproduce on this build, which holds the draw order fixes a735ae5a5 and 5c889a81d; neither phase nor shading leaves a gap now.",
+  "frames": "artifacts/implement-d433-w270/103/"
+ },
+ "valkurm_night": {
+  "vana_hour": [
+   23.87,
+   0.5
+  ],
+  "pairs": 21,
+  "ratio": {
+   "near": {
+    "mean": 0.995,
+    "min": 0.944,
+    "max": 1.044
+   },
+   "mid": {
+    "mean": 1.003,
+    "min": 0.964,
+    "max": 1.065
+   },
+   "far": {
+    "mean": 1.008,
+    "min": 0.931,
+    "max": 1.076
+   },
+   "dry": {
+    "mean": 0.995,
+    "min": 0.981,
+    "max": 1.027
+   }
+  },
+  "note": "Same pose, boxes and pairing as noon; offsets stepped on the local server.",
+  "frames": "artifacts/implement-d433-w270/103n/"
+ }
+}

@@ -450,10 +450,11 @@ struct ItemDetailContinue;
 pub struct CoversCompassClock;
 
 /// Removes the compass and clock from the layout while a
-/// [`CoversCompassClock`] surface or the map is displayed. It must run after
-/// the systems that show those surfaces.
+/// [`CoversCompassClock`] surface or the map is displayed, or while the server
+/// locks the player. It must run after the systems that show those surfaces.
 pub(crate) fn yield_compass_and_clock(
     mode: Option<Res<InputMode>>,
+    scene: Option<Res<SceneState>>,
     covers: Query<&Node, (With<CoversCompassClock>, Without<CompassClockCluster>)>,
     mut cluster: Query<&mut Node, With<CompassClockCluster>>,
 ) {
@@ -468,7 +469,8 @@ pub(crate) fn yield_compass_and_clock(
         let _ = mode;
         false
     };
-    let covered = map_open || covers.iter().any(|node| node.display != Display::None);
+    let locked = scene.is_some_and(|scene| scene.snapshot.self_server_locked());
+    let covered = map_open || locked || covers.iter().any(|node| node.display != Display::None);
     for mut node in &mut cluster {
         set_display(&mut node, !covered);
     }
@@ -2789,6 +2791,34 @@ mod cover_tests {
         app.world_mut().get_mut::<Node>(cover).unwrap().display = Display::None;
         app.update();
         assert_eq!(display(&app), Display::Flex);
+    }
+
+    #[test]
+    fn the_compass_and_clock_yield_while_the_server_locks_the_player() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .init_resource::<SceneState>()
+            .add_systems(Update, yield_compass_and_clock);
+        let cluster = app
+            .world_mut()
+            .spawn((CompassClockCluster, Node::default()))
+            .id();
+        let display = |app: &App| app.world().get::<Node>(cluster).unwrap().display;
+
+        let locks: [fn(&mut kuluu_snapshot::SceneSnapshot); 4] = [
+            |s| s.self_frozen = true,
+            |s| s.self_charmed = true,
+            |s| s.self_server_status = 6,
+            |s| s.self_server_status = 50,
+        ];
+        for lock in locks {
+            lock(&mut app.world_mut().resource_mut::<SceneState>().snapshot);
+            app.update();
+            assert_eq!(display(&app), Display::None);
+            app.world_mut().resource_mut::<SceneState>().snapshot = Default::default();
+            app.update();
+            assert_eq!(display(&app), Display::Flex);
+        }
     }
 }
 

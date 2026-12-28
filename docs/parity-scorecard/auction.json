@@ -680,12 +680,11 @@
   {
    "family": "auction",
    "scenario": "Auction Bid item list: scrollbar",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a list scrollbar at the right edge; Kuluu draws none.",
+   "status": "matched",
+   "reason": "Scrollbar drawn beside the overflowing list; grip drag not checked.",
    "bead": "kuluu-next-77fb8",
-   "evidence": "docs/unowned-rows-kuluu-check-implement-d433-w249-20261227.json; artifacts/implement-d433-w249/ah-body_kuluu.png; artifacts/implement-d433-w221/c4_left.png",
-   "identity": "d433-w249-1507a25b5"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/ah_c4left_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   }
  ]
 }

@@ -45,6 +45,7 @@ pub mod frame_capture;
 mod gamepad_input;
 mod gfx_backend;
 mod grounding;
+mod held_repeat;
 pub mod idle_disconnect;
 pub mod input;
 pub mod key_drive;
@@ -764,6 +765,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
     ));
     app.add_plugins((
         map_marker_request::MapMarkerRequestPlugin,
+        text_input::MapInputPlugin,
         text_input::CheckBazaarInputPlugin,
         focus_target::FocusTargetPlugin,
         target_selection::TargetSelectionPlugin,
@@ -893,9 +895,6 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         Update,
         (
             text_input::publish_camera_heading_system,
-            text_input::event_map_sync_system,
-            text_input::map_zoom_hold_system,
-            text_input::map_pan_hold_system,
             input::handle_input_system,
             text_input::text_input_system
                 .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch),
@@ -1120,7 +1119,7 @@ fn despawn_ingame_entities(
     *engagement_chat_cursor = kuluu_render::debug_chat::EngagementChatCursor::default();
     *speed_suppression_latch = kuluu_render::debug_chat::SpeedSuppressionLatch::default();
 
-    *scene = SceneState::default();
+    scene.end_session();
     events.clear();
 
     entity_motion.by_id.clear();
@@ -1463,6 +1462,19 @@ mod zone_teardown_tests {
         world.run_system_once(despawn_ingame_entities).unwrap();
 
         assert!(world.resource::<SelfAuthoredHeading>().0.is_none());
+    }
+
+    #[test]
+    fn teardown_keeps_the_gardening_menu_for_the_next_login() {
+        let mut world = world_with_teardown_resources();
+        let mut scene = world.resource_mut::<super::SceneState>();
+        scene.gardening_menu = true;
+        scene.sub_target_open = true;
+        world.run_system_once(despawn_ingame_entities).unwrap();
+
+        let scene = world.resource::<super::SceneState>();
+        assert!(scene.gardening_menu);
+        assert!(!scene.sub_target_open);
     }
 
     #[test]

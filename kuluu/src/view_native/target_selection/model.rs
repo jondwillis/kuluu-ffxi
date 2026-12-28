@@ -40,8 +40,6 @@ pub enum NearestPick {
 pub enum TargetRequest {
     /// Drop the current target.
     Clear,
-    /// Select one known actor, such as the NPC a talk released.
-    Select(u32),
     /// Walk the shared Tab candidate order one step.
     Cycle(CycleDirection),
     /// Pick a nearest candidate from a targeting key or Enter.

@@ -1276,7 +1276,7 @@ impl DialogSession {
         let progress = runner.progress_stamp();
         let send_tag = matches!(
             runner.pending_tag(),
-            Some(ffxi_event::PendingTag::SendTag { .. })
+            Some(ffxi_event::PendingTag::SendTag { .. } | ffxi_event::PendingTag::SendXzy { .. })
         );
         let now = std::time::Instant::now();
         match self.liveness.as_mut() {
@@ -1328,11 +1328,11 @@ impl DialogSession {
                 }
             }
             ffxi_event::Park::ServerAck => {
-                // The reference holds a 0x43 tag until the server answers:
-                // event 823 waited through eight replies delayed by 8 s
-                // (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
+                // The reference holds a 0x43 or 0x47 tag until the server
+                // answers: event 823 waited through eight replies delayed by
+                // 8 s (docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json
                 // part2_slow_ack), so a slow server never cancels it here.
-                if send_tag || since.elapsed() <= TAG_ACK_GRACE {
+                if send_tag || since.elapsed() <= REQUEST_ANSWER_LIMIT {
                     return advance;
                 }
                 Some(StallReason::ServerDidNotAnswer)
@@ -4887,9 +4887,15 @@ fn resolve_item_number(text: String, params: &[i32]) -> String {
     out
 }
 
-/// True when `before` ends at a line start or after sentence punctuation.
+/// True when `before` ends at a line start or after sentence punctuation. An
+/// ellipsis that opens a line continues a sentence: the reference prints
+/// "...a serving of icecap rolanberry".
 fn at_sentence_start(before: &str) -> bool {
     let trimmed = before.trim_end_matches([' ', '\t']);
+    let line = trimmed.rsplit('\n').next().unwrap_or_default();
+    if line.starts_with("...") && line.chars().all(|c| c == '.') {
+        return false;
+    }
     trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
 }
 
@@ -5478,10 +5484,12 @@ const STALL_GRACE_DEAD: std::time::Duration = std::time::Duration::from_secs(2);
 /// A Park::Hold held past the longest pending-hold deadline plus this grace:
 /// the release did not move the script.
 const HOLD_FINISH_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
-/// A Park::ServerAck on a request tag other than 0x43 SENDTAG whose s2c answer
-/// never arrived. The server may leave a request unanswered: LSB answers
-/// 0x0EB REQSUBMAPNUM only for an npc-locked character. A 0x43 tag has no bound.
-const TAG_ACK_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
+/// The longest wait for the answer to a request tag other than 0x43 and 0x47. The
+/// reference waits without a limit
+/// (docs/event-server-wait-limit-static-read-implement-084c-w825-20261227.json). LSB leaves
+/// some requests unanswered, such as 0x0EB REQSUBMAPNUM from a character that is not
+/// npc-locked, so Kuluu frees the player once a silent server would have ended the session.
+const REQUEST_ANSWER_LIMIT: std::time::Duration = crate::net_health::MAP_SILENCE_TIMEOUT;
 /// A Park::TimedWait whose units did not move across this grace: the session
 /// stopped ticking it, a session bug made visible as a stall.
 const WAIT_TICK_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
@@ -9622,7 +9630,12 @@ pub(crate) mod tests {
     fn unanswered_request_stalls_and_cancels_with_the_error_line() {
         const OP_SUBMAP: u8 = 0xA6;
         let mut session = tag_session(vec![OP_SUBMAP, 0, 0x21]);
-        session.age_liveness_for_test(TAG_ACK_GRACE + std::time::Duration::from_secs(1));
+        session.age_liveness_for_test(std::time::Duration::from_secs(30));
+        assert!(
+            matches!(session.tick(0.5), Advance::Waiting),
+            "a slow answer does not end the event"
+        );
+        session.age_liveness_for_test(REQUEST_ANSWER_LIMIT);
         // The next tick: the event cancels itself.
         let Advance::Ended {
             end_para, error, ..
@@ -9669,6 +9682,20 @@ pub(crate) mod tests {
         };
         assert_eq!(end_para, 0);
         assert!(error.is_none(), "{error:?}");
+    }
+
+    /// The reference holds the 0x47 position tag on the same flag as 0x43, with no clock.
+    #[test]
+    fn position_tag_waits_through_a_late_ack() {
+        let mut program = vec![0x47, 0x00];
+        program.extend([0; 8]);
+        program.extend([0x47, 0x01, 0x21]);
+        let mut session = tag_session(program);
+        for _ in 0..4 {
+            session.age_liveness_for_test(std::time::Duration::from_secs(30));
+            assert!(matches!(session.tick(0.5), Advance::Waiting));
+            assert!(session.has_pending_tag());
+        }
     }
 
     /// A displayed menu frame is never stale: a minute of ticks parked on it
@@ -10071,6 +10098,30 @@ pub(crate) mod tests {
         assert_eq!(
             line("It's {ItemArticle:0} {Item:0}."),
             "It's an adventurer coupon."
+        );
+    }
+
+    /// Fellow quest topic 2 opens its line with an ellipsis, then an article
+    /// slot: zone 231 entry 14089.
+    #[test]
+    fn item_article_after_a_leading_ellipsis_stays_lower_case() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let root = Arc::new(root);
+        let strings = load_strings(Some(&root), 231).expect("zone 231 dialog");
+        let items = ItemWording::new(Some(root));
+        let icecap_rolanberry = 4556;
+        let text = strings.text(14089).expect("entry");
+        let line = substitute_entity_names(text, &[icecap_rolanberry; 16], &items);
+        assert!(
+            line.starts_with("...a serving of icecap rolanberry, "),
+            "{line:?}"
         );
     }
 

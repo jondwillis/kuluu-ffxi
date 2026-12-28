@@ -1,4 +1,3 @@
-use super::map_screen::handle_map_key;
 use super::*;
 use kuluu_render::input_mode::SessionExit;
 
@@ -89,9 +88,31 @@ fn answer_session_exit(
     stack.pop();
 }
 
+/// The main menu key ("-" or its numpad alternate) flips the Command menu's two
+/// pages, keeping the row (reference: Items to View House and back). Single-list
+/// submenus have no pages, and the Map screen handles "-" in its own path.
+fn flip_root_page(
+    stack: &mut MenuStack,
+    kind: MenuKind,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+) {
+    if let Some(level) = stack.current_mut().filter(|_| kind == MenuKind::Root) {
+        level.cursor = dynamic.root_other_page_cursor(level.cursor);
+    }
+}
+
 /// The arrow keys on a Currencies list, which pages by its drawn window.
 /// Returns whether `key` was one of them.
-fn currency_list_key(stack: &mut MenuStack, bindings: &Bindings, key: &Key, total: usize) -> bool {
+fn currency_list_key(
+    stack: &mut MenuStack,
+    kind: MenuKind,
+    bindings: &Bindings,
+    key: &Key,
+    total: usize,
+) -> bool {
+    if !matches!(kind, MenuKind::Currencies { .. }) {
+        return false;
+    }
     let rows = kuluu_render::hud::currencies::CURRENCY_VISIBLE_ROWS;
     if bindings.matches_logical(Action::NavLeft, key) {
         stack.page_currency_list(total, rows, false);
@@ -601,6 +622,7 @@ pub(super) fn dispatch_menu_key(
         &slash_writers.map_view,
         &slash_writers.change_map_catalog,
         slash_writers.widescan_input.is_some(),
+        slash_writers.map_keys.as_deref().copied(),
         slash_writers.item_submission.as_deref(),
     )
 }
@@ -636,6 +658,7 @@ pub(super) fn handle_menu_key(
     map_view: &kuluu_render::hud::map_screen::MapView,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
     widescan_input: bool,
+    map_keys: Option<MapScreenKeys>,
     item_boundary: Option<&super::super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
@@ -662,19 +685,25 @@ pub(super) fn handle_menu_key(
     // top-right command submenu drilling into Markers/Wide Scan/Change Map),
     // with its own submode navigation, so it intercepts before generic routing.
     if top_kind == MenuKind::Map {
-        return handle_map_key(
-            key,
-            key_code,
-            bindings,
-            stack,
-            scene_state,
-            cmd_tx,
-            map_state,
-            map_markers,
-            map_view,
-            change_map_catalog,
-            widescan_input,
-        );
+        if let Some(MapScreenKeys(handle_map_key)) = map_keys {
+            return handle_map_key(
+                key,
+                key_code,
+                bindings,
+                stack,
+                scene_state,
+                cmd_tx,
+                map_state,
+                map_markers,
+                map_view,
+                change_map_catalog,
+                widescan_input,
+            );
+        }
+        // Without the Map input owner only Cancel acts, so the screen can close.
+        if !bindings.matches_logical(Action::NavCancel, key) {
+            return None;
+        }
     }
     let (kind, cursor) = {
         let level = stack.current()?;
@@ -683,13 +712,8 @@ pub(super) fn handle_menu_key(
     let entry_count = kuluu_render::hud::menu::entry_count(kind, dynamic, dlss_supported);
 
     // Menu context (not text input), so reading the raw keycode is correct.
-    // The main menu key ("-" or its numpad alternate) flips the Command menu's two
-    // pages, keeping the row (reference: Items to View House and back); single-list
-    // submenus have no pages, and the Map screen handles "-" in its own path.
     if menu_key {
-        if let Some(level) = stack.current_mut().filter(|_| kind == MenuKind::Root) {
-            level.cursor = dynamic.root_other_page_cursor(level.cursor);
-        }
+        flip_root_page(stack, kind, dynamic);
         return None;
     }
 
@@ -823,9 +847,7 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    if matches!(kind, MenuKind::Currencies { .. })
-        && currency_list_key(stack, bindings, key, entry_count)
-    {
+    if currency_list_key(stack, kind, bindings, key, entry_count) {
         return None;
     }
 

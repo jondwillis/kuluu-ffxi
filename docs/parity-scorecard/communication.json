@@ -2087,12 +2087,11 @@
   {
    "family": "communication",
    "scenario": "Link List job column width for a member with a visible job",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu text is 1.5-1.65x wider, clips the job and the cursor bar covers only that column.",
+   "status": "matched",
+   "reason": "106 px against 108 px; cursor bar spans the row.",
    "bead": "kuluu-next-mwmc.11",
-   "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
-   "identity": "d433-w250-09449686f"
+   "evidence": "docs/stage43-check-implement-d433-w260-20261227.json; artifacts/implement-d433-w260/ls_list_kuluu.png",
+   "identity": "d433-w260-88ad545a1"
   },
   {
    "family": "communication",
@@ -2139,6 +2138,16 @@
    "bead": "kuluu-next-zdd.110",
    "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results: a character name wider than the name column ends in an ellipsis; a narrower name prints whole",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Stage 44 cuts after 9 letters. The reference cuts by width: Surveyfoun, Surveysixn, 15 i and Wwwwwwww print whole; Surveyfounx and 10 W are cut.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "artifacts/implement-d433-w263/sea1_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   }
  ]
 }

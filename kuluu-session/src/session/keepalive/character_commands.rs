@@ -708,7 +708,7 @@ impl Keepalive<'_> {
             AgentCommand::RequestConquest => {
                 let payload = build_subpacket_conquest(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(error) = self
+                match self
                     .map
                     .send_encrypted(
                         &payload,
@@ -717,7 +717,8 @@ impl Keepalive<'_> {
                     )
                     .await
                 {
-                    tracing::warn!(%error, "conquest request send failed");
+                    Ok(()) => self.ctx.conquest_awaiting = true,
+                    Err(error) => tracing::warn!(%error, "conquest request send failed"),
                 }
             }
             AgentCommand::RequestCurrencies { page } => {
@@ -1047,6 +1048,14 @@ impl Keepalive<'_> {
                     command,
                 );
                 match request {
+                    Ok(_)
+                        if !self.rest_send_gate.admit(
+                            ffxi_proto::self_blue_magic::SLOT_EDIT_OPCODE,
+                            std::time::Instant::now(),
+                        ) =>
+                    {
+                        tracing::debug!("blue magic set edit dropped inside the send interval");
+                    }
                     Ok(request) => {
                         let payload = build_subpacket_slot_edit(self.sub_seq, &request);
                         self.sub_seq = self.sub_seq.wrapping_add(1);

@@ -1123,6 +1123,41 @@ pub(super) fn canonical_text_projection_and_source_loss_retire_target_origins() 
 }
 #[test]
 #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+pub(super) fn canonical_magic_list_dims_learned_spells_the_jobs_cannot_cast() {
+    let (mut app, _rx) = canonical_app();
+    // Cure, Cure V, Cure VI and Curaga, with enough MP for any of them.
+    for (main_job, main_level, sub_job, sub_level, dimmed) in [
+        (5, 99, 4, 37, [false, true, true, true]),
+        (1, 1, 0, 0, [true, true, true, true]),
+    ] {
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.spells_known = vec![1, 5, 6, 7];
+            scene.snapshot.party[0].mp = 999;
+            scene.snapshot.received_clistatus_main_job = Some(main_job);
+            scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job,
+                main_level,
+                sub_job,
+                sub_level,
+            });
+        }
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        let rows = &providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .unwrap()
+            .rows;
+        let page = &app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()];
+        for (id, expected) in [1, 5, 6, 7].into_iter().zip(dimmed) {
+            let at = rows.iter().position(|row| row.id == MenuRowId(id)).unwrap();
+            assert_eq!(page.dim[at], expected, "job {main_job}, spell {id}");
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
 pub(super) fn canonical_catalogues_project_real_rows_refuse_mp_and_preserve_target_continuations() {
     let (mut app, mut rx) = canonical_app();
     root(&mut app, "Magic");

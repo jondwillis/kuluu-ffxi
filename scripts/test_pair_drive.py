@@ -978,6 +978,7 @@ KULUU_REPLIES = {
     "entities": {"status": "ok", "entities": [
         {"id": 17, "name": "Funguar", "model": {"race": 0, "look": [7, 0, 0, 0, 0, 0, 0, 0]},
          "pos": {"x": 1.0004, "y": 0.5, "z": 2.0}, "anim": 1}]},
+    "model_draws": {"status": "ok", "actors": [{"id": 17, "pos": {"x": 1.0, "y": -2.0, "z": -0.5}}]},
     "chat_log": {"status": "ok", "last": 9, "lines": [{"seq": 8, "mode": 20, "text": "Funguar hits you."},
                                                       {"seq": 9, "mode": 21, "text": "You hit Funguar."}]},
     "config": {"status": "ok", "options": {"Language": "English"}},

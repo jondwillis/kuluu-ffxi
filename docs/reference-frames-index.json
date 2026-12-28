@@ -28,6 +28,9 @@
   "blue-magic/type-title": [
    {"path": "artifacts/implement-084c-w302/item1_type_title/t00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Blue Magic Type list title \"Refine by Type\", first marquee step"}
   ],
+  "camera/corridor": [
+   {"path": "artifacts/implement-d433-w259/rala/rala_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Rala Waterways settled chase camera under a ceiling"}
+  ],
   "character/ground-shadow": [
    {"path": "artifacts/implement-084c-w468/ctw2/bare56b_normal.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Shadows Normal: partner blob 49x12 under status 56 with no rod equipped, 29x7 standing"}
   ],
@@ -50,6 +53,9 @@
   ],
   "chocobo race/banners": [
    {"path": "artifacts/implement-084c-w712/reference_banner_sheet.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-mesh-basis-observations-implement-084c-w712-20261226.json", "note": "Chocobo Races title, countdown 3/2/1 and START, zone 70 event 210"}
+  ],
+  "combat/recovery-echo-dark": [
+   {"path": "artifacts/implement-d433-w272/cure/f000245.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Cure echo over a dark background"}
   ],
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
@@ -189,6 +195,12 @@
   "event/preference-list-on-off": [
    {"path": "artifacts/survey-b64a-w78/nvjp6/ef_p_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-27", "record": "docs/dialog-symbol-observations.json", "note": "Event query list with the ON state symbol EF 29; ef_list_ref.png beside it has OFF EF 2A"}
   ],
+  "event/rendezvous-779": [
+   {"path": "artifacts/implement-d433-w270/779/menu243_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Top menu after Yes, Talk p0 243"},
+   {"path": "artifacts/implement-d433-w270/779/menu231_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Top menu after Yes, Talk p0 231"},
+   {"path": "artifacts/implement-d433-w270/779/menu236_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Top menu after Yes, Talk p0 236"},
+   {"path": "artifacts/implement-d433-w270/779/menu50_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Top menu after Yes, Talk p0 50"}
+  ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
@@ -204,6 +216,11 @@
   "help-desk/root": [
    {"path": "artifacts/implement-084c-w749/rhelp_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Help Desk root"}
   ],
+  "helpdesk/primer-page": [
+   {"path": "artifacts/implement-d433-w272/primer/p_ul.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page panned to the top-left stop, default 2x zoom"},
+   {"path": "artifacts/implement-d433-w272/primer/q1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page at its default view after open"},
+   {"path": "artifacts/implement-d433-w272/primer/y0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Primer page at the minimum (fit width) zoom"}
+  ],
   "hud/chat-log": [
    {"path": "artifacts/implement-084c-w115/chatlog_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "HUD with chat log, party box, compass and clock"},
    {"path": "artifacts/implement-084c-w87/hud_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "HUD chat log"},
@@ -215,7 +232,15 @@
   ],
   "hud/compass": [
    {"path": "artifacts/survey-b64a-w68/compass/heights_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "own and another player's pet dots"},
-   {"path": "artifacts/survey-b64a-w68/compass/d30_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "NIN monster dot fading at 30 yalm"}
+   {"path": "artifacts/survey-b64a-w68/compass/d30_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline", "date": "2026-12-27", "record": "docs/echo-compass-signature-paired-observations-survey-b64a-w68-20261227.json", "note": "NIN monster dot fading at 30 yalm"},
+   {"path": "artifacts/implement-d433-w259/compass/p1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Bastok Mines 4,-1,-20: NPC dots, height and server-height omission"},
+   {"path": "artifacts/implement-d433-w259/compass/d3.5_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "NPC dot faint at 3.5 yalm height difference"},
+   {"path": "artifacts/implement-d433-w263/ng23_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 23 yalm"},
+   {"path": "artifacts/implement-d433-w263/ng26_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 26 yalm"},
+   {"path": "artifacts/implement-d433-w263/ng30_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 30 yalm"},
+   {"path": "artifacts/implement-d433-w263/ng34_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 34 yalm"},
+   {"path": "artifacts/implement-d433-w263/ng35.5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 35.5 yalm"},
+   {"path": "artifacts/implement-d433-w263/ng38_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "NIN, held hornet at 38 yalm"}
   ],
   "hud/draw-order": [
    {"path": "artifacts/implement-d433-w74/target800.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 800x310, 15 FPS", "date": "2026-12-25", "record": "docs/hud-draw-order-reference-implement-d433-w74-20261225.json", "note": "Target panel above the party box, no menu"},
@@ -432,8 +457,24 @@
   "magic/spell-list": [
    {"path": "artifacts/implement-084c-w749/rmagic_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "White Magic spell list, MP Cost box, Options"}
   ],
+  "map/change-map-floor-page": [
+   {"path": "artifacts/implement-084c-w816/c/floor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-change-map-paired-implement-084c-w816-20261227.json", "note": "Windurst Waters floor page: two rows, area name with [1] and [2]"}
+  ],
+  "map/change-map-list": [
+   {"path": "artifacts/implement-084c-w816/pan/change/00_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json", "note": "West Ronfaure map with the Change Map region list open"}
+  ],
+  "map/conquest": [
+   {"path": "artifacts/implement-d433-w263/c3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "unasked 0x05E leaves the map unchanged"},
+   {"path": "artifacts/implement-d433-w263/c5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "request after 120 s shows new beastmen markers"}
+  ],
+  "map/up-down-marker": [
+   {"path": "artifacts/implement-d433-w263/w141_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Fort Ghelsba up and down arrows"}
+  ],
   "map/wide-scan": [
    {"path": "artifacts/implement-084c-w749/rwidescan_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Wide Scan list on the map"}
+  ],
+  "map/zone-change-marker": [
+   {"path": "artifacts/implement-d433-w263/w239b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Windurst Walls category 5 ring"}
   ],
   "menu/main": [
    {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}
@@ -546,6 +587,9 @@
   "question-box/tractor": [
    {"path": "artifacts/implement-084c-w443/h06-tractor-box.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Accept Tractor? question: Home Point box with Yes and No pills"}
   ],
+  "quests/roe-claim-close": [
+   {"path": "artifacts/implement-d433-w272/claim/f000052.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Claim Yes: only the prompt shrinks; the detail is already gone"}
+  ],
   "quests/roe-current": [
    {"path": "artifacts/implement-084c-w302/item4_eminence/roe_current.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "RoE Current page with 1/30, page arrows"}
   ],
@@ -578,6 +622,9 @@
    {"path": "artifacts/implement-084c-w302/item4_eminence/quests_root.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Quests root: RoE count, Sparks, Unity Accolades and Deeds rows"},
    {"path": "artifacts/implement-084c-w248/quests-root_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Quests root with page arrows beside the Commands box, page 2"},
    {"path": "artifacts/implement-084c-w575/q2r_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-f6s0.21.5: Quests root with Unity Accolades 300"}
+  ],
+  "quests/vanabout-hold-prompt": [
+   {"path": "artifacts/implement-d433-w272/hold/s5.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Vana'Bout hold prompt with the gauge at 40 percent before a freeze lock"}
   ],
   "quests/vanabout-list": [
    {"path": "artifacts/implement-084c-w248/vanabout-list-cursor_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/title-track-vanabout-cursor-delivery-count-observations-implement-084c-w248-20261225.json", "note": "Vana'Bout list: hand pointer and pink row text"}
@@ -623,7 +670,12 @@
    {"path": "artifacts/implement-084c-w484/ref/refine_menu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Refine menu after Enter on the results title"}
   ],
   "search/results": [
-   {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"}
+   {"path": "artifacts/implement-084c-w351/r21_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/monstrosity-filters-job23-party-name-implement-084c-w351-20261225.json", "note": "Search Results rows"},
+   {"path": "artifacts/implement-d433-w263/sea1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Surveyfoun and Surveyfour print whole"},
+   {"path": "artifacts/implement-d433-w263/sea2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Surveysixn and Surveysixr print whole"},
+   {"path": "artifacts/implement-d433-w263/sea3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "15 narrow and 8 wide letters print whole"},
+   {"path": "artifacts/implement-d433-w263/sea4_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "11 letters and 10 W are cut with ellipsis"},
+   {"path": "artifacts/implement-d433-w263/sea5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "12 letters cut, 10 narrow whole"}
   ],
   "search/unity-list": [
    {"path": "artifacts/implement-084c-w484/ref/u2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/search-refine-request-bytes-reference-implement-084c-w484-20261225.json", "note": "Refine Unity opens the Unity list"}
@@ -703,7 +755,9 @@
   ],
   "trade/item-list": [
    {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_max.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at maximum"},
-   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"}
+   {"path": "artifacts/implement-084c-w302/item5_count_prompt/trade_min.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-reference-frames-for-open-questions-implement-084c-w302-20261225.json", "note": "Trade item list with count prompt at 1"},
+   {"path": "artifacts/implement-d433-w272/trade/t9.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Filled trade slot reopens the list at the last list row"},
+   {"path": "artifacts/implement-d433-w272/trade/u3.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "New trade window opens the list at row 0"}
   ],
   "trade/items-list-focus-a": [
    {"path": "artifacts/implement-084c-w540/v1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/scorecard-unverified-rows-implement-084c-w540-20261225.json", "note": "NPC trade beside Items list; compare v2 for focused and unfocused menu body"}
@@ -735,8 +789,17 @@
   "windows/window2": [
    {"path": "artifacts/implement-084c-w115/windows_w2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Windows > Window 2 settings page"}
   ],
+  "world/actor-shadow": [
+   {"path": "artifacts/implement-d433-w263/s238b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "zone 238 Vana 2:32, only own actor drawn, light is sun/moon"}
+  ],
+  "world/airship-deck-lamps": [
+   {"path": "artifacts/implement-d433-w263/d5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "docked at Vana 6:33, door lamps unlit"}
+  ],
   "world/buburimu-surf": [
    {"path": "artifacts/implement-084c-w735/s38/bpR/bpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 118, -150 19.1 -340, weather 1; first of 24 frames"}
+  ],
+  "world/hidden-character": [
+   {"path": "artifacts/implement-d433-w259/hide236/h1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "GM-hidden own character over Port Bastok water at night"}
   ],
   "world/home-point-crystal": [
    {"path": "artifacts/implement-084c-w735/s38/hppR04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 230 home point crystal"}
@@ -755,6 +818,9 @@
   ],
   "world/oztroja-torch-stand": [
    {"path": "artifacts/implement-084c-w735/s38/oztroja_ref_1.44.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 151, routine eva1 on the Torch Stand"}
+  ],
+  "world/port-bastok-lamp-pool": [
+   {"path": "artifacts/implement-d433-w263/l3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Vana 1:57, equal eye with Kuluu"}
   ],
   "world/reisenjima-rp01-river": [
    {"path": "artifacts/implement-d433-w179/river/p08_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 291 !pos -577.31 -40.2 -99.55, zone-in view, Vana 10:32, fine"}
@@ -775,6 +841,9 @@
    {"path": "artifacts/implement-084c-w470/frames/p2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, focal 446, standoff 3", "date": "2026-12-25", "record": "docs/selbina-sheet-water-paired-check-implement-084c-w470-20261225.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch -0.35, Vana 16.2 Firesday, weather 0; p1 and p3 beside it"},
    {"path": "artifacts/implement-d433-w179/selbina/s01_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 248 !pos 60 1.04 -60, look-rot 147, pitch 0.39, focal 350, Vana 18.3"}
   ],
+  "world/shadow": [
+   {"path": "artifacts/implement-d433-w259/shadow238/n4_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "Windurst Waters own shadow at night"}
+  ],
   "world/size4-furniture": [
    {"path": "artifacts/implement-084c-w582/yk0b-inj_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, zone 230, !exec setPos(-4.5,1.7,-26,194), nine injected 0x00E status-0 reveals", "date": "2026-12-25", "record": "none", "note": "kuluu-next-yk0b: hex tables and chest of entities 17719847..55"}
   ],
@@ -791,12 +860,18 @@
   "world/valkurm-noon-water": [
    {"path": "artifacts/implement-084c-w735/s38/dpR/dpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 103, Vana 12.2, weather 1; first of 20 frames"}
   ],
+  "world/valkurm-surf": [
+   {"path": "artifacts/implement-d433-w270/103/s00_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "Noon surf, wave age in surf.json"}
+  ],
   "world/yahse-sea-horizon": [
    {"path": "artifacts/implement-084c-w735/s37b/ser0/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "setPos(361,4,-211,0,260), pitch 0.208, weather 0, Vana 13.8, 1enq age about 208"},
    {"path": "artifacts/implement-084c-w735/s37b/ser2/a15_r.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-26", "record": "docs/stage37b-live-checks-implement-084c-w735-20261226.json", "note": "same pose, weather 2, Vana 15.6, cloud canopy drawn"}
   ],
   "world/yahse-surf": [
    {"path": "artifacts/implement-084c-w735/s38/ypR/ypR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 260 zone-in camera, Vana 9.6, weather 0; first of 30 frames"}
+  ],
+  "world/zone-78": [
+   {"path": "artifacts/implement-d433-w270/78/z78e_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 15 FPS, 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w270-20261227.json", "note": "!pos 486 -227.6 -20, first person, Vana 20:02"}
   ],
   "world/zone44-spawn": [
    {"path": "artifacts/implement-d433-w108/z44_0913_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/zone44-terrain-colour-paired-implement-d433-w108-20261226.json", "note": "!zone 44 spawn, Vana 9:12"}

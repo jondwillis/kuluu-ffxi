@@ -159,6 +159,53 @@ class CameraView(unittest.TestCase):
                 self.assertIn("probe_px", rep["passes"][0])
                 self.assertTrue(rep["pitch_within_tolerance"])
 
+    def test_closed_loop_converges_when_the_drag_gain_varies_and_flips_once(self):
+        class Drifter(FakeReference):
+            """Each drag has its own gain, up to 3x apart, and the third one moves the view the wrong way."""
+            drags, factors = 0, (1.0, 2.6, -0.9, 0.9, 2.2, 1.0, 3.0, 1.2)
+
+            def handle(self, req):
+                if req["cmd"] == "lua" and "local act = 'down'" in req["args"]["code"]:
+                    self.pitch_gain = 0.0055 * self.factors[self.drags % len(self.factors)]
+                    self.drags += 1
+                return super().handle(req)
+
+        for target in (0.4, -0.9, 0.0):
+            with tempfile.TemporaryDirectory() as d:
+                log = str(Path(d) / "m.log")
+                fake = Drifter(log)
+                fake.log()
+                rep = cv.set_reference(cv.Reference(fake.port), target, 64, motionlog=log, sleep=lambda s: None)
+                self.assertTrue(rep["converged"], (target, rep))
+                self.assertAlmostEqual(fake.pitch, target, delta=cv.PITCH_TOL, msg=rep)
+                self.assertLessEqual(abs(cv.wrap(fake.yaw - math.pi / 2)), cv.YAW_ACCEPT)
+
+    def test_a_loop_that_cannot_converge_exits_with_the_final_error(self):
+        class Stuck(FakeReference):
+            def handle(self, req):
+                self.pitch_gain = 0.0
+                return super().handle(req)
+
+        with tempfile.TemporaryDirectory() as d:
+            log = str(Path(d) / "m.log")
+            fake = Stuck(log)
+            fake.log()
+            out, err = io.StringIO(), io.StringIO()
+            argv = ["reference", "--port", str(fake.port), "--pitch", "0.0", "--look-rot", "0", "--motionlog", log,
+                    "--fps", "30"]
+            with mock.patch.object(cv.time, "sleep"), contextlib.redirect_stdout(out), \
+                    contextlib.redirect_stderr(err):
+                self.assertEqual(cv.main(argv), 2)
+        report = json.loads(out.getvalue())
+        self.assertFalse(report["converged"])
+        self.assertAlmostEqual(report["final_error"]["pitch"], -cv.RESET_PITCH, delta=0.001)
+        self.assertIn("did not converge", err.getvalue())
+
+    def test_the_stated_kuluu_clamp_matches_the_chase_camera(self):
+        source = (Path(__file__).parents[1] / "kuluu-render-world/src/camera.rs").read_text()
+        self.assertIn("const PITCH_MAX: f32 = std::f32::consts::FRAC_PI_2 - 0.05;", source)
+        self.assertIn(f"const FLOOR_PITCH: f32 = {cv.KULUU_FLOOR_PITCH};", source)
+
     def test_diverging_loop_aborts(self):
         class Flipper(FakeReference):
             """Every drag moves the view the opposite way from the one before, so no gain estimate holds."""

@@ -182,6 +182,15 @@
    "bead": "kuluu-next-f6s0.32.3",
    "evidence": "docs/packet-inject-batch2-paired-observations-survey-b64a-w8-20261226.json case L; artifacts/survey-b64a-w8/L/; Kuluu 176b6a6db",
    "identity": "november"
+  },
+  {
+   "family": "session",
+   "scenario": "Session stays connected when a second client behind the same relay address logs in to the map server",
+   "status": "matched",
+   "reason": "Both orders on a local server behind relay 192.168.97.1: no 'bad packet' line and both stay connected (survey-b64a-w97). The two-host shared-relay case was not run.",
+   "bead": "kuluu-next-luq3",
+   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

@@ -10961,10 +10961,10 @@
    "family": "world-render",
    "scenario": "Valkurm Dunes night far water brightness (zone 103, Vana 23.5 to 23.8, weather 1)",
    "status": "matched",
-   "reason": "Live pair at one camera, 26 samples over 44 s: far water 1.005 and 0.998, mid 0.94 and 0.91, near 0.98 and 0.94 of the reference.",
+   "reason": "d5b13aeec, Vana 23.87 to 0.50, 21 wave-aligned pairs: far 1.008, mid 1.003, near 0.995",
    "bead": "kuluu-next-fk50.198",
-   "evidence": "docs/stage38-render-walk-implement-084c-w735-20261227.json; artifacts/implement-084c-w735/s38/npR; artifacts/implement-084c-w735/s38/npK",
-   "identity": "084c-w735-fec83f0f7"
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -11760,12 +11760,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
+   "status": "matched",
+   "reason": "dcaa04d5f, visible window, no screenshot: gds0 draws 10 screen copies and a paired window frame at the same page shows the same ghost copies and haze.",
    "bead": "kuluu-next-f6s0.18.115",
-   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
-   "identity": "084c-w755-2f425ea6d"
+   "evidence": "docs/camera-space-haze-presence-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
   },
   {
    "family": "world-render",
@@ -12109,13 +12108,21 @@
   },
   {
    "family": "world-render",
+   "scenario": "Landing off the mesh in Port San d'Oria (!pos 60.5 -16 -125 232): position held, sent updates and settled frame",
+   "status": "matched",
+   "reason": "2026-12-27: both hold the commanded point with no snap, send it unchanged and draw the same frame.",
+   "bead": "kuluu-next-f6s0.62",
+   "evidence": "docs/two-client-movement-zone-paired-implement-084c-w795-20261227.json",
+   "identity": "implement-084c-w795-fec83f0f7"
+  },
+  {
+   "family": "world-render",
    "scenario": "Another player who mounts after spawning (/mount, GM !mount) is drawn with rider, mount and nameplate at once",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-qefrj",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json; artifacts/survey-b64a-w20/a5/mount_side.png, gm_side.png, swap4_side.png; Kuluu build at 176b6a6db",
-   "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Two trials of 2026-12-27 disagree. In the first the reference drew the rider, the mount and the nameplate at once. In the second its observer drew nothing after a GM !mount and no rider body after /mount. The cause is not known."
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7",
+   "reason": "2026-12-27: with a mount index in 0x00D (after /mount) both clients draw rider, mount and nameplate at once, for /mount and GM !mount. The index 0 GM mount is a separate row."
   },
   {
    "family": "world-render",
@@ -12135,6 +12142,16 @@
    "bead": "kuluu-next-ctw2.3.1.5",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json; artifacts/survey-b64a-w22/a2-treeshadow-high-pair.jpg",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "The reference draws nothing with mount index 0; a first /mount in the same spawn then drew no rider body. Kuluu draws rider, mount and nameplate. Proposed: intentional, reference-defect.",
+   "bead": "kuluu-next-qefrj",
+   "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
+   "identity": "implement-084c-w816-fec83f0f7"
   },
   {
    "family": "world-render",
@@ -12196,10 +12213,10 @@
    "scenario": "Own GM-hidden character: translucent colour",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Both translucent; Kuluu draws the legs light olive where the reference keeps them dark.",
+   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "artifacts/survey-b64a-w48/reel_harbour_ref.png, reel_harbour_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
+   "identity": "d433-w259-e5344e35b"
   },
   {
    "family": "world-render",
@@ -12213,12 +12230,10 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok warehouse at night (236 !pos 142 5 -2): warm lamp light pools on floor, wall and cobblestones",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Pools now draw; floor (114,87,50) against (124,89,34): blue outside 0.9.",
+   "status": "matched",
    "bead": "kuluu-next-fk50.220",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/l3_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
@@ -12243,19 +12258,19 @@
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Still flame and halo; no hiku generator in the particle census, so another producer draws them.",
+   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "From the same !pos the reference shows a stone pillar at the left door edge and Kuluu does not. Kuluu e5344e35b shows it from 1 yalm to the right, so the object exists; the camera yaw or eye position differs by a few degrees. Next: pair with the same camera yaw read from both clients.",
+   "reason": "2026-12-27 survey-b64a-w91: camera position and yaw read equal from both clients. The reference shows the pillar; Kuluu does not. Kuluu draws the airship hall offset to the right, more with distance (door centre 705 px against 641, lamp centre 682 against 642, of 1280), so the hall wall hides the pillar. The pillar itself is not shown to be missing. Next: compare the docked ship model transform (yaw) with the reference.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "docs/stage42-check-implement-d433-w256-20261227.json",
+   "evidence": "artifacts/survey-b64a-w91/bastok/",
    "identity": "d433-w256-e5344e35b"
   },
   {
@@ -12552,6 +12567,315 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/lich.png",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Title-screen flythrough in Ru'Aun Gardens: flicker on coplanar faces of bridges and rock tops",
+   "status": "matched",
+   "reason": "No coplanar flicker patch in either client, including the user's low-sun bridge shot. Reference dusk shots were not captured.",
+   "bead": "kuluu-next-zf1e",
+   "evidence": "docs/title-clipping-race-paired-observations-survey-b64a-w92-20261227.json title_flythrough_zf1e; artifacts/survey-b64a-w92/title/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Remote mount idle: Moogle, Dhalmel, Bomb, Omega and Goobbue seen by another player",
+   "status": "matched",
+   "reason": "Both clients draw the same mount model for the other player and animate it while standing. Loop period and hidden rider pose are not covered.",
+   "bead": "kuluu-next-f6s0.30.29",
+   "evidence": "docs/solo-combat-mount-primer-paired-observations-survey-b64a-w93-20261227.json",
+   "identity": "b64a-w93-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "bead": "kuluu-next-fk50.225",
+   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
+   "identity": "d433-w259-e5344e35b"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes noon near water brightness with the surf wave age aligned (zone 103, weather 1)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.198",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "identity": "d433-w270-d5b13aeec"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: live footmark particle element count and element ages behind a running character while both clients run at once",
+   "status": "matched",
+   "reason": "Own runner: both clients keep one element per step, at most 9 live, none past 180 sixtieths. The reference's higher paired count is the other runner's footmarks, scored in their own row.",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks behind another player running on dry ground",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws fmrk behind a remote runner; Kuluu draws none (peak 0 against 9).",
+   "bead": "kuluu-next-fk50.229",
+   "evidence": "docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Drawn weather at zone-in: the s2c 0x00A current weather draws at once (La Theine)",
+   "status": "matched",
+   "reason": "Both clients draw the server weather at full weight after zone-in (wind, two zone-ins). The 0x057 change branch is not paired.",
+   "bead": "kuluu-next-n3hr",
+   "evidence": "docs/weather-zonein-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family liza (model 328): signature mob skill tail_blow (skill 366): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/liza.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family m_po (model 412): signature mob skill double_ray (skill 520): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/m_po.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mame (model 300): signature mob skill head_butt (skill 300): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mame.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mand (model 416): signature mob skill vicious_claw (skill 288): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mand.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mico (model 376): signature mob skill frogkick (skill 308): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/mico.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family min (model 1775): signature mob skill mind_blast (skill 1963): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/min.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family moru (model 380): signature mob skill impale_bind (skill 316): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/moru.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ogre (model 320): signature mob skill whip_tongue (skill 486): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/ogre.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orks (model 1057): signature mob skill seismostomp (skill 1110): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.175"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ready, leap, dust ring and damage line agree; the closing smoke column is light and translucent in the reference and dark with hard rectangular edges in Kuluu, in two runs.",
+   "bead": "kuluu-next-w7r7.175",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/orks.png artifacts/survey-b64a-w94/signature/orks_run1_smoke.png artifacts/survey-b64a-w94/signature/orks_run2_smoke.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family owm (model 428): signature mob skill burst (skill 635): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/owm.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family para (model 276): signature mob skill suction (skill 414): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/para.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family peng (model 1723): signature mob skill yawn (skill 1713): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/peng.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family raaz (model 2600): signature mob skill howl (skill 766): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.176"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Clip and lines agree; from about 3.3 s the Kuluu blue ground ring is about twice the reference width and yellow motes follow that the reference lacks, in two runs.",
+   "bead": "kuluu-next-w7r7.176",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/raaz.png artifacts/survey-b64a-w94/signature/raaz_run1.png artifacts/survey-b64a-w94/signature/raaz_ring.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sabo (model 372): signature mob skill needleshot (skill 321): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored. Kuluu printed the skill result line before a concurrent auto-attack line, the reference after it; not scored here.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/sabo.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shad (model 421): signature mob skill flame_breath (skill 642): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/shad.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family shan (model 3110): signature mob skill final_exam (skill 3740): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.177"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Orbs, tendrils, light pillar and damage line agree; the reference lifts the body far above its name plate during the skill and Kuluu keeps it at standing height, in two runs.",
+   "bead": "kuluu-next-w7r7.177",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/shan.png artifacts/survey-b64a-w94/signature/shan_run1.png artifacts/survey-b64a-w94/signature/shan_pair.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tige (model 308): signature mob skill roar (skill 270): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tige.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tita (model 19): signature mob skill rock_throw (skill 849): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tita.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family toad (model 1811): signature mob skill frog_song (skill 1957): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.174"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws expanding concentric gold rings and no bubble cloud; the reference draws the bubble cloud and no rings. Charm line and frog costume agree. Three runs, one with the roles swapped.",
+   "bead": "kuluu-next-w7r7.174",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/toad.png artifacts/survey-b64a-w94/signature/toad_run1.png artifacts/survey-b64a-w94/signature/toad_pair.png artifacts/survey-b64a-w94/signature/toad_swap_observer.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family tren (model 388): signature mob skill drill_branch (skill 328): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/tren.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family vamp (model 1845): signature mob skill bloodrake (skill 2106): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/vamp.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wyve (model 316): signature mob skill ripper_fang (skill 374): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Ready pose, skill clip, effect and combat line agree at 10 fps; onset timing is within the capture channel error and is not scored.",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/wyve.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hydr (model 1796): signature mob skill pyric_blast (skill 1828): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "needs": [
+    "kuluu-next-w7r7.173"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Ready and skill lines, cloud shape and size agree; the Kuluu breath cloud is far brighter (pink-white core pixels about four to seven times the reference), in two runs.",
+   "bead": "kuluu-next-w7r7.173",
+   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/hydr.png artifacts/survey-b64a-w94/signature/hydr_run1_span.png artifacts/survey-b64a-w94/signature/hydr_run2_span.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Body of a player who re-enters the zone draws within 2 s of the first 0x00D",
+   "status": "matched",
+   "reason": "Reference 0.6 to 0.7 s after the packet; Kuluu 0.2 to 0.4 s after it holds the entity; host loaded.",
+   "bead": "kuluu-next-fk50.85",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/reentry/",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Viruna (0x23 position proxy) on a party member who runs for the whole effect: the effect follows the runner",
+   "status": "matched",
+   "reason": "Kuluu 29fae3e3a and the reference both move the 0x23 generators with the runner on all three axes, as observer and as runner. Effect timing not judged (host load).",
+   "bead": "kuluu-next-dwfc.5.62",
+   "evidence": "docs/position-proxy-run-paired-survey-b64a-w102-20261227.json; artifacts/survey-b64a-w102/",
+   "identity": "b64a-w102-29fae3e3a"
   }
  ]
 }

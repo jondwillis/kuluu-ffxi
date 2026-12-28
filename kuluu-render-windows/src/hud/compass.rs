@@ -370,19 +370,23 @@ fn radar_opacity(distance: f32) -> Option<f32> {
     radar_opacity_within(distance, RADAR_RANGE_YALMS)
 }
 
-/// As [`radar_opacity`] for a dot with its own range. Fading starts at half the
-/// range for monster dots. The player and NPC dots keep their measured 16 yalm start.
+/// As [`radar_opacity`] for a dot with its own range. The player and NPC dots keep their
+/// measured 16 yalm start and half-opacity edge. Monster dots at the NIN range stay full to
+/// 22 yalm and fade to nothing at 36. The THF range is not measured: its dots fade from half
+/// the range to half opacity.
 fn radar_opacity_within(distance: f32, range: f32) -> Option<f32> {
     if distance.is_nan() || distance > range {
         return None;
     }
-    let fade_start = if range == RADAR_RANGE_YALMS {
-        RADAR_FADE_START_YALMS
+    let (fade_start, edge_opacity) = if range == RADAR_RANGE_YALMS {
+        (RADAR_FADE_START_YALMS, RADAR_EDGE_OPACITY)
+    } else if range == NIN_MOB_RANGE_YALMS {
+        (NIN_MOB_FADE_START_YALMS, NIN_MOB_EDGE_OPACITY)
     } else {
-        range * 0.5
+        (range * 0.5, RADAR_EDGE_OPACITY)
     };
     let past = ((distance - fade_start) / (range - fade_start)).clamp(0.0, 1.0);
-    Some(1.0 - (1.0 - RADAR_EDGE_OPACITY) * past)
+    Some(1.0 - (1.0 - edge_opacity) * past)
 }
 
 fn radar_offset(facing: Vec2, delta: Vec2) -> Vec2 {
@@ -445,6 +449,9 @@ const MOB_SCALE: f32 = 0.8;
 /// Range and scale when the main or support job is NIN.
 const NIN_MOB_RANGE_YALMS: f32 = 36.0;
 const NIN_MOB_SCALE: f32 = 1.0;
+/// Fit to the reference dot at 23, 26, 30, 33, 34 and 35.5 yalm as NIN.
+const NIN_MOB_FADE_START_YALMS: f32 = 22.0;
+const NIN_MOB_EDGE_OPACITY: f32 = 0.0;
 /// Dead monster dots take this tint, from the reference binary; not yet seen live.
 const DEAD_MOB_DOT_COLOR: Color = Color::srgba_u8(0x20, 0x60, 0x60, 217);
 

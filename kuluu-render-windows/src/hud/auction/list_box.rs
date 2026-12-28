@@ -2,6 +2,8 @@
 //! scroll bar, as the reference draws the Bid list.
 
 use super::*;
+use crate::hud::list_view::ScrollGripDrag;
+use kuluu_render_core::pointer_state::MousePointer;
 
 #[derive(Component)]
 pub(super) struct AhScrollTrack;
@@ -58,5 +60,42 @@ pub(super) fn update_scrollbar(
             page.total,
             CATALOG_ROWS,
         );
+    }
+}
+
+pub(super) fn add_grip(app: &mut App) {
+    list_view::add_scroll_grip(app);
+    app.add_systems(
+        Update,
+        drag_bid_grip
+            .run_if(|pointer: Option<Res<MousePointer>>| pointer.is_some_and(|p| p.left))
+            .before(update_auction_screen),
+    );
+}
+
+/// Pages the Bid list while its scroll grip is held.
+fn drag_bid_grip(
+    state: Res<SceneState>,
+    mut screen: ResMut<AuctionScreenState>,
+    mut drag: ResMut<ScrollGripDrag>,
+    thumbs: Query<Entity, With<AhScrollThumb>>,
+) {
+    let AhScreen::Catalog { cursor, .. } = screen.screen else {
+        return;
+    };
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    if !screen.active {
+        return;
+    }
+    let total = catalog_rows(&screen, &state.snapshot).len();
+    let top = screen.catalog_top(cursor, total);
+    let Some((start, row)) = drag.page_for(thumb, top, cursor, total, CATALOG_ROWS) else {
+        return;
+    };
+    screen.catalog_view.start = start;
+    if let AhScreen::Catalog { cursor, .. } = &mut screen.screen {
+        *cursor = row;
     }
 }

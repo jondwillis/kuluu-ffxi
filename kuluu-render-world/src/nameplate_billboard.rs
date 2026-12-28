@@ -430,6 +430,22 @@ impl RasterInputs<'_> {
             self.monster_names.as_ref()?.0.get(&entity_id).cloned()
         }
     }
+
+    /// The text of an actor's plate, or `None` when the actor has no name now. A blank
+    /// server name draws no plate, also after an event's rename of that actor ends: the
+    /// reference draws none over an actor whose Target window name is empty.
+    fn plate_name(
+        &self,
+        entity: &kuluu_snapshot::Entity,
+        self_char_id: Option<u32>,
+    ) -> Option<String> {
+        self.name_overrides
+            .get(entity.id)
+            .map(str::to_string)
+            .or_else(|| self.monster_text(entity.id, self_char_id))
+            .or_else(|| entity.name.clone())
+            .filter(|name| !name.is_empty())
+    }
 }
 
 /// Whether another actor's overhead name is withheld.
@@ -739,19 +755,7 @@ pub fn update_nameplate_billboards_system(
             if have.contains(&id) || !pos_by_id.get(&id).is_some_and(Option::is_some) {
                 continue;
             }
-            let name = raster
-                .name_overrides
-                .get(id)
-                .map(|n| n.to_string())
-                .or_else(|| raster.monster_text(id, self_char_id))
-                .or_else(|| {
-                    rec.entity
-                        .name
-                        .as_deref()
-                        .filter(|s| !s.is_empty())
-                        .map(String::from)
-                });
-            let Some(name) = name else {
+            let Some(name) = raster.plate_name(&rec.entity, self_char_id) else {
                 continue;
             };
             spawn_nameplate_billboard(
@@ -972,21 +976,11 @@ pub fn update_nameplate_billboards_system(
             raster.hud.mob_hp_under,
             event_colours.get(&np.entity_id).copied(),
         );
-        let effective_name = raster
-            .name_overrides
-            .get(np.entity_id)
-            .map(|n| n.to_string())
-            .or_else(|| raster.monster_text(np.entity_id, self_char_id))
-            .or_else(|| {
-                rec.entity
-                    .name
-                    .as_deref()
-                    .filter(|s| !s.is_empty())
-                    .map(String::from)
-            });
-        if let Some(name) = effective_name {
-            np.base_name = name;
-        }
+        let Some(name) = raster.plate_name(&rec.entity, self_char_id) else {
+            commands.entity(ui_entity).try_despawn();
+            continue;
+        };
+        np.base_name = name;
         key.shape_group = *raster.lettering == NameplateLettering::ShapeGroup
             && raster.icons.spells(&np.base_name);
         key.owned_density = if *raster.lettering == NameplateLettering::Owned {
@@ -2974,19 +2968,7 @@ mod tests {
         use kuluu_render_actors::event_other_pcs::EventOtherPcHide;
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
         // The actor integration publishes the visibility the plate pass reads.
-        let materials = kuluu_render_actors::scene::EntityMaterials {
-            pc: Handle::default(),
-            self_pc: Handle::default(),
-            npc: Handle::default(),
-            mob: Handle::default(),
-            pet: Handle::default(),
-            other: Handle::default(),
-            aggro: Handle::default(),
-            mob_claimed_self: Handle::default(),
-            mob_claimed_other: Handle::default(),
-            invis_orb: Handle::default(),
-        };
-        app.insert_resource(materials).add_systems(
+        app.add_systems(
             Update,
             kuluu_render_actors::scene::apply_invis_flag_system
                 .before(update_nameplate_billboards_system),
@@ -3169,6 +3151,40 @@ mod tests {
             .get(&mat_handle.0)?
             .base_color_texture
             .clone()
+    }
+
+    /// A blank-named actor that an event renamed loses its plate when the override is
+    /// cleared at event end, and no new plate is made for it.
+    #[test]
+    fn a_blank_named_actor_keeps_no_plate_after_its_event_rename_ends() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.name = Some(String::new());
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::entity_table::EntityTable>()
+            .upsert(&record);
+        app.world_mut()
+            .resource_mut::<crate::cutscene::EventNameOverrides>()
+            .set(1, "Feliz".into());
+        advance_one_frame(&mut app);
+        assert_eq!(
+            app.world()
+                .get::<NameplateBillboard>(plate)
+                .expect("a plate while the event names the actor")
+                .base_name,
+            "Feliz"
+        );
+        app.world_mut()
+            .resource_mut::<crate::cutscene::EventNameOverrides>()
+            .clear();
+        advance_one_frame(&mut app);
+        advance_one_frame(&mut app);
+        let plates = app
+            .world_mut()
+            .query::<&NameplateBillboard>()
+            .iter(app.world())
+            .count();
+        assert_eq!(plates, 0);
     }
 
     fn advance_one_frame(app: &mut App) {

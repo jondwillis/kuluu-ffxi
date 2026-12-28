@@ -198,16 +198,16 @@ pub(super) enum RowText {
     /// The command face at the item list size, each row at the picture row pitch, and the note
     /// as a second name column, as Linkshell rows draw.
     Named,
-    /// The command face, and the note as a second column in the label's face and size, as the
-    /// Search Area list draws its scope tags.
+    /// The command face at the item list size, and the note as a second column in the label's
+    /// face and size, as the Search Area list draws its scope tags.
     Tagged,
 }
 
 impl RowText {
     fn label_size(self) -> Length {
         match self {
-            Self::Menu | Self::Tagged => LABEL_SIZE,
-            Self::List | Self::Item | Self::Named => style::text_size::LIST,
+            Self::Menu => LABEL_SIZE,
+            Self::List | Self::Item | Self::Named | Self::Tagged => style::text_size::LIST,
         }
     }
 
@@ -228,8 +228,7 @@ impl RowText {
         match self {
             Self::Menu => NOTE_SIZE,
             Self::List | Self::Item => style::text_size::VALUE,
-            Self::Named => style::text_size::LIST,
-            Self::Tagged => LABEL_SIZE,
+            Self::Named | Self::Tagged => style::text_size::LIST,
         }
     }
 }
@@ -768,7 +767,7 @@ pub(super) fn spawn_slots_in(
     slots: usize,
     mark: impl FnMut(&mut EntityCommands, usize),
 ) {
-    spawn_slot_rows(list, role, false, slots, mark);
+    spawn_slot_rows(list, role, false, slots, |_, _| {}, mark);
 }
 
 /// [`spawn_slots`] whose labels wrap to the list width, so a long name grows its row.
@@ -777,7 +776,18 @@ pub(super) fn spawn_wrapping_slots(
     slots: usize,
     mark: impl FnMut(&mut EntityCommands, usize),
 ) {
-    spawn_slot_rows(list, RowText::Menu, true, slots, mark);
+    spawn_slot_rows(list, RowText::Menu, true, slots, |_, _| {}, mark);
+}
+
+/// [`spawn_slots_in`] whose owner adds cells inside each row's cursor bar, after the label.
+pub(super) fn spawn_filled_slots(
+    list: &mut ChildSpawnerCommands,
+    role: RowText,
+    slots: usize,
+    fill: impl FnMut(&mut ChildSpawnerCommands, usize),
+    mark: impl FnMut(&mut EntityCommands, usize),
+) {
+    spawn_slot_rows(list, role, false, slots, fill, mark);
 }
 
 fn spawn_slot_rows(
@@ -785,6 +795,7 @@ fn spawn_slot_rows(
     role: RowText,
     wrap: bool,
     slots: usize,
+    mut fill: impl FnMut(&mut ChildSpawnerCommands, usize),
     mut mark: impl FnMut(&mut EntityCommands, usize),
 ) {
     list.spawn((
@@ -875,6 +886,7 @@ fn spawn_slot_rows(
                         TextLayout::no_wrap(),
                         style::text_outline(),
                     ));
+                    fill(cell, slot);
                 });
             slot_pill::spawn_note_icon(row);
             row.spawn((

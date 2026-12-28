@@ -288,6 +288,26 @@ class HubRepoTest(unittest.TestCase):
         self.assertIn("blocked path: build/out.txt", err.getvalue())
         self.assertEqual(hub_push.pre_push([f"(delete) {'0' * 40} refs/heads/old {base}"]), 0)
 
+    def test_scan_stops_a_new_binary_file_and_passes_its_deletion(self):
+        before = sh(self.here, "rev-parse", "HEAD")
+        (self.here / "a.xyz").write_bytes(b"\0\1\2")
+        sh(self.here, "add", "a.xyz")
+        sh(self.here, "commit", "-q", "-m", "add a binary")
+        self.assertEqual(hub_push.scan(before), ["binary file: a.xyz"])
+        added = sh(self.here, "rev-parse", "HEAD")
+        sh(self.here, "rm", "-q", "a.xyz")
+        sh(self.here, "commit", "-q", "-m", "delete it")
+        self.assertEqual(hub_push.scan(added), [])
+        self.assertEqual(hub_push.scan(before), ["binary file in an earlier commit: a.xyz"])
+
+    def test_scan_stops_a_blocked_path_that_a_later_commit_deletes(self):
+        before = sh(self.here, "rev-parse", "HEAD")
+        (self.here / "build").mkdir()
+        self.commit(self.here, "build/out.txt", "build output\n")
+        sh(self.here, "rm", "-q", "build/out.txt")
+        sh(self.here, "commit", "-q", "-m", "delete it")
+        self.assertEqual(hub_push.scan(before), ["blocked path in an earlier commit: build/out.txt"])
+
     def test_scan_stops_a_commit_that_kept_conflict_markers(self):
         base = sh(self.here, "rev-parse", "HEAD")
         self.commit(self.here, "rows.json", '{\n<<<<<<< HEAD\n "a": 1\n=======\n "a": 2\n>>>>>>> other\n}\n')

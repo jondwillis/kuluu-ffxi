@@ -769,6 +769,7 @@ impl Plugin for AuctionPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        list_box::add_grip(app);
         app.init_resource::<AuctionScreenState>()
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionEventCursor>()

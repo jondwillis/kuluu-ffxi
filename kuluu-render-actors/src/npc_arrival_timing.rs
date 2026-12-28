@@ -134,7 +134,7 @@ mod tests {
     use super::*;
     use crate::combat_stance::{AnimationBlends, EntityMotion, MotionProbe};
     use crate::cutscene_actor_state::CutsceneActorState;
-    use crate::scene::{EntityMaterials, EntityMesh, TrackedEntities};
+    use crate::scene::{EntityMesh, TrackedEntities};
     use kuluu_render_core::components::WorldEntity;
     use kuluu_render_core::entity_table::EntityTable;
     use kuluu_snapshot::{Entity, PositionUpdate};
@@ -205,18 +205,6 @@ mod tests {
             .init_resource::<CutsceneActorState>()
             .insert_resource(MotionProbe::init())
             .insert_resource(EntityMesh)
-            .insert_resource(EntityMaterials {
-                pc: Handle::default(),
-                self_pc: Handle::default(),
-                npc: Handle::default(),
-                mob: Handle::default(),
-                pet: Handle::default(),
-                other: Handle::default(),
-                aggro: Handle::default(),
-                mob_claimed_self: Handle::default(),
-                mob_claimed_other: Handle::default(),
-                invis_orb: Handle::default(),
-            })
             .add_systems(
                 Update,
                 (sync_entities_system, predict_entities_system).chain(),

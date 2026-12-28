@@ -13,10 +13,15 @@
 //! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
 //! actor no event touched, which the `actors` list omits. `model_words` holds +0x128 for every
 //! scene entity. There and in `actors`, +0x128 also carries the render model-ready marks, bits
-//! 29 and 31, and the entity's untargetable flag, bit 4. The reading reports state only.
+//! 29 and 31, and the entity's untargetable flag, bit 4. `sound.groups` holds the event gain
+//! (0x69, 0x6A) of the `effects`, `system` and `zone` groups, 1 outside an event, each with the
+//! running `ramp` (`from`, `to`, `remaining_seconds`) or null. `sound.ambient_bed` is null with no
+//! bed, else its `se_id` and `volume`: the effects setting times the zone gain, without the bed's
+//! own cross-fade. The reading reports state only.
 
 use std::collections::{HashMap, HashSet};
 
+use kuluu_render::audio::{AudioMuteState, EventSoundGains, SoundGroup, ZoneAmbientBed};
 use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
 
@@ -35,7 +40,53 @@ pub(super) fn reading(
     let marks = snapshot
         .map(|snapshot| controls.model_ready.of(snapshot))
         .unwrap_or_default();
-    response(snapshot, controls.weather_transition.as_deref(), &marks)
+    let mut reply = response(snapshot, controls.weather_transition.as_deref(), &marks);
+    if snapshot.is_some() {
+        reply["sound"] = sound_json(
+            controls.sound_gains.as_deref(),
+            controls.audio_mute.as_deref(),
+            controls.ambient_bed.as_deref(),
+        );
+    }
+    reply
+}
+
+/// The event sound gains and the zone ambient bed they reach; null without the audio owner.
+fn sound_json(
+    gains: Option<&EventSoundGains>,
+    mute: Option<&AudioMuteState>,
+    bed: Option<&ZoneAmbientBed>,
+) -> serde_json::Value {
+    let Some(gains) = gains else {
+        return serde_json::Value::Null;
+    };
+    let group = |group: SoundGroup| {
+        serde_json::json!({
+            "gain": gains.gain(group),
+            "ramp": gains.ramp(group).map(|ramp| serde_json::json!({
+                "from": ramp.from,
+                "to": ramp.to,
+                "remaining_seconds": ramp.remaining_secs,
+            })),
+        })
+    };
+    let ambient_bed = bed
+        .and_then(|bed| bed.playing)
+        .zip(mute)
+        .map(|((_, se_id), mute)| {
+            serde_json::json!({
+                "se_id": se_id,
+                "volume": mute.sfx_gain() * gains.gain(SoundGroup::Zone),
+            })
+        });
+    serde_json::json!({
+        "groups": {
+            "effects": group(SoundGroup::Effects),
+            "system": group(SoundGroup::System),
+            "zone": group(SoundGroup::Zone),
+        },
+        "ambient_bed": ambient_bed,
+    })
 }
 
 fn tag_text(tag: [u8; 4]) -> String {
@@ -142,6 +193,26 @@ mod tests {
             Some(KeyMsg::Query(StateQuery::EventState))
         ));
         assert!(KeyMsg::from_json_line(r#"{"query":"event_state","since":1}"#).is_none());
+    }
+
+    #[test]
+    fn reports_the_unity_gains_and_the_playing_bed() {
+        let gains = EventSoundGains::default();
+        let mute = AudioMuteState::default();
+        let bed = ZoneAmbientBed {
+            playing: Some((Some(1), 42)),
+            entity: None,
+        };
+        let reading = sound_json(Some(&gains), Some(&mute), Some(&bed));
+        assert_eq!(reading["groups"]["zone"]["gain"], 1.0);
+        assert!(reading["groups"]["zone"]["ramp"].is_null());
+        assert_eq!(reading["ambient_bed"]["se_id"], 42);
+        assert_eq!(
+            reading["ambient_bed"]["volume"],
+            serde_json::json!(mute.sfx_gain())
+        );
+        assert!(sound_json(Some(&gains), Some(&mute), None)["ambient_bed"].is_null());
+        assert!(sound_json(None, Some(&mute), Some(&bed)).is_null());
     }
 
     #[test]

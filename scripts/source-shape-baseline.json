@@ -227,14 +227,14 @@
    "crates": {
     "kuluu": 80,
     "kuluu-render": 4,
-    "kuluu-render-actors": 14,
+    "kuluu-render-actors": 4,
     "kuluu-render-gfx": 42,
     "kuluu-render-ui": 48,
     "kuluu-render-windows": 46,
     "kuluu-render-world": 10
    },
    "files": {
-    "kuluu-render-actors/src/scene.rs": 14,
+    "kuluu-render-actors/src/scene.rs": 4,
     "kuluu-render-gfx/src/graphics/operator_camera.rs": 1,
     "kuluu-render-gfx/src/graphics/settings.rs": 1,
     "kuluu-render-gfx/src/sun_moon.rs": 2,
@@ -295,12 +295,12 @@
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
     "kuluu": 231,
-    "kuluu-render": 99,
+    "kuluu-render": 95,
     "kuluu-render-windows": 63
    },
    "files": {
     "kuluu-render-windows/src/hud/mod.rs": 63,
-    "kuluu-render/src/lib.rs": 99,
+    "kuluu-render/src/lib.rs": 95,
     "kuluu/src/view_native/mod.rs": 123,
     "kuluu/src/view_native/text_input/mod.rs": 108
    }
@@ -493,7 +493,7 @@
   "item_cards_outside_shared": {
    "description": "Window files that describe an item without the shared item card lettering",
    "crates": {
-    "kuluu-render-windows": 6
+    "kuluu-render-windows": 5
    },
    "files": {
     "kuluu-render-windows/src/hud/check_view.rs": 1,
@@ -513,18 +513,18 @@
    "crates": {
     "ffxi-actor": 2,
     "ffxi-dat": 25,
-    "ffxi-event": 10,
+    "ffxi-event": 9,
     "ffxi-proto": 17,
-    "kuluu": 141,
+    "kuluu": 140,
     "kuluu-render": 3,
-    "kuluu-render-actors": 22,
+    "kuluu-render-actors": 19,
     "kuluu-render-core": 13,
     "kuluu-render-effects": 41,
     "kuluu-render-gfx": 7,
     "kuluu-render-ui": 22,
-    "kuluu-render-windows": 71,
+    "kuluu-render-windows": 70,
     "kuluu-render-world": 13,
-    "kuluu-session": 75,
+    "kuluu-session": 74,
     "kuluu-snapshot": 3
    },
    "files": {
@@ -547,7 +547,6 @@
     "ffxi-dat/tests/maze_items.rs": 1,
     "ffxi-dat/tests/trust_message.rs": 1,
     "ffxi-event/src/dialog_text.rs": 1,
-    "ffxi-event/src/runner.rs": 1,
     "ffxi-event/src/vm.rs": 3,
     "ffxi-event/src/vm/chocobet.rs": 1,
     "ffxi-event/tests/event_end_presentation.rs": 2,
@@ -571,7 +570,7 @@
     "kuluu-render-actors/src/ffxi_actor_render/baseline_motion_tests.rs": 1,
     "kuluu-render-actors/src/ffxi_actor_render/eye_blink.rs": 1,
     "kuluu-render-actors/src/motion_facing.rs": 1,
-    "kuluu-render-actors/src/scene.rs": 7,
+    "kuluu-render-actors/src/scene.rs": 4,
     "kuluu-render-actors/src/teleport_body.rs": 1,
     "kuluu-render-core/src/chat_filter.rs": 2,
     "kuluu-render-core/src/effect_filter.rs": 2,
@@ -628,7 +627,7 @@
     "kuluu-render-windows/src/hud/macro_bar.rs": 1,
     "kuluu-render-windows/src/hud/macro_editor.rs": 1,
     "kuluu-render-windows/src/hud/maze_monger.rs": 1,
-    "kuluu-render-windows/src/hud/menu.rs": 5,
+    "kuluu-render-windows/src/hud/menu.rs": 4,
     "kuluu-render-windows/src/hud/menu_help_bar.rs": 5,
     "kuluu-render-windows/src/hud/mod.rs": 1,
     "kuluu-render-windows/src/hud/mog_house_menu.rs": 1,
@@ -671,7 +670,6 @@
     "kuluu-session/src/state/apply_character.rs": 1,
     "kuluu-session/src/state/tests.rs": 5,
     "kuluu-session/src/tls.rs": 1,
-    "kuluu-session/src/wire_translate.rs": 1,
     "kuluu-snapshot/src/lib.rs": 2,
     "kuluu-snapshot/src/movement_lock.rs": 1,
     "kuluu/src/emote_order_store.rs": 1,
@@ -712,9 +710,7 @@
     "kuluu/src/view_native/text_input/delivery.rs": 1,
     "kuluu/src/view_native/text_input/dialog.rs": 3,
     "kuluu/src/view_native/text_input/equipment_menu.rs": 4,
-    "kuluu/src/view_native/text_input/frozen.rs": 1,
     "kuluu/src/view_native/text_input/item_name_cache.rs": 1,
-    "kuluu/src/view_native/text_input/linkshell.rs": 1,
     "kuluu/src/view_native/text_input/macros.rs": 1,
     "kuluu/src/view_native/text_input/maze_monger.rs": 1,
     "kuluu/src/view_native/text_input/maze_monger/model.rs": 2,

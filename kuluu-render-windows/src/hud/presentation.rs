@@ -166,6 +166,27 @@ mod tests {
         "spawn_results_window",
     ];
 
+    /// The centred panel and the baseline selection window share one set of
+    /// pointer answers, with or without the panel.
+    #[test]
+    fn choice_pointer_answers_have_one_owner_with_or_without_the_panel() {
+        use crate::hud::event_query::BaselineEventDialogPlugin;
+        for with_panel in [true, false] {
+            let mut app = hud_app();
+            app.add_plugins(BaselineEventDialogPlugin::new(Startup));
+            let group = HudPresentationPlugins::new(Startup).build();
+            let group = if with_panel {
+                group
+            } else {
+                group.disable::<dialog::DialogPresentationPlugin>()
+            };
+            app.add_plugins(group);
+            for name in ["dialog_mouse_hover_system", "dialog_mouse_click_system"] {
+                assert_eq!(systems_named(&mut app, Update, name), 1, "{name}");
+            }
+        }
+    }
+
     /// Disabling one member removes its panel and keeps every other one.
     #[test]
     fn each_member_can_be_omitted_alone() {
@@ -317,6 +338,39 @@ mod tests {
             systems_named(&mut app, PostUpdate, "sync_count_outlines"),
             1
         );
+    }
+
+    /// The help toolbar and its marquee come only from their plugin, one of
+    /// each; without it the ribbon and the chat log still spawn.
+    #[test]
+    fn the_help_toolbar_comes_only_from_its_plugin() {
+        use crate::hud::menu_help_bar::MenuHelpBarPlugin;
+        fn toolbar_systems(app: &mut App) -> [usize; 8] {
+            [
+                systems_named(app, Startup, "spawn_menu_help_bar"),
+                systems_named(app, Update, "update_menu_help_bar"),
+                systems_named(app, Update, "sync_repeat"),
+                systems_named(app, Update, "advance_pick_fade"),
+                systems_named(app, Update, "paint_pick_fade"),
+                systems_named(app, PostUpdate, "scroll_lanes"),
+                systems_named(app, PostUpdate, "show_downloading"),
+                systems_named(app, PostUpdate, "exclude_covered_name_box"),
+            ]
+        }
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<MenuHelpBarPlugin>(),
+        );
+        assert_eq!(toolbar_systems(&mut app), [0; 8]);
+        assert_eq!(systems_named(&mut app, Startup, "spawn_status_ribbon"), 1);
+        assert_eq!(systems_named(&mut app, Startup, "fill_chat_stack"), 1);
+
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(toolbar_systems(&mut app), [1; 8]);
     }
 
     /// The badge row is a presentation member that can be omitted alone.

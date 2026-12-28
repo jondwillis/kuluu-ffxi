@@ -63,6 +63,14 @@ impl Default for Gain {
     }
 }
 
+/// A running ramp as a reader sees it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GainRamp {
+    pub from: f32,
+    pub to: f32,
+    pub remaining_secs: f32,
+}
+
 /// The event script's gain over each [`SoundGroup`], unity outside an event.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq)]
 pub struct EventSoundGains {
@@ -72,6 +80,15 @@ pub struct EventSoundGains {
 impl EventSoundGains {
     pub fn gain(&self, group: SoundGroup) -> f32 {
         self.gains[group as usize].current
+    }
+
+    /// The ramp `group` is running, `None` at a steady gain.
+    pub fn ramp(&self, group: SoundGroup) -> Option<GainRamp> {
+        self.gains[group as usize].ramp.map(|ramp| GainRamp {
+            from: ramp.from,
+            to: ramp.to,
+            remaining_secs: (ramp.duration - ramp.elapsed).max(0.0),
+        })
     }
 
     fn set(&mut self, group: SoundGroup, to: f32, frames: u16) {
@@ -227,6 +244,13 @@ mod tests {
         step(&mut app, 0);
         step(&mut app, 30);
         assert!((gains(&app)[2] - 0.5).abs() < 0.01, "{:?}", gains(&app));
+        let ramp = app
+            .world()
+            .resource::<EventSoundGains>()
+            .ramp(SoundGroup::Zone)
+            .expect("half way through the ramp");
+        assert_eq!((ramp.from, ramp.to), (1.0, 0.0));
+        assert!((ramp.remaining_secs - 0.5).abs() < 0.01, "{ramp:?}");
         step(&mut app, 31);
         assert_eq!(gains(&app)[2], 0.0);
     }

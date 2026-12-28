@@ -23,6 +23,8 @@ use kuluu_render_ui::input_mode::InputMode;
 
 /// Rows the reference shows of each list before it scrolls.
 pub const MONSTER_LIST_ROWS: u8 = 11;
+/// The "(Remove All)" row (docs/stage41-check-implement-d433-w250-20261227.json).
+const REMOVE_ALL_TINT: Color = Color::srgb_u8(255, 255, 177);
 const DETAIL_CELL: CellSize = CellSize {
     frame: 32.0,
     icon: 30.0,
@@ -35,7 +37,7 @@ pub enum MonsterRowKind {
     Item,
     /// A filter row, drawn as the list's header with an arrow.
     Header,
-    /// The "(Remove All)" row, drawn in the warning colour.
+    /// The "(Remove All)" row, drawn in pale yellow.
     RemoveAll,
 }
 
@@ -246,7 +248,7 @@ fn list_of(
             .map(|row| {
                 let header = row.kind == MonsterRowKind::Header;
                 let remove_all = row.kind == MonsterRowKind::RemoveAll;
-                let tint = remove_all.then_some(theme::WARN);
+                let tint = remove_all.then_some(REMOVE_ALL_TINT);
                 MenuListRow {
                     note: row.note.clone(),
                     // The reference draws the level as bright as the name.
@@ -554,7 +556,7 @@ mod tests {
         model.rows[0].kind = MonsterRowKind::RemoveAll;
         let remove = list_of(&model, |_| None);
         assert!(!remove.rows[0].header);
-        assert_eq!(remove.rows[0].label_tint, Some(theme::WARN));
+        assert_eq!(remove.rows[0].label_tint, Some(REMOVE_ALL_TINT));
         assert!(remove.rows[0].enabled, "it is not dimmed");
     }
 

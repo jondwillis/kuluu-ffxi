@@ -490,6 +490,7 @@ pub(super) fn publish_magic_pages(
                 .is_some_and(|jobs| blue_spell_unavailable(snapshot, id, jobs));
             dim.push(
                 unavailable
+                    || spell_refused_for_job(snapshot, Some(catalog), id)
                     || cost
                         .zip(self_mp(snapshot))
                         .is_some_and(|(cost, mp)| mp < u32::from(cost))
@@ -621,6 +622,17 @@ pub(super) fn publish_magic_pages(
     );
     state.sort.suppress_actions = false;
 }
+
+/// The title box over the Options rows. The third row, on Blue Magic only, keeps the
+/// category's name.
+fn sort_option_title(cursor: usize) -> &'static str {
+    match cursor {
+        0 => "Auto-sort",
+        1 => "Manual Sort",
+        _ => "Blue Magic",
+    }
+}
+
 pub(super) fn publish_magic_sort_pages(
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
@@ -694,14 +706,7 @@ pub(super) fn publish_magic_sort_pages(
                         set_spells.enabled = super::blue_spells_menu::editable(snapshot);
                         options.push(set_spells);
                     }
-                    (
-                        match cursor {
-                            0 => "Auto-sort",
-                            1 => "Manual Sort",
-                            _ => "Set Spells",
-                        },
-                        options,
-                    )
+                    (sort_option_title(cursor), options)
                 }
                 MagicSortPage::Confirm => (
                     "",
@@ -838,6 +843,11 @@ pub(super) fn sort_destination(
 #[cfg(test)]
 mod category_list_tests {
     use super::*;
+
+    #[test]
+    fn the_set_spells_option_is_titled_blue_magic() {
+        assert_eq!(sort_option_title(2), "Blue Magic");
+    }
 
     #[test]
     fn only_the_monipulator_abilities_category_list_is_untitled() {

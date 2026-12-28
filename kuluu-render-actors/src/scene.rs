@@ -209,28 +209,6 @@ pub fn box_corners(a: Vec3, b: Vec3) -> [Vec3; 8] {
     })
 }
 
-/// The wire roots carry these, and no mesh on the root draws them (kuluu-next-ewrp).
-#[derive(Resource)]
-pub struct EntityMaterials {
-    pub pc: Handle<StandardMaterial>,
-    pub self_pc: Handle<StandardMaterial>,
-    pub npc: Handle<StandardMaterial>,
-    pub mob: Handle<StandardMaterial>,
-    pub pet: Handle<StandardMaterial>,
-    pub other: Handle<StandardMaterial>,
-
-    pub aggro: Handle<StandardMaterial>,
-
-    pub mob_claimed_self: Handle<StandardMaterial>,
-
-    pub mob_claimed_other: Handle<StandardMaterial>,
-
-    /// Fully transparent stand-in for a placeholder orb whose owner must not be
-    /// drawn (Flags1.InvisFlag). Shared, so blanking an orb is a handle swap,
-    /// not a per-entity asset.
-    pub invis_orb: Handle<StandardMaterial>,
-}
-
 #[derive(Component)]
 pub struct Aggroing;
 
@@ -387,39 +365,6 @@ pub fn setup_world(
     mut images: ResMut<Assets<Image>>,
     settings: Res<GraphicsSettings>,
 ) {
-    let orb = |c: Color, glow: f32, m: &mut Assets<StandardMaterial>| {
-        let l = c.to_linear();
-        m.add(StandardMaterial {
-            base_color: c,
-            emissive: LinearRgba::new(l.red * glow, l.green * glow, l.blue * glow, 1.0),
-            unlit: true,
-            ..default()
-        })
-    };
-    commands.insert_resource(EntityMaterials {
-        pc: orb(Color::srgb(0.40, 0.85, 1.00), 6.0, &mut materials),
-        self_pc: orb(Color::srgb(0.20, 1.00, 1.00), 6.0, &mut materials),
-        npc: orb(Color::srgb(0.95, 0.85, 0.30), 6.0, &mut materials),
-        mob: orb(Color::srgb(0.95, 0.40, 0.40), 6.0, &mut materials),
-        pet: orb(Color::srgb(0.40, 0.85, 0.50), 6.0, &mut materials),
-        other: orb(Color::srgb(0.60, 0.60, 0.60), 6.0, &mut materials),
-        aggro: orb(Color::srgb(1.00, 0.12, 0.12), 9.0, &mut materials),
-
-        mob_claimed_self: orb(Color::srgb(0.96, 0.96, 0.96), 6.0, &mut materials),
-
-        mob_claimed_other: orb(Color::srgb(0.80, 0.18, 0.18), 7.0, &mut materials),
-
-        invis_orb: {
-            let mut m = StandardMaterial {
-                unlit: true,
-                ..default()
-            };
-            m.base_color = Color::srgba(0.0, 0.0, 0.0, 0.0);
-            m.alpha_mode = AlphaMode::Blend;
-            materials.add(m)
-        },
-    });
-
     commands.insert_resource(EntityMesh);
 
     commands.insert_resource(HitboxAssets::new(&mut meshes, &mut materials));
@@ -466,12 +411,6 @@ pub fn setup_world(
 #[derive(SystemParam)]
 pub struct EntitySyncQueries<'w, 's> {
     xform: Query<'w, 's, &'static mut Transform, With<WorldEntity>>,
-    mat: Query<
-        'w,
-        's,
-        &'static mut MeshMaterial3d<StandardMaterial>,
-        (With<WorldEntity>, Without<MorphIn>),
-    >,
     vis: Query<'w, 's, &'static mut Visibility, (With<WorldEntity>, Without<IsSelf>)>,
     self_tagged: Query<'w, 's, Has<IsSelf>, With<WorldEntity>>,
     mounted: Query<'w, 's, Has<kuluu_render_core::components::MountedRider>, With<WorldEntity>>,
@@ -507,7 +446,7 @@ impl ZoneFloorGate<'_> {
     }
 }
 
-/// Spawns, moves and re-skins the wire entities from the snapshot. Self's
+/// Spawns and moves the wire entities from the snapshot. Self's
 /// position is owned by the native fixed-tick prediction, so the wire position
 /// is applied only on a zone change or on the relay viewer, which consumes
 /// snapshots. The Other kind is not server-moved — doors are static (their
@@ -519,7 +458,6 @@ impl ZoneFloorGate<'_> {
 pub fn sync_entities_system(
     state: Res<SceneState>,
     table: Res<EntityTable>,
-    mats: Res<EntityMaterials>,
     mut tracked: ResMut<TrackedEntities>,
     mut prediction: ResMut<crate::combat_stance::EntityPrediction>,
     npc_timing: Option<Res<crate::npc_arrival_timing::NpcArrivalTiming>>,
@@ -548,7 +486,6 @@ pub fn sync_entities_system(
         std::collections::HashSet::with_capacity(snap.entities.len() + 1);
     let mut hp_by_id: HashMap<u32, Option<u8>> = HashMap::new();
 
-    let self_char_id = table.self_id().unwrap_or(0);
     for wire in &snap.entities {
         seen.insert(wire.id);
         hp_by_id.insert(wire.id, wire.hp_pct);
@@ -584,17 +521,6 @@ pub fn sync_entities_system(
             );
         }
 
-        let mat = if is_self {
-            mats.self_pc.clone()
-        } else {
-            match wire.kind {
-                EntityKind::Mob => {
-                    pick_mob_material(&mats, wire.claim_id, self_char_id, false).clone()
-                }
-                _ => pick_material(&mats, wire.kind, false),
-            }
-        };
-
         match tracked.by_id.get(&wire.id).copied() {
             Some(existing) => {
                 if let Ok(mut t) = queries.xform.get_mut(existing) {
@@ -607,14 +533,9 @@ pub fn sync_entities_system(
                         t.rotation = heading_to_quat(wire.heading);
                     }
                 }
-                if let Ok(mut m) = queries.mat.get_mut(existing) {
-                    if m.0 != mat {
-                        m.0 = mat;
-                    }
-                }
                 // LSB STATUS_TYPE::INVISIBLE hides the model entirely (worms
                 // between dive and surface); hiding the root takes the skinned
-                // model child and the placeholder orb with it. The nameplate is
+                // model child with it. The nameplate is
                 // culled on the same signals by update_nameplate_billboards_system.
                 // Self is exempt — the server never sets INVISIBLE on players,
                 // and a stray byte must not delete our own model.
@@ -663,7 +584,6 @@ pub fn sync_entities_system(
                     },
                     spawn_vis,
                 ));
-                spawn.insert(MeshMaterial3d(mat));
                 if is_self {
                     spawn.insert(IsSelf);
                 }
@@ -684,7 +604,7 @@ pub fn sync_entities_system(
 
     // A mount is a second actor standing exactly where its rider stands; the
     // rider's own body is then lifted onto the saddle joint by the actor pose
-    // pass. Spawned bare — no orb, no nameplate, not Pickable — because retail
+    // pass. Spawned bare — no nameplate, not Pickable — because retail
     // gives a mount none of those; it is scenery bolted to the rider. Its
     // transform is pinned later, by `pin_mount_actors_system`.
     for wire in &snap.entities {
@@ -769,8 +689,7 @@ pub fn sync_entities_system(
 /// Unlike STATUS_TYPE::INVISIBLE mobs — where sync_entities_system hides the wire root and
 /// takes the hitbox child with it (correct there: those entities are untargetable) — an
 /// invisible PC's root must stay visible, or its transparent EntityHitbox child stops being
-/// mouse-pickable. So this hides the actor root and blanks the placeholder orb instead;
-/// targeting is untouched.
+/// mouse-pickable. So this hides the actor root instead; targeting is untouched.
 ///
 /// It also publishes each actor's [`ActorVisibility`], the one decision the model, composite
 /// colour and nameplate passes read. The own character with the invisible flag is
@@ -787,23 +706,17 @@ pub fn sync_entities_system(
 /// mount can spawn after the hide cue, so this pass reads the rider's marker.
 ///
 /// Runs every frame; it owns nodes nothing else writes (the actor root's Visibility is set
-/// only at spawn and here), so there is no fight. The
-/// orb material restore is owned by sync_entities_system: the same UPDATE_HP delta that
-/// clears the bit marks state dirty and resets it to the kind handle. The event hide ends
-/// without a snapshot change, so this pass restores the orb of every withheld kind itself.
+/// only at spawn and here), so there is no fight.
 pub fn apply_invis_flag_system(
     mut commands: Commands,
     table: Res<EntityTable>,
-    materials: Res<EntityMaterials>,
     event_pcs: Option<Res<crate::event_other_pcs::EventOtherPcHide>>,
     tracked: Option<Res<TrackedEntities>>,
     cutscene_hidden: Query<(), With<kuluu_render_core::components::CutsceneHidden>>,
     mut q_roots: Query<(
         Entity,
         &WorldEntity,
-        Option<&mut MeshMaterial3d<StandardMaterial>>,
         Option<&crate::despawn_sequence::ActorDespawnSequence>,
-        Has<Aggroing>,
         Option<&mut ActorVisibility>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] look_absent_roots: Query<
@@ -828,7 +741,7 @@ pub fn apply_invis_flag_system(
     let self_participant = event_pcs
         .as_deref()
         .is_some_and(|hide| hide.self_participates(&table));
-    for (bevy_entity, ent, orb_mat, sequence, aggroing, published) in &mut q_roots {
+    for (bevy_entity, ent, sequence, published) in &mut q_roots {
         #[cfg(not(target_arch = "wasm32"))]
         let look_absent = look_absent_roots.contains(bevy_entity);
         #[cfg(target_arch = "wasm32")]
@@ -857,26 +770,19 @@ pub fn apply_invis_flag_system(
                 commands.entity(bevy_entity).try_insert(decision);
             }
         }
-        // A dead mob whose body no longer draws also draws no placeholder orb
-        // (kuluu-next-w7r7.18: an unresolved model left the orb after the corpse).
-        let corpse_gone = sequence.is_some_and(|s| !s.phase.draws_body());
-        #[cfg(not(target_arch = "wasm32"))]
-        let redirected = redirected_models.contains(bevy_entity);
-        #[cfg(not(target_arch = "wasm32"))]
-        let bodiless = model_roots
-            .get(bevy_entity)
-            .ok()
-            .and_then(|rr| render_actors.get(rr.0).ok())
-            .is_some_and(|actor| {
-                actor.bodiless_corpse()
-                    || (redirected && sequence.is_some() && actor.lacks_corpse_clip())
-            });
         #[cfg(target_arch = "wasm32")]
-        let bodiless = false;
-        let hide = decision.hides_model() || corpse_gone || bodiless;
+        let _ = sequence;
 
         #[cfg(not(target_arch = "wasm32"))]
         if let Ok(rr) = model_roots.get(bevy_entity) {
+            // A dead mob whose body no longer draws hides its actor root.
+            let corpse_gone = sequence.is_some_and(|s| !s.phase.draws_body());
+            let redirected = redirected_models.contains(bevy_entity);
+            let bodiless = render_actors.get(rr.0).is_ok_and(|actor| {
+                actor.bodiless_corpse()
+                    || (redirected && sequence.is_some() && actor.lacks_corpse_clip())
+            });
+            let hide = decision.hides_model() || corpse_gone || bodiless;
             if let Ok(mut v) = other_vis.get_mut(rr.0) {
                 let want = if hide {
                     Visibility::Hidden
@@ -886,24 +792,6 @@ pub fn apply_invis_flag_system(
                 if *v != want {
                     *v = want;
                 }
-            }
-        }
-
-        if let Some(mut mm) = orb_mat {
-            if hide && mm.0 != materials.invis_orb {
-                mm.0 = materials.invis_orb.clone();
-            } else if !hide && mm.0 == materials.invis_orb {
-                mm.0 = if is_self {
-                    materials.self_pc.clone()
-                } else if aggroing {
-                    materials.aggro.clone()
-                } else if ent.kind == EntityKind::Mob {
-                    let claim = table.get(ent.id).map_or(0, |r| r.entity.claim_id);
-                    pick_mob_material(&materials, claim, table.self_id().unwrap_or(0), false)
-                        .clone()
-                } else {
-                    pick_material(&materials, ent.kind, false)
-                };
             }
         }
     }
@@ -937,18 +825,10 @@ pub fn pin_mount_actors_system(
 pub fn sync_aggro_system(
     mut commands: Commands,
     state: Res<SceneState>,
-    table: Res<EntityTable>,
-    mats: Res<EntityMaterials>,
 
     self_q: Query<&Transform, With<IsSelf>>,
-    mut q: Query<
-        (
-            Entity,
-            Ref<WorldEntity>,
-            &mut Transform,
-            &mut MeshMaterial3d<StandardMaterial>,
-            Option<&Aggroing>,
-        ),
+    q: Query<
+        (Entity, &WorldEntity, &Transform, Option<&Aggroing>),
         (Without<IsSelf>, Without<MorphIn>),
     >,
     mut gizmos: Gizmos,
@@ -957,14 +837,10 @@ pub fn sync_aggro_system(
     let self_id = snap.diagnostics.sync_in;
     let Some(self_uid) = self_id else { return };
 
-    let self_char_id = table.self_id().unwrap_or(0);
-
-    // Aggro state derives from the snapshot, so the map rebuild + material
+    // Aggro state derives from the snapshot, so the map rebuild + marker
     // reconciliation only run on snapshot frames; the gizmo line still draws
     // every frame from the Aggroing marker set by the last reconciliation.
     let dirty = state.dirty;
-
-    let mut claim_by_id: HashMap<u32, u32> = HashMap::new();
 
     let mut aggroing: HashMap<u32, bool> = HashMap::new();
     if dirty {
@@ -974,15 +850,12 @@ pub fn sync_aggro_system(
             {
                 aggroing.insert(ent.id, true);
             }
-            if matches!(ent.kind, EntityKind::Mob) {
-                claim_by_id.insert(ent.id, ent.claim_id);
-            }
         }
     }
 
     let self_pos = self_q.single().ok().map(|t| t.translation);
 
-    for (e, w, t, mut m, has_aggro) in q.iter_mut() {
+    for (e, w, t, has_aggro) in q.iter() {
         let has_marker = has_aggro.is_some();
         let should_aggro = if dirty {
             aggroing.get(&w.id).copied().unwrap_or(false)
@@ -993,25 +866,11 @@ pub fn sync_aggro_system(
             match (should_aggro, has_marker) {
                 (true, false) => {
                     commands.entity(e).try_insert(Aggroing);
-                    m.0 = mats.aggro.clone();
-                }
-                (true, true) => {
-                    if m.0 != mats.aggro {
-                        m.0 = mats.aggro.clone();
-                    }
                 }
                 (false, true) => {
                     commands.entity(e).remove::<Aggroing>();
-
-                    let restore = if matches!(w.kind, EntityKind::Mob) {
-                        let claim = claim_by_id.get(&w.id).copied().unwrap_or(0);
-                        pick_mob_material(&mats, claim, self_char_id, false).clone()
-                    } else {
-                        pick_material(&mats, w.kind, false)
-                    };
-                    m.0 = restore;
                 }
-                (false, false) => {}
+                (true, true) | (false, false) => {}
             }
         }
 
@@ -1020,38 +879,6 @@ pub fn sync_aggro_system(
                 gizmos.line(sp, t.translation, Color::srgb(1.0, 0.15, 0.15));
             }
         }
-    }
-}
-
-fn pick_material(m: &EntityMaterials, kind: EntityKind, is_self: bool) -> Handle<StandardMaterial> {
-    if is_self {
-        return m.self_pc.clone();
-    }
-    match kind {
-        EntityKind::Pc => m.pc.clone(),
-        EntityKind::Npc => m.npc.clone(),
-        EntityKind::Mob => m.mob.clone(),
-        EntityKind::Pet => m.pet.clone(),
-        EntityKind::Other => m.other.clone(),
-    }
-}
-
-pub fn pick_mob_material(
-    mats: &EntityMaterials,
-    claim_id: u32,
-    self_id: u32,
-    is_aggro: bool,
-) -> &Handle<StandardMaterial> {
-    if is_aggro {
-        return &mats.aggro;
-    }
-    if claim_id == 0 {
-        return &mats.mob;
-    }
-    if self_id != 0 && claim_id == self_id {
-        &mats.mob_claimed_self
-    } else {
-        &mats.mob_claimed_other
     }
 }
 
@@ -1390,7 +1217,6 @@ pub(crate) mod tests {
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
             .insert_resource(EntityMesh)
-            .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
@@ -1440,7 +1266,6 @@ pub(crate) mod tests {
             .init_resource::<crate::combat_stance::AnimationBlends>()
             .init_resource::<crate::mount_departure::MountDepartures>()
             .insert_resource(EntityMesh)
-            .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
@@ -1490,7 +1315,6 @@ pub(crate) mod tests {
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
             .insert_resource(EntityMesh)
-            .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
@@ -1539,7 +1363,6 @@ pub(crate) mod tests {
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
             .insert_resource(EntityMesh)
-            .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
@@ -1573,7 +1396,6 @@ pub(crate) mod tests {
             .init_resource::<crate::combat_stance::EntityMotion>()
             .init_resource::<crate::combat_stance::AnimationBlends>()
             .insert_resource(EntityMesh)
-            .insert_resource(dummy_materials())
             .add_systems(Update, sync_entities_system);
         #[cfg(not(target_arch = "wasm32"))]
         app.init_resource::<kuluu_render_gfx::dat_mzb::LastAutoLoadedZone>()
@@ -1630,61 +1452,6 @@ pub(crate) mod tests {
         }
     }
 
-    pub(crate) fn dummy_materials() -> EntityMaterials {
-        EntityMaterials {
-            pc: Handle::default(),
-            self_pc: Handle::default(),
-            npc: Handle::default(),
-            mob: Handle::default(),
-            pet: Handle::default(),
-            other: Handle::default(),
-            aggro: Handle::default(),
-            mob_claimed_self: Handle::default(),
-            mob_claimed_other: Handle::default(),
-            invis_orb: Handle::default(),
-        }
-    }
-
-    #[test]
-    fn pick_mob_material_unclaimed_uses_default_mob() {
-        let mats = dummy_materials();
-        let h = pick_mob_material(&mats, 0, 0xCAFE, false);
-        assert!(std::ptr::eq(h, &mats.mob), "unclaimed mob → mats.mob");
-    }
-
-    #[test]
-    fn pick_mob_material_self_claim_uses_white() {
-        let mats = dummy_materials();
-        let h = pick_mob_material(&mats, 0xCAFE, 0xCAFE, false);
-        assert!(std::ptr::eq(h, &mats.mob_claimed_self));
-    }
-
-    #[test]
-    fn pick_mob_material_other_claim_uses_muted_red() {
-        let mats = dummy_materials();
-        let h = pick_mob_material(&mats, 0x4242, 0xCAFE, false);
-        assert!(
-            std::ptr::eq(h, &mats.mob_claimed_other),
-            "other player's claim"
-        );
-        let h_unknown_self = pick_mob_material(&mats, 0x4242, 0, false);
-        assert!(
-            std::ptr::eq(h_unknown_self, &mats.mob_claimed_other),
-            "unknown self_id falls through to other-claim",
-        );
-    }
-
-    #[test]
-    fn pick_mob_material_aggro_overrides_claim() {
-        let mats = dummy_materials();
-        let h_self = pick_mob_material(&mats, 0xCAFE, 0xCAFE, true);
-        assert!(std::ptr::eq(h_self, &mats.aggro), "aggro > self-claim");
-        let h_other = pick_mob_material(&mats, 0x4242, 0xCAFE, true);
-        assert!(std::ptr::eq(h_other, &mats.aggro), "aggro > other-claim");
-        let h_unclaimed = pick_mob_material(&mats, 0, 0xCAFE, true);
-        assert!(std::ptr::eq(h_unclaimed, &mats.aggro), "aggro > unclaimed");
-    }
-
     #[test]
     fn auto_clear_keeps_none() {
         assert!(!should_clear_target(None, &[]));
@@ -1739,7 +1506,7 @@ pub(crate) mod tests {
     // updates. Clearing LookComp there raced ensure_self_lookcomp_system's
     // re-seed, and dispatch_look_driven_models -- which only acts on entities
     // holding a LookComp -- never requested the model, so the player rendered
-    // as the bare placeholder orb for the whole session.
+    // with no model for the whole session.
     #[test]
     fn look_going_none_keeps_the_last_known_lookcomp() {
         let mut app = App::new();
@@ -1771,7 +1538,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
+    fn a_talk_releases_the_target_and_remembers_its_npc() {
         let mut last = LastTalkTarget::default();
         let mut target = Target { id: Some(8) };
         let mut lock_on = kuluu_render_core::lock_on::LockOn {
@@ -1781,22 +1548,6 @@ pub(crate) mod tests {
         last.release_for_talk(8, &mut target, &mut lock_on);
         assert_eq!((target.id, lock_on.target_id), (None, None));
         assert_eq!(last, LastTalkTarget(Some(8)));
-
-        let entities = [pc_entity(8, false)];
-        assert_eq!(last.take_reselect(&entities), Some(8));
-        assert_eq!(last.take_reselect(&entities), None);
-    }
-
-    #[test]
-    fn a_talk_target_that_left_or_cannot_be_targeted_is_forgotten() {
-        let mut last = LastTalkTarget(Some(8));
-        assert_eq!(last.take_reselect(&[pc_entity(9, false)]), None);
-        assert_eq!(last, LastTalkTarget(None));
-
-        let mut hidden = pc_entity(8, false);
-        hidden.status = kuluu_snapshot::status_type::DISAPPEAR;
-        let mut last = LastTalkTarget(Some(8));
-        assert_eq!(last.take_reselect(&[hidden]), None);
     }
 
     pub(crate) fn pc_entity(id: u32, invis: bool) -> kuluu_snapshot::Entity {
@@ -1834,32 +1585,17 @@ pub(crate) mod tests {
         }
     }
 
-    /// Flags1.InvisFlag (bit 29) hides the actor root and blanks the placeholder orb,
-    /// but must NOT hide the wire root — its transparent EntityHitbox child is what keeps
-    /// an invisible player targetable. Kind-gated: a stray bit on a mob changes nothing.
+    /// Flags1.InvisFlag (bit 29) hides the actor root, but must NOT hide the wire root —
+    /// its transparent EntityHitbox child is what keeps an invisible player targetable. Kind-gated: a stray bit on a mob changes nothing.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn invis_flag_hides_actor_root_but_keeps_wire_root_pickable() {
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
         app.add_systems(Update, apply_invis_flag_system);
 
-        let (pc_handle, invis_handle) = {
-            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
-            (
-                assets.add(StandardMaterial::default()),
-                assets.add(StandardMaterial::default()),
-            )
-        };
-        app.insert_resource(EntityMaterials {
-            pc: pc_handle.clone(),
-            invis_orb: invis_handle.clone(),
-            ..dummy_materials()
-        });
-
         // Another player's wire root, shaped like scene.rs spawns it: visible root,
-        // placeholder orb material, transparent hitbox child with explicit Visible.
+        // transparent hitbox child with explicit Visible.
         let root = app
             .world_mut()
             .spawn((
@@ -1869,7 +1605,6 @@ pub(crate) mod tests {
                     kind: EntityKind::Pc,
                 },
                 Visibility::default(),
-                MeshMaterial3d(pc_handle.clone()),
             ))
             .id();
         let hitbox = app
@@ -1929,15 +1664,6 @@ pub(crate) mod tests {
             Visibility::Visible,
             "the transparent hitbox must keep its explicit Visible"
         );
-        let orb_mat = app
-            .world()
-            .get::<MeshMaterial3d<StandardMaterial>>(root)
-            .unwrap();
-        assert_eq!(
-            orb_mat.0.id(),
-            invis_handle.id(),
-            "placeholder orb is blanked to the shared transparent handle"
-        );
         assert_eq!(
             *app.world().get::<Visibility>(mob_actor).unwrap(),
             Visibility::default(),
@@ -1966,8 +1692,6 @@ pub(crate) mod tests {
 
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
-        app.insert_resource(dummy_materials());
         app.add_systems(Update, apply_invis_flag_system);
 
         let spawn_actor = |app: &mut App, id: u32| {
@@ -2044,8 +1768,6 @@ pub(crate) mod tests {
 
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
-        app.insert_resource(dummy_materials());
         app.add_systems(Update, apply_invis_flag_system);
         let own = app
             .world_mut()
@@ -2092,28 +1814,15 @@ pub(crate) mod tests {
         assert_eq!(decision(&app), ActorVisibility::Shown);
     }
 
-    /// A dead mob whose despawn phase no longer draws its body also loses the placeholder orb
-    /// that stands in for an unresolved model (kuluu-next-w7r7.18).
+    /// A dead mob whose despawn phase no longer draws its body hides its actor root.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn a_gone_corpse_blanks_its_placeholder_orb() {
+    fn a_gone_corpse_hides_its_actor_root() {
         use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
 
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
         app.add_systems(Update, apply_invis_flag_system);
-        let (mob_handle, invis_handle) = {
-            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
-            (
-                assets.add(StandardMaterial::default()),
-                assets.add(StandardMaterial::default()),
-            )
-        };
-        app.insert_resource(EntityMaterials {
-            invis_orb: invis_handle.clone(),
-            ..dummy_materials()
-        });
         let actor = app.world_mut().spawn(Visibility::default()).id();
         let root = app
             .world_mut()
@@ -2124,7 +1833,6 @@ pub(crate) mod tests {
                     kind: EntityKind::Mob,
                 },
                 Visibility::default(),
-                MeshMaterial3d(mob_handle.clone()),
                 crate::ffxi_actor_render::FfxiRenderRoot(actor),
                 ActorDespawnSequence {
                     elapsed: 1.0,
@@ -2132,27 +1840,21 @@ pub(crate) mod tests {
                 },
             ))
             .id();
-        let orb = |app: &App| {
-            app.world()
-                .get::<MeshMaterial3d<StandardMaterial>>(root)
-                .unwrap()
-                .0
-                .id()
-        };
+        let drawn = |app: &App| *app.world().get::<Visibility>(actor).unwrap();
         app.update();
-        assert_eq!(orb(&app), mob_handle.id(), "a held corpse keeps its orb");
+        assert_eq!(drawn(&app), Visibility::default(), "a held corpse is drawn");
         for phase in [DespawnPhase::Gone, DespawnPhase::Disappeared] {
             app.world_mut()
                 .get_mut::<ActorDespawnSequence>(root)
                 .unwrap()
                 .phase = phase;
             app.update();
-            assert_eq!(orb(&app), invis_handle.id(), "{phase:?} blanks the orb");
+            assert_eq!(drawn(&app), Visibility::Hidden, "{phase:?}");
         }
     }
 
-    /// The local player's event hides another player's actor root and placeholder orb.
-    /// The local player and an NPC stay drawn, and the end of the hide restores the orb.
+    /// The local player's event hides another player's actor root.
+    /// The local player and an NPC stay drawn, and the end of the hide restores the actor.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn an_event_hides_other_pc_actor_roots_until_it_ends() {
@@ -2160,24 +1862,11 @@ pub(crate) mod tests {
 
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
         app.add_systems(Update, apply_invis_flag_system);
-        let (pc_handle, invis_handle) = {
-            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
-            (
-                assets.add(StandardMaterial::default()),
-                assets.add(StandardMaterial::default()),
-            )
-        };
-        app.insert_resource(EntityMaterials {
-            pc: pc_handle.clone(),
-            invis_orb: invis_handle.clone(),
-            ..dummy_materials()
-        });
 
-        let mut spawn = |id: u32, kind: EntityKind, orb: bool| {
+        let mut spawn = |id: u32, kind: EntityKind| {
             let actor = app.world_mut().spawn(Visibility::default()).id();
-            let mut root = app.world_mut().spawn((
+            let root = app.world_mut().spawn((
                 WorldEntity {
                     id,
                     act_index: 0,
@@ -2186,14 +1875,11 @@ pub(crate) mod tests {
                 Visibility::default(),
                 crate::ffxi_actor_render::FfxiRenderRoot(actor),
             ));
-            if orb {
-                root.insert(MeshMaterial3d(pc_handle.clone()));
-            }
             (root.id(), actor)
         };
-        let (other_root, other_actor) = spawn(8, EntityKind::Pc, true);
-        let (_, self_actor) = spawn(7, EntityKind::Pc, false);
-        let (_, npc_actor) = spawn(9, EntityKind::Npc, false);
+        let (other_root, other_actor) = spawn(8, EntityKind::Pc);
+        let (_, self_actor) = spawn(7, EntityKind::Pc);
+        let (_, npc_actor) = spawn(9, EntityKind::Npc);
         {
             let mut table = app.world_mut().resource_mut::<EntityTable>();
             table.set_self_id(Some(7));
@@ -2206,18 +1892,9 @@ pub(crate) mod tests {
             });
         }
         let vis = |app: &App, e: Entity| *app.world().get::<Visibility>(e).unwrap();
-        let orb = |app: &App| {
-            app.world()
-                .get::<MeshMaterial3d<StandardMaterial>>(other_root)
-                .unwrap()
-                .0
-                .id()
-        };
-
         app.insert_resource(EventOtherPcHide::with_mode(0x2003));
         app.update();
         assert_eq!(vis(&app, other_actor), Visibility::Hidden);
-        assert_eq!(orb(&app), invis_handle.id());
         assert_eq!(
             vis(&app, other_root),
             Visibility::default(),
@@ -2229,31 +1906,18 @@ pub(crate) mod tests {
         app.insert_resource(EventOtherPcHide::default());
         app.update();
         assert_eq!(vis(&app, other_actor), Visibility::default());
-        assert_eq!(orb(&app), pc_handle.id());
     }
 
-    /// An event that withholds non-participants blanks an NPC's orb, and its
-    /// end restores the NPC orb with no snapshot change.
+    /// An event that withholds non-participants hides an NPC, and its end shows the NPC
+    /// again with no snapshot change.
     #[test]
-    fn an_event_hide_restores_a_withheld_npc_orb() {
+    fn an_event_hide_restores_a_withheld_npc() {
+        use crate::actor_visibility::ActorVisibility;
         use crate::event_other_pcs::{EventOtherPcHide, MODE_HIDES_NON_PARTICIPANTS};
 
         let mut app = App::new();
         app.init_resource::<EntityTable>();
-        app.insert_resource(Assets::<StandardMaterial>::default());
         app.add_systems(Update, apply_invis_flag_system);
-        let (npc_handle, invis_handle) = {
-            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
-            (
-                assets.add(StandardMaterial::default()),
-                assets.add(StandardMaterial::default()),
-            )
-        };
-        app.insert_resource(EntityMaterials {
-            npc: npc_handle.clone(),
-            invis_orb: invis_handle.clone(),
-            ..dummy_materials()
-        });
         let npc_id = 9;
         let root = app
             .world_mut()
@@ -2264,7 +1928,6 @@ pub(crate) mod tests {
                     kind: EntityKind::Npc,
                 },
                 Visibility::default(),
-                MeshMaterial3d(npc_handle.clone()),
             ))
             .id();
         {
@@ -2275,21 +1938,15 @@ pub(crate) mod tests {
                 ..pc_entity(npc_id, false)
             });
         }
-        let orb = |app: &App| {
-            app.world()
-                .get::<MeshMaterial3d<StandardMaterial>>(root)
-                .unwrap()
-                .0
-                .id()
-        };
+        let decision = |app: &App| *app.world().get::<ActorVisibility>(root).unwrap();
 
         app.insert_resource(EventOtherPcHide::with_mode(MODE_HIDES_NON_PARTICIPANTS));
         app.update();
-        assert_eq!(orb(&app), invis_handle.id());
+        assert_eq!(decision(&app), ActorVisibility::Hidden);
 
         app.insert_resource(EventOtherPcHide::default());
         app.update();
-        assert_eq!(orb(&app), npc_handle.id());
+        assert_eq!(decision(&app), ActorVisibility::Shown);
     }
 
     fn retarget_app() -> App {

@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-xfr0.9",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w829",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated. No client was launched and nothing was compiled.",
+ "question": "Does the Blue Magic editor send an unanswered 0x102 again, and when does it give up? Is the MISCDATA subtype 2 point adjustment used? What does choosing a spell over the point budget do?",
+ "rule": [
+  "One confirm sends one 0x102. The editor keeps no pending request, so it has no retry, no limit and no give-up.",
+  "The focus returns to the slots in the same step, with the accept sound, whether or not the server answers. The slots and the points change only when the server's record changes.",
+  "The identical copies seen every 35 to 65 frames are the map transport: a datagram record leaves again with each periodic datagram until the server acknowledges it.",
+  "A second edit within 1000 ms of an accepted one is dropped by the packet id interval. The editor does not notice: it plays the accept sound and returns to the slots.",
+  "The maximum is the level base plus the six-bit adjustment of MISCDATA subtype 2. Without a received adjustment it adds 0.",
+  "A spell that no slot holds is dimmed when its cost is over the free points or its level is over the job level. The spell of the edited slot counts as free. Confirm on a dimmed row plays the error sound, sends nothing and leaves the list open.",
+  "A spell that another slot holds is never dimmed. Its request leaves without a level or point check.",
+  "Remove All, Yes sends one request from the question. It has no retry either."
+ ],
+ "confidence": "Certain for the single send, the focus, the interval, the adjustment and the dimming. The repeat until acknowledgement is measured in docs/map-transport-resend-observations-yxn4-125-20261225.json for other packets.",
+ "read": {
+  "confirm on a spell row": "0x101e1910",
+  "confirm on a slot": "0x101e1020",
+  "request guard and builder": "0x100fd0d0, 0x100fd200",
+  "Remove All answer": "0x101e1b30",
+  "row colours": "0x101e13f0",
+  "free points": "0x101e0770",
+  "maximum points": "0x101e0700",
+  "packet id interval": "0x100fc510, set to 1000 ms for every id in 0x100f9a80"
+ },
+ "kuluu_before": "The list stayed open until the reply, further confirms were ignored, and the editor sent the request again every 1 s, up to 10 times. The transport repeated each of them too. A set spell over the budget or the level was refused.",
+ "kuluu_now": "One send for each confirm, focus back on the slots at once, the 1000 ms interval in the session, and no check for a spell that another slot holds. The adjustment was already used.",
+ "same_code": "The automaton and monster editors use the same request and the same interval in the reference. Kuluu's automaton send has no interval yet.",
+ "live_check_only": [
+  "Focus and sound right after a confirm while the map server is held.",
+  "Two confirms within 1 s: only the first spell is set in both clients."
+ ]
+}
