@@ -717,10 +717,24 @@
   {
    "family": "movement",
    "scenario": "Mount clip playback rate on mounts whose Info byte 0x0F is not the default",
-   "state": "open",
+   "state": "charted 2026-12-28",
    "priority": "4",
    "owner_bead": "kuluu-next-f6s0.136",
-   "basis": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json: static read, percent rate for the mount's clips; not run."
+   "basis": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json: static read, percent rate for the mount's clips; not run.",
+   "chart": "docs/charts/movement-mount-clip-rate.md#mount-info-byte-0x0f",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "No trial ran; the clip period of a scaled mount was not observed",
+    "The second field that takes byte 0x0F when byte 6 is unset was not followed",
+    "Actor kinds 5 to 36 and 61 to 81, which take the frame-copy branch, are not identified",
+    "Whether an action or event path sets a mount clip rate without this factor"
+   ],
+   "reachability": "GM !mount 12 (moogle, 50 percent) or !mount 26 (dhamel, 150 percent) on the shared server, both clients with --timing; walk and run a steady line and stand, and compare the mount clip loop period. Mount 2 (100) is the control.",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   }
   }
  ]
 }
