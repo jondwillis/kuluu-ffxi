@@ -1,0 +1,64 @@
+{
+ "title": "Stage 51 checks, launch L1: mounts, song cast pose, Change Map floor page, root help on Map, search name width",
+ "actor": "implement-d433-w344",
+ "date": "2026-12-28",
+ "beads": ["kuluu-next-88twm", "kuluu-next-w7r7.189", "kuluu-next-wounw", "kuluu-next-zdd.125", "kuluu-next-7r9p1"],
+ "identity": {
+  "kuluu": "6ce364a52 (kuluu-stage51), baseline, --timing",
+  "reference": "not launched; stored halves of pin 4cb22de1, game 30261102_0, baseline",
+  "server": "private lazy local server slot 0 (--why empty-zone), Valkurm Dunes 103",
+  "clients": "one Kuluu and up to two headless partners"
+ },
+ "host": "Mac mini, load about 22; Kuluu drew 5 to 6 fps during the motion traces",
+ "mounts_88twm": {
+  "result": "pass",
+  "model_draws_visible_of_meshes": {
+   "own": {"Raptor": "27/27", "Tiger": "26/26", "chocobo": "30/30", "Morbol": "34/34", "Fenrir": "30/30"},
+   "remote_partner": {"Raptor": "27/27", "Tiger": "26/26", "Morbol": "34/34", "Fenrir": "30/30"}
+  },
+  "frames": "each mount seen in the frame",
+  "rider": "remote Raptor start: idl0/idl1 then 6hi0/6hi1, no chi clip, dropped 0",
+  "idle_loop_period_s": {
+   "method": "motion_trace on the mount actor ids; period from loop events and from frame advance; own and remote agree",
+   "Tiger": {"kuluu": "1.86 to 1.87", "reference": "2.01 to 2.03"},
+   "Morbol": {"kuluu": "2.01 to 2.02", "reference": "1.95"},
+   "Fenrir": {"kuluu": "1.49 to 1.57", "reference": "1.50"},
+   "reference_record": "docs/two-player-paired-observations-survey-b64a-w52-20261227.json#mount_idle"
+  },
+  "reference_frame": "artifacts/implement-d433-w332/s49/p12_own/pair_ref.png (Raptor model)",
+  "evidence": "artifacts/implement-d433-w344/s51/ (draws_*.json, *_pair_kuluu.png, raptor_own_kuluu.png, raptor_remote_kuluu.png, motion_raptor_remote.json, motion_{Tiger,Morbol,Fenrir}_mounts.json)"
+ },
+ "cast_pose_w7r7_189": {
+  "result": "pass",
+  "song_no_instrument": {
+   "own_valor_minuet": "sk10/sk11 loop from the start to the release (8.65 s), then sk20",
+   "remote_armys_paeon": "sk10/sk11 loop from the start to the release (8.18 s), then sk20",
+   "reference": "sk10 loop limit 8 loops to 8.14 to 8.34 s, then sk20 (artifacts/implement-d433-w330/brd/ref_trace.json, brd_ref/ref_trace.json; Army's Paeon and own cast)"
+  },
+  "song_with_cornette": "sf00 once, sf10 loops to the release, then sf20",
+  "cure": "mw00, mw10, mw20, idle",
+  "dia_on_synmob": "mw00, mw10, mw20, idle",
+  "carbuncle": "ms00 loops to the release, ms10, ms20, idle",
+  "not_covered": "geomancy (lc10): no trial",
+  "evidence": "artifacts/implement-d433-w344/s51/motion_{song_noinst,song_inst,cure,dia,summon}.json"
+ },
+ "change_map_wounw": {
+  "result": "pass",
+  "floor_page": "Windurst Waters twice with [1] and [2], as the reference frame artifacts/implement-084c-w816/c/floor_ref.png",
+  "single_map_zone": "Windurst Walls opens its map at once; the region page shows no number",
+  "seen_difference": "Kuluu draws a 'Change Map' title on the list box (region page, zone page and floor page); the stored reference frames r2_ref.png and floor_ref.png show no title",
+  "evidence": "artifacts/implement-d433-w344/s51/{map2,map3,map_floor,map_walls}_kuluu.png"
+ },
+ "root_help_zdd125": {
+  "result": "Map line passes; greyed rows not observed (none greyed in this state)",
+  "kuluu": "'View map of current area.'",
+  "reference": "menu help entry 40 'View map of current area.' (survey-b64a-w108, note on kuluu-next-zdd.125; its frames are not on this host)",
+  "evidence": "artifacts/implement-d433-w344/s51/root_map_kuluu.png"
+ },
+ "search_name_7r9p1": {
+  "result": "pass",
+  "kuluu": "Shadecheck (79 units) whole; Surveyfounx cut to 'Surveyfou...'",
+  "reference": "Shadenative (79 units) whole (artifacts/implement-d433-w321/zdd74/ref_results_ref.png); Surveyfounx cut (implement-d433-w263 sea frames)",
+  "evidence": "artifacts/implement-d433-w344/s51/sea_kuluu.png"
+ }
+}
