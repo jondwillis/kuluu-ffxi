@@ -5,10 +5,12 @@
 //! its generator's authored multipliers on its first ramp, and lasts until its owner goes, the
 //! zone changes, or a particle stage starts its generator again.
 //!
-//! A particle stage starts a light whose theta track runs over its element's life
-//! (docs/stellar-fulcrum-blue-light-static-read-implement-d433-w335-20261228.json). It ends with
-//! that life, at a dampen or hand-off stage, or with its owner or the zone. A ramp cannot start it.
+//! A particle stage starts a light whose tracks run over its element's life
+//! (docs/zone-light-life-track-static-read-implement-d433-w336-20261228.json). It ends at a dampen
+//! or hand-off stage, or with its owner or the zone. The light of a one-shot generator also ends
+//! with that life; a continuous one goes round. A ramp starts only a light that runs from load.
 
+use std::collections::hash_map::Entry;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -22,7 +24,9 @@ use kuluu_render_actors::routine_timeline::{
 use kuluu_render_core::coords::mzb_to_bevy;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_gfx::action_assets::ActionAssets;
-use kuluu_render_gfx::zone_point_lights::{RoutineDrivenLights, ZonePointLight, ZonePointLights};
+use kuluu_render_gfx::zone_point_lights::{
+    LightLife, RoutineDrivenLights, ZonePointLight, ZonePointLights,
+};
 
 /// A linear move of one multiplier, in routine frames.
 #[derive(Debug, Clone, Copy)]
@@ -64,30 +68,12 @@ impl Ramp {
     }
 }
 
-/// Theta over the life of the element that carries the light.
-#[derive(Debug, Clone)]
-struct LifeTheta {
-    track: KeyFrameTrack,
-    frames: f32,
-    age: f32,
-}
-
-impl LifeTheta {
-    /// The authored theta stands in for the track's first key, as in the other life tracks.
-    fn value(&self, authored: f32) -> f32 {
-        self.track
-            .sample_from(self.age / self.frames, Some(authored))
-    }
-
-    fn ended(&self) -> bool {
-        self.age >= self.frames
-    }
-}
-
 #[derive(Debug, Clone)]
 struct RoutineLight {
     def: PointLightDef,
-    life: Option<LifeTheta>,
+    life: Option<LightLife>,
+    /// Routine frames since this light's first element started.
+    age: f64,
     theta_track: Option<Arc<KeyFrameTrack>>,
     theta: Ramp,
     range: Ramp,
@@ -98,23 +84,20 @@ impl RoutineLight {
         Self {
             def,
             life: None,
+            age: 0.0,
             theta_track,
             theta: Ramp::held(def.theta_multiplier),
             range: Ramp::held(def.range_multiplier),
         }
     }
 
-    /// The light of a fresh element, for a generator whose theta track runs over a life.
-    fn born(def: PointLightDef, track: Option<&KeyFrameTrack>) -> Option<Self> {
-        let life = def.life?;
-        let mut track = track?.clone();
-        track.curve = life.curve;
+    /// The light of a fresh element, for a generator whose tracks run over a life.
+    fn born<'a>(
+        def: PointLightDef,
+        find: impl Fn([u8; 4]) -> Option<&'a KeyFrameTrack>,
+    ) -> Option<Self> {
         Some(Self {
-            life: Some(LifeTheta {
-                track,
-                frames: life.frames,
-                age: 0.0,
-            }),
+            life: Some(LightLife::new(&def, find)?),
             ..Self::new(def, None)
         })
     }
@@ -122,21 +105,21 @@ impl RoutineLight {
     fn advance(&mut self, frames: f32) {
         self.theta.advance(frames);
         self.range.advance(frames);
-        if let Some(life) = &mut self.life {
-            life.age += frames;
-        }
+        self.age += f64::from(frames);
     }
 
     fn ended(&self) -> bool {
-        self.life.as_ref().is_some_and(LifeTheta::ended)
+        self.life.as_ref().is_some_and(|life| life.ended(self.age))
     }
 
     fn zone_light(&self, name: [u8; 4]) -> ZonePointLight {
         let theta_multiplier = self.theta.value();
-        let base_theta = self
+        let (base_theta, base_range) = self
             .life
             .as_ref()
-            .map_or(self.def.base_theta, |life| life.value(self.def.base_theta));
+            .map_or((self.def.base_theta, self.def.base_range), |life| {
+                life.at(self.age).unwrap_or_default()
+            });
         let theta = (base_theta * theta_multiplier).max(0.0);
         let [r, g, b, _] = self.def.authored_color;
         let mut color = Vec3::new(r, g, b);
@@ -149,12 +132,13 @@ impl RoutineLight {
             light_id: u32::from_le_bytes(name),
             world_pos: mzb_to_bevy(kuluu_snapshot::Vec3 { x, y, z }),
             color,
-            range: (self.def.base_range * self.range.value()).max(0.0),
+            range: (base_range * self.range.value()).max(0.0),
             attenuation: if theta > 0.0 { theta.recip() } else { 1.0 },
             theta_track: self.theta_track.clone(),
             theta_multiplier,
             color_tracks: Default::default(),
             fade: self.def.fade,
+            life: None,
         }
     }
 }
@@ -187,8 +171,7 @@ fn light_track(assets: &ActionAssets, local_dir: [u8; 4], name: [u8; 4]) -> Opti
 
 fn born_light(assets: &ActionAssets, local_dir: [u8; 4], id: [u8; 4]) -> Option<RoutineLight> {
     let def = *assets.point_lights.get(&(local_dir, id))?;
-    let track = light_track(assets, local_dir, def.life?.theta_track);
-    RoutineLight::born(def, track)
+    RoutineLight::born(def, |name| light_track(assets, local_dir, name))
 }
 
 pub(super) fn register(app: &mut App) {
@@ -213,8 +196,11 @@ pub(super) fn drive_routine_lights(
 ) {
     let zone_file = zone_lights.and_then(|z| z.file_id);
     if lights.zone_file != zone_file {
+        // A zone routine can start before the zone's own lights load; its lights stay.
+        if lights.zone_file.is_some() {
+            lights.lights.clear();
+        }
         lights.zone_file = zone_file;
-        lights.lights.clear();
     }
     lights
         .lights
@@ -252,17 +238,24 @@ pub(super) fn drive_routine_lights(
             }
             continue;
         };
-        let Some((def, track)) = assets.and_then(|a| point_light(a, stage.local_dir, stage.id))
-        else {
-            continue;
+        let fresh = || {
+            let assets = assets?;
+            let (def, track) = point_light(assets, stage.local_dir, stage.id)?;
+            match def.life {
+                None => Some(RoutineLight::new(def, track)),
+                Some(life) => life
+                    .auto_run
+                    .then(|| born_light(assets, stage.local_dir, stage.id))
+                    .flatten(),
+            }
         };
-        if def.life.is_some() && !lights.lights.contains_key(&key) {
-            continue;
-        }
-        let light = lights
-            .lights
-            .entry(key)
-            .or_insert_with(|| RoutineLight::new(def, track));
+        let light = match lights.lights.entry(key) {
+            Entry::Occupied(light) => light.into_mut(),
+            Entry::Vacant(slot) => match fresh() {
+                Some(light) => slot.insert(light),
+                None => continue,
+            },
+        };
         let duration = f32::from(stage.duration_u16());
         match stage.kind {
             StageKind::PointLightThetaRamp => light.theta.retarget(to, duration),
@@ -282,7 +275,7 @@ pub(super) fn drive_routine_lights(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ffxi_dat::generator::PointLightLife;
+    use ffxi_dat::generator::{PointLightLife, PointLightTrack};
     use ffxi_dat::particle_gen::KeyFrameCurve;
 
     // Zone 16 `_0g1/wg01/f010`: range 16 and theta 20, both multipliers 0 at start.
@@ -315,9 +308,14 @@ mod tests {
             base_theta: 0.0,
             range_multiplier: 1.0,
             life: Some(PointLightLife {
-                theta_track: *b"lipw",
-                curve: KeyFrameCurve::Linear,
+                theta: PointLightTrack {
+                    id: *b"lipw",
+                    curve: KeyFrameCurve::Linear,
+                },
+                range: None,
                 frames: 2000.0,
+                repeat: None,
+                auto_run: false,
             }),
             ..door_light()
         };
@@ -332,7 +330,7 @@ mod tests {
             ],
             curve: KeyFrameCurve::Linear,
         };
-        RoutineLight::born(def, Some(&track)).unwrap()
+        RoutineLight::born(def, |name| (name == *b"lipw").then_some(&track)).unwrap()
     }
 
     #[test]
@@ -356,8 +354,25 @@ mod tests {
 
     #[test]
     fn a_life_driven_light_needs_its_track() {
-        assert!(RoutineLight::born(beam_light().def, None).is_none());
-        assert!(RoutineLight::born(door_light(), None).is_none());
+        assert!(RoutineLight::born(beam_light().def, |_| None).is_none());
+        assert!(RoutineLight::born(door_light(), |_| None).is_none());
+    }
+
+    #[test]
+    fn a_continuous_light_goes_round_until_a_stage_ends_it() {
+        let mut def = beam_light().def;
+        def.base_theta = 4.0;
+        def.life.as_mut().unwrap().repeat = Some(2000.0);
+        let track = KeyFrameTrack {
+            points: vec![(0.0, 0.0), (0.5, 64.0), (1.0, 4.0)],
+            curve: KeyFrameCurve::Linear,
+        };
+        let mut light = RoutineLight::born(def, |_| Some(&track)).unwrap();
+        let theta = |light: &RoutineLight| light.zone_light(*b"lc28").attenuation.recip();
+        assert!((theta(&light) - 4.0).abs() < 1e-4);
+        light.advance(3000.0);
+        assert!(!light.ended());
+        assert!((theta(&light) - 64.0).abs() < 1e-3);
     }
 
     // `ws01` ramps theta to 1 over 40 frames and range to 1 over 5; `wk01` ramps theta to 0

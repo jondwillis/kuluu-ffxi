@@ -1557,6 +1557,7 @@ mod zone_teardown_tests {
             theta_multiplier: 1.0,
             color_tracks: Default::default(),
             fade: Default::default(),
+            life: None,
             light_id: u32::from_le_bytes(*b"l_01"),
             world_pos: Vec3::ZERO,
             color: Vec3::ONE,
