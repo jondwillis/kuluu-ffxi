@@ -4833,11 +4833,22 @@
    "owner_bead": "kuluu-next-fk50.85",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
-   }
+   },
+   "chart": "docs/charts/world-render-remote-player-appear.md#remote-player-appear",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "File load time before the actor is ready",
+    "Whether c2s 0x016 is sent for a discarded player, and its delay",
+    "Order of packet handling and the entity pass in one frame",
+    "Zone-specific cull in 0x10096040",
+    "Name plate timing relative to the body",
+    "The measured paired delay"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "world-render",
