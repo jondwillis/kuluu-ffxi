@@ -73,10 +73,22 @@ impl ListViewport {
     /// first row of the list. Returns the new cursor
     /// (docs/items-cursor-row-rule-implement-084c-w78-20261224.json).
     pub fn page_keeping_row(&mut self, cursor: usize, total: usize, forward: bool) -> usize {
+        self.page_rows_keeping_row(cursor, total, LIST_ROWS, forward)
+    }
+
+    /// [`Self::page_keeping_row`] for a page of `rows`. The Change Map list
+    /// pages the same way (docs/charts/map-list-held-arrow.md).
+    pub fn page_rows_keeping_row(
+        &mut self,
+        cursor: usize,
+        total: usize,
+        rows: usize,
+        forward: bool,
+    ) -> usize {
         let last = total.saturating_sub(1);
         let row = cursor.saturating_sub(self.start);
         let before = self.start;
-        self.page(forward, total);
+        self.page_by(forward, total, rows);
         if self.start != before {
             (self.start + row).min(last)
         } else if forward {
@@ -89,10 +101,14 @@ impl ListViewport {
     /// Left/Right: the page shifts by a full page in step with the cursor (see
     /// [`page_cursor`]), clamped at both ends, no wrap.
     pub fn page(&mut self, forward: bool, total: usize) {
+        self.page_by(forward, total, LIST_ROWS);
+    }
+
+    fn page_by(&mut self, forward: bool, total: usize, rows: usize) {
         self.start = if forward {
-            (self.start + LIST_ROWS).min(Self::max_start(total))
+            (self.start + rows).min(total.saturating_sub(rows))
         } else {
-            self.start.saturating_sub(LIST_ROWS)
+            self.start.saturating_sub(rows)
         };
     }
 }
