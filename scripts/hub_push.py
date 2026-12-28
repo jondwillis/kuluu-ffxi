@@ -141,9 +141,10 @@ def scan(base, tip="HEAD"):
         added, _, path = row.split("\t", 2)
         if BLOCKED_PATHS.search(path) and not ALLOWED_MARKERS.fullmatch(path):
             problems.append(f"blocked path: {path}")
-        if added == "-" and not listed_font_at(tip, path):
-            problems.append(f"binary file: {path}")
         size = git("cat-file", "-s", f"{tip}:{path}", check=False).stdout.strip()
+        # A deleted file has no blob at the tip, and the hub already holds what it contained.
+        if added == "-" and size and not listed_font_at(tip, path):
+            problems.append(f"binary file: {path}")
         if size.isdigit() and int(size) > MAX_BYTES:
             problems.append(f"file over {MAX_BYTES} bytes: {path}")
     path, unresolved = None, []

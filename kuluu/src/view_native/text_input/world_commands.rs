@@ -23,8 +23,10 @@ use kuluu_render::input_mode::{
 };
 
 mod call_for_help;
+mod chat_details;
 pub(crate) mod conflict_rows;
 mod tell_row;
+use chat_details::{chat_details, ChatDetailSources};
 use tell_row::tell_recipient;
 
 const OWNER: MenuProviderId = MenuProviderId("world-commands");
@@ -412,103 +414,6 @@ fn publish(
         .expect("chat mode rows have unique semantic identities");
 }
 
-#[derive(SystemParam)]
-struct ChatDetailSources<'w> {
-    preference: Option<Res<'w, UnityChatPreference>>,
-    names: Option<Res<'w, UnityNames>>,
-    details: Option<ResMut<'w, ChatModeDetails>>,
-    tells: Option<Res<'w, RecentTells>>,
-}
-
-impl ChatDetailSources<'_> {
-    fn clear(mut self) {
-        self.write(ChatModeDetails::default());
-    }
-    fn write(&mut self, next: ChatModeDetails) {
-        if let Some(details) = self.details.as_mut() {
-            details.set_if_neq(next);
-        }
-    }
-}
-
-/// The selector's detail column, from the recorded reference selector:
-/// each equipped shell's pearl and name, the Unity name dimmed while the
-/// Unity chat setting is Inactive, and the Tell recipient. With the chat
-/// bypass on, the shell rows show the self nation label and no pearl.
-fn chat_details(
-    source: &SelfChatAvailability,
-    available: [bool; 3],
-    preference: Option<bool>,
-    names: Option<&UnityNames>,
-    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
-    tell: Option<(String, ChatDetailTint)>,
-) -> ChatModeDetails {
-    let detail = |text: &str, tint, pearl| ChatModeDetail {
-        text: text.into(),
-        tint,
-        pearl,
-    };
-    let entity = |id: u32| {
-        snapshot.and_then(|snapshot| snapshot.entities.iter().find(|entity| entity.id == id))
-    };
-    let mut details = Vec::new();
-    let bypass = source.linkshell_bypass() == Some(true);
-    let nation = snapshot
-        .and_then(|snapshot| snapshot.self_char_id)
-        .and_then(entity)
-        .map(|entity| entity.char_flags.allegiance);
-    for (slot, mode) in [WorldChatMode::Linkshell1, WorldChatMode::Linkshell2]
-        .into_iter()
-        .enumerate()
-    {
-        let row = if bypass {
-            detail(bypass_label(nation), chat_detail_tint::LINKSHELL, None)
-        } else if !available[slot] {
-            detail("No Linkshell", chat_detail_tint::NAME, None)
-        } else {
-            let Some(name) = source.linkshell_name(slot).filter(|name| !name.is_empty()) else {
-                continue;
-            };
-            let pearl = source.linkshell_colour(slot).map(pearl_colour);
-            detail(name, chat_detail_tint::LINKSHELL, pearl)
-        };
-        details.push((mode, row));
-    }
-    let affiliation = source.unity_affiliation().filter(|_| available[2]);
-    let unity = match affiliation {
-        Some(affiliation) if affiliation != 0 => {
-            names.and_then(|names| names.name(affiliation)).map(|name| {
-                let active = preference != Some(false);
-                let tint = if active {
-                    chat_detail_tint::NAME
-                } else {
-                    chat_detail_tint::UNITY_INACTIVE
-                };
-                detail(name, tint, None)
-            })
-        }
-        _ => Some(detail(
-            names.and_then(|names| names.name(0)).unwrap_or("No Unity"),
-            chat_detail_tint::NO_UNITY,
-            None,
-        )),
-    };
-    details.extend(unity.map(|row| (WorldChatMode::Unity, row)));
-    details.extend(tell.map(|(name, tint)| (WorldChatMode::Tell, detail(&name, tint, None))));
-    ChatModeDetails(details)
-}
-
-/// The shell rows' label while the chat bypass is on: the self nation from
-/// s2c 0x037, or twelve hyphens for any other value.
-fn bypass_label(nation: Option<u8>) -> &'static str {
-    match nation {
-        Some(2) => "San d'Oria",
-        Some(3) => "Bastok",
-        Some(4) => "Windurst",
-        _ => "------------",
-    }
-}
-
 /// Keeps the open list's context in step with the world. Its rows follow the
 /// mount. The list closes when its actor, zone, target or fight is gone, when
 /// it has no rows, and when the route cannot serve it.
@@ -577,13 +482,11 @@ fn session(
             }
         }
     }
-    let dig_refused = crate::view_native::dig_gate::dig_gate(
-        scene.snapshot.self_in_mog_house(),
-        crate::view_native::dig_gate::DigFacts::observe(
-            &scene.snapshot,
-            dig_spot.is_some_and(|spot| spot.refused),
-        ),
-    ) == crate::view_native::dig_gate::DigGate::Refused;
+    let dig_refused = crate::view_native::dig_gate::DigFacts::observe(
+        &scene.snapshot,
+        dig_spot.is_some_and(|spot| spot.refused),
+    )
+    .refused_here();
     let outdated = owned_stack(&mode)
         .and_then(|stack| stack.commands)
         .is_some_and(|context| context.dig_refused != dig_refused);
@@ -1341,6 +1244,7 @@ pub(super) mod fixture {
 
 #[cfg(test)]
 mod tests {
+    use super::chat_details::bypass_label;
     use super::fixture::*;
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
@@ -1767,6 +1671,20 @@ mod tests {
             .zone_id = Some(80);
         app.update();
         assert_eq!(listed(&app), [C::Chat, C::Dismount]);
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        let me = scene
+            .snapshot
+            .entities
+            .iter_mut()
+            .find(|e| e.id == SELF)
+            .unwrap();
+        me.char_flags.allegiance = 3;
+        app.update();
+        assert_eq!(
+            listed(&app),
+            [C::Chat, C::Dismount],
+            "a Conflict match keeps the refusal"
+        );
     }
 
     #[test]

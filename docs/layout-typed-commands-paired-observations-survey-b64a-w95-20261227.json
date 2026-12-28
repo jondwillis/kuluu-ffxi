@@ -1,0 +1,194 @@
+{
+ "actor": "survey-b64a-w95",
+ "date": "2026-12-27",
+ "beads": [
+  "kuluu-next-1yjl.15",
+  "kuluu-next-1yjl.133"
+ ],
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f, baseline menu profile, --timing",
+  "server": "xi-trial shared",
+  "characters": "Shadecheck (7, reference), Shadenative (8, Kuluu), own Mog House 1F"
+ },
+ "method": "/layout opened in both clients; each word sent once by the chat route while the Layout menu stayed open. Silent words were also typed as keys in the reference.",
+ "kuluu": "Every word prints 'You cannot use that command at this time.' and changes nothing. dcaa04d5f does not contain the 1yjl.133 fix (9b5b64454).",
+ "reference_groups": {
+  "emote_runs": [
+   "/laugh",
+   "/cry",
+   "/no",
+   "/nod",
+   "/goodbye",
+   "/welcome",
+   "/joy",
+   "/clap",
+   "/praise",
+   "/smile",
+   "/poke",
+   "/slap",
+   "/stagger",
+   "/sigh",
+   "/comfort",
+   "/surprised",
+   "/amazed",
+   "/stare",
+   "/blush",
+   "/angry",
+   "/disgusted",
+   "/muted",
+   "/doze",
+   "/panic",
+   "/grin",
+   "/dance1",
+   "/dance2",
+   "/dance3",
+   "/dance4",
+   "/think",
+   "/fume",
+   "/doubt",
+   "/sulk",
+   "/psych",
+   "/huh",
+   "/shocked",
+   "/hurray",
+   "/toss"
+  ],
+  "layout_refusal": [
+   "/colonizationmap",
+   "/supportdesk",
+   "/recruitlist",
+   "/hidefaith",
+   "/hidetrust",
+   "/emotefaith",
+   "/emotetrust",
+   "/satchel",
+   "/sack",
+   "/case",
+   "/wardrobe2",
+   "/wardrobe3",
+   "/wardrobe4",
+   "/wardrobe5",
+   "/wardrobe6",
+   "/wardrobe7",
+   "/wardrobe8",
+   "/mentor"
+  ],
+  "toggle_or_status_line": [
+   "/anonymous",
+   "/autotarget",
+   "/online",
+   "/away",
+   "/hide",
+   "/ignorepet",
+   "/ignorefaith",
+   "/ignoretrust",
+   "/layoutctrl",
+   "/statusparty",
+   "/groundtargetst",
+   "/targetcharaeffect",
+   "/seacomup",
+   "/yellsw",
+   "/assistjsw",
+   "/assistesw",
+   "/blockaid",
+   "/blockhelp",
+   "/battlebgm",
+   "/bellsw",
+   "/mutebgm",
+   "/mutese",
+   "/lockstyle"
+  ],
+  "conflict_only": [
+   "/quarry",
+   "/scout",
+   "/sprint"
+  ],
+  "command_error": [
+   "/volunteer",
+   "/focustarget",
+   "/seacom"
+  ],
+  "failed_to_execute": [
+   "/aim"
+  ],
+  "silent": [
+   "/automove",
+   "/partyrequestcmd",
+   "/jobmasterdisp"
+  ]
+ },
+ "reference_lines": {
+  "/anonymous": [
+   "yYour character information is now hidden."
+  ],
+  "/autotarget": [
+   "yAuto-target: ON. "
+  ],
+  "/online": [
+   "yYour Friend List online status has been changed to \"Online.\"1"
+  ],
+  "/away": [
+   "yYour Friend List online status has been changed to \"Away.\"1"
+  ],
+  "/hide": [
+   "yYour Friend List online status has been changed to \"Invisible.\"1"
+  ],
+  "/ignorepet": [
+   "Currently able to target others' pets."
+  ],
+  "/ignorefaith": [
+   "Targeting of other players' alter egos is currently enabled."
+  ],
+  "/ignoretrust": [
+   "Targeting of other players' alter egos is currently enabled."
+  ],
+  "/layoutctrl": [
+   "Layout control style is currently set to type 1."
+  ],
+  "/statusparty": [
+   "Party member status icons are disabled."
+  ],
+  "/groundtargetst": [
+   "Current subtarget movement increment: 10."
+  ],
+  "/targetcharaeffect": [
+   "Visual effects are disabled."
+  ],
+  "/seacomup": [
+   "Registration successful."
+  ],
+  "/yellsw": [
+   "The /yell chat filter is currently enabled."
+  ],
+  "/assistjsw": [
+   "The /AssistJ chat filter is currently enabled."
+  ],
+  "/assistesw": [
+   "The /AssistE chat filter is currently enabled."
+  ],
+  "/blockaid": [
+   "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+  ],
+  "/blockhelp": [
+   "The \"Call for Help\" command is currently being blocked."
+  ],
+  "/battlebgm": [
+   "Battle music will now play only when you yourself enter battle mode."
+  ],
+  "/bellsw": [
+   "Bell sounds have been enabled."
+  ],
+  "/mutebgm": [
+   "Background music: muted."
+  ],
+  "/mutese": [
+   "Sound effects: muted."
+  ],
+  "/lockstyle": [
+   "yStyle lock mode is disabled."
+  ]
+ },
+ "not_observed": "Whether emote, toggle or silent words send a request; emote animation in the Layout view.",
+ "evidence": "artifacts/survey-b64a-w95/layout/ (layout-sweep.jsonl, words_ref.png, pair_ref.png, pair_kuluu.png)"
+}

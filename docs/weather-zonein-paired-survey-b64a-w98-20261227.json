@@ -1,0 +1,19 @@
+{
+ "title": "Drawn weather at zone-in: La Theine and Valkurm",
+ "actor": "survey-b64a-w98",
+ "date": "2026-12-27",
+ "beads": ["kuluu-next-n3hr"],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-dcaa04d5f (implement-084c-stage39), baseline menu, --timing",
+  "server": "xi-trial, weather not changed by the trial"
+ },
+ "setup": "Both clients !zone 102, later !zone 103, later !zone 102 again; compare env.weather tag, weather, weight and the drawn weather objects about 22 s after each zone-in.",
+ "observed": {
+  "la_theine": "Both: server weather 10, drawn wind, weight 1, one object, on two zone-ins.",
+  "valkurm": "Both: tag, weather and weight equal (one compare step).",
+  "frames": "La Theine frames draw no rain in either client. The reference scene clock was still held at 12:00 from an earlier aborted event, so sky light differs and is not compared."
+ },
+ "not_observed": "A s2c 0x057 change in the zone, its fade, the suny fallback and the repeated missing id.",
+ "evidence": ["artifacts/survey-b64a-w98/weather_lathiene_zonein.jsonl", "artifacts/survey-b64a-w98/weather_lathiene_kuluu_top_ref_bottom.png"]
+}

@@ -106,6 +106,12 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_white_mage_spell_is_refused_to_a_red_mage_with_a_black_mage_sub() {
+        let cure5 = spell(&[(WHM, 61)], 0);
+        assert_eq!(job_permits(&cure5, jobs(5, 99, 4, 37), None), Ok(false));
+    }
+
+    #[test]
     fn a_masked_spell_needs_level_99_and_the_operand() {
         let masked = spell(&[(WHM, 100)], 1 << WHM);
         let mut operands = [0u16; 24];

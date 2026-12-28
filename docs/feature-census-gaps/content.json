@@ -2926,7 +2926,10 @@
   {
    "family": "content",
    "scenario": "Abyssea campaign chest open and close animation during event 362",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w91): docs/chest-garden-node-paired-observations-survey-b64a-w91-20261227.json",
+   "scorecard_rows": [
+    "content: Abyssea campaign chest lid: closed, open and close animation during event 362 (synthetic provider, not LSB-produced behaviour)"
+   ],
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.26",
    "basis": "The reference frame showed the chest opening; the Kuluu camera did not frame the chest.",
@@ -3090,11 +3093,14 @@
    "owner_bead": "kuluu-next-f6s0.27.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "LSB battlefield"
-   }
+   },
+   "scorecard_rows": [
+    "content: Battlefield: orb trade after a loss exit without re-zoning"
+   ]
   },
   {
    "family": "content",
@@ -3156,6 +3162,23 @@
     "content: Adventuring Fellow: random first line of Promyvion fellow event 54",
     "content: Adventuring Fellow: Promyvion-Holla fellow events 55 to 58 lines, Head back? menu and default"
    ]
+  },
+  {
+   "family": "content",
+   "scenario": "Mog Garden node model when no harvests remain, and on zone entry with depleted words set",
+   "state": "charted 2026-12-27",
+   "priority": 4,
+   "owner_bead": "kuluu-next-f6s0.24.15.3",
+   "chart": "docs/charts/content-garden-node-model.md#depleted-model-after-the-last-harvest-and-on-zone-entry",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether a node stays hidden after the event ends",
+    "visible effect of entity +0x120 bit 0x20000",
+    "which actor of a pair looks depleted",
+    "which events and parameters the retail server starts",
+    "when script words 0x1100 and 0x1108 are cleared"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

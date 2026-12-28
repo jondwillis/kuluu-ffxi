@@ -2831,6 +2831,22 @@
    "bead": "kuluu-next-iu3jg",
    "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/motion/",
    "identity": "d433-w283-a6301f049"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: D-pad Left and Right move the 'Return to Home Point?' cursor and step no target",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Gamepad at K.O.: confirm opens 'Return to Home Point?', cancel closes it and confirm on Yes returns home",
+   "status": "matched",
+   "bead": "kuluu-next-ppdv2",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "identity": "b64a-w101-29fae3e3a"
   }
  ]
 }

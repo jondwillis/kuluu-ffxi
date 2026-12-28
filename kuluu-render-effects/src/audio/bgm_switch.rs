@@ -67,6 +67,8 @@ pub struct PendingBgm {
 pub(super) struct DecodedBgm {
     pub(super) pcm: PcmAudio,
     pub(super) frames: usize,
+    /// The file's loop point in frames; `pcm` counts interleaved samples.
+    pub(super) loop_frame: Option<u32>,
 }
 
 /// Decodes a track off the main thread.
@@ -86,6 +88,7 @@ fn decode_bgm(install: &Path, track_id: u16) -> Option<DecodedBgm> {
     match decode_file(&path) {
         Ok(decoded) => Some(DecodedBgm {
             frames: decoded.frames(),
+            loop_frame: decoded.loop_start_sample,
             pcm: PcmAudio::from_decoded(decoded),
         }),
         Err(e) => {

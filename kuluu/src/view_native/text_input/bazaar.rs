@@ -10,6 +10,8 @@
 
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
+use kuluu_render::hud::item_detail::SortOptions;
+use kuluu_render::hud::list_view::ListViewport;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
@@ -17,8 +19,8 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::own_bazaar::{
     price_rows, CommentDraft, OwnBazaarPage, OwnBazaarPresentationReady, OwnBazaarScreen,
-    PriceAnswer, PriceEntry, PriceRow, COMMENT_EDIT_HELP, EDIT_COMMENT_HELP, MENU_TITLE,
-    PRICES_HELP, SET_PRICES_HELP,
+    PriceAnswer, PriceEntry, PriceRow, PricesViewport, COMMENT_EDIT_HELP, EDIT_COMMENT_HELP,
+    MENU_TITLE, PRICES_HELP, SET_PRICES_HELP,
 };
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
@@ -195,14 +197,18 @@ fn publish(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<OwnBazaarPresentationReady>>,
+    sort: Option<Res<SortOptions>>,
     mut screen: Option<ResMut<OwnBazaarScreen>>,
     mut providers: ResMut<MenuProviders>,
 ) {
+    let order = sort
+        .as_deref()
+        .map_or(&[][..], |sort| sort.order.as_slice());
     let rows = scene
         .as_ref()
         .filter(|scene| ready(&scene.snapshot))
         .filter(|_| input.is_some() && presenter.is_some())
-        .map(|scene| price_rows(&scene.snapshot));
+        .map(|scene| price_rows(&scene.snapshot, order));
     let (Some(rows), Some(screen)) = (rows, screen.as_deref_mut()) else {
         providers.clear_route(MenuRoute::Bazaar);
         return;
@@ -368,14 +374,27 @@ fn pressed_keys(events: &mut KeyEventStreams) -> Vec<Key> {
         .collect()
 }
 
-/// Owns every key while a price or its answers are open.
+/// Right and Left move the Set Prices list by a page and keep the cursor on
+/// its row of the page, as the Items list does.
+fn page_prices(mode: &mut InputMode, viewport: &mut ListViewport, total: usize, forward: bool) {
+    let InputMode::Menu(stack) = mode else {
+        return;
+    };
+    if let Some(level) = stack.current_mut() {
+        level.cursor = viewport.page_keeping_row(level.cursor, total, forward);
+    }
+}
+
+/// Owns Right and Left on the price list, and every key while a price or its
+/// answers are open.
 fn price_keys(
     mut events: KeyEventStreams,
     bindings: Option<Res<Bindings>>,
     command: Option<Res<CommandTx>>,
-    mode: Option<Res<InputMode>>,
+    mut mode: Option<ResMut<InputMode>>,
     mut claims: ResMut<WorldKeyClaims>,
     mut screen: Option<ResMut<OwnBazaarScreen>>,
+    mut viewport: Option<ResMut<PricesViewport>>,
 ) {
     let keys = pressed_keys(&mut events);
     let Some(screen) = screen.as_deref_mut() else {
@@ -388,11 +407,21 @@ fn price_keys(
         return;
     }
     for key in keys {
+        let nav = nav_key(&key, bindings.as_deref());
         if screen.entry.is_none() {
-            break;
+            let forward = match nav {
+                Some(NavKey::Left) => false,
+                Some(NavKey::Right) => true,
+                _ => continue,
+            };
+            if let (Some(mode), Some(viewport)) = (mode.as_deref_mut(), viewport.as_deref_mut()) {
+                claims.claim(&key);
+                page_prices(mode, &mut viewport.0, screen.rows.len(), forward);
+            }
+            continue;
         }
         claims.claim(&key);
-        let Some(nav) = nav_key(&key, bindings.as_deref()) else {
+        let Some(nav) = nav else {
             continue;
         };
         if let (Some(request), Some(command)) = (press_price(&mut screen.entry, nav), &command) {
@@ -692,6 +721,25 @@ mod tests {
             pricing_request(false, true),
             Some(AgentCommand::OpenOwnBazaar)
         );
+    }
+
+    #[test]
+    fn right_and_left_page_the_price_list_and_keep_the_cursor_row() {
+        let mut stack = MenuStack::default();
+        stack.push(OwnBazaarPage::Root.kind());
+        stack.push(OwnBazaarPage::Prices.kind());
+        stack.current_mut().unwrap().cursor = 3;
+        let mut mode = InputMode::Menu(stack);
+        let mut viewport = ListViewport::default();
+        let mut press = |forward| {
+            page_prices(&mut mode, &mut viewport, 35, forward);
+            let cursor = OwnBazaarPage::current(Some(&mode)).map(|(_, cursor)| cursor);
+            (cursor, viewport.start)
+        };
+        assert_eq!(press(true), (Some(13), 10));
+        assert_eq!(press(true), (Some(23), 20));
+        assert_eq!(press(false), (Some(13), 10));
+        assert_eq!(press(false), (Some(3), 0));
     }
 
     #[test]

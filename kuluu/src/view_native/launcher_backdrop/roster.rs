@@ -118,8 +118,7 @@ pub(super) fn drive_roster(
                 .iter()
                 .find(|(actor, _, _)| actor.0 == slot)
                 .and_then(|(_, transform, model)| {
-                    let joint =
-                        kuluu_render::cutscene_camera::eid_model_point(7, None, Some(model))?;
+                    let joint = kuluu_render::cutscene_camera::eid_model_point(7, Some(model))?;
                     Some(transform.transform_point(joint) - end.target)
                 })
         });

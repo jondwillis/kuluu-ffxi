@@ -14,8 +14,9 @@ Shared state lives on the Mac mini, which is always on, and on GitHub.
 | Shared services | none | Beads, shared leases, trial server, lock server |
 
 Build the reference app on the host that runs it.
-MacBook patched reference builds: none on 2026-12-24. The earlier builds `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-ref-userdir`, and `/Users/jon/src/xi-ref-vpad` (virtual gamepad, exe sha256 `75b23616...2d177bb`) are no longer on its disk.
-Rebuild one at the pin from `scripts/reference-patches/`, or run the trial on the mini, which holds `/Volumes/Kuluu/src/xi-ref-vpad`.
+MacBook patched reference builds at the pin 4cb22de1 (built 2026-12-27): `/Users/jon/src/kuluu/build/reference-vpad-4cb22de1` (virtual gamepad) and `/Users/jon/src/kuluu/build/reference-sound-log` (sound log).
+The earlier builds `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-ref-userdir`, and `/Users/jon/src/xi-ref-vpad` (virtual gamepad, exe sha256 `75b23616...2d177bb`) are no longer on its disk.
+Rebuild another at the pin from `scripts/reference-patches/`. The mini holds `/Volumes/Kuluu/src/xi-ref-vpad`.
 Launch a virtual gamepad build with `python3 scripts/run-reference.py --reference-root <root> --virtual-gamepad --controller-trial-seed`.
 `/Users/jon/src/xi-ref-candidate` is a pin-update candidate, not the pinned reference. Do not score rows with it.
 A build on the MacBook requires macOS 27, because the final link sets no deployment target.

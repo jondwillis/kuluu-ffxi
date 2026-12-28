@@ -1,0 +1,41 @@
+{
+ "bead": "kuluu-next-0mto",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w825",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Does the reference end an event because the server has not replied, and after how long?",
+ "rule": [
+  "No. The tag opcodes 0x43 and 0x47 wait on one flag. Only s2c 0x052 mode 1 clears it, or the start of another event. The wait has no clock.",
+  "The other request waits (recipe, World Pass, ranking, sub-map number, registration) also have no clock.",
+  "What frees the player is outside the event: s2c 0x052 mode 2 with the running event's id cancels it, a zone change ends it, and 90 s without any server packet ends the session (FFXI-4001)."
+ ],
+ "confidence": "Certain for 0x43 and 0x47. Certain for recipe and World Pass from the records below. Likely for ranking, sub-map number and registration: their reply handlers were read, not every wait step.",
+ "read": {
+  "0x43": "0x100b63a0",
+  "0x47": "0x100b62b0",
+  "s2c 0x052": "0x100a2050",
+  "event start reset": "0x100aed00",
+  "records": [
+   "docs/event-vm-opcodes-spell-keys-static-research-20261202.md",
+   "docs/event-vm-query-opcodes-observations-implement-9e1d-w9-20261215.json",
+   "docs/chocobo-retire-and-ack-wait-paired-20261208-survey-8d0c-w18.json (8 s replies, no cancel)",
+   "docs/map-silence-timeout-paired-observations-implement-084c-w458-20261225.json (90 s silence)"
+  ]
+ },
+ "bead_text_correction": "STALL_GRACE_DEAD (2 s) does not cover a late reply. It covers a script that no opcode can move. The late reply was the separate server-answer grace, 5 s, and 0x43 was already exempt from it.",
+ "kuluu_should": [
+  "Wait for 0x43 and 0x47 without a limit.",
+  "Wait for the other requests up to 90 s, the silence that ends the session. The reference has no limit here. Kuluu keeps one because LSB can leave such a request unanswered while the link is alive, and the player would stay locked."
+ ],
+ "kuluu_keeps": [
+  "90 s link silence ends the session.",
+  "s2c 0x052 and a zone change end the event.",
+  "The 2 s dead-script guard, the animation-hold guard and the wait-clock guard: they catch Kuluu faults, not slow servers.",
+  "Unsupported opcodes end the event with the error line."
+ ],
+ "kuluu_before": "0x43 waited without a limit. 0x47 and the other requests were cancelled after 5 s.",
+ "not_established": "Opcode 0x26 (stop here) also holds forever in the reference, and Kuluu's dead-script guard ends it after 2 s. Whether a shipped event waits there for a server zone change was not checked.",
+ "live_check_only": [
+  "A 0x47 or recipe event with a reply delayed by 8 s, in both clients."
+ ]
+}

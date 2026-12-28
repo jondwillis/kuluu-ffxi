@@ -2829,7 +2829,7 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints You cannot use that command at this time for each; the reference runs them, prints the layout, here or command-error line, or stays silent.",
    "bead": "kuluu-next-1yjl.133",
-   "evidence": "artifacts/survey-b64a-w28/layout-sweep.jsonl",
+   "evidence": "survey-b64a-w28 and survey-b64a-w95 sweeps: docs/layout-typed-commands-paired-observations-survey-b64a-w95-20261227.json; artifacts/survey-b64a-w95/layout/",
    "identity": "survey-b64a-w28-176b6a6db"
   },
   {
@@ -3004,6 +3004,25 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.139",
    "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Monstrosity Foot Kick: motion, impact effects, damage and return to idle",
+   "status": "matched",
+   "reason": "Same ready effect, kick, flash, dust, damage number and timing within about 0.1 s.",
+   "bead": "kuluu-next-1yjl.11.5",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/monsterskill/",
+   "identity": "november"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Monstrosity Wild Oats: projectile glow and impact burst",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a large green glow to the target; Kuluu draws only small sparks.",
+   "bead": "kuluu-next-1yjl.11.7",
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json; reference 4cb22de1 game 30261102_0 baseline; Kuluu dcaa04d5f baseline; artifacts/survey-b64a-w96/monsterskill/",
    "identity": "november"
   }
  ]

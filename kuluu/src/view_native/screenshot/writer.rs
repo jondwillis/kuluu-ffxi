@@ -9,6 +9,8 @@
 //! When the queue is full the submitting frame waits for a slot: the frame stalls, but no
 //! screenshot is lost. The queue is drained before the client exits.
 //!
+//! The player's album captures run on the same thread, so their names follow capture order.
+//!
 //! `capture_burst` frames have their own writers in [`super::capture_burst`].
 
 use std::panic::AssertUnwindSafe;
@@ -28,7 +30,7 @@ type Job = Box<dyn FnOnce() + Send>;
 
 /// Without a thread (it failed to start, or the queue was flushed) jobs run on the caller.
 #[derive(Resource)]
-pub(super) struct ScreenshotWriter {
+pub(in crate::view_native) struct ScreenshotWriter {
     queue: Option<SyncSender<Job>>,
     thread: Option<JoinHandle<()>>,
 }
@@ -64,7 +66,7 @@ impl Default for ScreenshotWriter {
 }
 
 impl ScreenshotWriter {
-    pub(super) fn submit(&self, job: impl FnOnce() + Send + 'static) {
+    pub(in crate::view_native) fn submit(&self, job: impl FnOnce() + Send + 'static) {
         let job: Job = Box::new(job);
         let Some(queue) = &self.queue else {
             job();

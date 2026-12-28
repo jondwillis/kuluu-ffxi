@@ -28,7 +28,7 @@ Verbs (--side ref|kuluu|both, default both):
   preflight            first step of a paired trial: print zone, camera focal, Vana hour, weekday, Effects word, Clipping Plane
                        and anon flag for both sides, and exit 6 when a field differs (--time-tol, --focal-tol, --strict).
                        --match-focal first sets the Kuluu zoom to the reference focal.
-                       Unavailable: weekday and anon on both sides, the Effects word on Kuluu
+                       Unavailable: weekday and anon on the reference
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it.
                        --from-record SPEC builds NAME from a stored observation record, with no reference
@@ -1193,6 +1193,11 @@ def focus_keys(current, target):
 # Preflight fields, in print order. Each side reads a field through an existing route or reports it unavailable.
 PREFLIGHT_FIELDS = ("zone", "focal", "vana_hour", "weekday", "effects", "clipping", "anon")
 EFFECTS_OPTION = 0x92
+# Kuluu config keys in Effects row order; row n is bit n of option 0x92, and ON is the set bit
+# (docs/config-effects-toggles-research-20261202.md).
+KULUU_EFFECT_KEYS = ("effect_all_effects_during_battle",) + tuple(
+    f"effect_{source}_to_{target}" for source in ("you", "monster", "party", "non_party_pc")
+    for target in ("you", "monster", "party", "non_party_pc")) + ("effect_screen_shaking",)
 # Config Clipping Plane slider, 0 to 25 on both sides.
 CLIPPING_OPTION = 0x3E
 # The reference projection value m22 is the focal over 192, so Kuluu view_focal equals m22 times this.
@@ -1269,13 +1274,13 @@ def ref_preflight(ref):
 
     return _read_all({
         "zone": zone, "focal": focal, "vana_hour": vana_hour, "effects": effects, "clipping": clipping,
-        "weekday": _no_route("the scene clock holds ticks of one day only"),
-        "anon": _no_route("no reference route reads the anon flag"),
+        "weekday": _no_route("the scene clock holds ticks of one day only, and no pinned readback holds the date"),
+        "anon": _no_route("no pinned readback or control field names the entity's anon bit"),
     })
 
 
 def kuluu_preflight(kuluu):
-    """{field: value or Unavailable} for Kuluu, from the world_input and sun_screen key-drive queries."""
+    """{field: value or Unavailable} for Kuluu, from the key-drive queries."""
     cache = {}
 
     def query(name):
@@ -1309,11 +1314,30 @@ def kuluu_preflight(kuluu):
             raise Unavailable("config has no clipping_plane")
         return int(value)
 
+    def weekday():
+        value = query("clock_hold").get("weekday")
+        if value is None:
+            raise Unavailable("clock_hold has no weekday")
+        return value
+
+    def effects():
+        options = query("config").get("options") or {}
+        missing = [key for key in KULUU_EFFECT_KEYS if key not in options]
+        if missing:
+            raise Unavailable(f"config has no {missing[0]}")
+        return sum((int(options[key]) & 1) << bit for bit, key in enumerate(KULUU_EFFECT_KEYS))
+
+    def anon():
+        own = query("world_input").get("self_char_id")
+        rows = query("entities").get("entities") or []
+        value = next((row.get("anonymous") for row in rows if own is not None and row.get("id") == own), None)
+        if value is None:
+            raise Unavailable("entities has no anonymous flag for the own character")
+        return bool(value)
+
     return _read_all({
-        "zone": zone, "focal": focal, "vana_hour": vana_hour, "clipping": clipping,
-        "weekday": _no_route("no key-drive query reports the Vana'diel weekday"),
-        "effects": _no_route("the config query has no Effects word"),
-        "anon": _no_route("no key-drive query reports the anon flag"),
+        "zone": zone, "focal": focal, "vana_hour": vana_hour, "weekday": weekday, "effects": effects,
+        "clipping": clipping, "anon": anon,
     })
 
 

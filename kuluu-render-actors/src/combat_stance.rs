@@ -12,6 +12,8 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityKind;
 
 use crate::npc_presentation_motion::filter_fraction;
+#[cfg(not(target_arch = "wasm32"))]
+use ffxi_dat::main_dll::BattleSkirtBlock;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::leg_floor_fit::LegFloor;
@@ -29,22 +31,23 @@ pub fn motion_dat_for_race(dll: Option<&ffxi_dat::main_dll::MainDll>, race: u8) 
 }
 
 /// The battle-motion blocks one weapon pairing owns: `main` always, `off_hand` only with a weapon in
-/// each hand, and `skirt_battle` (the waist/cloth block for this pairing) while engaged.
+/// each hand, and one waist/cloth block for each weapon in hand while engaged.
 /// research/xim poc/Model.kt PcModel.getMainBattleAnimationDirectory /
 /// getSubBattleAnimationDirectory / getSkirtBattleAnimationResource: both count by the weapon's own
 /// animation-type byte, and a dual wielder takes the main hand off [`motion_dat_for_race`] onto the
 /// dual-wield main-hand block (`FFXiMain.dll retail-2026-09` RVA 0xD2E30 indexes the three tables by kind,
 /// RVA 0xD1970 loads kinds 1 and 2 for a dual wielder where RVA 0xD16C0 loads kind 0 alone).
 ///
-/// The skirt block authors new members of the body's families rather than extending them - the waist/cloth files
-/// 9928/9929/9930 carry `btl2` (with at02/at12/at22) where the race-wide file 9672 carries btl0/btl1 only - so only its
-/// waist-slot clips join the pool, where the lowest slot keying a bone owns it.
+/// The skirt blocks author new members of the body's families rather than extending them - the waist/cloth files
+/// carry `btl2` (with at02/at12/at22, or al02/al12/al22 for the off hand) where the race-wide file 9672 carries
+/// btl0/btl1 only - so only their waist-slot clips join the pool, where the lowest slot keying a bone owns it.
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BattleMotionBlocks {
     pub main: u32,
     pub off_hand: Option<u32>,
     pub skirt_battle: Option<u32>,
+    pub skirt_off_hand: Option<u32>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -54,12 +57,14 @@ impl BattleMotionBlocks {
     /// `dual_wield` is the caller's call (retail reads it off the sub slot's model); the off-hand block
     /// then counts by the sub weapon's own byte, and an unset byte names none (`FFXiMain.dll
     /// retail-2026-09` RVA 0xD2E6A..0xD2E73 returns no file for a negative type).
+    /// `body_waist` is the worn body's waist type, which picks the waist/cloth column.
     pub fn resolve(
         dll: Option<&ffxi_dat::main_dll::MainDll>,
         race: u8,
         main_type: u8,
         sub_type: Option<u8>,
         dual_wield: bool,
+        body_waist: u8,
     ) -> Option<Self> {
         let base = motion_dat_for_race(dll, race)?;
         let none = ffxi_dat::cib::CIB_UNSET;
@@ -70,21 +75,31 @@ impl BattleMotionBlocks {
                 .map(u32::from),
             _ => Some(base),
         }?;
-        let main_type = u32::from(main_type);
         let off_hand = match (dual_wield, sub_type, dll) {
             (true, Some(sub_type), Some(dll)) if sub_type != none => dll
                 .base_dual_wield_off_hand_animation_index(race)
                 .map(|file| file as u32 + u32::from(sub_type)),
             _ => None,
         };
-        let skirt_battle = dll.and_then(|dll| {
-            dll.base_skirt_animation_index(race, dual_wield)
-                .map(|file| file as u32 + main_type)
-        });
+        let skirt = |block, weapon_type: u8| {
+            dll.filter(|_| weapon_type != none)?
+                .base_skirt_animation_index(race, block, body_waist)
+                .map(|file| u32::from(file) + u32::from(weapon_type))
+        };
+        let (skirt_battle, skirt_off_hand) = if dual_wield {
+            (
+                skirt(BattleSkirtBlock::DualWieldMain, main_type),
+                sub_type.and_then(|sub_type| skirt(BattleSkirtBlock::DualWieldOff, sub_type)),
+            )
+        } else {
+            (skirt(BattleSkirtBlock::SingleWield, main_type), None)
+        };
+        let main_type = u32::from(main_type);
         Some(Self {
             main: main_base + main_type,
             off_hand,
             skirt_battle,
+            skirt_off_hand,
         })
     }
 }
@@ -2394,9 +2409,9 @@ mod tests {
     /// getBaseDualWieldMainHandAnimationIndex / getBaseDualWieldOffHandAnimationIndex /
     /// getBaseSkirtAnimationIndex, consumed by poc/Model.kt PcModel). Pinned for Hume M (race 1) at
     /// the values measured from this install's DLL: battle base 9672, dual-wield main hand 40815,
-    /// off hand 40431, skirt 9928 and skirt dual-wield 41071 — the skirt pair sits exactly +256 over
-    /// its partners, which is what xim's stride-4 `index*4 + 2` read produces. A getter drifting onto
-    /// the wrong half-word therefore fails here instead of silently loading someone else's DAT.
+    /// off hand 40431, and per waist table the trouser file 128 over its partner and the skirt file
+    /// 256 over it. A getter drifting onto the wrong half-word therefore fails here instead of
+    /// silently loading someone else's DAT.
     #[test]
     fn battle_motion_block_tables_are_measured_for_hume_m() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -2414,14 +2429,21 @@ mod tests {
             dll.base_dual_wield_off_hand_animation_index(HUME_M),
             Some(40431)
         );
-        assert_eq!(dll.base_skirt_animation_index(HUME_M, false), Some(9928));
-        assert_eq!(dll.base_skirt_animation_index(HUME_M, true), Some(41071));
+        for (block, trousers, skirt) in [
+            (BattleSkirtBlock::SingleWield, 9800, 9928),
+            (BattleSkirtBlock::DualWieldMain, 40943, 41071),
+            (BattleSkirtBlock::DualWieldOff, 40559, 40687),
+        ] {
+            let file = |waist| dll.base_skirt_animation_index(HUME_M, block, waist);
+            assert_eq!(file(0), Some(trousers), "{block:?}");
+            assert_eq!(file(1), Some(trousers), "{block:?}");
+            assert_eq!(file(2), Some(skirt), "{block:?}");
+        }
     }
 
     /// A single-wielded weapon takes the race battle base plus its own animation byte; a dual
     /// wielder switches both hands onto the dual-wield bases instead, the off hand counting by the
-    /// sub weapon's byte. The waist/cloth block always comes from the skirt table, offset by the
-    /// *main* hand's byte. This math decides which DATs a held weapon's anchor joints can ever be
+    /// sub weapon's byte. Each weapon's waist/cloth block counts by that weapon's byte. This math decides which DATs a held weapon's anchor joints can ever be
     /// keyed in, so it is pinned rather than left to the loader.
     #[test]
     fn battle_motion_blocks_add_the_animation_byte_to_the_matching_base() {
@@ -2431,22 +2453,29 @@ mod tests {
         let dll = ffxi_dat::main_dll::MainDll::load(root.root()).expect("FFXiMain.dll loads");
         const HUME_M: u8 = 1;
         const MAIN_BYTE: u8 = 3;
+        const TROUSERS: u8 = 1;
+        const SKIRT: u8 = 2;
 
-        let one_hand = BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, None, false)
-            .expect("Hume M has a battle block");
+        let one_hand =
+            BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, None, false, SKIRT)
+                .expect("Hume M has a battle block");
         assert_eq!(one_hand.main, 9672 + u32::from(MAIN_BYTE));
         assert_eq!(one_hand.off_hand, None);
         assert_eq!(one_hand.skirt_battle, Some(9928 + u32::from(MAIN_BYTE)));
+        assert_eq!(one_hand.skirt_off_hand, None);
 
-        let two_hand = BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, Some(1), true)
-            .expect("Hume M has a battle block");
+        let two_hand =
+            BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, Some(1), true, TROUSERS)
+                .expect("Hume M has a battle block");
         assert_eq!(two_hand.main, 40815 + u32::from(MAIN_BYTE));
         assert_eq!(two_hand.off_hand, Some(40431 + 1));
-        assert_eq!(two_hand.skirt_battle, Some(41071 + u32::from(MAIN_BYTE)));
+        assert_eq!(two_hand.skirt_battle, Some(40943 + u32::from(MAIN_BYTE)));
+        assert_eq!(two_hand.skirt_off_hand, Some(40559 + 1));
 
         // A sub weapon that is not a second weapon keeps the single-wield selection whatever its byte.
-        let shield = BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, Some(1), false)
-            .expect("Hume M has a battle block");
+        let shield =
+            BattleMotionBlocks::resolve(Some(&dll), HUME_M, MAIN_BYTE, Some(1), false, SKIRT)
+                .expect("Hume M has a battle block");
         assert_eq!(shield, one_hand);
 
         // A dual wielder whose sub byte is unset takes the dual-wield main block and no off-hand block.
@@ -2456,17 +2485,21 @@ mod tests {
             MAIN_BYTE,
             Some(ffxi_dat::cib::CIB_UNSET),
             true,
+            TROUSERS,
         )
         .expect("Hume M has a battle block");
         assert_eq!(unset_sub.main, two_hand.main);
         assert_eq!(unset_sub.off_hand, None);
+        assert_eq!(unset_sub.skirt_battle, two_hand.skirt_battle);
+        assert_eq!(unset_sub.skirt_off_hand, None);
 
         // Without the DLL the loader keeps its pre-table behaviour: race base only.
-        let no_dll = BattleMotionBlocks::resolve(None, HUME_M, MAIN_BYTE, Some(1), true)
+        let no_dll = BattleMotionBlocks::resolve(None, HUME_M, MAIN_BYTE, Some(1), true, SKIRT)
             .expect("the fallback block exists for a PC race");
         assert_eq!(no_dll.main, 9672 + u32::from(MAIN_BYTE));
         assert_eq!(no_dll.off_hand, None);
         assert_eq!(no_dll.skirt_battle, None);
+        assert_eq!(no_dll.skirt_off_hand, None);
     }
 
     #[test]

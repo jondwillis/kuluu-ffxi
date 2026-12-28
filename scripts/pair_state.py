@@ -22,7 +22,7 @@ Both sides map into one schema, so one path reads the same on each:
             "not_modelled" outside the 0x95 mode, where only the reference knows the actor's own variant
   actor_pos [{"index", "pos": {"x", "north", "height"}}]  drawn actor positions in yalms, height positive
             up: reference, loaded slots; Kuluu, the rendered Transform of each entity with a mesh
-            (model_draws query), indexed by the low 12 bits of its id
+            (model_draws query), indexed by act_index (the low 12 bits of the id from a client that sends none)
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
             "drawn", "link_index"}]  the fields event opcode 0xAE subs 1-8 write: reference, loaded slots;
             Kuluu, every entity (key-drive event_actors), or "not_modelled" from a client without that query
@@ -37,6 +37,11 @@ The reference menu_stack comes from reference_menu.py, which owns the window-man
 reads every focusable window with its cursor row (from 0), row text and row count. That layout is
 unchecked live. A reference build with no menu layout falls back to the control port `state` menu
 name: one level with row, label and length None.
+
+`model.look` holds bare model ids; the reference adapter removes each PC slot word's tag. `pos.x` and `pos.y`
+are the horizontal position. `pos.z` is the height of the drawn actor in game coordinates, positive down: the
+reference reads the actor's local position, and Kuluu its rendered Transform (model_draws query). Kuluu's z is
+null for an entity with no drawn actor, and "not_modelled" from a client without that query.
 
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
@@ -146,6 +151,16 @@ def _pos(raw):
 
 # --- reference adapter ----------------------------------------------------------------------------
 
+def bare_look(words):
+    """PC slot model ids from the reference's look words, which tag slot n (from 0) with (n + 1) * 0x1000.
+
+    A word without its slot's tag passes through, so an unexpected word shows as a difference.
+    """
+    if not isinstance(words, list):
+        return words
+    return [w - (n + 1) * 0x1000 if type(w) is int and w >> 12 == n + 1 else w for n, w in enumerate(words)]
+
+
 def ref_entities(call):
     """`call(cmd, args)` is the reference control port call."""
     rows = call("entities", {"radius": ENTITY_RADIUS, "limit": ENTITY_LIMIT}) or []
@@ -162,7 +177,7 @@ def ref_entities(call):
         elif actor_type in TAGGED_MODEL_TYPES:
             model = {"race": None, "look": [npc_model(extra.get("npc_model"))]}
         else:
-            model = {"race": extra.get("race"), "look": extra.get("look")}
+            model = {"race": extra.get("race"), "look": bare_look(extra.get("look"))}
         out.append({"id": r.get("id"), "name": r.get("name"), "model": model, "costume": extra.get("costume"),
                     "pos": _pos(r.get("position")), "anim": tags[0] if tags else None,
                     "anim_set": tags or None})
@@ -291,6 +306,14 @@ CONFIG_BITS_99 = {
     "target_expressions": (7, 0),          # ON (1) is the clear state
 }
 EFFECT_ROWS = 18
+# Kuluu's name for each Config > Effects row, in bit order of option 0x92
+# (docs/config-effects-toggles-research-20261202.md).
+_EFFECT_SIDES = ("you", "monster", "party", "non_party_pc")
+KULUU_EFFECT_KEYS = (
+    ("effect_all_effects_during_battle",)
+    + tuple(f"effect_{source}_to_{target}" for source in _EFFECT_SIDES for target in _EFFECT_SIDES)
+    + ("effect_screen_shaking",)
+)
 
 # Chat filter rows 1..55: (server word, bit) and the local Hold bit of option 0x34.
 CHAT_ROW_BITS = {
@@ -343,6 +366,15 @@ def config_from_raw(raw):
             out[f"effects_{n}"] = raw[0x92] >> n & 1
     if all(o in raw for o in (0x32, 0x33, 0x34, 0x35)):
         out.update(chat_filter_rows(raw))
+    return out
+
+
+def config_from_kuluu(options):
+    """Kuluu option values with each effect row also under `effects_N`, the reference reader's name."""
+    out = dict(options)
+    for n, key in enumerate(KULUU_EFFECT_KEYS):
+        if key in out:
+            out[f"effects_{n}"] = out[key]
     return out
 
 
@@ -554,14 +586,35 @@ def _kuluu_model(raw):
     return {"race": None, "look": [raw] if raw is not None else None}
 
 
-def kuluu_entities(query):
-    """`query(name, **fields)` returns the key-drive reply dict for one query."""
+def _kuluu_entity_rows(query):
     reply = query("entities")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu entities query status {reply.get('status')!r}")
-    # Kuluu reports no costume as null; the reference's CostumeId word reads 0.
-    return [{"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")), "costume": e.get("costume") or 0,
-             "pos": _pos(e.get("pos")), "anim": e.get("anim"), "anim_set": e.get("anim_set")} for e in reply.get("entities", [])]
+    return reply.get("entities", [])
+
+
+def _drawn_z(query):
+    """{id: drawn height in game coordinates} from model_draws, or None when the client cannot report it."""
+    reply = query("model_draws")
+    if reply.get("status", "ok") != "ok":
+        return None
+    return {a.get("id"): round(-a["pos"]["y"], 3) + 0.0
+            for a in reply.get("actors") or [] if isinstance(a.get("pos"), dict)}
+
+
+def kuluu_entities(query):
+    """`query(name, **fields)` returns the key-drive reply dict for one query."""
+    entities = _kuluu_entity_rows(query)
+    drawn = _drawn_z(query)
+    out = []
+    for e in entities:
+        pos = _pos(e.get("pos"))
+        if pos:
+            pos["z"] = NOT_MODELLED if drawn is None else drawn.get(e.get("id"))
+        # Kuluu reports no costume as null; the reference's CostumeId word reads 0.
+        out.append({"id": e.get("id"), "name": e.get("name"), "model": _kuluu_model(e.get("model")),
+                    "costume": e.get("costume") or 0, "pos": pos, "anim": e.get("anim"), "anim_set": e.get("anim_set")})
+    return out
 
 
 def kuluu_chat(query, limit=CHAT_LINES):
@@ -575,7 +628,7 @@ def kuluu_config(query):
     reply = query("config")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu config query status {reply.get('status')!r}")
-    return dict(reply.get("options") or {})
+    return config_from_kuluu(reply.get("options") or {})
 
 
 def kuluu_menu_stack(query):
@@ -739,8 +792,18 @@ def kuluu_env(query):
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
+def _slot_index(eid, act_index):
+    """The reported act_index, the reference slot index; the id mask only when the client sends none.
+
+    A PC id is its character id, so its low 12 bits can equal an NPC's index.
+    """
+    if type(act_index) is int:
+        return act_index
+    return eid & TARGET_INDEX_MASK if type(eid) is int else None
+
+
 def kuluu_actors(query):
-    """One row per Kuluu entity, indexed by the target index (low 12 bits of the id).
+    """One row per Kuluu entity, indexed by its act_index.
 
     Kuluu keeps only the bits that the event actor flag opcodes edit, so each row's words hold those
     bits at the reference word offsets and no others. A reference word with other bits set differs
@@ -753,14 +816,13 @@ def kuluu_actors(query):
     flags = {a["id"]: a for a in state.get("actors", [])}
     rest = state.get("rest_words") or {}
     rows = []
-    for e in kuluu_entities(query):
+    for e in _kuluu_entity_rows(query):
         eid = e.get("id")
-        known = isinstance(eid, int) and not isinstance(eid, bool)
         f = flags.get(eid, {})
         words = f.get("words", rest)
         word_120 = words.get("0x120", 0)
         variant = f.get("model_variant")
-        rows.append({"index": eid & TARGET_INDEX_MASK if known else None, "flags": word_120,
+        rows.append({"index": _slot_index(eid, e.get("act_index")), "flags": word_120,
                      "event_bit": bool(word_120),
                      "words": {"0x120": word_120, "0x128": words.get("0x128", 0),
                                "0x12c": words.get("0x12c", 0), "0x148": words.get("0x148", 0)},
@@ -776,8 +838,7 @@ def kuluu_actor_pos(query):
     """One row per Kuluu actor with a mesh: its rendered Transform from the model_draws query.
 
     Bevy y is height up and Bevy -z is north, so the rows share the reference schema.
-    Rows are keyed by the reported act_index, the reference slot index. A PC id is its character
-    id, so its low 12 bits can equal an NPC target index; the id mask is only a fallback.
+    Rows are keyed by act_index as _slot_index gives it.
     """
     reply = query("model_draws")
     if reply.get("status", "ok") != "ok":
@@ -787,9 +848,7 @@ def kuluu_actor_pos(query):
         eid, pos, act_index = actor.get("id"), actor.get("pos"), actor.get("act_index")
         if not isinstance(eid, int) or isinstance(eid, bool) or not isinstance(pos, dict):
             continue
-        if not isinstance(act_index, int) or isinstance(act_index, bool):
-            act_index = eid & TARGET_INDEX_MASK
-        rows.append({"index": act_index,
+        rows.append({"index": _slot_index(eid, act_index),
                      "pos": {"x": round(pos["x"], 3), "north": round(-pos["z"], 3) + 0.0,
                              "height": round(pos["y"], 3) + 0.0}})
     return sorted(rows, key=lambda r: r["index"])
@@ -806,10 +865,10 @@ def kuluu_event_actors(query):
     reply = query("event_actors")
     if reply.get("status") != "ok":
         rows = []
-        for e in kuluu_entities(query):
+        for e in _kuluu_entity_rows(query):
             eid = e.get("id")
-            known = isinstance(eid, int) and not isinstance(eid, bool)
-            row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
+            known = type(eid) is int
+            row = {"index": _slot_index(eid, e.get("act_index")), "server_id": eid if known else None}
             row.update({field: NOT_MODELLED for field in EVENT_AE_FIELDS})
             rows.append(row)
         return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))

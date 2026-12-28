@@ -43,6 +43,8 @@ pub struct ReferenceMotion {
     updates: u8,
     /// The elevated hold began inside the placement settle, so its end probes the floor.
     placement_stall: bool,
+    /// Only an edge push during an elevated hold keeps the actor up. The hold's end queries it.
+    pushed: bool,
     /// Position the next query starts from while the published height differs from it.
     stored: Option<Vec3>,
     clock: Option<FrameClock>,
@@ -91,6 +93,7 @@ impl Default for ReferenceMotion {
             hold_over: false,
             updates: 0,
             placement_stall: false,
+            pushed: false,
             stored: None,
             clock: None,
             batch_key: None,
@@ -102,11 +105,16 @@ impl Default for ReferenceMotion {
 
 impl ReferenceMotion {
     /// Frame delta in 1/60 s for this actor update: 2.0 at a steady 30 Hz, elevated after a hitch.
+    /// An interval that rounds to the steady delta, such as each frame at 15 FPS, starts no hold
+    /// and leaves a running one to end.
     fn update_dt(&mut self, hitch_interval: Option<f64>) -> (f32, bool, bool) {
         if let Some(interval) = hitch_interval {
-            self.hold_dt = ((1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32).max(1.0);
-            self.hold_updates = HITCH_HOLD_UPDATES;
-            self.placement_stall = self.first_frame || self.updates < PLACEMENT_SETTLE_UPDATES;
+            let dt = (1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32;
+            if dt > STEADY_DT {
+                self.hold_dt = dt;
+                self.hold_updates = HITCH_HOLD_UPDATES;
+                self.placement_stall = self.first_frame || self.updates < PLACEMENT_SETTLE_UPDATES;
+            }
         }
         if self.hold_updates > 0 {
             self.hold_updates -= 1;
@@ -188,6 +196,7 @@ impl ReferenceMotion {
         self.fall_step = 0.0;
         self.stored = None;
         self.placement_stall = false;
+        self.pushed = false;
         self.refresh = true;
     }
 
@@ -293,7 +302,8 @@ impl ReferenceMotion {
             // can alternate at a curb edge: the fall misses the edge and the next query lifts
             // the feet back onto it.
             if self.grounded && !self.refresh && requested.length() <= IDLE_DISTANCE {
-                if hold_ended && self.placement_stall {
+                let push_ended = hold_ended && std::mem::take(&mut self.pushed);
+                if hold_ended && (self.placement_stall || push_ended) {
                     // The first steady update after an elevated hold publishes the floor under
                     // the actor's centre and keeps the old height as the start of the next
                     // query. An actor held up only by an edge contact then drops through that
@@ -313,6 +323,9 @@ impl ReferenceMotion {
                                 feet.y = floor;
                             }
                         }
+                    } else if push_ended {
+                        // A steep face carries no floor for the probe, so the fall resumes.
+                        self.refresh = true;
                     }
                 }
                 continue;
@@ -371,11 +384,12 @@ impl ReferenceMotion {
             // of an elevated hold, though it is still above the floor. The hold-end probe then
             // drops it, as the rows after a dt 4 or longer placement stall show. The push that
             // lifts the actor at placement does not start this.
-            let pushed = in_hold
+            self.pushed = !vertical.grounded
+                && in_hold
                 && requested.length() <= IDLE_DISTANCE
                 && Vec2::new(feet.x - start.x, feet.z - start.z).length() > 0.01
                 && feet.y < start.y - 0.01;
-            self.grounded = vertical.grounded || pushed;
+            self.grounded = vertical.grounded || self.pushed;
             wall |= vertical.touched_wall;
             tracing::trace!(
                 target: CONTACT_TRACE,
@@ -603,6 +617,56 @@ mod tests {
         };
         let series = stall_series(&source, 1);
         assert!(series.iter().any(|f| f.y.abs() < 1e-5), "{series:?}");
+    }
+    /// A steep face with its foot on a floor. The floor probe finds nothing, as on a rock wall.
+    struct SteepFace;
+    impl ContactSource for SteepFace {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            // The face rises 4 for each 1 toward -x.
+            let face = |a: [f32; 3], b: [f32; 3], c: [f32; 3], normal: Vec3| ContactFace {
+                vertices: [a.into(), b.into(), c.into()],
+                normal: normal.normalize(),
+            };
+            let steep = Vec3::new(4.0, 1.0, 0.0);
+            Some(vec![
+                face(
+                    [0.0, 0.0, -40.0],
+                    [0.0, 0.0, 40.0],
+                    [-10.0, 40.0, 0.0],
+                    steep,
+                ),
+                face(
+                    [-9.0, 0.0, -40.0],
+                    [40.0, 0.0, 0.0],
+                    [-9.0, 0.0, 40.0],
+                    Vec3::Y,
+                ),
+            ])
+        }
+    }
+    /// Rest of an idle actor that starts on the steep face, for one call per entry of `seconds`.
+    fn rest_on_steep_face(seconds: impl IntoIterator<Item = f32>) -> Vec3 {
+        let mut motion = ReferenceMotion::default();
+        seconds
+            .into_iter()
+            .fold(Vec3::new(-1.6, 6.6, 0.0), |feet, s| {
+                motion.advance(&SteepFace, feet, Vec3::ZERO, s).0
+            })
+    }
+    #[test]
+    fn an_idle_actor_slides_down_a_steep_face_at_any_frame_rate() {
+        for fps in [15.0, 30.0, 60.0] {
+            let rest = rest_on_steep_face(std::iter::repeat_n(1.0 / fps, 240));
+            assert!(rest.y.abs() < 0.05, "{fps}: {rest}");
+        }
+    }
+    #[test]
+    fn a_push_during_a_stall_holds_the_actor_only_until_the_hold_ends() {
+        for (stall, after) in [(0.2, 30.0), (0.72, 30.0), (0.72, 15.0)] {
+            let stalled = std::iter::once(stall);
+            let rest = rest_on_steep_face(stalled.chain(std::iter::repeat_n(1.0 / after, 240)));
+            assert!(rest.y.abs() < 0.05, "{stall} then {after}: {rest}");
+        }
     }
     /// Contacts like [`Empty`], with ground under the feet only while `x` is below the edge.
     struct HoleBeyond(f32);
