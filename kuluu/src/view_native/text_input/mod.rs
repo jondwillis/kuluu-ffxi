@@ -2488,14 +2488,14 @@ const SWITCH_ANSWER_TIMEOUT: std::time::Duration = std::time::Duration::from_mil
 /// in another zone has no entity here.
 fn named_target(
     entities: &[kuluu_snapshot::Entity],
-    party: &[kuluu_snapshot::PartyMember],
+    snapshot: &kuluu_snapshot::SceneSnapshot,
     id: Option<u32>,
 ) -> Option<(u32, u16)> {
     let id = id?;
     let entity = entities.iter().find(|e| e.id == id);
     entity.map(|e| (e.id, e.act_index)).or_else(|| {
-        let member = party.iter().find(|m| m.id == id);
-        member.map(|m| (m.id, m.act_index))
+        let member = snapshot.party.iter().find(|m| m.id == id);
+        member.map(|m| (m.id, m.target_index(snapshot.zone_id)))
     })
 }
 
@@ -2733,7 +2733,7 @@ fn dispatch_dynamic_menu_action(
         return DynamicActionSubmission::NotSubmitted;
     }
     let self_char_id = scene_state.snapshot.self_char_id;
-    let named = named_target(entities, &scene_state.snapshot.party, target_id);
+    let named = named_target(entities, &scene_state.snapshot, target_id);
     let pick_target = |require: bool| -> Option<(u32, u16)> {
         if let Some(named) = named {
             return Some(named);

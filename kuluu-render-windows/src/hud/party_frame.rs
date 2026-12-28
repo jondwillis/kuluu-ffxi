@@ -242,7 +242,7 @@ pub fn member_out_of_zone(
     m: &kuluu_snapshot::PartyMember,
     snap: &kuluu_snapshot::SceneSnapshot,
 ) -> bool {
-    m.zone_no != 0 && Some(m.zone_no) != snap.zone_id
+    m.is_out_of_zone(snap.zone_id)
 }
 
 /// The members on the own party's list in the server's order, the player first.

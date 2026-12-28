@@ -17,7 +17,8 @@ const NEAR: u32 = 0x0100_0002;
 const AWAY: u32 = 0x0100_0003;
 const ALLY: u32 = 0x0100_0004;
 const PET: u32 = 0x0300_0001;
-const AWAY_INDEX: u16 = 3;
+/// The away member's index in its own zone, which is the player's index in this one.
+const AWAY_INDEX: u16 = 1;
 const PET_INDEX: u16 = 5;
 const MAGIC_COMMAND_ID: u16 = 0x25;
 
@@ -157,7 +158,7 @@ fn cast_target(commands: &mut Receiver<AgentCommand>) -> Option<(u32, u16)> {
 }
 
 #[test]
-fn a_typed_stpt_walks_the_rows_and_casts_on_a_member_in_another_zone() {
+fn a_typed_stpt_walks_the_rows_and_names_no_index_for_a_member_in_another_zone() {
     use PartyRowSpot::{Pet, Row};
     let (mut app, mut commands) = party_app();
     type_line(&mut app, "/ma Cure <stpt>");
@@ -177,7 +178,7 @@ fn a_typed_stpt_walks_the_rows_and_casts_on_a_member_in_another_zone() {
         app.world().resource::<InputMode>(),
         InputMode::World
     ));
-    assert_eq!(cast_target(&mut commands), Some((AWAY, AWAY_INDEX)));
+    assert_eq!(cast_target(&mut commands), Some((AWAY, 0)));
 }
 
 #[test]
