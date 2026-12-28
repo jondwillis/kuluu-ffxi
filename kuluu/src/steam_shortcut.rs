@@ -670,6 +670,64 @@ fn install_default_icon(root: &mut vdf::Value, shortcuts_file: &Path) -> Result<
     Ok(())
 }
 
+/// Steam's library artwork for a shortcut: the name after the app id in
+/// `userdata/<id>/config/grid`, and the image.
+const LIBRARY_ART: [(&str, &[u8]); 4] = [
+    ("_hero", include_bytes!("../assets/branding/steam/hero.png")),
+    ("p", include_bytes!("../assets/branding/steam/portrait.png")),
+    ("", include_bytes!("../assets/branding/steam/wide.png")),
+    ("_logo", include_bytes!("../assets/branding/steam/logo.png")),
+];
+/// The image types Steam reads there. A custom picture may be any of them.
+const LIBRARY_ART_EXTENSIONS: [&str; 5] = ["png", "jpg", "jpeg", "webp", "ico"];
+
+fn library_art_dir(shortcuts_file: &Path) -> Result<PathBuf> {
+    Ok(shortcuts_file
+        .parent()
+        .ok_or_else(|| anyhow!("Steam shortcuts path has no parent"))?
+        .join("grid"))
+}
+
+/// Writes each library picture that `app_id` does not have yet, so a custom one
+/// stays. Returns how many it wrote.
+fn install_library_art(shortcuts_file: &Path, app_id: u32) -> Result<usize> {
+    let directory = library_art_dir(shortcuts_file)?;
+    fs::create_dir_all(&directory)?;
+    let mut written = 0;
+    for (suffix, image) in LIBRARY_ART {
+        let taken = LIBRARY_ART_EXTENSIONS.iter().any(|extension| {
+            directory
+                .join(format!("{app_id}{suffix}.{extension}"))
+                .exists()
+        });
+        if !taken {
+            let path = directory.join(format!("{app_id}{suffix}.png"));
+            fs::write(&path, image).with_context(|| format!("writing {}", path.display()))?;
+            written += 1;
+        }
+    }
+    Ok(written)
+}
+
+/// Deletes the library pictures of `app_id` that are still Kuluu's own. Returns
+/// how many it deleted.
+fn remove_library_art(shortcuts_file: &Path, app_id: u32) -> Result<usize> {
+    let directory = library_art_dir(shortcuts_file)?;
+    let mut removed = 0;
+    for (suffix, image) in LIBRARY_ART {
+        let path = directory.join(format!("{app_id}{suffix}.png"));
+        if fs::read(&path).is_ok_and(|bytes| bytes == image) {
+            fs::remove_file(&path).with_context(|| format!("deleting {}", path.display()))?;
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+fn entry_app_id(root: &vdf::Value) -> Option<u32> {
+    find_shortcut(root)?.get("appid")?.as_u32()
+}
+
 pub fn load_shortcuts(path: &Path) -> Result<vdf::Value> {
     match fs::read(path) {
         Ok(bytes) if bytes.is_empty() => Ok(vdf::Value::map()),
@@ -1001,15 +1059,25 @@ pub mod cli {
         let quit_it = ensure_steam_closed(force, yes)?;
         let file = paths.shortcuts_file();
         let mut root = load_shortcuts(&file)?;
+        let old_app_id = entry_app_id(&root);
         let updated = upsert_shortcut(&mut root, &spec);
         install_default_icon(&mut root, &file)?;
         save_shortcuts(&file, &root)?;
+        // A moved binary gets a new app id, which orphans the old one's pictures.
+        if let Some(old) = old_app_id.filter(|old| *old != spec.app_id()) {
+            remove_library_art(&file, old)?;
+        }
+        let art = install_library_art(&file, spec.app_id())?;
         println!(
             "{} {SHORTCUT_NAME} in {}\n  exe     {}\n  options {LAUNCH_OPTIONS}\n  appid   {}",
             if updated { "updated" } else { "added" },
             file.display(),
             spec.exe.display(),
             spec.app_id()
+        );
+        println!(
+            "  artwork {art} added, {} already there",
+            LIBRARY_ART.len() - art
         );
         let running_exe = std::env::current_exe().unwrap_or_else(|_| spec.exe.clone());
         if let Some(layout) = resolve_layout(layout, &running_exe) {
@@ -1091,6 +1159,7 @@ pub mod cli {
         let quit_it = ensure_steam_closed(force, yes)?;
         let file = paths.shortcuts_file();
         let mut root = load_shortcuts(&file)?;
+        let app_id = entry_app_id(&root);
         let removed = remove_shortcut(&mut root);
         if removed == 0 {
             println!("no {SHORTCUT_NAME} entry in {}", file.display());
@@ -1103,6 +1172,10 @@ pub mod cli {
             if removed == 1 { "y" } else { "ies" },
             file.display()
         );
+        if let Some(app_id) = app_id {
+            let art = remove_library_art(&file, app_id)?;
+            println!("removed {art} Kuluu library pictures; any custom one stays");
+        }
         let layout = paths.layout_file();
         if layout.is_file() {
             println!("left the controller layout at {}", layout.display());
@@ -1191,6 +1264,38 @@ mod tests {
             find_shortcut(&root).unwrap().get("icon").unwrap().as_str(),
             Some("/custom/art.png")
         );
+    }
+
+    #[test]
+    fn library_art_keeps_custom_pictures_on_install_and_remove() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("shortcuts.vdf");
+        let grid = directory.path().join("grid");
+        assert_eq!(install_library_art(&file, 7).unwrap(), 4);
+        for name in ["7_hero.png", "7p.png", "7.png", "7_logo.png"] {
+            assert!(grid.join(name).is_file(), "{name}");
+        }
+        assert_eq!(install_library_art(&file, 7).unwrap(), 0);
+
+        fs::remove_file(grid.join("7_hero.png")).unwrap();
+        fs::write(grid.join("7_hero.jpg"), b"custom").unwrap();
+        fs::write(grid.join("7p.png"), b"custom").unwrap();
+        fs::write(grid.join("8.png"), b"another game").unwrap();
+        assert_eq!(install_library_art(&file, 7).unwrap(), 0);
+        assert_eq!(remove_library_art(&file, 7).unwrap(), 2);
+        let mut left: Vec<_> = fs::read_dir(&grid)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(left, ["7_hero.jpg", "7p.png", "8.png"]);
+    }
+
+    #[test]
+    fn removing_art_that_was_never_installed_is_not_an_error() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("shortcuts.vdf");
+        assert_eq!(remove_library_art(&file, 7).unwrap(), 0);
     }
 
     #[test]
