@@ -879,7 +879,8 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-zm81.62",
-   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead."
+   "basis": "Static rule, FFXiMain.dll 30261102_0: actor destructor destroys the generators linked to the actor, sound elements included. Not trialed; see the Bead.",
+   "reachability": "!exec target:castSpell(206, player) on a mage mob, then !despawnmob within 2 s, or !zone 100 mid-cast; docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
   }
  ]
 }

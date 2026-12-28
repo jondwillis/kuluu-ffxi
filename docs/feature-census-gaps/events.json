@@ -21,7 +21,7 @@
    "priority": "3",
    "owner_bead": "kuluu-next-f6s0.18.118",
    "basis": "Open half of the check of kuluu-next-f6s0.18.118 after stage 54; not compared.",
-   "reachability": "Zone 102 !cs 225, and one event of zones 210, 256, 257, 261, 263, 267, 277, 282 or 284 that uses 0x89 with an id of -100 to -124. Compare edge strips before, during and after the picture."
+   "reachability": "Zone 102 !cs 225, and !zone 210 then !cs 54 (map id -102); compare edge strips before, during and after; docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
   }
  ]
 }
