@@ -5423,10 +5423,10 @@
    "state": "open",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
-   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds class c: 84 families with at least one effect or motion mechanism that no compared family exercises. Classes a, b and d have their own gaps.",
-   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 30 queued actions in 22 families cover all 51 new mechanisms. Local server --why inject, synmob hold in zone 270; !exec target:injectActionPacket (0x028) or target:entityAnimationPacket (0x038). Twelve class c families also hold clips whose effect DAT is unknown; see the class d gap.",
+   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds what remains of class c (84 families with at least one effect or motion mechanism that no compared family exercises). Narrowed 2026-12-27: queue lines 1, 3-10 and 12-16 are paired and scored (docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json). Lines 2 (port efkl) and 11 (rook ini1) ran and showed nothing in either client, so their mechanisms are not exercised. Lines 17-30 are not run.",
+   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: run queue lines 17-30. Then find a mob state or other trigger for the mechanisms of lines 2 and 11. Local server --why inject, synmob hold in zone 270; send !exec GetMobByID(<id>):injectActionPacket or :entityAnimationPacket, which needs no GM target. Move the mob off the character's line of sight (setPos z+2.3, rot 128). Twelve class c families also hold unattributed clips that the queue does not cover.",
    "confidence": "exists",
-   "evidence": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md"
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json"
   },
   {
    "family": "world-render",
@@ -5446,8 +5446,8 @@
    "state": "open",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
-   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: no family of this class has a paired special action yet.",
-   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: queue lines 31 and 32 (map2 sp00, tonb long). After a paired row of one of them, set alias with that row as alias_sample.",
+   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: the two queued samples did not match on 2026-12-27. Line 31 (map2 sp00) showed nothing in either client; line 32 (tonb long) differs (kuluu-next-w7r7.178).",
+   "reachability": "Re-trial line 32 after kuluu-next-w7r7.178, or pair another class b family with a visible special action. After a matched row, set alias with that row as alias_sample.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"

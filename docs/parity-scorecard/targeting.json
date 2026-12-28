@@ -1228,6 +1228,16 @@
    "bead": "kuluu-next-f6s0.125",
    "evidence": "docs/stage42-check-implement-d433-w254-20261227.json; artifacts/implement-d433-w254/a_before_kuluu.png; artifacts/implement-d433-w254/a_during_kuluu.png",
    "identity": "d433-w254-e5344e35b"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Untargeted idle player hit by a monster skill from a dynamic mob (s2c 0x028 category 11): target switches to the attacker; synthetic provider (not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference sets the Target box and arrow on the mob; Kuluu keeps no target (target.id read back after every skill line).",
+   "bead": "kuluu-next-w7r7.184",
+   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/target_box_4.jpg",
+   "identity": "b64a-w104-29fae3e3a"
   }
  ]
 }
