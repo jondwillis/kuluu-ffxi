@@ -495,6 +495,14 @@
    "scorecard_rows": [
     "items: A Little Comet used by another player: the observer's view of the motion and burst"
    ]
+  },
+  {
+   "family": "items",
+   "scenario": "Item detail card order of augment summary, signature and item level, and arrow row on a usage-line card",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.133",
+   "basis": "static read of page builder 0x1013D900 on kuluu-next-zy7y; Kuluu orders the summary after the item level"
   }
  ]
 }

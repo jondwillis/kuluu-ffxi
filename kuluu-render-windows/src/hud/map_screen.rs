@@ -421,8 +421,8 @@ pub struct MapScreenState {
     /// row (the generic `MenuStack` gets this per-level; this bespoke state
     /// mirrors it, kuluu-xavp).
     pub command_cursor: usize,
-    /// Markers placement cursor, in map UV (0..1). `None` while the slot list
-    /// holds the arrows.
+    /// Markers placement cursor, as a share of the map window from its top left. `None`
+    /// outside placement.
     pub map_cursor: Option<Vec2>,
     /// The Markers page the slot list shows.
     pub marker_page: usize,
@@ -547,6 +547,26 @@ pub fn map_pan_offset(dir: Vec2, secs: f32, window_width: f32) -> Vec2 {
 /// Where the focus point draws, as a share of the window from its top left.
 /// The November map view uses 200 out of 512 horizontal units and the vertical midpoint.
 pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
+
+/// Placement cursor travel while a movement key is held, as a share of the window width per
+/// reference frame: 8 px on a 1280-wide window (`FFXiMain.dll` 30261102_0 VA 0x101F0670).
+pub const MAP_CURSOR_WINDOW_PER_FRAME: f32 = 8.0 / 1280.0;
+
+/// The box the placement cursor stays in, as shares of the window from its top left
+/// (`FFXiMain.dll` 30261102_0 VA 0x101FA010).
+pub const MAP_CURSOR_MIN_UV: Vec2 = Vec2::new(40.0 / 512.0, 65.0 / 448.0);
+pub const MAP_CURSOR_MAX_UV: Vec2 = Vec2::new(362.0 / 512.0, 268.0 / 448.0);
+
+/// Move the placement cursor for `secs` of a held direction, `dir` as in [`map_pan_offset`].
+/// `window` is the world size the map window shows. Returns the new cursor and the world offset
+/// the map focus moves by: the travel past the box scrolls the map instead
+/// (`FFXiMain.dll` 30261102_0 VA 0x101EF0C0).
+pub fn map_cursor_move(cursor: Vec2, dir: Vec2, secs: f32, window: Vec2) -> (Vec2, Vec2) {
+    let step = MAP_CURSOR_WINDOW_PER_FRAME * MAP_PAN_FRAMES_PER_SEC * secs * window.x;
+    let target = cursor + Vec2::new(dir.x, -dir.y) * step / window;
+    let held = target.clamp(MAP_CURSOR_MIN_UV, MAP_CURSOR_MAX_UV);
+    (held, (target - held) * window)
+}
 
 /// Image and backdrop alpha of a map that hides the world: an event map and a
 /// route chart. Linear-light equivalents fitted to the Bastok event frames

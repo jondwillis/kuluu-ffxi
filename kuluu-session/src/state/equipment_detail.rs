@@ -1,5 +1,7 @@
 use super::{InventoryUpdate, SessionState};
-use kuluu_snapshot::{ItemAugmentHeader, ItemAugments, ItemEscutcheon, ItemHelpLine};
+use kuluu_snapshot::{
+    ItemAugmentHeader, ItemAugments, ItemEscutcheon, ItemHelpLine, ItemSignature,
+};
 
 impl SessionState {
     pub(super) fn apply_equipment_detail_update(
@@ -7,7 +9,8 @@ impl SessionState {
         container: u8,
         update: &InventoryUpdate,
     ) {
-        let (slot, preserve_item, augments, header, escutcheon, help_line) = match update {
+        let (slot, preserve_item, augments, header, escutcheon, help_line, signature) = match update
+        {
             InventoryUpdate::SlotChanged { slot } => (
                 slot.index,
                 (slot.quantity > 0).then_some(slot.item_no),
@@ -15,10 +18,11 @@ impl SessionState {
                 None,
                 None,
                 None,
+                None,
             ),
             InventoryUpdate::QuantityChanged {
                 index, quantity: 0, ..
-            } => (*index, None, None, None, None, None),
+            } => (*index, None, None, None, None, None, None),
             InventoryUpdate::EquipmentDetailChanged {
                 index,
                 item_no,
@@ -26,6 +30,7 @@ impl SessionState {
                 escutcheon,
                 augment_header,
                 help_line,
+                signature,
             } => (
                 *index,
                 None,
@@ -57,6 +62,12 @@ impl SessionState {
                     item_type: help.item_type,
                     greyed: help.greyed,
                 }),
+                signature.as_ref().map(|names| ItemSignature {
+                    container,
+                    slot: *index,
+                    item: *item_no,
+                    names: names.clone(),
+                }),
             ),
             _ => return,
         };
@@ -87,6 +98,13 @@ impl SessionState {
             key,
             preserve_item,
             help_line,
+            |entry| ((entry.container, entry.slot), entry.item),
+        );
+        update_slot(
+            &mut self.item_signatures,
+            key,
+            preserve_item,
+            signature,
             |entry| ((entry.container, entry.slot), entry.item),
         );
     }

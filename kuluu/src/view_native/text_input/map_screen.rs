@@ -1,20 +1,5 @@
 use super::*;
 
-/// UV where placement starts: the player's map position, or the map centre
-/// while the view has no AABB.
-fn placement_start(
-    scene_state: &SceneState,
-    visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
-) -> bevy::math::Vec2 {
-    let player = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
-    visible_aabb
-        .map(|aabb| aabb.world_to_uv(player))
-        .unwrap_or(bevy::math::Vec2::splat(0.5))
-}
-
-/// UV moved per arrow press by the Markers placement cursor.
-const MAP_CURSOR_STEP_UV: f32 = 0.02;
-
 /// Zoom the open map while a camera-zoom or page key is held, as the chase
 /// camera reads the same keys. The reference zooms its map with PgUp/PgDn and
 /// Period/Comma at one rate.
@@ -72,9 +57,10 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
     )
 }
 
-/// Pan the open map while a pan key is held. The map owns these keys while it
-/// is open: `handle_input_system` reads no walk keys then, so the character
-/// stays put. Panning moves the focus the view update clamps to the image.
+/// Pan the open map while a pan key is held, or move the placement cursor with the same keys
+/// during marker placement. The map owns these keys while it is open:
+/// `handle_input_system` reads no walk keys then, so the character stays put. Panning moves the
+/// focus the view update clamps to the image.
 pub fn map_pan_hold_system(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -83,12 +69,15 @@ pub fn map_pan_hold_system(
     map_view: Res<kuluu_render::hud::map_screen::MapView>,
     mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
 ) {
-    use kuluu_render::hud::map_screen::{map_open, map_pan_offset, MAP_FOCUS_ANCHOR};
+    use kuluu_render::hud::map_screen::{
+        map_cursor_move, map_open, map_pan_offset, MAP_FOCUS_ANCHOR,
+    };
     // A Change Map preview and a route chart show their whole map, which has
     // nothing to pan.
+    let whole = map_state.viewed.is_some();
     if !map_open(&mode)
         || map_state.marker_entry.is_some()
-        || map_state.viewed.is_some()
+        || (whole && map_state.map_cursor.is_none())
         || map_state.route_chart
     {
         return;
@@ -101,10 +90,21 @@ pub fn map_pan_hold_system(
         return;
     };
     let size = window.max - window.min;
+    let offset = match map_state.map_cursor {
+        Some(cursor) => {
+            let (cursor, scroll) = map_cursor_move(cursor, dir, time.delta_secs(), size);
+            map_state.map_cursor = Some(cursor);
+            if whole || scroll == bevy::math::Vec2::ZERO {
+                return;
+            }
+            scroll
+        }
+        None => map_pan_offset(dir, time.delta_secs(), size.x),
+    };
     let focus = map_state
         .focus
         .unwrap_or(window.min + MAP_FOCUS_ANCHOR * size);
-    map_state.focus = Some(focus + map_pan_offset(dir, time.delta_secs(), size.x));
+    map_state.focus = Some(focus + offset);
 }
 
 /// Route one keypress on the Map screen. While an event's SAY frame is
@@ -248,7 +248,8 @@ pub(super) fn handle_map_key(
 /// marker page. Confirm opens the slot menu beside the cursor slot. Its rows
 /// depend on whether the slot holds a marker: Mark (dim), Markers and Change
 /// Name, or Check, Delete and Change Name. Markers starts placement: the
-/// arrows move the placement cursor, and Confirm fixes it and opens naming in
+/// movement keys move the placement cursor (`map_pan_hold_system`), the arrows
+/// do nothing, and Confirm fixes it and opens naming in
 /// the slot row. Change Name opens naming on the slot's current name. Cancel
 /// closes the slot menu or placement, and the list returns to the command
 /// menu.
@@ -324,22 +325,10 @@ fn handle_markers_key(
         return None;
     }
 
-    // Placement step: the arrows move the cursor across the map (UV, clamped).
-    if let Some(cursor) = map_state.map_cursor.as_mut() {
-        let delta = if bindings.matches_logical(Action::NavLeft, key) {
-            Some(bevy::math::Vec2::new(-MAP_CURSOR_STEP_UV, 0.0))
-        } else if bindings.matches_logical(Action::NavRight, key) {
-            Some(bevy::math::Vec2::new(MAP_CURSOR_STEP_UV, 0.0))
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            Some(bevy::math::Vec2::new(0.0, -MAP_CURSOR_STEP_UV))
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            Some(bevy::math::Vec2::new(0.0, MAP_CURSOR_STEP_UV))
-        } else {
-            None
-        };
-        if let Some(d) = delta {
-            *cursor = (*cursor + d).clamp(bevy::math::Vec2::ZERO, bevy::math::Vec2::ONE);
-        } else if bindings.matches_logical(Action::NavConfirm, key) {
+    // Placement step: the held movement keys drive the cursor, so only Confirm and
+    // Cancel act on a key press.
+    if map_state.map_cursor.is_some() {
+        if bindings.matches_logical(Action::NavConfirm, key) {
             // Naming starts on the slot's current name.
             map_state.marker_entry = Some(held.map(|m| m.label).unwrap_or_default());
         } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -367,8 +356,10 @@ fn handle_markers_key(
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {
-                // The reference starts placement on the player's position.
-                map_state.map_cursor = Some(placement_start(scene_state, visible_aabb));
+                // The reference starts placement at the focus anchor, where the player
+                // stands on a map that was not panned
+                // (`FFXiMain.dll` 30261102_0 VA 0x101FA010).
+                map_state.map_cursor = Some(kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR);
             }
             SlotMenuAction::ChangeName => {
                 map_state.marker_entry = Some(held.map(|m| m.label).unwrap_or_default());
@@ -911,6 +902,46 @@ mod tests {
         assert_eq!(still, bevy::math::Vec2::new(100.0, 70.0));
     }
 
+    fn placing_app(cursor: bevy::math::Vec2, key: KeyCode) -> App {
+        let mut app = pan_app(true);
+        app.insert_resource(held(&[key]));
+        app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(cursor);
+        app
+    }
+
+    fn cursor_and_focus(mut app: App) -> (bevy::math::Vec2, bevy::math::Vec2) {
+        app.update();
+        let state = app.world().resource::<MapScreenState>();
+        (
+            state.map_cursor.expect("still placing"),
+            state.focus.expect("focus kept"),
+        )
+    }
+
+    #[test]
+    fn a_held_movement_key_moves_the_placement_cursor_and_not_the_map() {
+        use bevy::math::Vec2;
+        let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
+        // Three reference frames: 24 px right on a 1280x720 window.
+        let (cursor, focus) = cursor_and_focus(placing_app(start, KeyCode::KeyD));
+        assert!((cursor - start - Vec2::new(24.0 / 1280.0, 0.0)).length() < 1e-5);
+        assert_eq!(focus, Vec2::new(100.0, 70.0));
+        let (cursor, _) = cursor_and_focus(placing_app(start, KeyCode::Numpad2));
+        assert!((cursor - start - Vec2::new(0.0, 24.0 / 720.0)).length() < 1e-5);
+    }
+
+    #[test]
+    fn the_placement_cursor_scrolls_the_map_at_the_edge_of_its_box() {
+        use bevy::math::Vec2;
+        let edge = Vec2::new(kuluu_render::hud::map_screen::MAP_CURSOR_MAX_UV.x, 0.5);
+        let (cursor, focus) = cursor_and_focus(placing_app(edge, KeyCode::KeyD));
+        assert_eq!(cursor, edge);
+        assert!(
+            (focus - Vec2::new(104.8, 70.0)).length() < 1e-3,
+            "{focus:?}"
+        );
+    }
+
     #[test]
     fn a_marker_label_takes_the_pan_keys_as_text() {
         let mut app = pan_app(true);
@@ -1264,16 +1295,11 @@ mod tests {
         assert!(state.marker_menu_open, "Mark is dim on an empty slot");
         markers_press(&mut state, &mut world, &[Key::ArrowDown, Key::Enter]);
         assert!(!state.marker_menu_open);
-        assert_eq!(state.map_cursor, Some(bevy::math::Vec2::splat(0.5)));
+        let start = Some(kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR);
+        assert_eq!(state.map_cursor, start);
         markers_press(&mut state, &mut world, &[Key::ArrowRight, Key::ArrowDown]);
         assert_eq!(state.cursor, 3, "placement keeps the slot cursor still");
-        assert_eq!(
-            state.map_cursor,
-            Some(bevy::math::Vec2::new(
-                0.5 + MAP_CURSOR_STEP_UV,
-                0.5 + MAP_CURSOR_STEP_UV
-            ))
-        );
+        assert_eq!(state.map_cursor, start, "the arrows do not move the cursor");
         markers_press(&mut state, &mut world, &[Key::Enter]);
         assert_eq!(state.marker_entry.as_deref(), Some(""));
         markers_press(
@@ -1299,30 +1325,7 @@ mod tests {
     }
 
     #[test]
-    fn placement_starts_on_the_player_and_escape_returns_to_the_list() {
-        let aabb = kuluu_render::minimap::MinimapAabb {
-            min: bevy::math::Vec2::splat(-100.0),
-            max: bevy::math::Vec2::splat(100.0),
-        };
-        let mut scene_state = SceneState::default();
-        assert_eq!(
-            placement_start(&scene_state, Some(aabb)),
-            bevy::math::Vec2::splat(0.5)
-        );
-        scene_state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
-            x: 50.0,
-            y: -50.0,
-            z: 0.0,
-        };
-        let player = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
-        let start = placement_start(&scene_state, Some(aabb));
-        assert_eq!(start, aabb.world_to_uv(player));
-        assert_ne!(start, bevy::math::Vec2::splat(0.5));
-        assert_eq!(
-            placement_start(&scene_state, None),
-            bevy::math::Vec2::splat(0.5)
-        );
-
+    fn escape_leaves_placement_for_the_slot_list() {
         let (.., mut world) = map_key_harness(None);
         let mut state = markers_state();
         markers_press(
