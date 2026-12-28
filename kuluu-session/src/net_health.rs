@@ -53,15 +53,49 @@ pub fn is_fresh_server_seq(last_accepted: Option<u16>, incoming: u16) -> bool {
     }
 }
 
+/// How long stale datagrams must keep advancing before they count as the
+/// server's new sequence. A burst of delayed datagrams arrives in far less.
+pub const SEQUENCE_RESTART_SPAN: Duration = Duration::from_secs(10);
+/// How many times the stale sequence must advance within one such run.
+const SEQUENCE_RESTART_ADVANCES: u32 = 3;
+
+/// What one decoded server datagram counts as.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Arrival {
+    /// Newer than the last accepted one.
+    Fresh,
+    /// A duplicate or an old sequence; `run_start` marks the first since a
+    /// fresh one that is older than the last accepted.
+    Stale { run_start: bool },
+    /// The server numbers from a lower sequence now; this datagram is
+    /// accepted as the first of it.
+    Restarted,
+}
+
+/// Stale datagrams since the last fresh one.
+#[derive(Debug, Clone, Copy)]
+struct StaleRun {
+    count: u32,
+    /// The newest sequence of the run, and since when it has only advanced.
+    latest: u16,
+    advancing_since: Instant,
+    advances: u32,
+    older_seen: bool,
+}
+
 /// Receive stamp of the newest fresh map datagram for one map connection.
 ///
 /// The stamp starts at connection time and moves only when a fresh datagram
 /// arrives. A stale datagram leaves it unchanged, so silence age keeps growing
-/// through duplicates and reordering.
+/// through duplicates and reordering. Stale datagrams that keep advancing for
+/// [`SEQUENCE_RESTART_SPAN`] are a live server on a lower sequence, and are
+/// accepted; a server that repeats one datagram stays stale.
 #[derive(Debug, Clone, Copy)]
 pub struct ReceiveFreshness {
     last_accepted: Option<u16>,
     fresh_at: Instant,
+    stale: Option<StaleRun>,
+    undecodable: u32,
 }
 
 impl ReceiveFreshness {
@@ -69,18 +103,82 @@ impl ReceiveFreshness {
         Self {
             last_accepted: None,
             fresh_at: now,
+            stale: None,
+            undecodable: 0,
         }
     }
 
-    /// Record a datagram's server sequence. Returns whether it is fresh; only
-    /// a fresh datagram advances the stamp.
-    pub fn accept(&mut self, seq: u16, now: Instant) -> bool {
-        if !is_fresh_server_seq(self.last_accepted, seq) {
-            return false;
+    /// Record a datagram's server sequence. Only a fresh or restarted sequence
+    /// advances the stamp.
+    pub fn accept(&mut self, seq: u16, now: Instant) -> Arrival {
+        if is_fresh_server_seq(self.last_accepted, seq) {
+            self.take(seq, now);
+            return Arrival::Fresh;
         }
+        let older = self.last_accepted != Some(seq);
+        let mut run = self.stale.unwrap_or(StaleRun {
+            count: 0,
+            latest: seq,
+            advancing_since: now,
+            advances: 0,
+            older_seen: false,
+        });
+        run.count = run.count.saturating_add(1);
+        if seq != run.latest {
+            if is_fresh_server_seq(Some(run.latest), seq) {
+                run.advances = run.advances.saturating_add(1);
+            } else {
+                run.advances = 0;
+                run.advancing_since = now;
+            }
+            run.latest = seq;
+        }
+        if run.advances >= SEQUENCE_RESTART_ADVANCES
+            && now.saturating_duration_since(run.advancing_since) >= SEQUENCE_RESTART_SPAN
+        {
+            self.take(seq, now);
+            return Arrival::Restarted;
+        }
+        let run_start = older && !run.older_seen;
+        run.older_seen |= older;
+        self.stale = Some(run);
+        Arrival::Stale { run_start }
+    }
+
+    fn take(&mut self, seq: u16, now: Instant) {
         self.last_accepted = Some(seq);
         self.fresh_at = now;
-        true
+        self.stale = None;
+        self.undecodable = 0;
+    }
+
+    /// Record a datagram that did not decode. It carries no sequence that can
+    /// be trusted and leaves the stamp unchanged.
+    pub fn undecodable(&mut self) {
+        self.undecodable = self.undecodable.saturating_add(1);
+    }
+
+    /// The last accepted server sequence.
+    pub fn last_accepted(&self) -> Option<u16> {
+        self.last_accepted
+    }
+
+    /// What arrived and did not count since the newest fresh datagram, for the
+    /// disconnect line. Empty when nothing arrived.
+    pub fn uncounted_report(&self) -> String {
+        if self.stale.is_none() && self.undecodable == 0 {
+            return String::new();
+        }
+        let (stale, newest_stale) = self
+            .stale
+            .map_or((0, None), |run| (run.count, Some(run.latest)));
+        let number = |seq: Option<u16>| seq.map_or("none".to_string(), |seq| seq.to_string());
+        format!(
+            " (uncounted since then: {stale} stale, {} undecodable; last accepted {}, newest stale {})",
+            self.undecodable,
+            number(self.last_accepted),
+            number(newest_stale),
+        )
     }
 
     /// Whether a fresh datagram has arrived since connection start.
@@ -363,7 +461,10 @@ mod tests {
             Duration::from_secs(10)
         );
 
-        assert!(fresh.accept(42, t0 + Duration::from_secs(1)));
+        assert_eq!(
+            fresh.accept(42, t0 + Duration::from_secs(1)),
+            Arrival::Fresh
+        );
         assert!(fresh.has_fresh());
         assert_eq!(
             fresh.age_at(t0 + Duration::from_secs(10)),
@@ -371,14 +472,23 @@ mod tests {
         );
 
         // Duplicate and reordered-old datagrams are stale and keep the stamp.
-        assert!(!fresh.accept(42, t0 + Duration::from_secs(2)));
-        assert!(!fresh.accept(41, t0 + Duration::from_secs(3)));
+        assert_eq!(
+            fresh.accept(42, t0 + Duration::from_secs(2)),
+            Arrival::Stale { run_start: false }
+        );
+        assert_eq!(
+            fresh.accept(41, t0 + Duration::from_secs(3)),
+            Arrival::Stale { run_start: true }
+        );
         assert_eq!(
             fresh.age_at(t0 + Duration::from_secs(10)),
             Duration::from_secs(9)
         );
 
-        assert!(fresh.accept(43, t0 + Duration::from_secs(4)));
+        assert_eq!(
+            fresh.accept(43, t0 + Duration::from_secs(4)),
+            Arrival::Fresh
+        );
         assert_eq!(
             fresh.age_at(t0 + Duration::from_secs(10)),
             Duration::from_secs(6)
@@ -397,12 +507,90 @@ mod tests {
 
         let t0 = Instant::now();
         let mut fresh = ReceiveFreshness::new(t0);
-        assert!(fresh.accept(0xFFFF, t0 + Duration::from_secs(1)));
-        assert!(fresh.accept(0x0000, t0 + Duration::from_secs(2)));
-        assert!(!fresh.accept(0xFFFE, t0 + Duration::from_secs(3)));
+        assert_eq!(
+            fresh.accept(0xFFFF, t0 + Duration::from_secs(1)),
+            Arrival::Fresh
+        );
+        assert_eq!(
+            fresh.accept(0x0000, t0 + Duration::from_secs(2)),
+            Arrival::Fresh
+        );
+        assert_eq!(
+            fresh.accept(0xFFFE, t0 + Duration::from_secs(3)),
+            Arrival::Stale { run_start: true }
+        );
         assert_eq!(
             fresh.age_at(t0 + Duration::from_secs(12)),
             Duration::from_secs(10)
         );
+    }
+
+    #[test]
+    fn a_restarted_server_sequence_keeps_a_live_link() {
+        let t0 = Instant::now();
+        let at = |seconds| t0 + Duration::from_secs(seconds);
+        let mut fresh = ReceiveFreshness::new(t0);
+        assert_eq!(fresh.accept(1000, t0), Arrival::Fresh);
+
+        for seq in 0..10u16 {
+            let arrival = fresh.accept(seq, at(u64::from(seq) + 1));
+            assert_eq!(
+                arrival,
+                Arrival::Stale {
+                    run_start: seq == 0
+                }
+            );
+        }
+        assert_eq!(fresh.accept(10, at(11)), Arrival::Restarted);
+        assert_eq!(fresh.accept(11, at(12)), Arrival::Fresh);
+        assert_eq!(fresh.uncounted_report(), "");
+        assert_eq!(
+            silence_exceeded(true, fresh.age_at(at(91)), Duration::ZERO),
+            None
+        );
+    }
+
+    #[test]
+    fn a_silent_server_and_a_repeating_server_both_end_the_link() {
+        let t0 = Instant::now();
+        let at = |seconds| t0 + Duration::from_secs(seconds);
+        let mut silent = ReceiveFreshness::new(t0);
+        assert_eq!(silent.accept(7, t0), Arrival::Fresh);
+        assert_eq!(
+            silence_exceeded(true, silent.age_at(at(91)), Duration::ZERO),
+            Some(MAP_SILENCE_TIMEOUT)
+        );
+        assert_eq!(silent.uncounted_report(), "");
+
+        let mut repeating = silent;
+        for second in 1..=90 {
+            assert_eq!(
+                repeating.accept(6, at(second)),
+                Arrival::Stale {
+                    run_start: second == 1
+                }
+            );
+        }
+        repeating.undecodable();
+        assert_eq!(
+            silence_exceeded(true, repeating.age_at(at(91)), Duration::ZERO),
+            Some(MAP_SILENCE_TIMEOUT)
+        );
+        assert_eq!(
+            repeating.uncounted_report(),
+            " (uncounted since then: 90 stale, 1 undecodable; last accepted 7, newest stale 6)"
+        );
+    }
+
+    #[test]
+    fn a_burst_of_delayed_datagrams_is_not_a_restart() {
+        let t0 = Instant::now();
+        let mut fresh = ReceiveFreshness::new(t0);
+        assert_eq!(fresh.accept(100, t0), Arrival::Fresh);
+        for seq in 90..99u16 {
+            let at = t0 + Duration::from_millis(u64::from(seq));
+            assert!(matches!(fresh.accept(seq, at), Arrival::Stale { .. }));
+        }
+        assert_eq!(fresh.last_accepted(), Some(100));
     }
 }

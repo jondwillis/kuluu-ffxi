@@ -8,6 +8,7 @@ mod marker_menu;
 mod no_map_stamp;
 #[cfg(test)]
 mod panel_list_tests;
+mod panel_title;
 mod placed_marker;
 mod route_chart;
 mod self_marker;
@@ -1879,12 +1880,7 @@ pub(super) fn update_map_panel(
     if !open {
         return;
     }
-    // The help bar names the Wide Scan list, so its frame carries no title.
-    let submode_name = if map_state.mode == MapSubMode::WideScan {
-        ""
-    } else {
-        map_state.mode.title()
-    };
+    let submode_name = panel_title::panel_title(map_state.mode);
     if let Ok(mut t) = title_q.single_mut() {
         if **t != *submode_name {
             **t = submode_name.to_string();

@@ -1,8 +1,9 @@
-//! Keeps the Map window closed while the player stands on a lift deck.
+//! Keeps the Map window closed while the player is in a lift shaft box.
 //!
 //! The reference (game 30261102_0) prints `You cannot view maps while riding on elevators.` on
 //! the Metalworks west lift and leaves the main menu as it was, both while the deck moves and
-//! while it rests. It refuses the main menu row and `/map`. Every other way to open the window
+//! while it rests. It refuses the main menu row, `/map` and an event's map, anywhere in the
+//! shaft box (docs/charts/map-refusal-on-carriers.md). Every other way to open the window
 //! is refused alike here, which the reference has not been observed to do.
 
 use bevy::prelude::*;
@@ -15,22 +16,34 @@ use kuluu_render::SceneState;
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{error_message, CommandFeedback, MessageResource};
 
-/// Closes the Map window again on the frame it opens on a lift deck, and prints the refusal. An
-/// event's own map stays open, and so does a window that was open before the player boarded.
+/// An event map whose zone argument is this or less skips the elevator test.
+const UNTESTED_EVENT_ZONE: i16 = -100;
+
+/// Closes the Map window again on the frame it opens in a lift box, and prints the refusal. A
+/// window that was open before the player boarded stays, until an event opens its map in it.
 fn refuse_map_on_lift(
     mut mode: ResMut<InputMode>,
     lifts: Res<ZoneElevators>,
-    map_state: Res<MapScreenState>,
+    mut map_state: ResMut<MapScreenState>,
     scene: Res<SceneState>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
-    mut was_open: Local<bool>,
+    mut was: Local<(bool, bool)>,
 ) {
     let open = map_open(&mode);
-    let opened = open && !*was_open;
-    *was_open = open;
+    let event = open && map_state.event_view;
+    let opened = (open && !was.0) || (event && !was.1);
+    *was = (open, event);
+    let untested = event
+        && map_state
+            .event_selection
+            .is_some_and(|map| map.record.zone_id as i16 <= UNTESTED_EVENT_ZONE);
     let feet = scene.snapshot.self_pos.pos;
-    if !opened || map_state.event_view || !lifts.in_shaft([feet.x, feet.y, feet.z]) {
+    if !opened || untested || !lifts.in_elevator_box([feet.x, feet.y, feet.z]) {
         return;
+    }
+    if event {
+        *mode = InputMode::World;
+        map_state.reset();
     }
     let returned = match &mut *mode {
         InputMode::Menu(stack) => stack.pop(),
@@ -39,7 +52,7 @@ fn refuse_map_on_lift(
     if !returned {
         *mode = InputMode::World;
     }
-    *was_open = false;
+    *was = (false, false);
     feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
         MessageResource::Errors,
         error_message::MAP_ON_ELEVATOR,
@@ -68,8 +81,10 @@ impl Plugin for LiftMapRefusalPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ffxi_dat::main_dll::ZoneMapRecord;
     use ffxi_dat::zone_interaction::ZoneInteraction;
     use kuluu_render::elevators::{Shaft, ShaftDir};
+    use kuluu_render::hud::map_screen::EventMapSelection;
     use kuluu_render::input_mode::{MenuKind, MenuStack};
 
     const SHAFT: [u8; 4] = *b"@3x0";
@@ -151,18 +166,66 @@ mod tests {
         ));
     }
 
+    fn show_event_map(app: &mut App, zone_argument: i16) {
+        let mut map = app.world_mut().resource_mut::<MapScreenState>();
+        map.event_selection = Some(EventMapSelection {
+            requested_submap: 0,
+            record: ZoneMapRecord {
+                zone_id: zone_argument as u16,
+                sub_zone_id: 0,
+                area_index: 0,
+                file_id: 5481,
+                key_item: None,
+                size: 640,
+                x_offset: 0,
+                y_offset: 0,
+            },
+        });
+        map.enter_event_view();
+    }
+
     #[test]
-    fn the_map_opens_off_the_deck_and_in_an_event() {
-        let mut beside = app(0.0);
+    fn the_map_opens_beside_the_shaft() {
+        let mut beside = app(DECK);
+        beside
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = 10.0;
         assert!(open(&mut beside, MenuStack::root()).is_empty());
         assert!(map_open(beside.world().resource::<InputMode>()));
+    }
 
-        let mut event = app(DECK);
-        event
+    #[test]
+    fn the_box_refuses_with_the_deck_away_or_not_yet_known() {
+        let mut away = app(0.0);
+        assert_eq!(open(&mut away, MenuStack::root()), [refusal()]);
+
+        let mut unposed = app(0.0);
+        unposed
             .world_mut()
-            .resource_mut::<MapScreenState>()
-            .event_view = true;
-        assert!(open(&mut event, MenuStack::root()).is_empty());
-        assert!(map_open(event.world().resource::<InputMode>()));
+            .resource_mut::<ZoneElevators>()
+            .heights
+            .clear();
+        assert_eq!(open(&mut unposed, MenuStack::root()), [refusal()]);
+    }
+
+    #[test]
+    fn an_event_map_meets_the_same_test_unless_its_zone_argument_is_very_negative() {
+        let mut refused = app(DECK);
+        show_event_map(&mut refused, -99);
+        assert_eq!(open(&mut refused, MenuStack::root()), [refusal()]);
+        assert!(matches!(
+            refused.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(!refused.world().resource::<MapScreenState>().event_view);
+
+        let mut exempt = app(DECK);
+        show_event_map(&mut exempt, -100);
+        assert!(open(&mut exempt, MenuStack::root()).is_empty());
+        assert!(map_open(exempt.world().resource::<InputMode>()));
     }
 }
