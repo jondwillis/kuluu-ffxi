@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w122",
+ "beads": [
+  "kuluu-next-r023"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-29fae3e3a (implement-084c-stage40), --timing",
+  "server": "shared xi-trial",
+  "host": "laptop"
+ },
+ "cases": [
+  {
+   "case": "another player's name past 10 yalms",
+   "steps": "West Sarutabaruta (115) open ground; reference at !pos 320 -4 -100, Kuluu at !pos 322.5 -4 -105, -115 and -130; cameras level, facing each other.",
+   "result": "The remote name's icon is 28, 15 and 8.5 px wide in the reference and 28, 15 and 9 px in Kuluu at 5, 15 and 30 yalms (1280 wide). Text width stays 0.87 to 0.88 of the reference (different names; known advance difference, kuluu-next-fk50.213).",
+   "verdict": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w122/name-depth-5-15-30.jpg"
+   ]
+  },
+  {
+   "case": "another player's name during the target pulse",
+   "steps": "Same ground at 5 yalms; each client /target's the other. Reference window capture at about 12 fps, Kuluu capture_burst at 8 fps.",
+   "result": "Both names pulse with a period of about 0.75 s. The reference icon holds constant (mean blue 148 to 149); the Kuluu icon pulses with the letters (67 to 81).",
+   "verdict": "different: the pulse scales the icons (kuluu-next-f6s0.37.9, item 3). Waveform shape was not compared.",
+   "evidence": [
+    "artifacts/survey-b64a-w122/name-pulse-frames.jpg",
+    "artifacts/survey-b64a-w122/name-pulse-series.txt"
+   ]
+  }
+ ]
+}

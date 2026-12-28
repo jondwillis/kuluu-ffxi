@@ -1595,7 +1595,7 @@
    "owner_bead": "kuluu-next-f6s0.18.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start (inference)"
@@ -1608,7 +1608,11 @@
     "When the client sends the event end packet relative to the cleanup wait",
     "The input that can also start the end state in f_10096640"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "npc: Event opcode 0x7A case 4 deferred request: peer NPC pose, motion and lines after the event ends (zone 230 event 4001, Treasure Coffer)"
+   ]
   },
   {
    "family": "npc",
@@ -1618,7 +1622,7 @@
    "owner_bead": "kuluu-next-f6s0.18.11.8.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "GM event start; preemption not yet confirmed"
@@ -1635,7 +1639,11 @@
     "The frame in which a new request first runs.",
     "The walk animation during the pause and at the new speed."
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "npc: Event NPC MOVE2 leg with a speed change from a second request mid-leg (zone 23 event 20, actor 16871591)"
+   ]
   },
   {
    "family": "npc",

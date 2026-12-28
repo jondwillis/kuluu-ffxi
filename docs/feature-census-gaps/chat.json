@@ -1124,7 +1124,7 @@
   {
    "family": "chat",
    "scenario": "Event dialogue message window: earlier lines of the same event while the next line waits",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w126)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.102",
    "confidence": "likely",
@@ -1133,7 +1133,12 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/event-lines-and-status-pages-paired-survey-b64a-w126-20261227.json",
+   "scorecard_rows": [
+    "chat: Event dialogue message window: earlier line of the same event while the next line waits (two-line NPC talk)",
+    "chat: Event dialogue: last message line stays on screen for a few seconds after the event ends"
+   ]
   }
  ]
 }

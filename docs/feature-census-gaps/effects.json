@@ -203,22 +203,28 @@
   {
    "family": "effects",
    "scenario": "Particle death burst (section 4 op 0x01): burst copies the rotation, colour and scale of the dying particle (ROM/104/4.DAT ef_1/1081/g006)",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.25",
    "basis": "Static rule; the example effect was never triggered in a paired trial.",
    "reachability": "ROM/104/4.DAT is file 35689 = the Elvaan female weapon-skill base 35531 (FFXiMain.dll table, race 4) + animation 158, which LSB gives to Blade: Ten. An Elvaan female with a katana uses Blade: Ten on a held hare; element census of both clients at the death frame of g006, then a frame.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "effects: Particle death burst copies the dying particle's position, rotation, colour and scale (Blade: Ten g006 to g007)"
+   ]
   },
   {
    "family": "effects",
    "scenario": "Child particles after the parent particle dies: count per frame until they end (Curaga jus1 and jus2)",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.27",
    "basis": "Stage 15 samples at 0.1 s show Kuluu about 0.1 s later in the tail; the step is too coarse for the 2-frame limit.",
    "reachability": "Curaga in both clients; element census each frame, or a routine trace, through the last parent's death.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "effects: Child particles live on after the parent particle dies (Curaga jus1 and jus2)"
+   ]
   },
   {
    "family": "effects",

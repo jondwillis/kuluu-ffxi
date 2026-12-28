@@ -931,6 +931,14 @@
    "bead": "kuluu-next-scfv7",
    "evidence": "artifacts/implement-084c-w749/rwidescan_ref.png",
    "identity": "d433-e4e3d7744"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan: tracking clears after a despawn about 50 and 80 yalms from the player, and how long it takes",
+   "status": "matched",
+   "bead": "kuluu-next-rvly.16",
+   "evidence": "artifacts/survey-b64a-w125/ws80-ref-label.jpg, ws80-sheet.jpg: 80 yalms, both clear about 4.0 s after the DespawnMob line. artifacts/survey-b64a-w125/ws50c-label.jpg: 50 yalms, both clear 3.2-3.9 s. First 50 yalm run: reference about 1.9 s, Kuluu 3.3 s (ws50-sheet.jpg). Forest Hare.",
+   "identity": "b64a-w125-29fae3e3a"
   }
  ]
 }

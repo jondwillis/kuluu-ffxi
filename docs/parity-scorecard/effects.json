@@ -146,6 +146,34 @@
    "bead": "kuluu-next-f6s0.20.39",
    "evidence": "docs/effects-leftovers-paired-observations-survey-b64a-w41-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "effects",
+   "scenario": "Particle death burst copies the dying particle's position, rotation, colour and scale (Blade: Ten g006 to g007)",
+   "status": "matched",
+   "reason": "Element census on both, local server: position, colour, scale and rotation of the burst equal the dying element.",
+   "bead": "kuluu-next-dwfc.4.25",
+   "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "effects",
+   "scenario": "Child particles live on after the parent particle dies (Curaga jus1 and jus2)",
+   "status": "matched",
+   "reason": "Curaga element census, local server: spans and tail counts agree within 2 frames.",
+   "bead": "kuluu-next-dwfc.4.27",
+   "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "effects",
+   "scenario": "Blade: Ten linked generators g009 and g00z",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference runs g009 (5 elements) and g00z; Kuluu has neither.",
+   "bead": "kuluu-next-dwfc.4.47",
+   "evidence": "docs/particle-death-burst-child-paired-survey-b64a-w121-20261227.json",
+   "identity": "b64a-w100-29fae3e3a"
   }
  ]
 }

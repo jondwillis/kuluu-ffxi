@@ -1440,12 +1440,21 @@
   {
    "family": "combat",
    "scenario": "Hip cloth of a trouser body and a robe body in the battle stance and swings, with one weapon and with two",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.5.2",
+   "owner_bead": "kuluu-next-dwfc.5.2.1",
    "basis": "Static tables implemented in 1e50e4f7b (skirt motion selector and off-hand table); no paired view of an engaged player with a waist type 1 or type 2 body.",
    "reachability": "Hume male engaged on a held monster under a zone lease, first with a trouser body and then with a robe body; one weapon, then two (NIN or DNC). Side camera burst through two swings of each hand in both clients with --timing.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "chart": "docs/charts/combat-hip-cloth.md#hip-cloth-in-the-battle-stance-and-swings",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "how a swing routine motion stage picks the final-digit-2 motion of the loaded hip cloth file",
+    "what the hip cloth draws when no loaded file holds the playing motion",
+    "visible result of actor status 3",
+    "what plays the final-digit-6 motions"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "combat",
