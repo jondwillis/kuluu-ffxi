@@ -50,5 +50,6 @@ Markers list (menu `mapv3`, ten rows):
 
 - The row labels were not read. That `mapv3` is the Markers list is inferred from its category pages and marker-valid flags (`f_101fd680`).
 - That a Markers row with no marker is still selectable by the cursor; only the confirm refusal on such a row was read.
+- `f_101fc380` can call itself again, so a category may be skipped. Which categories are skipped was not read.
 - The handler's `+0x38` branch, which gives Left and Right another meaning in one state.
 - The on-screen repeat times.

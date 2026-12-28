@@ -537,10 +537,19 @@
   {
    "family": "map",
    "scenario": "Change Map and Markers lists: held arrow at the first and last row, and repeat rate",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
-   "owner_bead": "kuluu-next-g5xrn",
-   "basis": "implement-084c-w816 2026-12-27, one reading: Up held 0.5 s on the first Change Map row left the reference cursor there; Kuluu wrapped to the last page (docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json, side_observation). A repeat and the Markers list are not observed."
+   "owner_bead": "kuluu-next-f6s0.132",
+   "basis": "implement-084c-w816 2026-12-27, one reading: Up held 0.5 s on the first Change Map row left the reference cursor there; Kuluu wrapped to the last page (docs/two-client-map-pan-keys-paired-implement-084c-w816-20261227.json, side_observation). A repeat and the Markers list are not observed.",
+   "chart": "docs/charts/map-list-held-arrow.md#held-arrow-at-the-first-and-last-row",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Row labels; mapv3 as the Markers list is inferred",
+    "Whether empty Markers rows are selectable",
+    "Which marker categories are skipped",
+    "On-screen repeat times"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "map",

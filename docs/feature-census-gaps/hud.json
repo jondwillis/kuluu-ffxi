@@ -310,11 +310,20 @@
   {
    "family": "hud",
    "scenario": "Compass and clock while these windows are open: Party Member List, GM tell window, fishing ranking board, Search area list with the chat log shown",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.118",
    "basis": "docs/compass-cover-by-window-survey-b64a-w39-20261227.json: no usable stored reference frame",
-   "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area."
+   "reachability": "Party Member List: Commands > Party > Member List in a party. GM tell window: a kind-12 tell prompt to the character. Fishing ranking board: examine the ranking NPC or board and open a ranking. Search area list: chat log shown, then Commands > Search > Area.",
+   "chart": "docs/charts/hud-compass-cover.md#windows-that-hide-the-compass-and-clock",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which menu is the Party Member List; its verdict is not settled",
+    "That the ranking menu is the fishing board",
+    "Parent windows left open behind each window",
+    "Other fade conditions"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "hud",
