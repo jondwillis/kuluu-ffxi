@@ -832,12 +832,10 @@
   {
    "family": "hud",
    "scenario": "Compass monster dot as NIN: fade with distance",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44: still too strong far out. Opacity Kuluu/reference 0.96/1.0 (23), 0.82/0.74 (26), 0.57/0.53 (30), 0.30/0.13 (34), 0.08/0 (35.5). The alpha fits the model but is blended in linear space.",
+   "status": "matched",
    "bead": "kuluu-next-wsj6g",
-   "evidence": "artifacts/implement-d433-w263/ng34_kuluu.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/s46/compass/d23_kuluu.png, artifacts/implement-d433-w313/s46/compass/d26_kuluu.png, artifacts/implement-d433-w313/s46/compass/d30_kuluu.png, artifacts/implement-d433-w313/s46/compass/d34_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "hud",
@@ -883,12 +881,10 @@
    "needs": [
     "kuluu-next-rvly.53"
    ],
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference (231,195,251) lavender; Kuluu (255,77,204) magenta.",
+   "status": "matched",
    "bead": "kuluu-next-rvly.53",
-   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
-   "identity": "november"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/party/above0_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744"
   },
   {
    "family": "hud",

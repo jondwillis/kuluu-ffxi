@@ -5296,12 +5296,10 @@
   {
    "family": "npc",
    "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no body and no nameplate, on any of the four actors tried; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
-   "identity": "d433-w287-a6301f049"
+   "evidence": "docs/stage46-checks-implement-d433-w313-20261227.json; artifacts/implement-d433-w313/l2/look/m46_48_kuluu.png",
+   "identity": "implement-d433-w313-e4e3d7744-inject"
   },
   {
    "family": "npc",
