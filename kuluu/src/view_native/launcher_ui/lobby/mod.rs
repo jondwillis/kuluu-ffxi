@@ -65,6 +65,7 @@ impl bevy::prelude::Plugin for LobbyContractsPlugin {
     fn build(&self, app: &mut bevy::prelude::App) {
         use bevy::prelude::IntoScheduleConfigs;
         app.add_message::<LoginRequested>()
+            .add_message::<LoginAfterRename>()
             .add_message::<RenameRequested>()
             .add_message::<PadConfigRequested>()
             .init_resource::<LobbyPromptOpen>()
@@ -110,6 +111,16 @@ pub(crate) struct WorldEntryHold {
 /// reads it and asks Yes or No; it alone submits the login.
 #[derive(bevy::prelude::Message, Clone, Debug)]
 pub(crate) struct LoginRequested(pub kuluu_session::lobby_client::CharSlot);
+
+/// The server accepted this character's new name. The login confirmation
+/// submits the login with no question, as the reference goes straight on.
+#[derive(bevy::prelude::Message, Clone, Debug)]
+pub(crate) struct LoginAfterRename(pub kuluu_session::lobby_client::CharSlot);
+
+/// Present while the login that followed a rename runs. A failure there
+/// leaves character select.
+#[derive(bevy::prelude::Resource, Debug)]
+pub(crate) struct SubmittedAfterRename;
 
 /// The roster asks for a new name for this rename-required character. The
 /// rename prompt reads it; the character cannot log in until it is renamed.
