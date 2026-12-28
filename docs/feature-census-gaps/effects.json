@@ -249,7 +249,7 @@
    "state": "charted 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.2",
-   "basis": "Static read and DAT scan 2026-12-28; no client run",
+   "basis": "Static read and DAT scan 2026-12-28. One paired look (survey-b64a-w148, 11 to 13 fps) saw a blue phase of about 0.2 s in the reference and none in Kuluu c2bbe071a, which decodes 0xA1. Too few frames to score; repeat at 30 fps.",
    "chart": "docs/charts/effects-routine-colour-stage.md#routine-colour-stage-0xa1",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -257,7 +257,7 @@
     "whether an update lands between 0xA1 and the next stage",
     "colour on screen"
    ],
-   "chart_kuluu": "missing",
+   "chart_kuluu": "differs",
    "reachability": "Elvaan male actor, target a second character, !injectaction 3 257; docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
   },
   {
@@ -266,11 +266,20 @@
    "state": "scored 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
-   "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named",
+   "basis": "Static read and DAT scan 2026-12-28, then paired by survey-b64a-w148 (docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json).",
    "chart_held": true,
    "scorecard_rows": [
     "effects: Routine colour lock of a parent routine against the overlay colour of its sub-routine (file 51111)"
-   ]
+   ],
+   "chart": "docs/charts/effects-routine-colour-stage.md#routine-colour-lock-against-overlay-stages",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "sub-routine case rests on the owner compare alone",
+    "default overlay colour and how the overlay reaches the screen",
+    "pairs across two files not surveyed"
+   ],
+   "chart_kuluu": "missing",
+   "reachability": "!injectaction 11 1464 (file 51111), or self-target !injectaction 11 2267 (file 87010); docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
   }
  ]
 }
