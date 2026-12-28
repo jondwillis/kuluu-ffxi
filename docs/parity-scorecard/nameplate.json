@@ -561,12 +561,12 @@
   {
    "family": "nameplate",
    "scenario": "NPC name hidden by name_vis bit 0x08 (GM hideName)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference hides the name; Kuluu 176b6a6db keeps it. Fix written, not built or re-trialled.",
+   "reason": "Kuluu cbccdf364 hides the name while set, keeps the Target gauge and shows the name again, as recorded for the reference.",
    "bead": "kuluu-next-xwgdy",
-   "evidence": "docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json; artifacts/implement-084c-w778/hid_kul2.jpg; ref 4cb22de1 game 30261102_0, Kuluu 176b6a6db",
-   "identity": "november"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/hn3/f000000.png; artifacts/implement-d433-w327/hn4/f000000.png; reference docs/targeting-menu-zoom-paired-observations-implement-084c-w778-20261226.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "nameplate",

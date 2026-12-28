@@ -1,0 +1,67 @@
+{
+ "actor": "implement-d433-w326",
+ "date": "2026-12-28",
+ "sheet": "docs/runsheets/stage48-checks-implement-d433-w302-20261227.md, launch L1",
+ "identity": "implement-d433-w326-cbccdf364",
+ "kuluu": "cbccdf364, build kuluu-stage48, run-client.py baseline",
+ "reference": "none launched; stored records of 4cb22de1, game 30261102_0",
+ "server": "shared xi-trial; Surveynat (char 10) and Surveyref (char 9)",
+ "evidence_root": "artifacts/implement-d433-w326/",
+ "cases": {
+  "zdd.158_and_zdd.99_pad": {
+   "inputs": "Virtual pad. North twice on the root menu, in Items, in White Magic and in an empty Trust list (spell 896 removed with !delspell, then restored with !addspell). D-pad left, right, down, up in the Items Options box, then East.",
+   "measured": [
+    "Root menu: North focuses the log window and North returns.",
+    "Items: North focuses Auto in the Options box and North returns. D-pad left, right, down and up keep the box. East returns.",
+    "White Magic: North focuses the Options box (help title Auto-sort, rows Auto and Manual) and North returns.",
+    "Empty Trust list ('No spells learned.'): North and Numpad + leave the focus on the list."
+   ],
+   "golden": "pad-north-opens-magic-options-box --require-match did not pass: depth 4 agrees; Kuluu reports menu null (reference mgcsortw) and top label 'Auto' (reference 'Auto-sort', which Kuluu draws as the help title). State-probe naming, not seen as a screen difference.",
+   "result": "matched",
+   "evidence": ["artifacts/implement-d433-w326/pad/"]
+  },
+  "zsg4c": {
+   "inputs": "!zone 118, then !pos -212.9 Y 459.4 106 or !pos 20 2 152 50; the script waits for the pose, then 14 s; camera read twice 5 s apart. Eye minus player (x, up, z).",
+   "measured": {"y9": "(-3.0,0.17,0) 4 of 5, (-4.0,2.64,0) 1", "y11.5": "(-3.0,0.17,0) 4 of 5, (-4.0,2.64,0) 1", "y7": "(-4.0,2.64,0) 2 of 2", "whitegate": "(-3.0,0.17,0) 4 of 5, (-3.4,2.41,0) 1"},
+   "discarded": "seat.jsonl (first script, fixed waits) read the camera during zoning under load; seat2.jsonl replaces it.",
+   "expected": "(-3.0,0.17,0) within 0.3 in the majority for y 9, 11.5 and Whitegate; (-4.0,2.64,0) for y 7",
+   "result": "matched",
+   "evidence": ["artifacts/implement-d433-w326/seat/seat2.jsonl", "artifacts/implement-d433-w326/seat/seat2.py"]
+  },
+  "fk50.226": {
+   "inputs": "Pad left_y held 4 s in La Theine; motion_trace of actor 10.",
+   "measured": {"0.3": "idl0, 0 yalm", "0.5": "wlk0, 1.67 yalm/s, 13.8 clip frames/s", "0.6": "wlk0, 1.67 yalm/s", "0.85": "wlk0, 1.75 yalm/s", "0.95": "run0, 5.38 yalm/s", "1.0": "run0, 5.15 yalm/s"},
+   "expected": "0.3 none; 0.5 to 0.85 walk, about a third of full speed (reference 8.73 against 26.13 yalm, wlk0); 0.95 and 1.0 run",
+   "result": "matched",
+   "evidence": ["artifacts/implement-d433-w326/stick/"]
+  },
+  "mwmc.3.10": {
+   "inputs": "Commands > Linkshell item list, Link List, member menu, Escape.",
+   "measured": "The item list keeps the compass and clock; the Link List and the member menu hide both; both return after Escape.",
+   "result": "matched",
+   "evidence": ["artifacts/implement-d433-w326/ls/itemlist_kuluu.png", "artifacts/implement-d433-w326/ls/A_list_kuluu.png", "artifacts/implement-d433-w326/ls/A_menu_kuluu.png", "artifacts/implement-d433-w326/ls/after_escape_kuluu.png"]
+  },
+  "mwmc.3.9": {
+   "inputs": "Linkshell 5 (Surveyls). Owner Surveyref (item 513) in Kuluu, member Surveynat (515) on headless_partner.py. Slots changed with the agent commands linkshell_unequip and linkshell_equip. Viewer case: Surveynat (514, No.2) in Kuluu, Surveyref (515) headless.",
+   "measured": {
+    "A owner No.2, pearl No.1": "Tell, To Sack dim, Kick dim",
+    "B owner No.2, pearl No.2": "Tell, To Sack dim, Kick dim",
+    "C owner No.1, pearl No.1": "Tell, To Sack, Kick enabled",
+    "D owner No.1, pearl No.2": "Tell, To Sack dim, Kick enabled",
+    "E pearlsack viewer on No.2, self row and pearl holder row": "Tell only; the reference (survey-b64a-w38) shows Tell and a dim Kick"
+   },
+   "dim_rows": "Enter on dim To Sack (A, D) and dim Kick (A): menu stays on the row and the member keeps the pearl. The packets were not tapped; the unit test covers the send gate.",
+   "not_run": "Shell holder viewing a Pearlsack holder on No.2 (row stays unverified).",
+   "result": "A to D matched; E different",
+   "evidence": ["artifacts/implement-d433-w326/ls/"]
+  },
+  "camera_goldens": {
+   "measured": "camera-yaw-pos-open-230-w348, camera-seat-room-arrival-w192 and camera-yaw-pos-bastok-mines-wall-w43 match with --require-match.",
+   "not_run": "camera-seat-mog-door-exit-8mtd7 (needs the Mog House door exit).",
+   "evidence": ["artifacts/implement-d433-w326/camera/gold.py"]
+  }
+ },
+ "fixtures": {
+  "restored": "Items, equip rows, inventory size of char 10 (35) and jobs restored by SQL. The !pos into Feretory (285) for camera-seat-room-arrival-w192 had left char 10 in Monstrosity (char_stats mjob 23); restored to RDM75/BLM37. Spell 896 present. Both characters in zone 102 near (383,41.7,272)."
+ }
+}

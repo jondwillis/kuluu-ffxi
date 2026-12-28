@@ -12146,12 +12146,12 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: stone pillar seen through the open door",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "2026-12-27 survey-b64a-w91: camera position and yaw read equal from both clients. The reference shows the pillar; Kuluu does not. Kuluu draws the airship hall offset to the right, more with distance (door centre 705 px against 641, lamp centre 682 against 642, of 1280), so the hall wall hides the pillar. The pillar itself is not shown to be missing. Next: compare the docked ship model transform (yaw) with the reference.",
+   "reason": "Kuluu cbccdf364 at Vana 18:40: lamp fixtures at x 483 and 800, door centre 640, and the pillar and crossed timbers show through the door, as the reference frame.",
    "bead": "kuluu-next-fk50.224",
-   "evidence": "artifacts/survey-b64a-w91/bastok/",
-   "identity": "d433-w256-e5344e35b"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l2_dock1/f000000.png; reference artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "world-render",
@@ -12437,12 +12437,12 @@
   {
    "family": "world-render",
    "scenario": "Northern San d'Oria holiday trees: every tree in view is drawn, near and beyond 35 yalms",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 176b6a6db drops a tree whose model middle is left of the view, and trees beyond 35 yalms. The reference gives bodies to the nearest 50 actors at any distance. Both fixes are uncompiled.",
+   "reason": "Kuluu cbccdf364 submits 17725440, 17725441 and 17725449 at both recorded poses, as the reference draws them.",
    "bead": "kuluu-next-6456g",
-   "evidence": "docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json; docs/actor-body-limit-paired-implement-084c-w776-20261226.json; artifacts/implement-084c-w776/tree",
-   "identity": "084c-w776-176b6a6db"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/model_draws_231.json; artifacts/implement-d433-w327/model_draws_231_near.json; reference docs/holiday-tree-draw-paired-implement-084c-w776-20261226.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "world-render",
@@ -12775,10 +12775,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Body lift, height and timing now match. The finish light column is brighter in Kuluu: mean luma about 0.6 against 0.45 mid flash.",
+   "reason": "Body lift, height and timing match. The finish light column is brighter in Kuluu (upper-frame mean luma up to 0.72 against 0.60). Element count, colour, alpha, stage factor and blend do not explain it.",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
-   "identity": "implement-d433-w323-cbccdf364"
+   "evidence": "docs/effect-brightness-paired-implement-d433-w328-20261228.json",
+   "identity": "implement-d433-w328-cbccdf364"
   },
   {
    "family": "world-render",
@@ -12919,12 +12919,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family huf (model 37): mob skill animation 169 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Motion, bubbles, burst and cloud agree. The combat line differs: 'Tachi: Kagero' in the reference, 'Tachi Kagero' in Kuluu.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Both clients print \"The Synmob uses Tachi: Kagero.\" and the damage line. Caster clips wz11 then wz10 in both; blue burst and bubbles on the target at the same times.",
    "bead": "kuluu-next-w7r7.182",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/6.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -12983,22 +12982,20 @@
   {
    "family": "world-render",
    "scenario": "Monster family humes_Ingrid (model 2732): mob skill animation 1036 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays the leap, flash and purple burst; Kuluu draws no motion and no effect (combat line only), in two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Clips wz40..wz90 in both. Mob held on the target from 1.17 to 2.89 s (1.72 s) in Kuluu, 0.81 to 2.49 s (1.68 s) in the reference. Flash, blade arcs, burst and return show in both.",
    "bead": "kuluu-next-w7r7.180",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/14.jpg artifacts/survey-b64a-w104/14r.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
    "scenario": "Monster family ork (model 627): model routine cnt0 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine cnt0: the reference mob jumps with a red or purple puff; Kuluu stays idle, in two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Clip at00 in both (1.35 s in both); red then purple puff at the same clip time.",
    "bead": "kuluu-next-w7r7.181",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/15.jpg artifacts/survey-b64a-w104/15r.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13070,22 +13067,20 @@
   {
    "family": "world-render",
    "scenario": "Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hell Slash: clip, sparks, ring, burst and combat line agree. After the burst the reference dust lies low at the target feet; Kuluu draws a cloud up and left of the target at shoulder height. Three runs, one with the other character as target.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Ring then dust cloud low around the target feet in both, for each client viewing its own character as target.",
    "bead": "kuluu-next-w7r7.185",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/18_dust_crop.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
    "scenario": "Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Dragon Breath: clip, impact and combat line agree. Kuluu draws a long fire stream from about 2.0 s; the reference draws a short one only from about 3.6 s. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Fire first visible wz20+3.28 s in Kuluu and wz20+3.29 s in the reference (own-target runs); short stream of similar size; none at 2.0 s.",
    "bead": "kuluu-next-w7r7.186",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/19_breath.jpg",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13108,12 +13103,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine calg: Kuluu raises the mob arm; the reference mob does not move. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: calg and shlg: only idl0-2 and eye3 layers in both clients. lc01 control: sf00 then sf10 in both.",
    "bead": "kuluu-next-w7r7.188",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/22.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13127,12 +13121,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine shlg: Kuluu spreads both arms and returns; the reference mob does not move. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: calg and shlg: only idl0-2 and eye3 layers in both clients. lc01 control: sf00 then sf10 in both.",
    "bead": "kuluu-next-w7r7.188",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/24.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",

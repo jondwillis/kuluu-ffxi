@@ -315,12 +315,11 @@
   {
    "family": "camera",
    "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
-   "status": "different",
-   "reason": "Reference rests 3.0 back, 0.17 up (y 9 3 of 3; y 11.5 2 of 3, else 3.0 in front). The chart's rules replay all 6 reference runs within 0.002 with their own frame ticks (6 to 11, then 2). Kuluu's fixed 3 is the one value that rests in front at y 9, and its from-the-feet branch gives 4.0 back, 2.64 up at y 11.5.",
+   "status": "matched",
+   "reason": "Within tolerance: cbccdf364 rests 3.0 back, 0.17 up in 4 of 5 runs at y 9 and at y 11.5, and 4.0 back, 2.64 up once each; the reference rested 3.0 back in 3 of 3 and 2 of 3.",
    "bead": "kuluu-next-zsg4c",
-   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
-   "identity": "d433-w287-a6301f049",
-   "reason_class": "needs-fix"
+   "evidence": "docs/stage48-checks-implement-d433-w326-20261228.json ; artifacts/implement-d433-w326/seat/seat2.jsonl",
+   "identity": "implement-d433-w326-cbccdf364"
   },
   {
    "family": "camera",

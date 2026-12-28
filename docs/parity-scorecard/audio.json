@@ -809,12 +809,12 @@
   {
    "family": "audio",
    "scenario": "Ferry voyage music after its track ends (a track with no loop point)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "The reference plays 106 once, 198 s, and is then silent (two voyages). Kuluu logs no loop point and its code loops the track; its audible output was not recorded.",
+   "reason": "Kuluu cbccdf364 starts 106 once with no loop point and reports no loop or restart over 262 s; a looping track still loops. Audible output was not recorded.",
    "bead": "kuluu-next-zm81.59",
-   "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
-   "identity": "november-instrumented-audio"
+   "evidence": "docs/stage48-checks-implement-d433-w327-20261228.json; artifacts/implement-d433-w327/l1-bgm.txt; artifacts/implement-d433-w327/l1-chat_log.json",
+   "identity": "implement-d433-w327-cbccdf364"
   },
   {
    "family": "audio",
