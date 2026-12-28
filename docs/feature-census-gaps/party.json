@@ -512,15 +512,15 @@
   {
    "family": "party",
    "scenario": "Party row cursor marker colour beyond the command's range and at its limit",
-   "state": "scored",
+   "state": "scored 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.37.22",
    "basis": "Static reading f_10204390 (Bead kuluu-next-f6s0.37.18 notes, commit 25e18b8c2)",
-   "confidence": "charted",
+   "confidence": "exists",
    "reachability": "LSB trial/private",
    "chart_held": true,
    "scorecard_rows": [
-    "targeting: Party sub-target cursor marker colour by range for /ma \"Cure\" <stpt>: blue-violet in range, yellow at the limit, red beyond"
+    "party: Party row cursor marker colour beyond the command's range and at its limit"
    ],
    "evidence": "artifacts/survey-b64a-w131/cure-cursor-20-21-22.png"
   }
