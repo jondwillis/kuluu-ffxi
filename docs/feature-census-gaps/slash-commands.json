@@ -280,12 +280,12 @@
   {
    "family": "slash-commands",
    "scenario": "/jump own hop start time after Enter, hop count, and the motion when the server refuses the jump",
-   "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. Kuluu plays on s2c 0x11E; delay not measured. Refused case not observed.",
+   "basis": "Reference 2026-12-26 (implement-084c-w601): hop starts 0.17 to 0.27 s before c2s 0x11D. 2026-12-27 survey-b64a-w115: start and hop count observed; row undecided (late-echo resend, kuluu-next-1yjl.141). The refused case is its own gap. Close this gap when 1yjl.141 is decided.",
    "reachability": "Both clients outdoors, type /jump and capture frames with send times; repeat in a state where the server refuses the jump.",
    "owner_bead": "kuluu-next-1yjl.131",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored 2026-12-27 (survey-b64a-w115): start and hop count in the row, kuluu-next-1yjl.141; refused jump split off",
+   "state": "open",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
