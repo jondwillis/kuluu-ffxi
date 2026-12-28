@@ -12919,12 +12919,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family huf (model 37): mob skill animation 169 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Motion, bubbles, burst and cloud agree. The combat line differs: 'Tachi: Kagero' in the reference, 'Tachi Kagero' in Kuluu.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Both clients print \"The Synmob uses Tachi: Kagero.\" and the damage line. Caster clips wz11 then wz10 in both; blue burst and bubbles on the target at the same times.",
    "bead": "kuluu-next-w7r7.182",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/6.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -12983,22 +12982,20 @@
   {
    "family": "world-render",
    "scenario": "Monster family humes_Ingrid (model 2732): mob skill animation 1036 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays the leap, flash and purple burst; Kuluu draws no motion and no effect (combat line only), in two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Clips wz40..wz90 in both. Mob held on the target from 1.17 to 2.89 s (1.72 s) in Kuluu, 0.81 to 2.49 s (1.68 s) in the reference. Flash, blade arcs, burst and return show in both.",
    "bead": "kuluu-next-w7r7.180",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/14.jpg artifacts/survey-b64a-w104/14r.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
    "scenario": "Monster family ork (model 627): model routine cnt0 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine cnt0: the reference mob jumps with a red or purple puff; Kuluu stays idle, in two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Clip at00 in both (1.35 s in both); red then purple puff at the same clip time.",
    "bead": "kuluu-next-w7r7.181",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json | artifacts/survey-b64a-w104/15.jpg artifacts/survey-b64a-w104/15r.jpg",
-   "identity": "b64a-w104-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13070,22 +13067,20 @@
   {
    "family": "world-render",
    "scenario": "Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hell Slash: clip, sparks, ring, burst and combat line agree. After the burst the reference dust lies low at the target feet; Kuluu draws a cloud up and left of the target at shoulder height. Three runs, one with the other character as target.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Ring then dust cloud low around the target feet in both, for each client viewing its own character as target.",
    "bead": "kuluu-next-w7r7.185",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/18_dust_crop.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
    "scenario": "Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Dragon Breath: clip, impact and combat line agree. Kuluu draws a long fire stream from about 2.0 s; the reference draws a short one only from about 3.6 s. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: Fire first visible wz20+3.28 s in Kuluu and wz20+3.29 s in the reference (own-target runs); short stream of similar size; none at 2.0 s.",
    "bead": "kuluu-next-w7r7.186",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/19_breath.jpg",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13108,12 +13103,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine calg: Kuluu raises the mob arm; the reference mob does not move. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: calg and shlg: only idl0-2 and eye3 layers in both clients. lc01 control: sf00 then sf10 in both.",
    "bead": "kuluu-next-w7r7.188",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/22.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",
@@ -13127,12 +13121,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Routine shlg: Kuluu spreads both arms and returns; the reference mob does not move. Two runs.",
+   "status": "matched",
+   "reason": "Paired a428e09cc: calg and shlg: only idl0-2 and eye3 layers in both clients. lc01 control: sf00 then sf10 in both.",
    "bead": "kuluu-next-w7r7.188",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/24.png",
-   "identity": "b64a-w107-29fae3e3a"
+   "evidence": "docs/stage49-checks-implement-d433-w330-20261228.json",
+   "identity": "implement-d433-w330-a428e09cc"
   },
   {
    "family": "world-render",

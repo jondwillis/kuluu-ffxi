@@ -1,0 +1,144 @@
+{
+ "record": "Stage 49 L1 as a live pair",
+ "actor": "implement-d433-w330",
+ "date": "2026-12-28",
+ "identity": "implement-d433-w330-a428e09cc",
+ "setup": "Private local slot 0 (--why inject), zone 270, Shadecheck (reference) and Shadenative (Kuluu) at -180,30,-314/-316; !synmob hold 4 yalms east. Lines sent by the reference unless stated. A bystander receives an injected action later than the sender, so times are compared from each client clip start.",
+ "pacing": "Kuluu perf summaries: median 28.5 fps, maximum 29.2; 12 to 17 fps during the first captures (w182) while a build ran and the client loaded. Window capture ran at 12 to 18 fps.",
+ "cases": [
+  {
+   "bead": "kuluu-next-w7r7.182",
+   "measured": "Both clients print \"The Synmob uses Tachi: Kagero.\" and the damage line. Caster clips wz11 then wz10 in both; blue burst and bubbles on the target at the same times.",
+   "expected": "Same line, motion and effect as the reference.",
+   "row": "matched (model 37 animation 169)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w182_sheet.png",
+    "artifacts/implement-d433-w330/w182_mob.png",
+    "artifacts/implement-d433-w330/w182_popup.png",
+    "artifacts/implement-d433-w330/w182/mt/ref_trace.json",
+    "artifacts/implement-d433-w330/w182/mt/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push"
+  },
+  {
+   "bead": "kuluu-next-w7r7.183",
+   "measured": "Line sent from Kuluu: POPUP target=8 text=5 style=SelfDamage; Kuluu number red, the bystander reference draws it pale.",
+   "expected": "Red on the local player victim.",
+   "row": "already matched; unchanged",
+   "evidence": [
+    "artifacts/implement-d433-w330/w182_popup.png",
+    "artifacts/implement-d433-w330/kuluu.log"
+   ],
+   "ready_to_close": "yes, after the push, if the category 11 unit test passes (the w63 test run; not checked here)"
+  },
+  {
+   "bead": "kuluu-next-w7r7.180",
+   "measured": "Clips wz40..wz90 in both. Mob held on the target from 1.17 to 2.89 s (1.72 s) in Kuluu, 0.81 to 2.49 s (1.68 s) in the reference. Flash, blade arcs, burst and return show in both.",
+   "expected": "98/60 = 1.63 s hold, leap, flash, burst.",
+   "row": "matched (model 2732 animation 1036)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w180_sheet.png",
+    "artifacts/implement-d433-w330/w180/mt/ref_trace.json",
+    "artifacts/implement-d433-w330/w180/mt/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push"
+  },
+  {
+   "bead": "kuluu-next-w7r7.181",
+   "measured": "Clip at00 in both (1.35 s in both); red then purple puff at the same clip time.",
+   "expected": "Jump motion and puff of the reference.",
+   "row": "matched (model 627 cnt0)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w181_sheet.png",
+    "artifacts/implement-d433-w330/w181/mt/ref_trace.json",
+    "artifacts/implement-d433-w330/w181/mt/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push. The walking cnf0 case was not run."
+  },
+  {
+   "bead": "kuluu-next-w7r7.185",
+   "measured": "Ring then dust cloud low around the target feet in both, for each client viewing its own character as target.",
+   "expected": "Dust at the target feet.",
+   "row": "matched (model 569 animation 222)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w185_dust.png",
+    "artifacts/implement-d433-w330/w185_sheet.png",
+    "artifacts/implement-d433-w330/w185/burst.json",
+    "artifacts/implement-d433-w330/w185k/burst.json"
+   ],
+   "ready_to_close": "yes, after the push"
+  },
+  {
+   "bead": "kuluu-next-w7r7.186",
+   "measured": "Fire first visible wz20+3.28 s in Kuluu and wz20+3.29 s in the reference (own-target runs); short stream of similar size; none at 2.0 s.",
+   "expected": "Start within 0.3 s, similar extent.",
+   "row": "matched (model 608 animation 655)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w186_fire.png",
+    "artifacts/implement-d433-w330/w186b/burst.json",
+    "artifacts/implement-d433-w330/w186b/ref_trace.json",
+    "artifacts/implement-d433-w330/w186k/burst.json",
+    "artifacts/implement-d433-w330/w186k/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push"
+  },
+  {
+   "bead": "kuluu-next-w7r7.188",
+   "measured": "calg and shlg: only idl0-2 and eye3 layers in both clients. lc01 control: sf00 then sf10 in both.",
+   "expected": "No motion for calg and shlg.",
+   "row": "matched (both rows)",
+   "evidence": [
+    "artifacts/implement-d433-w330/w188_sheet.png",
+    "artifacts/implement-d433-w330/w188_calg/ref_trace.json",
+    "artifacts/implement-d433-w330/w188_calg/kul_trace.json",
+    "artifacts/implement-d433-w330/w188_shlg/ref_trace.json",
+    "artifacts/implement-d433-w330/w188_shlg/kul_trace.json",
+    "artifacts/implement-d433-w330/w188_lc01/ref_trace.json",
+    "artifacts/implement-d433-w330/w188_lc01/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push, if the ranged_motion tests pass (the w63 test run; not checked here)"
+  },
+  {
+   "bead": "kuluu-next-1yjl.11.7",
+   "measured": "Foot Kick (mobskill 257, synmob 268): ma00 then wz20 in both, leap, impact flash, dust and number; flash about 1.4 to 1.6 s after ma00 in both. Wild Oats passed in w323.",
+   "expected": "Foot Kick still matches.",
+   "row": "already matched; unchanged",
+   "evidence": [
+    "artifacts/implement-d433-w330/w117_sheet.png",
+    "artifacts/implement-d433-w330/w117b_sheet.png",
+    "artifacts/implement-d433-w330/w117/ref_trace.json",
+    "artifacts/implement-d433-w330/w117/kul_trace.json",
+    "artifacts/implement-d433-w330/w117b/ref_trace.json",
+    "artifacts/implement-d433-w330/w117b/kul_trace.json"
+   ],
+   "ready_to_close": "yes, after the push of stage 49"
+  }
+ ],
+ "risk_checks": {
+  "attach_mode_10_ambience": "Zone 270 looks the same in both clients at idle. No other zone was viewed.",
+  "weapon_skill_names": "Covered by the id 147 line.",
+  "cnt0_counter": {
+   "result": "MNK75 with COUNTER +100 (GM addMod), engaged: two \"countered\" lines. Both clients logged 17 swing clips at matching times (within 0.3 s); three consecutive swings differ (at00 against at10). Not attributed to the change.",
+   "evidence": [
+    "artifacts/implement-d433-w330/counter_ref.json",
+    "artifacts/implement-d433-w330/counter_kul.json"
+   ]
+  },
+  "song_pose_no_ranged_weapon": {
+   "result": "DIFFERS. The reference loops sk10 (limit 8) until release; Kuluu plays it once (limit 1) and idles until sk20. Seen for own cast and another caster. Reraise (mw00) loops in both. Filed kuluu-next-w7r7.189. Whether it predates stage 49 is not established.",
+   "evidence": [
+    "artifacts/implement-d433-w330/brd/ref_trace.json",
+    "artifacts/implement-d433-w330/brd/kul_trace.json",
+    "artifacts/implement-d433-w330/brd_ref/ref_trace.json",
+    "artifacts/implement-d433-w330/brd_ref/kul_trace.json",
+    "artifacts/implement-d433-w330/whm_ref/ref_trace.json",
+    "artifacts/implement-d433-w330/whm_ref/kul_trace.json"
+   ]
+  }
+ },
+ "not_run": {
+  "kuluu-next-w7r7.171": "context limit; next check unchanged in the last w322 Bead note",
+  "kuluu-next-w7r7.177": "context limit; next check in docs/effect-brightness-paired-implement-d433-w328-20261228.json",
+  "kuluu-next-w7r7.173": "context limit; same record"
+ }
+}
