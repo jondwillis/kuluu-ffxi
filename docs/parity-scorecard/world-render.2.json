@@ -12564,11 +12564,12 @@
    "family": "world-render",
    "scenario": "Another player on GM !mount with no earlier /mount (0x00D mount index 0): rider, mount and nameplate",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference draws nothing with mount index 0; a first /mount in the same spawn then drew no rider body. Kuluu draws rider, mount and nameplate. Proposed: intentional, reference-defect.",
+   "reason_class": "intentional",
+   "reason": "A GM !mount leaves the mount index at 0 in 0x00D. The reference then draws neither the other player nor the mount, and a first /mount in the same spawn drew no rider body. Kuluu keeps the player visible with mount and nameplate. A normal /mount sets the index, and both clients then agree.",
    "bead": "kuluu-next-qefrj",
    "evidence": "docs/two-client-remote-mount-paired-implement-084c-w816-20261227.json",
-   "identity": "implement-084c-w816-fec83f0f7"
+   "identity": "implement-084c-w816-fec83f0f7",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
