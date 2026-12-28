@@ -820,7 +820,7 @@ fn a_keyed_stop_opcode_names_the_idle_motion() {
         ]
         .concat();
         for (program, actor) in [
-            (event_entity, ActorLookup::EVENT_ENTITY),
+            (event_entity, ActorLookup(ACTOR)),
             (named, ActorLookup(OTHER)),
         ] {
             let expected = if key == [0; 4] {

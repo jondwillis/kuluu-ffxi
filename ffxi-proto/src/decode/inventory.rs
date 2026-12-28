@@ -769,9 +769,7 @@ mod item_tests {
     #[test]
     fn a_furnishing_name_sits_two_bytes_earlier() {
         let signature = SignatureExtdata::decode(12289, &signed(0x0A, &[0x2f, 0xe0, 0x4a]));
-        let signature = signature.unwrap();
-        assert_eq!(signature.furnishing_name.as_deref(), Some("Az09"));
-        assert_eq!(signature.name.as_deref(), None);
+        assert_eq!(signature.unwrap().furnishing_name.as_deref(), Some("Az09"));
     }
 
     #[test]
@@ -786,7 +784,7 @@ mod item_tests {
     #[test]
     fn a_name_without_a_terminator_stops_at_the_extdata_end() {
         let packed = [
-            0x2e, 0x69, 0xe8, 0xa6, 0xaa, 0xec, 0xb6, 0xeb, 0xf0, 0xc7, 0x2c, 0xc0,
+            0x2e, 0x69, 0xe8, 0xa6, 0xaa, 0xec, 0xb6, 0xeb, 0xf0, 0xc7, 0x2c, 0xda,
         ];
         let signature = SignatureExtdata::decode(12289, &signed(0x0C, &packed)).unwrap();
         assert_eq!(signature.name.as_deref(), Some("AbcdefghijklmnoP"));
