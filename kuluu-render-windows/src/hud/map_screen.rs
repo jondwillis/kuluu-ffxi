@@ -568,6 +568,14 @@ pub fn map_cursor_move(cursor: Vec2, dir: Vec2, secs: f32, window: Vec2) -> (Vec
     (held, (target - held) * window)
 }
 
+/// Move the placement cursor to the pointer, `pointer` a share of the map window as the cursor
+/// is. Returns as [`map_cursor_move`] does: past the box the map scrolls by the excess
+/// (`FFXiMain.dll` 30261102_0 VA 0x101F0670).
+pub fn map_cursor_drag(pointer: Vec2, window: Vec2) -> (Vec2, Vec2) {
+    let held = pointer.clamp(MAP_CURSOR_MIN_UV, MAP_CURSOR_MAX_UV);
+    (held, (pointer - held) * window)
+}
+
 /// Image and backdrop alpha of a map that hides the world: an event map and a
 /// route chart. Linear-light equivalents fitted to the Bastok event frames
 /// (`docs/bastok-opening-map-observations.md`). The reference airship and ferry
@@ -1177,6 +1185,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             spawn_no_map_stamp(root);
             root.spawn((
                 MapScreenOverlayLayer,
+                bevy::ui::RelativeCursorPosition::default(),
                 Node {
                     position_type: PositionType::Absolute,
                     top: Val::ZERO,
@@ -1903,6 +1912,16 @@ mod tests {
             &ChangeMapCatalog::default(),
             &[],
         )
+    }
+
+    #[test]
+    fn a_pointer_past_the_cursor_box_scrolls_the_map_by_the_excess() {
+        let window = Vec2::new(512.0, 448.0);
+        let inside = Vec2::new(0.5, 0.5);
+        assert_eq!(map_cursor_drag(inside, window), (inside, Vec2::ZERO));
+        let (held, scroll) = map_cursor_drag(Vec2::new(1.0, MAP_CURSOR_MIN_UV.y), window);
+        assert_eq!(held, Vec2::new(MAP_CURSOR_MAX_UV.x, MAP_CURSOR_MIN_UV.y));
+        assert_eq!(scroll, Vec2::new((1.0 - MAP_CURSOR_MAX_UV.x) * 512.0, 0.0));
     }
 
     #[test]
