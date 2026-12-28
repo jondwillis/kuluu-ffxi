@@ -841,11 +841,12 @@
   {
    "family": "communication",
    "scenario": "/sea result rows: party and self name colour and flag marker",
-   "status": "matched",
+   "status": "unverified",
    "bead": "kuluu-next-zdd.113",
    "evidence": "artifacts/implement-b978-w41/search/sea-rows.jpg; docs/search-result-row-marks-20261222.json",
    "identity": "november",
-   "reason": "Reference 4cb22de1 baseline and Kuluu branch implement-b978-w41, local server slot, 2026-12-22: self yellow and party cyan, language letters J E G F on seeking and auto-party rows including anonymous ones, and green, orange, away and hidden marks. Kuluu draws whole names where the reference cuts coloured names short (scalable column), and square marks where the reference draws orbs."
+   "reason": "Self yellow, party cyan, the language letters and the mark colours agreed on 2026-12-22. Kuluu now draws the seeking, auto party and away marks round and cuts long names by their drawn width, as the reference does; no paired look shows them yet. The mark of a player with several flags was not observed.",
+   "reason_class": "undecided"
   },
   {
    "family": "communication",

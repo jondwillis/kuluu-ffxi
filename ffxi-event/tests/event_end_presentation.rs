@@ -3,7 +3,7 @@
 //! advances its lines on their own timers (kuluu-next-yxn4.93). Skips without a
 //! retail DAT install.
 
-use ffxi_dat::dmsg::{SegmentWait, StringDat};
+use ffxi_dat::dmsg::{SegmentWait, StringDat, TICKS_PER_SECOND};
 use ffxi_dat::event_dat::EventDat;
 use ffxi_event::vm::scene::EventPosition;
 use ffxi_event::{DialogRunner, DialogStep, EventCue, EventVm, SCHEDULER_FADE_DAT_ID};
@@ -80,7 +80,7 @@ fn beaucedine_mirror_scene_lines_are_timed() {
             other => panic!("unexpected step {other:?}"),
         };
     }
-    let seconds = |n: u32| vec![SegmentWait::TicksOrConfirm(n * 60)];
+    let seconds = |n: u32| vec![SegmentWait::TicksOrConfirm(n * TICKS_PER_SECOND)];
     assert_eq!(
         waits,
         [4, 4, 4, 4, 4, 2, 2].map(seconds),

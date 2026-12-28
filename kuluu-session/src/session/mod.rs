@@ -33,6 +33,7 @@ pub(crate) use battle_text::{
     MSG_BASIC_CANNOT_ON_THAT_TARGET, MSG_BASIC_TOO_FAR_AWAY, MSG_BASIC_WAIT_LONGER,
 };
 mod codec;
+mod combine;
 mod context;
 mod equipset;
 mod handlers;
@@ -77,6 +78,7 @@ pub use codec::{
     build_subpacket_style_lock, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, build_subpacket_world_pass, log_action_sent,
 };
+pub(crate) use combine::*;
 use equipset::*;
 
 struct NpcNameResolver {

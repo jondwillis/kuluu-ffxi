@@ -1,9 +1,12 @@
 //! Reflection colour of skinned actor parts.
 //!
 //! A mesh block can add a view-dependent colour on top of its lit base texture. The block
-//! selects the lookup and its strength; the base texel's stored alpha weights it. Rule source:
-//! docs/character-reflection-colour-paired-implement-084c-w529-20261225.json. The lookup itself
-//! is in `skinned_ffxi.wesl` (`reflection_coord`, `reflection_texel`).
+//! selects the lookup and its strength; the base texel's stored alpha weights it. The paired
+//! record docs/character-reflection-colour-paired-implement-084c-w529-20261225.json confirms the
+//! selectors and that the colour is added. It takes the strength from a static reading and does
+//! not say how the reference makes the shared highlight's lookup. That lookup, with the turn into
+//! the axes of the shadow light, is Kuluu's own and unverified: `skinned_ffxi.wesl`
+//! (`reflection_coord`, `reflection_texel`).
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
@@ -16,8 +19,8 @@ use ffxi_dat::texture::DecodedTexture;
 pub enum ReflectionMode {
     #[default]
     None,
-    /// The shared highlight, looked up by the reflection vector. The view and the actor's
-    /// shadow light both move it.
+    /// The shared highlight, looked up by the reflection vector. The view moves it, as recorded.
+    /// The actor's shadow light moves it too, which is unverified.
     Cube,
     /// The actor's own environment texture, looked up by the camera-space normal.
     SphereMap,

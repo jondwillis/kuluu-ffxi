@@ -42,7 +42,7 @@
     "Protectra (spell 125, animation 127, routine prot, frozen target proxy) on a party member who runs."
   ],
   "kuluu": {
-    "timeline": "kuluu-render-actors routine_timeline numbers each stage with the routine call it came from (SchedulerStage::routine_call). A child on 0x3B, 0x3C or 0x57 under a live proxy shares its caller's number.",
+    "timeline": "kuluu-render-actors routine_timeline numbers each stage with the routine call it came from (SchedulerStage::routine_call). A child on 0x3B, 0x3C or 0x57 under a live proxy starts with a PositionProxyInherit stage, which gives it copies of its caller's proxies under its own number.",
     "runtime": "kuluu-render-effects particle_sim/position_proxy.rs keeps one copy per routine instance, call and side. attach_frame and dispatch_sound_stages read it in place of the live actor.",
     "not_done": [
       "A child on 0x09 starts on the live actors. The shipped children under a live proxy are the 25 mdam damage routines, which start no generator.",

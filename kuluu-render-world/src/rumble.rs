@@ -691,6 +691,13 @@ mod tests {
             .spawn(source(RumbleScale::FULL, Some(player)))
             .id();
         let unowned = app.world_mut().spawn(source(RumbleScale::FULL, None)).id();
+        let area_pass = |target: Entity| {
+            let (at, rumble) = source(quake, Some(mob));
+            (at, rumble.with_scale_target(Some(target)))
+        };
+        let bystander = app.world_mut().spawn_empty().id();
+        let pass_on_bystander = app.world_mut().spawn(area_pass(bystander)).id();
+        let pass_on_player = app.world_mut().spawn(area_pass(player)).id();
         app.world_mut()
             .entity_mut(mob)
             .insert(ActionTarget(Some(player)));
@@ -699,6 +706,8 @@ mod tests {
         assert!((scale(quake_on_mob) - 0.1).abs() < 1e-6);
         assert_eq!(scale(quake_on_player), 1.0);
         assert!((scale(quake_on_itself) - 0.1).abs() < 1e-6);
+        assert!((scale(pass_on_bystander) - 0.1).abs() < 1e-6);
+        assert_eq!(scale(pass_on_player), 1.0);
         assert_eq!(scale(comet), 1.0);
         assert_eq!(scale(unowned), 0.5);
 

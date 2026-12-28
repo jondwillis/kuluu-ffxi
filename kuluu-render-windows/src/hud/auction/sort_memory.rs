@@ -59,6 +59,21 @@ impl SortKey {
     }
 }
 
+/// One stored order: its key and the parameter beside it in the file. What the
+/// parameter means is not known, so Kuluu keeps a stored one and gives a new
+/// order 0.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KeptOrder {
+    pub key: SortKey,
+    pub parameter: u8,
+}
+
+impl From<SortKey> for KeptOrder {
+    fn from(key: SortKey) -> Self {
+        Self { key, parameter: 0 }
+    }
+}
+
 /// One character's kept orders.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuctionSortMemory {
@@ -71,7 +86,7 @@ pub struct AuctionSortMemory {
     pub dirty: bool,
     /// The last write failed. The store tries again at the next open.
     pub unsaved: bool,
-    keys: BTreeMap<u8, Vec<SortKey>>,
+    keys: BTreeMap<u8, Vec<KeptOrder>>,
 }
 
 impl Default for AuctionSortMemory {
@@ -88,7 +103,7 @@ impl Default for AuctionSortMemory {
 
 impl AuctionSortMemory {
     /// What the store read for `char_id`: each category's keys in order.
-    pub fn loaded(char_id: u32, keys: BTreeMap<u8, Vec<SortKey>>) -> Self {
+    pub fn loaded(char_id: u32, keys: BTreeMap<u8, Vec<KeptOrder>>) -> Self {
         Self {
             owner: Some(char_id),
             stale: false,
@@ -98,7 +113,7 @@ impl AuctionSortMemory {
         }
     }
 
-    pub fn categories(&self) -> impl Iterator<Item = (u8, &[SortKey])> {
+    pub fn categories(&self) -> impl Iterator<Item = (u8, &[KeptOrder])> {
         self.keys.iter().map(|(id, keys)| (*id, keys.as_slice()))
     }
 
@@ -107,7 +122,7 @@ impl AuctionSortMemory {
     pub fn choose(&mut self, category: u8, key: SortKey) {
         let keys = self.keys.entry(category).or_default();
         if keys.len() < MAX_KEYS {
-            keys.push(key);
+            keys.push(key.into());
             self.dirty = true;
         }
     }
@@ -126,8 +141,8 @@ impl AuctionSortMemory {
     /// order first.
     pub fn request(&self, category: u8) -> Vec<u32> {
         let mut params: Vec<u32> = Vec::new();
-        for key in self.keys.get(&category).into_iter().flatten() {
-            let param = u32::from(key.id());
+        for order in self.keys.get(&category).into_iter().flatten() {
+            let param = u32::from(order.key.id());
             if !params.contains(&param) {
                 params.push(param);
             }
@@ -215,8 +230,8 @@ mod tests {
 
     #[test]
     fn several_stored_keys_all_reach_the_request() {
-        let keys = vec![SortKey::Damage, SortKey::Level, SortKey::Damage];
-        let memory = AuctionSortMemory::loaded(26, BTreeMap::from([(DAGGER, keys)]));
+        let keys = [SortKey::Damage, SortKey::Level, SortKey::Damage].map(KeptOrder::from);
+        let memory = AuctionSortMemory::loaded(26, BTreeMap::from([(DAGGER, keys.to_vec())]));
         assert_eq!(
             memory.request(DAGGER),
             [s::SORT_DAMAGE_DESC, s::SORT_LEVEL_DESC]

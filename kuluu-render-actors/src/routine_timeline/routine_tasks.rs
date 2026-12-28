@@ -213,7 +213,14 @@ impl RoutineTasks {
 
     /// Creates a child of `caller`, or `None` when the routine does not resolve. An unresolved
     /// link takes the no-child path and holds nothing. Recursion and size bounds fail the graph.
-    fn spawn(&mut self, caller: TaskId, name: [u8; 4], link: u8) -> Option<TaskId> {
+    /// A child that starts on the caller's proxies puts the stage that copies them in `out`.
+    fn spawn(
+        &mut self,
+        caller: TaskId,
+        link: &TimedStage,
+        out: &mut Vec<(TimedStage, u8)>,
+    ) -> Option<TaskId> {
+        let name = link.stage.id;
         if !self.program.routines.contains_key(&name) {
             return None;
         }
@@ -229,8 +236,11 @@ impl RoutineTasks {
         }
         let mut ancestry = parent.ancestry.clone();
         ancestry.push(parent.name);
-        let scope = parent.scope.of_child(link, self.next_id as u32);
+        let (scope, inherit) = parent.scope.of_child(&link.stage, self.next_id as u32);
         let target = parent.target;
+        if let Some(stage) = inherit {
+            out.push((TimedStage { stage, ..*link }, target));
+        }
         let id = TaskId(self.next_id);
         self.next_id += 1;
         self.tasks.insert(
@@ -333,7 +343,7 @@ impl RoutineTasks {
             }
             match record.stage.kind {
                 StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                    if let Some(child) = self.spawn(id, record.stage.id, record.stage.raw_type) {
+                    if let Some(child) = self.spawn(id, &record, out) {
                         self.update(child, frames, budget, out);
                         if record.stage.kind == StageKind::BlockingSubRoutine
                             && self.alive(child)

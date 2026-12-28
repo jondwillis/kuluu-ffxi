@@ -15,6 +15,13 @@ use crate::decode::DecodeError;
 use crate::self_blue_magic::{EXTENDED_JOB_OPCODE, SLOT_EDIT_BODY_BYTES, SLOT_EDIT_OPCODE};
 
 pub const MONSTROSITY_JOB: u8 = 23;
+
+/// The answers of a monipulator's K.O. window in c2s 0x01A category 0x0B
+/// (vendor/server/src/map/packets/c2s/0x01a_action.h MonstrosityCancel and
+/// MonstrosityRetry). The pinned reference sends the same values
+/// (docs/shared-server-menus-monstrosity-paired-observations-survey-b64a-w38-20261227.json).
+pub const KO_ANSWER_CANCEL: u32 = 1;
+pub const KO_ANSWER_RETRY: u32 = 2;
 pub const INSTINCT_SLOTS: usize = 12;
 pub const RECORD_BYTES: usize = 156;
 /// Item id of an instinct is `INSTINCT_ITEM_BASE + value`.
