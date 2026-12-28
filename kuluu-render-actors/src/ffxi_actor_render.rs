@@ -1459,7 +1459,6 @@ fn default_pc_equipment(dll: &ffxi_dat::main_dll::MainDll, race: u8) -> Vec<u32>
 // SkeletalMeshActor::GetUpperBodyDatIndex and SkeletalMeshActor::GetWaistDatIndex
 // — the two companion motion DATs sit at fixed offsets from the race skeleton
 // base, indexed by a CIB byte.
-const CIB_MOTION_INDEX_NONE: u8 = 0xFF;
 const UPPER_BODY_MOTION_OFFSET: u32 = 1;
 const WAIST_MOTION_OFFSET: u32 = 2;
 /// `SkeletalMeshActor::GetWaistDatIndex` floors waist_type at 1 before using it, so an
@@ -1950,12 +1949,15 @@ pub fn load_pc_with_sub_model(
             dual_wield,
             body_waist,
         );
-        let stance_block = blocks.map(|blocks| blocks.main);
         waist_battle_clips = blocks
             .map(|blocks| waist_slot_clips(root, blocks))
             .unwrap_or_default();
-        if weapon_anim_type != 0 && weapon_anim_type != CIB_MOTION_INDEX_NONE {
-            let file = stance_block.unwrap_or(base + u32::from(weapon_anim_type));
+        if let Some(file) = combat_stance::BattleMotionBlocks::weapon_main_file(
+            blocks,
+            dual_wield,
+            base,
+            weapon_anim_type,
+        ) {
             if let Some(dir) = read_dat(root, file)
                 .map(ResourceDir::from_bytes)
                 .filter(|d| {
@@ -16187,6 +16189,44 @@ mod pose_resolution_tests {
                 pinned.model_id
             );
         }
+    }
+
+    /// A dual wielder with main motion class 0 takes its main swing from the dual-wield block, whose
+    /// `ar?` motions the waist block completes with `ar?2`. The race block names its swings `at??`.
+    #[test]
+    fn a_class_zero_dual_wielder_loads_the_dual_wield_main_block() {
+        use crate::look_resolver::equipment_dat_id;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+        const HUME_M: u8 = 1;
+        const MAIN_HAND_SLOT: u8 = 6;
+        let weapon = (1u16..512)
+            .filter_map(|model| equipment_dat_id(&dll, MAIN_HAND_SLOT, model, HUME_M))
+            .find(|&file| {
+                read_dat(&root, file)
+                    .and_then(|bytes| ResourceDir::from_bytes(bytes).merged_cib())
+                    .is_some_and(|cib| cib.motion_index == 0)
+            })
+            .expect("a main-hand weapon of motion class 0");
+        let equipment: Vec<u32> = (1u8..=5)
+            .filter_map(|slot| equipment_dat_id(&dll, slot, 0, HUME_M))
+            .collect();
+        let loaded = load_pc(
+            &root,
+            HUME_M,
+            false,
+            &equipment,
+            None,
+            Some(weapon),
+            Some(weapon),
+        )
+        .expect("load Hume M with a weapon in each hand");
+
+        let has = |id: &str| loaded.battle_clips.iter().any(|c| c.id.as_str() == id);
+        assert!(has("ar01"), "the dual-wield main block's swing");
+        assert!(has("ar02"), "its waist-slot clip");
     }
 
     /// The rig carries two parallel attach chains for held weapons, and the last letter/digit of a clip's

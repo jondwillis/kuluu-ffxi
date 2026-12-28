@@ -52,6 +52,27 @@ pub struct BattleMotionBlocks {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl BattleMotionBlocks {
+    /// The main-hand block to load beside the race block, or `None` when there is none to add. A
+    /// single weapon of class 0 plays from the race block, which is the race base plus 0. A dual
+    /// wielder loads its dual-wield block plus the class for every class, 0 included: only a
+    /// negative class names no file (`FFXiMain.dll retail-2026-09` RVA 0xD1A78..0xD1A81).
+    pub fn weapon_main_file(
+        blocks: Option<Self>,
+        dual_wield: bool,
+        race_base: u32,
+        main_type: u8,
+    ) -> Option<u32> {
+        if main_type == ffxi_dat::cib::CIB_UNSET {
+            return None;
+        }
+        match blocks {
+            Some(blocks) if dual_wield => Some(blocks.main),
+            _ if main_type == 0 => None,
+            Some(blocks) => Some(blocks.main),
+            None => Some(race_base + u32::from(main_type)),
+        }
+    }
+
     /// `None` for a race with no battle block at all, and for the parts of the law an unread
     /// FFXiMain.dll cannot answer (the dual-wield and skirt tables have no shipped fallback).
     /// `dual_wield` is the caller's call (retail reads it off the sub slot's model); the off-hand block
@@ -2509,6 +2530,29 @@ mod tests {
         assert_eq!(no_dll.off_hand, None);
         assert_eq!(no_dll.skirt_battle, None);
         assert_eq!(no_dll.skirt_off_hand, None);
+    }
+
+    #[test]
+    fn only_a_dual_wielder_adds_a_block_for_motion_class_zero() {
+        let blocks = |main| {
+            Some(BattleMotionBlocks {
+                main,
+                off_hand: None,
+                skirt_battle: None,
+                skirt_off_hand: None,
+            })
+        };
+        let file = BattleMotionBlocks::weapon_main_file;
+        assert_eq!(file(blocks(40815), true, 9672, 0), Some(40815));
+        assert_eq!(file(blocks(40818), true, 9672, 3), Some(40818));
+        assert_eq!(file(blocks(9672), false, 9672, 0), None);
+        assert_eq!(file(blocks(9675), false, 9672, 3), Some(9675));
+        assert_eq!(file(None, false, 9672, 3), Some(9675));
+        assert_eq!(file(None, false, 9672, 0), None);
+        assert_eq!(
+            file(blocks(41070), true, 9672, ffxi_dat::cib::CIB_UNSET),
+            None
+        );
     }
 
     #[test]
