@@ -12775,10 +12775,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Body lift, height and timing now match. The finish light column is brighter in Kuluu: mean luma about 0.6 against 0.45 mid flash.",
+   "reason": "Body lift, height and timing match. The finish light column is brighter in Kuluu (upper-frame mean luma up to 0.72 against 0.60). Element count, colour, alpha, stage factor and blend do not explain it.",
    "bead": "kuluu-next-w7r7.177",
-   "evidence": "docs/stage48-checks-implement-d433-w323-20261228.json",
-   "identity": "implement-d433-w323-cbccdf364"
+   "evidence": "docs/effect-brightness-paired-implement-d433-w328-20261228.json",
+   "identity": "implement-d433-w328-cbccdf364"
   },
   {
    "family": "world-render",
