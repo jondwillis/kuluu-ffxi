@@ -495,7 +495,7 @@
    "reachability": "Zone 102 at -559 0 680: !mount 29, 37, 3 (Hume or Elvaan female) and 1 in both clients; name height within 0.1 yalm.",
    "confidence": "likely",
    "scorecard_rows": [
-    "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6"
+    "nameplate: Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6"
    ],
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json"
   },

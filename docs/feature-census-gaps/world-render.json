@@ -4632,7 +4632,7 @@
    },
    "evidence": "docs/mount-name-and-model-fallback-survey-b64a-w113-20261227.json",
    "scorecard_rows": [
-    "Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot"
+    "world-render: Equipment model id past the slot count or with the wrong slot nibble: model drawn for that slot"
    ]
   },
   {
