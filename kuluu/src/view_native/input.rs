@@ -8641,6 +8641,41 @@ mod tests {
         }
     }
 
+    /// Below 30 FPS each rendered frame runs one terrain update with its own time, so the run
+    /// covers the same distance on every frame, and at most 20/60 s of it.
+    #[test]
+    fn a_low_rate_frame_walks_its_own_time_capped_at_a_third_of_a_second() {
+        use crate::view_native::walker::reference_motion::{cap_frame_time, MAX_FRAME_SECONDS};
+        use crate::view_native::walker::terrain_policy::TerrainPolicy;
+        let mut drive = MoveDrive::new_in(FixedUpdate);
+        let file_id = drive
+            .app
+            .world()
+            .resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id;
+        drive
+            .app
+            .insert_resource(zone_slab_contact_collision(file_id))
+            .insert_resource(TerrainPolicy::Reference);
+        cap_frame_time(&mut drive.app);
+        for _ in 0..30 {
+            drive.frame(1.0 / 30.0);
+        }
+        drive.press(KeyCode::KeyW);
+        let speed = move_speed_yps(kuluu_session::state::BASE_PACKET_SPEED, false);
+        let mut last = drive.frame(0.04);
+        for seconds in [0.04, 0.04, 0.045, 0.04, 0.5] {
+            let next = drive.frame(seconds);
+            let walked = next.truncate().distance(last.truncate());
+            let want = speed * seconds.min(MAX_FRAME_SECONDS as f32);
+            assert!(
+                (walked - want).abs() < 2e-3,
+                "{seconds}: {walked} != {want}"
+            );
+            last = next;
+        }
+    }
+
     /// The session cancels a spell in flight on any translated Move, so a player who stops and
     /// stands must send none: not from the terrain settle, the heading, or float noise.
     #[test]
