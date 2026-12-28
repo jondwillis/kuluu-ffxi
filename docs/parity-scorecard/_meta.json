@@ -3119,6 +3119,28 @@
    "host": "laptop",
    "date": "2026-12-27"
   },
+  "b64a-w129-29fae3e3a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, 15 FPS",
+   "kuluu_commit": "29fae3e3a",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
+  "b64a-w129-sound-29fae3e3a": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "build/reference-sound-log, --timing --silent-audio, FFXI_SOUND_LOG=1",
+   "kuluu_commit": "29fae3e3a",
+   "kuluu_profile": "run-client.py baseline --timing --sound --master-volume 0.001",
+   "server": "local slot 0 (--why db)",
+   "host": "laptop",
+   "date": "2026-12-28"
+  },
   "b64a-w125-29fae3e3a": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
