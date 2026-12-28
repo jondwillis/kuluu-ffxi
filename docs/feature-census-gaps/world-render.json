@@ -5780,6 +5780,14 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Weather fade in an ev01 area whose zone ships neither the new weather nor suny (zone 201, !setweather 11 then 0)",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.250",
+   "basis": "Static reading of game 30261102_0: each area directory makes its own weather lookup and fade; Kuluu has one transition. No trial."
   }
  ]
 }
