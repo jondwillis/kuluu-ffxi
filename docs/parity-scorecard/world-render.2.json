@@ -11760,12 +11760,11 @@
   {
    "family": "world-render",
    "scenario": "Camera-space 0x22 haze (zone 31 !cs 15 gds0): the haze appears in normal play",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "reason": "Stage36 with a visible window and no screenshot: view_seq advances and gds0 draws 20 copies. No frame has been compared with the reference.",
+   "status": "matched",
+   "reason": "dcaa04d5f, visible window, no screenshot: gds0 draws 10 screen copies and a paired window frame at the same page shows the same ghost copies and haze.",
    "bead": "kuluu-next-f6s0.18.115",
-   "evidence": "docs/event-generator-release-paired-implement-084c-w736-20261226.json | implement-084c-w755 2026-12-26, build kuluu-2f425ea6d, local slot 4",
-   "identity": "084c-w755-2f425ea6d"
+   "evidence": "docs/camera-space-haze-presence-paired-survey-b64a-w98-20261227.json",
+   "identity": "b64a-w98-dcaa04d5f"
   },
   {
    "family": "world-render",
