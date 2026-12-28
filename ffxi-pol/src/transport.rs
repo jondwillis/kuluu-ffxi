@@ -22,6 +22,7 @@ use crate::error::{Error, Result};
 use crate::profile;
 use crate::rng::RandomBytes;
 use crate::rsa::{KeyPair, SESSION_KEY_BYTES};
+use crate::status::StatusFields;
 
 /// A bidirectional byte channel. The chat service is line-oriented and its
 /// stream cipher passes CR and LF through in the clear, so a reader can frame
@@ -350,37 +351,139 @@ pub struct Account {
 
 /// The lobby session the handshake yields: exactly what FFXiMain reads back
 /// out of polcore and presents to the lobby server.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LobbySession {
     pub value: [u8; authcode::VALUE_LEN],
     pub auth_code: [u8; authcode::AUTHCODE_WIRE_LEN],
+}
+
+/// The sign-in state a later status request is made with: the chat session's
+/// cipher, the assembly inputs, the routed profile host and the member's id
+/// and secret. It lives in memory only and has no `Debug` or serialisation.
+pub struct RetainedSession {
+    cipher: PolBlowfish,
+    addr20: [u8; POL_ADDRESS_LEN],
+    clock: u32,
+    chat_key: [u8; SESSION_KEY_BYTES],
+    host: u8,
+    profile_host: String,
+    member_id: [u8; profile::MEMBER_ID_LEN],
+    secret: Vec<u8>,
+    status: StatusFields,
+}
+
+impl RetainedSession {
+    /// Assemble a retained session from its parts. The adapter builds one
+    /// from [`SignInOutcome`]; tests build one directly.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        cipher: PolBlowfish,
+        addr20: [u8; POL_ADDRESS_LEN],
+        clock: u32,
+        chat_key: [u8; SESSION_KEY_BYTES],
+        host: u8,
+        profile_host: String,
+        member_id: [u8; profile::MEMBER_ID_LEN],
+        secret: Vec<u8>,
+        status: StatusFields,
+    ) -> Self {
+        Self {
+            cipher,
+            addr20,
+            clock,
+            chat_key,
+            host,
+            profile_host,
+            member_id,
+            secret,
+            status,
+        }
+    }
+
+    /// The fields of the last status request the service accepted.
+    pub fn status(&self) -> StatusFields {
+        self.status
+    }
+
+    /// The game's lobby status request (cmd 4 sub 5), which follows the lobby
+    /// TCP connect. Its reply yields the lobby value and authCode.
+    pub fn lobby_status(&mut self, connector: &mut dyn Connector) -> Result<LobbySession> {
+        let fields = self.status.lobby();
+        self.send_status(connector, fields)
+    }
+
+    /// Send one cmd 4 sub 5 on its own connection and assemble the reply into
+    /// the lobby values. The reply repeats the sign-in's value on the account
+    /// service, and the game copies it out of every reply.
+    pub fn send_status(
+        &mut self,
+        connector: &mut dyn Connector,
+        fields: StatusFields,
+    ) -> Result<LobbySession> {
+        let reply = ProfileConnection::open(
+            connector,
+            &self.profile_host,
+            self.cipher.clone(),
+            &self.addr20,
+        )?
+        .transact(
+            profile::ENTER_COMMUNITY,
+            &self.member_id,
+            &self.secret,
+            &fields.payload(),
+            ReplyShape::Declared,
+        )?;
+        if reply.len() < authcode::VALUE_LEN {
+            return Err(Error::protocol("the status reply is short"));
+        }
+        let (value, auth_code) = authcode::assemble_session(
+            &reply,
+            &authcode::AssemblyInputs {
+                addr20: &self.addr20,
+                clock: self.clock,
+                chat_key: self.chat_key,
+                host: self.host,
+            },
+        );
+        self.status = fields;
+        Ok(LobbySession { value, auth_code })
+    }
+}
+
+/// What sign-in establishes: the retained session and the world-select reply.
+pub struct SignInOutcome {
+    pub retained: RetainedSession,
+    /// The selection the world select confirmed.
+    pub selection: authcode::SelectReply,
+    pub profile_host: String,
 }
 
 /// Everything the login produced, including the two replies whose interiors
 /// this crate does not yet decode.
 pub struct LoginOutcome {
     pub session: LobbySession,
-    /// The selection the world select confirmed, which is what the community
-    /// request carried.
+    /// The selection the world select confirmed.
     pub selection: authcode::SelectReply,
     pub profile_host: String,
+    /// What later status requests on this sign-in are made with.
+    pub retained: RetainedSession,
 }
 
-/// Run the whole account handshake and produce a lobby session.
-///
-/// The order is polcore's: agree the chat key, take the profile host from the
+/// Run the account sign-in: agree the chat key, take the profile host from the
 /// routing the chat service assigns, then one connection per profile
-/// transaction -- member login, world select, enter community -- and assemble
-/// the reply into the lobby values. `selection` is what the world select asks
-/// for, and its reply is what the community request carries;
-/// `CommunityRequest::initial` asks the way a client that has never selected
-/// anything does.
-pub fn login(
+/// transaction -- member login and world select. It sends no cmd 4 sub 5: the
+/// game sends its lobby status request after the lobby TCP connect, so the
+/// caller makes that request with [`RetainedSession::lobby_status`].
+///
+/// `selection` is what the world select asks for; `CommunityRequest::initial`
+/// asks the way a client that has never selected anything does.
+pub fn sign_in(
     connector: &mut dyn Connector,
     rng: &mut dyn RandomBytes,
     account: &Account,
     chat_host: &str,
     selection: &authcode::CommunityRequest,
-) -> Result<LoginOutcome> {
+) -> Result<SignInOutcome> {
     if account.playonline_password.len() > profile::SECRET_MAX_LEN {
         return Err(Error::protocol(
             "a PlayOnline password is at most 15 characters",
@@ -433,9 +536,8 @@ pub fn login(
         ReplyShape::None,
     )?;
 
-    // The world select sends the head of the selection buffer and its reply
-    // fills the rest in, so the community request is the confirmed selection
-    // rather than the one that was asked for.
+    // The world select sends the head of the selection buffer; its reply
+    // confirms the selection.
     let requested = selection.payload();
     let world_select_reply = open(connector)?.transact(
         profile::SELECT_SERVICE,
@@ -444,33 +546,43 @@ pub fn login(
         &requested[..SELECT_PAYLOAD_LEN],
         ReplyShape::Declared,
     )?;
-    let confirmed = authcode::SelectReply::parse(&world_select_reply)?.confirm(selection);
+    let confirmed = authcode::SelectReply::parse(&world_select_reply)?;
 
-    let community = open(connector)?.transact(
-        profile::ENTER_COMMUNITY,
-        id,
-        secret,
-        &confirmed.payload(),
-        ReplyShape::Declared,
-    )?;
-    if community.len() < authcode::VALUE_LEN {
-        return Err(Error::protocol("the community reply is short"));
-    }
-
-    let (value, auth_code) = authcode::assemble_session(
-        &community,
-        &authcode::AssemblyInputs {
-            addr20: &addr20,
-            clock: session.greeting.clock(),
-            chat_key: session.session_key,
-            host: host_index,
-        },
-    );
-
-    Ok(LoginOutcome {
-        session: LobbySession { value, auth_code },
-        selection: authcode::SelectReply::parse(&world_select_reply)?,
+    let retained = RetainedSession {
+        cipher: session.cipher,
+        addr20,
+        clock: session.greeting.clock(),
+        chat_key: session.session_key,
+        host: host_index,
+        profile_host: host.clone(),
+        member_id: account.playonline_id,
+        secret: secret.to_vec(),
+        status: StatusFields::initial(),
+    };
+    Ok(SignInOutcome {
+        retained,
+        selection: confirmed,
         profile_host: host,
+    })
+}
+
+/// Run the whole account handshake and produce a lobby session: sign in, then
+/// send the game's lobby status request with its reply assembled into the
+/// lobby values.
+pub fn login(
+    connector: &mut dyn Connector,
+    rng: &mut dyn RandomBytes,
+    account: &Account,
+    chat_host: &str,
+    selection: &authcode::CommunityRequest,
+) -> Result<LoginOutcome> {
+    let mut outcome = sign_in(connector, rng, account, chat_host, selection)?;
+    let session = outcome.retained.lobby_status(connector)?;
+    Ok(LoginOutcome {
+        session,
+        selection: outcome.selection,
+        profile_host: outcome.profile_host,
+        retained: outcome.retained,
     })
 }
 
@@ -912,12 +1024,14 @@ mod tests {
         // The world select sends the head of the same buffer the community
         // request sends in full.
         assert_eq!(m.select_payload, selection.payload()[..SELECT_PAYLOAD_LEN]);
-        // The community request carries what the world select confirmed, not
-        // what was asked for: a different content entry and world index.
+        // The last profile transaction is the game's lobby status request,
+        // sent after the world select. It carries the lobby form, not the
+        // selection the world select confirmed.
         assert_ne!(m.community_payload, selection.payload());
-        assert_eq!(m.community_payload[0x10], MOCK_CONTENT_INDEX);
-        assert_eq!(m.community_payload[0x12], MOCK_SERVICE_INDEX);
-        assert_eq!(m.community_payload[0x16], MOCK_WORLD_INDEX + 1);
+        assert_eq!(
+            &m.community_payload[0x10..0x1A],
+            &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]
+        );
 
         assert_eq!(outcome.selection.content_index, Some(MOCK_CONTENT_INDEX));
         assert_eq!(outcome.selection.world_index, MOCK_WORLD_INDEX);
@@ -942,5 +1056,97 @@ mod tests {
             outcome.session.auth_code,
             [0u8; authcode::AUTHCODE_WIRE_LEN]
         );
+    }
+
+    fn signed_in() -> (Rc<RefCell<Mock>>, MockConnector, SignInOutcome) {
+        let server_key = [0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0x07, 0x18];
+        let account = mock_account();
+        let mock = Rc::new(RefCell::new(Mock::new(server_key, &account)));
+        let mut connector = MockConnector(Rc::clone(&mock));
+        let outcome = sign_in(
+            &mut connector,
+            &mut SeqRng(0x1234_5678),
+            &account,
+            crate::hosts::CHAT_HOST,
+            &authcode::CommunityRequest::initial(),
+        )
+        .unwrap();
+        (mock, connector, outcome)
+    }
+
+    #[test]
+    fn sign_in_defers_the_lobby_status_until_the_lobby_status_call() {
+        let (mock, mut connector, outcome) = signed_in();
+        let status = (
+            profile::ENTER_COMMUNITY.category,
+            profile::ENTER_COMMUNITY.opcode,
+        );
+        // The sign-in sends member login and world select only: no cmd 4 sub 5
+        // before the lobby connect.
+        assert!(!mock.borrow().seen.contains(&status));
+        assert_eq!(mock.borrow().dialled.len(), 3);
+
+        let mut retained = outcome.retained;
+        let session = retained.lobby_status(&mut connector).unwrap();
+        let m = mock.borrow();
+        assert_eq!(m.seen.iter().filter(|&&tx| tx == status).count(), 1);
+        assert_eq!(m.dialled.len(), 4);
+        assert_eq!(
+            &m.community_payload[0x10..0x1A],
+            &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]
+        );
+        assert_eq!(retained.status(), StatusFields::initial().lobby());
+        assert_eq!(session, outcome_lobby_session(&m.community_reply));
+    }
+
+    fn outcome_lobby_session(
+        community_reply: &[u8; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
+    ) -> LobbySession {
+        let mut addr20 = [0u8; chat::POL_ADDRESS_LEN];
+        addr20[0x00..0x02].copy_from_slice(&1u16.to_le_bytes());
+        addr20[0x02..0x04].copy_from_slice(&MOCK_CLIENT_PORT.to_le_bytes());
+        addr20[0x04..0x08].copy_from_slice(&u32::from_be_bytes(MOCK_CLIENT_ADDR).to_le_bytes());
+        let (value, auth_code) = authcode::assemble_session(
+            community_reply,
+            &authcode::AssemblyInputs {
+                addr20: &addr20,
+                clock: MOCK_CLOCK,
+                chat_key: [0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6, 0x07, 0x18],
+                host: MOCK_HOST_INDEX,
+            },
+        );
+        LobbySession { value, auth_code }
+    }
+
+    #[test]
+    fn character_select_sends_a_second_status_on_the_same_sign_in() {
+        const HANDLE: u8 = 2;
+        const POSITION: u8 = 5;
+        let (mock, mut connector, outcome) = signed_in();
+        let mut retained = outcome.retained;
+        retained.lobby_status(&mut connector).unwrap();
+        let lobby_payload = mock.borrow().community_payload.clone();
+        assert_eq!(&lobby_payload[0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+
+        let fields = retained.status().character_selected(HANDLE, POSITION);
+        retained.send_status(&mut connector, fields).unwrap();
+
+        let m = mock.borrow();
+        let chat_dials = m
+            .dialled
+            .iter()
+            .filter(|d| d.ends_with(&format!(":{}", chat::PORTS[0])))
+            .count();
+        assert_eq!(chat_dials, 1);
+        let status = (
+            profile::ENTER_COMMUNITY.category,
+            profile::ENTER_COMMUNITY.opcode,
+        );
+        assert_eq!(m.seen.iter().filter(|&&tx| tx == status).count(), 2);
+        assert_eq!(&m.community_payload[0x10..0x14], &[HANDLE, 1, POSITION, 1]);
+        assert_eq!(&m.community_payload[0x14..0x16], &[1, 0]);
+        assert_eq!(m.community_payload[0x16], 1);
+        assert_eq!(&m.community_payload[0x18..0x1A], &[1, 1]);
+        assert_eq!(retained.status(), fields);
     }
 }

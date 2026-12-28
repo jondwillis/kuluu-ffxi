@@ -16,12 +16,13 @@
 
 use std::io::{BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs as _};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{anyhow, bail, Context, Result};
 use rand::SeedableRng as _;
 
-use ffxi_pol::transport::{ByteChannel, Connector};
+use ffxi_pol::transport::{ByteChannel, Connector, LobbySession, RetainedSession};
 
 /// The account the player signs in with. A PlayOnline account carries two
 /// identities and the handshake uses both: the PlayOnline pair authenticates
@@ -280,11 +281,159 @@ impl Connector for TcpConnector {
     }
 }
 
-/// Sign in to a PlayOnline account and produce a lobby session, without the
-/// Viewer. The chat host is the one the Viewer's own member records default
-/// to and the profile host is the one the chat service routes the account to,
-/// so the caller names neither.
+/// Where the member's content ID list links one Content ID.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ContentLink {
+    pub content_id: u32,
+    /// The handle index the content record is registered to.
+    pub handle: u8,
+    /// The content record's index, which the game passes as the character.
+    pub position: u8,
+}
+
+enum Job {
+    /// The lobby status request, sent once per sign-in after the lobby TCP
+    /// connect. The reply is the lobby value and authCode.
+    LobbyStatus(mpsc::Sender<Result<LobbySession>>),
+    /// The character-select status request, for a content ID linked to a
+    /// handle.
+    CharacterSelected { content_id: u32 },
+    #[cfg(test)]
+    Flush(mpsc::Sender<()>),
+}
+
+/// The PlayOnline sign-in kept for the game's life. A worker thread owns the
+/// sign-in secrets and sends the status requests in order, so no caller waits
+/// on the account service except for the lobby status. The thread drains its
+/// queue and drops the secrets once every handle is gone.
+#[derive(Clone)]
+pub struct PolSession {
+    jobs: mpsc::Sender<Job>,
+    lobby: Arc<Mutex<Option<LobbySession>>>,
+    links: Arc<Mutex<Vec<ContentLink>>>,
+}
+
+impl std::fmt::Debug for PolSession {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PolSession")
+    }
+}
+
+impl PolSession {
+    /// Keep a PlayOnline sign-in for the game's life, talking to the real
+    /// account hosts.
+    pub fn start(retained: RetainedSession) -> Self {
+        Self::start_with(retained, Box::new(TcpConnector))
+    }
+
+    /// Keep a PlayOnline sign-in over a supplied connector.
+    pub fn start_with(retained: RetainedSession, connector: Box<dyn Connector + Send>) -> Self {
+        let (jobs, queue) = mpsc::channel();
+        let lobby = Arc::new(Mutex::new(None));
+        let links: Arc<Mutex<Vec<ContentLink>>> = Arc::default();
+        let worker_lobby = Arc::clone(&lobby);
+        let worker_links = Arc::clone(&links);
+        let spawned = std::thread::Builder::new()
+            .name("pol-status".into())
+            .spawn(move || worker(retained, connector, queue, worker_lobby, worker_links));
+        if let Err(e) = spawned {
+            tracing::warn!("PlayOnline status requests are off: {e}");
+        }
+        Self { jobs, lobby, links }
+    }
+
+    /// The lobby value and authCode the lobby status reply yielded, if it has
+    /// answered.
+    pub fn lobby_session(&self) -> Option<LobbySession> {
+        self.lobby.lock().ok().and_then(|held| *held)
+    }
+
+    /// Send the game's lobby status request after the lobby TCP connect and
+    /// before the 0x26 login. A second call returns the first reply without
+    /// sending again.
+    pub async fn lobby_status(&self) -> Result<LobbySession> {
+        let (reply, wait) = mpsc::channel();
+        self.jobs
+            .send(Job::LobbyStatus(reply))
+            .map_err(|_| anyhow!("the PlayOnline status worker has stopped"))?;
+        let session = tokio::task::spawn_blocking(move || wait.recv())
+            .await
+            .map_err(|e| anyhow!("PlayOnline lobby status wait: {e}"))?
+            .map_err(|_| anyhow!("the PlayOnline status worker has stopped"))?;
+        session
+    }
+
+    pub fn set_content_links(&self, links: Vec<ContentLink>) {
+        if let Ok(mut held) = self.links.lock() {
+            *held = links;
+        }
+    }
+
+    /// The status the game sends on entering the world. The game sends it only
+    /// for a Content ID that is linked to a handle.
+    pub fn character_selected(&self, content_id: u32) {
+        let _ = self.jobs.send(Job::CharacterSelected { content_id });
+    }
+
+    #[cfg(test)]
+    fn flush(&self) {
+        let (done, wait) = mpsc::channel();
+        self.jobs.send(Job::Flush(done)).unwrap();
+        wait.recv().unwrap();
+    }
+}
+
+fn worker(
+    mut retained: RetainedSession,
+    mut connector: Box<dyn Connector + Send>,
+    queue: mpsc::Receiver<Job>,
+    lobby: Arc<Mutex<Option<LobbySession>>>,
+    links: Arc<Mutex<Vec<ContentLink>>>,
+) {
+    for job in queue {
+        match job {
+            Job::LobbyStatus(reply) => {
+                let cached = lobby.lock().ok().and_then(|held| *held);
+                let result = match cached {
+                    Some(session) => Ok(session),
+                    None => retained
+                        .lobby_status(connector.as_mut())
+                        .inspect(|session| {
+                            if let Ok(mut held) = lobby.lock() {
+                                *held = Some(*session);
+                            }
+                        }),
+                };
+                let _ = reply.send(result.map_err(|e| anyhow!("PlayOnline lobby status: {e}")));
+            }
+            Job::CharacterSelected { content_id } => {
+                let link = links
+                    .lock()
+                    .ok()
+                    .and_then(|held| held.iter().find(|l| l.content_id == content_id).copied());
+                if let Some(link) = link {
+                    let fields = retained
+                        .status()
+                        .character_selected(link.handle, link.position);
+                    if let Err(e) = retained.send_status(connector.as_mut(), fields) {
+                        tracing::warn!("PlayOnline character-select status failed: {e}");
+                    }
+                }
+            }
+            #[cfg(test)]
+            Job::Flush(done) => {
+                let _ = done.send(());
+            }
+        }
+    }
+}
+
+/// Sign in to a PlayOnline account, without the Viewer. The chat host is the
+/// one the Viewer's own member records default to and the profile host is the
+/// one the chat service routes the account to, so the caller names neither.
 ///
+/// The sign-in sends no cmd 4 sub 5: the game sends its lobby status request
+/// after the lobby TCP connect, and [`PolSession::lobby_status`] does so.
 /// The account id stays zero: it is a LandSandBoat auth-server row, and the
 /// PlayOnline stack has no equivalent to read one from.
 pub async fn login(creds: Credentials) -> Result<crate::auth_client::AuthSession> {
@@ -295,7 +444,7 @@ pub async fn login(creds: Credentials) -> Result<crate::auth_client::AuthSession
 
 fn login_blocking(creds: &Credentials) -> Result<crate::auth_client::AuthSession> {
     let account = creds.account()?;
-    let outcome = ffxi_pol::transport::login(
+    let outcome = ffxi_pol::transport::sign_in(
         &mut TcpConnector,
         &mut rand::rngs::StdRng::try_from_rng(&mut rand::rngs::SysRng)
             .map_err(|e| anyhow!("seeding the key-agreement generator: {e}"))?,
@@ -308,13 +457,14 @@ fn login_blocking(creds: &Credentials) -> Result<crate::auth_client::AuthSession
     tracing::info!(
         profile_host = %outcome.profile_host,
         world_index = outcome.selection.world_index,
-        "in-house PlayOnline login completed"
+        "in-house PlayOnline sign-in completed"
     );
 
     Ok(crate::auth_client::AuthSession {
         account_id: 0,
-        session_hash: outcome.session.value,
-        auth_code: crate::auth_client::LobbyAuthCode(outcome.session.auth_code),
+        session_hash: [0; crate::auth_client::SESSION_HASH_LEN],
+        auth_code: crate::auth_client::LobbyAuthCode::NONE,
+        playonline: Some(PolSession::start(outcome.retained)),
     })
 }
 
@@ -530,5 +680,186 @@ mod tests {
             c.playonline_id = bad.to_string();
             assert!(c.account().is_err(), "{bad} should not pass");
         }
+    }
+
+    const TEST_KEY: [u8; 8] = [1, 2, 3, 4, 5, 6, 7, 8];
+    const TEST_IV: (u32, u32) = (0x1122_3344, 0x5566_7788);
+    const TOKEN: [u8; 4] = [0xDE, 0xAD, 0xBE, 0xEF];
+
+    /// One profile connection the mock answered: the host and port dialled
+    /// and each request body opened from its checksum, with its transaction.
+    #[derive(Default)]
+    struct Recorder {
+        dialled: Vec<(String, u16)>,
+        bodies: Vec<(u8, u8, Vec<u8>)>,
+    }
+
+    struct MockConnector(Arc<Mutex<Recorder>>);
+
+    impl Connector for MockConnector {
+        fn connect(&mut self, host: &str, port: u16) -> ffxi_pol::Result<Box<dyn ByteChannel>> {
+            self.0
+                .lock()
+                .unwrap()
+                .dialled
+                .push((host.to_string(), port));
+            Ok(Box::new(MockChannel {
+                recorder: Arc::clone(&self.0),
+                cipher: None,
+                header: None,
+                outbound: Vec::new(),
+            }))
+        }
+    }
+
+    struct MockChannel {
+        recorder: Arc<Mutex<Recorder>>,
+        cipher: Option<ffxi_pol::crypto::PolBlowfish>,
+        header: Option<(u8, u8, usize)>,
+        outbound: Vec<u8>,
+    }
+
+    impl MockChannel {
+        fn reply(&mut self, body: Vec<u8>) {
+            let cipher = self.cipher.as_mut().unwrap();
+            let mut head = [0u8; 0x18];
+            head[0x04..0x08].copy_from_slice(&(body.len() as u32).to_le_bytes());
+            self.outbound
+                .extend_from_slice(&cipher.stream(&head, ffxi_pol::crypto::StreamReset::Boundary));
+            if !body.is_empty() {
+                self.outbound.extend_from_slice(
+                    &cipher.stream(&body, ffxi_pol::crypto::StreamReset::Continue),
+                );
+            }
+        }
+    }
+
+    impl ByteChannel for MockChannel {
+        fn write_all(&mut self, buf: &[u8]) -> ffxi_pol::Result<()> {
+            if self.cipher.is_none() {
+                // The plaintext connect handshake: reply with the token.
+                let mut head = [0u8; 0x18];
+                head[0x14..0x18].copy_from_slice(&TOKEN);
+                self.outbound.extend_from_slice(&head);
+                self.cipher = Some(ffxi_pol::crypto::PolBlowfish::new(&TEST_KEY, TEST_IV));
+                return Ok(());
+            }
+            let cipher = self.cipher.as_mut().unwrap();
+            match self.header {
+                None => {
+                    let plain = cipher.stream(buf, ffxi_pol::crypto::StreamReset::Boundary);
+                    let category = plain[0x01];
+                    let opcode = plain[0x02];
+                    let declared =
+                        u32::from_le_bytes(plain[0x04..0x08].try_into().unwrap()) as usize;
+                    self.header = Some((category, opcode, declared));
+                    if declared == 0 {
+                        let (c, o, _) = self.header.take().unwrap();
+                        self.recorder
+                            .lock()
+                            .unwrap()
+                            .bodies
+                            .push((c, o, Vec::new()));
+                        self.reply(Vec::new());
+                    }
+                }
+                Some(_) => {
+                    let (category, opcode, _) = self.header.take().unwrap();
+                    let plain = cipher.stream(buf, ffxi_pol::crypto::StreamReset::Continue);
+                    let payload = ffxi_pol::profile::open_body(&plain)?;
+                    self.recorder
+                        .lock()
+                        .unwrap()
+                        .bodies
+                        .push((category, opcode, payload));
+                    let reply = ffxi_pol::profile::seal_body(&[0x33u8; 0x1c]);
+                    self.reply(reply);
+                }
+            }
+            Ok(())
+        }
+
+        fn read_line(&mut self) -> ffxi_pol::Result<Vec<u8>> {
+            Err(ffxi_pol::Error::protocol(
+                "the profile mock is frame-oriented",
+            ))
+        }
+
+        fn read_exact(&mut self, n: usize) -> ffxi_pol::Result<Vec<u8>> {
+            if self.outbound.len() < n {
+                return Err(ffxi_pol::Error::protocol(
+                    "the profile mock has nothing to send",
+                ));
+            }
+            Ok(self.outbound.drain(..n).collect())
+        }
+    }
+
+    fn retained() -> RetainedSession {
+        RetainedSession::new(
+            ffxi_pol::crypto::PolBlowfish::new(&TEST_KEY, TEST_IV),
+            [0; ffxi_pol::chat::POL_ADDRESS_LEN],
+            0x5FED_C0DE,
+            TEST_KEY,
+            7,
+            "pp007.pol.com".to_string(),
+            *b"EFKAOYMJ",
+            b"polpass".to_vec(),
+            ffxi_pol::status::StatusFields::initial(),
+        )
+    }
+
+    #[tokio::test]
+    async fn the_lobby_status_is_sent_once_with_the_games_lobby_form() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        let first = session.lobby_status().await.unwrap();
+        let second = session.lobby_status().await.unwrap();
+        assert_eq!(first, second);
+        let r = recorder.lock().unwrap();
+        assert_eq!(
+            r.dialled,
+            vec![("pp007.pol.com".to_string(), ffxi_pol::profile::PORT)]
+        );
+        assert_eq!(r.bodies.len(), 1);
+        assert_eq!((r.bodies[0].0, r.bodies[0].1), (4, 5));
+        assert_eq!(&r.bodies[0].2[0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+        assert_eq!(first.value, [0x33; 16]);
+        assert_eq!(session.lobby_session(), Some(first));
+    }
+
+    #[tokio::test]
+    async fn character_select_sends_a_second_status_on_the_same_cipher() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        let lobby = session.lobby_status().await.unwrap();
+        session.set_content_links(vec![ContentLink {
+            content_id: 77,
+            handle: 2,
+            position: 4,
+        }]);
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.dialled.len(), 2);
+        assert_eq!(r.bodies.len(), 2);
+        assert_eq!(&r.bodies[0].2[0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
+        assert_eq!(&r.bodies[1].2[0x10..0x14], &[2, 1, 4, 1]);
+        assert_eq!(&r.bodies[1].2[0x14..0x16], &[1, 0]);
+        assert_eq!(r.bodies[1].2[0x16], 1);
+        assert_eq!(&r.bodies[1].2[0x18..0x1A], &[1, 1]);
+        assert_eq!(lobby.value, [0x33; 16]);
+    }
+
+    #[tokio::test]
+    async fn an_unlinked_content_id_sends_no_character_select_status() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        session.character_selected(77);
+        session.flush();
+        assert!(recorder.lock().unwrap().dialled.is_empty());
     }
 }

@@ -10,7 +10,7 @@ use ffxi_proto::login::{
     LSB_CLIENT_VER,
 };
 
-use crate::auth_client::{AuthSession, LOBBY_AUTH_CODE_LEN};
+use crate::auth_client::{AuthSession, LobbyAuthCode, LOBBY_AUTH_CODE_LEN};
 use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
 mod kept_login;
@@ -813,7 +813,20 @@ impl LobbyClient {
         tracing::info!("lobby: view socket connected");
         let data = self.connect(self.data_port).await?;
         tracing::info!("lobby: data socket connected");
-        self.log_in(auth, view, data, DataConnection::New).await
+        // The game sends its PlayOnline lobby status request after the lobby
+        // TCP connect and before the 0x26 login. Only an in-house PlayOnline
+        // sign-in carries the session to make it.
+        let session = match &auth.playonline {
+            Some(pol) => {
+                let lobby = pol.lobby_status().await?;
+                let mut resolved = auth.clone();
+                resolved.session_hash = lobby.value;
+                resolved.auth_code = LobbyAuthCode(lobby.auth_code);
+                resolved
+            }
+            None => auth.clone(),
+        };
+        self.log_in(&session, view, data, DataConnection::New).await
     }
 
     async fn log_in(
@@ -1917,6 +1930,7 @@ mod tests {
             account_id: 1,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode(code),
+            playonline: None,
         }
     }
 
@@ -2099,6 +2113,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let handle = LobbyClient::new("127.0.0.1", data_port, view_port)
             .open(&auth)
@@ -2255,6 +2270,7 @@ mod tests {
             account_id: 1,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let _ = LobbyClient::new("127.0.0.1", data_port, view_port)
             .with_version_code(Some("30230905_0".into()))
@@ -2343,6 +2359,7 @@ mod tests {
             account_id: 9,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let mut wire = LobbyWire::for_session(&auth, Some(FILE_SUM)).unwrap();
         wire.on_login_good(LOGIN_KEY);
@@ -2596,6 +2613,7 @@ mod tests {
             account_id: 1,
             session_hash: [7u8; 16],
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let err = match LobbyClient::new("127.0.0.1", data_port, view_port)
             .with_version_code(Some("30230905_0".into()))
@@ -2654,6 +2672,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let handle = LobbyClient::new("127.0.0.1", data_port, view_port)
             .open(&auth)
@@ -2707,6 +2726,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let started = std::time::Instant::now();
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
@@ -2742,6 +2762,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let started = std::time::Instant::now();
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
@@ -2876,6 +2897,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let handoff = LobbyClient::new("127.0.0.1", data_port, view_port)
             .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
@@ -2908,6 +2930,7 @@ mod tests {
             account_id: 42,
             session_hash: SESSION_HASH,
             auth_code: LobbyAuthCode::NONE,
+            playonline: None,
         };
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
             .handshake(&auth, UNOWNED_CHAR_ID, 0, KEY3)

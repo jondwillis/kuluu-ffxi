@@ -150,7 +150,7 @@ async fn run_auth_then_open(
         Some(kept) => kept,
         None => {
             tracing::debug!(user, "auth task: logging in");
-            let session = authenticate(auth, user, pass, pol)
+            let mut session = authenticate(auth, user, pass, pol)
                 .await
                 .map_err(|e| e.context("login"))?;
             tracing::debug!("auth task: login succeeded, opening lobby");
@@ -161,6 +161,8 @@ async fn run_auth_then_open(
                 .open(&session)
                 .await
                 .map_err(|e| e.context("opening lobby"))?;
+            // The lobby status request answered during the open.
+            session.resolve_playonline();
             (session, handle)
         }
     };
@@ -478,6 +480,9 @@ async fn select_with_existing_handle(
             msg: format!("lobby select: {e}"),
             return_to: LoginErrorReturn::CharList,
         })?;
+    if let Some(pol) = &auth_session.playonline {
+        pol.character_selected(slot.char_id);
+    }
     Ok(ConnectOk {
         handoff,
         auth: auth_session,
@@ -514,7 +519,7 @@ async fn reopen_and_select(
     pol: &(String, String),
     slot: &kuluu_session::lobby_client::CharSlot,
 ) -> std::result::Result<ConnectOk, ConnectErr> {
-    let session = authenticate(auth, user, pass, pol)
+    let mut session = authenticate(auth, user, pass, pol)
         .await
         .map_err(|e| ConnectErr {
             refusal: None,
@@ -526,6 +531,7 @@ async fn reopen_and_select(
         msg: format!("reopening lobby: {e}"),
         return_to: LoginErrorReturn::CharList,
     })?;
+    session.resolve_playonline();
     handle.keep_login(user);
     let mut key3 = [0u8; 20];
     for (i, b) in key3.iter_mut().enumerate() {
@@ -539,6 +545,9 @@ async fn reopen_and_select(
             msg: format!("lobby select: {e}"),
             return_to: LoginErrorReturn::CharList,
         })?;
+    if let Some(pol) = &session.playonline {
+        pol.character_selected(slot.char_id);
+    }
     Ok(ConnectOk {
         handoff,
         auth: session,
