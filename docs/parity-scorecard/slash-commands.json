@@ -2932,6 +2932,27 @@
    "bead": "kuluu-next-1yjl.140",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/monsterskill with a skill and target as a Monstrosity character: request sent",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.11.5",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Monstrosity: name of your own monster in action and status lines",
+   "needs": [
+    "kuluu-next-fk50.228"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference uses the species name; Kuluu uses the character name.",
+   "bead": "kuluu-next-fk50.228",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
   }
  ]
 }

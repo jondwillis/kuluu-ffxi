@@ -3945,6 +3945,22 @@
    "bead": "kuluu-next-f6s0.27.15.8",
    "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: random first line of Promyvion fellow event 54",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
+  },
+  {
+   "family": "content",
+   "scenario": "Adventuring Fellow: Promyvion-Holla fellow events 55 to 58 lines, Head back? menu and default",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.15.9",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "identity": "survey-b64a-w89-dcaa04d5f"
   }
  ]
 }

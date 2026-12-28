@@ -1252,11 +1252,17 @@
   {
    "family": "activities",
    "scenario": "Harvest Festival costumed town NPC models 47, 49 and 50, targeting and Talk on the swapped actors, and the 17719306 wire look",
-   "state": "open",
+   "state": "scored 2026-12-27 survey-b64a-w89",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.105",
    "basis": "survey-b64a-w77 2026-12-27 ran models 46 and 48 and a 2361 control only.",
-   "reachability": "docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2 and its open server question."
+   "reachability": "docs/runsheets/curator-costume-rename-survey-b64a-w70-20261227.md section 2 and its open server question.",
+   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
+   "scorecard_rows": [
+    "activities: Harvest Festival town NPC standard look 47: drawn body after the swap",
+    "activities: Harvest Festival town NPC standard looks 49 and 50: drawn body and nameplate after the swap",
+    "activities: Harvest Festival town NPC swapped looks 47, 49 and 50: Talk line"
+   ]
   }
  ]
 }
