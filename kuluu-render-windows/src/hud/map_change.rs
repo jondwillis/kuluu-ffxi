@@ -9,9 +9,10 @@
 //!
 //! Observed in the reference (docs/change-map-region-observations.json): the
 //! region rows and their order, the bracket counts, and the area rows with a
-//! short name beside each. Not observed: a page for floors, and which zones a
-//! region lists when only some are owned. This module lists the owned zones in
-//! table order and shows floors only when a zone has several owned maps.
+//! short name beside each. A region counts and lists a zone when the player
+//! holds its list key item (docs/map-auction-emote-rules-20261228.md). Not
+//! observed: a page for floors. This module lists the zones in table order and
+//! shows floors only when a zone has several owned maps.
 
 use std::collections::BTreeMap;
 
@@ -26,24 +27,6 @@ pub const CURRENT_AREA_LABEL: &str = "Current Area";
 pub const CURRENT_AREA_DETAIL: &str = "(Area)";
 /// Title the reference gives the whole picker.
 pub use super::player_search::SEARCH_BY_AREA_TITLE;
-
-/// Region names the client table does not hold. Name ids 34 to 41 are the
-/// "Front" regions of the Wars of the Grand Dukes. Ids 34, 35 and 39 are
-/// confirmed by reference frames; the others follow the zone lists they name
-/// (Beaucedine and Xarcabard [S]) and have no frame yet.
-fn front_region_name(name_id: u8) -> Option<&'static str> {
-    Some(match name_id {
-        34 => "The Ronfaure Front",
-        35 => "The Norvallen Front",
-        36 => "The Gustaberg Front",
-        37 => "The Derfland Front",
-        38 => "The Sarutabaruta Front",
-        39 => "The Aragoneu Front",
-        40 => "The Fauregandi Front",
-        41 => "The Valdeaunia Front",
-        _ => return None,
-    })
-}
 
 /// One region of the catalog: its name id and zones, in the client's order.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,6 +48,7 @@ pub struct CatalogRegion {
 pub struct ChangeMapCatalog {
     zones: BTreeMap<u16, u8>,
     zone_keys: BTreeMap<u16, Vec<Option<u16>>>,
+    area_keys: BTreeMap<u16, u16>,
     regions: Vec<CatalogRegion>,
     region_names: Vec<String>,
     zone_names: Vec<String>,
@@ -80,6 +64,7 @@ impl ChangeMapCatalog {
                 .filter_map(|(zone, keys)| Some((*zone, u8::try_from(keys.len()).ok()?)))
                 .collect(),
             zone_keys,
+            area_keys: dll.zone_area_key_items(),
             regions: dll
                 .change_map_regions()
                 .into_iter()
@@ -116,9 +101,8 @@ impl ChangeMapCatalog {
     fn region_name(&self, name_id: u8) -> Option<String> {
         self.region_names
             .get(usize::from(name_id))
-            .map(String::as_str)
-            .or_else(|| front_region_name(name_id))
-            .map(str::to_string)
+            .filter(|name| !name.is_empty())
+            .cloned()
     }
 
     fn has_zone_name(&self, zone: u16) -> bool {
@@ -154,9 +138,7 @@ impl ChangeMapCatalog {
             .collect()
     }
 
-    /// Zones of a region that hold an owned map, in table order. A zone whose
-    /// maps name no key item does not count: the reference counted Norvallen
-    /// as one although it lists Phanauet Channel, which names none.
+    /// Zones of a region whose list key item the player holds, in table order.
     fn owned_zones(&self, region: usize, owned: &[u16]) -> Vec<u16> {
         let Some(region) = self.regions.get(region) else {
             return Vec::new();
@@ -165,7 +147,7 @@ impl ChangeMapCatalog {
             .zones
             .iter()
             .copied()
-            .filter(|zone| !self.owned_maps(*zone, owned).is_empty())
+            .filter(|zone| self.area_keys.get(zone).is_some_and(|k| owned.contains(k)))
             .collect()
     }
 }
@@ -420,6 +402,13 @@ mod tests {
                     zone(&[Some(OWNED_FRONT), Some(OWNED_FRONT), Some(500)]),
                 ),
             ]),
+            area_keys: BTreeMap::from([
+                (230, OWNED_SAN_DORIA),
+                (231, OWNED_SAN_DORIA),
+                (234, 386),
+                (100, OWNED_SAN_DORIA),
+                (200, OWNED_FRONT),
+            ]),
             regions: vec![
                 CatalogRegion {
                     name_id: 0,
@@ -442,13 +431,17 @@ mod tests {
                     zones: vec![230],
                 },
             ],
-            region_names: vec![
+            region_names: [
                 "San d'Oria".into(),
                 "Bastok".into(),
                 "Windurst".into(),
                 "Jeuno".into(),
                 "Ronfaure".into(),
-            ],
+            ]
+            .into_iter()
+            .chain((5..34).map(|_| String::new()))
+            .chain(["The Ronfaure Front".into()])
+            .collect(),
             zone_names: {
                 let mut names = vec![String::new(); 235];
                 names[1] = "Phanauet Channel".into();
@@ -544,6 +537,14 @@ mod tests {
         let rows = change_map_rows(ChangeMapPage::Regions, &catalog(), &[OWNED_SAN_DORIA]);
         let ronfaure = rows.iter().find(|r| r.label == "Ronfaure").unwrap();
         assert_eq!(ronfaure.detail, "[1]");
+    }
+
+    #[test]
+    fn a_zone_counts_only_with_its_list_key_item_not_any_owned_map() {
+        let mut catalog = catalog();
+        catalog.area_keys.remove(&200);
+        let rows = change_map_rows(ChangeMapPage::Regions, &catalog, &[OWNED_FRONT]);
+        assert_eq!(labels(&rows), [("Current Area", "(Area)")]);
     }
 
     #[test]

@@ -263,3 +263,27 @@ fn an_icon_with_no_art_hides_its_card_plate() {
         assert_eq!(displays::<DetailIconPlate>(&mut app), [plate]);
     }
 }
+
+#[test]
+fn a_kept_empty_plate_shows_without_art() {
+    let mut app = App::new();
+    add_detail_icon_plates(&mut app);
+    let world = app.world_mut();
+    world
+        .commands()
+        .spawn(Node::default())
+        .with_children(|card| {
+            spawn_detail_icon(card, (ImageNode::default(), KeptEmptyPlate(true)));
+        });
+    world.flush();
+    let icon = world
+        .query_filtered::<Entity, With<ImageNode>>()
+        .single(world)
+        .unwrap();
+    world.get_mut::<Node>(icon).unwrap().display = Display::None;
+    for (kept, plate) in [(true, Display::Flex), (false, Display::None)] {
+        app.world_mut().get_mut::<KeptEmptyPlate>(icon).unwrap().0 = kept;
+        app.update();
+        assert_eq!(displays::<DetailIconPlate>(&mut app), [plate]);
+    }
+}

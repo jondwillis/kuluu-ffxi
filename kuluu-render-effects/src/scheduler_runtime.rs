@@ -10728,8 +10728,12 @@ mod tests {
         );
         assert_eq!(hurray(Some(10)), Some((9, *b"em02")), "Ethereal Katana");
         assert_eq!(hurray(Some(7)), Some((9, *b"em06")), "unobserved index");
-        assert_eq!(ffxi_vocab::emote_anim::emote_routine(39, 0), None, "id gap");
-        assert_eq!(ffxi_vocab::emote_anim::emote_routine(45, 0), None, "id gap");
+        assert_eq!(
+            ffxi_vocab::emote_anim::emote_routine(39, 0),
+            Some((4, *b"em07")),
+            "the event-only rx0?, rs0?, rx2? routine"
+        );
+        assert_eq!(ffxi_vocab::emote_anim::emote_routine(69, 0), None, "id gap");
     }
 
     #[test]

@@ -110,7 +110,9 @@ pub fn emote_routine(emote_id: u16, param: u16) -> Option<(u32, [u8; 4])> {
 /// doubt, sulk and shocked reuse file 2 routines, huh reuses /amazed, and /slap
 /// plays no body motion. The bell, job and aim files are identified by the
 /// clips and subroutines their routines name: `bel` clips with one `be??` note
-/// generator per note, the job directories, and the ranged charge clips. Returns
+/// generator per note, the job directories, and the ranged charge clips. Ids 39,
+/// 45..=55 and 57..=64 come from the client's own id table and have no player
+/// command (docs/map-auction-emote-rules-20261228.md). Returns
 /// None when no body routine exists (face-only emotes, id gaps, a bell note
 /// past the last one, a refused /aim).
 pub fn emote_routine_with_weapon(
@@ -137,11 +139,16 @@ pub fn emote_routine_with_weapon(
                 em_routine(shifted % EMOTE_ROUTINES_PER_FILE),
             ))
         }
+        39 => Some((4, *b"em07")),
         40 => Some((5, *b"em00")),
         41 => Some((6, *b"em00")),
         42 => Some((7, *b"em00")),
         HURRAY => Some((9, hurray_routine(weapons.main_motion))),
         44 => Some((11, *b"em00")),
+        45..=47 => Some((10, em_routine(emote_id - 45))),
+        48..=55 => Some((32, em_routine(emote_id - 48))),
+        57..=63 => Some((34, em_routine(emote_id - 57))),
+        64 => Some((36, *b"em01")),
         65..=68 => Some((12, em_routine(emote_id - 65))),
         BELL => (param <= BELL_NOTE_MAX).then(|| {
             (
@@ -159,5 +166,27 @@ pub fn emote_routine_with_weapon(
         AIM => (param != AIM_WITHOUT_WEAPON)
             .then(|| (AIM_FILE, aim_routine(weapons.ranged_range_byte))),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn event_only_ids_name_the_routines_of_the_client_table() {
+        for (id, want) in [
+            (39, (4, *b"em07")),
+            (45, (10, *b"em00")),
+            (47, (10, *b"em02")),
+            (48, (32, *b"em00")),
+            (55, (32, *b"em07")),
+            (57, (34, *b"em00")),
+            (63, (34, *b"em06")),
+            (64, (36, *b"em01")),
+        ] {
+            assert_eq!(emote_routine(id, 0), Some(want), "emote {id}");
+        }
+        assert_eq!(emote_routine(56, 0), None);
     }
 }

@@ -4,15 +4,16 @@
 //! Layout, as observed in `FFXiMain.dll` of both pinned installs
 //! (docs/change-map-region-observations.json): a run of 50 `u32` pointers to
 //! zero-terminated `u16` zone lists, followed by 50 bytes of region name ids,
-//! one per row. A region name id below the table length indexes the XISTRING
-//! table [`REGION_NAMES_FILE_ID`]; larger ids have no entry there. The run is
-//! found from the first list, which starts with the four San d'Oria zones, so
-//! no table address is stored here.
+//! one per row. A region name id indexes the `d_msg` table
+//! [`REGION_NAMES_FILE_ID`]. The run is found from the first list, which starts
+//! with the four San d'Oria zones, so no table address is stored here.
 
-use crate::xistring::XiStringTable;
+use crate::key_item_text::text;
+use crate::menu_text::parse_dmsg_entries;
 
-/// DAT file id of the region name table (`ROM/97/48.DAT`).
-pub const REGION_NAMES_FILE_ID: u32 = 59;
+/// DAT file id of the region name table (`ROM/165/78.DAT`). The XISTRING table
+/// in `ROM/97/48.DAT` holds only the first 34 names.
+pub const REGION_NAMES_FILE_ID: u32 = 55654;
 
 /// Rows in the observed table.
 const ROW_COUNT: usize = 50;
@@ -117,9 +118,24 @@ pub fn parse_change_map_regions(image: &[u8]) -> Vec<MapRegionRow> {
 }
 
 /// Region names indexed by name id, from the install's name table.
+/// Empty when the table cannot be read.
 pub fn read_region_names(root: &crate::archive::DatRoot) -> Vec<String> {
-    XiStringTable::open(root, REGION_NAMES_FILE_ID)
-        .map(|table| table.texts())
+    let Ok(location) = root.resolve(REGION_NAMES_FILE_ID) else {
+        return Vec::new();
+    };
+    std::fs::read(location.path_under(root))
+        .map(|bytes| parse_region_names(&bytes))
+        .unwrap_or_default()
+}
+
+fn parse_region_names(dat_bytes: &[u8]) -> Vec<String> {
+    parse_dmsg_entries(dat_bytes)
+        .map(|entries| {
+            entries
+                .iter()
+                .map(|entry| text(entry, 0).unwrap_or_default())
+                .collect()
+        })
         .unwrap_or_default()
 }
 
@@ -192,6 +208,11 @@ mod tests {
     }
 
     #[test]
+    fn a_file_that_is_not_d_msg_gives_no_names() {
+        assert!(parse_region_names(&[0u8; 64]).is_empty());
+    }
+
+    #[test]
     fn install_table_lists_the_observed_regions() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
@@ -207,5 +228,8 @@ mod tests {
         assert_eq!(names[usize::from(rows[6].name_id)], "Ronfaure");
         assert_eq!(rows[6].zones, [100, 101, 140, 141, 142, 190, 167]);
         assert_eq!(rows[8].zones, [104, 105, 195, 149, 150, 1, 2]);
+        assert!(rows
+            .iter()
+            .all(|row| usize::from(row.name_id) < names.len()));
     }
 }
