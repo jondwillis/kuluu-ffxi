@@ -1,0 +1,83 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w5",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, 15 FPS (stored reference half from survey-b64a-w8)"
+ },
+ "kuluu": {
+  "commit": "b6d61345e",
+  "binary": "/Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-b6d61345e",
+  "profile": "run-client.py baseline, minimal-ui 15 FPS"
+ },
+ "server": "private local slot 0 (--why inject --zones 230,104), synthetic provider fixtures (not LSB-produced behaviour)",
+ "character": "Surveythrn (charid 14, account xssv3nat1114)",
+ "staging": "Offline SQL: chars pos_zone=230, pos 0 -0.01 0, pos_rot 192, moghouse=14; char_stats mjob=1, sjob=0, mlvl=99, slvl=1; char_jobs war=99. In game: !addkeyitem 3361, !addkeyitem 3375, !inject synthetic/trust-ascension-points-0x08e.bin. For M: chars moghouse=0 (relaunch). For B: !pos -594 -7.76 -442 104 in game. Rendered packets on the slot: mon-0x061 (master-level-locked-0x061 --set 12:u8=23 --set 13:u8=99), ml-flags0 and ml-flags1 (master-levels-0x01b-probe --base reference-0x01b-base.hex --set 104:u32=0 / 0x0040001e).",
+ "beads": {
+  "kuluu-next-f6s0.27.70.9": {
+   "result": "matched",
+   "ready_to_close": true,
+   "row": "Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)",
+   "observed": "After Status opened, injected mon-0x061. Status page dims Master Levels, Combat Ski. and Magic Ski. (A2-status). fp_cat2 rows dim with no NEXT column, cursor row Max HP pink, values and Max MP grey (A2e-cat2). Enter on Max HP opens no dialog and prints 'That command cannot be used outside of your Mog House.' (A2e-enter). Matches A2e-cat2_ref and A2e-enter_ref.",
+   "evidence": [
+    "artifacts/implement-5f9d-w5/A2-status_kuluu.png",
+    "artifacts/implement-5f9d-w5/A2e-cat2_kuluu.png",
+    "artifacts/implement-5f9d-w5/A2e-enter_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.27.70.10": {
+   "result": "matched",
+   "ready_to_close": true,
+   "row": "Alter Ego Points windows: title, help-bar line, points header, balance and description boxes, submenu (synthetic provider, not LSB-produced behaviour)",
+   "observed": "fp_cat: title 'Categories', help 75.DAT 1097, rows HP/MP, Attributes, Skills, balance box 'Alter Ego Points' 50/1000, description box 'HP/MP' / 'Valid from Lv. 99 or higher.', Trust Ascension submenu drawn at right with cursor on Alter Ego Points. fp_cat2: help 1098, list headed 'Alter Ego Points', Max HP 3/60 NEXT 4 P, Max MP 60/60, description box 'Max HP' / 'Uses 1 alter ego point to increase the alter ego's Max HP by 5.'. Matches A1-cat_ref and A1-cat2_ref.",
+   "evidence": [
+    "artifacts/implement-5f9d-w5/fp_cat_kuluu.png",
+    "artifacts/implement-5f9d-w5/fp_cat2_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.113": {
+   "result": "matched",
+   "ready_to_close": true,
+   "row": "Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)",
+   "observed": "Outside the Mog House (zone 230, moghouse 0), injected master-level-unlocked-0x061 then ml-flags0: Status > Master Levels shows the title bar over an empty body (M3, M4-open-flags0). With ml-flags1: 'Warrior 10 | Monk 20', 'White Mage 0 | Black Mage 50', 'Rune Fencer 1', job name left, level right-aligned, Warrior yellow (M2). Injecting ml-flags1 with the window open redraws the rows live (M4-open-flags1). Matches M2/M3/M4 reference frames. Left-panel Exemplar Points differ from the reference frame (1,234 here, 289 there): server value, covered by the separate matched row kuluu-next-f6s0.64.",
+   "evidence": [
+    "artifacts/implement-5f9d-w5/M3-flags0_kuluu.png",
+    "artifacts/implement-5f9d-w5/M2-flags1_kuluu.png",
+    "artifacts/implement-5f9d-w5/M4-open-flags0_kuluu.png",
+    "artifacts/implement-5f9d-w5/M4-open-flags1_kuluu.png"
+   ]
+  },
+  "kuluu-next-f6s0.27.2.40": {
+   "result": "matched, one acceptance item open",
+   "ready_to_close": false,
+   "open_reason": "No recorded reference packet for Enter on Quarry (or /quarry) in the reference; Scout help line not recorded in the reference either.",
+   "row": "Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)",
+   "observed": "Zone 104 at -594 -7.76 -442, !setallegiance 3, ballista-0x0e6-mode2-petra3 then petra0, /target self, Enter. PetraCount 3: Chat, Magic, Abilities, Trust, Items, Quarry, Scout, Check (B3-self). PetraCount 0: Chat, Magic, Abilities, Trust, Items, Quarry, Sprint, Check (B0-self). Control !setallegiance 0 with petra3: Chat, Magic, Abilities, Trust, Items, Trade, Check (Bctl-self). Help: Quarry 'Search the area at your feet for a Petra.', Sprint 'Temporarily increases movement speed.', Scout 'Obtain information on the location of the nearest Rook.' (Kuluu observation; reference half not recorded). Outbound c2s 0x01A: Scout action 0x17, Sprint action 0x16 (action byte matches the recorded reference packets; target id and actor index differ as expected), Quarry action 0x15 (Kuluu observation; reference packet not recorded). Solo run: no second party member. Matches B3-self_ref, B0-self_ref, B0-quarry_ref, B0-sprint_ref and Bctl2_ref.",
+   "evidence": [
+    "artifacts/implement-5f9d-w5/B3-self_kuluu.png",
+    "artifacts/implement-5f9d-w5/B3-quarry_kuluu.png",
+    "artifacts/implement-5f9d-w5/B3-scout_kuluu.png",
+    "artifacts/implement-5f9d-w5/B0-self_kuluu.png",
+    "artifacts/implement-5f9d-w5/B0-quarry_kuluu.png",
+    "artifacts/implement-5f9d-w5/B0-sprint_kuluu.png",
+    "artifacts/implement-5f9d-w5/Bctl-self_kuluu.png",
+    "artifacts/implement-5f9d-w5/ballista-0x01a-trace.txt"
+   ]
+  }
+ },
+ "rows_scored": {
+  "matched": [
+   "Status > Trust Ascension > Alter Ego Points as a monipulator inside the Mog House: rows view-only and Enter refuses (synthetic provider, not LSB-produced behaviour)",
+   "Alter Ego Points windows: title, help-bar line, points header, balance and description boxes, submenu (synthetic provider, not LSB-produced behaviour)",
+   "Status > Master Levels window rows from s2c 0x01B job mastery flags and levels (synthetic provider, not LSB-produced behaviour)",
+   "Ballista self action menu: Quarry with Scout (PetraCount 3) or Sprint (PetraCount 0) in place of Trade under allegiance 3 (synthetic provider, not LSB-produced behaviour)"
+  ],
+  "different": []
+ },
+ "not_run": [
+  "Reference capture for Enter on Quarry, /quarry and the Scout help line (kuluu-next-f6s0.27.2.40 acceptance item)",
+  "Second party member in the Ballista run",
+  "A2b, A2c, A3 and other cases from the survey-b64a-w8 observation (not part of these four Beads)"
+ ]
+}
