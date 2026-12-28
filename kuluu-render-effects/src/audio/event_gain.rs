@@ -10,6 +10,8 @@ use ffxi_event::{
 use kuluu_render_core::snapshot::EventLog;
 use kuluu_snapshot::ViewerEvent;
 
+use super::se_mixer;
+
 /// The frame rate the event cues count their ramp times in.
 const RAMP_FPS: f32 = 60.0;
 
@@ -63,6 +65,19 @@ impl Default for Gain {
     }
 }
 
+/// The amplitude factor of a group gain on a sound at full voice volume.
+///
+/// The reference truncates voice volume times gain to a volume index, and the mixer's volume
+/// curve turns that index into the level, so the factor is not the gain itself
+/// (docs/event-zone-mute-paired-survey-b64a-w137-20261228.json). A sound that reaches the
+/// mixer through [`se_mixer::volume_index`] follows the curve already and takes the plain gain.
+fn level_factor(gain: f32) -> f32 {
+    let full = f32::from(se_mixer::FULL_INDEX);
+    let index = (full * gain).clamp(0.0, full).trunc() as u8;
+    se_mixer::index_amplitude(index, se_mixer::CENTRE_PAN)
+        / se_mixer::index_amplitude(se_mixer::FULL_INDEX, se_mixer::CENTRE_PAN)
+}
+
 /// A running ramp as a reader sees it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct GainRamp {
@@ -80,6 +95,12 @@ pub struct EventSoundGains {
 impl EventSoundGains {
     pub fn gain(&self, group: SoundGroup) -> f32 {
         self.gains[group as usize].current
+    }
+
+    /// The linear amplitude factor of `group`'s gain for a full-volume sound whose sink level
+    /// is set directly, such as the zone ambient bed.
+    pub fn amplitude_factor(&self, group: SoundGroup) -> f32 {
+        level_factor(self.gain(group))
     }
 
     /// The ramp `group` is running, `None` at a steady gain.
@@ -275,6 +296,16 @@ mod tests {
         step(&mut app, 0);
         step(&mut app, RESTORE_FRAMES + 1);
         assert_eq!(gains(&app), [1.0; 3]);
+    }
+
+    #[test]
+    fn a_gain_lowers_a_full_volume_sound_along_the_mixer_curve() {
+        assert_eq!(level_factor(0.0), 0.0);
+        assert_eq!(level_factor(1.0), 1.0);
+        for (gain, want_db) in [(0.1f32, -22.9f32), (0.5, -7.0), (0.999, -0.1)] {
+            let db = 20.0 * level_factor(gain).log10();
+            assert!((db - want_db).abs() < 0.05, "gain {gain}: {db} dB");
+        }
     }
 
     #[test]

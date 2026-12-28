@@ -1143,7 +1143,7 @@ pub fn apply_master_volume_on_change(
     if !mute.is_changed() && !gains_changed {
         return;
     }
-    let zone_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
+    let zone_gain = gains.map_or(1.0, |g| g.amplitude_factor(SoundGroup::Zone));
     let steady = [
         (slots.active_entity, mute.bgm_gain() * slots.live_gain),
         (bed.and_then(|bed| bed.entity), mute.sfx_gain() * zone_gain),

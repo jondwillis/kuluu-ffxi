@@ -76,7 +76,7 @@ fn sound_json(
         .map(|((_, se_id), mute)| {
             serde_json::json!({
                 "se_id": se_id,
-                "volume": mute.sfx_gain() * gains.gain(SoundGroup::Zone),
+                "volume": mute.sfx_gain() * gains.amplitude_factor(SoundGroup::Zone),
             })
         });
     serde_json::json!({
