@@ -3029,11 +3029,12 @@
    "family": "slash-commands",
    "scenario": "/jump: own hop start after Enter, hop count and resend when the echo is late",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Own hop start is within 0.1 s on both (reference 0.11 to 0.13 s, Kuluu 0.05 s after Enter, two samples each, from motion traces). With a late echo both hop again, but only the reference sends 0x11D again and can keep hopping.",
+   "reason_class": "intentional",
+   "reason": "Hop start and the extra hop on a late echo agree. Kuluu sends one 0x11D for one typed /jump. The reference sends again on each echo later than about 0.53 s, so one command kept the character hopping for over 60 s; Kuluu does not copy that loop.",
    "bead": "kuluu-next-1yjl.141",
    "evidence": "artifacts/survey-b64a-w115/jump/; ref 4cb22de1 game 30261102_0 baseline, Kuluu 29fae3e3a, survey-b64a-w115 2026-12-27",
-   "identity": "b64a-w108-29fae3e3a"
+   "identity": "b64a-w108-29fae3e3a",
+   "intent": "reference-defect"
   }
  ]
 }
