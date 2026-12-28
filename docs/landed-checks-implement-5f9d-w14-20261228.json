@@ -1,0 +1,72 @@
+{
+ "title": "Landed extraction checks: centred event dialog panel plugin and Map input plugin",
+ "actor": "implement-5f9d-w14",
+ "date": "2026-12-28",
+ "beads": [
+  "kuluu-next-2kgx",
+  "kuluu-next-7m8.43"
+ ],
+ "identity": "implement-5f9d-w14-c39b6f376",
+ "kuluu": "build/implement-5f9d/bin/kuluu-c39b6f376 (native-window, debug optimized), run-client.py --menu-profile baseline and --menu-profile enhanced, minimal-ui 15 FPS, KULUU_WINDOW_HIDDEN=1, logical window 1280x720 (frames 2560x1440)",
+ "reference": "not launched; stored reference frames at pin 4cb22de, game 30261102_0: artifacts/implement-084c-w750/hp/r_s0.jpg..r_s3.jpg (event 8700 baseline) and the expected look in docs/bastok-opening-map-observations.md; stored ordinary-map reference frames in artifacts/implement-084c-w816/pan",
+ "server": "shared xi-trial",
+ "character": "leased account sv3nat1114 Surveythrn (charid 14)",
+ "fixture": "Surveythrn started in zone 54 at (-114, -55, 0), heading 0. The checks moved it to zone 234 and restored it with !pos -114 0 -55 54; final world_input zone 54, pose (-114, -55, 0), heading 0. Event 1 granted item 536 (adventurer coupon); !delitem 536 was denied by the Claude auto-mode classifier, so item 536 may remain in the inventory. No other fixture change.",
+ "before_frames": "None stored. The cited before artifacts are absent: artifacts/implement-084c-w808 is an empty directory (w808 ran no-compile, no-client) and no before capture exists for 79118e587. Each after frame is therefore compared with the stored reference frame or recorded expected look plus the unit tests.",
+ "unit_tests": {
+  "kuluu-render-windows --lib hud::": "ok. 2246 passed; 0 failed; 18 ignored; 65 filtered out",
+  "kuluu --lib text_input::dialog": "ok. 45 passed; 0 failed; 3245 filtered out",
+  "kuluu --lib text_input::": "ok. 1197 passed; 0 failed; 41 ignored; 2052 filtered out"
+ },
+ "bead_results": {
+  "kuluu-next-2kgx": {
+   "commit": "a3cd0c0bb (on main c39b6f376)",
+   "result": "fixed+verified",
+   "unit_tests": [
+    "hud::dialog::plugin_tests::the_plugin_owns_one_panel_that_follows_the_frame",
+    "hud::presentation::tests::choice_pointer_answers_have_one_owner_with_or_without_the_panel",
+    "hud::presentation::tests::each_member_can_be_omitted_alone",
+    "hud::tests::the_hud_composes_one_owner_per_extracted_window",
+    "hud::dialog::tests::event503_draw::* and the remaining dialog.rs tests",
+    "view_native::text_input::dialog::plugin_tests::*"
+   ],
+   "scenario": "zone 234, !cs 8700; What will you do? choice menu (4 rows, 3 visible in baseline)",
+   "baseline": {
+    "initial": "artifacts/implement-5f9d-w14/2kgx/baseline_8700_menu_initial.png: bottom-left selection window above the chat log, prompt What will you do?, rows Travel to another home point. / Set this as your home point. / Other settings., cursor arrow on row 1; matches stored reference artifacts/implement-084c-w750/hp/r_s1.jpg in window, order, grouping and visible row count",
+    "hover": "artifacts/implement-5f9d-w14/2kgx/baseline_hover_row3.png: key-drive cursor at logical (150, 568) moved the dialog cursor to row 3 Other settings.",
+    "click": "artifacts/implement-5f9d-w14/2kgx/baseline_click_row2.png: left press and release on row 2 Set this as your home point. answered the choice; confirmation Set this as current home point? with Yes. / No. and cursor on No., as the recorded reference observation gives",
+    "escape": "artifacts/implement-5f9d-w14/2kgx/baseline_after_escape.png: Escape ended the event (cutscene session closed exit=Cancelled)"
+   },
+   "enhanced": {
+    "initial": "artifacts/implement-5f9d-w14/2kgx/enhanced_8700_menu_initial.png: centred DialogPresentationPlugin panel with header Surveythrn, body What will you do?, four rows Travel to another home point. / Set this as your home point. / Other settings. / On second thought, never mind., cursor arrow on row 1",
+    "hover": "artifacts/implement-5f9d-w14/2kgx/enhanced_hover_row3.png: key-drive cursor at logical (500, 393) moved the cursor to row 3 Other settings.",
+    "click": "artifacts/implement-5f9d-w14/2kgx/enhanced_click_row2.png: left press and release on row 2 Set this as your home point. answered the choice; centred panel shows Set this as current home point? with Yes. / No. and cursor on No.",
+    "escape": "cutscene session closed exit=Cancelled"
+   },
+   "ready_to_close": "yes"
+  },
+  "kuluu-next-7m8.43": {
+   "commit": "79118e587 (on main c39b6f376)",
+   "result": "fixed+verified",
+   "unit_tests": [
+    "view_native::text_input::map_input::tests::the_plugin_takes_the_map_keys_and_the_event_requests",
+    "view_native::text_input::map_input::tests::without_the_plugin_the_map_takes_only_cancel",
+    "view_native::text_input::map_input::tests::the_plugin_registers_each_map_input_system_once",
+    "view_native::text_input::map_input::tests::an_event_close_reaches_the_picture_before_the_picture_systems_run",
+    "view_native::text_input::map_input::tests::leaving_the_game_forgets_the_map_command_row",
+    "view_native::text_input::engaged_action_menu::tests::*"
+   ],
+   "scenario": "baseline profile in zone 234: !cs 1 (Bastok Mines opening event) advanced with Enter through the default choices to the Arva map; then /map with Page Down, Page Up, numpad6, numpad2, Markers and Escape",
+   "observed": {
+    "bastok_opening_event_map": "artifacts/implement-5f9d-w14/7m8.43/bastok_opening_event_map.png: help bar title Bastok Mines, Markers list at upper right with Arva first, Bastok Mines map with Arva marker, chat log keeps the Gumbah dialogue, no command menu; matches the expected look in docs/bastok-opening-map-observations.md. Map opened from the event log (ViewerEvent::MapOpen) with MapInputPlugin present; event continued on Enter and ended ScriptEnded.",
+    "map_open": "artifacts/implement-5f9d-w14/7m8.43/map_open_markers.png: /map opens Map | Bastok Mines with the Map side menu (Markers, Wide Scan, Change Map) and Markers selected",
+    "zoom_out": "artifacts/implement-5f9d-w14/7m8.43/map_zoom_out.png: held Page Down showed the whole Bastok Mines sheet with grid and labels",
+    "zoom_in": "artifacts/implement-5f9d-w14/7m8.43/map_zoom_in.png: held Page Up magnified the sheet",
+    "pan": "artifacts/implement-5f9d-w14/7m8.43/map_pan_east.png and map_pan_south.png: held numpad6 and numpad2 moved the map (mean absolute difference 16.3 and 18.5 from the zoomed frame)",
+    "markers": "artifacts/implement-5f9d-w14/7m8.43/map_markers_list.png and map_markers_down.png: Enter on Markers opened the Markers list panel; Down moved its cursor to row 2",
+    "escape": "artifacts/implement-5f9d-w14/7m8.43/map_escape_one.png returns from Markers to the Map side menu; map_escape_world.png closes the map to World"
+   },
+   "ready_to_close": "yes"
+  }
+ }
+}
