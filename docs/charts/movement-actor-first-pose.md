@@ -137,4 +137,6 @@ Which clip follows
 - Entities with entity word `+0x1D0` bit 0x200 (read as the local player) do not snap in the same way.
 - Events whose parameter word has bit 0x8000 also reset positions to the last packet position. When the server sets it is not known.
 - Whether the LSB server sends patrol updates to a player who is in an event.
+- Selection is skipped while actor word `+0x80` is not zero. Whether a running script action can delay the hand-back is not known.
+- Opcode `97` (`0x100BA0C0`) also writes the whole stay word of one global entity. That entity was not identified.
 - That one frame-time unit is 1/60 s is inferred from the constants.
