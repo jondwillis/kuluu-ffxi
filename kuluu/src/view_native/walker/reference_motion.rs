@@ -6,9 +6,9 @@ pub const FRAME_SECONDS: f64 = 1.0 / 30.0;
 /// Requested movement at or below this length leaves a grounded actor unqueried.
 const IDLE_DISTANCE: f32 = 1.0e-7;
 /// Fall-speed growth per 1/60 s of update time, as recorded in kuluu-next-0cy.19.
-const FALL_GROWTH_PER_SIXTIETH: f32 = 0.040_833_335;
+pub(super) const FALL_GROWTH_PER_SIXTIETH: f32 = 0.040_833_335;
 /// Update time of a steady 30 Hz terrain frame, in 1/60 s units.
-const STEADY_DT: f32 = 2.0;
+pub(super) const STEADY_DT: f32 = 2.0;
 /// An update interval longer than this runs as one hitch update, not several fixed ticks.
 const HITCH_SECONDS: f64 = FRAME_SECONDS * 1.5;
 /// A render frame longer than this runs its own single terrain update. A steady 30 Hz frame stays
