@@ -126,7 +126,7 @@ pub(super) fn handle_map_key(
     widescan_input: bool,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
-        change_map_rows, visible_rows, MapSubMode, COMMAND_ROWS, MARKER_SLOT_ROWS,
+        change_map_rows, MapSubMode, COMMAND_ROWS, MARKER_SLOT_ROWS,
     };
 
     if scene_state.snapshot.dialog.is_some() {
