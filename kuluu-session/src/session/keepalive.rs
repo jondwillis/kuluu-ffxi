@@ -128,11 +128,39 @@ enum HeldPacket {
         para: i32,
         para2: i32,
     },
+    Dress(crate::furnishing::MannequinDress),
+}
+
+/// The key the reference gives a c2s 0x03B: the mannequin's item slot, with the
+/// Storage slot (equip), the equip slot plus one (unequip) or zero
+/// (docs/charts/mog-house-mannequin-equip.md).
+fn dress_key(dress: &crate::furnishing::MannequinDress) -> u16 {
+    use crate::furnishing::DressKind;
+    let low = match dress.kind {
+        DressKind::Equip => dress.storage_slot,
+        DressKind::Unequip => dress.equip_slot.wrapping_add(1),
+        DressKind::UnequipAll => 0,
+    };
+    u16::from_be_bytes([dress.slot, low])
+}
+
+/// Holds a mannequin change for the periodic send. An unsent change with the
+/// same key is overwritten in its place.
+fn hold_dress(held: &mut Vec<HeldPacket>, dress: crate::furnishing::MannequinDress) {
+    let key = dress_key(&dress);
+    let unsent = held.iter_mut().find_map(|request| match request {
+        HeldPacket::Dress(queued) if dress_key(queued) == key => Some(queued),
+        _ => None,
+    });
+    match unsent {
+        Some(queued) => *queued = dress,
+        None => held.push(HeldPacket::Dress(dress)),
+    }
 }
 
 /// Appends the held requests to the periodic datagram, in request order, once the
-/// periodic send is due. The reference holds outgoing chat and fishing packets
-/// until that send, 0 to one interval after the request
+/// periodic send is due. The reference holds outgoing chat, fishing and
+/// mannequin packets until that send, 0 to one interval after the request
 /// (docs/fishing-release-send-static-trace-implement-0e8f-w23-20261224.json).
 fn write_held_packets(
     held: &mut Vec<HeldPacket>,
@@ -175,6 +203,7 @@ fn write_held_packets(
                 );
                 packet
             }
+            HeldPacket::Dress(dress) => build_subpacket_mannequin_dress(*sub_seq, dress),
         };
         payload.extend(packet);
         *sub_seq = sub_seq.wrapping_add(1);
@@ -250,7 +279,7 @@ struct Keepalive<'a> {
     last_keepalive_pos: Vec3,
     last_move_emission: Option<std::time::Instant>,
     send_cadence: send_cadence::SendCadence,
-    /// Chat and fishing requests that wait for the next periodic send.
+    /// Chat, fishing and mannequin requests that wait for the next periodic send.
     held_packets: Vec<HeldPacket>,
     trailing_own_request: trailing_request::TrailingOwnRequest,
     cursor_target_index: u16,
@@ -1364,7 +1393,7 @@ impl<'a> Keepalive<'a> {
         self.note_mog_exit_sent();
     }
 
-    /// Adds the held chat and fishing requests to the periodic datagram. A
+    /// Adds the held requests to the periodic datagram. A
     /// participant load replaces that datagram, so they wait for the load to end.
     fn tick_held_packets(&mut self, payload: &mut Vec<u8>) {
         if self.event_actor_load.is_some() {
@@ -2736,6 +2765,39 @@ mod held_packet_tests {
 
     use super::{send_cadence::SendCadence, write_held_packets, HeldPacket};
     use crate::state::FishingMode;
+
+    #[test]
+    fn an_unsent_mannequin_change_is_replaced_by_one_with_the_same_key() {
+        use crate::furnishing::{DressKind, MannequinDress};
+        let dress = |kind, slot, equip_slot, storage_slot| MannequinDress {
+            kind,
+            container: 1,
+            slot,
+            equip_slot,
+            storage_slot,
+        };
+        let start = Instant::now();
+        let mut cadence = SendCadence::default();
+        cadence.sent(start, 1);
+        let mut held = Vec::new();
+        let first = dress(DressKind::Equip, 3, 0, 7);
+        let other = dress(DressKind::Equip, 3, 1, 8);
+        let newer = dress(DressKind::Equip, 3, 2, 7);
+        for request in [first, other, newer] {
+            super::hold_dress(&mut held, request);
+        }
+        super::hold_dress(&mut held, dress(DressKind::Unequip, 4, 1, 0));
+        assert_eq!(held.len(), 3, "another mannequin keeps its own request");
+        held.pop();
+
+        let mut sub_seq = 7;
+        let mut payload = Vec::new();
+        let due = start + cadence.interval();
+        write_held_packets(&mut held, &cadence, due, &mut sub_seq, 1, 2, &mut payload);
+        let mut expected = super::build_subpacket_mannequin_dress(7, newer);
+        expected.extend(super::build_subpacket_mannequin_dress(8, other));
+        assert_eq!(payload, expected, "one request per key, the newer one");
+    }
 
     #[test]
     fn a_fishing_request_leaves_with_the_next_periodic_datagram() {
