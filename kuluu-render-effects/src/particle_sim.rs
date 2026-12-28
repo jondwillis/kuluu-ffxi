@@ -2462,6 +2462,7 @@ fn arm_rumble_effect(
     envelope: ffxi_dat::particle_gen::KeyFrameTrack,
     scale: ffxi_dat::particle_gen::RumbleScale,
     caster: Option<Entity>,
+    area_target: Option<Entity>,
     near: f32,
     far: f32,
     camera_factor: f32,
@@ -2486,7 +2487,8 @@ fn arm_rumble_effect(
             camera_factor,
             life_frames,
         )
-        .with_scale_rule(scale, caster),
+        .with_scale_rule(scale, caster)
+        .with_area_target(area_target),
     ));
 }
 
@@ -2845,6 +2847,7 @@ pub fn spawn_particle_generators(
                 def.rumble_scale
                     .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
                 Some(ev.actor),
+                area_target,
                 near,
                 far,
                 camera_factor,
@@ -4665,6 +4668,7 @@ fn instantiate_child_generators(
                     envelope.clone(),
                     *scale,
                     factory_origin.map(|o| o.owner),
+                    sim.generators[r.factory_owner].area_target,
                     *near,
                     *far,
                     *camera_factor,
@@ -4733,6 +4737,7 @@ fn instantiate_child_generators(
                     child_factories: children,
                     anchor: r.anchor,
                     orientation: particle_orientation(&d.def),
+                    area_target: sim.generators[r.factory_owner].area_target,
                     ..LiveGenerator::new(
                         d.def,
                         d.tracks,
@@ -8309,6 +8314,40 @@ mod tests {
             def_directory: [0; 4],
             haze_offset: None,
         }
+    }
+
+    #[test]
+    fn a_flash_of_an_area_pass_weighs_the_target_of_that_pass() {
+        let mut world = World::new();
+        let [mob, first, player] = [(); 3].map(|()| world.spawn_empty().id());
+        let flash = ffxi_dat::particle_gen::ScreenFlash {
+            near: 700.0,
+            far: 1000.0,
+            inner_r2: 4096.0,
+            outer_r2: 65536.0,
+            weight: ffxi_dat::particle_gen::RumbleScale {
+                other_scale: 0.25,
+                flags: 0,
+            },
+        };
+        let mut generator = live(def(1.0, 1.0, 1), 1.0);
+        generator.origin_routine = Some(RoutineOrigin {
+            owner: mob,
+            gen_id: *b"fls2",
+            routine: *b"main",
+        });
+        let mut weight = |area_target: Option<Entity>| {
+            generator.area_target = area_target;
+            screen_flash::relation_weight(
+                &generator,
+                &flash,
+                |e| e == Some(player),
+                |caster| (caster == mob).then_some(first),
+            )
+        };
+        assert_eq!(weight(None), 0.25, "the caster's action target");
+        assert_eq!(weight(Some(first)), 0.25);
+        assert_eq!(weight(Some(player)), 1.0);
     }
 
     // Drive the emission math directly (no Bevy world), one tick's worth of frames per call.
