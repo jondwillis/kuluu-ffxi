@@ -278,10 +278,10 @@
    "scenario": "Held left turn beside a Mog House 1F bookshelf: frame-to-frame chase eye distance",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 77c2d1965 (2026-12-25) now alternates like the reference (-80..-105: 0.60 to 2.9; the old 0.54..0.68 hold is gone). Two runs of 8 held turns against the w39 reference turns: at -75..-55, 85% of samples lie within 0.2 yalm of a reference sample within 1 degree (reference against itself 94%); at -110..-80 only 61% (82%), with in-between distances 0.8 to 1.8 that the reference does not show there. Sample phase can cause part of this; no per-frame replay yet.",
+   "reason": "Kuluu a6301f049, two sets of 8 held turns against the w39 reference turns, share within 0.2: solved eye 0.79 at -110..-80 (reference self 0.82) and 0.93 at -75..-55 (0.94). The drawn camera is 0.54/0.44 and 0.76/0.84. The remaining difference is mostly the drawn blend.",
    "bead": "kuluu-next-i6k9",
-   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/bookshelf/compare.txt; artifacts/implement-084c-w573/bookshelf/turns1.json; artifacts/implement-084c-w573/bookshelf/turns2.json",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "camera",
@@ -315,10 +315,10 @@
    "family": "camera",
    "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
    "status": "different",
-   "reason": "Reference rests 3.0 back, 0.17 up. Kuluu bbbea5c5b at y 11.5 does in 3 of 5 runs, else 4.0 back, 2.64 up; at y 9 it rests 3.0 in front (4 of 4).",
+   "reason": "Reference rests 3.0 back, 0.17 up (y 9 3 of 3; y 11.5 2 of 3, else 3.0 in front). The chart's rules replay all 6 reference runs within 0.002 with their own frame ticks (6 to 11, then 2). Kuluu's fixed 3 is the one value that rests in front at y 9, and its from-the-feet branch gives 4.0 back, 2.64 up at y 11.5.",
    "bead": "kuluu-next-zsg4c",
-   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/ng_camera_repeats.json",
-   "identity": "d433-w208-bbbea5c5b",
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049",
    "reason_class": "needs-fix"
   },
   {
