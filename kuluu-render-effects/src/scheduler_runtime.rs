@@ -145,6 +145,7 @@ use kuluu_render_actors::routine_timeline::{
     POST_FINISH_TTL_SECS,
 };
 pub use kuluu_render_core::components::CutsceneHidden;
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::components::EventActorFields;
 #[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::dat_root::{
@@ -6049,6 +6050,7 @@ fn play_local_emote_clip(
 pub struct SchedulerRuntimePlugin;
 
 /// The colour task and body overlay systems of routine stages.
+#[cfg(not(target_arch = "wasm32"))]
 fn add_routine_tint_systems(app: &mut App) {
     // The colour tasks follow the stage dispatch of the same frame. The actor fade
     // composition runs after them, so a stage and its first draw share a frame.
