@@ -1,0 +1,311 @@
+{
+ "title": "Zone environment records with byte 94 above 2 whose bytes 76 to 78 differ from sky ring 0",
+ "date": "2026-12-28",
+ "recorded_by": "survey-1bba-w4",
+ "bead": "kuluu-next-dwfc.8.12",
+ "chart": "docs/charts/world-render-indoor-sky.md#indoor-background-colour",
+ "method": "Static read of game 30261102_0. Every 0x2F chunk in the zone model DAT of each zone id (file id zone+100 below 256, zone+83635 from 256). Offsets count from the chunk body. Indoor means bit 0 of the first word. The threshold is 26 of 255 in one channel. No client ran.",
+ "counts": {
+  "zone_dats": 298,
+  "zones_with_records": 291,
+  "records": 9284,
+  "indoor_records_byte94_over_2": 3089,
+  "indoor_records_any_difference": 194,
+  "indoor_records_26_or_more": 146,
+  "of_these_in_the_zone_weat_directory": 30,
+  "of_these_in_child_area_directories": 116,
+  "outdoor_records_26_or_more": 22
+ },
+ "answer": "One zone qualifies: Sealions_Den (32), weathers fine, rain and squl. Bytes 76 to 78 are black in all 30 of its records there, and ring 0 is not. Weather id 0 (none) selects fine. In its suny records the two colours are equal.",
+ "listed": [
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "0530",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    221,
+    215,
+    168
+   ],
+   "max_difference": 221,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "0630",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    221,
+    215,
+    168
+   ],
+   "max_difference": 221,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "1200",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    23,
+    90,
+    123
+   ],
+   "max_difference": 123,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "1500",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    60,
+    74,
+    91
+   ],
+   "max_difference": 91,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "1800",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    63,
+    49,
+    33
+   ],
+   "max_difference": 63,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "0000",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    32,
+    39,
+    68
+   ],
+   "max_difference": 68,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/fine"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "0500",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    221,
+    215,
+    168
+   ],
+   "max_difference": 221,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/rain"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "1200",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    60,
+    74,
+    91
+   ],
+   "max_difference": 91,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/rain"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "0500",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    221,
+    215,
+    168
+   ],
+   "max_difference": 221,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/squl"
+  },
+  {
+   "zone": 32,
+   "name": "Sealions_Den",
+   "hour": "1200",
+   "indoor": true,
+   "byte94": 16,
+   "bytes76_78": [
+    0,
+    0,
+    0
+   ],
+   "ring0": [
+    60,
+    74,
+    91
+   ],
+   "max_difference": 91,
+   "ring0_height": 0.0,
+   "dat": "ROM3/0/31.DAT",
+   "weather_directory": "d_sk/weat/squl"
+  }
+ ],
+ "reachability": "LSB lists zone 32 in scripts/commands/zone.lua, and !pos takes a zone id. The zone script places a player who arrives at 0,0,0 at 600.101, 130.355, 797.612. Not tried on a server.",
+ "child_area_zones": {
+  "32": "Sealions_Den",
+  "51": "Wajaom_Woodlands",
+  "67": "Jade_Sepulcher",
+  "103": "Valkurm_Dunes",
+  "128": "Valley_of_Sorrows",
+  "130": "RuAun_Gardens",
+  "136": "Beaucedine_Glacier_[S]",
+  "137": "Xarcabard_[S]",
+  "140": "Ghelsba_Outpost",
+  "245": "Lower_Jeuno",
+  "289": "Escha_RuAun"
+ },
+ "child_area_note": "These records are in ev01 or ev02 directories. The sky step reads the main zone record only, so they are not candidates.",
+ "outdoor_zones": {
+  "3": "Manaclipper",
+  "4": "Bibiki_Bay",
+  "127": "Behemoths_Dominion",
+  "161": "Castle_Zvahl_Baileys",
+  "190": "King_Ranperres_Tomb",
+  "191": "Dangruf_Wadi",
+  "256": "Western_Adoulin",
+  "257": "Eastern_Adoulin",
+  "260": "Yahse_Hunting_Grounds",
+  "261": "Ceizak_Battlegrounds",
+  "267": "Kamihr_Drifts"
+ },
+ "byte94_crosses_2_between_records": [
+  {
+   "zone": 138,
+   "name": "Castle_Zvahl_Baileys_[S]",
+   "weather": "d_zv/ev01/mist",
+   "byte94": {
+    "0000": 0,
+    "1800": 0,
+    "0600": 0,
+    "1200": 10
+   }
+  },
+  {
+   "zone": 155,
+   "name": "Castle_Zvahl_Keep_[S]",
+   "weather": "d_zv/weat/mist",
+   "byte94": {
+    "0000": 0,
+    "1800": 0,
+    "0600": 0,
+    "1200": 10
+   }
+  },
+  {
+   "zone": 190,
+   "name": "King_Ranperres_Tomb",
+   "weather": "h_ro/weat/clod",
+   "byte94": {
+    "0600": 10,
+    "0000": 10,
+    "1800": 10,
+    "1200": 10,
+    "0500": 10,
+    "1700": 0
+   }
+  },
+  {
+   "zone": 191,
+   "name": "Dangruf_Wadi",
+   "weather": "h_gu/weat/clod",
+   "byte94": {
+    "1700": 0,
+    "0500": 10,
+    "1200": 10,
+    "1800": 10,
+    "0000": 10,
+    "0600": 10
+   }
+  }
+ ],
+ "limits": "Records are compared as stored, before the blend over time. What the zone geometry leaves visible was not checked."
+}

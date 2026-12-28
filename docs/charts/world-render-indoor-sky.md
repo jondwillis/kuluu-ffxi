@@ -49,6 +49,13 @@ The two environment records around the current time, the time, and the weather f
 - Flag bit 0: `f_10189760`.
 - `f_1003d9a0` is a second form of the sky step with the same test and order. No caller was found.
 
+### Scan of the installed records
+
+`docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json` lists the records where the two colours differ by 26 or more of 255.
+One indoor zone has them for the main zone record: Sealions Den (32), in weathers `fine`, `rain` and `squl`.
+Bytes 76 to 78 are black there. In `fine` at 05:30 and 06:30, ring 0 is 221, 215, 168.
+Ten other zones have such indoor records only in child area directories, which the sky step does not read.
+
 ### Unknowns
 
 - What the zone geometry leaves visible of the dome or the background in a given indoor zone.
