@@ -1709,3 +1709,46 @@ fn the_recipient_field_follows_the_grid_cursor() {
         "Recipient (preparing)"
     );
 }
+
+#[test]
+fn a_sent_parcel_takes_the_cancel_title_and_offers_the_cancel_button() {
+    use ffxi_proto::map::pbx::stat;
+    let mut d = status_of(
+        Some("Atti"),
+        RecipientStatus::Ok {
+            same_account: false,
+        },
+    );
+    d.slots = vec![None; GRID_SLOTS];
+    d.slots[0] = Some(DeliverySlot {
+        item_no: 9,
+        quantity: 1,
+        stat: stat::SENT,
+        ..Default::default()
+    });
+    let mut screen = DeliveryScreenState {
+        focus: DeliveryFocus::Slot(0),
+        ..Default::default()
+    };
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(cancel_button_shown(&d, &screen));
+    screen.offer_cancel(0);
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(cancel_button_shown(&d, &screen));
+    assert_eq!(recipient_label(&d, &screen), "Recipient (sent)");
+    assert_eq!(resting_slot(&screen, true), Some(0));
+
+    screen.leave_cancel_button();
+    d.slots[0].as_mut().unwrap().stat = stat::CANCELED;
+    assert_eq!(
+        help_bar_content(&screen, Some(&d)),
+        Some(CANCEL_DELIVERY_HELP)
+    );
+    assert!(!cancel_button_shown(&d, &screen));
+}
