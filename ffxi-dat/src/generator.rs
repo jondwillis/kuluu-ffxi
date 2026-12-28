@@ -117,22 +117,37 @@ pub struct PointLightTrack {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PointLightLife {
     /// Initializer 0x7C with updater 0x5B.
-    pub theta: PointLightTrack,
+    pub theta: Option<PointLightTrack>,
     /// Initializer 0x7D with updater 0x5C.
     pub range: Option<PointLightTrack>,
     /// x, y and z offsets from `base_position`, in DAT axes: initializers 0x21..0x23 with
     /// updaters 0x0F..0x11 (docs/zone-light-position-track-static-read-20261228.json).
     pub position: [Option<PointLightTrack>; 3],
-    /// Initializer 0x2A with updater 0x18: the red colour byte over the life, as a fraction of
-    /// 255 (docs/charts/world-render-zone-light-tracks.md).
-    pub red: Option<PointLightTrack>,
+    /// Initializers 0x2A..0x2C with updaters 0x18..0x1A: the red, green and blue colour bytes
+    /// over the life, as fractions of 255 (docs/charts/world-render-zone-light-tracks.md).
+    pub color: [Option<PointLightTrack>; 3],
+    /// Initializer 0x80 with updater 0x5D: the theta multiplier. Its first key keeps the value
+    /// in the file.
+    pub theta_multiplier: Option<PointLightTrack>,
     /// The element's life in routine frames.
     pub frames: f32,
     /// Routine frames from the start of one element to the start of the next. None for a
     /// generator that emits once for each start.
     pub repeat: Option<f32>,
-    /// The light runs from the load of its file. Without this a routine must start it.
-    pub auto_run: bool,
+}
+
+/// What the element of a light takes from the element that it was born from
+/// (docs/zone-light-start-rule-static-read-implement-2d89-w28-20261228.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct PointLightParent {
+    /// Initializer 0x45.
+    pub position: bool,
+    /// Initializer 0x48.
+    pub color: bool,
+    /// Initializer 0x7E.
+    pub theta: bool,
+    /// Initializer 0x7F.
+    pub range: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -154,8 +169,14 @@ pub struct PointLightDef {
     pub base_theta: f32,
     pub range_multiplier: f32,
     pub fade: PointLightFade,
-    /// A light that waits for its routine has no element at load, so its `color` is black.
+    /// Set when a track runs over the element's life.
     pub life: Option<PointLightLife>,
+    /// The light runs from the load of its file. Without this a stage or another light must
+    /// start it, and its `color` is black.
+    pub auto_run: bool,
+    /// Section 4 0x01: the generator that takes over when an element's life ends.
+    pub expiry_child: Option<[u8; 4]>,
+    pub parent: PointLightParent,
 }
 
 // research/xim ParticleGeneratorAttachment.kt updateAssociatedPosition — the StandardParticleSetup
@@ -647,7 +668,17 @@ const POINT_LIGHT_THETA_LIFE_UPDATE: u8 = 0x5B;
 const POINT_LIGHT_RANGE_LIFE_TRACK_SETUP: u8 = 0x7D;
 const POINT_LIGHT_RANGE_LIFE_UPDATE: u8 = 0x5C;
 const POINT_LIGHT_RED_LIFE_TRACK_SETUP: u8 = 0x2A;
+const POINT_LIGHT_BLUE_LIFE_TRACK_SETUP: u8 = 0x2C;
 const POINT_LIGHT_RED_LIFE_UPDATE: u8 = 0x18;
+const POINT_LIGHT_BLUE_LIFE_UPDATE: u8 = 0x1A;
+const POINT_LIGHT_MULTIPLIER_LIFE_TRACK_SETUP: u8 = 0x80;
+const POINT_LIGHT_MULTIPLIER_LIFE_UPDATE: u8 = 0x5D;
+const POINT_LIGHT_PARENT_POSITION: u8 = 0x45;
+const POINT_LIGHT_PARENT_COLOR: u8 = 0x48;
+const POINT_LIGHT_PARENT_THETA: u8 = 0x7E;
+const POINT_LIGHT_PARENT_RANGE: u8 = 0x7F;
+const EXPIRY_CHILD: u8 = 0x01;
+const EXPIRY_OPS_OFFSET: usize = 0x7C;
 /// The header's emission period, stored one frame short.
 const EMISSION_PERIOD_OFFSET: usize = 0x66;
 const POINT_LIGHT_RED_TRACK_SETUP: u8 = 0x60;
@@ -683,7 +714,9 @@ impl Generator {
         let mut theta_life_track = None;
         let mut range_life_track = None;
         let mut position_life_tracks = [None; 3];
-        let mut red_life_track = None;
+        let mut color_life_tracks = [None; 3];
+        let mut multiplier_life_track = None;
+        let mut parent = PointLightParent::default();
         let mut params: Option<(f32, f32, f32, f32)> = None;
 
         while cursor + 4 <= body.len() {
@@ -743,9 +776,19 @@ impl Generator {
                 POINT_LIGHT_RANGE_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
                     range_life_track = life_track(body, payload);
                 }
-                POINT_LIGHT_RED_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
-                    red_life_track = life_track(body, payload);
+                POINT_LIGHT_RED_LIFE_TRACK_SETUP..=POINT_LIGHT_BLUE_LIFE_TRACK_SETUP
+                    if payload + 12 <= cursor + block_len =>
+                {
+                    color_life_tracks[usize::from(opcode - POINT_LIGHT_RED_LIFE_TRACK_SETUP)] =
+                        life_track(body, payload);
                 }
+                POINT_LIGHT_MULTIPLIER_LIFE_TRACK_SETUP if payload + 12 <= cursor + block_len => {
+                    multiplier_life_track = life_track(body, payload);
+                }
+                POINT_LIGHT_PARENT_POSITION => parent.position = true,
+                POINT_LIGHT_PARENT_COLOR => parent.color = true,
+                POINT_LIGHT_PARENT_THETA => parent.theta = true,
+                POINT_LIGHT_PARENT_RANGE => parent.range = true,
                 SEC2_OPCODE_POSITION_X_TRACK..=SEC2_OPCODE_POSITION_Z_TRACK
                     if payload + 12 <= cursor + block_len =>
                 {
@@ -773,7 +816,8 @@ impl Generator {
         let mut theta_life_driven = false;
         let mut range_life_driven = false;
         let mut position_driven = [false; 3];
-        let mut red_life_driven = false;
+        let mut color_life_driven = [false; 3];
+        let mut multiplier_life_driven = false;
         let mut fade = PointLightFade::default();
         let tick_offset = u32_le(body, 0x78) as usize;
         if tick_offset >= 16 {
@@ -787,7 +831,10 @@ impl Generator {
                 clock_driven |= opcode == POINT_LIGHT_THETA_CLOCK_UPDATE;
                 theta_life_driven |= opcode == POINT_LIGHT_THETA_LIFE_UPDATE;
                 range_life_driven |= opcode == POINT_LIGHT_RANGE_LIFE_UPDATE;
-                red_life_driven |= opcode == POINT_LIGHT_RED_LIFE_UPDATE;
+                multiplier_life_driven |= opcode == POINT_LIGHT_MULTIPLIER_LIFE_UPDATE;
+                if (POINT_LIGHT_RED_LIFE_UPDATE..=POINT_LIGHT_BLUE_LIFE_UPDATE).contains(&opcode) {
+                    color_life_driven[usize::from(opcode - POINT_LIGHT_RED_LIFE_UPDATE)] = true;
+                }
                 if (SEC3_OPCODE_POSITION_X_APPLIER..=SEC3_OPCODE_POSITION_Z_APPLIER)
                     .contains(&opcode)
                 {
@@ -821,26 +868,26 @@ impl Generator {
             ];
             auto_run.then(|| f32::from(u16::from_le_bytes(period)) + 1.0)
         };
-        let life = theta_life_track
-            .filter(|_| theta_life_driven && life_frames > 0)
-            .map(|theta| PointLightLife {
-                theta,
-                range: range_life_track.filter(|_| range_life_driven),
-                position: std::array::from_fn(|i| {
-                    position_life_tracks[i].filter(|_| position_driven[i])
-                }),
-                red: red_life_track.filter(|_| red_life_driven),
-                frames,
-                repeat,
-                auto_run,
-            });
+        let tracks = PointLightLife {
+            theta: theta_life_track.filter(|_| theta_life_driven),
+            range: range_life_track.filter(|_| range_life_driven),
+            position: std::array::from_fn(|i| {
+                position_life_tracks[i].filter(|_| position_driven[i])
+            }),
+            color: std::array::from_fn(|i| color_life_tracks[i].filter(|_| color_life_driven[i])),
+            theta_multiplier: multiplier_life_track.filter(|_| multiplier_life_driven),
+            frames,
+            repeat,
+        };
+        // The progress of an element with life 0 stays 0, so its tracks hold the authored values.
+        let life = (life_frames > 0 && tracks.any()).then_some(tracks);
         let authored_color = color;
         let denom = (theta.max(0.0) * theta_mult).max(0.0);
         let attenuation = if denom > 0.0 { 1.0 / denom } else { 1.0 };
-        let dark_at_load = life.map_or(
-            denom <= 0.0 && (!clock_driven || theta_track.is_none()),
-            |life| !life.auto_run,
-        );
+        let theta_track = theta_track
+            // The life updater comes after the time-of-day one, so its value stays.
+            .filter(|_| clock_driven && life.is_none_or(|life| life.theta.is_none()));
+        let dark_at_load = !auto_run || (denom <= 0.0 && theta_track.is_none() && life.is_none());
         if dark_at_load {
             color[..3].fill(0.0);
             color_driven = [false; 3];
@@ -849,8 +896,7 @@ impl Generator {
             range: range * range_mult,
             attenuation,
             theta_multiplier: theta_mult,
-            // The life updater comes after the time-of-day one, so its value stays.
-            theta_track: theta_track.filter(|_| clock_driven && life.is_none()),
+            theta_track,
             color,
             color_tracks: std::array::from_fn(|i| color_tracks[i].filter(|_| color_driven[i])),
             base_position,
@@ -860,8 +906,38 @@ impl Generator {
             range_multiplier: range_mult,
             fade,
             life,
+            auto_run,
+            expiry_child: expiry_child(body),
+            parent,
         }))
     }
+}
+
+impl PointLightLife {
+    fn any(&self) -> bool {
+        [self.theta, self.range, self.theta_multiplier]
+            .iter()
+            .chain(&self.position)
+            .chain(&self.color)
+            .any(Option::is_some)
+    }
+}
+
+/// The generator that section 4 0x01 names.
+fn expiry_child(body: &[u8]) -> Option<[u8; 4]> {
+    let mut cursor = (u32_le(body, EXPIRY_OPS_OFFSET) as usize).checked_sub(16)?;
+    while cursor + 4 <= body.len() {
+        let opcode = body[cursor];
+        let len = usize::from(body[cursor + 1] & SIZE_WORDS_MASK) * 4;
+        if opcode == OPCODE_END || len == 0 || cursor + len > body.len() {
+            return None;
+        }
+        if opcode == EXPIRY_CHILD && len >= 12 {
+            return body[cursor + 8..cursor + 12].try_into().ok();
+        }
+        cursor += len;
+    }
+    None
 }
 
 fn life_track(body: &[u8], payload: usize) -> Option<PointLightTrack> {
@@ -1115,6 +1191,7 @@ mod tests {
         push_block(&mut body, 0x58, 5, &params);
 
         body.push(0x00);
+        set_flags(&mut body, GEN_FLAG_AUTO_RUN);
 
         let pl = Generator::parse_point_light(&body).unwrap().unwrap();
         assert_eq!(pl.range, 4.0, "range = range * rangeMult");
@@ -1139,10 +1216,21 @@ mod tests {
             .collect();
         push_block(&mut body, 0x58, 5, &params);
         body.extend([0; 4]);
+        set_flags(&mut body, GEN_FLAG_AUTO_RUN);
         let light = Generator::parse_point_light(&body).unwrap().unwrap();
         assert_eq!(light.range, 12.0);
         assert_eq!(light.attenuation, 1.0 / 6.0);
         assert_eq!(light.color[..3], [1.0, 0.5, 0.25]);
+
+        set_flags(&mut body, 0);
+        let waiting = Generator::parse_point_light(&body).unwrap().unwrap();
+        assert!(!waiting.auto_run);
+        assert_eq!(waiting.color[..3], [0.0; 3]);
+        assert_eq!(waiting.authored_color, light.authored_color);
+    }
+
+    fn set_flags(body: &mut [u8], flags: u32) {
+        body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4].copy_from_slice(&flags.to_le_bytes());
     }
 
     #[test]
@@ -1229,18 +1317,19 @@ mod tests {
             assert_eq!(
                 light.life,
                 Some(PointLightLife {
-                    theta: PointLightTrack {
+                    theta: Some(PointLightTrack {
                         id: *b"lipw",
                         curve: KeyFrameCurve::Linear,
-                    },
+                    }),
                     range: None,
                     position: [None; 3],
-                    red: None,
+                    color: [None; 3],
+                    theta_multiplier: None,
                     frames: 2000.0,
                     repeat: None,
-                    auto_run: false,
                 })
             );
+            assert!(!light.auto_run);
             assert_eq!(light.theta_track, None);
             assert_eq!(light.color[..3], [0.0; 3]);
             assert_eq!(light.authored_color[..3], [0.0, 1.0, 245.0 / 128.0]);
@@ -1252,12 +1341,12 @@ mod tests {
         const PERIOD: u16 = 419;
         let life = |flags: u32, theta: f32| {
             let mut body = one_shot_light(theta);
-            body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4].copy_from_slice(&flags.to_le_bytes());
+            set_flags(&mut body, flags);
             body[EMISSION_PERIOD_OFFSET..EMISSION_PERIOD_OFFSET + 2]
                 .copy_from_slice(&PERIOD.to_le_bytes());
             let light = Generator::parse_point_light(&body).unwrap().unwrap();
             let life = light.life.unwrap();
-            (life.auto_run, life.repeat, light.color[1])
+            (light.auto_run, life.repeat, light.color[1])
         };
         let both = GEN_FLAG_AUTO_RUN | GEN_FLAG_CONTINUOUS;
         assert_eq!(life(both, 12.0), (true, Some(2000.0), 1.0));
@@ -1286,17 +1375,84 @@ mod tests {
         for (updater, want) in [(POINT_LIGHT_RED_LIFE_UPDATE, true), (0x0E, false)] {
             let body = life_light(10.0, &[updater]);
             let light = Generator::parse_point_light(&body).unwrap().unwrap();
-            let red = light.life.unwrap().red.map(|track| track.id);
+            let color = light.life.unwrap().color;
+            let red = color[0].map(|track| track.id);
             assert_eq!(red, want.then_some(*b"lp1r"));
+            assert_eq!(color[1..], [None; 2]);
         }
+    }
+
+    #[test]
+    fn a_multiplier_life_track_alone_gives_a_light_its_life() {
+        let mut body = make_body();
+        let mut setup = vec![0u8; 32];
+        setup[29] = Generator::LINKED_DATA_POINT_LIGHT;
+        setup[30..32].copy_from_slice(&70u16.to_le_bytes());
+        push_block(&mut body, 0x01, 9, &setup);
+        let params: Vec<_> = [10.0f32, 6.0, 0.0, 0.0]
+            .into_iter()
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        push_block(&mut body, 0x58, 5, &params);
+        body.extend(clock_block(
+            POINT_LIGHT_MULTIPLIER_LIFE_TRACK_SETUP,
+            b"k000",
+        ));
+        body.extend([0; 4]);
+        let without = Generator::parse_point_light(&body).unwrap().unwrap();
+        assert_eq!(without.life, None);
+
+        let tick_offset = body.len() as u32 + 16;
+        body[0x78..0x7C].copy_from_slice(&tick_offset.to_le_bytes());
+        push_block(&mut body, POINT_LIGHT_MULTIPLIER_LIFE_UPDATE, 1, &[]);
+        body.extend([0; 4]);
+        let light = Generator::parse_point_light(&body).unwrap().unwrap();
+        let life = light.life.unwrap();
+        assert_eq!(life.theta, None);
+        assert_eq!(life.theta_multiplier.map(|track| track.id), Some(*b"k000"));
+        assert_eq!((life.frames, life.repeat), (70.0, None));
+    }
+
+    #[test]
+    fn a_light_reads_its_expiry_child_and_what_it_takes_from_a_parent() {
+        let mut body = one_shot_light(0.0);
+        assert_eq!(expiry_child(&body), None);
+        let expiry_offset = body.len() as u32 + 16;
+        body[EXPIRY_OPS_OFFSET..EXPIRY_OPS_OFFSET + 4]
+            .copy_from_slice(&expiry_offset.to_le_bytes());
+        push_block(&mut body, EXPIRY_CHILD, 3, b"\0\0\0\0p_e4");
+        body.extend([0; 4]);
+        let light = Generator::parse_point_light(&body).unwrap().unwrap();
+        assert_eq!(light.expiry_child, Some(*b"p_e4"));
+        assert_eq!(light.parent, PointLightParent::default());
+
+        let mut child = make_body();
+        let mut setup = vec![0u8; 32];
+        setup[29] = Generator::LINKED_DATA_POINT_LIGHT;
+        push_block(&mut child, 0x01, 9, &setup);
+        push_block(&mut child, POINT_LIGHT_PARENT_POSITION, 1, &[]);
+        push_block(&mut child, 0x58, 5, &[0; 16]);
+        push_block(&mut child, POINT_LIGHT_PARENT_THETA, 1, &[]);
+        child.extend([0; 4]);
+        let parent = Generator::parse_point_light(&child)
+            .unwrap()
+            .unwrap()
+            .parent;
+        assert_eq!(
+            parent,
+            PointLightParent {
+                position: true,
+                theta: true,
+                ..PointLightParent::default()
+            }
+        );
     }
 
     #[test]
     fn a_range_life_track_needs_its_updater() {
         for (updater, want) in [(POINT_LIGHT_RANGE_LIFE_UPDATE, true), (0x0E, false)] {
             let mut body = life_light(10.0, &[updater]);
-            body[GEN_FLAGS_OFFSET..GEN_FLAGS_OFFSET + 4]
-                .copy_from_slice(&GEN_FLAG_AUTO_RUN.to_le_bytes());
+            set_flags(&mut body, GEN_FLAG_AUTO_RUN);
             let light = Generator::parse_point_light(&body).unwrap().unwrap();
             let range = light.life.unwrap().range.map(|track| track.id);
             assert_eq!(range, want.then_some(*b"ltrg"));

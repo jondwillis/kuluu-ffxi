@@ -22,6 +22,7 @@ pub enum StateQuery {
     ActorJoints(u32),
     TransportPose,
     FogRange,
+    PointLights,
     ScreenColour,
     MenuStack,
     UnityInfo,

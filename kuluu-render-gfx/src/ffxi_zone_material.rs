@@ -1000,6 +1000,7 @@ mod tests {
             fade: Default::default(),
             life: None,
             weather: None,
+            element: Default::default(),
         };
         let ids = [Some(light.light_id), None, None, None];
         let packed = ZonePointLighting::from_authored(std::slice::from_ref(&light), &ids);
@@ -1028,6 +1029,7 @@ mod tests {
             fade: Default::default(),
             life: None,
             weather: None,
+            element: Default::default(),
         };
         let ids = |names: &[&[u8; 4]]| {
             let mut ids: Vec<_> = names.iter().map(|n| u32::from_le_bytes(**n)).collect();
