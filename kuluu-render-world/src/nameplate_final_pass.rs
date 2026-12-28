@@ -61,8 +61,8 @@ use bevy::render::render_resource::{
     FragmentState, FrontFace, IndexFormat, MultisampleState, PipelineCache, PolygonMode,
     PrimitiveState, PrimitiveTopology, RenderPassDescriptor, RenderPipelineDescriptor,
     SamplerBindingType, SamplerId, ShaderStages, ShaderType, StencilFaceState, StencilState,
-    StoreOp, TextureFormat, TextureSampleType, TextureViewId, VertexFormat, VertexState,
-    VertexStepMode,
+    StoreOp, Texture, TextureDescriptor, TextureDimension, TextureFormat, TextureSampleType,
+    TextureUsages, TextureViewDescriptor, TextureViewId, VertexFormat, VertexState, VertexStepMode,
 };
 use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy::render::{
@@ -179,6 +179,54 @@ fn ss_depth_bgl_descriptor() -> BindGroupLayoutDescriptor {
     )
 }
 
+/// The frame copy an additive quad reads. It is the last group of that pipeline: group 1 when the
+/// depth buffer is attached, group 2 behind the scene-depth group otherwise.
+fn behind_bgl_descriptor() -> BindGroupLayoutDescriptor {
+    BindGroupLayoutDescriptor::new(
+        "nameplate_final_pass_behind_bgl",
+        &BindGroupLayoutEntries::sequential(
+            ShaderStages::FRAGMENT,
+            (texture_2d(TextureSampleType::Float { filterable: false }),),
+        ),
+    )
+}
+
+/// The copy of the processed frame behind the next additive quad. It lives only while a frame
+/// draws such a quad, and follows the size and format of the target.
+struct BehindCopy {
+    texture: Texture,
+    bind_group: BindGroup,
+}
+
+impl BehindCopy {
+    fn fits(&self, target: &Texture) -> bool {
+        self.texture.size() == target.size() && self.texture.format() == target.format()
+    }
+
+    fn new(device: &RenderDevice, layout: &BindGroupLayout, target: &Texture) -> Self {
+        let texture = device.create_texture(&TextureDescriptor {
+            label: Some("nameplate_final_pass_behind"),
+            size: target.size(),
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format: target.format(),
+            usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        });
+        let view = texture.create_view(&TextureViewDescriptor::default());
+        let bind_group = device.create_bind_group(
+            "nameplate_final_pass_behind_binding",
+            layout,
+            &BindGroupEntries::sequential((&view,)),
+        );
+        Self {
+            texture,
+            bind_group,
+        }
+    }
+}
+
 /// GPU handles shared by the whole pass (created once at RenderStartup).
 #[derive(Resource)]
 pub struct NameplatePassGpu {
@@ -191,6 +239,8 @@ pub struct NameplatePassGpu {
     pub depth_bgl_descriptor: BindGroupLayoutDescriptor,
     /// Group 1 for the upscaler sub-rect test: the same buffer, single-sample.
     pub ss_depth_bgl_descriptor: BindGroupLayoutDescriptor,
+    /// The last group of the additive pipeline: the frame behind the quad.
+    pub behind_bgl_descriptor: BindGroupLayoutDescriptor,
     pub vertex_buffer: Buffer,
     pub index_buffer: Buffer,
     /// Written once per frame by the draw system (the current view's clip matrix);
@@ -203,6 +253,7 @@ impl NameplatePassGpu {
         let bgl_descriptor = plate_bgl_descriptor();
         let depth_bgl_descriptor = depth_bgl_descriptor();
         let ss_depth_bgl_descriptor = ss_depth_bgl_descriptor();
+        let behind_bgl_descriptor = behind_bgl_descriptor();
 
         let mut vertex_bytes: Vec<u8> = Vec::with_capacity(PLATE_VERTEX_DATA.len() * 20);
         for v in PLATE_VERTEX_DATA {
@@ -239,6 +290,7 @@ impl NameplatePassGpu {
             bgl_descriptor,
             depth_bgl_descriptor,
             ss_depth_bgl_descriptor,
+            behind_bgl_descriptor,
             vertex_buffer,
             index_buffer,
             view_uniforms,
@@ -311,7 +363,9 @@ impl PlatePipelines {
 ///
 /// Blend is premultiplied (ONE / ONE_MINUS_SRC_ALPHA) over the processed scene —
 /// identical to what AlphaMode::Premultiplied produced in core_3d. An additive quad
-/// ([`FinalPassQuad::additive`]) adds its premultiplied colour and keeps the target alpha.
+/// ([`FinalPassQuad::additive`]) adds to the stored bytes behind it, which no blend state can do
+/// on a linear target. Its shader reads a copy of the frame and writes the sum, so the blend
+/// replaces the colour and keeps the target alpha.
 /// Group 1 (the
 /// scene depth) is bound for Gather and Subrect only: Hardware leaves slot 1
 /// unbound at draw time, so declaring a depth BGL in its layout makes wgpu
@@ -329,6 +383,7 @@ fn plate_pipeline_descriptor(
     bgl: &BindGroupLayoutDescriptor,
     depth_bgl: &BindGroupLayoutDescriptor,
     ss_depth_bgl: &BindGroupLayoutDescriptor,
+    behind_bgl: &BindGroupLayoutDescriptor,
     target_format: TextureFormat,
     mode: PlateDepthMode,
     samples: u32,
@@ -343,6 +398,9 @@ fn plate_pipeline_descriptor(
         if samples == 1 {
             shader_defs.push("SINGLE_SAMPLE_DEPTH".into());
         }
+    }
+    if additive {
+        shader_defs.push("STORED_BYTE_ADD".into());
     }
     let manual_loop = !matches!(mode, PlateDepthMode::Hardware)
         && !(matches!(mode, PlateDepthMode::Subrect) && samples == 1);
@@ -368,7 +426,7 @@ fn plate_pipeline_descriptor(
             color: BlendComponent {
                 operation: BlendOperation::Add,
                 src_factor: BlendFactor::One,
-                dst_factor: BlendFactor::One,
+                dst_factor: BlendFactor::Zero,
             },
             alpha: BlendComponent {
                 operation: BlendOperation::Add,
@@ -392,10 +450,11 @@ fn plate_pipeline_descriptor(
                 PlateDepthMode::Subrect if samples > 1 => Some(depth_bgl.clone()),
                 PlateDepthMode::Subrect => Some(ss_depth_bgl.clone()),
             };
-            match depth_layout {
-                Some(d) => vec![bgl.clone(), d],
-                None => vec![bgl.clone()],
-            }
+            let behind_layout = additive.then(|| behind_bgl.clone());
+            [Some(bgl.clone()), depth_layout, behind_layout]
+                .into_iter()
+                .flatten()
+                .collect()
         },
         immediate_size: 0,
         vertex: VertexState {
@@ -464,7 +523,7 @@ pub struct FinalPassQuad {
     /// Yalms the quad sorts behind its own position, along the view direction.
     /// A plate at the same depth then blends over it.
     pub sort_behind: f32,
-    /// Adds its colour to what is behind it instead of covering it.
+    /// Adds its colour to the stored bytes behind it instead of covering them.
     pub additive: bool,
 }
 
@@ -895,6 +954,9 @@ fn queue_write(queue: &RenderQueue, buffer: &Buffer, offset: u64, data: &[u8]) {
 /// retains every binding set on it until its scope. Only Hardware attaches the
 /// depth buffer; Gather and Subrect read it as a texture in the fragment stage
 /// (see `PlateDepthMode`).
+///
+/// An additive quad reads the frame behind it, so the pass ends before each one and the frame is
+/// copied. Two overlapping echoes then both add.
 #[allow(clippy::type_complexity)]
 fn draw_nameplate_final_pass(
     view: ViewQuery<(
@@ -911,6 +973,7 @@ fn draw_nameplate_final_pass(
     queue: Res<RenderQueue>,
     mut ctx: RenderContext,
     mut pipelines: Local<PlatePipelines>,
+    mut behind: Local<Option<BehindCopy>>,
 ) {
     let (ev, resolution_override, target, depth, msaa) = view.into_inner();
     let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else {
@@ -990,6 +1053,7 @@ fn draw_nameplate_final_pass(
                 &gpu.bgl_descriptor,
                 &gpu.depth_bgl_descriptor,
                 &gpu.ss_depth_bgl_descriptor,
+                &gpu.behind_bgl_descriptor,
                 key.format,
                 key.depth,
                 key.msaa.samples(),
@@ -1052,47 +1116,59 @@ fn draw_nameplate_final_pass(
         }
     };
 
-    let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
-        label: Some("nameplate_final_pass"),
-        color_attachments: &[Some(target.get_unsampled_color_attachment())],
-        depth_stencil_attachment: if matches!(mode, PlateDepthMode::Hardware) {
-            Some(depth.get_attachment(StoreOp::Store))
-        } else {
-            None
-        },
-        timestamp_writes: None,
-        occlusion_query_set: None,
-        multiview_mask: None,
-    });
-
     let additive_pipeline = pipeline_cache.get_render_pipeline(additive_pipeline_id);
-    pass.set_render_pipeline(pipeline);
-    let mut drawing_additive = false;
-
-    if let Some(bg) = &depth_bg {
-        pass.set_bind_group(1, bg, &[]);
+    let frame = target.main_texture();
+    if !draws.iter().any(|p| p.additive) {
+        *behind = None;
+    } else if !behind.as_ref().is_some_and(|copy| copy.fits(frame)) {
+        let layout = pipeline_cache.get_bind_group_layout(&gpu.behind_bgl_descriptor);
+        *behind = Some(BehindCopy::new(&device, &layout, frame));
     }
 
-    pass.set_index_buffer(gpu.index_buffer.slice(..), IndexFormat::Uint32);
-    for plate in &draws {
-        let Some(binding) = &plate.binding else {
+    for run in draws.chunk_by(|a, b| !a.additive && !b.additive) {
+        // An additive quad waits for its pipeline; a covering draw would be wrong.
+        let copy = behind.as_ref().filter(|_| run[0].additive);
+        let run_pipeline = if run[0].additive {
+            additive_pipeline
+        } else {
+            Some(pipeline)
+        };
+        let Some(run_pipeline) = run_pipeline else {
             continue;
         };
-        if plate.additive != drawing_additive {
-            // An additive quad waits for its pipeline; a covering draw would be wrong.
-            let Some(next) = (if plate.additive {
-                additive_pipeline
-            } else {
-                Some(pipeline)
-            }) else {
-                continue;
-            };
-            pass.set_render_pipeline(next);
-            drawing_additive = plate.additive;
+        if let Some(copy) = copy {
+            ctx.command_encoder().copy_texture_to_texture(
+                frame.as_image_copy(),
+                copy.texture.as_image_copy(),
+                frame.size(),
+            );
         }
+        let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
+            label: Some("nameplate_final_pass"),
+            color_attachments: &[Some(target.get_unsampled_color_attachment())],
+            depth_stencil_attachment: if matches!(mode, PlateDepthMode::Hardware) {
+                Some(depth.get_attachment(StoreOp::Store))
+            } else {
+                None
+            },
+            timestamp_writes: None,
+            occlusion_query_set: None,
+            multiview_mask: None,
+        });
+        pass.set_render_pipeline(run_pipeline);
+        if let Some(bg) = &depth_bg {
+            pass.set_bind_group(1, bg, &[]);
+        }
+        if let Some(copy) = copy {
+            let group = if depth_bg.is_some() { 2 } else { 1 };
+            pass.set_bind_group(group, &copy.bind_group, &[]);
+        }
+        pass.set_index_buffer(gpu.index_buffer.slice(..), IndexFormat::Uint32);
         pass.set_vertex_buffer(0, gpu.vertex_buffer.slice(..));
-        pass.set_bind_group(0, &binding.bind_group, &[]);
-        pass.draw_indexed(0..6, 0, 0..1);
+        for binding in run.iter().filter_map(|plate| plate.binding.as_ref()) {
+            pass.set_bind_group(0, &binding.bind_group, &[]);
+            pass.draw_indexed(0..6, 0, 0..1);
+        }
     }
 }
 
@@ -1314,19 +1390,29 @@ mod tests {
     }
 
     #[test]
-    fn an_additive_quad_keeps_the_background_under_its_colour() {
-        let descriptor = |additive| {
-            let target = plate_pipeline_descriptor(
+    fn an_additive_quad_writes_the_sum_its_shader_makes_from_the_frame_copy() {
+        let pipeline = |mode, additive| {
+            plate_pipeline_descriptor(
                 &Handle::default(),
                 &plate_bgl_descriptor(),
                 &depth_bgl_descriptor(),
                 &ss_depth_bgl_descriptor(),
+                &behind_bgl_descriptor(),
                 TextureFormat::Rgba8UnormSrgb,
-                PlateDepthMode::Hardware,
+                mode,
                 1,
                 additive,
-            );
-            target.fragment.unwrap().targets[0]
+            )
+        };
+        assert_eq!(pipeline(PlateDepthMode::Hardware, false).layout.len(), 1);
+        assert_eq!(pipeline(PlateDepthMode::Hardware, true).layout.len(), 2);
+        assert_eq!(pipeline(PlateDepthMode::Subrect, false).layout.len(), 2);
+        assert_eq!(pipeline(PlateDepthMode::Subrect, true).layout.len(), 3);
+        let descriptor = |additive| {
+            pipeline(PlateDepthMode::Hardware, additive)
+                .fragment
+                .unwrap()
+                .targets[0]
                 .clone()
                 .unwrap()
                 .blend
@@ -1338,7 +1424,7 @@ mod tests {
         );
         let add = descriptor(true);
         assert_eq!(add.color.src_factor, BlendFactor::One);
-        assert_eq!(add.color.dst_factor, BlendFactor::One);
+        assert_eq!(add.color.dst_factor, BlendFactor::Zero);
         assert_eq!(add.alpha.src_factor, BlendFactor::Zero);
         assert_eq!(add.alpha.dst_factor, BlendFactor::One);
     }
