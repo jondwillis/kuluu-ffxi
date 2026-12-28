@@ -1,0 +1,31 @@
+{
+ "actor": "survey-b64a-w95",
+ "date": "2026-12-27",
+ "beads": [
+  "kuluu-next-f6s0.24.49",
+  "kuluu-next-f6s0.28.39"
+ ],
+ "identities": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f, baseline menu profile, --timing",
+  "server": "xi-trial shared",
+  "characters": "Shadecheck (7, reference), Shadenative (8, Kuluu), own Mog House 1F"
+ },
+ "event_3535": {
+  "result": "matched; the stall did not repeat",
+  "runs": "Each client: send and cancel a parcel, close the box, !cs 3535, Enter to the end; twice. Then one run with no new delivery session and one with !cs 3535 sent twice. All four runs showed every line and ended with player status 0 in Kuluu.",
+  "limit": "The two runs without a new delivery session were in the same client process, after the delivery sessions.",
+  "evidence": "artifacts/survey-b64a-w95/event/first_line.png"
+ },
+ "delivery_reopen_label": {
+  "result": "different",
+  "reference": "Recipient",
+  "kuluu": "Recipient (canceled)",
+  "bead": "kuluu-next-f6s0.28.39",
+  "evidence": "artifacts/survey-b64a-w95/event/reopen_label.png"
+ },
+ "leads": [
+  "After leaving the Layout view with two Escapes the reference Moogle menu cursor was on Storage and Kuluu's on Layout (seen once, not controlled).",
+  "Take back on a canceled slot with a full inventory: Kuluu prints 'Your inventory is full.'; the reference side had free space, so not compared."
+ ]
+}

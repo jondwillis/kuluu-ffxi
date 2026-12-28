@@ -1,0 +1,83 @@
+{
+ "bead": "kuluu-next-zdd.32.26",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w825",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Which client data or test decides that the Commands list on a chocobo holds Dig?",
+ "rule": [
+  "No zone field and no zone table decides it. The list runs the floor test of /dig at the player's position.",
+  "Floor test: the first collision surface from 1 yalm above the feet to 9 below must be path, grass, sand, snow, shallow water or deep water. Stone, metal, wood, object, or no surface removes Dig.",
+  "Chocobo index 3 skips the floor test. Index 4 never lists Dig. Zones 80 to 99, 136 and 137 list Dig only for index 2 or 3.",
+  "A generic mount (status 85) has no Dig.",
+  "The list does not test a Conflict match or the Mog House. Only the /dig word tests those."
+ ],
+ "confidence": "Certain. The rule gives the observed row in all three zones and at both West Ronfaure points.",
+ "read": {
+  "list row test": "0x1012c330, Dig case at 0x1012c4e5",
+  "/dig handler": "0x1007aaf0",
+  "floor test": "0x10182f00 with the 16-entry terrain table at 0x103783f0"
+ },
+ "dat_floor_at_observed_poses": [
+  {
+   "zone": 107,
+   "x_z": [
+    557.5,
+    -317.1
+   ],
+   "surface": -0.87,
+   "terrain": "path (1)",
+   "predicted": "Dig",
+   "observed": "Dig"
+  },
+  {
+   "zone": 196,
+   "x_z": [
+    45,
+    -340
+   ],
+   "surface": -67.88,
+   "terrain": "wood (7)",
+   "predicted": "no Dig",
+   "observed": "no Dig"
+  },
+  {
+   "zone": 235,
+   "x_z": [
+    0,
+    0
+   ],
+   "surface": null,
+   "terrain": "no surface",
+   "predicted": "no Dig",
+   "observed": "no Dig"
+  },
+  {
+   "zone": 100,
+   "x_z": [
+    -126,
+    273
+   ],
+   "surface": -62.0,
+   "terrain": "stone (5)",
+   "predicted": "no Dig",
+   "observed": "no Dig"
+  },
+  {
+   "zone": 100,
+   "x_z": [
+    -400,
+    -214
+   ],
+   "surface": -17.0,
+   "terrain": "grass (2)",
+   "predicted": "Dig",
+   "observed": "Dig"
+  }
+ ],
+ "consequence": "Town and dungeon are not the cause. Grass in a town lists Dig, and stone in a field does not.",
+ "kuluu_before": "The floor, zone and index rule was in place since kuluu-next-1yjl.93. In a Conflict match on refused ground Kuluu still listed Dig.",
+ "kuluu_now": "The row reads only the floor, zone and index part. /dig keeps its silent gates.",
+ "live_check_only": [
+  "The rows in both clients at the three poses."
+ ]
+}

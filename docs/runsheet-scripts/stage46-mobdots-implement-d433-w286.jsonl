@@ -1,0 +1,24 @@
+# wsj6g mob dot by distance. Local slot, NIN99, hornet 17211416 spawned. --side kuluu.
+# First: !changejob NIN 99, then a Map open and close (it relatches the radar range), then !spawnmob 17211416.
+{"do":"chat","line":"!pos 577 -1 390 106"}
+{"do":"sleep","s":15}
+{"do":"hold-mob","id":17211416,"x":600,"y":-1,"z":390,"side":"kuluu"}
+{"do":"sleep","s":5}
+{"do":"chat","line":"!pos 577 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng23_kuluu"}
+{"do":"chat","line":"!pos 574 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng26_kuluu"}
+{"do":"chat","line":"!pos 570 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng30_kuluu"}
+{"do":"chat","line":"!pos 566 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng34_kuluu"}
+{"do":"chat","line":"!pos 564.5 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng35.5_kuluu"}
+{"do":"chat","line":"!pos 562 -1 390"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s46/compass","name":"ng38_kuluu"}

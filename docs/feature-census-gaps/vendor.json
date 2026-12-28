@@ -516,6 +516,7 @@
     "provider": "event-overlay"
    },
    "scorecard_rows": [
+    "vendor: Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)",
     "vendor: Curator Moogle trade window: required and unrelated item both open event 1061 and leave the bag unchanged (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/vendor-festival-paired-observations-survey-b64a-w57-20261227.json case C1"

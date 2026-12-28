@@ -117,8 +117,8 @@ pub use menu_key_repeat::MenuKeyRepeatPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;
-pub use event_map::event_map_sync_system;
-pub use map_screen::{map_pan_hold_system, map_zoom_hold_system};
+mod map_input;
+pub use map_input::{MapInputPlugin, MapInputSet, MapScreenKeys};
 
 mod auto_enter;
 pub use auto_enter::auto_enter_cs_system;
@@ -347,6 +347,9 @@ pub struct SlashWriters<'w, 's> {
 
     /// Present while a Wide Scan provider owns the Wide Scan keys.
     pub widescan_input: Option<Res<'w, kuluu_render::hud::widescan_tracking::WideScanInputOwner>>,
+
+    /// Absent without MapInputPlugin; the open Map then takes only Cancel.
+    map_keys: Option<Res<'w, MapScreenKeys>>,
 
     pub(crate) dat_root: Res<'w, super::DatRootRes>,
 
@@ -1619,6 +1622,7 @@ fn self_state_facts<'a>(
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
+        gardening_omitted: !scene_state.gardening_menu,
         mog_house_layout: snapshot
             .dialog
             .as_ref()
@@ -3006,6 +3010,9 @@ fn confirm_dialog_choice(
 ) -> bool {
     let mut open_storage = false;
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
+        if !scene_state.gardening_menu && mog_menu_gardening_row(d, choice) {
+            return false;
+        }
         // The player answered the frame manually: the auto-enter clock holds
         // its fire while this timestamp is inside its guard window, so the
         // session's round-trip can't double-advance (auto_enter.rs).
@@ -3021,6 +3028,12 @@ fn confirm_dialog_choice(
         });
     }
     open_storage
+}
+
+fn mog_menu_gardening_row(d: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::GARDENING_ROW;
+    d.is_mog_house_root_menu()
+        && d.choices.get(choice as usize).map(String::as_str) == Some(GARDENING_ROW)
 }
 
 fn mog_menu_storage_row(d: &kuluu_snapshot::DialogState, choice: u32) -> bool {
@@ -3258,25 +3271,15 @@ fn handle_dialog_key(
             // above and post-grid rows (Cancel) below.
             // That retail walks the grid this way is unverified.
             Some(grid) => grid_nav_choice(grid, max_index, cursor.cursor, dx, dy),
-            // The Mog House root wraps from its last row to its first. Upward wrap is not observed.
-            None if dy == 1
-                && cursor.cursor >= max_index
-                && scene_state
-                    .snapshot
-                    .dialog
-                    .as_ref()
-                    .is_some_and(|d| d.is_mog_house_root_menu()) =>
-            {
-                0
-            }
-            // The Gardening pot menu wraps; Up from Examine reaches Exit
-            // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json).
-            None if scene_state
-                .snapshot
-                .dialog
-                .as_ref()
-                .and_then(|d| d.mog_house_menu_level())
-                == Some(kuluu_snapshot::MogHouseMenuLevel::GardeningPot) =>
+            // The Mog House root and the Gardening pot menu wrap both ways
+            // (docs/mog-gardening-reference-observations-implement-ad37-w39-20261216.json
+            // for the pot menu; on the root, Up from Storage reached Remodel
+            // and Down from Remodel reached Storage).
+            None if scene_state.snapshot.dialog.as_ref().is_some_and(|d| {
+                d.is_mog_house_root_menu()
+                    || d.mog_house_menu_level()
+                        == Some(kuluu_snapshot::MogHouseMenuLevel::GardeningPot)
+            }) =>
             {
                 let rows = max_index + 1;
                 match dy {
@@ -4664,11 +4667,16 @@ mod dialog_esc_gate_tests {
     }
 
     #[test]
-    fn down_on_the_last_mog_house_row_wraps_and_other_selections_clamp() {
+    fn the_mog_house_root_cursor_wraps_and_other_selections_clamp() {
         let bindings = Bindings::default();
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut moogle_storage = view_house::MoogleStorageRequest::default();
-        for (npc_id, want) in [(kuluu_snapshot::MOG_MENU_NPC_ID, 0), (17, 1)] {
+        for (npc_id, key, from, want) in [
+            (kuluu_snapshot::MOG_MENU_NPC_ID, Key::ArrowDown, 1, 0),
+            (kuluu_snapshot::MOG_MENU_NPC_ID, Key::ArrowUp, 0, 1),
+            (17, Key::ArrowDown, 1, 1),
+            (17, Key::ArrowUp, 0, 0),
+        ] {
             let mut scene_state = SceneState::default();
             scene_state.snapshot.dialog = Some(DialogState {
                 npc_id,
@@ -4677,18 +4685,18 @@ mod dialog_esc_gate_tests {
                 ..Default::default()
             });
             let mut cursor = DialogCursor {
-                cursor: 1,
+                cursor: from,
                 ..Default::default()
             };
             handle_dialog_key(
-                &Key::ArrowDown,
+                &key,
                 &bindings,
                 &mut cursor,
                 &mut scene_state,
                 &cmd_tx,
                 &mut moogle_storage,
             );
-            assert_eq!(cursor.cursor, want, "npc {npc_id}");
+            assert_eq!(cursor.cursor, want, "npc {npc_id} from {from}");
         }
     }
 
@@ -4916,6 +4924,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::map_screen::MapMarkers::default());
         app.insert_resource(kuluu_render::hud::map_screen::MapView::default());
         app.insert_resource(kuluu_render::hud::map_screen::ChangeMapCatalog::default());
+        super::map_input::install_key_route(&mut app);
         app.insert_resource(kuluu_render::hud::death_prompt::DeathPromptSelection::default());
         app.insert_resource(WorldKeyClaims::default());
         app.insert_resource(crate::view_native::DatRootRes(None));

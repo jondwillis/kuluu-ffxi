@@ -1375,10 +1375,15 @@
   {
    "family": "combat",
    "scenario": "D-pad on a gamepad while K.O.: 'Return to Home Point?' cursor, and no target step",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w101)",
    "priority": 3,
    "owner_bead": "kuluu-next-ppdv2",
-   "basis": "A user video of 2026-12-27 shows Kuluu's D-pad stepping targets in the K.O. confirm. The reference selects nothing with Tab while K.O. (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json); its D-pad there is not recorded."
+   "basis": "A user video of 2026-12-27 shows Kuluu's D-pad stepping targets in the K.O. confirm. The reference selects nothing with Tab while K.O. (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json); its D-pad there is not recorded.",
+   "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
+   "scorecard_rows": [
+    "combat: Gamepad at K.O.: D-pad Left and Right move the 'Return to Home Point?' cursor and step no target",
+    "combat: Gamepad at K.O.: confirm opens 'Return to Home Point?', cancel closes it and confirm on Yes returns home"
+   ]
   }
  ]
 }

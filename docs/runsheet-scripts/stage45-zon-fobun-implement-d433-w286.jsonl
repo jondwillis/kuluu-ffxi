@@ -1,0 +1,17 @@
+# Zon-Fobun first clip on three zone entries. Run with --side kuluu.
+# Start the trace first: python3 scripts/motion_trace.py kuluu --socket AGENT start --ids 17739841 --capacity 4096
+{"do":"chat","line":"!zone 230"}
+{"do":"sleep","s":12}
+{"do":"chat","line":"!zone 235"}
+{"do":"sleep","s":15}
+{"do":"note","text":"entry 1: read the trace now (motion_trace.py kuluu read --out fobun1.json)"}
+{"do":"sleep","s":8}
+{"do":"chat","line":"!zone 230"}
+{"do":"sleep","s":12}
+{"do":"chat","line":"!zone 235"}
+{"do":"sleep","s":15}
+{"do":"note","text":"entry 2: read --out fobun2.json"}
+{"do":"sleep","s":8}
+{"do":"chat","line":"!pos -241 -2 58"}
+{"do":"sleep","s":10}
+{"do":"note","text":"entry 3: read --out fobun3.json"}

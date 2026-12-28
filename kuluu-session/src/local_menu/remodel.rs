@@ -129,6 +129,7 @@ mod tests {
             ]
         );
         assert_eq!(colour_code(&list, 4), Some(DIALOG_COLOR_UNAVAILABLE));
+        assert_eq!(list.default_choice, Some(0), "the list opens on No changes");
         let Advance::Frame(ask) = pick(&mut s, &list, "Bastokan style") else {
             panic!("a style asks");
         };
@@ -138,6 +139,12 @@ mod tests {
             panic!("No goes back to the list");
         };
         assert_eq!(kept.choices, list.choices);
+        assert_eq!(kept.default_choice, None, "No keeps the chosen style");
+        s.back();
+        let Advance::Frame(reopened) = pick(&mut s, &root, REMODEL_ROW) else {
+            panic!("Remodel opens the list");
+        };
+        assert_eq!(reopened.default_choice, Some(0));
         let Advance::Frame(ask) = pick(&mut s, &kept, "Bastokan style") else {
             panic!("a style asks");
         };

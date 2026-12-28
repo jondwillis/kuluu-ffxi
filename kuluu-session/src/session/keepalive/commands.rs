@@ -262,6 +262,15 @@ impl Keepalive<'_> {
     async fn send_chair_or_jump(&mut self, cmd: &AgentCommand) {
         let (payload, what) = match *cmd {
             AgentCommand::Jump => {
+                // The reference starts the own hop at the command, not at the answer
+                // (docs/jump-hop-start-static-read-implement-084c-w825-20261227.json).
+                let _ = self.event_tx.send(AgentEvent::EntityJumped {
+                    actor_id: self.self_char_id,
+                });
+                let now = std::time::Instant::now();
+                if !self.rest_send_gate.admit(ffxi_proto::map::c2s::JUMP, now) {
+                    return;
+                }
                 let act_index = self.ctx.self_act_index.unwrap_or(0);
                 let payload = build_subpacket_jump(self.sub_seq, self.self_char_id, act_index);
                 (payload, "jump")

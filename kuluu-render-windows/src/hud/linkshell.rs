@@ -6,6 +6,7 @@ use bevy::text::LetterSpacing;
 
 use super::chrome::menu_frame;
 use super::exchange_panes::cell_node;
+use super::item_screen::CoversCompassClock;
 use super::menu::DynamicMenu;
 use super::menu_cell_art::{
     self, bare_cell, spawn_menu_cell, BareCell, MenuCellArt, MenuCellArtLoaded, MenuCellCursor,
@@ -1000,7 +1001,7 @@ fn update_held_surface(
     mode: Option<Res<InputMode>>,
     providers: Option<Res<MenuProviders>>,
     screen: Res<LinkshellScreen>,
-    surfaces: Query<Entity, With<HeldLinkshellSurface>>,
+    surfaces: Query<(Entity, Has<CoversCompassClock>), With<HeldLinkshellSurface>>,
     mut lists: Query<(&mut MenuList, &mut Node), With<HeldLinkshellList>>,
     mut headers: Query<&mut Text, With<HeldLinkshellHeader>>,
     mut icons: Query<(&HeldIcon, &mut Node), (Without<HeldLinkshellList>, Without<SlotTwoBadge>)>,
@@ -1021,12 +1022,20 @@ fn update_held_surface(
         .zip(projection)
         .filter(|(_, projection)| !projection.rows.is_empty());
     let Some(((page, page_cursor, cursor), projection)) = active else {
-        for entity in &surfaces {
+        for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
         return;
     };
     let members = page.shows_members();
+    // The Link List hides the compass and clock; the item list leaves them.
+    for (entity, covers) in &surfaces {
+        if members && !covers {
+            commands.entity(entity).insert(CoversCompassClock);
+        } else if !members && covers {
+            commands.entity(entity).remove::<CoversCompassClock>();
+        }
+    }
     if surfaces.is_empty() {
         let (mut header, header_fill, header_border) = menu_frame();
         header.width = Val::Percent(100.0);
@@ -1699,6 +1708,54 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert!(marked(&mut app).is_empty());
+    }
+
+    #[test]
+    fn only_the_link_list_covers_the_compass_and_clock() {
+        use crate::hud::menu_navigation::{
+            MenuProviderId, MenuProviderRow, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+        };
+        let covers = |page: LinkshellPage| {
+            let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+            stack.push(LinkshellPage::Root.kind());
+            if page != LinkshellPage::Root {
+                stack.push(page.kind());
+            }
+            let mut providers = MenuProviders::default();
+            let owner = MenuProviderId("test");
+            providers.register(MenuRoute::Linkshell, owner).unwrap();
+            providers
+                .publish(
+                    MenuRoute::Linkshell,
+                    owner,
+                    MenuPageId::ROOT,
+                    MenuVerticalPolicy::Wrap,
+                    String::new(),
+                    vec![MenuProviderRow {
+                        id: MenuRowId(1),
+                        label: String::new(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                        note: None,
+                    }],
+                )
+                .unwrap();
+            let mut app = App::new();
+            app.insert_resource(InputMode::Menu(stack))
+                .insert_resource(providers)
+                .init_resource::<LinkshellScreen>()
+                .add_systems(Update, update_held_surface);
+            app.update();
+            app.update();
+            let world = app.world_mut();
+            world
+                .query_filtered::<Has<CoversCompassClock>, With<HeldLinkshellSurface>>()
+                .single(world)
+                .expect("one held linkshell surface")
+        };
+        assert!(!covers(LinkshellPage::Root));
+        assert!(covers(LinkshellPage::Members(1)));
     }
 
     #[test]

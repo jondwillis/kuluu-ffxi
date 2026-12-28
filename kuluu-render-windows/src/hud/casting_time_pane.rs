@@ -7,7 +7,7 @@
 //! becomes active and despawns when the action ends, so no stale pane
 //! survives a refusal, an interruption or a zone change.
 
-use bevy::prelude::*;
+use bevy::{picking::Pickable, prelude::*};
 
 use super::gauge::{Gauge, GaugeKind, GaugePaint};
 use super::layout::{HudPlace, HudRegion};
@@ -26,7 +26,12 @@ pub struct CastingTimePanePlugin;
 
 impl Plugin for CastingTimePanePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, update_pane.in_set(PreparationGaugeSet::Present));
+        app.add_systems(
+            Update,
+            (update_pane, ignore_pane_picking)
+                .chain()
+                .in_set(PreparationGaugeSet::Present),
+        );
     }
 }
 
@@ -78,6 +83,24 @@ fn update_pane(
     }
 }
 
+/// The pane takes no pointer input, so a row of the window under it keeps
+/// hover and click. The shared chrome and gauge parts carry no picking mark,
+/// and chrome layers can arrive after the spawn, so every frame marks them.
+fn ignore_pane_picking(
+    mut commands: Commands,
+    panes: Query<Entity, With<CastingTimePane>>,
+    children: Query<&Children>,
+    pickable: Query<&Pickable>,
+) {
+    for pane in &panes {
+        for entity in std::iter::once(pane).chain(children.iter_descendants(pane)) {
+            if pickable.get(entity).ok() != Some(&Pickable::IGNORE) {
+                commands.entity(entity).insert(Pickable::IGNORE);
+            }
+        }
+    }
+}
+
 /// The pane lies over the corner of an open window and does not move it
 /// (docs/countdown-pointer-charge-delay-check-implement-d433-w174-20261226.json).
 fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
@@ -96,6 +119,7 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
             node,
             background,
             border,
+            Pickable::IGNORE,
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|pane| {
@@ -129,6 +153,7 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
 
     #[test]
     fn only_an_active_sample_shows_with_its_whole_percent() {
@@ -156,5 +181,31 @@ mod tests {
         world.flush();
         let mut panes = world.query_filtered::<&HudPlace, With<CastingTimePane>>();
         assert_eq!(panes.single(&world).unwrap().region, HudRegion::OnWindows);
+    }
+
+    #[test]
+    fn the_pane_and_every_part_of_it_ignore_picking() {
+        let mut world = World::new();
+        spawn_pane(&mut world.commands(), 36.0, "36%");
+        world.flush();
+        let pane = world
+            .query_filtered::<Entity, With<CastingTimePane>>()
+            .single(&world)
+            .unwrap();
+        // A chrome layer added after the spawn must be marked too.
+        world.spawn((Node::default(), ChildOf(pane)));
+        world.run_system_once(ignore_pane_picking).unwrap();
+        let mut parts = vec![pane];
+        let mut next = 0;
+        while next < parts.len() {
+            if let Some(children) = world.get::<Children>(parts[next]) {
+                parts.extend(children.iter());
+            }
+            next += 1;
+        }
+        assert!(parts.len() > 3);
+        for part in parts {
+            assert_eq!(world.get::<Pickable>(part), Some(&Pickable::IGNORE));
+        }
     }
 }

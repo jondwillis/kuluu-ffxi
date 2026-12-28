@@ -1,0 +1,36 @@
+{
+ "record": "Abyssea campaign chest lid animation (event 362) and Mog Garden grove and vein node model after a harvest",
+ "actor": "survey-b64a-w91",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile; --timing for the chest, 15 FPS for the garden",
+  "kuluu": "build implement-084c-stage39 kuluu-dcaa04d5f, --menu-profile baseline; --timing for the chest, 15 FPS for the garden",
+  "server": "local server slot 3, lazy, --why inject",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), private accounts"
+ },
+ "chest": {
+  "staging": "Zone 246, !pos -56.9 0 -10.5. Each camera: left held 1.0 s, then up 0.5 s; both frames then showed the same view of the chest. synE 362, synP0 0.",
+  "matched": [
+   "closed chest before and at the query 'Receive the gifts?'",
+   "lid opens after 'Of course!' to a red lining with a gold glow; crack to upright about 0.5 s on both, full open about 0.7 s",
+   "lid stays open through the gift lines and closes near the fourth gift",
+   "close from upright to shut about 0.6 to 0.7 s on both"
+  ],
+  "limits": "Host load held Kuluu near 16 to 18 game frames per second, and frame capture was 8 to 25 fps. Durations are good to about 0.2 s. Particle shapes were not compared frame by frame. ScreenCaptureKit returned white frames for Kuluu; Kuluu frames come from scripts/capture_keydrive.py --burst.",
+  "evidence": "artifacts/survey-b64a-w91/chest/"
+ },
+ "garden_nodes": {
+  "staging": "Zone 280, setStatus(0) on actors 17924128 to 17924150, synS 1. Grove actor 17924137 harvested with 'Multiple prunings.' or 'Prune the trees.' (Arrowwood log obtained on both); vein actor 17924139 harvested with 'Mine it.' (Chunk of zinc ore obtained on both). The overlay preset leaves harvests remaining.",
+  "matched": [
+   "no visible change of the grove plants or the vein rock in either client after the harvest and its result event"
+  ],
+  "not_observed": [
+   "a depleted-node model in either client; a node with no harvests remaining and zone entry with depleted words set were not tried"
+  ],
+  "evidence": "artifacts/survey-b64a-w91/garden/"
+ },
+ "other_observations": [
+  "After !pos with height -1.6 beside the garden mineral vein, the reference reports the player at height -0.5 and Kuluu stays at -1.6 and draws the player on the bench. One sample; not filed."
+ ]
+}

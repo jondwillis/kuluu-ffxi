@@ -5,7 +5,7 @@
 //! first two, and "You cannot dig here." for the rest. A player in a Conflict
 //! match also got nothing, and the list still showed Dig
 //! (docs/observation-readings-reference-implement-084c-w468-20261225.json). The
-//! slash word and the Commands list read the same rule.
+//! Commands list reads only the floor, zone and index part.
 
 use super::slash_commands::in_conflict;
 
@@ -57,15 +57,23 @@ impl DigFacts {
                 .is_some_and(|me| in_conflict(me.char_flags.allegiance)),
         }
     }
+
+    /// Whether the floor, the zone or the chocobo index forbids digging. The Commands list
+    /// drops its Dig row on this alone: neither a Conflict match nor a Mog House changes it
+    /// (docs/chocobo-dig-row-static-read-implement-084c-w825-20261227.json).
+    pub fn refused_here(self) -> bool {
+        let floor = self.ground_refused && self.chocobo_index != ANY_FLOOR_INDEX;
+        let zone = self.s_zone && !S_ZONE_INDICES.contains(&self.chocobo_index);
+        floor || zone || self.chocobo_index == NO_DIG_INDEX
+    }
 }
 
+/// What a `/dig` does for `facts`.
 pub fn dig_gate(in_mog_house: bool, facts: DigFacts) -> DigGate {
     if in_mog_house || !facts.on_chocobo || facts.in_conflict {
         return DigGate::Silent;
     }
-    let floor = facts.ground_refused && facts.chocobo_index != ANY_FLOOR_INDEX;
-    let zone = facts.s_zone && !S_ZONE_INDICES.contains(&facts.chocobo_index);
-    if floor || zone || facts.chocobo_index == NO_DIG_INDEX {
+    if facts.refused_here() {
         DigGate::Refused
     } else {
         DigGate::Send
@@ -121,6 +129,7 @@ mod tests {
                 ..RIDING
             };
             assert_eq!(dig_gate(false, facts), DigGate::Silent);
+            assert_eq!(facts.refused_here(), ground_refused, "the list row");
         }
     }
 

@@ -36,6 +36,7 @@ use kuluu_render_actors::ffxi_actor_render::{
     colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors,
     ActorLookPublished, PropActorArrives, PropActorLoad,
 };
+use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::action_assets::{
     parse_action_bytes, ActionAssets, ActorAutoRunEffects, EffectFileLoad,
 };
@@ -43,7 +44,7 @@ use kuluu_render_gfx::dat_mmb::LoadMmbRequest;
 
 /// The Mog House scene features. The reference baseline draws placed
 /// furniture, plays the job-change effect, draws the Layout editor's grid and
-/// preview and looks at the mannequin being dressed.
+/// preview, looks at the mannequin being dressed and opens Gardening.
 pub struct MogHousePlugins;
 
 impl PluginGroup for MogHousePlugins {
@@ -53,6 +54,18 @@ impl PluginGroup for MogHousePlugins {
             .add(kuluu_render_effects::scheduler_runtime::JobChangeEffectPlugin)
             .add(crate::mog_layout::MogLayoutPlugin)
             .add(crate::mog_mannequin_view::MogMannequinViewPlugin)
+            .add(GardeningPlugin)
+    }
+}
+
+/// Owns entry into the Gardening menus. The session builds their levels and
+/// packets, and only a confirmed Gardening row or `/garden` opens them.
+pub struct GardeningPlugin;
+
+impl Plugin for GardeningPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SceneState>();
+        app.world_mut().resource_mut::<SceneState>().gardening_menu = true;
     }
 }
 
@@ -300,7 +313,7 @@ pub(crate) fn plant_pose(pot: Transform) -> Transform {
 
 fn sync_placed_furniture(
     mut commands: Commands,
-    scene: Res<kuluu_render_core::snapshot::SceneState>,
+    scene: Res<SceneState>,
     dat_root: Res<kuluu_render_core::dat_root::SharedDatRoot>,
     mut source: ResMut<FurnishingTableSource>,
     drawn: Query<(Entity, &PlacedFurniture, &Transform)>,
@@ -467,6 +480,21 @@ fn request_furniture_models(
 mod tests {
     use super::*;
     use kuluu_snapshot::MyRoom;
+
+    #[test]
+    fn the_gardening_menu_comes_only_from_its_plugin() {
+        let without = MogHousePlugins.build().disable::<GardeningPlugin>();
+        assert!(!without.enabled::<GardeningPlugin>());
+        assert!(without.enabled::<PlacedFurnitureViewPlugin>());
+        assert!(MogHousePlugins.build().enabled::<GardeningPlugin>());
+
+        let mut app = App::new();
+        app.init_resource::<SceneState>();
+        assert!(!app.world().resource::<SceneState>().gardening_menu);
+        app.add_plugins(GardeningPlugin);
+        app.update();
+        assert!(app.world().resource::<SceneState>().gardening_menu);
+    }
 
     #[test]
     fn installed_furnishing_effect_meshes_keep_raw_vertex_colors() {

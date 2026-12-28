@@ -1,0 +1,33 @@
+order	family	model	kind	action	trigger	new_mechanisms
+1	h_qu Celaeno	2067	skill	1916	!exec target:injectActionPacket(player:getID(),11,1916,0,0,185,2729,5)	gen:s2:75 gen:s2:76 gen:s2:91 gen:s3:55 gen:s3:56 gen:s3:69
+2	port	2420	routine	efkl	!exec target:entityAnimationPacket('efkl')	gen:s2:63 gen:s3:3f gen:s3:48 gen:s3:5a
+3	huf	37	skill	2474	!exec target:injectActionPacket(player:getID(),11,2474,0,0,185,3468,5)	gen:groundblend:44 gen:s2:24 gen:s3:12
+4	mit	233	skill	2479	!exec target:injectActionPacket(player:getID(),11,2479,0,0,185,3490,5)	gen:attach:d gen:s3:0c op:17
+5	h_to	2178	skill	1712	!exec target:injectActionPacket(player:getID(),11,1712,0,0,185,2444,5)	gen:s1:5d gen:s2:51 gen:s3:31
+6	huf	37	skill	169	!exec target:injectActionPacket(player:getID(),11,169,0,0,185,147,5)	gen:s2:35 gen:s3:20
+7	huf	127	skill	2494	!exec target:injectActionPacket(player:getID(),11,2494,0,0,185,3473,5)	gen:s2:59 gen:s3:35
+8	h_to	2178	skill	1715	!exec target:injectActionPacket(player:getID(),11,1715,0,0,185,2443,5)	gen:s2:1a op:88
+9	ork	627	skill	381	!exec target:injectActionPacket(player:getID(),11,381,0,0,185,637,5)	gen:blend:68 motion:mode0:loopbit7:-
+10	humes Ingrid	2732	skill	1037	!exec target:injectActionPacket(player:getID(),11,1037,0,0,185,1390,5)	gen:s2:31 op:2c
+11	rook	1314	routine	ini1	!exec target:entityAnimationPacket('ini1')	op:07 op:9e
+12	lili	2190	routine	epp1	!exec target:entityAnimationPacket('epp1')	gen:s2:4a gen:s4:05
+13	huf	127	skill	2493	!exec target:injectActionPacket(player:getID(),11,2493,0,0,185,3470,5)	op:bf
+14	humes Ingrid	2732	skill	1036	!exec target:injectActionPacket(player:getID(),11,1036,0,0,185,1395,5)	op:7a
+15	ork	627	routine	cnt0	!exec target:entityAnimationPacket('cnt0')	op:5c
+16	usa	335	skill	418	!exec target:injectActionPacket(player:getID(),11,418,0,0,185,674,5)	gen:blend:74
+17	cgia	433	skill	420	!exec target:injectActionPacket(player:getID(),11,420,0,0,185,676,5)	op:54
+18	skel	569	skill	222	!exec target:injectActionPacket(player:getID(),11,222,0,0,185,478,5)	gen:attach:a
+19	ryu_	608	skill	655	!exec target:injectActionPacket(player:getID(),11,655,0,0,185,953,5)	gen:s1:12
+20	sand	2027	skill	1541	!exec target:injectActionPacket(player:getID(),11,1541,0,0,185,2191,5)	gen:attach:b
+21	saku	724	routine	main	!exec target:entityAnimationPacket('main')	gen:s1:0a
+22	tar	1443	routine	calg	!exec target:entityAnimationPacket('calg')	op:76
+23	tar	1443	routine	lc01	!exec target:entityAnimationPacket('lc01')	op:89
+24	tar	1443	routine	shlg	!exec target:entityAnimationPacket('shlg')	op:77
+25	basi	2015	routine	ini1	!exec target:entityAnimationPacket('ini1')	gen:s3:53
+26	eld2	2477	routine	sp00	!exec target:entityAnimationPacket('sp00')	op:ba
+27	hd	2635	routine	ini1	!exec target:entityAnimationPacket('ini1')	gen:s2:92
+28	kiki	2911	routine	sp00	!exec target:entityAnimationPacket('sp00')	op:b5
+29	shee	2914	routine	sp70	!exec target:entityAnimationPacket('sp70')	op:bc
+30	h_ho	2932	routine	0bof	!exec target:entityAnimationPacket('0bof')	gen:s1:07
+31	map2	1520	routine	sp00	!exec target:entityAnimationPacket('sp00')	alias-sample
+32	tonb	1177	routine	long	!exec target:entityAnimationPacket('long')	alias-sample

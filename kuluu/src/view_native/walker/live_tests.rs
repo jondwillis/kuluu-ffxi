@@ -2409,6 +2409,46 @@ fn north_san_doria_platform_placement_stall_replays_the_trial_rows() {
     }
 }
 
+/// `!pos -494.02 -0.34 136.41` in zone 288. The point is behind a steep rock wall and its column has
+/// no floor, so the placement takes the wall 7.0 above zero. The reference rests on the floor at the
+/// foot of the wall, 0.1 above zero. Every frame at 15 FPS is longer than the hitch limit.
+#[test]
+fn escha_zitah_cleft_placement_slides_to_the_floor_at_any_frame_rate() {
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 288);
+    let sent = (-494.02, 136.41, -0.34);
+    let floor_z = geom.ground_seed_wire_z(sent.0, sent.1, sent.2).unwrap();
+    let arrival = Vec3::new(sent.0, -sent.2, -sent.1);
+    let settled = super::reference_contact::settle_placement(&geom, arrival, -floor_z);
+    let (slow, steady) = (1.0 / 15.0, 1.0 / 30.0);
+    for (first, dt) in [(slow, slow), (0.72, slow), (steady, steady), (0.72, steady)] {
+        let mut state = Walker::default();
+        let mut at = (settled.x, -settled.z, floor_z);
+        for tick in 0..120 {
+            let res = policy_step(
+                TerrainPolicy::Reference,
+                &geom,
+                &ObstacleSet::default(),
+                &mut state,
+                at.0,
+                at.1,
+                at.2,
+                0.0,
+                0.0,
+                RUN,
+                if tick == 0 { first } else { dt },
+                false,
+                true,
+            );
+            at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
+        }
+        assert!((at.2 + 0.1).abs() < 0.05, "{first} then {dt}: {at:?}");
+    }
+}
+
 /// Walks +x into the void edges of zone 230 at (7.5, -110.5) (void from x 7.0, floor 1.4 below
 /// zero) and (31.5, -91.5) (void from 31.0, floor 2.2 below zero). The reference advances 0.17 per
 /// 30 Hz frame, then alternates two positions every frame with constant height:

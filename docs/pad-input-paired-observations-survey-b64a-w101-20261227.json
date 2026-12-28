@@ -1,0 +1,83 @@
+{
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w101",
+ "reference": "pin 4cb22de1, game 30261102_0, build/reference-vpad-4cb22de1 (virtual-gamepad.patch), --controller-trial-seed, baseline 1280x720 15 FPS",
+ "kuluu": "29fae3e3a (build/implement-084c-stage40), run-client.py baseline, 15 FPS",
+ "server": "shared xi-trial",
+ "characters": "reference Surveythrr (13), Kuluu Surveythrn (14)",
+ "observations": {
+  "primer_pad_stick": {
+   "inputs": "/helpdesk > Adventuring Primer > Basics > Movement, page open on both. Pad axes at full scale: left_y down 1.5 s, left_y up 0.5 s, left_x right 0.6 s, right_y down 0.8 s, right_x right 0.6 s.",
+   "reference": "Left stick pans the page on both axes. Right stick down zooms the page out; right stick right does nothing. Character position stays (-40,-77.3).",
+   "kuluu": "The page never moves. Left stick down walks the character (-40,-77.3) to (-45.3,-77.3); left stick right turns it and moves it to (-45.6,-79.9). Right stick down raises camera pitch 0.33 to 0.97; right stick right turns camera yaw -2.05 to -3.07.",
+   "golden": "Not recorded: no state path reads the page offset or zoom.",
+   "bead": "kuluu-next-zdd.155 (pad pan and zoom are in its uncompiled fix 478ec7dd2, not in this build)",
+   "evidence": [
+    "artifacts/survey-b64a-w101/q1/p3.png",
+    "artifacts/survey-b64a-w101/q1/ly_down.png",
+    "artifacts/survey-b64a-w101/q1/ly_up.png",
+    "artifacts/survey-b64a-w101/q1/lx_right.png",
+    "artifacts/survey-b64a-w101/q1/ry_down.png",
+    "artifacts/survey-b64a-w101/q1/rx_right.png"
+   ]
+  },
+  "pad_west_open_menu": {
+   "inputs": "Virtual pad West opens the main menu, D-pad down twice (row 3, Magic), West, West. Reference only: Party submenu, West.",
+   "reference": "West turns root page 1 to page 2 and back, cursor row 3 kept (Magic List, Key Items, Magic List). In the Party submenu West does nothing.",
+   "kuluu": "Not the build under test: 29fae3e3a does not contain 165602a03, the menu-key fix, and West leaves page 1. The paired Kuluu half is implement-d433-w263 at d5b13aeec (docs/stage44-check-implement-d433-w263-20261227.json): page flips 1 to 2 and back with the row kept, nothing in Party.",
+   "golden": "docs/trial-goldens/pad-west-on-open-menu-turns-root-page.json (reference half).",
+   "evidence": [
+    "artifacts/survey-b64a-w101/q2/w2.png",
+    "artifacts/survey-b64a-w101/q2/w3.png",
+    "artifacts/survey-b64a-w101/q2/w4.png",
+    "artifacts/survey-b64a-w101/q2/w5.png",
+    "artifacts/survey-b64a-w101/q2/w6.png"
+   ]
+  },
+  "ko_pad_home_point": {
+   "inputs": "Both characters '!hp 0' in Port Bastok. Virtual pad on the K.O. window: D-pad left, right. South (prompt opens), D-pad right, left, East, South, South on No, South, D-pad left, South on Yes.",
+   "reference": "K.O. window ignores D-pad; no target appears. The prompt opens with the cursor on No. Left and Right move and wrap between Yes and No. East closes the prompt, South on No closes it, South on Yes returns to the home point (Southern San d'Oria).",
+   "kuluu": "The same at every step; world_input target_id and selected_entity stayed null.",
+   "verdict": "matched",
+   "golden": "docs/trial-goldens/ko-home-point-prompt-cursor-default.json (reference half: prompt open, cursor No).",
+   "not_run": "Raise and Tractor offers with the reference pad.",
+   "evidence": [
+    "artifacts/survey-b64a-w101/q3/k1.png",
+    "artifacts/survey-b64a-w101/q3/k3.png",
+    "artifacts/survey-b64a-w101/q3/k4.png",
+    "artifacts/survey-b64a-w101/q3/k5.png",
+    "artifacts/survey-b64a-w101/q3/k6.png",
+    "artifacts/survey-b64a-w101/q3/k7.png",
+    "artifacts/survey-b64a-w101/q3/k8.png",
+    "artifacts/survey-b64a-w101/q3/k9.png",
+    "artifacts/survey-b64a-w101/q3/k11.png",
+    "artifacts/survey-b64a-w101/q3/k12.png"
+   ]
+  },
+  "options_box_focus": {
+   "chart": "docs/charts/input-gamepad-options-box.md#options-box-focus-in-items-and-magic-list",
+   "inputs": "Virtual pad: Items list and White Magic list; North, D-pad down/left/right, North, East. Kuluu box entered with keyboard Numpad + where pad North failed. Reference also: Songs list North.",
+   "reference": "North focuses the Options box on its remembered row (Auto-sort first). D-pad down moves inside the box; left and right do nothing. North returns to the list; East in the box also returns to the list and keeps the window. Same in White Magic. Chart rule held.",
+   "kuluu": "Pad North does nothing in the Items list, the Magic list and inside the box (chart note 'pad Y already agrees' is wrong). With the box entered by Numpad +, D-pad down moves, D-pad left leaves the Items box (then right pages the list), East returns to the list.",
+   "bead": "kuluu-next-zdd.158 (pad North), kuluu-next-zdd.99 (direction leaves the box; fix not in this build)",
+   "golden": "docs/trial-goldens/pad-north-opens-magic-options-box.json (reference half, Songs list).",
+   "not_run": "Empty Magic List (the reference character has spells in every category); manual reorder mode; Kuluu Magic box, which pad North cannot enter.",
+   "evidence": [
+    "artifacts/survey-b64a-w101/q4/i1.png",
+    "artifacts/survey-b64a-w101/q4/i2.png",
+    "artifacts/survey-b64a-w101/q4/i3.png",
+    "artifacts/survey-b64a-w101/q4/i4.png",
+    "artifacts/survey-b64a-w101/q4/i5.png",
+    "artifacts/survey-b64a-w101/q4/j1.png",
+    "artifacts/survey-b64a-w101/q4/j2.png",
+    "artifacts/survey-b64a-w101/q4/j3.png",
+    "artifacts/survey-b64a-w101/q4/n1.png",
+    "artifacts/survey-b64a-w101/q4/n2.png",
+    "artifacts/survey-b64a-w101/q4/n3.png",
+    "artifacts/survey-b64a-w101/q4/n4.png",
+    "artifacts/survey-b64a-w101/q4/n6.png",
+    "artifacts/survey-b64a-w101/q4/q1_ref.png"
+   ]
+  }
+ }
+}

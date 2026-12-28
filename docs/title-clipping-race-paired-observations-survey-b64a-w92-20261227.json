@@ -1,0 +1,47 @@
+{
+ "record": "Paired observations: title flythrough flicker (zone 130), Clipping Plane 12 in zone 291, chocobo race running-race camera shots and synPoll 3 (zone 70)",
+ "actor": "survey-b64a-w92",
+ "date": "2026-12-27",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile; title capture --timing (30 FPS), server cases 15 FPS",
+  "kuluu": "commit dcaa04d5f; title: saved graphics profile, --timing; server cases: --menu-profile baseline, 15 FPS",
+  "server": "local server slot 4, lazy, --why overlay --zones 70,127,291 (zone 70 event replies are a synthetic provider, not LSB-produced behaviour)",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu); host load about 35 to 55"
+ },
+ "evidence": "artifacts/survey-b64a-w92/",
+ "title_flythrough_zf1e": {
+  "result": "matched",
+  "method": "Install clone that lists only movie ex1c. A-B-A heat map over distinct frames (pixel changes by more than 10 and returns). Positive control: the same map on the user's 2026-12-02 recording marks 10105 pixels as solid patches on the bridge and rock tops.",
+  "detail": "Kuluu 30 FPS capture of the user's low-sun bridge shot: 562 marked pixels, no patch on a bridge or rock top. Reference capture of the morning shots that include it: 575. Kuluu low-sun floating-island shot: 6. No solid coplanar patch in either client in the shots captured.",
+  "not_covered": "The reference capture did not include the dusk shots; the Kuluu day-sky shots were inspected at about 11 FPS."
+ },
+ "clipping_291_vxne_15_2": {
+  "result": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-hch8b",
+  "inputs": "setPos(-250,-85,430,123,291), weather 1, default follow camera, Vana 18:46 and 20:01 matched; reference /localsettings distance 5, Kuluu --config-set clipping_plane=12",
+  "detail": "At 12 the reference removes most distant foliage and the ridge, and the dome outline shows. Kuluu draws the foliage and a ridge mass; its frame looks like the reference at 25.",
+  "not_covered": "Cull distance in yalms, draw sets, and a Kuluu frame at 25 at this pose."
+ },
+ "race_70_427_f6s0_27_8_5": {
+  "camera_shots": {
+   "result": "matched",
+   "detail": "Official race, Enter pressed on both. Intro, commentator, chick, rider, countdown 3-1-START, track and commentator shots agree in two runs. One run showed a spectator shot on the reference only; the second run showed none on either side, so the shot is taken as a random choice.",
+   "sampling": "one frame each 1.5 s"
+  },
+  "synpoll3": {
+   "result": "matched",
+   "detail": "synPoll 3: both print the entry confirmation line, poll 31 times with the same 0x05B words, then print 'I'm sorry. Things are a little confusing now...'.",
+   "golden": "docs/trial-goldens/chocobo-race-desk-synpoll3-70-427.json"
+  },
+  "not_scored": "Poll interval: 1.62 s reference, 1.21 s Kuluu. Host load was high.",
+  "other_differences": {
+   "kana_as_boxes": "kuluu-next-1ojlt",
+   "black_screen_log_height": "kuluu-next-5ezze"
+  }
+ },
+ "thunder_fk50_78": {
+  "result": "not run",
+  "cause": "No time left after cases 1, 2 and 4; no element distance probe was ready."
+ }
+}

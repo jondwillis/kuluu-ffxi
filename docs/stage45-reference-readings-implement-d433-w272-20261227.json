@@ -1,0 +1,73 @@
+{
+ "title": "Stage 45 reference halves for fixes written but not built",
+ "actor": "implement-d433-w272",
+ "date": "2026-12-27",
+ "identity": {
+  "reference": "pin 4cb22de1a9, game 30261102_0, baseline profile, 1280x720, --timing (30 fps), build /Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad and quit-source-log host patches)",
+  "server": "local synthetic-provider slot 0 (lock baseline), characters Surveyfour (15) and headless partner Lobbyrone (26)",
+  "kuluu": "not run, except d5b13aeec (kuluu-stage44) as a headless partner that only sent positions; no Kuluu reading is made"
+ },
+ "limits": "Reference only. No scorecard row set. Host load 13 to 54; times are wall-clock driver times, not fine timing.",
+ "evidence": "artifacts/implement-d433-w272/",
+ "readings": {
+  "kuluu-next-zdd.155": {
+   "inputs": "/helpdesk, Down, Enter (Adventuring Primer), Enter (Basics), Enter (first entry, Movement, 3 pages)",
+   "page": "square; default size 2560x2560 screen px at 1280x720 (2x the fit-width size). Default view offset (page px at the screen top-left) is (777,567) +-2 on open, on reopen, and on each page change",
+   "keys": "numpad8 shows the top, numpad2 the bottom, numpad4 the left, numpad6 the right; arrow keys, tab do nothing; the character does not move",
+   "speed": "15 screen px per 30 fps frame (195/240/375 px for 0.4/0.5/0.8 s holds), about 450 to 480 px/s; same screen speed at 4x zoom. Scaling with frame rate not measured",
+   "stops": "clamps flush at the page edges: offset x 0..1280, y 0..1840 at default zoom",
+   "page_change": "Enter shows the next page (wraps 3 to 1). The pan resets to the default offset; the zoom stays",
+   "zoom": "PageUp zooms in, PageDown zooms out. Page width runs from 1280 (fit) to 5120 px (4x fit). About 1x fit per second. The zoom stays across page change and reopen",
+   "pad": "left stick pans in all four directions (full deflection; 0.3 does nothing); right stick vertical zooms; right stick horizontal does nothing",
+   "tolerance": "offset +-20 px, size +-2 percent, speed +-15 percent",
+   "frames": "artifacts/implement-d433-w272/primer/"
+  },
+  "kuluu-next-r5ksr": {
+   "inputs": "NPC trade (numpad minus, Trade). Grid slot 1: Enter, list row 12 (Hare Meat), Enter. Right, Enter, Up x6 to row 6 (Rabbit Hide), Escape. Left, Enter on the filled slot 1",
+   "filled_slot": "the list opens at the last list row (row 6, Rabbit Hide), not at the slot's own item (row 12)",
+   "empty_slot": "slot 2 Enter after placing row 12 opened at row 12",
+   "new_window": "after Cancel and a new Trade: row 0 at the top",
+   "tolerance": "exact row",
+   "frames": "artifacts/implement-d433-w272/trade/"
+  },
+  "kuluu-next-f6s0.130": {
+   "inputs": "Fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 (!inject). Quests, Vana'Bout, Enter (row 1), Enter (Yes), Left to Yes. Then !exec player:timer(6000, setFreezeFlag(true), then 5000 ms later false), hold Enter from 5.0 s to 9.0 s",
+   "lock_start": "the prompt, gauge (about 40 percent full), detail and every menu close; the held Yes does not complete",
+   "during_lock": "the menu key opens nothing, so no prompt can be opened during a freeze lock",
+   "lock_end": "nothing reopens. A prompt open at a freeze lock's end is not reachable",
+   "other": "Records of Eminence 'Remove objective?' and 'Your progress will be reset' (progress 1/200) are plain Yes/No: a 0.1 s Enter removes. Only the Vana'Bout prompt has the hold gauge",
+   "not_observed": "event, charm and status 6 lock start",
+   "tolerance": "exact",
+   "frames": "artifacts/implement-d433-w272/hold/"
+  },
+  "kuluu-next-fk50.226": {
+   "own_stick": "left stick deflection 0.3: no movement, idl?. 0.6 and 0.85: wlk?, 1.67 and 1.65 yalm/s. 0.95 and 1.0: run?, 4.99 and 4.92 yalm/s. wlk? and run? advance 0.5 clip frames per 30 fps frame",
+   "watched_speed_0": "partner with 0x00D speed 0, base 50, moved at 4 and 1.6 yalm/s: the reference plays wlk? and run?, like a partner at normal speed. It does not idle",
+   "watched_mount": "chocobo, 0x00D speed 40 base 50: rider layers play chi? when stopped, wlk? and run? when moved. Moved at 2 yalm/s: walk share of walk+run 0.82 to 0.90. Moved at 8 yalm/s: 0.26 to 0.35. !speed 80 and MOUNT_MOVE did not change the bytes, so a mount speed other than 40 was not tried",
+   "tolerance": "clip exact; yalm/s +-10 percent",
+   "evidence": "artifacts/implement-d433-w272/motion/"
+  },
+  "kuluu-next-wws.16.3.1.1.1.4": {
+   "inputs": "Bastok Markets, patrolling NPC Zon-Fobun (17739841). Three entries: !zone 230, !zone 235, then !pos -241 -2 58",
+   "first_clip": "moving at load: wlk? from frame 0.44 (first traced tick), two entries. Standing at a waypoint: idl? for 11 frames, then wlk?, one entry",
+   "not_observed": "look change and event-end handoff",
+   "tolerance": "clip exact",
+   "evidence": "artifacts/implement-d433-w272/motion/"
+  },
+  "kuluu-next-i8s67": {
+   "inputs": "!exec player:setEminenceProgress(12,200,200) on a taken Vanquish Multiple Enemies I; Quests, Records of Eminence Current, Enter on the row, Enter on Yes of 'Receive rewards?'",
+   "result": "the detail window is replaced by the list in the next captured frame with no shrink. Only the prompt plays the shrinking close effect, about 0.17 s",
+   "tolerance": "no intermediate detail-window frame",
+   "frames": "artifacts/implement-d433-w272/claim/"
+  },
+  "kuluu-next-2j8rv": {
+   "inputs": "King Ranperre's Tomb !pos 242 7.2 340, !changejob 3 99, !hp 100, Up 1.2 s, /ma \"Cure\" <me>",
+   "echo": "3x3 to 300 px blue-dominant echo pixels over backgrounds below 40 per channel: peak frame median (37,64,147) over (16,14,18); later frames (30,43,130) and (30,43,114). Agrees with the w68 sample (38,50,145) over (22,22,24)",
+   "tolerance": "+-30 per channel",
+   "frames": "artifacts/implement-d433-w272/cure/"
+  },
+  "kuluu-next-zm81.27.2": {
+   "result": "not reached"
+  }
+ }
+}

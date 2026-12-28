@@ -5,18 +5,18 @@
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "look converted from the recorded slot words to bare model ids (word - (slot + 1) * 0x1000), the shape pair_state publishes",
  "recorded_at": 1797922046,
  "ref": {
   "entities[id=17884152].model": {
    "race": 1,
    "look": [
-    4150,
-    8197,
-    12390,
-    16486,
-    20582,
-    24642,
+    54,
+    5,
+    102,
+    102,
+    102,
+    66,
     0,
     0
    ]

@@ -1549,7 +1549,7 @@ pub fn inventory_rows(
         })
         .collect();
     if container == ffxi_proto::map::container::LOC_INVENTORY {
-        apply_display_order(order, &mut rows);
+        sort_by_display_order(order, &mut rows, item_row_slot);
     }
     rows
 }
@@ -1592,14 +1592,16 @@ pub fn item_row_slot(row: &DynamicMenuRow) -> Option<u8> {
     }
 }
 
-/// Sort item rows by their slot's position in `order`. Slots missing from it
-/// follow in slot order (unobserved, kuluu-next-zdd.19).
-fn apply_display_order(order: &[u8], rows: &mut [DynamicMenuRow]) {
+/// Sort the rows of an Inventory list by their slot's position in the display
+/// `order`, the one order rule of every such list. Slots missing from it follow
+/// in the order given, which is slot order (unobserved). An empty order keeps
+/// the rows as given.
+pub fn sort_by_display_order<T>(order: &[u8], rows: &mut [T], slot_of: impl Fn(&T) -> Option<u8>) {
     if order.is_empty() {
         return;
     }
     rows.sort_by_key(|row| {
-        item_row_slot(row)
+        slot_of(row)
             .and_then(|slot| order.iter().position(|&o| o == slot))
             .unwrap_or(usize::MAX)
     });
@@ -4105,10 +4107,10 @@ mod tests {
     #[test]
     fn display_order_leads_and_unlisted_slots_follow_in_slot_order() {
         let mut rows = slot_rows(&[1, 2, 3, 4, 5]);
-        apply_display_order(&[4, 2, 9], &mut rows);
+        sort_by_display_order(&[4, 2, 9], &mut rows, item_row_slot);
         assert_eq!(row_slots(&rows), [4, 2, 1, 3, 5]);
         let mut rows = slot_rows(&[1, 2, 3]);
-        apply_display_order(&[], &mut rows);
+        sort_by_display_order(&[], &mut rows, item_row_slot);
         assert_eq!(row_slots(&rows), [1, 2, 3]);
     }
 

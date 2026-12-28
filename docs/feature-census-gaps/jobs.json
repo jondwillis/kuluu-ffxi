@@ -286,13 +286,17 @@
   {
    "family": "jobs",
    "scenario": "Ready Charge row with Beastmaster as support job",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w88)",
    "priority": "3",
    "owner_bead": "kuluu-next-zdd.29.65.1",
    "confidence": "exists",
    "basis": "2026-12-27 (survey-b64a-w75): reference draws Charge 2 Next 0:25 for WAR99/BST49; Kuluu fec83f0f7 predates zdd.143, whose table counts the support job and was not observed with one",
    "reachability": "Trial server: !changejob WAR 99, !changesjob BST 49, !exec player:spawnPet(xi.petId.HARE_FAMILIAR); Kuluu build with zdd.143; Pet Command > Ready",
-   "evidence": "docs/charges-lockbars-proxy-paired-observations-survey-b64a-w75-20261227.json"
+   "evidence": "docs/compass-charges-party-paired-observations-survey-b64a-w88-20261227.json",
+   "scorecard_rows": [
+    "jobs: Ready Charge row with Beastmaster as support job",
+    "jobs: Ready Charge row before any Ready recast entry"
+   ]
   }
  ]
 }

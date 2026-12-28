@@ -1,0 +1,91 @@
+{
+ "record": "transport-music-paired-observations-survey-b64a-w97-20261227",
+ "date": "2026-12-27",
+ "actor": "survey-b64a-w97",
+ "beads": [
+  "kuluu-next-zm81.12",
+  "kuluu-next-zm81.27.1",
+  "kuluu-next-f6s0.66.27",
+  "kuluu-next-luq3"
+ ],
+ "identity": {
+  "host": "laptop (Apple M1 Max, 10 cores), load about 25 to 46",
+  "reference": "build/reference-sound-log, pin 4cb22de1 plus silent-sound-diagnostics and silent-sound-volume-log patches, game 30261102_0, baseline --timing --silent-audio, FFXI_SOUND_LOG=1",
+  "kuluu": "build/implement-084c-stage39/bin/kuluu-dcaa04d5f, --menu-profile baseline --timing --sound --master-volume 0, RUST_LOG=info,audio=info",
+  "server": "ephemeral local server slot 0, --why transport; departures on the natural schedule",
+  "accounts": "Surveysixr (reference) and Surveysixn (Kuluu), local database copy"
+ },
+ "limits": "Times come from each client's own log on one host clock. Host load was high and the reference loads a zone 4 to 6 s later than Kuluu. Kuluu logs no volume and no stream position; Kuluu audible output was not recorded.",
+ "cases": [
+  {
+   "id": "Selbina to Mhaura ferry, two departures (00:00 and 16:00) and one arrival",
+   "reference": "Selbina 112. In the last part of boarding event 200 the stream fades (-726 to -4656 hundredths dB, about 1.2 s) and stops; silent until the cabin zone-in opens 106. 106 has no loop point: it stops 198 s after it starts and nothing opens until arrival. Mhaura zone-in opens 105.",
+   "kuluu": "Selbina 112, no change at the boarding event; 112 to 106 at the 221 zone-in; 106 logs loop_sample=None and the code loops it (not heard); 106 to 105 at the 249 zone-in.",
+   "result": "dock, voyage start and arrival track ids matched; departure fade and voyage after 198 s different (kuluu-next-zm81.58, kuluu-next-zm81.59)",
+   "evidence": [
+    "artifacts/survey-b64a-w97/selbina-departure-1-reference.txt",
+    "artifacts/survey-b64a-w97/selbina-departure-1-kuluu.txt",
+    "artifacts/survey-b64a-w97/selbina-departure-2-reference.txt",
+    "artifacts/survey-b64a-w97/selbina-departure-2-kuluu.txt",
+    "artifacts/survey-b64a-w97/mhaura-arrival-reference.txt",
+    "artifacts/survey-b64a-w97/mhaura-arrival-kuluu.txt"
+   ]
+  },
+  {
+   "id": "Port Jeuno to Port San d'Oria airship, one crossing",
+   "reference": "Port Jeuno zone-in 239, then 110 after the login event; boarding event changes to 128 (fade about 1.1 s, new file 1.4 s after the ramp starts); 128 continues through the cabin zone change; the 232 zone-in changes to 107.",
+   "kuluu": "Same ids in the same order; 110 to 128 at 17:51:10.85 (reference ramp starts about 10.8), 128 to 107 0.98 s after the slot packet (reference 1.14 s after zone-in).",
+   "result": "matched",
+   "evidence": [
+    "artifacts/survey-b64a-w97/airship-reference.txt",
+    "artifacts/survey-b64a-w97/airship-kuluu.txt"
+   ]
+  },
+  {
+   "id": "Zone track after battle, West Ronfaure",
+   "inputs": "Each character engages its own held Wild Rabbit with /attack on; /attack off for both",
+   "reference": "101 on engage; on disengage 109 starts at the set volume with no ramp, and its first buffer hash (f4bdaf1b) differs from the track start hash (e284b848), so it continues from a saved position.",
+   "kuluu": "109 to 101 and back. Position and fade not observable in the log; the code decodes 109 from the start and fades it in over 1 s.",
+   "result": "different, needs-fix, kuluu-next-zm81.27.1; chart held",
+   "evidence": [
+    "artifacts/survey-b64a-w97/battle-return-reference.txt",
+    "artifacts/survey-b64a-w97/battle-return-kuluu.txt"
+   ]
+  },
+  {
+   "id": "s2c 0x038 lc01 and lc02 on a player",
+   "inputs": "!exec player:entityAnimationPacket('lc01') then ('lc02'), twice",
+   "reference": "Opens se021001.spw 1 s after the lc01 packet and se021002.spw 1.7 s after the lc02 packet (first round; an already loaded file does not reopen).",
+   "kuluu": "Receives 0x038 and requests neither se_id 21001 nor 21002 in two rounds.",
+   "result": "different, needs-fix, kuluu-next-f6s0.66.27; chart held",
+   "evidence": [
+    "artifacts/survey-b64a-w97/lc-reference.txt",
+    "artifacts/survey-b64a-w97/lc-kuluu.txt"
+   ]
+  },
+  {
+   "id": "Second login behind the same relay address",
+   "inputs": "Local server; each client in turn logs out and in again while the other stays in the world",
+   "reference": "Stays in zone while Kuluu logs in; logs in normally while Kuluu is in the world.",
+   "kuluu": "Stays connected while the reference logs in; logs in normally while the reference is in the world. Map log: 0 'bad packet' lines.",
+   "result": "matched on a local server; the two-host shared-relay failure of 2026-11-30 was not reproduced",
+   "evidence": [
+    "artifacts/survey-b64a-w97/relay-second-login.txt"
+   ]
+  },
+  {
+   "id": "Manaclipper Dhalmel Rock arrival, one boarding each, host load about 40",
+   "reference": "Black from about 18:43:00 to 18:43:25 (one frame each 3 to 4 s).",
+   "kuluu": "Black 27.0 s (2 fps). Zone-in packet to event 12 program 19.0 s, event 12 end 1.0 s later, event 10 start 0.6 s later, its program 0.8 s later, first lit frame about 1 s later.",
+   "result": "not scored: reference sampling too coarse and the host was loaded",
+   "evidence": [
+    "artifacts/survey-b64a-w97/manaclipper-arrival.txt",
+    "artifacts/survey-b64a-w97/manaclipper-arrival-sheet.png"
+   ]
+  }
+ ],
+ "other_observations": [
+  "Selbina docked ferry after a GM warp: Kuluu camera pitched down, ship out of view (kuluu-next-f6s0.30.30).",
+  "Port San d'Oria airship arrival: Kuluu black 25 to 30 s after zone-in while the reference showed the ship (kuluu-next-f6s0.30.31, one sample)."
+ ]
+}

@@ -877,12 +877,12 @@
   {
    "family": "vendor",
    "scenario": "Erudite Moogle confirm line: roman-numeral suffix of the item name highlighted (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws II and III white; the reference draws them green with the item name.",
+   "reason": "d5b13aeec: II and III take the item colour with the whole name, as in the stored reference frame.",
    "bead": "kuluu-next-f6s0.28.17.3",
-   "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w83-20261227.json case Q1; artifacts/survey-b64a-w83/erudite-pungent-ii-zoom.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-d433-w263/e7_kuluu.png",
+   "identity": "d433-w263-d5b13aeec"
   },
   {
    "family": "vendor",
@@ -901,6 +901,15 @@
    "bead": "kuluu-next-zqlo.31.175",
    "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.3, Kuluu 30935b64b; frames artifacts/implement-084c-w823/{shop-buy_kuluu.png, shop-qty_kuluu.png, shop-sell_kuluu.png}; reference artifacts/implement-084c-w785/ui/ref-shopbuy_ref.png. Boytz Buy list x16..290 y48..235, card x130..495 y240..311, within 2 px of the reference; quantity box sits over the gil box; Sell list opens with its scroll bar. A guild shop with a rank column was not checked.",
    "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Curator Moogle: a trade of an unrelated item starts event 1061 with its greeting, item list and help window, and takes nothing (synthetic provider)",
+   "status": "matched",
+   "reason": "One Fire Crystal trade: the same greeting, then \"Which would you like?\" with Shadescale talon., Vial of cagebeast blood., Shadescale heart. and the same help window. Escape ends it; the server bag keeps the crystals, whiteshell and claw. The overlay grants no reward, and the required-item trade was not sent.",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "docs/event-overlay-batch-observations-implement-084c-w809-20261227.json; artifacts/implement-084c-w809/6d/list_{ref,kuluu}.jpg",
+   "identity": "084c-w809-fec83f0f7"
   }
  ]
 }

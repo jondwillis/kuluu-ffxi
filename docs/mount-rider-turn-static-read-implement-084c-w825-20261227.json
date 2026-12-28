@@ -1,0 +1,138 @@
+{
+ "bead": "kuluu-next-f6s0.30.27",
+ "date": "2026-12-27",
+ "actor": "implement-084c-w825",
+ "reference": "pin 4cb22de1, game 30261102_0. Static read of build/reference-november/generated plus the installed DAT files. No client was launched and nothing was compiled.",
+ "question": "Which code uses the per-race moun bytes 0 to 7, and with what effect in yalms for two races?",
+ "rule": [
+  "The byte times 0.0245917 is an angle in radians, not a length. It is one turn over 255.5.",
+  "The mounted rider's update writes it as the yaw of an added rotation. The draw step adds that rotation to the rider's own rotation.",
+  "It turns the rider's body on the seat. It does not raise the seat, the camera look point or the nameplate.",
+  "0xFF gives no turn."
+ ],
+ "effect_in_yalms": "0 for every race. The seat move comes from rider reference point 107 and mount reference point 47 + race, which is a separate value written in the same update.",
+ "confidence": "Certain for the meaning and the consumer. The visible side of a turn was not observed.",
+ "read": {
+  "byte to angle": "0x100222b0, its only caller 0x100c9330",
+  "draw rotation": "0x100c63d0 at 0x100c8002"
+ },
+ "dat_turn_degrees": {
+  "race_order": [
+   "Hume M",
+   "Hume F",
+   "Elvaan M",
+   "Elvaan F",
+   "Tarutaru M",
+   "Tarutaru F",
+   "Mithra",
+   "Galka"
+  ],
+  "37": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "3": [
+   0,
+   90,
+   0,
+   90,
+   0,
+   0,
+   90,
+   0
+  ],
+  "8": [
+   68,
+   333,
+   45,
+   333,
+   333,
+   333,
+   333,
+   333
+  ],
+  "9": [
+   179,
+   179,
+   179,
+   159,
+   179,
+   179,
+   179,
+   179
+  ],
+  "25": [
+   21,
+   21,
+   8,
+   338,
+   0,
+   0,
+   355,
+   0
+  ],
+  "27": [
+   0,
+   0,
+   0,
+   338,
+   0,
+   0,
+   0,
+   0
+  ],
+  "29": [
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   179,
+   0
+  ],
+  "35 and 38": [
+   4,
+   359,
+   7,
+   7,
+   0,
+   0,
+   0,
+   0
+  ],
+  "6 and 28": [
+   0,
+   0,
+   0,
+   3,
+   0,
+   0,
+   0,
+   0
+  ],
+  "23": [
+   0,
+   0,
+   0,
+   352,
+   0,
+   0,
+   0,
+   0
+  ],
+  "others in 1 to 39": "0, id 34 has no file"
+ },
+ "mount_37": "Hume and Tarutaru both have byte 0, so the comparison the Bead names cannot show the value. Use mount 3 or 29.",
+ "kuluu_before": "c5966bd2c already turns the rider by the byte over 255, at most 0.7 degrees from the reference.",
+ "kuluu_now": "The unit is a turn over 255.5.",
+ "live_check_only": [
+  "The side: Hume female and Hume male on mount 3, and Hume male and Galka on mount 29, from behind in both clients."
+ ]
+}
