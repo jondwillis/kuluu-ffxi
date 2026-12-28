@@ -72,9 +72,14 @@ Stick, camera yaw, body facing, run direction, lock flag, target position, body 
 - (0.4, 0.9) ended the run. Its nominal side share is 0.406, or 24.0 degrees, which is 0.4 degrees outside the limit.
   In 8-bit steps it is (50, 114), 23.7 degrees. A camera a fraction of a degree off the run closes the rest. That offset was not measured.
 - The turn rates and the end of a 3 s full side stick agree.
+- `docs/movement-autorun-reverse-steer-observations-20261223.json` (keys, third person): a side key against a turned run ended it at 73 degrees and kept it at 70.
+  The rule puts that limit at 66.4 degrees. The record used the newest camera row and states about 3 degrees of error.
+  The camera was swinging back at about 25 to 35 deg/s, so a delay of 0.1 s between the row and the first key frame covers the difference. That delay was not measured.
+- In the same record, a held key ends the run "once the run passes straight back". The rule ends it 66 degrees after that point. The record gives no end angle.
 
 ### Unknowns
 
+- The third-person limit for a side key or full side stick: 66.4 degrees by this rule, 70 to 73 in the keyboard record.
 - The camera offset that let (0.4, 0.9) end the run. A stick near (0.5, 0.9) tests the 0.4 limit clearly.
 - The camera yaw while locked, which sets the exact stick angle at the 0.3 limit. It was not followed here.
 - Which pad button holds action `0x9c`, and whether it is ever on by default.
