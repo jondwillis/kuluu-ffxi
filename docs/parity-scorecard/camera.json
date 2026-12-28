@@ -277,11 +277,12 @@
    "family": "camera",
    "scenario": "Held left turn beside a Mog House 1F bookshelf: frame-to-frame chase eye distance",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 77c2d1965 (2026-12-25) now alternates like the reference (-80..-105: 0.60 to 2.9; the old 0.54..0.68 hold is gone). Two runs of 8 held turns against the w39 reference turns: at -75..-55, 85% of samples lie within 0.2 yalm of a reference sample within 1 degree (reference against itself 94%); at -110..-80 only 61% (82%), with in-between distances 0.8 to 1.8 that the reference does not show there. Sample phase can cause part of this; no per-frame replay yet.",
+   "reason_class": "intentional",
+   "reason": "The solved eye agrees with the reference: share within 0.2 is 0.79 at -110..-80 (reference against itself 0.82) and 0.93 at -75..-55 (0.94). Kuluu draws a blend of the two latest 30 Hz camera steps, so the eye glides where the reference jumps between about 0.6 and 2.9 from frame to frame. The blend stays: without it the camera would step at 30 Hz beside a blended player.",
    "bead": "kuluu-next-i6k9",
-   "evidence": "docs/stage17-kuluu-checks-implement-084c-w573-20261225.json; artifacts/implement-084c-w573/bookshelf/compare.txt; artifacts/implement-084c-w573/bookshelf/turns1.json; artifacts/implement-084c-w573/bookshelf/turns2.json",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049",
+   "intent": "remaster-presentation"
   },
   {
    "family": "camera",
@@ -315,10 +316,10 @@
    "family": "camera",
    "scenario": "Camera after !pos into North Gustaberg !pos -212.9 11.5 459.4 from another zone: chase camera keeps its pitch",
    "status": "different",
-   "reason": "Reference rests 3.0 back, 0.17 up. Kuluu bbbea5c5b at y 11.5 does in 3 of 5 runs, else 4.0 back, 2.64 up; at y 9 it rests 3.0 in front (4 of 4).",
+   "reason": "Reference rests 3.0 back, 0.17 up (y 9 3 of 3; y 11.5 2 of 3, else 3.0 in front). The chart's rules replay all 6 reference runs within 0.002 with their own frame ticks (6 to 11, then 2). Kuluu's fixed 3 is the one value that rests in front at y 9, and its from-the-feet branch gives 4.0 back, 2.64 up at y 11.5.",
    "bead": "kuluu-next-zsg4c",
-   "evidence": "docs/numpad-lock-ng-camera-switch-send-implement-d433-w208-20261227.json; artifacts/implement-d433-w208/ng_camera_repeats.json",
-   "identity": "d433-w208-bbbea5c5b",
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049",
    "reason_class": "needs-fix"
   },
   {
@@ -514,12 +515,11 @@
   {
    "family": "camera",
    "scenario": "Rala Waterways corridor (258 !pos -267 -5 -380): settled chase camera pitch after !pos with no input",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Focal 350 both. Reference eye settles (-270,-5.94,-380), Kuluu (-271,-8.41,-380); same look point height -6.91.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8: eye (-270,-5.94,-380) on three visits (the third read after 21 s), as the reference.",
    "bead": "kuluu-next-fk50.221",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/rala/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/rala/r258_1_kuluu.png; artifacts/implement-d433-w290/s45/rala/r258_2_kuluu.png; artifacts/implement-d433-w290/s45/rala/r258_3later_kuluu.png; reference artifacts/implement-d433-w259/rala/rala_ref.png",
+   "identity": "november"
   },
   {
    "family": "camera",

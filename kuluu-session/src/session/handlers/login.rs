@@ -23,6 +23,7 @@ pub(super) fn handle(
         kind_cache,
         current_zone_id,
         current_zone_sub_no,
+        main_job,
         zone_songs,
         deferred_zone_lines,
         self_pos,
@@ -208,16 +209,12 @@ pub(super) fn handle(
                     });
                 }
 
-                if let Some(music) = login.music_num {
-                    zone_songs.enter_zone(&music);
-                    for (slot, track_id) in music.iter().enumerate() {
-                        tracing::info!(slot, track_id, "LOGIN MusicNum");
-                        let _ = event_tx.send(AgentEvent::MusicChanged {
-                            slot: slot as u8,
-                            track_id: *track_id,
-                        });
-                    }
-                }
+                crate::zone_songs::enter_zone_music(
+                    zone_songs,
+                    &login,
+                    main_job.load(std::sync::atomic::Ordering::Relaxed),
+                    event_tx,
+                );
                 if login.unique_no != self_char_id {
                     tracing::warn!(
                         login_unique_no = login.unique_no,

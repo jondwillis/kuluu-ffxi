@@ -12210,12 +12210,11 @@
   {
    "family": "world-render",
    "scenario": "Own GM-hidden character: translucent colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired earlier: Kuluu draws the hidden body lighter over water. Reference draw order (d433-w259): sea sheets first, translucent body composited over them; no sea bed.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/hide236/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12255,12 +12254,11 @@
   {
    "family": "world-render",
    "scenario": "Port Bastok docked airship hall: door-side lamps unlit at Vana 18:39 to 19:08",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 44, both docked at Vana 6:33: reference lamps unlit, Kuluu lit. The reference never starts generators splt spl1 and spl2 (0 instances); ship actor +0xB2 and +0xB3 are 0, so the cause of the skip is not found.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 19:10: both door lamps unlit, same presence, colour and size as the reference; particle census has no spl1 or spl2. x differs by about 40 px from the docked ship heading (kuluu-next-fk50.224).",
    "bead": "kuluu-next-fk50.223",
-   "evidence": "artifacts/implement-d433-w263/d5_ref.png",
-   "identity": "d433-w263-d5b13aeec"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/air_1845_kuluu.png; artifacts/implement-d433-w290/s45/l3/lamp_k.png; reference artifacts/implement-d433-w263/d5_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12275,12 +12273,11 @@
   {
    "family": "world-render",
    "scenario": "Own translucent body (GM hidden or Invisible) is darkened as in the reference",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Hidden and Invisible: reference torso mean 7 to 9, Kuluu 27 to 52; visible bodies match (13/13/18). Kuluu's translucent body is brighter than its own opaque body.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 23:44 over water: torso mean (9,9,11) against reference (9,8,10); legs (7,7,8) against (7,6,7); no shadow through the legs.",
    "bead": "kuluu-next-fk50.218",
-   "evidence": "docs/paired-readings-implement-d433-w241-20261227.json; artifacts/implement-d433-w241/hide/",
-   "identity": "d433-w241-1507a25b5"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/hide_water_kuluu.png; reference artifacts/implement-d433-w259/hide236/h1_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12296,21 +12293,19 @@
    "scenario": "Lower Jeuno crowd of 50 actors: the reference's last NPC body is at about 35 yalms",
    "status": "different",
    "bead": "kuluu-next-vxne.6.14",
-   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json",
+   "evidence": "docs/actor-body-limit-paired-implement-084c-w776-20261226.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
    "reason_class": "intentional",
    "reason": "The reference has no radius: it gives bodies to the 50 nearest actors, and in Lower Jeuno that list was full at about 35 yalms. By the user's decision of 2026-12-25 the Kuluu baseline has no actor limit; ActorLimitPlugin offers it as an option.",
-   "identity": "november-instrumented-modeldraw",
+   "identity": "d433-w277-a6301f049",
    "intent": "reference-defect"
   },
   {
    "family": "world-render",
    "scenario": "Far NPC bodies and the Starlight tree at about 46 yalms, Southern San d'Oria at night",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference 4cb22de1 keeps an actor for every NPC the server holds (50 yalms) while fewer than 50 actors exist, so it draws Authere, Blendare and the Starlight tree at 42 to 46 yalms. Kuluu fec83f0f7 gives an NPC no body past NPC_ACTOR_RADIUS 35 yalms and shows nameplates only.",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.128",
-   "evidence": "docs/far-bodies-delivery-moghouse-paired-observations-survey-b64a-w86-20261227.json",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w277-20261227.json",
+   "identity": "d433-w277-a6301f049"
   },
   {
    "family": "world-render",
@@ -12386,12 +12381,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family buff (model 344): signature mob skill rage (skill 265): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "clip, motes and line agree; Kuluu draws the cloud far denser and brighter than the faint wisps of the reference, in two runs",
+   "status": "matched",
+   "reason": "Paired census and frames: generator counts, element alpha and one tgt0 start per use agree (hon1 8/9, tub0 10/10, syu1 29/31, syu0 15/17); peak cloud coverage 0.193 ref / 0.198 Kuluu, mean added RGB 13.1,6.3,6.2 / 13.1,6.4,7.0.",
    "bead": "kuluu-next-w7r7.173",
-   "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/buff.png",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/rage/",
+   "identity": "d433-w283-a6301f049"
   },
   {
    "family": "world-render",
@@ -12450,12 +12444,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family e_bo (model 2181): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
+   "status": "matched",
+   "reason": "Paired census and frames: live elements per generator agree (g008 20/20, g010 30/30, g011 15/15) and the fire wave shows the same flame row each side at the same spread.",
    "bead": "kuluu-next-w7r7.172",
-   "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/e_bo.png",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/rlb/",
+   "identity": "d433-w283-a6301f049"
   },
   {
    "family": "world-render",
@@ -12469,12 +12462,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family elv (model 3009): signature mob skill red_lotus_blade (skill 968): ready clip, skill clip, effect and combat line (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "ready, columns, ring and line agree; the reference keeps a row of four to five flames each side in the fire wave, Kuluu draws the leading flame cluster only, in two runs",
+   "status": "matched",
+   "reason": "Paired census and frames: live elements per generator agree (g008 20/20, g010 30/30, g011 15/15) and the fire wave shows the same flame row each side at the same spread.",
    "bead": "kuluu-next-w7r7.172",
-   "evidence": "docs/signature-action-observations-survey-b64a-w87-20261227.json | artifacts/survey-b64a-w87/signature/elv.png",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/rlb/",
+   "identity": "d433-w283-a6301f049"
   },
   {
    "family": "world-render",
@@ -12588,12 +12580,11 @@
   {
    "family": "world-render",
    "scenario": "Own character night shadow direction under zone lamps (Windurst Waters 238)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-27, Kuluu e5344e35b against reference 4cb22de1. Three pairs with matched camera at Vana 2:20: reference shadow stays behind the body, Kuluu casts it long to the right.",
+   "status": "matched",
+   "reason": "Kuluu 924ff2bb8 at Vana 1:45: short shadow behind the body, away from the camera, as the reference. The stage 44 long side shadow is gone. The Kuluu camera still sits higher here (pitch 0.80), as on stage 44.",
    "bead": "kuluu-next-fk50.225",
-   "evidence": "docs/paired-questions-implement-d433-w259-20261227.json; artifacts/implement-d433-w259/shadow238/",
-   "identity": "d433-w259-e5344e35b"
+   "evidence": "docs/stage45-checks-implement-d433-w290-20261227.json; artifacts/implement-d433-w290/s45/l3/s238_2_kuluu.png; reference artifacts/implement-d433-w263/s238_ref.png",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -12711,9 +12702,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Ready, leap, dust ring and damage line agree; the closing smoke column is light and translucent in the reference and dark with hard rectangular edges in Kuluu, in two runs.",
+   "reason": "Ready, leap, dust ring and damage line agree. Both draw the closing column dark and translucent; Kuluu's is darker and shows flat panel outlines.",
    "bead": "kuluu-next-w7r7.175",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/orks.png artifacts/survey-b64a-w94/signature/orks_run1_smoke.png artifacts/survey-b64a-w94/signature/orks_run2_smoke.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/seismo-column.jpg",
    "identity": "november"
   },
   {
@@ -12751,9 +12742,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Clip and lines agree; from about 3.3 s the Kuluu blue ground ring is about twice the reference width and yellow motes follow that the reference lacks, in two runs.",
+   "reason": "Clip, lines and generators agree. Kuluu attaches the target generators g006-g009 to the player instead of the skill's target (the mob): a second blue ring and yellow motes.",
    "bead": "kuluu-next-w7r7.176",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/raaz.png artifacts/survey-b64a-w94/signature/raaz_run1.png artifacts/survey-b64a-w94/signature/raaz_ring.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/howl-pair-sheet.jpg",
    "identity": "november"
   },
   {
@@ -12813,9 +12804,9 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws expanding concentric gold rings and no bubble cloud; the reference draws the bubble cloud and no rings. Charm line and frog costume agree. Three runs, one with the roles swapped.",
+   "reason": "Kuluu runs the action's main routine (gold rings uta0 on the mob, tgt0 bubbles on the target). The reference runs no routine of that file; its bubbles are routine hen0 on the charmed player. Two casts.",
    "bead": "kuluu-next-w7r7.174",
-   "evidence": "docs/signature-action-observations-survey-b64a-w94-20261227.json | artifacts/survey-b64a-w94/signature/toad.png artifacts/survey-b64a-w94/signature/toad_run1.png artifacts/survey-b64a-w94/signature/toad_pair.png artifacts/survey-b64a-w94/signature/toad_swap_observer.png",
+   "evidence": "docs/paired-effect-readings-implement-d433-w295-20261227.json | artifacts/implement-d433-w295/frog-pair-sheet-run2.jpg",
    "identity": "november"
   },
   {

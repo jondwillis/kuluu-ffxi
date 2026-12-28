@@ -5,7 +5,10 @@ use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::{
     scheduler::Scheduler,
-    vehicle::{hull_mesh_chunks, size4_model, PointList, Size4Model, Spline, POINT_LIST_KIND},
+    vehicle::{
+        hull_mesh_chunks, size4_model, transport_effects_need_routine, PointList, Size4Model,
+        Spline, POINT_LIST_KIND,
+    },
     walk, ChunkKind, DatRoot,
 };
 use kuluu_render_actors::routine_timeline::{routine_delta_secs, RoutineClock};
@@ -20,7 +23,7 @@ use {
         vana_time::VanaClock,
     },
     kuluu_render_gfx::{
-        action_assets::{ActionAssets, ActorAutoRunEffects},
+        action_assets::{ActionAssets, ActorAutoRunEffects, NoModelLoadStarts},
         dat_mmb::LoadMmbRequest,
     },
 };
@@ -273,9 +276,11 @@ fn load_transport_models(
                 ));
             }
             if let Some(assets) = asset.effects.take() {
-                commands
-                    .entity(body.root)
-                    .try_insert(ActorAutoRunEffects { assets });
+                let mut root = commands.entity(body.root);
+                root.try_insert(ActorAutoRunEffects { assets });
+                if transport_effects_need_routine(pending.file_id) {
+                    root.try_insert(NoModelLoadStarts);
+                }
             }
             commands.entity(entity).insert((
                 asset,
@@ -1105,6 +1110,7 @@ mod tests {
     }
 
     const FERRY_FILE_ID: u32 = 31008;
+    const AIRSHIP_FILE_ID: u32 = 31004;
 
     fn ship_routines(
         root: &DatRoot,
@@ -1169,6 +1175,29 @@ mod tests {
             .all(|t| t.frame >= SEEK_THRESHOLD_FRAMES as u32));
     }
 
+    /// The door lamp stars have no starter: the model load skips them and no routine names them
+    /// (docs/charts/world-render-airship-deck-lamps.md). `main` names every other auto-run one.
+    #[test]
+    fn real_dat_airship_routines_start_every_auto_run_generator_but_the_lamp_stars() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let (routines, assets) = ship_routines(&root, AIRSHIP_FILE_ID);
+        let named: std::collections::BTreeSet<[u8; 4]> = routines
+            .iter()
+            .flat_map(|routine| &routine.stages)
+            .map(|timed| timed.stage.id)
+            .collect();
+        let mut unnamed: Vec<[u8; 4]> = assets
+            .particle_defs
+            .iter()
+            .filter(|(name, def)| def.auto_run && !named.contains(*name))
+            .map(|(name, _)| *name)
+            .collect();
+        unnamed.sort_unstable();
+        assert_eq!(unnamed, [*b"spl1", *b"spl2"]);
+    }
+
     /// No sequence of the barge names its smoke, so no late start ends it.
     #[test]
     fn real_dat_barge_sequences_leave_its_smoke_running() {
@@ -1193,13 +1222,19 @@ mod tests {
 
     #[test]
     fn a_loaded_ship_hands_its_effects_to_its_body_node() {
+        for (file_id, routine_only) in [(BARGE_FILE_ID, false), (AIRSHIP_FILE_ID, true)] {
+            loaded_ship_hands_over_its_effects(file_id, routine_only);
+        }
+    }
+
+    fn loaded_ship_hands_over_its_effects(file_id: u32, routine_only: bool) {
         let root = EmptyRoot::new("effects");
         let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION, 0);
         update_until(&mut app, |world| {
             world.get::<Size4ModelBody>(ship).is_some()
         });
         app.world_mut().entity_mut(ship).insert(LoadingTransport {
-            file_id: BARGE_FILE_ID,
+            file_id,
             task: AsyncComputeTaskPool::get().spawn(async {
                 Some(TransportAsset {
                     effects: Some(Arc::new(ActionAssets::default())),
@@ -1212,6 +1247,11 @@ mod tests {
             world.get::<ActorAutoRunEffects>(body).is_some()
         });
         assert!(app.world().get::<ActorAutoRunEffects>(ship).is_none());
+        assert_eq!(
+            app.world().get::<NoModelLoadStarts>(body).is_some(),
+            routine_only,
+            "file {file_id}"
+        );
     }
 
     #[test]

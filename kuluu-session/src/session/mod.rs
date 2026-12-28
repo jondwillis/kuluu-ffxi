@@ -663,6 +663,7 @@ pub async fn run(
     let mut chat_receipts = ChatReceiptScope::new(true);
     let mut spawn_fallback: Option<Vec3> = None;
     let event_work = ffxi_event::EventWork::default();
+    let main_job = context::ClistatusMainJob::default();
     emit_stage(&event_tx, Stage::MapBootstrap);
     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
     let mut map = MapClient::connect(server_addr, current_seed).await?;
@@ -681,6 +682,7 @@ pub async fn run(
                 spell_table: spell_table.clone(),
                 spell_metadata: spell_metadata.clone(),
                 event_work: event_work.clone(),
+                main_job: main_job.clone(),
                 emote_files: emote_files.clone(),
             },
             &mut map,
@@ -758,6 +760,7 @@ struct MapSessionArgs<'a> {
     /// What the character's events leave for later ones, across zone changes.
     event_work: ffxi_event::EventWork,
     emote_files: EmoteFiles,
+    main_job: context::ClistatusMainJob,
 }
 
 async fn run_map_session(
@@ -780,6 +783,7 @@ async fn run_map_session(
         spell_metadata,
         event_work,
         emote_files,
+        main_job,
     } = args;
     // The resend task owns every later copy of the login, as in the reference.
     map.send_bootstrap(bootstrap).await?;
@@ -887,6 +891,7 @@ async fn run_map_session(
         name_miss_dedup,
         current_zone_id,
         current_zone_sub_no: None,
+        main_job,
         zone_songs: Default::default(),
         conquest_awaiting: false,
         deferred_zone_lines: None,

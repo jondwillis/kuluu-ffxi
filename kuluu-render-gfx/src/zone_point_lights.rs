@@ -367,6 +367,21 @@ pub fn strongest_point_light<'a>(
     strongest
 }
 
+/// Positions of a floor's lamp list whose lamp can lay a ground shadow. The reference's shadow
+/// selection (0x100CB4E0, game 30261102_0) holds the sun or moon light first and the four floor
+/// lamps after it, then looks for the winner among the first four of those records only. A lamp in
+/// the fourth floor position is not found, and the sun or moon light is taken.
+const SHADOW_LAMP_POSITIONS: usize = 3;
+
+/// Whether `lamp`, the strongest light over `floor`, can lay the ground shadow. It still lights
+/// the body when it cannot, and no weaker lamp takes the shadow in its place.
+pub fn floor_lamp_lays_shadow(
+    floor: &[Option<mzb::LightId>; mzb::LIGHT_REFERENCE_COUNT],
+    lamp: mzb::LightId,
+) -> bool {
+    floor[..SHADOW_LAMP_POSITIONS].contains(&Some(lamp))
+}
+
 // FFXiMain.dll retail-2026-09 RVA 0xCB845 converts the kept point light to directional.
 pub fn actor_directional_point_light(
     pos: Vec3,
@@ -1257,6 +1272,59 @@ mod tests {
             vec![1],
             "the distance pick would have taken the unbound lamp instead"
         );
+    }
+
+    /// The strongest lamp over the floor under `feet`, and whether it lays the ground shadow
+    /// there, both read from the installed zone.
+    fn shadow_lamp_at(file_id: u32, feet: Vec3) -> Option<([u8; 4], bool)> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let (meshes, instances) =
+            crate::dat_mzb::load_mzb_placed(&root, file_id, None).expect("zone collision");
+        let geometry = crate::dat_mzb::MzbCollisionGeometry::from_block(
+            crate::dat_mzb::build_collision_geometry(&meshes, &instances, Some(file_id)),
+        );
+        let floor = geometry.lighting_at(feet).expect("a floor").lights;
+        let lamps =
+            point_lights_from_dat(&kuluu_render_core::test_support::zone_dat(file_id).unwrap());
+        let indices = authored_point_light_indices(&lamps, &floor);
+        let best = strongest_point_light(feet, &lamps, &indices).expect("a lamp in range");
+        let lays = floor_lamp_lays_shadow(&floor, best.light.light_id);
+        Some((best.light.light_id.to_le_bytes(), lays))
+    }
+
+    // Reference readings: at the Windurst Waters pose the shadow light is the sun or moon
+    // (docs/charts/world-render-actor-shadow-direction.md), and in Cirdas Caverns it is the lamp
+    // (docs/actor-ground-shadow-paired-observations-implement-1462-w21-20261222.json).
+    #[test]
+    fn a_lamp_in_the_fourth_floor_position_leaves_the_shadow_to_the_sun_or_moon() {
+        const WINDURST_WATERS_DAT: u32 = 338;
+        const CIRDAS_CAVERNS_DAT: u32 = 83_905;
+        for (file_id, feet, expected) in [
+            (
+                WINDURST_WATERS_DAT,
+                Vec3::new(-40.6, 5.0, -244.035),
+                (*b"LT24", false),
+            ),
+            (
+                CIRDAS_CAVERNS_DAT,
+                Vec3::new(-180.0, -30.0, 314.0),
+                (*b"b333", true),
+            ),
+        ] {
+            let Some(found) = shadow_lamp_at(file_id, feet) else {
+                return;
+            };
+            assert_eq!(found, expected, "file {file_id}");
+        }
+    }
+
+    #[test]
+    fn only_the_first_three_floor_positions_lay_a_lamp_shadow() {
+        let floor = slots(&[Some(b"lt27"), None, Some(b"lt25"), Some(b"lt24")]);
+        let lays = |id: &[u8; 4]| floor_lamp_lays_shadow(&floor, u32::from_le_bytes(*id));
+        assert!(lays(b"lt27") && lays(b"lt25"));
+        assert!(!lays(b"lt24"));
     }
 
     #[test]

@@ -564,28 +564,6 @@
   },
   {
    "family": "movement",
-   "scenario": "Patrolling NPC motion: walk entry phase and run playback",
-   "basis": "The w143 paired run lists these as not tested. The rule is charted from the reference; no live comparison of either client is recorded.",
-   "reachability": "A patrolling NPC with an equipped look, both clients with --timing: capture idle to walk and walk to run; compare clip and entry phase.",
-   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "charted 2026-12-27",
-   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
-   "triage": {
-    "fixture_group": "solo-town",
-    "provider": "xi-trial"
-   },
-   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-entry-phase-and-first-pose",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "The visible weight curve of the 16-step blend",
-    "The 1.0 value clamp under entity word +0x210 also limits run playback"
-   ],
-   "chart_kuluu": "same"
-  },
-  {
-   "family": "movement",
    "scenario": "Camera settle when the lock moves from one locked mob to a second, from matched start poses",
    "state": "scored 2026-12-27",
    "priority": 2,
@@ -616,6 +594,28 @@
     "fixture_group": "world-zones",
     "provider": "reachable"
    }
+  },
+  {
+   "family": "movement",
+   "scenario": "Patrolling NPC motion: walk entry phase and run playback",
+   "basis": "The w143 paired run lists these as not tested. The rule is charted from the reference; no live comparison of either client is recorded.",
+   "reachability": "A patrolling NPC with an equipped look, both clients with --timing: capture idle to walk and walk to run; compare clip and entry phase.",
+   "owner_bead": "kuluu-next-wws.16.3.1.1.1",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "charted 2026-12-27",
+   "evidence": "docs/npc-patrol-wrap-pause-paired-implement-d433-w143-20261226.json",
+   "triage": {
+    "fixture_group": "solo-town",
+    "provider": "xi-trial"
+   },
+   "chart": "docs/charts/movement-patrol-npc-gait.md#walk-entry-phase-and-first-pose",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The visible weight curve of the 16-step blend",
+    "The 1.0 value clamp under entity word +0x210 also limits run playback"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "movement",

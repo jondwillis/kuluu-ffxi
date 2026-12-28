@@ -4673,8 +4673,8 @@
    "reason_class": "intentional",
    "reason": "After the end Kuluu draws the Green Thumb Moogle and the furrow plants; the reference draws neither, because doors and ships fill its 50-actor limit. The user chose no actor limit in the baseline profile, with a configurable limit as an optional plugin (kuluu-next-f6s0.18.11.8.12.2, 2026-12-25).",
    "bead": "kuluu-next-f6s0.18.11.8.12",
-   "evidence": "docs/event-keep-flag-paired-retrial-implement-084c-w296-20261225.json other_differences; artifacts/implement-084c-w343/garden/; docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
-   "identity": "084c-w343-d7bf330db",
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/garden/ | docs/batch18-kuluu-check-implement-084c-w343-20261225.json",
+   "identity": "d433-w283-a6301f049",
    "intent": "reference-defect"
   },
   {
@@ -5377,10 +5377,10 @@
    "scenario": "Look update from an equipped NPC to standard model 46 or 48, which holds no drawable actor (synthetic provider (not LSB-produced behaviour))",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference draws no body and no nameplate; Kuluu keeps the old body and nameplate.",
+   "reason": "Reference draws no body and no nameplate, on any of the four actors tried; Kuluu a6301f049 keeps the old body and nameplate. Fix 9bc6480d5 is uncompiled and not in the build.",
    "bead": "kuluu-next-f6s0.27.107",
-   "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
-   "identity": "november"
+   "evidence": "docs/paired-questions-implement-d433-w287-20261227.json",
+   "identity": "d433-w287-a6301f049"
   },
   {
    "family": "npc",

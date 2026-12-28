@@ -52,6 +52,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
     /// A crossed zone line awaiting the server's answer holds the player.
     pub zone_line_hold: Option<Res<'w, kuluu_render::zone_line_hold::ZoneLineHold>>,
+    /// An open primer page takes the walk keys to pan itself.
+    pub primer_page: Option<Res<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     /// A Mog House exit fade holds the player from its confirm to the zone change.
     pub mog_house_exit_hold: Option<Res<'w, kuluu_render::mog_house_exit_hold::MogHouseExitHold>>,
     /// The wire entity's link to its actor root: FfxiRenderActor lives on the
@@ -149,6 +151,10 @@ pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
     pub screenshot: Option<ResMut<'w, Messages<super::player_screenshot::PlayerScreenshotRequest>>>,
 }
+
+/// The reference runs from a movement stick deflected past this share of its travel and walks
+/// below it.
+const LIGHT_STICK_MAX: f32 = 0.9;
 
 /// The reference's camera axis merge: a held camera key wins over the stick,
 /// and they never add (docs/virtual-gamepad-paired-observations-20261202.json).
@@ -1034,6 +1040,8 @@ pub struct LocalPlayerPrediction {
     teleported: bool,
     /// Where the server placed the player; the next movement tick restarts there.
     server_reposition: Option<(Vec3, u8)>,
+    /// The pending placement moves the player and leaves the camera pose alone.
+    keep_camera: bool,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
     event_walk: Option<EventWalk>,
@@ -2091,6 +2099,10 @@ pub fn dispatch_movement_system(
         || dialog_driven
         || dismounting
         || map_page_takes_walk_keys(&mode)
+        || env
+            .primer_page
+            .as_deref()
+            .is_some_and(|page| page.is_open())
     {
         &no_keys
     } else {
@@ -2154,9 +2166,12 @@ pub fn dispatch_movement_system(
         &[]
     };
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
-    let pitch_up = camera_keys
-        && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
-    let pitch_down = camera_keys
+    // The party-row cursor takes the up and down keys.
+    let pitch_keys =
+        camera_keys && !crate::view_native::target_selection::party_cursor::is_up(&mode);
+    let pitch_up =
+        pitch_keys && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchUp, keys, reel_only);
+    let pitch_down = pitch_keys
         && bindings.pressed_with_ctrl_alt_except(Action::CameraPitchDown, keys, reel_only);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     // The right stick shares the camera keys' axis choices: stick right acts as the right key and
@@ -2616,7 +2631,16 @@ pub fn dispatch_movement_system(
 
     let mounted = state.snapshot.self_mount.is_some();
     let run_yps = move_speed_yps(self_pos.speed, mounted);
-    let speed_yps = run_yps * walk_mode.scale();
+    let light_stick = env.pad.movement != Vec2::ZERO
+        && pad_move != Vec2::ZERO
+        && pad_move.length() <= LIGHT_STICK_MAX
+        && !move_actions.iter().any(|a| bindings.pressed(*a, keys));
+    let walk_scale = if light_stick {
+        kuluu_snapshot::speed::WALK_SPEED_SCALE
+    } else {
+        walk_mode.scale()
+    };
+    let speed_yps = run_yps * walk_scale;
 
     let self_present = state
         .snapshot
@@ -2629,6 +2653,7 @@ pub fn dispatch_movement_system(
 
     let snap_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
     let server_reposition = prediction.server_reposition.take();
+    let keep_camera = std::mem::take(&mut prediction.keep_camera);
     let snap_pos = server_reposition.map_or(snap_pos, |(pos, _)| pos);
     let basis_pos = if !prediction.initialized
         || server_reposition.is_some()
@@ -2647,7 +2672,7 @@ pub fn dispatch_movement_system(
         locals.floorless_hold = false;
         locals.grounding_failure = None;
         prediction.teleported = true;
-        if let Some((_, heading)) = server_reposition {
+        if let Some((_, heading)) = server_reposition.filter(|_| !keep_camera) {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
             let behind = kuluu_render::yaw_for_server_heading(heading);
@@ -2742,8 +2767,12 @@ pub fn dispatch_movement_system(
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
             // This usually runs after the zone-in snap, while the zone is still loading. The
             // rig then seats on the seed until the zone is in (`resolve_camera`).
-            if floor_z - basis_pos.z > SAME_PLACEMENT_YALMS {
-                chase.seat_rise = floor_z - basis_pos.z;
+            // A zone-in seed under the floor counts too, so a repeated zone-in tests the pose of
+            // that seed again and not one that stands on the floor.
+            let drop = floor_z - basis_pos.z;
+            if drop > SAME_PLACEMENT_YALMS || (drop < -SAME_PLACEMENT_YALMS && !chase.snap_in_zone)
+            {
+                chase.seat_rise = drop;
             }
             // Wire space has height in z; the contact kernel takes Bevy space.
             let arrival = Vec3::new(basis_pos.x, -basis_pos.z, -basis_pos.y);
@@ -2953,6 +2982,7 @@ pub fn dispatch_movement_system(
         forward: intent_forward,
         strafe: intent_strafe,
         locked,
+        light_stick,
         ..default()
     };
 
@@ -3041,7 +3071,7 @@ pub fn dispatch_movement_system(
     // above picks the scaling here; a target the snapshot has dropped leaves
     // the last aimed heading, still the frame we move along.
     let locked_dir = locked.then(|| move_vec_dir_id(travel_forward, travel_strafe));
-    let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_mode.scale(), mounted);
+    let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_scale, mounted);
     let step = step_yps * time.delta_secs();
     let ground_pace_yps = ground_merge_pace_yps(speed_yps, step_yps);
     let mut x = basis_pos.x;
@@ -3381,18 +3411,23 @@ pub fn note_server_reposition_system(
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
     *last_seen = events.pushed_total;
-    let placed = events
-        .recent
-        .iter()
-        .rev()
-        .take(new_count)
-        .find_map(|event| match event {
-            kuluu_snapshot::ViewerEvent::SelfRepositioned { pos, heading } => {
-                Some((Vec3::new(pos.x, pos.y, pos.z), *heading))
-            }
-            _ => None,
-        });
+    let mut placed = None;
+    let mut reseat = false;
+    for event in events.recent.iter().rev().take(new_count) {
+        if let kuluu_snapshot::ViewerEvent::SelfRepositioned {
+            pos,
+            heading,
+            reseat_camera,
+        } = event
+        {
+            placed.get_or_insert((Vec3::new(pos.x, pos.y, pos.z), *heading));
+            reseat |= *reseat_camera;
+        }
+    }
     if placed.is_some() {
+        // A seat still owed by an earlier placement survives a later one that keeps the camera.
+        let owed = prediction.server_reposition.is_some() && !prediction.keep_camera;
+        prediction.keep_camera = !(reseat || owed);
         prediction.server_reposition = placed;
     }
 }
@@ -3741,6 +3776,34 @@ mod tests {
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
     }
 
+    /// Rala Waterways `!pos -267 -5 -380 258` (docs/charts/camera-ceiling-collision.md): the seed
+    /// lies 0.767 under the floor. A repeated zone-in seats the rig on that seed again.
+    #[test]
+    fn a_zone_in_seed_under_its_floor_keeps_the_rig_on_the_seed() {
+        const UNDER: f32 = 0.767;
+        let (mut app, _commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.z = UNDER;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(0.0, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, -UNDER);
+
+        // A placement inside the zone seats on the floor, as before.
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, UNDER), 0));
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
+    }
+
     /// A floor farther below the seed than `GROUND_SEED_FAR_DOWN_REACH` (64.85) does not
     /// catch it. The reference bound is the Zeruhn scan; the Gustaberg plateau case is
     /// the same floorless outcome with the floor above.
@@ -3987,6 +4050,7 @@ mod tests {
                     z: 0.0,
                 },
                 heading: PLACED_HEADING,
+                reseat_camera: true,
             });
         app.update();
         assert_eq!(
@@ -4068,6 +4132,7 @@ mod tests {
                         z: 0.0,
                     },
                     heading: 64,
+                    reseat_camera: true,
                 });
             app.update();
             let chase = app.world().resource::<ChaseCamera>();
@@ -4076,6 +4141,81 @@ mod tests {
                 (chase.distance * chase.pitch.tan() - 1.5).abs() < 1e-5,
                 "{myroom:?} {room_login}"
             );
+        }
+    }
+
+    /// s2c 0x05B through the decoder and the viewer translation: every placing mode moves the
+    /// player, and POP and MATERIALIZE leave the chase camera where it was.
+    #[test]
+    fn a_pop_or_materialize_position_keeps_the_chase_camera() {
+        const PLACED_X: f32 = 1.5;
+        const HEADING: u8 = 64;
+        const POSE: (f32, f32, f32) = (1.0, 0.25, 7.0);
+        for (mode, reseats) in [(0u8, true), (3, false), (5, true), (6, false)] {
+            let (mut app, _commands) = movement_app();
+            app.init_resource::<kuluu_render::snapshot::EventLog>();
+            app.add_systems(
+                Update,
+                note_server_reposition_system.before(dispatch_movement_system),
+            );
+            app.update();
+            {
+                let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+                (chase.yaw, chase.pitch, chase.distance) = POSE;
+                chase.snap_to_anchor = false;
+                chase.snap_in_zone = false;
+            }
+
+            let mut body = [0u8; 24];
+            body[0..4].copy_from_slice(&PLACED_X.to_le_bytes());
+            body[18] = mode;
+            body[19] = HEADING;
+            let packet = ffxi_proto::decode::ForcedMove::decode(&body).expect("decode");
+            let event = kuluu_session::wire_translate::event_to_viewer_event(
+                kuluu_session::state::AgentEvent::ForcedMove {
+                    mode: packet.raw_mode,
+                    target: kuluu_session::state::Position {
+                        pos: kuluu_session::state::Vec3 {
+                            x: packet.x,
+                            y: packet.y,
+                            z: packet.z,
+                        },
+                        heading: packet.heading,
+                        ..Default::default()
+                    },
+                    duration_ms: 1000,
+                },
+            )
+            .expect("a viewer event");
+            app.world_mut()
+                .resource_mut::<kuluu_render::snapshot::EventLog>()
+                .push(event);
+            app.update();
+
+            let prediction = app.world().resource::<LocalPlayerPrediction>();
+            assert_eq!(prediction.pos.x, PLACED_X, "mode {mode}");
+            assert!(prediction.teleported, "mode {mode}");
+            let chase = app.world().resource::<ChaseCamera>();
+            if reseats {
+                assert_eq!(
+                    chase.yaw,
+                    kuluu_render::yaw_for_server_heading(HEADING),
+                    "mode {mode}"
+                );
+                assert_eq!(
+                    (chase.distance, chase.pitch),
+                    ChaseCamera::zone_in_seat(false),
+                    "mode {mode}"
+                );
+                assert!(chase.snap_to_anchor, "mode {mode}");
+            } else {
+                assert_eq!(
+                    (chase.yaw, chase.pitch, chase.distance),
+                    POSE,
+                    "mode {mode}"
+                );
+                assert!(!chase.snap_to_anchor, "mode {mode}");
+            }
         }
     }
 
@@ -4787,6 +4927,34 @@ mod tests {
                 "numpad8 must walk in {mode:?}"
             );
         }
+    }
+
+    #[test]
+    fn an_open_primer_page_holds_the_character() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
+        let mut page = kuluu_render::hud::help_desk_page::PrimerPageView::default();
+        page.show(1, 1);
+        drive.app.insert_resource(page);
+        drive.press(KeyCode::Numpad8);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks"),
+            held.first().expect("ticks"),
+            "numpad8 walked behind an open primer page"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::help_desk_page::PrimerPageView>()
+            .close();
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            free.first().expect("ticks").1
+        );
     }
 
     /// A rider's held keys and auto-run do nothing until its chocobo has left.
@@ -8130,6 +8298,40 @@ mod tests {
     /// emitted Move back into the snapshot the way the session mirrors our own
     /// commands, and reporting the resulting heading and position per tick.
     /// The retail tick rate is unverified.
+    #[test]
+    fn a_light_stick_walks_at_a_third_of_the_run() {
+        use super::super::gamepad_input::PadStickIntent;
+        use kuluu_render::combat_stance::SelfMoveIntent;
+        const TICKS: usize = 30;
+        let travel = |deflection: f32| {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .movement = Vec2::new(0.0, deflection);
+            let start = drive.tick().1;
+            let mut end = start;
+            for _ in 0..TICKS {
+                end = drive.tick().1;
+            }
+            let walking = drive
+                .app
+                .world()
+                .resource::<SelfMoveIntent>()
+                .walking(false);
+            (start.distance(end), walking)
+        };
+        let (full, running) = travel(1.0);
+        let (light, walking) = travel(0.5);
+        assert!(!running && walking);
+        assert!(full > 0.0);
+        assert!(
+            (light / full - kuluu_snapshot::speed::WALK_SPEED_SCALE).abs() < 0.05,
+            "light {light} full {full}"
+        );
+    }
+
     struct MoveDrive {
         app: App,
         commands: mpsc::Receiver<AgentCommand>,

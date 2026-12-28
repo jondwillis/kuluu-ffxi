@@ -1334,9 +1334,9 @@
    "scenario": "Fishing fight: the own rod and body lean to the side while a fish direction arrow shows",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference leans the rod far left or right with the arrow; Kuluu stays near centre",
+   "reason": "Reference plays fhc (left arrow) or fhd (right arrow) from arrow onset and returns to fhb at arrow end; Kuluu picks the side routines at random",
    "bead": "kuluu-next-dwfc.2.19",
-   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json",
+   "evidence": "docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
    "identity": "november"
   },
   {

@@ -237,16 +237,14 @@ pub const SLOT_COUNT: usize = 8;
 pub struct BgmSlots {
     pub tracks: [Option<u16>; SLOT_COUNT],
 
+    /// The volume a slot's track starts at. It does not change a stream that plays.
     pub slot_gain: [f32; SLOT_COUNT],
 
-    /// A 0x5D ramp in flight on each slot; it moves `slot_gain`.
-    pub slot_ramp: [Option<SlotRamp>; SLOT_COUNT],
-    /// The s2c 0x060 level of the stream that plays now; a track switch drops it.
+    /// The level of the stream that plays now: its slot's volume at the start, then what a
+    /// 0x5D, 0x5C 0xA0 or s2c 0x060 volume sets.
     pub live_gain: f32,
-    /// A 0x060 ramp in flight; it moves `live_gain`.
+    /// A volume ramp in flight; it moves `live_gain`.
     pub live_ramp: Option<SlotRamp>,
-    /// The slot gain at the last 0x5C song change; the old track's switch fade starts there.
-    pub switch_from_gain: Option<f32>,
 
     pub install_root: Option<PathBuf>,
 
@@ -268,10 +266,8 @@ impl Default for BgmSlots {
         Self {
             tracks: [None; SLOT_COUNT],
             slot_gain: [UNITY_SLOT_GAIN; SLOT_COUNT],
-            slot_ramp: [None; SLOT_COUNT],
             live_gain: UNITY_SLOT_GAIN,
             live_ramp: None,
-            switch_from_gain: None,
             install_root: resolve_install_root(),
             event_cursor: 0,
             active: None,
@@ -493,9 +489,9 @@ pub fn derive_bgm_playback_state(
     let battle = settle.step(raw_cause, time.elapsed_secs());
     let in_party = snap.party.len() > 1;
 
-    // snapshot.myroom is atomic with the MH 0x00A zone-in; the party-attr
-    // moghouse flag arrives later and is cleared with the party on zone change.
-    let in_mog_house = snap.myroom.is_some();
+    // From the 0x00A zone-in; the party-attr moghouse flag arrives later and is cleared with
+    // the party on zone change.
+    let in_mog_house = snap.mog_house_music;
 
     let icons = &snap.status_icons;
     // The same K.O. state poses the self and starts its `dead` routine and death voice
@@ -545,8 +541,8 @@ pub fn derive_bgm_playback_state(
     };
 }
 
-/// Un-attenuated playback, and the value every slot rests at outside an event script's
-/// 0x5D volume ramp.
+/// Un-attenuated playback, and the value every slot rests at from a zone-in until an event
+/// script sets another.
 pub const UNITY_SLOT_GAIN: f32 = 1.0;
 
 pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlots>) {
@@ -565,7 +561,6 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
             ViewerEvent::ZoneChanged { to, .. } if *to != kuluu_snapshot::ZONE_UNKNOWN => {
                 slots.tracks = [None; SLOT_COUNT];
                 slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
-                slots.slot_ramp = [None; SLOT_COUNT];
                 slots.live_gain = UNITY_SLOT_GAIN;
                 slots.live_ramp = None;
             }
@@ -584,21 +579,14 @@ pub fn drain_music_events_system(events: Res<EventLog>, mut slots: ResMut<BgmSlo
                         composer,
                     );
                     slots.tracks[s] = Some(*track_id);
-                    slots.switch_from_gain = Some(slots.slot_gain[s]);
                 }
             }
             ViewerEvent::MusicVolumeChanged {
                 slot,
                 volume,
                 fade_frames,
-            } => start_slot_ramp(&mut slots, *slot, *volume, *fade_frames),
+            } => apply_music_volume(&mut slots, *slot, *volume, *fade_frames),
             ViewerEvent::EventMusicRestart => slots.stream.restart_asked = true,
-            // An event script's 0x5D duck is scoped to its session the way every other
-            // cutscene cue is: the bytecode routinely ends without restoring the volume.
-            ViewerEvent::CutsceneEnded => {
-                slots.slot_gain = [UNITY_SLOT_GAIN; SLOT_COUNT];
-                slots.slot_ramp = [None; SLOT_COUNT];
-            }
             _ => {}
         }
     }
@@ -649,7 +637,6 @@ pub fn apply_bgm_system(
             slots.active, resolved, slots.tracks, *state
         );
 
-        let fade_from = slots.switch_from_gain.take();
         let held_title = slots
             .active
             .filter(|&(slot, _)| slot == TITLE_SLOT)
@@ -659,10 +646,7 @@ pub fn apply_bgm_system(
                 title_track.map_or(BGM_SWITCH_FADE_OUT_SECS, |track| track.lead_fade_secs);
             if let Ok(mut ent) = commands.get_entity(e) {
                 let fade = AudioFade::db_fade_out(fade_secs);
-                ent.insert(
-                    fade.starting_at(fade_from.unwrap_or(UNITY_SLOT_GAIN) * slots.live_gain)
-                        .holding_title(held_title),
-                );
+                ent.insert(fade.starting_at(slots.live_gain).holding_title(held_title));
             }
             *fade_clear_at = now + fade_secs + BGM_SWITCH_GAP_SECS;
         }
@@ -672,11 +656,13 @@ pub fn apply_bgm_system(
         slots.active = resolved;
         slots.bgm_loop_counter = None;
         slots.bgm_loops_reported = 0;
+        // A later volume for the requested song does not reach this stream.
         *pending = resolved.map(|(slot, track_id)| PendingBgm {
             start_at: bgm_start_time(now, *fade_clear_at),
             slot,
             track_id,
             ramp_in,
+            level: slot_gain(&slots, slot),
             decode: None,
             held: false,
         });
@@ -712,7 +698,7 @@ pub fn apply_bgm_system(
     };
     let late_secs = if due.held { now - due.start_at } else { 0.0 };
     let ramp_in = due.ramp_in && late_secs < BGM_RETURN_FADE_IN_SECS;
-    let (slot, track_id) = (due.slot, due.track_id);
+    let (slot, track_id, level) = (due.slot, due.track_id, due.level);
     *pending = None;
     let Some(DecodedBgm {
         mut pcm,
@@ -733,6 +719,8 @@ pub fn apply_bgm_system(
         .starting_after(late_secs);
     slots.bgm_loop_counter = Some(loop_counter);
     let handle = pcm_assets.add(pcm);
+    slots.live_gain = level;
+    slots.live_ramp = None;
 
     let entity = commands
         .spawn((
@@ -741,7 +729,7 @@ pub fn apply_bgm_system(
             PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(if ramp_in {
                 0.0
             } else {
-                mute.bgm_gain() * slot_gain(&slots, slot) * slots.live_gain
+                mute.bgm_gain() * slots.live_gain
             })),
         ))
         .id();
@@ -1301,10 +1289,7 @@ pub fn apply_master_volume_on_change(
     }
     let zone_gain = gains.map_or(1.0, |g| g.gain(SoundGroup::Zone));
     let steady = [
-        (
-            slots.active_entity,
-            mute.bgm_gain() * active_slot_gain(&slots),
-        ),
+        (slots.active_entity, mute.bgm_gain() * slots.live_gain),
         (bed.and_then(|bed| bed.entity), mute.sfx_gain() * zone_gain),
     ];
     for (entity, gain) in steady {
@@ -2030,7 +2015,7 @@ mod tests {
     }
 
     #[test]
-    fn a_cutscene_duck_is_undone_when_the_session_ends() {
+    fn an_event_end_keeps_the_music_level_until_the_next_zone() {
         let mut app = App::new();
         app.init_resource::<EventLog>()
             .init_resource::<BgmSlots>()
@@ -2044,14 +2029,17 @@ mod tests {
                 volume: 0,
                 fade_frames: 0,
             });
+            events.push(ViewerEvent::CutsceneEnded);
         }
         app.update();
         assert_eq!(app.world().resource::<BgmSlots>().slot_gain[0], 0.0);
 
-        {
-            let mut events = app.world_mut().resource_mut::<EventLog>();
-            events.push(ViewerEvent::CutsceneEnded);
-        }
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ZoneChanged {
+                from: None,
+                to: 100,
+            });
         app.update();
         assert_eq!(
             app.world().resource::<BgmSlots>().slot_gain,

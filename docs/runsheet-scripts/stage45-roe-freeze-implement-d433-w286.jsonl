@@ -1,0 +1,18 @@
+# f6s0.130. Local slot; fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected first. --side kuluu.
+{"do":"key","keys":["subtract"],"hold":0.25}
+{"do":"menu_goto","label":"Quests"}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["down","down","down","down"],"gap":0.2}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1}
+{"do":"chat","line":"!exec player:timer(6000,function(p) p:setFreezeFlag(true) p:timer(5000,function(q) q:setFreezeFlag(false) end) end)"}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["enter"]}
+{"do":"key","keys":["left"]}
+{"do":"sleep","s":4}
+{"do":"key","keys":["enter"],"hold":4.0}
+{"do":"capture","out":"artifacts/WORKER/s45/hold","name":"locked"}
+{"do":"key","keys":["subtract"]}
+{"do":"capture","out":"artifacts/WORKER/s45/hold","name":"locked_menu_key"}
+{"do":"sleep","s":6}
+{"do":"capture","out":"artifacts/WORKER/s45/hold","name":"after_unlock"}

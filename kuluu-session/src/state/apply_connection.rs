@@ -319,6 +319,7 @@ impl SessionState {
                 true
             }
             AgentEvent::RoomLogin => !std::mem::replace(&mut self.room_login, true),
+            AgentEvent::MogHouseMusic => !std::mem::replace(&mut self.mog_house_music, true),
             AgentEvent::ZoneAreaSynced { area_zone } => {
                 let changed = self.area_zone != Some(*area_zone);
                 self.area_zone = Some(*area_zone);

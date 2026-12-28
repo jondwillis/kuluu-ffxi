@@ -1096,3 +1096,53 @@ fn the_invite_sign_is_drawn_on_the_opaque_plate() {
     let mut plates = world.query::<(&BackgroundColor, &BorderColor)>();
     assert!(plates.iter(world).any(|plate| plate == (&fill, &edge)));
 }
+
+/// A party-row cursor takes the marker off the main target and puts it on its
+/// own row, or on the pet gauge's marker.
+#[test]
+fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
+    use kuluu_render_ui::input_mode::{
+        InputMode, PartyRowCursor, PartyRowList, SubTargetAction, SubTargetState, PARTY_ROWS,
+    };
+    let mut app = App::new();
+    app.init_resource::<HudCursorArt>()
+        .init_resource::<Time>()
+        .insert_resource(Target { id: Some(7) })
+        .add_systems(Update, update_party_row_pointer_system);
+    let targeted = app
+        .world_mut()
+        .spawn((PartyRowPointer(7), Visibility::Hidden))
+        .id();
+    let row = app
+        .world_mut()
+        .spawn((PartyRowPointer(8), Visibility::Hidden))
+        .id();
+    let pet = app.world_mut().spawn(pet_row_pointer()).id();
+
+    let mut list = PartyRowList {
+        pet: Some(9),
+        ..default()
+    };
+    list.rows[0] = Some(8);
+    let mut cursor = PartyRowCursor::new(PARTY_ROWS, None);
+    cursor.publish(list);
+    let mut state = SubTargetState::open(SubTargetAction::HeldLine, 0, InputMode::World);
+    state.party = Some(cursor);
+    app.insert_resource(InputMode::SubTarget(state));
+    // The first frame installs the owned marker art; the next one shows it.
+    app.update();
+    app.update();
+    let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
+    assert!(shown(&app, row) && !shown(&app, targeted) && !shown(&app, pet));
+
+    let InputMode::SubTarget(state) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+        panic!("the cursor stays open");
+    };
+    state.party.as_mut().unwrap().step(true);
+    app.update();
+    assert!(shown(&app, pet) && !shown(&app, row));
+
+    *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+    app.update();
+    assert!(shown(&app, targeted) && !shown(&app, pet) && !shown(&app, row));
+}

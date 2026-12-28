@@ -1618,11 +1618,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout list title with a two-digit count (10 or more furnishings)",
-   "status": "unverified",
-   "reason": "Kuluu fec83f0f7 scrolls the title at 11/50; the reference at two digits is not observed.",
+   "status": "matched",
+   "reason": "Mog Safe 11/50 is whole and does not scroll in either client over 20 s.",
    "bead": "kuluu-next-0ox52",
-   "evidence": "docs/stage38-checks-sheet1-implement-084c-w784-20261226.json; artifacts/implement-084c-w784/m2-list3.jpg",
-   "identity": "november"
+   "evidence": "docs/combined-build-checks-implement-d433-w283-20261227.json | artifacts/implement-d433-w283/mogsafe/",
+   "identity": "d433-w283-a6301f049"
   },
   {
    "family": "mog-house",

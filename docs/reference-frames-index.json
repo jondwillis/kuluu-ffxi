@@ -138,6 +138,14 @@
   "effects/meteor-night": [
    {"path": "artifacts/implement-d433-w129/night1.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, focal 350", "date": "2026-12-26", "record": "docs/meteor-night-recheck-observations-implement-d433-w129-20261226.json", "note": "Sheet: reference rows R over Kuluu rows K, times from the action packet."}
   ],
+  "effects/mobskill-rage": [
+   {"path": "artifacts/implement-d433-w283/rage/ref_peak.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing 1280x720, La Theine 22:46", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w283-20261227.json", "note": "mobskill 265 (synmob 344) cloud peak"}
+  ],
+  "effects/mobskill-red-lotus-blade": [
+   {"path": "artifacts/implement-d433-w283/rlb/rlb2/ref_019.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing 1280x720, La Theine night", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w283-20261227.json", "note": "Red Lotus Blade fire wave: rlb2 model 3009 skill 968, rlb3 model 2181 skill 968, rlb4 model 3007 skill 34"},
+   {"path": "artifacts/implement-d433-w283/rlb/rlb3/ref_017.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing 1280x720, La Theine night", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w283-20261227.json", "note": "Red Lotus Blade fire wave: rlb2 model 3009 skill 968, rlb3 model 2181 skill 968, rlb4 model 3007 skill 34"},
+   {"path": "artifacts/implement-d433-w283/rlb/rlb4/ref_012.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing 1280x720, La Theine night", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w283-20261227.json", "note": "Red Lotus Blade fire wave: rlb2 model 3009 skill 968, rlb3 model 2181 skill 968, rlb4 model 3007 skill 34"}
+  ],
   "emote/list": [
    {"path": "artifacts/implement-084c-w749/remote_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Emote List and Option box"}
   ],
@@ -184,6 +192,10 @@
   ],
   "event/36-ceizak-401-416": [
    {"path": "artifacts/implement-084c-w641/ev36-401-416.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "reference left, Kuluu right"}
+  ],
+  "event/779-fellow-route": [
+   {"path": "artifacts/implement-d433-w277/779/top243_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 779/top243_ref.png"},
+   {"path": "artifacts/implement-d433-w277/779/menu238_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 779/menu238_ref.png"}
   ],
   "event/csid758-high-angle": [
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"},
@@ -506,7 +518,8 @@
   "mog-house/layout-list": [
    {"path": "artifacts/implement-084c-w412/03-mogsafe2-list-t0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe 2: title \"Safe 2\", static, count 0/50"},
    {"path": "artifacts/implement-084c-w412/04-mogsafe1-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing (30 FPS)", "date": "2026-12-25", "record": "docs/fence-mogsafe-question-reference-frames-implement-084c-w412-20261225.json", "note": "Layout list for Mog Safe: title \"Mog Safe\", count 3/50"},
-   {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Layout list for Mog Safe, full: 18 px rows, furnishing card with a pale element orb (Vana'clock)"}
+   {"path": "artifacts/implement-084c-w315/l-full.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-24", "record": "docs/mog-layout-wall-outline-list-colour-reference-implement-084c-w315-20261224.json", "note": "Layout list for Mog Safe, full: 18 px rows, furnishing card with a pale element orb (Vana'clock)"},
+   {"path": "artifacts/implement-d433-w283/mogsafe/t0_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w283-20261227.json", "note": "Layout Mog Safe list, two-digit count 11/50, title whole"}
   ],
   "mog-house/layout-menu": [
    {"path": "artifacts/implement-084c-w443/m04-chooser.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/ui-open-questions-reference-implement-084c-w443-20261225.json", "note": "Layout mode menu: Rearrange, Remove, Layout, Remove All"}
@@ -798,6 +811,9 @@
   "world/buburimu-surf": [
    {"path": "artifacts/implement-084c-w735/s38/bpR/bpR00.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 118, -150 19.1 -340, weather 1; first of 24 frames"}
   ],
+  "world/hazhalm-entry-gate": [
+   {"path": "artifacts/implement-d433-w277/78/z78c_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 78/z78c_ref.png"}
+  ],
   "world/hidden-character": [
    {"path": "artifacts/implement-d433-w259/hide236/h1_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/paired-questions-implement-d433-w259-20261227.json", "note": "GM-hidden own character over Port Bastok water at night"}
   ],
@@ -850,6 +866,10 @@
   "world/southern-sandoria": [
    {"path": "artifacts/implement-d433-w91/mfhct/rain_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (rain): flat background area behind the wall"},
    {"path": "artifacts/implement-d433-w91/mfhct/w51time_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 fps", "date": "2026-12-26", "record": "docs/sandoria-flat-area-paired-implement-d433-w91-20261226.json", "note": "Zone 230 at (150,162) facing east, weather 6 (w51time): flat background area behind the wall"}
+  ],
+  "world/southern-sandoria-far-bodies": [
+   {"path": "artifacts/implement-d433-w277/230/day39_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 230/day39_ref.png"},
+   {"path": "artifacts/implement-d433-w277/230/night39_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-27", "record": "docs/combined-build-checks-implement-d433-w277-20261227.json", "note": "implement-d433-w277 230/night39_ref.png"}
   ],
   "world/valkurm-cliff-shallows": [
    {"path": "artifacts/implement-d433-w179/valkurm/v05_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing, 1280x720", "date": "2026-12-26", "record": "docs/reisenjima-rp01-newest-first-paired-check-implement-d433-w179-20261226.json", "note": "Zone 103 !pos -752 -6 216, look-rot 138, pitch 0.43, weather 1, Vana 10.8"}

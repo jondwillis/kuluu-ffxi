@@ -1,13 +1,57 @@
 //! The songs the server and the event scripts set on the zone's music slots.
 
 use ffxi_event::EventCue;
+use ffxi_proto::decode::ServerLogin;
 use ffxi_vocab::vana_time::is_night_music_hour;
 
-use crate::state::MUSIC_SLOT_COUNT;
+use crate::event_bus::EventSender;
+use crate::state::{AgentEvent, MUSIC_SLOT_COUNT};
 
 // vendor/server/data/enums/music_slot.yaml MusicSlot.
 const DAY_SLOT: u8 = 0;
 const NIGHT_SLOT: u8 = 1;
+const BATTLE_SOLO_SLOT: usize = 2;
+const BATTLE_PARTY_SLOT: usize = 3;
+/// The battle song of a monstrosity (docs/charts/audio-event-and-zone-in-music.md).
+pub(crate) const MONSTROSITY_BATTLE_SONG: u16 = 70;
+
+/// The songs a zone-in puts in the slots from the s2c 0x00A songs. A monstrosity has its own
+/// battle songs: the 0x00A IsMonstrosity word is set, or the main job is Monstrosity. This
+/// applies at the zone-in only; a later s2c 0x05F writes any slot.
+pub(crate) fn zone_in_songs(
+    mut songs: [u16; 5],
+    is_monstrosity: Option<u16>,
+    main_job: u8,
+) -> [u16; 5] {
+    if is_monstrosity.is_some_and(|word| word != 0)
+        || main_job == ffxi_proto::monstrosity::MONSTROSITY_JOB
+    {
+        songs[BATTLE_SOLO_SLOT] = MONSTROSITY_BATTLE_SONG;
+        songs[BATTLE_PARTY_SLOT] = MONSTROSITY_BATTLE_SONG;
+    }
+    songs
+}
+
+/// Sends the music of an s2c 0x00A zone-in: the Mog House song ask, then each slot's song.
+pub(crate) fn enter_zone_music(
+    zone_songs: &mut ZoneSongs,
+    login: &ServerLogin,
+    main_job: u8,
+    event_tx: &EventSender,
+) {
+    if login.myroom.is_some_and(|m| m.plays_mog_house_music()) {
+        let _ = event_tx.send(AgentEvent::MogHouseMusic);
+    }
+    let Some(songs) = login.music_num else {
+        return;
+    };
+    let songs = zone_in_songs(songs, login.self_login_form, main_job);
+    zone_songs.enter_zone(&songs);
+    for (slot, track_id) in (0..).zip(songs) {
+        tracing::info!(slot, track_id, "LOGIN MusicNum");
+        let _ = event_tx.send(AgentEvent::MusicChanged { slot, track_id });
+    }
+}
 
 /// The slot and song of an s2c 0x05F body, both u16. The reference drops a slot of 8 or above
 /// (docs/orchestrion-research-20261202.md, section 2), so the whole u16 is read.
