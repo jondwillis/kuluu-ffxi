@@ -202,13 +202,13 @@ pub enum BattleRelationClass {
     SourceYouOrPet,
     /// The target is the local player or their pet (class 1).
     TargetYouOrPet,
-    /// A party member acts (class 2).
+    /// A party member or their pet acts (class 2).
     PartySource,
-    /// A party member is acted on (class 3).
+    /// A party member or their pet is acted on (class 3).
     PartyTarget,
-    /// An alliance member acts (class 4).
+    /// An alliance member or their pet acts (class 4).
     AllianceSource,
-    /// An alliance member is acted on (class 5).
+    /// An alliance member or their pet is acted on (class 5).
     AllianceTarget,
     /// A monster claimed by the player's party acts (class 6).
     ClaimedMonsterSource,
@@ -321,11 +321,14 @@ impl BattleMessageFilter {
         self.actors.iter().find(|a| a.id == id)
     }
 
+    /// A pet or charmed monster of the local player. The reference matches the
+    /// player's pet index against any non-character, whatever its kind
+    /// (docs/chat-filters-npc-rows-battle-source-runsheet-survey-67d9-w32-20261205.md).
     fn is_own_pet(&self, id: u32) -> bool {
         let Some(actor) = self.actor(id) else {
             return false;
         };
-        if actor.kind != EntityKind::Pet {
+        if actor.kind == EntityKind::Pc {
             return false;
         }
         if self.self_pet_targid == Some(actor.act_index) {
@@ -336,6 +339,29 @@ impl BattleMessageFilter {
                 .iter()
                 .any(|&(pet, master)| pet == actor.act_index && master == self_act)
         })
+    }
+
+    /// The character that owns `id`, when `id` is a pet or charmed monster.
+    fn master_of(&self, id: u32) -> Option<u32> {
+        let pet = self.actor(id).filter(|a| a.kind != EntityKind::Pc)?;
+        let &(_, master) = self
+            .pet_masters
+            .iter()
+            .find(|(index, _)| *index == pet.act_index)?;
+        self.actors
+            .iter()
+            .find(|a| a.kind == EntityKind::Pc && a.act_index == master)
+            .map(|a| a.id)
+    }
+
+    /// `id` is a party member or a party member's pet.
+    fn is_party_side(&self, id: u32) -> bool {
+        self.is_party(id) || self.master_of(id).is_some_and(|m| self.is_party(m))
+    }
+
+    /// `id` is an alliance member or an alliance member's pet.
+    fn is_ally_side(&self, id: u32) -> bool {
+        self.is_ally(id) || self.master_of(id).is_some_and(|m| self.is_ally(m))
     }
 
     fn party_no_of(&self, id: u32) -> Option<u8> {
@@ -384,16 +410,16 @@ impl BattleMessageFilter {
         if Some(source_id) == self.self_id || self.is_own_pet(source_id) {
             return BattleRelationClass::SourceYouOrPet;
         }
-        if self.is_party(source_id) {
+        if self.is_party_side(source_id) {
             return BattleRelationClass::PartySource;
         }
-        if self.is_party(target_id) {
+        if self.is_party_side(target_id) {
             return BattleRelationClass::PartyTarget;
         }
-        if self.is_ally(source_id) {
+        if self.is_ally_side(source_id) {
             return BattleRelationClass::AllianceSource;
         }
-        if self.is_ally(target_id) {
+        if self.is_ally_side(target_id) {
             return BattleRelationClass::AllianceTarget;
         }
         if self.is_claimed_monster(source_id) {
@@ -808,6 +834,9 @@ mod tests {
     const CLAIMED_MOB: u32 = 0x0100_4001;
     const UNCLAIMED_MOB: u32 = 0x0100_4002;
     const NPC: u32 = 0x0100_4003;
+    const PARTY_PET: u32 = 0x0100_4004;
+    const ALLY_PET: u32 = 0x0100_4005;
+    const CHARMED_MOB: u32 = 0x0100_4006;
 
     fn scene() -> SceneSnapshot {
         SceneSnapshot {
@@ -821,12 +850,19 @@ mod tests {
                 entity(CLAIMED_MOB, 20, EntityKind::Mob, ME),
                 entity(UNCLAIMED_MOB, 21, EntityKind::Mob, 0),
                 entity(NPC, 22, EntityKind::Npc, 0),
+                entity(PARTY_PET, 31, EntityKind::Pet, 0),
+                entity(ALLY_PET, 32, EntityKind::Pet, 0),
+                entity(CHARMED_MOB, 23, EntityKind::Mob, 0),
             ],
             party: vec![member(ME, 1, 1), member(PARTY, 2, 1), member(ALLY, 3, 2)],
-            entity_masters: vec![kuluu_snapshot::EntityMaster {
-                act_index: 30,
-                master_act_index: 1,
-            }],
+            entity_masters: [(30, 1), (31, 2), (32, 3), (23, 1)]
+                .map(
+                    |(act_index, master_act_index)| kuluu_snapshot::EntityMaster {
+                        act_index,
+                        master_act_index,
+                    },
+                )
+                .to_vec(),
             self_pet_targid: Some(30),
             ..Default::default()
         }
@@ -854,6 +890,11 @@ mod tests {
         assert_eq!(class(UNCLAIMED_MOB, OTHER_PC), OtherPcTarget);
         assert_eq!(class(UNCLAIMED_MOB, NPC), Fallback);
         assert_eq!(class(ME, PARTY), SourceYouOrPet, "you win over party");
+        assert_eq!(class(CHARMED_MOB, UNCLAIMED_MOB), SourceYouOrPet);
+        assert_eq!(class(PARTY_PET, UNCLAIMED_MOB), PartySource);
+        assert_eq!(class(UNCLAIMED_MOB, PARTY_PET), PartyTarget);
+        assert_eq!(class(ALLY_PET, UNCLAIMED_MOB), AllianceSource);
+        assert_eq!(class(UNCLAIMED_MOB, ALLY_PET), AllianceTarget);
     }
 
     #[test]
