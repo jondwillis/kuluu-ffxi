@@ -1119,28 +1119,22 @@ pub(super) fn update_shop_panel_system(
     for (tag, mut text, mut ti, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             ShopTextRole::RowName(i) => match rows.get(start + i) {
-                Some(row) => (
-                    row_name(row),
-                    row_color(start + i == screen.cursor, enabled(row)),
-                ),
+                Some(row) => (row_name(row), row_color(enabled(row))),
                 None => (String::new(), theme::TEXT),
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
-                Some(row) => (
-                    row_price(row, &screen, guild_sell),
-                    row_color(start + i == screen.cursor, enabled(row)),
-                ),
+                Some(row) => (row_price(row, &screen, guild_sell), row_color(enabled(row))),
                 None => (String::new(), theme::TEXT),
             },
-            // The rank word never takes the cursor colour: on a selected
-            // locked row it stays dim (reference Cletae r3 Buffalo Hide).
+            // On a selected locked row the rank word stays dim (reference
+            // Cletae r3 Buffalo Hide).
             ShopTextRole::RowRank(i) => match rows.get(start + i) {
                 Some(row) => (
                     row.guild_rank
                         .and_then(|req| guild_rank_word(req.rank))
                         .unwrap_or_default()
                         .to_string(),
-                    row_color(false, enabled(row)),
+                    row_color(enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
             },

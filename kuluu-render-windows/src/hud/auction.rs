@@ -2763,7 +2763,7 @@ fn text_value(
             Some(r) => plain(
                 r.text.clone(),
                 r.fixed_color
-                    .unwrap_or_else(|| list_view::row_color(r.is_cursor, !r.muted)),
+                    .unwrap_or_else(|| list_view::row_color(!r.muted)),
             ),
             None => plain(String::new(), theme::TEXT),
         },

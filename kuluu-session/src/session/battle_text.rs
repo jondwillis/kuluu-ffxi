@@ -9,6 +9,11 @@ pub(super) fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
     (data.len() >= 24).then_some((target, message))
 }
 
+/// The source id of a 0x029 or 0x02D body.
+pub(super) fn battle_message_source(data: &[u8]) -> Option<u32> {
+    Some(u32::from_le_bytes(data.get(0..4)?.try_into().ok()?))
+}
+
 /// The target id of a 0x029 or 0x02D body.
 pub(super) fn battle_message_target(data: &[u8]) -> Option<u32> {
     Some(u32::from_le_bytes(data.get(4..8)?.try_into().ok()?))
@@ -1455,7 +1460,15 @@ impl MesBasicResolver {
     }
 }
 
-/// The species a monipulator wears, which its own defeat line names in place of the character.
+/// The message and actors of one battle line.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct OwnLine {
+    pub(super) message_num: u16,
+    pub(super) source_id: u32,
+    pub(super) target_id: u32,
+}
+
+/// The species a monipulator wears, which its own battle lines name in place of the character.
 pub(super) struct OwnMonster {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
     table: Option<Option<ffxi_dat::monipulator::MonipulatorTable>>,
@@ -1476,21 +1489,25 @@ impl OwnMonster {
         self.species = Some(species);
     }
 
-    /// The own name cache for a defeat line: `name_cache` with the species name in place of the
-    /// character's own. None while the main job is not Monstrosity or the species is unknown,
-    /// and for any other message or target.
-    pub(super) fn defeat_names(
+    /// The name cache for one of the own character's lines: `name_cache` with the species name in
+    /// place of its own. None while the main job is not Monstrosity or the species is unknown, and
+    /// for a line that does not name the own character in a way the reference was observed to
+    /// rename: it readies a skill, a status effect of its wears off, or it falls to the ground.
+    pub(super) fn species_names(
         &mut self,
-        message_num: u16,
-        target_id: u32,
+        line: OwnLine,
         self_id: u32,
         main_job: Option<u8>,
         name_cache: &std::collections::HashMap<u32, String>,
     ) -> Option<std::collections::HashMap<u32, String>> {
-        if message_num != battle_log_mode::MSG_FALLS_TO_GROUND
-            || target_id != self_id
-            || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB)
-        {
+        let named = match line.message_num {
+            battle_log_mode::MSG_READIES => line.source_id,
+            battle_log_mode::MSG_STATUS_WEARS_OFF | battle_log_mode::MSG_FALLS_TO_GROUND => {
+                line.target_id
+            }
+            _ => return None,
+        };
+        if named != self_id || main_job != Some(ffxi_proto::monstrosity::MONSTROSITY_JOB) {
             return None;
         }
         let species = self.species?;

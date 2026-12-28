@@ -593,7 +593,11 @@ fn update_bazaar_view(
                     // (reference wares and confirm frames).
                     (
                         item_name(entry.item_no, static_of(entry.item_no).map(|s| s.name)),
-                        row_color(focused && confirming, affordable),
+                        if focused && confirming {
+                            theme::CURSOR
+                        } else {
+                            row_color(affordable)
+                        },
                     )
                 }
                 None => (String::new(), theme::TEXT),
@@ -601,7 +605,7 @@ fn update_bazaar_view(
             BazaarRole::RowPrice(i) => match view.items.get(start + i) {
                 Some(entry) => (
                     format!("{} G", group_digits(entry.price)),
-                    row_color(false, entry.total_price(1) <= gil),
+                    row_color(entry.total_price(1) <= gil),
                 ),
                 None => (String::new(), theme::TEXT),
             },

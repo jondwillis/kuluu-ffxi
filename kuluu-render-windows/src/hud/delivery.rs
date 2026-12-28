@@ -51,6 +51,9 @@ pub enum DeliveryFocus {
     SendOk,
     /// The grid's Cancel button (outgoing).
     GridCancel,
+    /// The red Cancel that takes the Recipient pane's OK position for the sent
+    /// parcel in [`DeliveryScreenState::last_out_slot`].
+    CancelSentBtn,
     /// The Recipient pane's OK button (outgoing).
     RecipientOk,
     /// Close the box (PostClose).
@@ -109,6 +112,18 @@ pub fn help_bar_content(
         return Some(("Delivery Box", hint));
     }
     let no_recipient = !matches!(delivery_box.recipient_status, RecipientStatus::Ok { .. });
+    // A dispatched or cancelled parcel carries the cancel title whatever the
+    // recipient state.
+    let dispatched = focused_slot(state)
+        .and_then(|i| delivery_box.slots.get(i))
+        .and_then(Option::as_ref)
+        .is_some_and(|parcel| {
+            use ffxi_proto::map::pbx::stat;
+            matches!(parcel.stat, stat::SENT | stat::CANCELED)
+        });
+    if dispatched || state.focus == DeliveryFocus::CancelSentBtn {
+        return Some(CANCEL_DELIVERY_HELP);
+    }
     match state.focus {
         DeliveryFocus::Recipient | DeliveryFocus::RecipientOk | DeliveryFocus::Exit
             if no_recipient =>
@@ -123,8 +138,8 @@ pub fn help_bar_content(
         // observed there.
         DeliveryFocus::Slot(_) if no_recipient => None,
         // With a confirmed recipient the window keeps its own title and help.
-        // Observed on empty and filled slots; assumed for the buttons and
-        // the field. The cancel text belongs to the no-recipient grid.
+        // Observed on empty and staged slots; assumed for the buttons and
+        // the field.
         _ => Some(SEND_HELP),
     }
 }
@@ -323,6 +338,18 @@ impl DeliveryScreenState {
     /// highlighted, as the reference does.
     pub fn ask_return(&mut self) {
         self.return_question = Some(RETURN_NO);
+    }
+
+    /// Enter on a sent parcel: the cursor goes to the red Cancel button.
+    pub fn offer_cancel(&mut self, slot: usize) {
+        self.last_out_slot = slot;
+        self.resting_send_ok = false;
+        self.focus = DeliveryFocus::CancelSentBtn;
+    }
+
+    /// Back from the red Cancel button to the parcel it acts on.
+    pub fn leave_cancel_button(&mut self) {
+        self.focus = DeliveryFocus::Slot(clamp_slot(self.last_out_slot));
     }
 
     /// Escape out of the Send grid, back to the Recipient field. The grid
@@ -759,6 +786,8 @@ pub enum BtnId {
     Cancel,
     /// The Recipient pane's OK.
     RecipientOk,
+    /// The red Cancel drawn in that OK's position for a sent parcel.
+    CancelSent,
     Exit,
     Take,
     /// It takes the cursor and shows its help; no Drop action is observed.
@@ -772,6 +801,7 @@ impl BtnId {
             BtnId::Send => DeliveryFocus::SendOk,
             BtnId::Cancel => DeliveryFocus::GridCancel,
             BtnId::RecipientOk => DeliveryFocus::RecipientOk,
+            BtnId::CancelSent => DeliveryFocus::CancelSentBtn,
             BtnId::Exit => DeliveryFocus::Exit,
             BtnId::Take => DeliveryFocus::TakeBtn,
             BtnId::Drop => DeliveryFocus::DropBtn,
@@ -784,7 +814,7 @@ impl BtnId {
     fn caption(self) -> &'static str {
         match self {
             BtnId::Send | BtnId::RecipientOk => "OK",
-            BtnId::Cancel => "Cancel",
+            BtnId::Cancel | BtnId::CancelSent => "Cancel",
             BtnId::Exit => "Exit",
             BtnId::Take => "Take",
             BtnId::Drop => "Drop",
@@ -795,14 +825,14 @@ impl BtnId {
     fn outgoing(self) -> bool {
         matches!(
             self,
-            BtnId::Send | BtnId::Cancel | BtnId::RecipientOk | BtnId::Exit
+            BtnId::Send | BtnId::Cancel | BtnId::RecipientOk | BtnId::CancelSent | BtnId::Exit
         )
     }
 
     fn art(self) -> MenuCellArt {
         match self {
             BtnId::Send => MenuCellArt::Ok,
-            BtnId::Cancel => MenuCellArt::Cancel,
+            BtnId::Cancel | BtnId::CancelSent => MenuCellArt::Cancel,
             BtnId::RecipientOk => MenuCellArt::OkPlain,
             BtnId::Exit => MenuCellArt::Exit,
             BtnId::Take => MenuCellArt::Take,
@@ -969,6 +999,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                             exchange_panes::spawn_button_row(lower, |buttons| {
                                 for id in [
                                     BtnId::RecipientOk,
+                                    BtnId::CancelSent,
                                     BtnId::Take,
                                     BtnId::Drop,
                                     BtnId::Exit,
@@ -1321,11 +1352,34 @@ pub(crate) fn rebuild_delivery_inventory(
 }
 
 /// What the field shows: the edit buffer with a bar caret at the insertion
-/// point, else the committed name. The reference prints no status text in the
-/// field, so a pending or refused check keeps showing the name.
+/// point. On the Send grid it follows the cursor: a parcel shows the recipient
+/// it was addressed to, and with no confirmed recipient an empty slot, OK and
+/// Cancel show nothing. Elsewhere it shows the committed name. The reference
+/// prints no status text in the field, so a pending or refused check keeps
+/// showing the name.
 fn recipient_value_text(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     if let Some(buf) = &screen.recipient_buf {
         return format!("{buf}{CARET}");
+    }
+    let outgoing = d.box_no == DeliveryBoxNo::Outgoing;
+    // The check moves the cursor to the grid before its answer lands.
+    if outgoing && screen.recipient_check.is_none() {
+        let parcel = focused_slot(screen)
+            .and_then(|i| d.slots.get(i))
+            .and_then(Option::as_ref);
+        if let Some(parcel) = parcel {
+            return parcel.counterpart.clone().unwrap_or_default();
+        }
+        let on_grid = matches!(
+            screen.focus,
+            DeliveryFocus::Slot(_)
+                | DeliveryFocus::SendOk
+                | DeliveryFocus::GridCancel
+                | DeliveryFocus::CancelSentBtn
+        );
+        if on_grid && !matches!(d.recipient_status, RecipientStatus::Ok { .. }) {
+            return String::new();
+        }
     }
     screen
         .recipient_draft
@@ -1463,10 +1517,6 @@ pub(crate) fn update_delivery_screen(
     }
 
     let total = inv.rows.len();
-    let inv_cursor = match focus {
-        DeliveryFocus::InvRow(i) => i,
-        _ => screen.last_inv_row.min(total.saturating_sub(1)),
-    };
     let inv_start = list_start(&screen, total);
 
     // Text nodes.
@@ -1490,7 +1540,6 @@ pub(crate) fn update_delivery_screen(
             button_art,
             &inv.rows,
             inv_start,
-            inv_cursor,
             &detail_name,
             &detail_rows,
         );
@@ -1558,6 +1607,7 @@ pub(crate) fn update_delivery_screen(
     let resting_recipient_ok = resting_recipient_ok(d, focus);
 
     // Frames: visibility + focus highlight.
+    let cancel_offered = cancel_button_shown(d, &screen);
     let pointer_ready = pointer_ready.is_some_and(|ready| ready.0);
     for (tag, mut node, cell_focus, cursor, _) in frame_q.iter_mut() {
         let (visible, mut focused) = frame_state(
@@ -1570,6 +1620,11 @@ pub(crate) fn update_delivery_screen(
                 .is_some_and(|b| matches!(b.target, SpinnerTarget::ItemQty { .. })),
             resting_slot,
         );
+        let visible = match tag.0 {
+            FrameId::Button(BtnId::CancelSent) => cancel_offered,
+            FrameId::Button(BtnId::RecipientOk) => visible && !cancel_offered,
+            _ => visible,
+        };
         focused |= resting_send_ok && tag.0 == FrameId::Button(BtnId::Send);
         focused |= resting_recipient_ok && tag.0 == FrameId::Button(BtnId::RecipientOk);
         let want = if visible {
@@ -1623,7 +1678,6 @@ fn text_value(
     button_art: bool,
     rows: &[InvRow],
     inv_start: usize,
-    inv_cursor: usize,
     detail_name: &str,
     detail_rows: &[String],
 ) -> (String, Color, bool) {
@@ -1687,18 +1741,10 @@ fn text_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
-        Role::InvRow(i) => {
-            let list_idx = inv_start + i;
-            match rows.get(list_idx) {
-                Some(r) => {
-                    let on_cursor =
-                        matches!(screen.focus, DeliveryFocus::InvRow(_)) && list_idx == inv_cursor;
-                    let cursor = list_view::row_lit(on_cursor, screen.selector.is_some());
-                    (r.name.clone(), inv_row_color(r, cursor), true)
-                }
-                None => (String::new(), theme::TEXT, false),
-            }
-        }
+        Role::InvRow(i) => match rows.get(inv_start + i) {
+            Some(r) => (r.name.clone(), list_view::row_color(!r.dim), true),
+            None => (String::new(), theme::TEXT, false),
+        },
         Role::InvQty(i) => match rows.get(inv_start + i) {
             Some(r) => match crate::hud::item_screen::stack_count_label(r.item_no, r.quantity) {
                 Some(label) => (label, theme::TEXT, true),
@@ -1710,15 +1756,12 @@ fn text_value(
     }
 }
 
-fn inv_row_color(row: &InvRow, cursor: bool) -> Color {
-    list_view::row_color(cursor && !row.dim, !row.dim)
-}
-
 /// The grid cell the panel is acting on: the focused cell, or the cell the
 /// focused action button acts on.
 fn focused_slot(screen: &DeliveryScreenState) -> Option<usize> {
     match screen.focus {
         DeliveryFocus::Slot(i) => Some(i),
+        DeliveryFocus::CancelSentBtn => Some(screen.last_out_slot),
         DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn => {
             Some(screen.last_in_slot)
         }
@@ -1740,10 +1783,22 @@ fn resting_slot(screen: &DeliveryScreenState, outgoing: bool) -> Option<usize> {
     if !outgoing {
         return focused_slot(screen);
     }
-    if matches!(screen.focus, DeliveryFocus::InvRow(_)) {
-        return screen.pick_slot;
+    match screen.focus {
+        DeliveryFocus::InvRow(_) => return screen.pick_slot,
+        DeliveryFocus::CancelSentBtn => return Some(screen.last_out_slot),
+        _ => {}
     }
     (!screen.resting_send_ok && in_recipient_pane(screen.focus)).then_some(screen.last_out_slot)
+}
+
+/// Whether the red Cancel stands in the Recipient pane: the cursor is on a
+/// sent parcel, or on the button for one.
+fn cancel_button_shown(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> bool {
+    d.box_no == DeliveryBoxNo::Outgoing
+        && focused_slot(screen)
+            .and_then(|i| d.slots.get(i))
+            .and_then(Option::as_ref)
+            .is_some_and(|parcel| parcel.stat == ffxi_proto::map::pbx::stat::SENT)
 }
 
 /// Whether the Recipient pane's OK stays tinted. The reference keeps it lit
@@ -1755,31 +1810,31 @@ fn resting_recipient_ok(d: &DeliveryBoxState, focus: DeliveryFocus) -> bool {
         && !in_recipient_pane(focus)
 }
 
-/// "Recipient", with the state of the parcel under the grid cursor. A staged
-/// parcel anywhere reads as preparing while the cursor is on no parcel, except
-/// on the grid's buttons.
+/// "Recipient", with the state of the parcel under the grid cursor; an empty
+/// slot under it names no state. A staged parcel anywhere reads as preparing
+/// while the cursor is off the grid, except on the item list.
 fn recipient_label(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> String {
     use ffxi_proto::map::pbx::stat;
-    // The grid's OK and Cancel are on no parcel, and the reference names no
-    // state there even with a parcel staged.
+    // The grid's OK, its Cancel and the open item list are on no parcel, and
+    // the reference names no state there even with a parcel staged.
     if matches!(
         screen.focus,
-        DeliveryFocus::SendOk | DeliveryFocus::GridCancel
+        DeliveryFocus::SendOk | DeliveryFocus::GridCancel | DeliveryFocus::InvRow(_)
     ) {
         return "Recipient".to_string();
     }
     let slot = focused_slot(screen).or_else(|| resting_slot(screen, true));
-    let state = slot
-        .and_then(|i| d.slots.get(i))
-        .and_then(|c| c.as_ref())
-        .map(|it| it.stat)
-        .or_else(|| {
-            d.slots
-                .iter()
-                .flatten()
-                .any(|s| s.item_no != 0 && s.stat != stat::SENT && s.stat != stat::CANCELED)
+    let state =
+        slot.and_then(|i| d.slots.get(i))
+            .and_then(|c| c.as_ref())
+            .map(|it| it.stat)
+            .or_else(|| {
+                (!matches!(screen.focus, DeliveryFocus::Slot(_))
+                    && d.slots.iter().flatten().any(|s| {
+                        s.item_no != 0 && s.stat != stat::SENT && s.stat != stat::CANCELED
+                    }))
                 .then_some(stat::STAGED)
-        });
+            });
     match state {
         None => "Recipient",
         Some(stat::SENT) => "Recipient (sent)",
