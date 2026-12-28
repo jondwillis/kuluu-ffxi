@@ -1725,6 +1725,16 @@
    "status": "matched",
    "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/f6/",
    "identity": "b64a-w30-176b6a6db"
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone 50 event list: symbol codes EF 29 and EF 2A draw the ON and OFF state marks after each preference item (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a light blue ON disc (EF 29) and a dark OFF disc (EF 2A). Kuluu fec83f0f7 prints U+FFFD for both.",
+   "bead": "kuluu-next-nvjp6",
+   "evidence": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a; artifacts/survey-b64a-w78/nvjp6/",
+   "identity": "november"
   }
  ]
 }

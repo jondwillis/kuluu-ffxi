@@ -406,7 +406,13 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=Non
             while b"\n" in buf:
                 line, buf = buf.split(b"\n", 1)
                 if line.strip():
-                    return json.loads(line)
+                    answer = json.loads(line)
+                    reason = key_drive_reply.refusal(answer)
+                    if reason:
+                        raise CameraError(f"key-drive refused: {reason}")
+                    if key_drive_reply.accepted(answer):
+                        continue  # the ack of an earlier request, not the reading
+                    return answer
             data = sock.recv(1 << 20)
             if not data:
                 raise ConnectionError("key-drive closed")

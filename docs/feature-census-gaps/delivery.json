@@ -331,12 +331,19 @@
    "owner_bead": "kuluu-next-f6s0.28.23",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w90)",
    "triage": {
     "fixture_group": "delivery-fixture",
     "provider": "reachable"
    },
-   "evidence": "docs/item-badge-research-20261202.md"
+   "evidence": "docs/item-badge-research-20261202.md",
+   "scorecard_rows": [
+    "delivery: Delivery send of an Alt item to a recipient on the same account: enabled list rows, acceptance and return to inventory after cancel",
+    "delivery: Delivery send: sent-slot help title, red Cancel button and two-step cancel",
+    "delivery: Delivery send: Recipient field after a cancelled parcel is taken back",
+    "delivery: Delivery send: Recipient label while the item list is open with parcels staged",
+    "delivery: Delivery send: sent parcel slot icon dimming"
+   ]
   },
   {
    "family": "delivery",

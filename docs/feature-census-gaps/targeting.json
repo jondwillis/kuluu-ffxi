@@ -445,14 +445,27 @@
    "scenario": "Party and alliance sub-target cursors <stpt> and <stal> from a macro line: candidate set, Tab order, help text and confirm",
    "basis": "No paired row or open gap for these two cursors; Kuluu implements both filters in slash_commands.rs.",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section E1.",
-   "owner_bead": "kuluu-next-f6s0.37",
+   "owner_bead": "kuluu-next-f6s0.37.18",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "reachable"
-   }
+   },
+   "chart": "docs/charts/targeting-party-subtarget-cursors.md#stpt-and-stal-from-a-command-line",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "help text: hints of the menu prty1 resource not read",
+    "physical keys for next, previous and numbered codes, and Tab",
+    "pointer hover and click",
+    "what the three refusal tests check",
+    "which commands carry flags 0x100 and 0x8; token case",
+    "second pass for a member in another zone or out of range",
+    "whether the player is always row 0",
+    "cursor look and world mark"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "targeting",

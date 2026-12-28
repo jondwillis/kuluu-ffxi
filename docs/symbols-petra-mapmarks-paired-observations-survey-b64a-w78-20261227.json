@@ -1,0 +1,51 @@
+{
+ "record": "Paired trials on one ephemeral local server: symbol codes, chocobo name slots, map markers, Petra lists, Task Delegator votes, Abyssea chest, Mog Garden nodes",
+ "actor": "survey-b64a-w78",
+ "date": "2026-12-27",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de1, game 30261102_0, baseline profile, 15 FPS",
+  "kuluu": "commit fec83f0f7 (build/implement-084c-stage38), --menu-profile baseline, 1280x720, 15 FPS",
+  "server": "local server slot 3, lazy, --why overlay",
+  "characters": "Surveysixr (reference), Surveysixn (Kuluu), private slot accounts",
+  "host_load": "about 40 on 10 cores; no timing claims"
+ },
+ "sections": {
+  "symbol-ef29-ef2a": {
+   "result": "different",
+   "detail": "docs/dialog-symbol-observations.json nvjp6_ef29_ef2a",
+   "golden": "docs/trial-goldens/symbol-ef29-ef2a.json"
+  },
+  "chocobo-name-header": {
+   "result": "equal",
+   "golden": "docs/trial-goldens/chocobo-name-slots.json",
+   "frames": "artifacts/survey-b64a-w78/f6s0.48/cs2_1_*, cs2_2_*",
+   "detail": "Zone 234. !cs2 551 Alpha Beta x y: both clients show 'Debug menu for AlphaBeta:'. !cs2 551 Gamma Delta x y: both show 'Debug menu for GammaDelta:'. {ChocoboName:0} and {ChocoboName:1} read event string slots 0 and 1 (debug_vm.lua sends first and last name); the reference puts no space between them. The unnamed case stays 'Debug menu for :' (row matched 2026-11-23)."
+  },
+  "map-markers": {
+   "result": "different",
+   "bead": "kuluu-next-rvly.52",
+   "golden": "docs/trial-goldens/map-markers-windurst-walls.json",
+   "frames": "artifacts/survey-b64a-w78/rvly.51/",
+   "detail": "/map in Windurst Walls (239) and Fort Ghelsba (141) with the zone map key items. Reference draws a blue segmented ring with a centre dot at the category 5 position (0, 140) and teal up and down arrows at the category 7 (0.8, 98) and 8 (19.5, 98) positions. All are steady over 4 to 6 captures. Kuluu draws none. The player mark and the home point mark pulse on both.",
+   "prerequisite": "Both characters first got the zone map key item. Without it both print 'You do not possess a map of ...' (covered by the rows of kuluu-next-rvly.2)."
+  },
+  "petra-lists": {
+   "result": "equal (no Petra column in any list)",
+   "golden": "docs/trial-goldens/petra-column.json",
+   "frames": "artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "detail": "Zone 104, party of two, !setallegiance 3, injected ballista-0x0e6-mode2-petra3 then petra0. Party window, /sea all (both counts) and /blist (count 3) show no Petra column or count on either client; the HUD scoreboard 'x 3' / 'x 0' is the only Petra count. The reference reaches a local slot's search server only through a forward from 127.0.0.1:54002.",
+   "side_observations": [
+    "/sea all: the reference shortens a 10-letter name with an ellipsis, Kuluu does not (row added, bead kuluu-next-5szd9).",
+    "/blist: Kuluu fec83f0f7 keeps the compass; the fix 57a2aa5a8 (kuluu-next-f6s0.118) is not in this build."
+   ]
+  },
+  "delegator-votes": {
+   "result": "equal",
+   "golden": "docs/trial-goldens/delegator-area-cancel.json",
+   "frames": "artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "detail": "Zone 256, coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295. Area list walked to its last row Cancel; Cancel returns to 'Select assignment type.' on both. Clear the way > Ceizak Battlegrounds: report line, referendum line, vote prompt and the rows Coalition flag / Signboard / Emblem equal. Signboard and Emblem votes: the first reply line is a random pick (both clients showed the same line in one of the Signboard runs and different lines in the others), then the same 'Well, I suppose...' and compensation lines; the event closes on both.",
+   "not_read": "The c2s 0x05B end option of the Signboard and Emblem votes was not captured. w64 read it for the Coalition flag vote. A Lua override of onEventFinish at run time printed nothing."
+  }
+ }
+}

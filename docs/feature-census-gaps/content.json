@@ -2892,11 +2892,23 @@
    "owner_bead": "kuluu-next-f6s0.27.69.8",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider (event-overlay)"
-   }
+   },
+   "chart": "docs/charts/content-event-fade-ramp.md#einherjar-event-4-fade-in-from-black",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "UI drawn over or under the composite",
+    "frames between the 0x0F stage and the first changed image",
+    "brightness byte 0x10351174 other than 0x80",
+    "second branch of 0x1000c0b0",
+    "host rendering of MODULATE2X",
+    "second draw at 0x100127a7",
+    "total black hold of the event steps"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "content",
@@ -3115,13 +3127,19 @@
   {
    "family": "content",
    "scenario": "Adoulin Task Delegator report flow: Signboard and Emblem votes, area-list Cancel and a Clear the way report",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w78)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.59.6",
    "confidence": "exists",
    "basis": "2026-12-27: one Procure report with the Coalition flag vote was walked",
    "reachability": "Local server overlay coalition-task-delegator-2007, synTdP0 122, synTdP1 4294967295.",
-   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow"
+   "residual_of": "content: Adoulin Task Delegator Report submenu assignment-type rows and the report flow",
+   "scorecard_rows": [
+    "content: Task Delegator report: Signboard and Emblem votes, their reply lines and the compensation line (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Cancel on the area list returns to the assignment type menu (synthetic provider, not LSB-produced behaviour)",
+    "content: Task Delegator report: Clear the way report on Ceizak Battlegrounds, area list, report and referendum lines and vote menu (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/"
   },
   {
    "family": "content",

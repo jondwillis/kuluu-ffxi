@@ -3965,6 +3965,30 @@
    "bead": "kuluu-next-f6s0.27.15.8",
    "evidence": "docs/fellow-erudite-harvest-monsterskill-paired-observations-survey-b64a-w71-20261227.json; artifacts/survey-b64a-w71/",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Signboard and Emblem votes, their reply lines and the compensation line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Cancel on the area list returns to the assignment type menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Task Delegator report: Clear the way report on Ceizak Battlegrounds, area list, report and referendum lines and vote menu (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.59.6",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json delegator-votes; artifacts/survey-b64a-w78/f6s0.27.59.6/",
+   "identity": "november"
   }
  ]
 }

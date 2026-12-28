@@ -955,11 +955,19 @@
    "owner_bead": "kuluu-next-dwfc.4.40",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "job-combat-gm",
     "provider": "xi-trial"
-   }
+   },
+   "chart": "docs/charts/combat-light-shot-weapon-swap.md#light-shot-gun-and-melee-weapon-timing",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "melee return tick and its trigger after the 0x59 lock ends",
+    "gu0/gu1/gu2 clip lengths per race and the clip-driven gun shrink",
+    "slot numbering and time scale are inferred"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "combat",
@@ -1326,12 +1334,23 @@
   {
    "family": "combat",
    "scenario": "Visible spacing of two 'attains level' lines from one experience award",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 4,
    "owner_bead": "kuluu-next-ptu4.33",
    "confidence": "exists",
    "basis": "survey-b64a-w37: reference reveals the lines about 0.3 s apart; Kuluu inserted them 0.58 s apart in one fight; Kuluu window frames were frozen",
-   "reachability": "Quiet host. One party kill; capture_keydrive.py --burst on Kuluu and burst_capture.py on the reference; compare line onset times."
+   "reachability": "Quiet host. One party kill; capture_keydrive.py --burst on Kuluu and burst_capture.py on the reference; compare line onset times.",
+   "chart": "docs/charts/combat-level-up-line-spacing.md#two-attains-level-lines-from-one-experience-award",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "measured on-screen spacing; no trial ran",
+    "box height animation beside the text scroll",
+    "both log windows and hidden or expanded log",
+    "queue and scroll ticks once per drawn frame (inferred)",
+    "status 2 and 3 as dead states (inferred)",
+    "sender +0x210 word and the 904 effect variant"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "combat",

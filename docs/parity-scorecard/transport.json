@@ -1693,6 +1693,14 @@
    "bead": "kuluu-next-f6s0.20.10",
    "evidence": "docs/droplet-armour-compass-paired-observations-survey-b64a-w59-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Chocobo stable debug menu header for a named chocobo: event string slots 0 and 1 fill {ChocoboName:0} and {ChocoboName:1}",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.48",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json chocobo-name-header; artifacts/survey-b64a-w78/f6s0.48/",
+   "identity": "november"
   }
  ]
 }

@@ -337,12 +337,23 @@
    "owner_bead": "kuluu-next-f6s0.37.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "reachable"
    },
-   "evidence": "docs/config-targeting-paired-observations-20261202.json"
+   "evidence": "docs/config-targeting-paired-observations-20261202.json",
+   "chart": "docs/charts/nameplate-target-pulse.md#target-name-label-pulse",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "On-screen depth: the pass multiplies alpha by 4 and the font texel alpha was not read",
+    "Frame rate in play, so the period in seconds on a given setup",
+    "Reference host with the frame rate uncapped counts sixtieths in place of frames",
+    "What calls the second target write path during sub-target selection; it can leave two flagged names",
+    "Whether other code writes the actor pulse flag",
+    "What the unpulsed second string drawn with the name holds"
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "nameplate",
@@ -370,12 +381,22 @@
    "owner_bead": "kuluu-next-r023",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "evidence": "docs/nameplate-size-observations.json"
+   "evidence": "docs/nameplate-size-observations.json",
+   "chart": "docs/charts/nameplate-lettering-size.md#lettering-size-on-screen-and-screen-settings",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "name pass target (background) inferred, not traced",
+    "glyph cell sizes of the font sheet",
+    "filter of the background-to-window stretch and on-screen sharpness",
+    "background resolution the reference host supplies",
+    "special icon code scale factors"
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "nameplate",
@@ -441,14 +462,23 @@
   {
    "family": "nameplate",
    "scenario": "Another player's name during the target pulse, and lettering past 10 yalms",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "priority": 3,
    "owner_bead": "kuluu-next-r023",
    "confidence": "exists",
    "residual_of": "nameplate: Name lettering for another player, with the enhanced HP bar off, during the target pulse and along the depth ramp",
    "basis": "survey-b64a-w20 2026-12-27: Kuluu pulses; the reference pulse was not sampled; 25 and 40 yalm views were occluded",
    "reachability": "Two characters on an unobstructed flat 40 yalm line; burst both targeted names",
-   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json"
+   "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
+   "chart": "docs/charts/nameplate-lettering-size.md#lettering-size-with-distance-past-10-yalms-and-during-the-target-pulse",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "near and far planes in play (second setter f_10015430 has no direct caller)",
+    "writer of the one-draw full-size flag +0x88 bit 0x400",
+    "writer of actor +0x8c, which makes the name pass skip an actor",
+    "distance at which the actor itself is dropped"
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

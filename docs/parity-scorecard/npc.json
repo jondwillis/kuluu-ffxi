@@ -4593,12 +4593,12 @@
   {
    "family": "npc",
    "scenario": "Event actor clip sequences: Ceizak event 36, actors 17846780 to 17846787",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "17846783 now holds dft0 through script 0x14B1 (no turn step, traced alone). From the 2f425ea6d pair, not re-traced: 785 idles 0.25 s inside a run, 786 runs 0.2 s before its walk, one 0.1 s aa70 absent on 781, 780 abf0 while hidden; 781 abw0 is a reference 20 FPS walk floor effect.",
+   "reason": "Paired 20 FPS equal-start run: 215 matched clip segments, start difference p95 0.37 s; one-shot clips p95 0.17 s against the 0.5 s limit. The visible fault, a turn step and 9.5 s idle of 17846783, is gone in the later paired run (ev36-ref.json, ev36-kuluu.json, Kuluu fec83f0f7). Left inside tolerance: 785 idles 0.25 s in a run, 786 runs 0.2 s before its walk, 781 lacks one 0.1 s aa70, and 780 keeps a clip while hidden.",
    "bead": "kuluu-next-99h4j",
-   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/ev36-ref.json artifacts/implement-084c-w787/ev36-kuluu.json artifacts/implement-084c-w759/",
-   "identity": "084c-w787-fec83f0f7"
+   "evidence": "docs/event36-paired-20fps-equal-start-implement-084c-w759-20261226.json; artifacts/implement-084c-w787/ev36-ref.json; artifacts/implement-084c-w787/ev36-kuluu.json",
+   "identity": "084c-w759-2f425ea6d"
   },
   {
    "family": "npc",
@@ -5375,6 +5375,14 @@
    "bead": "kuluu-next-f6s0.27.105",
    "evidence": "docs/curator-costume-rename-paired-observations-survey-b64a-w77-20261227.json",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Mog House 2F event 3535: Moogle pompom visibility with the head tilted back",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.41",
+   "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
+   "identity": "b64a-w90-dcaa04d5f"
   }
  ]
 }

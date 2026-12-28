@@ -2093,6 +2093,52 @@
    "bead": "kuluu-next-mwmc.11",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search Results rows shorten a 10-letter character name with an ellipsis",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference prints 'Surveysix...'; Kuluu prints the whole name.",
+   "bead": "kuluu-next-5szd9",
+   "evidence": "docs/symbols-petra-mapmarks-paired-observations-survey-b64a-w78-20261227.json petra-lists; artifacts/survey-b64a-w78/f6s0.27.2.15/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area region list: mouse hover and click open the region's zone list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference highlights on hover and opens on click; Kuluu does neither.",
+   "bead": "kuluu-next-zdd.156",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Area zone list: a mouse click runs the search",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference runs the search on a zone row click; Kuluu does nothing.",
+   "bead": "kuluu-next-zdd.156",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from zone 274 leaves out a player in zone 277",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Current Region search from zone 277 lists the region without the searcher's zone",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/adventurer-search-mount-orb-paired-observations-survey-b64a-w72-20261227.json",
+   "identity": "november"
   }
  ]
 }

@@ -51,12 +51,14 @@ const YES_NO_MENU_NAME: &str = "comyn";
 /// open, so a paired driver needs these names to wait for a window in both clients before it
 /// answers. The reference reported `dead` at the K.O. window, `resynus` at the Raise box and
 /// `comyn` at the Return to Home Point box
-/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `steps`). No record
+/// (docs/raise-prompt-menu-name-paired-implement-084c-w21-20261224.json `steps`), and `mp_dead`
+/// at a monipulator's K.O. window (docs/monstrosity-paired-observations-20261202.json). No record
 /// holds a name for the Tractor box.
 fn death_prompt_menu_name(
     mode: &kuluu_render::InputMode,
     prompt: &kuluu_render::hud::death_prompt::DeathPromptSelection,
     knocked_out: bool,
+    monipulator: bool,
 ) -> Option<&'static str> {
     use kuluu_snapshot::DeathMenuOffer;
     if !matches!(mode, kuluu_render::InputMode::World) {
@@ -66,7 +68,7 @@ fn death_prompt_menu_name(
         Some(DeathMenuOffer::Raise) => Some("resynus"),
         Some(DeathMenuOffer::Tractor) => None,
         None if prompt.confirming() => Some(YES_NO_MENU_NAME),
-        None => knocked_out.then_some("dead"),
+        None => knocked_out.then_some(if monipulator { "mp_dead" } else { "dead" }),
     }
 }
 
@@ -299,9 +301,10 @@ pub(super) fn full_reading(
     });
     let mut reading = world_input_response(scene, target, mode, phase, camera);
     let knocked_out = scene.is_some_and(kuluu_render::hud::death_prompt::is_dead);
+    let monipulator = scene.is_some_and(|scene| scene.snapshot.is_monipulator());
     let death = mode
         .zip(controls.death_prompt.as_deref())
-        .and_then(|(mode, prompt)| death_prompt_menu_name(mode, prompt, knocked_out));
+        .and_then(|(mode, prompt)| death_prompt_menu_name(mode, prompt, knocked_out, monipulator));
     // The shared prompt draws over whatever level holds the question.
     let asking = controls
         .yes_no

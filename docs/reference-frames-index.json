@@ -186,6 +186,9 @@
   "event/opening-367-flat-fill": [
    {"path": "artifacts/implement-084c-w767/e367/r023.0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing 1280x720", "date": "2026-12-26", "record": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json", "note": "Jack of Spades on the flat fill, no name label"}
   ],
+  "event/preference-list-on-off": [
+   {"path": "artifacts/survey-b64a-w78/nvjp6/ef_p_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-27", "record": "docs/dialog-symbol-observations.json", "note": "Event query list with the ON state symbol EF 29; ef_list_ref.png beside it has OFF EF 2A"}
+  ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
