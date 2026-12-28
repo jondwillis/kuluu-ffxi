@@ -655,6 +655,16 @@
    "bead": "kuluu-next-vca1u",
    "evidence": "artifacts/implement-d433/nameplate-outline/compare_ref_old_new.png",
    "identity": "d433-e4e3d7744"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Rider seat offset 0.25 to 0.5 yalm; the name follows the rider",
+   "bead": "kuluu-next-fk50.239",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
   }
  ]
 }

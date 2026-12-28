@@ -13276,6 +13276,32 @@
    "bead": "kuluu-next-w7r7.189",
    "evidence": "docs/stage51-kuluu-checks-implement-d433-w344-20261228.json; reference artifacts/implement-d433-w330/brd/ref_trace.json, brd_ref/ref_trace.json",
    "identity": "implement-d433-w344-6ce364a52"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Distant pier lamp halos at the Selbina vista from two distances: outline, quad edges, alpha and size",
+   "status": "matched",
+   "bead": "kuluu-next-lwfe",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Selbina pier lamp: flare glow over the lower lamp collar",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference glow tints the lower collar; Kuluu draws it dark",
+   "bead": "kuluu-next-fk50.240",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: drawn footmark element scale on sand",
+   "status": "matched",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "identity": "b64a-w127-29fae3e3a"
   }
  ]
 }

@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w127",
+ "beads": [
+  "kuluu-next-lwfe",
+  "kuluu-next-uv3r",
+  "kuluu-next-f6s0.115"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-29fae3e3a, baseline menu, --timing",
+  "server": "shared xi-trial"
+ },
+ "camera": "Kuluu camera_pose placed on the reference eye readback (artifacts/survey-b64a-w127/match.py).",
+ "cases": [
+  {
+   "bead": "kuluu-next-lwfe",
+   "steps": "Selbina, camera yaw south-southwest. Far view !pos 33 -10.7 26 248 at Vana 16:50 (Kuluu eye 0.2 yalm below the reference eye). Near view !pos 40 -10.7 -2 248 at about 17:58 (eyes equal).",
+   "observed": "Lamps lit in both. Round glow with star rays, same outline, size and alpha at both distances. No rectangle or quad edge in either client. The reference glow tints the lower lamp collar; Kuluu draws the collar dark.",
+   "result": "halo matched; collar differs (kuluu-next-fk50.240)"
+  },
+  {
+   "bead": "kuluu-next-uv3r",
+   "steps": "Valkurm sand, !pos 61 -2.75 -150 103, camera turned left, run 5 s; fmrk census with elements in both.",
+   "observed": "Element scale 0.15 by 0.19 in both clients. Reference peak 14 and Kuluu 7 with two runners; the reference also draws the other runner (kuluu-next-fk50.229).",
+   "result": "scale matched"
+  },
+  {
+   "bead": "kuluu-next-f6s0.115",
+   "steps": "Elvaan female pair, same spot, !mount 29 and !mount 3, own view, matched camera. Two views for mount 29.",
+   "observed": "Name to rider head distance agrees within 0.06 yalm. The rider, and on mount 29 the mount, are drawn offset: about 0.5 yalm on mount 29 (two-view triangulation, artifacts/survey-b64a-w127/ray.py), about 0.25 yalm on mount 3 (one view). Standing control overlaps within 4 px. Idle phase not locked.",
+   "result": "different (kuluu-next-fk50.239)"
+  }
+ ],
+ "not_run": [
+  "kuluu-next-r023 window shapes"
+ ],
+ "evidence": "artifacts/survey-b64a-w127/"
+}

@@ -511,12 +511,16 @@
   {
    "family": "nameplate",
    "scenario": "Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w127",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.115",
    "basis": "survey-b64a-w113 measured mounts 37 and 1 only; mount 29's plate is off screen at the 3.4 yalm camera and both leased riders are Hume M",
    "reachability": "Zone 102 -559 0 680 with a longer or wider camera for !mount 29, and a Hume or Elvaan female pair for !mount 3; artifacts/survey-b64a-w113/top.py measures the plate row",
-   "confidence": "likely"
+   "confidence": "likely",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "scorecard_rows": [
+    "nameplate: Mounted name height on mount 29 and for a female rider in pose 3 (mount 3)"
+   ]
   }
  ]
 }

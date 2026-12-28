@@ -4968,11 +4968,16 @@
    "owner_bead": "kuluu-next-lwfe",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w127",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "scorecard_rows": [
+    "world-render: Distant pier lamp halos at the Selbina vista from two distances: outline, quad edges, alpha and size",
+    "world-render: Selbina pier lamp: flare glow over the lower lamp collar"
+   ]
   },
   {
    "family": "world-render",
@@ -5604,13 +5609,17 @@
   {
    "family": "world-render",
    "scenario": "Footstep Effects: drawn footmark element scale in Kuluu against the reference 0.15 by 0.19",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w127",
    "priority": 3,
    "owner_bead": "kuluu-next-uv3r",
    "confidence": "exists",
    "residual_of": "world-render: Footstep Effects: footmarks in shallow water (ground material 8), and their size on a small and a large body",
    "basis": "survey-b64a-w106 read the reference scale on Galka and Tarutaru; Kuluu draws no footmark on material 8.",
-   "reachability": "Run on sand in both clients and read particle_census elements scale for fmrk."
+   "reachability": "Run on sand in both clients and read particle_census elements scale for fmrk.",
+   "evidence": "docs/lamp-footmark-mount-name-paired-survey-b64a-w127-20261228.json",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: drawn footmark element scale on sand"
+   ]
   },
   {
    "family": "world-render",
