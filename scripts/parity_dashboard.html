@@ -41,6 +41,7 @@ h3 { font-size: 13px; margin: 16px 0 6px; color: var(--text-2); font-weight: 600
 .legend .group { color: var(--text-3); }
 .work { display: grid; grid-template-columns: 210px 1fr 60px; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
 .work:hover { background: var(--track); } .work .what { color: var(--text-2); font-size: 12px; }
+#wait-split .work { grid-template-columns: 1fr auto; }
 .work .tot { text-align: right; font-variant-numeric: tabular-nums; }
 .delta { color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 .sub { color: var(--text-2); font-size: 13px; margin: 0 0 12px; }
@@ -48,8 +49,8 @@ header .sub { margin-top: 4px; }
 section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-top: 16px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
 .grid2 > section { margin-top: 16px; min-width: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-top: 16px; }
-.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; }
 .tile:hover, .tile.on { border-color: var(--accent); }
 .tile .n { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .tile .l { color: var(--text-2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
@@ -97,9 +98,12 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
   <p class="sub" id="meta"></p>
 </header>
 
+<h3>Scorecard rows, by trial or decision</h3>
 <div class="tiles" id="tiles"></div>
-<div class="tiles" id="tiles-read" style="margin-top:10px"></div>
-<div class="tiles" id="tiles-wait" style="margin-top:10px"></div>
+<h3>Census gaps, no trial yet</h3>
+<div class="tiles" id="tiles-read"></div>
+<h3>Queues</h3>
+<div class="tiles" id="tiles-wait"></div>
 
 <section id="flow-section">
   <h2>Flow and trial</h2>
@@ -124,13 +128,11 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
   <h3>How each behaviour is known</h3>
   <table class="evidence" id="evidence"></table>
   <p class="sub" id="evidence-note" style="margin-top:6px"></p>
-  <h3>Remaining work</h3>
-  <div id="remaining"></div>
 </section>
 
 <section id="wait-section">
-  <h2>Waiting for Kuluu, or waiting for a paired trial</h2>
-  <p class="sub">An open row waits for one of two things. Either Kuluu must change first, or Kuluu may already be right and only a paired trial against the reference can tell. A landed commit or a closed Bead moves a row from the left to the right; only a paired trial moves it to matched.</p>
+  <h2>What the open work waits for</h2>
+  <p class="sub"><span id="wait-total"></span> Each one is counted once: either Kuluu must change first, or a check or a trial can settle it now. A landed fix moves a row from the left to the right. Only a comparison with the reference, stored or live, moves it to matched.</p>
   <div class="grid2" id="wait-split" style="gap:16px"></div>
 </section>
 
@@ -285,6 +287,7 @@ const HATCHED = { charted: ['--charted', 3, -45], 'read-same': ['--matched', 3, 
 const paint = (s) => HATCHED[s] ? `class="${s}" style="` : `style="background:var(--${s});`;
 const sw = (s) => HATCHED[s] ? `<i class="sw ${s}"></i>` : `<i class="sw" style="background:var(--${s})"></i>`;
 const signed = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
+const tile = (label, n, detail, attr = 'style="cursor:default"', tag = 'div') => `<${tag} class="tile" ${attr}><div class="l">${label}</div><div class="n">${n}</div><div class="d">${detail}</div></${tag}>`;
 const today = DATA.generated.slice(0, 10);
 
 const beads = new Map(DATA.beads.map((b) => [b.id, b]));
@@ -301,20 +304,15 @@ const rows = DATA.rows.map((r) => {
   return { ...r, observed: r.status, status: intentional ? 'intentional' : r.status, beadStatus: bead ? bead.state : (r.bead ? 'unknown' : ''), root: r.bead ? rootOf(r.bead) : '' };
 });
 const isOpenRow = (r) => r.status !== 'matched' && r.status !== 'intentional' && r.status !== 'excluded';
-// The owning Bead closed on its own checks; the row waits for a paired re-trial to be scored.
-const awaitingRetrial = (r) => isOpenRow(r) && (r.beadStatus === 'closed' || r.beadStatus === 'unknown');
 const openGaps = DATA.gaps.filter((g) => g.open);
-const landedIds = new Set((DATA.landed || []).map((b) => b.id));
-// The owning Bead is open, but a recent client commit cites it: check the fix on a Kuluu build, then re-trial.
-const awaitingCheck = (r) => isOpenRow(r) && landedIds.has(r.bead);
-// A needs-fix row whose owning Bead is still open and has no landed commit: Kuluu must change before a trial can match it.
-const waitingKuluu = (r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !landedIds.has(r.bead) && ['ready', 'in_progress', 'blocked', 'deferred'].includes(r.beadStatus);
-// No trial yet, or the fix landed and the row still holds the old observation.
-const waitingTrial = (r) => r.status === 'unverified' || awaitingRetrial(r) || awaitingCheck(r);
-const OWNER_VIEWS = { 'awaiting a Kuluu check': awaitingCheck, 'awaiting re-trial': awaitingRetrial, 'waiting for Kuluu': waitingKuluu, 'waiting for a trial': waitingTrial };
+// scripts/parity_scorecard.py row_waits gives each open row one class, so these counts add up to the open rows.
+const WAIT = DATA.row_waits;
+const OWNER_VIEWS = Object.fromEntries(Object.entries(WAIT).map(([k, label]) => [label, (r) => r.wait === k]));
+const waits = count(rows.filter((r) => r.wait), (r) => r.wait);
+const landedRows = new Map((DATA.landed || []).map((b) => [b.id, b.rows]));
+const undecidedRows = rows.filter((r) => isOpenRow(r) && r.reason_class === 'undecided').length;
+const questions = ((DATA.flow && DATA.flow.decisions) || []).filter((e) => e.kind === 'question' && !e.answer).length;
 
-// Reading the code already shows the difference, so a trial before the fix would only repeat it.
-const FIX_FIRST = ['differs', 'missing'];
 const chartedGaps = DATA.gaps.filter((g) => g.kind === 'charted' && !g.open);
 // Known-scope counts for a snapshot: status counts plus the charted and the open census gaps.
 const readCounts = (verdicts) => Object.entries(verdicts || {}).reduce((m, [v, n]) => { const k = readKey(v); m[k] = (m[k] || 0) + n; return m; }, {});
@@ -398,8 +396,6 @@ function areaChart(el, points, keys, color, { share = false, aria, tipText, W = 
 function renderHeader() {
   $('meta').textContent = `Generated ${DATA.generated.replace('T', ' ')} at commit ${DATA.commit}` +
     (baseline ? `. Changes compare with ${baseline.label}.` : '.');
-  const stale = rows.filter(awaitingRetrial).length;
-  const undecided = rows.filter((r) => r.reason_class === 'undecided').length;
   const delta = (s) => base ? `<div class="delta">${signed((current[s] || 0) - (base[s] || 0))} since ${esc(baseline.label.slice(5))}</div>` : '';
   const READ_TILE = 5;
   const tiles = [
@@ -416,17 +412,16 @@ function renderHeader() {
   ].map(([s, d]) => `<button class="tile" ${HATCHED[s] ? `data-layer="${s}"` : `data-status="${s}"`}><div class="l">${sw(s)}${LABEL[s]}</div><div class="n">${current[s] || 0}</div><div class="d">${d}</div>${delta(s)}</button>`);
   $('tiles').innerHTML = tiles.slice(0, READ_TILE).join('');
   $('tiles-read').innerHTML = tiles.slice(READ_TILE).join('');
-  tiles.length = 0;
-  const landed = DATA.landed || [];
-  tiles.push(`<button class="tile" data-owner="awaiting a Kuluu check"><div class="l">Awaiting a Kuluu check</div><div class="n">${DATA.landed ? landed.length : '—'}</div><div class="d">${DATA.landed ? `open Beads with landed commits; ${landed.reduce((n, b) => n + b.rows, 0)} rows` : 'landed queue unavailable'}</div></button>`);
-  tiles.push(`<button class="tile" data-owner="awaiting re-trial"><div class="l">Awaiting re-trial</div><div class="n">${stale}</div><div class="d">Bead closed, row not yet scored</div></button>`);
-  tiles.push(`<button class="tile" data-reason="undecided"><div class="l">Undecided</div><div class="n">${undecided}</div><div class="d">needs a human ruling</div></button>`);
-  const log = (DATA.flow && DATA.flow.decisions) || [];
-  const asked = log.filter((e) => e.kind === 'question' && !e.answer).length;
-  const latest = log.find((e) => e.kind !== 'question');
-  tiles.push(`<button class="tile" data-jump="decisions"><div class="l">Open questions</div><div class="n">${asked}</div><div class="d">${log.length} logged${latest ? `; latest ${esc(latest.date.slice(5))}` : ''}</div></button>`);
-  tiles.push(`<button class="tile" data-jump="coverage"><div class="l">Beads not counted</div><div class="n">${uncounted.length}</div><div class="d">behaviour Beads with no open row or gap</div></button>`);
-  $('tiles-wait').innerHTML = tiles.join('');
+  const landed = [...landedRows.values()], bare = landed.filter((n) => !n).length;
+  const queue = (attr, ...content) => tile(...content, attr, 'button');
+  const known = (n) => DATA.landed ? n : '—';
+  $('tiles-wait').innerHTML = [
+    queue(`data-owner="${WAIT.check}"`, 'Rows to check', known(waits.check || 0), DATA.landed ? `fix landed, on ${landed.length - bare} open Beads` : 'landed queue unavailable'),
+    queue(`data-owner="${WAIT.retrial}"`, 'Rows to re-trial', waits.retrial || 0, 'fix Beads closed, row not scored; target 0'),
+    queue('data-jump="coverage" data-kind="" data-link="landed"', 'Landed Beads to triage', known(bare), 'fix landed, but no row to check'),
+    queue('data-jump="decisions"', 'Needs a ruling', undecidedRows + questions, `${undecidedRows} undecided rows, ${questions} open questions`),
+    queue('data-jump="coverage" data-kind="behaviour" data-link="not counted"', 'Beads not counted', uncounted.length, 'behaviour Beads with no open row or gap'),
+  ].join('');
 }
 
 // Token counts span six orders of magnitude; one decimal of the largest unit keeps the columns comparable.
@@ -482,46 +477,49 @@ function renderFlow() {
 }
 
 function renderWaits() {
-  const kuluu = rows.filter(waitingKuluu), trial = rows.filter(waitingTrial);
-  const noOwner = rows.filter((r) => isOpenRow(r) && r.reason_class === 'needs-fix' && !r.beadStatus).length;
   const implGaps = openGaps.filter((g) => g.wait === 'implementation').length;
-  const chartDiffers = chartedGaps.filter((g) => FIX_FIRST.includes(g.chart_kuluu)).length;
-  const line = (label, n, owner, s, tip) => `<div class="work"${owner ? ` data-owner="${esc(owner)}"` : ` data-jump="gaps" data-layer="${s}"`}><div><div>${owner && owner !== 'waiting for Kuluu' ? '' : `${sw(s)} `}${label}</div><div class="what">${tip}</div></div>
-    <div class="tot" style="grid-column:span 2">${n}</div></div>`;
-  const byState = count(kuluu, (r) => r.beadStatus);
-  const card = (title, n, what, body) => `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
-    <div class="headline"><span class="n">${n}</span><span>${title}</span></div><p class="sub">${what}</p>${body}</div>`;
-  $('wait-split').innerHTML = card('waiting for Kuluu', kuluu.length + chartDiffers + implGaps,
-    'Kuluu behaviour must change first. Work: implement sessions. A trial now would only re-observe the difference.',
-    line('Rows to fix', kuluu.length, 'waiting for Kuluu', 'different', 'needs-fix, owning Bead open, no landed commit: ' +
-      (Object.entries(byState).map(([k, v]) => `${v} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ') || 'none')) +
-    line('Code differs', current['read-differs'] || 0, '', 'read-differs', 'read from code, not run; fix from the chart, then run one trial') +
-    line('Code lacks it', current['read-missing'] || 0, '', 'read-missing', 'read from code, not run; build it from the chart, then run one trial') +
-    line('Census gaps blocked on Kuluu', implGaps, '', 'uncharted', 'cannot be surveyed until an implementation Bead closes') +
-    (noOwner ? `<p class="warn">${noOwner} needs-fix rows name no owning Bead, so nothing tracks their fix.</p>` : '')) +
-  card('waiting for a paired trial', trial.length + chartedGaps.length - chartDiffers,
-    'Nothing to build. Kuluu may already be right; a paired comparison with the reference decides. Work: trial workers and re-trial queues.',
-    line('Never trialled', current.unverified || 0, '', 'unverified', 'unverified rows').replace(' data-jump="gaps"', ' data-status="unverified"') +
-    line('Code agrees', current['read-same'] || 0, '', 'read-same', 'read from code, not run; pair it when a launch already has the fixture') +
-    line('Code not compared', current['read-unknown'] || 0, '', 'read-unknown', 'the chart leaves the Kuluu side open') +
-    line('Fix landed, Bead still open', rows.filter(awaitingCheck).length, 'awaiting a Kuluu check', 'different', `${landedIds.size} Beads cited by a recent client commit; check the build, then re-trial`) +
-    line('Fix landed, re-trial due', rows.filter(awaitingRetrial).length, 'awaiting re-trial', 'intentional', 'owning Bead closed, row still holds the old observation'));
+  const freeGaps = openGaps.length - implGaps;
+  const lost = rows.filter((r) => isOpenRow(r) && (!r.beadStatus || r.beadStatus === 'unknown')).length;
+  const states = Object.entries(count(rows.filter((r) => r.wait === 'fix' && r.beadStatus), (r) => r.beadStatus))
+    .map(([k, n]) => `${n} ${esc(BEAD_LABEL[k] || k).toLowerCase()}`).join(', ');
+  const row = (label, k, s, what) => [label, waits[k] || 0, `data-owner="${WAIT[k]}"`, s, what];
+  const CHART_TEXT = { 'read-differs': 'read from code; fix from the chart, then run one trial', 'read-missing': 'read from code; build from the chart, then run one trial',
+    'read-same': 'read from code; pair it when a launch already has the fixture', 'read-unknown': 'the chart leaves the Kuluu side open' };
+  const charts = (fixFirst) => READ.filter((s) => DATA.chart_fix_first.includes(s.replace('read-', '')) === fixFirst)
+    .map((s) => [LABEL[s], current[s] || 0, `data-layer="${s}"`, s, CHART_TEXT[s]]);
+  const card = (title, what, lines, note = '') => {
+    const total = lines.reduce((n, l) => n + l[1], 0);
+    return [total, `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px">
+      <div class="headline"><span class="n">${total}</span><span>${title}</span></div><p class="sub">${what}</p>` +
+      lines.map(([label, n, attr, s, text]) => `<div class="work" ${attr}><div><div>${s && `${sw(s)} `}${label}</div><div class="what">${text}</div></div><div class="tot">${n}</div></div>`).join('') + `${note}</div>`];
+  };
+  const [left, leftCard] = card('need a Kuluu change first', 'Work for implement sessions. A trial now would only show the same difference.', [
+    row('Rows to fix', 'fix', 'different', `different or missing, no fix landed${states ? `; by owning Bead: ${states}` : ''}`),
+    ...(waits.ruling ? [row('Rows to rule on', 'ruling', 'different', 'fix it, or accept it as intentional')] : []),
+    ...charts(true),
+    ['Uncharted gaps blocked on Kuluu', implGaps, 'data-layer="uncharted" data-wait="implementation"', 'uncharted', 'cannot be surveyed until an implementation Bead closes'],
+  ], lost ? `<p class="warn">${lost} open rows have no owning Bead in the tracker, so nothing tracks them.</p>` : '');
+  const [right, rightCard] = card('can be checked or surveyed now', 'Nothing to build first. Kuluu may already be right.', [
+    row('Rows to check', 'check', '', 'fix landed, Bead still open; check it and score the row in the same launch'),
+    row('Rows to re-trial', 'retrial', '', 'fix Beads closed, row not scored; target 0'),
+    row('Rows never trialled', 'trial', 'unverified', `no fix landed; the other ${(current.unverified || 0) - (waits.trial || 0)} unverified rows are in the lines above`),
+    ...charts(false),
+    ['Uncharted gaps to survey', freeGaps, 'data-layer="uncharted"', 'uncharted', 'needs a chart or a trial'],
+  ]);
+  $('wait-total').textContent = `${left + right} known behaviours are not settled.`;
+  $('wait-split').innerHTML = leftCard + rightCard;
   $('wait-split').onclick = (e) => {
     const w = e.target.closest('.work'); if (!w) return;
-    if (w.dataset.status) apply({ status: w.dataset.status, owner: '', reason: '' }, true);
-    else if (w.dataset.owner) apply({ owner: w.dataset.owner, status: '', reason: '' }, true);
-    else showGaps(w.dataset.layer === 'uncharted' ? { wait: 'implementation', state: NEEDS_SURVEY } : layerGaps(w.dataset.layer));
+    if (w.dataset.owner) apply({ owner: w.dataset.owner, status: '', reason: '' }, true);
+    else showGaps({ ...layerGaps(w.dataset.layer), wait: w.dataset.wait || '' });
   };
 }
 
 function renderDecisions() {
   const log = (DATA.flow && DATA.flow.decisions) || [];
-  const open = log.filter((e) => e.kind === 'question' && !e.answer);
-  const undecided = rows.filter((r) => isOpenRow(r) && r.reason_class === 'undecided').length;
-  const tile = (label, n, detail, attr = 'style="cursor:default"') => `<div class="tile" ${attr}><div class="l">${label}</div><div class="n">${n}</div><div class="d">${detail}</div></div>`;
   $('decision-tiles').innerHTML = [
-    tile('Open questions', open.length, 'logged, not answered'),
-    tile('Undecided rows', undecided, 'need a reason-class ruling; select to filter', 'data-reason="undecided"'),
+    tile('Open questions', questions, 'logged, not answered'),
+    tile('Undecided rows', undecidedRows, 'need a reason-class ruling; select to filter', 'data-reason="undecided"'),
     tile('Decisions', log.filter((e) => e.kind === 'decision').length, 'choices with a reason'),
     tile('Workflow changes', log.filter((e) => e.kind === 'workflow change').length, 'from trial.json'),
   ].join('');
@@ -559,27 +557,6 @@ function renderStanding() {
   const legend = (name, keys) => `<span class="group">${name}</span>` + keys.map((s) => `<span>${sw(s)}${LABEL[s]} ${current[s] || 0}</span>`).join('');
   $('legend').innerHTML = legend('Trial or decision:', STATUSES.filter((s) => SCOPE.includes(s) && s !== 'unverified')) + legend('Code read, no trial:', READ) + legend('Neither:', ['unverified', 'uncharted']);
   renderEvidence();
-  const needsFix = rows.filter((r) => isOpenRow(r) && r.reason_class === 'needs-fix');
-  const work = [
-    ['Needs a fix', 'different or missing, reason class needs-fix', needsFix.length, { reason: 'needs-fix' }, 'different'],
-    ['Needs a ruling', 'reason class undecided', rows.filter((r) => isOpenRow(r) && r.reason_class === 'undecided').length, { reason: 'undecided' }, 'missing'],
-    ['Needs a paired trial', 'unverified rows', current.unverified || 0, { status: 'unverified' }, 'unverified'],
-    ['Needs a fix from its chart', 'code differs or lacks it; no trial before the fix', chartedGaps.filter((g) => FIX_FIRST.includes(g.chart_kuluu)).length, null, 'read-differs', FIX_FIRST],
-    ['Needs a trial of its chart', 'code agrees, or was not compared', chartedGaps.filter((g) => !FIX_FIRST.includes(g.chart_kuluu)).length, null, 'read-same', ['same', 'unknown']],
-    ['Needs a chart or a trial', 'open census gaps; can overlap partial rows', DATA.open_gaps, null, 'uncharted'],
-    ['…of which re-trial only', 'owning Bead closed, row waits for a paired re-trial', rows.filter(awaitingRetrial).length, { owner: 'awaiting re-trial' }, 'intentional'],
-  ];
-  const max = Math.max(1, ...work.map((w) => w[2]));
-  $('remaining').innerHTML = work.map(([name, what, n, patch, s], i) =>
-    `<div class="work" data-i="${i}"><div><div>${name}</div><div class="what">${what}</div></div>
-      <div class="bar"><i ${paint(s)}width:${100 * n / max}%;flex:none" data-tip="${esc(name)}: ${n}"></i></div>
-      <div class="tot">${n}</div></div>`).join('');
-  $('remaining').onclick = (e) => {
-    const w = e.target.closest('.work'); if (!w) return;
-    const [, , , patch, , verdicts] = work[w.dataset.i];
-    if (patch) apply({ status: '', reason: '', owner: '', ...patch }, true);
-    else showGaps(verdicts ? { state: 'charted', chart: verdicts.join(' or ') } : { state: NEEDS_SURVEY });
-  };
 }
 
 function renderHistory() {
@@ -740,6 +717,7 @@ function renderOwners() {
 const LINKS = { open: 'Owns an open row or gap', settled: 'Only settled rows or gaps', cited: 'Named in row or gap text', none: 'No row or gap' };
 const BEAD_KINDS = { change: 'Kuluu change', question: 'Reference question or trial', support: 'Tools, fixtures, structure', epic: 'Epic', other: 'Not classified' };
 const UNCOUNTED = 'not counted';
+const LANDED = 'landed';
 const BEHAVIOUR = 'behaviour';
 const isBehaviour = (b) => DATA.behaviour_kinds.includes(b.kind);
 const cfilter = { kind: BEHAVIOUR, link: UNCOUNTED, q: '' };
@@ -758,21 +736,25 @@ function renderCoverage() {
   renderCoverageList();
 }
 
+function showCoverage(kind, link) {
+  Object.assign(cfilter, { kind, link, q: '' }); $('c-q').value = ''; renderCoverageList();
+}
+
 function renderCoverageList() {
   const pick = (el, any, first, names, value) => {
     el.innerHTML = [['', any], first, ...Object.entries(names)].map(([v, l]) => `<option value="${v}"${v === value ? ' selected' : ''}>${l}</option>`).join('');
   };
   pick($('c-kind'), 'Any kind', [BEHAVIOUR, 'Behaviour: change or question'], BEAD_KINDS, cfilter.kind);
-  pick($('c-link'), 'Any link', [UNCOUNTED, 'Not counted: no open row or gap'], LINKS, cfilter.link);
+  pick($('c-link'), 'Any link', [UNCOUNTED, 'Not counted: no open row or gap'], { [LANDED]: 'Fix landed, no row to check', ...LINKS }, cfilter.link);
   const words = cfilter.q.toLowerCase().split(/\s+/);
   const hit = openBeads.filter((b) => (!cfilter.kind || (cfilter.kind === BEHAVIOUR ? isBehaviour(b) : b.kind === cfilter.kind)) &&
-    (!cfilter.link || (cfilter.link === UNCOUNTED ? b.link !== 'open' : b.link === cfilter.link)) &&
+    (!cfilter.link || (cfilter.link === UNCOUNTED ? b.link !== 'open' : cfilter.link === LANDED ? landedRows.get(b.id) === 0 : b.link === cfilter.link)) &&
     words.every((w) => `${b.title} ${b.id} ${(b.labels || []).join(' ')} ${b.assignee || ''}`.toLowerCase().includes(w)))
     .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9) || (b.created_at || '').localeCompare(a.created_at || ''));
   $('c-count').textContent = `${hit.length} of ${openBeads.length} open Beads`;
   $('cov-list').innerHTML = `<tr><th class="num">P</th><th>Bead</th><th>Kind</th><th>Scorecard link</th><th>State</th><th>Created</th></tr>` + hit.map((b) =>
     `<tr><td class="num">${b.priority ?? '?'}</td><td><div>${esc(b.title)}</div><span class="mono muted">${esc(b.id)}${(b.labels || []).length ? ' · ' + esc(b.labels.join(', ')) : ''}</span></td>
-      <td>${BEAD_KINDS[b.kind]}</td><td>${LINKS[b.link]}</td><td class="muted">${esc(beadLine(b.id))}${landedIds.has(b.id) ? '<div>fix landed</div>' : ''}</td><td class="muted" style="white-space:nowrap">${esc((b.created_at || '').slice(0, 10))}</td></tr>`).join('');
+      <td>${BEAD_KINDS[b.kind]}</td><td>${LINKS[b.link]}</td><td class="muted">${esc(beadLine(b.id))}${landedRows.has(b.id) ? '<div>fix landed</div>' : ''}</td><td class="muted" style="white-space:nowrap">${esc((b.created_at || '').slice(0, 10))}</td></tr>`).join('');
 }
 
 function options(el, label, values, current) {
@@ -959,9 +941,11 @@ const toggle = (key, value) => apply({ [key]: filter[key] === value ? '' : value
 for (const id of ['tiles', 'tiles-read', 'tiles-wait']) $(id).addEventListener('click', (e) => {
   const t = e.target.closest('.tile'); if (!t) return;
   if (t.dataset.layer) showGaps(layerGaps(t.dataset.layer));
-  else if (t.dataset.jump) $(`${t.dataset.jump}-section`).scrollIntoView({ behavior: 'smooth' });
+  else if (t.dataset.jump) {
+    if (t.dataset.link) showCoverage(t.dataset.kind, t.dataset.link);
+    $(t.dataset.link ? 'c-kind' : `${t.dataset.jump}-section`).scrollIntoView({ behavior: 'smooth' });
+  }
   else if (t.dataset.status) toggle('status', t.dataset.status);
-  else if (t.dataset.reason) toggle('reason', t.dataset.reason);
   else toggle('owner', t.dataset.owner);
 });
 $('evidence').addEventListener('click', (e) => {
@@ -984,7 +968,7 @@ $('g-clear').addEventListener('click', () => { $('g-q').value = ''; gapApply({ s
 $('gap-defs').addEventListener('click', (e) => { const r = e.target.closest('[data-kind]'); if (r) gapApply({ state: gfilter.state === r.dataset.kind ? '' : r.dataset.kind, chart: '' }); });
 $('gap-waits').addEventListener('click', (e) => { const r = e.target.closest('[data-wait]'); if (r) gapApply({ wait: gfilter.wait === r.dataset.wait ? '' : r.dataset.wait, state: NEEDS_SURVEY }); });
 $('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest('[data-needs]'); if (r) gapApply({ needs: gfilter.needs === r.dataset.needs ? '' : r.dataset.needs, state: NEEDS_SURVEY }); });
-$('cov-table').addEventListener('click', (e) => { const c = e.target.closest('[data-kind]'); if (c) { Object.assign(cfilter, { kind: c.dataset.kind, link: c.dataset.link, q: '' }); $('c-q').value = ''; renderCoverageList(); } });
+$('cov-table').addEventListener('click', (e) => { const c = e.target.closest('[data-kind]'); if (c) showCoverage(c.dataset.kind, c.dataset.link); });
 for (const [id, key] of [['c-kind', 'kind'], ['c-link', 'link']]) $(id).addEventListener('change', (e) => { cfilter[key] = e.target.value; renderCoverageList(); });
 $('c-q').addEventListener('input', (e) => { cfilter.q = e.target.value; renderCoverageList(); });
 $('gap-history-mode').addEventListener('change', renderGapHistory);

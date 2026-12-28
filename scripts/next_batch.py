@@ -528,7 +528,7 @@ def scorecard_line(rows, states):
 def print_ownerless(rows, states, limit):
     """List the unsettled rows that no ready Bead brings up: a closed owner, an owner not in the tracker, or none."""
     queue, unknown = scorecard.retrial_queue(rows, states)
-    bare = [row for row in rows if not row.get('bead') and not scorecard.settled(row) and row.get('status') != 'excluded']
+    bare = [row for row in rows if not row.get('bead') and scorecard.is_open(row)]
     stray = queue + unknown + bare
     if not stray:
         return
@@ -543,7 +543,7 @@ def print_ownerless(rows, states, limit):
 def unsettled_rows(rows):
     return collections.Counter(
         row['bead'] for row in rows
-        if row.get('bead') and not scorecard.settled(row) and row.get('status') != 'excluded')
+        if row.get('bead') and scorecard.is_open(row))
 
 
 def main(argv=None):
@@ -584,14 +584,19 @@ def main(argv=None):
         landed = [item for item in scorecard.landed_queue(cited, records, rows, scorecard.commit_dates(cited))
                   if within(item, args.parent)]
         free = [item for item in landed if item['assignee'] in ('', actor)]
-        print(f'Landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites; '
-              f'{len(landed) - len(free)} held by other sessions')
-        for item in free[:args.limit]:
-            print(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['title'][:70]}")
-            for line in recorded_check(records.get(item['id'])):
-                print(f'      {line}')
-        if len(free) > args.limit:
-            print(f'  ... {len(free) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
+        line = scorecard.landed_line(landed)
+        print(f'{line[0].upper()}{line[1:]}; {len(landed) - len(free)} held by other sessions')
+        check, triage = scorecard.split_landed(free)
+        for label, items in (('Check and score', check),
+                             ('Triage: check what remains, then close, note why it stays open, or file its row', triage)):
+            if items:
+                print(f'  {label}: {len(items)} Beads')
+            for item in items[:args.limit]:
+                print(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['title'][:70]}")
+                for line in recorded_check(records.get(item['id'])):
+                    print(f'      {line}')
+            if len(items) > args.limit:
+                print(f'  ... {len(items) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
 
     if args.mode == 'implement' and not args.parent:
         print_ownerless(rows, {name: record.get('status') for name, record in records.items()}, args.limit)
