@@ -1,0 +1,127 @@
+{
+ "title": "Event picture edges, footmarks with a pulled-back camera, routine colour 0xA1, colour lock against overlay",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w148",
+ "beads": [
+  "kuluu-next-f6s0.18.118",
+  "kuluu-next-uv3r",
+  "kuluu-next-dwfc.15.2",
+  "kuluu-next-dwfc.15.3"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline, --timing",
+  "kuluu": "kuluu-c2bbe071a, run-client.py baseline, --timing",
+  "server": "local lazy slot 0 (inject); the reference half of event 225 ran on the shared server",
+  "characters": "Surveyref (race set to Elvaan male in the local database) and Surveynat",
+  "host": "laptop, load 14 to 18; capture ran at 8 to 36 fps"
+ },
+ "cases": [
+  {
+   "case": "zone 102 !cs 225, picture edges",
+   "result": "matched",
+   "observed": "Both: scene fades to black, about 2 s black, picture fades in, picture covers every edge while it pans (about 26 s), fades to black, scene returns. No world strip at any of the four edges in edge-strip stacks over 368 reference and 360 Kuluu frames.",
+   "evidence": [
+    "artifacts/survey-b64a/survey-b64a-w148/ky_ref.png",
+    "artifacts/survey-b64a/survey-b64a-w148/ky_kul.png",
+    "artifacts/survey-b64a/survey-b64a-w148/trans.png",
+    "artifacts/survey-b64a/survey-b64a-w148/ref_cs225.png",
+    "artifacts/survey-b64a/survey-b64a-w148/kul_cs225.png"
+   ],
+   "note": "On the reference the picture comes after about 8 pages of the event; Enter each 6 s."
+  },
+  {
+   "case": "zone 210 !cs 54, 0x89 id -102",
+   "result": "different",
+   "observed": "Reference: black, then the picture opaque over the whole screen; the picture is gone at the Reverse value query after the first number prompt. Kuluu: the picture is drawn translucent, the GM Home floor, sky, own body and nameplate show through at every edge, and the picture stays through every later query and prompt to the end of the 60 s run.",
+   "evidence": [
+    "artifacts/survey-b64a/survey-b64a-w148/cs54_ref_top_kul_bottom.png",
+    "artifacts/survey-b64a/survey-b64a-w148/z54cmp.png"
+   ]
+  },
+  {
+   "case": "Footmarks, Valkurm !pos 61 -2.75 -150 103, run 4.5 s",
+   "result": "matched at eye 7.4 and 4.3 yalms",
+   "observed": {
+    "far (eye 7.4 yalms, pitched)": {
+     "reference_live_ages_60ths": [
+      7,
+      [
+       42,
+       62,
+       82,
+       102,
+       122,
+       142,
+       162
+      ]
+     ],
+     "kuluu_live_ages_60ths": [
+      9,
+      [
+       8,
+       28,
+       49,
+       69,
+       89,
+       109,
+       129,
+       151,
+       172
+      ]
+     ]
+    },
+    "near (eye 4.3 yalms)": {
+     "reference_live_ages_60ths": [
+      7,
+      [
+       42,
+       62,
+       82,
+       102,
+       122,
+       142,
+       162
+      ]
+     ],
+     "kuluu_live_ages_60ths": [
+      8,
+      [
+       25,
+       47,
+       69,
+       89,
+       110,
+       130,
+       150,
+       171
+      ]
+     ]
+    }
+   },
+   "note": "One step each 20 sixtieths and a 180 sixtieths life in both; the live count differs only by the sample delay (the reference census answers about 0.25 s later). The first run after each !pos gave no mark in either client and is not counted. No mark is visible in either frame at this night light.",
+   "not_decided": "The pitch keys reached 7.4 yalms. A farther zoom of the reference was not driven.",
+   "evidence": [
+    "artifacts/survey-b64a/survey-b64a-w148/footmarks_far_ref_left_kul_right.png"
+   ]
+  },
+  {
+   "case": "File 61548 clor, !injectaction 3 257, target Surveynat",
+   "result": "not decided (capture rate)",
+   "observed": "Times from the second white flash, which starts about 2.4 s after the action. Reference (13 fps): body black at 2.05 s, blue 2.14 to 2.30 s with white sparkles, black at 2.65 s, normal from 3.0 s. Kuluu, two runs (11 and 12 fps, gaps to 0.3 s): body black at about 2.1 to 2.4 s, then normal; no blue body frame and no sparkle frame.",
+   "note": "Kuluu at this commit decodes 0xA1. The blue phase lasts about 0.2 s, so these rates do not score it. Next check: a quiet host, 30 fps in both clients, the same camera (copy the reference eye with camera_pose).",
+   "evidence": [
+    "artifacts/survey-b64a/survey-b64a-w148/clor_ref_top_kul_bottom_runc.png",
+    "artifacts/survey-b64a/survey-b64a-w148/clor_strip_first_run.png"
+   ]
+  },
+  {
+   "case": "File 51111 colour lock against overlay, !injectaction 11 1464 on the actor",
+   "result": "different",
+   "observed": "Reference (36 fps): the body keeps its normal colours through the whole effect; no overlay tint. Kuluu (12 fps): the body shows a tint in the first 0.4 s of the effect (yellow top, magenta legs).",
+   "note": "The reference result agrees with the static rule that a lock in a parent routine blocks the overlay stages of its sub-routine. The trial does not separate that cause from another cause of a missing overlay.",
+   "evidence": [
+    "artifacts/survey-b64a/survey-b64a-w148/lock_overlay_ref_top_kul_bottom.png"
+   ]
+  }
+ ]
+}

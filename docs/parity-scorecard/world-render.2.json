@@ -13402,6 +13402,14 @@
    "bead": "kuluu-next-fk50.248",
    "evidence": "docs/psoxja-room-weather-paired-implement-2d89-20261228.json",
    "identity": "implement-2d89-177e491ab"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmark count and ages with the camera pulled back to 7 yalms",
+   "status": "matched",
+   "bead": "kuluu-next-uv3r",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
   }
  ]
 }

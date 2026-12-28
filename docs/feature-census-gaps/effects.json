@@ -254,10 +254,14 @@
   {
    "family": "effects",
    "scenario": "Routine colour lock 0x88 against overlay colour stages 0x46 and 0x47 of another routine",
-   "state": "open",
+   "state": "scored 2026-12-28",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.15.3",
-   "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named"
+   "basis": "Static read 2026-12-28; no client run; no shipped overlapping pair named",
+   "chart_held": true,
+   "scorecard_rows": [
+    "effects: Routine colour lock of a parent routine against the overlay colour of its sub-routine (file 51111)"
+   ]
   }
  ]
 }

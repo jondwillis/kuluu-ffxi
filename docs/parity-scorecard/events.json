@@ -37,6 +37,24 @@
    "bead": "kuluu-next-fk50.253",
    "evidence": "artifacts/implement-2d89/s54/e68b/shadow.png; artifacts/implement-2d89/s54/e68b/0.png",
    "identity": "implement-2d89-fb542443e"
+  },
+  {
+   "family": "events",
+   "scenario": "Event picture of zone 102 event 225 covers every screen edge from its fade in to its fade out",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.118",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
+  },
+  {
+   "family": "events",
+   "scenario": "Event picture of an 0x89 map id (zone 210 event 54, id -102) is opaque over the world and leaves when the event drops it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the picture translucent over the world and keeps it after the reference removes it.",
+   "bead": "kuluu-next-f6s0.18.118",
+   "evidence": "docs/event-picture-footmark-colour-paired-survey-b64a-w148-20261228.json",
+   "identity": "b64a-w148-c2bbe071a"
   }
  ]
 }
