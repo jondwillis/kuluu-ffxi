@@ -1,0 +1,59 @@
+{
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w143",
+ "beads": ["kuluu-next-f6s0.133", "kuluu-next-rvly.61", "kuluu-next-f6s0.134", "kuluu-next-zdd.161", "kuluu-next-rvly.62"],
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "run-reference.py baseline --timing, 1280x720, Keyboard Size Compact 2"},
+ "kuluu": {"source": "f95938931", "executable": "build/survey-b64a/bin/kuluu-f95938931", "profile": "run-client.py baseline --timing, minimal-ui, Standard keyboard"},
+ "server": "shared xi-trial, laptop client host",
+ "characters": {"reference": "Surveyref", "kuluu": "Surveynat"},
+ "frames": "artifacts/survey-b64a-w143/{items,map}/",
+ "fixture": {
+  "staging": "char_inventory slots 1-3 overwritten on chars 9 and 10, rdm 99 and mlvl 99 slvl 49; all restored by UPDATE after the trial",
+  "items": {
+   "augmented": {"item": 23379, "extdata_0_11": "03800000A00FA80501000000", "signature_bytes_12_23": "579c39e40000000000000000 (Kuluu, 6-bit codes, most significant bit first)"},
+   "enchanted_overflow": {"item": 26457, "item_level": 0},
+   "charged_overflow": {"item": 23715, "item_level": 119}
+  }
+ },
+ "cases": [
+  {
+   "case": "item card order and arrow (kuluu-next-f6s0.133)",
+   "views": ["Menu > Items", "Menu > Equipment candidate card"],
+   "result": "different",
+   "reference": [
+    "Augmented item page 1 ends: augment summary, [signature], <Item Level:119>; the page arrow is on the item level line.",
+    "Page 2 (cut description) and page 3 (augment lines) each end with the item level line and the arrow. Numpad minus cycles 1, 2, 3, 1.",
+    "Enchanted item_level 0 item: the usage line ends page 1 and shares the arrow; the card keeps one more description line than Kuluu. Page 2 puts the arrow on its own row below the last line.",
+    "Charged item_level 119 item: usage line, then item level with the arrow."
+   ],
+   "kuluu": [
+    "Augmented item page 1 ends: <Item Level:119>, then augment summary with the arrow. No signature row (f95938931 predates cc069ce79).",
+    "Two pages only: cut description and augment lines together (kuluu-next-zdd.161).",
+    "Enchanted item: one description line fewer on page 1. Items view draws the arrow on the usage line; Equipment view draws it on an extra row below. Page 2 draws the arrow over the last line in the Items view.",
+    "Charged item_level 119 item: matches."
+   ],
+   "frames": ["items/items-chapeau-p1", "items/items-chapeau-p2", "items/items-chapeau-p3_ref.jpg", "items/eqhead-p1", "items/eqhead-p2", "items/eqhead-p3_ref.jpg", "items/esc-p1", "items/esc-p2", "items/volte-p1", "items/volte-p2", "items/eqsub-p1", "items/eqsub-p2"]
+  },
+  {
+   "case": "marker placement mouse and modifier (kuluu-next-rvly.61)",
+   "result": "different",
+   "reference": {
+    "mouse": "A mouse move puts the cursor on the pointer (correct the pointer for the reference mouse offset). Beyond the cursor box the cursor stops at image x 913 of 1280 and the map scrolls to its edge. At rest nothing moves. numpad4 then moves the cursor by keys with no snap back. After Escape, mouse motion pans nothing.",
+    "keys": "numpad4/numpad6 move the cursor about 256 px/s (127-128 px in 500 ms), map fixed.",
+    "modifier": "Left Alt or Right Alt held: the cursor is fixed and the map pans about 512 px/s (256 px in 500 ms, 144 px in 250 ms against 71 px of cursor motion).",
+    "no_effect": "lshift, lctrl, rctrl, numpad5: normal cursor speed (measured by map alignment and cursor position). rshift, numpad. and numpad/: normal speed on one weaker-detector sample. numpad*: the cursor did not move in one sample, not analysed. numpad+: no reading. No numpad key produced a double-speed pan."
+   },
+   "kuluu": {
+    "mouse": "The key-drive cursor moved from (350,360) to (700,360); the placement cursor did not move.",
+    "keys": "numpad4/numpad6 pan the map (about 450 px/s) and the cursor stays (kuluu-next-rvly.62). One arrow press steps the cursor about 100 px of 960 scaled width.",
+    "modifier": "alt+numpad does nothing."
+   },
+   "not_run": "Pad shoulder buttons (the reference was not launched with --virtual-gamepad). A real OS mouse on the Kuluu side."
+  },
+  {
+   "case": "status change during a running action (kuluu-next-f6s0.134)",
+   "result": "not run",
+   "reason": "The worker reached its context limit after cases 1 and 2. No sample was taken."
+  }
+ ]
+}

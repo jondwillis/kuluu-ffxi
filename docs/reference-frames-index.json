@@ -300,6 +300,12 @@
   "items/description": [
    {"path": "artifacts/implement-084c-w115/itemdesc_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-round2-reference-implement-084c-w115-20261224.json", "note": "Item list with scroll bar and the item description card"}
   ],
+  "items/detail-card-augment-order": [
+   {"path": "artifacts/survey-b64a-w143/items/items-chapeau-p1_ref.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing, 1280x720, Compact 2", "date": "2026-12-28", "record": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json", "note": "Augmented item-level card: summary, signature, item level with arrow"}
+  ],
+  "items/detail-card-augment-page": [
+   {"path": "artifacts/survey-b64a-w143/items/items-chapeau-p3_ref.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing, 1280x720, Compact 2", "date": "2026-12-28", "record": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json", "note": "Third page with augment lines"}
+  ],
   "items/detail-card-charge": [
    {"path": "artifacts/implement-084c-w641/items-warp_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/bastok-dark-room-charge-line-turn-stop-paired-implement-084c-w641-20261226.json", "note": "Warp Ring card in Items with charge line"}
   ],
@@ -308,6 +314,9 @@
   ],
   "items/detail-card-charge-partial": [
    {"path": "artifacts/implement-d433-w159/items-cal_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/countdown-palette-charge-line-placements-paired-implement-d433-w159-20261226.json", "note": "Caliber Ring 2/3 recasting charge line, white"}
+  ],
+  "items/detail-card-usage-arrow": [
+   {"path": "artifacts/survey-b64a-w143/items/esc-p1_ref.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing, 1280x720, Compact 2", "date": "2026-12-28", "record": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json", "note": "Enchanted card with the arrow on the usage line"}
   ],
   "items/dim-row-icons": [
    {"path": "artifacts/implement-084c-w484/ref/items_dup_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-25", "record": "docs/storage-dim-refine-observations-implement-084c-w484-20261225.json", "note": "Equipped and unequipped Pearlsack and Linkpearl: icons equal, names differ"}
@@ -481,6 +490,9 @@
   "map/conquest": [
    {"path": "artifacts/implement-d433-w263/c3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "unasked 0x05E leaves the map unchanged"},
    {"path": "artifacts/implement-d433-w263/c5_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "request after 120 s shows new beastmen markers"}
+  ],
+  "map/marker-placement": [
+   {"path": "artifacts/survey-b64a-w143/map/mouse-700_ref.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline --timing, 1280x720, Compact 2", "date": "2026-12-28", "record": "docs/item-card-map-cursor-status-wait-paired-survey-b64a-w143-20261228.json", "note": "Placement cursor after a mouse move"}
   ],
   "map/up-down-marker": [
    {"path": "artifacts/implement-d433-w263/w141_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Fort Ghelsba up and down arrows"}
