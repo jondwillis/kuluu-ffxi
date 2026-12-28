@@ -73,7 +73,14 @@ impl Plugin for MapInputPlugin {
                         .in_set(MapInputSet::Hold),
                 )
                     .run_if(in_state(AppPhase::InGame)),
-            );
+            )
+            .add_systems(OnExit(AppPhase::InGame), forget_map_command_row);
+    }
+}
+
+fn forget_map_command_row(map_state: Option<ResMut<MapScreenState>>) {
+    if let Some(mut map_state) = map_state {
+        map_state.forget_command_row();
     }
 }
 
@@ -129,6 +136,22 @@ mod tests {
             .resource_mut::<kuluu_render::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::MapClosed);
         app.update();
+    }
+
+    #[test]
+    fn leaving_the_game_forgets_the_map_command_row() {
+        let mut app = map_app(true);
+        app.insert_resource(MapScreenState {
+            cursor: 2,
+            command_cursor: 2,
+            ..Default::default()
+        });
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        let state = app.world().resource::<MapScreenState>();
+        assert_eq!((state.cursor, state.command_cursor), (0, 0));
     }
 
     #[test]

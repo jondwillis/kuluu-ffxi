@@ -11,6 +11,7 @@ mod panel_list_tests;
 mod placed_marker;
 mod route_chart;
 mod self_marker;
+mod side_menu;
 use crate::hud::style::pt;
 pub(crate) use list_name::{list_name, party_list_name};
 pub(super) use marker_menu::update_map_marker_menu;
@@ -555,10 +556,13 @@ const OPAQUE_MAP_ALPHAS: (f32, f32) = (0.408, 0.909);
 const MAP_FALLBACK_ASPECT: f32 = 9.0 / 16.0;
 
 impl MapScreenState {
-    /// Reset to the default command submenu (Map open / logout). The zoom
-    /// stays: the reference reopens the map at the zoom it was closed with.
+    /// Reset to the command submenu (Map open and close). The zoom and the
+    /// command menu row stay: the reference reopens the map as it was closed.
     pub fn reset(&mut self) {
+        let row = self.command_row();
         *self = Self {
+            cursor: row,
+            command_cursor: row,
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
             opens: self.opens,
             ..Self::default()
