@@ -103,6 +103,40 @@ fn a_childs_link_emits_with_the_childs_first_update() {
     );
 }
 
+/// A child born in a long frame counts that whole frame on its emission clock in both of its
+/// birth updates, as at 30 FPS it counts one tick in each.
+#[test]
+fn a_childs_births_in_its_birth_frame_follow_the_frame_delta() {
+    for (frames, births) in [(2.0, 4), (8.0, 16)] {
+        let mut parent = synthetic_attached_def();
+        parent.child_generator = Some(CHILD);
+        let mut child = synthetic_attached_def();
+        child.frames_per_emission = 1.0;
+        let mut assets = synthetic_assets(parent, PARENT);
+        assets.particle_defs.insert(CHILD, child);
+        let mut app = ticking_app();
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let actor = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+        app.world_mut().entity_mut(actor).insert(assets);
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage: particle_stage(PARENT),
+            scheduler: *b"main",
+        });
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(frames / ROUTINE_FPS));
+        app.update();
+        let sim = app.world().resource::<ParticleSimulator>();
+        let children = named(sim, CHILD);
+        assert_eq!(children.len(), 1);
+        assert_eq!(children[0].elements_emitted, births, "{frames} frames");
+    }
+}
+
 /// Mandragora's Wild Oats: `ben0` flies to the target and expires into `hit1`, which links the
 /// glow `pou0`, whose elements each start the smoke `smk0`.
 #[test]
