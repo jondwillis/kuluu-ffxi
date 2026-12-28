@@ -4677,7 +4677,7 @@
    },
    "evidence": "docs/world-routine-clock-rate-implement-2660-w47-20261219.json",
    "chart": "docs/charts/combat-low-frame-rate-clocks.md#mount-departure-and-cutscene-program-durations",
-   "chart_game": "2026-11-02",
+   "chart_game": "30261102_0",
    "chart_unknowns": [
     "Which actor code moves a departing mount",
     "Timed event opcodes 31, 6C and camera commands not read for carried excess",
