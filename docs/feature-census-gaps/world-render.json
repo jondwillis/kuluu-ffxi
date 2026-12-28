@@ -4830,12 +4830,20 @@
    "owner_bead": "kuluu-next-fk50.78",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-27",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "lsb"
    },
-   "evidence": "docs/thunder-lightning-paired-observations-20261129.json"
+   "evidence": "docs/thunder-lightning-paired-observations-20261129.json",
+   "chart": "docs/charts/effects-thunder-bolt.md#thunder-bolt-size-peak-and-fade-out",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "unknown",
+   "chart_unknowns": [
+    "peak colour before the random addition",
+    "mesh extent, so the bolt size in yalms",
+    "the draw-distance factor of the recorded reference run"
+   ]
   },
   {
    "family": "world-render",
