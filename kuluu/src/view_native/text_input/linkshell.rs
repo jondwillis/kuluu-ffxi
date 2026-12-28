@@ -9,7 +9,8 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
 use kuluu_render::hud::linkshell::{
     member_key, LinkshellItemView, LinkshellMemberView, LinkshellNamingForm, LinkshellPage,
-    LinkshellPresentationReady, LinkshellScreen, NamingField, COLOUR_LEVEL_MAX, NAME_LETTER_LIMIT,
+    LinkshellPresentationReady, LinkshellScreen, NamingField, NamingPointer, COLOUR_LEVEL_MAX,
+    NAME_LETTER_LIMIT,
 };
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -43,6 +44,7 @@ impl Plugin for LinkshellMenuPlugin {
             .init_resource::<LinkshellNamingForm>()
             .init_resource::<RosterQuery>()
             .add_message::<ProviderMenuAction>()
+            .add_message::<NamingPointer>()
             .add_message::<KeyboardInput>()
             .add_message::<PadKeyEvent>()
             .add_systems(
@@ -1282,6 +1284,25 @@ fn press(form: &mut LinkshellNamingForm, focus: &mut NamingField, key: FormKey) 
     FormOutcome::Stay
 }
 
+/// Applies one pointer act to the naming form. Pointing moves the focus and a click confirms the
+/// name field, OK or Cancel. A click on a slider only takes the focus: its pointer adjustment is
+/// unobserved. Text entry and a slider adjustment keep the keys' focus.
+fn point(
+    form: &mut LinkshellNamingForm,
+    focus: &mut NamingField,
+    pointer: NamingPointer,
+) -> FormOutcome {
+    if form.editing || form.adjusting.is_some() {
+        return FormOutcome::Stay;
+    }
+    *focus = pointer.field;
+    if pointer.clicked && pointer.field.channel().is_none() {
+        press(form, focus, FormKey::Confirm)
+    } else {
+        FormOutcome::Stay
+    }
+}
+
 /// Text entry takes letters before the navigation bindings, which can use letter keys.
 fn form_key(key: &Key, editing: bool, bindings: Option<&Bindings>) -> Option<FormKey> {
     if editing {
@@ -1324,15 +1345,56 @@ fn naming_index(mode: Option<&InputMode>) -> Option<(u8, usize)> {
     }
 }
 
-/// Owns every key while the naming form is open.
+/// Moves the menu cursor to the form's focus, then names the group or leaves the form.
+fn apply_form_outcome(
+    mode: &mut InputMode,
+    command: Option<&CommandTx>,
+    form: &LinkshellNamingForm,
+    index: u8,
+    focus: NamingField,
+    outcome: FormOutcome,
+) {
+    if let InputMode::Menu(stack) = mode {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = focus as usize;
+        }
+    }
+    let sent = outcome == FormOutcome::Submit
+        && command.is_some_and(|command| {
+            command
+                .0
+                .try_send(AgentCommand::LinkshellName {
+                    index,
+                    name: form.name.clone(),
+                    rgb: form.levels,
+                })
+                .is_ok()
+        });
+    if sent || outcome == FormOutcome::Close {
+        return_to_list(mode);
+    }
+}
+
+/// Owns every key and pointer act while the naming form is open.
 fn naming_keys(
     mut events: KeyEventStreams,
+    mut pointers: MessageReader<NamingPointer>,
     bindings: Option<Res<Bindings>>,
     command: Option<Res<CommandTx>>,
     mut mode: Option<ResMut<InputMode>>,
     mut claims: ResMut<WorldKeyClaims>,
     mut form: ResMut<LinkshellNamingForm>,
 ) {
+    for pointer in pointers.read().copied() {
+        let Some((index, cursor)) = naming_index(mode.as_deref()) else {
+            break;
+        };
+        let (Some(mut focus), Some(mode)) = (NamingField::at(cursor), mode.as_deref_mut()) else {
+            continue;
+        };
+        let outcome = point(&mut form, &mut focus, pointer);
+        apply_form_outcome(mode, command.as_deref(), &form, index, focus, outcome);
+    }
     let keys: Vec<_> = events
         .keyboard
         .read()
@@ -1355,25 +1417,7 @@ fn naming_keys(
         let Some(mode) = mode.as_deref_mut() else {
             break;
         };
-        if let InputMode::Menu(stack) = mode {
-            if let Some(level) = stack.current_mut() {
-                level.cursor = focus as usize;
-            }
-        }
-        let sent = outcome == FormOutcome::Submit
-            && command.as_ref().is_some_and(|command| {
-                command
-                    .0
-                    .try_send(AgentCommand::LinkshellName {
-                        index,
-                        name: form.name.clone(),
-                        rgb: form.levels,
-                    })
-                    .is_ok()
-            });
-        if sent || outcome == FormOutcome::Close {
-            return_to_list(mode);
-        }
+        apply_form_outcome(mode, command.as_deref(), &form, index, focus, outcome);
     }
     // A reopened form starts empty.
     if naming_index(mode.as_deref()).is_none() && *form != LinkshellNamingForm::default() {
@@ -1963,6 +2007,43 @@ mod tests {
         form.name = "Aprobe".into();
         focus = NamingField::Ok;
         assert_eq!(press(&mut form, &mut focus, Confirm), FormOutcome::Submit);
+    }
+
+    #[test]
+    fn pointing_moves_the_naming_focus_and_a_click_confirms_fields_and_buttons() {
+        let mut form = LinkshellNamingForm::default();
+        let mut focus = NamingField::Name;
+        let act = |field, clicked| NamingPointer { field, clicked };
+
+        assert_eq!(
+            point(&mut form, &mut focus, act(NamingField::Green, false)),
+            FormOutcome::Stay
+        );
+        assert_eq!(focus, NamingField::Green);
+        point(&mut form, &mut focus, act(NamingField::Blue, true));
+        assert_eq!((focus, form.adjusting), (NamingField::Blue, None));
+
+        assert_eq!(
+            point(&mut form, &mut focus, act(NamingField::Ok, true)),
+            FormOutcome::Stay,
+            "an empty name keeps the form open"
+        );
+        assert_eq!(
+            point(&mut form, &mut focus, act(NamingField::Cancel, true)),
+            FormOutcome::Close
+        );
+
+        point(&mut form, &mut focus, act(NamingField::Name, true));
+        assert!(form.editing);
+        point(&mut form, &mut focus, act(NamingField::Cancel, true));
+        assert_eq!(focus, NamingField::Name, "text entry keeps the focus");
+
+        form.editing = false;
+        form.name.push('a');
+        assert_eq!(
+            point(&mut form, &mut focus, act(NamingField::Ok, true)),
+            FormOutcome::Submit
+        );
     }
 
     #[test]
