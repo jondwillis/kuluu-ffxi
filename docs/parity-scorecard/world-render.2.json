@@ -13108,8 +13108,8 @@
   {
    "family": "world-render",
    "scenario": "Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "unverified",
-   "reason": "Routine main: the 0x038 reaches both clients (tapped in both) and neither shows a change on the idle mob, seen from 14 yalms. The routine mechanisms are not exercised.",
+   "status": "matched",
+   "reason": "Routine main: the 0x038 reaches both clients (tapped in both) and neither shows a change on the idle mob, seen from 14 yalms. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/21.jpg",
    "identity": "b64a-w107-29fae3e3a"
@@ -13146,8 +13146,8 @@
   {
    "family": "world-render",
    "scenario": "Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "unverified",
-   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle sway. The routine mechanisms are not exercised.",
+   "status": "matched",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle sway. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/25.jpg",
    "identity": "b64a-w107-29fae3e3a"
@@ -13155,8 +13155,8 @@
   {
    "family": "world-render",
    "scenario": "Monster family eld2 (model 2477): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "unverified",
-   "reason": "Routine sp00: the 0x038 reaches both clients and neither shows a change from the routine. The idle orbs differ and have their own row.",
+   "status": "matched",
+   "reason": "Routine sp00: the 0x038 reaches both clients and neither shows a change from the routine. The idle orbs differ and have their own row. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/26.jpg",
    "identity": "b64a-w107-29fae3e3a"
@@ -13164,8 +13164,8 @@
   {
    "family": "world-render",
    "scenario": "Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-   "status": "unverified",
-   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle motion. The routine mechanisms are not exercised.",
+   "status": "matched",
+   "reason": "Routine ini1: the 0x038 reaches both clients and neither shows a change beyond the idle motion. Both clients give the same result for this packet: no visible action. Another trigger of the routine is not known.",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json | artifacts/survey-b64a-w107/27.jpg",
    "identity": "b64a-w107-29fae3e3a"

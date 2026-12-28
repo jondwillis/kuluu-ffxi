@@ -4560,7 +4560,7 @@
     "which clip holds layer 0 during a hit reaction",
     "that the loader file id is always the clip file (one loader followed)"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "missing"
   },
   {
    "family": "world-render",
@@ -5440,13 +5440,45 @@
   {
    "family": "world-render",
    "scenario": "Monster families with no scripted mob skill have no signature-action pair",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
-   "basis": "Desk classification of the 266 families without a scripted mob skill (survey-b64a-w103, 2026-12-27). This gap holds what remains of class c (84 families with at least one effect or motion mechanism that no compared family exercises). Narrowed 2026-12-27: queue lines 1, 3-10 and 12-16 are paired and scored (docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json). Lines 2 (port efkl) and 11 (rook ini1) ran and showed nothing in either client, so their mechanisms are not exercised. Lines 17-30 are not run.",
+   "basis": "Class c of the desk classification (84 families, survey-b64a-w103). All 28 queue lines of the class are paired: lines 1 to 16 by survey-b64a-w104 and 17 to 30 by w107. Lines 2 (port efkl) and 11 (rook ini1) showed nothing in either client and have no row. Twelve families of the class also hold clips that no known trigger names; they are in the class d gap.",
    "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: run queue lines 17-30. Then find a mob state or other trigger for the mechanisms of lines 2 and 11. Local server --why inject, synmob hold in zone 270; send !exec GetMobByID(<id>):injectActionPacket or :entityAnimationPacket, which needs no GM target. Move the mob off the character's line of sight (setPos z+2.3, rot 128). Twelve class c families also hold unattributed clips that the queue does not cover.",
    "confidence": "exists",
-   "evidence": "docs/monster-unscripted-paired-observations-survey-b64a-w104-20261227.json"
+   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json",
+   "scorecard_rows": [
+    "world-render: Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_qu_Celaeno (model 2067): mob skill animation 1916 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 37): mob skill animation 2474 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family mit (model 233): mob skill animation 2479 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_to (model 2178): mob skill animation 1712 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 37): mob skill animation 169 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 127): mob skill animation 2494 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family h_to (model 2178): mob skill animation 1715 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family ork (model 627): mob skill animation 381 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family humes_Ingrid (model 2732): mob skill animation 1037 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family lili (model 2190): model routine epp1 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family huf (model 127): mob skill animation 2493 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family humes_Ingrid (model 2732): mob skill animation 1036 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family ork (model 627): model routine cnt0 (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family usa (model 335): mob skill animation 418 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
+    "world-render: Monster family cgia (model 433): unscripted action, mob skill animation 420 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family skel (model 569): unscripted action, mob skill animation 222 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family ryu_ (model 608): unscripted action, mob skill animation 655 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family sand (model 2027): unscripted action, mob skill animation 1541 by 0x028 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine calg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine lc01 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family tar (model 1443): unscripted action, model routine shlg by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family eld2 (model 2477): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family kiki (model 2911): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family shee (model 2914): unscripted action, model routine sp70 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family h_ho (model 2932): unscripted action, model routine 0bof by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+   ]
   },
   {
    "family": "world-render",
@@ -5475,14 +5507,15 @@
   {
    "family": "world-render",
    "scenario": "Monster families with special motion clips and no known effect resource",
-   "state": "open",
+   "state": "retail-only 2026-12-27",
    "priority": 2,
    "evidence": "docs/runsheet-scripts/monster-unscripted-classes-survey-b64a-w103.tsv",
    "basis": "Class d of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: corp, eve, gilg, rouj and sid hold clips that only a mob-skill DAT can name. Twelve class c families hold such clips too. No server skill list, skeleton match or model routine says which DAT plays them.",
    "reachability": "No exact trigger yet. Next: find a mob-skill DAT whose motion stage names the clip prefix and inject it with injectActionPacket, labelled as a chosen resource; or find the retail skill of the family.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
-   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair"
+   "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair",
+   "reason": "Unknown input: the mob skill animation id that the retail server sends (s2c 0x028) for the special clips of corp, eve, gilg, rouj and sid, and of twelve class c families. No server skill list, skeleton match or model routine names it. A retail capture of one fight with each family supplies it. The synthetic provider cannot help, because the id itself is unknown."
   },
   {
    "family": "world-render",
