@@ -38,7 +38,7 @@
 //! of the reduced image under its composite, so its body stays solid until its alpha is zero. Its
 //! parts keep the opaque material during the fade, and the outline pass applies the alpha.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
@@ -58,7 +58,9 @@ use crate::ffxi_actor_render::{
 };
 use crate::routine_colour::{RoutineActorColour, RoutineColourSystems};
 use kuluu_render_core::components::{IsSelf, MorphIn};
-use kuluu_render_core::element_sort::ACTOR_COMPOSITE_SORT_BIAS;
+use kuluu_render_core::element_sort::{
+    ACTOR_COMPOSITE_SORT_BIAS, HIDDEN_BODY_SHADOW_SORT_BIAS, HIDDEN_BODY_SORT_BIAS,
+};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::zone_arrival::ZoneArrivalState;
@@ -275,6 +277,12 @@ pub struct WholeActorFadeDepth;
 struct WholeActorFadeSort {
     anchor: Entity,
     depth: bool,
+}
+
+/// A ground shadow that draws after the translucent body of the actor at `actor_root`.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HiddenBodyShadow {
+    pub actor_root: Entity,
 }
 
 /// A part whose camera-driven self fade draws through a depth sibling.
@@ -706,27 +714,41 @@ fn end_whole_actor_fade(
     }
 }
 
-/// Render-world sort anchors of composite draws: anchor position and depth-draw flag.
+/// Render-world sort anchors of composite draws: anchor position and sort bias.
 #[derive(Resource, Default)]
-struct WholeActorFadeSortKeys(HashMap<MainEntity, (Vec3, bool)>);
+struct WholeActorFadeSortKeys(HashMap<MainEntity, (Vec3, f32)>);
 
 fn extract_whole_actor_fade_sort_keys(
     mut keys: ResMut<WholeActorFadeSortKeys>,
     draws: Extract<Query<(Entity, &WholeActorFadeSort)>>,
+    shadows: Extract<Query<(Entity, &HiddenBodyShadow)>>,
+    visibilities: Extract<Query<(&FfxiRenderRoot, &ActorVisibility)>>,
     anchors: Extract<Query<&GlobalTransform>>,
 ) {
     keys.0.clear();
-    for (entity, sort) in &draws {
-        let Ok(anchor) = anchors.get(sort.anchor) else {
+    let translucent: HashSet<Entity> = visibilities
+        .iter()
+        .filter(|(_, visibility)| visibility.translucent())
+        .map(|(root, _)| root.0)
+        .collect();
+    let composites = draws.iter().map(|(entity, sort)| {
+        let hidden = translucent.contains(&sort.anchor);
+        (entity, sort.anchor, composite_bias(hidden, sort.depth))
+    });
+    let shadows = shadows
+        .iter()
+        .map(|(entity, shadow)| (entity, shadow.actor_root, HIDDEN_BODY_SHADOW_SORT_BIAS));
+    for (entity, anchor, bias) in composites.chain(shadows) {
+        let Ok(anchor) = anchors.get(anchor) else {
             continue;
         };
         keys.0
-            .insert(MainEntity::from(entity), (anchor.translation(), sort.depth));
+            .insert(MainEntity::from(entity), (anchor.translation(), bias));
     }
 }
 
-/// Places every draw of one actor at its anchor distance in the composite band, with its depth
-/// draws first.
+/// Places every draw of one actor at its anchor distance in its composite band, with its depth
+/// draws first. A translucent body takes the band after the generator elements.
 fn pin_whole_actor_fade_sort(
     keys: Res<WholeActorFadeSortKeys>,
     mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
@@ -736,17 +758,26 @@ fn pin_whole_actor_fade_sort(
     }
     for phase in phases.values_mut() {
         for item in phase.items.values_mut() {
-            if let Some(&(anchor, depth)) = keys.0.get(&item.entity.1) {
-                item.sorting_info = sorting_info(anchor, depth);
+            if let Some(&(anchor, bias)) = keys.0.get(&item.entity.1) {
+                item.sorting_info = sorting_info(anchor, bias);
             }
         }
     }
 }
 
-fn sorting_info(anchor: Vec3, depth: bool) -> TransparentSortingInfo3d {
+fn composite_bias(translucent_body: bool, depth: bool) -> f32 {
+    let band = if translucent_body {
+        HIDDEN_BODY_SORT_BIAS
+    } else {
+        ACTOR_COMPOSITE_SORT_BIAS
+    };
+    band + if depth { DEPTH_FIRST_BIAS } else { 0.0 }
+}
+
+fn sorting_info(anchor: Vec3, depth_bias: f32) -> TransparentSortingInfo3d {
     TransparentSortingInfo3d::Sorted {
         mesh_center: anchor,
-        depth_bias: ACTOR_COMPOSITE_SORT_BIAS + if depth { DEPTH_FIRST_BIAS } else { 0.0 },
+        depth_bias,
     }
 }
 
@@ -1890,7 +1921,9 @@ mod tests {
         )));
         let near = Vec3::new(0.5, 0.0, 10.0);
         let far = Vec3::new(-0.5, 0.0, -40.0);
-        let order = |anchor: Vec3, depth: bool| sorting_info(anchor, depth).sort_distance(&view);
+        let order = |anchor: Vec3, depth: bool| {
+            sorting_info(anchor, composite_bias(false, depth)).sort_distance(&view)
+        };
         assert!(order(near, true) < order(near, false));
         assert!(order(far, false) < order(near, true));
     }
@@ -1900,8 +1933,8 @@ mod tests {
         use kuluu_render_core::element_sort::{GROUND_SHADOW_SORT_BIAS, ZONE_TILE_SORT_BIAS};
         let view = ViewRangefinder3d::from_world_from_view(&Affine3A::IDENTITY);
         let anchor = Vec3::new(0.0, 0.0, -10.0);
-        let depth = sorting_info(anchor, true).sort_distance(&view);
-        let colour = sorting_info(anchor, false).sort_distance(&view);
+        let depth = sorting_info(anchor, composite_bias(false, true)).sort_distance(&view);
+        let colour = sorting_info(anchor, composite_bias(false, false)).sort_distance(&view);
         assert!(depth < colour);
         assert!(colour < GROUND_SHADOW_SORT_BIAS - 10.0);
         assert!(depth > ZONE_TILE_SORT_BIAS - 10.0);
@@ -2027,6 +2060,140 @@ mod tests {
                 Depth(0),
                 Colour(0),
                 Colour(0),
+            ]
+        );
+    }
+
+    /// The sea sheets under a GM-hidden own character write depth, so they have to draw before
+    /// its body. An actor that only fades keeps the band before the generator elements.
+    #[test]
+    fn the_sorted_phase_draws_a_translucent_body_and_its_shadow_after_the_water_sheets() {
+        use kuluu_render_core::element_sort::{
+            constant_key_distance, constant_order_key, transparent_sort_bias,
+            GROUND_SHADOW_SORT_BIAS,
+        };
+
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        enum Draw {
+            FadingDepth,
+            FadingColour,
+            Shadow,
+            Sheet,
+            DepthElement,
+            HiddenDepth,
+            HiddenColour,
+            HiddenShadow,
+            NamePlate,
+        }
+        use Draw::*;
+
+        const AHEAD: f32 = 10.0;
+        let element = |draw_priority, sort_offset| ffxi_dat::particle_gen::ParticleGeneratorDef {
+            draw_priority,
+            sort_offset,
+            ..default()
+        };
+        let pinned = ffxi_dat::particle_gen::DrawPriority::Pinned;
+        let mut app = baseline_render_app();
+        let anchor = Vec3::new(0.0, 0.0, -AHEAD);
+        let mut draws = Vec::new();
+        let mut roots = Vec::new();
+        for (visibility, depth_kind, colour_kind) in [
+            (ActorVisibility::Shown, FadingDepth, FadingColour),
+            (ActorVisibility::SelfTranslucent, HiddenDepth, HiddenColour),
+        ] {
+            let (root, parts) = spawn_actor(&mut app);
+            app.world_mut()
+                .entity_mut(root)
+                .insert(GlobalTransform::from_translation(anchor));
+            let wire = app
+                .world_mut()
+                .spawn((visibility, FfxiRenderRoot(root)))
+                .id();
+            publish(&mut app, wire, root);
+            for (part, _) in parts {
+                let depth = app.world().get::<Children>(part).unwrap()[0];
+                draws.push((part, anchor, colour_kind));
+                draws.push((depth, anchor, depth_kind));
+            }
+            roots.push(root);
+        }
+        let shadow = app
+            .world_mut()
+            .spawn(HiddenBodyShadow {
+                actor_root: roots[1],
+            })
+            .id();
+        draws.push((shadow, Vec3::ZERO, HiddenShadow));
+        // Each other draw sits at the sort distance that its own plugin gives it.
+        let at = |distance: f32| Vec3::new(0.0, 0.0, distance);
+        let sheet_def = element(pinned, 10.0);
+        let sheet = constant_key_distance(constant_order_key(&sheet_def).unwrap(), 0);
+        let unkeyed = transparent_sort_bias(&element(pinned, 0.0), 1 << 24) - AHEAD;
+        let near = element(ffxi_dat::particle_gen::DrawPriority::Depth, 0.0);
+        for (distance, kind) in [
+            (GROUND_SHADOW_SORT_BIAS - AHEAD, Shadow),
+            (sheet, Sheet),
+            (unkeyed, Sheet),
+            (transparent_sort_bias(&near, 0) - 1.0, DepthElement),
+            (kuluu_render_gfx::skybox::SKYBOX_RADIUS - AHEAD, NamePlate),
+        ] {
+            let main = app.world_mut().spawn_empty().id();
+            draws.push((main, at(distance), kind));
+        }
+        let camera = app.world_mut().spawn_empty().id();
+
+        let render = app.sub_app_mut(RenderApp).world_mut();
+        let view = RetainedViewEntity::new(MainEntity::from(camera), None, 0);
+        render.spawn(ExtractedView {
+            retained_view_entity: view,
+            clip_from_view: Mat4::IDENTITY,
+            world_from_view: GlobalTransform::IDENTITY,
+            clip_from_world: None,
+            target_format: TextureFormat::Rgba8UnormSrgb,
+            viewport: UVec4::ZERO,
+            color_grading: default(),
+            invert_culling: false,
+        });
+        let mut phase = SortedRenderPhase::default();
+        for &(main, centre, _) in &draws {
+            phase.add_retained(transparent_item(render, main, centre));
+        }
+        render
+            .resource_mut::<ViewSortedRenderPhases<Transparent3d>>()
+            .insert(view, phase);
+
+        next_frame(&mut app);
+
+        let render = app.sub_app(RenderApp).world();
+        let sorted: Vec<Draw> = render.resource::<ViewSortedRenderPhases<Transparent3d>>()[&view]
+            .items
+            .values()
+            .map(|item| {
+                draws
+                    .iter()
+                    .find(|&&(main, _, _)| MainEntity::from(main) == item.entity.1)
+                    .unwrap()
+                    .2
+            })
+            .collect();
+        assert_eq!(
+            sorted,
+            [
+                FadingDepth,
+                FadingDepth,
+                FadingColour,
+                FadingColour,
+                Shadow,
+                Sheet,
+                DepthElement,
+                Sheet,
+                HiddenDepth,
+                HiddenDepth,
+                HiddenColour,
+                HiddenColour,
+                HiddenShadow,
+                NamePlate,
             ]
         );
     }

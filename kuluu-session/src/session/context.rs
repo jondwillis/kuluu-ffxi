@@ -50,6 +50,10 @@ impl Drop for ChocoboRaceScope {
 /// `run_map_session` builds it when the connection opens. The zone-in drain and the keepalive
 /// loop then borrow it in turn. A zone change or a disconnect ends the connection and drops the
 /// whole context, so no cache outlives one zone.
+/// The main job of the last s2c 0x061, 0 before the first one. It outlives a map connection,
+/// so a zone-in reads the job the character had in the zone before.
+pub(super) type ClistatusMainJob = std::sync::Arc<std::sync::atomic::AtomicU8>;
+
 pub(super) struct MapConnectionContext {
     pub(super) event_tx: EventSender,
     pub(super) self_char_id: u32,
@@ -84,6 +88,7 @@ pub(super) struct MapConnectionContext {
     pub(super) current_zone_id: u16,
     /// `ZoneSubNo` of the last 0x00A zone-in.
     pub(super) current_zone_sub_no: Option<u16>,
+    pub(super) main_job: ClistatusMainJob,
     /// The songs of the zone's music slots, handed to the event session the keepalive loop starts.
     pub(super) zone_songs: crate::zone_songs::ZoneSongs,
     /// A c2s 0x05A went out and its s2c 0x05E has not arrived. A 0x05E outside that wait is
@@ -179,6 +184,7 @@ impl MapConnectionContext {
             name_miss_dedup: Default::default(),
             current_zone_id: 0,
             current_zone_sub_no: None,
+            main_job: Default::default(),
             zone_songs: Default::default(),
             conquest_awaiting: false,
             deferred_zone_lines: None,

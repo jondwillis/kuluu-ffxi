@@ -48,6 +48,16 @@ pub const ZONE_TILE_SORT_BIAS: f32 = -10_200.0;
 /// reference. The actors add their anchor's view depth, so they keep their order among
 /// themselves.
 pub const ACTOR_COMPOSITE_SORT_BIAS: f32 = -9_900.0;
+/// Sort bias of the composite draws of a translucent own body (GM hide or Invisible): after every
+/// generator element, the depth-writing sea sheets included, and before the name plates. The
+/// reference draws the sheets under such a body before it draws the body
+/// (docs/paired-questions-implement-d433-w259-20261227.json). Drawn first, the body's depth
+/// rejects the sheets behind it, and the clear colour shows through the body.
+pub const HIDDEN_BODY_SORT_BIAS: f32 = 2_000.0;
+/// Sort bias of that body's ground shadow: after the body, whose depth then hides the shadow
+/// behind it. The reference asks for the shadow as the last step of the body draw
+/// (docs/charts/config-hidden-body-shadow.md).
+pub const HIDDEN_BODY_SHADOW_SORT_BIAS: f32 = HIDDEN_BODY_SORT_BIAS + 1.0;
 /// Sort bias of a character ground shadow: after every blended zone tile and before every
 /// constant-key element, the [`UNDER_SKY_KEY`] ones included. A water sheet writes
 /// depth above the floor that carries the shadow, so a shadow drawn later fails its depth test.

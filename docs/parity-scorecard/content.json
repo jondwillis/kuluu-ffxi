@@ -4039,9 +4039,9 @@
    "scenario": "Rendezvous Point event 779: fellow position and facing after the camera route for Talk parameter 0 = 243, 236 and 50 (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the fellow about 1.4 yalms from the reference position, facing the camera",
+   "reason": "Over no floor the reference walk step is never committed: she stays one step from the place, facing along the walk. Kuluu walks her to the goal.",
    "bead": "kuluu-next-f6s0.27.15.10",
-   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json",
+   "evidence": "docs/paired-questions-implement-d433-w270-20261227.json; docs/combined-build-checks-implement-d433-w277-20261227.json",
    "identity": "d433-w270-d5b13aeec"
   }
  ]

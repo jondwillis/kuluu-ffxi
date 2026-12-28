@@ -20,16 +20,23 @@
 //! once the answer arrives
 //! (docs/search-results-open-burst-paired-implement-084c-w697-20261226.json).
 //!
+//! A mouse movement over a row of either list moves its cursor, and a primary
+//! press reports the row with [`AreaRowPressed`], which the player search
+//! owner confirms as Enter does.
+//!
 //! The menu stack carries `search_area` while the area list is open,
 //! `search_zones` while a region's zone list is open over it, and
 //! `search_results` while the window is open. The player search owner sets
 //! and clears them; this module only draws.
 
+use bevy::picking::events::PointerPress;
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot};
 
 use super::layout::{HudPlace, HudRegion};
+use super::list_hover::ListHover;
 use super::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, RowText, FRAME_PADDING, ROW_END, ROW_HEIGHT,
 };
@@ -100,9 +107,49 @@ const DETAIL_GLYPHS: f32 = 16.0;
 /// The details column, as wide as its text in the monospaced face.
 pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_EM * DETAIL_GLYPHS);
 const NAME_WIDTH: Length = Length::points(96.0);
-/// Letters a longer result name keeps before its ellipsis. The reference cut two ten-letter
-/// names to nine ("Surveysix...").
-const NAME_GLYPHS: usize = 9;
+/// Advances of the reference name face, `font    fontshp ` in `ROM/119/51.DAT` of game
+/// 30261102_0, for ' ' to '~': each glyph's width less one.
+const NAME_ADVANCES: [u8; 95] = [
+    3, 5, 7, 9, 9, 9, 9, 4, 5, 5, 9, 7, 5, 7, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 5, 7, 7, 7, 8,
+    8, 8, 8, 8, 8, 8, 8, 8, 8, 5, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 8, 6, 7, 7,
+    4, 7, 8, 8, 8, 8, 6, 8, 8, 4, 7, 8, 5, 8, 8, 8, 8, 8, 6, 8, 5, 8, 8, 8, 8, 8, 8, 7, 3, 7, 9,
+];
+/// The part of the name column a name fills, in the units of [`NAME_ADVANCES`], one to a point.
+/// The reference drew names of up to 76 units whole and cut one of 80
+/// (docs/stage44-check-implement-d433-w263-20261227.json).
+const NAME_TEXT_SHARE: f32 = 0.8;
+/// Room a cut name leaves at the end of its text width before the ellipsis. In a narrower
+/// column the reference cut `Surveysixr`, of 72 units, and kept `Surveysix`, of 66, so the
+/// reserve is under 6; a cut `W` run at the full column puts it over 4.8.
+const NAME_CUT_RESERVE: f32 = 5.0;
+
+/// The advance of `glyph` in the reference name face; the widest for a glyph the table lacks.
+fn name_advance(glyph: char) -> f32 {
+    let advance = u32::from(glyph)
+        .checked_sub(u32::from(' '))
+        .and_then(|index| NAME_ADVANCES.get(index as usize));
+    f32::from(advance.copied().unwrap_or(9))
+}
+
+/// `name` as a result row prints it in a name column `column` wide: whole if the reference
+/// draws it within the column's text width, else its longest start that leaves the reserve,
+/// with an ellipsis.
+fn shorten_name(name: &str, column: Length) -> String {
+    let room = column.pt() * NAME_TEXT_SHARE;
+    if name.chars().map(name_advance).sum::<f32>() <= room {
+        return name.to_string();
+    }
+    let mut used = NAME_CUT_RESERVE;
+    let mut kept: String = name
+        .chars()
+        .take_while(|&glyph| {
+            used += name_advance(glyph);
+            used <= room
+        })
+        .collect();
+    kept.push('\u{2026}');
+    kept
+}
 pub(super) const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 /// The title's column: a result row's mark, details and emblem columns, so the result count
@@ -578,6 +625,9 @@ impl Plugin for PlayerSearchPresentationPlugin {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         app.init_resource::<MuteRemoveGate>()
+            .add_message::<PointerPress>()
+            .add_message::<AreaRowPressed>()
+            .add_systems(Update, (area_list_hover, area_list_press))
             .add_systems(
                 self.spawn_schedule,
                 (spawn_area_list, spawn_results_window, spawn_remove_option),
@@ -701,8 +751,99 @@ pub(super) fn spawn_area_list(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|list| {
-            menu_list::spawn_slots_in(list, RowText::Tagged, AREA_VISIBLE_ROWS, |_, _| {})
+            menu_list::spawn_slots_in(list, RowText::Tagged, AREA_VISIBLE_ROWS, |row, slot| {
+                row.insert(AreaListSlot(slot));
+            })
         });
+}
+
+#[derive(Component, Clone, Copy)]
+struct AreaListSlot(usize);
+
+/// A primary press on the area or zone list row at `index` of the whole list.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AreaRowPressed {
+    pub index: usize,
+}
+
+/// The first drawn row and the row count of the list that takes the pointer:
+/// the zone list over the area list, else the area list. `None` while another
+/// window owns the input.
+fn pointed_list(
+    mode: &InputMode,
+    table: Option<&SearchAreas>,
+    snapshot: &SceneSnapshot,
+) -> Option<(usize, usize)> {
+    let stack = search_stack(mode)?;
+    if !holds_results_level(stack)
+        || stack.search_criteria.is_some()
+        || stack.search_refine.is_some()
+        || stack.search_pick.is_some()
+    {
+        return None;
+    }
+    let focus = stack.search_area?;
+    Some(match (stack.search_zones, table) {
+        (Some(zones), Some(table)) => (
+            zones.list.top,
+            zone_rows(table, zones.region, snapshot).len(),
+        ),
+        _ => (focus.top, area_rows(table, snapshot).len()),
+    })
+}
+
+fn area_list_hover(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
+    mut hover: ListHover,
+    rows: Query<(Entity, &Hovered, &AreaListSlot)>,
+) {
+    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
+    let Some((_, _, slot)) = pointed.and_then(|row| rows.get(row).ok()) else {
+        return;
+    };
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+        return;
+    };
+    let cursor = top + slot.0;
+    if cursor >= len {
+        return;
+    }
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    match (stack.search_zones.as_mut(), table) {
+        (Some(zones), Some(_)) => zones.list.cursor = cursor,
+        _ => {
+            if let Some(focus) = stack.search_area.as_mut() {
+                focus.cursor = cursor;
+            }
+        }
+    }
+}
+
+fn area_list_press(
+    mode: Res<InputMode>,
+    scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
+    rows: Query<&AreaListSlot>,
+    mut presses: MessageReader<PointerPress>,
+    parents: Query<&ChildOf>,
+    mut pressed: MessageWriter<AreaRowPressed>,
+) {
+    let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+        return;
+    };
+    for slot in slots {
+        let index = top + slot.0;
+        if index < len {
+            pressed.write(AreaRowPressed { index });
+        }
+    }
 }
 
 /// The five rows an open list draws from `focus.top`, with the cursor
@@ -1113,7 +1254,7 @@ fn update_results_window(
                         if text_color.0 != color {
                             text_color.0 = color;
                         }
-                        super::auction::ellipsize(&row.name, NAME_GLYPHS)
+                        shorten_name(&row.name, NAME_WIDTH)
                     }
                     (SlotContent::Player(row), Part::MarkGlyph) => row.mark.glyph().to_string(),
                     (SlotContent::Player(row), Part::Language(slot)) => {
@@ -1756,13 +1897,44 @@ mod tests {
     }
 
     #[test]
-    fn the_window_shortens_a_ten_letter_name_and_keeps_a_shorter_one_whole() {
+    fn a_result_name_is_cut_by_its_drawn_width() {
+        // The reference's narrower column was not measured; 89 pt fits its cut.
+        let narrow_column = Length::points(89.0);
+        let repeat =
+            |first: char, rest: &str, count: usize| format!("{first}{}", rest.repeat(count - 1));
+        for whole in [
+            "Surveyfoun".to_string(),
+            "Surveyfour".to_string(),
+            "Surveysixn".to_string(),
+            "Surveysixr".to_string(),
+            repeat('I', "i", 10),
+            repeat('I', "i", 15),
+            repeat('W', "w", 8),
+        ] {
+            assert_eq!(shorten_name(&whole, NAME_WIDTH), whole);
+        }
+        for (name, cut) in [
+            ("Surveyfounx".to_string(), "Surveyfou\u{2026}"),
+            ("Surveyfounxy".to_string(), "Surveyfou\u{2026}"),
+            (repeat('W', "w", 10), "Wwwwwwww\u{2026}"),
+        ] {
+            assert_eq!(shorten_name(&name, NAME_WIDTH), cut);
+        }
+        for name in ["Surveysixn", "Surveysixr"] {
+            assert_eq!(shorten_name(name, narrow_column), "Surveysix\u{2026}");
+        }
+    }
+
+    #[test]
+    fn the_window_shortens_only_a_name_too_wide_for_its_column() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
-        scene.snapshot.player_search =
-            answer(vec![hidden("Surveysixn", 107), hidden("Surveyfou", 107)], 2);
+        scene.snapshot.player_search = answer(
+            vec![hidden("Surveyfounx", 107), hidden("Surveysixn", 107)],
+            2,
+        );
         app.insert_resource(scene);
         let mut stack = MenuStack::direct(MenuKind::Search);
         stack.search_results = Some(SearchResultsFocus {
@@ -1782,10 +1954,10 @@ mod tests {
             .collect();
         assert_eq!(names.len(), 2, "{names:?}");
         assert!(
-            names.contains(&"Surveysix\u{2026}".to_string()),
+            names.contains(&"Surveyfou\u{2026}".to_string()),
             "{names:?}"
         );
-        assert!(names.contains(&"Surveyfou".to_string()), "{names:?}");
+        assert!(names.contains(&"Surveysixn".to_string()), "{names:?}");
     }
 
     #[test]
@@ -1871,5 +2043,65 @@ mod tests {
         app.insert_resource(InputMode::World);
         app.update();
         assert_eq!(display(&app), Display::Flex);
+    }
+
+    #[test]
+    fn a_pointed_area_row_takes_the_cursor_and_a_press_reports_it() {
+        use crate::hud::list_hover::test_pointer::move_mouse;
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::backend::HitData;
+        use bevy::picking::events::Pointer;
+        use bevy::picking::pointer::{Location, PointerButton, PointerId, PointerInput};
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        // Scrolled by one: slot 1 draws row 2, All Areas.
+        stack.search_area = Some(ListFocus { cursor: 1, top: 1 });
+        let mut app = App::new();
+        app.add_message::<PointerInput>()
+            .add_message::<PointerPress>()
+            .add_message::<AreaRowPressed>()
+            .insert_resource(InputMode::Menu(stack))
+            .init_resource::<SceneState>()
+            .insert_resource(SearchAreaTable::default())
+            .add_systems(Startup, spawn_area_list)
+            .add_systems(Update, (area_list_hover, area_list_press));
+        app.update();
+        let world = app.world_mut();
+        let row = world
+            .query::<(Entity, &AreaListSlot)>()
+            .iter(world)
+            .find_map(|(row, slot)| (slot.0 == 1).then_some(row))
+            .unwrap();
+        app.world_mut().entity_mut(row).insert(Hovered(true));
+        move_mouse(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
+        app.world_mut().write_message(PointerPress {
+            entity: row,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1280,
+                        height: 720,
+                    },
+                    position: Vec2::ZERO,
+                },
+            ),
+            button: PointerButton::Primary,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            count: 1,
+        });
+        app.update();
+        let pressed: Vec<AreaRowPressed> = app
+            .world_mut()
+            .resource_mut::<Messages<AreaRowPressed>>()
+            .drain()
+            .collect();
+        assert_eq!(pressed, [AreaRowPressed { index: 2 }]);
     }
 }

@@ -2548,6 +2548,8 @@ pub struct FfxiRenderActor {
 
     /// The countdown to this actor's next blink ([`eye_blink`]).
     blink: BlinkTimer,
+    /// Which of the actor's two idle names it plays now ([`idle_pick`]).
+    idle_pick: IdlePick,
     mouth: MouthTalk,
     /// The motion tag the mouth clip is looked up by.
     mouth_tag: [u8; 4],
@@ -4997,6 +4999,7 @@ pub fn make_render_actor(
         side_step_latch: actor_state::SideStepFlipLatch::default(),
         wire_animation: ffxi_proto::decode::animation::NONE,
         blink: BlinkTimer::new(world_id),
+        idle_pick: IdlePick::new(world_id),
         mouth: MouthTalk::default(),
         mouth_tag: mouth_talk::DEFAULT_MOUTH_TAG,
         anim_modes: ActorAnimModes::default(),
@@ -10387,6 +10390,11 @@ pub fn tick_live_ffxi_actors(
             } else {
                 snap.map_or(ffxi_proto::decode::animation::NONE, |s| s.animation)
             };
+            let wire_animation = actor.wire_animation;
+            let second_idle = actor
+                .idle_pick
+                .advance(elapsed_frames, wire_animation);
+            actor.inputs.second_idle = second_idle;
 
             // Retail aims nothing until both look-at gates pass: the wire status byte alone can drop the
             // target, and a live 0x89 LockLookAt task does the same from an action (crate::look_at_gates).
@@ -11134,6 +11142,14 @@ pub fn update_ffxi_actor_point_lights(
             &sel.indices,
         )
         .filter(|best| best.strength >= AREA_LIGHT_STRENGTH)
+        .filter(|best| {
+            sel.ground.is_none_or(|ground| {
+                kuluu_render_gfx::zone_point_lights::floor_lamp_lays_shadow(
+                    &ground.lights,
+                    best.light.light_id,
+                )
+            })
+        })
         .map(|best| best.direction);
         let (point_pos, point_color, point_atten) = if settings.point_shadows() {
             kuluu_render_gfx::zone_point_lights::point_light_arrays_for(
@@ -22268,6 +22284,12 @@ mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]
 mod mouth_talk;
 use eye_blink::{advance_blink, BlinkTimer};
+#[path = "ffxi_actor_render/idle_pick.rs"]
+mod idle_pick;
+use idle_pick::IdlePick;
+#[cfg(test)]
+#[path = "ffxi_actor_render/idle_pick_tests.rs"]
+mod idle_pick_tests;
 pub use mouth_talk::feed_event_mouth;
 use mouth_talk::{advance_mouth, MouthTalk};
 #[path = "ffxi_actor_render/equipment_idle.rs"]

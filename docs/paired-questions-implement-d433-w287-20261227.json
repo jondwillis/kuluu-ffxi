@@ -1,0 +1,86 @@
+{
+ "date": "2026-12-27",
+ "actor": "implement-d433-w287",
+ "identities": {
+  "reference_pin": "4cb22de1",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "kuluu": "build a6301f049 (kuluu-stage44m, sha256 ad82722c143e); it does not hold 9bc6480d5"
+ },
+ "conditions": "Mac mini, a stage build running; load average 12 to 37. Items 1, 2 and 4 on ephemeral local servers, item 3 on shared xi-trial.",
+ "look_update": {
+  "beads": ["kuluu-next-f6s0.27.107", "kuluu-next-f6s0.27.108"],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "question": "Does the reference result of a look update to an empty or incomplete model follow the model or the actor?",
+  "method": "s2c 0x00E SendFlg 0x10, look.size 0, typed by each client with !inject; state read of entities[].model on both clients after each packet; frames 8 to 24 s after the packet.",
+  "packet_applied": "In every case both clients held the new model id after the packet.",
+  "cases": [
+   {"step": "A1", "actor": "Apairemant", "model": 47, "reference": "new body (hooded robe)", "kuluu": "new body (DAT 1347)", "result": "match"},
+   {"step": "A1", "actor": "Phamelise", "model": 49, "reference": "no body, no nameplate", "kuluu": "old body and nameplate", "result": "different"},
+   {"step": "A2", "actor": "Pourette", "model": 48, "reference": "no body, no nameplate", "kuluu": "old body and nameplate", "result": "different"},
+   {"step": "A3", "actor": "Machielle", "model": 46, "reference": "no body, no nameplate", "kuluu": "old body", "result": "different"},
+   {"step": "B1", "actor": "Machielle", "model": 2361, "reference": "moogle and nameplate", "kuluu": "moogle and nameplate", "result": "match"},
+   {"step": "C1", "actor": "Machielle", "model": 47, "reference": "new body (hooded robe)", "kuluu": "new body", "result": "match"},
+   {"step": "C2", "actor": "Pourette", "model": 49, "reference": "no body, no nameplate", "kuluu": "old body and nameplate", "result": "different"},
+   {"step": "C3", "actor": "Apairemant", "model": 46, "reference": "no body, no nameplate", "kuluu": "old body and nameplate", "result": "different"},
+   {"step": "C3", "actor": "Phamelise", "model": 48, "reference": "no body, no nameplate", "kuluu": "old body and nameplate", "result": "different"},
+   {"step": "C4/C5", "actor": "Machielle", "model": 50, "reference": "no body seen, no nameplate", "kuluu": "no body seen, no nameplate", "result": "match", "note": "The stall can hide a small model at this actor; C6 is the clear view."},
+   {"step": "C6", "actor": "Apairemant (after model 46)", "model": 50, "reference": "no body seen, no nameplate", "kuluu": "no body seen, no nameplate", "result": "match"}
+  ],
+  "answer": "The result follows the model, not the actor. 46, 48 and 49 draw nothing; 47 draws its own body; 2361 draws the moogle; 50 showed nothing in both clients.",
+  "not_reproduced": "survey-b64a-w89 recorded the old body kept for 47 on Machielle and 49 on Pourette. Both draw otherwise here. Its frames are not on this host, so the cause is unknown.",
+  "commits": "9bc6480d5 (in branch implement-d433-w276 and later; not on main, not in this build, uncompiled) removes the old root and hides the nameplate for a model with no skeleton or no skinned mesh. That agrees with the reference for 46, 48 and 49 and leaves 47 unchanged. It was not run here.",
+  "scored": "47 matched; 49 and 50 row to different (49); 46 and 48 row stays different.",
+  "evidence": "artifacts/implement-d433-w287/frames/, artifacts/implement-d433-w287/A1-state.txt, artifacts/implement-d433-w287/A2-state.txt, artifacts/implement-d433-w287/A3-state.txt, artifacts/implement-d433-w287/B1-state.txt, artifacts/implement-d433-w287/C1-state.txt, artifacts/implement-d433-w287/C2-state.txt, artifacts/implement-d433-w287/C3-state.txt, artifacts/implement-d433-w287/C4-state.txt, artifacts/implement-d433-w287/C6-state.txt, artifacts/implement-d433-w287/kuluu-look-log.txt"
+ },
+ "under_floor_placement": {
+  "beads": ["kuluu-next-zsg4c"],
+  "question": "Reference eye, look point and collision result in the first 20 frames after !pos -212.9 Y 459.4 106 from zone 118, Y 9 and 11.5.",
+  "method": "Reference only, --timing, FFXI_MOTIONLOG, 3 runs per height. replay.py fits one tick count per frame to the logged look heights, then runs the chart's eye steps (sim.py port) on the zone 106 camera triangles from the logged seat pose.",
+  "rest_eye_x": {"y9": [-3.0, -3.0, -3.0], "y11.5": [-3.0, 3.0, -3.0]},
+  "first_frames_eye_x": {
+   "y9a": [-4.0, -3.487, -2.456, -2.931, -2.984],
+   "y9b": [-4.0, -3.487, -2.362, -2.908, -2.972],
+   "y9c": [-4.0, -3.487, -2.362, -2.908, -2.972],
+   "y11a": [-4.0, -4.0, -4.0, -0.284, -1.033],
+   "y11b": [-4.0, -4.0, 0.189, 0.977, 1.606],
+   "y11c": [-4.0, -4.0, -0.484, -1.355, -1.976]
+  },
+  "replay": "No departing frame: all 22 frames of all 6 runs agree within 0.002 yalm in x and height.",
+  "ticks": "Each run: the lead step and the first 3 rise frames take the same k, then 2 per frame. k = 11, 9, 9 (Y 9) and 6, 8, 11 (Y 11.5). The fit error on the look height is 0.0001.",
+  "ticks_inference": "Not read from the binary: k fits a four-frame mean of the frame time over the load hitch.",
+  "sweep": "Replay with k from 2 to 15: Y 9 rests at +3.0 only for k = 3, the value of Kuluu's PLACEMENT_LEAD_TICKS and PLACEMENT_RISE_TICKS; every other k rests at -3.0. Y 11.5 rests at +3.0 for k = 2, 5, 8, near 0 for 3, else at -3.0.",
+  "other_kuluu_difference": "The reference seats from the sent point at Y 11.5 (eye -4.0, -2.483 over the floor). The port with Kuluu's 'whole pose under the floor starts from the feet' branch rests at -4.0, 2.64, which the reference never did.",
+  "evidence": "artifacts/implement-d433-w287/ref_motion.log, artifacts/implement-d433-w287/ng_y9a_motion.log, artifacts/implement-d433-w287/ng_y9b_motion.log, artifacts/implement-d433-w287/ng_y9c_motion.log, artifacts/implement-d433-w287/ng_y11a_motion.log, artifacts/implement-d433-w287/ng_y11b_motion.log, artifacts/implement-d433-w287/ng_y11c_motion.log, artifacts/implement-d433-w287/ng_replay.out, artifacts/implement-d433-w287/replay.py, artifacts/implement-d433-w287/sim.py, artifacts/implement-d433-w287/ng.py"
+ },
+ "selbina_wall_stop": {
+  "beads": ["kuluu-next-wws.34"],
+  "question": "Does the replay of Kuluu's own logged frames agree with the recorded rest within 0.1 yalm?",
+  "method": "Kuluu only, shared server, --timing, RUST_LOG=info,chase_cam=trace, heading 56, numpad8 3.0 s, numpad4 2.3 s (runs 1-3) or 2.65 s (runs 4-6). replay3.py uses the logged look point and elapsed time of each solve.",
+  "runs": [
+   {"run": 1, "from_stop_yalm": 1.614, "recorded_rest": 3.525, "replay_rest": 3.525},
+   {"run": 2, "from_stop_yalm": 1.688, "recorded_rest": 3.213, "replay_rest": 3.202},
+   {"run": 3, "from_stop_yalm": 1.586, "recorded_rest": 3.162, "replay_rest": 3.162},
+   {"run": 4, "from_stop_yalm": 0.066, "recorded_rest": 0.596, "replay_rest": 0.598},
+   {"run": 5, "from_stop_yalm": 0.014, "recorded_rest": 0.728, "replay_rest": 0.728},
+   {"run": 6, "from_stop_yalm": 0.083, "recorded_rest": 0.510, "replay_rest": 0.510}
+  ],
+  "answer": "Yes. All 6 rests agree within 0.011 yalm, near and full. No full rest was covered within 0.3 yalm of the stop; the three full rests ended 1.6 short of it. Load held the client at 10 to 28 fps.",
+  "evidence": "artifacts/implement-d433-w287/selbina/replay.out, artifacts/implement-d433-w287/selbina/replay3.py, artifacts/implement-d433-w287/selbina/walk3.py, artifacts/implement-d433-w287/selbina/run1-trace.log, artifacts/implement-d433-w287/selbina/run4-trace.log, artifacts/implement-d433-w287/selbina/run5-trace.log, artifacts/implement-d433-w287/selbina/run6-trace.log"
+ },
+ "bookshelf_turns": {
+  "beads": ["kuluu-next-i6k9"],
+  "question": "Share of the solved eye distances within 0.2 of a stored reference sample within 1 degree, at -110..-80 (expected 0.8) and -75..-55 (expected 0.9).",
+  "method": "Kuluu only, local server with the w48 layout staged by SQL on Surveyfoun (charid 16; the Trialyk credential file is not on this host), /furcc on, 3.0, pitch 0, two sets of 8 held 9 s turns. Solved eye: the 'final terrain test' line with the 0.2 step applied; it equals the 'Chase camera frame' eye.",
+  "shares": {
+   "set_1": {"-110..-80": "0.77 (82/107)", "-75..-55": "0.90 (138/153)", "drawn_polled": ["0.54", "0.76"]},
+   "set_2": {"-110..-80": "0.84 (48/57)", "-75..-55": "0.99 (73/74)", "drawn_polled": ["0.44", "0.84"]},
+   "pooled": {"-110..-80": "0.79 (130/164)", "-75..-55": "0.93 (211/227)"},
+   "reference_against_itself": {"-110..-80": "0.82", "-75..-55": "0.94"}
+  },
+  "answer": "-75..-55 meets 0.9. -110..-80 is 0.77, 0.84, pooled 0.79: at the 0.8 line within sampling spread (about 0.03), and 0.03 under the reference's own 0.82. The drawn camera stays far from the reference samples; 93 percent of polled drawn samples equal no solved eye.",
+  "limits": "One solve took 1 to 15 clock ticks under load (mostly 2 to 5); the reference turns ran 4 ticks a frame.",
+  "evidence": "artifacts/implement-d433-w287/shelf/score.out, artifacts/implement-d433-w287/shelf/score.py, artifacts/implement-d433-w287/shelf/turns.py, artifacts/implement-d433-w287/shelf/turns.json, artifacts/implement-d433-w287/shelf/mh_kuluu.png, artifacts/implement-d433-w287/shelf2/score.out, artifacts/implement-d433-w287/shelf2/turns.json"
+ },
+ "fixtures": "Surveyfoun on xi-trial: walked in Selbina, returned with !zone 234 (its login zone); the position inside 234 was not restored. No other shared row changed. Local server rows went with the servers."
+}

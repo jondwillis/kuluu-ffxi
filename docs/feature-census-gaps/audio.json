@@ -679,7 +679,7 @@
     "the loudness curve and real duration of the volume ramp",
     "whether a scene routine stage also changes music"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",
@@ -702,7 +702,7 @@
     "which Mog House uses model 724",
     "whether a job change without a zone change reapplies track 70"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",

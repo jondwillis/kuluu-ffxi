@@ -5304,7 +5304,6 @@
    "chart": "docs/charts/world-render-actor-shadow-direction.md#actor-shadow-direction",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "which lamps the floor cell at the test position lists (LT24, LT26, both or neither)",
     "that the shadow falls on the side away from the light (draw functions not followed)",
     "the lamps live strength factor at 22:00 and by day",
     "clock origin and compass direction of +x",

@@ -471,16 +471,74 @@ fn radar_removes_stale_out_of_range_hidden_and_missing_self_dots() {
     assert!(dot(&mut world, NPC_ID).is_none());
 }
 
+fn keeping_server_height(id: u32, kind: EntityKind, keeps: bool) -> kuluu_snapshot::Entity {
+    let mut entity = wire_entity(id, kind);
+    entity.position_update = Some(kuluu_snapshot::PositionUpdate {
+        counter: 0,
+        previous_counter: None,
+        revision: 0,
+        keeps_server_height: keeps,
+    });
+    entity
+}
+
 #[test]
-fn a_scenery_object_npc_has_no_dot_and_other_models_keep_theirs() {
+fn an_npc_that_keeps_the_server_height_has_no_dot() {
     let (mut world, _) = fixture();
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
-    for (modelid, drawn) in [(0x32, false), (0x34, true), (0x32, false)] {
-        let mut npc = wire_entity(NPC_ID, EntityKind::Npc);
-        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs(&mut world, "THF", false);
+    for (keeps, drawn) in [(true, false), (false, true), (true, false)] {
+        let mut npc = keeping_server_height(NPC_ID, EntityKind::Npc, keeps);
+        // The model of an auction counter does not decide the dot.
+        npc.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 0x32 });
+        let mob = keeping_server_height(MOB_ID, EntityKind::Mob, keeps);
         world.resource_mut::<EntityTable>().upsert(&npc);
+        world.resource_mut::<EntityTable>().upsert(&mob);
         world.run_system_once(update_compass_dots).unwrap();
-        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "model {modelid}");
+        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "flag {keeps}");
+        assert!(
+            dot(&mut world, MOB_ID).is_some(),
+            "the flag omits NPCs only"
+        );
+    }
+}
+
+#[test]
+fn every_dot_fades_with_height_and_is_gone_four_yalms_above_or_below() {
+    let (mut world, _) = fixture();
+    let actors = [
+        (NPC_ID, EntityKind::Npc, NPC_DOT_COLOR),
+        (MOB_ID, EntityKind::Mob, MOB_DOT_COLOR),
+        (PC_ID, EntityKind::Pc, PC_DOT_COLOR),
+        (PARTY_ID, EntityKind::Pc, PARTY_DOT_COLOR),
+        (PET_ID, EntityKind::Pet, PET_DOT_COLOR),
+    ]
+    .map(|(id, kind, color)| (add_actor(&mut world, id, kind, Vec3::X), id, color));
+    set_jobs(&mut world, "THF", false);
+    for (height, opacity) in [
+        (0.0, Some(1.0)),
+        (-2.0, Some(1.0)),
+        (2.5, Some(0.75)),
+        (-3.5, Some(0.25)),
+        (3.5, Some(0.25)),
+        (4.0, None),
+        (-8.0, None),
+        (1.0, Some(1.0)),
+    ] {
+        for (actor, id, color) in actors {
+            world.get_mut::<Transform>(actor).unwrap().translation = Vec3::new(1.0, height, 0.0);
+            world.run_system_once(update_compass_dots).unwrap();
+            let alpha = dot(&mut world, id).map(|(_, _, color)| color.alpha());
+            match opacity {
+                Some(opacity) => {
+                    let expected = color.alpha() * opacity;
+                    let alpha = alpha.expect("a dot near the player's height");
+                    assert!((alpha - expected).abs() < EPSILON, "{height}: {alpha}");
+                }
+                None => assert_eq!(alpha, None, "{height} yalm"),
+            }
+        }
     }
 }
 
@@ -724,4 +782,39 @@ fn track_arrow_mask_is_a_downward_triangle() {
     assert_eq!(alpha(side - 2, side / 2), 0);
     assert!(alpha(3, 1) > 0);
     assert_eq!(alpha(3, side - 2), 0);
+}
+
+/// Monster dot strength as NIN on the reference screen, by distance in yalms
+/// (docs/stage44-check-implement-d433-w263-20261227.json), within the 0.1 tolerance.
+#[test]
+fn a_nin_mob_dot_blends_on_stored_bytes_to_the_reference_strength() {
+    let mask = Handle::<Image>::default();
+    let drawn_alpha = |alpha: f32| {
+        let (fill, quad) = dot_paint(MOB_DOT_COLOR.with_alpha(alpha), Some(&mask));
+        assert_eq!(fill, Color::NONE);
+        let quad = quad.expect("the byte-space pass draws the dot");
+        assert_eq!(quad.blend, ByteSpaceUiBlend::SourceAlphaOver);
+        assert_eq!(quad.tint_argb, DOT_NEUTRAL_TINT);
+        (f32::from(quad.prepared.loaded_colors[0][3]) * 2.0 / 255.0).min(1.0)
+    };
+    for (distance, reference) in [
+        (23.0, 1.0),
+        (26.0, 0.74),
+        (30.0, 0.53),
+        (34.0, 0.13),
+        (35.5, 0.0),
+    ] {
+        let opacity = radar_opacity_within(distance, NIN_MOB_RANGE_YALMS).unwrap();
+        let drawn = drawn_alpha(opacity);
+        assert!((drawn - reference).abs() <= 0.1, "{distance}: {drawn}");
+        let half_height = opacity * radar_height_opacity(3.0).unwrap();
+        assert!((drawn_alpha(half_height) - half_height).abs() <= 1.0 / 255.0);
+    }
+}
+
+#[test]
+fn a_dot_without_the_byte_space_pass_keeps_its_ui_colour() {
+    let (fill, quad) = dot_paint(MOB_DOT_COLOR, None);
+    assert_eq!(fill, MOB_DOT_COLOR);
+    assert!(quad.is_none());
 }

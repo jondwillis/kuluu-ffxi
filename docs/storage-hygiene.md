@@ -264,10 +264,11 @@ python3 scripts/artifact_store.py evidence-dir [--actor ACTOR]                 #
 python3 scripts/artifact_store.py locate PATH...                              # find where an old cited path went; read-only
 ```
 
-- `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.
+- `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, a directory without files, and `artifacts/network`, which holds `login.cert`.
   It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
 - Run `publish` from a worker worktree. It reads that worktree's `artifacts/NAME` first, then the main checkout's. The index, tier ids and store lock stay in the main checkout.
-- `evidence-dir` takes the actor from `BEADS_ACTOR`. It moves a worktree's real `artifacts/<actor>` to the main checkout once.
+- `evidence-dir` takes the actor from `BEADS_ACTOR`. In the worktree of a worker of that actor, it takes the worker's name.
+  It moves a worktree's real `artifacts/<actor>` to the main checkout once.
   It refuses when both directories exist; move the files by hand, then rerun.
 - `locate PATH` checks a live worktree, `build/worktree-archive/<branch>`, `artifacts/worktree-archive-<branch>`, then the local and shared indexes.
   It prints the path, or the store name to `fetch` and the host that published it. It exits 1 when a path is missing.

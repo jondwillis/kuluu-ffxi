@@ -37,6 +37,13 @@ impl PosMode {
         )
     }
 
+    /// Whether a placement with this mode byte also seats the camera behind the new facing. The
+    /// reference handler at 0x1009EE60 (game 30261102_0) calls its camera reset for modes 0, 1, 5
+    /// and 7; modes 3 and 6 move the player and leave the camera alone.
+    pub fn raw_reseats_camera(raw: u8) -> bool {
+        !matches!(Self::from_u8(raw), Some(Self::Pop | Self::Materialize))
+    }
+
     /// The model routine this mode starts on the named entity, if any
     /// (docs/model-special-mode-rule-implement-084c-w531-20261225.json, `pop_routines`).
     pub fn pop_routine(&self) -> Option<[u8; 4]> {

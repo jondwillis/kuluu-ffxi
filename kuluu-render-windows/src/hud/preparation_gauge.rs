@@ -18,6 +18,9 @@ pub struct PreparationGaugePlugin;
 
 impl Plugin for PreparationGaugePlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<super::interaction_lock::InteractionLockPlugin>() {
+            app.add_plugins(super::interaction_lock::InteractionLockPlugin);
+        }
         app.init_resource::<PreparationScope>()
             .init_resource::<PreparationGauge>()
             .init_resource::<PreparationActionIds>()

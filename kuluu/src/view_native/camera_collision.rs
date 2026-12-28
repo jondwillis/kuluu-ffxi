@@ -1107,7 +1107,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         descendants,
         meshes,
     );
-    let terrain = zone_bvh.0.as_ref().map(|zone| CameraWorld {
+    // The tree of the zone the player left must not settle a placement in the new one: it finds
+    // nothing there, and the placement would be spent before the new zone's collision arrives.
+    let zone_file = kuluu_render::snapshot::effective_zone_file_id(&scene_state.snapshot);
+    let terrain = zone_bvh.of_zone(zone_file).map(|zone| CameraWorld {
         zone,
         doors: door_boxes.as_deref().and_then(CameraDoorBoxes::bvh),
         furniture: &furniture,
@@ -1602,6 +1605,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         ),
         _ => None,
     };
+    if placement.is_some() && settled.is_some() {
+        // A later seat, such as an event's, has nothing to do with a seed under the floor.
+        chase.seat_rise = chase.seat_rise.max(0.0);
+    }
     let eye = match (placed, settled) {
         (Some((placed, holdoff)), _) => {
             eye_holdoff = holdoff;
@@ -1647,7 +1654,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
     };
     // Without zone collision, shorten the boom so the eye never drops a full
     // EYE_FLOOR_BELOW_PIVOT under the pivot. With it, the terrain test keeps the eye off the ground.
-    if dir.y < 0.0 && zone_bvh.0.is_none() {
+    if dir.y < 0.0 && terrain.is_none() {
         effective = effective.min((EYE_FLOOR_BELOW_PIVOT / -dir.y).max(CAMERA_MIN_DISTANCE));
     }
     // The free eye already moves at the reference's rate; the cache only eases a real wall
