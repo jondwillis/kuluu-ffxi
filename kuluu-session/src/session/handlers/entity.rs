@@ -246,6 +246,9 @@ pub(super) fn handle(
                         duration_ms,
                     });
                 }
+                if fm.unique_no == self_char_id && fm.raw_mode == decode::POS_MODE_DROPS_SUB_AREA {
+                    let _ = event_tx.send(AgentEvent::SubAreaDropped);
+                }
                 if let Some(routine) = fm.mode.pop_routine() {
                     let _ = event_tx.send(AgentEvent::ActorPop {
                         actor_id: fm.unique_no,

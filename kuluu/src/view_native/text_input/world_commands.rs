@@ -666,9 +666,9 @@ fn run_context_command(
             Some(InputMode::World)
         }
         WorldCommand::CallForHelp => {
-            // The request `/help` sends.
+            // The request `/help` sends. The list stays open, also when the server refuses.
             send_self_action(&writers.cmd_tx, scene, "Call for Help", ActionKind::Help);
-            Some(InputMode::World)
+            None
         }
         WorldCommand::Check => {
             let target = target?;
@@ -937,7 +937,7 @@ fn effects(
         let Some(command) = WorldCommand::from_id(row.id) else {
             continue;
         };
-        if sideways && command == WorldCommand::Disengage {
+        if sideways && matches!(command, WorldCommand::Disengage | WorldCommand::CallForHelp) {
             call_for_help::swap(stack, writers.options.as_deref());
             continue;
         }

@@ -101,10 +101,37 @@ pub(crate) fn gather_sub_target_entities(
         .collect()
 }
 
+/// The cursor of a typed or macro line that waits for its pick, carrying the
+/// range of the line's command. Only `/attack` has a read range among the held
+/// lines.
+pub(crate) fn open_held_line_sub_target(
+    line: &str,
+    narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
+    current_target: Option<u32>,
+    scene_state: &mut SceneState,
+) -> Option<InputMode> {
+    let mut mode = open_sub_target_narrowed(
+        kuluu_render::input_mode::SubTargetAction::HeldLine,
+        narrow,
+        current_target,
+        scene_state,
+        InputMode::World,
+    )?;
+    let attack = line
+        .split_whitespace()
+        .next()
+        .is_some_and(|word| word.eq_ignore_ascii_case("/attack"));
+    if let InputMode::SubTarget(state) = &mut mode {
+        state.held_range = attack.then_some(kuluu_render::input_mode::ATTACK_COMMAND_RANGE);
+    }
+    Some(mode)
+}
+
 /// Open the reference sub-target confirm step for `action`. Returns None (stay
 /// in the current mode) when nothing in range qualifies, echoing the reference's
 /// refusal line. Every cursor starts on the main target when the action can take it, "Switch
 /// Target" included (docs/engaged-attack-subtarget-observations-20261202.json).
+/// A held line's cursor leaves a hostile main target for the caster.
 pub(crate) fn open_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     current_target: Option<u32>,
@@ -114,6 +141,12 @@ pub(crate) fn open_sub_target(
     use kuluu_render::sub_target;
     let flags = sub_target::action_flags(action);
     let ents = gather_sub_target_entities(scene_state);
+    let current_target = match action {
+        kuluu_render::input_mode::SubTargetAction::HeldLine => {
+            sub_target::token_start_target(flags, current_target, &ents)
+        }
+        _ => current_target,
+    };
     let candidate = sub_target::initial_candidate(flags, current_target, &ents);
     let Some(candidate) = candidate else {
         push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
@@ -151,7 +184,7 @@ const TYPED_ST_KINDS: u16 = ffxi_vocab::valid_target::TargetFlags::SELF
     | ffxi_vocab::valid_target::TargetFlags::NPC
     | ffxi_vocab::valid_target::TargetFlags::ENEMY;
 
-/// Opens on the main target when it is set and in reach, else on the caster.
+/// Opens on the main target when it is set, in reach and not hostile, else on the caster.
 pub(crate) fn open_typed_spell_sub_target(
     action: kuluu_render::input_mode::SubTargetAction,
     narrow: Option<ffxi_vocab::valid_target::TargetFlags>,
@@ -170,7 +203,7 @@ pub(crate) fn open_typed_spell_sub_target(
     }
     let flags = ffxi_vocab::valid_target::TargetFlags(TYPED_ST_KINDS);
     let ents = gather_filtered_sub_targets(scene, narrow.map(|n| n.0));
-    let candidate = current_target
+    let candidate = sub_target::token_start_target(flags, current_target, &ents)
         .filter(|id| {
             ents.iter()
                 .any(|e| e.id == *id && sub_target::entity_valid(flags, e))
@@ -275,6 +308,12 @@ pub(crate) fn open_sub_target_narrowed(
     use kuluu_render::sub_target;
     let flags = sub_target::action_flags(action);
     let ents = gather_filtered_sub_targets(scene_state, Some(narrow.0));
+    let current_target = match action {
+        kuluu_render::input_mode::SubTargetAction::HeldLine => {
+            sub_target::token_start_target(flags, current_target, &ents)
+        }
+        _ => current_target,
+    };
     let Some(candidate) = sub_target::initial_candidate(flags, current_target, &ents) else {
         push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
         return None;

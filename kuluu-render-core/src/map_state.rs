@@ -84,8 +84,9 @@ impl MinimapAabb {
     /// The reference does not clamp: it divides the pixel past the border by the cell size toward
     /// zero, so a position off the sheet reads past O, past 15, or at 0 and below
     /// (docs/shadow-map-cell-light-fade-rules-static-read-implement-084c-w715-20261226.json,
-    /// `map_cell`). What it draws for a column left of A or past Z is not observed; those read A
-    /// and Z.
+    /// `map_cell`). The column is the byte `'A' + n` whatever n is, printed as one character
+    /// (`FFXiMain.dll` 30261102_0 VA 0x101F8C10, `(%c-%d)`), so a position left of A reads `@`,
+    /// then digits.
     pub fn world_to_grid(&self, world: Vec3) -> (char, i16) {
         let span = self.max - self.min;
         // `north_sign` turns world south (+z) into the axis the rounding runs on.
@@ -102,8 +103,9 @@ impl MinimapAabb {
         };
         let east = cell(world.x, self.min.x, span.x, 1.0);
         let south = cell(world.z, self.min.y, span.y, -1.0);
-        let column = east.clamp(0, i32::from(b'Z' - b'A')) as u8;
-        ((b'A' + column) as char, (south + 1) as i16)
+        // `%c` takes the low byte.
+        let column = (i32::from(b'A') + east) as u8;
+        (char::from(column), (south + 1) as i16)
     }
 }
 

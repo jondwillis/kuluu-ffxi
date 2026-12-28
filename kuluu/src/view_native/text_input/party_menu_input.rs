@@ -125,6 +125,10 @@ fn party_menu_key(
         level_sync_key(key, bindings, stack, scene_state);
         return true;
     }
+    if stack.autogroup_question.is_some() {
+        autogroup_question_key(key, bindings, stack);
+        return true;
+    }
     if stack.member_options.is_some() {
         member_options_key(key, bindings, stack, scene_state);
         return true;
@@ -181,6 +185,29 @@ fn member_options_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, sce
                 .and_then(|index| scene.snapshot.party_member_list.rows.get(index))
                 .map(|member| Box::new((action, member.name.clone())));
         }
+    }
+}
+
+/// The request-history question owns every key. What Escape did there was not
+/// read; here it drops the question and sends nothing.
+fn autogroup_question_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack) {
+    let Some(question) = stack.autogroup_question.as_mut() else {
+        return;
+    };
+    if bindings.matches_logical(Action::NavCancel, key) {
+        stack.autogroup_question = None;
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        question.answered = true;
+    } else if [
+        Action::NavUp,
+        Action::NavDown,
+        Action::NavLeft,
+        Action::NavRight,
+    ]
+    .into_iter()
+    .any(|action| bindings.matches_logical(action, key))
+    {
+        question.choice = 1 - question.choice.min(1);
     }
 }
 

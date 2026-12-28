@@ -28,6 +28,7 @@ pub mod furnishing;
 pub mod goal_store;
 pub mod inbound_injection;
 pub mod job_mastery_record;
+pub mod jump_ruling;
 pub mod local_menu;
 mod raw_text;
 pub mod style_lock_record;

@@ -119,6 +119,27 @@ pub fn initial_candidate(
         .map(|e| e.id)
 }
 
+/// The main target a typed token's cursor starts from. When it is hostile and
+/// the token takes the caster, the reference starts on the caster instead
+/// (`FFXiMain.dll` 30261102_0 VA 0x1015A7A0). A token such as `<stnpc>` leaves
+/// the caster out, so the hostile target keeps the cursor.
+pub fn token_start_target(
+    flags: TargetFlags,
+    current_target: Option<u32>,
+    entities: &[SubTargetEntity],
+) -> Option<u32> {
+    let hostile = entities
+        .iter()
+        .any(|e| Some(e.id) == current_target && e.is_enemy && entity_valid(flags, e));
+    let caster = entities
+        .iter()
+        .find(|e| e.is_self && entity_valid(flags, e));
+    match caster {
+        Some(caster) if hostile => Some(caster.id),
+        _ => current_target,
+    }
+}
+
 /// Next/previous candidate (Tab / Shift-Tab, arrow keys). The order sweeps the
 /// camera's view clockwise from straight ahead, so the first Tab picks the
 /// candidate nearest the screen centre line on the right and the cycle then
@@ -370,6 +391,21 @@ mod tests {
         let flags = TargetFlags(TargetFlags::SELF);
         let ents = [me(), mob(7, 5.0)];
         assert_eq!(initial_candidate(flags, Some(7), &ents), Some(1));
+    }
+
+    #[test]
+    fn a_token_cursor_leaves_a_hostile_target_for_the_caster() {
+        let flags = action_flags(SubTargetAction::HeldLine);
+        let friend = SubTargetEntity {
+            is_pc: true,
+            ..ent(9, 4.0)
+        };
+        let ents = [me(), mob(10, 5.0), friend];
+        assert_eq!(token_start_target(flags, Some(10), &ents), Some(1));
+        assert_eq!(token_start_target(flags, Some(9), &ents), Some(9));
+        assert_eq!(token_start_target(flags, None, &ents), None);
+        // `<stnpc>` has no caster among its candidates.
+        assert_eq!(token_start_target(flags, Some(10), &ents[1..]), Some(10));
     }
 
     #[test]

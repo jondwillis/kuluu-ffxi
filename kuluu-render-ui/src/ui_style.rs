@@ -976,6 +976,8 @@ pub mod theme {
     /// The in-range sub-target arrow: the reference's blue-violet, hue about 247 degrees
     /// (docs/target-expressions-and-font-colour-paired-observations-implement-0e8f-w68-20261224.json).
     pub const SUB_TARGET_ARROW: Color = Color::srgb_u8(110, 98, 200);
+    /// A sub-target mark at the pending command's range.
+    pub const SUB_TARGET_LIMIT: Color = Color::srgb_u8(208, 196, 72);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
     /// Neutral grey of the reference status EXP and NEXT Level lines, about (111, 111, 115).
     pub const NEUTRAL_GREY: Color = Color::srgb_u8(111, 111, 115);

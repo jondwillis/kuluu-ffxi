@@ -17,14 +17,14 @@ use kuluu_snapshot::SceneSnapshot;
 
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
 pub use kuluu_render_ui::menu_nav::{
-    LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit, PartyMemberPick,
-    PartyPickAction, PartyRole,
+    AutoGroupQuestion, LevelSyncQuestion, LevelSyncState, PartyIntent, PartyLanguagesEdit,
+    PartyMemberPick, PartyPickAction, PartyRole,
 };
 
 /// The config word bits the solo Party rows read: seek party (raised by
 /// Seek Party) and autogroup (raised by Autogroup).
 const SEEK_FLAG: u32 = 0x0000_0001;
-const AUTO_PARTY_FLAG: u32 = 0x0000_8000;
+pub const AUTO_PARTY_FLAG: u32 = 0x0000_8000;
 /// Request acceptance mode (Party > Request).
 const REQUEST_FLAG: u32 = 0x2000_0000;
 
