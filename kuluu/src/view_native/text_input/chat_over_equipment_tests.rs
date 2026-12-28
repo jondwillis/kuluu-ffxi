@@ -313,3 +313,19 @@ fn equipset_with_no_gear_window_open_wears_the_set_without_a_line() {
         "one request for the whole set: {sent:?}"
     );
 }
+
+#[test]
+fn a_second_equipset_inside_the_hold_off_is_a_command_error() {
+    let (mut app, mut rx) = app(MenuStack::root());
+    app.init_resource::<Time<Real>>();
+    store_body_removal_set(&mut app);
+    assert!(run_macro_line(&mut app, WEAR_SET).is_empty());
+    assert!(sent_equip(&mut rx));
+    assert_eq!(
+        run_macro_line(&mut app, WEAR_SET),
+        [CommandFeedback::CommandError {
+            echo: WEAR_SET.to_string()
+        }]
+    );
+    assert!(!sent_equip(&mut rx));
+}
