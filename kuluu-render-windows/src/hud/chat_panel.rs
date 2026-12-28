@@ -64,7 +64,8 @@ const QUEUE_HURRY_LINES: usize = 4;
 const QUEUE_HURRY_RATE: f32 = 20.0;
 /// Past this many waiting lines they all enter at once.
 const QUEUE_FLUSH_LINES: usize = 64;
-/// Float slack on the entry test, so a line due exactly now enters now.
+/// Float slack on the entry test, so a line enters only once the scroll time is below its
+/// share.
 const QUEUE_SLACK_SECS: f32 = 1e-4;
 /// Padding plus border, top and bottom.
 const PANEL_CHROME_PX: f32 = 6.0;
@@ -276,10 +277,11 @@ impl ChatPanelDecay {
         } else {
             1.0
         };
-        self.scroll_secs = (self.scroll_secs - dt * rate).max(0.0);
+        // A frame counts as one sixtieth at least, as in the reference.
+        self.scroll_secs = (self.scroll_secs - dt.max(1.0 / 60.0) * rate).max(0.0);
         let before = self.waiting;
         while self.waiting > 0
-            && self.scroll_secs <= self.waiting as f32 * LINE_SCROLL_SECS + QUEUE_SLACK_SECS
+            && self.scroll_secs < self.waiting as f32 * LINE_SCROLL_SECS - QUEUE_SLACK_SECS
         {
             self.waiting -= 1;
         }

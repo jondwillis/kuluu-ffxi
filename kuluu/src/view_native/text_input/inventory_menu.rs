@@ -228,7 +228,7 @@ pub(super) fn inventory_key(
     // the enhanced bag tabs add the other bags to that cycle. Up/Down clamp at
     // both ends, and Left/Right shift cursor and page together by a full row
     // count.
-    use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
+    use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId};
     use kuluu_render::hud::item_screen::step_cursor;
     if let MenuKind::ItemRetrieve {
         index, quantity, ..
