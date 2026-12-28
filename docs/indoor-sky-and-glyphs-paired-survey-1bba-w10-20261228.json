@@ -1,0 +1,45 @@
+{
+ "schema": 1,
+ "date": "2026-12-28",
+ "actor": "survey-1bba-w10",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": {
+  "commit": "6ce364a52",
+  "build": "kuluu-stage51",
+  "profile": "run-client.py baseline, --timing"
+ },
+ "server": "local slot 0 (--why weather)",
+ "characters": "reference Surveythrr (13), Kuluu Surveythrn (14)",
+ "evidence_root": "artifacts/survey-1bba-w10",
+ "cases": [
+  {
+   "bead": "kuluu-next-dwfc.8.12",
+   "result": "matched",
+   "subject": "indoor sky background, zone 32 (Sealions Den), weather none (fine)",
+   "pose": "zone 32, !pos -140 -23.3 -446 32, default follow camera, focal 350 both; Kuluu chase yaw -1.5708 pitch 0.3588 distance 4; the frames overlay",
+   "boxes": "mean RGB, sky [400,20,620,80] and low [300,150,600,185]; dome and cloud layers together",
+   "reading": {
+    "05:21": "ref (145,137,98)/(136,135,116), Kuluu (145,136,98)/(134,134,116)",
+    "05:40": "ref (162,151,108)/(158,154,127), Kuluu (163,152,109)/(159,155,128)",
+    "05:50": "ref (165,154,110)/(165,158,129), Kuluu (166,154,110)/(164,157,128)",
+    "06:00": "ref (163,151,109)/(167,159,128), Kuluu (164,152,109)/(166,158,129)",
+    "06:10": "ref (173,161,115)/(185,176,136), Kuluu (179,165,118)/(190,179,140)",
+    "06:30": "ref (199,184,132)/(229,210,160), Kuluu (208,193,139)/(228,209,161)",
+    "12:00": "ref (109,148,175)/(182,193,189), Kuluu (112,150,176)/(185,196,190)"
+   },
+   "answer": "Not black in either client. The background follows the sky ring colours; both clients agree within 9 of 255 in every channel at every sample.",
+   "band_blend": "No visible effect in zone 32: byte 94 is 16 in all 15 fine records, so blending sky_bands changes nothing there.",
+   "limits": "The two fine records at 05:30 and 06:30 are equal, but the screen colour still rose from 05:21 to 06:30 in both clients; cause not studied. Zone 155 mist, where byte 94 crosses 2, was not observed.",
+   "evidence": [
+    "artifacts/survey-1bba-w10/sky/v0600_ref.png",
+    "artifacts/survey-1bba-w10/sky/v0600_kuluu.png",
+    "artifacts/survey-1bba-w10/sky/v1200_ref.png",
+    "artifacts/survey-1bba-w10/sky/v1200_kuluu.png"
+   ]
+  }
+ ]
+}
