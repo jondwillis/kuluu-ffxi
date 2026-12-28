@@ -522,6 +522,16 @@
    "bead": "kuluu-next-f6s0.28.37",
    "evidence": "docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json; artifacts/survey-b64a-w90/",
    "identity": "b64a-w90-dcaa04d5f"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery send: text colour of the item list's cursor row",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "White on a pink bar in the reference; yellow on the same bar in Kuluu.",
+   "bead": "kuluu-next-f6s0.28.38",
+   "evidence": "artifacts/survey-b64a-w90/delivery/d9_side.png; docs/delivery-alt-event3535-paired-observations-survey-b64a-w90-20261227.json",
+   "identity": "b64a-w90-dcaa04d5f"
   }
  ]
 }
