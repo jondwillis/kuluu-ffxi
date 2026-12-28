@@ -11065,9 +11065,10 @@ pub fn update_ffxi_render_actor_lighting(
     let minutes =
         (kuluu_render_gfx::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32;
     // Actors fog through the entity range of the area they stand in, not the terrain range.
-    let fog_scale =
-        graphics.map_or(1.0, |g| g.draw_distance_scale) * clipping.map_or(1.0, |c| c.actors);
+    let settings_scale = graphics.map_or(1.0, |g| g.draw_distance_scale);
+    let clipping = clipping.as_deref().copied().unwrap_or_default();
     let entity_fog = |record: &ffxi_dat::weather::WeatherRecord| {
+        let fog_scale = settings_scale * clipping.in_zone(Some(record)).actors;
         kuluu_render_gfx::weather::fog_range(
             record,
             kuluu_render_gfx::weather::FogClass::Entity,

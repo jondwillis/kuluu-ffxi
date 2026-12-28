@@ -810,15 +810,16 @@ fn update_zone_material_lighting(
     global.1.clear();
     // Each terrain block fogs through its own area's landscape range, and a block without an
     // area through the zone's.
-    let fog_scale =
-        settings.map_or(1.0, |s| s.draw_distance_scale) * clipping.map_or(1.0, |c| c.world);
+    let settings_scale = settings.map_or(1.0, |s| s.draw_distance_scale);
+    let clipping = clipping.as_deref().copied().unwrap_or_default();
+    let landscape_fog = |record: &ffxi_dat::weather::WeatherRecord| {
+        let fog_scale = settings_scale * clipping.in_zone(Some(record)).world;
+        crate::weather::fog_range(record, crate::weather::FogClass::Landscape, fog_scale).uniform()
+    };
     global.0.fog_range = weather
         .as_deref()
         .and_then(|w| w.current)
-        .map_or(Vec4::ZERO, |rec| {
-            crate::weather::fog_range(&rec, crate::weather::FogClass::Landscape, fog_scale)
-                .uniform()
-        });
+        .map_or(Vec4::ZERO, |rec| landscape_fog(&rec));
     if let (Some(weather), Some(clock), Some(zone)) = (weather, clock, zone_lighting) {
         let sky = crate::sun_moon::vana_sky_from_clock(&clock);
         const MINUTES_PER_HOUR: f32 = 60.0;
@@ -834,9 +835,7 @@ fn update_zone_material_lighting(
             uniform.dir0_color = land.sun_color.extend(land.sun_k);
             uniform.dir1_dir = (-land.moon_dir).normalize_or_zero().extend(0.0);
             uniform.dir1_color = land.moon_color.extend(land.moon_k);
-            uniform.fog_range =
-                crate::weather::fog_range(&record, crate::weather::FogClass::Landscape, fog_scale)
-                    .uniform();
+            uniform.fog_range = landscape_fog(&record);
             global.1.insert(area, uniform);
         }
     }

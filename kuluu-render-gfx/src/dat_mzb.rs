@@ -151,6 +151,7 @@ impl Default for DrawDistance {
 /// The Config > Misc. 2 Clipping Plane factors. The original field handler
 /// writes one value to both the world and the actor draw scale. Both multiply
 /// the graphics-quality scale before the zone floor applies.
+/// [`ClippingPlane::in_zone`] gives the factors a zone draws with.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
 pub struct ClippingPlane {
     pub world: f32,
@@ -162,6 +163,32 @@ impl ClippingPlane {
     pub const MAX_POSITION: u16 = 25;
     /// Each position advances both factors by this step, from 0.50 to 1.00.
     const STEP: f32 = 0.02;
+    /// A zone that authors a draw distance above this also halves a lowered setting.
+    const HALVING_ZONE_DISTANCE: f32 = 500.0;
+    /// A factor below this counts as lowered: every position but the highest.
+    const LOWERED_BELOW: f32 = 0.99;
+    const HALVING: f32 = 0.5;
+
+    /// The factors in a zone whose weather record is `record`.
+    ///
+    /// Identified binary 30261102_0, the scale getter at 0x1018A880: the draw distance, the
+    /// radial LOD limit and the fog range all take this value. Zone 291 authors 1000 and the
+    /// reference draws to 370 view depth at position 12
+    /// (docs/zone291-dome-ridge-clipping-paired-observations-implement-084c-w11-20261223.json).
+    pub fn in_zone(self, record: Option<&ffxi_dat::weather::WeatherRecord>) -> Self {
+        let wide = record.is_some_and(|r| r.max_far_clip > Self::HALVING_ZONE_DISTANCE);
+        let scale = |factor: f32| {
+            if wide && factor < Self::LOWERED_BELOW {
+                factor * Self::HALVING
+            } else {
+                factor
+            }
+        };
+        Self {
+            world: scale(self.world),
+            actors: scale(self.actors),
+        }
+    }
 
     /// The observed field handler: `(position + 25) * 0.02` for both scales.
     pub fn from_position(position: u16) -> Self {
@@ -2625,14 +2652,19 @@ pub struct ZoneChunkCullSettings<'w> {
     draw: Res<'w, DrawDistance>,
     settings: Res<'w, crate::graphics::GraphicsSettings>,
     clipping: Option<Res<'w, ClippingPlane>>,
+    weather: Option<Res<'w, crate::weather::ZoneWeather>>,
 }
 
 impl ZoneChunkCullSettings<'_> {
     pub fn cull(&self) -> ZoneChunkCull {
+        let record = self
+            .weather
+            .as_deref()
+            .and_then(|w| w.area_current.or(w.current));
+        let clipping = self.clipping.as_deref().copied().unwrap_or_default();
         ZoneChunkCull {
             draw_distance_sq: self.draw.world * self.draw.world,
-            draw_scale: self.settings.draw_distance_scale
-                * self.clipping.as_ref().map_or(1.0, |c| c.world),
+            draw_scale: self.settings.draw_distance_scale * clipping.in_zone(record.as_ref()).world,
         }
     }
 }
@@ -4117,7 +4149,9 @@ pub fn resolve_draw_distance(
     mut last: Local<Option<(f32, f32)>>,
 ) {
     let rec = zone_weather.area_current.or(zone_weather.current);
-    let clipping = clipping.map_or_else(ClippingPlane::default, |c| *c);
+    let clipping = clipping
+        .map_or_else(ClippingPlane::default, |c| *c)
+        .in_zone(rec.as_ref());
     let want = (
         zone_draw_distance(rec.as_ref(), settings.draw_distance_scale * clipping.world),
         zone_draw_distance(rec.as_ref(), settings.draw_distance_scale * clipping.actors),
@@ -5925,6 +5959,29 @@ mod lod_tests {
     }
 
     #[test]
+    fn a_wide_zone_halves_a_lowered_clipping_plane_and_not_the_full_one() {
+        let zone = |max_far_clip| ffxi_dat::weather::WeatherRecord {
+            max_far_clip,
+            ..Default::default()
+        };
+        let at = |position, distance| {
+            ClippingPlane::from_position(position)
+                .in_zone(Some(&zone(distance)))
+                .world
+        };
+        assert!((at(12, 1000.0) - 0.37).abs() < 1e-5);
+        assert!((at(24, 1000.0) - 0.49).abs() < 1e-5);
+        assert_eq!(at(25, 1000.0), 1.0);
+        for narrow in [302.0, 500.0] {
+            assert_eq!(at(12, narrow), ClippingPlane::from_position(12).world);
+        }
+        assert_eq!(
+            ClippingPlane::from_position(12).in_zone(None),
+            ClippingPlane::from_position(12)
+        );
+    }
+
+    #[test]
     fn clipping_plane_keeps_the_zone_floor() {
         let app = resolve_app(Some(ClippingPlane::from_position(0)));
         let d = app.world().resource::<DrawDistance>();
@@ -6221,6 +6278,72 @@ mod zone_block_slot_tests {
 mod real_dat_sub_area_tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    /// The recorded Reisenjima pose, looking at the dome: at Clipping Plane 12 the reference
+    /// draws the ridge and dome placements to 364 view depth and none from 370; at 25 it
+    /// draws past 500.
+    #[test]
+    fn real_dat_reisenjima_ridge_ends_where_the_reference_ends_it_at_clipping_plane_12() {
+        const REISENJIMA_ZONE: u16 = 291;
+        const REFERENCE_UNDRAWN_FROM: f32 = 370.0;
+        const RADIAL_LIMIT_AT_12: f32 = 608.3;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(REISENJIMA_ZONE).unwrap();
+        let path = root.resolve(file).expect("zone DAT").path_under(&root);
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(&fs::read(path).unwrap());
+        let record = *sets
+            .by_type
+            .values()
+            .flat_map(|set| set.outdoor.iter())
+            .next()
+            .expect("the zone authors weather");
+        assert_eq!(record.max_far_clip, 1000.0);
+        let build = build_zone_mmb_spawns(&root, file, None, None).expect("zone builds");
+
+        let to_bevy = |v: Vec3| Vec3::new(v.x, -v.y, -v.z);
+        let camera = GlobalTransform::from(
+            Transform::from_translation(to_bevy(Vec3::new(-250.0, -85.0, 430.0)))
+                .looking_at(to_bevy(Vec3::new(-550.76, -83.38, 225.58)), Vec3::Y),
+        );
+        let cull = |position| {
+            let factor = ClippingPlane::from_position(position)
+                .in_zone(Some(&record))
+                .world;
+            let far = zone_draw_distance(Some(&record), factor);
+            ZoneChunkCull {
+                draw_distance_sq: far * far,
+                draw_scale: factor,
+            }
+        };
+        // The greatest nearest-box depth and eye distance among the drawn ridge variants.
+        let reach = |position| {
+            build
+                .spawns
+                .iter()
+                .filter_map(|spawn| {
+                    let lod = spawn.lod.as_ref()?;
+                    let ridge =
+                        lod.placement.starts_with(b"en_ya") || lod.placement.starts_with(b"tama");
+                    let chunk = GlobalTransform::from(spawn.bevy_transform);
+                    (ridge && lod.is_drawn_from(&chunk, &camera, cull(position))).then(|| {
+                        (
+                            lod.high_box
+                                .map_or(0.0, |b| b.nearest_depth(&chunk, &camera)),
+                            chunk.translation().distance(camera.translation()),
+                        )
+                    })
+                })
+                .fold((0.0f32, 0.0f32), |a, b| (a.0.max(b.0), a.1.max(b.1)))
+        };
+        let (depth, distance) = reach(12);
+        assert!(depth > 0.0, "the near ridge is drawn");
+        assert!(depth <= REFERENCE_UNDRAWN_FROM, "{depth}");
+        assert!(distance <= RADIAL_LIMIT_AT_12, "{distance}");
+        assert!(reach(25).0 > 500.0, "{:?}", reach(25));
+    }
 
     /// Southern San d'Oria, whose shops and guilds are the canonical interiors.
     const SSANDY_ZONE_DAT: u32 = 330;
