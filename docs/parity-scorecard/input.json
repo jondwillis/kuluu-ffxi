@@ -1152,6 +1152,34 @@
    "bead": "kuluu-next-zqlo.31.182",
    "evidence": "docs/input-hud-nameplate-paired-observations-survey-b64a-w100-20261227.json",
    "identity": "b64a-w100-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "a skillchain that lands on the fought monster vibrates the controller",
+   "status": "matched",
+   "reason": "Impaction on the caster: reference 17812 for 0.72 to 0.82 s, Kuluu 29fae3e3a 20312 for 0.73 to 0.80 s, onset 1.0 to 1.2 s after the weapon skill vibration on both. The level difference follows the camera distance in the shared falloff rule; the reference camera distance was not read.",
+   "bead": "kuluu-next-6fme",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "b64a-w105-29fae3e3a"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: held D-pad repeat rate in a menu at 30 FPS",
+   "status": "matched",
+   "reason": "Reference 14.2 rows/s at about 29 FPS; Kuluu 88ad545a1 14.2 to 14.5 rows/s at 28.5 to 29 FPS (stage 43 check). 60 FPS not measured.",
+   "bead": "kuluu-next-kva4.21",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "b64a-w105-88ad545a1"
+  },
+  {
+   "family": "input",
+   "scenario": "Magic List with no spells: Gamepad Y or Numpad + leaves the focus on the list",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: neither input focuses the Options box. Kuluu 29fae3e3a: Numpad + focuses it on Auto; pad North does nothing on any list.",
+   "bead": "kuluu-next-zdd.99",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "b64a-w105-29fae3e3a"
   }
  ]
 }
