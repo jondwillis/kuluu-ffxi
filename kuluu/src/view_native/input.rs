@@ -8301,10 +8301,6 @@ mod tests {
     /// 3 s: a held key's request at the press and one more at each full second.
     const HELD_TICKS: usize = 3 * RETAIL_MOVE_TICKS_PER_SEC as usize;
 
-    /// Drives the real movement system one retail tick at a time, mirroring each
-    /// emitted Move back into the snapshot the way the session mirrors our own
-    /// commands, and reporting the resulting heading and position per tick.
-    /// The retail tick rate is unverified.
     #[test]
     fn a_light_stick_walks_at_a_third_of_the_run() {
         use super::super::gamepad_input::PadStickIntent;
@@ -8339,6 +8335,10 @@ mod tests {
         );
     }
 
+    /// Drives the real movement system one retail tick at a time, mirroring each
+    /// emitted Move back into the snapshot the way the session mirrors our own
+    /// commands, and reporting the resulting heading and position per tick.
+    /// The retail tick rate is unverified.
     struct MoveDrive {
         app: App,
         commands: mpsc::Receiver<AgentCommand>,
