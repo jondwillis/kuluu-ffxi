@@ -179,9 +179,11 @@ pub fn update_rumble_system(
     let is_self = |e: Option<Entity>| e.is_some_and(|e| q_relation.get(e).is_ok_and(|(s, _)| s));
     for (entity, xf, mut src) in q_rumble.iter_mut() {
         if let Some((rule, caster)) = src.scale_rule.take() {
-            let target = caster
-                .and_then(|c| q_relation.get(c).ok())
-                .and_then(|(_, t)| t.and_then(|t| t.0));
+            let target = src.scale_target.or_else(|| {
+                caster
+                    .and_then(|c| q_relation.get(c).ok())
+                    .and_then(|(_, t)| t.and_then(|t| t.0))
+            });
             src.generator_scale = rule.base_value(is_self(caster), is_self(target));
         }
         src.age_secs += clock.ticks / TICKS_PER_SEC;
@@ -678,6 +680,12 @@ mod tests {
         };
         let quake_on_mob = app.world_mut().spawn(source(quake, Some(player))).id();
         let quake_on_player = app.world_mut().spawn(source(quake, Some(mob))).id();
+        // The mob attacks the player and casts Quake on itself.
+        let (xf, on_itself) = source(quake, Some(mob));
+        let quake_on_itself = app
+            .world_mut()
+            .spawn((xf, on_itself.with_scale_target(Some(mob))))
+            .id();
         let comet = app
             .world_mut()
             .spawn(source(RumbleScale::FULL, Some(player)))
@@ -690,6 +698,7 @@ mod tests {
         let scale = |e: Entity| app.world().get::<RumbleSource>(e).unwrap().generator_scale;
         assert!((scale(quake_on_mob) - 0.1).abs() < 1e-6);
         assert_eq!(scale(quake_on_player), 1.0);
+        assert!((scale(quake_on_itself) - 0.1).abs() < 1e-6);
         assert_eq!(scale(comet), 1.0);
         assert_eq!(scale(unowned), 0.5);
 

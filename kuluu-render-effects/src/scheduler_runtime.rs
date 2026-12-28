@@ -2429,7 +2429,7 @@ impl PendingKnockbacks {
 }
 
 /// The actor that a target stage of `ev`'s routine acts on: the target of the stage's pass for an
-/// area action, else the caster's [`ActionTarget`].
+/// area action, else the routine's own target, else the caster's [`ActionTarget`].
 #[cfg(not(target_arch = "wasm32"))]
 fn stage_action_target(
     ev: &SchedulerStageEvent,
@@ -2438,7 +2438,7 @@ fn stage_action_target(
 ) -> Option<Entity> {
     match q_scheds.get(ev.actor) {
         Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
-        _ => q_target.get(ev.actor).ok()?.0,
+        _ => ev.target.or_else(|| q_target.get(ev.actor).ok()?.0),
     }
 }
 
@@ -5334,7 +5334,7 @@ pub fn dispatch_damage_callback_stages(
             continue;
         }
         commands.entity(ev.actor).remove::<PendingHitReaction>();
-        let Some(victim) = target.0 else {
+        let Some(victim) = ev.target.or(target.0) else {
             tracing::debug!(target: "combat", "COMBAT_CB actor={} no-victim", ev.actor.index());
             continue;
         };
@@ -5413,7 +5413,9 @@ pub fn dispatch_target_routine_stages(
         }
         let linked = match q_active.get(ev.actor) {
             Ok(scheds) if scheds.is_area_action(ev.identity.routine_instance) => ev.target,
-            _ => q_target.get(ev.actor).ok().and_then(|t| t.0),
+            _ => ev
+                .target
+                .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
         match run_routine_on(
@@ -5595,10 +5597,9 @@ pub fn dispatch_spell_effect_stages(
         let Some(world) = q_id.get(ev.actor).ok() else {
             continue;
         };
-        let target_id = q_target
-            .get(ev.actor)
-            .ok()
-            .and_then(|t| t.0)
+        let target_id = ev
+            .target
+            .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0))
             .and_then(|target| q_id.get(target).ok())
             .map(|world| world.id)
             .unwrap_or(0);
@@ -6235,6 +6236,10 @@ mod area_action_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 #[path = "scheduler_runtime/target_clip_tests.rs"]
 mod target_clip_tests;
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[path = "scheduler_runtime/routine_target_tests.rs"]
+mod routine_target_tests;
 
 #[cfg(test)]
 mod tests {
@@ -14767,6 +14772,7 @@ mod tests {
             displayed_mode: mode,
             previous_mode: None,
             act_index: None,
+            trust: false,
         };
         routine.branches.decide_with(frame, |test| {
             context.field(test.field).map(|value| test.matches(value))

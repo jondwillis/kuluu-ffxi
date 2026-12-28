@@ -127,9 +127,8 @@ fn flash_sum(
             continue;
         }
         let owner = generator_owner(g);
-        let weight = flash
-            .weight
-            .base_value(is_self(owner), is_self(owner.and_then(&target_of)));
+        let target = g.stage_target.or_else(|| owner.and_then(&target_of));
+        let weight = flash.weight.base_value(is_self(owner), is_self(target));
         for p in g.drawn_elements() {
             let draw = particle_draw(g, p, &clock);
             let (view, world) = element_view(g, p, draw.world, camera);

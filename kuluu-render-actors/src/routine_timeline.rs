@@ -8,6 +8,7 @@ use ffxi_dat::scheduler::{BusyHold, Scheduler, StageKind, TimedStage};
 
 use kuluu_render_core::frame_clock::{RETAIL_FPS, ROUTINE_FPS};
 use kuluu_render_core::lcg::lcg_next;
+use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::vana_time::VanaClock;
 use kuluu_render_gfx::action_assets::{ActionAssets, RoutineTree};
 
@@ -60,6 +61,10 @@ pub struct ModelRoutineContext {
     /// The caster's target index, for the ready-spark field. `None` when the routine runs on an
     /// entity without a world identity.
     pub act_index: Option<u16>,
+
+    /// The caster is a trust (s2c 0x00E `Flags3.TrustFlag`). An entity without a snapshot record
+    /// is not one.
+    pub trust: bool,
 }
 
 // Condition field selectors a model routine reads from its caster
@@ -72,6 +77,11 @@ const MODEL_FIELD_PREVIOUS_MODE: u32 = 0x3c;
 // 2348; neither condition has an identified meaning yet, so Kuluu reads only the index.
 pub const MODEL_FIELD_READY_SPARKS_SUPPRESSED: u32 = 0x3d;
 const FIRST_DYNAMIC_ACT_INDEX: u16 = 0x700;
+// FFXiMain.dll 30261102_0 condition field 0x3E (read at VA 0x10062A21): 1 for a trust caster, else
+// 0. It tests entity +0x12C bit 22, which the entity packet handlers (stores at VA 0x1009A8AF and
+// 0x1009C576) copy from bit 0 of packet byte 0x28. A skill DAT's `fai0` picks `ft10` for a trust
+// and `ft00` for any other caster with it.
+pub const MODEL_FIELD_TRUST: u32 = 0x3e;
 // The value the previous-mode field reads when no mode was applied before.
 const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 
@@ -170,7 +180,10 @@ impl ModelRoutineContext {
     fn answers(selector: u32) -> bool {
         matches!(
             selector,
-            MODEL_FIELD_MODE | MODEL_FIELD_PREVIOUS_MODE | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+            MODEL_FIELD_MODE
+                | MODEL_FIELD_PREVIOUS_MODE
+                | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+                | MODEL_FIELD_TRUST
         )
     }
 
@@ -181,6 +194,7 @@ impl ModelRoutineContext {
             displayed_mode: actor.inputs.special.sub,
             previous_mode: actor.inputs.special.previous_mode,
             act_index: None,
+            trust: false,
         }
     }
 
@@ -194,6 +208,7 @@ impl ModelRoutineContext {
             MODEL_FIELD_READY_SPARKS_SUPPRESSED => self
                 .act_index
                 .map(|index| u32::from(index >= FIRST_DYNAMIC_ACT_INDEX)),
+            MODEL_FIELD_TRUST => Some(u32::from(self.trust)),
             _ => None,
         }
     }
@@ -274,6 +289,7 @@ fn routine_reaches_stage(
         displayed_mode: mode,
         previous_mode: None,
         act_index: None,
+        trust: false,
     };
     for frame in 0..=routine.end_frame() {
         routine.branches.decide_with(frame, |test| {
@@ -1786,6 +1802,7 @@ pub fn tick_active_schedulers(
     #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_world: Query<&kuluu_render_core::components::WorldEntity>,
     q_building: Query<(), With<ActorBuildPending>>,
+    scene: Option<Res<SceneState>>,
 ) {
     let dt = routine_delta_secs(&time, routine_clock.as_deref());
     for (entity, mut scheds) in &mut q {
@@ -1797,7 +1814,16 @@ pub fn tick_active_schedulers(
             .map_or_else(ModelRoutineContext::default, ModelRoutineContext::of_actor);
         #[cfg(target_arch = "wasm32")]
         let mut context = ModelRoutineContext::default();
-        context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
+        if let Ok(world) = q_world.get(entity) {
+            context.act_index = Some(world.act_index);
+            context.trust = scene.as_deref().is_some_and(|scene| {
+                scene
+                    .snapshot
+                    .entities
+                    .iter()
+                    .any(|record| record.id == world.id && record.char_flags.trust)
+            });
+        }
         let mut passes = Vec::new();
         let building = q_building.contains(entity);
         for sched in &mut scheds.routines {

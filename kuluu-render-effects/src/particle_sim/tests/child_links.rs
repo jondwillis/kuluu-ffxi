@@ -1,0 +1,165 @@
+//! The sec2 0x3C links of child generators.
+
+use super::*;
+
+const PARENT: [u8; 4] = *b"gsyn";
+const CHILD: [u8; 4] = *b"gchd";
+const LINK: [u8; 4] = *b"glnk";
+const LINK_CHILD: [u8; 4] = *b"glch";
+/// The reference updates effects at 30 Hz.
+const TICK_SECS: f32 = 1.0 / 30.0;
+
+fn ticking_app() -> App {
+    let mut app = particle_app();
+    app.insert_resource(Time::<()>::default()).add_systems(
+        Update,
+        tick_particle_simulator.after(spawn_particle_generators),
+    );
+    app
+}
+
+fn run(app: &mut App, ticks: usize) {
+    for _ in 0..ticks {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(TICK_SECS));
+        app.update();
+    }
+}
+
+fn named(sim: &ParticleSimulator, name: [u8; 4]) -> Vec<&LiveGenerator> {
+    sim.generators
+        .iter()
+        .filter(|g| g.child_label.is_some_and(|label| label.name == name))
+        .collect()
+}
+
+/// Every `child` generator has one `link`, which emitted once for each element of its parent.
+fn assert_linked(sim: &ParticleSimulator, child: [u8; 4], link: [u8; 4]) {
+    let (children, links) = (named(sim, child), named(sim, link));
+    assert!(!children.is_empty());
+    assert_eq!(children.len(), links.len());
+    for g in links {
+        let parent = children
+            .iter()
+            .find(|c| Some(c.entity) == g.immediate_parent)
+            .expect("the link hangs from a child generator");
+        assert!(parent.elements_emitted > 0);
+        assert_eq!(
+            g.elements_emitted,
+            parent.elements_emitted * emission_count(g)
+        );
+    }
+}
+
+#[test]
+fn a_childs_link_emits_with_the_childs_first_update() {
+    let mut parent = synthetic_attached_def();
+    parent.child_generator = Some(CHILD);
+    let mut child = synthetic_attached_def();
+    child.immediate_generators[0] = Some(LINK);
+    child.parent_position_copy = true;
+    let mut link = synthetic_attached_def();
+    link.child_generator = Some(LINK_CHILD);
+    link.parent_position_copy = true;
+    // A cycle back to the child ends there.
+    link.immediate_generators[0] = Some(CHILD);
+    let mut assets = synthetic_assets(parent, PARENT);
+    for (name, def) in [
+        (CHILD, child),
+        (LINK, link),
+        (LINK_CHILD, synthetic_attached_def()),
+    ] {
+        assets.particle_defs.insert(name, def);
+    }
+    let mut app = ticking_app();
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let actor = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+    app.world_mut().entity_mut(actor).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor,
+        target: None,
+        stage: particle_stage(PARENT),
+        scheduler: *b"main",
+    });
+    run(&mut app, 1);
+    let sim = app.world().resource::<ParticleSimulator>();
+    assert_linked(sim, CHILD, LINK);
+    let [child, link] = [CHILD, LINK].map(|name| named(sim, name)[0]);
+    assert_eq!(
+        particle_world(link, &link.particles[0]),
+        particle_world(child, &child.particles[0]),
+        "the link's element is born on its parent's"
+    );
+    assert_eq!(
+        named(sim, LINK_CHILD).len(),
+        named(sim, LINK)
+            .iter()
+            .map(|g| g.particles.len())
+            .sum::<usize>()
+    );
+}
+
+/// Mandragora's Wild Oats: `ben0` flies to the target and expires into `hit1`, which links the
+/// glow `pou0`, whose elements each start the smoke `smk0`.
+#[test]
+fn real_wild_oats_draws_its_impact_glow_and_smoke() {
+    const WILD_OATS_FILE: u32 = 3946;
+    const SEED: [u8; 4] = *b"ben0";
+    const HIT: [u8; 4] = *b"hit1";
+    const GLOW: [u8; 4] = *b"pou0";
+    const SMOKE: [u8; 4] = *b"smk0";
+    const TICKS: usize = 90;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let Ok(loc) = root.resolve(WILD_OATS_FILE) else {
+        return;
+    };
+    let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+    let (schedulers, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+    let stage = schedulers
+        .iter()
+        .flat_map(|s| &s.stages)
+        .find(|t| t.stage.kind == StageKind::Particle && t.stage.id == SEED)
+        .copied()
+        .expect("a routine starts ben0");
+
+    let mut app = ticking_app();
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let caster = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::ZERO);
+    let target = spawn_posed_actor(&mut app, &skeleton, &pose, Vec3::new(4.0, 0.0, 0.0));
+    app.world_mut().entity_mut(caster).insert(assets);
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: Default::default(),
+        actor: caster,
+        target: Some(target),
+        stage,
+        scheduler: *b"cst0",
+    });
+    let (mut glow_peak, mut smoke_peak) = (0, 0);
+    for _ in 0..TICKS {
+        run(&mut app, 1);
+        let sim = app.world().resource::<ParticleSimulator>();
+        let live = |name| {
+            named(sim, name)
+                .iter()
+                .map(|g| g.particles.len())
+                .sum::<usize>()
+        };
+        glow_peak = glow_peak.max(live(GLOW));
+        smoke_peak = smoke_peak.max(live(SMOKE));
+    }
+    let sim = app.world().resource::<ParticleSimulator>();
+    assert_linked(sim, HIT, GLOW);
+    assert!(glow_peak > 0);
+    assert!(
+        smoke_peak > glow_peak,
+        "smoke {smoke_peak}, glow {glow_peak}"
+    );
+    let glows: u32 = named(sim, GLOW).iter().map(|g| g.elements_emitted).sum();
+    assert_eq!(named(sim, SMOKE).len(), glows as usize);
+}

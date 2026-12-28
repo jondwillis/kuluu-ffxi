@@ -8,6 +8,7 @@ const NO_HISTORY: ModelRoutineContext = ModelRoutineContext {
     displayed_mode: 0,
     previous_mode: None,
     act_index: None,
+    trust: false,
 };
 
 fn decide(routine: &mut ActiveScheduler, context: ModelRoutineContext) {
@@ -138,6 +139,7 @@ fn a_started_condition_routine_selects_one_branch_from_the_caster_mode() {
         displayed_mode,
         previous_mode,
         act_index: None,
+        trust: false,
     };
     assert_eq!(run_init(&lookup, mode(1, None)), vec![start]);
     assert_eq!(
@@ -231,6 +233,7 @@ fn installed_2510_init_takes_the_reference_stop_branch() {
             displayed_mode: 1,
             previous_mode: None,
             act_index: None,
+            trust: false,
         },
     );
     assert_eq!(ids(&started, StageKind::Particle), vec![*b"ctb1", *b"sn01"]);
@@ -262,6 +265,7 @@ fn installed_2620_init_takes_the_reference_dampen_branch() {
             displayed_mode: 0,
             previous_mode: Some(2),
             act_index: None,
+            trust: false,
         },
     );
     assert_eq!(
@@ -304,6 +308,7 @@ fn installed_2227_init_stops_the_model_load_aura() {
             displayed_mode: 3,
             previous_mode: None,
             act_index: None,
+            trust: false,
         },
     );
     let stopped = ids(&aura_mode, StageKind::StopParticle);
@@ -769,5 +774,55 @@ fn comparison_operators_pick_their_branch() {
                 "op {op:#x} mode {mode}"
             );
         }
+    }
+}
+
+// `main` of these skill DATs only calls `fai0`, which plays `ft10` for a trust and `ft00` for any
+// other caster. File 60905 is Dancer's Fury, file 50683 Amatsu: Tsukikage.
+#[test]
+fn installed_skill_main_plays_one_side_of_its_trust_branch() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    for file_id in [60905, 50683] {
+        let location = root.resolve(file_id).expect("skill DAT location");
+        let bytes = std::fs::read(location.path_under(&root)).expect("skill DAT");
+        let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        let played = |trust| {
+            let mut routine = ActiveScheduler::from_action_routine(
+                &lookup,
+                b"main",
+                ActionResultFields::default(),
+            )
+            .expect("main flattens");
+            decide(
+                &mut routine,
+                ModelRoutineContext {
+                    trust,
+                    ..NO_HISTORY
+                },
+            );
+            assert!(!routine.branches.pending(), "file {file_id}");
+            admitted(&routine)
+        };
+        let side = |name: &[u8; 4]| {
+            let mut routine =
+                ActiveScheduler::from_action_routine(&lookup, name, ActionResultFields::default())
+                    .expect("side flattens");
+            decide(&mut routine, NO_HISTORY);
+            admitted(&routine)
+        };
+        let mob = played(false);
+        assert!(
+            !ids(&mob, StageKind::Motion).is_empty(),
+            "file {file_id}: {mob:?}"
+        );
+        assert!(
+            !ids(&mob, StageKind::Particle).is_empty(),
+            "file {file_id}: {mob:?}"
+        );
+        assert_eq!(mob, side(b"ft00"), "file {file_id}");
+        assert_eq!(played(true), side(b"ft10"), "file {file_id}");
     }
 }
