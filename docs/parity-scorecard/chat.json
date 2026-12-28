@@ -1769,10 +1769,10 @@
    "scenario": "Event dialogue: last message line stays on screen for a few seconds after the event ends",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the last line about 3 s after the confirm that ends the event and drops it by 7 to 11 s. Kuluu clears it at once. Two runs.",
+   "reason": "Reference keeps the last line 4.6 to 5.7 s after the confirm, for holds of 6 and 29 s: the confirm restarts the 5 s idle interval. Kuluu f95938931 keeps it 1.2 to 4.2 s: it keeps the time left of an interval re-armed during the wait.",
    "bead": "kuluu-next-f6s0.27.102",
-   "evidence": "docs/event-lines-and-status-pages-paired-survey-b64a-w126-20261227.json; artifacts/survey-b64a-w126/event/",
-   "identity": "b64a-w126-29fae3e3a"
+   "evidence": "docs/event-log-hold-motion-and-defeat-music-paired-observations-survey-b64a-w139-20261228.json; artifacts/survey-b64a-w139/eventlog_*",
+   "identity": "b64a-w136-f95938931"
   },
   {
    "family": "chat",
