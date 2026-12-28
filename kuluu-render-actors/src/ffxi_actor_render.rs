@@ -3004,6 +3004,25 @@ impl FfxiRenderActor {
         }
     }
 
+    /// Ends the motion that a routine of `names` started, after something stopped that routine.
+    /// The next pose pass hands its layers to the base pick, as after a motion that ran out.
+    /// Returns whether a motion was released.
+    pub fn release_routine_motion(&mut self, names: &[[u8; 4]]) -> bool {
+        let Some(action) = self
+            .action
+            .as_mut()
+            .filter(|a| a.routine.is_some_and(|routine| names.contains(&routine)))
+        else {
+            return false;
+        };
+        action.remaining = 0.0;
+        action.looping = false;
+        action.num_loops = None;
+        action.settle = None;
+        action.chain = [None; 2];
+        true
+    }
+
     /// Releases the pose for a stop cue on `key` (`None` stops every routine). The pose of a
     /// routine under another key stays: the camera routines that event 10188 stops on the
     /// player of zone 243 leave the `sha0` kneel.
@@ -20892,6 +20911,32 @@ mod pose_resolution_tests {
             "each loop lasts the stage duration: {released_after} frames"
         );
         advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
+    /// The wait routine `fsh0` loops its clip many times. When the angler's status leaves fishing
+    /// with no result status, the stopped routine's clip must not go on looping.
+    #[test]
+    fn a_stopped_routine_releases_the_clip_it_loops() {
+        let Some((loaded, clips)) = load_elvaan_m_fishing() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs.fishing_phase = Some(0);
+        let mut stage = fishing_stage(&clips, 40.0, 8, 0);
+        stage.max_loops = 19;
+        actor.begin_fitted_motion(DatId::from_str("fh1?"), stage);
+        actor.tag_action_routine(*b"fsh0");
+        for _ in 0..30 {
+            advance_actor_pose_standalone_locked(&mut actor, 1.0, true);
+        }
+        assert_eq!(body_clip(&actor).as_deref(), Some("fh10"));
+
+        assert!(!actor.release_routine_motion(&[*b"fsh7"]));
+        assert!(actor.release_routine_motion(&[*b"fsh0"]));
+        actor.inputs.fishing_phase = None;
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert!(!actor.has_action());
         assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
     }
 

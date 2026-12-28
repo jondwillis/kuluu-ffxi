@@ -70,7 +70,7 @@
     "rules": [
       "While a character presents a fishing phase, a rod actor stands at that character's transform and loads the rod file from the rod table.",
       "On each phase change, the routine fsh<phase> is queued on the character and on the rod once both models exist, or after 30 routine frames for the character alone.",
-      "When the server byte leaves fishing, the looping routines fsh0 and fsh1 stop on the character. A result routine plays out, and the rod is removed when it ends.",
+      "When the server byte leaves fishing, the looping routines fsh0 and fsh7 to fsh9 stop on the character, and the clip that a stopped routine loops ends with it (FFXiMain.dll 30261102_0, f_1008c6c0: a change from a fishing status stops fsh0 to fsh9). A result routine plays out, and the rod is removed when it ends.",
       "The rod is removed at once when its character leaves the scene, which covers zone change and disconnect.",
       "After a queued routine ends, the pose tier holds the routine's last Motion stage: looped for phases 0 and 1, held on its last frame for results."
     ],
