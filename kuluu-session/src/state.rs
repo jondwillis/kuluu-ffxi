@@ -737,6 +737,10 @@ pub struct SessionState {
 
     #[serde(default)]
     pub ability_recasts: Vec<(u16, u32)>,
+    /// (recast group id, s2c 0x119 `Calc2`) from the packet that set
+    /// `ability_recasts`.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
 
     #[serde(default)]
     pub logout_countdown: Option<LogoutCountdown>,
@@ -3136,6 +3140,7 @@ impl SessionState {
             | AgentEvent::MusicVolumeChanged { .. }
             | AgentEvent::EventSoundVolume { .. }
             | AgentEvent::EventMusicRestart
+            | AgentEvent::ItemNamesLookedUp { .. }
             | AgentEvent::LevelUp { .. }
             | AgentEvent::MessageSound { .. }
             | AgentEvent::SkillLevelUp { .. }
@@ -3848,6 +3853,8 @@ pub enum AgentEvent {
 
     AbilityRecastsUpdated {
         recasts: Vec<(u16, u32)>,
+        #[serde(default)]
+        charge_adjustments: Vec<(u16, i16)>,
     },
 
     JobInfoUpdated {
@@ -4865,6 +4872,11 @@ pub enum AgentEvent {
 
     /// Event script 0x5C sub 0xB1: start the selected song again when its stream stopped.
     EventMusicRestart,
+
+    /// Item ids whose names a chat token or a message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;

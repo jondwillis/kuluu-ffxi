@@ -78,6 +78,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         status_icon_expiries: s.status_icon_expiries.clone(),
 
         ability_recasts: s.ability_recasts.clone(),
+        ability_charge_adjustments: s.ability_charge_adjustments.clone(),
 
         logout_countdown: s.logout_countdown.map(|c| wire::LogoutCountdown {
             seconds_remaining: c.seconds_remaining,
@@ -713,6 +714,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             fade_frames,
         }),
         AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
+        AgentEvent::ItemNamesLookedUp { ids } => Some(wire::ViewerEvent::ItemNamesLookedUp { ids }),
         AgentEvent::EventSoundVolume {
             mask,
             permille,

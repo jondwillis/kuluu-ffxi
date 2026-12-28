@@ -167,7 +167,10 @@ pub(super) fn handle(
         }
         s2c::ABIL_RECAST => {
             let recasts = decode_abil_recast(sub.data);
-            let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated { recasts });
+            let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated {
+                recasts,
+                charge_adjustments: decode_abil_charge_adjustments(sub.data),
+            });
             if self_char_id != 0 && decode::AbilRecast::is_complete_source(sub.data) {
                 let _ = event_tx.send(AgentEvent::SelfAbilityRecastsReceived {
                     char_id: self_char_id,

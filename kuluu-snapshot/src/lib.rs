@@ -2250,6 +2250,12 @@ pub struct SceneSnapshot {
     /// less those received. Zero when the arrival has none to wait for.
     #[serde(default)]
     pub arrival_entities_awaited: u16,
+
+    /// (recast group id, s2c 0x119 `Calc2`) for the running timers of
+    /// [`Self::ability_recasts`] whose `Calc2` is not zero. It comes from the
+    /// same packet and changes the charge time of a charge ability.
+    #[serde(default)]
+    pub ability_charge_adjustments: Vec<(u16, i16)>,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -5611,6 +5617,11 @@ pub enum ViewerEvent {
         actor_id: u32,
         targets: Vec<ActionTargetResult>,
     },
+
+    /// Item ids whose names a chat token or a game message looked up.
+    ItemNamesLookedUp {
+        ids: Vec<u16>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6393,6 +6404,7 @@ mod tests {
             self_charmed: false,
             mog_house_music: false,
             arrival_entities_awaited: 0,
+            ability_charge_adjustments: Vec::new(),
             self_frozen: false,
             self_hide_flag: false,
             control_lock: ControlLock::default(),
@@ -7330,6 +7342,7 @@ mod tests {
             "ballista_gauges",
             "mog_house_music",
             "arrival_entities_awaited",
+            "ability_charge_adjustments",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7484,7 +7497,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

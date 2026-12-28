@@ -754,6 +754,9 @@ pub mod text_size {
     /// Letter spacing, in logical pixels, of [`LIST`] text. It holds its advance
     /// near the reference's narrower proportional lettering.
     pub const NARROW_TRACKING_PX: f32 = -0.6;
+    /// The smallest size an item card shrinks to so an authored description line stays on one
+    /// row.
+    pub const LIST_FIT_MIN: Length = Length::points(12.5);
     /// Letter spacing, in logical pixels, of a list row in the proportional list face at [`LIST`]
     /// size: Config page and colour lists, Currencies, phrase picker and spell or attachment
     /// lists.

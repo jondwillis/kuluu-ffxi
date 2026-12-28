@@ -32,7 +32,7 @@ use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_screen::{
-    detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
+    detail_body_text, detail_card_frame, detail_card_text, spawn_detail_icon, DETAIL_ICON_GAP_PX,
 };
 use crate::hud::item_ui::{self, set_icon, theme, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -852,7 +852,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     .with_children(|t| {
                         t.spawn(detail_card_text(ShopText(ShopTextRole::DetailName)));
                         t.spawn((
-                            detail_card_text(ShopText(ShopTextRole::DetailBody)),
+                            detail_body_text(ShopText(ShopTextRole::DetailBody)),
                             TintedText::default(),
                         ));
                     });

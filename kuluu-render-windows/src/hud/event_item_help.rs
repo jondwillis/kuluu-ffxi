@@ -11,6 +11,7 @@
 //! presentations. The help window is a child of the query window, so it
 //! closes with the query, the event, the zone and the session.
 
+use crate::hud::detail_line_fit::FitDetailLines;
 use std::ops::Range;
 
 use bevy::ecs::system::SystemParam;
@@ -200,6 +201,7 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 ));
                 text.spawn((
                     EventItemHelpBody,
+                    FitDetailLines,
                     crate::hud::tinted_text::TintedText::default(),
                     detail_text_style(),
                     TextColor(theme::TEXT),

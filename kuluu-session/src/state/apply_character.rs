@@ -18,6 +18,19 @@ impl SessionState {
         changed
     }
 
+    /// The timers and charge adjustments of one s2c 0x119 replace the last.
+    fn apply_ability_recasts(
+        &mut self,
+        recasts: &[(u16, u32)],
+        adjustments: &[(u16, i16)],
+    ) -> bool {
+        let changed =
+            self.ability_recasts != recasts || self.ability_charge_adjustments != adjustments;
+        self.ability_recasts = recasts.to_vec();
+        self.ability_charge_adjustments = adjustments.to_vec();
+        changed
+    }
+
     fn apply_alter_ego(&mut self, points: &ffxi_proto::alter_ego::AlterEgoPoints) -> bool {
         let next = Some(kuluu_snapshot::AlterEgoValues {
             points: points.points,
@@ -294,11 +307,10 @@ impl SessionState {
                 self.refresh_status_icons()
             }
             AgentEvent::StatusIconsUpdated { .. } => false,
-            AgentEvent::AbilityRecastsUpdated { recasts } => {
-                let changed = self.ability_recasts != *recasts;
-                self.ability_recasts = recasts.clone();
-                changed
-            }
+            AgentEvent::AbilityRecastsUpdated {
+                recasts,
+                charge_adjustments,
+            } => self.apply_ability_recasts(recasts, charge_adjustments),
             AgentEvent::JobInfoUpdated { info } => {
                 let mut changed = self.job_info != Some(*info);
                 self.job_info = Some(*info);

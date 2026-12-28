@@ -26,8 +26,8 @@ use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_name_tone::{self, EquipNeeds, ItemNameTone, Wearer};
 use crate::hud::item_screen::{
-    add_detail_icon_plates, detail_card_text, detail_columns_frame, spawn_detail_columns,
-    CoversCompassClock, DETAIL_WIDTH_PX,
+    add_detail_icon_plates, detail_body_text, detail_card_text, detail_columns_frame,
+    spawn_detail_columns, CoversCompassClock, DETAIL_WIDTH_PX,
 };
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -998,6 +998,24 @@ pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<Cat
         .collect()
 }
 
+/// The items of the Bid list rows the window draws: the visible page, none
+/// while the list downloads.
+pub fn drawn_catalog_items(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<u16> {
+    let AhScreen::Catalog { cursor, .. } = &state.screen else {
+        return Vec::new();
+    };
+    if !state.active || snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading) {
+        return Vec::new();
+    }
+    let rows = catalog_rows(state, snap);
+    let start = state.catalog_top(*cursor, rows.len());
+    rows.iter()
+        .skip(start)
+        .take(CATALOG_ROWS)
+        .map(|row| row.item_id)
+        .collect()
+}
+
 // ---------------------------------------------------------------------------
 // Sellable inventory
 // ---------------------------------------------------------------------------
@@ -1772,7 +1790,7 @@ fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
         text.spawn(detail_card_text(AhText(Role::DetailName)));
         for i in 0..style::DETAIL_ROWS_COMPACT {
             text.spawn((
-                detail_card_text(AhText(Role::DetailRow(i))),
+                detail_body_text(AhText(Role::DetailRow(i))),
                 TintedText::default(),
             ));
         }
