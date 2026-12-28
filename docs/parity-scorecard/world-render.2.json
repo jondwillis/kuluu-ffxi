@@ -13316,6 +13316,34 @@
    "bead": "kuluu-next-f6s0.30.29",
    "evidence": "docs/mount-remote-regression-paired-observations-survey-b64a-w132-20261228.json",
    "identity": "b64a-w122-29fae3e3a"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light with a life intensity track: pulse period and range (Hall of the Gods pl01, !pos 0 0 320 251)",
+   "status": "matched",
+   "reason": "Paired: reference theta 10.0 to 19.9 at range 20, triangle of period 2.12 s on a loaded host. Kuluu scene brightness is a triangle of period 2.02 s.",
+   "bead": "kuluu-next-fk50.235",
+   "evidence": "docs/zone-light-life-track-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light on position tracks: pulse and movement over one period (Promyvion-Dem se25, !pos 306 0 -2 18)",
+   "status": "matched",
+   "reason": "Paired: reference light period 18.6 s on a loaded host, height -6.5 to -7.8. Kuluu brightness period 16.7 s, the authored value (ratio 0.90). Brightness maps correlate 0.995 (5th percentile) and 0.973 (95th); mean swing 11.7 against 12.2. Kuluu has no light position readback.",
+   "bead": "kuluu-next-fk50.236",
+   "evidence": "docs/zone-light-life-track-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone point light child particles: the glowing orb beside a Promyvion light (zone 18 se25, kod1 to kod4)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws a green orb that swells and fades twice in 100 s. Kuluu draws none, and its particle census lists no kod1 to kod4 element.",
+   "bead": "kuluu-next-fk50.243",
+   "evidence": "docs/zone-light-life-track-paired-implement-2d89-20261228.json",
+   "identity": "implement-2d89-1674b0b21"
   }
  ]
 }
