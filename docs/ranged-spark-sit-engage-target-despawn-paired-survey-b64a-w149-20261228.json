@@ -1,0 +1,156 @@
+{
+ "title": "Ranged add-effect spark; sit and engage typed after a self-Cure; cast voice when the cast target is removed",
+ "actor": "survey-b64a-w149",
+ "date": "2026-12-28",
+ "bead": [
+  "kuluu-next-f6s0.22.22",
+  "kuluu-next-f6s0.134",
+  "kuluu-next-zm81.62"
+ ],
+ "identity": {
+  "name": "b64a-w147-c2bbe071a",
+  "kuluu": "c2bbe071a, run-client.py baseline --timing --sound --master-volume 0.001, RUST_LOG=info,audio::sfx=debug",
+  "reference": "pin 4cb22de1, game 30261102_0, build/reference-sound-log, FFXI_SOUND_LOG=1 --silent-audio --timing",
+  "server": "local slot 3, --why db, zone 100, held !synmob mobs",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu), both RNG99/WHM49 on the local copy"
+ },
+ "raw": "artifacts/survey-b64a-w149/",
+ "cases": {
+  "ranged_add_effect_spark": {
+   "method": "/ra on a held, unkillable Synmob (model 268) from about 10 yalms; particle census polled on both clients (reference_particle_census.py --routines; Kuluu key-drive particle_census), reference routine trace, frames. Times are first census sample after the category 2 action packet. Fire Arrow 17322 (add-effect in chat) against Iron Arrow 17320.",
+   "forest_hare": "The spawn-point Forest Hare 17186880 listed an entity with no drawable actor, so the dynamic mob replaced it.",
+   "reference": {
+    "routine": "hit3 new 12 frames (about 0.40 s) after the finish, caster shooter, target mob, with atpr, wapr, daml, damv, ldad",
+    "fire_arrow_new_generators_s": {
+     "hit3 g030 g031 g032 g03s": [
+      0.39,
+      0.38,
+      0.29
+     ],
+     "hit3 g033": [
+      0.93,
+      1.06,
+      0.99
+     ],
+     "damv dam0 dam1": [
+      0.39,
+      0.38,
+      0.29
+     ],
+     "hit1 (critical, Kuluu-shooter sample)": 0.29
+    },
+    "iron_arrow": "no hit3; damv dam0/dam1 at 0.33 and 0.42 s; hit1 on a critical",
+    "frames": "white-yellow burst on the mob, then a dark puff (artifacts/survey-b64a-w149/mont-ffr1.jpg, top row)"
+   },
+   "kuluu": {
+    "observer_of_reference_shot": "new generators: sho1 gs10 gs11 gs12 only (2 Fire Arrow samples with census, 1 Iron Arrow)",
+    "own_shot": "Fire Arrow critical with add-effect: sho1 only; no hit3, hit1 or damv",
+    "frames": "no burst (mont-ffr1.jpg, bottom row; observer)"
+   },
+   "shots": "reference shooter: fire1, ffr1 (frames), iron1, iron2; Kuluu shooter: kfire1",
+   "source_read": "kuluu-render-effects/src/scheduler_runtime/ranged.rs starts shlg with the action result but arms no PendingHitReaction and carries no add-effect kind; atpr runs only from fire_hit_reaction (melee path). Read, not tested.",
+   "verdict": "different, needs-fix (kuluu-next-f6s0.22.22): Kuluu plays no hit effect of a ranged hit, neither the add-effect spark nor the damage splash and critical routine, own or observed."
+  },
+  "sit_engage_after_self_cure": {
+   "method": "/ma \"Cure\" <me>, then /sit or /attack <t> typed N s after the s2c 0x028 finish (N = 0.3, 0.8, 1.3); motion_trace on both clients. Times are the first pose clip (si00 sit, ink0 draw) in s from the finish. Controls with nothing running, from the typed line.",
+   "typed_at": [
+    0.3,
+    0.8,
+    1.3
+   ],
+   "reference_own": {
+    "sit": [
+     1.96,
+     1.96,
+     2.11
+    ],
+    "engage": [
+     2.02,
+     2.03,
+     2.16
+    ]
+   },
+   "kuluu_own": {
+    "sit": [
+     5.67,
+     5.31,
+     5.48
+    ],
+    "engage": [
+     5.56,
+     5.3,
+     5.48
+    ]
+   },
+   "observed_by_kuluu_of_reference_pc": {
+    "sit": [
+     5.27,
+     5.31,
+     5.44
+    ],
+    "engage": [
+     5.65,
+     5.22,
+     5.58
+    ]
+   },
+   "observed_by_reference_of_kuluu_pc": {
+    "sit": [
+     2.0,
+     2.12,
+     2.53
+    ],
+    "engage": [
+     2.04,
+     2.17,
+     2.99
+    ]
+   },
+   "control_from_typed": {
+    "reference_own": {
+     "sit": [
+      0.76,
+      0.6
+     ],
+     "engage": [
+      0.89,
+      0.83
+     ]
+    },
+    "reference_observed_by_kuluu": {
+     "sit": 0.7,
+     "engage": 0.64
+    },
+    "kuluu_own": {
+     "sit": [
+      1.01,
+      1.07
+     ],
+     "engage": [
+      1.36,
+      1.05
+     ]
+    },
+    "kuluu_observed_by_reference": {
+     "sit": 1.09,
+     "engage": 1.51
+    }
+   },
+   "verdict": "different, needs-fix (kuluu-next-f6s0.134): Kuluu starts the new pose about 3.3 s later than the reference, as its own player and as observer of another PC. Same size as the rest kneel delay of survey-b64a-w147, so one cause is likely (not tested)."
+  },
+  "cast_voice_target_removed": {
+   "method": "Held mob 614 with added MP casts Fire IV (147) on a second held mob (setAllegiance(1), so the spell is valid); about 2.0 s later !exec GetEntityByID(id):setStatus(2) on the target. Times from the cast start packet. 3 samples.",
+   "reference": {
+    "packets": "0x028 category 8 interrupt at 2.88 s",
+    "voice": "plays through the removal; fade 2.94-3.45 s (25 steps, -367 to -4405), then stop (3 of 3)"
+   },
+   "kuluu": {
+    "voice": "'sfx stopped se_id=5015' at 2.48, 2.50 and 2.62 s with no fade, before the interrupt packet; in the inspected sample it follows a 0x00E received at 2.46 s"
+   },
+   "limits": [
+    "!despawnmob was not used; removal was setStatus(DISAPPEAR)."
+   ],
+   "verdict": "different, needs-fix (kuluu-next-zm81.62): Kuluu cuts the caster's voice when the target is removed; the reference keeps it until the interrupt and fades it."
+  }
+ }
+}

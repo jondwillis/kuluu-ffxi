@@ -3841,6 +3841,17 @@
    "server": "private local slot 0 (--why db), zone 100, xi-local; Forest Hare 17187006 held, ACC mod 1000, ATT mod 100, setDamage(480,0), player immortal",
    "host": "laptop",
    "date": "2026-12-28"
+  },
+  "implement-5f9d-w20-0ce960bca": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py --reference-profile baseline --timing (1280x720), FFXI_MOTIONLOG unset, Lua per-frame observer (actor drawn point, entity heading)",
+   "kuluu_commit": "0ce960bca",
+   "kuluu_profile": "run-client.py --menu-profile baseline --graphics-profile minimal-ui --timing (30 FPS), KULUU_WINDOW_HIDDEN=1, debug optimized native-window build/implement-5f9d-w20/kuluu-0ce960bca, RUST_LOG kuluu_render::self_facing=trace",
+   "server": "private local slot (--why db): slot 2 zone 230 Mog House (chars 9/10 moghouse=charid, pos_zone=230, 0,0,0, rot 165); slot 1 zone 232 Port San d'Oria booth bay",
+   "host": "laptop",
+   "date": "2026-12-28"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

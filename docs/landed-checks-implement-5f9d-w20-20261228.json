@@ -1,0 +1,29 @@
+{
+ "record": "landed-checks-implement-5f9d-w20-20261228",
+ "date": "2026-12-28",
+ "actor": "implement-5f9d-w20",
+ "base": "4ea082909",
+ "beads": ["kuluu-next-0cy.42"],
+ "changes": {
+  "kuluu-next-0cy.42": "reference_motion.rs: a steady terrain update takes the frame-clock interval since the previous terrain update, rounded to whole ms (whole_ms), as its span; whole updates (low-rate and hitch frames) round their own interval too, capped at MAX_FRAME_SECONDS. Unit tests steady_updates_move_speed_times_the_measured_interval (34/35 ms move 0.170/0.175 at speed 5.0, one update, no hitch) and steady_updates_take_the_measured_interval_rounded_to_whole_ms; DAT harness test mog_house_corner_held_positions_do_not_repeat_under_measured_intervals (zone 230 Mog House model 289, file 389, wire (0,0,0) heading 165): recurrence share 0.910 constant step against 0.090 under the 34/35 ms mix. input.rs walking_a_moving_lift_deck_takes_full_strides expects the measured 33 ms stride."
+ },
+ "checks": {
+  "build": "cargo.py build -p kuluu --features native-window: finished, binary build/implement-5f9d-w20/kuluu-0ce960bca",
+  "test": "cargo.py test -p kuluu --lib reference_motion: 22 passed; view_native::walker::live_tests: 55 passed; view_native::input::tests: 168 passed; mog_house_corner --nocapture: constant 0.910, measured 0.090",
+  "clippy": "cargo.py clippy -p kuluu --all-targets -- -D warnings -A clippy::disallowed_methods: finished, no warnings",
+  "workspace_check": "cargo.py check --workspace --tests: finished",
+  "wasm": "cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown: see build/wasm.log",
+  "ci_gate_for_diff": "stages fmt and clippy; rust_format.py --check origin/kuluu-main HEAD: clean; crate clippy above stands in for workspace clippy",
+  "source_shape": "check-source-shape.py passed",
+  "evidence": "artifacts/implement-5f9d-w20/{drive.py, drive_wall.py, analyze.py, analyze.txt, wall.txt, ref-mh165*.txt, kul-mh165*.txt, runs-ref-mh165.jsonl, runs-kuluu-mh165.jsonl, ref-wall*.txt, kul-wall*.txt}"
+ },
+ "build_path": "/Users/jon/src/kuluu/build/implement-5f9d-w20/kuluu-0ce960bca",
+ "rows": {
+  "Hold in a concave corner and release: share of large release turns (San d'Oria Mog House, rot 165)": "matched: Kuluu 8/20 against reference 11/20 turns over 41 bytes (Fisher p=0.53); recurrence share 0.070 drawn / 0.131 logical against 0.160 / 0.143; across-run distinct mm at moving frame 30 20 against 17, frame 100 20 against 20",
+  "Convex faceted wall (zone 232 booth bay, from -10.8, 16.8, rot 178): hold W 4 s and turn into the lower corner: drawn facing while held and after release": "different, needs-fix: rest facing Kuluu -2.513, -0.957, -0.929 against reference -2.018..-2.015; release, held min and max now inside the reference range widened by 4 bytes"
+ },
+ "open_question": "The reference interval is host frame pacing. The measured-interval rule is implemented as recorded: each steady update moves speed x the Kuluu frame clock's interval rounded to whole ms (measured 33-35 ms frames on the laptop, quantised 33/34/35 ms). No reference pacing sequence is copied.",
+ "next_checks": {
+  "kuluu-next-0cy.42": "convex wall row: pair the w29 drive against the stored mini reference half (rest -3.12) or record why the laptop reference rests at -2.015"
+ }
+}

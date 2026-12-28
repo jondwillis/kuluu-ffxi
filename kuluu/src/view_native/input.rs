@@ -5495,7 +5495,6 @@ mod tests {
     /// feet stay on the deck (`docs/lift-observations.md`).
     #[test]
     fn walking_a_moving_lift_deck_takes_full_strides() {
-        use crate::view_native::walker::reference_motion::FRAME_SECONDS;
         use crate::view_native::walker::terrain_policy::TerrainPolicy;
         use ffxi_dat::zone_interaction::ZoneInteraction;
         use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
@@ -5562,8 +5561,9 @@ mod tests {
             .map(|pair| pair[0].distance(pair[1]))
             .filter(|step| *step > 1e-4)
             .collect();
-        let stride =
-            move_speed_yps(kuluu_session::state::BASE_PACKET_SPEED, false) * FRAME_SECONDS as f32;
+        // The harness advances the app clock by 1/60 s a tick, so a terrain update spans two ticks
+        // and moves its measured 33 ms interval.
+        let stride = move_speed_yps(kuluu_session::state::BASE_PACKET_SPEED, false) * 0.033;
         assert!(strides.len() >= WALK_TICKS / 2 - 1, "{strides:?}");
         assert!(
             strides.iter().all(|step| (step - stride).abs() < 1e-3),

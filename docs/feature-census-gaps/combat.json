@@ -1528,19 +1528,27 @@
   {
    "family": "combat",
    "scenario": "Ranged attack add-effect spark on a hit (atpr switch, result add-effect kind)",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.22.22",
    "basis": "Static: common ldad runs atpr, a switch on condition field 0x2F. Kuluu's ranged routine does not answer that field, so no add-effect spark plays. Not trialed.",
-   "reachability": "RNG99, Shortbow 17152 with Fire Arrow 17322 on an unkillable Forest Hare 17186880; expect routine hit3; docs/runsheets/open-gap-trials-survey-b64a-20261228.md."
+   "reachability": "RNG99, Shortbow 17152 with Fire Arrow 17322 on an unkillable Forest Hare 17186880; expect routine hit3; docs/runsheets/open-gap-trials-survey-b64a-20261228.md.",
+   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "scorecard_rows": [
+    "combat: Ranged attack hit: add-effect spark, damage splash and critical effect on the target, own and observed PC"
+   ]
   },
   {
    "family": "combat",
    "scenario": "Sit and engage typed during a running action: wait for the busy hold before the new pose",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.134",
-   "basis": "Split from the status wait gap by survey-b64a-w147: only /heal (rest) was trialed."
+   "basis": "Split from the status wait gap by survey-b64a-w147: only /heal (rest) was trialed.",
+   "evidence": "docs/ranged-spark-sit-engage-target-despawn-paired-survey-b64a-w149-20261228.json",
+   "scorecard_rows": [
+    "combat: Sit and engage typed once a self-target Cure finishes: start of the new pose, own and observed PC"
+   ]
   }
  ]
 }
