@@ -453,7 +453,7 @@
   {
    "family": "nameplate",
    "scenario": "Own name colour during the Raise get-up: when it leaves the K.O. grey",
-   "state": "open",
+   "state": "scored 2026-12-27 (survey-b64a-w109)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.114",
    "confidence": "likely",
@@ -462,7 +462,11 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "nameplate: Own name colour during the Raise get-up: when it leaves the K.O. grey"
+   ],
+   "evidence": "docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json"
   },
   {
    "family": "nameplate",
