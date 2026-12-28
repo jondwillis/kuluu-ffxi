@@ -1821,7 +1821,7 @@ mod tests {
         let tracking = |text| panel_tracking(text, PANEL_TEXT_SIZE, PANEL_TEXT_ROOM);
         assert_eq!(tracking("Bastok"), PANEL_TRACKING_PX);
         let tight = tracking("Troll Mercenaries");
-        assert!(tight < PANEL_TRACKING_PX && tight >= text_size::NARROW_TRACKING_PX);
+        assert!((text_size::NARROW_TRACKING_PX..PANEL_TRACKING_PX).contains(&tight));
         assert_eq!(tracking("The beastmen are dominant."), PANEL_TRACKING_PX);
     }
 
