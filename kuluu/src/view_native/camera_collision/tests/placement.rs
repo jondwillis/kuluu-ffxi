@@ -650,7 +650,7 @@ fn a_held_tilt_keeps_one_placement_off_the_rise_and_not_the_next() {
         ground.to_vec(),
     ))));
     eye_after(&mut app, camera, 60);
-    let pitch_of = |app: &App| camera_of(app, camera).forward().y.asin() * -1.0;
+    let pitch_of = |app: &App| -camera_of(app, camera).forward().y.asin();
     for _ in 0..60 {
         app.world_mut().resource_mut::<ChaseCamera>().pitch -= PITCH_STEP;
         app.update();
