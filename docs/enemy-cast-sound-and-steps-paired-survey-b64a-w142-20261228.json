@@ -1,0 +1,188 @@
+{
+  "title": "Cast sound end after completed and interrupted casts; footsteps of Orc and movement type 2 mobs on directed runs",
+  "actor": "survey-b64a-w142",
+  "date": "2026-12-28",
+  "bead": [
+    "kuluu-next-zm81.61",
+    "kuluu-next-f6s0.135"
+  ],
+  "identity": {
+    "kuluu": "f95938931, build/survey-b64a/bin/kuluu-f95938931, run-client.py baseline --timing --sound --master-volume 0.001, RUST_LOG audio::sfx=debug,audio::footstep=debug",
+    "reference": "pin 4cb22de1, game 30261102_0, build/reference-sound-log, FFXI_SOUND_LOG=1 --silent-audio --timing",
+    "server": "private local slot 0, --why db, lazy; zone 100; !synmob group; discarded at release",
+    "host": "laptop",
+    "characters": "Surveyfivr (reference), Surveyfivn (Kuluu), BLM99/WHM49 for own casts"
+  },
+  "cases": {
+    "cast-sound-end": {
+      "method": "Held synmob (model 614): !exec castSpell(147 Fire IV on the reference PC; 4 Cure IV on itself), interrupt by !exec mob:stun(1000). Own casts: /ma Blaze Spikes and Cure IV on <me>, interrupt by player:stun(1000). End packet is s2c 0x028 from reference_packet_tap (clock error 22 ms). Reference voice from [sound] play/volume/stop lines; Kuluu voice from per-update 'voice mixed' lines of se 5015/5032.",
+      "reference": "Each cast starts one buffer 36-54 ms after the start packet. After the finish or interrupt packet it lowers the buffer volume in 25 steps of about 155 mB (dB-linear, about 0.5 s) to -4459, then stops the buffer. It does not stop at once. Same for enemy, own and other-PC casts.",
+      "reference_ms_end_packet_to_first_step_and_to_stop": {
+        "mob_black_complete": [
+          71,
+          581
+        ],
+        "mob_black_interrupt_at_2.05s": [
+          71,
+          571
+        ],
+        "mob_white_complete": [
+          173,
+          775
+        ],
+        "mob_white_interrupt_at_0.8s": [
+          54,
+          546
+        ],
+        "own_black_complete": [
+          58,
+          539
+        ],
+        "own_black_interrupt": [
+          60,
+          597
+        ],
+        "own_white_complete": [
+          58,
+          535
+        ],
+        "own_white_interrupt": [
+          58,
+          572
+        ],
+        "other_pc_black_complete": [
+          69,
+          572
+        ],
+        "other_pc_black_interrupt": [
+          73,
+          590
+        ],
+        "other_pc_white_complete": [
+          70,
+          589
+        ],
+        "other_pc_white_interrupt": [
+          68,
+          608
+        ]
+      },
+      "kuluu": "Each voice stayed alive for the whole clip: 25.62-25.64 s (5015), 25.28-25.31 s (5032), in all 12 casts, with the mob alive.",
+      "kuluu_s_voice_alive_after_end_packet": {
+        "mob_black_complete": 20.7,
+        "mob_black_interrupt": 23.5,
+        "mob_white_complete": 22.7,
+        "mob_white_interrupt": 24.8,
+        "own_black_complete": 22.6,
+        "own_black_interrupt": 24.3,
+        "own_white_complete": 22.5,
+        "own_white_interrupt": 23.8
+      },
+      "limits": [
+        "Kuluu has no 'sfx stopped' line in this build; the proof is that the sink was still mixed for the clip length.",
+        "Interrupts were made by stun only, not by movement or damage.",
+        "The Kuluu times use the reference's packet arrival; the two clients share one server and host.",
+        "Audible output was not heard: null sink on the reference, master volume 0.001 on Kuluu."
+      ],
+      "verdict": "different, needs-fix (kuluu-next-zm81.61)",
+      "note_for_fix": "Commit bd2c2291d stops the voice at once. The reference fades it over about 0.5 s before the stop."
+    },
+    "large-model-and-orc-steps": {
+      "method": "Both PCs at the same spot and facing (reference !pos -126 -62 275; Kuluu at -124). !synmob hold, NO_MOVE 0, pathTo legs; reference actor motion name +0x7D8 and +0xB2 read with control-port lua; reference steps counted as plays of the step buffer hash, Kuluu as 'motion step' lines.",
+      "front_of_camera_short_legs": {
+        "model_401_run_ref_kuluu": [
+          [
+            15,
+            14
+          ],
+          [
+            14,
+            15
+          ],
+          [
+            15,
+            13
+          ]
+        ],
+        "model_614_walk_ref_kuluu": [
+          [
+            10,
+            9
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            8,
+            6
+          ]
+        ],
+        "614_median_interval_ms_ref_kuluu": [
+          [
+            279,
+            306
+          ],
+          [
+            329,
+            304
+          ],
+          [
+            355,
+            371
+          ]
+        ]
+      },
+      "behind_camera_short_legs": {
+        "model_401_ref_kuluu": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "long_legs_crossing_the_camera": {
+        "model_401_ref_kuluu": [
+          [
+            12,
+            18
+          ],
+          [
+            36,
+            41
+          ],
+          [
+            23,
+            28
+          ]
+        ],
+        "status": "not decided; split to a residual gap"
+      },
+      "reference_state": "Motion name 'run ' through the run, actor word +0xB2 is 0. So neither suspect silences a run.",
+      "w140_zero": "Inferred, not reproduced: artifacts/survey-b64a-w140/gm.sh sends !pos from the Kuluu side only, so the reference observer was not placed facing the mob. With the mob behind the camera both clients are silent.",
+      "verdict": "matched for counts in view and behind the camera; no reference rule that Kuluu breaks"
+    }
+  },
+  "evidence": [
+    "artifacts/survey-b64a-w142/ref.log",
+    "artifacts/survey-b64a-w142/kuluu.log",
+    "artifacts/survey-b64a-w142/tap.json",
+    "artifacts/survey-b64a-w142/tap_mob.json",
+    "artifacts/survey-b64a-w142/mob_timing.txt",
+    "artifacts/survey-b64a-w142/own_timing.txt",
+    "artifacts/survey-b64a-w142/run401a.jsonl",
+    "artifacts/survey-b64a-w142/front2s.jsonl",
+    "artifacts/survey-b64a-w142/behind2s.jsonl",
+    "artifacts/survey-b64a-w142/orc2s.jsonl",
+    "artifacts/survey-b64a-w142/front_ref.png",
+    "artifacts/survey-b64a-w142/front_kuluu.png"
+  ]
+}
