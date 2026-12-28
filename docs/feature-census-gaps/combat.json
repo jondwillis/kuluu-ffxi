@@ -1025,12 +1025,15 @@
    "owner_bead": "kuluu-next-dwfc.7.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "evidence": "docs/reference-citation-actors-render-contracts.json"
+   "evidence": "docs/knockback-self-heading-paired-observations-20261226.json",
+   "scorecard_rows": [
+    "combat: Knockback and stand-up motion clips when knocked back from front and from behind"
+   ]
   },
   {
    "family": "combat",
@@ -1070,12 +1073,15 @@
    "owner_bead": "kuluu-next-dwfc.7.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
    },
-   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json"
+   "evidence": "docs/camera-knockback-batch5-check-implement-084c-w129-20261224.json",
+   "scorecard_rows": [
+    "combat: Knockback shove of another actor as seen by the player: distance and time"
+   ]
   },
   {
    "family": "combat",
@@ -1293,7 +1299,7 @@
   {
    "family": "combat",
    "scenario": "Flinch overlay dfi6 on an Elvaan female body: joint rotation size against the reference",
-   "state": "open",
+   "state": "scored 2026-12-27",
    "priority": "3",
    "owner_bead": "kuluu-next-2sv12",
    "confidence": "likely",
@@ -1302,7 +1308,10 @@
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "lsb"
-   }
+   },
+   "scorecard_rows": [
+    "combat: Flinch strength on a player by hit size: how far a light, medium and heavy hit moves the body"
+   ]
   },
   {
    "family": "combat",

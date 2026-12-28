@@ -484,6 +484,16 @@
     "distance at which the actor itself is dropped"
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Mounted name height on mounts 29 and 37 and for a rider in pose 3 and pose 6",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.115",
+   "basis": "Static table implemented in 208b56a28; no live height comparison.",
+   "reachability": "Zone 102 at -559 0 680: !mount 29, 37, 3 (Hume or Elvaan female) and 1 in both clients; name height within 0.1 yalm.",
+   "confidence": "likely"
   }
  ]
 }

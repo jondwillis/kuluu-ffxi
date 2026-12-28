@@ -2848,6 +2848,16 @@
    "bead": "kuluu-next-ppdv2",
    "evidence": "docs/pad-input-paired-observations-survey-b64a-w101-20261227.json",
    "identity": "b64a-w101-29fae3e3a"
+  },
+  {
+   "family": "combat",
+   "scenario": "Battle log: the Skillchain line prints with the chain effect, about 1 s after the weapon skill line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Skillchain: Impaction.' 1.0 to 1.2 s after the 'uses' line. Kuluu 29fae3e3a prints both at the same moment.",
+   "bead": "kuluu-next-ptu4.41",
+   "evidence": "docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json",
+   "identity": "b64a-w105-29fae3e3a"
   }
  ]
 }

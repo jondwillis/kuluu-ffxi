@@ -5091,7 +5091,7 @@
    "owner_bead": "kuluu-next-16kj.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-27",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "lsb"
@@ -5110,7 +5110,8 @@
     "that the 0x95 actor field is the block actor",
     "effects of variants 1 and 3"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true
   },
   {
    "family": "world-render",
