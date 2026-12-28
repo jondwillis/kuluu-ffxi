@@ -1,9 +1,11 @@
 //! Maps bound fishing actions to [`AgentCommand::FishingInput`] while a cast is active.
 //! Claims physical and logical input before world targeting or menu dispatch.
 //! Enter confirms the attempt; reel prompts begin without that confirmation.
+//! A left or right click also confirms, in the bite wait only.
 
+use bevy::picking::{events::PointerClick, pointer::PointerButton};
 use bevy::prelude::*;
-use kuluu_render::{Action, Bindings, InputMode, SceneState};
+use kuluu_render::{Action, Bindings, InputMode, MousePointer, SceneState};
 use kuluu_session::state::{AgentCommand, FishingInput};
 
 use super::gamepad_input::PadPressed;
@@ -20,13 +22,41 @@ impl Plugin for FishingInputPlugin {
     fn build(&self, app: &mut App) {
         // The /fish command joins the dispatcher with its input owner.
         super::slash_commands::register_fishing_commands(app);
-        app.init_resource::<WorldKeyClaims>().add_systems(
-            Update,
-            fishing_input_system
-                .before(handle_input_system)
-                .run_if(in_state(AppPhase::InGame)),
-        );
+        app.init_resource::<WorldKeyClaims>()
+            .init_resource::<MousePointer>()
+            .add_message::<PointerClick>()
+            .add_systems(
+                Update,
+                fishing_input_system
+                    .before(handle_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
+}
+
+/// [`kuluu_snapshot::SelfFishing::phase`] while no fish has bitten.
+const BITE_WAIT_PHASE: u8 = 0;
+
+/// Whether this frame holds a left or right click that no window took. A release that ends a
+/// camera drag is not a click.
+fn clicked_past_windows(
+    clicks: &mut MessageReader<PointerClick>,
+    mouse: &MousePointer,
+    ui_nodes: &Query<(), With<ComputedNode>>,
+) -> bool {
+    let (mut clicked, mut on_window) = (false, false);
+    for click in clicks.read() {
+        let is_click = match click.button {
+            PointerButton::Primary => !mouse.left_dragged && !mouse.left_released_after_drag,
+            PointerButton::Secondary => mouse.right_clicked,
+            PointerButton::Middle => false,
+        };
+        if is_click {
+            clicked = true;
+            on_window |= ui_nodes.contains(click.entity);
+        }
+    }
+    clicked && !on_window
 }
 
 pub fn fishing_input_system(
@@ -39,7 +69,11 @@ pub fn fishing_input_system(
     mut claim: ResMut<WorldInputClaim>,
     mut events: KeyEventStreams,
     mut logical_claims: ResMut<WorldKeyClaims>,
+    mouse: Res<MousePointer>,
+    mut clicks: MessageReader<PointerClick>,
+    ui_nodes: Query<(), With<ComputedNode>>,
 ) {
+    let clicked = clicked_past_windows(&mut clicks, &mouse, &ui_nodes);
     let pad_keys: Vec<_> = events.pad.read().map(|event| event.0.clone()).collect();
     let logical_keys = events.keyboard.read().chain(pad_keys.iter());
     let active = matches!(*mode, InputMode::World) && scene.snapshot.self_fishing.is_some();
@@ -67,7 +101,15 @@ pub fn fishing_input_system(
         return;
     }
     let just = |a: Action| bindings.just_pressed(a, &keys) || pad.just_pressed(a);
-    let input = if just(Action::FishingHook) {
+    // The reference gives up on a click in the bite wait and ignores one in the fight
+    // (docs/fishing-rod-effect-pointer-paired-observations-survey-b64a-w82-20261227.json). The
+    // session applies the same wait latch as for the key.
+    let pointer_confirm = clicked
+        && scene
+            .snapshot
+            .self_fishing
+            .is_some_and(|fishing| fishing.phase == BITE_WAIT_PHASE);
+    let input = if just(Action::FishingHook) || pointer_confirm {
         FishingInput::Confirm
     } else if just(Action::FishingReelLeft) {
         FishingInput::Left
@@ -229,6 +271,79 @@ mod plugin_tests {
             press(&mut app, KeyCode::Enter);
             assert!(fishing_inputs(&mut rx).is_empty());
         }
+    }
+
+    fn click(app: &mut App, button: PointerButton, entity: Entity) {
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::{
+            backend::HitData,
+            events::Pointer,
+            pointer::{Location, PointerId},
+        };
+
+        app.world_mut().resource_mut::<MousePointer>().right_clicked =
+            button == PointerButton::Secondary;
+        app.world_mut().write_message(PointerClick {
+            entity,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1280,
+                        height: 720,
+                    },
+                    position: Vec2::ZERO,
+                },
+            ),
+            button,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            duration: std::time::Duration::ZERO,
+            count: 1,
+        });
+        app.update();
+    }
+
+    #[test]
+    fn either_click_confirms_in_the_bite_wait_and_neither_in_the_fight() {
+        for button in [PointerButton::Primary, PointerButton::Secondary] {
+            for (phase, want) in [(BITE_WAIT_PHASE, vec![FishingInput::Confirm]), (1, vec![])] {
+                let (mut app, mut rx) = app(true);
+                start_cast(&mut app);
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .self_fishing
+                    .as_mut()
+                    .expect("cast")
+                    .phase = phase;
+                let water = app.world_mut().spawn_empty().id();
+                click(&mut app, button, water);
+                assert_eq!(fishing_inputs(&mut rx), want, "{button:?} phase {phase}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_click_on_a_window_or_after_a_drag_confirms_nothing() {
+        let (mut app, mut rx) = app(true);
+        start_cast(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_fishing
+            .as_mut()
+            .expect("cast")
+            .phase = BITE_WAIT_PHASE;
+        let window = app.world_mut().spawn(ComputedNode::default()).id();
+        click(&mut app, PointerButton::Primary, window);
+        assert!(fishing_inputs(&mut rx).is_empty());
+
+        let water = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<MousePointer>()
+            .left_released_after_drag = true;
+        click(&mut app, PointerButton::Primary, water);
+        assert!(fishing_inputs(&mut rx).is_empty());
     }
 
     #[test]
