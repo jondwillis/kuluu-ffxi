@@ -1093,10 +1093,10 @@
    "family": "ui",
    "scenario": "Records of Eminence Objective List: bead mark on category rows",
    "status": "matched",
-   "reason": "Kuluu 8b6a342ba against the stored reference reading: Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72).",
+   "reason": "Paired f95938931: every category and subcategory row has the bead at the same place on both, with Trust Ascension.",
    "bead": "kuluu-next-zqlo.31.178",
-   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cur1_kuluu.png, artifacts/implement-d433-w300/frames/help_root_kuluu.png, artifacts/implement-d433-w300/frames/help_sub_kuluu.png, artifacts/implement-d433-w300/frames/roe_list_kuluu.png",
-   "identity": "implement-d433-w300-8b6a342ba"
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q6_ref.png, artifacts/survey-b64a-w138/q6_kuluu.png, artifacts/survey-b64a-w138/q7_ref.png, artifacts/survey-b64a-w138/q7_kuluu.png, artifacts/survey-b64a-w138/q8_ref.png, artifacts/survey-b64a-w138/q8_kuluu.png",
+   "identity": "b64a-w136-f95938931"
   },
   {
    "family": "ui",

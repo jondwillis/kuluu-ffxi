@@ -70,6 +70,26 @@
    "bead": "kuluu-next-npuq8",
    "evidence": "artifacts/implement-084c-w709/npuq8/quests/f000000.png, artifacts/implement-084c-w667/q7_ref.png",
    "identity": "084c-w667-2b0a693c4"
+  },
+  {
+   "family": "roe",
+   "scenario": "Records of Eminence Objective List: message in an empty category",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Other with no rows: the reference draws 'No objectives are available at this time.'; Kuluu draws an empty window.",
+   "bead": "kuluu-next-zqlo.31.184",
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q3_ref.png, artifacts/survey-b64a-w138/q3_kuluu.png",
+   "identity": "b64a-w136-f95938931"
+  },
+  {
+   "family": "roe",
+   "scenario": "Records of Eminence Objective List: category row text colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Unselected category rows: reference white, Kuluu light cyan (194,255,243).",
+   "bead": "kuluu-next-zqlo.31.185",
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json; artifacts/survey-b64a-w138/q6_ref.png, artifacts/survey-b64a-w138/q6_kuluu.png",
+   "identity": "b64a-w136-f95938931"
   }
  ]
 }

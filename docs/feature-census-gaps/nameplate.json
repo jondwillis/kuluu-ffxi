@@ -529,7 +529,7 @@
   {
    "family": "nameplate",
    "scenario": "Name lettering sharpness at one device pixel per logical pixel",
-   "state": "open",
+   "state": "scored 2026-12-28 survey-b64a-w138",
    "priority": 3,
    "owner_bead": "kuluu-next-r023",
    "residual_of": "nameplate: Name lettering size and sharpness at other window aspect ratios and at one device pixel per logical pixel",
@@ -539,7 +539,11 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/white-magic-pages-roe-beads-paired-observations-survey-b64a-w138-20261228.json",
+   "scorecard_rows": [
+    "nameplate: Name lettering stroke weight and edge softness at one device pixel per logical pixel"
+   ]
   }
  ]
 }

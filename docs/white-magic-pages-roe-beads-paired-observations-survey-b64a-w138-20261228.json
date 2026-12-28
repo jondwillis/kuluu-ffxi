@@ -1,0 +1,144 @@
+{
+ "schema": "kuluu.paired-observations.v1",
+ "date": "2026-12-28",
+ "actor": "survey-b64a-w138",
+ "beads": [
+  "kuluu-next-zdd.29.79",
+  "kuluu-next-zqlo.31.179",
+  "kuluu-next-r023"
+ ],
+ "identity": "b64a-w136-f95938931",
+ "reference": "4cb22de1, game 30261102_0, baseline profile, --timing, Surveyref (charid 9)",
+ "kuluu": "f95938931, baseline profile, --timing, Surveynat (charid 10)",
+ "server": "shared xi-trial, Southern San d'Oria (zone 230); laptop",
+ "evidence_root": "artifacts/survey-b64a-w138/",
+ "white_magic_pages": {
+  "setup": "!changejob RDM 99 (RDM99/BLM37), zone change, all spells already learned. Magic > White Magic, then Right to the end.",
+  "measured": "187 rows on both; 17 captures each. The same rows are dim on every page. Cursor rows are pink on both and show no dim state.",
+  "frames": [
+   "artifacts/survey-b64a-w138/m1.png",
+   "artifacts/survey-b64a-w138/m2.png",
+   "artifacts/survey-b64a-w138/wm01_ref.png",
+   "artifacts/survey-b64a-w138/wm01_kuluu.png"
+  ],
+  "pair": "matched"
+ },
+ "disabled_text_colour": {
+  "setup": "Root frames of survey-b64a-w136 (same build and pin, monster form) and this launch's White Magic list. No Root row was greyed on this character in its normal form, so no new Root pair.",
+  "measured_letter_cores_rgb": {
+   "root_ref_synthesis": [
+    197,
+    203,
+    255
+   ],
+   "root_ref_party": [
+    188,
+    192,
+    255
+   ],
+   "root_kuluu_greyed": [
+    148,
+    161,
+    189
+   ],
+   "root_enabled_both": [
+    255,
+    255,
+    255
+   ],
+   "list_ref_curaga": [
+    153,
+    153,
+    195
+   ],
+   "list_kuluu_dim": [
+    128,
+    128,
+    128
+   ],
+   "list_enabled_both": [
+    255,
+    255,
+    255
+   ]
+  },
+  "background_rgb": {
+   "root_ref_greyed_pill": [
+    68,
+    72,
+    111
+   ],
+   "root_kuluu_greyed_pill": [
+    72,
+    73,
+    109
+   ],
+   "list_ref_panel": [
+    28,
+    28,
+    68
+   ],
+   "list_kuluu_panel": [
+    23,
+    16,
+    59
+   ]
+  },
+  "method": "artifacts/survey-b64a-w138/col.py",
+  "pair": "different"
+ },
+ "roe_category_rows": {
+  "setup": "Quests > Records of Eminence > Objective List before any completion, then after !completerecord 1 and 4044 on both.",
+  "bead_mark": "Every category and subcategory row carries the bead on both, same place against the text: Tutorial, Other, Basics, the 11 categories with Trust Ascension, and the Trust Ascension subcategories. The objective row draws an orb and 0/10 gauge on both.",
+  "empty_category": "Other with no rows: the reference draws 'No objectives are available at this time.'; Kuluu draws nothing.",
+  "text_colour": "Unselected category rows: reference (255,255,255), Kuluu (194,255,243).",
+  "frames": [
+   "artifacts/survey-b64a-w138/q2_ref.png",
+   "artifacts/survey-b64a-w138/q2_kuluu.png",
+   "artifacts/survey-b64a-w138/q3_ref.png",
+   "artifacts/survey-b64a-w138/q3_kuluu.png",
+   "artifacts/survey-b64a-w138/q6_ref.png",
+   "artifacts/survey-b64a-w138/q6_kuluu.png",
+   "artifacts/survey-b64a-w138/q7_ref.png",
+   "artifacts/survey-b64a-w138/q7_kuluu.png",
+   "artifacts/survey-b64a-w138/q8_ref.png",
+   "artifacts/survey-b64a-w138/q8_kuluu.png",
+   "artifacts/survey-b64a-w138/q9_ref.png",
+   "artifacts/survey-b64a-w138/q9_kuluu.png"
+  ],
+  "not_run": "Mission list and a quest region list with more than 8 quests."
+ },
+ "name_lettering_1x": {
+  "setup": "Trial binary copied to Kuluu1x.app with NSHighResolutionCapable false; the 1280x720 window captured at 1280x720 device pixels. Own name plate, same place and camera.",
+  "cap_height_px": {
+   "ref": 14,
+   "kuluu": 14
+  },
+  "ink_width_px": {
+   "ref": 191,
+   "kuluu": 179
+  },
+  "letter_stem_px": {
+   "ref": "3 to 4",
+   "kuluu": "5 to 6",
+   "kuluu_at_2x_in_1280_units": "about 5.5"
+  },
+  "soft_pixels_fill_to_outline": {
+   "ref": 1.57,
+   "kuluu": 0.84
+  },
+  "outline_luma": {
+   "ref": 17,
+   "kuluu": 0
+  },
+  "result": "Cap height matches and Kuluu edges are sharper. Kuluu strokes are about half again as heavy, at 1x and at 2x.",
+  "frames": [
+   "artifacts/survey-b64a-w138/n1_ref.png",
+   "artifacts/survey-b64a-w138/n1_kuluu.png",
+   "artifacts/survey-b64a-w138/name1x_x5.png"
+  ],
+  "method": "artifacts/survey-b64a-w138/edge.py",
+  "pair": "different (stroke weight)"
+ },
+ "restore": "Both characters: eminence, sparks, RDM 75 and position (zone 53) restored by UPDATE after logout. Rewards of records 1 and 4044 other than sparks were not checked."
+}
