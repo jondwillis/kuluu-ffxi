@@ -883,12 +883,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic: White Magic rows that RDM99/BLM37 cannot cast (Cure V, VI, Curaga line) draw dimmed",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference dims Cure V, Cure VI and Curaga to V; Kuluu 176b6a6db draws them bright.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: RDM99/BLM37 first page: Cure V, VI, Curaga to V dim; WAR1: every row dim; learned Trusts bright.",
    "bead": "kuluu-next-zdd.29.79",
-   "evidence": "artifacts/survey-b64a-w27/w2z.png, artifacts/survey-b64a-w27/w2_pair.png",
-   "identity": "survey-b64a-w27-176b6a6db"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/wm1_kuluu.png, artifacts/implement-d433-w300/frames/war1_kuluu.png, artifacts/implement-d433-w300/frames/trust_war1_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "menus-level-2",

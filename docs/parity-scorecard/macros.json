@@ -383,12 +383,11 @@
   {
    "family": "macros",
    "scenario": "Macro running when an event dialogue opens: its later lines still run at their waits",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "!cs 862: A1 and A2 print, A3 is dropped. The first line run while the dialogue is open leaves InputMode::Dialog and macro_run_system clears the run.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Ctrl+2 then !cs 862 with the dialogue cursor moved: A1, then A2 and A3 at their waits.",
    "bead": "kuluu-next-zdd.20",
-   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/later_kuluu.png artifacts/implement-084c-w761/i3/",
-   "identity": "084c-w787-fec83f0f7"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cs1_kuluu.png, artifacts/implement-d433-w300/frames/cs2_kuluu.png, artifacts/implement-d433-w300/frames/cs3_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "macros",
@@ -411,22 +410,20 @@
   {
    "family": "macros",
    "scenario": "Macro execution: a sub-target line holds the later lines, which run after the pick is confirmed and not after a cancel",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu holds s2 at the <st> cursor but never prints it after Enter; the reference prints it after Enter and not after Escape.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: s1 then the sub-target cursor; s2 only after Enter; after Escape no s2.",
    "bead": "kuluu-next-zdd.20.6",
-   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/rst2-cursor_ref.png",
-   "identity": "084c-w787-fec83f0f7"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/st_wait_kuluu.png, artifacts/implement-d433-w300/frames/st_enter_kuluu.png, artifacts/implement-d433-w300/frames/st_esc_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "macros",
    "scenario": "Edit Macros grid: the cursor follows the button stepped to with Prev and Next in the edit window",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference leaves the grid cursor on the stepped-to button; Kuluu leaves it on the button that opened the window.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: open Ctrl1, Enter on Next twice, Escape: grid cursor on Ctrl3. Golden menu-nov-l2-macros-edit-w439 --check differs on menu_stack.depth (golden 6, live 4).",
    "bead": "kuluu-next-zdd.20.7",
-   "evidence": "docs/stage38-checks-sheet3-implement-084c-w787-20261226.json artifacts/implement-084c-w787/macro/r-grid_ref.png artifacts/implement-084c-w787/macro/grid-after2_kuluu.png",
-   "identity": "084c-w787-fec83f0f7"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/m3b_kuluu.png, artifacts/implement-d433-w300/frames/mgrid3_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   }
  ]
 }

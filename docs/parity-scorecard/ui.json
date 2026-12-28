@@ -1109,22 +1109,20 @@
   {
    "family": "ui",
    "scenario": "Search area list: right column text and row indent",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Label width ratio 0.80..0.84 and cap ratio 0.82 (9 px against 11 px); limit 0.9..1.1. Indent x37 against x39, tags x261 against x264 and counts x317 against x318 are within limits. Expected on this binary; stage 40 changes the size.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: labels x37 (reference 39), tags x261 (264), counts x317 (318); ink_metrics cap ratio 1.00 and width 0.97, 1.04 on rows 3 and 5 (row 2 crop includes the cursor).",
    "bead": "kuluu-next-zqlo.31.173",
-   "evidence": "docs/stage39-checks-sheet4-implement-084c-w823-20261227.json case 4.5, Kuluu 30935b64b; artifacts/implement-084c-w823/search-area_kuluu.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/area_list_kuluu.png, artifacts/implement-d433-w300/frames/area_zone_kuluu.png, artifacts/implement-d433-w300/search-area-ink.txt",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
    "scenario": "Key Items and Emote List: icon at the row start",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws a small icon; Kuluu draws a dot.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Key Items bead at x78..84, label x92 (reference 77..85, 92); Emote face x32..47, label x51 (reference 32..46, 52); pitch kept.",
    "bead": "kuluu-next-zqlo.31.176",
-   "evidence": "docs/stage38-checks-sheet4-implement-084c-w785-20261227.json; artifacts/implement-084c-w749/rkeyitems_ref.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/keyitems_cat_kuluu.png, artifacts/implement-d433-w300/frames/emote_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
@@ -1137,52 +1135,47 @@
   {
    "family": "ui",
    "scenario": "Currencies list: bead mark at the row start",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew a flat coloured dot where the reference draws the olive bead at the row start. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72).",
    "bead": "kuluu-next-zqlo.31.178",
-   "evidence": "artifacts/implement-084c-w113/currencies_ref.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cur1_kuluu.png, artifacts/implement-d433-w300/frames/help_root_kuluu.png, artifacts/implement-d433-w300/frames/help_sub_kuluu.png, artifacts/implement-d433-w300/frames/roe_list_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
    "scenario": "Help Desk menu: bead mark at the row start",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew its own dot where the reference draws the olive bead at x28..35 with the label at 45. The shared bead replaces it at that position; not yet compared in a paired run.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72).",
    "bead": "kuluu-next-zqlo.31.178",
-   "evidence": "artifacts/implement-084c-w749/rhelp_ref.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cur1_kuluu.png, artifacts/implement-d433-w300/frames/help_root_kuluu.png, artifacts/implement-d433-w300/frames/help_sub_kuluu.png, artifacts/implement-d433-w300/frames/roe_list_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
    "scenario": "Records of Eminence Objective List: bead mark on category rows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the olive bead on category rows; Kuluu draws a flat pale yellow dot (vanabout_list.rs). The scroll track spans the whole window in both and is not part of this difference.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Currencies 2 bead x60..66, label x73 (pass 59..67, 74); Help Desk root and sub-page bead about x29..35, label x45; RoE category bead x61, label x73 (reference 62, 73); RoE scroll thumb share 0.73 (reference 0.72).",
    "bead": "kuluu-next-zqlo.31.178",
-   "evidence": "artifacts/implement-084c-w302/item4_eminence/objective_page_next.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/cur1_kuluu.png, artifacts/implement-d433-w300/frames/help_root_kuluu.png, artifacts/implement-d433-w300/frames/help_sub_kuluu.png, artifacts/implement-d433-w300/frames/roe_list_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
    "scenario": "Quest log root: bead mark at the row start",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew a flat pale yellow dot where the reference draws the olive bead at the Quests and Records of Eminence rows. The shared bead replaces it at the same position; not yet compared in a paired run.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Quests root beads at Current, Completed, Current, Objective List, Vana'Bout as the reference; Gameplay and Global headings carry a bead, control positions as the stored Gameplay frame; Gamepad opens no page on either.",
    "bead": "kuluu-next-zqlo.31.179",
-   "evidence": "artifacts/implement-084c-w302/item4_eminence/quests_root.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/quests_root_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gameplay_kuluu.png, artifacts/implement-d433-w300/frames/cfg_global_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gamepad_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   },
   {
    "family": "ui",
    "scenario": "Config pages: bead mark before each section heading",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu drew its own 7 pt dot where the reference draws the olive bead. The shared 8 pt bead replaces it; not yet compared in a paired run.",
+   "status": "matched",
+   "reason": "Kuluu 8b6a342ba against the stored reference reading: Quests root beads at Current, Completed, Current, Objective List, Vana'Bout as the reference; Gameplay and Global headings carry a bead, control positions as the stored Gameplay frame; Gamepad opens no page on either.",
    "bead": "kuluu-next-zqlo.31.179",
-   "evidence": "artifacts/implement-084c-w87/configpage_ref.png",
-   "identity": "november"
+   "evidence": "docs/landed-checks-implement-d433-w300-20261227.json; artifacts/implement-d433-w300/frames/quests_root_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gameplay_kuluu.png, artifacts/implement-d433-w300/frames/cfg_global_kuluu.png, artifacts/implement-d433-w300/frames/cfg_gamepad_kuluu.png",
+   "identity": "implement-d433-w300-8b6a342ba"
   }
  ]
 }
