@@ -3,6 +3,9 @@
   "abilities/job-traits": [
    {"path": "artifacts/implement-084c-w749/rabil_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-26", "record": "docs/ui-style-recheck-implement-084c-w749-20261226.json", "note": "Job Traits list"}
   ],
+  "activities/chocobo-race": [
+   {"path": "artifacts/survey-b64a-w118/ref-race-lineup.jpg", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture at half scale", "date": "2026-12-27", "record": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json", "note": "Zone 70 event 210 runner line-up, race No. 149976"}
+  ],
   "auction/bid-confirm": [
    {"path": "artifacts/implement-084c-w575/h11_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-25", "record": "none", "note": "kuluu-next-56mk.15: Make a bid of 1 gil for the pair of cesti?"}
   ],

@@ -903,12 +903,12 @@
   {
    "family": "activities",
    "scenario": "Chocobo Circuit event 210: runners' ridden chocobo colour and parts from event opcode 0x7E cases 3 and 6",
-   "status": "unverified",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Operand slots are a static reading and the cue carries them; no paired frame of the runners yet.",
+   "reason": "Kuluu 29fae3e3a paired: eight runners match the reference in order, colour, heads, feet, tails and tack in the line-up and running shots.",
    "bead": "kuluu-next-f6s0.27.5.4",
-   "evidence": "Static read of 30261102_0 0x100b8d31 and 0x1009ac20; commits 19659ff50 and implement-084c-w806; no client run",
-   "identity": "november"
+   "evidence": "docs/chocobo-runners-weighted-mesh-paired-survey-b64a-w118-20261227.json; artifacts/survey-b64a-w118/race-lineup.png; artifacts/survey-b64a-w118/race-run.png",
+   "identity": "b64a-w110-29fae3e3a"
   },
   {
    "family": "activities",
