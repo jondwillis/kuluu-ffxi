@@ -14,6 +14,9 @@ use super::target_selection::model::{CYCLE_NDC_X_LIMIT, CYCLE_NDC_Y_LIMIT, TAB_S
 pub enum TargetStep {
     Left,
     Right,
+    /// Up and Down both select the own character
+    /// (docs/pad-combat-reference-20261228.json, `dpad_up_down`).
+    Own,
 }
 
 /// An on-screen target and its screen key, the left-to-right order that Tab
@@ -84,6 +87,7 @@ pub fn dpad_target_step(
     let (outer, other) = match step {
         TargetStep::Left => (&left, &right),
         TargetStep::Right => (&right, &left),
+        TargetStep::Own => return Some(self_id),
     };
     if current == self_id {
         return Some(first(outer));
@@ -128,6 +132,13 @@ mod tests {
     fn idle_either_button_selects_self() {
         assert_eq!(walk(TargetStep::Left, None, 1), [SELF]);
         assert_eq!(walk(TargetStep::Right, None, 1), [SELF]);
+    }
+
+    #[test]
+    fn up_and_down_select_self_from_any_target() {
+        for from in [None, Some(SELF), Some(54), Some(95)] {
+            assert_eq!(walk(TargetStep::Own, from, 1), [SELF]);
+        }
     }
 
     #[test]

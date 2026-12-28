@@ -770,6 +770,50 @@ fn target_change_while_engaged_reaims_the_goal() {
     );
 }
 
+/// docs/pad-combat-reference-20261228.json, `retarget_after_kill`: the next enemy and a
+/// zero arrive together and the fight goes on; the zero alone after the last enemy ends it.
+#[test]
+fn a_kill_with_a_second_attacker_keeps_the_engage_on_the_next_enemy() {
+    use ffxi_proto::decode::animation::ATTACK;
+    let mut r = Reactor::new(ReactorConfig::default());
+    r.observe_event(&connected(1));
+    r.observe_event(&upsert(1, Vec3::default(), 100, EntityKind::Pc, 1));
+    r.observe_event(&upsert(99, Vec3::default(), 100, EntityKind::Mob, 7));
+    r.observe_event(&upsert(77, Vec3::default(), 100, EntityKind::Mob, 7));
+    r.handle_command(AgentCommand::Engage { target_id: 99 });
+    r.observe_event(&AgentEvent::TargetChanged {
+        target_id: Some(99),
+    });
+    r.observe_event(&upsert(99, Vec3::default(), 0, EntityKind::Mob, 7));
+
+    r.observe_event(&AgentEvent::TargetChanged {
+        target_id: Some(77),
+    });
+    r.observe_event(&AgentEvent::TargetChanged { target_id: None });
+    assert!(matches!(
+        r.current_goal(),
+        Goal::Engaged { target_id: 77, .. }
+    ));
+
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::ReactorGoalChanged {
+        goal: ReactorGoalSnapshot::Engaged {
+            target_id: 77,
+            attack_issued: true,
+        },
+    });
+    s.apply_event(&upsert(77, Vec3::default(), 100, EntityKind::Mob, 7));
+    s.apply_event(&AgentEvent::TargetChanged {
+        target_id: Some(77),
+    });
+    s.apply_event(&AgentEvent::TargetChanged { target_id: None });
+    assert_eq!(s.self_server_status, ATTACK);
+
+    r.observe_event(&upsert(77, Vec3::default(), 0, EntityKind::Mob, 7));
+    r.observe_event(&AgentEvent::TargetChanged { target_id: None });
+    assert!(matches!(r.current_goal(), Goal::Idle));
+}
+
 #[test]
 fn target_cleared_while_engaged_disengages() {
     let mut r = Reactor::new(ReactorConfig::default());

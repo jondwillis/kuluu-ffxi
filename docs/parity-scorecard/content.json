@@ -3437,12 +3437,11 @@
   {
    "family": "content",
    "scenario": "Event query title: a key item name draws in the key item colour (Phantom Gems confirmation, synthetic provider)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the gem name in the key item colour, Kuluu 176b6a6db in the body colour. Title colour runs written, not compiled; needs a paired re-check.",
+   "status": "matched",
+   "reason": "Paired trial on b6d61345e (fix 1c9cf946e): reference and Kuluu both draw 'Shadow Lord' in the blue-violet key item colour in 'Receive the Shadow Lord phantom gem?', with Yes/No and default cursor on No; the rest of the title stays body colour.",
    "bead": "kuluu-next-f6s0.27.100",
-   "evidence": "artifacts/survey-b64a-w15/E1-confirm_ref.png vs E1-confirm_kuluu.png; reference pin 4cb22de1 baseline; synthetic provider, not LSB-produced behaviour",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w2/phantom/E1-confirm_ref.png, artifacts/implement-5f9d-w2/phantom/E1-confirm_kuluu.png; synthetic provider, not LSB-produced behaviour; reference pin 4cb22de1 baseline; Kuluu b6d61345e",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "content",
@@ -3465,12 +3464,11 @@
   {
    "family": "content",
    "scenario": "Phantom gems Box event 3002: key item name colour in the confirmation title (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference colours the gem name; Kuluu draws it in the body colour.",
+   "status": "matched",
+   "reason": "Paired trial on b6d61345e (fix 1c9cf946e): the confirmation title 'Receive the Shadow Lord phantom gem?' draws the gem name in the key item colour on both clients; rows, default No and c2s options agree.",
    "bead": "kuluu-next-f6s0.27.100",
-   "evidence": "docs/npc-event-overlays-paired-observations-survey-b64a-w15-20261227.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-5f9d-w2/phantom/E1-confirm_ref.png, artifacts/implement-5f9d-w2/phantom/E1-confirm_kuluu.png, artifacts/implement-5f9d-w2/phantom/E1-list_ref.png, artifacts/implement-5f9d-w2/phantom/E1-list_kuluu.png; synthetic provider, not LSB-produced behaviour; reference pin 4cb22de1 baseline; Kuluu b6d61345e",
+   "identity": "implement-5f9d-w2-b6d61345e"
   },
   {
    "family": "content",

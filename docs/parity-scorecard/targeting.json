@@ -1325,6 +1325,15 @@
    "bead": "kuluu-next-f6s0.37.22",
    "evidence": "docs/stage50-checks-implement-d433-w337-20261228.json; artifacts/implement-d433-w337/s50/m198_ref.png; artifacts/implement-d433-w337/s50/m198_kuluu.png",
    "identity": "implement-d433-w337-95e7c8a2d"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Pad D-pad Up or Down with a mob targeted selects the own character",
+   "status": "matched",
+   "reason": "Up and Down each select self from a mob in both clients.",
+   "bead": "kuluu-next-t5ls5",
+   "evidence": "docs/pad-combat-reference-20261228.json",
+   "identity": "deck-pad-494e8133a"
   }
  ]
 }

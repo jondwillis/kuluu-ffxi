@@ -1016,9 +1016,13 @@ impl SessionState {
                         ReactorGoalSnapshot::Engaging { .. } | ReactorGoalSnapshot::Engaged { .. }
                     )
                 );
+                if target_id.is_some() {
+                    self.battle_target = *target_id;
+                }
                 let status = match target_id {
                     Some(_) if engaged => ffxi_proto::decode::animation::ATTACK,
                     Some(_) => return false,
+                    None if self.battle_target_stands() => return false,
                     None => ffxi_proto::decode::animation::NONE,
                 };
                 let changed = self.self_server_status != status;
@@ -1040,6 +1044,19 @@ impl SessionState {
             }
             _ => unreachable!("apply_base_event routes no other event here"),
         }
+    }
+
+    /// Whether the last named battle target is still a living enemy. A kill
+    /// with a second attacker brings two 0x058 together: the next enemy, then
+    /// zero for the dead one. The reference fights on through that zero and
+    /// leaves combat only on the 0x037 status byte
+    /// (docs/pad-combat-reference-20261228.json, `retarget_after_kill`).
+    pub(crate) fn battle_target_stands(&self) -> bool {
+        self.battle_target.is_some_and(|id| {
+            self.entities
+                .iter()
+                .any(|e| e.id == id && e.kind == EntityKind::Mob && e.hp_pct != Some(0))
+        })
     }
 
     /// Drops what lasts until the login ends. A zone change keeps it.

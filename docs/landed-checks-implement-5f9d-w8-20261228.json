@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-28",
+ "worker": "implement-5f9d-w8",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline; stored reference halves only, no reference client launched",
+  "stored_halves": [
+   "docs/stage46-checks-implement-d433-w319-20261228.json (monster kill chat, w319)",
+   "docs/mog-garden-event-end-actor-budget-implement-084c-w370-20261225.json (garden actor readings, w370)",
+   "docs/combined-build-checks-implement-d433-w283-20261227.json (garden limit-on reading, w283)"
+  ]
+ },
+ "kuluu": {
+  "commit": "b6d61345e",
+  "binary": "/Users/jon/src/kuluu/build/implement-5f9d/bin/kuluu-b6d61345e",
+  "profile": "run-client.py --menu-profile baseline (native-window, debug optimized)"
+ },
+ "server": "local slot 1 (xi-local-1), --why inject --full, synthetic provider, not LSB-produced behaviour; released",
+ "characters": "Surveythrn (charid 14, Kuluu, monstrosity check), Surveythrr (charid 13, Kuluu, garden check)",
+ "beads": {
+  "kuluu-next-fk50.228": {
+   "row": "slash-commands: Monstrosity: name of your own monster in action and status lines",
+   "result": "matched",
+   "ready_to_close": true,
+   "reading": "Zone 100, !addallmonstrosity, !monstrosity (Rabbit, model 268), synmob 3007, !exec player:delStatusEffect(xi.effect.GESTATION), !exec player:setTP(3000), /monsterskill \"Foot Kick\" <t>. Kuluu printed: 'Rabbit readies Foot Kick.' (110), 'Rabbit uses Foot Kick.' (20), 'Rabbit defeats the Synmob.' (36), 'Rabbit gains 200 experience points.' (131), 'Rabbit attains level 2!' (121), \"Rabbit's gestation effect wears off.\" (191), 'The Synmob hits Rabbit for 1 point of damage.' (28), 'The Synmob misses Rabbit.' (29), 'The Synmob scores a critical hit! Rabbit takes 3 points of damage.' (28), 'Rabbit hits the Synmob for 585 points of damage.' (20). Stored reference half (w319): 'Rabbit readies Foot Kick.', 'Rabbit uses Foot Kick.', 'Rabbit defeats the Synmob.', 'Rabbit gains 200 experience points.', mob hit and miss lines also name Rabbit. Normal form after !monstrosity: 'Surveythrn gains 200 limit points.' (131).",
+   "staging_notes": [
+    "The Synmob is level 1: at MON level 99 a kill gave no experience line; !exec player:addExp(200) in monster form gave 'Rabbit gains 200 experience points.'; the level-1 MON kill gave no skill line, so the level-99 client supplied the uses line.",
+    "A setPos (pair_drive face) left the key-drive entities snapshot holding only self for the rest of that launch; a relaunch and zone reload restored it. Recorded as a harness quirk, not scored."
+   ],
+   "not_exercised": [
+    "HP drain line 'N HP drained from Rabbit.' (no drain effect staged)",
+    "another player's lines in the same launch (substitution is self_char_id only by code)",
+    "uses/defeat ordering over 3 own kills (one sample: Kuluu logs uses then defeat; w319 reference logged defeat and experience before uses once)"
+   ],
+   "evidence": [
+    "artifacts/implement-5f9d-w8/monster/kuluu-chat-client1.json",
+    "artifacts/implement-5f9d-w8/monster/kuluu-chat-client2.json"
+   ]
+  },
+  "kuluu-next-f6s0.18.11.8.12": {
+   "row": "npc: Mog Garden event 2044 end: which NPC models remain drawn (Green Thumb Moogle, furrows)",
+   "result": "row different/intentional/reference-defect (baseline by user decision); optional plugin acceptance met",
+   "ready_to_close": true,
+   "reading": "KULUU_ACTOR_LIMIT=on, zone 280 at !pos 3 0.1 2.053 280, character Surveythrr (charid 13). Before event 2044: 37 entity records (1 pc, 33 other, 3 npc); event_actors drawn=true: pc 13, Green Thumb Moogle 17924125 (index 29), Mog Dinghy 17924126 (index 30). After !exec player:startEvent(2044) and entity requests: 116 records (1 pc, 53 other, 62 npc); during event drawn=true still pc, 29, 30. After GM !release: 116 records kept; event_actors drawn=true lists only pc 13 (index 1024); model_draws has 60 rows: rows 29, 30 and 125 absent, and every one of the 59 npc rows has visible_meshes 0 and inherited_meshes 0 (furrows 17924128 to 17924130 indices 32 to 34 present with 0). Drawn NPC set empty, as the reference's is (reference drawn 54 = player + 33 ships + 20 doors, w370; Moogle and furrows not drawn, w283/w370).",
+   "notes": [
+    "Kuluu has 116 entity records against the reference's 117; doors and ships are meshless in Kuluu so raw drawn counts are not comparable (w291).",
+    "Plugin is off in both profiles (baseline unchanged): Kuluu still draws the Green Thumb Moogle and furrows without KULUU_ACTOR_LIMIT."
+   ],
+   "evidence": [
+    "artifacts/implement-5f9d-w8/garden/before_event.json",
+    "artifacts/implement-5f9d-w8/garden/during_event.json",
+    "artifacts/implement-5f9d-w8/garden/after_event.json"
+   ]
+  }
+ }
+}

@@ -1,5 +1,6 @@
 use super::phrase_picker::PhrasePicker;
 use super::*;
+use crate::view_native::gamepad_input::NavDir;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
 
 use std::collections::VecDeque;
@@ -428,7 +429,7 @@ fn digit_slot(code: KeyCode) -> Option<u8> {
     })
 }
 
-/// The held bar row: exactly one of Ctrl or Alt in world input.
+/// The held bar row: exactly one of Ctrl or Alt.
 fn held_row(keys: &ButtonInput<KeyCode>) -> Option<MacroRow> {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     let alt = keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight]);
@@ -454,10 +455,29 @@ fn macro_bar_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
 ) {
-    let world = matches!(*mode, InputMode::World)
+    let allowed = crate::view_native::gamepad_input::palette_scope(&mode)
         && !dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
         && !cutscene_mode.holds_player();
-    if let Some(pad) = pad {
+    if let Some(pad) = pad.filter(|_| allowed) {
+        if let Some(open) = bar.latched {
+            match pad.macro_step() {
+                Some(NavDir::Left) => bar.step_cursor(false),
+                Some(NavDir::Right) => bar.step_cursor(true),
+                Some(dir) => step_macro_set(
+                    &mut library,
+                    &mut scene_state,
+                    item_root.as_deref(),
+                    dir == NavDir::Down,
+                ),
+                None => {}
+            }
+            if pad.macro_confirm() {
+                if let Some(m) = library.active_macro(open.base() + usize::from(bar.cursor)) {
+                    run.start(&m.lines);
+                }
+                bar.latched = None;
+            }
+        }
         if let Some(toggled) = pad.macro_toggle() {
             bar.toggle_latch(toggled);
         }
@@ -465,10 +485,10 @@ fn macro_bar_input_system(
             bar.latched = None;
         }
     }
-    if !world && bar.latched.is_some() {
+    if !allowed && bar.latched.is_some() {
         bar.latched = None;
     }
-    let row = held_row(&keys).or(bar.latched).filter(|_| world);
+    let row = held_row(&keys).or(bar.latched).filter(|_| allowed);
     match row {
         Some(row) => bar.show(row),
         None if bar.row.is_some() => bar.hide(),
@@ -480,7 +500,7 @@ fn macro_bar_input_system(
         .read()
         .chain(pad_synth.iter())
         .filter(|ev| ev.state == ButtonState::Pressed);
-    // A latched palette takes no keys: its pad navigation is unobserved.
+    // What the keyboard does to a palette the pad opened is unobserved.
     let Some(row) = row.filter(|_| held_row(&keys).is_some()) else {
         return;
     };
@@ -2043,6 +2063,26 @@ mod tests {
         app.update();
 
         assert_eq!(printed(&app), ["second"]);
+    }
+
+    /// docs/pad-combat-reference-20261228.json, `palette_in_combat`.
+    #[test]
+    fn the_palette_opens_over_the_combat_list_and_not_over_the_main_menu() {
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        let list = MenuStack::direct(MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: MenuPageId::ROOT,
+        });
+        for (mode, shown) in [
+            (InputMode::Menu(list), Some(MacroRow::Ctrl)),
+            (InputMode::Menu(MenuStack::root()), None),
+        ] {
+            let mut app = in_game_app();
+            app.insert_resource(mode);
+            app.world_mut().resource_mut::<MacroBarState>().latched = Some(MacroRow::Ctrl);
+            app.update();
+            assert_eq!(app.world().resource::<MacroBarState>().row, shown);
+        }
     }
 
     #[test]

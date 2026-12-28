@@ -283,42 +283,38 @@
   {
    "family": "bazaar",
    "scenario": "Bazaar Set Prices and View Wares detail cards: Alt badge on a flag 0x0010 item",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: reference draws the Alt badge on the A Egg card on both surfaces; Kuluu draws none.",
+   "status": "matched",
+   "reason": "Landed check implement-5f9d-w4 2026-12-28, Kuluu b6d61345e (shared xi-trial, baseline menu, Southern San d'Oria zone 230): A Egg (item 1488, flag 0x0010) shows the round Alt badge at the top right of the card in Set Prices, on the price-entry and Sell/Cancel cards, and in View Wares as a buyer; Cesti has no badge. Matches the stored reference frames setprices_aegg_ref and wares_aegg_ref.",
    "bead": "kuluu-next-f6s0.28.28",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
-   "identity": "b64a-w30-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_aegg_kuluu.png, setprices_aegg_priceentry_kuluu.png, setprices_aegg_sellconfirm_kuluu.png, wares_aegg_kuluu.png; reference frames artifacts/implement-5f9d-w4/ref/setprices_aegg_ref.png, wares_aegg_ref.png (from artifacts/survey-b64a-w30/d3/); record docs/landed-checks-implement-5f9d-w4-20261228.json",
+   "identity": "implement-5f9d-w4-b6d61345e"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar View Wares detail card: equipment type, race, level and job lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: for Cesti the reference shows '(Hand-to-Hand)All Races', the DMG line and 'Lv.1 WAR/MNK/...'; Kuluu shows only the name and the DMG line.",
+   "status": "matched",
+   "reason": "Landed check implement-5f9d-w4 2026-12-28, Kuluu b6d61345e: View Wares on Surveynat's bazaar (A Egg and Cesti at 3 gil), Cesti card shows '(Hand-to-Hand)All Races', 'DMG:+1 Delay:+48 Accuracy+3' and 'Lv.1 WAR/MNK/RDM/THF/PLD/DRK/BST/' 'RNG/DNC', no badge; the Set Prices Cesti card shows the same lines. Matches the stored reference frame wares_cesti_pair.",
    "bead": "kuluu-next-f6s0.28.28",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
-   "identity": "b64a-w30-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/wares_cesti_kuluu.png, setprices_cesti_kuluu.png, wares_aegg_kuluu.png; reference frames artifacts/implement-5f9d-w4/ref/wares_cesti_pair.png, wares_aegg_ref.png (from artifacts/survey-b64a-w30/d3/); record docs/landed-checks-implement-5f9d-w4-20261228.json",
+   "identity": "implement-5f9d-w4-b6d61345e"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar Set Prices list: Right and Left page the list",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: reference pages the list with Right; Kuluu ignores Right.",
+   "status": "matched",
+   "reason": "Landed check implement-5f9d-w4 2026-12-28, Kuluu b6d61345e: on the 35-row Set Prices list, Right twice moved two pages keeping the view row (cursor 0 Lizard Egg -> 10 Wind Crystal -> 20 Judge's Bow), Down x9 ended on cursor 29 Rabbit Hide (row 30, third page), Left returned a page (cursor 19 Maple Log, second page). Matches the recorded reference observation.",
    "bead": "kuluu-next-f6s0.28.29",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
-   "identity": "b64a-w30-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_paging_1_start_kuluu.png, setprices_paging_2_right1_kuluu.png, setprices_paging_3_right2_kuluu.png, setprices_paging_4_down9_kuluu.png, setprices_paging_5_left1_kuluu.png; record docs/landed-checks-implement-5f9d-w4-20261228.json",
+   "identity": "implement-5f9d-w4-b6d61345e"
   },
   {
    "family": "bazaar",
    "scenario": "Bazaar Set Prices list: order of items gained in the session",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-27, Kuluu 176b6a6db: reference lists the newly added items last; Kuluu lists them by slot.",
+   "status": "matched",
+   "reason": "Landed check implement-5f9d-w4 2026-12-28, Kuluu b6d61345e: after !delitem of slots 26/27 and !additem 1488 (A Egg, slot 26) and 16385 (Cesti, slot 27), Set Prices lists 35 rows with A Egg and Cesti last, after Wolf Hide, Willow Fish. Rod, Little Worm and Rabbit Hide; the Items menu lists the same order. Matches the recorded reference observation.",
    "bead": "kuluu-next-f6s0.28.30",
-   "evidence": "docs/delivery-bazaar-paired-observations-survey-b64a-w30-20261227.json; artifacts/survey-b64a-w30/d3/",
-   "identity": "b64a-w30-176b6a6db"
+   "evidence": "artifacts/implement-5f9d-w4/kuluu/setprices_order_sweep.jsonl, items_menu_order_sweep.jsonl; record docs/landed-checks-implement-5f9d-w4-20261228.json",
+   "identity": "implement-5f9d-w4-b6d61345e"
   },
   {
    "family": "bazaar",

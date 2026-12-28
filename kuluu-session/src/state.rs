@@ -607,6 +607,9 @@ pub struct SessionState {
     pub zone_id: Option<u16>,
     pub entities: Vec<Entity>,
 
+    /// The enemy the server last named as our battle target (0x058).
+    pub battle_target: Option<u32>,
+
     /// Wire-id → index into [`Self::entities`]. Maintained in lockstep by every
     /// `apply_event` arm that mutates the Vec, so self/lookup paths are O(1)
     /// instead of O(N) scans. Transient: not serialized (nothing deserializes

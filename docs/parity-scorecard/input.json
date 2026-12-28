@@ -1188,6 +1188,15 @@
    "evidence": "docs/window-key-hint-reference-20261228.json",
    "identity": "november",
    "intent": "port-addition"
+  },
+  {
+   "family": "input",
+   "scenario": "Pad Main Menu button over the combat list opens the main menu, then its second page; Cancel returns",
+   "status": "matched",
+   "reason": "X, X, B, B, X gives the same window at each press. Kuluu ran with the enhanced menu profile.",
+   "bead": "kuluu-next-kva4.26",
+   "evidence": "docs/pad-combat-reference-20261228.json",
+   "identity": "deck-pad-494e8133a"
   }
  ]
 }
