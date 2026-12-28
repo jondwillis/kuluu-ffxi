@@ -56,7 +56,7 @@ A ride that toured Dhalmel Rock ends at Sunset Docks: the server starts event 12
 
 - The counter at 0x10457B2C only rises in the code that names it. A block clear at zone change was not excluded.
   If one exists, the colour is reset to normal during the load, and the black would end before step 8.
-- How the stored colour is drawn, and what the client draws while no zone is loaded.
+- What the client draws while no zone is loaded. The [event fade ramp](content-event-fade-ramp.md) chart reads the draw of the colour.
 - The measured lengths of steps 2 to 7, including zone load and event model load.
 - Whether the ship is present on the first shot frame. It is a server entity, and the shot does not wait for it.
 - Whether step 4's gate counts the ship's update.
