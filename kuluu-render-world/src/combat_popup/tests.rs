@@ -104,7 +104,7 @@ fn each_damage_callback_of_a_melee_round_shows_one_swing() {
 }
 
 #[test]
-fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
+fn a_weapon_skill_shows_one_target_per_callback_and_its_chain_later() {
     let chain = CombatPopupResult {
         skillchain: true,
         ..damage(HARE, 383)
@@ -118,7 +118,10 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
     );
     let mut out = Vec::new();
     pending.hit(PLAYER, 0.0, &mut out);
-    assert_eq!(out, vec![damage(HARE, 591), damage(PLAYER, 12)]);
+    assert_eq!(out, vec![damage(HARE, 591)]);
+    out.clear();
+    pending.hit(PLAYER, 0.0, &mut out);
+    assert_eq!(out, vec![damage(PLAYER, 12)]);
     out.clear();
     pending.chain_effect(PLAYER, 2.0);
     pending.expire(2.5, &mut out);
@@ -126,6 +129,72 @@ fn a_weapon_skill_shows_every_target_at_its_callback_and_its_chain_later() {
     pending.expire(2.0 + SKILLCHAIN_DELAY_SECS, &mut out);
     assert_eq!(out, vec![chain]);
     assert!(pending.is_empty());
+}
+
+#[test]
+fn each_callback_of_an_area_skill_takes_its_targets_added_effect_with_it() {
+    let added = follower(HARE, 25, 229, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 324), added, damage(OTHER, 328)],
+        0.0,
+    );
+    let mut out = Vec::new();
+    pending.hit(PLAYER, 1.0, &mut out);
+    assert_eq!(out, vec![damage(HARE, 324)]);
+    out.clear();
+    pending.expire(1.0 + ADDED_EFFECT_DELAY_SECS, &mut out);
+    assert_eq!(out, vec![added]);
+    out.clear();
+    pending.hit(PLAYER, 2.0, &mut out);
+    assert_eq!(out, vec![damage(OTHER, 328)]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn the_end_of_the_routine_shows_what_its_callbacks_left() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 324), damage(OTHER, 328), damage(PLAYER, 331)],
+        0.0,
+    );
+    assert!(
+        pending.awaiting_routine_end().is_empty(),
+        "no routine has run yet"
+    );
+    let mut out = Vec::new();
+    pending.arm(PLAYER);
+    pending.hit(PLAYER, 1.0, &mut out);
+    assert_eq!(pending.awaiting_routine_end(), vec![PLAYER]);
+    out.clear();
+    pending.routine_ended(PLAYER, 1.5, &mut out);
+    assert_eq!(out, vec![damage(OTHER, 328), damage(PLAYER, 331)]);
+    assert!(pending.is_empty());
+}
+
+#[test]
+fn a_single_entry_and_a_melee_round_do_not_end_with_the_routine() {
+    let added = follower(HARE, 25, 229, BattleResultSlot::AdditionalEffect);
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 46), added],
+        0.0,
+    );
+    pending.park(
+        OTHER,
+        ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+        &[damage(HARE, 37), damage(HARE, 41)],
+        0.0,
+    );
+    pending.arm(PLAYER);
+    pending.arm(OTHER);
+    assert!(pending.awaiting_routine_end().is_empty());
 }
 
 fn follower(

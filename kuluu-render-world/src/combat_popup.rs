@@ -34,6 +34,9 @@
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
 //!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
 //!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
+//! - A result with several entries (several targets, or several results on one target) shows one
+//!   entry per damage callback. What the routine has not shown when it ends shows together
+//!   (docs/action-result-loop-implement-d433-w218-20261227.json).
 //! - An additional effect's number follows its hit's number by about 0.35 s, and the number for
 //!   spikes damage over the attacker by about 0.9 s
 //!   (docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json).
@@ -64,7 +67,7 @@ use kuluu_render_core::damage_display::{DamageDisplayPolicy, DamageDisplayPolicy
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 use kuluu_render_core::view_camera::OperatorCamera;
 use kuluu_render_effects::scheduler_runtime::{
-    tick_active_schedulers, SchedulerStageEvent, SwinglessRounds,
+    tick_active_schedulers, ActiveSchedulers, SchedulerStageEvent, SwinglessRounds,
 };
 use kuluu_render_ui::ui_style::Length;
 
@@ -438,6 +441,12 @@ struct PendingBatch {
     swings: bool,
     results: VecDeque<CombatPopupResult>,
     deadline: f32,
+    /// An action other than a basic attack with more than one entry: what its damage callbacks
+    /// leave shows when the caster's routine ends.
+    ends_with_routine: bool,
+    /// The caster's routine has run a stage since the packet arrived, so its end is this
+    /// batch's end.
+    armed: bool,
 }
 
 /// A number that shows at its own time: a skillchain's, after the chain effect, or an
@@ -466,10 +475,12 @@ impl PendingCombatPopups {
     }
 
     fn park(&mut self, actor_id: u32, action_kind: u8, results: &[CombatPopupResult], now: f32) {
-        let (chain, main): (Vec<_>, Vec<_>) = results.iter().partition(|r| r.skillchain);
+        let (chain, main): (Vec<CombatPopupResult>, Vec<CombatPopupResult>) =
+            results.iter().partition(|r| r.skillchain);
         if !main.is_empty() {
             let swings = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
             let wait = callback_wait(action_kind);
+            let entries = main.iter().filter(|r| follow_delay(r).is_none()).count();
             self.batches
                 .entry(actor_id)
                 .or_default()
@@ -477,6 +488,8 @@ impl PendingCombatPopups {
                     swings,
                     results: main.into_iter().collect(),
                     deadline: now + wait,
+                    ends_with_routine: !swings && entries > 1,
+                    armed: false,
                 });
         }
         if !chain.is_empty() {
@@ -491,30 +504,65 @@ impl PendingCombatPopups {
         }
     }
 
-    /// The attacker's routine reached a damage callback: its oldest batch shows one swing, or
-    /// every result of a non-swing action.
+    /// The attacker's routine reached a damage callback: its oldest batch shows its next entry,
+    /// a hit with the numbers that follow it.
     fn hit(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
         let mut released = Vec::new();
         if let Some(batch) = queue.front_mut() {
-            if batch.swings {
+            released.extend(batch.results.pop_front());
+            while batch
+                .results
+                .front()
+                .is_some_and(|result| follow_delay(result).is_some())
+            {
                 released.extend(batch.results.pop_front());
-                while batch
-                    .results
-                    .front()
-                    .is_some_and(|result| follow_delay(result).is_some())
-                {
-                    released.extend(batch.results.pop_front());
-                }
-            } else {
-                released.extend(batch.results.drain(..));
             }
             if batch.results.is_empty() {
                 queue.pop_front();
             }
         }
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+        self.release(actor_id, released, now, out);
+    }
+
+    /// The attacker's routine ran a stage: every batch already waiting is now in a routine.
+    fn arm(&mut self, actor_id: u32) {
+        for batch in self.batches.get_mut(&actor_id).into_iter().flatten() {
+            batch.armed = true;
+        }
+    }
+
+    /// The attackers with a batch that would show if their routine has ended.
+    fn awaiting_routine_end(&self) -> Vec<u32> {
+        self.batches
+            .iter()
+            .filter(|(_, queue)| {
+                queue
+                    .iter()
+                    .any(|batch| batch.ends_with_routine && batch.armed)
+            })
+            .map(|(&actor_id, _)| actor_id)
+            .collect()
+    }
+
+    /// The attacker's routine ended: its armed batches show what they still hold.
+    fn routine_ended(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        let mut released = Vec::new();
+        queue.retain_mut(|batch| {
+            if !(batch.ends_with_routine && batch.armed) {
+                return true;
+            }
+            released.extend(batch.results.drain(..));
+            false
+        });
         if queue.is_empty() {
             self.batches.remove(&actor_id);
         }
@@ -673,7 +721,7 @@ fn release_combat_popups(
     chat_filters: Option<Res<ChatFilterPolicy>>,
     mut images: ResMut<Assets<Image>>,
     mut stages: MessageReader<SchedulerStageEvent>,
-    q_id: Query<&WorldEntity>,
+    q_id: Query<(&WorldEntity, Has<ActiveSchedulers>)>,
     mut pending: ResMut<PendingCombatPopups>,
     swingless: Option<Res<SwinglessRounds>>,
     mut commands: Commands,
@@ -684,13 +732,22 @@ fn release_combat_popups(
         pending.flush_swings(actor_id, &mut due);
     }
     for ev in stages.read() {
-        let Ok(actor) = q_id.get(ev.actor) else {
+        let Ok((actor, _)) = q_id.get(ev.actor) else {
             continue;
         };
+        pending.arm(actor.id);
         if is_damage_callback(ev) {
             pending.hit(actor.id, now, &mut due);
         } else if ev.stage.stage.kind == StageKind::AdditionalEffect {
             pending.chain_effect(actor.id, now);
+        }
+    }
+    for actor_id in pending.awaiting_routine_end() {
+        if !q_id
+            .iter()
+            .any(|(actor, running)| running && actor.id == actor_id)
+        {
+            pending.routine_ended(actor_id, now, &mut due);
         }
     }
     pending.expire(now, &mut due);
