@@ -3063,6 +3063,10 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: actor(target),
             key,
         },
+        EventCue::ActorIdleMotion { actor: target, key } => CutsceneCue::ActorIdleMotion {
+            actor: actor(target),
+            key,
+        },
         EventCue::ActorModel {
             actor: target,
             model,
@@ -3111,11 +3115,10 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         | EventCue::SoundVolume { .. } => {
             unreachable!("window and audio cues resolve before this match")
         }
-        EventCue::AutoConfirm { .. } | EventCue::SceneSubAreaReport { .. } => {
-            unreachable!("session cues are consumed before resolution")
-        }
-        EventCue::ZoneSchedulerStop { .. } => {
-            unreachable!("arm_motion_holds rewrites zone-routine stops before resolution")
+        EventCue::AutoConfirm { .. }
+        | EventCue::SceneSubAreaReport { .. }
+        | EventCue::ZoneSchedulerStop { .. } => {
+            unreachable!("the session consumes or rewrites these cues before resolution")
         }
         EventCue::MapOpen { .. }
         | EventCue::MapMarker { .. }

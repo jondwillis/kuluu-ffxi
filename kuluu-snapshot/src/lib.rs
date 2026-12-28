@@ -5139,7 +5139,7 @@ pub enum CutsceneCue {
         /// plays it either way.
         turn_step: bool,
     },
-    /// Stop the current action; `key` supplies the replacement idle motion.
+    /// Stop the routine that `key` names, or every routine.
     ActorStopAction {
         actor: CutsceneActor,
         key: Option<FourCc>,
@@ -5184,6 +5184,9 @@ pub enum CutsceneCue {
     /// Opcode 0x37 put the local player at the event ground position `x`, `z`. Sent before the
     /// drawn position that carries the change, which is no walk step.
     SelfPlaced { x: i32, z: i32 },
+    /// Make `key` the idle motion of `actor` and end its held or looping motion, whichever
+    /// routine started it. The name lasts to [`ViewerEvent::CutsceneEnded`].
+    ActorIdleMotion { actor: CutsceneActor, key: FourCc },
 }
 
 /// The text one 0x028 result shows over its target.

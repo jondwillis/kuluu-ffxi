@@ -206,6 +206,10 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
             actor: cutscene_actor_to_wire(actor),
             key,
         },
+        Cue::ActorIdleMotion { actor, key } => wire::CutsceneCue::ActorIdleMotion {
+            actor: cutscene_actor_to_wire(actor),
+            key,
+        },
         Cue::EntityName { actor, name } => wire::CutsceneCue::EntityName {
             actor: cutscene_actor_to_wire(actor),
             name,
