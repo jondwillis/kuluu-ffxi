@@ -4785,13 +4785,12 @@
    "owner_bead": "kuluu-next-fk50.227",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-28",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "client-local"
    },
    "evidence": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json",
-   "needs": "kuluu-next-5idj",
    "chart": "docs/charts/world-render-actor-light-and-shadow.md#lights-on-an-actor-and-a-zone-chunk",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -4803,7 +4802,10 @@
     "host device range and attenuation",
     "environment light colour, direction and ambient"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Point lights applied to one actor model and one zone chunk beside two lamps at night"
+   ]
   },
   {
    "family": "world-render",

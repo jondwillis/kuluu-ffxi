@@ -2985,10 +2985,10 @@
    ],
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Reference uses the species name; Kuluu uses the character name.",
+   "reason": "Readies and wears-off lines now use the species name. Reference prints 'Rabbit' for its own uses, defeats and experience lines; Kuluu prints the character name.",
    "bead": "kuluu-next-fk50.228",
-   "evidence": "docs/promyvion-harvest-monsterskill-paired-observations-survey-b64a-w89-20261227.json",
-   "identity": "survey-b64a-w89-dcaa04d5f"
+   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/monster/ref-kill-chat.json, artifacts/implement-d433-w319/monster/kuluu-kill-chat.json",
+   "identity": "implement-d433-w319-c3e188f29"
   },
   {
    "family": "slash-commands",
