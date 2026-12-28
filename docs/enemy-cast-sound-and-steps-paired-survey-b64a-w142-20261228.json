@@ -150,7 +150,7 @@
         ]
       },
       "long_legs_crossing_the_camera": {
-        "model_401_ref_kuluu": [
+        "model_401_ref_kuluu_requests": [
           [
             12,
             18
@@ -164,11 +164,119 @@
             28
           ]
         ],
-        "status": "not decided; split to a residual gap"
+        "model_401_ref_kuluu_started": [
+          [
+            12,
+            15
+          ],
+          [
+            36,
+            31
+          ],
+          [
+            23,
+            22
+          ]
+        ],
+        "status": "Superseded by camera-crossing-legs: the Kuluu numbers were requests and included voices refused at the 12-voice limit."
       },
       "reference_state": "Motion name 'run ' through the run, actor word +0xB2 is 0. So neither suspect silences a run.",
       "w140_zero": "Inferred, not reproduced: artifacts/survey-b64a-w140/gm.sh sends !pos from the Kuluu side only, so the reference observer was not placed facing the mob. With the mob behind the camera both clients are silent.",
-      "verdict": "matched for counts in view and behind the camera; no reference rule that Kuluu breaks"
+      "verdict": "matched"
+    },
+    "camera-crossing-legs": {
+      "method": "Both PCs at -126,-62,275 heading 0, focal 350 both; reference eye (-130, down -64.64, north 275) equals the Kuluu view translation. Held synmob released and sent by pathTo between depth +22 and -18 yalms (lateral 5). Reference steps: plays of the step buffer hash. Kuluu steps: 'motion step' lines followed by 'sfx voice started'. Position per step: reference drawn position (actor +0x34) for the reference, Kuluu's logged position for Kuluu; depth is x - eye x.",
+      "legs_ref_kuluu": {
+        "model_401": [
+          [
+            25,
+            24
+          ],
+          [
+            26,
+            24
+          ],
+          [
+            25,
+            22
+          ],
+          [
+            25,
+            22
+          ]
+        ],
+        "model_614": [
+          [
+            19,
+            17
+          ],
+          [
+            19,
+            18
+          ],
+          [
+            19,
+            17
+          ],
+          [
+            17,
+            15
+          ]
+        ]
+      },
+      "totals_ref_kuluu": {
+        "model_401": [
+          101,
+          92
+        ],
+        "model_614": [
+          74,
+          67
+        ],
+        "model_401_front_behind": [
+          [
+            88,
+            81
+          ],
+          [
+            13,
+            11
+          ]
+        ],
+        "model_614_front_behind": [
+          [
+            67,
+            60
+          ],
+          [
+            7,
+            7
+          ]
+        ]
+      },
+      "earlier_session_without_drawn_position": {
+        "model_401": [
+          [
+            26,
+            24
+          ],
+          [
+            29,
+            24
+          ],
+          [
+            26,
+            23
+          ],
+          [
+            23,
+            23
+          ]
+        ]
+      },
+      "kuluu_refused_voices_per_leg": "9 to 10 of 32 to 34 requests in the earlier session: the 12-voice limit, which both clients apply.",
+      "silence": "Both clients go silent behind the camera and keep sounding in front to 22 yalms. The deepest step behind the eye plane was 4.9 yalms (reference) and 2.0 yalms (Kuluu, view depth -1 rule), for both models, so model size does not decide it. The difference is one or two steps per outbound leg and is inside the 0.9 tolerance.",
+      "verdict": "matched: totals 0.91 for both models"
     }
   },
   "evidence": [
@@ -183,6 +291,7 @@
     "artifacts/survey-b64a-w142/behind2s.jsonl",
     "artifacts/survey-b64a-w142/orc2s.jsonl",
     "artifacts/survey-b64a-w142/front_ref.png",
-    "artifacts/survey-b64a-w142/front_kuluu.png"
+    "artifacts/survey-b64a-w142/front_kuluu.png",
+    "artifacts/survey-b64a-w142/cross/"
   ]
 }
