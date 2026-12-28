@@ -2964,12 +2964,12 @@
   {
    "family": "combat",
    "scenario": "Flinch admission for a player hit during a melee swing",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference flinches on hits in the last quarter of the swing clip; Kuluu only after the clip ends. Neither flinches earlier in the swing. Kuluu seen for a remote player only.",
+   "reason": "Kuluu c39b6f376 (stage 52): hits landing in the tail of the at?? swing clip start slot-5 dfi6 while the clip is unfinished, for the own player and a remote player; hits earlier in the swing start none, as the reference trace shows. Own player 5 in-swing dfi6 at clip frames 38-42 of 44-49; remote player 1 at frame 41/49; 7 and 8 predicted early-swing impacts play none.",
    "bead": "kuluu-next-dwfc.7.17",
-   "evidence": "artifacts/survey-b64a-w120/flinch_summary.txt, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_kuluu.json.gz",
-   "identity": "b64a-w114-29fae3e3a"
+   "evidence": "artifacts/implement-5f9d-w16/flinch_own_kuluu.json, artifacts/implement-5f9d-w16/flinch_remote_kuluu.json, artifacts/implement-5f9d-w16/flinch_own_summary.json, artifacts/implement-5f9d-w16/flinch_remote_summary.json, artifacts/implement-5f9d-w16/flinch_swing_analyze.py, artifacts/survey-b64a-w120/flinch_ref.json.gz, artifacts/survey-b64a-w120/flinch_summary.txt",
+   "identity": "implement-5f9d-w16-c39b6f376"
   },
   {
    "family": "combat",
