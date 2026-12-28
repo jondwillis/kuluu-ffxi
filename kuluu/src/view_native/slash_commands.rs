@@ -1060,9 +1060,11 @@ pub(crate) const FRIEND_LIST_COMMANDS: &[Command] = &[Command {
 }];
 
 /// `/blacklist` and `/blist`. `add <name>` and `delete <name>` send the
-/// edit and open nothing; every other form opens the window, and words after
-/// the name are ignored. `del` is not a word
-/// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json).
+/// edit and open nothing, and words after the name are ignored. With fewer
+/// than two words every other form opens the window. With two or more, a
+/// first word other than `add` and `delete` does nothing
+/// (docs/blacklist-mutelist-reference-observations-implement-ad37-w55-20261216.json;
+/// the two-word case is a static read of 0x1007c6c0 in the pinned client).
 pub(crate) const BLACKLIST_COMMANDS: &[Command] = &[Command {
     names: &["blacklist", "blist"],
     set: CommandSet::Retail,
@@ -1074,13 +1076,15 @@ pub(crate) const BLACKLIST_COMMANDS: &[Command] = &[Command {
 fn blacklist(c: &SlashCtx) -> SlashOutcome {
     use ffxi_proto::blacklist::BlacklistOp;
     let mut words = c.rest.split_whitespace();
-    let op = match words.next() {
-        Some(w) if w.eq_ignore_ascii_case("add") => BlacklistOp::Add,
-        Some(w) if w.eq_ignore_ascii_case("delete") => BlacklistOp::Delete,
-        _ => return SlashOutcome::OpenBlacklist,
-    };
-    let Some(name) = words.next() else {
+    let (Some(verb), Some(name)) = (words.next(), words.next()) else {
         return SlashOutcome::OpenBlacklist;
+    };
+    let op = if verb.eq_ignore_ascii_case("add") {
+        BlacklistOp::Add
+    } else if verb.eq_ignore_ascii_case("delete") {
+        BlacklistOp::Delete
+    } else {
+        return SILENT;
     };
     let name: String = name.chars().take(ffxi_proto::blacklist::NAME_LEN).collect();
     let account_id = match op {
@@ -5537,6 +5541,27 @@ pub(crate) mod tests {
             );
         }
         let all = all_plugin_commands();
+        for line in [
+            "/blist",
+            "/blist add",
+            "/blist delete",
+            "/blist del",
+            "/blist word",
+        ] {
+            assert!(
+                matches!(parse_with_registry(line, &all), SlashOutcome::OpenBlacklist),
+                "{line}"
+            );
+        }
+        for line in ["/blist del Shadenative", "/blist word two"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, &all),
+                    SlashOutcome::Feedback(CommandFeedback::Silent)
+                ),
+                "{line}"
+            );
+        }
         for line in ["/friendlist", "/flist"] {
             assert!(matches!(
                 parse_with_registry(line, &all),
