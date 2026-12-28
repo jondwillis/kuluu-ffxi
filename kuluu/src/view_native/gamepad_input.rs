@@ -12,6 +12,7 @@ use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::death_prompt::is_dead;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
+use kuluu_render::hud::menu_navigation::MenuRoute;
 use kuluu_render::hud::software_keyboard::{
     KeyboardDirection, SoftwareKeyboardPress, SoftwareKeyboardState,
 };
@@ -525,9 +526,11 @@ pub(super) fn pad_action_effect(action: PadAction, in_world: bool) -> PadEffect 
     }
 }
 
-/// In the macro edit window the reference's Active Window press opens the Line Edit Options
-/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), as Numpad + does.
-const LINE_EDIT_EFFECT: PadEffect = PadEffect {
+/// In a window with its own use for the window key, the reference's Active Window press does
+/// what Numpad + does: the macro edit window opens the Line Edit Options
+/// (docs/macro-picker-gamepad-survey-131d-w532-20261209.json), and the Items and Magic lists
+/// move focus into and out of their Options box (docs/charts/input-gamepad-options-box.md).
+const WINDOW_KEY_EFFECT: PadEffect = PadEffect {
     presses: &[],
     key: Some(Action::SelectActiveWindow),
 };
@@ -556,6 +559,24 @@ fn line_edit_opens(mode: &InputMode) -> bool {
     stack
         .current()
         .is_some_and(|level| matches!(level.kind, MenuKind::MacroEdit { .. }))
+}
+
+/// The Items list and a Magic list page, box pages included. Which other menus take the
+/// window key from the pad is unobserved.
+fn options_box_window(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.current().is_some_and(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Items
+                | MenuKind::Provided {
+                    route: MenuRoute::Magic,
+                    ..
+                }
+        )
+    })
 }
 
 fn bound_key(bindings: &Bindings, action: Action) -> Option<KeyCode> {
@@ -758,8 +779,9 @@ pub(super) fn gamepad_action_system(
             }
             continue;
         }
-        let effect = if pad_action == PadAction::ActiveWindow && line_edit_opens(&mode) {
-            LINE_EDIT_EFFECT
+        let takes_window_key = line_edit_opens(&mode) || options_box_window(&mode);
+        let effect = if pad_action == PadAction::ActiveWindow && takes_window_key {
+            WINDOW_KEY_EFFECT
         } else if pad_action == PadAction::MainMenu && root_menu_on_top(&mode) {
             ROOT_PAGE_EFFECT
         } else {
@@ -1064,6 +1086,50 @@ mod tests {
             .unwrap()
             .1;
         assert_eq!(tap(&mut app, pad, button), [menu_key]);
+    }
+
+    #[test]
+    fn the_window_key_reaches_the_options_box_of_the_items_and_magic_lists() {
+        let (mut app, pad) = ko_app(100);
+        let window_key = bound_key(
+            app.world().resource::<Bindings>(),
+            Action::SelectActiveWindow,
+        )
+        .expect("the window key is a plain key");
+        let button = app
+            .world()
+            .resource::<PadBindings>()
+            .iter()
+            .find(|(bound, _)| *bound == PadAction::ActiveWindow)
+            .unwrap()
+            .1;
+        let magic = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: kuluu_render::hud::menu_navigation::MenuPageId(1),
+        };
+        for list in [MenuKind::Items, magic] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(kuluu_render::MenuStack::direct(list));
+            for press in ["into the box", "back to the list"] {
+                assert_eq!(
+                    tap(&mut app, pad, button),
+                    [window_key],
+                    "{list:?}: {press}"
+                );
+                assert!(!app
+                    .world()
+                    .resource::<PadPressed>()
+                    .just_pressed(Action::TogglePassiveCursor));
+            }
+        }
+
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(kuluu_render::MenuStack::root());
+        assert_eq!(tap(&mut app, pad, button), Vec::<KeyCode>::new());
+        assert!(app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::TogglePassiveCursor));
     }
 
     #[test]
