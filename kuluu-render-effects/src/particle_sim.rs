@@ -1099,7 +1099,11 @@ struct LiveGenerator {
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick;
     // spawn_particle_generators decides it for a routine generator's first update.
+    // The emission clock runs on and only the burst is lost (`advance_generator_clocked`).
     emit_culled: bool,
+    /// No camera has tested this generator yet, so `emit_culled` is only the state it was started
+    /// with. Its emission clock waits, and a generator in range keeps its first burst.
+    awaits_camera_test: bool,
     // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
     // The zone collision, set by `take_ground` for a def that reads it.
@@ -1533,6 +1537,7 @@ impl LiveGenerator {
             element_xy_scale: 1.0,
             footprint: None,
             emit_culled: false,
+            awaits_camera_test: false,
             environment_light: None,
             ground: None,
             day_fraction: 0.0,
@@ -3782,7 +3787,8 @@ fn mmb_bounds_half_extent(
 // `emit_culled` starts true when the def carries a camera test
 // (research/xim EnvironmentManager zone-static Generator), so a zone-in does not
 // burst every out-of-band emitter once; the first sync settles the in-band ones
-// a frame later.
+// a frame later. All generators of the zone take that test in one sync, so those
+// with the same period start in one phase.
 pub fn spawn_zone_particle_generator(
     def: ParticleGeneratorDef,
     assets: &ActionAssets,
@@ -3876,14 +3882,16 @@ fn spawn_zone_generator(
         Some(_) => Vec3::ZERO,
         None => mmb_bounds_half_extent(draw_path, &def, assets, global),
     };
+    let camera_gated =
+        emit_gate::has_camera_gate(&def) && (def.emit_cull.is_some() || !opts.camera_relative);
     sim.generators.push(LiveGenerator {
         auto_run: true,
         birth_ordered: true,
         bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
-        emit_culled: emit_gate::has_camera_gate(&def)
-            && (def.emit_cull.is_some() || !opts.camera_relative),
+        emit_culled: camera_gated,
+        awaits_camera_test: camera_gated,
         weather_container: opts.weather_container,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
@@ -5503,7 +5511,12 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     // A generator whose age has reached its window emits nothing more, whether or not it ever
     // emitted (docs/generator-setup-0x17-clock-rate-reference-implement-084c-w511-20261225.json).
     let window_open = pre_age < emit_window_end(g);
-    let emitting = !g.stopped && !g.emit_culled && window_open && !emit_done(g);
+    // The camera test blocks only the burst: a generator out of range keeps its phase, and one that
+    // comes into range waits for its running period
+    // (docs/child-generator-long-frame-births-static-read-implement-2d89-w32-20261228.json,
+    // camera_test_and_phase). The reference never tests a continuous generator.
+    let clock_held = g.emit_culled && (g.awaits_camera_test || g.def.continuous);
+    let clock_runs = !g.stopped && !clock_held && window_open && !emit_done(g);
     if g.hand_off_emissions > 0 {
         emit_hand_off(g);
     } else if singleton {
@@ -5542,7 +5555,7 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
         }
     } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
         advance_ordinary_emission(g, pre_age, frames);
-    } else if emitting {
+    } else if clock_runs {
         g.emit_accum += frames;
         while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
             // research/xim ParticleGenerator.kt emit — a continuous-singleton
@@ -5554,6 +5567,9 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
             }
             g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
             g.emit_jitter = emission_jitter(g);
+            if g.emit_culled {
+                continue;
+            }
             for _ in 0..emission_count(g) {
                 let life = varied_life(g);
                 emit(g, life);
@@ -6382,6 +6398,7 @@ pub fn sync_particle_meshes(
         }
         if let Some(culled) = emit_gate::blocked(g, cam_pos, emit_view.as_ref(), zone_draw) {
             g.emit_culled = culled;
+            g.awaits_camera_test &= !has_camera;
         }
         // The tracked get_mut marks the mesh Modified and forces a full GPU re-upload, so it
         // only runs when the rebuilt vertex output would differ from the last built mesh
@@ -8486,6 +8503,7 @@ mod tests {
             element_xy_scale: 1.0,
             footprint: None,
             emit_culled: false,
+            awaits_camera_test: false,
             environment_light: None,
             ground: None,
             day_fraction: 0.0,
@@ -8774,7 +8792,7 @@ mod tests {
         g.emit_culled = true;
         advance(&mut g, 30.0);
         assert!(g.particles.is_empty(), "culled: nothing emitted");
-        assert_eq!(g.age_frames, 30.0, "but the clock still runs");
+        assert_eq!(g.age_frames, 30.0, "but the generator still ages");
         g.emit_culled = false;
         advance(&mut g, 30.0);
         assert_eq!(
@@ -8782,6 +8800,47 @@ mod tests {
             60,
             "back in band: emits again (two per period)"
         );
+    }
+
+    #[test]
+    fn a_generator_out_of_camera_range_keeps_the_phase_of_its_bursts() {
+        const PERIOD: f32 = 100.0;
+        const UPDATES: u32 = 310;
+        let bursts = |culled: std::ops::RangeInclusive<u32>| {
+            let mut g = live(def(600.0, PERIOD, 0), 0.0);
+            g.auto_run = true;
+            prime(&mut g);
+            (1..=UPDATES)
+                .filter(|update| {
+                    g.emit_culled = culled.contains(update);
+                    let before = g.elements_emitted;
+                    advance(&mut g, 1.0);
+                    g.elements_emitted > before
+                })
+                .collect::<Vec<u32>>()
+        };
+        let always_in_range = UPDATES + 1..=UPDATES + 1;
+        assert_eq!(bursts(always_in_range), [1, 100, 200, 300]);
+        assert_eq!(bursts(30..=80), [1, 100, 200, 300], "away in mid-period");
+        assert_eq!(bursts(95..=105), [1, 200, 300], "away at a due update");
+        assert_eq!(bursts(1..=50), [100, 200, 300], "comes into range");
+    }
+
+    #[test]
+    fn a_generator_keeps_its_first_burst_for_the_first_camera_test() {
+        let mut g = live(def(600.0, 100.0, 0), 0.0);
+        g.auto_run = true;
+        prime(&mut g);
+        g.emit_culled = true;
+        g.awaits_camera_test = true;
+        for _ in 0..5 {
+            advance(&mut g, 60.0);
+        }
+        assert_eq!(g.elements_emitted, 0);
+        g.emit_culled = false;
+        g.awaits_camera_test = false;
+        advance(&mut g, 1.0);
+        assert_eq!(g.elements_emitted, 1);
     }
 
     #[test]
@@ -8809,6 +8868,7 @@ mod tests {
         });
         let mut g = live(d, 0.0);
         g.auto_run = true;
+        g.awaits_camera_test = true;
         g.entity = mesh_entity;
         g.origin = Vec3::new(50.0, 0.0, 0.0);
         let mut sim = ParticleSimulator::default();
@@ -8821,6 +8881,7 @@ mod tests {
             world.resource::<ParticleSimulator>().generators[0].emit_culled,
             "50 units out on a 40-unit band"
         );
+        assert!(!world.resource::<ParticleSimulator>().generators[0].awaits_camera_test);
 
         *world.get_mut::<GlobalTransform>(cam).unwrap() =
             GlobalTransform::from_translation(Vec3::new(20.0, 0.0, 0.0));
