@@ -44,7 +44,7 @@ use super::{
     KeyEventStreams, KeybindsStateRes, SessionGates, SlashWriters,
 };
 use crate::view_native::slash_commands::{in_conflict, SlashOutcome};
-use crate::view_native::target_selection::sub_target::sync_sub_target_open;
+use crate::view_native::target_selection::{party_cursor, sub_target::sync_sub_target_open};
 use kuluu_session::state::AgentCommand;
 
 /// Selects send-time token expansion and the sub-target hold. Without it,
