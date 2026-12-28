@@ -1623,7 +1623,8 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (None, None) => eye,
     };
     let to_eye = eye - pivot;
-    if !locked {
+    // An eye on the look point has no direction. The rig keeps the one it has.
+    if !locked && to_eye != Vec3::ZERO {
         let ground = Vec2::new(to_eye.x, to_eye.z);
         chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
         chase.pitch = to_eye.y.atan2(ground.length());
@@ -2044,7 +2045,8 @@ fn tilt_free_eye(
 /// The eye of a harness pose request, `offset` from `look`, or in front of the first surface on the
 /// way. Player input never asks for a pose, so this has no reference counterpart. The eye stops
 /// [`EYE_HIT_STANDOFF`] before the surface but at least half the way to it, so a surface near `look`
-/// cannot carry it past and turn the requested yaw round.
+/// cannot carry it past and turn the requested yaw round. With `look` on a surface the eye starts on
+/// `look`, and the next frame's push leaves along the requested yaw.
 fn posed_eye(look: Vec3, offset: Vec3, world: Option<&impl CameraGeometry>) -> Vec3 {
     const NEAR_SURFACE_SHARE: f32 = 0.5;
     let reach = offset.length();

@@ -397,6 +397,9 @@ fn aabb_ray_intersects(mn: Vec3, mx: Vec3, origin: Vec3, inv_dir: Vec3, max_t: f
     near <= far && far >= 0.0 && near <= max_t
 }
 
+/// The distance along `dir` to a triangle, either face. A ray that starts on the triangle hits it at
+/// 0, as the reference's camera segment does: it drops only a negative distance
+/// (docs/charts/camera-ceiling-collision.md, "A look point on a wall plane").
 fn ray_tri_intersect(orig: Vec3, dir: Vec3, v0: Vec3, v1: Vec3, v2: Vec3) -> Option<f32> {
     const EPS: f32 = 1e-7;
     let e1 = v1 - v0;
@@ -418,11 +421,7 @@ fn ray_tri_intersect(orig: Vec3, dir: Vec3, v0: Vec3, v1: Vec3, v2: Vec3) -> Opt
         return None;
     }
     let t = f * e2.dot(q);
-    if t > EPS {
-        Some(t)
-    } else {
-        None
-    }
+    (t >= 0.0).then_some(t)
 }
 
 pub fn build_collision_bvh_system(
@@ -709,6 +708,26 @@ mod bvh_tests {
         assert!((fast - 5.0).abs() < 1e-4, "unexpected distance {fast}");
         assert!((fast - brute).abs() < 1e-6);
         assert_eq!(bvh.ray_cast(Vec3::ZERO, -Vec3::Z, 100.0), None);
+    }
+
+    /// A camera look point can stand exactly on a wall plane, and the reference counts that wall as
+    /// hit whichever way the ray leaves it.
+    #[test]
+    fn a_ray_that_starts_on_a_surface_hits_it_at_zero_both_ways() {
+        let plane = [
+            Vec3::new(-84.0, -5.0, -20.0),
+            Vec3::new(-84.0, 5.0, -20.0),
+            Vec3::new(-84.0, 0.0, -10.0),
+        ];
+        let farther = plane.map(|p| p + Vec3::X * 0.4);
+        let bvh = CollisionBvh::from_world_triangles(vec![plane, farther]);
+        let on_the_plane = Vec3::new(-84.0, 0.5, -17.0);
+        for dir in [Vec3::X, Vec3::NEG_X, Vec3::new(0.8, 0.6, 0.0)] {
+            assert_eq!(bvh.ray_cast(on_the_plane, dir, 4.0), Some(0.0), "{dir}");
+            assert_eq!(bvh.ray_cast_brute_force(on_the_plane, dir, 4.0), Some(0.0));
+        }
+        let past = on_the_plane - Vec3::X * 0.01;
+        assert_eq!(bvh.ray_cast(past, Vec3::NEG_X, 4.0), None);
     }
 
     /// Only leaves after the first get a nonzero triangle-slice offset from
