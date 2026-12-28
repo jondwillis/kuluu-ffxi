@@ -65,9 +65,11 @@ pub(super) fn keys_system(
     }
 }
 
-/// The numeric keypad's `+` on the name stage puts a new name in the field.
+/// The numeric keypad's `+`, or the pad's North button, puts a new name in the field of the name
+/// stage.
 pub(super) fn random_name_key(
     mut keys: MessageReader<KeyboardInput>,
+    mut pad: MessageReader<LauncherNav>,
     stage: Res<CreationStage>,
     mut form: ResMut<CharCreateForm>,
     mut fields: Query<&mut TextField>,
@@ -78,6 +80,7 @@ pub(super) fn random_name_key(
     let pressed = keys
         .read()
         .any(|key| key.state.is_pressed() && !key.repeat && key.key_code == KeyCode::NumpadAdd);
+    let pressed = pad.read().any(|nav| *nav == LauncherNav::Secondary) || pressed;
     if !pressed || *stage != CreationStage::Name || !request.is_idle() || refusal.0.is_some() {
         return;
     }

@@ -1361,6 +1361,24 @@
    "bead": "kuluu-next-wws.16.3.1.1.1",
    "evidence": "docs/clouds-birds-patrol-gait-paired-survey-b64a-w130-20261228.json",
    "identity": "b64a-w130-29fae3e3a"
+  },
+  {
+   "family": "movement",
+   "scenario": "First person: turn rate while running with the stick up-right",
+   "status": "matched",
+   "reason": "Virtual pad, 1.2 s holds, compared with the stored reference half of the same day. Stick 0.707,-0.707: Kuluu 83 deg/s, reference 82 to 84. Full diagonal: Kuluu 71 and 86, reference 80 and 82. A right-stick glance leaves the run straight on both. Before the fix Kuluu turned 12 to 14 deg/s.",
+   "bead": "kuluu-next-kva4.22",
+   "evidence": "docs/first-person-turn-while-running-reference-20261228.json",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Gamepad auto-run: left bumper starts it only while moving, the stick steers it, and a backward push ends it",
+   "status": "matched",
+   "reason": "Virtual pad, third person. Kuluu turns 113 to 116 deg/s for a full side push, 80 to 86 on a diagonal and 39 for a light push; the reference rule gives 120, 85 and 40. Both keep 5 y/s, keep the run after release and end it on a backward push. First person and lock-on are not covered.",
+   "bead": "kuluu-next-kva4.24",
+   "evidence": "docs/autorun-stick-steer-reference-20261228.json",
+   "identity": "november"
   }
  ]
 }

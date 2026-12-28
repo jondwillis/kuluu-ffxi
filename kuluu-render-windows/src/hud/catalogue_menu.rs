@@ -176,7 +176,6 @@ pub struct CataloguePage {
     pub phase: CataloguePhase,
     pub sort: Option<CatalogueSortView>,
     pub manual_picked: Option<super::menu_navigation::MenuRowId>,
-    pub sort_hint: Option<String>,
     /// Qualified binding uses the authored +:Sort hint; other bindings retain native text compatibility.
     pub authored_options: bool,
     pub empty: String,
@@ -198,7 +197,6 @@ impl CataloguePage {
             phase,
             sort: None,
             manual_picked: None,
-            sort_hint: None,
             authored_options: false,
             empty: String::new(),
             dim: Vec::new(),

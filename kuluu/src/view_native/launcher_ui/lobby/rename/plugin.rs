@@ -114,9 +114,10 @@ fn rename_keys_system(
     }
 }
 
-/// The numeric keypad's `+` puts a new name in the field.
+/// The numeric keypad's `+`, or the pad's North button, puts a new name in the field.
 fn random_name_key(
     mut keys: MessageReader<KeyboardInput>,
+    mut pad: MessageReader<LauncherNav>,
     mut state: ResMut<RenameState>,
     mut fields: Query<&mut TextField>,
     dat: Option<Res<DatRootRes>>,
@@ -124,6 +125,7 @@ fn random_name_key(
     let pressed = keys
         .read()
         .any(|key| key.state.is_pressed() && !key.repeat && key.key_code == KeyCode::NumpadAdd);
+    let pressed = pad.read().any(|nav| *nav == LauncherNav::Secondary) || pressed;
     let Some(rename) = state.0.as_mut() else {
         return;
     };

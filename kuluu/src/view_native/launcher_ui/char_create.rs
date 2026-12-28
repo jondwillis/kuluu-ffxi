@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
+    form_hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
@@ -145,8 +145,9 @@ pub(super) fn spawn_ui(
             );
             spawn_panel(root, 560.0, |panel| {
                 panel.spawn(title("Create character"));
-                panel.spawn(hint(
+                panel.spawn(form_hint(
                     "Tab cycles fields. Click a value to set it. Esc returns to char list.",
+                    "returns to the character list.",
                 ));
 
                 panel

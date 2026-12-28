@@ -128,6 +128,19 @@ fn every_client_system_initializes_in_both_profiles() {
     }
 }
 
+/// The baseline prints the reference's fixed "+"; the enhanced profile names the live input.
+#[test]
+fn only_the_enhanced_profile_names_the_input_in_hints() {
+    use kuluu_render::input_hints::LiveInputHintsPlugin;
+    for (profile, live) in [
+        (CommandMenuProfile::Baseline, false),
+        (CommandMenuProfile::Enhanced, true),
+    ] {
+        let (app, _runtime) = composed_client(profile);
+        assert_eq!(app.is_plugin_added::<LiveInputHintsPlugin>(), live);
+    }
+}
+
 #[test]
 fn a_conflicting_system_fails_the_initialization() {
     #[derive(Component)]

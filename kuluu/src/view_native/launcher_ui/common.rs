@@ -18,6 +18,7 @@ use bevy::ui_widgets::{
 };
 use bevy::window::PrimaryWindow;
 use kuluu_render::hud::style::theme;
+use kuluu_render::input_hints::HintText;
 
 use crate::view_native::gamepad_input::{LauncherNav, NavDir, PageDir};
 use crate::view_native::widgets::text_field::{
@@ -311,6 +312,15 @@ pub(super) fn title(text: impl Into<String>) -> impl Bundle {
         TextColor(crate::view_native::widgets::ACCENT_CYAN),
         ThemedText,
     )
+}
+
+/// The hint of a form screen: `keyboard`, or a pad sentence that ends with `pad_cancel`.
+pub(super) fn form_hint(keyboard: &'static str, pad_cancel: &'static str) -> impl Bundle {
+    let text = HintText::LauncherForm {
+        keyboard,
+        pad_cancel,
+    };
+    (text, hint(text.fixed()))
 }
 
 pub(super) fn hint(text: impl Into<String>) -> impl Bundle {

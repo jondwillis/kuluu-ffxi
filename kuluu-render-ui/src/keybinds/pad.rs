@@ -110,6 +110,33 @@ impl PadBindings {
     }
 }
 
+/// The buttons a function can take, with the reference's names. The d-pad is left to the menu
+/// directions and the guide button to the platform.
+pub const ASSIGNABLE_PAD_BUTTONS: [(GamepadButton, &str); 14] = [
+    (GamepadButton::South, "A"),
+    (GamepadButton::East, "B"),
+    (GamepadButton::North, "Y"),
+    (GamepadButton::West, "X"),
+    (GamepadButton::C, "C"),
+    (GamepadButton::Z, "Z"),
+    (GamepadButton::LeftTrigger, "LB"),
+    (GamepadButton::LeftTrigger2, "LT"),
+    (GamepadButton::RightTrigger, "RB"),
+    (GamepadButton::RightTrigger2, "RT"),
+    (GamepadButton::LeftThumb, "L Stick"),
+    (GamepadButton::RightThumb, "R Stick"),
+    (GamepadButton::Select, "Back"),
+    (GamepadButton::Start, "Start"),
+];
+
+/// The name of `button` on screen. A button that no function can take has none of its own.
+pub fn pad_button_label(button: GamepadButton) -> &'static str {
+    ASSIGNABLE_PAD_BUTTONS
+        .iter()
+        .find(|(named, _)| *named == button)
+        .map_or("Button", |(_, name)| name)
+}
+
 /// The reference's dead zone for both sticks: an axis under 42 of its 127
 /// steps reads as zero (docs/virtual-gamepad-trial-route-20261202.md).
 const AXIAL_STICK_DEAD_STEPS: f32 = 42.0;

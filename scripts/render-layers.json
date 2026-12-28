@@ -116,6 +116,7 @@
   "input_feedback_settings": "core",
   "input_mode": "ui",
   "journal_metadata": "windows",
+  "input_hints": "ui",
   "keybinds": "ui",
   "launcher_filter": "core",
   "lcg": "core",
